@@ -8,7 +8,7 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { MAP_STYLES, mapStyleOf } from '../utils/mapSettings.js';
-import { isPassportColour } from '../utils/passportCovers.js';
+import { isPassportColour, isPassportLettering } from '../utils/passportCovers.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { supporterBadge } from '../utils/supporterBadge.js';
 import { canEdit, canManage, canView, isOwner } from '../utils/access.js';
@@ -329,6 +329,11 @@ export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
   if (body.passportColour !== undefined) {
     if (!isPassportColour(body.passportColour)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPassportColour);
     data.passportColour = body.passportColour;
+  }
+  // ...and its lettering, gold or silver (27 Nov 2026): null is the plan's own
+  if (body.passportLettering !== undefined) {
+    if (!isPassportLettering(body.passportLettering)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPassportLettering);
+    data.passportLettering = body.passportLettering;
   }
   // How the places been to show, in every style (docs/API.md "The visited look")
   const visited = parseVisitedLook(body);

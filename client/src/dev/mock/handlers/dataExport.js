@@ -94,6 +94,9 @@ function mapView(map) {
     homeCountryCode: map.homeCountryCode ?? null,
     // The style chosen for it (null: the owner's own)
     style: map.style ?? null,
+    // Its passport's cover colour and lettering (null: the plan's own), as the server's
+    passportColour: map.passportColour ?? null,
+    passportLettering: map.passportLettering ?? null,
     // How the places been to show, in every style (docs/API.md "The visited look")
     visitedLook: map.visitedLook ?? 'BADGE',
     visitedColour: map.visitedColour ?? null,

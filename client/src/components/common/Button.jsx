@@ -9,7 +9,7 @@ const SIZE_SMALL = '[--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0
 // edge (btn-poster); `quiet` is the parchment one (btn-paper); `danger` is a delete
 // button's red with white lettering (btn-danger), for removing things. `ariaLabel` names it when the visible
 // word alone is ambiguous (one "Edit" per list item); `ref` reaches the <button>.
-// `ariaExpanded` for a button that shows and hides something below it.
+// `ariaExpanded` for a button that shows and hides something below it, `ariaControls` naming it.
 function Button({
   children,
   onClick,
@@ -21,6 +21,7 @@ function Button({
   small = false,
   ariaLabel,
   ariaExpanded,
+  ariaControls,
   ref,
 }) {
   return (
@@ -32,6 +33,7 @@ function Button({
       aria-busy={busy ? 'true' : undefined}
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
       className={`grid-row justify-center gap-2 ${small ? SIZE_SMALL : SIZE_DEFAULT} ${
         danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'
       }`}

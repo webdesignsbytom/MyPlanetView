@@ -20,37 +20,40 @@ const FOLD = 'absolute top-full h-3 w-3 bg-[var(--banner-fold)]';
  * wish, 16 Nov 2026: the travellers' names over the map's name said the same thing twice,
  * and a second line wasn't needed at all). Hidden with its switch in the map settings, and
  * the title tag shows instead. A paying member's supporter badge (`supporter`, 24 Nov 2026,
- * the user's wish) hangs under the band's middle, for everyone who opens the map, share
- * links too.
+ * the user's wish) is part of the banner, for everyone who opens the map, share links too:
+ * a leather plate stitched into the band under the name (27 Nov 2026, the user's wish: it
+ * hung below the band, apart from it).
  */
 function MapBanner({ map, supporter = null }) {
-
   return (
-    <section aria-label='Map banner' className='pointer-events-auto grid gap-4 px-12 pb-3 [filter:drop-shadow(0_4px_5px_var(--cover-shade))]'>
+    <section aria-label='Map banner' className='pointer-events-auto grid px-12 pb-3 [filter:drop-shadow(0_4px_5px_var(--cover-shade))]'>
       <div className='relative grid'>
         <span aria-hidden='true' className={LEFT_TAIL} />
         <span aria-hidden='true' className={RIGHT_TAIL} />
         <span aria-hidden='true' className={`${FOLD} left-0 [clip-path:polygon(0_0,100%_0,100%_100%)]`} />
         <span aria-hidden='true' className={`${FOLD} right-0 [clip-path:polygon(0_0,100%_0,0_100%)]`} />
         <div className='relative grid bg-[var(--banner)] p-1 text-[var(--banner-ink)]'>
-          <div className='grid grid-cols-a1a items-center gap-3 border-y border-dashed border-[color-mix(in_oklab,var(--banner-ink)_50%,transparent)] px-5 py-1'>
-            <span aria-hidden='true' className='text-xs'>
-              ★
-            </span>
-            <p className='text-center font-travel text-2xl uppercase leading-tight tracking-wide'>{map.name}</p>
-            <span aria-hidden='true' className='text-xs'>
-              ★
-            </span>
+          <div
+            data-banner-band=''
+            className='grid gap-1 border-y border-dashed border-[color-mix(in_oklab,var(--banner-ink)_50%,transparent)] px-5 py-1'
+          >
+            <div className='grid grid-cols-a1a items-center gap-3'>
+              <span aria-hidden='true' className='text-xs'>
+                ★
+              </span>
+              <p className='text-center font-travel text-2xl uppercase leading-tight tracking-wide'>{map.name}</p>
+              <span aria-hidden='true' className='text-xs'>
+                ★
+              </span>
+            </div>
+            {supporter ? (
+              <div className='grid justify-items-center pb-0.5'>
+                <SupporterBadge supporter={supporter} />
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
-      {/* The section's gap keeps it clear of the tails, which hang 0.75rem below the band; the
-          map either side of it still takes presses */}
-      {supporter ? (
-        <div className='pointer-events-none grid justify-items-center'>
-          <SupporterBadge supporter={supporter} />
-        </div>
-      ) : null}
     </section>
   );
 }

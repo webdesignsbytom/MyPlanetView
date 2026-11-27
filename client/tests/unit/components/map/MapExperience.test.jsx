@@ -587,12 +587,12 @@ describe('MapExperience', () => {
       expect(other.q('[data-map-design]')).toBeNull();
     });
 
-    // The supporter badge (24 Nov 2026, the user's wish): under the banner, on wide screens
-    it('hangs a paying owner’s badge under the banner, following their switch at once', () => {
+    // The supporter badge (24 Nov 2026, the user's wish): in the banner, on wide screens
+    it('puts a paying owner’s badge in the banner, following their switch at once', () => {
       media.wide = true;
       const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
       const on = open({ map: { ...MAP, supporter } });
-      expect(on.q('section[aria-label="Map banner"] [data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('PREMIUM');
+      expect(on.q('section[aria-label="Map banner"] [data-banner-band] [data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('PREMIUM');
       on.unmount();
       // Turned off in their Settings: gone from their banner straight away
       const off = open({ map: { ...MAP, supporter }, settings: { ...DEFAULT_MAP_SETTINGS, showSupporterBadge: false } });

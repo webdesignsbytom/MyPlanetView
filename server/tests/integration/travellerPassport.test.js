@@ -234,6 +234,29 @@ describe('a traveller’s passport page', () => {
     expect((await passportOf(owner.agent)).map.passportColour).toBeNull();
   });
 
+  // 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
+  it('lets the owner choose gold or silver lettering, for everyone who opens it', async () => {
+    expect((await passportOf(owner.agent)).map.passportLettering).toBeNull();
+    const choose = (passportLettering, agent = owner.agent) => agent.patch(`/api/maps/${map.id}`).send({ passportLettering });
+    for (const bad of ['BRONZE', 'silver', '']) {
+      const res = await choose(bad);
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe('Choose gold or silver lettering for the passport.');
+    }
+    expect((await choose('SILVER', editor.agent)).status).toBe(403);
+    expect((await choose('SILVER')).status).toBe(200);
+    expect((await passportOf(viewer.agent)).map.passportLettering).toBe('SILVER');
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    expect(data(await anon().get(`/api/shared/${shareCode}/passport`)).passport.map.passportLettering).toBe('SILVER');
+    expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map.passportLettering).toBe('SILVER');
+    // The colour and the lettering are chosen apart: one leaves the other as it was
+    expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ passportColour: 'TAN' })).status).toBe(200);
+    expect((await passportOf(owner.agent)).map).toMatchObject({ passportColour: 'TAN', passportLettering: 'SILVER' });
+    expect((await choose('GOLD')).status).toBe(200);
+    expect((await choose(null)).status).toBe(200);
+    expect((await passportOf(owner.agent)).map).toMatchObject({ passportColour: 'TAN', passportLettering: null });
+  });
+
   it('keeps a crop and a signature in shape, by the database’s own checks too', async () => {
     await expect(prisma.traveller.update({ where: { id: me.id }, data: { portraitZoom: 5 } })).rejects.toThrow();
     await expect(prisma.traveller.update({ where: { id: me.id }, data: { portraitPhotoId: other.id, portraitFocusX: null } })).rejects.toThrow();

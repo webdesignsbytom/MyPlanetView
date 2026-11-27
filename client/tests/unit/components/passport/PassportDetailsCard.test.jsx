@@ -21,13 +21,39 @@ beforeEach(() => {
   saveTravellerDetails.mockImplementation(async (_mapId, _before, form) => form.filter((t) => t.id === 't1').map((t) => ({ ...t })));
 });
 
-const open = (props = {}) => {
+const toggle = () => screen.getByText(/^(Edit details|Close)$/).closest('button');
+const fields = () => document.querySelector('[data-passport-details]');
+
+// Rendered, then opened with "Edit details" (`folded` leaves it shut)
+const open = (props = {}, { folded = false } = {}) => {
   const onSaved = vi.fn();
   render(<PassportDetailsCard mapId='map-1' travellers={TRAVELLERS} onSaved={onSaved} {...props} />);
+  if (!folded) fireEvent.click(toggle());
   return { onSaved };
 };
 
 describe('PassportDetailsCard', () => {
+  // 27 Nov 2026, the user's wish: the form was a big block under the book
+  it('starts folded behind "Edit details", which opens and closes it, keeping what was typed', () => {
+    open({}, { folded: true });
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Travellers’ details');
+    expect(toggle().textContent).toBe('Edit details');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(toggle().getAttribute('aria-controls')).toBe(fields().id);
+    expect(fields().hidden).toBe(true);
+    fireEvent.click(toggle());
+    expect(fields().hidden).toBe(false);
+    expect(toggle().textContent).toBe('Close');
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().getAttribute('aria-label')).toBe('Close the travellers’ details');
+    fireEvent.change(byId('traveller-0-lastname'), { target: { value: 'Reid' } });
+    fireEvent.click(toggle());
+    expect(fields().hidden).toBe(true);
+    expect(toggle().getAttribute('aria-label')).toBeNull();
+    fireEvent.click(toggle());
+    expect(byId('traveller-0-lastname').value).toBe('Reid');
+  });
+
   it('lists every traveller under their own name, with every detail the passport shows, filled in', () => {
     open();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Travellers’ details');

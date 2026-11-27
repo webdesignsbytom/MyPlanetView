@@ -37,11 +37,18 @@ test.describe('The passport', () => {
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(book(page).getByRole('heading', { level: 2, name: 'Travellers' })).toBeVisible();
     await expect(book(page).getByRole('listitem')).toHaveText([/Charlie.*United Kingdom.*Japan/, /Alex.*Ireland.*Italy/]);
-    // Each photo box as tall as the details beside it, down to their last line (24 Nov 2026)
+    // Its heading is for screen readers alone (27 Nov 2026, the user's wish)
+    const travellersBox = await book(page).getByRole('heading', { level: 2, name: 'Travellers' }).boundingBox();
+    expect(travellersBox.width).toBeLessThanOrEqual(1);
+    // Each photo box as tall as the details beside it, down to their last line (24 Nov 2026),
+    // 10rem wide, a real passport photo's shape, the details moved over (27 Nov 2026)
     for (const card of await book(page).getByRole('listitem').all()) {
       const [photo, details] = [await card.locator('[data-passport-photo]').boundingBox(), await card.locator('[data-beside-photo]').boundingBox()];
       expect(Math.abs(photo.y - details.y)).toBeLessThan(1);
       expect(Math.abs(photo.y + photo.height - (details.y + details.height))).toBeLessThan(1);
+      expect(photo.width).toBeCloseTo(160, 0);
+      expect(photo.width / photo.height).toBeGreaterThan(0.7);
+      expect(details.x).toBeGreaterThan(photo.x + photo.width);
     }
 
     // The arrow keys: the first visa page (the United Kingdom, lived in since 1990) and back
@@ -189,8 +196,15 @@ test.describe('The passport', () => {
   // the peoples info"
   test('the travellers’ details are changed under the book, and the book shows them', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
+    // Folded away behind "Edit details" (27 Nov 2026, the user's wish)
     const details = page.getByRole('form', { name: 'Travellers’ details' });
+    await expect(page.getByRole('heading', { level: 2, name: 'Travellers’ details' })).toBeVisible();
+    await expect(details).toBeHidden();
+    const edit = page.getByRole('button', { name: 'Edit details' });
+    await expect(edit).toHaveAttribute('aria-expanded', 'false');
+    await edit.click();
     await expect(details).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close the travellers’ details' })).toHaveAttribute('aria-expanded', 'true');
     const alexForm = details.getByRole('group', { name: 'Alex' });
     await expect(alexForm.getByRole('textbox', { name: 'First name' })).toHaveValue('Alex');
     await alexForm.getByRole('textbox', { name: 'Last name (optional)' }).fill('Byrne');
@@ -205,6 +219,7 @@ test.describe('The passport', () => {
     await expect(alex.locator('[data-passport-nationality]')).toHaveText('Ireland');
     // Kept: still there after a reload
     await page.reload();
+    await page.getByRole('button', { name: 'Edit details' }).click();
     await expect(page.getByRole('form', { name: 'Travellers’ details' }).getByRole('group', { name: 'Alex' }).getByRole('textbox', { name: 'Last name (optional)' })).toHaveValue('Byrne');
   });
 
@@ -280,27 +295,41 @@ test.describe('The passport', () => {
     await expect(shared.getByRole('button')).toHaveCount(0);
   });
 
-  // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour, and
-  // gold or silver lettering stays tied to the plan"
-  test('the owner chooses the cover’s colour, kept for the map and shown through its link', { tag: '@phone' }, async ({ page }) => {
+  // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour"; and its
+  // lettering, 27 Nov 2026: "we need an option for silver or gold lettering"
+  test('the owner chooses the cover’s colour and lettering, kept for the map and shown through its link', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const picker = page.getByRole('group', { name: 'Cover colour' });
+    const lettering = page.getByRole('group', { name: 'Lettering' });
     // The test user's plan is Business: navy, with silver lettering
     await expect(picker.getByRole('radio', { name: /Navy/ })).toBeChecked();
-    await expect(picker).toContainText('The lettering stays your plan’s, silver');
-    const board = () => book(page).evaluate((el) => el.style.getPropertyValue('--board'));
+    await expect(lettering.getByRole('radio', { name: /Silver/ })).toBeChecked();
+    const style = (name) => () => book(page).evaluate((el, prop) => el.style.getPropertyValue(prop), name);
+    const board = style('--board');
+    const foil = style('--foil');
     expect(await board()).toBe('');
+    expect(await foil()).toBe('');
     await picker.getByText('Green', { exact: true }).click();
     await expect(picker.getByRole('radio', { name: /Green/ })).toBeChecked();
     await expect.poll(board).toBe('var(--cover-green)');
+    await lettering.getByText('Gold', { exact: true }).click();
+    await expect(lettering.getByRole('radio', { name: /Gold/ })).toBeChecked();
+    await expect.poll(foil).toBe('var(--foil-gold)');
+    // The cover's foil is gold now: its crest's brightest shade is the gold token's
+    const coverFoil = () => book(page).locator('[data-cover]').evaluate((el) => getComputedStyle(el).getPropertyValue('--foil').trim());
+    expect(await coverFoil()).toBe(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--foil-gold').trim()));
 
     // Kept: after a reload, and through the map's link (which offers no choice)
     await page.reload();
     await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Green/ })).toBeChecked();
+    await expect(page.getByRole('group', { name: 'Lettering' }).getByRole('radio', { name: /Gold/ })).toBeChecked();
     await expect.poll(board).toBe('var(--cover-green)');
+    await expect.poll(foil).toBe('var(--foil-gold)');
     await openPassport(page, `/shared/${HOME_SHARE_CODE}/passport`);
     await expect.poll(board).toBe('var(--cover-green)');
+    await expect.poll(foil).toBe('var(--foil-gold)');
     await expect(page.getByRole('group', { name: 'Cover colour' })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Lettering' })).toHaveCount(0);
   });
 
   test('a share link opens the passport read only; a trip’s link has none', async ({ page }) => {
@@ -327,19 +356,29 @@ test.describe('The passport', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Passport' })).toBeVisible();
   });
 
-  // 26 Nov 2026, the audit: under the page's title, the page bar covered the closed cover's
-  // foot on a 1440×900 screen, and on a 720-pixel one the book and bar never both fitted
-  test('the book fits above its page bar: the whole cover on a 1440×900 screen, and book and bar together once scrolled to on a smaller one', async ({ page }) => {
+  // 26 Nov 2026, the audit: on a 720-pixel screen the book and bar never both fitted. 27 Nov
+  // 2026, the user's wishes: the book 10% taller than the room left above the bar on the first
+  // view (it looked short on a laptop), and the bar under it, never floating over its foot
+  test('the book is 10% taller than the first view’s room, its page bar under it, and book and bar fit together once scrolled to', async ({ page }) => {
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
     const leaves = page.locator('[data-book-height]');
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPassport(page);
     await expect(book(page).locator('[data-cover]')).toBeVisible();
+    await expect(bar).toHaveCSS('position', 'static');
     let bookBox = await leaves.boundingBox();
     let barBox = await bar.boundingBox();
-    expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(barBox.y);
+    // 16 between the book and the bar, 8 under the bar
+    const room = 900 - barBox.height - 16 - 8 - bookBox.y;
+    expect(Math.abs(bookBox.height - Math.round(room * 1.1))).toBeLessThanOrEqual(1);
+    expect(barBox.y).toBeGreaterThanOrEqual(bookBox.y + bookBox.height);
+    await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    bookBox = await leaves.boundingBox();
+    barBox = await bar.boundingBox();
+    expect(bookBox.y).toBeGreaterThanOrEqual(0);
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(900);
 
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.setViewportSize({ width: 1280, height: 720 });
     await expect.poll(async () => Number(await leaves.getAttribute('data-book-height'))).toBe(448);
     await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -350,13 +389,9 @@ test.describe('The passport', () => {
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(720);
   });
 
-  test('on a phone the page bar sits under the book, never over its foot', { tag: '@phone' }, async ({ page }) => {
+  test('the page bar sits under the book, never over its foot, on a phone too', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
-    if (page.viewportSize().width >= 768) {
-      await expect(bar).toHaveCSS('position', 'sticky');
-      return;
-    }
     await expect(bar).toHaveCSS('position', 'static');
     const bookBox = await page.locator('[data-book-height]').boundingBox();
     const barBox = await bar.boundingBox();

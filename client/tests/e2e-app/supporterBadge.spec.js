@@ -1,16 +1,25 @@
 import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressTool, toolbar } from './fixtures.js';
 
 // The supporter badge (docs/API.md "The supporter badge"; 24 Nov 2026, the user's wish): a paying
-// member's plan hangs under their map's banner, for everyone who opens it, share links too, and
+// member's plan is part of their map's banner, stitched into its band under the name (27 Nov
+// 2026, the user's wish: it hung below the band), for everyone who opens it, share links too, and
 // their Settings turn it off. The test user pays for Business. The banner is wide screens' only.
 
 const banner = (page) => page.getByRole('region', { name: 'Map banner' });
 const badgeIn = (where) => where.getByRole('link', { name: 'Business Class member. About our plans (opens in a new tab)' });
 
-test('a paying member’s badge hangs under their banner, for everyone, until Settings turns it off', async ({ page }) => {
+test('a paying member’s badge is in their banner, for everyone, until Settings turns it off', async ({ page }) => {
   await openMap(page);
   const badge = badgeIn(banner(page));
   await expect(badge).toBeVisible();
+  // Inside the band, under the name
+  const band = await banner(page).locator('[data-banner-band]').boundingBox();
+  const name = await banner(page).locator('[data-banner-band] p').boundingBox();
+  const tag = await badge.boundingBox();
+  expect(tag.y).toBeGreaterThanOrEqual(name.y + name.height);
+  expect(tag.y + tag.height).toBeLessThanOrEqual(band.y + band.height);
+  expect(tag.x).toBeGreaterThan(band.x);
+  expect(tag.x + tag.width).toBeLessThan(band.x + band.width);
   await expect(badge).toHaveAttribute('href', '/pricing');
   await expect(badge).toHaveAttribute('target', '_blank');
 

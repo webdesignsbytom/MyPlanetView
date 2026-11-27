@@ -18,6 +18,7 @@ vi.mock('@/components/passport/PassportBook', () => ({
       data-travellers={passport.travellers.map((t) => `${t.id}:${t.signature ?? ''}`).join(',')}
       data-traveller-names={passport.travellers.map((t) => `${t.id}:${[t.name, t.lastName].filter(Boolean).join(' ')}`).join(',')}
       data-cover={passport.map.passportColour ?? ''}
+      data-lettering={passport.map.passportLettering ?? ''}
     >
       <button type='button' onClick={() => onOpenPhoto('photo-1')}>
         Open a stamp’s photo
@@ -273,6 +274,20 @@ describe('PassportPage', () => {
       expect(book().getAttribute('data-cover')).toBe('GREEN');
       expect(updateMap).toHaveBeenCalledWith('map-1', { passportColour: 'GREEN' });
       await waitFor(() => expect(swatch('GREEN').disabled).toBe(false));
+    });
+
+    // 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
+    it('lets the owner choose the lettering too, apart from the colour', async () => {
+      getPassport.mockResolvedValue({ passport: ownable({ passportColour: 'TAN' }) });
+      updateMap.mockResolvedValue({ map: {} });
+      openOwn();
+      const letters = (id) => document.querySelector(`[data-cover-lettering="${id}"] input`);
+      await waitFor(() => expect(letters('GOLD').checked).toBe(true));
+      fireEvent.click(letters('SILVER'));
+      expect(book().getAttribute('data-lettering')).toBe('SILVER');
+      expect(book().getAttribute('data-cover')).toBe('TAN');
+      expect(updateMap).toHaveBeenCalledWith('map-1', { passportLettering: 'SILVER' });
+      await waitFor(() => expect(letters('SILVER').disabled).toBe(false));
     });
 
     it('puts it back, saying why, when it can’t be saved', async () => {

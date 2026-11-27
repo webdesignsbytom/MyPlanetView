@@ -75,7 +75,11 @@ describe('PassportPhotoPage', () => {
 
   it('lays out each traveller as a passport’s holder', () => {
     const { container } = render(<PassportPhotoPage travellers={travellers} pageNumber={2} headingId='travellers' />);
-    expect(screen.getByText('Travellers').id).toBe('travellers');
+    // Named for screen readers, never shown (27 Nov 2026, the user's wish)
+    const heading = screen.getByText('Travellers');
+    expect(heading.id).toBe('travellers');
+    expect(heading.tagName).toBe('H2');
+    expect(heading.className).toBe('sr-only');
     const [charlie, alex] = container.querySelectorAll('li');
     expect(within(charlie).getByText('CR').getAttribute('aria-hidden')).toBe('true');
     expect(within(charlie).getByText('Charlie Reid', { selector: 'dd' })).toBeTruthy();
@@ -117,15 +121,19 @@ describe('PassportPhotoPage', () => {
     expect(alex.querySelector('[data-passport-nationality]').textContent).toBe('Not given');
   });
 
-  // 24 Nov 2026, the user's wish: the 3:4 box stopped a line short of the details
-  it('stretches each photo box to the full height of the details beside it', () => {
+  // 24 Nov 2026, the user's wish: the 3:4 box stopped a line short of the details; 27 Nov 2026,
+  // the user's wish: the box was a thin 6rem strip with room to spare on the right
+  it('stretches each photo box to the full height of the details beside it, up to 10rem wide', () => {
     const { container } = render(<PassportPhotoPage travellers={travellers} pageNumber={2} headingId='travellers' />);
     for (const card of container.querySelectorAll('li')) {
-      // Stretched in its row (no items-start), with no fixed shape, never shorter than 3:4
+      // Stretched in its row (no items-start), never shorter than 3:4: a box with a ratio is
+      // placed at the start of its cell unless it's told to stretch
       expect(card.className).not.toContain('items-start');
       const photo = card.querySelector('[data-passport-photo]');
-      expect(photo.className).not.toContain('aspect-');
-      expect(photo.className).toContain('min-h-[8rem]');
+      expect(photo.className).toContain('aspect-[3/4]');
+      expect(photo.className).toContain('place-self-stretch');
+      // Up to 10rem, the details kept 7rem, so a country's name stays on one line
+      expect(photo.parentElement.className).toContain('grid-cols-[minmax(0,10rem)_minmax(7rem,1fr)]');
     }
   });
 

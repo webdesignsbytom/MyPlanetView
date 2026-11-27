@@ -6,3 +6,10 @@ export const PASSPORT_COLOURS = Object.freeze(['BURGUNDY', 'NAVY', 'BLACK', 'GRE
 
 /** One of the cover colours, or null (the plan's own). */
 export const isPassportColour = (value) => value === null || PASSPORT_COLOURS.includes(value);
+
+// Its lettering, the foil stamped on the cover (27 Nov 2026, the user's wish: "we need an option
+// for silver or gold lettering"). The client's copy is passportBook.js COVER_LETTERINGS
+export const PASSPORT_LETTERINGS = Object.freeze(['GOLD', 'SILVER']);
+
+/** Gold or silver lettering, or null (the plan's own: Business silver, the others gold). */
+export const isPassportLettering = (value) => value === null || PASSPORT_LETTERINGS.includes(value);

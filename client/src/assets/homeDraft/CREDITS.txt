@@ -2,6 +2,8 @@ The home page draft's pictures (dev only, /dev/home), from the user's design in 
 
 earth.jpg: Earth textures by Solar System Scope, https://www.solarsystemscope.com/textures/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), composited and colour graded. Country outlines on the globe: world-atlas / Natural Earth (public domain).
 
+backgrounds/: the background pictures to try (27 Nov 2026), the user's own artwork, made from their Design Files folder by images/src/tools/home-backgrounds.mjs.
+
 Destination photographs, resized for this demo. Original files and licensing details follow.
 
 Los_Cuernos_de_Torres_del_Paine.jpg — Natalia Reyes Escobar — CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0

@@ -24,7 +24,7 @@ function SupporterBadgeSection({ supporter, checked, onChange }) {
         <SupporterBadge supporter={supporter} asLink={false} />
       </div>
       <p id={noteId} className='text-sm'>
-        Thank you for being a {name} member. Your badge hangs under the banner of every map you own, for everyone who opens them, people you
+        Thank you for being a {name} member. Your badge is on the banner of every map you own, for everyone who opens them, people you
         share them with too.
       </p>
       <SwitchInput

@@ -176,16 +176,20 @@ describe('MapBanner', () => {
     const { container } = render(<MapBanner map={{ name: 'Charlie & Alex’s travels' }} />);
     const banner = container.querySelector('section');
     expect(banner.getAttribute('aria-label')).toBe('Map banner');
-    expect(banner.querySelector('p').textContent).toBe('Charlie & Alex’s travels');
+    expect(banner.querySelector('[data-banner-band] p').textContent).toBe('Charlie & Alex’s travels');
     expect([...banner.querySelectorAll('span[aria-hidden="true"]')].filter((s) => s.textContent === '★').length).toBe(2);
     expect(banner.querySelector('[data-supporter-badge]')).toBeNull();
   });
 
-  // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan under the band
-  it('hangs a paying member’s badge under it: a link to the plans, in a new tab', () => {
+  // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan, stitched into
+  // the band under the name (27 Nov 2026, the user's wish: it hung below the band)
+  it('carries a paying member’s badge in its band, under the name: a link to the plans, in a new tab', () => {
     const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
-    const badge = container.querySelector('section [data-supporter-badge]');
+    const band = container.querySelector('section [data-banner-band]');
+    const badge = band.querySelector('[data-supporter-badge]');
     expect(badge.getAttribute('data-supporter-badge')).toBe('PREMIUM');
+    // After the name, in the same band
+    expect(band.querySelector('p').compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(badge.tagName).toBe('A');
     expect(badge.getAttribute('href')).toBe('/pricing');
     expect(badge.getAttribute('target')).toBe('_blank');
@@ -198,7 +202,7 @@ describe('MapBanner', () => {
 
   it('gives Business its own, cut from the navy cover', () => {
     const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'REGULAR', name: 'Business', shown: true }} />);
-    const badge = container.querySelector('[data-supporter-badge]');
+    const badge = container.querySelector('[data-banner-band] [data-supporter-badge]');
     expect(badge.textContent).toContain('Business Class member');
     expect(badge.getAttribute('class')).toContain('passport-business');
   });

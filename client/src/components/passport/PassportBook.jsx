@@ -70,7 +70,8 @@ const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role
  * cover's own opening, the new page on the back of the turning sheet, the pages between
  * skipped. A place the book has no page for leaves it on the cover.
  * The leather is the owner's plan's, or the colour chosen for the cover (`map.passportColour`,
- * 26 Nov 2026: coverBoard); the foil lettering is always the plan's.
+ * 26 Nov 2026: coverBoard), and so is the foil lettering (`map.passportLettering`, gold or
+ * silver, 27 Nov 2026).
  */
 function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = null }) {
   const bookId = useId();
@@ -89,7 +90,7 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const bookRef = useRef(null);
   const barRef = useRef(null);
 
-  // Wide screens: the book as tall as fits between its top and its page bar (bookFitHeight),
+  // Wide screens: the book a little taller than fits between its top and its page bar under it (bookFitHeight),
   // measured again when the window or anything above it changes size. Phones keep a page's
   // shape, as wide as the screen.
   const [fitHeight, setFitHeight] = useState(null);
@@ -270,7 +271,7 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const under = !sheet ? null : turn.dir > 0 ? (turn.cover ? null : { leaf: sheet.early, clip: LEFT_HALF }) : { leaf: sheet.late, clip: RIGHT_HALF };
 
   return (
-    <section aria-label='Passport book' className={`grid gap-4 ${passportCover(passport.map.plan).look}`} style={coverBoard(passport.map.passportColour)}>
+    <section aria-label='Passport book' className={`grid gap-4 ${passportCover(passport.map.plan).look}`} style={coverBoard(passport.map.passportColour, passport.map.passportLettering)}>
       <div
         ref={bookRef}
         data-book-height={fitHeight ?? undefined}
@@ -330,15 +331,14 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       {/* The page list between the two buttons, in one row on every screen; on phones the
           buttons are arrows alone (17 Nov 2026, the user's wish), named "Previous page" and
           "Next page" all the same, and as tall as the list (items-stretch) */}
-      {/* Kept at the bottom of the window while the book is in view on wide screens: under a
-          40rem book it was below the fold on a 1440×900 screen, a scroll for every page (19 Nov
-          2026, the audit); the book is now sized to fit above it. On phones it sits under the
-          book, which it covered the foot of on the first view (26 Nov 2026, the audit): the
-          book and bar fit once scrolled to, and pages are swiped there too. */}
+      {/* Under the book on every screen, never floating over it (27 Nov 2026, the user's wish:
+          from 19 Nov it was kept at the window's foot on wide screens, over the book's foot);
+          the book is sized so the two fit together once scrolled to, which stays put as the
+          pages turn. */}
       <nav
         ref={barRef}
         aria-label='Passport pages'
-        className='paper-aged paper-fields ticket-edge z-10 md:sticky md:bottom-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'
+        className='paper-aged paper-fields ticket-edge z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-3 rounded-lg px-3 py-3 text-poster-ink sm:px-4'
       >
         <Button quiet onClick={() => go(at - 1)} disabled={at === 0}>
           <IoChevronBack aria-hidden='true' />

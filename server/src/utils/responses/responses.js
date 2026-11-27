@@ -131,6 +131,7 @@ export const EVENT_MESSAGES = {
   invalidSplitUk: `splitUk must be true or false.`,
   invalidMapStyle: `Choose one of the map styles.`,
   invalidPassportColour: `Choose one of the passport's cover colours.`,
+  invalidPassportLettering: `Choose gold or silver lettering for the passport.`,
   invalidVisitedLook: `Places you've been show as a badge, a colour, or both, and a metal is gold, silver or bronze.`,
   invalidName: `Give it a name of 1 to 80 characters.`,
   travellerNotFound: `That traveller isn't on this map.`,

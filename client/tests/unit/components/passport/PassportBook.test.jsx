@@ -83,7 +83,7 @@ describe('PassportBook', () => {
     expect(next().disabled).toBe(false);
   });
 
-  it('sizes the book to fit above its page bar, which keeps to the window’s foot on wide screens only', () => {
+  it('sizes the book to fit with its page bar, which sits under it, never floating over it', () => {
     const { container } = open();
     const leaves = container.querySelector('[data-book-height]');
     // jsdom: a 768-pixel window, nothing above the book, a bar of no height
@@ -91,8 +91,9 @@ describe('PassportBook', () => {
     expect(leaves.style.getPropertyValue('--book-h')).toBe('640px');
     expect(leaves.className).toContain('md:h-[var(--book-h,40rem)]');
     const bar = container.querySelector('nav[aria-label="Passport pages"]');
-    expect(bar.className).toContain('md:sticky');
-    expect(bar.className.split(/\s+/)).not.toContain('sticky');
+    // 27 Nov 2026, the user's wish: it floated over the book's foot on wide screens
+    expect(bar.className).not.toContain('sticky');
+    expect(bar.compareDocumentPosition(leaves) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('lists every page: the cover, the travellers, a visa page per country and the totals', () => {

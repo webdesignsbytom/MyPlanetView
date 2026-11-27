@@ -1,6 +1,6 @@
 // The passport's cover colours (26 Nov 2026, the user's wish; src/utils/passportCovers.js)
 import { describe, expect, it } from 'vitest';
-import { PASSPORT_COLOURS, isPassportColour } from '../src/utils/passportCovers.js';
+import { PASSPORT_COLOURS, PASSPORT_LETTERINGS, isPassportColour, isPassportLettering } from '../src/utils/passportCovers.js';
 
 describe('isPassportColour', () => {
   it('takes one of the cover colours, or null for the plan’s own', () => {
@@ -14,5 +14,17 @@ describe('isPassportColour', () => {
 
   it('offers the colours real passports come in', () => {
     expect(PASSPORT_COLOURS).toEqual(['BURGUNDY', 'NAVY', 'BLACK', 'GREEN', 'BLUE', 'TAN']);
+  });
+});
+
+// 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
+describe('isPassportLettering', () => {
+  it('takes gold or silver, or null for the plan’s own', () => {
+    expect(PASSPORT_LETTERINGS).toEqual(['GOLD', 'SILVER']);
+    for (const lettering of [...PASSPORT_LETTERINGS, null]) expect(isPassportLettering(lettering)).toBe(true);
+  });
+
+  it('refuses anything else', () => {
+    for (const bad of [undefined, '', 'gold', 'BRONZE', 'NAVY', 1, []]) expect(isPassportLettering(bad), String(bad)).toBe(false);
   });
 });

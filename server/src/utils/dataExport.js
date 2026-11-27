@@ -159,8 +159,9 @@ export function exportMapView(rows, { userId }) {
     homeCountryCode: map.homeCountryCode ?? null,
     // The style chosen for it, shown to everyone who opens it (null: the owner's own)
     style: map.style ?? null,
-    // Its passport's cover colour (null: the plan's own)
+    // Its passport's cover colour and lettering (null: the plan's own)
     passportColour: map.passportColour ?? null,
+    passportLettering: map.passportLettering ?? null,
     // How the places been to show, in every style (docs/API.md "The visited look")
     visitedLook: map.visitedLook ?? 'BADGE',
     visitedColour: map.visitedColour ?? null,

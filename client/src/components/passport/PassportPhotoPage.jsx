@@ -47,7 +47,8 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
       {/* Wide screens: the travellers two by two, a page each, clear of the fold; the
           machine-readable line on the left-hand page */}
       <div className='grid content-start gap-5'>
-        <h2 id={headingId} className='font-travel text-3xl uppercase leading-tight text-colour6'>
+        {/* For screen readers only (27 Nov 2026, the user's wish: the page needn't say it) */}
+        <h2 id={headingId} className='sr-only'>
           Travellers
         </h2>
         {editable && locked ? <p className='text-sm'>Verify your email address to add photos and signatures.</p> : null}
@@ -56,9 +57,13 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
             {travellers.map((traveller) => (
               <li key={traveller.id} className='grid content-start gap-3 border-2 border-colour9/50 p-3' data-passport-traveller={traveller.id}>
                 {/* The photo box as tall as the details beside it, to their last line (24 Nov 2026,
-                    the user's wish: a 3:4 box stopped a line short), and never shorter than 3:4 */}
-                <div className='grid grid-cols-[6rem_minmax(0,1fr)] gap-4'>
-                  <PassportPortrait name={fullName(traveller)} photo={traveller.photo} className='min-h-[8rem]' />
+                    the user's wish: a 3:4 box stopped a line short), and never shorter than 3:4
+                    (place-self-stretch: a grid item with a ratio is otherwise placed at the start, at
+                    its ratio). Up to 10rem wide, the details moved over into the room on the
+                    right but kept 7rem, so "United Kingdom" stays on one line (27 Nov 2026, the
+                    user's wish: it was a 6rem strip) */}
+                <div className='grid grid-cols-[minmax(0,10rem)_minmax(7rem,1fr)] gap-4'>
+                  <PassportPortrait name={fullName(traveller)} photo={traveller.photo} className='aspect-[3/4] place-self-stretch' />
                   <dl className='grid min-w-0 content-start gap-1 text-sm' data-beside-photo=''>
                     <dt className={LABEL}>Surname</dt>
                     <dd className='break-words font-semibold' data-passport-surname=''>

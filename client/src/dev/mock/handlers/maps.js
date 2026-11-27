@@ -1,6 +1,6 @@
 // Mock mode only: maps, travellers, visits, stats, and the map's trips and photos.
 import { deny, fail, ok, route } from '../mockAdapter';
-import { COVER_COLOURS } from '@/utils/passport/passportBook';
+import { COVER_COLOURS, COVER_LETTERINGS } from '@/utils/passport/passportBook';
 import { countryListPages } from '../countryLists';
 import { getDb, me, newId, newShareCode, session } from '../store';
 import { declaredSizeProblem, mockUpload, presignMockUpload } from '../uploads';
@@ -342,6 +342,11 @@ export function registerMapRoutes() {
     if (body.passportColour !== undefined && body.passportColour !== null && !coverIds.includes(body.passportColour)) {
       return fail(400, 'Choose one of the passport’s cover colours.');
     }
+    // ...and its lettering, gold or silver (27 Nov 2026; null: the plan's own)
+    const letteringIds = COVER_LETTERINGS.map((l) => l.id);
+    if (body.passportLettering !== undefined && body.passportLettering !== null && !letteringIds.includes(body.passportLettering)) {
+      return fail(400, 'Choose gold or silver lettering for the passport.');
+    }
     // How the places been to show, in every style (docs/API.md "The visited look")
     const visited = parseVisitedLook(body);
     if (visited.error) return fail(400, DESIGN_MESSAGES[visited.error]);
@@ -350,6 +355,7 @@ export function registerMapRoutes() {
     if (home !== undefined) map.homeCountryCode = home ? placeOnMap(home, false) : null;
     if (body.style !== undefined) map.style = body.style;
     if (body.passportColour !== undefined) map.passportColour = body.passportColour;
+    if (body.passportLettering !== undefined) map.passportLettering = body.passportLettering;
     if (body.groupType !== undefined) map.groupType = body.groupType;
     // The UK as its four nations: changing it moves the map's UK data (as the server)
     if (body.splitUk !== undefined) {

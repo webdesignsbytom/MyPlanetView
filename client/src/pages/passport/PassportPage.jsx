@@ -37,7 +37,8 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * The map's editors give each traveller a passport photo and a signature on the travellers page
  * (25 Nov 2026, the user's wish: TravellerPhotoDialog, TravellerSignatureDialog); never through
  * a share link, and an unverified address is told why it can't yet. The owner and co-owners
- * choose the cover's colour under the book (26 Nov 2026, the user's wish: PassportCoverPicker),
+ * choose the cover's colour (26 Nov 2026, the user's wish: PassportCoverPicker) and its lettering,
+ * gold or silver (27 Nov 2026, the user's wish) under the book,
  * shown at once and put back if it can't be saved; never through a share link. The map's editors
  * change each traveller's details under the book (27 Nov 2026, the user's wish: PassportDetailsCard):
  * shown at once, and the passport read again when a birthplace changed (it can bring a page).
@@ -107,19 +108,20 @@ function PassportPage() {
         : null,
     [canEditTravellers, mustVerifyEmail],
   );
-  // The cover's colour: on the book at once, saved on the map, put back if it can't be
+  // The cover's colour or lettering (`field`: passportColour, passportLettering): on the book at
+  // once, saved on the map, put back if it can't be
   const chooseCover = useCallback(
-    async (colour) => {
-      const before = passport?.map.passportColour ?? null;
-      const setColour = (value) => setPassport((current) => (current ? { ...current, map: { ...current.map, passportColour: value } } : current));
-      setColour(colour);
+    async (field, value) => {
+      const before = passport?.map[field] ?? null;
+      const setValue = (next) => setPassport((current) => (current ? { ...current, map: { ...current.map, [field]: next } } : current));
+      setValue(value);
       setCover({ busy: true, error: '' });
       try {
-        await updateMap(passport.map.id, { passportColour: colour });
+        await updateMap(passport.map.id, { [field]: value });
         setCover({ busy: false, error: '' });
       } catch (err) {
-        setColour(before);
-        setCover({ busy: false, error: err?.friendlyMessage || 'The colour couldn’t be saved.' });
+        setValue(before);
+        setCover({ busy: false, error: err?.friendlyMessage || 'The cover couldn’t be saved.' });
       }
     },
     [passport],
@@ -189,7 +191,15 @@ function PassportPage() {
         {passport?.map.canChooseCover && !shareCode ? (
           <PaperCard>
             <div className='px-6 py-5 sm:px-8'>
-              <PassportCoverPicker value={passport.map.passportColour ?? null} plan={passport.map.plan} onChange={chooseCover} busy={cover.busy} error={cover.error} />
+              <PassportCoverPicker
+                value={passport.map.passportColour ?? null}
+                lettering={passport.map.passportLettering ?? null}
+                plan={passport.map.plan}
+                onChange={(colour) => chooseCover('passportColour', colour)}
+                onLetteringChange={(lettering) => chooseCover('passportLettering', lettering)}
+                busy={cover.busy}
+                error={cover.error}
+              />
             </div>
           </PaperCard>
         ) : null}
