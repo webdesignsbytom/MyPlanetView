@@ -160,6 +160,20 @@ test.describe('Postcards', () => {
     await cardOpened(page, 'A postcard from France');
   });
 
+  test('one of the map’s photos is fetched afresh for the card, never the browser’s cached copy', async ({ page }) => {
+    // 27 Nov 2026, the live test: a photo the slideshow had shown failed with "Failed to fetch",
+    // as the browser handed the card's CORS fetch the copy an <img> had cached without CORS. A
+    // fetch that skips the cache carries Cache-Control: no-cache (the Fetch standard's no-store).
+    const maker = await openMaker(page, 'France');
+    await photoTab(maker, 'own');
+    const tile = maker.locator('[data-postcard-photo="photo-eiffel"]');
+    const fetched = page.waitForRequest((request) => request.resourceType() === 'fetch' && /\/seed-photos\/[^/]+\/display\.webp$/.test(new URL(request.url()).pathname));
+    await tile.click();
+    expect((await (await fetched).allHeaders())['cache-control']).toBe('no-cache');
+    await expect(maker.locator('[data-postcard-own-photo]')).toBeVisible();
+    await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('on Economy, a landmark’s photo and your own are locked, saying which plans have them, and a city’s or the wilderness’s free', async ({ page }) => {
     // The store is saved once mock mode has started on a page
     await openMap(page);

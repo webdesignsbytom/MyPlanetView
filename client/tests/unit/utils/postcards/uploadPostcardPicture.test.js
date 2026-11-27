@@ -60,8 +60,21 @@ describe('photoAsBlob', () => {
   it('fetches a photo’s copy from where it’s kept, and says so when it can’t', async () => {
     globalThis.fetch = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['img']) }));
     await expect(photoAsBlob('https://bucket/p.webp')).resolves.toBeInstanceOf(Blob);
-    expect(fetch).toHaveBeenCalledWith('https://bucket/p.webp', { mode: 'cors', credentials: 'omit' });
+    expect(fetch).toHaveBeenCalledWith('https://bucket/p.webp', expect.objectContaining({ mode: 'cors', credentials: 'omit' }));
     fetch.mockResolvedValueOnce({ ok: false });
     await expect(photoAsBlob('https://bucket/p.webp')).rejects.toThrow('couldn’t be fetched');
+  });
+
+  it('never takes the browser’s cached copy, which an <img> fetched without CORS', async () => {
+    globalThis.fetch = vi.fn(async () => ({ ok: true, blob: async () => new Blob(['img']) }));
+    await photoAsBlob('https://bucket/p.webp');
+    expect(fetch.mock.calls[0][1].cache).toBe('no-store');
+  });
+
+  it('says in words when the fetch itself fails, never the browser’s “Failed to fetch”', async () => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(photoAsBlob('https://bucket/p.webp')).rejects.toThrow('That photo couldn’t be fetched. Please try again, or choose another.');
   });
 });

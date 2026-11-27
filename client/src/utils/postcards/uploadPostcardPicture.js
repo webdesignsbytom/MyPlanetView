@@ -16,10 +16,23 @@ const POSTCARD_PICTURE_QUALITY = 0.86;
 export const isPictureFile = (file) =>
   Boolean(file) && (file.type?.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name ?? '')) && !/\.(heic|heif)$/i.test(file.name ?? '');
 
-/** One of the map's photos as a file to send: its display copy, fetched from where it's kept. */
+const NOT_FETCHED = 'That photo couldn’t be fetched. Please try again, or choose another.';
+
+/**
+ * One of the map's photos as a file to send: its display copy, fetched from where it's kept.
+ * Never from the browser's cache (27 Nov 2026, the live test: a photo the slideshow or viewer had
+ * shown failed with "Failed to fetch"): an <img> fetched it without CORS, the bucket answered
+ * without Access-Control-Allow-Origin and no Vary: Origin, and the browser handed that cached
+ * answer to this CORS fetch, which refused it. Asked afresh, the bucket answers with CORS.
+ */
 export async function photoAsBlob(url) {
-  const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
-  if (!res.ok) throw new Error('That photo couldn’t be fetched. Please try again, or choose another.');
+  let res;
+  try {
+    res = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-store' });
+  } catch {
+    throw new Error(NOT_FETCHED);
+  }
+  if (!res.ok) throw new Error(NOT_FETCHED);
   return res.blob();
 }
 
