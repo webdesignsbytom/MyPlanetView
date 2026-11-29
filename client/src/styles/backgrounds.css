@@ -1,3 +1,3 @@
-/* Section backgrounds. The home hero is my_planet's fifties adventure artwork
-   (components/home/HomeHeroArtwork.jsx), and the map styles draw their own
+/* Section backgrounds. The home hero draws its own picture (components/home/HomeHeroPicture.jsx,
+   styles/home.css), and the map styles draw their own
    (components/map/MapBackground.jsx), so nothing needs a CSS background here yet. */

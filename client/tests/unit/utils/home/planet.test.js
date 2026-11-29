@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { HOME_DRAFT_PLACES } from '@/utils/homeDraft/destinations';
-import { chooseNextCard, countryShape, INITIAL_CARDS, RECENT_MS, wrap } from '@/utils/homeDraft/planet';
+import { HOME_PLACES } from '@/utils/home/destinations';
+import { chooseNextCard, INITIAL_CARDS, RECENT_MS, wrap } from '@/utils/home/globeCards';
+import { countryShape } from '@/utils/home/planet';
 
-const byId = (id) => HOME_DRAFT_PLACES.find((place) => place.id === id);
+const byId = (id) => HOME_PLACES.find((place) => place.id === id);
 const ids = (places) => places.map((place) => place?.id ?? null);
 
 // A stand-in for makePlanet's engine: the places in view, and each one's height on the
@@ -13,7 +14,7 @@ const engineShowing = (visible) => ({
   screenY: (place) => -place.point[1],
 });
 
-const everyPhotoReady = new Set(HOME_DRAFT_PLACES.map((place) => place.id));
+const everyPhotoReady = new Set(HOME_PLACES.map((place) => place.id));
 
 describe('wrap', () => {
   it('keeps a longitude in -180 to 180', () => {
@@ -31,7 +32,7 @@ describe('the cards and countries', () => {
   });
 
   it('has an outline for every destination’s country', () => {
-    for (const place of HOME_DRAFT_PLACES) {
+    for (const place of HOME_PLACES) {
       const shape = countryShape(place.id);
       expect(shape?.type, place.country).toBe('GeometryCollection');
       expect(shape.geometries.length, place.country).toBeGreaterThan(0);
@@ -41,7 +42,7 @@ describe('the cards and countries', () => {
 });
 
 describe('chooseNextCard', () => {
-  const base = { places: HOME_DRAFT_PLACES, ready: everyPhotoReady, recent: new Map(), now: 100000, lon: 0, nextSlot: 0 };
+  const base = { places: HOME_PLACES, ready: everyPhotoReady, recent: new Map(), now: 100000, lon: 0, nextSlot: 0 };
 
   it('changes a card whose place has turned out of view', () => {
     const cards = [byId('392'), byId('764'), byId('036')];

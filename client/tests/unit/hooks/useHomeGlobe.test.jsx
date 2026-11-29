@@ -1,14 +1,15 @@
 import React, { useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
-import { HOME_DRAFT_PLACES } from '@/utils/homeDraft/destinations';
-import { CARD_SECONDS, makePlanet, START_LONGITUDE } from '@/utils/homeDraft/planet';
-import useHomeDraftGlobe from '@/hooks/useHomeDraftGlobe';
+import { HOME_PLACES } from '@/utils/home/destinations';
+import { CARD_SECONDS, START_LONGITUDE } from '@/utils/home/globeCards';
+import { makePlanet } from '@/utils/home/planet';
+import useHomeGlobe from '@/hooks/useHomeGlobe';
 
 // jsdom has no 2D canvas, so the globe is a stand-in: the places it says are in view, each
 // one's height on the screen by its latitude, and every draw recorded
 const fake = vi.hoisted(() => ({ engine: null, visible: new Set(), reduced: false }));
-vi.mock('@/utils/homeDraft/planet', async (importOriginal) => ({
+vi.mock('@/utils/home/planet', async (importOriginal) => ({
   ...(await importOriginal()),
   makePlanet: vi.fn(() => fake.engine),
 }));
@@ -31,13 +32,13 @@ class LoadingImage {
   }
 }
 
-const byId = (id) => HOME_DRAFT_PLACES.find((place) => place.id === id);
+const byId = (id) => HOME_PLACES.find((place) => place.id === id);
 const ids = (places) => places.map((place) => place.id);
 
 let globe;
 function Harness({ dialogOpen = false }) {
   const dialogRef = useRef(null);
-  globe = useHomeDraftGlobe({ dialogRef });
+  globe = useHomeGlobe({ dialogRef });
   return (
     <>
       <dialog ref={dialogRef} open={dialogOpen || undefined} />
@@ -57,10 +58,13 @@ function Harness({ dialogOpen = false }) {
   );
 }
 
-// Renders the hook and lets the texture and the photos load
+// Renders the hook and lets the texture, the globe's drawing code and the photos load
 async function start(props = {}) {
   const result = render(<Harness {...props} />);
-  await act(async () => {});
+  // Real ticks (only requestAnimationFrame is faked, so the globe doesn't turn meanwhile)
+  for (let i = 0; i < 50 && !globe.drawn; i++) {
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  }
   return result;
 }
 const lastDraw = () => fake.engine.draw.mock.calls.at(-1);
@@ -84,7 +88,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('useHomeDraftGlobe', () => {
+describe('useHomeGlobe', () => {
   it('starts with Japan, Thailand and Australia, and draws the globe once its texture loads', async () => {
     await start();
     expect(ids(globe.cards)).toEqual(['392', '764', '036']);
@@ -137,5 +141,22 @@ describe('useHomeDraftGlobe', () => {
     const draws = fake.engine.draw.mock.calls.length;
     await turn(2000);
     expect(fake.engine.draw.mock.calls.length).toBe(draws);
+  });
+
+  it('keeps the cards over an empty canvas when the texture can’t load (offline)', async () => {
+    class FailingImage extends LoadingImage {
+      onerror = null;
+      set src(value) {
+        queueMicrotask(() => this.onerror?.(new Error(`no ${value}`)));
+      }
+      decode() {
+        return Promise.reject(new Error('offline'));
+      }
+    }
+    vi.stubGlobal('Image', FailingImage);
+    await start();
+    expect(globe.drawn).toBe(false);
+    expect(makePlanet).not.toHaveBeenCalled();
+    expect(ids(globe.cards)).toEqual(['392', '764', '036']);
   });
 });

@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { HOME_DRAFT_PLACES } from '@/utils/homeDraft/destinations';
+import { HOME_PLACES, LICENCES } from '@/utils/home/destinations';
 
-describe('the home page draft’s destinations', () => {
+describe('the home page’s destinations', () => {
   it('lists twenty places, each once', () => {
-    expect(HOME_DRAFT_PLACES).toHaveLength(20);
-    expect(new Set(HOME_DRAFT_PLACES.map((place) => place.id)).size).toBe(20);
-    expect(new Set(HOME_DRAFT_PLACES.map((place) => place.country)).size).toBe(20);
+    expect(HOME_PLACES).toHaveLength(20);
+    expect(new Set(HOME_PLACES.map((place) => place.id)).size).toBe(20);
+    expect(new Set(HOME_PLACES.map((place) => place.country)).size).toBe(20);
   });
 
   it('gives each a three-digit country code, words, a position and a photo', () => {
-    for (const place of HOME_DRAFT_PLACES) {
+    for (const place of HOME_PLACES) {
       expect(place.id).toMatch(/^\d{3}$/);
       expect(place.site.length, place.id).toBeGreaterThan(0);
       expect(place.detail, place.id).toMatch(/\.$/);
@@ -22,10 +22,22 @@ describe('the home page draft’s destinations', () => {
   });
 
   it('has a smaller card photo for the three the page opens with only', () => {
-    const withCards = HOME_DRAFT_PLACES.filter((place) => place.cardImage).map((place) => place.id);
+    const withCards = HOME_PLACES.filter((place) => place.cardImage).map((place) => place.id);
     expect(withCards.sort()).toEqual(['036', '392', '764']);
     for (const id of withCards) {
-      expect(HOME_DRAFT_PLACES.find((place) => place.id === id).cardImage).toMatch(new RegExp(`${id}-card\\.webp`));
+      expect(HOME_PLACES.find((place) => place.id === id).cardImage).toMatch(new RegExp(`${id}-card\\.webp`));
     }
+  });
+
+  // Every photo asks for its author and licence to be shown with it (29 Nov 2026: under the photo
+  // when it's opened on the home page)
+  it('credits each photo with an author, a licence and its page', () => {
+    for (const { id, credit } of HOME_PLACES) {
+      expect(credit.author.length, id).toBeGreaterThan(0);
+      expect(Object.keys(LICENCES), id).toContain(credit.licence);
+      expect(credit.licenceUrl, id).toBe(LICENCES[credit.licence]);
+      expect(credit.source, id).toMatch(/^https:\/\/(commons\.wikimedia|en\.wikipedia)\.org\/wiki\/File:/);
+    }
+    expect(new Set(HOME_PLACES.map((place) => place.credit.source)).size).toBe(HOME_PLACES.length);
   });
 });

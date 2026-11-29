@@ -5,8 +5,8 @@ import { BACKGROUND_KEY, FIRST_BACKGROUND, backgroundChoice, stepBackground } fr
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
 
 /**
- * The background picture the home page draft's hero is trying (dev only, /dev/home; 27 Nov 2026,
- * the user's wish): `[id, choose]`. Kept in localStorage for the next visit (read in an effect, so
+ * The picture the home page's dev copy is trying behind its hero (dev only, /dev/home; 27 Nov
+ * 2026, the user's wish): `[id, choose]`. Kept in localStorage for the next visit (read in an effect, so
  * the first render is the first picture's). The ← and → keys anywhere on the page change it, so it
  * can be flicked through while the hero fills the screen, with no button over it; never while
  * typing, with a modifier held, or while a dialog (a destination's photo) is open.

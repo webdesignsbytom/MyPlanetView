@@ -49,7 +49,7 @@ The look comes from my_planet, the newer version of the old site: a 1950s travel
 | Other panels over the map (settings, stats, trips, sharing) | Paper panel: aged parchment header, cream body, perforated divider, stamp close button. Opens over the dimmed map, as a dialog does (pressing it closes the panel), with the toolbar still bright; a tool from the toolbar closes whatever was open (22 Nov 2026). 28.5rem wide, Settings 37.5rem |
 | Small floating labels (map title, stats, key) | Luggage tags |
 | The hover pop-up | Postcard, with the star badge as its stamp |
-| Map toolbar and zoom buttons | Round rubber stamps, like the home page's "Start your map" |
+| Map toolbar and zoom buttons | Round rubber stamps |
 | Info pages | Postcard and ticket cards inside the red poster frame |
 
 Shared CSS pieces in `client/src/styles/index.css`:
@@ -77,13 +77,7 @@ The red poster frame's corners are brass corner protectors, like an old steamer 
   - Poppins for body text.
 
   The travel font's licence must be checked before launch.
-- **Home page** (my_planet's):
-  - a red frame round the page with gold triangles in the corners;
-  - the fifties adventure artwork behind "PICTURE YOUR TRAVEL";
-  - the welcome strip;
-  - a big round, rustic "Start your map" stamp button.
-
-  On desktop the nav is a parchment column inside the frame; the content sections follow on paper.
+- **Home page** (29 Nov 2026, the user's design, first the draft at `/dev/home`; until then my_planet's poster in its red frame): its own dark bar with the site's links (a Menu below 1200px), then one screen: the user's travel collage behind "PICTURE YOUR TRAVEL", the tagline, a line on what the site is, four features and "Start Your Travel Map" on the left; the Earth turning on the right with three destination cards whose lines run to their places, each opening its photo (credited under it). Its own colours and Georgia (`styles/home.css`), not the poster look; phones and upright tablets stack the globe under the introduction.
 - **Navigation:** parchment with a brown edge, the camera logo, and red poster buttons in the travel face, with the current page inverted. A bar on every page; on the home page a column from `lg` up. "Countries" (the guides) follows Home once a guide is published, as in the footer (16 Nov 2026). On short windows (a laptop's browser page is often 600 to 700 px tall) the column's logo, spacing and buttons shrink in two steps (below 860 and 680 px tall) so every link fits; below about 520 px it stops sticking and scrolls with the page. The Admin menu opens beside the column and upward, as its button sits near the foot.
 - **Footer:** the same parchment, brown edge and travel-face headings.
 - **Components:** every piece is its own component, one per file. Pages follow the template's `PageHeader` + `MainContainer` pattern.
@@ -274,7 +268,7 @@ From the business review's ideas for being seen (21 Nov 2026, the user's wish): 
 ## How far you've gone, families and friends (21 Nov 2026)
 
 The user's wishes, from "what else can we do to compete":
-- **The pitch** on About, the FAQ and Pricing: no followers, no public profiles, no feed; the map is the album; Polarsteps records a trip, this is the map of a whole life (named only in the FAQ and the Pricing page's import line; the home page stays the poster alone).
+- **The pitch** on About, the FAQ and Pricing: no followers, no public profiles, no feed; the map is the album; Polarsteps records a trip, this is the map of a whole life (named only in the FAQ and the Pricing page's import line; the home page names no other app).
 - **The statistics** add how much of the world (the share of its countries), the days away and the distance on completed trips (home, the stops, home again), and the place furthest from home. Distances are "about": places are where their pins are, so km and miles are rounded. They're written in kilometres with miles beside them, or in miles with kilometres beside them for a map whose home is in the United States, unless the viewer chose one in Settings ("Distances"; 24 Nov 2026, the user's wish: "Americans in miles always"); and a line says what the distance is like, from the edge of space to the Moon and back ("nearly once round the world", "about as far as the Moon"). Home is each map's own setting (Settings, "This map"), else a traveller's birth country.
 - **Each traveller's own passport** on a family's map ("Whose passport" above the book), with only their places and stamps and their name on the cover: a child's passport grows up with the family map. A couple's map has one, as its badges do.
 - **Anniversaries:** "First trip" and "Anniversary" moments, and a moment dated to the day comes round as a luggage tag on the map that day ("7 years ago today: …") and in the "On this day" email before any photo.

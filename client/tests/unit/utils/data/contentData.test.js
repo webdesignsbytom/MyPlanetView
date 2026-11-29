@@ -4,7 +4,7 @@ import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
 import { LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
 import { faqSchemaItems, faqsArray } from '@/utils/data/faqData';
-import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homeHero, homePrivacy } from '@/utils/data/homeData';
+import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
 import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
 import { FooterLinkGroups } from '@/utils/data/footerData';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
@@ -242,7 +242,6 @@ describe('the page copy', () => {
   });
 
   it('gives the home and about sections their ids and words', () => {
-    expect(homeHero.title).toBeTruthy();
     expect(homeFeaturesIntro).toBeTruthy();
     for (const list of [homeFeatures, homeGroups, aboutSections]) {
       const ids = list.map((item) => item.id);

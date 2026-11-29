@@ -2,7 +2,7 @@
 // The home page draft's background pictures to try (utils/homeDraft/backgroundChoices.js; 27 Nov
 // 2026, the user's wish), and the tool that makes them (images/src/tools/home-backgrounds.mjs)
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BACKGROUND_CHOICES, FIRST_BACKGROUND, backgroundChoice, stepBackground } from '@/utils/homeDraft/backgroundChoices';
 import { HERO_BACKGROUNDS } from '@/utils/homeDraft/heroBackgrounds';
@@ -46,10 +46,9 @@ describe('the background choices', () => {
   });
 
   // 27 Nov 2026, the user's wish: "remove 1 but dont delete the image"
-  it('leave out the design’s own explorer’s desk, whose picture stays under the hero', () => {
+  it('leave out the design’s own explorer’s desk, whose picture is kept', () => {
     expect(BACKGROUND_CHOICES.some((choice) => choice.id === 'original' || /explorer/.test(choice.thumb))).toBe(false);
-    expect(existsSync(`${SRC}assets/homeDraft/explorer.webp`)).toBe(true);
-    expect(readFileSync(`${SRC}styles/homeDraft.css`, 'utf8')).toContain("url('../assets/homeDraft/explorer.webp')");
+    expect(existsSync(`${SRC}assets/home/explorer.webp`)).toBe(true);
   });
 });
 

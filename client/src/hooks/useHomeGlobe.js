@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
-import { HOME_DRAFT_PLACES } from '@/utils/homeDraft/destinations';
-import { CARD_COUNT, CARD_SECONDS, chooseNextCard, INITIAL_CARDS, makePlanet, START_LONGITUDE, TURN_SPEED } from '@/utils/homeDraft/planet';
-import earthTexture from '@/assets/homeDraft/earth.jpg';
+import { HOME_PLACES } from '@/utils/home/destinations';
+import { CARD_COUNT, CARD_SECONDS, chooseNextCard, INITIAL_CARDS, START_LONGITUDE, TURN_SPEED } from '@/utils/home/globeCards';
+import earthTexture from '@/assets/home/earth.jpg';
+
+// The globe's drawing, d3-geo and the world's outlines: fetched once the page has drawn, never in
+// the code every page loads (the home page is eager)
+const loadPlanet = () => import('@/utils/home/planet');
 
 // Where each card's line starts: its right-hand edge, a little below half way down
 function measureAnchors(stage, slots) {
@@ -14,14 +18,26 @@ function measureAnchors(stage, slots) {
   });
 }
 
+// The texture, once it has loaded
+function loadTexture(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
 /**
- * The home page draft's turning globe (dev only, /dev/home): the canvas, the three cards and
- * which place each shows, one card crossfading every few seconds to a place in view. It stands
- * still for a viewer who asked for less motion (the device's setting; there's no pause button,
- * the user's decision), while `dialogRef`'s dialog is open and while the tab is hidden. The
- * motion lives in a ref, drawn straight onto the canvas each frame; only a card change re-renders.
+ * The home page's turning globe: the canvas, the three cards and which place each shows, one card
+ * crossfading every few seconds to a place in view. It stands still for a viewer who asked for
+ * less motion (the device's setting; there's no pause button, the user's decision), while
+ * `dialogRef`'s dialog is open and while the tab is hidden. The motion lives in a ref, drawn
+ * straight onto the canvas each frame; only a card change re-renders. The globe is drawn once its
+ * texture and its drawing code have both arrived; if either can't (offline), the cards stay as
+ * they are over an empty canvas.
  */
-export default function useHomeDraftGlobe({ dialogRef }) {
+export default function useHomeGlobe({ dialogRef }) {
   const canvasRef = useRef(null);
   const stageRef = useRef(null);
   const slotRefs = useRef([]);
@@ -59,7 +75,7 @@ export default function useHomeDraftGlobe({ dialogRef }) {
     const recent = new Map(INITIAL_CARDS.map((place) => [place.id, 0]));
     // A place goes on a card only once its photo is ready, so it never fades in empty
     const ready = new Set();
-    const photos = HOME_DRAFT_PLACES.map((place) => {
+    const photos = HOME_PLACES.map((place) => {
       const photo = new Image();
       photo.src = place.cardImage || place.image;
       photo
@@ -83,7 +99,7 @@ export default function useHomeDraftGlobe({ dialogRef }) {
           if (s.timer >= CARD_SECONDS) {
             s.timer = 0;
             const { slot, place } = chooseNextCard({
-              places: HOME_DRAFT_PLACES,
+              places: HOME_PLACES,
               cards: s.cards,
               ready,
               recent,
@@ -117,20 +133,21 @@ export default function useHomeDraftGlobe({ dialogRef }) {
             redraw();
           });
     resize?.observe(stageRef.current);
-    const earth = new Image();
-    earth.onload = () => {
-      if (dead || !canvasRef.current) return;
-      s.engine = makePlanet(canvasRef.current, earth);
-      setDrawn(true);
-      measure();
-      redraw();
-      raf = requestAnimationFrame(step);
-    };
-    earth.src = earthTexture;
+    Promise.all([loadPlanet(), loadTexture(earthTexture)])
+      .then(([{ makePlanet }, earth]) => {
+        if (dead || !canvasRef.current) return;
+        s.engine = makePlanet(canvasRef.current, earth);
+        setDrawn(true);
+        measure();
+        redraw();
+        raf = requestAnimationFrame(step);
+      })
+      .catch(() => {
+        // Offline, or the texture didn't load: the cards stay, the globe isn't drawn
+      });
     return () => {
       dead = true;
       photos.length = 0;
-      earth.onload = null;
       resize?.disconnect();
       cancelAnimationFrame(raf);
       s.engine = null;

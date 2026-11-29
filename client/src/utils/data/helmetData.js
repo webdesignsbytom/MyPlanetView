@@ -373,8 +373,8 @@ export const helmetData = {
     desc: 'Trials for fully styled dropdowns (customizable select).',
   },
   [DEV_HOME_DRAFT_PAGE_URL]: {
-    pageName: 'New Home Page (Draft)',
+    pageName: 'Home Page Pictures (Dev)',
     indexing: 'noindex,nofollow',
-    desc: 'A draft of a new home page: a turning globe with destination photos.',
+    desc: 'The home page with other pictures to try behind its hero.',
   },
 };

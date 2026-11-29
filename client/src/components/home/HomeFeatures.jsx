@@ -8,8 +8,8 @@ const FEATURES = [
   ['Take On', 'Challenges', 'M2 24l8-12 4 5 6-11 8 18H2z M20 6V2l6 1-6 2 M8 15l2 2 2-2 M18 10l2 2 2-2'],
 ];
 
-/** The home page draft's strip of features under the title. */
-export default function HomeDraftFeatures() {
+/** The home page's strip of features under the title. */
+export default function HomeFeatures() {
   return (
     <ul className='features' aria-label='Travel map features'>
       {FEATURES.map(([first, second, d]) => (

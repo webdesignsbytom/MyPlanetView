@@ -1,12 +1,12 @@
 import React, { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import HomeDraftGlobe from '@/components/homeDraft/HomeDraftGlobe';
-import { HOME_DRAFT_PLACES } from '@/utils/homeDraft/destinations';
+import HomeGlobe from '@/components/home/HomeGlobe';
+import { HOME_PLACES } from '@/utils/home/destinations';
 
-const byId = (id) => HOME_DRAFT_PLACES.find((place) => place.id === id);
+const byId = (id) => HOME_PLACES.find((place) => place.id === id);
 
-// What useHomeDraftGlobe hands the component
+// What useHomeGlobe hands the component
 const globeWith = (overrides = {}) => ({
   canvasRef: createRef(),
   stageRef: createRef(),
@@ -18,10 +18,10 @@ const globeWith = (overrides = {}) => ({
   ...overrides,
 });
 
-describe('HomeDraftGlobe', () => {
+describe('HomeGlobe', () => {
   it('draws a card per slot, each its photo, country and place', () => {
     const globe = globeWith();
-    render(<HomeDraftGlobe globe={globe} onOpenPlace={vi.fn()} />);
+    render(<HomeGlobe globe={globe} onOpenPlace={vi.fn()} />);
     const cards = document.querySelectorAll('.slot > .card');
     expect(cards).toHaveLength(3);
     expect(cards[0].textContent).toBe('JapanMount Fuji');
@@ -34,7 +34,7 @@ describe('HomeDraftGlobe', () => {
 
   it('opens a card’s place when pressed', () => {
     const onOpenPlace = vi.fn();
-    render(<HomeDraftGlobe globe={globeWith()} onOpenPlace={onOpenPlace} />);
+    render(<HomeGlobe globe={globeWith()} onOpenPlace={onOpenPlace} />);
     fireEvent.click(screen.getByText('Uluru'));
     expect(onOpenPlace).toHaveBeenCalledWith(byId('036'));
   });
@@ -42,7 +42,7 @@ describe('HomeDraftGlobe', () => {
   it('fades a new card in over the one it replaces, which can’t be pressed', () => {
     const outgoing = { slot: 1, place: byId('764') };
     const globe = globeWith({ cards: [byId('392'), byId('360'), byId('036')], outgoing });
-    render(<HomeDraftGlobe globe={globe} onOpenPlace={vi.fn()} />);
+    render(<HomeGlobe globe={globe} onOpenPlace={vi.fn()} />);
     const slot = document.querySelectorAll('.slot')[1];
     const [leaving, arriving] = slot.querySelectorAll('.card');
     expect(leaving.className).toContain('departing');
@@ -59,9 +59,9 @@ describe('HomeDraftGlobe', () => {
   });
 
   it('marks the globe drawn once it is', () => {
-    const { rerender } = render(<HomeDraftGlobe globe={globeWith()} onOpenPlace={vi.fn()} />);
+    const { rerender } = render(<HomeGlobe globe={globeWith()} onOpenPlace={vi.fn()} />);
     expect(document.querySelector('[data-globe-drawn]')).toBeNull();
-    rerender(<HomeDraftGlobe globe={globeWith({ drawn: true })} onOpenPlace={vi.fn()} />);
+    rerender(<HomeGlobe globe={globeWith({ drawn: true })} onOpenPlace={vi.fn()} />);
     expect(document.querySelector('[data-globe-drawn]')).not.toBeNull();
   });
 });

@@ -1,8 +1,9 @@
-// The home page draft's background pictures to try (dev only, /dev/home; 27 Nov 2026, the user's
+// The pictures to try behind the home page's hero (dev only, /dev/home; 27 Nov 2026, the user's
 // wish: "i want to be able to try out all these new background images"): the pictures
-// images/src/tools/home-backgrounds.mjs made. The design's own explorer's desk was taken off the
-// list the same day (the user's wish: "remove 1 but dont delete the image"): its picture stays,
-// assets/homeDraft/explorer.webp, the stylesheet's .hero background, behind every picture.
+// images/src/tools/home-backgrounds.mjs made. The home page itself has picture 19's (29 Nov 2026,
+// the user's choice: HomeHeroPicture). The design's own explorer's desk was taken off the list
+// on 27 Nov (the user's wish: "remove 1 but dont delete the image"): its picture stays, unused,
+// as assets/home/explorer.webp.
 import { HERO_BACKGROUNDS } from './heroBackgrounds';
 
 export const BACKGROUND_CHOICES = HERO_BACKGROUNDS;

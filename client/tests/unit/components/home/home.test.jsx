@@ -1,71 +1,56 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import HomeHeroArtwork from '@/components/home/HomeHeroArtwork';
-import HomePageHeader from '@/components/home/HomePageHeader';
-import HomePageMainContainer from '@/components/home/HomePageMainContainer';
-import HomeStartButton from '@/components/home/HomeStartButton';
-import { homeHero } from '@/utils/data/homeData';
-import { onlyMain, renderPage, signedIn } from '../../pages/renderPage';
+import HomeCreditLinks from '@/components/home/HomeCreditLinks';
+import HomeHeroPicture from '@/components/home/HomeHeroPicture';
+import HomeView from '@/components/home/HomeView';
+import { onlyMain, renderPage } from '../../pages/renderPage';
 
-describe('HomeStartButton', () => {
-  it('sends a visitor to sign up', () => {
-    const { container } = renderPage(<HomeStartButton />);
-    const link = container.querySelector('a');
-    expect(link.textContent).toBe('Start your map');
-    expect(link.getAttribute('href')).toBe('/sign-up');
-  });
-
-  it('opens the map for someone signed in', () => {
-    const { container } = renderPage(<HomeStartButton />, { auth: signedIn() });
-    const link = container.querySelector('a');
-    expect(link.textContent).toBe('Open your map');
-    expect(link.getAttribute('href')).toBe('/map');
-  });
-});
-
-describe('HomeHeroArtwork', () => {
-  it('serves the phone, tablet and desktop artwork, decorative, the desktop one as the fallback', () => {
-    const { container } = renderPage(<HomeHeroArtwork />);
-    const sources = [...container.querySelectorAll('picture source')];
-    expect(sources.map((source) => source.getAttribute('type'))).toEqual(['image/avif', 'image/webp', 'image/avif', 'image/webp', 'image/avif']);
-    expect(sources[0].getAttribute('media')).toBe('(max-width: 767px) and (orientation: portrait)');
-    expect(sources[2].getAttribute('media')).toBe('(max-width: 1279px) and (orientation: portrait)');
-    // The last source has no media: it's the desktop's
-    expect(sources[4].getAttribute('media')).toBeNull();
+describe('HomeHeroPicture', () => {
+  it('draws the home page’s picture, AVIF first, and preloads it', () => {
+    const { container } = renderPage(<HomeHeroPicture />);
     const img = container.querySelector('img');
-    expect(img.getAttribute('alt')).toBe('');
-    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(img.getAttribute('data-hero-picture')).toBe('home');
+    expect(img.getAttribute('width')).toBe('1683');
+    expect(img.getAttribute('height')).toBe('935');
+    expect(container.querySelector('source').getAttribute('type')).toBe('image/avif');
+    expect(document.head.querySelectorAll('link[rel="preload"][as="image"]')).toHaveLength(1);
   });
 
-  it('preloads each shape’s artwork for its own screens only', () => {
-    renderPage(<HomeHeroArtwork />);
-    const preloads = [...document.head.querySelectorAll('link[rel="preload"][as="image"]')];
-    expect(preloads.length).toBe(3);
-    expect(preloads.map((link) => link.getAttribute('media'))).toEqual([
-      '(max-width: 767px) and (orientation: portrait)',
-      '(min-width: 768px) and (max-width: 1279px) and (orientation: portrait)',
-      '(orientation: landscape), (min-width: 1280px)',
-    ]);
+  it('shows another picture instead when given one, not preloaded (the dev page’s)', () => {
+    const { container } = renderPage(<HomeHeroPicture picture={{ id: 'picture-03', src: '/picture-03.webp' }} />);
+    const img = container.querySelector('img');
+    expect(img.getAttribute('data-hero-picture')).toBe('picture-03');
+    expect(img.getAttribute('src')).toBe('/picture-03.webp');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(container.querySelector('picture')).toBeNull();
+    expect(document.head.querySelector('link[rel="preload"][as="image"]')).toBeNull();
   });
 });
 
-describe('HomePageHeader and HomePageMainContainer', () => {
-  it('gives the page one main, named by the hidden h1, with the start button', () => {
-    const { container } = renderPage(<HomePageMainContainer />);
-    const { count, main, id } = onlyMain(container);
-    expect(count).toBe(1);
-    expect(id).toBe('main-content');
-    expect(main.getAttribute('tabindex')).toBe('-1');
-    expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
-    const h1 = container.querySelector('h1#home-heading');
-    expect(h1.textContent).toBe(homeHero.title);
-    expect(h1.className).toContain('sr-only');
-    expect(container.textContent).toContain(homeHero.tagline);
-    expect(container.querySelector('a').getAttribute('href')).toBe('/sign-up');
+describe('HomeView', () => {
+  it('puts what it is given under the hero', () => {
+    const { container } = renderPage(
+      <HomeView picture={{ id: 'picture-03', src: '/picture-03.webp' }}>
+        <section data-under-hero=''>Pictures to try</section>
+      </HomeView>,
+    );
+    const { main } = onlyMain(container);
+    const under = container.querySelector('[data-under-hero]');
+    expect(main.contains(under)).toBe(false);
+    expect(main.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(main.querySelector('[data-hero-picture]').getAttribute('data-hero-picture')).toBe('picture-03');
+    expect(container.querySelector('[data-home-page]')).toBeTruthy();
   });
+});
 
-  it('the header is a section named by the h1', () => {
-    const { container } = renderPage(<HomePageHeader />);
-    expect(container.querySelector('section').getAttribute('aria-labelledby')).toBe('home-heading');
+describe('HomeCreditLinks', () => {
+  it('links the author to the picture’s page and the licence to its text', () => {
+    const credit = { author: 'Ann', licence: 'CC BY 2.0', licenceUrl: 'https://creativecommons.org/licenses/by/2.0/', source: 'https://example.com/file' };
+    const { container } = renderPage(<HomeCreditLinks credit={credit} />);
+    expect(container.textContent).toBe('Ann, CC BY 2.0');
+    expect([...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Ann', 'https://example.com/file'],
+      ['CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
+    ]);
   });
 });

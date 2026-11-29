@@ -10,10 +10,11 @@ import {
 } from '@/utils/data/metaData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
-import Navbar from '@/components/nav/Navbar';
-import PosterFrame from '@/components/common/PosterFrame';
-import HomePageMainContainer from '@/components/home/HomePageMainContainer';
+import HomeView from '@/components/home/HomeView';
 
+// The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made
+// the real one): its own bar, the travel collage behind the title, and the turning globe
+// (HomeView). How it works, who it's for and the privacy promise are on the About page.
 const HomePage = React.memo(() => {
   const pageHelmet = helmetData[HOME_PAGE_URL];
 
@@ -29,12 +30,7 @@ const HomePage = React.memo(() => {
         structuredData={[homePageStructuredData, websiteStructuredData]}
         canonicalPath={HOME_PAGE_URL}
       />
-
-      {/* Page: my_planet's poster frame, with the nav as a column from lg up, and the
-          poster hero alone (everything else is on the About page) */}
-      <PosterFrame nav={<Navbar variant='column' />}>
-        <HomePageMainContainer />
-      </PosterFrame>
+      <HomeView />
     </>
   );
 });

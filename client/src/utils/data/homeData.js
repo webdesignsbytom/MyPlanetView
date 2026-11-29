@@ -1,10 +1,5 @@
-// Home page copy. Each section component reads its part from here.
-
-// The poster hero, from my_planet's home page: the two lines written on the artwork
-export const homeHero = {
-  title: 'Picture your travel',
-  tagline: 'Your private travel photo album',
-};
+// How it works, on the About page (it was the home page's, which has its own words in
+// components/home/ since 29 Nov 2026). Each section component reads its part from here.
 
 // "How it works": the line under its heading (the business review's selling point: trip apps
 // record a journey; this is the whole life's map), then one card per idea, in the order people

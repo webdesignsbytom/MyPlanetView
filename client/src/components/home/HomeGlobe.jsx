@@ -1,10 +1,10 @@
 import React from 'react';
 
 /**
- * The draft's right-hand side: the turning globe (a canvas, drawn by useHomeDraftGlobe) and its
+ * The home page's right-hand side: the turning globe (a canvas, drawn by useHomeGlobe) and its
  * three destination cards. A card being replaced stays, inert, while the new one fades in over it.
  */
-export default function HomeDraftGlobe({ globe, onOpenPlace }) {
+export default function HomeGlobe({ globe, onOpenPlace }) {
   const { stageRef, canvasRef, slotRefs, cards, outgoing, drawn, settle } = globe;
 
   return (

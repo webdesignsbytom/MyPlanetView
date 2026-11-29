@@ -5,13 +5,13 @@ import { HOME_PAGE_URL } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
-import compass from '@/assets/homeDraft/compass.webp';
+import compass from '@/assets/home/compass.webp';
 
-// The draft stands in for the home page, so Home is drawn as the page you're on (its gold
-// underline), though it links to the real one
+// This bar is only ever on the home page (and the dev page's copy of it, /dev/home), so Home is
+// always drawn as the page you're on (its gold underline)
 const linkClass = (path) => ({ isActive }) => (isActive || path === HOME_PAGE_URL ? 'current' : undefined);
 
-function DraftNavLink({ path, label, onChoose }) {
+function HomeNavLink({ path, label, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (
     <NavLink to={path} className={linkClass(path)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
@@ -21,11 +21,11 @@ function DraftNavLink({ path, label, onChoose }) {
 }
 
 /**
- * The draft's own bar with the site's real links (navData's, as the main nav has them: the
+ * The home page's own bar with the site's real links (navData's, as the main nav has them: the
  * account's links signed in, Login and Sign Up signed out, Admin's pages for admins), in a
  * row on wide screens and behind a Menu button below 1200px.
  */
-export default function HomeDraftHeader() {
+export default function HomeHeader() {
   const { user, logout } = useAuth();
   const items = getNavLinkItemsArray(user);
   const [open, setOpen] = useState(false);
@@ -58,10 +58,10 @@ export default function HomeDraftHeader() {
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
         <img src={compass} alt='' /> My Planet View
       </Link>
-      <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='home-draft-nav' onClick={() => setOpen((was) => !was)}>
+      <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='home-nav' onClick={() => setOpen((was) => !was)}>
         {open ? 'Close' : 'Menu'}
       </button>
-      <nav id='home-draft-nav' aria-label='Main' data-open={open || undefined}>
+      <nav id='home-nav' aria-label='Main' data-open={open || undefined}>
         <ul>
           {items.map(({ path, label, subpages }) =>
             subpages ? (
@@ -71,7 +71,7 @@ export default function HomeDraftHeader() {
                   <ul>
                     {subpages.map((page) => (
                       <li key={page.path}>
-                        <DraftNavLink path={page.path} label={page.label} onChoose={close} />
+                        <HomeNavLink path={page.path} label={page.label} onChoose={close} />
                       </li>
                     ))}
                   </ul>
@@ -79,7 +79,7 @@ export default function HomeDraftHeader() {
               </li>
             ) : (
               <li key={path}>
-                <DraftNavLink path={path} label={label} onChoose={close} />
+                <HomeNavLink path={path} label={label} onChoose={close} />
               </li>
             ),
           )}

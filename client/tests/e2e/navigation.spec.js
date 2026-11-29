@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+// The site's nav, on a page that has it: the home page has its own bar (29 Nov 2026; tested in
+// tests/e2e-app/home.spec.js)
+
 test.describe('Navbar', () => {
   test('skip-to-content link is the first focusable element and moves focus to main', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/about');
     // Wait for client render (main may be zero-height)
     await page.locator('#main-content').waitFor({ state: 'attached' });
     await page.keyboard.press('Tab');
@@ -20,7 +23,7 @@ test.describe('Navbar', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/');
+    await page.goto('/about');
 
     const toggle = page.getByRole('button', { name: /toggle navigation menu/i });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -36,7 +39,7 @@ test.describe('Navbar', () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/');
+    await page.goto('/about');
 
     const dropdownTrigger = page.locator('button[aria-haspopup="true"]').first();
     const count = await dropdownTrigger.count();

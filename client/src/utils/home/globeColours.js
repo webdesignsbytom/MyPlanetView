@@ -1,5 +1,5 @@
-// The home page draft's globe colours (dev only, /dev/home). It's drawn on a canvas, which
-// can't read the tokens, so check-house-rules allows this file its literal colours.
+// The home page's globe colours. It's drawn on a canvas, which can't read the tokens, so
+// check-house-rules allows this file its literal colours.
 export const GLOBE_COLOURS = {
   // Light from the top left, night towards the bottom right
   shade: ['#6496c52b', '#00102706', '#020b2680'],

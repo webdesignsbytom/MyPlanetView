@@ -1,8 +1,9 @@
 // Build-time image manifest for `<name>-<width>.<ext>` files
 
 // Vite 7+ deprecation fix: use query/import instead of `as: 'url'`
-// Not the home hero's sets: HomeHeroArtwork imports its own files, and through this glob every
-// older set (v1, v2: 24 files, 4.3 MB) was emitted into dist unused (19 Nov 2026, the audit)
+// Not the old home hero's sets (the artwork the home page had until 29 Nov 2026, kept in
+// pages/home/): through this glob every one (v1 to v3) would be emitted into dist unused (19 Nov
+// 2026, the audit). The home page's picture is in assets/home/, imported by HomeHeroPicture.
 const allImages = import.meta.glob(['/src/assets/images/**/*.{jpg,jpeg,webp,avif}', '!**/home-hero-*'], {
   eager: true,
   query: '?url',
