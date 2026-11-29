@@ -13,7 +13,8 @@
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, extname, join, resolve } from 'node:path';
-import sharp from 'sharp';
+// sharp is loaded in main(), not here: the client's unit tests import LEAVE_OUT and pictureName,
+// and CI installs only the client's packages, not images/'s (29 Nov 2026: CI failed on it)
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const outDir = resolve(root, 'client/src/assets/homeDraft/backgrounds');
@@ -68,6 +69,7 @@ async function main() {
     .sort((a, b) => a.localeCompare(b, 'en'));
   if (!files.length) throw new Error(`No pictures in ${folder}`);
 
+  const { default: sharp } = await import('sharp');
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
   const names = files.map(pictureName);

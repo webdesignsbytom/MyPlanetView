@@ -335,6 +335,11 @@ export async function signOut(page) {
   await page.goto('/account');
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
+  // ...and the home page drawn, not only its address: signed out, the account page's guard
+  // shows the sign-in page first, and the move home comes 300 ms later (useNavigateToPage), in a
+  // transition. A test that went on at the address typed its email into that sign-in form,
+  // which the home page then replaced (29 Nov 2026, a CI run: the email box empty on signing in)
+  await expect(page.getByRole('heading', { level: 1, name: 'Picture Your Travel' })).toBeVisible();
 }
 
 /** Change the address inside the app, as a link would (no page load). */

@@ -1,20 +1,31 @@
 # The tests that must pass before anything merges into master (17 Nov 2026): work happens on
-# dev (or a branch off it), and a pull request into master runs every job; master's branch
-# protection requires the first four (client checks, end-to-end, server unit and
-# integration; the production build is newer). Pushes to dev run them too, so a failure
-# shows early.
+# dev (or a branch off it), and a pull request into master merges it; master's branch
+# protection requires the client checks, the three end-to-end parts and the server tests.
 # CI has no env files: every setting the tests need is a placeholder below, and nothing here
 # touches a real database, bucket, Stream account or email service.
+#
+# Streamlined on 29 Nov 2026 (the user's wish: the same tests for fewer runner minutes):
+# - it runs on pushes to dev only, not again for the pull request into master: the pull
+#   request's head is dev's newest commit, whose checks this run has already made, and branch
+#   protection reads the checks of that commit, whichever event made them (PR #11's merge was
+#   dev's own tree, byte for byte). For a pull request from another branch, start this
+#   workflow on that branch by hand (Actions, CI, "Run workflow");
+# - each job checks out the repo without the 3D models' sources (.blend, .glb, .fbx) and the
+#   toon models' renders, about 1.15 GB of its 1.8 GB that no test reads (the HQ renders stay:
+#   landmarkModels.test.js looks for them); the server job without images/ at all;
+# - the client's checks and its production build are one job: `npm run build` runs the
+#   page-title, house-rule, colour-token and ad-blocker checks itself, so they ran twice;
+# - the server's unit and integration tests are one job, and the end-to-end parts are required
+#   by name, with no job of their own to wait on them.
+# Each job's minutes are rounded up, so fewer, fuller jobs cost less.
 name: CI
 
 on:
-  pull_request:
-    branches: [master]
   push:
     branches: [dev]
   workflow_dispatch:
 
-# A newer push to the same branch or pull request cancels the run still going
+# A newer push to the same branch cancels the run still going
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -23,15 +34,29 @@ permissions:
   contents: read
 
 jobs:
+  # The client's checks, unit tests and its production build as `npm run build` makes it: the
+  # pre-build checks (page titles and descriptions, house rules, the colour tokens, the ad
+  # blockers' lists against the site's addresses), Vite, then the pre-render (headless
+  # Chromium), the critical CSS, sitemap, robots.txt, the SEO checks and the ad blockers'
+  # lists against the build's files. CI has no env file, so VITE_API_URL is unset and the
+  # pre-render talks to no API (none of the public pages needs one).
   client-checks:
     name: Client checks and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: client
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.blend
+            !*.glb
+            !*.fbx
+            !/images/src/models/*/*.png
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -40,54 +65,23 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npx eslint .
-      - name: Page titles and descriptions
-        run: node scripts/check-meta.mjs
-      - name: House rules (no literal colours)
-        run: node scripts/check-house-rules.mjs
+      # (generate-mono-tokens.mjs --check is in `npm run build`'s pre-build checks)
       - name: Generated files are up to date
         run: |
-          node scripts/generate-mono-tokens.mjs --check
           node scripts/generate-mock-landmarks.mjs --check
           node scripts/generate-mock-offers.mjs --check
           node scripts/generate-mock-travels.mjs --check
           node scripts/generate-country-landmarks.mjs --check
       # No file, folder, page or API route of the site's is one an ad or tracker blocker blocks,
       # by the lists the blockers use, fetched fresh (27 Nov 2026: a blocked file left the dev
-      # site blank). The build's own files are checked after the build below.
+      # site blank). The build's checks below use the lists this step fetched.
       - name: Ad blockers block none of the site's addresses
         run: node scripts/check-blocker-names.mjs --refresh --require-lists
       # The client's unit tests (tests/unit: utils, hooks, the API layer, the mock, components)
       - name: Unit tests
         run: npm run test:unit
-      # The site compiles (a plain Vite build, quick; the whole production build, with the
-      # pre-render and the SEO checks, is the client-build job below)
-      - name: Build
-        run: npx vite build --mode verify --outDir ../ci-dist --emptyOutDir
-      - name: Ad blockers block none of the build's files
-        run: node scripts/check-blocker-names.mjs --dist ../ci-dist --require-lists
-
-  # The production build as `npm run build` makes it: the pre-build checks, Vite, then the
-  # pre-render (headless Chromium), the critical CSS, sitemap, robots.txt and the SEO checks.
-  # CI has no env file, so VITE_API_URL is unset and the pre-render talks to no API (none of
-  # the public pages needs one). Added 17 Nov 2026; not yet among the checks master's branch
-  # protection requires, until it has passed a few runs.
-  client-build:
-    name: Client production build
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: client
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: client/package-lock.json
-      - run: npm ci
       - name: Install Chromium (for the pre-render)
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Build, pre-render and check (npm run build)
         run: npm run build
       # Mock mode is development only: none of it may ship
@@ -102,7 +96,8 @@ jobs:
   # parts side by side (26 Nov 2026, the audit: one job took 28.5 of its 30 minutes): the
   # desktop and phone tests in two halves, and the landmark model sweeps (`models`, a third of
   # the time on their own) as the third. Playwright's shards split by count, which put every
-  # model sweep in the last part.
+  # model sweep in the last part. Branch protection requires each part by its name: renaming
+  # one, or changing their number, means changing master's required checks too.
   client-e2e-part:
     name: Client end-to-end tests (part ${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
@@ -122,6 +117,14 @@ jobs:
         working-directory: client
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.blend
+            !*.glb
+            !*.fbx
+            !/images/src/models/*/*.png
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -129,7 +132,7 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Playwright
         run: npx playwright test --config playwright.app.config.js ${{ matrix.tests }}
       - name: Keep the traces of failed tests
@@ -140,58 +143,15 @@ jobs:
           path: client/test-results/
           retention-days: 7
 
-  # The check master's branch protection requires, under its old name: it passes only when
-  # every part has
-  client-e2e:
-    name: Client end-to-end tests
+  # The server's lint and unit tests, then its integration tests against a throwaway Postgres
+  # for this run only (the tests refuse any database whose name doesn't end in _test)
+  server:
+    name: Server tests
     runs-on: ubuntu-latest
-    needs: client-e2e-part
-    if: always()
-    timeout-minutes: 5
-    steps:
-      - name: Every part passed
-        run: |
-          if [ "${{ needs.client-e2e-part.result }}" != "success" ]; then
-            echo "The end-to-end parts ended: ${{ needs.client-e2e-part.result }}"
-            exit 1
-          fi
-
-  server-unit:
-    name: Server unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: server
-    # Placeholders: some tests import the app, which reads these at start-up
-    env:
-      NODE_ENV: test
-      DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder_test
-      BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-characters-long
-      BETTER_AUTH_URL: http://localhost:4000
-      FRONTEND_ORIGIN: http://localhost:5173
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: server/package-lock.json
-      - run: npm ci
-      - name: Lint
-        run: npm run lint
-      - name: Vitest
-        run: npm test
-
-  server-integration:
-    name: Server integration tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: server
-    # A throwaway Postgres for this run only; the tests refuse any database whose name
-    # doesn't end in _test
     services:
       postgres:
         image: postgres:17
@@ -206,6 +166,7 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+    # The integration tests' settings
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/myplanetview_test?sslmode=disable
       DIRECT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/myplanetview_test?sslmode=disable
@@ -221,12 +182,29 @@ jobs:
       STORAGE_PRIVATE_BUCKET: ci-private
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/images/
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
+      - name: Lint
+        run: npm run lint
+      # The unit tests with the settings they always had (a placeholder database, NODE_ENV test,
+      # no buckets): the integration tests' storage and direct-database settings taken away
+      - name: Vitest (unit)
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder_test
+        run: >-
+          env -u DIRECT_DATABASE_URL -u STORAGE_ENDPOINT -u STORAGE_REGION -u STORAGE_BUCKET
+          -u STORAGE_ACCESS_KEY -u STORAGE_SECRET_KEY -u STORAGE_PRIVATE_BUCKET
+          npm test
       - name: Migrate the test database
         run: npx prisma migrate deploy
       # The migrations make exactly the schema: a change to schema.prisma with no migration

@@ -28,7 +28,15 @@ jobs:
       run:
         working-directory: client
     steps:
+      # The client's code only: not images/, media/ or the seed's photos (1.7 GB it never reads)
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/images/
+            !/media/
+            !/seed-photos/
       - uses: actions/setup-node@v4
         with:
           node-version: 24
