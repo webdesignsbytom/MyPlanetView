@@ -121,10 +121,18 @@ describe('pricingData', () => {
     expect(pricing.planTickets.map((ticket) => ticket.id)).toEqual([...PLAN_IDS]);
     for (const ticket of pricing.planTickets) {
       expect(ticket.features.map((f) => f.text)).toContain(`${count(PLANS[ticket.id].limits.photosPerCountry)} photos of each country, on each map`);
-      // Saved slideshows: 2, 10 and 25 a map (27 Nov 2026)
+      // Saved slideshows: 2, 25 and 100 a map (27 Nov 2026; 29 Nov 2026)
       expect(ticket.features.map((f) => f.text)).toContain(`${count(PLANS[ticket.id].limits.photoShows)} saved slideshows of your photos on each map, each with a link to share`);
       expect(ticket.features.some((f) => f.soon)).toBe(false);
     }
+  });
+
+  // 29 Nov 2026, the user's wish: "Ad free" at the top of each paid plan's list
+  it('opens each paid ticket with “Ad free”, never Economy’s', () => {
+    const texts = (id) => pricing.planTickets.find((ticket) => ticket.id === id).features.map((f) => f.text);
+    expect(texts('REGULAR')[0]).toBe('Ad free');
+    expect(texts('PREMIUM')[0]).toBe('Ad free');
+    expect(texts('FREE')).not.toContain('Ad free');
   });
 
   // Every plan picks its passport's leather (26 Nov 2026): the paid plans sell what stays theirs,
@@ -184,7 +192,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.5.0');
+    expect(LEGAL_VERSION.version).toBe('1.5.1');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -202,7 +210,10 @@ describe('termsData', () => {
     expect(stored).toContain('Postcards you send');
     expect(stored).toContain('a copy someone downloaded stays theirs');
     const others = text('data-sharing');
-    expect(others).toContain('creating an account, marking countries, uploading photos, sharing a map or trip, and starting and completing a payment');
+    // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
+    expect(others).toContain(
+      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment',
+    );
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
   });
 

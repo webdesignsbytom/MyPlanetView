@@ -11,11 +11,15 @@ import { REFUND_DAYS } from '../plans/billing.js';
 
 const count = (n) => n.toLocaleString('en-GB');
 const perCountry = (planId) => `${count(PLANS[planId].limits.photosPerCountry)} photos of each country, on each map`;
-// Saved slideshows (27 Nov 2026, the user's wish: 2, 10 and 25 a map)
+// Saved slideshows (27 Nov 2026, the user's wish: 2, 10 and 25 a map; 29 Nov 2026: 2, 25 and 100)
 const slideshows = (planId) => `${count(PLANS[planId].limits.photoShows)} saved slideshows of your photos on each map, each with a link to share`;
 const GB = 1000 ** 3;
 
 export const pricingIntro = `Every map starts in Economy, free. Business and First Class keep your full-size originals and far more photos of each country. Your private map, its looks and its sharing come with every plan.`;
+
+// Each paid ticket opens with it (29 Nov 2026, the user's wish); the lines further down say
+// who else sees ad cards on the member's maps
+const AD_FREE = { text: 'Ad free' };
 
 // The three tickets, side by side
 export const planTickets = [
@@ -36,6 +40,7 @@ export const planTickets = [
     id: 'REGULAR',
     tagline: 'For the photos you keep',
     features: [
+      AD_FREE,
       { text: 'Everything in Economy' },
       { text: perCountry('REGULAR') },
       { text: slideshows('REGULAR') },
@@ -52,6 +57,7 @@ export const planTickets = [
     id: 'PREMIUM',
     tagline: 'The whole journey',
     features: [
+      AD_FREE,
       { text: 'Everything in Business' },
       { text: perCountry('PREMIUM') },
       { text: slideshows('PREMIUM') },

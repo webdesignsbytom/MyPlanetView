@@ -15,9 +15,10 @@ import TextAreaInput from '@/components/ui/TextAreaInput';
 import PostcardPictureFields from './PostcardPictureFields';
 import PostcardStylePicker from './PostcardStylePicker';
 import PostcardView from './PostcardView';
-import PostcardLinkBox from './PostcardLinkBox';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
-import { POSTCARD_DEFAULT_STYLE, POSTCARD_LIMITS } from '@/utils/postcards/postcardRules';
+import { POSTCARD_DEFAULT_STYLE, POSTCARD_LIMITS, postcardLink } from '@/utils/postcards/postcardRules';
+import { postcardShare } from '@/utils/sharing/shareLinks';
 import { photoItems } from '@/utils/postcards/postcardPhotoItems';
 
 // The preview waits this long after the last key before it's drawn again
@@ -43,7 +44,7 @@ function useSettled(value, ms) {
  * the front (PostcardPictureFields: a city's or the wilderness's on every plan, a landmark's or
  * your own on a paid one, `paidCards` from the server; the first city photo, else wilderness, to
  * start with), the style, the message, who it's to and from, and the card itself as it will
- * look, turned over to see the back. Sending makes its link (PostcardLinkBox). Nothing of it goes
+ * look, turned over to see the back. Sending makes its link (ShareLinkBox). Nothing of it goes
  * on the map. Portalled, so it sits over the whole page.
  */
 function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onClose }) {
@@ -155,7 +156,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
             Your postcard is ready. Send its link to {made.toName || 'whoever it’s for'}: they’ll see the card, turn it over and can keep it forever.
           </p>
           <PostcardView card={made} />
-          <PostcardLinkBox postcard={made} name={cardName} />
+          <ShareLinkBox {...postcardShare({ link: postcardLink(window.location.origin, made.code), name: cardName, place: placeName })} />
           <p className='text-sm'>It isn’t part of your map. Your postcards are listed on your account page, where you can give one a new link or delete it.</p>
           <div className='grid gap-2 sm:grid-cols-2'>
             <Button quiet onClick={again}>

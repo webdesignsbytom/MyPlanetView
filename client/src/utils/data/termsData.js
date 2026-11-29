@@ -16,8 +16,8 @@ import { PROMO_TRIAL_DAYS } from '../plans/promoCodes.js';
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-11-26',
-  version: '1.5.0',
+  lastUpdated: '2026-11-29',
+  version: '1.5.1',
 };
 
 // Terms of use
@@ -311,7 +311,7 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), our database host and our email provider.',
-      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map or trip, and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
+      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
     ],

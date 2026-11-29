@@ -25,20 +25,20 @@ describe('the server’s rules, copied', () => {
     expect(SHOW_DEFAULT_TITLE).toBe(server.SHOW_DEFAULT_TITLE);
   });
 
-  // 27 Nov 2026, the user's wish: 2, 10 and 25 saved a map
+  // 27 Nov 2026, the user's wish: 2, 10 and 25 saved a map; 29 Nov 2026: 2, 25 and 100
   it('keeps as many saved on each plan, and says so in the same words', () => {
     for (const planId of ['FREE', 'REGULAR', 'PREMIUM']) {
       expect(showsAllowed(planId)).toBe(server.showsAllowed(planId));
       const cap = showsAllowed(planId);
       for (const count of [cap, cap + 3]) expect(showsFullMessage({ count, cap, planId })).toBe(server.showsFullMessage({ count, cap, planId }));
     }
-    expect([showsAllowed('FREE'), showsAllowed('REGULAR'), showsAllowed('PREMIUM')]).toEqual([2, 10, 25]);
+    expect([showsAllowed('FREE'), showsAllowed('REGULAR'), showsAllowed('PREMIUM')]).toEqual([2, 25, 100]);
   });
 });
 
 describe('showsSavedWords', () => {
   it('counts what the map has saved against what it keeps', () => {
-    expect(showsSavedWords(1, 10)).toBe('1 of 10 saved on this map');
+    expect(showsSavedWords(1, 25)).toBe('1 of 25 saved on this map');
     expect(showsSavedWords(2, 2)).toBe('2 of 2 saved on this map');
     expect(showsSavedWords(3, 2)).toBe('3 saved on this map, more than the 2 it keeps now');
   });

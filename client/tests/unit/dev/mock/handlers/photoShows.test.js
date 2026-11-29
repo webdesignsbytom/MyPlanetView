@@ -15,7 +15,7 @@ const curly = (text) => text.replace(/'/g, '’');
 describe('a map’s shows', () => {
   it('lists the seeded one for its editors, with what the map keeps on its plan (Business)', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}/photo-shows`);
-    expect(data).toMatchObject({ limit: 10, plan: 'REGULAR' });
+    expect(data).toMatchObject({ limit: 25, plan: 'REGULAR' });
     expect(data.shows).toEqual([
       expect.objectContaining({ code: CODE, title: 'Our favourite photos', seconds: 5, photoCount: 3, photoIds: ['photo-colosseum', 'photo-eiffel', 'photo-dam'] }),
     ]);
@@ -38,7 +38,7 @@ describe('a map’s shows', () => {
     expect((await make({ photoIds: ['photo-dam'] })).status).toBe(403);
   });
 
-  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan, as the server's
+  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan, as the server's (2, 25 or 100 since 29 Nov 2026)
   it('saves as many as the map’s plan keeps, and says so in the server’s words', async () => {
     const make = () => post(`/api/maps/${HOME_MAP}/photo-shows`, { photoIds: ['photo-dam'] });
     setMockPlan(USER, 'FREE', 0);
@@ -48,7 +48,7 @@ describe('a map’s shows', () => {
     expect(full.status).toBe(409);
     expect(full.body.message).toBe(showsFullMessage({ count: 2, cap: 2, planId: 'FREE' }));
     setMockPlan(USER, 'PREMIUM', 0);
-    expect((await get(`/api/maps/${HOME_MAP}/photo-shows`)).data).toMatchObject({ limit: 25, plan: 'PREMIUM' });
+    expect((await get(`/api/maps/${HOME_MAP}/photo-shows`)).data).toMatchObject({ limit: 100, plan: 'PREMIUM' });
     expect((await make()).status).toBe(201);
   });
 

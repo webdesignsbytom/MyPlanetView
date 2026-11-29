@@ -7,28 +7,20 @@ import { getPhotoPage } from '@/api/travelApi';
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { GUESS_DEFAULT_TITLE, GUESS_ROUNDS_MAX, GUESS_ROUNDS_MIN, GUESS_TITLE_MAX } from '@/utils/guess/guessScoring';
 import { guessLink, playablePhotos, points, suggestGamePhotos } from '@/utils/guess/guessGame';
+import { guessShare } from '@/utils/sharing/shareLinks';
 
 const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
-// One game's line: its link to copy or share, how it's going, and Delete
+// One game's line: its link to copy or send (the share dialog), how it's going, and Delete
 function GameRow({ game, onDelete }) {
-  const [copied, setCopied] = useState(false);
   const link = guessLink(window.location.origin, game.code);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      setCopied(false);
-    }
-  };
   return (
     <li className='grid gap-2 border-b border-dashed border-poster-brown/40 pb-3' data-guess-game={game.code}>
       <p className='grid'>
@@ -38,23 +30,13 @@ function GameRow({ game, onDelete }) {
           {game.best ? ` · best: ${game.best.name}, ${points(game.best.score)}` : ''}
         </span>
       </p>
-      <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]'>
-        <input
-          readOnly
-          value={link}
-          aria-label={`Link to ${game.title}`}
-          onFocus={(e) => e.target.select()}
-          className='w-full truncate border border-field-edge bg-field px-2 py-2 text-sm'
-        />
-        <Button quiet onClick={copy}>
-          {copied ? 'Copied' : 'Copy link'}
-        </Button>
+      <ShareLinkBox {...guessShare({ link, title: game.title })}>
         {onDelete ? (
           <Button quiet danger onClick={() => onDelete(game)}>
             Delete
           </Button>
         ) : null}
-      </div>
+      </ShareLinkBox>
     </li>
   );
 }

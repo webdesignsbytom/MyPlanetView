@@ -52,6 +52,11 @@ test.describe('Plans', () => {
     await expect(business).toContainText('or £49 a year: two months free');
     await expect(business).toContainText('200 photos of each country, on each map');
     await expect(page.getByRole('article', { name: 'First Class' })).toContainText('£9.99');
+    // Each paid plan's list starts with "Ad free" (29 Nov 2026, the user's wish)
+    for (const name of ['Business', 'First Class']) {
+      await expect(page.getByRole('article', { name }).getByRole('listitem').first()).toHaveText('Ad free');
+    }
+    await expect(page.getByRole('article', { name: 'Economy' }).getByText('Ad free', { exact: true })).toHaveCount(0);
     // Signed in, the account's own plan says so (the test user pays for Business)
     await expect(business.getByRole('link', { name: 'Your plan' })).toBeVisible();
     await expect(page.getByRole('article', { name: 'Economy' }).getByRole('link', { name: 'Move to Economy' })).toBeVisible();

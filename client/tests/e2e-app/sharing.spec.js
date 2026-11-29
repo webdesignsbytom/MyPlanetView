@@ -206,7 +206,7 @@ test.describe('Co-owners', () => {
     await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Co-owner');
     await expect(dialog.getByText(/every traveller here has one/)).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('riley@example.test');
-    await expect(dialog.getByRole('button', { name: 'Share' })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Share', exact: true })).toBeDisabled();
   });
 
   test('invites a traveller as a co-owner, who signs up from the link with the address kept', async ({ page }) => {
@@ -229,7 +229,7 @@ test.describe('Co-owners', () => {
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('riley@example.test');
     await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Co-owner');
     await expect(dialog.getByRole('combobox', { name: 'Which traveller is this?' })).toHaveValue('trav-riley');
-    await dialog.getByRole('button', { name: 'Share' }).click();
+    await dialog.getByRole('button', { name: 'Share', exact: true }).click();
     await expect(people(dialog).last()).toHaveText(/riley@example\.test\s*Invited as co-owner \(Riley\)/);
 
     const token = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).invites.find((i) => i.email === 'riley@example.test').token, MOCK_STORE_KEY);

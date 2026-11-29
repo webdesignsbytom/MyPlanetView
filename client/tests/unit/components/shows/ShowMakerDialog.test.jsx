@@ -23,7 +23,7 @@ const SHOW = { id: 's1', code: 'SPN2-SHW8-TRP5', title: 'Portugal', seconds: 8, 
 
 const tile = (id) => document.querySelector(`[data-show-photo="${id}"]`);
 const makeButton = () => screen.getByText('Save the slideshow').closest('button');
-const saved = (n, limit = 10, plan = 'REGULAR') => ({ shows: Array.from({ length: n }, (_, i) => ({ id: `s${i}` })), limit, plan });
+const saved = (n, limit = 25, plan = 'REGULAR') => ({ shows: Array.from({ length: n }, (_, i) => ({ id: `s${i}` })), limit, plan });
 
 let more;
 beforeEach(() => {
@@ -109,17 +109,17 @@ describe('ShowMakerDialog', () => {
     expect(screen.getByLabelText('Title')).toBeTruthy();
   });
 
-  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan
+  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan (2, 25 or 100 since 29 Nov 2026)
   it('says how many the map has saved of what its plan keeps', async () => {
     open();
-    expect((await screen.findByText('1 of 10 saved on this map')).hasAttribute('data-shows-saved')).toBe(true);
+    expect((await screen.findByText('1 of 25 saved on this map')).hasAttribute('data-shows-saved')).toBe(true);
     expect(getMapPhotoShows).toHaveBeenCalledWith('map-1');
     // Saving one counts it
     fireEvent.click(tile('p-old'));
     fireEvent.click(makeButton());
     await screen.findByText('Make another');
     fireEvent.click(screen.getByText('Make another'));
-    expect(screen.getByText('2 of 10 saved on this map')).toBeTruthy();
+    expect(screen.getByText('2 of 25 saved on this map')).toBeTruthy();
   });
 
   it('says so before anything is chosen once the map is full, and offers the plans below First Class', async () => {
@@ -141,7 +141,7 @@ describe('ShowMakerDialog', () => {
     expect(makeButton().disabled).toBe(true);
     unmount();
 
-    getMapPhotoShows.mockResolvedValue(saved(25, 25, 'PREMIUM'));
+    getMapPhotoShows.mockResolvedValue(saved(100, 100, 'PREMIUM'));
     open();
     await waitFor(() => expect(document.querySelector('[data-shows-full]')?.textContent).toContain('Delete one to save another.'));
     expect(screen.queryByText('See the plans')).toBeNull();

@@ -40,8 +40,8 @@ describe('plan constants', () => {
     ]);
     expect(PLAN_IDS.map((id) => PLANS[id].limits)).toEqual([
       { photosPerCountry: 30, keepsOriginals: false, videos: false, videosPerCountry: 0, storageCapBytes: null, photoShows: 2 },
-      { photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 10 },
-      { photosPerCountry: 1000, keepsOriginals: true, videos: true, videosPerCountry: 20, storageCapBytes: 200 * GB, photoShows: 25 },
+      { photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 25 },
+      { photosPerCountry: 1000, keepsOriginals: true, videos: true, videosPerCountry: 20, storageCapBytes: 200 * GB, photoShows: 100 },
     ]);
   });
 
@@ -75,7 +75,7 @@ describe('plan constants', () => {
       videos: false,
       videosPerCountry: 0,
       storageCapBytes: 50 * GB,
-      photoShows: 10,
+      photoShows: 25,
     });
   });
 

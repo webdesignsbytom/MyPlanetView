@@ -1,12 +1,11 @@
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MakeOwnerDialog from '@/components/sharing/MakeOwnerDialog';
 import RemoveAccessDialog from '@/components/sharing/RemoveAccessDialog';
 import ShareAddPersonForm from '@/components/sharing/ShareAddPersonForm';
 import ShareGeneralAccess from '@/components/sharing/ShareGeneralAccess';
 import ShareInviteRow from '@/components/sharing/ShareInviteRow';
-import ShareLinkBox from '@/components/sharing/ShareLinkBox';
 import ShareMemberRow from '@/components/sharing/ShareMemberRow';
 import { MAP_SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
 
@@ -137,41 +136,6 @@ describe('ShareGeneralAccess', () => {
     rerender(<ShareGeneralAccess value='ANYONE_WITH_LINK' busy onChange={onChange} />);
     expect(screen.getByText('Anyone with the link can view it in their browser: no app or account needed')).toBeTruthy();
     expect(screen.getByLabelText('General access').disabled).toBe(true);
-  });
-});
-
-describe('ShareLinkBox', () => {
-  afterEach(() => vi.useRealTimers());
-
-  it('links to the share page on this site, and copies it', async () => {
-    const writeText = vi.fn().mockResolvedValue();
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
-    render(<ShareLinkBox shareUrl='https://elsewhere/x' shareCode='ABCD-EFGH-JKMN' onReset={() => {}} />);
-    const link = `${window.location.origin}/shared/ABCD-EFGH-JKMN`;
-    expect(screen.getByLabelText('Share link').value).toBe(link);
-    expect(screen.getByText('ABCD-EFGH-JKMN')).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByText('Copy link')));
-    expect(writeText).toHaveBeenCalledWith(link);
-    expect(screen.getByText('Copied')).toBeTruthy();
-  });
-
-  it('asks before making a new link', async () => {
-    const onReset = vi.fn().mockResolvedValue();
-    render(<ShareLinkBox shareCode='ABCD' onReset={onReset} />);
-    fireEvent.click(screen.getByText('Reset link'));
-    expect(screen.getByText(/Anyone using the old one loses access/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Keep this one'));
-    expect(onReset).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Reset link'));
-    // The confirmation's own button
-    fireEvent.click(screen.getByText('Reset link'));
-    await waitFor(() => expect(onReset).toHaveBeenCalled());
-  });
-
-  it('offers no reset without a verified email', () => {
-    render(<ShareLinkBox shareCode='ABCD' canReset={false} onReset={() => {}} />);
-    expect(screen.queryByText('Reset link')).toBeNull();
-    expect(screen.getByText('Copy link')).toBeTruthy();
   });
 });
 

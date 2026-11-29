@@ -9,8 +9,8 @@ export const SHOW_TITLE_MAX = 80;
 export const SHOW_PHOTOS_MAX = 500;
 
 /**
- * How many slideshows a map keeps saved: its plan's (27 Nov 2026, the user's wish: Economy 2,
- * Business 10, First Class 25), the map's plan being its owner's as for every rule. A show is
+ * How many slideshows a map keeps saved: its plan's (27 Nov 2026, the user's wish; 29 Nov 2026: Economy 2,
+ * Business 25, First Class 100), the map's plan being its owner's as for every rule. A show is
  * its photos' ids, never copies of them, so a saved one costs no storage.
  */
 export const showsAllowed = (planId) => planOf(planId).limits.photoShows;

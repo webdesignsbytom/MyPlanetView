@@ -63,6 +63,17 @@ describe('PricingPlanCard', () => {
     expect(linkText(container)).toBe(`Start with ${PLANS.REGULAR.name}`);
   });
 
+  // 29 Nov 2026, the user's wish
+  it('a paid plan’s list starts with “Ad free”, Economy’s doesn’t', () => {
+    for (const id of ['REGULAR', 'PREMIUM']) {
+      const { container, unmount } = renderPage(<PricingPlanCard ticket={ticket(id)} />);
+      expect(container.querySelector('li').textContent).toBe('Ad free');
+      unmount();
+    }
+    const { container } = renderPage(<PricingPlanCard ticket={ticket('FREE')} />);
+    expect([...container.querySelectorAll('li')].some((li) => li.textContent === 'Ad free')).toBe(false);
+  });
+
   it('signed in, every plan goes to the account page, and "Choose" until the plan is known', () => {
     const premium = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} />, { auth: signedIn() });
     expect(linkText(premium.container)).toBe(`Choose ${PLANS.PREMIUM.name}`);

@@ -24,7 +24,7 @@ import ShareAddPersonForm from './ShareAddPersonForm';
 import ShareMemberRow, { ACCESS_ROW_CLASS } from './ShareMemberRow';
 import ShareInviteRow from './ShareInviteRow';
 import ShareGeneralAccess from './ShareGeneralAccess';
-import ShareLinkBox from './ShareLinkBox';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 import ShareEmbedBox from './ShareEmbedBox';
 import MakeOwnerDialog from './MakeOwnerDialog';
 import RemoveAccessDialog from './RemoveAccessDialog';
@@ -35,6 +35,7 @@ import { forgetMapLists } from '@/utils/map/mapListCache';
 import { trackShare } from '@/utils/analytics/siteActions';
 import { inFlight, recall, remember } from '@/utils/data/panelCache';
 import { sharingKey } from '@/utils/sharing/sharingCache';
+import { mapShare } from '@/utils/sharing/shareLinks';
 
 // Sharing a map or a trip, Google Docs style. The owner, or a map's co-owner (19 Nov 2026),
 // adds people by email as viewer or editor (or, on a map, co-owner: one of `travellers`, the
@@ -222,12 +223,25 @@ function ShareDialog({ resource, id, name, role, travellers = null, currentUserI
                 }).catch(() => {})
               }
             />
+            {/* The link is on the site this page came from (17 Nov 2026, the user's wish: the
+                server's was the domain the site isn't on yet), so it opens wherever the site runs */}
             <ShareLinkBox
-              shareUrl={sharing.shareUrl}
-              shareCode={sharing.shareCode}
-              busy={busy}
-              canReset={!mustVerifyEmail}
-              onReset={() => run(() => resetShareLink(resource, id), 'A new link is ready. The old one no longer works.').catch(() => {})}
+              {...mapShare({ link: sharing.shareCode ? `${window.location.origin}/shared/${sharing.shareCode}` : sharing.shareUrl, kind, name })}
+              details={
+                <p className='text-xs opacity-80'>
+                  Share code <span className='font-mono font-semibold'>{sharing.shareCode}</span>
+                </p>
+              }
+              reset={
+                mustVerifyEmail
+                  ? null
+                  : {
+                      label: 'Reset link',
+                      question: 'Make a new link? Anyone using the old one loses access, unless they were added by email.',
+                      busy,
+                      onConfirm: () => run(() => resetShareLink(resource, id), 'A new link is ready. The old one no longer works.').catch(() => {}),
+                    }
+              }
             />
           </section>
 

@@ -87,8 +87,11 @@ describe('GuessPage', () => {
 
     const writeText = vi.fn().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    // The share dialog, with the score as its message
     fireEvent.click(screen.getByText('Challenge your friends'));
-    expect(await screen.findByText('Copied: paste it to your friends.')).toBeTruthy();
+    expect((await screen.findByLabelText('Your message')).value).toBe('I scored 1,000 of 1,000 points guessing where “Our map” has been. Can you beat me?');
+    fireEvent.click(screen.getByText('Copy the message'));
+    expect(await screen.findByText('The message and link are copied.')).toBeTruthy();
     expect(writeText.mock.calls[0][0]).toBe(`I scored 1,000 of 1,000 points guessing where “Our map” has been. Can you beat me? ${window.location.origin}/guess/${CODE}`);
   });
 

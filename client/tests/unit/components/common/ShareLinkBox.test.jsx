@@ -1,0 +1,97 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
+import { trackShare } from '@/utils/analytics/siteActions';
+
+vi.mock('@/utils/analytics/siteActions', () => ({ trackShare: vi.fn() }));
+
+const LINK = 'https://myplanetview.com/shared/ABCD-EFGH-JKMN';
+let writeText;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  writeText = vi.fn().mockResolvedValue();
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+});
+afterEach(() => vi.useRealTimers());
+
+describe('ShareLinkBox', () => {
+  it('shows the link, copies it, says so for a moment, and tells analytics a plain word', async () => {
+    vi.useFakeTimers();
+    render(<ShareLinkBox link={LINK} contentType='map' details={<p>Share code ABCD-EFGH-JKMN</p>} />);
+    expect(screen.getByLabelText('Share link').value).toBe(LINK);
+    expect(screen.getByText('Share code ABCD-EFGH-JKMN')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    expect(writeText).toHaveBeenCalledWith(LINK);
+    expect(screen.getByText('Copied')).toBeTruthy();
+    // Screen readers hear it too
+    expect(screen.getByText('Copied.').className).toBe('sr-only');
+    expect(trackShare).toHaveBeenCalledWith({ method: 'copy', contentType: 'map' });
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(screen.getByText('Copy link')).toBeTruthy();
+  });
+
+  it('names its buttons for what the link is to, says what to do once copied, and opens it in a new tab', async () => {
+    render(<ShareLinkBox link={LINK} label='Link to Paris and Rome' name='Paris and Rome' copiedNote='Copied: paste it to whoever you like.' openable />);
+    await act(async () => fireEvent.click(screen.getByLabelText('Copy the link to Paris and Rome')));
+    expect(screen.getByText('Copied: paste it to whoever you like.').className).toBe('text-sm');
+    expect(screen.getByLabelText('Share Paris and Rome')).toBeTruthy();
+    const open = screen.getByLabelText('Open Paris and Rome (opens in a new tab)');
+    expect(open.getAttribute('href')).toBe(LINK);
+    expect(open.getAttribute('target')).toBe('_blank');
+  });
+
+  it('says so when it can’t copy', async () => {
+    writeText.mockRejectedValueOnce(new Error('denied'));
+    render(<ShareLinkBox link={LINK} />);
+    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    expect(screen.getByText('It couldn’t be copied here: select the link and copy it yourself.')).toBeTruthy();
+    expect(trackShare).not.toHaveBeenCalled();
+  });
+
+  it('can leave the field out, put its data on the field, and take more buttons', () => {
+    const { rerender } = render(
+      <ShareLinkBox link={LINK} field={false}>
+        <button type='button'>Delete</button>
+      </ShareLinkBox>,
+    );
+    expect(screen.queryByLabelText('Share link')).toBeNull();
+    expect(screen.getByText('Delete')).toBeTruthy();
+    rerender(<ShareLinkBox link={LINK} label='Your invite link' fieldProps={{ 'data-invite-link': '' }} />);
+    expect(screen.getByLabelText('Your invite link').hasAttribute('data-invite-link')).toBe(true);
+  });
+
+  it('asks before making a new link, and keeps asking when it failed', async () => {
+    const onConfirm = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(undefined);
+    render(<ShareLinkBox link={LINK} reset={{ label: 'Reset link', question: 'Make a new link? Anyone using the old one loses access.', busy: false, onConfirm }} />);
+    fireEvent.click(screen.getByText('Reset link'));
+    expect(screen.getByText(/Anyone using the old one loses access/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Keep this one'));
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Reset link'));
+    // The question's own button: a failure keeps the question open
+    await act(async () => fireEvent.click(screen.getByText('Reset link')));
+    expect(screen.getByText('Keep this one')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByText('Reset link')));
+    await waitFor(() => expect(screen.queryByText('Keep this one')).toBeNull());
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers no new link without a reset', () => {
+    render(<ShareLinkBox link={LINK} />);
+    expect(screen.queryByText('Reset link')).toBeNull();
+  });
+
+  it('Share opens the share dialog with the place’s own message', async () => {
+    render(<ShareLinkBox link={LINK} message='Have a look at my travel map on My Planet View:' subject='My map' />);
+    fireEvent.click(screen.getByLabelText('Share the link'));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(screen.getByLabelText('Your message').value).toBe('Have a look at my travel map on My Planet View:');
+    fireEvent.click(screen.getByLabelText('Close'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});

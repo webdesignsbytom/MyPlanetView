@@ -11,9 +11,10 @@ import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import { Slideshow } from '@/components/map/lazyMapPanels';
-import ShowLinkBox from './ShowLinkBox';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
-import { SHOW_TITLE_MAX, photoCountWords, showsSavedWords } from '@/utils/shows/showRules';
+import { SHOW_TITLE_MAX, photoCountWords, showLink, showsSavedWords } from '@/utils/shows/showRules';
+import { showShare } from '@/utils/sharing/shareLinks';
 import { formatDay } from '@/utils/functions/dates';
 
 // One show: its title and size, Play, its link, and Rename, New link and Delete (each of the last two asked first)
@@ -72,7 +73,7 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
           <span>Play</span>
         </Button>
       </div>
-      <ShowLinkBox show={show} />
+      <ShareLinkBox {...showShare({ link: showLink(window.location.origin, show.code), title: show.title })} />
       {renaming ? (
         <form onSubmit={rename} className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end' noValidate>
           <FormField id={`${uid}-title`} label='New title' align='start'>
@@ -147,8 +148,8 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
 }
 
 /**
- * A map's saved slideshows of chosen photos, each with its own link (25 Nov 2026; saved, 2, 10
- * or 25 by the map's plan, since 27 Nov 2026, the user's wish; docs/API.md "Photo slideshows"),
+ * A map's saved slideshows of chosen photos, each with its own link (25 Nov 2026; saved, 2, 25
+ * or 100 by the map's plan, since 27 Nov 2026, the user's wish; docs/API.md "Photo slideshows"),
  * for its editors, in the photo album's "Saved slideshows" (SavedShowsDialog) and the map's
  * share dialog: how many are saved of what the map keeps, then each one's Play (the slideshow
  * over the page, as its link plays it), its link to copy, share or open, and Rename, New link

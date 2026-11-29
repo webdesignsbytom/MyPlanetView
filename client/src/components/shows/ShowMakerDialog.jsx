@@ -12,7 +12,7 @@ import TextInput from '@/components/ui/TextInput';
 import RadioGroup from '@/components/ui/RadioGroup';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import ShowPhotoPicker from './ShowPhotoPicker';
-import ShowLinkBox from './ShowLinkBox';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Constants
 import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 import { isTopPlan } from '@/utils/constants/plans';
@@ -23,10 +23,12 @@ import {
   SHOW_SECONDS,
   SHOW_TITLE_MAX,
   photoCountWords,
+  showLink,
   showOrder,
   showsFullMessage,
   showsSavedWords,
 } from '@/utils/shows/showRules';
+import { showShare } from '@/utils/sharing/shareLinks';
 
 const ORDER_OPTIONS = [
   { value: 'taken', label: 'When they were taken, oldest first' },
@@ -105,7 +107,7 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
           <p role='status' className='font-semibold'>
             “{made.title}” is saved: {photoCountWords(made.photoCount)}. Anyone with this link can watch it, and nothing else of your map.
           </p>
-          <ShowLinkBox show={made} />
+          <ShareLinkBox {...showShare({ link: showLink(window.location.origin, made.code), title: made.title })} />
           <p className='text-sm'>
             It’s kept in the photo album’s “Saved slideshows”, where you can play it again, rename it, give it a new link or delete it.
           </p>

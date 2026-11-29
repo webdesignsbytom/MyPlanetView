@@ -11,7 +11,8 @@ export const CURRENCY = 'GBP';
 const GB = 1000 ** 3;
 
 // Prices in pence. `extraMap` is what each map beyond the included one costs on that plan.
-// `photoShows`: the slideshows a map keeps saved (27 Nov 2026, the user's wish: 2, 10 and 25),
+// `photoShows`: the slideshows a map keeps saved (27 Nov 2026, the user's wish: 2, 10 and 25;
+// 29 Nov 2026, the user's wish: 25 on Business, 100 on First Class),
 // each a list of its photos' ids with a link of its own, never copies of them
 export const PLANS = Object.freeze({
   FREE: Object.freeze({
@@ -31,7 +32,7 @@ export const PLANS = Object.freeze({
     price: Object.freeze({ MONTH: 499, YEAR: 4900 }),
     extraMap: Object.freeze({ MONTH: 399, YEAR: 3900 }),
     adEvery: 24,
-    limits: Object.freeze({ photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 10 }),
+    limits: Object.freeze({ photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 25 }),
   }),
   PREMIUM: Object.freeze({
     id: 'PREMIUM',
@@ -41,7 +42,7 @@ export const PLANS = Object.freeze({
     extraMap: Object.freeze({ MONTH: 599, YEAR: 5900 }),
     // A First Class map shows no cards to anyone
     adEvery: null,
-    limits: Object.freeze({ photosPerCountry: 1000, keepsOriginals: true, videos: true, videosPerCountry: 20, storageCapBytes: 200 * GB, photoShows: 25 }),
+    limits: Object.freeze({ photosPerCountry: 1000, keepsOriginals: true, videos: true, videosPerCountry: 20, storageCapBytes: 200 * GB, photoShows: 100 }),
   }),
 });
 

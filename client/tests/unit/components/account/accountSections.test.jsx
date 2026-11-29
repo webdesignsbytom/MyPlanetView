@@ -256,19 +256,23 @@ describe('AccountReferralSection', () => {
         vi.advanceTimersByTime(2500);
       });
       expect(screen.getByText('Copy link')).toBeTruthy();
-      // no Share button where the browser can't share
-      expect(screen.queryByText('Share')).toBeNull();
+      // Share is always there: the share dialog has chat apps, email and the rest
+      expect(screen.getByLabelText('Share the link')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('shares the link where the browser can', async () => {
+  it('shares the link through the share dialog, with the invite’s own words', async () => {
     const share = vi.fn().mockResolvedValue();
     vi.stubGlobal('navigator', { ...navigator, share });
     getReferral.mockResolvedValue({ referral: REFERRAL });
     render(<AccountReferralSection />);
-    fireEvent.click(await screen.findByText('Share'));
+    fireEvent.click(await screen.findByLabelText('Share the link'));
+    const words = await screen.findByLabelText('Your message');
+    expect(words.value).toBe('Your first month free on My Planet View, a map of everywhere you’ve been. Here’s my invite:');
+    // The phone's own share sheet, where the browser has one
+    await act(async () => fireEvent.click(screen.getByText('More')));
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'A free month of My Planet View', url: expect.stringContaining('SAMFRIEND') }));
   });
 

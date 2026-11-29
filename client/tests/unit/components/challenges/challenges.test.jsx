@@ -23,6 +23,8 @@ import { getMyMaps } from '@/api/travelApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { elsewhere, renderPage } from '../../pages/renderPage';
 
+// The sender's first name goes in the share dialog's message
+vi.mock('@/auth/AuthContext', async (importOriginal) => ({ ...(await importOriginal()), useAuth: () => ({ user: { name: 'Charlie Reid' } }) }));
 vi.mock('@/api/challengesApi', () => ({
   createChallenge: vi.fn(),
   deleteChallenge: vi.fn(),

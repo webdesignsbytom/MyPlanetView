@@ -60,7 +60,7 @@ Work through this before My Planet View goes live. Items marked **[block]** stop
   - **Products and prices** in GBP, matching `server/src/utils/constants/plans.js`: Business £4.99 a month and £49 a year; First Class £9.99 and £99; an extra map £3.99 and £39 (Economy and Business owners), and £5.99 and £59 (First Class owners). Each price's id goes in its `STRIPE_PRICE_*` key (`server/.env.example` lists them), set in Vercel with `STRIPE_SECRET_KEY`.
   - **The webhook** points at `https://api.<domain>/api/billing/webhook`, with the `checkout.session.completed`, `customer.subscription.created`, `.updated` and `.deleted`, and `charge.refunded` (gifts: a refunded gift stops working; docs/API.md "Gifts") events. Its signing secret goes in `STRIPE_WEBHOOK_SECRET` Pick the API version the server's `stripe` package (23.1.0) was built for, `2026-10-28.endive`.
   - **The customer portal** is set up in Stripe's dashboard: update the payment method, see invoices, cancel at the end of the period.
-  - **VAT** is decided with an accountant (FEATURE-PLAN.md, "Payments"): Stripe Tax, prices including VAT, or a merchant of record.
+  - **VAT** is decided with an accountant, and its checklist is done: [documents/VAT.md](../documents/VAT.md) (UK VAT not until £90,000 turnover; EU VAT from the first sale, through Stripe Tax and OSS or a merchant of record).
   - **One full round:**
     1. Pay for Business with a test card.
     2. Add an extra map.

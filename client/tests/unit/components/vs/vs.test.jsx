@@ -18,6 +18,8 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { VS_CATEGORIES } from '@/utils/vs/vsRules';
 import { elsewhere, renderPage } from '../../pages/renderPage';
 
+// The sender's first name goes in the share dialog's message
+vi.mock('@/auth/AuthContext', async (importOriginal) => ({ ...(await importOriginal()), useAuth: () => ({ user: { name: 'Charlie Reid' } }) }));
 vi.mock('@/api/vsApi', () => ({
   createVsGroup: vi.fn(),
   deleteVsGroup: vi.fn(),
@@ -235,7 +237,7 @@ describe('VsInviteCard', () => {
     expect(document.querySelector('[data-vs-count]').textContent).toMatch(/^2 of 8 in\./);
     fireEvent.click(screen.getByText('Copy link'));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/vs/join/VS22-FRND-8MAX`));
-    expect(await screen.findByText(/^Copied/)).toBeTruthy();
+    expect(await screen.findByText('Copied: send it to the friends you want to compare with.')).toBeTruthy();
     expect(screen.queryByText('Make a new link')).toBeNull();
   });
 
