@@ -29,7 +29,7 @@ import { loadMapPlan } from './plans.js';
 import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
 import { travellingSince } from '../../utils/travellerPassport.js';
-import { isPassportColour } from '../../utils/passportCovers.js';
+import { isPassportColour, isPassportLettering } from '../../utils/passportCovers.js';
 import { homeOf } from '../../utils/travelStats.js';
 
 /**
@@ -69,6 +69,10 @@ export async function passportTravellerView(row, { editor, since = null }) {
   return {
     id: row.id,
     name: row.name,
+    // The passport's Surname (27 Nov 2026)
+    lastName: row.lastName ?? null,
+    // The passport's Nationality (27 Nov 2026)
+    nationalityCode: row.nationalityCode ?? null,
     birthCountryCode: row.birthCountryCode ?? null,
     favouriteCountryCode: row.favouriteCountryCode ?? null,
     ...(editor ? { birthDate: toDateOnly(row.birthDate) } : {}),
@@ -253,9 +257,10 @@ export async function buildPassport(mapId, role, { travellerId = null } = {}) {
       homeCountryCode: homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers }),
       // Whether the caller may change the travellers' photos and signatures (the map's editors)
       canEdit: editor,
-      // The cover's colour (26 Nov 2026; null: the plan's own), and whether the caller may
-      // choose it (the owner and co-owners, as the map's style)
+      // The cover's colour (26 Nov 2026) and lettering (27 Nov 2026; null: the plan's own), and
+      // whether the caller may choose them (the owner and co-owners, as the map's style)
       passportColour: isPassportColour(map.passportColour) ? map.passportColour : null,
+      passportLettering: isPassportLettering(map.passportLettering) ? map.passportLettering : null,
       canChooseCover: canManage(role),
     },
     // Each traveller's page (passportTravellerView), never the account they're linked to

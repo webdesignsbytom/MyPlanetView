@@ -77,4 +77,20 @@ describe('the passport’s cover colour in the mock', () => {
     // Sam's map, which the test user only views
     expect((await get(`/api/maps/${SAM_MAP}/passport`)).data.passport.map.canChooseCover).toBe(false);
   });
+
+  // 27 Nov 2026, the user's wish: "we need an option for silver or gold lettering"
+  it('takes gold or silver lettering apart from the colour, and null goes back to the plan’s', async () => {
+    const lettering = async () => (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map.passportLettering;
+    expect(await lettering()).toBeNull();
+    const bad = await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'BRONZE' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.message).toBe(EVENT_MESSAGES.invalidPassportLettering);
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportLettering: 'GOLD' })).status).toBe(200);
+    expect(await lettering()).toBe('GOLD');
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'TAN' })).status).toBe(200);
+    expect(await lettering()).toBe('GOLD');
+    expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map).toMatchObject({ passportColour: 'TAN', passportLettering: 'GOLD' });
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportLettering: null })).status).toBe(200);
+    expect(await lettering()).toBeNull();
+  });
 });

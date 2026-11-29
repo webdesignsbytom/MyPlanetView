@@ -19,6 +19,7 @@ import MenuStampButton from './MenuStampButton';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
 // Each button a different look for now, to choose one (navStyleTrial.js; 18 Nov 2026)
 import { navTrialClass } from './navStyleTrial';
+import { serializeJsonLd } from '@/utils/seo/jsonLd';
 
 // The column on short windows (a laptop's browser page is often 600 to 700 px tall): its
 // spacing, logo and buttons shrink in two steps, so every link fits without scrolling (a
@@ -100,7 +101,7 @@ function Navbar({ variant = 'bar' }) {
       itemScope
       itemType='https://schema.org/SiteNavigationElement'
     >
-      <script type='application/ld+json'>{JSON.stringify(siteNavJsonLd)}</script>
+      <script type='application/ld+json'>{serializeJsonLd(siteNavJsonLd)}</script>
 
       {/* Screen reader live region for announcements */}
       <div id='nav-live' aria-live='polite' className='sr-only' />

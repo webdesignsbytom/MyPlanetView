@@ -3,6 +3,7 @@ import {
   BOOK_MAX_PX,
   BOOK_MIN_PX,
   STAMP_SHAPES,
+  BOOK_TALLER,
   bookFitHeight,
   bookLeaves,
   hashOf,
@@ -145,9 +146,11 @@ describe('fitName', () => {
 });
 
 describe('bookFitHeight', () => {
-  it('fits the book between its top and its page bar on the first view (1440×900, under the title card)', () => {
-    // 900 less the bar (72), the gap above it (16) and its own from the foot (8), less the book's top
-    expect(bookFitHeight({ viewport: 900, top: 265, bar: 72 })).toBe(539);
+  // 27 Nov 2026, the user's wish: on a laptop the book looked short, so 10% taller
+  it('makes the book 10% taller than the room left above its page bar on the first view (1440×900, under the title card)', () => {
+    // 900 less the bar (72), the gap above it (16) and under it (8), less the book's top: 539
+    expect(BOOK_TALLER).toBe(1.1);
+    expect(bookFitHeight({ viewport: 900, top: 265, bar: 72 })).toBe(593);
   });
 
   it('stays 40rem where there’s room', () => {

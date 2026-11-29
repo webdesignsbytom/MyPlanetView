@@ -982,6 +982,13 @@ containing an ampersand truncates the query string.
 
 Use JSON-LD in a `<script type="application/ld+json">`. Not microdata.
 
+**Write it through an escaping helper, never a bare `JSON.stringify`.** A
+`</script>` anywhere in the data (a username, a post title, a review) closes the
+tag and runs whatever follows. The helper writes `<`, `>` and `&` as JSON
+escapes, so search engines read exactly the same data. This is a security rule
+rather than a ranking one: the helper and its test are item 13 of
+`SECURITY-BASELINE.md`.
+
 **Sitewide, in the root layout:**
 
 - `Organization`: name, url, logo, `sameAs` for real social profiles, and
@@ -2053,6 +2060,8 @@ including FAQ results, which were removed completely on 7 May 2026.
 One component takes one list and emits both halves, so they cannot disagree:
 
 ```jsx
+import { serializeJsonLd } from '@/lib/seo/jsonLd'; // escaping helper, see 6.4
+
 export default function Breadcrumbs({ items = [] }) {
   const trail = items.filter((c) => c && c.name);
   if (trail.length < 2) return null; // Google's minimum
@@ -2068,7 +2077,7 @@ export default function Breadcrumbs({ items = [] }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <nav aria-label="Breadcrumb">
         <ol>
           {trail.map((c, i) => (
@@ -2484,6 +2493,8 @@ than trusting the date. The breadcrumb sources are listed with 6.23.
 
 | Date | Change |
 | --- | --- |
+| 28 Nov 2026 | **6.4**: JSON-LD is written through an escaping helper (`serializeJsonLd`), never a bare `JSON.stringify`, and the 6.23 breadcrumb example now does so. A display name in JSON-LD broke out of the script tag on a live site. A security rule rather than a ranking one: item 13 of `SECURITY-BASELINE.md`. |
+| 26 Nov 2026 | **One master for every site.** This copy, in `Dummys/NextDummy/docs/`, is the master, and every project's copy is replaced from it, the Next.js projects included: 6.22 does no harm on a site that does not use it, and the R2 extension applies to any pre-rendered page. The "kept in this copy only" note below no longer holds |
 | 24 Nov 2026 | **6.22 Option A rewritten** from the ByteToast move to React Router 8 on 21 and 22 November: the files, the `.htaccess` that serves `/page` from `page/index.html`, what broke and why, a slow host, and a wider "Done means". **Corrected** two things Option A said before it had been done: React Router 7 with route `meta` exports, which React Router's docs advise against since React 19; and that Apache serves `/about` with no rewrite rule, which looped behind nginx. R2 extended to content filled in by an effect. React Router added to section 9. Kept in this copy only: it is for React sites built with Vite, and the Next.js projects' copies do not need it |
 | 12 Nov 2026 | **Restructured for use on any site**: the rules first, with IDs, then checklists, build reference, tools, evidence and sources. **Added** section 2 (how the engines behaved, August to November), rules R2, R3, R6, R7, U2, U3, L3, A5 to A7, X3, X5, the deploy and monitoring checklists, traps 2, 4, 6, 7 and 12, and section 9. **Replaced** "keep newly noindexed pages in the sitemap until Google has seen the tag" with S1: Google had stopped crawling, so it never came to see it. **Replaced** "topic pages `noindex` below three articles" with C10 and "filters canonical to the base page" with Google's faceted navigation guidance (6.19). **Corrected** the `SearchAction` and FAQ advice (6.4, 6.19), the claim that recovery waits for a core update (section 2), and 6.18, which said `fallback={null}` leaves the crawler an empty page (the content is usually sent, after the footer; `useSearchParams` is what removes it). Every outside fact re-checked. The previous version is `docs/seo/archive/SEO-PLAYBOOK-2026-10-08.md`. Later the same day: the ChatGPT fall re-dated to 23:00 UTC on 22 October from hourly data, which cleared the 23 October deploy; trap 17 added; Bing's AI Performance report added to A5 and 4.4; rule O7 (shared cache for third-party calls during render), rule X8 (conversion events) and the `weekly.mjs` and `aiwatch.mjs` tools added; IndexNow automated in `weekly.mjs`. At the deploy: rule O8 (a test gate protects production only if releases pass through it) and, in X8, how GA4 now marks key events; `release-check.sh` and `release-smoke.py` added to section 7. 16 Nov: what a request for indexing does and does not do (section 2, from 70 requests), and `requested-check.mjs` |
 | 8 Oct 2026 | Breadcrumbs researched from Google's, Bing's and the W3C's own pages (6.23); "two breadcrumb lists are worse than none" corrected |

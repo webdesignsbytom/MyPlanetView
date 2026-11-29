@@ -112,14 +112,29 @@ describe('PanelEmptyState', () => {
     expect(container.querySelectorAll('ol li').length).toBe(1);
     expect(screen.getByText('Open Trips.')).toBeTruthy();
     expect(screen.getByText('Go')).toBeTruthy();
-    expect(container.querySelector('[data-icon]').parentElement.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('[data-icon]').closest('[aria-hidden]').getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    // Not loading: no status, no turning ring
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(container.querySelector('[data-busy-ring]')).toBeNull();
   });
 
   it('leaves out the steps and buttons when there are none', () => {
     const { container } = render(<PanelEmptyState icon={null} title='T' text='X' />);
     expect(container.querySelector('ol')).toBeNull();
     expect(container.querySelector('button')).toBeNull();
+  });
+
+  // 27 Nov 2026, the user's wish: the photo album's first load, centred, not a small spinner
+  it('while busy, is a status with a ring turning round its stamp and no heading', () => {
+    const { container } = render(<PanelEmptyState busy icon={<i data-icon='' />} title='Opening the album…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.hasAttribute('data-panel-busy')).toBe(true);
+    expect(status.querySelector('p').textContent).toBe('Opening the album…');
+    expect(container.querySelector('h3')).toBeNull();
+    const ring = container.querySelector('[data-busy-ring]');
+    expect(ring.className).toContain('motion-safe:animate-[spin_5s_linear_infinite]');
+    expect(ring.closest('[aria-hidden]').contains(container.querySelector('[data-icon]'))).toBe(true);
   });
 });
 
@@ -161,16 +176,20 @@ describe('MapBanner', () => {
     const { container } = render(<MapBanner map={{ name: 'Charlie & Alex’s travels' }} />);
     const banner = container.querySelector('section');
     expect(banner.getAttribute('aria-label')).toBe('Map banner');
-    expect(banner.querySelector('p').textContent).toBe('Charlie & Alex’s travels');
+    expect(banner.querySelector('[data-banner-band] p').textContent).toBe('Charlie & Alex’s travels');
     expect([...banner.querySelectorAll('span[aria-hidden="true"]')].filter((s) => s.textContent === '★').length).toBe(2);
     expect(banner.querySelector('[data-supporter-badge]')).toBeNull();
   });
 
-  // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan under the band
-  it('hangs a paying member’s badge under it: a link to the plans, in a new tab', () => {
+  // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan, stitched into
+  // the band under the name (27 Nov 2026, the user's wish: it hung below the band)
+  it('carries a paying member’s badge in its band, under the name: a link to the plans, in a new tab', () => {
     const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
-    const badge = container.querySelector('section [data-supporter-badge]');
+    const band = container.querySelector('section [data-banner-band]');
+    const badge = band.querySelector('[data-supporter-badge]');
     expect(badge.getAttribute('data-supporter-badge')).toBe('PREMIUM');
+    // After the name, in the same band
+    expect(band.querySelector('p').compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(badge.tagName).toBe('A');
     expect(badge.getAttribute('href')).toBe('/pricing');
     expect(badge.getAttribute('target')).toBe('_blank');
@@ -183,7 +202,7 @@ describe('MapBanner', () => {
 
   it('gives Business its own, cut from the navy cover', () => {
     const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'REGULAR', name: 'Business', shown: true }} />);
-    const badge = container.querySelector('[data-supporter-badge]');
+    const badge = container.querySelector('[data-banner-band] [data-supporter-badge]');
     expect(badge.textContent).toContain('Business Class member');
     expect(badge.getAttribute('class')).toContain('passport-business');
   });

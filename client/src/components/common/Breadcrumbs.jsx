@@ -5,6 +5,7 @@ import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 import { buildBreadcrumbLd } from '@/utils/seo/breadcrumbs';
 // Components
 import AppLink from '@/components/common/AppLink';
+import { serializeJsonLd } from '@/utils/seo/jsonLd';
 
 // Visible trail and its BreadcrumbList from one list, so they can't disagree
 function Breadcrumbs({ items = [], className = '' }) {
@@ -15,7 +16,7 @@ function Breadcrumbs({ items = [], className = '' }) {
 
   return (
     <>
-      <script type='application/ld+json'>{JSON.stringify(breadcrumbLd)}</script>
+      <script type='application/ld+json'>{serializeJsonLd(breadcrumbLd)}</script>
       <nav aria-label='Breadcrumb' className={className}>
         <ol className='flex items-center gap-x-2 text-sm'>
           {trail.map((crumb, i) => {

@@ -36,7 +36,7 @@ const COVERS = {
 export const passportCover = (plan) => COVERS[plan?.id] || COVERS.FREE;
 
 // The colours a cover's leather can be chosen in (26 Nov 2026, the user's wish: "just the cover
-// colour, and gold or silver lettering stays tied to the plan"; docs/API.md "Passport"), the
+// colour"; the lettering became a choice of its own on 27 Nov; docs/API.md "Passport"), the
 // server's PASSPORT_COLOURS (server/src/utils/passportCovers.js; a test compares them), each a
 // --cover-* token in index.css. Each plan's own is one of them
 export const COVER_COLOURS = Object.freeze([
@@ -52,13 +52,37 @@ const PLAN_COVER_COLOUR = { FREE: 'BURGUNDY', REGULAR: 'NAVY', PREMIUM: 'BLACK' 
 /** The colour a plan's cover comes in, when none is chosen ('BURGUNDY' for Economy). */
 export const planCoverColour = (plan) => PLAN_COVER_COLOUR[plan?.id] || PLAN_COVER_COLOUR.FREE;
 
+// Its lettering, the foil stamped on it (27 Nov 2026, the user's wish: "we need an option for
+// silver or gold lettering"), the server's PASSPORT_LETTERINGS (a test compares them): the
+// --foil-gold-* or --foil-silver-* tokens, which Black and white turns grey
+export const COVER_LETTERINGS = Object.freeze([
+  { id: 'GOLD', label: 'Gold', token: 'gold' },
+  { id: 'SILVER', label: 'Silver', token: 'silver' },
+]);
+const PLAN_LETTERING = { FREE: 'GOLD', REGULAR: 'SILVER', PREMIUM: 'GOLD' };
+
+/** The lettering a plan's cover comes in, when none is chosen ('SILVER' for Business). */
+export const planLettering = (plan) => PLAN_LETTERING[plan?.id] || PLAN_LETTERING.FREE;
+
 /**
- * The leather of a cover in a chosen colour (`map.passportColour`): a style setting the board's
- * colour (--board) over the plan's, its foil untouched; undefined for the plan's own.
+ * A cover in a chosen colour (`map.passportColour`) and lettering (`map.passportLettering`): a
+ * style setting the board's colour (--board) and the foil's (--foil-light, --foil, --foil-dark)
+ * over the plan's; undefined when both are the plan's own. The plan's frame and page edges stay.
  */
-export function coverBoard(colour) {
-  const found = COVER_COLOURS.find((c) => c.id === colour);
-  return found ? { '--board': `var(${found.token})` } : undefined;
+export function coverBoard(colour, lettering = null) {
+  const board = COVER_COLOURS.find((c) => c.id === colour);
+  const foil = COVER_LETTERINGS.find((l) => l.id === lettering);
+  if (!board && !foil) return undefined;
+  return {
+    ...(board ? { '--board': `var(${board.token})` } : {}),
+    ...(foil
+      ? {
+          '--foil-light': `var(--foil-${foil.token}-light)`,
+          '--foil': `var(--foil-${foil.token})`,
+          '--foil-dark': `var(--foil-${foil.token}-dark)`,
+        }
+      : {}),
+  };
 }
 
 export const STAMP_SHAPES = ['circle', 'oval', 'rectangle', 'triangle'];
@@ -102,18 +126,22 @@ export const visaLeafIndex = (leaves, countryCode) =>
 export const BOOK_MAX_PX = 640; // 40rem, as it was
 export const BOOK_MIN_PX = 448; // 28rem: smaller, a spread's pages get cramped
 const BOOK_GAP_PX = 16; // between the book and its bar (gap-4)
-const BAR_MARGIN_PX = 8; // the bar's own gap from the screen's foot (bottom-2)
+const BAR_MARGIN_PX = 8; // room left under the bar, and over the book, once scrolled to
+// The book is this much taller than the room on the first view (27 Nov 2026, the user's wish:
+// on a laptop it looked short, a real passport's page being taller than wide, as on a phone),
+// so its foot shows with a little scroll
+export const BOOK_TALLER = 1.1;
 
 /**
- * As tall as fits between the book's top (`top`, from the page's top) and its page bar
- * (`bar` tall, kept at the screen's foot) on the first view, between BOOK_MIN_PX and
- * BOOK_MAX_PX; and never so tall that, scrolled to, the book and its bar don't both fit on
- * a `viewport`-tall screen.
+ * BOOK_TALLER times as tall as would fit between the book's top (`top`, from the page's top)
+ * and the screen's foot with its page bar (`bar` tall, under the book) on the first view,
+ * between BOOK_MIN_PX and BOOK_MAX_PX; and never so tall that, scrolled to, the book and its
+ * bar don't both fit on a `viewport`-tall screen.
  */
 export function bookFitHeight({ viewport, top, bar }) {
   const room = viewport - bar - BOOK_GAP_PX - BAR_MARGIN_PX;
   const most = Math.min(BOOK_MAX_PX, room - BAR_MARGIN_PX);
-  const firstView = room - top;
+  const firstView = (room - top) * BOOK_TALLER;
   return Math.max(240, Math.round(Math.max(Math.min(BOOK_MIN_PX, most), Math.min(most, firstView))));
 }
 

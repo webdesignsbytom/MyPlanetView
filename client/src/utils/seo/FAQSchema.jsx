@@ -1,3 +1,5 @@
+import { serializeJsonLd } from '@/utils/seo/jsonLd';
+
 export default function FAQSchema({ items = [] }) {
   if (!items.length) return null;
   const data = {
@@ -10,7 +12,7 @@ export default function FAQSchema({ items = [] }) {
   };
   return (
     <script type="application/ld+json">
-      {JSON.stringify(data)}
+      {serializeJsonLd(data)}
     </script>
   );
 }

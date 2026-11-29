@@ -15,6 +15,7 @@ import { helmetData } from '../../utils/data/helmetData';
 // SEO
 import getCanonical from '../../utils/seo/getCanonical';
 import { metaTitle } from '../../utils/seo/metaText';
+import { serializeJsonLd } from '@/utils/seo/jsonLd';
 
 // A page without a description of its own gets the home page's (so check-meta's duplicate
 // check flags an indexed one), never the starter template's
@@ -76,7 +77,7 @@ export const HelmetItem = ({
 
       {schemaArray.map((data, i) => (
         <script key={i} type='application/ld+json'>
-          {JSON.stringify(data)}
+          {serializeJsonLd(data)}
         </script>
       ))}
     </>
