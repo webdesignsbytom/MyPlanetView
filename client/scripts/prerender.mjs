@@ -16,6 +16,8 @@ import {
 // Country guides: the checked ones only, as the build has (none checked: none at all)
 import { publishedCountryRoutes } from './country-pages.mjs';
 import { publishedMonthRoutes } from './month-pages.mjs';
+// Link previews: the chat apps' bots on a share link get its own title and picture
+import { htaccessPreviewRules } from '../src/utils/seo/linkPreviewBots.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -24,6 +26,7 @@ const PORT = 4175;
 const NOT_FOUND_PROBE = '/__prerender-404__';
 const APP_SHELL = 'app-shell.html';
 const HTACCESS_MARKER = '#__CLIENT_ONLY_REWRITES__';
+const LINK_PREVIEW_PHP = 'link-preview.php';
 
 // The API, passed through by the Netlify site at its own /api and /go (the first rules in
 // _redirects; 17 Nov 2026). Called at its own address (my-planet-view.vercel.app), another
@@ -48,8 +51,11 @@ const HEAD_TAGS = [
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Netlify (_redirects) and Apache (.htaccess) rules for pages that aren't files
-async function writeHostingRules(shell) {
+// Netlify (_redirects) and Apache (.htaccess) rules for pages that aren't files. On Apache a
+// share link's page sends the chat apps' preview bots to link-preview.php first (docs/API.md
+// "Link previews"; Netlify's twin is netlify/edge-functions/link-preview.js), which asks
+// `apiOrigin` (the build's VITE_API_URL, else the API's own address) for the page
+async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
   const prefixes = CLIENT_ONLY_ROUTE_PREFIXES.map((prefix) => prefix.replace(/^\//, ''));
   const spaOnly = shell === 'index.html';
 
@@ -67,8 +73,12 @@ async function writeHostingRules(shell) {
   if (!htaccess.includes(HTACCESS_MARKER)) throw new Error(`.htaccess is missing ${HTACCESS_MARKER}`);
   const rule = spaOnly
     ? 'RewriteRule . /index.html [L]'
-    : `RewriteRule ^(${prefixes.map(escapeRegex).join('|')})(/.*)?$ /${shell} [L]`;
+    : `${htaccessPreviewRules(LINK_PREVIEW_PHP)}\n\n  RewriteRule ^(${prefixes.map(escapeRegex).join('|')})(/.*)?$ /${shell} [L]`;
   await writeFile(htaccessPath, htaccess.replace(HTACCESS_MARKER, rule));
+  if (!spaOnly) {
+    const php = await readFile(resolve(root, 'scripts', LINK_PREVIEW_PHP), 'utf8');
+    await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', (apiOrigin || API_PROXY_TARGET).replace(/\/+$/, '').replace(/'/g, '')));
+  }
 }
 
 // Load a page, wait for it to settle, return its HTML with react-head's tags marked.
@@ -226,7 +236,7 @@ async function run() {
       await writeFile(file, html, 'utf8');
     }
 
-    await writeHostingRules(APP_SHELL);
+    await writeHostingRules(APP_SHELL, apiUrl);
     console.log(
       `✅ Pre-rendered ${pages.length} pages and 404.html for ${FULL_BUSINESS_URL}`
     );

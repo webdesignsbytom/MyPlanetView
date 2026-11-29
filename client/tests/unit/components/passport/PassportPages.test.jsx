@@ -250,10 +250,10 @@ describe('PassportCover', () => {
     expect(section.querySelector('span.foil-raise.border-2')).not.toBeNull();
   });
 
-  it('carries one traveller’s name on their own passport', () => {
-    const section = cover({ name: 'The Morgans', plan: null, traveller: { id: 't1', name: 'Charlie' } });
-    expect(within(section).getByText('Charlie')).toBeTruthy();
-    expect(within(section).queryByText('The Morgans')).toBeNull();
+  // One passport per map, everyone in it (29 Nov 2026): always the map's name
+  it('carries the map’s name', () => {
+    const section = cover({ name: 'The Morgans', plan: null });
+    expect(within(section).getByText('The Morgans')).toBeTruthy();
   });
 
   it('carries the crest and the e-passport mark as decoration', () => {

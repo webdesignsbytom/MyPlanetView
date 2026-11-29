@@ -103,14 +103,24 @@ export function stampLook(id) {
 export const stampDate = (value) => (value ? formatDay(value).toUpperCase() : '');
 
 /**
- * The book's pages, in order: the cover, the travellers' photo page, a visa page per
- * country (in the API's order: first visited first), and the totals at the back.
- * Each is `{ key, kind, label, page? }`; `label` names it in the page list.
+ * The book's pages, in order: the cover, the travellers' pages, a visa page per country (in
+ * the API's order: first visited first), and the totals at the back. Each is `{ key, kind,
+ * label, page?, travellers? }`; `label` names it in the page list.
+ * Everyone on the map is in the one book, each on a page of their own, in the API's order (the
+ * owner and co-owners first; 29 Nov 2026, the user's wish: "parents on the first pages and
+ * children on as many pages as needed"): `perLeaf` travellers a leaf, 2 on a wide screen's
+ * spread (a page each), 1 on a phone. A map with none has one empty travellers page.
  */
-export function bookLeaves(passport) {
+export function bookLeaves(passport, { perLeaf = 2 } = {}) {
+  const travellers = passport.travellers ?? [];
+  const groups = [];
+  for (let i = 0; i < travellers.length; i += perLeaf) groups.push(travellers.slice(i, i + perLeaf));
+  const travellerLeaves = groups.length
+    ? groups.map((group) => ({ key: `travellers-${group[0].id}`, kind: 'travellers', label: group.map((t) => t.name).join(' and '), travellers: group }))
+    : [{ key: 'travellers', kind: 'travellers', label: 'Travellers', travellers: [] }];
   return [
     { key: 'cover', kind: 'cover', label: 'Cover' },
-    { key: 'travellers', kind: 'travellers', label: 'Travellers' },
+    ...travellerLeaves,
     ...passport.pages.map((page) => ({ key: `visa-${page.countryCode}`, kind: 'visa', label: countryName(page.countryCode), page })),
     { key: 'totals', kind: 'totals', label: 'Totals' },
   ];

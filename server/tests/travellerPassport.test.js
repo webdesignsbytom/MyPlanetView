@@ -6,6 +6,7 @@ import {
   SIGNATURE_MAX_LENGTH,
   parsePortrait,
   parseSignature,
+  passportTravellerOrder,
   travellingSince,
 } from '../src/utils/travellerPassport.js';
 
@@ -83,5 +84,30 @@ describe('travellingSince', () => {
     ).toEqual(new Date('2012-03-04'));
     expect(travellingSince([{ status: 'PLANNED', startDate: new Date('2027-01-01') }])).toBeNull();
     expect(travellingSince([])).toBeNull();
+  });
+});
+
+// One passport per map (29 Nov 2026, the user's wish: "parents on the first pages and children
+// on as many pages as needed")
+describe('passportTravellerOrder', () => {
+  const t = (name, { userId = null, birthDate = null } = {}) => ({ name, userId, birthDate });
+  const names = (list) => list.map((traveller) => traveller.name);
+
+  it('puts the owner and co-owners first, as the map lists them, then the rest oldest first, then those with no date of birth', () => {
+    const map = [t('Cy'), t('Lily', { birthDate: new Date('2016-05-01') }), t('Dad', { userId: 'u-dad' }), t('Tom', { birthDate: '2012-01-30' }), t('Mum', { userId: 'u-mum' }), t('Dee')];
+    expect(names(passportTravellerOrder(map, ['u-mum', 'u-dad']))).toEqual(['Dad', 'Mum', 'Tom', 'Lily', 'Cy', 'Dee']);
+  });
+
+  it('a child with an account of their own is still a child', () => {
+    expect(names(passportTravellerOrder([t('Teen', { userId: 'u-teen', birthDate: '2009-01-01' }), t('Mum', { userId: 'u-mum' })], ['u-mum']))).toEqual(['Mum', 'Teen']);
+  });
+
+  it('keeps a solo or couple’s map as it is, and never changes the list it was given', () => {
+    const couple = [t('Sam', { userId: 'u-sam' }), t('Alex', { userId: 'u-alex' })];
+    expect(names(passportTravellerOrder(couple, ['u-sam', 'u-alex']))).toEqual(['Sam', 'Alex']);
+    const list = [t('B', { birthDate: '2001-01-01' }), t('A', { birthDate: '1990-01-01' })];
+    expect(names(passportTravellerOrder(list))).toEqual(['A', 'B']);
+    expect(names(list)).toEqual(['B', 'A']);
+    expect(passportTravellerOrder([], [null])).toEqual([]);
   });
 });

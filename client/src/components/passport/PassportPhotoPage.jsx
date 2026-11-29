@@ -26,7 +26,9 @@ function Detail({ label, children, grouped = false }) {
 const placeName = (code) => (code ? countryName(code) : 'Not given');
 
 /**
- * The passport's photo page: each traveller on the map laid out as a passport's holder (25 Nov
+ * A travellers' page of the passport (one passport per map, everyone in it, a page each: the
+ * book gives this page one traveller on a phone, two on a wide screen's spread; 29 Nov 2026):
+ * each traveller laid out as a passport's holder (25 Nov
  * 2026, the user's wish: "improve passport page for user avatars and info"): their photo
  * (PassportPortrait: one of the map's photos cropped to the box, else their account's picture,
  * else their initials) with their surname and given names (27 Nov 2026, the user's wish:

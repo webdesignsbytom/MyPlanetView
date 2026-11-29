@@ -141,3 +141,20 @@ export function travellingSince(trips) {
   }
   return first;
 }
+
+/**
+ * The order of the passport's travellers' pages, the server's own (utils/travellerPassport.js
+ * passportTravellerOrder, compared by a test), for the mock: the owner and co-owners first
+ * (`adultUserIds`), as the map lists them; then the rest oldest first by date of birth; then
+ * those with none, as the map lists them (29 Nov 2026, the user's wish: "parents on the first
+ * pages and children on as many pages as needed").
+ */
+export function passportTravellerOrder(travellers, adultUserIds = []) {
+  const adults = new Set(adultUserIds.filter(Boolean));
+  const rank = (traveller) => (traveller.userId && adults.has(traveller.userId) ? 0 : traveller.birthDate ? 1 : 2);
+  const born = (traveller) => new Date(traveller.birthDate).getTime();
+  return travellers
+    .map((traveller, index) => ({ traveller, index }))
+    .sort((a, b) => rank(a.traveller) - rank(b.traveller) || (rank(a.traveller) === 1 ? born(a.traveller) - born(b.traveller) : 0) || a.index - b.index)
+    .map(({ traveller }) => traveller);
+}

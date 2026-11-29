@@ -8,11 +8,22 @@ import { LOCAL_NAMES } from '../../src/utils/map/countryLocalNames.js';
 // and Venice; Gaudí's works; Amsterdam's canals; the Tower of London and Edinburgh; the
 // Cliffs of Moher; and Belém, on a hidden photo only. The Alhambra is still a suggestion.
 // Pages, in the order visited (24 Nov 2026, the user's wish: each page dated by the earlier of
-// its first visit and its first photo): 1 cover, 2 travellers, 3 United Kingdom (lived in since
+// its first visit and its first photo): 1 cover, 2 travellers (Charlie and Alex, a page each: one
+// spread on a wide screen, two pages on a phone; 29 Nov 2026), 3 United Kingdom (lived in since
 // 1990), 4 Ireland, 5 United States, 6 Netherlands, 7 Spain, 8 France, 9 Portugal, 10 Italy,
 // 11 totals.
 
 const book = (page) => page.getByRole('region', { name: 'Passport book' });
+
+// The page a traveller is on (29 Nov 2026: a page each, two a spread on a wide screen, one a page
+// on a phone), from the page list. -> their part of the page
+async function turnToTraveller(page, name, id) {
+  const list = page.getByRole('combobox', { name: 'Go to a page' });
+  const labels = await list.locator('option').allTextContents();
+  const index = labels.findIndex((label) => label.replace(/^\d+\.\s*/, '').split(' and ').includes(name));
+  await list.selectOption(String(index));
+  return book(page).locator(`[data-passport-traveller="${id}"]`);
+}
 const pageStatus = (page) => page.getByRole('status').filter({ hasText: /^Page \d+ of \d+/ });
 const pageList = (page) => page.getByRole('combobox', { name: 'Go to a page' });
 const stampButton = (page, name) => page.getByRole('button', { name: `Open the photo of ${name}`, exact: true });
@@ -57,7 +68,7 @@ test.describe('The passport', () => {
     await expect(book(page).getByRole('heading', { level: 2, name: 'United Kingdom' })).toBeVisible();
     await expect(book(page).getByText('Lived there, from 14 Jan 1990')).toBeVisible();
     await page.keyboard.press('ArrowLeft');
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Charlie and Alex');
 
     // The Netherlands: first visited the day before its first photo, which dates its stamp
     await pageList(page).selectOption({ label: '6. Netherlands' });
@@ -187,7 +198,7 @@ test.describe('The passport', () => {
     // No signature drawn: the whole name, in handwriting
     await expect(charlie.locator('[data-signature="name"]')).toHaveText('Charlie Reid');
     // Alex has given none
-    const alex = book(page).locator('[data-passport-traveller]').nth(1);
+    const alex = await turnToTraveller(page, 'Alex', 'trav-alex');
     await expect(alex.locator('[data-passport-surname]')).toHaveText('Not given');
     await expect(alex.locator('[data-passport-nationality]')).toHaveText('Not given');
   });
@@ -212,8 +223,7 @@ test.describe('The passport', () => {
     await details.getByRole('button', { name: 'Save details' }).click();
     await expect(details.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Next page' }).click();
-    const alex = book(page).locator('[data-passport-traveller]').nth(1);
+    const alex = await turnToTraveller(page, 'Alex', 'trav-alex');
     await expect(alex.locator('[data-passport-surname]')).toHaveText('Byrne');
     await expect(alex.locator('[data-passport-given-names]')).toHaveText('Alex');
     await expect(alex.locator('[data-passport-nationality]')).toHaveText('Ireland');
@@ -407,15 +417,17 @@ test.describe('The passport', () => {
       await leaf.dispatchEvent('pointerdown', { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: x, clientY: y, bubbles: true });
       await leaf.dispatchEvent('pointerup', { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: x + dx, clientY: y + 6, bubbles: true });
     };
+    // The travellers: one spread on a wide screen, a page each on a phone (29 Nov 2026)
+    const [second, third] = page.viewportSize().width >= 768 ? ['Page 2 of 23: Charlie and Alex', 'Page 3 of 23: United Kingdom'] : ['Page 2 of 24: Charlie', 'Page 3 of 24: Alex'];
     await swipe(-160);
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText(second);
     await swipe(-160);
-    await expect(pageStatus(page)).toHaveText('Page 3 of 23: United Kingdom');
+    await expect(pageStatus(page)).toHaveText(third);
     await swipe(160);
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText(second);
     // A short or mostly vertical drag is a scroll, not a turn
     await swipe(-30);
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText(second);
   });
 
   test('the cover follows the map owner’s plan: Economy, Business or First Class', async ({ page }) => {
@@ -460,7 +472,7 @@ test.describe('The passport', () => {
     await openPassport(page);
     const front = book(page).locator('[data-cover]');
     await front.dblclick();
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Charlie and Alex');
     // The double-click highlighted nothing
     expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
 
@@ -473,7 +485,7 @@ test.describe('The passport', () => {
     await doubleClickAt(0.75);
     await expect(pageStatus(page)).toHaveText('Page 3 of 23: United Kingdom');
     await doubleClickAt(0.25);
-    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Travellers');
+    await expect(pageStatus(page)).toHaveText('Page 2 of 23: Charlie and Alex');
     expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
   });
 

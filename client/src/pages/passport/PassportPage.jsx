@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Link, generatePath, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, generatePath, useLocation, useParams } from 'react-router-dom';
 // Api
 import { getPassport, updateMap } from '@/api/travelApi';
 // Hooks
@@ -14,7 +14,6 @@ import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import PassportBook from '@/components/passport/PassportBook';
-import BadgeOwnerSwitch from '@/components/achievements/BadgeOwnerSwitch';
 import PassportCoverPicker from '@/components/passport/PassportCoverPicker';
 import PassportDetailsCard from '@/components/passport/PassportDetailsCard';
 
@@ -29,9 +28,10 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * on the map, /shared/:code/passport through a map's share link (read only, whoever opens
  * it). Nobody picks a stamp's photo here (24 Nov 2026, the user's wish): each shows its
  * earliest, or one picked before then.
- * On a family's map, each traveller has their own passport too (21 Nov 2026, the user's wish:
- * each child's own passport): "Whose passport" picks one (`?traveller=<id>`, so it can be
- * linked), and the book has only their places and stamps, their name on its cover.
+ * One passport per map, everyone on it in the one book (29 Nov 2026, the user's decision: "you
+ * dont get individual passports for everyone in the family map, they all share one"), each
+ * traveller on a page of their own, parents first (PassportBook). "Whose passport" (21 Nov 2026)
+ * went with it.
  * Opened from a celebration's "Open passport" (24 Nov 2026, the user's wish), the link's state
  * names the place (`openAt`): the book opens from its cover straight to that place's page.
  * The map's editors give each traveller a passport photo and a signature on the travellers page
@@ -47,12 +47,8 @@ function PassportPage() {
   const { mapId, code } = useParams();
   const shareCode = code || null;
   const openAt = useLocation().state?.openAt ?? null;
-  const [searchParams, setSearchParams] = useSearchParams();
-  const holderId = searchParams.get('traveller') || null;
   const headingId = useId();
   const [passport, setPassport] = useState(null);
-  // Every traveller on the map, kept while one traveller's passport shows (for the switch)
-  const [travellers, setTravellers] = useState([]);
   const [error, setError] = useState(null);
   const [photoId, setPhotoId] = useState(null);
   // A traveller's photo or signature being changed: { kind: 'photo'|'signature', traveller }
@@ -62,38 +58,29 @@ function PassportPage() {
   // Goes up to read the passport again (a traveller's new birthplace can bring a page)
   const [version, setVersion] = useState(0);
 
-  // Another map: start afresh (another traveller keeps the book on show while theirs loads)
+  // Another map: start afresh
   useEffect(() => {
     setPassport(null);
-    setTravellers([]);
   }, [mapId, shareCode]);
 
   useEffect(() => {
     let cancelled = false;
     setError(null);
-    getPassport(shareCode ? { shareCode } : { mapId }, { travellerId: holderId })
+    getPassport(shareCode ? { shareCode } : { mapId })
       .then(({ passport: loaded }) => {
-        if (cancelled) return;
-        setPassport(loaded);
-        setTravellers(loaded.travellers);
+        if (!cancelled) setPassport(loaded);
       })
       .catch((err) => {
         if (cancelled) return;
         setPassport(null);
         if (err.response?.status !== 404) setError(err.friendlyMessage || 'The passport could not be opened.');
-        else if (holderId) setError('That traveller isn’t on this map any more.');
         else if (shareCode) setError('This link doesn’t work. It may have been reset, or sharing may have been turned off.');
         else setError('This map doesn’t exist, or it hasn’t been shared with you.');
       });
     return () => {
       cancelled = true;
     };
-  }, [mapId, shareCode, holderId, version]);
-
-  // A family's map: a passport each (as its badges are: a couple travels together)
-  const perPerson = passport?.map.groupType === 'FAMILY' && travellers.length > 1;
-  const holder = passport?.map.traveller ?? null;
-  const chooseHolder = (id) => setSearchParams(id ? { traveller: id } : {}, { replace: true });
+  }, [mapId, shareCode, version]);
 
   const openPhoto = useCallback((id) => setPhotoId(id), []);
   const canEditTravellers = Boolean(passport?.map.canEdit) && !shareCode;
@@ -127,11 +114,10 @@ function PassportPage() {
     [passport],
   );
 
-  // The traveller as saved, in the book and the switch at once
+  // The traveller as saved, in the book at once
   const travellerSaved = useCallback((saved) => {
     const merge = (list) => list.map((t) => (t.id === saved.id ? { ...t, ...saved } : t));
     setPassport((current) => (current ? { ...current, travellers: merge(current.travellers) } : current));
-    setTravellers(merge);
   }, []);
   // The details card's saves: in the book at once; a new birthplace, the passport read again
   const detailsSaved = useCallback(
@@ -149,25 +135,15 @@ function PassportPage() {
       <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': headingId, 'aria-busy': !passport && !error ? 'true' : undefined }}>
         <PageTitleCard
           page='Passport'
-          title={holder ? `${holder.name}’s passport` : passport?.map.name || 'Passport'}
+          title={passport?.map.name || 'Passport'}
           headingId={headingId}
-          subtitle={
-            holder
-              ? `${holder.name}’s own: a page for every country they’ve been to, with a stamp for every landmark in their photos.`
-              : 'A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.'
-          }
+          subtitle='A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.'
           stamp={['Passport', 'Control']}
         >
           <Link to={backTo} className='justify-self-start text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
             Back to the map
           </Link>
         </PageTitleCard>
-
-        {perPerson ? (
-          <PaperCard>
-            <BadgeOwnerSwitch label='Whose passport' everyone='The whole family' travellers={travellers} value={holderId} onChange={chooseHolder} />
-          </PaperCard>
-        ) : null}
 
         {error ? (
           <PaperCard>

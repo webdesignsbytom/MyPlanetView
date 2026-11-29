@@ -32,10 +32,10 @@ describe('BadgeOwnerSwitch', () => {
     expect(onChange).toHaveBeenLastCalledWith(null);
   });
 
-  it('takes the passport page’s words', () => {
-    render(<BadgeOwnerSwitch travellers={TRAVELLERS} value={null} onChange={vi.fn()} label='Whose passport' everyone='The whole family' />);
-    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('Whose passport');
-    expect(screen.getByText('The whole family')).toBeTruthy();
+  // The badges' alone since 29 Nov 2026: the passport is one per map, everyone in it
+  it('is named for the badges', () => {
+    render(<BadgeOwnerSwitch travellers={TRAVELLERS} value={null} onChange={vi.fn()} />);
+    expect(screen.getByRole('group').getAttribute('aria-label')).toBe('Whose badges');
   });
 });
 

@@ -163,6 +163,24 @@ describe('share-code lookups', () => {
     expect((await from(ip).get(`/api/shared/${shareCode}`)).status).toBe(200);
     expect(await prisma.rateLimit.findUnique({ where: { key: `share-lookup:${ip}` } })).toMatchObject({ count: 1 });
   });
+
+  // Link previews (29 Nov 2026): every chat app's previews come from a few addresses, so a
+  // real link never counts; a guessed code does, 30 per 15 minutes per address
+  it('count a link preview only for a code that opens nothing', async () => {
+    const { agent } = await signUpFrom(ipv4(42), 'PreviewLinkOwner');
+    const map = data(await agent.get('/api/maps')).maps.find((m) => m.isDefault);
+    const { shareCode } = await prisma.travelMap.update({ where: { id: map.id }, data: { linkAccess: 'ANYONE_WITH_LINK' }, select: { shareCode: true } });
+    const preview = (ip, path) => from(ip).get(`/api/previews/page?path=${encodeURIComponent(path)}`);
+
+    const bot = ipv4(43);
+    for (let i = 0; i < 35; i++) expect((await preview(bot, `/shared/${shareCode}`)).status).toBe(200);
+    expect(await prisma.rateLimit.findUnique({ where: { key: usedKey(`link-preview-lookup:${bot}`) } })).toBeNull();
+
+    const guesser = ipv4(44);
+    for (let i = 0; i < 30; i++) expect((await preview(guesser, `/shared/${generateShareCode()}`)).status).toBe(404);
+    expect((await preview(guesser, `/shared/${generateShareCode()}`)).status).toBe(429);
+    expect(await prisma.rateLimit.findUnique({ where: { key: usedKey(`link-preview-lookup:${guesser}`) } })).toMatchObject({ count: 31 });
+  });
 });
 
 describe('creating maps', () => {

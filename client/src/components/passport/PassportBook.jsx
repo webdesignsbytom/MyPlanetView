@@ -3,6 +3,8 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Components
 import Button from '@/components/common/Button';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
+// Hooks
+import useMediaQuery from '@/hooks/useMediaQuery';
 import PassportCover from './PassportCover';
 import PassportPhotoPage from './PassportPhotoPage';
 import PassportVisaPage from './PassportVisaPage';
@@ -58,7 +60,7 @@ const TURN_KEYS = { ArrowLeft: -1, ArrowRight: 1 };
 const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role="dialog"], [role="application"]';
 
 /**
- * The passport as a book (docs/FEATURE-PLAN.md, "The passport"): the cover, the travellers,
+ * The passport as a book (docs/FEATURE-PLAN.md, "The passport"): the cover, the travellers' pages,
  * a visa page per country and the totals, one page at a time. Pages turn with the buttons
  * under the book, the page list, the left and right arrow keys, a swipe on a phone, or a
  * double-click (turnByDoubleClick, below); a real page turn on wide screens (TURN_MS,
@@ -75,7 +77,9 @@ const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role
  */
 function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = null }) {
   const bookId = useId();
-  const leaves = useMemo(() => bookLeaves(passport), [passport]);
+  // Two travellers a spread on a wide screen (a page each), one a page on a phone
+  const wide = useMediaQuery('(min-width: 768px)');
+  const leaves = useMemo(() => bookLeaves(passport, { perLeaf: wide ? 2 : 1 }), [passport, wide]);
   const [index, setIndex] = useState(0);
   // While a page turns: { from, dir, style, cover }, `cover` when the cover opens or closes
   const [turn, setTurn] = useState(null);
@@ -221,10 +225,10 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       case 'cover':
         return <PassportCover map={passport.map} headingId={headingFor(leaf)} />;
       case 'travellers':
-        // One traveller's own passport has their photo page alone
+        // This page's travellers: one a page, the owner and co-owners first
         return (
           <PassportPhotoPage
-            travellers={passport.map.traveller ? passport.travellers.filter((t) => t.id === passport.map.traveller.id) : passport.travellers}
+            travellers={leaf.travellers}
             home={passport.map.homeCountryCode ?? null}
             pageNumber={pageNumber}
             headingId={headingFor(leaf)}

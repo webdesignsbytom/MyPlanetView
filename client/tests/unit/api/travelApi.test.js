@@ -143,7 +143,8 @@ const CASES = [
   ['openShareCode', () => travelApi.openShareCode('ABCD-EFGH'), 'get', ['/api/shared/ABCD-EFGH']],
   ['quickFillVisits', () => travelApi.quickFillVisits('m1', ['FR', 'PE']), 'post', ['/api/maps/m1/visits/quick-fill', { countryCodes: ['FR', 'PE'] }]],
   ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }), 'get', ['/api/maps/m1/passport']],
-  ['getPassport', () => travelApi.getPassport({ shareCode: 'ABC' }, { travellerId: 't1' }), 'get', ['/api/shared/ABC/passport?traveller=t1']],
+  // One passport per map (29 Nov 2026): never one traveller's
+  ['getPassport', () => travelApi.getPassport({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/passport']],
   // A traveller's passport photo and signature (25 Nov 2026)
   [
     'updateTravellerPassport',

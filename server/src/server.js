@@ -35,6 +35,7 @@ import vsRouter from './routes/vs.js';
 import flightRouter from './routes/flights.js';
 import feedbackRouter from './routes/feedback.js';
 import { postcardRouter, postcardsRouter } from './routes/postcards.js';
+import previewRouter from './routes/previews.js';
 import sharedRouter from './routes/shared.js';
 import inviteRouter from './routes/invites.js';
 // Plans and payments
@@ -164,6 +165,8 @@ app.use('/api/guess', guessRouter);
 app.use('/api/guess-games', guessGameRouter);
 // Slideshows of chosen photos: one by its link's code (anyone), and changing one (its map's editors)
 app.use('/api/show', showRouter);
+// Link previews: a share link's own title and picture for the chat apps' bots (docs/API.md)
+app.use('/api/previews', previewRouter);
 app.use('/api/photo-shows', photoShowRouter);
 // Vs mode: friends compared on everything (docs/API.md "Vs mode")
 app.use('/api/vs', vsRouter);

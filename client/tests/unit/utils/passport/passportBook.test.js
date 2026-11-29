@@ -78,15 +78,31 @@ describe('words', () => {
 });
 
 describe('bookLeaves', () => {
+  const MUM = { id: 'm', name: 'Mum' };
+  const DAD = { id: 'd', name: 'Dad' };
+  const LILY = { id: 'l', name: 'Lily' };
+
   it('orders the cover, the travellers, a visa page per country and the totals', () => {
     const pages = [{ countryCode: 'FR' }, { countryCode: 'XE' }];
     expect(bookLeaves({ pages })).toEqual([
       { key: 'cover', kind: 'cover', label: 'Cover' },
-      { key: 'travellers', kind: 'travellers', label: 'Travellers' },
+      // A map with no travellers has one empty page for them
+      { key: 'travellers', kind: 'travellers', label: 'Travellers', travellers: [] },
       { key: 'visa-FR', kind: 'visa', label: 'France', page: pages[0] },
       { key: 'visa-XE', kind: 'visa', label: 'England', page: pages[1] },
       { key: 'totals', kind: 'totals', label: 'Totals' },
     ]);
+  });
+
+  // One passport per map, everyone in it, a page each (29 Nov 2026, the user's wish: "parents on
+  // the first pages and children on as many pages as needed")
+  it('gives the travellers a page each in the API’s order: two a spread on a wide screen, one a page on a phone', () => {
+    const passport = { pages: [], travellers: [MUM, DAD, LILY] };
+    expect(bookLeaves(passport).filter((leaf) => leaf.kind === 'travellers')).toEqual([
+      { key: 'travellers-m', kind: 'travellers', label: 'Mum and Dad', travellers: [MUM, DAD] },
+      { key: 'travellers-l', kind: 'travellers', label: 'Lily', travellers: [LILY] },
+    ]);
+    expect(bookLeaves(passport, { perLeaf: 1 }).filter((leaf) => leaf.kind === 'travellers').map((leaf) => leaf.label)).toEqual(['Mum', 'Dad', 'Lily']);
   });
 });
 

@@ -55,8 +55,11 @@ test('a tick stamps the passport too: a stamp with “Been here” in its frame 
   await expect(card.locator('[data-landmark-mark="ticked"]')).toHaveText('Stamped in the passport');
 
   await page.goto('/maps/map-home/passport');
-  // Spain's page: seventh of the map's places, in the order visited (24 Nov 2026)
-  await page.getByRole('combobox', { name: 'Go to a page' }).selectOption({ label: '7. Spain' });
+  // Spain's page, by its name: its number depends on the travellers' pages (one spread on a wide
+  // screen, a page each on a phone; 29 Nov 2026)
+  const spain = page.getByRole('combobox', { name: 'Go to a page' }).locator('option', { hasText: /^\d+\. Spain$/ });
+  await expect(spain).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Go to a page' }).selectOption(await spain.getAttribute('value'));
   const book = page.getByRole('region', { name: 'Passport book' });
   const stamps = book.getByRole('region', { name: 'Landmark stamps (2)' });
   const stamp = stamps.getByRole('img', { name: 'Stamp: Alhambra', exact: true });

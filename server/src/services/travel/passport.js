@@ -1,34 +1,31 @@
-// The passport (docs/API.md, "Passport"): a cover, a photo page of the travellers, a page
-// per country in the order they were first visited, each with its landmark stamps and
-// the landmarks still to stamp, and the totals. One traveller's own passport (21 Nov 2026,
-// the user's wish: each child's own passport, from the family map) has only their places
-// and stamps: travellerFacts.
+// The passport (docs/API.md, "Passport"): a cover, a page for each traveller (the owner and
+// co-owners first: passportTravellerOrder), a page per country in the order they were first
+// visited, each with its landmark stamps and the landmarks still to stamp, and the totals. One
+// passport per map, everyone on it in the one book (29 Nov 2026, the user's decision: "you dont
+// get individual passports for everyone in the family map, they all share one"; each traveller's
+// own passport, 21 Nov 2026, went).
 import { canEdit, canManage } from '../../utils/access.js';
 import { isSpecialPlace } from '../../utils/specialPlaces.js';
 import { isRegion } from '../../utils/regionPlaces.js';
 import { COUNTED_VISIT_STATUSES, toDateOnly } from '../../utils/travelValidation.js';
 import { signPhotoUrl } from '../s3/mediaService.js';
 import {
-  findFirstPhotoByCountry,
   findLandmarkCovers,
   findLandmarkMoments,
   findLandmarksInCountries,
   findPassportMap,
+  findCoOwnerUserIds,
   findPassportTravellers,
-  findStamps,
   findThumbKeys,
-  findTravellerTravel,
   findTravellerTrips,
   findVisitsForPassport,
 } from '../../domain/passport.js';
-import { findMapSplitUk } from '../../domain/maps.js';
-import { continentsByCode } from '../../controllers/helpers/countries.js';
-import { loadMapFacts, stampsFrom } from './achievements.js';
+import { loadMapFacts } from './achievements.js';
 import { landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
 import { loadMapPlan } from './plans.js';
 import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
-import { travellingSince } from '../../utils/travellerPassport.js';
+import { passportTravellerOrder, travellingSince } from '../../utils/travellerPassport.js';
 import { isPassportColour, isPassportLettering } from '../../utils/passportCovers.js';
 import { homeOf } from '../../utils/travelStats.js';
 
@@ -94,78 +91,30 @@ export async function travellingSinceByTraveller(mapId) {
 }
 
 /**
- * One traveller's facts, in the shape the passport reads from loadMapFacts: `visited` is the
- * places they've been (their completed trips' stops, the places of the photos on any trip
- * of theirs or in a moment about them, those moments' places, where they were born) and
- * `stamps` those photos' confirmed landmarks; `firstAt` the day each place was first reached
- * (null when nothing says).
- */
-async function travellerFacts(mapId, traveller, { includeHidden }) {
-  const [travel, splitUk, continentByCode] = await Promise.all([
-    findTravellerTravel(mapId, traveller.id, { includeHidden }),
-    findMapSplitUk(mapId),
-    continentsByCode(),
-  ]);
-  // Their ticks are the ones made by their own account (a child with no login has none)
-  const scope = {
-    tripIds: travel.trips.map((t) => t.id),
-    photoIds: [...new Set(travel.moments.flatMap((m) => m.photoIds))],
-    userId: traveller.userId ?? null,
-  };
-  const [stampRows, firstPhotoAt] = await Promise.all([
-    findStamps(mapId, { includeHidden, scope }),
-    findFirstPhotoByCountry(mapId, { includeHidden, scope }),
-  ]);
-  const stamps = await stampsFrom(stampRows, splitUk);
-
-  const firstAt = new Map();
-  const reach = (code, date) => {
-    if (!code) return;
-    const at = date ? new Date(date) : null;
-    const known = firstAt.get(code);
-    if (!firstAt.has(code) || (at && (!known || at < known))) firstAt.set(code, at);
-  };
-  for (const trip of travel.trips.filter((t) => t.status === 'COMPLETED')) {
-    for (const stop of trip.stops) reach(stop.countryCode, stop.arriveOn ?? trip.startDate);
-  }
-  for (const moment of travel.moments) reach(moment.countryCode, moment.happenedOn);
-  for (const [code, at] of firstPhotoAt) reach(code, at);
-  for (const stamp of stamps) reach(stamp.countryCode, stamp.firstShotAt);
-  // A traveller's places are countries (a birth in Scotland is the UK's)
-  if (traveller.birthCountryCode) reach(traveller.birthCountryCode, null);
-  return { visited: new Set(firstAt.keys()), stamps, firstAt, continentByCode, splitUk };
-}
-
-/**
  * The whole passport, as `role` may see it: below editor, hidden photos neither stamp nor
  * show, and a stamp whose chosen photo is hidden shows its earliest visible one instead.
- * `travellerId`: that traveller's own passport (travellerFacts), its cover theirs.
- * -> null when the map is gone; `{ travellerNotFound: true }` for a traveller not on it
+ * -> null when the map is gone
  */
-export async function buildPassport(mapId, role, { travellerId = null } = {}) {
+export async function buildPassport(mapId, role) {
   const editor = canEdit(role);
-  const [map, travellers, visits, covers, mapPlan, since] = await Promise.all([
+  const [map, travellers, coOwnerIds, visits, covers, mapPlan, since, facts] = await Promise.all([
     findPassportMap(mapId),
     findPassportTravellers(mapId),
+    findCoOwnerUserIds(mapId),
     findVisitsForPassport(mapId),
     findLandmarkCovers(mapId),
     loadMapPlan(mapId),
     travellingSinceByTraveller(mapId),
+    loadMapFacts(mapId, { includeHidden: editor }),
   ]);
   if (!map) return null;
-  const holder = travellerId ? (travellers.find((t) => t.id === travellerId) ?? null) : null;
-  if (travellerId && !holder) return { travellerNotFound: true };
-  const facts = holder ? await travellerFacts(mapId, holder, { includeHidden: editor }) : await loadMapFacts(mapId, { includeHidden: editor });
 
-  // The pages: every country marked visited or lived, plus any with a stamp (one
-  // traveller's: every place they've been)
+  // The pages: every country marked visited or lived, plus any with a stamp
   const visitByCode = new Map(visits.map((v) => [v.countryCode, v]));
   const codes = new Set([...facts.visited, ...facts.stamps.map((s) => s.countryCode)]);
   // The first visit: the earlier of its first photo and the first visit as set (the UK lived in
   // since 1990 enters then, not with its first photo)
-  const enteredOn = holder
-    ? (code) => facts.firstAt.get(code) ?? null
-    : (code) => earliestOf(facts.firstPhotoAt.get(code), visitByCode.get(code)?.firstVisitedOn);
+  const enteredOn = (code) => earliestOf(facts.firstPhotoAt.get(code), visitByCode.get(code)?.firstVisitedOn);
   // In the order visited, an undated place on the day it was marked (24 Nov 2026, the user's wish)
   const ordered = passportPageOrder(codes, { enteredOn, markedAt: (code) => visitByCode.get(code)?.createdAt ?? null });
 
@@ -213,9 +162,8 @@ export async function buildPassport(mapId, role, { travellerId = null } = {}) {
       const stamped = new Set(stamps.map((s) => s.landmarkId));
       return {
         countryCode: code,
-        // VISITED or LIVED; null on a page that has only stamps (even if marked "want to go"); on
-        // a traveller's own, the map's status, else VISITED (they've been)
-        status: COUNTED_VISIT_STATUSES.includes(visitByCode.get(code)?.status) ? visitByCode.get(code).status : holder ? 'VISITED' : null,
+        // VISITED or LIVED; null on a page that has only stamps (even if marked "want to go")
+        status: COUNTED_VISIT_STATUSES.includes(visitByCode.get(code)?.status) ? visitByCode.get(code).status : null,
         enteredOn: toDateOnly(enteredOn(code)),
         stamps: await Promise.all(
           stamps.map(async (stamp) => ({
@@ -251,8 +199,6 @@ export async function buildPassport(mapId, role, { travellerId = null } = {}) {
       groupType: map.groupType,
       ownerName: map.owner?.name ?? null,
       plan: { id: planOf(mapPlan?.plan).id, name: planOf(mapPlan?.plan).name },
-      // Whose passport this is: one traveller's own, or null for the whole map's
-      traveller: holder ? { id: holder.id, name: holder.name } : null,
       // Home, on every traveller's page (the map's, else the owner's birthplace: utils/travelStats.js)
       homeCountryCode: homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers }),
       // Whether the caller may change the travellers' photos and signatures (the map's editors)
@@ -263,8 +209,11 @@ export async function buildPassport(mapId, role, { travellerId = null } = {}) {
       passportLettering: isPassportLettering(map.passportLettering) ? map.passportLettering : null,
       canChooseCover: canManage(role),
     },
-    // Each traveller's page (passportTravellerView), never the account they're linked to
-    travellers: await Promise.all(travellers.map((row) => passportTravellerView(row, { editor, since: since.get(row.id) ?? null }))),
+    // Each traveller's page (passportTravellerView), the owner and co-owners first, never the
+    // account they're linked to
+    travellers: await Promise.all(
+      passportTravellerOrder(travellers, [map.ownerId, ...coOwnerIds]).map((row) => passportTravellerView(row, { editor, since: since.get(row.id) ?? null })),
+    ),
     pages,
     totals: {
       countries: countries.length,
