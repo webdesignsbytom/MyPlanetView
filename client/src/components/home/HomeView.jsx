@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import useHomeGlobe from '@/hooks/useHomeGlobe';
-import HomeHeader from './HomeHeader';
+import { HOME_PAGE_URL } from '@/utils/constants/routes';
+import SiteHeader from '@/components/site/SiteHeader';
 import HomeHeroPicture from './HomeHeroPicture';
 import HomeIntro from './HomeIntro';
 import HomeGlobe from './HomeGlobe';
@@ -41,7 +42,8 @@ export default function HomeView({ picture = null, children = null }) {
 
   return (
     <div data-home-page=''>
-      <HomeHeader />
+      {/* Home is the page you're on here, the dev page's copy (/dev/home) too */}
+      <SiteHeader current={HOME_PAGE_URL} />
       <main id='main-content' tabIndex={-1} aria-labelledby='home-heading' className='hero'>
         <HomeHeroPicture picture={picture} />
         <HomeIntro />

@@ -1,0 +1,186 @@
+/* The site's top bar in the atlas look (components/site/SiteHeader.jsx): the home page's bar
+   (the user's design in the repo's main-home/), on the home page and every page in the atlas
+   look since 3 Dec 2026 (the login page first). Every rule is scoped to [data-site-bar], the
+   colours are the atlas tokens (src/styles/index.css). Moved here from styles/home.css. */
+
+:root {
+  --site-bar-height: clamp(54px, 4.1vw, 82px);
+}
+
+[data-site-bar] {
+  position: relative;
+  z-index: 20;
+  height: var(--site-bar-height);
+  border-bottom: 1px solid var(--atlas-gold-muted);
+  background: linear-gradient(120deg, var(--atlas-bar), var(--atlas-deep));
+  color: var(--atlas-cream);
+  color-scheme: dark;
+  font-family: var(--font-atlas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  padding: 0 3.25vw;
+}
+[data-site-bar] :is(button, a, summary) {
+  font: inherit;
+  color: inherit;
+}
+[data-site-bar] button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+[data-site-bar] a {
+  text-decoration: none;
+}
+[data-site-bar] :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--atlas-focus);
+  outline-offset: 3px;
+}
+[data-site-bar] .skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+}
+[data-site-bar] .skip-link:focus {
+  left: 1rem;
+  z-index: 40;
+  padding: 0.5em 1em;
+  border: 1px solid var(--atlas-gold);
+  border-radius: 8px;
+  background: var(--atlas-panel);
+}
+[data-site-bar] .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 0.33em;
+  font-size: clamp(18px, 1.72vw, 34px);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-site-bar] .wordmark img {
+  width: clamp(40px, 3.8vw, 70px);
+}
+[data-site-bar] nav {
+  font-size: clamp(15px, 1.12vw, 24px);
+}
+[data-site-bar] nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.7vw, 40px);
+}
+[data-site-bar] nav :is(a, button, summary) {
+  position: relative;
+  display: block;
+  padding: 0.45em 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-site-bar] nav :is(a, button, summary):hover,
+[data-site-bar] nav a.current {
+  color: var(--atlas-gold-bright);
+}
+[data-site-bar] nav a.current::after {
+  content: '';
+  position: absolute;
+  bottom: -0.12em;
+  left: -15%;
+  width: 130%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff1b1, transparent);
+  filter: drop-shadow(0 0 4px #ffb335);
+}
+/* Admin's pages, for admins */
+[data-site-bar] nav details {
+  position: relative;
+}
+[data-site-bar] nav summary {
+  list-style: none;
+}
+[data-site-bar] nav summary::-webkit-details-marker {
+  display: none;
+}
+[data-site-bar] nav summary::after {
+  content: ' ▾';
+}
+[data-site-bar] nav details ul {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  display: grid;
+  gap: 0.2em;
+  min-width: 12em;
+  padding: 0.6em 1.1em;
+  background: var(--atlas-panel);
+  border: 1px solid var(--atlas-gold);
+  border-radius: 10px;
+}
+[data-site-bar] .nav-error {
+  margin: 0.4em 0 0;
+  font-size: 0.85em;
+  color: var(--atlas-alert);
+}
+[data-site-bar] .menu-toggle {
+  display: none;
+  padding: 0.35em 1.1em;
+  border: 1px solid var(--atlas-gold);
+  border-radius: 999px;
+  color: var(--atlas-gold-bright);
+  font-size: clamp(15px, 2vw, 20px);
+}
+@media (max-width: 1199px) {
+  [data-site-bar] .menu-toggle {
+    display: block;
+  }
+  [data-site-bar] nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 3.25vw;
+    min-width: 14em;
+    padding: 0.8em 1.6em 1em;
+    font-size: 18px;
+    background: var(--atlas-panel);
+    border: 1px solid var(--atlas-gold);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 10px 24px var(--atlas-shadow);
+  }
+  [data-site-bar] nav[data-open] {
+    display: block;
+  }
+  [data-site-bar] nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.1em;
+  }
+  [data-site-bar] nav details ul {
+    position: static;
+    min-width: 0;
+    padding: 0 0 0 1em;
+    background: none;
+    border: 0;
+  }
+  [data-site-bar] nav a.current::after {
+    left: 0;
+    width: 100%;
+  }
+}
+
+/* Phones, and tablets held upright (the home page's stacked layout) */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1199px) {
+  [data-site-bar] {
+    height: 56px;
+    padding: 0 3vw;
+  }
+  [data-site-bar] .wordmark {
+    font-size: clamp(13px, 3.25vw, 21px);
+  }
+  [data-site-bar] .wordmark img {
+    width: 32px;
+  }
+}

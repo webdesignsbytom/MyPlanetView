@@ -38,6 +38,12 @@ Analytics never runs on a share page, because the share code is in the address.
 
 ## Look
 
+**The atlas look, replacing the poster (3 Dec 2026, the user's wish: "im not enjoying the 50s theme"; the login page first, to see if it works, then every page's basic design).** The home page's new style (29 Nov 2026) for the site's pages: a night forest green, cream lettering and gold edges and rules in a book serif (Georgia), round corners, and the home page's burgundy pill button with its gold edge. The map, the passport and the stamps keep their own fixed looks. Pieces so far:
+- tokens `--atlas-*` in `index.css` (fixed, the same in light and dark mode; `home.css` and `siteBar.css` read them), `font-atlas`;
+- utilities: `atlas-page` (a page's ground, lettering, focus ring, and round corners: it sets the `--radius-*` tokens the poster look keeps at 0), `atlas-card` (a gold edge with a fine line inside), `atlas-rule` (a gold line fading at both ends), `btn-atlas` (the button), `atlas-fields` (the ui/ inputs on a card: dark fill, muted gold edge, cream text, gold focus and links, a pale red for problems, by repointing the tokens they read, as `paper-fields` does), `atlas-barcode`;
+- `components/site/SiteHeader.jsx` (the home page's bar, `styles/siteBar.css`, marking the page you're on), `SitePage.jsx` (the bar, then the page's one `<main>` over `GlobeBackdrop`, a faint gold globe tilted 23.4°, `utils/site/graticule.js`);
+- the sign-in pages' pass, `components/auth/BoardingPass.jsx` and `BoardingPassStub.jsx`: the layout the user liked (header, form, tear-off stub) on a gold-edged green pass: the kicker between gold lines, the title in gold capitals, a gold rule, the subtitle in italics, the route From ✈ To, the form in `atlas-fields`, and a stub with a dashed gold perforation and punched notches, a gold "Admit one" stamp, the ticket's lines and a barcode. On the login page only so far; the rest of this section describes the poster look the other pages still have.
+
 The look comes from my_planet, the newer version of the old site: a 1950s travel poster.
 
 **Travel paperwork** (agreed 14 Nov 2026, starting from the boarding-pass login page). Every surface is a piece of vintage travel paperwork. No heavy black borders anywhere; edges are thin saddle brown.

@@ -178,7 +178,7 @@ function LoginForm() {
       <div className='grid h-fit w-full'>
         <button
           type='submit'
-          className='btn-poster'
+          className='btn-atlas'
           disabled={loginInProgress}
         >
           {loginInProgress ? (
@@ -202,7 +202,7 @@ function LoginForm() {
             state={location.state?.from ? { from: location.state.from } : undefined}
             label='Sign up now!'
             description='account registration page'
-            className='font-medium text-colour6 hover:underline'
+            className='font-medium text-colour6 underline underline-offset-2 hover:brightness-110'
           />
         </p>
       </div>

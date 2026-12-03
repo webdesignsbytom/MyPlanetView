@@ -36,6 +36,10 @@ test.describe('Signing in', () => {
   test('the test user signs in and lands on their map', { tag: '@phone' }, async ({ page }) => {
     await signedOutAt(page, '/login');
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+    // In the atlas look (3 Dec 2026): the site's bar, Login the page you're on (on a phone its
+    // links are behind the Menu button, so hidden until it's pressed)
+    const bar = page.getByRole('navigation', { name: 'Main', includeHidden: true });
+    await expect(bar.getByRole('link', { name: 'Login', exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('link', { name: 'Go to password reset page' })).toHaveAttribute('href', '/forgot-password');
     await expect(page.getByRole('link', { name: 'Go to account registration page' })).toHaveAttribute('href', '/sign-up');
 

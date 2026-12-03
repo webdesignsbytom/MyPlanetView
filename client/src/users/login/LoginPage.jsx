@@ -9,8 +9,8 @@ import {
 } from '@/utils/data/metaData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
-import AuthPageLayout from '@/components/auth/AuthPageLayout';
-import TravelTicket from '@/components/auth/TravelTicket';
+import SitePage from '@/components/site/SitePage';
+import BoardingPass from '@/components/auth/BoardingPass';
 import LoginForm from '@/components/forms/LoginForm';
 
 function LoginPage() {
@@ -27,8 +27,8 @@ function LoginPage() {
         canonicalPath={LOGIN_PAGE_URL}
       />
 
-      <AuthPageLayout mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }}>
-        <TravelTicket
+      <SitePage mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }}>
+        <BoardingPass
           kicker='Boarding pass'
           title='Welcome back'
           headingId='login-page-heading'
@@ -40,8 +40,8 @@ function LoginPage() {
           <section aria-label='Login form'>
             <LoginForm />
           </section>
-        </TravelTicket>
-      </AuthPageLayout>
+        </BoardingPass>
+      </SitePage>
     </>
   );
 }

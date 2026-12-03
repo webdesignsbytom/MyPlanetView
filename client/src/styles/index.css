@@ -165,6 +165,35 @@
     0 10px 24px light-dark(transparent, rgba(0, 0, 0, 0.55));
   --inset: inset 0 0 4px 0 light-dark(rgba(20, 23, 26, 0.25), rgba(0, 0, 0, 0.6));
 
+  /* ── The atlas look (3 Dec 2026, the user's wish: the home page's new style, forest green,
+     cream and gold in a book serif, for the site's pages in place of the 1950s poster; the
+     login page first). Fixed, the same in light and dark mode, like the poster's. The home
+     page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
+     Cream on the panel is 15:1, the gold 10:1, the muted gold 6.3:1. ── */
+  --atlas-night: #03120e; /* the page */
+  --atlas-panel: #071b15; /* cards, panels, dialogs, the open menu */
+  --atlas-deep: #00100c; /* the darkest end of a panel's gradient */
+  --atlas-bar: #070e09; /* the top bar's gradient, from it to the deep */
+  --atlas-glow: #0a2e2a; /* the soft teal light behind a page's middle */
+  --atlas-field: #0b261e; /* a form field's fill */
+  --atlas-gold: #edbd64; /* edges, rules, icons */
+  --atlas-gold-muted: #b9944f; /* the bar's line, a field's edge, small print */
+  --atlas-gold-bright: #ffda84; /* links, the page you're on, a hover */
+  --atlas-title: #ffdc98; /* headings */
+  --atlas-cream: #ffedc9; /* text */
+  --atlas-focus: #fff4ca; /* the keyboard's focus ring */
+  --atlas-alert: #ffb6a3; /* a problem, said on the panel (9.6:1) */
+  --atlas-good: #a8e6bf; /* done, said on the panel */
+  /* The button (the home page's "Open Your Travel Map"): a burgundy pill with a gold edge
+     and a copper ring inside it */
+  --atlas-red-top: #742015;
+  --atlas-red: #4c0b09;
+  --atlas-red-deep: #330707;
+  --atlas-red-edge: #ffc975;
+  --atlas-ring-dark: #472509;
+  --atlas-ring: #b57238;
+  --atlas-shadow: #00000099;
+
   /* ── Map styles ──
      The four looks of the old map page (old client/src/utils/map/MapData.jsx). Each
      is a fixed artwork, the same in light and dark mode. The map page sets
@@ -487,6 +516,27 @@
   --lift-sm: 0 1px 2px light-dark(rgba(23, 23, 23, 0.1), rgba(0, 0, 0, 0.6)), 0 4px 12px light-dark(rgba(23, 23, 23, 0.16), transparent), 0 5px 14px light-dark(transparent, rgba(0, 0, 0, 0.5));
   --lift-sm-hover: 0 2px 4px light-dark(rgba(23, 23, 23, 0.12), transparent), 0 2px 5px light-dark(transparent, rgba(0, 0, 0, 0.6)), 0 8px 20px light-dark(rgba(23, 23, 23, 0.2), transparent), 0 10px 24px light-dark(transparent, rgba(0, 0, 0, 0.55));
   --inset: inset 0 0 4px 0 light-dark(rgba(23, 23, 23, 0.25), rgba(0, 0, 0, 0.6));
+  --atlas-night: #0f0f0f;
+  --atlas-panel: #161616;
+  --atlas-deep: #0c0c0c;
+  --atlas-bar: #0c0c0c;
+  --atlas-glow: #262626;
+  --atlas-field: #202020;
+  --atlas-gold: #c1c1c1;
+  --atlas-gold-muted: #979797;
+  --atlas-gold-bright: #dcdcdc;
+  --atlas-title: #dfdfdf;
+  --atlas-cream: #eeeeee;
+  --atlas-focus: #f3f3f3;
+  --atlas-alert: #c4c4c4;
+  --atlas-good: #d6d6d6;
+  --atlas-red-top: #313131;
+  --atlas-red: #191919;
+  --atlas-red-deep: #101010;
+  --atlas-red-edge: #cecece;
+  --atlas-ring-dark: #2a2a2a;
+  --atlas-ring: #7c7c7c;
+  --atlas-shadow: #00000099;
   --map-sea: #262626;
   --map-sea-mid: #1a1a1a;
   --map-sea-deep: #0d0d0d;
@@ -605,6 +655,8 @@
   /* A traveller's name signed on their passport page when they haven't drawn a signature (25
      Nov 2026): a handwriting face, system fonts only */
   --font-signature: 'Segoe Script', 'Snell Roundhand', 'Bradley Hand', 'Lucida Handwriting', 'Brush Script MT', cursive;
+  /* The atlas look's face (the home page's): Georgia, a system font, nothing to download */
+  --font-atlas: Georgia, 'Times New Roman', serif;
 
   --color-colour1: var(--colour1);
   --color-colour2: var(--colour2);
@@ -646,6 +698,18 @@
   --color-poster-wash: var(--poster-wash);
   --color-paper-cream: var(--paper-cream);
   --shadow-paper: var(--paper-shadow);
+
+  --color-atlas-night: var(--atlas-night);
+  --color-atlas-panel: var(--atlas-panel);
+  --color-atlas-deep: var(--atlas-deep);
+  --color-atlas-field: var(--atlas-field);
+  --color-atlas-gold: var(--atlas-gold);
+  --color-atlas-gold-muted: var(--atlas-gold-muted);
+  --color-atlas-gold-bright: var(--atlas-gold-bright);
+  --color-atlas-title: var(--atlas-title);
+  --color-atlas-cream: var(--atlas-cream);
+  --color-atlas-alert: var(--atlas-alert);
+  --color-atlas-good: var(--atlas-good);
 
   --color-sky-sun: var(--sky-sun);
   --color-sky-sun-glow: var(--sky-sun-glow);
@@ -1222,6 +1286,124 @@ textarea:-webkit-autofill {
   --select-bg: var(--paper-cream);
   --select-list-bg: var(--paper-cream);
   --select-border: var(--poster-brown);
+}
+
+/* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
+   first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
+
+/* A page in the atlas look: the night green with a soft teal light in its middle, cream
+   lettering in the book serif, a pale ring for the keyboard, and round corners: the look's
+   own, in place of the poster's square ones (every rounded-* utility reads these) */
+@utility atlas-page {
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  color-scheme: dark;
+  background-color: var(--atlas-night);
+  background-image: radial-gradient(ellipse 75% 65% at 50% 50%, var(--atlas-glow), transparent 75%);
+  color: var(--atlas-cream);
+  font-family: var(--font-atlas);
+  & :where(a, button, summary):focus-visible {
+    outline: 3px solid var(--atlas-focus);
+    outline-offset: 3px;
+  }
+}
+
+/* The atlas look's card (the boarding pass): a gold edge with a fine gold line inside it, as
+   the home page's cards and features strip, on the panel's green deepening to a corner */
+@utility atlas-card {
+  border: 1px solid var(--atlas-gold);
+  border-radius: 18px;
+  outline: 1px solid color-mix(in srgb, var(--atlas-gold) 35%, transparent);
+  outline-offset: -7px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(120deg, var(--atlas-panel), var(--atlas-deep));
+  box-shadow: 0 12px 36px var(--atlas-shadow);
+}
+
+/* A gold line that fades out at both ends (the home page's line over its tagline); give it a
+   height (h-px, h-0.5) */
+@utility atlas-rule {
+  background-image: linear-gradient(90deg, transparent, var(--atlas-gold-muted) 15%, var(--atlas-gold-bright) 50%, var(--atlas-gold-muted) 85%, transparent);
+}
+
+/* The atlas look's button (the home page's "Open Your Travel Map"): a burgundy pill with a gold
+   edge and a copper ring inside it, cream bold serif lettering (16:1). Every submit and
+   call to action on an atlas page. --btn-size, --btn-pad-y and --btn-pad-x make a smaller one,
+   as btn-poster's */
+@utility btn-atlas {
+  display: grid;
+  place-items: center;
+  padding: var(--btn-pad-y, 0.65rem) var(--btn-pad-x, 1.75rem);
+  border: 2px solid var(--atlas-red-edge);
+  border-radius: 999px;
+  background-color: var(--atlas-red);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  box-shadow:
+    inset 0 0 0 2px var(--atlas-ring-dark),
+    inset 0 0 0 3px var(--atlas-ring),
+    0 5px 14px var(--atlas-shadow);
+  color: var(--atlas-cream);
+  font-family: var(--font-atlas);
+  font-size: var(--btn-size, 1.125rem);
+  font-weight: 700;
+  line-height: var(--btn-leading, 1.5rem);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: filter 150ms, transform 150ms;
+  &:hover {
+    filter: brightness(1.15);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Form fields on an atlas card: a dark green fill with a muted gold edge and cream text; the
+   focus ring, links and the password's eye in bright gold; a problem in the look's own pale
+   red; a checkbox gold-edged, burgundy when ticked. It repoints the tokens the ui/ inputs
+   read (the raw --field, --colour4 and --colour6 too: autofill and the base focus rules read
+   those), as paper-fields does on the map's paperwork. */
+@utility atlas-fields {
+  --field: var(--atlas-field);
+  --colour4: var(--atlas-cream);
+  --colour6: var(--atlas-gold-bright);
+  --color-field: var(--atlas-field);
+  --color-field-edge: var(--atlas-gold-muted);
+  --color-colour4: var(--atlas-cream);
+  --color-colour6: var(--atlas-gold-bright);
+  --color-status-critical: var(--atlas-alert);
+  --color-status-good: var(--atlas-good);
+  --color-poster-brown: var(--atlas-gold-muted);
+  --color-poster-red-deep: var(--atlas-red-top);
+  --select-bg: var(--atlas-field);
+  --select-list-bg: var(--atlas-panel);
+  --select-border: var(--atlas-gold-muted);
+  & ::placeholder {
+    color: color-mix(in srgb, var(--atlas-cream) 55%, transparent);
+  }
+}
+
+/* A boarding pass's barcode in gold bars (decorative); give it a size */
+@utility atlas-barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--atlas-gold-muted) 0 2px,
+    transparent 2px 4px,
+    var(--atlas-gold-muted) 4px 5px,
+    transparent 5px 8px,
+    var(--atlas-gold-muted) 8px 11px,
+    transparent 11px 12px,
+    var(--atlas-gold-muted) 12px 13px,
+    transparent 13px 16px
+  );
 }
 
 /* Parchment with a browned vignette at the edges, like old paper */

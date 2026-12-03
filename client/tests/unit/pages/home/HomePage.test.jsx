@@ -14,7 +14,7 @@ const cardIds = () => [...document.querySelectorAll('[data-destination]')].map((
 const dialog = () => document.querySelector('dialog');
 const isOpen = () => dialog().hasAttribute('open');
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
-const navLinks = () => [...document.querySelectorAll('#home-nav a')].map((link) => [link.textContent, link.getAttribute('href')]);
+const navLinks = () => [...document.querySelectorAll('#site-nav a')].map((link) => [link.textContent, link.getAttribute('href')]);
 
 describe('HomePage', () => {
   it('has one main, labelled by its h1, with the title, the tagline and what the site is', () => {
@@ -87,11 +87,11 @@ describe('HomePage', () => {
     open();
     const toggle = screen.getByRole('button', { name: 'Menu' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(toggle.getAttribute('aria-controls')).toBe('home-nav');
+    expect(toggle.getAttribute('aria-controls')).toBe('site-nav');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.textContent).toBe('Close');
-    expect(document.querySelector('#home-nav').hasAttribute('data-open')).toBe(true);
+    expect(document.querySelector('#site-nav').hasAttribute('data-open')).toBe(true);
     fireEvent.keyDown(nav().getByText('About'), { key: 'Escape' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(toggle);

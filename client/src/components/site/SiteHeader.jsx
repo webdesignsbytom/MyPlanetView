@@ -6,26 +6,30 @@ import { CompanyName } from '@/utils/constants/constants';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
 import compass from '@/assets/home/compass.webp';
+// The bar's look, scoped to [data-site-bar]
+import '@/styles/siteBar.css';
 
-// This bar is only ever on the home page (and the dev page's copy of it, /dev/home), so Home is
-// always drawn as the page you're on (its gold underline)
-const linkClass = (path) => ({ isActive }) => (isActive || path === HOME_PAGE_URL ? 'current' : undefined);
+// The page you're on gets the gold underline: the link the address matches, or `current`
+// whatever the address (the home page's draft at /dev/home draws Home as the page you're on)
+const linkClass = (path, current) => ({ isActive }) => (isActive || path === current ? 'current' : undefined);
 
-function HomeNavLink({ path, label, onChoose }) {
+function SiteNavLink({ path, label, current, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (
-    <NavLink to={path} className={linkClass(path)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
+    <NavLink to={path} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
       {label}
     </NavLink>
   );
 }
 
 /**
- * The home page's own bar with the site's real links (navData's, as the main nav has them: the
- * account's links signed in, Login and Sign Up signed out, Admin's pages for admins), in a
- * row on wide screens and behind a Menu button below 1200px.
+ * The site's top bar in the atlas look (the home page's design; on every page in that look
+ * since 3 Dec 2026, the login page first): the wordmark, then the site's real links (navData's,
+ * as the main nav has them: the account's links signed in, Login and Sign Up signed out,
+ * Admin's pages for admins) in a row on wide screens and behind a Menu button below 1200px.
+ * `current` marks a link as the page you're on whatever the address.
  */
-export default function HomeHeader() {
+export default function SiteHeader({ current = null }) {
   const { user, logout } = useAuth();
   const items = getNavLinkItemsArray(user);
   const [open, setOpen] = useState(false);
@@ -45,6 +49,7 @@ export default function HomeHeader() {
 
   return (
     <header
+      data-site-bar=''
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           close();
@@ -58,10 +63,10 @@ export default function HomeHeader() {
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
         <img src={compass} alt='' /> My Planet View
       </Link>
-      <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='home-nav' onClick={() => setOpen((was) => !was)}>
+      <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='site-nav' onClick={() => setOpen((was) => !was)}>
         {open ? 'Close' : 'Menu'}
       </button>
-      <nav id='home-nav' aria-label='Main' data-open={open || undefined}>
+      <nav id='site-nav' aria-label='Main' data-open={open || undefined}>
         <ul>
           {items.map(({ path, label, subpages }) =>
             subpages ? (
@@ -71,7 +76,7 @@ export default function HomeHeader() {
                   <ul>
                     {subpages.map((page) => (
                       <li key={page.path}>
-                        <HomeNavLink path={page.path} label={page.label} onChoose={close} />
+                        <SiteNavLink path={page.path} label={page.label} current={current} onChoose={close} />
                       </li>
                     ))}
                   </ul>
@@ -79,7 +84,7 @@ export default function HomeHeader() {
               </li>
             ) : (
               <li key={path}>
-                <HomeNavLink path={path} label={label} onChoose={close} />
+                <SiteNavLink path={path} label={label} current={current} onChoose={close} />
               </li>
             ),
           )}
