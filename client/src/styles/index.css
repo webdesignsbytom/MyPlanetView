@@ -170,12 +170,12 @@
      login page first). Fixed, the same in light and dark mode, like the poster's. The home
      page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
      Cream on the panel is 15:1, the gold 10:1, the muted gold 6.3:1. ── */
-  --atlas-night: #03120e; /* the page */
-  --atlas-panel: #071b15; /* cards, panels, dialogs, the open menu */
-  --atlas-deep: #00100c; /* the darkest end of a panel's gradient */
-  --atlas-bar: #070e09; /* the top bar's gradient, from it to the deep */
-  --atlas-glow: #0a2e2a; /* the soft teal light behind a page's middle */
-  --atlas-field: #0b261e; /* a form field's fill */
+  --atlas-night: #050f22; /* the page */
+  --atlas-panel: #0a1a35; /* cards, panels, dialogs, the open menu */
+  --atlas-deep: #040b1a; /* the darkest end of a panel's gradient */
+  --atlas-bar: #060e1f; /* the top bar's gradient, from it to the deep */
+  --atlas-glow: #14325e; /* the soft blue light behind a page's middle */
+  --atlas-field: #0f2344; /* a form field's fill */
   --atlas-gold: #edbd64; /* edges, rules, icons */
   --atlas-gold-muted: #b9944f; /* the bar's line, a field's edge, small print */
   --atlas-gold-bright: #ffda84; /* links, the page you're on, a hover */
@@ -516,12 +516,12 @@
   --lift-sm: 0 1px 2px light-dark(rgba(23, 23, 23, 0.1), rgba(0, 0, 0, 0.6)), 0 4px 12px light-dark(rgba(23, 23, 23, 0.16), transparent), 0 5px 14px light-dark(transparent, rgba(0, 0, 0, 0.5));
   --lift-sm-hover: 0 2px 4px light-dark(rgba(23, 23, 23, 0.12), transparent), 0 2px 5px light-dark(transparent, rgba(0, 0, 0, 0.6)), 0 8px 20px light-dark(rgba(23, 23, 23, 0.2), transparent), 0 10px 24px light-dark(transparent, rgba(0, 0, 0, 0.55));
   --inset: inset 0 0 4px 0 light-dark(rgba(23, 23, 23, 0.25), rgba(0, 0, 0, 0.6));
-  --atlas-night: #0f0f0f;
-  --atlas-panel: #161616;
-  --atlas-deep: #0c0c0c;
-  --atlas-bar: #0c0c0c;
-  --atlas-glow: #262626;
-  --atlas-field: #202020;
+  --atlas-night: #0e0e0e;
+  --atlas-panel: #191919;
+  --atlas-deep: #0b0b0b;
+  --atlas-bar: #0e0e0e;
+  --atlas-glow: #2f2f2f;
+  --atlas-field: #212121;
   --atlas-gold: #c1c1c1;
   --atlas-gold-muted: #979797;
   --atlas-gold-bright: #dcdcdc;
