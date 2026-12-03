@@ -16,7 +16,7 @@ import {
   planView,
   pricesView,
 } from '../src/utils/constants/plans.js';
-import { addMonths, effectivePlan, extraMapsPaid, grantIsActive, subscriptionCounts } from '../src/utils/plans.js';
+import { addMonths, effectivePlan, extraMapsGiven, extraMapsPaid, grantIsActive, subscriptionCounts } from '../src/utils/plans.js';
 import { inGrace, mapSlots } from '../src/utils/mapSlots.js';
 
 const GB = 1000 ** 3;
@@ -115,6 +115,27 @@ describe('subscriptions that count', () => {
     expect(extraMapsPaid({ status: 'canceled', extraMaps: 3 })).toBe(0);
     expect(extraMapsPaid(null)).toBe(0);
     expect(extraMapsPaid({ status: 'active', extraMaps: -1 })).toBe(0);
+  });
+});
+
+describe('extra maps given with a membership', () => {
+  // 3 Dec 2026, the user's wish: Business for life on one map for some, First Class on three for others
+  const grant = (extraMaps, startsAt, endsAt) => ({ plan: 'PREMIUM', extraMaps, startsAt: new Date(startsAt), endsAt: new Date(endsAt) });
+
+  it('adds up the extra maps of every membership in force', () => {
+    expect(extraMapsGiven([grant(2, '2026-01-01', '9999-12-31')], NOW)).toBe(2);
+    expect(extraMapsGiven([grant(2, '2026-01-01', '9999-12-31'), grant(1, '2026-01-01', '2027-01-01')], NOW)).toBe(3);
+    // A membership for one map gives none
+    expect(extraMapsGiven([grant(0, '2026-01-01', '9999-12-31')], NOW)).toBe(0);
+    expect(extraMapsGiven([{ plan: 'REGULAR', startsAt: new Date('2026-01-01'), endsAt: new Date('9999-12-31') }], NOW)).toBe(0);
+  });
+
+  it('gives none once a membership ends, or before it starts', () => {
+    expect(extraMapsGiven([grant(2, '2025-01-01', '2026-01-01')], NOW)).toBe(0);
+    expect(extraMapsGiven([grant(2, '2099-01-01', '9999-12-31')], NOW)).toBe(0);
+    expect(extraMapsGiven([], NOW)).toBe(0);
+    expect(extraMapsGiven(null, NOW)).toBe(0);
+    expect(extraMapsGiven([grant(-3, '2026-01-01', '9999-12-31')], NOW)).toBe(0);
   });
 });
 
@@ -222,6 +243,21 @@ describe('mapSlots', () => {
     expect(paid.planIds.sort()).toEqual(['a', 'home']);
     expect(paid.economyIds).toEqual(['b']);
     expect(paid.canCreate).toBe(true);
+  });
+
+  it('puts the extra maps a membership gives on the plan, as paid ones, and both add up', () => {
+    const maps = [home, map('a', '2026-02-01'), map('b', '2026-03-01'), map('c', '2026-04-01')];
+    // First Class for life with 2 extra maps: three maps on the plan, the next on Economy
+    const given = mapSlots({ maps, extraMapsPaid: 0, extraMapsGiven: 2, now: NOW });
+    expect(given.planIds.sort()).toEqual(['a', 'b', 'home']);
+    expect(given.economyIds).toEqual(['c']);
+    expect(given).toMatchObject({ slots: 3, used: 3, canCreate: true });
+    // With one paid for as well, four
+    const both = mapSlots({ maps, extraMapsPaid: 1, extraMapsGiven: 2, now: NOW });
+    expect(both.planIds.sort()).toEqual(['a', 'b', 'c', 'home']);
+    expect(both.slots).toBe(4);
+    // None given: the usual three free maps
+    expect(mapSlots({ maps: maps.slice(0, 3), extraMapsGiven: 0, now: NOW }).economyIds).toEqual(['a', 'b']);
   });
 
   it('puts the maps the owner chose to upgrade on the plan first, in the order chosen', () => {

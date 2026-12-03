@@ -16,6 +16,7 @@ const PAGES = [
   ['sign-up', '/sign-up', 'h1'],
   ['forgot password', '/forgot-password', 'h1'],
   ['account', '/account', 'h1'],
+  ['countries', '/countries', '[data-country-finder]'],
   ['a country guide', '/countries/japan', 'h1'],
   ['a month', '/where-to-go/january', 'h1'],
   ['challenges', '/challenges', 'h1'],

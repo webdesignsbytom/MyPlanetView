@@ -64,6 +64,16 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(draw({ visitsByCode: { FR: 'VISITED' } }).container.querySelector('[data-visited-foil]')).toBeNull();
   });
 
+  // The Christmas map (3 Dec 2026): its papers and snow, sized for the zoom, only when it's shown
+  it('draws the Christmas papers and snow only on the Christmas map', () => {
+    const { container } = draw({ christmas: true });
+    expect(container.querySelector('pattern#mpv-xmas-red')).not.toBeNull();
+    expect(container.querySelector('pattern#mpv-xmas-green')).not.toBeNull();
+    expect(container.querySelector('filter#mpv-snow')).not.toBeNull();
+    expect(container.querySelector('[data-snow-layer]')).not.toBeNull();
+    expect(draw().container.querySelector('pattern#mpv-xmas-red')).toBeNull();
+  });
+
   it('marks a pointer’s focus, so the hint shows for the keyboard only', () => {
     const { svg } = draw();
     fireEvent.pointerDown(svg);

@@ -5,7 +5,8 @@ import FooterComponent from '@/components/footer/FooterComponent';
 import PosterFrame from './PosterFrame';
 
 /**
- * The public pages' page (About, FAQ, Contact, legal, 404, maintenance, email checks):
+ * The poster look's page, kept for the trip page and a share link's states (3 Dec 2026: the
+ * public pages moved to the atlas look, PublicPageLayout):
  * the red poster frame with brass corners, the parchment nav (a column from lg up, a
  * bar with the MENU stamp below), the page's one <main>, then the footer.
  * Below lg the nav is a full-width bar above the frame, and the frame's padding sets the
@@ -15,7 +16,7 @@ import PosterFrame from './PosterFrame';
  * line length inside each card rather than by narrowing the cards.
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy.
  */
-function PublicPageLayout({ children, mainProps = {}, footer = true }) {
+function PosterPageLayout({ children, mainProps = {}, footer = true }) {
   return (
     <PosterFrame nav={<Navbar variant='column' />}>
       <div className='grid w-full min-w-0 content-start gap-4 lg:gap-2'>
@@ -28,4 +29,4 @@ function PublicPageLayout({ children, mainProps = {}, footer = true }) {
   );
 }
 
-export default PublicPageLayout;
+export default PosterPageLayout;

@@ -41,10 +41,10 @@ describe('Navbar', () => {
     expect(labels()).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Contact', 'Login', 'Sign Up']);
   });
 
-  it('shows "Countries" after Home only once a guide is checked', () => {
+  it('shows "Travel" after About only once a guide is checked', () => {
     guides.checked = true;
     const { labels, desktop } = draw();
-    expect(labels().slice(0, 2)).toEqual(['Home', 'Countries']);
+    expect(labels().slice(0, 3)).toEqual(['Home', 'About', 'Travel']);
     expect(desktop.querySelector(`a[href="${COUNTRIES_PAGE_URL}"]`)).toBeTruthy();
     guides.checked = false;
   });

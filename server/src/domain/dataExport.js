@@ -15,7 +15,7 @@ export async function findAccountForExport(userId) {
       where: { userId },
       select: { plan: true, interval: true, status: true, extraMaps: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, createdAt: true },
     }),
-    prisma.planGrant.findMany({ where: { userId }, select: { plan: true, startsAt: true, endsAt: true, reason: true }, orderBy: { startsAt: 'asc' } }),
+    prisma.planGrant.findMany({ where: { userId }, select: { plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true }, orderBy: { startsAt: 'asc' } }),
     prisma.travelMap.findMany({
       where: { ownerId: userId },
       select: { id: true, name: true, isDefault: true, createdAt: true },
@@ -78,7 +78,7 @@ export async function findMapForExport(mapId) {
       prisma.travelMap.findUnique({
         where: { id: mapId },
         select: {
-          id: true, name: true, groupType: true, isDefault: true, splitUk: true, homeCountryCode: true, style: true, passportColour: true, passportLettering: true, visitedLook: true, visitedColour: true, visitedFinish: true, linkAccess: true, shareCode: true, graceUntil: true, createdAt: true, updatedAt: true,
+          id: true, name: true, groupType: true, isDefault: true, splitUk: true, homeCountryCode: true, style: true, seasonStyle: true, seasonStyleUntil: true, christmasSwapped: true, passportColour: true, passportLettering: true, visitedLook: true, visitedColour: true, visitedFinish: true, linkAccess: true, shareCode: true, graceUntil: true, createdAt: true, updatedAt: true,
           // Its own designs, one per map style (docs/API.md "Map designs"): the colours, and
           // whether each has a picture
           designs: {

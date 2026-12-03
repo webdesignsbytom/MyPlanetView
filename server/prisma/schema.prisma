@@ -383,6 +383,16 @@ model TravelMap {
   // in Settings; null means the owner's own style (Profile.mapSettings.style). Checked in
   // code, not by a CHECK, as styles come and go
   style String?
+  // A seasonal style shown in place of it for one season (docs/API.md "Seasonal map styles"; 3 Dec
+  // 2026, the user's wish: a Christmas map, offered in December and January): one of
+  // utils/seasonStyles.js SEASON_STYLES, chosen by the owner or a co-owner, and the season's last
+  // day (`seasonStyleUntil`, 31 January). After it the map is in its own style again, and the next
+  // season only if chosen again. Choosing a style ends it. Checked in code, as the style is
+  seasonStyle      String?
+  seasonStyleUntil DateTime? @db.Date
+  // The Christmas map switched round (the same day, the user's wish): the places not been to
+  // wrapped in Christmas paper, and the ones visited or lived in left as snow
+  christmasSwapped Boolean   @default(false)
   // How the places visited or lived in show, in every map style (docs/API.md "The visited look";
   // 25 Nov 2026, the user's wish: on all the map's styles, not one style's design): their badge
   // (as always), one colour over each one's own, or both; `visitedColour` "#rrggbb", or null for
@@ -1746,7 +1756,8 @@ model Subscription {
   @@map("subscription")
 }
 
-// A complimentary membership: a plan for a set time, given by an admin
+// A complimentary membership: a plan for a set time (or for life, ending FOR_LIFE_ENDS_AT),
+// given by an admin
 model PlanGrant {
   id     String @id @default(uuid())
   userId String
@@ -1756,6 +1767,11 @@ model PlanGrant {
   startsAt DateTime @default(now())
   endsAt   DateTime
   reason   String?
+
+  // Extra maps it gives free while it runs, each one more map on the plan, as paid extra maps
+  // are (3 Dec 2026, the user's wish; utils/mapSlots.js). A CHECK in the migration keeps it 0
+  // or more
+  extraMaps Int @default(0)
 
   grantedById String?
   grantedBy   User?   @relation("PlanGrantGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)

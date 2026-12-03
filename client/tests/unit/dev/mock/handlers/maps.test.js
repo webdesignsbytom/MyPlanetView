@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { receiveMockUpload } from '@/dev/mock/uploads';
 import { session } from '@/dev/mock/store';
 import { setMockPlan } from '@/dev/mock/plans';
@@ -191,6 +191,51 @@ describe('PATCH /api/maps/:mapId', () => {
     expect((await patch(`/api/maps/${HOME_MAP}`, { splitUk: true })).data.map.splitUk).toBe(true);
     expect(visit(HOME_MAP, 'XE')).toBeDefined();
     expect((await patch(`/api/maps/${HOME_MAP}`, { splitUk: false })).data.map.splitUk).toBe(false);
+  });
+
+  // The Christmas map (3 Dec 2026, the user's wish; the server's utils/seasonStyles.js): chosen in
+  // December or January, until the end of that January, by this browser's day; a style chosen
+  // after ends it, and the map's own style and look are kept meanwhile
+  describe('the Christmas map', () => {
+    const on = (date) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(date);
+    };
+    afterEach(() => vi.useRealTimers());
+
+    it('dresses the map up until the end of January, keeping its own style', async () => {
+      on(new Date(2026, 11, 3, 10));
+      await patch(`/api/maps/${HOME_MAP}`, { style: 'starry', visitedColour: '#123456' });
+      const { data } = await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'christmas' });
+      expect(data.map).toMatchObject({ style: 'starry', seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31', christmasSwapped: false, visitedColour: '#123456' });
+      expect((await get(`/api/maps/${HOME_MAP}`)).data.map).toMatchObject({ seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31' });
+      // February: the map is in its own style again
+      on(new Date(2027, 1, 1, 10));
+      expect((await get(`/api/maps/${HOME_MAP}`)).data.map).toMatchObject({ style: 'starry', seasonStyle: null, seasonStyleUntil: null });
+    });
+
+    it('is offered only in December and January', async () => {
+      on(new Date(2027, 2, 10, 10));
+      expect((await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'christmas' })).status).toBe(400);
+      on(new Date(2027, 0, 20, 10));
+      expect((await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'christmas' })).data.map.seasonStyleUntil).toBe('2027-01-31');
+      expect((await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'easter' })).status).toBe(400);
+    });
+
+    it('ends when another style is chosen, or it is turned off', async () => {
+      on(new Date(2026, 11, 3, 10));
+      await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'christmas' });
+      expect((await patch(`/api/maps/${HOME_MAP}`, { style: 'old-map' })).data.map).toMatchObject({ style: 'old-map', seasonStyle: null });
+      await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: 'christmas' });
+      expect((await patch(`/api/maps/${HOME_MAP}`, { seasonStyle: null })).data.map.seasonStyle).toBeNull();
+    });
+
+    it('switches round, true or false only, for the owner or a co-owner', async () => {
+      expect((await patch(`/api/maps/${HOME_MAP}`, { christmasSwapped: true })).data.map.christmasSwapped).toBe(true);
+      expect((await patch(`/api/maps/${HOME_MAP}`, { christmasSwapped: 'yes' })).status).toBe(400);
+      expect(map(HOME_MAP).christmasSwapped).toBe(true);
+      expect((await patch(`/api/maps/${SAM_MAP}`, { christmasSwapped: true })).status).toBe(403);
+    });
   });
 });
 

@@ -197,7 +197,7 @@ test.describe('Plans', () => {
     const plan = settings.getByRole('tabpanel', { name: 'This map' }).getByRole('region', { name: 'This map’s plan' });
     await expect(plan).toContainText('“Weekends” is one of your 3 free maps, on Economy');
     await plan.getByRole('button', { name: 'Upgrade this map to Business' }).click();
-    await expect(plan).toContainText('“Weekends” runs on your Business plan, as one of the extra maps you pay for.');
+    await expect(plan).toContainText('“Weekends” runs on your Business plan, as one of your extra maps.');
     await expect(plan.getByRole('button', { name: 'Move the upgrade off this map' })).toBeVisible();
   });
 

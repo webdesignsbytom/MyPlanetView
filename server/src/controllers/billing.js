@@ -63,6 +63,8 @@ async function billingView(userId) {
     // 3 free maps (19 Nov 2026): the main one on the plan and these many more on Economy
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     extraMapsPaid: state.extraMapsPaid,
+    // Extra maps a complimentary membership gives free (3 Dec 2026), on top of those paid for
+    extraMapsGiven: state.extraMapsGiven,
     ownedMaps: state.maps.length,
     // Which owned maps are on Economy (free) and which are locked
     economyMapIds: state.slots.economyIds,

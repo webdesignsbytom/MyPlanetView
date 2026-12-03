@@ -25,8 +25,8 @@ function RouteEnd({ term, place }) {
 
 /**
  * The sign-in pages' card in the atlas look (3 Dec 2026, the user's wish: the home page's style,
- * keeping the boarding pass they liked; the login page first): a gold-edged pass on the night
- * green. Its header has the kicker between gold lines, the page's h1 in gold capitals, a gold
+ * keeping the boarding pass they liked; the login page first): a gold-edged pass on the navy
+ * page. Its header has the kicker between gold lines, the page's h1 in gold capitals, a gold
  * rule, the subtitle in italics and the route (From, a plane, To); then the form, whose fields
  * take the look (atlas-fields); and a perforated stub with a gold stamp and a barcode.
  * The same props as TravelTicket, the poster look's pass. `widthClassName` caps its width (the

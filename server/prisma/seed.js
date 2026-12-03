@@ -10,6 +10,7 @@ import { seedCountries } from './seed/countries.js';
 import { seedLandmarks } from './seed/landmarks.js';
 import { seedUsers } from './seed/users.js';
 import { seedOwnerAccount } from './seed/owner.js';
+import { printSpecialLogins, seedSpecialAccounts } from './seed/specialAccounts.js';
 import { seedTravelDemo } from './seed/travel.js';
 import { seedDemoPhotos } from './seed/photos.js';
 import { seedDemoMoments } from './seed/moments.js';
@@ -43,6 +44,9 @@ async function seed() {
   await seedPlans();
   // The owner's own account: First Class for life, Tom and Gigie's map (SEED_OWNER_PASSWORD)
   await seedOwnerAccount();
+  // Family, friends and promoters: their free memberships and maps as written in
+  // seed/data/specialAccounts.js, each with a new password (printed again at the end)
+  const specialLogins = await seedSpecialAccounts();
   await seedTravelDemo();
   // The demo photos go into the private bucket (skipped without one)
   await seedDemoPhotos();
@@ -58,6 +62,7 @@ async function seed() {
   await seedDemoChallenge();
 
   console.log('🌱 Seeding complete');
+  printSpecialLogins(specialLogins);
 }
 
 seed()

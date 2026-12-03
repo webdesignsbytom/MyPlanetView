@@ -6,9 +6,11 @@ import BrassCorner from '@/components/common/BrassCorner';
 import BrassCorners from '@/components/common/BrassCorners';
 import AppPageShell from '@/components/common/AppPageShell';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
+import PosterPageLayout from '@/components/common/PosterPageLayout';
 import BrandWordmark from '@/components/common/BrandWordmark';
 import StampBackdrop from '@/components/common/StampBackdrop';
 import { LOADING_STAMPS, PASSPORT_STAMPS, drawStamp, INK } from '@/components/common/passportStampArt';
+import { renderPage } from '../../pages/renderPage';
 
 // The nav and footer have their own tests: here they're stand-ins
 vi.mock('@/components/nav/Navbar', () => ({ default: ({ variant }) => <nav data-test-nav={variant}>Nav</nav> }));
@@ -89,9 +91,10 @@ describe('AppPageShell', () => {
   });
 });
 
+// The public pages' page, in the atlas look since 3 Dec 2026 (the user's wish)
 describe('PublicPageLayout', () => {
-  it('has one main and the footer, which a page can leave out', () => {
-    const { rerender } = render(
+  it('is an atlas page: the site’s bar, one main as a column of cards, then the footer', () => {
+    renderPage(
       <PublicPageLayout mainProps={{ 'aria-labelledby': 'h' }}>
         <h1 id='h'>About</h1>
       </PublicPageLayout>,
@@ -100,11 +103,43 @@ describe('PublicPageLayout', () => {
     const main = document.getElementById('main-content');
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(main.getAttribute('aria-labelledby')).toBe('h');
-    expect(document.querySelector('[data-test-footer]')).toBeTruthy();
-    rerender(
+    expect(main.className).toContain('max-w-6xl');
+    const page = main.closest('[data-site-page]');
+    expect(page.className).toContain('atlas-paperwork');
+    expect(page.querySelector('[data-site-bar]')).toBeTruthy();
+    expect(document.querySelector('[data-test-nav]')).toBeNull();
+    expect(page.lastElementChild.hasAttribute('data-test-footer')).toBe(true);
+  });
+
+  it('can leave the footer out', () => {
+    renderPage(
       <PublicPageLayout footer={false}>
         <h1>About</h1>
       </PublicPageLayout>,
+    );
+    expect(document.querySelector('[data-test-footer]')).toBeNull();
+  });
+});
+
+// The poster look's page, kept for the trip page and a share link's states
+describe('PosterPageLayout', () => {
+  it('has the column nav in the poster frame, one main and the footer, which a page can leave out', () => {
+    const { rerender } = render(
+      <PosterPageLayout mainProps={{ 'aria-labelledby': 'h' }}>
+        <h1 id='h'>Trip</h1>
+      </PosterPageLayout>,
+    );
+    expect(document.querySelector('[data-test-nav]').getAttribute('data-test-nav')).toBe('column');
+    expect(document.querySelectorAll('main').length).toBe(1);
+    const main = document.getElementById('main-content');
+    expect(main.getAttribute('tabindex')).toBe('-1');
+    expect(main.getAttribute('aria-labelledby')).toBe('h');
+    expect(main.closest('[data-site-page]')).toBeNull();
+    expect(document.querySelector('[data-test-footer]')).toBeTruthy();
+    rerender(
+      <PosterPageLayout footer={false}>
+        <h1>Trip</h1>
+      </PosterPageLayout>,
     );
     expect(document.querySelector('[data-test-footer]')).toBeNull();
   });

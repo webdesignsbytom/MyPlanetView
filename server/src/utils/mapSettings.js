@@ -1,4 +1,5 @@
 // A user's map viewing preferences (Profile.mapSettings). Pure, so it's unit-tested.
+import { isAskedYear } from './seasonStyles.js';
 
 // Jupiter clouds and Galaxy were taken out on 16 Nov 2026 (the user's wish): a profile
 // that saved one keeps it until the next save, and the client opens it as the animated sea
@@ -91,6 +92,12 @@ export function cleanMapSettings(input) {
   if (input.distanceUnit !== undefined) {
     if (!DISTANCE_UNITS.includes(input.distanceUnit)) return { ok: false };
     value.distanceUnit = input.distanceUnit;
+  }
+  // The year the map last offered its Christmas style (the December pop-up, docs/API.md
+  // "Seasonal map styles"): once a season per account
+  if (input.christmasAsked !== undefined) {
+    if (!isAskedYear(input.christmasAsked)) return { ok: false };
+    value.christmasAsked = input.christmasAsked;
   }
   for (const flag of MAP_SETTING_FLAGS) {
     if (input[flag] === undefined) continue;

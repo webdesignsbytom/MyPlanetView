@@ -90,7 +90,7 @@ describe('countryRoutesFor', () => {
   it('gives the index and a page per guide, or nothing at all', () => {
     expect(countryRoutesFor([])).toEqual([]);
     expect(countryRoutesFor([{ slug: 'spain' }, { slug: 'japan' }])).toEqual(['/countries', '/countries/spain', '/countries/japan']);
-    expect(COUNTRIES_SECTION).toEqual({ name: 'Countries', href: '/countries' });
+    expect(COUNTRIES_SECTION).toEqual({ name: 'Travel', href: '/countries' });
   });
 });
 

@@ -16,6 +16,7 @@ import {
 } from '../uploads';
 import { COUNTRIES } from '@/utils/map/countries';
 import { PASSWORD_REGEX } from '@/utils/regex/regex';
+import { isAskedYear } from '@/utils/map/seasonStyles';
 import { LANDMARK_ROWS } from '../views';
 
 const publicUser = () => {
@@ -245,6 +246,11 @@ export function registerAccountRoutes() {
       if (input[key] === undefined) continue;
       if (!allowed.includes(input[key])) return fail(400, `Unknown value for ${key}.`);
       clean[key] = input[key];
+    }
+    // The year the map last offered its Christmas style (the server's isAskedYear)
+    if (input.christmasAsked !== undefined) {
+      if (!isAskedYear(input.christmasAsked)) return fail(400, 'Unknown value for christmasAsked.');
+      clean.christmasAsked = input.christmasAsked;
     }
     for (const key of MAP_SETTING_BOOLEANS) {
       if (input[key] === undefined) continue;

@@ -160,6 +160,22 @@ describe('admin memberships', () => {
     expect((await patch('/api/users/admin/end-plan-grant/nope')).status).toBe(404);
   });
 
+  it('gives a membership for life with extra maps, as the server does', async () => {
+    asAdmin();
+    const { status, data } = await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(status).toBe(201);
+    expect(data.grant).toMatchObject({ plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z', extraMaps: 2, active: true });
+    expect((await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'REGULAR', forLife: true })).data.grant.extraMaps).toBe(0);
+    for (const body of [
+      { plan: 'PREMIUM', forLife: true, months: 12 },
+      { plan: 'PREMIUM', forLife: 'yes' },
+      { plan: 'PREMIUM', forLife: true, extraMaps: -1 },
+      { plan: 'PREMIUM', months: 12, extraMaps: 1.5 },
+    ]) {
+      expect((await post(`/api/users/admin/plan-grants/${SAM}`, body)).status).toBe(400);
+    }
+  });
+
   it('refuses a grant to yourself, a free plan, months out of range or no such person', async () => {
     asAdmin();
     expect((await post(`/api/users/admin/plan-grants/${USER}`, { plan: 'PREMIUM', months: 1 })).status).toBe(403);

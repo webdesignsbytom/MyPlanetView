@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
-import GlobeBackdrop from '@/components/site/GlobeBackdrop';
+import TornCorners from '@/components/site/TornCorners';
+import { useAtlasLook } from '@/components/site/siteLook';
 import { ABOUT_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
 import { renderPage } from '../../pages/renderPage';
 
 // The atlas look's page pieces (3 Dec 2026): the site's top bar (the home page's, which
-// pages/home/HomePage.test.jsx tests further), the page shell and its globe backdrop
+// pages/home/HomePage.test.jsx tests further), the page shell and the login page's torn photos
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
 const currentLinks = () => [...document.querySelectorAll('#site-nav a.current')].map((link) => link.textContent);
 
@@ -33,9 +34,9 @@ describe('SiteHeader', () => {
 });
 
 describe('SitePage', () => {
-  it('has the bar, then the page’s one main with its props, over the globe', () => {
+  it('has the bar, then the page’s one main with its props, over its backdrop', () => {
     renderPage(
-      <SitePage mainProps={{ 'aria-labelledby': 'h' }}>
+      <SitePage mainProps={{ 'aria-labelledby': 'h' }} backdrop={<TornCorners />}>
         <h1 id='h'>Welcome back</h1>
       </SitePage>,
       { path: LOGIN_PAGE_URL },
@@ -49,27 +50,84 @@ describe('SitePage', () => {
     expect(page.className).toContain('atlas-page');
     // the bar first, then the main
     expect(page.firstElementChild.hasAttribute('data-site-bar')).toBe(true);
-    expect(mains[0].querySelector('[data-globe-backdrop]').getAttribute('aria-hidden')).toBe('true');
+    expect(mains[0].firstElementChild.hasAttribute('data-torn-corners')).toBe(true);
   });
 
-  it('leaves the globe out when told to', () => {
+  it('has no backdrop unless given one', () => {
     renderPage(
-      <SitePage backdrop={null}>
+      <SitePage>
         <p>Body</p>
       </SitePage>,
     );
-    expect(document.querySelector('[data-globe-backdrop]')).toBeNull();
+    expect(document.querySelector('main').firstElementChild.tagName).toBe('P');
+  });
+
+  it('centres one card, with no footer, by default', () => {
+    renderPage(
+      <SitePage>
+        <p>Body</p>
+      </SitePage>,
+    );
+    expect(document.querySelector('main').className).toContain('justify-items-center');
+    expect(document.querySelector('footer')).toBeNull();
+  });
+
+  it('lays out a column of cards, and adds the atlas look’s footer when asked', { timeout: 20000 }, () => {
+    renderPage(
+      <SitePage layout='column' footer>
+        <p>Body</p>
+      </SitePage>,
+    );
+    expect(document.querySelector('main').className).toContain('max-w-6xl');
+    expect(document.querySelector('footer[data-atlas-footer]')).toBeTruthy();
+  });
+
+  it('tells what it holds that it’s in the atlas look, and marks <html> while it’s open', () => {
+    const Look = () => <p data-look={useAtlasLook() ? 'atlas' : 'poster'} />;
+    const { unmount } = renderPage(
+      <SitePage>
+        <Look />
+      </SitePage>,
+    );
+    expect(document.querySelector('[data-look]').getAttribute('data-look')).toBe('atlas');
+    expect(document.documentElement.dataset.siteLook).toBe('atlas');
+    unmount();
+    expect(document.documentElement.dataset.siteLook).toBeUndefined();
   });
 });
 
-describe('GlobeBackdrop', () => {
-  it('is a decorative globe, tilted as the Earth is, out of the pointer’s way', () => {
-    const { container } = render(<GlobeBackdrop />);
-    const backdrop = container.querySelector('[data-globe-backdrop]');
-    expect(backdrop.getAttribute('aria-hidden')).toBe('true');
-    expect(backdrop.className).toContain('pointer-events-none');
-    expect(backdrop.querySelector('g').getAttribute('transform')).toBe('rotate(-23.4)');
-    // the outline, six meridians and eleven parallels
-    expect(backdrop.querySelectorAll('path').length).toBe(18);
+describe('useAtlasLook', () => {
+  it('is false outside an atlas page', () => {
+    const Look = () => <p data-look={useAtlasLook() ? 'atlas' : 'poster'} />;
+    render(<Look />);
+    expect(document.querySelector('[data-look]').getAttribute('data-look')).toBe('poster');
+    expect(document.documentElement.dataset.siteLook).toBeUndefined();
+  });
+});
+
+describe('TornCorners', () => {
+  it('is two decorative photos, bottom left and top right, behind the page and out of the pointer’s way', () => {
+    const { container } = render(<TornCorners />);
+    const corners = container.querySelector('[data-torn-corners]');
+    expect(corners.getAttribute('aria-hidden')).toBe('true');
+    expect(corners.className).toContain('pointer-events-none');
+    expect(corners.className).toContain('-z-10');
+    const images = [...corners.querySelectorAll('img')];
+    expect(images.map((img) => img.dataset.tornCorner)).toEqual(['left', 'right']);
+    expect(images[0].className).toContain('bottom-0 left-0');
+    expect(images[1].className).toContain('right-0 top-0');
+    for (const img of images) {
+      expect(img.getAttribute('alt')).toBe('');
+      expect(img.getAttribute('loading')).toBe('lazy');
+      // an AVIF first, the WebP for the rest
+      expect(img.parentElement.querySelector('source').getAttribute('type')).toBe('image/avif');
+    }
+  });
+
+  it('shows only from lg, as on a narrower screen the card covers the corners', () => {
+    const { container } = render(<TornCorners />);
+    const corners = container.querySelector('[data-torn-corners]');
+    expect(corners.className).toContain('hidden');
+    expect(corners.className).toContain('lg:block');
   });
 });

@@ -6,9 +6,10 @@ import { plural } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
 
 // The maps the account owns against its slots (docs/API.md, "Map limits"; 19 Nov 2026): 3 free
-// maps, the main one on the plan and two more on Economy, and the extra maps paid for, each one
-// more on the plan. A map beyond them is locked (named, from the map list); one more extra map
-// unlocks it. Extra maps paid for and not in use can be dropped.
+// maps, the main one on the plan and two more on Economy, and the extra maps a membership gives
+// (3 Dec 2026) and those paid for, each one more on the plan. A map beyond them is locked
+// (named, from the map list); one more extra map unlocks it. Extra maps paid for and not in use
+// can be dropped: the given ones count as in use first.
 // With a subscription an extra map goes on it (its interval); without, it's a Checkout
 // on the `interval` chosen above.
 function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, onRemoveUnused }) {
@@ -16,7 +17,12 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
   const payInterval = subscribed ? billing.interval || 'MONTH' : interval;
   const economy = billing.economyMapIds?.length ?? 0;
   const extraInUse = Math.max(0, billing.ownedMaps - billing.includedMaps - economy - billing.lockedMapIds.length);
-  const unused = Math.max(0, billing.extraMapsPaid - extraInUse);
+  const paid = billing.extraMapsPaid;
+  const given = billing.extraMapsGiven ?? 0;
+  const unused = Math.max(0, Math.min(paid, paid + given - extraInUse));
+  const extraWords = given
+    ? `Your membership gives you ${plural(given, 'extra map')}${paid ? ` and you pay for ${paid} more` : ''}, each one more map on your plan (${extraInUse} in use).`
+    : `You pay for ${plural(paid, 'extra map')}${paid ? ` (${extraInUse} in use)` : ''}, each one more map on your plan.`;
   const locked = billing.lockedMapIds.length;
   // A promo code's free month covers every line, so extra maps wait until it ends (the
   // server says no meanwhile; 19 Nov 2026, the audit)
@@ -29,8 +35,7 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
       </h3>
       <p className='text-sm'>
         You own {plural(billing.ownedMaps, 'map')}. You have 3 free maps: your main one on your plan, and{' '}
-        {billing.freeEconomyMaps ?? 2} more on Economy ({economy} in use). You pay for {plural(billing.extraMapsPaid, 'extra map')}
-        {billing.extraMapsPaid ? ` (${extraInUse} in use)` : ''}, each one more map on your plan.
+        {billing.freeEconomyMaps ?? 2} more on Economy ({economy} in use). {extraWords}
       </p>
       {locked ? (
         <p className='text-sm text-status-critical'>

@@ -16,6 +16,7 @@ function MicroStateDot({ code, x, y, zoom, status, planned = false, selected }) 
     <g
       data-code={code}
       data-been={countsAsVisited(status) ? 'true' : 'false'}
+      data-status={status ?? 'NONE'}
       data-planned={planned && !countsAsVisited(status) ? '' : undefined}
       className={`cursor-pointer hover:fill-map-hover ${countryFillClass(code, status, planned)} ${
         selected ? 'stroke-map-ink stroke-[1.8]' : ''

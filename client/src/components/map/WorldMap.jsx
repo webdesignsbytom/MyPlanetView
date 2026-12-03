@@ -22,6 +22,7 @@ import { MomentMarkSymbol } from './MomentMark';
 import MapKeyboardHint from './MapKeyboardHint';
 import FoilEdgeFilter from './FoilEdgeFilter';
 import VisitedFoil from './VisitedFoil';
+import ChristmasDefs from './ChristmasDefs';
 // Utils
 import { clearPointerFocus, markPointerFocus } from '@/utils/map/pointerFocus';
 
@@ -68,6 +69,8 @@ const GRAB_CURSORS = 'touch-none cursor-grab data-grabbing:cursor-grabbing [&[da
  * `visited` (the map's visited look, utils/map/mapDesign.js visitedLookFrom) and `visitedPreview`
  * (Settings' value store of it): a metallic finish for the places been to draws its sheet of metal
  * under them (VisitedFoil), in every map style.
+ * `christmas`: the Christmas map's wrapping papers and snow (ChristmasDefs), which index.css puts
+ * on the places (MapExperience's data-christmas says which are wrapped).
  */
 function WorldMap({
   viewport,
@@ -103,6 +106,7 @@ function WorldMap({
   panZoom = true,
   visited = null,
   visitedPreview = null,
+  christmas = false,
 }) {
   const hintId = useId();
   const zoom = useViewportZoom(viewport);
@@ -137,6 +141,7 @@ function WorldMap({
         {/* A map design's metallic finish lights the places been to's edges with this, a few
             pixels wide at every zoom (in the names' steps), once the map is still */}
         <FoilEdgeFilter zoom={labelZoom(zoom)} />
+        {christmas ? <ChristmasDefs zoom={labelZoom(zoom)} /> : null}
         {seaDepths ? DEPTHS : null}
         {showGrid ? <MapGridLines showLabels={showGridLabels} zoom={zoom} showAntarctica={showAntarctica} coloured={gridColoured} /> : null}
         {visited || visitedPreview ? (

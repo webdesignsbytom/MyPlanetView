@@ -10,6 +10,7 @@ import {
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
+import TornCorners from '@/components/site/TornCorners';
 import BoardingPass from '@/components/auth/BoardingPass';
 import LoginForm from '@/components/forms/LoginForm';
 
@@ -27,7 +28,10 @@ function LoginPage() {
         canonicalPath={LOGIN_PAGE_URL}
       />
 
-      <SitePage mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }}>
+      <SitePage
+        mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }}
+        backdrop={<TornCorners />}
+      >
         <BoardingPass
           kicker='Boarding pass'
           title='Welcome back'

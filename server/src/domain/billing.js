@@ -15,7 +15,7 @@ const SUBSCRIPTION_SELECT = {
   cancelAtPeriodEnd: true,
 };
 
-const GRANT_SELECT = { id: true, plan: true, startsAt: true, endsAt: true, reason: true, grantedById: true, createdAt: true };
+const GRANT_SELECT = { id: true, plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true, grantedById: true, createdAt: true };
 
 // What decides which maps are active
 const SLOT_MAP_SELECT = { id: true, isDefault: true, createdAt: true, graceUntil: true, upgradedAt: true };
@@ -98,6 +98,10 @@ export const saveSubscriptionState = (userId, state) =>
   prisma.subscription.update({ where: { userId }, data: state, select: SUBSCRIPTION_SELECT });
 
 // Grants (complimentary memberships)
+
+/** A user's grants in force at `now` (their plan and their given extra maps). */
+export const findGrantsInForce = (userId, now = new Date()) =>
+  prisma.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT });
 
 export const findGrantsForUser = (userId) =>
   prisma.planGrant.findMany({ where: { userId }, select: GRANT_SELECT, orderBy: { createdAt: 'desc' } });

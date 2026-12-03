@@ -139,7 +139,7 @@ describe('MapUpgradeSection', () => {
     cancelMapUpgrade.mockResolvedValue({});
     const onChanged = vi.fn();
     draw({ tier: 'PLAN', upgraded: true, accountPlan: { id: 'REGULAR' } }, { onChanged });
-    expect(screen.getByText(/runs on your Business plan, as one of the extra maps you pay for/)).toBeTruthy();
+    expect(screen.getByText(/runs on your Business plan, as one of your extra maps/)).toBeTruthy();
     fireEvent.click(screen.getByText('Move the upgrade off this map'));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(cancelMapUpgrade).toHaveBeenCalledWith('map-1');
@@ -147,7 +147,7 @@ describe('MapUpgradeSection', () => {
 
   it('has no button for an extra map paid for', () => {
     const { container } = draw({ tier: 'PLAN', accountPlan: { id: 'REGULAR' } });
-    expect(screen.getByText(/using one of the extra maps you pay for/)).toBeTruthy();
+    expect(screen.getByText(/using one of your extra maps/)).toBeTruthy();
     expect(container.querySelector('button')).toBeNull();
   });
 

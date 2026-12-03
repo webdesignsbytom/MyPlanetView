@@ -8,6 +8,7 @@ import {
   billingView,
   countryCapProblem,
   effectivePlan,
+  extraMapsGiven,
   extraMapsPaid,
   grantIsActive,
   graceForNewOwner,
@@ -99,7 +100,12 @@ describe('effectivePlan', () => {
 describe('mapSlots', () => {
   const compare = (ownerId) => {
     const mine = db().maps.filter((m) => m.ownerId === ownerId);
-    const server = serverSlots.mapSlots({ maps: mine.map((m) => ({ ...m, createdAt: new Date(m.createdAt) })), extraMapsPaid: extraMapsPaid(ownerId) });
+    const grants = db().planGrants.filter((g) => g.userId === ownerId).map((g) => ({ ...g, startsAt: new Date(g.startsAt), endsAt: new Date(g.endsAt) }));
+    const server = serverSlots.mapSlots({
+      maps: mine.map((m) => ({ ...m, createdAt: new Date(m.createdAt) })),
+      extraMapsPaid: extraMapsPaid(ownerId),
+      extraMapsGiven: serverPlans.extraMapsGiven(grants, new Date()),
+    });
     const mock = mapSlots(ownerId);
     expect(mock).toEqual({
       economyIds: server.economyIds,
@@ -131,6 +137,28 @@ describe('mapSlots', () => {
     addMap('m3', { createdAt: iso(-10), graceUntil: iso(30) });
     const slots = compare(USER);
     expect(slots.tiers).toMatchObject({ m2: 'PLAN', m3: 'PLAN', m1: 'ECONOMY' });
+  });
+
+  // 3 Dec 2026: a membership's extra maps, free, as paid ones
+  it('puts the extra maps a membership gives on its plan, as the server does', () => {
+    const sams = (id, days) => db().maps.push({ id, name: id, ownerId: SAM, isDefault: false, graceUntil: null, createdAt: iso(days) });
+    sams('s1', -30);
+    sams('s2', -20);
+    sams('s3', -10);
+    // Business for life on one map: the main map only
+    db().planGrants = [grant({ plan: 'REGULAR', endsAt: '9999-12-31T00:00:00.000Z', extraMaps: 0 })];
+    expect(extraMapsGiven(SAM)).toBe(0);
+    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'ECONOMY', s2: 'ECONOMY', s3: 'LOCKED' });
+    // First Class for life with 2 extra maps: three on the plan
+    db().planGrants.push(grant({ endsAt: '9999-12-31T00:00:00.000Z', extraMaps: 2 }));
+    expect(extraMapsGiven(SAM)).toBe(2);
+    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'PLAN', s2: 'PLAN', s3: 'ECONOMY' });
+    expect(mapPlanId(map('s2'))).toBe('PREMIUM');
+    expect(billingView(SAM)).toMatchObject({ extraMapsPaid: 0, extraMapsGiven: 2, economyMapIds: ['s3'] });
+    // An ended membership gives none
+    db().planGrants = [grant({ endsAt: iso(-1), extraMaps: 2 })];
+    expect(extraMapsGiven(SAM)).toBe(0);
+    expect(compare(SAM).tiers.s1).toBe('ECONOMY');
   });
 
   it('agrees with the server for Sam (no plan, one map) and with no maps at all', () => {

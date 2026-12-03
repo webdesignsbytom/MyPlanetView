@@ -9,6 +9,7 @@ import VisitStatusSelect from '@/components/map/VisitStatusSelect';
 import CountryStatusControl from '@/components/map/CountryStatusControl';
 import CountryListItem from '@/components/map/CountryListItem';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
+import { SEASON_STYLES } from '@/utils/map/mapStyles';
 
 // Settings' pickers and the visit status controls
 
@@ -42,6 +43,21 @@ describe('MapStylePicker', () => {
     }
     // Black and white's card is the World map's strip in greys
     expect(container.querySelector('label[data-map-style="mono"] img').getAttribute('class')).toContain('grayscale');
+  });
+
+  // The Christmas map (3 Dec 2026): offered after the others in its season, saying when
+  it('adds the season’s styles after the others, with their months and picture', () => {
+    const onChange = vi.fn();
+    const { container } = render(<MapStylePicker value='animated' onChange={onChange} seasonal={SEASON_STYLES} />);
+    const cards = [...container.querySelectorAll('label[data-map-style]')];
+    expect(cards.map((c) => c.getAttribute('data-map-style'))).toEqual(['animated', 'mono', 'old-map', 'starry', 'engraved', 'christmas']);
+    expect(cards[5].textContent).toBe('ChristmasDecember and January');
+    expect(cards[5].querySelector('img').getAttribute('src')).toMatch(/preview-christmas-320\.webp/);
+    fireEvent.click(screen.getByLabelText(/^Christmas/));
+    expect(onChange).toHaveBeenCalledWith('christmas');
+    // Out of season, none
+    const { container: plain } = render(<MapStylePicker value='animated' onChange={onChange} />);
+    expect(plain.querySelector('label[data-map-style="christmas"]')).toBeNull();
   });
 
   it('calls back with the style picked, and shows a note when given one', () => {

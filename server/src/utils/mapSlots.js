@@ -3,9 +3,11 @@
 //
 // Every account owns FREE_MAPS maps without paying (19 Nov 2026, the user's wish; it was 1):
 // its main map on its plan (INCLUDED_MAPS), and FREE_ECONOMY_MAPS more on Economy's limits.
-// Each extra map paid for is one more map on the plan. An owner's maps are:
+// Each extra map paid for, or given free with a complimentary membership (3 Dec 2026), is one
+// more map on the plan. An owner's maps are:
 // - on the plan (`PLAN`): the default map, always; any in a transfer's grace period
-//   (`graceUntil` after now), whatever the slots; then the first `extraMapsPaid` others. The
+//   (`graceUntil` after now), whatever the slots; then the first `extraMapsPaid` +
+//   `extraMapsGiven` others. The
 //   maps the owner chose to upgrade (`upgradedAt`, POST /maps/:mapId/upgrade) come first, in
 //   the order they were chosen; then the rest oldest first (`createdAt`), maps that came by
 //   transfer (`graceUntil` set, now past) after the owner's own;
@@ -30,15 +32,18 @@ const byQueue = (a, b) =>
   String(a.id).localeCompare(String(b.id));
 
 /**
- * `maps`: the owner's maps, `[{ id, isDefault, createdAt, graceUntil, upgradedAt? }]`.
+ * `maps`: the owner's maps, `[{ id, isDefault, createdAt, graceUntil, upgradedAt? }]`;
+ * `extraMapsPaid` the subscription's, `extraMapsGiven` the memberships' (utils/plans.js).
  * -> `{ planIds, economyIds, lockedIds, activeIds, tiers, slots, used, canCreate }`:
  * `tiers` maps each id to PLAN, ECONOMY or LOCKED; `activeIds` are the ones not locked;
- * `slots` is INCLUDED_MAPS plus the paid extra maps (the maps on the plan); `used` counts the
+ * `slots` is INCLUDED_MAPS plus every extra map (the maps on the plan); `used` counts the
  * maps on the plan (grace ones too); a new map fits (`canCreate`) while fewer than
  * `slots + FREE_ECONOMY_MAPS` maps are active.
  */
-export function mapSlots({ maps = [], extraMapsPaid = 0, now = new Date() } = {}) {
-  const paid = Math.max(0, Math.floor(Number(extraMapsPaid) || 0));
+const wholeCount = (value) => Math.max(0, Math.floor(Number(value) || 0));
+
+export function mapSlots({ maps = [], extraMapsPaid = 0, extraMapsGiven = 0, now = new Date() } = {}) {
+  const extra = wholeCount(extraMapsPaid) + wholeCount(extraMapsGiven);
   const onPlan = new Set();
   for (const map of maps) if (map.isDefault || inGrace(map, now)) onPlan.add(map.id);
 
@@ -46,13 +51,13 @@ export function mapSlots({ maps = [], extraMapsPaid = 0, now = new Date() } = {}
   // first map in the queue, as an extra map would
   const includedLeft = Math.max(0, INCLUDED_MAPS - maps.filter((m) => m.isDefault).length);
   const queue = maps.filter((m) => !onPlan.has(m.id)).sort(byQueue);
-  const planned = queue.slice(0, includedLeft + paid);
+  const planned = queue.slice(0, includedLeft + extra);
   for (const map of planned) onPlan.add(map.id);
   const rest = queue.slice(planned.length).sort((a, b) => byQueue({ ...a, upgradedAt: null }, { ...b, upgradedAt: null }));
   const onEconomy = new Set(rest.slice(0, FREE_ECONOMY_MAPS).map((m) => m.id));
 
   const tierOf = (id) => (onPlan.has(id) ? MAP_TIERS.PLAN : onEconomy.has(id) ? MAP_TIERS.ECONOMY : MAP_TIERS.LOCKED);
-  const slots = INCLUDED_MAPS + paid;
+  const slots = INCLUDED_MAPS + extra;
   return {
     planIds: maps.filter((m) => onPlan.has(m.id)).map((m) => m.id),
     economyIds: maps.filter((m) => onEconomy.has(m.id)).map((m) => m.id),

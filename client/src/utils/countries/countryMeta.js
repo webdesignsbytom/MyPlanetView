@@ -6,7 +6,6 @@ import { CompanyName } from '../constants/constants.js';
 import { COUNTRIES_PAGE_URL, countryPagePath } from '../constants/routes.js';
 import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, listDescription, metaTitle } from '../seo/metaText.js';
 import { bestMonthsText } from './countryContent.js';
-import { COUNTRIES_SECTION } from './countryRoutes.js';
 
 // A country's name inside a sentence: "the United States", "the Netherlands", "the
 // Caribbean Netherlands", "the Republic of the Congo"
@@ -49,7 +48,7 @@ export function countriesIndexMeta(names) {
   // Short enough that one name brings it over the minimum, and a few more still fit
   const lead = 'Travel guides by country: the best months to visit, the weather, festivals, local customs and tipping.';
   return {
-    pageName: COUNTRIES_SECTION.name,
+    pageName: 'Countries',
     title: metaTitle('Country Guides: When to Go and Local Customs', CompanyName),
     desc: listDescription(lead, names, { prefix: 'Guides include' }),
     path: COUNTRIES_PAGE_URL,

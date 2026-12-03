@@ -154,6 +154,9 @@ function CountryLayer({
       onPointerDown={handlePointerDown}
       onContextMenu={handleContextMenu}
     >
+      {/* The land, marked for the Christmas map's snow (index.css lights it as drifts while the
+          map is still; never the poles' compass roses) */}
+      <g data-snow-layer>
       {layer.shaped.map((country) => (
         <CountryShape
           key={country.code}
@@ -176,6 +179,7 @@ function CountryLayer({
           selected={selectedCode === country.code}
         />
       ))}
+      </g>
       {layer.poles.map((pole) => (
         <PoleMarker
           key={pole.code}

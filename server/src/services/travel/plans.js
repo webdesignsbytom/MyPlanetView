@@ -1,7 +1,7 @@
 // The plan in force and the map slots, loaded for an account or for a map's owner.
 // The rules are pure (utils/plans.js, utils/mapSlots.js); this reads their inputs.
 import { findMapGraceUntil, findPlanInputsForMap, findPlanInputsForUser } from '../../domain/billing.js';
-import { effectivePlan, extraMapsPaid } from '../../utils/plans.js';
+import { effectivePlan, extraMapsGiven, extraMapsPaid } from '../../utils/plans.js';
 import { MAP_TIERS, mapSlots } from '../../utils/mapSlots.js';
 import { TRANSFER_GRACE_DAYS, VIDEO_MAX_SECONDS, planOf } from '../../utils/constants/plans.js';
 import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../../utils/constants/mediaConstants.js';
@@ -9,17 +9,20 @@ import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../../utils/constants/medi
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * `{ plan, source, grant, subscription, extraMapsPaid, maps, slots }` from the inputs
- * domain/billing.js reads.
+ * `{ plan, source, grant, subscription, extraMapsPaid, extraMapsGiven, maps, slots }` from the
+ * inputs domain/billing.js reads. Extra maps paid for (the subscription's) and given free (the
+ * memberships') each put one more map on the plan.
  */
 export function planStateFrom({ subscription, grants, maps }, now = new Date()) {
   const paid = extraMapsPaid(subscription);
+  const given = extraMapsGiven(grants, now);
   return {
     ...effectivePlan({ subscription, grants, now }),
     subscription,
     extraMapsPaid: paid,
+    extraMapsGiven: given,
     maps,
-    slots: mapSlots({ maps, extraMapsPaid: paid, now }),
+    slots: mapSlots({ maps, extraMapsPaid: paid, extraMapsGiven: given, now }),
   };
 }
 

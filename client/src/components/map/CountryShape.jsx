@@ -11,6 +11,7 @@ function CountryShape({ code, paths, status, planned = false, selected }) {
     <g
       data-code={code}
       data-been={countsAsVisited(status) ? 'true' : 'false'}
+      data-status={status ?? 'NONE'}
       data-planned={planned && !countsAsVisited(status) ? '' : undefined}
       className={`cursor-pointer transition-colors hover:fill-map-hover ${countryFillClass(code, status, planned)} ${
         selected ? 'stroke-map-ink stroke-[1.8]' : ''

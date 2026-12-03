@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, signOut } from './fixtures.js';
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
 // real one; components/home/): the user's travel collage behind the title, the Earth turning on a
@@ -94,6 +94,18 @@ test.describe('The home page', () => {
     // Signed in, the button opens the map (its address checked: the map page is the heaviest)
     await openHome(page);
     await expect(page.getByRole('link', { name: /Open Your Travel Map/ })).toHaveAttribute('href', '/map');
+  });
+
+  test('signed out, the bar’s Sign Up is a small pill like its other links', async ({ page }) => {
+    // 3 Dec 2026: named `cta`, it took the home page's own big button style
+    await signOut(page);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const [login, signUp] = [nav.getByRole('link', { name: 'Login', exact: true }), nav.getByRole('link', { name: 'Sign Up', exact: true })];
+    await expect(signUp).toBeVisible();
+    const [loginBox, signUpBox] = [await login.boundingBox(), await signUp.boundingBox()];
+    expect(Math.abs(signUpBox.height - loginBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(signUpBox.y - loginBox.y)).toBeLessThanOrEqual(1);
+    expect(await signUp.evaluate((el) => getComputedStyle(el).fontSize)).toBe(await login.evaluate((el) => getComputedStyle(el).fontSize));
   });
 
   test('opens a destination from its card, its photo credited, and Escape closes it', async ({ page }) => {

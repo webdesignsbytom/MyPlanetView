@@ -114,7 +114,8 @@ test('the Engraved ocean draws the World map’s countries on its waves, and sta
   await openMap(page);
   const frame = page.locator('[data-map-style]:has(#main-content)');
   const settings = await openTool(page, 'Map settings', 'Settings');
-  await expect(settings.locator('label[data-map-style]')).toHaveCount(5);
+  // (the year-round five: in December and January the owner is offered the Christmas map too)
+  await expect(settings.locator('label[data-map-style]:not([data-map-style="christmas"])')).toHaveCount(5);
   await settings.getByText('Engraved ocean', { exact: true }).click();
   await expect(settings.getByRole('radio', { name: 'Engraved ocean' })).toBeChecked();
   await expect(frame).toHaveAttribute('data-map-style', 'engraved');

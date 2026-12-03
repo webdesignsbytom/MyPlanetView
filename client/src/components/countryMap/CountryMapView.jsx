@@ -13,6 +13,7 @@ import MapPanel from '@/components/map/MapPanel';
 import MapKeyboardHint from '@/components/map/MapKeyboardHint';
 import SlideAway from '@/components/map/chrome/SlideAway';
 import { StarBadgeSymbols } from '@/components/map/StarBadge';
+import ChristmasDefs from '@/components/map/ChristmasDefs';
 import { MomentSpotIcon } from '@/components/map/MomentSpotPins';
 import StatePopover from './StatePopover';
 import LandmarkModelCard from './LandmarkModelCard';
@@ -66,6 +67,13 @@ const StateShapes = memo(function StateShapes({ areas, statuses }) {
       ))}
     </g>
   ));
+});
+
+// The Christmas map's papers and snow (ChristmasDefs), in the zoom's eighths of a doubling as
+// the world map's, so a pinch re-renders them a few times a doubling, never every frame
+const ChristmasArt = memo(function ChristmasArt({ viewport }) {
+  const zoom = useViewportZoom(viewport, (z) => 2 ** (Math.floor(Math.log2(Math.max(z, 1e-3)) * 8) / 8));
+  return <ChristmasDefs zoom={zoom} />;
 });
 
 // A visited or lived-in state's star sticker at its label point, as the world map's badges
@@ -198,7 +206,7 @@ function stateAt(svg, x, y) {
  * the pins; `onVisitsChanged(implied)` runs after a state's change brought its country's visit
  * (`implied`: the visits it brought, as the server answers them; none after a clear).
  */
-function CountryMapView({ code, source, canEdit = false, locked = false, pinsVersion = 0, selectedPinId = null, onOpenPin, onNewPin, onVisitsChanged, onClose }) {
+function CountryMapView({ code, source, canEdit = false, locked = false, christmas = false, pinsVersion = 0, selectedPinId = null, onOpenPin, onNewPin, onVisitsChanged, onClose }) {
   const headingId = useId();
   const hintId = useId();
   const { geo, statuses, pins, error, setStatus } = useCountryMapData({ source, code, pinsVersion });
@@ -446,6 +454,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, pinsVer
         onClick={handleClick}
       >
         <StarBadgeSymbols />
+        {christmas ? <ChristmasArt viewport={viewport} /> : null}
         {geo ? (
           <>
             {/* The insets' boxes, framed like a printed atlas's */}
@@ -459,7 +468,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, pinsVer
                 className='fill-map-sea-ink/10 stroke-poster-brown stroke-[1.5] [stroke-dasharray:6_3]'
               />
             ))}
-            <g className='stroke-[0.8]'>
+            <g className='stroke-[0.8]' data-snow-layer>
               <StateShapes areas={geo.areas} statuses={statuses} />
             </g>
             <StateBadges areas={geo.areas} statuses={statuses} countryCode={code} viewport={viewport} />

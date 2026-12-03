@@ -5,6 +5,7 @@ import AdStamp from '@/components/offers/AdStamp';
 import OfferBrochure from '@/components/offers/OfferBrochure';
 import OfferKindArt from '@/components/offers/OfferKindArt';
 import OfferTile from '@/components/offers/OfferTile';
+import { SiteLookContext } from '@/components/site/siteLook';
 
 const OFFER = { id: 'o1', title: 'Paris hotels', partner: 'Example Stays', kind: 'HOTEL', blurb: 'Rooms near the Seine.', imageKey: null };
 const NAME = 'Ad: Paris hotels. Visit Example Stays (opens in a new tab)';
@@ -26,6 +27,19 @@ describe('AdStamp', () => {
     expect(span.textContent).toBe('Ad');
     expect(span.getAttribute('aria-hidden')).toBe('true');
     expect(span.className).toContain('absolute');
+    expect(span.className).toContain('bg-poster-cream');
+  });
+
+  it('is bright gold on the deep navy on a page in the atlas look', () => {
+    const { container } = render(
+      <SiteLookContext.Provider value='atlas'>
+        <AdStamp />
+      </SiteLookContext.Provider>,
+    );
+    const span = container.querySelector('[data-ad-stamp]');
+    expect(span.className).toContain('bg-atlas-deep');
+    expect(span.className).toContain('text-atlas-gold-bright');
+    expect(span.className).not.toContain('bg-poster-cream');
   });
 });
 

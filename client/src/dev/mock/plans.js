@@ -36,6 +36,11 @@ export const extraMapsPaid = (userId) => {
 };
 export const grantIsActive = (grant, now = Date.now()) => time(grant.startsAt) <= now && now < time(grant.endsAt);
 export const grantsOf = (userId) => (getDb().planGrants || []).filter((g) => g.userId === userId);
+// Extra maps the memberships in force give free (server utils/plans.js extraMapsGiven; 3 Dec 2026)
+export const extraMapsGiven = (userId, now = Date.now()) =>
+  grantsOf(userId)
+    .filter((g) => grantIsActive(g, now))
+    .reduce((sum, g) => sum + Math.max(0, Math.floor(Number(g.extraMaps) || 0)), 0);
 
 /** The plan in force: the best of the subscription's (while it counts) and the running grants, else FREE. */
 export function effectivePlan(userId, now = Date.now()) {
@@ -66,7 +71,7 @@ export function addMonths(date, months) {
 const inGrace = (map, now) => Boolean(map.graceUntil) && time(map.graceUntil) > now;
 
 // As the server's utils/mapSlots.js (19 Nov 2026: 3 free maps, the main one on the plan and
-// two on Economy; chosen upgrades take the paid slots first)
+// two on Economy; chosen upgrades take the extra maps' slots first, paid for or given)
 const byQueue = (a, b) =>
   Number(!a.upgradedAt) - Number(!b.upgradedAt) ||
   (a.upgradedAt && b.upgradedAt ? time(a.upgradedAt) - time(b.upgradedAt) : 0) ||
@@ -77,7 +82,7 @@ const byQueue = (a, b) =>
 /** An owner's maps against their slots (optionally leaving one map out, for a transfer's grace). */
 export function mapSlots(ownerId, { exceptMapId = null, now = Date.now() } = {}) {
   const maps = getDb().maps.filter((m) => m.ownerId === ownerId && m.id !== exceptMapId);
-  const paid = extraMapsPaid(ownerId);
+  const paid = extraMapsPaid(ownerId) + extraMapsGiven(ownerId, now);
   const onPlan = new Set(maps.filter((m) => m.isDefault || inGrace(m, now)).map((m) => m.id));
   const includedLeft = Math.max(0, INCLUDED_MAPS - maps.filter((m) => m.isDefault).length);
   const queue = maps.filter((m) => !onPlan.has(m.id)).sort(byQueue);
@@ -295,6 +300,7 @@ export function billingView(userId) {
     includedMaps: INCLUDED_MAPS,
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     extraMapsPaid: extraMapsPaid(userId),
+    extraMapsGiven: extraMapsGiven(userId),
     ownedMaps: getDb().maps.filter((m) => m.ownerId === userId).length,
     economyMapIds: mapSlots(userId).economyIds,
     lockedMapIds: mapSlots(userId).lockedIds,

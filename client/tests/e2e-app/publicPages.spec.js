@@ -64,6 +64,48 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
   });
 
+  // 3 Dec 2026, the user's wish: a search, the first letter and when to go (CountryFinder)
+  test('the country guides are found by name, first letter and when they’re good to visit', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2027, 0, 15, 12));
+    await page.goto('/countries');
+    const finder = page.getByRole('search', { name: 'Find a country guide' });
+    const count = finder.locator('[data-country-finder-count]');
+    await expect(count).toHaveText(/^Showing all \d+ countries$/);
+    const link = (name) => page.getByRole('link', { name, exact: true });
+
+    // By name: anywhere in it, and the continents with none go
+    await finder.getByLabel('Search by name').fill('guinea');
+    await expect(link('Papua New Guinea')).toBeVisible();
+    await expect(link('Guinea-Bissau')).toBeVisible();
+    await expect(link('France')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Europe', exact: true })).toHaveCount(0);
+    await expect(count).toHaveText(/^Showing 4 of \d+ countries$/);
+    await finder.getByLabel('Search by name').fill('');
+
+    // At their best this month (January here), then by letter
+    await finder.getByLabel('At their best in January').check();
+    await finder.locator('[data-letter="M"]').click();
+    await expect(finder.locator('[data-letter="M"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(link('Mexico')).toBeVisible();
+    await expect(link('Malta')).toHaveCount(0);
+    await expect(link('Mongolia')).toHaveCount(0);
+    // Good to visit takes in the good months too
+    await finder.getByLabel('Good to visit in January').check();
+    await expect(link('Malta')).toBeVisible();
+    await expect(link('Mongolia')).toHaveCount(0);
+
+    // Z leaves Zimbabwe, good in January, not Zambia
+    await finder.locator('[data-letter="Z"]').click();
+    await expect(link('Zimbabwe')).toBeVisible();
+    await expect(link('Zambia')).toHaveCount(0);
+    await expect(count).toHaveText(/^Showing 1 of \d+ countries$/);
+
+    await finder.getByRole('button', { name: 'Clear the filters' }).click();
+    await expect(count).toHaveText(/^Showing all \d+ countries$/);
+    await expect(link('France')).toBeVisible();
+    await expect(finder.getByLabel('Any month')).toBeChecked();
+  });
+
   // 26 Nov 2026, the user's wish: the published guides' festivals with no photo were found one
   // by hand on Commons (images/src/tools/festival-photos.mjs OVERRIDES)
   test('a guide’s festivals show their photos, credited', async ({ page }) => {
@@ -136,5 +178,55 @@ test.describe('Public pages', () => {
     await ways.getByRole('link', { name: 'Read the FAQ' }).click();
     await expect(page).toHaveURL(/\/faq$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+});
+
+// The atlas look on every public page (3 Dec 2026, the user's wish: the home page's style for
+// them all): the site's bar, the navy page, cards edged in gold and the book serif; what's drawn
+// outside the page (the cookie pop-up, a dialog) takes it too; the map keeps its own
+test.describe('The atlas look', () => {
+  const PAGES = ['/about', '/faq', '/pricing', '/contact', '/user-agreements', '/countries', '/countries/france', '/where-to-go/january', '/no-such-page-here'];
+  const NAVY_PANEL = 'rgb(5, 35, 63)'; // --atlas-panel
+  const RAISED = 'rgb(10, 44, 80)'; // --atlas-raised, the poster look's parchment there
+
+  test('every public page is an atlas page: the bar, one main, the footer band and the serif', { tag: '@phone' }, async ({ page }) => {
+    for (const address of PAGES) {
+      await page.goto(address);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const sitePage = page.locator('[data-site-page]');
+      await expect(sitePage.locator('[data-site-bar]'), address).toHaveCount(1);
+      await expect(sitePage.locator('main#main-content'), address).toHaveCount(1);
+      await expect(page.locator('footer[data-atlas-footer]'), address).toHaveCount(1);
+      await expect(page.locator('html'), address).toHaveAttribute('data-site-look', 'atlas');
+      const font = await page.getByRole('heading', { level: 1 }).evaluate((h1) => getComputedStyle(h1).fontFamily);
+      expect(font, address).toMatch(/^Georgia/);
+    }
+  });
+
+  test('the cards are navy, and the cookie choice and a dialog opened on the page take the look', async ({ page }) => {
+    await page.goto('/countries/france');
+    const overview = page.locator('[data-atlas-card]').first();
+    await expect(overview).toHaveCSS('background-color', NAVY_PANEL);
+
+    await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
+    const cookies = page.getByRole('dialog', { name: 'Cookie choices' });
+    await expect(cookies).toBeVisible();
+    await expect(cookies).toHaveCSS('background-color', RAISED);
+    await page.keyboard.press('Escape');
+    await expect(cookies).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Travel Desk/ }).first().click();
+    const desk = page.getByRole('dialog', { name: /Travel Desk/ });
+    await expect(desk).toBeVisible();
+    await expect(desk).toHaveCSS('background-color', NAVY_PANEL);
+  });
+
+  test('the map keeps its own look', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.locator('html')).toHaveAttribute('data-site-look', 'atlas');
+    await page.goto('/map');
+    await expect(page.locator('#main-content')).toBeAttached();
+    await expect(page.locator('html')).not.toHaveAttribute('data-site-look', 'atlas');
+    await expect(page.locator('[data-site-page]')).toHaveCount(0);
   });
 });

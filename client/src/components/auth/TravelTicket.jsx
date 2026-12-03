@@ -3,6 +3,8 @@ import React from 'react';
 import { CompanyName } from '@/utils/constants/constants';
 // Components
 import TicketStub from './TicketStub';
+import BoardingPass from './BoardingPass';
+import { useAtlasLook } from '@/components/site/siteLook';
 
 /**
  * The sign-in pages' card, styled as a My Planet View boarding pass: an aged parchment
@@ -10,8 +12,14 @@ import TicketStub from './TicketStub';
  * cream paper (it follows light and dark mode), and a perforated stub with a stamp.
  * The edge is the shared `ticket-edge` (thin brown border, dashed printed line inside).
  * `widthClassName` caps its width (the sign-in pages' default); pass '' to fill.
+ * On a page in the atlas look (SitePage) it's the atlas look's pass, BoardingPass.
  */
-function TravelTicket({
+function TravelTicket(props) {
+  const atlas = useAtlasLook();
+  return atlas ? <BoardingPass {...props} /> : <PosterTicket {...props} />;
+}
+
+function PosterTicket({
   kicker,
   title,
   headingId,

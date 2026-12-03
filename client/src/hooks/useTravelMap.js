@@ -202,9 +202,39 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
   // shows the style it really has
   const setMapStyle = useCallback(
     async (style) => {
-      setState((prev) => (onMap(prev, mapId) ? { ...prev, map: { ...prev.map, style } } : prev));
+      // Choosing a style ends a seasonal one (docs/API.md "Seasonal map styles"), as the server does
+      setState((prev) => (onMap(prev, mapId) ? { ...prev, map: { ...prev.map, style, seasonStyle: null, seasonStyleUntil: null } } : prev));
       try {
         await updateMap(mapId, { style });
+      } catch {
+        refresh();
+      }
+    },
+    [mapId, refresh],
+  );
+
+  // A seasonal style in place of the map's own until the season ends (docs/API.md "Seasonal map
+  // styles"; 3 Dec 2026, the user's wish: a Christmas map; the owner and co-owners): shown at
+  // once until `until` (seasonStyles.js seasonEndFor, the viewer's day), then saved; if the save
+  // fails, the map is read again
+  const setSeasonStyle = useCallback(
+    async (seasonStyle, until) => {
+      setState((prev) => (onMap(prev, mapId) ? { ...prev, map: { ...prev.map, seasonStyle, seasonStyleUntil: until } } : prev));
+      try {
+        await updateMap(mapId, { seasonStyle });
+      } catch {
+        refresh();
+      }
+    },
+    [mapId, refresh],
+  );
+
+  // The Christmas map switched round (the places not been to wrapped instead): as the style
+  const setChristmasSwapped = useCallback(
+    async (christmasSwapped) => {
+      setState((prev) => (onMap(prev, mapId) ? { ...prev, map: { ...prev.map, christmasSwapped } } : prev));
+      try {
+        await updateMap(mapId, { christmasSwapped });
       } catch {
         refresh();
       }
@@ -390,6 +420,8 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     saveMapDetails,
     setDesign,
     setMapStyle,
+    setSeasonStyle,
+    setChristmasSwapped,
     setVisitedLook,
     setLandmarkBeen,
     tieString,

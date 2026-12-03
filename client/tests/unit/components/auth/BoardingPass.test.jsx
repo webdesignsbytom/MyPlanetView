@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import BoardingPass from '@/components/auth/BoardingPass';
 import BoardingPassStub from '@/components/auth/BoardingPassStub';
+import TravelTicket from '@/components/auth/TravelTicket';
+import { SiteLookContext } from '@/components/site/siteLook';
 import { CompanyName } from '@/utils/constants/constants';
 
 // The sign-in pages' pass in the atlas look (3 Dec 2026; the login page first)
@@ -53,6 +55,23 @@ describe('BoardingPass', () => {
     expect(document.querySelector('[data-boarding-pass]').className).not.toContain('max-w-3xl');
     // the stub's default stamp
     expect(document.querySelector('aside').textContent).toContain('Admitone');
+  });
+});
+
+describe('TravelTicket', () => {
+  const ticket = <TravelTicket kicker='Postcard' title='Contact us' headingId='t' stub={['Air mail']} />;
+
+  it('is the atlas look’s pass on an atlas page', () => {
+    render(<SiteLookContext.Provider value='atlas'>{ticket}</SiteLookContext.Provider>);
+    expect(document.querySelector('[data-boarding-pass]')).toBeTruthy();
+    expect(document.getElementById('t').textContent).toBe('Contact us');
+  });
+
+  it('is the poster look’s ticket anywhere else', () => {
+    render(ticket);
+    expect(document.querySelector('[data-boarding-pass]')).toBeNull();
+    expect(document.querySelector('article').className).toContain('ticket-edge');
+    expect(document.getElementById('t').className).toContain('text-stroke-poster');
   });
 });
 

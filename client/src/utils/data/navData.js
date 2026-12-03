@@ -34,11 +34,11 @@ export const getNavLinkItemsArray = (user) => [
       ]
     : []),
 
-  // Core pages (the legal pages are linked from the footer). The country guides once one is
-  // published (before that, /countries doesn't exist), as in the footer
+  // Core pages (the legal pages are linked from the footer). The country guides ("Travel")
+  // once one is published (before that, /countries doesn't exist), as in the footer
   { path: HOME_PAGE_URL, label: 'Home' },
-  ...(HAS_CHECKED_COUNTRY_PAGES ? [{ path: COUNTRIES_SECTION.href, label: COUNTRIES_SECTION.name }] : []),
   { path: ABOUT_PAGE_URL, label: 'About' },
+  ...(HAS_CHECKED_COUNTRY_PAGES ? [{ path: COUNTRIES_SECTION.href, label: COUNTRIES_SECTION.name }] : []),
   { path: FAQ_PAGE_URL, label: 'FAQ' },
   { path: PRICING_PAGE_URL, label: 'Pricing' },
   { path: CONTACT_PAGE_URL, label: 'Contact' },

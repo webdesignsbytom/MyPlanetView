@@ -60,6 +60,13 @@ describe('"Download my data": each owned map', () => {
     expect(Array.isArray(data.map.designs)).toBe(true);
   });
 
+  // The Christmas map (3 Dec 2026): what was chosen and until when, as the server's export
+  it('carries the Christmas map chosen and switched round', async () => {
+    expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map).toMatchObject({ seasonStyle: null, seasonStyleUntil: null, christmasSwapped: false });
+    Object.assign(db().maps.find((m) => m.id === HOME_MAP), { seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31', christmasSwapped: true });
+    expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map).toMatchObject({ seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31', christmasSwapped: true });
+  });
+
   it('answers 404 for a map the user doesn’t own', async () => {
     expect((await get(`/api/users/export/maps/${SAM_MAP}`)).status).toBe(404);
     expect((await get(`/api/users/export/maps/${SAM_MAP}/photos`)).status).toBe(404);

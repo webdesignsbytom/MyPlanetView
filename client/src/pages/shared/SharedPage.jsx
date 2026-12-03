@@ -10,7 +10,7 @@ import { useAuth } from '@/auth/AuthContext';
 import useMapSettings from '@/hooks/useMapSettings';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
-import PublicPageLayout from '@/components/common/PublicPageLayout';
+import PosterPageLayout from '@/components/common/PosterPageLayout';
 import MapStatusScreen from '@/components/map/MapStatusScreen';
 
 // The map's code (about 320 KB gzip) starts loading as this page's code runs, alongside the
@@ -79,7 +79,7 @@ function SharedPage() {
       <>
         <AppPageHead route={SHARED_PAGE_URL} title={shared.trip.title} />
         <Suspense fallback={<MapStatusScreen loading styleId={settings.style} heading='Opening the shared trip' />}>
-          <PublicPageLayout>
+          <PosterPageLayout>
             <TripView
               trip={{ ...shared.trip, role: shared.role }}
               shareCode={code}
@@ -87,7 +87,7 @@ function SharedPage() {
               showAntarctica={settings.showAntarctica}
               onTripChange={() => {}}
             />
-          </PublicPageLayout>
+          </PosterPageLayout>
         </Suspense>
       </>
     );

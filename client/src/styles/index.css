@@ -165,17 +165,18 @@
     0 10px 24px light-dark(transparent, rgba(0, 0, 0, 0.55));
   --inset: inset 0 0 4px 0 light-dark(rgba(20, 23, 26, 0.25), rgba(0, 0, 0, 0.6));
 
-  /* ── The atlas look (3 Dec 2026, the user's wish: the home page's new style, forest green,
-     cream and gold in a book serif, for the site's pages in place of the 1950s poster; the
-     login page first). Fixed, the same in light and dark mode, like the poster's. The home
+  /* ── The atlas look (3 Dec 2026, the user's wish: the home page's new style, cream and gold
+     in a book serif, for the site's pages in place of the 1950s poster; the login page first;
+     navy, the user's choice over the home page's forest green, its shades from their mock-up
+     of the login page). Fixed, the same in light and dark mode, like the poster's. The home
      page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
-     Cream on the panel is 15:1, the gold 10:1, the muted gold 6.3:1. ── */
-  --atlas-night: #050f22; /* the page */
-  --atlas-panel: #0a1a35; /* cards, panels, dialogs, the open menu */
-  --atlas-deep: #040b1a; /* the darkest end of a panel's gradient */
-  --atlas-bar: #060e1f; /* the top bar's gradient, from it to the deep */
-  --atlas-glow: #14325e; /* the soft blue light behind a page's middle */
-  --atlas-field: #0f2344; /* a form field's fill */
+     Cream on the panel is 14:1, the gold 9:1, the muted gold 5.6:1 (4.9:1 on the page). ── */
+  --atlas-night: #04295b; /* the page: a royal navy, textured as paper by atlas-page */
+  --atlas-panel: #05233f; /* cards, panels, dialogs, the open menu */
+  --atlas-deep: #031d37; /* the darkest end of a panel's gradient */
+  --atlas-bar: #031e37; /* the top bar's gradient, from it to the deep */
+  --atlas-field: #0c3762; /* a form field's fill */
+  --atlas-raised: #0a2c50; /* a card's header strip, a raised panel inside a card */
   --atlas-gold: #edbd64; /* edges, rules, icons */
   --atlas-gold-muted: #b9944f; /* the bar's line, a field's edge, small print */
   --atlas-gold-bright: #ffda84; /* links, the page you're on, a hover */
@@ -184,6 +185,8 @@
   --atlas-focus: #fff4ca; /* the keyboard's focus ring */
   --atlas-alert: #ffb6a3; /* a problem, said on the panel (9.6:1) */
   --atlas-good: #a8e6bf; /* done, said on the panel */
+  --atlas-muted: #c9bc9c; /* quieter text: notes, captions (7.5:1 on the raised strip) */
+  --atlas-info: #9fd0f2; /* a second accent, information (8.6:1 on the raised strip) */
   /* The button (the home page's "Open Your Travel Map"): a burgundy pill with a gold edge
      and a copper ring inside it */
   --atlas-red-top: #742015;
@@ -355,6 +358,136 @@
   paint-order: stroke fill;
 }
 
+/* ── The Christmas map (3 Dec 2026, the user's wish; a seasonal style, December and January:
+   utils/map/seasonStyles.js) ──
+   Every country, Antarctica and every state fluffy snow, with soft blue-grey borders, on a
+   winter night's sea; the places visited wrapped in red Christmas paper with pairs of
+   kraft-gold stripes and the places lived in in green (the map page's data-christmas, below),
+   or, switched round, the places not been to in red. The paperwork keeps the poster's red and
+   cream (no data-map-theme block). Gold strings and hover, a holly-green "want to go". */
+[data-map-style='christmas'] {
+  --map-sea: #0b1630;
+  --map-sea-mid: #0f1f42;
+  --map-sea-deep: #050b1c;
+  --map-sea-ink: #f4f8ff;
+  --map-ink: #0b2240;
+  --map-edge: #0b2240;
+  --map-grid: #8fa9cc;
+  --map-stamp: #b8860b;
+  --map-wish: #15803d;
+  --map-string: #d4a017;
+  --map-string-2: #faf6ec;
+  --map-plan-string: #16a34a;
+  --map-plan-string-2: #faf6ec;
+  --map-hover: #f2c94c;
+  --map-land: #f8fbff;
+  --map-land-edge: #9fb5d1;
+  --map-visit-1: var(--map-land);
+  --map-visit-2: var(--map-land);
+  --map-visit-3: var(--map-land);
+  --map-visit-4: var(--map-land);
+  --map-visit-5: var(--map-land);
+  --map-visit-6: var(--map-land);
+  --map-visit-7: var(--map-land);
+  --map-ice: var(--map-land);
+  --map-ice-edge: var(--map-land-edge);
+  /* The wrapping paper (ChristmasDefs draws its stripes) and the falling snow */
+  --xmas-red: #b3121c;
+  --xmas-green: #14532d;
+  --xmas-stripe: #dcc79a;
+  --xmas-flake: rgb(255 255 255 / 0.85);
+  /* The blue of the snow banked along the coasts (ChristmasDefs' filter) */
+  --xmas-shade: #2a4a7a;
+}
+
+/* Its words wear a halo of snow, so a name reads on the paper and on the night sea alike */
+[data-map-style='christmas'] g.fill-map-names {
+  stroke: #f8fbff;
+  stroke-width: 0.3em;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+/* The paper: the places wrapped wear ChristmasDefs' striped patterns (their ids here), each
+   pattern's flat colour where there's none (the patterns are in the world map's and a country
+   map's SVG). Never on the place under the pointer, which takes the gold hover, nor on a pole's
+   compass rose (no data-status). A country map's states carry data-status too. */
+[data-christmas='visited'] svg [data-status='VISITED']:not(:hover),
+[data-christmas='unvisited'] svg [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover) {
+  fill: url(#mpv-xmas-red) var(--xmas-red);
+}
+[data-christmas='visited'] svg [data-status='LIVED']:not(:hover) {
+  fill: url(#mpv-xmas-green) var(--xmas-green);
+}
+/* While the map moves (useMapViewport's data-moving), the paper's flat colour and plain snow:
+   the stripes and the snow's blue banks would be drawn again on each frame (as a metallic
+   finish's lit edge would) */
+[data-christmas='visited'] svg[data-moving] [data-status='VISITED']:not(:hover),
+[data-christmas='unvisited'] svg[data-moving] [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover) {
+  fill: var(--xmas-red);
+}
+[data-christmas='visited'] svg[data-moving] [data-status='LIVED']:not(:hover) {
+  fill: var(--xmas-green);
+}
+/* The snow banked along the coasts (ChristmasDefs' filter), once the map is still */
+[data-christmas] svg:not([data-moving]) [data-snow-layer] {
+  filter: url(#mpv-snow);
+}
+
+/* Falling snow over the map (FallingFlakes; while the sea's animation is on, never with reduced
+   motion): two sheets of flakes, each a tile repeated and moved down one tile, over and over, by
+   transform alone, so the compositor runs it */
+[data-snowfall] > * {
+  position: absolute;
+  inset: calc(-1 * var(--tile)) 0 0;
+  background-size: var(--tile) var(--tile);
+  will-change: transform;
+  animation: snow-fall var(--fall) linear infinite;
+}
+[data-snowfall] > :first-child {
+  --tile: 240px;
+  --fall: 16s;
+  background-image:
+    radial-gradient(circle at 18% 22%, var(--xmas-flake) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 62% 8%, var(--xmas-flake) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 84% 54%, var(--xmas-flake) 0 2.4px, transparent 3px),
+    radial-gradient(circle at 36% 70%, var(--xmas-flake) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 8% 90%, var(--xmas-flake) 0 1.4px, transparent 2px);
+}
+[data-snowfall] > :last-child {
+  --tile: 170px;
+  --fall: 26s;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(circle at 28% 40%, var(--xmas-flake) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 74% 18%, var(--xmas-flake) 0 0.9px, transparent 1.4px),
+    radial-gradient(circle at 52% 86%, var(--xmas-flake) 0 1.2px, transparent 1.7px),
+    radial-gradient(circle at 92% 72%, var(--xmas-flake) 0 0.8px, transparent 1.3px);
+}
+/* The paper as a small swatch (the map key, MapLegend): the same pair of kraft-gold stripes,
+   half size; `xmas-paper` red, with `xmas-paper-green` for the places lived in */
+@utility xmas-paper {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--paper, var(--xmas-red)) 0 1.5px,
+    var(--xmas-stripe) 1.5px 5px,
+    var(--paper, var(--xmas-red)) 5px 6.5px,
+    var(--xmas-stripe) 6.5px 7.75px,
+    var(--paper, var(--xmas-red)) 7.75px 13px
+  );
+}
+@utility xmas-paper-green {
+  --paper: var(--xmas-green);
+}
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--tile), 0);
+  }
+}
+
 /* ── The containers over the map follow its style (19 Nov 2026, the user's wish) ──
    MapExperience puts the style on <html> as data-map-theme while the map page is open (on
    <html>, so dialogs drawn in portals follow it, and so the poster colours' utilities,
@@ -516,12 +649,12 @@
   --lift-sm: 0 1px 2px light-dark(rgba(23, 23, 23, 0.1), rgba(0, 0, 0, 0.6)), 0 4px 12px light-dark(rgba(23, 23, 23, 0.16), transparent), 0 5px 14px light-dark(transparent, rgba(0, 0, 0, 0.5));
   --lift-sm-hover: 0 2px 4px light-dark(rgba(23, 23, 23, 0.12), transparent), 0 2px 5px light-dark(transparent, rgba(0, 0, 0, 0.6)), 0 8px 20px light-dark(rgba(23, 23, 23, 0.2), transparent), 0 10px 24px light-dark(transparent, rgba(0, 0, 0, 0.55));
   --inset: inset 0 0 4px 0 light-dark(rgba(23, 23, 23, 0.25), rgba(0, 0, 0, 0.6));
-  --atlas-night: #0e0e0e;
-  --atlas-panel: #191919;
-  --atlas-deep: #0b0b0b;
-  --atlas-bar: #0e0e0e;
-  --atlas-glow: #2f2f2f;
-  --atlas-field: #212121;
+  --atlas-night: #252525;
+  --atlas-panel: #1f1f1f;
+  --atlas-deep: #191919;
+  --atlas-bar: #1a1a1a;
+  --atlas-field: #313131;
+  --atlas-raised: #272727;
   --atlas-gold: #c1c1c1;
   --atlas-gold-muted: #979797;
   --atlas-gold-bright: #dcdcdc;
@@ -530,6 +663,8 @@
   --atlas-focus: #f3f3f3;
   --atlas-alert: #c4c4c4;
   --atlas-good: #d6d6d6;
+  --atlas-muted: #bcbcbc;
+  --atlas-info: #c8c8c8;
   --atlas-red-top: #313131;
   --atlas-red: #191919;
   --atlas-red-deep: #101010;
@@ -710,6 +845,10 @@
   --color-atlas-cream: var(--atlas-cream);
   --color-atlas-alert: var(--atlas-alert);
   --color-atlas-good: var(--atlas-good);
+  --color-atlas-raised: var(--atlas-raised);
+  --color-atlas-muted: var(--atlas-muted);
+  --color-atlas-info: var(--atlas-info);
+  --color-atlas-bar: var(--atlas-bar);
 
   --color-sky-sun: var(--sky-sun);
   --color-sky-sun-glow: var(--sky-sun-glow);
@@ -1291,19 +1430,17 @@ textarea:-webkit-autofill {
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
-/* A page in the atlas look: the night green with a soft teal light in its middle, cream
-   lettering in the book serif, a pale ring for the keyboard, and round corners: the look's
-   own, in place of the poster's square ones (every rounded-* utility reads these) */
+/* A page in the atlas look: the navy as a sheet of paper (the user's design, 3 Dec 2026),
+   cream lettering in the book serif and a pale ring for the keyboard (its round corners and
+   the rest are atlas-paperwork's, below). The paper is two tiles of grey noise drawn by the browser, soft-light over the navy so its
+   colour stays the token's: a fine grain every 240px and a gentle mottle every 1000px (tiles
+   of different sizes, so no repeat shows); nothing to download */
 @utility atlas-page {
-  --radius-xs: 6px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-  color-scheme: dark;
   background-color: var(--atlas-night);
-  background-image: radial-gradient(ellipse 75% 65% at 50% 50%, var(--atlas-glow), transparent 75%);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.4 0 0 0 0.3 0.4 0 0 0 0.3 0.4 0 0 0 0.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.5 0 0 0 0.25 0.5 0 0 0 0.25 0.5 0 0 0 0.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light, soft-light;
   color: var(--atlas-cream);
   font-family: var(--font-atlas);
   & :where(a, button, summary):focus-visible {
@@ -1368,7 +1505,7 @@ textarea:-webkit-autofill {
 
 /* Form fields on an atlas card: a dark green fill with a muted gold edge and cream text; the
    focus ring, links and the password's eye in bright gold; a problem in the look's own pale
-   red; a checkbox gold-edged, burgundy when ticked. It repoints the tokens the ui/ inputs
+   red; a checkbox gold, with a navy tick (atlas-paperwork). It repoints the tokens the ui/ inputs
    read (the raw --field, --colour4 and --colour6 too: autofill and the base focus rules read
    those), as paper-fields does on the map's paperwork. */
 @utility atlas-fields {
@@ -1382,13 +1519,137 @@ textarea:-webkit-autofill {
   --color-status-critical: var(--atlas-alert);
   --color-status-good: var(--atlas-good);
   --color-poster-brown: var(--atlas-gold-muted);
-  --color-poster-red-deep: var(--atlas-red-top);
   --select-bg: var(--atlas-field);
   --select-list-bg: var(--atlas-panel);
   --select-border: var(--atlas-gold-muted);
   & ::placeholder {
     color: color-mix(in srgb, var(--atlas-cream) 55%, transparent);
   }
+}
+
+/* Everything else on an atlas page (3 Dec 2026, the user's wish: the atlas look on every public
+   page): the poster look's paperwork, recoloured. SitePage puts it on the page, so the cards,
+   lists, prose and forms the pages share with the signed-in ones (built on the poster's tokens)
+   take the atlas look without a second copy: it repoints the tokens they read, as the starry
+   night's block does for the map's paperwork. Paper is the navy panel, parchment the raised
+   strip, ink cream, brown the muted gold, the poster red gold for lettering (bright gold behind
+   navy ink as a fill), the red behind cream lettering the button's burgundy; every face the
+   book serif. The colour utilities read --color-*, resolved where they're declared, so each
+   is declared again here. Then the paperwork's own shapes: a thin gold edge, the buttons as the
+   look's pills, no outline round the letters, a ticked box gold with a navy tick; and round
+   corners, the look's own, in place of the poster's square ones (every rounded-* utility
+   reads these). The shared
+   components (PaperCard, PageTitleCard, TravelTicket, the footer) also draw their own atlas
+   version (components/site/siteLook.js). */
+@utility atlas-paperwork {
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  color-scheme: dark;
+  font-family: var(--font-atlas);
+  --font-main: var(--font-atlas);
+  --font-travel: var(--font-atlas);
+  --font-titleFont: var(--font-atlas);
+  --font-fancyFont: var(--font-atlas);
+  --colour1: var(--atlas-panel);
+  --colour2: var(--atlas-cream);
+  --colour3: var(--atlas-raised);
+  --colour4: var(--atlas-cream);
+  --colour5: var(--atlas-muted);
+  --colour6: var(--atlas-gold-bright);
+  --colour7: var(--atlas-info);
+  --colour8: var(--atlas-raised);
+  --colour9: var(--atlas-gold-muted);
+  --field: var(--atlas-field);
+  --field-edge: var(--atlas-gold-muted);
+  --status-critical: var(--atlas-alert);
+  --status-warning: var(--atlas-gold-bright);
+  --status-minor: var(--atlas-info);
+  --status-good: var(--atlas-good);
+  --poster-paper: var(--atlas-raised);
+  --paper-cream: var(--atlas-panel);
+  --paper-burn: color-mix(in srgb, var(--atlas-deep) 70%, transparent);
+  --paper-shadow: 0 12px 32px var(--atlas-shadow);
+  --btn-shadow: 0 5px 14px var(--atlas-shadow);
+  --poster-brown: var(--atlas-gold-muted);
+  --poster-ink: var(--atlas-cream);
+  --poster-red: var(--atlas-gold-bright);
+  --poster-red-ink: var(--atlas-deep);
+  --poster-red-deep: var(--atlas-gold);
+  --poster-red-strong: var(--atlas-red);
+  --poster-cream: var(--atlas-cream);
+  --poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
+  --select-bg: var(--atlas-field);
+  --select-list-bg: var(--atlas-panel);
+  --select-border: var(--atlas-gold-muted);
+  --color-colour1: var(--atlas-panel);
+  --color-colour2: var(--atlas-cream);
+  --color-colour3: var(--atlas-raised);
+  --color-colour4: var(--atlas-cream);
+  --color-colour5: var(--atlas-muted);
+  --color-colour6: var(--atlas-gold-bright);
+  --color-colour7: var(--atlas-info);
+  --color-colour8: var(--atlas-raised);
+  --color-colour9: var(--atlas-gold-muted);
+  --color-field: var(--atlas-field);
+  --color-field-edge: var(--atlas-gold-muted);
+  --color-status-critical: var(--atlas-alert);
+  --color-status-warning: var(--atlas-gold-bright);
+  --color-status-minor: var(--atlas-info);
+  --color-status-good: var(--atlas-good);
+  --color-poster-paper: var(--atlas-raised);
+  --color-paper-cream: var(--atlas-panel);
+  --shadow-paper: 0 12px 32px var(--atlas-shadow);
+  --color-poster-brown: var(--atlas-gold-muted);
+  --color-poster-ink: var(--atlas-cream);
+  --color-poster-red: var(--atlas-gold-bright);
+  --color-poster-red-deep: var(--atlas-gold);
+  --color-poster-red-strong: var(--atlas-red);
+  --color-poster-cream: var(--atlas-cream);
+  --color-poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
+  & .ticket-edge {
+    border: 1px solid color-mix(in srgb, var(--atlas-gold) 75%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--atlas-gold) 25%, transparent);
+    outline-offset: -6px;
+    box-shadow: var(--paper-shadow);
+  }
+  & .text-stroke-poster {
+    -webkit-text-stroke-width: 0;
+  }
+  & .btn-poster {
+    @apply btn-atlas;
+  }
+  & .btn-paper {
+    border: 1px solid var(--atlas-gold);
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--btn-ink, var(--atlas-gold-bright));
+    font-weight: 700;
+    box-shadow: none;
+    &:hover {
+      filter: none;
+      background-color: color-mix(in srgb, var(--atlas-gold) 12%, transparent);
+    }
+  }
+  & .btn-danger {
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  & input[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23031d37' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+  }
+  & input[type='radio']:checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23031d37' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+  }
+}
+
+/* The same over the whole document while an atlas page is open (components/site/siteLook.js
+   useAtlasDocument): the cookie pop-up and the dialogs a page opens in a portal, outside it */
+:root[data-site-look='atlas'] body {
+  @apply atlas-paperwork;
 }
 
 /* A boarding pass's barcode in gold bars (decorative); give it a size */

@@ -42,6 +42,16 @@ describe('MapLegend', () => {
     expect(rows({ visitedLook: 'BADGE' }).words).toEqual(['Visited', 'Lived there', 'Special place', 'Want to go', 'Moments']);
   });
 
+  // The Christmas map's paper (3 Dec 2026): it takes the visited look's place
+  it('explains the Christmas paper: the places visited and lived in, or those not been to', () => {
+    const wrapped = rows({ christmas: 'visited', visitedLook: 'COLOUR' });
+    expect(wrapped.words).toEqual(['Wrapped: visited', 'Wrapped: lived there', 'Visited', 'Lived there', 'Special place', 'Want to go', 'Moments']);
+    expect(wrapped.list.querySelector('[data-key-christmas="visited"] span').getAttribute('class')).toContain('xmas-paper');
+    expect(wrapped.list.querySelector('[data-key-christmas="lived"] span').getAttribute('class')).toContain('xmas-paper-green');
+    const swapped = rows({ christmas: 'unvisited' });
+    expect(swapped.words).toEqual(['Not been yet', 'Visited', 'Lived there', 'Special place', 'Want to go', 'Moments']);
+  });
+
   it('draws every mark hidden from screen readers (the words say it)', () => {
     const { list } = rows({ showPlanned: true, showSpots: true, showStamps: true, visitedLook: 'BOTH' });
     for (const li of list.querySelectorAll('li')) {

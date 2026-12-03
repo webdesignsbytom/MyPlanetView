@@ -29,7 +29,7 @@ function Modal({ title, onClose, children, wide = false, fill = false }) {
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        className={`ticket-edge paper-fields grid max-h-full w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 ${wide ? 'max-w-4xl' : 'max-w-lg'} ${fill ? 'phone:h-full' : ''}`}
+        className={`ticket-edge paper-fields grid max-h-full rounded-lg w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 ${wide ? 'max-w-4xl' : 'max-w-lg'} ${fill ? 'phone:h-full' : ''}`}
       >
         <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close' />
         {/* One column as wide as the body (its scrollbar left out): an implicit column grew to
