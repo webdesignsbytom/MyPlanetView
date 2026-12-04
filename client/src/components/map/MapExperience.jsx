@@ -1331,9 +1331,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           {canManage ? <TravelCopyBanner mapId={map.id} /> : null}
           {/* The notes that come and go, one at a time with arrows between them (MapTagStack;
               26 Nov 2026, the audit: stacked, they covered a third of the map), the most
-              pressing first */}
+              pressing first. Put away while a country is open on its own, as the goal tag is:
+              its header is there (5 Dec 2026: "Welcome home" covered its "World map" button
+              beside a long name, Bosnia and Herzegovina's) */}
           {shareCode ? null : (
-            <MapTagStack>
+            <MapTagStack hidden={Boolean(ui.countryMap)}>
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}

@@ -6,8 +6,10 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // 2026, the audit: stacked, they covered Alaska, Hawaii and the west coast on a desktop and
 // the top third of a phone's map, Europe included). Each note decides for itself whether it
 // shows (it may render nothing, arrive once its data does, or be closed): the stack watches
-// which do, and shows the first in the order given until the viewer picks another.
-function MapTagStack({ children }) {
+// which do, and shows the first in the order given until the viewer picks another. `hidden`
+// puts the whole stack away (a country's own map is open, its header where the notes sit)
+// while every note keeps its state and which one the viewer had moved to.
+function MapTagStack({ children, hidden = false }) {
   const boxRef = useRef(null);
   const notes = Children.toArray(children);
   // The slots (each note's key) with a note in them, in order
@@ -35,7 +37,7 @@ function MapTagStack({ children }) {
 
   return (
     // Hidden while it has none, so it adds no gap to the column
-    <div ref={boxRef} className={present.length ? 'grid justify-items-start gap-1' : 'hidden'} data-map-tag-stack={present.length}>
+    <div ref={boxRef} className={present.length && !hidden ? 'grid justify-items-start gap-1' : 'hidden'} data-map-tag-stack={present.length}>
       {notes.map((note) => (
         <div key={note.key} data-tag-slot={note.key} className={note.key === shown ? 'grid justify-items-start' : 'hidden'}>
           {note}
