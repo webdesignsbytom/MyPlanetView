@@ -17,6 +17,7 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   MAP_PAGE_URL,
+  PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
 } from '../constants/routes';
 // Utils
@@ -26,7 +27,10 @@ import { COUNTRIES_SECTION } from '../countries/countryRoutes';
 
 // Only routed pages; auth links depend on the user
 export const getNavLinkItemsArray = (user) => [
-  // Signed in: your map first
+  // Home first, for everyone
+  { path: HOME_PAGE_URL, label: 'Home' },
+
+  // Signed in: your map next
   ...(user
     ? [
         { path: MAP_PAGE_URL, label: 'My map' },
@@ -36,11 +40,11 @@ export const getNavLinkItemsArray = (user) => [
 
   // Core pages (the legal pages are linked from the footer). The country guides ("Travel")
   // once one is published (before that, /countries doesn't exist), as in the footer
-  { path: HOME_PAGE_URL, label: 'Home' },
   { path: ABOUT_PAGE_URL, label: 'About' },
   ...(HAS_CHECKED_COUNTRY_PAGES ? [{ path: COUNTRIES_SECTION.href, label: COUNTRIES_SECTION.name }] : []),
   { path: FAQ_PAGE_URL, label: 'FAQ' },
-  { path: PRICING_PAGE_URL, label: 'Pricing' },
+  // Signed in, your passport in Pricing's place (3 Dec 2026, the user's wish)
+  user ? { path: PASSPORT_PAGE_URL, label: 'Passport' } : { path: PRICING_PAGE_URL, label: 'Pricing' },
   { path: CONTACT_PAGE_URL, label: 'Contact' },
 
   // Admin

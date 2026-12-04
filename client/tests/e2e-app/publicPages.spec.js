@@ -44,6 +44,47 @@ test.describe('Public pages', () => {
     await expect(page.locator('meta[name="description"]').first()).toHaveAttribute('content', /Anyone you send the link to can see it, no app or account needed\./);
   });
 
+  // 3 Dec 2026, the user's wish: pictures of the map under the title, the questions in groups,
+  // and signing up or the plans at the foot
+  test('the FAQ: pictures that open their questions, topics, links and a call to action', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/faq');
+    await expect(page.getByRole('heading', { level: 1, name: 'Frequently asked questions' })).toBeVisible();
+
+    // Three pictures, each a link to the question it answers
+    const pictures = page.getByRole('region', { name: 'A look at the map' });
+    await expect(pictures.getByRole('img')).toHaveCount(3);
+    await pictures.getByRole('link', { name: 'Passport stamps', exact: true }).click();
+    await expect(page).toHaveURL(/\/faq#faq-landmarks$/);
+    const landmarks = page.locator('#faq-landmarks-question');
+    await expect(landmarks).toHaveAttribute('aria-expanded', 'true');
+    await expect(landmarks).toBeFocused();
+    await expect(landmarks).toBeInViewport();
+
+    // The topics row goes to a group's heading
+    await page.getByRole('navigation', { name: 'Topics' }).getByRole('link', { name: 'Plans and prices' }).click();
+    await expect(page).toHaveURL(/\/faq#faq-plans$/);
+    await expect(page.getByRole('heading', { level: 2, name: 'Plans and prices', exact: true })).toBeInViewport();
+
+    // An answer's link sits under its words
+    await page.locator('#faq-cost-question').click();
+    await expect(landmarks).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#faq-cost').getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+
+    // The foot: signed in (mock mode), back to the map or the plans, then the contact page
+    const cta = page.getByRole('region', { name: 'Back to your map' });
+    await expect(cta.getByRole('link')).toHaveText(['Open your map', 'Compare the plans']);
+    await expect(cta.getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+    await page.getByRole('link', { name: 'Send us a message' }).click();
+    await expect(page).toHaveURL(/\/contact$/);
+
+    // Opened at a question, it opens there
+    await page.goto('/faq#faq-gifts');
+    const gifts = page.locator('#faq-gifts-question');
+    await expect(gifts).toHaveAttribute('aria-expanded', 'true');
+    await expect(gifts).toBeInViewport();
+    await expect(page.locator('#faq-gifts').getByRole('link', { name: 'Give a year of travel' })).toHaveAttribute('href', '/gifts');
+  });
+
   test('the country guides are listed by continent, each linking to its guide', async ({ page }) => {
     await page.goto('/countries');
     await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
@@ -198,8 +239,12 @@ test.describe('The atlas look', () => {
       await expect(sitePage.locator('main#main-content'), address).toHaveCount(1);
       await expect(page.locator('footer[data-atlas-footer]'), address).toHaveCount(1);
       await expect(page.locator('html'), address).toHaveAttribute('data-site-look', 'atlas');
+      // Gelasio, the same on every device (3 Dec 2026, the user's decision), its file loaded
       const font = await page.getByRole('heading', { level: 1 }).evaluate((h1) => getComputedStyle(h1).fontFamily);
-      expect(font, address).toMatch(/^Georgia/);
+      expect(font, address).toMatch(/^"?Gelasio"?, Georgia/);
+      await expect
+        .poll(() => page.evaluate(() => [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Gelasio' && face.status === 'loaded')), { message: address })
+        .toBe(true);
     }
   });
 
@@ -219,6 +264,58 @@ test.describe('The atlas look', () => {
     const desk = page.getByRole('dialog', { name: /Travel Desk/ });
     await expect(desk).toBeVisible();
     await expect(desk).toHaveCSS('background-color', NAVY_PANEL);
+  });
+
+  // 3 Dec 2026, the user's wish: every page but the map in the atlas look, the signed-in ones,
+  // the trip page and the share pages too; the passport's book keeps the poster look. A test
+  // a page: each loads its own code, slow the first time on the dev server
+  const OTHERS = ['/account', '/challenges', '/vs', '/gifts', '/compare', '/import', '/trips/trip-usa', '/guess/GWHR-2WAS-7MAP', '/postcard/PST2-CRD8-FRNC', '/maps/map-home/passport'];
+  for (const address of OTHERS) {
+    test(`${address} is an atlas page too`, { tag: '@phone' }, async ({ page }) => {
+      await page.goto(address);
+      const sitePage = page.locator('[data-site-page]');
+      // The page itself, not the loading screen while its code downloads
+      const heading = sitePage.locator('main h1').first();
+      await expect(heading).toBeAttached({ timeout: 30_000 });
+      await expect(sitePage.locator('[data-site-bar]')).toHaveCount(1);
+      await expect(sitePage.locator('main#main-content')).toHaveCount(1);
+      await expect(page.locator('footer[data-atlas-footer]')).toHaveCount(1);
+      await expect(page.locator('html')).toHaveAttribute('data-site-look', 'atlas');
+      expect(await heading.evaluate((h1) => getComputedStyle(h1).fontFamily)).toMatch(/^"?Gelasio"?, Georgia/);
+    });
+  }
+
+  test('the passport’s book keeps its own look on its atlas page', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/maps/map-home/passport');
+    // A poster-look island, in its own type, while the page around it is the atlas's
+    const book = page.getByRole('region', { name: 'Passport book' }).locator('.poster-look');
+    await expect(book).toHaveCount(1, { timeout: 30_000 });
+    expect(await book.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^Poppins/);
+    const bar = page.getByRole('navigation', { name: 'Passport pages' });
+    expect(await bar.evaluate((el) => el.closest('.poster-look'))).toBeNull();
+  });
+
+  // 3 Dec 2026, the user's wish: every page but the map on dark leather. The ground's picture is
+  // the leather tile, and it really arrives (the dev server serves it from src/assets)
+  test('the pages’ ground is the dark leather over the navy', async ({ page }) => {
+    for (const address of ['/contact', '/about', '/account']) {
+      await page.goto(address);
+      const sitePage = page.locator('[data-site-page]');
+      await expect(sitePage.locator('main h1').first()).toBeAttached({ timeout: 30_000 });
+      const ground = await sitePage.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { colour: style.backgroundColor, image: style.backgroundImage, repeat: style.backgroundRepeat };
+      });
+      expect(ground.colour, address).toBe('rgb(4, 41, 91)'); // --atlas-night
+      expect(ground.image, address).toMatch(/^url\(".*dark-leather[^"]*\.png[^"]*"\)$/);
+      expect(ground.repeat, address).toBe('repeat');
+      const tile = await page.evaluate(async (url) => {
+        const reply = await fetch(url);
+        return { ok: reply.ok, type: reply.headers.get('content-type') };
+      }, ground.image.slice(5, -2));
+      expect(tile.ok, address).toBe(true);
+      expect(tile.type, address).toContain('image/png');
+    }
   });
 
   test('the map keeps its own look', async ({ page }) => {

@@ -23,10 +23,12 @@
        map fetches posters only when a country is opened or hovered, by when a connection
        opened at page load has usually been dropped again. -->
 
-  <!-- Fonts the first view draws on every page: Poppins 400 (body text) and TravelFont
-       (the h1 and the nav). The other Poppins weights load when text needs them. -->
-  <link rel="preload" href="/src/assets/fonts/Poppins/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/src/assets/fonts/TravelFont/SFComicScript-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <!-- The font the first view draws on every page but the map: Gelasio, the atlas look's
+       serif (upright; the italic loads when text needs it). The map's Poppins and TravelFont
+       load when it draws them, long before its own code and data arrive; preloading them
+       here made every other page fetch 56 KB it never used (3 Dec 2026: the contact page's
+       phone Lighthouse score 84 with them and Gelasio, 89 with Gelasio alone). -->
+  <link rel="preload" href="/src/assets/fonts/Gelasio/Gelasio.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Fallback head, filled from constants at build (react-head replaces it; no canonical, this shell serves every URL) -->
   <title data-rh="">__SITE_TITLE__</title>

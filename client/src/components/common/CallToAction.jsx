@@ -7,9 +7,10 @@ import AppLink from './AppLink';
  * heading and a line on the left, the button on the right from lg, centred below it. One box
  * (3 Dec 2026, the user's wish: a ruled box inside the card's own looked like a box in a box):
  * the card's, or none where it already sits on one (`framed={false}`, About's How it works).
- * `link` is the AppLink's own props (to, label, description).
+ * `link` is the AppLink's own props (to, label, description); `secondLink` the same for a
+ * quieter second button beside it (the FAQ's "Compare the plans").
  */
-function CallToAction({ headingId, title, text, link, framed = true }) {
+function CallToAction({ headingId, title, text, link, secondLink, framed = true }) {
   return (
     <section
       aria-labelledby={headingId}
@@ -24,7 +25,14 @@ function CallToAction({ headingId, title, text, link, framed = true }) {
         </h2>
         <p className='max-w-prose leading-relaxed'>{text}</p>
       </div>
-      <AppLink {...link} className='btn-poster lg:justify-self-end' />
+      {secondLink ? (
+        <div className='grid w-full gap-3 sm:w-auto sm:grid-cols-2 lg:justify-self-end'>
+          <AppLink {...link} className='btn-poster' />
+          <AppLink {...secondLink} className='btn-paper' />
+        </div>
+      ) : (
+        <AppLink {...link} className='btn-poster lg:justify-self-end' />
+      )}
     </section>
   );
 }

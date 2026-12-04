@@ -64,14 +64,22 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(draw({ visitsByCode: { FR: 'VISITED' } }).container.querySelector('[data-visited-foil]')).toBeNull();
   });
 
-  // The Christmas map (3 Dec 2026): its papers and snow, sized for the zoom, only when it's shown
-  it('draws the Christmas papers and snow only on the Christmas map', () => {
+  // The Christmas map (3 Dec 2026): its papers, sized for the zoom, and its snow's banks, a
+  // picture over the countries (3 Dec 2026: no filter, which drew the land again on every settle
+  // and hover), only when it's shown
+  it('draws the Christmas papers and snow banks only on the Christmas map', () => {
     const { container } = draw({ christmas: true });
     expect(container.querySelector('pattern#mpv-xmas-red')).not.toBeNull();
     expect(container.querySelector('pattern#mpv-xmas-green')).not.toBeNull();
-    expect(container.querySelector('filter#mpv-snow')).not.toBeNull();
-    expect(container.querySelector('[data-snow-layer]')).not.toBeNull();
-    expect(draw().container.querySelector('pattern#mpv-xmas-red')).toBeNull();
+    expect(container.querySelector('filter#mpv-snow')).toBeNull();
+    const banks = container.querySelector('image[data-snow-banks]');
+    expect(banks.getAttribute('class')).toContain('pointer-events-none');
+    // Over the land: after the countries, before their names
+    const countries = container.querySelector('[data-code="FR"]');
+    expect(countries.compareDocumentPosition(banks) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const plain = draw().container;
+    expect(plain.querySelector('pattern#mpv-xmas-red')).toBeNull();
+    expect(plain.querySelector('[data-snow-banks]')).toBeNull();
   });
 
   it('marks a pointer’s focus, so the hint shows for the keyboard only', () => {

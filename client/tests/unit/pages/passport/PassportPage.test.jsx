@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import PassportPage from '@/pages/passport/PassportPage';
 import { getPassport, updateMap } from '@/api/travelApi';
-import { MAP_PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } from '@/utils/constants/routes';
+import { myMaps } from '@/utils/map/mapListCache';
+import { MAP_PASSPORT_PAGE_URL, PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), updateMap: vi.fn() }));
+// The map list, for /passport (your own map's)
+vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { load: vi.fn() } }));
 // The book is PassportBook's own test's: a stand-in with its callback, saying what else it got
 vi.mock('@/components/passport/PassportBook', () => ({
   default: ({ passport, onOpenPhoto, openAt, travellerEdit, ...rest }) => (
@@ -132,6 +135,66 @@ describe('PassportPage', () => {
     openOwn();
     await waitFor(() => expect(book()).toBeTruthy());
     expect(book().getAttribute('data-open-at')).toBe('');
+  });
+
+  // 3 Dec 2026, the user's wish: the site bar's "Passport" (in Pricing's place, signed in)
+  describe('/passport: your own map’s', () => {
+    const openMine = () => renderPage(<PassportPage />, { path: PASSPORT_PAGE_URL, auth: signedIn() });
+
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('opens your default map’s passport, found as /map finds it, with a way back to your map', async () => {
+      myMaps.load.mockResolvedValue([{ id: 'shared', role: 'VIEWER' }, { id: 'map-1', role: 'OWNER', isDefault: true }]);
+      getPassport.mockResolvedValue({ passport: passport() });
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(myMaps.load).toHaveBeenCalledWith('user-1');
+      expect(getPassport.mock.calls).toEqual([[{ mapId: 'map-1' }]]);
+      expect(headings()).toEqual(['Charlie & Alex’s travels']);
+      expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/map');
+      expect(JSON.parse(localStorage.getItem('mpv:defaultMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' });
+    });
+
+    it('waits, busy, for the map list before asking for a passport', () => {
+      myMaps.load.mockReturnValue(new Promise(() => {}));
+      openMine();
+      expect(onlyMain().main.getAttribute('aria-busy')).toBe('true');
+      expect(getPassport).not.toHaveBeenCalled();
+    });
+
+    it('starts with the map remembered from last time while the list confirms it', async () => {
+      localStorage.setItem('mpv:defaultMap', JSON.stringify({ userId: 'user-1', mapId: 'map-1' }));
+      myMaps.load.mockReturnValue(new Promise(() => {}));
+      getPassport.mockResolvedValue({ passport: passport() });
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
+    });
+
+    it('with no map at all, offers to set one up', async () => {
+      myMaps.load.mockResolvedValue([]);
+      openMine();
+      expect(await screen.findByText('You don’t have a map yet.')).toBeTruthy();
+      expect(screen.getByText('Set up my map').getAttribute('href')).toBe('/welcome');
+      expect(getPassport).not.toHaveBeenCalled();
+      expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('says why when your maps can’t be read', async () => {
+      myMaps.load.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Maps are resting.' }));
+      openMine();
+      expect(await screen.findByText('Maps are resting.')).toBeTruthy();
+      expect(screen.queryByText('Set up my map')).toBeNull();
+    });
+  });
+
+  it('a map’s own address never reads the map list', async () => {
+    getPassport.mockResolvedValue({ passport: passport() });
+    openOwn();
+    await waitFor(() => expect(book()).toBeTruthy());
+    expect(myMaps.load).not.toHaveBeenCalled();
   });
 
   it('opens a stamp’s photo in the viewer', async () => {

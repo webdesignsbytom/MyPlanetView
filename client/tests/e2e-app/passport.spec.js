@@ -314,7 +314,7 @@ test.describe('The passport', () => {
     // The test user's plan is Business: navy, with silver lettering
     await expect(picker.getByRole('radio', { name: /Navy/ })).toBeChecked();
     await expect(lettering.getByRole('radio', { name: /Silver/ })).toBeChecked();
-    const style = (name) => () => book(page).evaluate((el, prop) => el.style.getPropertyValue(prop), name);
+    const style = (name) => () => book(page).locator('.poster-look').first().evaluate((el, prop) => el.style.getPropertyValue(prop), name);
     const board = style('--board');
     const foil = style('--foil');
     expect(await board()).toBe('');

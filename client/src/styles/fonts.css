@@ -52,15 +52,44 @@
 /* TravelFont: my_planet's display face (SF Comic Script Bold), used through
    font-travel for headings, the nav and the poster titles. Shipped as the original
    TTF (46 KB), untouched: its licence must be checked before launch
-   (LAUNCH-CHECKLIST.md), and converting or subsetting it waits for that. index.html
-   preloads it (the h1 and the nav use it on every page), and .htaccess compresses
-   it (to about 29 KB) and caches it for good. */
+   (LAUNCH-CHECKLIST.md), and converting or subsetting it waits for that. Only the map and
+   the passport's book draw it now (every other page is in the atlas look's Gelasio), so
+   index.html no longer preloads it; .htaccess compresses it (to about 29 KB) and caches
+   it for good. */
 @font-face {
   font-family: 'TravelFont';
   src: url('../assets/fonts/TravelFont/SFComicScript-Bold.ttf') format('truetype');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
+}
+
+/* Gelasio: the atlas look's book serif (--font-atlas), on every page but the map (3 Dec 2026, the
+   user's decision: one font that looks the same on every device; Georgia, which the look was
+   designed in, isn't on Android). Eben Sorkin's, under the OFL (OFL.txt beside the files), made
+   to Georgia's exact widths: every style measured the same to the pixel, so the pages' line
+   breaks stay where they were set, and Georgia, next in --font-atlas, shows while it loads with
+   nothing moving when it arrives. Google Fonts' variable files (weights 400 to 700, upright and
+   italic), subset to the same characters as Poppins with every OpenType feature kept (lining
+   and tabular figures among them, kerning) and the copyright and licence name records: about
+   38 KB and 44 KB. index.html preloads the upright one, which every page but the map draws
+   first; the italic loads when text needs it. */
+@font-face {
+  font-family: 'Gelasio';
+  src: url('../assets/fonts/Gelasio/Gelasio.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-017F, U+0218-021B, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: 'Gelasio';
+  src: url('../assets/fonts/Gelasio/Gelasio-Italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-017F, U+0218-021B, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 
 /* FancyFont placeholder (uncomment + set --font-fancyFont)

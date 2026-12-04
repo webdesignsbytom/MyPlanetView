@@ -13,7 +13,7 @@
 [data-home-page] .backgrounds h2 {
   margin: 0;
   color: var(--gold);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-atlas);
   font-size: 24px;
   font-weight: 400;
   letter-spacing: 0.06em;

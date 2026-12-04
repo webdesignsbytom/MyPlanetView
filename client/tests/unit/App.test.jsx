@@ -132,6 +132,7 @@ const SIGNED_IN = [
   ['/map', 'MapPage'],
   ['/maps/map-1', 'MapPage'],
   ['/maps/map-1/passport', 'PassportPage'],
+  ['/passport', 'PassportPage'],
   ['/trips/trip-1', 'TripPage'],
   ['/welcome', 'WelcomePage'],
   ['/challenges', 'ChallengesPage'],

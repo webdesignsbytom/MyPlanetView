@@ -50,6 +50,7 @@ import {
   IMPORT_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
+  PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
 } from '../constants/routes.js';
 
@@ -260,6 +261,13 @@ export const helmetData = {
   [MAP_PASSPORT_PAGE_URL]: {
     pageName: 'Passport',
     desc: `A ${CompanyName} map's passport: a page per country, a stamp per landmark photographed.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  // Your own map's passport (the site bar's "Passport")
+  [PASSPORT_PAGE_URL]: {
+    pageName: 'Passport',
+    desc: `Your ${CompanyName} passport: a page per country, a stamp per landmark photographed.`,
     indexing: 'noindex,nofollow',
   },
 

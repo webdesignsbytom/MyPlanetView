@@ -3,7 +3,7 @@ import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
 import { LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
-import { faqSchemaItems, faqsArray } from '@/utils/data/faqData';
+import { faqCta, faqGroups, faqSchemaItems, faqsArray } from '@/utils/data/faqData';
 import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
 import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
 import { FooterLinkGroups } from '@/utils/data/footerData';
@@ -252,6 +252,42 @@ describe('the page copy', () => {
     expect(cost).toContain(formatPence(PLANS.REGULAR.price.MONTH));
   });
 
+  it('groups the FAQ under titles, every group and question with its own `faq-` id', () => {
+    expect(faqsArray).toEqual(faqGroups.flatMap((group) => group.faqs));
+    const ids = [...faqGroups.map((group) => group.id), ...faqsArray.map((faq) => faq.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    // An ad blocker's page rules can hide an element by the start of its id: never `ad`, `ads`, `banner`…
+    for (const id of ids) expect(id).toMatch(/^faq-[a-z]+(-[a-z]+)*$/);
+    for (const group of faqGroups) {
+      expect(group.title).toBeTruthy();
+      expect(group.faqs.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('puts the FAQ’s links beside its answers, to the site’s own pages', () => {
+    const withLinks = faqsArray.filter((faq) => faq.links);
+    expect(withLinks.map((faq) => faq.id)).toEqual(['faq-polarsteps', 'faq-cost', 'faq-gifts', 'faq-download', 'faq-delete-account']);
+    for (const { links: faqLinks } of withLinks) {
+      for (const link of faqLinks) {
+        expect(ROUTE_VALUES.has(link.to)).toBe(true);
+        expect(link.label).toBeTruthy();
+      }
+    }
+    // The markup has the answers' words alone
+    for (const item of faqSchemaItems) expect(Object.keys(item)).toEqual(['q', 'a']);
+  });
+
+  it('answers the newer questions with the plans’ own names and numbers', () => {
+    const answer = (id) => faqsArray.find((faq) => faq.id === id).answer;
+    expect(answer('faq-stop-paying')).toMatch(/^Nothing is deleted\./);
+    expect(answer('faq-stop-paying')).toContain(`Your ${FREE_MAPS} free maps carry on`);
+    expect(answer('faq-gifts')).toContain(`a year of ${PLANS.REGULAR.name} or ${PLANS.PREMIUM.name}`);
+    expect(answer('faq-app')).toContain('Add to Home Screen');
+    expect(answer('faq-download')).toContain('“Your data”');
+    expect(faqCta.text).toContain(`${FREE_MAPS} maps and ${PLANS.FREE.limits.photosPerCountry} photos of each country`);
+    expect(faqCta.signedInText).toContain(PLANS.PREMIUM.name);
+  });
+
   it('gives the home and about sections their ids and words', () => {
     expect(homeFeaturesIntro).toBeTruthy();
     for (const list of [homeFeatures, homeGroups, aboutSections]) {
@@ -306,8 +342,8 @@ describe('navData', () => {
     const items = getNavLinkItemsArray(null);
     expect(paths(items)).toEqual([
       '/',
-      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
       '/about',
+      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
       '/faq',
       '/pricing',
       '/contact',
@@ -316,11 +352,24 @@ describe('navData', () => {
     ]);
   });
 
-  it('puts a signed-in person’s map first and their account last, with no admin menu', () => {
+  it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    expect(paths(items).slice(0, 3)).toEqual(['/map', '/challenges', '/']);
+    expect(paths(items).slice(0, 4)).toEqual(['/', '/map', '/challenges', '/about']);
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
+  });
+
+  // 3 Dec 2026, the user's wish: "when logged in i dont need to see the pricing page in the nav
+  // bar make it passport"
+  it('gives a signed-in person their passport where Pricing is for a visitor', () => {
+    const signedOut = getNavLinkItemsArray(null);
+    const signedIn = getNavLinkItemsArray({ role: 'USER' });
+    const after = (items, path) => paths(items)[paths(items).indexOf(path) + 1];
+    expect(paths(signedIn)).not.toContain('/pricing');
+    expect(signedIn.find((item) => item.path === '/passport').label).toBe('Passport');
+    expect(after(signedIn, '/faq')).toBe('/passport');
+    expect(after(signedOut, '/faq')).toBe('/pricing');
+    expect(paths(signedOut)).not.toContain('/passport');
   });
 
   it('gives an admin the admin pages, and only a developer the audit log', () => {

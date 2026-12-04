@@ -88,14 +88,14 @@ describe('CountryMapView', () => {
     expect(viewRenders.count).toBe(rendersBefore);
   });
 
-  // The Christmas map (3 Dec 2026): its papers and snow on a country's own map too, kept the
-  // same size on screen as the zoom changes, without drawing the view again
-  it('draws the Christmas papers and snow on the Christmas map, sized by the zoom', () => {
+  // The Christmas map (3 Dec 2026): its papers on a country's own map too, kept the same size on
+  // screen as the zoom changes, without drawing the view again
+  it('draws the Christmas papers on the Christmas map, sized by the zoom', () => {
     const { container } = render(<CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit christmas onClose={() => {}} />);
     const svg = container.querySelector('svg[role="application"]');
     expect(svg.querySelector('pattern#mpv-xmas-red')).not.toBeNull();
-    expect(svg.querySelector('filter#mpv-snow')).not.toBeNull();
-    expect(svg.querySelector('[data-snow-layer] [data-state="LU-D"]')).not.toBeNull();
+    expect(svg.querySelector('pattern#mpv-xmas-green')).not.toBeNull();
+    expect(svg.querySelector('[data-state="LU-D"]').getAttribute('data-status')).toBe('VISITED');
     const scale = () => Number(svg.querySelector('pattern#mpv-xmas-red').getAttribute('patternTransform').match(/scale\(([^)]+)\)/)[1]);
     const before = scale();
     const rendersBefore = viewRenders.count;

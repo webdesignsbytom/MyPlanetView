@@ -98,7 +98,7 @@ function VsJoinPage() {
                 {group.full ? (
                   <p className='text-sm font-medium'>This comparison is full.</p>
                 ) : !isAuthenticated ? (
-                  <div className='grid gap-3 sm:grid-cols-2'>
+                  <div className='grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3'>
                     <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                       Sign in to join
                     </Link>

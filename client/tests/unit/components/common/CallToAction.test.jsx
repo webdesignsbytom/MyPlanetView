@@ -29,6 +29,19 @@ describe('CallToAction', () => {
     expect(container.querySelector('[class*="border-double"]')).toBeNull();
   });
 
+  it('takes a quieter second button beside the first', () => {
+    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare the plans' } });
+    const links = [...container.querySelectorAll('a')];
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Start your map', '/sign-up'],
+      ['Compare the plans', '/pricing'],
+    ]);
+    expect(links[0].className).toContain('btn-poster');
+    expect(links[1].className).toContain('btn-paper');
+    // The two share one cell of the section's grid
+    expect(links[0].parentElement).toBe(links[1].parentElement);
+  });
+
   it('has no box of its own where it sits on a card already', () => {
     const { container } = show({ framed: false });
     expect(container.querySelector('section').className).not.toContain('ticket-edge');

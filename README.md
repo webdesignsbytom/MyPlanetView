@@ -28,22 +28,16 @@ A private travel map of the world. People mark the countries they've been to, ad
    The seed refuses to run when `IS_PRODUCTION_DATABASE=true`. Demo logins: `user@gmail.com`, `tom@gmail.com` (admin) and `dev@gmail.com`, all with password `12345678`.
 3. **Run it:**
    ```bash
-   cd client && npm run dev   # site on :5173, signed in as a test user, no server needed
+   cd server && npm run dev   # API on :4000
+   cd client && npm run dev   # site on :5173, against that API
    ```
    The first time on a machine, run `npx playwright install chromium` in `client/`; pre-rendering and the e2e tests need it.
 
-   **Mock mode is the default in development.**
-   - `npm run dev` runs the site with no API at all. You're signed in as a test user, and a demo couple's map, trips, photos and shares are answered in the browser (saved in localStorage).
+   **Mock mode** (no server needed):
+   - `npm run dev:mock` runs the site with no API at all. You're signed in as a test user, and a demo couple's map, trips, photos and shares are answered in the browser (saved in localStorage). With `npm run dev`, add `?api=mock` to the site's address (remembered in that browser; `?api=real` goes back).
    - The "Mock mode" tab on the left edge switches role (user, admin, developer), resets the demo data, and has **Use real API**. `?mockRole=ADMIN` works too.
    - Open `/invite/demo-invite` to try accepting an invite.
    - None of it is in production builds.
-
-   **Against the real API:**
-   1. Start the server: `cd server && npm run dev` (API on :4000).
-   2. Add `?api=real` to the site's address, or press **Use real API** on the Mock mode tab. The choice is remembered in that browser.
-   3. To go back, add `?api=mock`.
-
-   `npm run dev:mock` always forces mock mode.
 
 ## Commands
 
@@ -51,7 +45,7 @@ A private travel map of the world. People mark the countries they've been to, ad
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server on :5173, in mock mode unless you've chosen `?api=real` |
+| `npm run dev` | Vite dev server on :5173, against the real API unless you've chosen `?api=mock` |
 | `npm run dev:mock` | Always mock mode: signed in as a test user, the API answered in the browser from demo data |
 | `npm run build` | Checks page meta and the house rules, builds, pre-renders the public pages, writes the sitemap and robots.txt, then runs the SEO check |
 | `npm run preview` | Serves `dist/` the way the host will |

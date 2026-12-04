@@ -11,7 +11,7 @@ import useMapSettings from '@/hooks/useMapSettings';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
-import PosterPageLayout from '@/components/common/PosterPageLayout';
+import PublicPageLayout from '@/components/common/PublicPageLayout';
 import PaperCard from '@/components/common/PaperCard';
 import TripView from '@/components/trips/TripView';
 import VerifyEmailBanner from '@/components/map/VerifyEmailBanner';
@@ -52,7 +52,7 @@ function TripPage() {
   return (
     <>
       <AppPageHead route={TRIP_PAGE_URL} title={trip?.title} />
-      <PosterPageLayout mainProps={{ 'aria-busy': !trip && !error ? 'true' : undefined }}>
+      <PublicPageLayout mainProps={{ 'aria-busy': !trip && !error ? 'true' : undefined }}>
         {/* Signed in with an unverified email: nothing on the trip can change until it is */}
         <VerifyEmailBanner className='justify-self-start' />
         {error ? (
@@ -89,7 +89,7 @@ function TripPage() {
             }}
           />
         ) : null}
-      </PosterPageLayout>
+      </PublicPageLayout>
     </>
   );
 }

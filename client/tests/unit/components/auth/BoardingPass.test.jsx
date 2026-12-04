@@ -84,4 +84,16 @@ describe('BoardingPassStub', () => {
     expect(stub.textContent).toContain('Valid');
     expect(stub.querySelector('[data-barcode]').className).toContain('atlas-barcode');
   });
+
+  // 3 Dec 2026, the user's wish: the pages' ground is dark leather, so the punched notches,
+  // holes through to the page, show the leather too, never a flat navy
+  it('punches its two notches through to the page’s leather', () => {
+    const { container } = render(<BoardingPassStub />);
+    const notches = [...container.querySelectorAll('aside > span.rounded-full.absolute')];
+    expect(notches).toHaveLength(2);
+    for (const notch of notches) {
+      expect(notch.className).toContain('atlas-leather');
+      expect(notch.className).not.toContain('bg-atlas-night');
+    }
+  });
 });

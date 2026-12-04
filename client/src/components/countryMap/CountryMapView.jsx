@@ -69,7 +69,7 @@ const StateShapes = memo(function StateShapes({ areas, statuses }) {
   ));
 });
 
-// The Christmas map's papers and snow (ChristmasDefs), in the zoom's eighths of a doubling as
+// The Christmas map's papers (ChristmasDefs), in the zoom's eighths of a doubling as
 // the world map's, so a pinch re-renders them a few times a doubling, never every frame
 const ChristmasArt = memo(function ChristmasArt({ viewport }) {
   const zoom = useViewportZoom(viewport, (z) => 2 ** (Math.floor(Math.log2(Math.max(z, 1e-3)) * 8) / 8));
@@ -468,7 +468,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
                 className='fill-map-sea-ink/10 stroke-poster-brown stroke-[1.5] [stroke-dasharray:6_3]'
               />
             ))}
-            <g className='stroke-[0.8]' data-snow-layer>
+            <g className='stroke-[0.8]'>
               <StateShapes areas={geo.areas} statuses={statuses} />
             </g>
             <StateBadges areas={geo.areas} statuses={statuses} countryCode={code} viewport={viewport} />

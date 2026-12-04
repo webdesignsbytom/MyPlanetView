@@ -65,6 +65,8 @@ export const mapPath = (mapId) => `/maps/${encodeURIComponent(mapId)}`;
 // The passport (landmark book) of a map, and of a map opened from its share link
 export const MAP_PASSPORT_PAGE_URL = '/maps/:mapId/passport';
 export const SHARED_PASSPORT_PAGE_URL = '/shared/:code/passport';
+// Your own map's passport, as /map is your own map (the site bar's "Passport", signed in)
+export const PASSPORT_PAGE_URL = '/passport';
 export const mapPassportPath = (mapId) => `${mapPath(mapId)}/passport`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
@@ -137,6 +139,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   MAINTENANCE_PAGE_URL,
   MAP_PAGE_URL,
   MAP_BY_ID_PAGE_URL.split('/:')[0],
+  PASSPORT_PAGE_URL,
   TRIP_PAGE_URL.split('/:')[0],
   WELCOME_PAGE_URL,
   SHARED_PAGE_URL.split('/:')[0],

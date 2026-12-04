@@ -21,10 +21,14 @@ describe('AccountPage', () => {
     expect(main.querySelector('[data-account-cards]')).toBeTruthy();
   });
 
-  it('draws the passport stamps behind it, hidden from screen readers', () => {
+  // 3 Dec 2026, the user's wish: every page but the map in the atlas look (the stamps that were
+  // drawn over the poster's red went with it)
+  it('is an atlas page, its cards in a column three quarters as wide as the guides', () => {
     renderPage(<AccountPage />, { path: ACCOUNT_PAGE_URL, auth: signedIn() });
-    const backdrop = document.querySelector('svg[aria-hidden="true"] pattern');
-    expect(backdrop).toBeTruthy();
+    const main = document.getElementById('main-content');
+    expect(main.closest('[data-site-page]').className).toContain('atlas-page');
+    expect(main.className).toContain('max-w-3xl');
+    expect(document.querySelector('pattern')).toBeNull();
   });
 
   it('is never indexed', async () => {

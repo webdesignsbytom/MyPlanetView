@@ -35,8 +35,11 @@
                     poster red, ocean blue, parchment, saddle brown
    status-*         fixed status hues
    poster-*         fixed artwork colours (the home frame, gold corners, nav paper)
+   Every token here is declared again on a .poster-look island (an atlas page's passport book:
+   the poster-look utility, below), so the poster's tokens are back inside it.
    ───────────────────────────────────────────────────────────────────────────── */
-:root {
+:root,
+.poster-look {
   /* ── Standards ── */
   --colour1: light-dark(#ffffff, #101215); /* page ground */
   --colour2: light-dark(#000000, #ffffff); /* the inverse of the ground */
@@ -138,15 +141,14 @@
   /* The buttons' shadow: the paper's soft one, without its hard 2px line underneath (on a
      card it's the paper's thickness; on a button it read as a thicker bottom border) */
   --btn-shadow: 0 10px 24px rgb(60 30 10 / 0.28);
-  /* The frame's brass corner protectors (components/common/BrassCorner.jsx), like the
-     corners on an old steamer trunk: polished highlight, body, shadowed edge, rivets. */
-  --brass-light: #f7e7a8;
-  --brass-mid: #c99a2e;
-  --brass-dark: #7a5512;
-  --brass-edge: #3f2a06;
-  --brass-rivet: #fff4cc;
 
   --scrim: rgb(10 12 14 / 0.7); /* modal backdrop, dark in both themes */
+
+  /* The poster look's faces, which the theme's --font-main and --font-travel read (here, so a
+     poster-look island can point them back after atlas-paperwork moved them to the atlas serif) */
+  --face-main: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  /* my_planet's display face: headings, the nav, poster titles */
+  --face-travel: 'TravelFont', 'Poppins', system-ui, sans-serif;
 
   /* Each theme has its own shadow geometry, so every layer is listed once and is
      transparent in the theme it does not belong to. */
@@ -171,7 +173,7 @@
      of the login page). Fixed, the same in light and dark mode, like the poster's. The home
      page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
      Cream on the panel is 14:1, the gold 9:1, the muted gold 5.6:1 (4.9:1 on the page). ── */
-  --atlas-night: #04295b; /* the page: a royal navy, textured as paper by atlas-page */
+  --atlas-night: #04295b; /* the page: a royal navy, under atlas-page's leather */
   --atlas-panel: #05233f; /* cards, panels, dialogs, the open menu */
   --atlas-deep: #031d37; /* the darkest end of a panel's gradient */
   --atlas-bar: #031e37; /* the top bar's gradient, from it to the deep */
@@ -396,8 +398,7 @@
   --xmas-green: #14532d;
   --xmas-stripe: #dcc79a;
   --xmas-flake: rgb(255 255 255 / 0.85);
-  /* The blue of the snow banked along the coasts (ChristmasDefs' filter) */
-  --xmas-shade: #2a4a7a;
+  /* (The snow's blue banks along the coasts are a picture, christmas/SnowBanks.jsx) */
 }
 
 /* Its words wear a halo of snow, so a name reads on the paper and on the night sea alike */
@@ -411,7 +412,9 @@
 /* The paper: the places wrapped wear ChristmasDefs' striped patterns (their ids here), each
    pattern's flat colour where there's none (the patterns are in the world map's and a country
    map's SVG). Never on the place under the pointer, which takes the gold hover, nor on a pole's
-   compass rose (no data-status). A country map's states carry data-status too. */
+   compass rose (no data-status). A country map's states carry data-status too. The same while
+   the map moves (3 Dec 2026, the user's report of lag and glitches: the paper went flat while
+   it moved and its stripes popped back as it stopped, with a slow frame each time). */
 [data-christmas='visited'] svg [data-status='VISITED']:not(:hover),
 [data-christmas='unvisited'] svg [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover) {
   fill: url(#mpv-xmas-red) var(--xmas-red);
@@ -419,34 +422,21 @@
 [data-christmas='visited'] svg [data-status='LIVED']:not(:hover) {
   fill: url(#mpv-xmas-green) var(--xmas-green);
 }
-/* While the map moves (useMapViewport's data-moving), the paper's flat colour and plain snow:
-   the stripes and the snow's blue banks would be drawn again on each frame (as a metallic
-   finish's lit edge would) */
-[data-christmas='visited'] svg[data-moving] [data-status='VISITED']:not(:hover),
-[data-christmas='unvisited'] svg[data-moving] [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover) {
-  fill: var(--xmas-red);
-}
-[data-christmas='visited'] svg[data-moving] [data-status='LIVED']:not(:hover) {
-  fill: var(--xmas-green);
-}
-/* The snow banked along the coasts (ChristmasDefs' filter), once the map is still */
-[data-christmas] svg:not([data-moving]) [data-snow-layer] {
-  filter: url(#mpv-snow);
-}
 
 /* Falling snow over the map (FallingFlakes; while the sea's animation is on, never with reduced
    motion): two sheets of flakes, each a tile repeated and moved down one tile, over and over, by
-   transform alone, so the compositor runs it */
+   transform alone, so the compositor runs it. Each sheet's keyframes are its own with the tile
+   written in, never a var(): a custom property in keyframes can keep an animation off the
+   compositor, on the page's main thread beside the map's own work */
 [data-snowfall] > * {
   position: absolute;
   inset: calc(-1 * var(--tile)) 0 0;
   background-size: var(--tile) var(--tile);
   will-change: transform;
-  animation: snow-fall var(--fall) linear infinite;
 }
 [data-snowfall] > :first-child {
   --tile: 240px;
-  --fall: 16s;
+  animation: snow-fall-near 16s linear infinite;
   background-image:
     radial-gradient(circle at 18% 22%, var(--xmas-flake) 0 2px, transparent 2.6px),
     radial-gradient(circle at 62% 8%, var(--xmas-flake) 0 1.6px, transparent 2.2px),
@@ -456,7 +446,7 @@
 }
 [data-snowfall] > :last-child {
   --tile: 170px;
-  --fall: 26s;
+  animation: snow-fall-far 26s linear infinite;
   opacity: 0.7;
   background-image:
     radial-gradient(circle at 28% 40%, var(--xmas-flake) 0 1.1px, transparent 1.6px),
@@ -479,12 +469,21 @@
 @utility xmas-paper-green {
   --paper: var(--xmas-green);
 }
-@keyframes snow-fall {
+/* One tile down each (the sheets' --tile, written in) */
+@keyframes snow-fall-near {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, var(--tile), 0);
+    transform: translate3d(0, 240px, 0);
+  }
+}
+@keyframes snow-fall-far {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 170px, 0);
   }
 }
 
@@ -639,11 +638,6 @@
   --paper-burn: rgb(97 97 97 / 0.22);
   --paper-shadow: 0 2px 0 rgb(97 97 97 / 0.35), 0 10px 24px rgb(35 35 35 / 0.28);
   --btn-shadow: 0 10px 24px rgb(35 35 35 / 0.28);
-  --brass-light: #e6e6e6;
-  --brass-mid: #9c9c9c;
-  --brass-dark: #585858;
-  --brass-edge: #2c2c2c;
-  --brass-rivet: #f3f3f3;
   --scrim: rgb(12 12 12 / 0.7);
   --lift: 0 1px 2px light-dark(rgba(23, 23, 23, 0.06), rgba(0, 0, 0, 0.55)), 0 10px 28px light-dark(rgba(23, 23, 23, 0.1), transparent), 0 14px 34px light-dark(transparent, rgba(0, 0, 0, 0.45));
   --lift-sm: 0 1px 2px light-dark(rgba(23, 23, 23, 0.1), rgba(0, 0, 0, 0.6)), 0 4px 12px light-dark(rgba(23, 23, 23, 0.16), transparent), 0 5px 14px light-dark(transparent, rgba(0, 0, 0, 0.5));
@@ -778,20 +772,22 @@
   --radius-3xl: 0;
   --radius-4xl: 0;
 
-  --font-main: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --font-main: var(--face-main);
   /* my_planet's display face: headings, the nav, poster titles */
-  --font-travel: 'TravelFont', 'Poppins', system-ui, sans-serif;
+  --font-travel: var(--face-travel);
   /* Page titles use my_planet's travel face too (every font-titleFont heading) */
-  --font-titleFont: 'TravelFont', 'Poppins', system-ui, sans-serif;
-  --font-fancyFont: 'TravelFont', 'Poppins', system-ui, sans-serif;
+  --font-titleFont: var(--face-travel);
+  --font-fancyFont: var(--face-travel);
   /* The passport cover's foil lettering: a book serif, as real passports use (system
      fonts only, nothing to download) */
   --font-passport: 'Palatino Linotype', Palatino, 'Book Antiqua', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   /* A traveller's name signed on their passport page when they haven't drawn a signature (25
      Nov 2026): a handwriting face, system fonts only */
   --font-signature: 'Segoe Script', 'Snell Roundhand', 'Bradley Hand', 'Lucida Handwriting', 'Brush Script MT', cursive;
-  /* The atlas look's face (the home page's): Georgia, a system font, nothing to download */
-  --font-atlas: Georgia, 'Times New Roman', serif;
+  /* The atlas look's face (the home page's): Gelasio (styles/fonts.css; 3 Dec 2026, the user's
+     decision: Georgia, which the look was designed in, isn't on Android), then Georgia, the same
+     widths, which shows while Gelasio loads and for any character it hasn't */
+  --font-atlas: 'Gelasio', Georgia, 'Times New Roman', serif;
 
   --color-colour1: var(--colour1);
   --color-colour2: var(--colour2);
@@ -1430,17 +1426,18 @@ textarea:-webkit-autofill {
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
-/* A page in the atlas look: the navy as a sheet of paper (the user's design, 3 Dec 2026),
+/* A page in the atlas look: the navy as dark leather (the user's design, 3 Dec 2026),
    cream lettering in the book serif and a pale ring for the keyboard (its round corners and
-   the rest are atlas-paperwork's, below). The paper is two tiles of grey noise drawn by the browser, soft-light over the navy so its
-   colour stays the token's: a fine grain every 240px and a gentle mottle every 1000px (tiles
-   of different sizes, so no repeat shows); nothing to download */
-@utility atlas-page {
+   the rest are atlas-paperwork's, below). The leather is the user's own tile (dark-leather.png,
+   398 × 484: a dark grey grain, partly see-through, so the navy is the token's), repeated over
+   the whole page; atlas-leather alone for what shows the page through it (the boarding pass's
+   punched notches). Not on the home page, whose picture and globe cover its ground */
+@utility atlas-leather {
   background-color: var(--atlas-night);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.4 0 0 0 0.3 0.4 0 0 0 0.3 0.4 0 0 0 0.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0.5 0 0 0 0.25 0.5 0 0 0 0.25 0.5 0 0 0 0.25 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-  background-blend-mode: soft-light, soft-light;
+  background-image: url('../assets/site/dark-leather.png');
+}
+@utility atlas-page {
+  @apply atlas-leather;
   color: var(--atlas-cream);
   font-family: var(--font-atlas);
   & :where(a, button, summary):focus-visible {
@@ -1610,38 +1607,59 @@ textarea:-webkit-autofill {
   --color-poster-red-strong: var(--atlas-red);
   --color-poster-cream: var(--atlas-cream);
   --color-poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
-  & .ticket-edge {
+  & .ticket-edge:not(.poster-look *) {
     border: 1px solid color-mix(in srgb, var(--atlas-gold) 75%, transparent);
     outline: 1px solid color-mix(in srgb, var(--atlas-gold) 25%, transparent);
     outline-offset: -6px;
     box-shadow: var(--paper-shadow);
   }
-  & .text-stroke-poster {
+  /* Paperwork inside a card (a list's items, a category's box): one thin line, as a card's own
+     edge and a ruled box inside it looked like a box in a box (3 Dec 2026, the user's wish) */
+  & :is([data-atlas-card], .ticket-edge) .ticket-edge:not(.poster-look *) {
+    outline: none;
+    box-shadow: none;
+  }
+  & .text-stroke-poster:not(.poster-look *) {
     -webkit-text-stroke-width: 0;
   }
-  & .btn-poster {
+  & .btn-poster:not(.poster-look *) {
     @apply btn-atlas;
   }
-  & .btn-paper {
+  & .btn-paper:not(.poster-look *) {
     border: 1px solid var(--atlas-gold);
     border-radius: 999px;
     background-color: transparent;
     color: var(--btn-ink, var(--atlas-gold-bright));
+    /* The book serif in bold is wider than the travel face: a tenth smaller, so a row of three
+       ("Download the front") keeps to one line */
+    font-size: calc(var(--btn-size, 1.25rem) * 0.9);
     font-weight: 700;
+    letter-spacing: 0.01em;
     box-shadow: none;
     &:hover {
       filter: none;
       background-color: color-mix(in srgb, var(--atlas-gold) 12%, transparent);
     }
   }
-  & .btn-danger {
+  & .btn-danger:not(.poster-look *) {
     border-radius: 999px;
     font-weight: 700;
   }
-  & input[type='checkbox']:checked {
+  & input[type='checkbox']:checked:not(.poster-look *) {
     background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23031d37' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
   }
-  & input[type='radio']:checked {
+  /* A switch (ui/SwitchInput): off, the navy track with a muted gold ring and a pale knob, as
+     the panel's navy left both unseen; on, the gold track with a navy knob */
+  & [data-switch]:not(.poster-look *) {
+    box-shadow: inset 0 0 0 1px var(--atlas-gold-muted);
+    & > [data-switch-knob] {
+      background-color: var(--atlas-muted);
+    }
+    &:has(:checked) > [data-switch-knob] {
+      background-color: var(--atlas-deep);
+    }
+  }
+  & input[type='radio']:checked:not(.poster-look *) {
     background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23031d37' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
   }
 }
@@ -1650,6 +1668,56 @@ textarea:-webkit-autofill {
    useAtlasDocument): the cookie pop-up and the dialogs a page opens in a portal, outside it */
 :root[data-site-look='atlas'] body {
   @apply atlas-paperwork;
+}
+
+/* The poster look kept on an atlas page (3 Dec 2026, the user's wish: the passport keeps its own
+   look when its page moved to the atlas's): the passport book. The :root token block is declared
+   on it too (`:root, .poster-look`), so its raw tokens are the poster's again; this puts back
+   what the theme resolved at :root (the --color-* the utilities read, the faces, the square
+   corners), the light-or-dark choice and the lettering, and atlas-paperwork's reshaping skips
+   what's inside it. Only on atlas pages: on the map's it would undo a map style's paperwork. */
+@utility poster-look {
+  color-scheme: light dark;
+  font-family: var(--font-main);
+  color: var(--colour4);
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --font-main: var(--face-main);
+  --font-travel: var(--face-travel);
+  --font-titleFont: var(--face-travel);
+  --font-fancyFont: var(--face-travel);
+  --select-bg: var(--paper-cream);
+  --select-list-bg: var(--paper-cream);
+  --select-border: var(--poster-brown);
+  --color-colour1: var(--colour1);
+  --color-colour2: var(--colour2);
+  --color-colour3: var(--colour3);
+  --color-colour4: var(--colour4);
+  --color-colour5: var(--colour5);
+  --color-colour6: var(--colour6);
+  --color-colour7: var(--colour7);
+  --color-colour8: var(--colour8);
+  --color-colour9: var(--colour9);
+  --color-field: var(--field);
+  --color-field-edge: var(--field-edge);
+  --color-status-critical: var(--status-critical);
+  --color-status-warning: var(--status-warning);
+  --color-status-minor: var(--status-minor);
+  --color-status-good: var(--status-good);
+  --color-poster-paper: var(--poster-paper);
+  --color-paper-cream: var(--paper-cream);
+  --shadow-paper: var(--paper-shadow);
+  --color-poster-brown: var(--poster-brown);
+  --color-poster-ink: var(--poster-ink);
+  --color-poster-red: var(--poster-red);
+  --color-poster-red-deep: var(--poster-red-deep);
+  --color-poster-red-strong: var(--poster-red-strong);
+  --color-poster-cream: var(--poster-cream);
+  --color-poster-wash: var(--poster-wash);
 }
 
 /* A boarding pass's barcode in gold bars (decorative); give it a size */

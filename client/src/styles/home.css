@@ -23,7 +23,9 @@
   overflow: hidden;
   background: var(--green);
   color: var(--cream);
-  font-family: Georgia, 'Times New Roman', serif;
+  /* The atlas serif, Gelasio (src/styles/index.css --font-atlas): the design's Georgia, which
+     Android hasn't, to the same widths */
+  font-family: var(--font-atlas);
 }
 [data-home-page] :is(button, a) {
   font: inherit;

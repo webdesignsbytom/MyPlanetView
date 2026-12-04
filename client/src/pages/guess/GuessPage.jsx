@@ -101,7 +101,7 @@ function GuessPage() {
 
         {loaded.error ? (
           <PaperCard>
-            <div className='grid gap-3 px-6 py-5 sm:px-8'>
+            <div className='grid gap-3'>
               <p role='alert'>{loaded.error}</p>
               <Link to={SIGN_UP_FROM_GAME} className={LINK}>
                 Make your own travel map
@@ -114,7 +114,7 @@ function GuessPage() {
           </p>
         ) : !play ? (
           <PaperCard title='How to play' titleId='guess-how'>
-            <div className='grid gap-4 px-6 py-5 sm:px-8'>
+            <div className='grid gap-4'>
               <p>
                 {rounds} photos from “{game.mapName}”. For each, press the country on the map where you think it was taken, then
                 guess. Right is 1,000 points; close still scores.
@@ -135,7 +135,7 @@ function GuessPage() {
           </PaperCard>
         ) : !play.done ? (
           <PaperCard title={`Photo ${play.round + 1} of ${rounds}`} titleId='guess-round' data-guess-round={play.round}>
-            <div className='grid gap-4 px-4 py-4 sm:px-6'>
+            <div className='grid gap-4'>
               <img
                 src={game.rounds[play.round].url}
                 alt={`Photo ${play.round + 1}: where was it taken?`}
@@ -178,7 +178,7 @@ function GuessPage() {
           </PaperCard>
         ) : (
           <PaperCard title='Your score' titleId='guess-score' data-guess-done>
-            <div className='grid gap-4 px-6 py-5 sm:px-8'>
+            <div className='grid gap-4'>
               <p className='font-travel text-3xl uppercase text-poster-red-deep' data-guess-total={play.score}>
                 {scoreWords(play.score, rounds)}
               </p>

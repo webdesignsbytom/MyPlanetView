@@ -66,7 +66,7 @@ function PostcardPage() {
 
         {loaded.error ? (
           <PaperCard>
-            <div className='grid gap-3 px-6 py-5 sm:px-8'>
+            <div className='grid gap-3'>
               <p role='alert'>{loaded.error}</p>
               <Link to={SIGN_UP_FROM_POSTCARD} className={LINK}>
                 Make your own travel map
@@ -79,7 +79,7 @@ function PostcardPage() {
           </p>
         ) : (
           <PaperCard data-postcard-page={postcard.code}>
-            <div className='grid gap-5 px-4 py-5 sm:px-8 sm:py-6'>
+            <div className='grid gap-5'>
               <PostcardView card={postcard} downloads />
               <p className='text-center text-sm'>Download both sides to keep it forever.</p>
               <p className='text-center text-sm'>

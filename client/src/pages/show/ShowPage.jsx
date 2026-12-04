@@ -80,7 +80,7 @@ function ShowPage() {
 
         {loaded.error ? (
           <PaperCard>
-            <div className='grid gap-3 px-6 py-5 sm:px-8'>
+            <div className='grid gap-3'>
               <p role='alert'>{loaded.error}</p>
               <Link to={SIGN_UP_FROM_SHOW} className={LINK}>
                 Make your own travel map

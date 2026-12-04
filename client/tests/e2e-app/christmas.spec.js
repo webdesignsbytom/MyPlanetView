@@ -36,6 +36,15 @@ test('offers the Christmas map in December, and "Try it" wraps the places been t
   await expect.poll(() => fillOf(page, 'FR')).toContain('mpv-xmas-red');
   await expect.poll(() => fillOf(page, 'IE')).toContain('mpv-xmas-green');
   expect(await fillOf(page, 'DE')).not.toContain('mpv-xmas');
+  // The paper stays on while the map moves (3 Dec 2026, the user's report of glitches: it went
+  // flat as the map moved and popped back as it stopped)
+  const worldMap = page.getByRole('application', { name: /: world map$/ });
+  await worldMap.evaluate((svg) => svg.setAttribute('data-moving', ''));
+  expect(await fillOf(page, 'FR')).toContain('mpv-xmas-red');
+  await worldMap.evaluate((svg) => svg.removeAttribute('data-moving'));
+  // The snow banked along the coasts: one picture over the land, no filter
+  await expect(worldMap.locator('image[data-snow-banks]')).toBeAttached();
+  await expect(worldMap.locator('filter#mpv-snow')).toHaveCount(0);
   // The flakes ride on the animated sea, and stay still with reduced motion (as the tests run)
   await expect(page.locator('[data-snowfall]')).toBeAttached();
   await expect(page.locator('[data-snowfall]')).toBeHidden();

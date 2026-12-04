@@ -1,10 +1,11 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
 // Constants
 import { MAP_PAGE_URL, WELCOME_PAGE_URL } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Hooks
+import useDefaultMap from '@/hooks/useDefaultMap';
 import useTravelMap from '@/hooks/useTravelMap';
 import useMapSettings from '@/hooks/useMapSettings';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -13,8 +14,6 @@ import { preloadLandmarks } from '@/hooks/useLandmarks';
 import AppPageHead from '@/components/utils/AppPageHead';
 import MapStatusScreen from '@/components/map/MapStatusScreen';
 // Utils
-import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
-import { myMaps } from '@/utils/map/mapListCache';
 import { UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 
 // The map itself (the outlines and every layer: about 320 KB gzip) loads while this page asks
@@ -25,58 +24,20 @@ const mapExperience = import('@/components/map/MapExperience');
 mapExperience.catch(() => {}); // a failure shows when it's drawn (the error screen)
 const MapExperience = lazy(() => mapExperience);
 
-// Which map /map opened last time, for this user: it starts loading at once, while the
-// map list confirms it (or picks another)
-const DEFAULT_MAP_KEY = 'mpv:defaultMap';
-
-function rememberedDefault(userId) {
-  try {
-    const saved = JSON.parse(getStoredItem(DEFAULT_MAP_KEY) || 'null');
-    return userId && saved?.userId === userId && typeof saved.mapId === 'string' ? saved.mapId : null;
-  } catch {
-    return null;
-  }
-}
-
 // Your default map (/map), or any map you can open (/maps/:mapId).
 // Everything the map needs starts together once its id is known: the map and its trips
 // (useTravelMap), its photo lists and, when pins will show, the landmarks. On /map the
-// id is the one remembered from last time, checked against the map list in parallel.
+// id is the one remembered from last time, checked against the map list in parallel
+// (useDefaultMap: your default map, else the first you own, else the first you can open).
 function MapPage() {
   const { mapId: routeMapId } = useParams();
-  // Each visit to /map asks which map is the default again (after handing your default
-  // map to someone, /map is a new one)
-  const { key: visitKey } = useLocation();
   const { user } = useAuth();
-  const userId = user?.id || null;
-  const [defaultMapId, setDefaultMapId] = useState(() => (routeMapId ? null : rememberedDefault(userId)));
-  const [defaultConfirmed, setDefaultConfirmed] = useState(false);
-  const [lookupError, setLookupError] = useState(null);
-  const [noMap, setNoMap] = useState(false);
-
-  // /map: find your default map (else the first you own, else the first you can open)
-  useEffect(() => {
-    if (routeMapId) return undefined;
-    let cancelled = false;
-    myMaps
-      .load(userId)
-      .then((list) => {
-        if (cancelled) return;
-        const pick =
-          list.find((m) => m.isDefault && m.role === 'OWNER') || list.find((m) => m.role === 'OWNER') || list[0];
-        if (pick) {
-          setDefaultMapId(pick.id);
-          setStoredItem(DEFAULT_MAP_KEY, JSON.stringify({ userId, mapId: pick.id }));
-        } else setNoMap(true);
-        setDefaultConfirmed(true);
-      })
-      .catch((err) => {
-        if (!cancelled) setLookupError(err.friendlyMessage || 'Your maps could not be loaded.');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [routeMapId, userId, visitKey]);
+  const {
+    mapId: defaultMapId,
+    confirmed: defaultConfirmed,
+    error: lookupError,
+    noMap,
+  } = useDefaultMap(!routeMapId);
 
   const mapId = routeMapId || defaultMapId;
   // Visits show before the server answers, unless it's sure to refuse (an unverified email)

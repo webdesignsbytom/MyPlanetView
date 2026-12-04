@@ -36,18 +36,18 @@ const hydrate = container.hasChildNodes() && (prerendered === 'page' || (prerend
 const firstPage = prerendered === '404' && hydrate ? '*' : window.location.pathname;
 
 // Dev mock mode: signed in as a test user, every API call answered in the browser, no
-// server. It's the default for `npm run dev`. `?api=real` switches to the real API
-// (VITE_API_URL) and `?api=mock` back; the choice is remembered in this browser.
-// `npm run dev:mock` always uses mock mode. A production build compiles MOCK to false and
-// drops the import entirely.
+// server. `npm run dev` uses the real API (VITE_API_URL) unless this browser chose mock
+// mode with `?api=mock`; `?api=real` switches back, and the choice is remembered in this
+// browser. `npm run dev:mock` always uses mock mode. A production build compiles MOCK to
+// false and drops the import entirely.
 function devUsesMock() {
   if (import.meta.env.MODE === 'mock') return true;
   try {
     const param = new URLSearchParams(window.location.search).get('api');
     if (param === 'real' || param === 'mock') localStorage.setItem('mpv:apiSource', param);
-    return localStorage.getItem('mpv:apiSource') !== 'real';
+    return localStorage.getItem('mpv:apiSource') === 'mock';
   } catch {
-    return true; // storage blocked: stay on mock
+    return false; // storage blocked: the real API
   }
 }
 const MOCK = import.meta.env.DEV && devUsesMock();

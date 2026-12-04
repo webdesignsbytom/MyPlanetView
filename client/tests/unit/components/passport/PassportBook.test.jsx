@@ -78,7 +78,11 @@ describe('PassportBook', () => {
     const { container } = open();
     expect(status()).toBe('Page 1 of 5: Cover');
     expect(container.querySelector('[data-cover]').getAttribute('data-cover')).toBe('REGULAR');
-    expect(container.querySelector('section[aria-label="Passport book"]').className).toContain('passport-business');
+    // The book, in the poster look on a page in the atlas look; its page bar in the page's
+    const book = container.querySelector('[data-book-height]');
+    expect(book.className).toContain('passport-business');
+    expect(book.className).toContain('poster-look');
+    expect(container.querySelector('nav[aria-label="Passport pages"]').closest('.poster-look')).toBeNull();
     expect(previous().disabled).toBe(true);
     expect(next().disabled).toBe(false);
   });

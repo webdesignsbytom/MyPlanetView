@@ -3,9 +3,18 @@ import { Link, generatePath, useLocation, useParams } from 'react-router-dom';
 // Api
 import { getPassport, updateMap } from '@/api/travelApi';
 // Hooks
+import useDefaultMap from '@/hooks/useDefaultMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
-import { MAP_PASSPORT_PAGE_URL, SHARED_PAGE_URL, SHARED_PASSPORT_PAGE_URL, mapPath } from '@/utils/constants/routes';
+import {
+  MAP_PAGE_URL,
+  MAP_PASSPORT_PAGE_URL,
+  PASSPORT_PAGE_URL,
+  SHARED_PAGE_URL,
+  SHARED_PASSPORT_PAGE_URL,
+  WELCOME_PAGE_URL,
+  mapPath,
+} from '@/utils/constants/routes';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -42,10 +51,15 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * shown at once and put back if it can't be saved; never through a share link. The map's editors
  * change each traveller's details under the book (27 Nov 2026, the user's wish: PassportDetailsCard):
  * shown at once, and the passport read again when a birthplace changed (it can bring a page).
+ * /passport (3 Dec 2026, the user's wish: the site bar's "Passport" when signed in, in Pricing's
+ * place) is your own map's, found as /map finds it (useDefaultMap).
  */
 function PassportPage() {
-  const { mapId, code } = useParams();
+  const { mapId: routeMapId, code } = useParams();
   const shareCode = code || null;
+  const ownMap = !routeMapId && !shareCode;
+  const defaultMap = useDefaultMap(ownMap);
+  const mapId = routeMapId || defaultMap.mapId;
   const openAt = useLocation().state?.openAt ?? null;
   const headingId = useId();
   const [passport, setPassport] = useState(null);
@@ -64,6 +78,8 @@ function PassportPage() {
   }, [mapId, shareCode]);
 
   useEffect(() => {
+    // /passport: not until your map is known
+    if (!shareCode && !mapId) return undefined;
     let cancelled = false;
     setError(null);
     getPassport(shareCode ? { shareCode } : { mapId })
@@ -127,12 +143,17 @@ function PassportPage() {
     },
     [travellerSaved],
   );
-  const backTo = shareCode ? generatePath(SHARED_PAGE_URL, { code: shareCode }) : mapPath(mapId);
+  const backTo = shareCode ? generatePath(SHARED_PAGE_URL, { code: shareCode }) : routeMapId ? mapPath(routeMapId) : MAP_PAGE_URL;
+  // /passport: the map list's own trouble, or no map at all; a remembered map that fails is only
+  // an error once the list has confirmed it (it may pick another)
+  const lookupError = ownMap && !passport ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
+  const shownError = lookupError || (!ownMap || defaultMap.confirmed ? error : null);
+  const pageRoute = shareCode ? SHARED_PASSPORT_PAGE_URL : ownMap ? PASSPORT_PAGE_URL : MAP_PASSPORT_PAGE_URL;
 
   return (
     <>
-      <AppPageHead route={shareCode ? SHARED_PASSPORT_PAGE_URL : MAP_PASSPORT_PAGE_URL} title={passport ? `${passport.map.name}: passport` : undefined} />
-      <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': headingId, 'aria-busy': !passport && !error ? 'true' : undefined }}>
+      <AppPageHead route={pageRoute} title={passport ? `${passport.map.name}: passport` : undefined} />
+      <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': headingId, 'aria-busy': !passport && !shownError ? 'true' : undefined }}>
         <PageTitleCard
           page='Passport'
           title={passport?.map.name || 'Passport'}
@@ -145,12 +166,17 @@ function PassportPage() {
           </Link>
         </PageTitleCard>
 
-        {error ? (
+        {shownError ? (
           <PaperCard>
-            <InlineAlert>{error}</InlineAlert>
+            <InlineAlert>{shownError}</InlineAlert>
+            {ownMap && defaultMap.noMap ? (
+              <Link to={WELCOME_PAGE_URL} className='btn-poster justify-self-start'>
+                Set up my map
+              </Link>
+            ) : null}
           </PaperCard>
         ) : null}
-        {!passport && !error ? (
+        {!passport && !shownError ? (
           <PaperCard>
             <div className='grid place-items-center py-10' role='status'>
               <LoadingSpinner md />
@@ -166,17 +192,15 @@ function PassportPage() {
         ) : null}
         {passport?.map.canChooseCover && !shareCode ? (
           <PaperCard>
-            <div className='px-6 py-5 sm:px-8'>
-              <PassportCoverPicker
-                value={passport.map.passportColour ?? null}
-                lettering={passport.map.passportLettering ?? null}
-                plan={passport.map.plan}
-                onChange={(colour) => chooseCover('passportColour', colour)}
-                onLetteringChange={(lettering) => chooseCover('passportLettering', lettering)}
-                busy={cover.busy}
-                error={cover.error}
-              />
-            </div>
+            <PassportCoverPicker
+              value={passport.map.passportColour ?? null}
+              lettering={passport.map.passportLettering ?? null}
+              plan={passport.map.plan}
+              onChange={(colour) => chooseCover('passportColour', colour)}
+              onLetteringChange={(lettering) => chooseCover('passportLettering', lettering)}
+              busy={cover.busy}
+              error={cover.error}
+            />
           </PaperCard>
         ) : null}
       </AppPageShell>

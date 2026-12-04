@@ -1,11 +1,13 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import ChristmasDefs, { CHRISTMAS_GREEN_PAPER_ID, CHRISTMAS_RED_PAPER_ID, SNOW_FILTER_ID } from '@/components/map/ChristmasDefs';
+import ChristmasDefs, { CHRISTMAS_GREEN_PAPER_ID, CHRISTMAS_RED_PAPER_ID } from '@/components/map/ChristmasDefs';
 import FallingFlakes from '@/components/map/christmas/FallingFlakes';
+import SnowBanks from '@/components/map/christmas/SnowBanks';
+import { snowBankOpacity } from '@/utils/map/snowBanks';
 import ChristmasInviteDialog from '@/components/map/christmas/ChristmasInviteDialog';
 import ChristmasSection from '@/components/map/christmas/ChristmasSection';
-import { REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
+import { MAP_BOTTOM, MAP_TOP, MAP_WIDTH, REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 
 // The Christmas map (3 Dec 2026, the user's wish): its papers and snow, the falling flakes, the
 // December pop-up and Settings' section
@@ -13,30 +15,55 @@ import { REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 describe('ChristmasDefs', () => {
   const draw = (zoom) => render(<svg>{<ChristmasDefs zoom={zoom} />}</svg>).container;
 
-  it('defines the red and green papers and the snow by the ids index.css names', () => {
+  it('defines the red and green papers by the ids index.css names', () => {
     const svg = draw(1);
-    expect([CHRISTMAS_RED_PAPER_ID, CHRISTMAS_GREEN_PAPER_ID, SNOW_FILTER_ID]).toEqual(['mpv-xmas-red', 'mpv-xmas-green', 'mpv-snow']);
+    expect([CHRISTMAS_RED_PAPER_ID, CHRISTMAS_GREEN_PAPER_ID]).toEqual(['mpv-xmas-red', 'mpv-xmas-green']);
     const red = svg.querySelector('pattern#mpv-xmas-red');
     expect(red.getAttribute('patternUnits')).toBe('userSpaceOnUse');
     // Red, with a wide and a thin kraft-gold stripe
     const rects = [...red.querySelectorAll('rect')].map((rect) => rect.style.fill);
     expect(rects).toEqual(['var(--xmas-red)', 'var(--xmas-stripe)', 'var(--xmas-stripe)']);
     expect(svg.querySelector('pattern#mpv-xmas-green rect').style.fill).toBe('var(--xmas-green)');
-    // The snow banked along the coasts, in the token's blue (never a colour in code)
-    const filter = svg.querySelector('filter#mpv-snow');
-    expect(filter.querySelector('feGaussianBlur').getAttribute('in')).toBe('SourceAlpha');
-    expect(filter.querySelector('feFlood').style.floodColor).toBe('var(--xmas-shade)');
+    // No filter (3 Dec 2026, the user's report of lag: a blur drew the land again on every
+    // settle and hover); the snow's banks are a picture (SnowBanks)
+    expect(svg.querySelector('filter')).toBeNull();
   });
 
-  it('keeps the stripes and the snow’s bank the same size on screen at every zoom', () => {
+  it('keeps the stripes the same size on screen at every zoom', () => {
     const near = draw(8);
     const far = draw(1);
     const scaleOf = (svg) => Number(svg.querySelector('pattern#mpv-xmas-red').getAttribute('patternTransform').match(/scale\(([^)]+)\)/)[1]);
     expect(scaleOf(near)).toBeCloseTo(1 / (8 * REFERENCE_PX_PER_UNIT));
     expect(scaleOf(far)).toBeCloseTo(1 / REFERENCE_PX_PER_UNIT);
     expect(near.querySelector('pattern#mpv-xmas-red').getAttribute('patternTransform')).toContain('rotate(45)');
-    const blur = (svg) => Number(svg.querySelector('feGaussianBlur').getAttribute('stdDeviation'));
-    expect(blur(far) / blur(near)).toBeCloseTo(8);
+  });
+});
+
+describe('SnowBanks', () => {
+  const draw = (zoom) => render(<svg>{<SnowBanks zoom={zoom} />}</svg>).container;
+
+  it('is one picture over the whole map, pole line to pole line, that takes no presses', () => {
+    const banks = draw(1).querySelector('image[data-snow-banks]');
+    expect(banks.getAttribute('href')).toContain('snow-banks');
+    expect([banks.getAttribute('x'), banks.getAttribute('y'), banks.getAttribute('width'), banks.getAttribute('height')].map(Number)).toEqual([
+      0,
+      MAP_TOP,
+      MAP_WIDTH,
+      MAP_BOTTOM - MAP_TOP,
+    ]);
+    expect(banks.getAttribute('preserveAspectRatio')).toBe('none');
+    expect(banks.getAttribute('aria-hidden')).toBe('true');
+    expect(banks.getAttribute('class')).toContain('pointer-events-none');
+  });
+
+  it('shows whole with the world in view, then fades as the map zooms in, where it would widen', () => {
+    expect(snowBankOpacity(0.5)).toBe(1);
+    expect(snowBankOpacity(2)).toBe(1);
+    expect(snowBankOpacity(4)).toBe(0.5);
+    expect(snowBankOpacity(8)).toBe(0);
+    expect(snowBankOpacity(64)).toBe(0);
+    expect(Number(draw(4).querySelector('[data-snow-banks]').getAttribute('opacity'))).toBe(0.5);
+    expect(draw(8).querySelector('[data-snow-banks]')).toBeNull();
   });
 });
 

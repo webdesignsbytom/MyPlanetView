@@ -44,18 +44,14 @@ describe('CountryLayer', () => {
     expect(place('PE').getAttribute('class')).toContain('stroke-map-ink');
   });
 
-  // The Christmas map (3 Dec 2026): its paper goes by each place's status, its snow on the land
-  it('says each place’s status, and keeps the land apart from the poles for the snow', () => {
-    const { layer, place } = draw({ visitsByCode: { FR: 'VISITED', GB: 'LIVED', JP: 'WANT_TO_GO', MC: 'VISITED' } });
+  // The Christmas map (3 Dec 2026): its paper goes by each place's status
+  it('says each place’s status, and none on a pole’s rose', () => {
+    const { place } = draw({ visitsByCode: { FR: 'VISITED', GB: 'LIVED', JP: 'WANT_TO_GO', MC: 'VISITED' } });
     expect(place('FR').getAttribute('data-status')).toBe('VISITED');
     expect(place('GB').getAttribute('data-status')).toBe('LIVED');
     expect(place('JP').getAttribute('data-status')).toBe('WANT_TO_GO');
     expect(place('MC').getAttribute('data-status')).toBe('VISITED');
     expect(place('PE').getAttribute('data-status')).toBe('NONE');
-    const snow = layer.querySelector('[data-snow-layer]');
-    expect(snow.querySelector('[data-code="FR"]')).not.toBeNull();
-    expect(snow.querySelector('[data-code="MC"]')).not.toBeNull();
-    expect(snow.querySelector('[data-code="XN"]')).toBeNull();
     // A pole's rose wears no paper (index.css goes by data-status)
     expect(place('XN').hasAttribute('data-status')).toBe(false);
   });

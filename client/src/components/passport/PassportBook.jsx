@@ -275,12 +275,14 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const under = !sheet ? null : turn.dir > 0 ? (turn.cover ? null : { leaf: sheet.early, clip: LEFT_HALF }) : { leaf: sheet.late, clip: RIGHT_HALF };
 
   return (
-    <section aria-label='Passport book' className={`grid gap-4 ${passportCover(passport.map.plan).look}`} style={coverBoard(passport.map.passportColour, passport.map.passportLettering)}>
+    <section aria-label='Passport book' className='grid gap-4'>
+      {/* The book in its own look, the poster's, on a page in the atlas look (poster-look: 3 Dec
+          2026, the user's wish: the passport keeps its look), its page bar in the page's */}
       <div
         ref={bookRef}
         data-book-height={fitHeight ?? undefined}
-        style={fitHeight ? { '--book-h': `${fitHeight}px` } : undefined}
-        className={`relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] md:aspect-auto md:h-[var(--book-h,40rem)] ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
+        style={{ ...coverBoard(passport.map.passportColour, passport.map.passportLettering), ...(fitHeight ? { '--book-h': `${fitHeight}px` } : {}) }}
+        className={`poster-look relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] md:aspect-auto md:h-[var(--book-h,40rem)] ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
         }}

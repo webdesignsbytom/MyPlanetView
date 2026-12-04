@@ -22,6 +22,7 @@ function SwitchInput({
     >
       <label
         htmlFor={id}
+        data-switch=''
         className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full bg-colour3 transition-colors has-checked:bg-colour6 has-aria-invalid:outline-2 has-aria-invalid:outline-status-critical ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${className}`}
       >
         <input
@@ -41,6 +42,7 @@ function SwitchInput({
         />
         <span
           aria-hidden='true'
+          data-switch-knob=''
           className='inline-block h-4 w-4 translate-x-1 transform rounded-full bg-colour1 shadow transition-transform peer-checked:translate-x-6'
         />
       </label>

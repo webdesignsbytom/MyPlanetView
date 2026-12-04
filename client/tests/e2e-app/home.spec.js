@@ -1,4 +1,4 @@
-import { test, expect, signOut } from './fixtures.js';
+import { test, expect, signOut, HOME_MAP } from './fixtures.js';
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
 // real one; components/home/): the user's travel collage behind the title, the Earth turning on a
@@ -84,12 +84,17 @@ test.describe('The home page', () => {
   test('has the site’s real links, and its button opens the map', async ({ page }) => {
     await openHome(page);
     const nav = page.getByRole('navigation', { name: 'Main' });
-    for (const name of ['My map', 'Challenges', 'Home', 'About', 'FAQ', 'Pricing', 'Contact', 'Account']) {
+    // Signed in, Passport in Pricing's place (3 Dec 2026, the user's wish)
+    for (const name of ['Home', 'My map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
+    await expect(nav.getByRole('link', { name: 'Pricing', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('button', { name: /^Log out/ })).toBeVisible();
-    await nav.getByRole('link', { name: 'Pricing' }).click();
-    await expect(page).toHaveURL(/\/pricing$/);
+    // It opens your own map's passport
+    await nav.getByRole('link', { name: 'Passport', exact: true }).click();
+    await expect(page).toHaveURL(/\/passport$/);
+    await expect(page.getByRole('heading', { level: 1, name: HOME_MAP })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Passport', exact: true })).toHaveClass(/current/);
 
     // Signed in, the button opens the map (its address checked: the map page is the heaviest)
     await openHome(page);
@@ -102,6 +107,9 @@ test.describe('The home page', () => {
     const nav = page.getByRole('navigation', { name: 'Main' });
     const [login, signUp] = [nav.getByRole('link', { name: 'Login', exact: true }), nav.getByRole('link', { name: 'Sign Up', exact: true })];
     await expect(signUp).toBeVisible();
+    // Pricing for a visitor, no Passport
+    await expect(nav.getByRole('link', { name: 'Pricing', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Passport', exact: true })).toHaveCount(0);
     const [loginBox, signUpBox] = [await login.boundingBox(), await signUp.boundingBox()];
     expect(Math.abs(signUpBox.height - loginBox.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(signUpBox.y - loginBox.y)).toBeLessThanOrEqual(1);

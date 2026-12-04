@@ -10,6 +10,7 @@ import { join } from 'path';
 import * as url from 'url';
 
 import { auth } from './auth.js';
+import prisma from './prisma.js';
 import eventRouter from './routes/events.js';
 import userRouter from './routes/users.js';
 import contactRouter from './routes/contact.js';
@@ -186,7 +187,36 @@ app.get('/', (_req, res) => {
   res.sendFile('index.html', { root: join(__dirname, 'views') });
 });
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
+// Uptime monitors (UptimeRobot) call this every few minutes. It runs a tiny
+// query, so the check also fails when the database can't be reached, not
+// only when the API itself is down. It gives up after 5 seconds, so a stuck
+// database connection shows as down instead of leaving the request waiting.
+// Error details go to the logs only, never to the public response.
+const HEALTH_DB_TIMEOUT_MS = 5000;
+
+app.get('/health', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  let timer;
+  try {
+    await Promise.race([
+      prisma.$queryRaw`SELECT 1`,
+      new Promise((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`timed out after ${HEALTH_DB_TIMEOUT_MS} ms`)),
+          HEALTH_DB_TIMEOUT_MS,
+        );
+      }),
+    ]);
+    res.json({ ok: true, db: 'ok' });
+  } catch (error) {
+    // Prisma's messages span several lines; squash to one for the logs.
+    const reason = String(error.message).replace(/\s+/g, ' ').trim();
+    console.error('[HEALTH] database check failed:', reason);
+    res.status(503).json({ ok: false, db: 'unreachable' });
+  } finally {
+    clearTimeout(timer);
+  }
+});
 
 // 404
 app.use((req, res) => {

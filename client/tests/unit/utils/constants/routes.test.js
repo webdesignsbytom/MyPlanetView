@@ -27,7 +27,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
     expect([...CLIENT_ONLY_ROUTE_PREFIXES].sort()).toEqual(
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
-        '/down-for-maintenance', '/map', '/maps', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
+        '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
         '/gift', '/import', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
       ].sort(),
     );

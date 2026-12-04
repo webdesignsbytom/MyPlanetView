@@ -1,9 +1,9 @@
 import React from 'react';
 
-// Half-circle punches where the perforation meets the pass's edge, in the page's green with a
-// gold rim: top and bottom of the column (sm up), left and right of the phone strip. The pass
-// clips them to halves.
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold bg-atlas-night';
+// Half-circle punches where the perforation meets the pass's edge, showing the page's leather
+// with a gold rim: top and bottom of the column (sm up), left and right of the phone strip. The
+// pass clips them to halves.
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
 
 /**
  * The boarding pass's tear-off stub in the atlas look: a dashed gold perforation, a round gold
