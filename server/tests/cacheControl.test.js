@@ -14,6 +14,9 @@ vi.mock('../src/domain/places.js', async (importOriginal) => ({
 }));
 // App under test (placeholder auth and origin settings on the command line)
 const { default: app } = await import('../src/server.js');
+// /health runs `SELECT 1`; there's no database here, so it answers as a reachable one would
+const { default: prisma } = await import('../src/prisma.js');
+vi.spyOn(prisma, '$queryRaw').mockResolvedValue([{ '?column?': 1 }]);
 const { REFERENCE_CACHE_CONTROL } = await import('../src/controllers/places.js');
 
 describe('caching', () => {
