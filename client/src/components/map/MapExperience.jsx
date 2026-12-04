@@ -1305,6 +1305,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         {christmas && settings.animatedSea ? <FallingFlakes /> : null}
         {/* Every piece of the page's furniture below slides off by its closest side while the
             menus are hidden (SlideAway, MenusTab) */}
+        {/* A country's own map has its own header there. Before the notes column, so a note is
+            drawn over the ribbon's tail where a long name brings the two together (4 Dec 2026:
+            the atlas look's bold capitals widened the banner, and its tail covered "Welcome
+            home"'s close stamp on a 1280-pixel screen) */}
+        {bannerShows && !ui.countryMap ? (
+          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
+            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
+          </SlideAway>
+        ) : null}
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-3' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
@@ -1363,13 +1372,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           ) : null}
           {phoneFlag ? null : <span aria-hidden='true' className='h-10 phone:order-first nophone:hidden' />}
         </SlideAway>
-
-        {/* A country's own map has its own header there */}
-        {bannerShows && !ui.countryMap ? (
-          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
-            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
-          </SlideAway>
-        ) : null}
 
         {/* The tools at the top right: a column of stamps on wide screens, the "Menu"
             button on phones (MapToolbar) */}
