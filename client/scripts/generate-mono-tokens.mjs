@@ -18,8 +18,9 @@ const END = '/* mono-tokens:end */';
 const check = process.argv.includes('--check');
 
 const css = await readFile(cssPath, 'utf8');
-// The token block, declared on a poster-look island too (`:root, .poster-look`)
-const rootMatch = css.match(/^:root,\s*\.poster-look \{/m);
+// The token block: the first :root block (a poster-look island takes its values from copies
+// kept at :root in a later one)
+const rootMatch = css.match(/^:root \{/m);
 const rootStart = rootMatch ? rootMatch.index : -1;
 const rootEnd = css.indexOf('\n}', rootStart);
 if (rootStart < 0 || rootEnd < 0) throw new Error('No :root block in index.css');

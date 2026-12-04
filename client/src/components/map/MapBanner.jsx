@@ -1,6 +1,7 @@
 import React from 'react';
 // Components
 import SupporterBadge from '@/components/plans/SupporterBadge';
+import { useAtlasLook } from '@/components/site/siteLook';
 
 // The ribbon's parts behind the band, as a vintage banner draws them. The tails hang a
 // little lower than the band (top-3, -bottom-3) and reach under it; the folds are the
@@ -24,9 +25,14 @@ const FOLD = 'absolute top-full h-3 w-3 bg-[var(--banner-fold)]';
  * a leather plate stitched into the band under the name (27 Nov 2026, the user's wish: it
  * hung below the band, apart from it).
  */
+// In the atlas look (the map page's since 4 Dec 2026) the band is the atlas button's burgundy
+// with gold lettering and stitching (atlas-paperwork's --banner tokens), the name in the book
+// serif's bold capitals. Its words can't be selected (select-none; 4 Dec 2026, the user's wish:
+// a drag or a double-click on the map highlighted them).
 function MapBanner({ map, supporter = null }) {
+  const atlas = useAtlasLook();
   return (
-    <section aria-label='Map banner' className='pointer-events-auto grid px-12 pb-3 [filter:drop-shadow(0_4px_5px_var(--cover-shade))]'>
+    <section aria-label='Map banner' className='pointer-events-auto grid select-none px-12 pb-3 [filter:drop-shadow(0_4px_5px_var(--cover-shade))]'>
       <div className='relative grid'>
         <span aria-hidden='true' className={LEFT_TAIL} />
         <span aria-hidden='true' className={RIGHT_TAIL} />
@@ -41,7 +47,7 @@ function MapBanner({ map, supporter = null }) {
               <span aria-hidden='true' className='text-xs'>
                 ★
               </span>
-              <p className='text-center font-travel text-2xl uppercase leading-tight tracking-wide'>{map.name}</p>
+              <p className={`text-center text-2xl uppercase leading-tight ${atlas ? 'font-bold tracking-wider' : 'font-travel tracking-wide'}`}>{map.name}</p>
               <span aria-hidden='true' className='text-xs'>
                 ★
               </span>

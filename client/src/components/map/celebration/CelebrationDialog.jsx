@@ -44,7 +44,9 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
  * visited France!", and its words name it (24 Nov 2026, the user's wishes). The stamp is the
  * very one the passport shows (LandmarkStamp, EntryStamp). "Open passport" goes there. It
  * closes with its stamp, "Carry on", Escape or a press outside it. It has no box to turn it off
- * (24 Nov 2026, the user's wish): Settings, Help, has the switch (`showCelebrations`).
+ * (24 Nov 2026, the user's wish): Settings, Help, has the switch (`showCelebrations`). On a
+ * wide screen the picture and its stars stand beside the ticket, never behind it, the pair in
+ * the middle of the screen (4 Dec 2026, the user's wish); on phones and tablets, above it.
  */
 function CelebrationDialog({ celebration, passportHref, onClose }) {
   const titleId = useId();
@@ -103,15 +105,24 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
         aria-labelledby={titleId}
         aria-describedby={textId}
         data-celebration={celebration.kind}
-        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center'
+        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2]'
       >
-        {/* The picture on the dimmed page, the stars bursting out round it */}
+        {/* The picture on the dimmed page, the stars bursting out round it. On a wide screen
+            (4 Dec 2026, the user's wish) it stands beside the ticket, the pair in the middle of
+            the screen: its column (30rem) holds the whole burst, the stars reaching 15rem from
+            its middle at most (burstStars), so none of it passes behind the ticket. Both 20%
+            bigger (the user's wish, the same day) once the screen has room for the pair at that
+            size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide */}
         {/* One cell as tall as the box (not its content), so the picture fits it */}
-        <div aria-hidden='true' className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-28 nophone:h-52'>
+        <div
+          aria-hidden='true'
+          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-28 nophone:h-52 lg:nophone:h-72'
+          data-celebration-picture=''
+        >
           <CelebrationStars seed={isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : celebration.code} />
           {isOneShot ? (
             <div className='relative grid h-full place-items-center'>
-              <span className='grid w-60 max-w-full -rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop'>
+              <span className='grid w-60 max-w-full -rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72'>
                 {/* The map's own photo of it, when the tick has one; else its photo from Commons */}
                 {celebration.photoUrl ? (
                   <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
@@ -129,13 +140,16 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
               </div>
             ) : null
           ) : (
-            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]'>
+            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:nophone:max-w-80'>
               <CountryCelebrationPicture code={celebration.code} name={name} models={countryModels} />
             </div>
           )}
         </div>
 
-        <div className='ticket-edge paper-fields relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 shadow-paper'>
+        <div
+          className='ticket-edge paper-fields relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper'
+          data-celebration-ticket=''
+        >
           {/* Never scrolls (25 Nov 2026, the user's wish: "there should be no scrollbars on any of
               this"; the screen has room): the stamp waits to come down at 2.4× its size
               (stamp-slam), which gave a scrolling box a scrollbar each way as it opened. What

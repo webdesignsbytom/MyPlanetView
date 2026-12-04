@@ -10,7 +10,7 @@ const PIN_PATH = 'M0 0C-0.35-0.7-1-1.25-1-2A1 1 0 0 1 1-2C1-1.25 0.35-0.7 0 0Z';
 /** The same pin in HTML, for the map key. */
 export function MomentSpotIcon({ className = 'h-5 w-5' }) {
   return (
-    <svg viewBox='-1.4 -3.3 2.8 3.6' aria-hidden='true' className={className}>
+    <svg viewBox='-1.4 -3.3 2.8 3.6' aria-hidden='true' className={`poster-look ${className}`}>
       <path d={PIN_PATH} strokeWidth={0.18} className='fill-poster-red stroke-poster-ink' />
       <circle cy={-2} r={0.42} className='fill-poster-cream' />
     </svg>

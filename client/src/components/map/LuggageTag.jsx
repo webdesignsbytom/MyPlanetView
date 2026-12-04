@@ -9,7 +9,7 @@ function LuggageTag({ as = 'div', className = '', children, ...rest }) {
   return (
     <Tag
       {...rest}
-      className={`paper-aged pointer-events-auto grid items-center border-2 border-poster-brown px-3 py-1.5 text-left text-poster-ink shadow-paper ${className}`}
+      className={`paper-aged pointer-events-auto grid items-center rounded-xl border-2 border-poster-brown px-3 py-1.5 text-left text-poster-ink shadow-paper ${className}`}
     >
       {children}
     </Tag>

@@ -89,65 +89,70 @@ export function parseArgs(argv) {
 
 const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+/**
+ * Sends media/ to the public bucket as the options say (`parseArgs`'s). `s3` and `bucket` are
+ * the public bucket's client and name, s3public.js's unless given (the tests give a fake);
+ * `mediaDir` the folder (the repo's media/). Also run by `npm run seed:live`
+ * (scripts/seed-live.mjs). -> `{ sent, failed, deleted, notDeleted }`, counts of files
+ */
+export async function uploadPublicMedia(opts = {}, { s3, bucket, mediaDir = MEDIA_DIR } = {}) {
+  const { dryRun = false, force = false, prune = false, only = null } = opts;
   // Loaded here, so the helpers above can be tested without an env file or the SDK
   const { DeleteObjectsCommand, ListObjectsV2Command, PutObjectCommand } = await import('@aws-sdk/client-s3');
-  const { default: s3, PUBLIC_BUCKET } = await import('../src/services/s3/s3public.js');
-  if (!PUBLIC_BUCKET) throw new Error('STORAGE_BUCKET (the public bucket) is not set');
+  if (!s3) ({ default: s3, PUBLIC_BUCKET: bucket } = await import('../src/services/s3/s3public.js'));
+  if (!bucket) throw new Error('STORAGE_BUCKET (the public bucket) is not set');
 
   // Every key already in the bucket under a folder, with its size
   async function remoteSizes(folder) {
     const sizes = new Map();
     let ContinuationToken;
     do {
-      const page = await s3.send(
-        new ListObjectsV2Command({ Bucket: PUBLIC_BUCKET, Prefix: `${folder}/`, ContinuationToken }),
-      );
+      const page = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: `${folder}/`, ContinuationToken }));
       for (const obj of page.Contents || []) sizes.set(obj.Key, obj.Size);
       ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (ContinuationToken);
     return sizes;
   }
 
-  const folders = opts.only ? [opts.only] : Object.keys(FOLDERS);
+  const folders = only ? [only] : Object.keys(FOLDERS);
   const queue = [];
   const stale = [];
   for (const folder of folders) {
-    const files = await localFiles(folder);
+    const files = await localFiles(folder, mediaDir);
     const remote = await remoteSizes(folder);
-    const send = filesToSend(files, remote, opts);
+    const send = filesToSend(files, remote, { force });
     const bytes = send.reduce((sum, f) => sum + f.bytes, 0);
-    const prune = opts.prune ? keysToPrune(files, remote) : [];
+    const toPrune = prune ? keysToPrune(files, remote) : [];
     console.log(
-      `${folder}: ${files.length} files here, ${send.length} to send (${megabytes(bytes)})${opts.prune ? `, ${prune.length} to delete` : ''}`,
+      `${folder}: ${files.length} files here, ${send.length} to send (${megabytes(bytes)})${prune ? `, ${toPrune.length} to delete` : ''}`,
     );
     queue.push(...send);
-    stale.push(...prune);
+    stale.push(...toPrune);
   }
 
   // --prune: the bucket's files that media/ no longer has, one DeleteObjects per 1,000
-  if (stale.length && opts.dryRun) {
+  let deleted = 0;
+  let notDeleted = 0;
+  if (stale.length && dryRun) {
     for (const key of stale.slice(0, 20)) console.log(`  would delete ${key}`);
     if (stale.length > 20) console.log(`  …and ${stale.length - 20} more`);
   } else if (stale.length) {
-    let deleted = 0;
     for (let i = 0; i < stale.length; i += 1000) {
       const batch = stale.slice(i, i + 1000);
       const res = await s3.send(
-        new DeleteObjectsCommand({ Bucket: PUBLIC_BUCKET, Delete: { Objects: batch.map((Key) => ({ Key })), Quiet: true } }),
+        new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: batch.map((Key) => ({ Key })), Quiet: true } }),
       );
       const errors = res.Errors || [];
       deleted += batch.length - errors.length;
+      notDeleted += errors.length;
       for (const e of errors.slice(0, 20)) console.error(`  not deleted: ${e.Key}: ${e.Code}`);
-      if (errors.length) process.exitCode = 1;
     }
     console.log(`Deleted ${deleted} of ${stale.length} files media/ no longer has.`);
   }
 
-  if (opts.dryRun || !queue.length) {
+  if (dryRun || !queue.length) {
     console.log(queue.length ? 'Dry run: nothing sent.' : 'The bucket already has every file.');
-    return;
+    return { sent: 0, failed: 0, deleted, notDeleted };
   }
 
   // Eight at a time; the SDK retries each request itself, and a file that still fails is
@@ -160,7 +165,7 @@ async function main() {
       try {
         await s3.send(
           new PutObjectCommand({
-            Bucket: PUBLIC_BUCKET,
+            Bucket: bucket,
             Key: f.key,
             Body: await fs.readFile(f.file),
             ContentType: f.contentType,
@@ -181,8 +186,13 @@ async function main() {
   if (failed.length) {
     console.error(`${failed.length} failed (run it again to retry them):`);
     for (const line of failed.slice(0, 20)) console.error(`  ${line}`);
-    process.exitCode = 1;
   }
+  return { sent: total - failed.length, failed: failed.length, deleted, notDeleted };
+}
+
+async function main() {
+  const { failed, notDeleted } = await uploadPublicMedia(parseArgs(process.argv.slice(2)));
+  if (failed || notDeleted) process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -37,7 +37,7 @@ function StatePopover({ name, status, x, y, canEdit, onChange, onClose }) {
       role='dialog'
       aria-label={name}
       data-state-popover=''
-      className='ticket-edge paper-aged fixed z-30 grid w-64 gap-3 p-3 text-poster-ink'
+      className='ticket-edge paper-aged fixed z-30 grid w-64 gap-3 rounded-xl p-3 text-poster-ink'
     >
       <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
         <p className='break-words font-travel text-lg uppercase leading-tight tracking-wide text-colour6'>{name}</p>

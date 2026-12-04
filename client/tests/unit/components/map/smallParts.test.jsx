@@ -9,6 +9,7 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 import PosterImage from '@/components/map/PosterImage';
 import MapBanner from '@/components/map/MapBanner';
+import { SiteLookContext } from '@/components/site/siteLook';
 import MapActionButton from '@/components/map/MapActionButton';
 import MapKeyboardHint from '@/components/map/MapKeyboardHint';
 import MapRoundButton from '@/components/map/MapRoundButton';
@@ -172,6 +173,24 @@ describe('PosterImage', () => {
 });
 
 describe('MapBanner', () => {
+  // In the atlas look (the map page's since 4 Dec 2026) the name is the book serif's bold
+  // capitals; its colours are atlas-paperwork's --banner tokens
+  it('sets the name in the atlas look’s bold capitals on the map page, the travel face elsewhere', () => {
+    const name = (look) => {
+      const { container, unmount } = render(
+        <SiteLookContext.Provider value={look}>
+          <MapBanner map={{ name: 'Our travels' }} />
+        </SiteLookContext.Provider>,
+      );
+      const classes = container.querySelector('[data-banner-band] p').className;
+      unmount();
+      return classes;
+    };
+    expect(name('atlas')).toContain('font-bold');
+    expect(name('atlas')).not.toContain('font-travel');
+    expect(name('poster')).toContain('font-travel');
+  });
+
   it('shows the map’s name alone between two stars', () => {
     const { container } = render(<MapBanner map={{ name: 'Charlie & Alex’s travels' }} />);
     const banner = container.querySelector('section');
@@ -179,6 +198,14 @@ describe('MapBanner', () => {
     expect(banner.querySelector('[data-banner-band] p').textContent).toBe('Charlie & Alex’s travels');
     expect([...banner.querySelectorAll('span[aria-hidden="true"]')].filter((s) => s.textContent === '★').length).toBe(2);
     expect(banner.querySelector('[data-supporter-badge]')).toBeNull();
+  });
+
+  // 4 Dec 2026, the user's wish: a drag or a double-click highlighted the banner's words
+  it('can’t be selected, the name or the supporter badge', () => {
+    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
+    const banner = container.querySelector('section');
+    expect(banner.className).toContain('select-none');
+    expect(banner.contains(banner.querySelector('[data-supporter-badge]'))).toBe(true);
   });
 
   // The supporter badge (24 Nov 2026, the user's wish): a paying member's plan, stitched into

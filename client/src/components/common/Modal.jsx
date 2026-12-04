@@ -3,6 +3,7 @@ import React, { useId } from 'react';
 import useModalA11y from '@/hooks/useModalA11y';
 // Components
 import PaperStripHeader from './PaperStripHeader';
+import { useAtlasLook } from '@/components/site/siteLook';
 
 // A centred dialog over a dimmed page, as travel paperwork (the map panels' look): cream
 // paper in the ticket edge, a parchment title strip and a round close stamp. Focus is
@@ -12,10 +13,12 @@ import PaperStripHeader from './PaperStripHeader';
 // page used to scroll instead, and a press on its scrollbar counted as one outside the
 // dialog, closing it.) `fill` (the photo viewer): on phones it takes the map panels' box,
 // the whole screen but for 0.75rem all round, as a country's ticket does (17 Nov 2026, the
-// user's wish).
+// user's wish). In the atlas look (every page's since 4 Dec 2026, the map's too) it's the atlas
+// card, as the map's panels (MapPanel): the gold-edged navy panel and the atlas's form fields.
 function Modal({ title, onClose, children, wide = false, fill = false }) {
   const titleId = useId();
   const dialogRef = useModalA11y(onClose);
+  const atlas = useAtlasLook();
 
   return (
     <div
@@ -29,7 +32,8 @@ function Modal({ title, onClose, children, wide = false, fill = false }) {
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        className={`ticket-edge paper-fields grid max-h-full rounded-lg w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-paper-cream text-colour4 ${wide ? 'max-w-4xl' : 'max-w-lg'} ${fill ? 'phone:h-full' : ''}`}
+        data-atlas-card={atlas ? '' : undefined}
+        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} grid max-h-full w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden text-colour4 ${wide ? 'max-w-4xl' : 'max-w-lg'} ${fill ? 'phone:h-full' : ''}`}
       >
         <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close' />
         {/* One column as wide as the body (its scrollbar left out): an implicit column grew to

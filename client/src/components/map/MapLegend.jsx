@@ -25,7 +25,7 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
         {christmas ? <ChristmasKey wrap={christmas} /> : null}
         {visitedLook !== 'BADGE' && !christmas ? (
           <li className='grid grid-cols-reg items-center gap-2' data-key-visited-colour>
-            <span aria-hidden='true' className='h-3 w-5 rounded-sm border border-map-land-edge bg-map-visited' />
+            <span aria-hidden='true' className='h-3 w-5 border border-map-land-edge bg-map-visited' />
             Visited or lived there
           </li>
         ) : null}
@@ -46,7 +46,7 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
           Special place
         </li>
         <li className='grid grid-cols-reg items-center gap-2'>
-          <span aria-hidden='true' className='h-3 w-5 rounded-sm border-2 border-dashed border-map-wish bg-map-visit-3' />
+          <span aria-hidden='true' className='h-3 w-5 border-2 border-dashed border-map-wish bg-map-visit-3' />
           Want to go
         </li>
         {showPlanned ? (
@@ -83,7 +83,7 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
 // The paper's rows: a swatch of it, and what it wraps
 function ChristmasKey({ wrap }) {
   const swatch = (green = false) => (
-    <span aria-hidden='true' className={`xmas-paper h-3 w-5 rounded-sm border border-map-land-edge ${green ? 'xmas-paper-green' : ''}`} />
+    <span aria-hidden='true' className={`xmas-paper h-3 w-5 border border-map-land-edge ${green ? 'xmas-paper-green' : ''}`} />
   );
   if (wrap === 'unvisited') {
     return (

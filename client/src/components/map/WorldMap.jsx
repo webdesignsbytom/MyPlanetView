@@ -125,8 +125,9 @@ function WorldMap({
         preserveAspectRatio='xMidYMid meet'
         // Never a focus ring round the whole map (19 Nov 2026, the user's wish: a click then
         // any key, a screenshot's shortcut too, drew one): its keyboard focus shows as the
-        // hint below instead
-        className={`peer h-full w-full select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] [&_circle]:[vector-effect:non-scaling-stroke] [&_polyline]:[vector-effect:non-scaling-stroke] ${
+        // hint below instead. Its drawing keeps the poster look on the map page's atlas paperwork
+        // (poster-look: the badges, pins and poles in their own colours; 4 Dec 2026)
+        className={`poster-look peer h-full w-full select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] [&_circle]:[vector-effect:non-scaling-stroke] [&_polyline]:[vector-effect:non-scaling-stroke] ${
           panZoom ? GRAB_CURSORS : ''
         }`}
         role={panZoom ? 'application' : 'img'}

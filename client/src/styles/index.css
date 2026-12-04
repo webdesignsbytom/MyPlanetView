@@ -35,11 +35,10 @@
                     poster red, ocean blue, parchment, saddle brown
    status-*         fixed status hues
    poster-*         fixed artwork colours (the home frame, gold corners, nav paper)
-   Every token here is declared again on a .poster-look island (an atlas page's passport book:
-   the poster-look utility, below), so the poster's tokens are back inside it.
+   A poster-look island on an atlas page (the passport's book, the map's drawing) has the
+   poster's tokens back from copies of them kept at :root (the poster-look utility, below).
    ───────────────────────────────────────────────────────────────────────────── */
-:root,
-.poster-look {
+:root {
   /* ── Standards ── */
   --colour1: light-dark(#ffffff, #101215); /* page ground */
   --colour2: light-dark(#000000, #ffffff); /* the inverse of the ground */
@@ -369,8 +368,8 @@
    Every country, Antarctica and every state fluffy snow, with soft blue-grey borders, on a
    winter night's sea; the places visited wrapped in red Christmas paper with pairs of
    kraft-gold stripes and the places lived in in green (the map page's data-christmas, below),
-   or, switched round, the places not been to in red. The paperwork keeps the poster's red and
-   cream (no data-map-theme block). Gold strings and hover, a holly-green "want to go". */
+   or, switched round, the places not been to in red. The containers over it are the atlas's,
+   as in every style. Gold strings and hover, a holly-green "want to go". */
 [data-map-style='christmas'] {
   --map-sea: #0b1630;
   --map-sea-mid: #0f1f42;
@@ -489,96 +488,6 @@
   to {
     transform: translate3d(0, 170px, 0);
   }
-}
-
-/* ── The containers over the map follow its style (19 Nov 2026, the user's wish) ──
-   MapExperience puts the style on <html> as data-map-theme while the map page is open (on
-   <html>, so dialogs drawn in portals follow it, and so the poster colours' utilities,
-   which read them on :root, do too). The animated sea keeps the travel paperwork as it
-   is; these two swap its colours. Each pairs a fill with the ink drawn on it, as the
-   paperwork does: paper with ink, poster red with red-ink, the deep red with cream.
-   Before the black-and-white block, which wins when both are on. */
-
-/* Starry night: navy paper, pale-blue edges and lettering, the land's blue for the main
-   buttons and headings, dark ink on the light fills; the status colours are their dark
-   theme's, which read on navy */
-:root[data-map-theme='starry'] {
-  --poster-paper: #152d5c;
-  --paper-cream: #0c1c40;
-  --paper-burn: rgb(0 0 0 / 0.3);
-  --poster-brown: #6fa8d8;
-  --poster-ink: #e3f0fb;
-  --poster-red: #8ec3e6;
-  --poster-red-ink: #08183a;
-  --poster-red-deep: #bfe0f7;
-  --poster-red-strong: var(--poster-red);
-  --poster-cream: #08183a;
-  --poster-wash: rgb(8 24 58 / 0.65);
-  --paper-shadow: 0 2px 0 rgb(0 0 0 / 0.4), 0 10px 24px rgb(0 0 0 / 0.5);
-  --btn-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
-  --colour1: #0c1c40;
-  --colour2: #e3f0fb;
-  --colour3: #12264f;
-  --colour4: #e3f0fb;
-  --colour5: #9fbad6;
-  --colour6: #9fd0f2;
-  --colour8: #152d5c;
-  --colour9: #8ec3e6;
-  --field: #0a1836;
-  --field-edge: #6fa8d8;
-  --status-critical: #ff5a50;
-  --status-warning: #e0ab5a;
-  --status-minor: #7ab3e0;
-  --status-good: #5fc796;
-  /* The banner a nebula violet with pale lettering: the land's pale blue (the paperwork's
-     deep accent here) made it part of the map */
-  --banner: #4c2a9a;
-  --banner-ink: #e3f0fb;
-  color-scheme: dark;
-}
-
-/* Old map: aged paper, sepia ink and edges, a brick red for the main buttons (cream
-   lettering) and an oxblood for headings, instead of the poster's bright red */
-:root[data-map-theme='old-map'] {
-  --poster-paper: #e6d3a8;
-  --paper-cream: #f4e8cc;
-  --paper-burn: rgb(107 68 35 / 0.3);
-  --poster-brown: #6b4423;
-  --poster-ink: #2a1a0c;
-  --poster-red: #9a3324;
-  --poster-red-ink: #f6ead0;
-  --poster-red-deep: #6e2318;
-  --poster-red-strong: var(--poster-red);
-  --poster-cream: #f6ead0;
-  --paper-shadow: 0 2px 0 rgb(107 68 35 / 0.4), 0 10px 24px rgb(60 35 10 / 0.3);
-  --colour1: #f4e8cc;
-  --colour3: #eadcb9;
-  --colour4: #2a1a0c;
-  --colour5: #6b5640;
-  --colour6: #8a2f20;
-  --colour8: #e6d3a8;
-  --colour9: #6b4423;
-  --field: #f8eed6;
-  color-scheme: light;
-}
-
-/* The map's own artwork (badges, pins, poles, moment marks, the key's badges) keeps the
-   poster's colours in every style. Its utilities read --color-poster-*, so those are set
-   here too. */
-:root[data-map-theme] svg {
-  --poster-paper: #dcbc90;
-  --poster-brown: #97572b;
-  --poster-ink: #000000;
-  --poster-red: #ef4444;
-  --poster-red-ink: #000000;
-  --poster-red-deep: #991b1b;
-  --poster-cream: #ffffff;
-  --color-poster-paper: #dcbc90;
-  --color-poster-brown: #97572b;
-  --color-poster-ink: #000000;
-  --color-poster-red: #ef4444;
-  --color-poster-red-deep: #991b1b;
-  --color-poster-cream: #ffffff;
 }
 
 /* mono-tokens:start */
@@ -1195,18 +1104,6 @@ textarea:-webkit-autofill {
     outline-color: var(--colour6);
   }
 
-  /* Starry night fills a ticked box with its pale blue, and the forms plugin's tick and dot
-     are always white, so a tick barely showed (23 Nov 2026, the user's report: the landmark
-     cards' "Been here"): there they're the style's navy ink (--poster-red-ink), the plugin's
-     own shapes */
-  :root[data-map-theme='starry'] input[type='checkbox']:checked {
-    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2308183a' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
-  }
-
-  :root[data-map-theme='starry'] input[type='radio']:checked {
-    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%2308183a' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
-  }
-
   /* iOS zooms in on any control under 16px and never zooms back out. */
   @media (max-width: 767px) {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
@@ -1611,6 +1508,12 @@ textarea:-webkit-autofill {
   --color-poster-red-strong: var(--atlas-red);
   --color-poster-cream: var(--atlas-cream);
   --color-poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
+  /* The map's ribbon banner (MapBanner) in the atlas button's burgundy, its lettering and
+     stitching the headings' gold (4 Dec 2026, the map page's containers moved too) */
+  --banner: var(--atlas-red-top);
+  --banner-ink: var(--atlas-title);
+  --banner-tail: var(--atlas-red);
+  --banner-fold: var(--atlas-red-deep);
   & .ticket-edge:not(.poster-look *) {
     border: 1px solid color-mix(in srgb, var(--atlas-gold) 75%, transparent);
     outline: 1px solid color-mix(in srgb, var(--atlas-gold) 25%, transparent);
@@ -1675,15 +1578,77 @@ textarea:-webkit-autofill {
 }
 
 /* The poster look kept on an atlas page (3 Dec 2026, the user's wish: the passport keeps its own
-   look when its page moved to the atlas's): the passport book. The :root token block is declared
-   on it too (`:root, .poster-look`), so its raw tokens are the poster's again; this puts back
-   what the theme resolved at :root (the --color-* the utilities read, the faces, the square
-   corners), the light-or-dark choice and the lettering, and atlas-paperwork's reshaping skips
-   what's inside it. Only on atlas pages: on the map's it would undo a map style's paperwork. */
+   look when its page moved to the atlas's; 4 Dec 2026, the map's own drawing when the map page's
+   panels moved too): the passport's book, the map's <svg>s, the map key's badges, the stamps.
+   atlas-paperwork repoints the poster's tokens on the page; a poster-look island points them
+   back at copies of them kept here at :root, where they're the poster's (or Black and white's
+   greys, as :root[data-mono] sets them on the same element), then puts back what the theme
+   resolved at :root (the --color-* the utilities read, the faces, the square corners) and the
+   light-or-dark choice, and atlas-paperwork's reshaping skips what's inside it. Only the tokens
+   atlas-paperwork changes are kept, so a map style's --map-* tokens reach the drawing as ever.
+   Keep this list in step with atlas-paperwork's. */
+:root {
+  --kept-colour1: var(--colour1);
+  --kept-colour2: var(--colour2);
+  --kept-colour3: var(--colour3);
+  --kept-colour4: var(--colour4);
+  --kept-colour5: var(--colour5);
+  --kept-colour6: var(--colour6);
+  --kept-colour7: var(--colour7);
+  --kept-colour8: var(--colour8);
+  --kept-colour9: var(--colour9);
+  --kept-field: var(--field);
+  --kept-field-edge: var(--field-edge);
+  --kept-status-critical: var(--status-critical);
+  --kept-status-warning: var(--status-warning);
+  --kept-status-minor: var(--status-minor);
+  --kept-status-good: var(--status-good);
+  --kept-poster-paper: var(--poster-paper);
+  --kept-paper-cream: var(--paper-cream);
+  --kept-paper-burn: var(--paper-burn);
+  --kept-paper-shadow: var(--paper-shadow);
+  --kept-btn-shadow: var(--btn-shadow);
+  --kept-poster-brown: var(--poster-brown);
+  --kept-poster-ink: var(--poster-ink);
+  --kept-poster-red: var(--poster-red);
+  --kept-poster-red-ink: var(--poster-red-ink);
+  --kept-poster-red-deep: var(--poster-red-deep);
+  --kept-poster-red-strong: var(--poster-red-strong);
+  --kept-poster-cream: var(--poster-cream);
+  --kept-poster-wash: var(--poster-wash);
+}
 @utility poster-look {
   color-scheme: light dark;
   font-family: var(--font-main);
   color: var(--colour4);
+  --colour1: var(--kept-colour1);
+  --colour2: var(--kept-colour2);
+  --colour3: var(--kept-colour3);
+  --colour4: var(--kept-colour4);
+  --colour5: var(--kept-colour5);
+  --colour6: var(--kept-colour6);
+  --colour7: var(--kept-colour7);
+  --colour8: var(--kept-colour8);
+  --colour9: var(--kept-colour9);
+  --field: var(--kept-field);
+  --field-edge: var(--kept-field-edge);
+  --status-critical: var(--kept-status-critical);
+  --status-warning: var(--kept-status-warning);
+  --status-minor: var(--kept-status-minor);
+  --status-good: var(--kept-status-good);
+  --poster-paper: var(--kept-poster-paper);
+  --paper-cream: var(--kept-paper-cream);
+  --paper-burn: var(--kept-paper-burn);
+  --paper-shadow: var(--kept-paper-shadow);
+  --btn-shadow: var(--kept-btn-shadow);
+  --poster-brown: var(--kept-poster-brown);
+  --poster-ink: var(--kept-poster-ink);
+  --poster-red: var(--kept-poster-red);
+  --poster-red-ink: var(--kept-poster-red-ink);
+  --poster-red-deep: var(--kept-poster-red-deep);
+  --poster-red-strong: var(--kept-poster-red-strong);
+  --poster-cream: var(--kept-poster-cream);
+  --poster-wash: var(--kept-poster-wash);
   --radius-xs: 0;
   --radius-sm: 0;
   --radius-md: 0;

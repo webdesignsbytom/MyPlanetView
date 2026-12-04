@@ -32,7 +32,7 @@ export function MomentMarkSymbol() {
 
 export function MomentMarkIcon({ className = 'h-5 w-5' }) {
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden='true' className={className}>
+    <svg viewBox={VIEW_BOX} aria-hidden='true' className={`poster-look ${className}`}>
       <MomentMarkArt />
     </svg>
   );

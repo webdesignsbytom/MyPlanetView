@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MapPanel from '@/components/map/MapPanel';
 import MapPanelFallback from '@/components/map/MapPanelFallback';
 import MapOverlayBoundary from '@/components/map/MapOverlayBoundary';
+import { SiteLookContext } from '@/components/site/siteLook';
 
 describe('MapPanel', () => {
   it('is a non-modal dialog named by its heading, which takes focus', async () => {
@@ -49,6 +50,37 @@ describe('MapPanel', () => {
     );
     expect(container.querySelector('footer').textContent).toBe('Foot');
     expect(screen.getByText('Body').parentElement.getAttribute('class')).toContain('content-stretch');
+  });
+});
+
+// The map page's containers in the site's atlas look (4 Dec 2026, the user's wish)
+describe('MapPanel in the atlas look', () => {
+  it('is the atlas card, its title in gold capitals over a gold rule', () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <MapPanel title='Travel statistics' onClose={() => {}}>
+          <p>Body</p>
+        </MapPanel>
+      </SiteLookContext.Provider>,
+    );
+    const panel = document.querySelector('[data-map-panel]');
+    expect(panel.hasAttribute('data-atlas-card')).toBe(true);
+    expect(panel.className).toContain('atlas-card');
+    expect(panel.className).toContain('atlas-fields');
+    expect(panel.className).not.toContain('ticket-edge');
+    const header = panel.querySelector('header');
+    expect(header.className).not.toContain('paper-aged');
+    expect(header.querySelector('h2').className).toContain('text-atlas-title');
+    expect(header.querySelector('.atlas-rule')).toBeTruthy();
+    expect(screen.getByLabelText('Close Travel statistics')).toBeTruthy();
+  });
+
+  it('is the poster look’s paperwork anywhere else', () => {
+    render(<MapPanel title='Trips' onClose={() => {}} />);
+    const panel = document.querySelector('[data-map-panel]');
+    expect(panel.hasAttribute('data-atlas-card')).toBe(false);
+    expect(panel.className).toContain('ticket-edge');
+    expect(panel.querySelector('header').className).toContain('paper-aged');
   });
 });
 

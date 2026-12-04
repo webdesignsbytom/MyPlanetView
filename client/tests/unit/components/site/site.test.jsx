@@ -4,7 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
 import TornCorners from '@/components/site/TornCorners';
-import { useAtlasLook } from '@/components/site/siteLook';
+import { useAtlasDocument, useAtlasLook } from '@/components/site/siteLook';
 import { ABOUT_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
 import { renderPage } from '../../pages/renderPage';
 
@@ -92,6 +92,22 @@ describe('SitePage', () => {
     expect(document.querySelector('[data-look]').getAttribute('data-look')).toBe('atlas');
     expect(document.documentElement.dataset.siteLook).toBe('atlas');
     unmount();
+    expect(document.documentElement.dataset.siteLook).toBeUndefined();
+  });
+});
+
+describe('useAtlasDocument', () => {
+  // The map page's loading screen goes while the map page under it stays (4 Dec 2026)
+  it('keeps <html> marked until the last one using it goes', () => {
+    const Marker = () => {
+      useAtlasDocument();
+      return null;
+    };
+    const first = render(<Marker />);
+    const second = render(<Marker />);
+    first.unmount();
+    expect(document.documentElement.dataset.siteLook).toBe('atlas');
+    second.unmount();
     expect(document.documentElement.dataset.siteLook).toBeUndefined();
   });
 });

@@ -450,7 +450,8 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
         // cut off the touch moves (23 Nov 2026, the user's report: jerky, delayed panning on a phone)
         onPointerDownCapture={markPointerFocus}
         onBlur={clearPointerFocus}
-        className={`peer h-full w-full touch-none select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] ${placing ? 'cursor-crosshair' : 'cursor-grab data-[grabbing]:cursor-grabbing'}`}
+        // Its drawing keeps the poster look, as the world map's (poster-look)
+        className={`poster-look peer h-full w-full touch-none select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] ${placing ? 'cursor-crosshair' : 'cursor-grab data-[grabbing]:cursor-grabbing'}`}
         {...viewport.handlers}
         onClick={handleClick}
       >
@@ -491,7 +492,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
         <div
           ref={headerRef}
           data-country-map-header=''
-          className='ticket-edge paper-aged pointer-events-auto grid max-w-full justify-items-center gap-2 px-4 py-2 text-center text-poster-ink phone:gap-1.5'
+          className='ticket-edge paper-aged pointer-events-auto grid max-w-full justify-items-center rounded-xl gap-2 px-4 py-2 text-center text-poster-ink phone:gap-1.5'
         >
           <div className='grid items-center justify-items-center gap-2 phone:gap-1.5 nophone:grid-cols-[auto_auto_auto] nophone:gap-4'>
             <div className='hidden nophone:grid'>{backToWorld}</div>
@@ -567,7 +568,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
         </SlideAway>
       ) : error ? (
         <div className='absolute inset-0 grid place-items-center' role='alert'>
-          <p className='ticket-edge paper-aged px-4 py-3 text-sm'>{error}</p>
+          <p className='ticket-edge paper-aged rounded-xl px-4 py-3 text-sm'>{error}</p>
         </div>
       ) : (
         <CountryMapLoading name={name} />

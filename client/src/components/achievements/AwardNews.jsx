@@ -59,25 +59,25 @@ function AwardNews({ news, onOpen, onDismiss, onShare = null }) {
           onPointerLeave={hold(false)}
           onFocus={hold(true)}
           onBlur={hold(false)}
-          className='ticket-edge paper-aged grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-4 py-3 text-poster-ink shadow-paper'
+          className='ticket-edge paper-aged grid grid-cols-[auto_minmax(0,1fr)_auto] items-start rounded-xl gap-3 px-4 py-3 text-poster-ink shadow-paper'
         >
           <FaTrophy aria-hidden='true' className='-rotate-6 text-xl text-poster-red' />
-          <div className='grid gap-2'>
-            <p className='text-sm font-medium'>{text}</p>
-            <div className='grid justify-items-start gap-1'>
-              {onShare ? (
-                <button type='button' onClick={() => onShare(news)} className={LINK_BUTTON}>
-                  Share a picture
-                </button>
-              ) : null}
-              <button type='button' onClick={onOpen} className={LINK_BUTTON}>
-                See badges and goals
-              </button>
-            </div>
-          </div>
+          <p className='text-sm font-medium'>{text}</p>
           <span className='pointer-events-auto'>
             <CloseStamp small label='Dismiss' onClick={onDismiss} />
           </span>
+          {/* Its own row, centred across the whole tag (4 Dec 2026, the user's wish: they sat
+              to the left, under the words) */}
+          <div data-award-links className='col-span-full grid justify-items-center gap-1'>
+            {onShare ? (
+              <button type='button' onClick={() => onShare(news)} className={LINK_BUTTON}>
+                Share a picture
+              </button>
+            ) : null}
+            <button type='button' onClick={onOpen} className={LINK_BUTTON}>
+              See badges and goals
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

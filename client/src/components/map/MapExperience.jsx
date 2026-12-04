@@ -14,6 +14,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 // Components
 import WorldMap from './WorldMap';
 import MapBackground from './MapBackground';
@@ -403,8 +404,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const shownVisited = christmas ? null : visited;
   const shownVisitedPreview = christmas ? null : visitedPreview;
 
-  // The containers over the map follow its style (19 Nov 2026, the user's wish); Black and
-  // white puts the grey tokens on <html> (useMapTheme)
+  // The containers over the map are the site's atlas look, as every other page is (4 Dec 2026,
+  // the user's wish: "the map itself is fine but all the containers need to match the rest of the
+  // site"): on <html> while the map is open, so portalled dialogs take it too; the map's own
+  // drawing keeps its look (a poster-look island: WorldMap, CountryMapView). Black and white puts
+  // the grey tokens on <html> (useMapTheme), the atlas's included.
+  useAtlasDocument();
   useMapTheme(styleId);
   const blackAndWhite = isMonoStyle(styleId);
 
@@ -1220,6 +1225,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     <LandmarkMarksContext.Provider value={landmarkMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
     <MapChromeContext.Provider value={mapChrome}>
+    <SiteLookContext.Provider value='atlas'>
     <div
       data-map-style={styleId}
       data-map-design={design ? '' : undefined}
@@ -1645,6 +1651,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
 
       {dataReady ? null : <MapStatusScreen loading overlay />}
     </div>
+    </SiteLookContext.Provider>
     </MapChromeContext.Provider>
     </OneShotsContext.Provider>
     </LandmarkMarksContext.Provider>

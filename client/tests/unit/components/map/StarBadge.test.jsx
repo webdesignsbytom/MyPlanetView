@@ -26,13 +26,14 @@ describe('badge icons', () => {
     const { container } = render(<StarBadgeIcon />);
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
-    expect(svg.getAttribute('class')).toBe('h-5 w-5');
+    // The map's own colours on the atlas paperwork round it (a poster-look island; 4 Dec 2026)
+    expect(svg.getAttribute('class')).toBe('poster-look h-5 w-5');
     expect(svg.querySelector('circle').getAttribute('class')).toContain('fill-poster-red');
   });
 
   it('inks the lived-in star blue and takes a class', () => {
     const { container } = render(<StarBadgeIcon lived className='h-9 w-9' />);
-    expect(container.querySelector('svg').getAttribute('class')).toBe('h-9 w-9');
+    expect(container.querySelector('svg').getAttribute('class')).toBe('poster-look h-9 w-9');
     expect(container.querySelector('circle').getAttribute('class')).toContain('fill-colour7');
   });
 

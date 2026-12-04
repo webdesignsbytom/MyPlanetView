@@ -25,6 +25,17 @@ describe('AwardNews', () => {
     expect(classes).not.toContain('top-16');
   });
 
+  // 4 Dec 2026, the user's wish: the links centred under the words, across the whole tag
+  it('centres its links on a row of their own', () => {
+    const { container } = show(BADGE, { share: true });
+    const links = container.querySelector('[data-award-links]');
+    expect(links.className.split(/\s+/)).toEqual(expect.arrayContaining(['col-span-full', 'justify-items-center']));
+    expect([...links.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Share a picture',
+      'See badges and goals',
+    ]);
+  });
+
   it('keeps an empty polite status region when there is no news', () => {
     const { region, onDismiss } = show([]);
     expect(region.getAttribute('aria-live')).toBe('polite');

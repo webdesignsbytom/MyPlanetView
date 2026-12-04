@@ -36,6 +36,8 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(svg.getAttribute('aria-label')).toBe('Our trips: world map');
     expect(svg.getAttribute('tabindex')).toBe('0');
     expect(svg.getAttribute('class')).toContain('outline-none');
+    // Its drawing keeps the poster look on the map page's atlas paperwork (4 Dec 2026)
+    expect(svg.getAttribute('class')).toContain('poster-look');
     const hint = document.getElementById(svg.getAttribute('aria-describedby'));
     expect(hint.textContent).toContain('use the arrow keys, to move the map');
     expect(vp.svgRef).toHaveBeenCalledWith(svg);

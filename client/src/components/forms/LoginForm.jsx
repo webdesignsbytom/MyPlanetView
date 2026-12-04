@@ -120,7 +120,6 @@ function LoginForm() {
       <FormField
         id='email'
         label='Email'
-        hint='Enter the email you used to sign up.'
         error={fieldErrors.email || Boolean(loginError)}
       >
         <TextInput
@@ -142,7 +141,6 @@ function LoginForm() {
       <FormField
         id='password'
         label='Password'
-        hint='The password you chose for your account.'
         error={fieldErrors.password || Boolean(loginError)}
       >
         <PasswordInput

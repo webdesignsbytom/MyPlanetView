@@ -19,11 +19,14 @@ export const OWNER_ACCOUNT = {
 };
 
 // better-auth's own minimum; the site's rule (utils/passwordRules.js) only applies over HTTP
-const MIN_PASSWORD = 8;
+export const MIN_PASSWORD = 8;
+
+/** Whether SEED_OWNER_PASSWORD (or `password`) can be the owner's password. */
+export const usableOwnerPassword = (password) => typeof password === 'string' && password.length >= MIN_PASSWORD;
 
 export async function seedOwnerAccount() {
   const password = process.env.SEED_OWNER_PASSWORD;
-  if (typeof password !== 'string' || password.length < MIN_PASSWORD) {
+  if (!usableOwnerPassword(password)) {
     console.log(`⏭️  Owner account skipped: set SEED_OWNER_PASSWORD (${MIN_PASSWORD}+ characters) to seed ${OWNER_ACCOUNT.email}`);
     return;
   }

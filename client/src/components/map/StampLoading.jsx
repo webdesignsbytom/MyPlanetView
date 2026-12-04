@@ -84,7 +84,8 @@ function StampLoading() {
   }, []);
 
   return (
-    <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
+    // The stamps keep their own inks over the atlas paperwork (poster-look)
+    <div aria-hidden='true' className='poster-look pointer-events-none absolute inset-0 overflow-hidden'>
       {stamps.map((stamp) => (
         <PressedStamp key={stamp.key} stamp={stamp} arcId={`${id}-arc-${stamp.key}`} />
       ))}

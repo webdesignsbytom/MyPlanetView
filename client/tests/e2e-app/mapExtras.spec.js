@@ -256,9 +256,11 @@ test('Settings’ style and type cards load small strips, never the styles’ fu
   for (const file of loaded) expect(file).toMatch(/^preview-[a-z-]+-(320|640)\.(avif|webp)$/);
 });
 
-// 4 Dec 2026, the user's wish: the map reads in Gelasio, as every other page (it was Poppins), its
-// titles still in TravelFont; nothing on it asks for Poppins any more
-test('the map reads in Gelasio, its titles in TravelFont, and never fetches Poppins', { tag: '@phone' }, async ({ page }) => {
+// 4 Dec 2026, the user's wish: the map reads in Gelasio, as every other page (it was Poppins);
+// nothing on it asks for Poppins any more. The same day its containers took the atlas look ("all
+// the containers need to match the rest of the site"), so its panels' titles are the atlas's
+// Gelasio too, as on every other page (TravelFont stays on the passport's book)
+test('the map reads in Gelasio, its panels’ titles too, and never fetches Poppins', { tag: '@phone' }, async ({ page }) => {
   const fonts = [];
   page.on('request', (request) => {
     if (request.resourceType() === 'font') fonts.push(request.url().split('/').pop().split('?')[0]);
@@ -267,7 +269,7 @@ test('the map reads in Gelasio, its titles in TravelFont, and never fetches Popp
   const familyOf = (locator) => locator.evaluate((el) => getComputedStyle(el).fontFamily);
   expect(await familyOf(page.locator('body'))).toMatch(/^"?Gelasio"?, Georgia/);
   const list = await openTool(page, 'Country list', 'Countries');
-  expect(await familyOf(list.getByRole('heading', { name: 'Countries', exact: true }))).toMatch(/^"?TravelFont"?, "?Gelasio"?/);
+  expect(await familyOf(list.getByRole('heading', { name: 'Countries', exact: true }))).toMatch(/^"?Gelasio"?, Georgia/);
   expect(await familyOf(list.getByText('Afghanistan', { exact: true }).first())).toMatch(/^"?Gelasio"?, Georgia/);
   await expect
     .poll(() => page.evaluate(() => [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Gelasio' && face.status === 'loaded')))

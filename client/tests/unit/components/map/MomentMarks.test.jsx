@@ -34,7 +34,7 @@ describe('MomentMark', () => {
     const { container } = render(<MomentMarkIcon className='h-3 w-3' />);
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('aria-hidden')).toBe('true');
-    expect(svg.getAttribute('class')).toBe('h-3 w-3');
+    expect(svg.getAttribute('class')).toBe('poster-look h-3 w-3');
     expect(svg.querySelectorAll('line').length).toBe(3);
   });
 });

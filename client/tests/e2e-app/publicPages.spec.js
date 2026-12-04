@@ -320,12 +320,38 @@ test.describe('The atlas look', () => {
     }
   });
 
-  test('the map keeps its own look', async ({ page }) => {
-    await page.goto('/about');
-    await expect(page.locator('html')).toHaveAttribute('data-site-look', 'atlas');
-    await page.goto('/map');
-    await expect(page.locator('#main-content')).toBeAttached();
-    await expect(page.locator('html')).not.toHaveAttribute('data-site-look', 'atlas');
-    await expect(page.locator('[data-site-page]')).toHaveCount(0);
-  });
+  // 4 Dec 2026, the user's wish: "the map itself is fine but all the containers need to match
+  // the rest of the site". The map page (and a shared map) is in the atlas look, with the map's
+  // drawing a poster-look island: its tokens the poster's, the page's the atlas's
+  for (const address of ['/map', '/shared/K7QX-M2PA-9RTW']) {
+    test(`${address}: the containers are the atlas’s, the map keeps its own look`, async ({ page }) => {
+      await page.goto(address);
+      const map = page.getByRole('application', { name: /: world map$/ });
+      await expect(map).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[data-map-loading]')).toHaveCount(0);
+      await expect(page.locator('html')).toHaveAttribute('data-site-look', 'atlas');
+      await expect(page.locator('html')).not.toHaveAttribute('data-map-theme', /.*/);
+      expect(await map.evaluate((el) => el.classList.contains('poster-look'))).toBe(true);
+      const tokens = await map.evaluate((el) => {
+        const read = (node, name) => getComputedStyle(node).getPropertyValue(name).trim();
+        return {
+          map: read(el, '--poster-red'),
+          page: read(document.body, '--poster-red'),
+          mapCorner: read(el, '--radius-lg'),
+          pageCorner: read(document.body, '--radius-lg'),
+        };
+      });
+      expect(tokens.map).toBe('#ef4444');
+      expect(tokens.page).toBe('#ffda84');
+      expect(tokens.mapCorner).toBe('0');
+      expect(tokens.pageCorner).toBe('12px');
+
+      // A panel over it is an atlas card
+      const toolbar = page.getByRole('navigation', { name: 'Map tools' });
+      await toolbar.getByRole('button', { name: 'Travel statistics', exact: true }).click();
+      const stats = page.locator('[data-map-panels] [data-atlas-card]').first();
+      await expect(stats).toBeVisible({ timeout: 30_000 });
+      await expect(stats.locator('.atlas-rule').first()).toBeAttached();
+    });
+  }
 });

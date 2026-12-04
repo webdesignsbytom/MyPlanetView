@@ -74,10 +74,11 @@ export function StarBadgeSymbols() {
   );
 }
 
-// The same badge in HTML, for the map key
+// The same badge in HTML, for the map key: the map's own colours on the atlas paperwork round
+// it (poster-look)
 export function StarBadgeIcon({ lived = false, className = 'h-5 w-5' }) {
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden='true' className={className}>
+    <svg viewBox={VIEW_BOX} aria-hidden='true' className={`poster-look ${className}`}>
       <BadgeArt lived={lived} />
     </svg>
   );
@@ -86,7 +87,7 @@ export function StarBadgeIcon({ lived = false, className = 'h-5 w-5' }) {
 // The expedition stamp in HTML
 export function ExpeditionStampIcon({ lived = false, className = 'h-5 w-5' }) {
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden='true' className={className}>
+    <svg viewBox={VIEW_BOX} aria-hidden='true' className={`poster-look ${className}`}>
       <ExpeditionArt lived={lived} />
     </svg>
   );

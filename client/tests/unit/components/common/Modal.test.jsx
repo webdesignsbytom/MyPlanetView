@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import Modal from '@/components/common/Modal';
+import { SiteLookContext } from '@/components/site/siteLook';
 import { lockBodyScroll } from '@/utils/layout/bodyScrollLock';
 
 const open = (props = {}) => {
@@ -179,5 +180,30 @@ describe('the counted scroll lock, as dialogs use it', () => {
     });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(document.body.style.overflow).toBe('visible');
+  });
+});
+
+// Every page's dialogs in the site's atlas look, the map's too (4 Dec 2026, the user's wish)
+describe('Modal in the atlas look', () => {
+  it('is the atlas card, its title in gold capitals over a gold rule', () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <Modal title='Travel Desk' onClose={() => {}}>
+          <p>Body</p>
+        </Modal>
+      </SiteLookContext.Provider>,
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.hasAttribute('data-atlas-card')).toBe(true);
+    expect(dialog.className).toContain('atlas-card');
+    expect(dialog.className).not.toContain('ticket-edge');
+    expect(dialog.querySelector('header .atlas-rule')).toBeTruthy();
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')).textContent).toBe('Travel Desk');
+  });
+
+  it('is the poster look’s paperwork anywhere else', () => {
+    const { dialog } = open();
+    expect(dialog.hasAttribute('data-atlas-card')).toBe(false);
+    expect(dialog.className).toContain('ticket-edge');
   });
 });

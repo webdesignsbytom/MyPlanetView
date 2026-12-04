@@ -121,6 +121,8 @@ describe('useFullscreen', () => {
   });
 });
 
+// Black and white's greys on <html>; since 4 Dec 2026 (the user's wish: the map page's containers
+// in the site's atlas look) no other style changes the page's paperwork
 describe('useMapTheme', () => {
   const root = document.documentElement;
   afterEach(() => {
@@ -128,22 +130,16 @@ describe('useMapTheme', () => {
     root.removeAttribute('data-mono');
   });
 
-  it.each(['starry', 'old-map'])('puts the %s style on <html> while mounted', (style) => {
-    const { unmount } = renderHook(() => useMapTheme(style));
-    expect(root.getAttribute('data-map-theme')).toBe(style);
-    unmount();
-    expect(root.hasAttribute('data-map-theme')).toBe(false);
-  });
-
-  it('marks Black and white with data-mono instead', () => {
+  it('marks Black and white with data-mono while mounted', () => {
     const { unmount } = renderHook(() => useMapTheme('mono'));
     expect(root.getAttribute('data-mono')).toBe('');
-    expect(root.hasAttribute('data-map-theme')).toBe(false);
     unmount();
     expect(root.hasAttribute('data-mono')).toBe(false);
   });
 
   it.each([
+    ['the starry night', 'starry'],
+    ['the old map', 'old-map'],
     ['the animated sea', 'animated'],
     ['an unknown style (it opens as the animated sea)', 'galaxy'],
     ['no style yet', undefined],
@@ -153,11 +149,13 @@ describe('useMapTheme', () => {
     expect(root.hasAttribute('data-mono')).toBe(false);
   });
 
-  it('swaps the style when it changes', () => {
+  it('follows the style when it changes', () => {
     const { rerender } = renderHook(({ style }) => useMapTheme(style), { initialProps: { style: 'starry' } });
+    expect(root.hasAttribute('data-mono')).toBe(false);
     rerender({ style: 'mono' });
-    expect(root.hasAttribute('data-map-theme')).toBe(false);
     expect(root.hasAttribute('data-mono')).toBe(true);
+    rerender({ style: 'old-map' });
+    expect(root.hasAttribute('data-mono')).toBe(false);
   });
 });
 

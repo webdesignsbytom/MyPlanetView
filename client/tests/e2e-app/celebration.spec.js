@@ -148,6 +148,54 @@ test('a tilted entry stamp sits whole on the ticket, its corner not cut off', { 
   await expectStampWhole(party);
 });
 
+/**
+ * On a wide screen the picture and its stars stand beside the ticket, level with it, the pair in
+ * the middle of the screen, and nothing of the burst passes behind the ticket (4 Dec 2026, the
+ * user's wish: the ticket covered the rays' lower half), both 20% bigger once the screen has
+ * room for that (70rem wide: the desktop project's 1280px has)
+ */
+async function expectSideBySide(page, party) {
+  const ticket = await party.locator('[data-celebration-ticket]').boundingBox();
+  const picture = await party.locator('[data-celebration-picture]').boundingBox();
+  const rem = 16;
+  const { width } = page.viewportSize();
+  const scale = width >= 70 * rem ? 1.2 : 1;
+  expect(Math.round(ticket.width)).toBe(Math.round(24 * rem * scale));
+  expect(Math.round(picture.width)).toBe(Math.round(30 * rem * scale));
+  // Side by side, close together, level
+  expect(picture.x + picture.width).toBeLessThanOrEqual(ticket.x);
+  expect(ticket.x - (picture.x + picture.width)).toBeLessThanOrEqual(2 * rem);
+  const middle = (box) => box.y + box.height / 2;
+  expect(Math.abs(middle(picture) - middle(ticket))).toBeLessThanOrEqual(2 * rem);
+  // The pair in the middle of the screen
+  expect(Math.abs((picture.x + ticket.x + ticket.width) / 2 - width / 2)).toBeLessThanOrEqual(rem);
+  // Every star and the sunburst short of the ticket
+  const burst = party.locator('[data-celebration-stars] > *');
+  expect(await burst.count()).toBeGreaterThan(10);
+  for (const box of await Promise.all((await burst.all()).map((part) => part.boundingBox()))) {
+    expect(box.x + box.width).toBeLessThanOrEqual(ticket.x);
+  }
+}
+
+test('on a wide screen the picture and its stars stand beside the ticket, in the middle', async ({ page }) => {
+  await openMap(page);
+  // A country: its outline and models
+  const ticket = await openCountry(page, 'China');
+  await ticket.getByRole('combobox', { name: 'Been there?' }).selectOption('Visited');
+  const china = celebrationOf(page, 'You visited China!');
+  await expect(china.locator('[data-celebration-outline="CN"]')).toBeVisible();
+  await expectSideBySide(page, china);
+  await china.getByRole('button', { name: 'Carry on' }).click();
+  await expect(china).toBeHidden();
+
+  // A landmark: its model
+  await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
+  await ticket.getByRole('checkbox', { name: 'Been to Great Wall of China (Badaling)' }).check();
+  const wall = celebrationOf(page, 'Great Wall of China (Badaling)');
+  await expect(wall.locator('[data-celebration-model]')).toBeVisible();
+  await expectSideBySide(page, wall);
+});
+
 // 24 Nov 2026, the user's wish: "Open passport" goes to the new country's page, the cover first
 // (its opening), then straight there, the pages between skipped
 test('“Open passport” opens the book from its cover straight to the new country’s page', async ({ page }) => {

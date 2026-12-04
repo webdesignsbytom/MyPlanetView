@@ -3,12 +3,16 @@ import React from 'react';
 import useMapPanel from '@/hooks/useMapPanel';
 // Components
 import CloseStamp from '@/components/common/CloseStamp';
+import { useAtlasLook } from '@/components/site/siteLook';
 
 // Where the perforation meets the ticket's top and bottom edges: half-circle punches,
 // clipped by the ticket, in the poster red of the home page's frame (as the sign-in
 // pages' TravelTicket notches are), whatever the map style. Their left edge sits on the
 // stub's width (6.5rem on phones, 15rem from md up) less half a punch.
-const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full border-2 border-poster-brown bg-poster-red left-[5.875rem] nophone:left-[14.375rem]';
+const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full left-[5.875rem] nophone:left-[14.375rem]';
+// In the atlas look, the boarding pass's punches (BoardingPassStub): the page's leather with a
+// gold rim
+const PUNCH_LOOK = { atlas: 'border border-atlas-gold atlas-leather', poster: 'border-2 border-poster-brown bg-poster-red' };
 
 // The header's layout. On phones and tablets the action and the close stamp share the
 // kicker's row, and the name has the whole width under them (23 Nov 2026, the user's wish:
@@ -27,11 +31,16 @@ const HEADER_AREAS =
  * (useMapPanel): a non-modal dialog named by its heading, focus to the heading on
  * opening, Escape closes, "Close <title>" stamp. The map page centres it on wide
  * screens; on phones it fills the screen below the Menu button, the stub still on the left.
+ * In the atlas look (the map page's since 4 Dec 2026, the user's wish) it's the atlas boarding
+ * pass (BoardingPass): the gold-edged navy card, the kicker in small gold capitals, the name in
+ * gold capitals over a gold rule.
  */
 // `action`: a button in the header's row, before the close stamp ("Open country": CountryPanel);
 // `subtitle`: a line under the title ("2 of 51 states visited")
 function CountryTicket({ title, kicker, subtitle = null, stub = null, action = null, onClose, children }) {
   const { titleId, headingRef, panelProps } = useMapPanel(onClose);
+  const atlas = useAtlasLook();
+  const punch = `${PUNCH} ${atlas ? PUNCH_LOOK.atlas : PUNCH_LOOK.poster}`;
   const columns = stub ? 'grid-cols-[6.5rem_minmax(0,1fr)] nophone:grid-cols-[15rem_minmax(0,1fr)]' : 'grid-cols-1';
   // A country's ticket is wider than the list's (16 Nov 2026): its forms (notes, moments)
   // set fields side by side
@@ -43,26 +52,39 @@ function CountryTicket({ title, kicker, subtitle = null, stub = null, action = n
   return (
     <section
       {...panelProps}
-      className={`ticket-edge paper-fields group pointer-events-auto relative grid h-full w-full ${columns} grid-rows-[minmax(0,1fr)] overflow-hidden rounded-lg bg-paper-cream text-colour4 nophone:h-auto nophone:max-h-full ${width} ${
+      data-atlas-card={atlas ? '' : undefined}
+      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} group pointer-events-auto relative grid h-full w-full ${columns} grid-rows-[minmax(0,1fr)] overflow-hidden text-colour4 nophone:h-auto nophone:max-h-full ${width} ${
         stub ? 'phone:has-[[data-ticket-form]]:grid-cols-1' : ''
       }`}
     >
       {stub ? <div className={`contents ${formTakesStub}`}>{stub}</div> : null}
-      <div className='grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)]'>
+      <div className={`grid min-h-0 min-w-0 ${atlas ? 'grid-rows-[auto_auto_minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'}`}>
         {/* Slimmer on a phone held sideways (under 500px tall), where it took a third of the
             screen and left room for a row or two of the list (19 Nov 2026, the audit) */}
         <header
-          className={`paper-aged grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b-2 border-dashed border-poster-brown py-4 pl-5 pr-4 text-poster-ink sideways:py-2 ${HEADER_AREAS}`}
+          className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-4 pl-5 pr-4 sideways:py-2 ${
+            atlas ? '' : 'paper-aged border-b-2 border-dashed border-poster-brown text-poster-ink'
+          } ${HEADER_AREAS}`}
         >
           {kicker ? (
-            <div className='font-travel text-sm uppercase tracking-xl text-poster-brown [grid-area:kicker] sideways:hidden'>{kicker}</div>
+            <div
+              className={`[grid-area:kicker] sideways:hidden ${
+                atlas ? 'text-2xs uppercase tracking-xl text-atlas-gold' : 'font-travel text-sm uppercase tracking-xl text-poster-brown'
+              }`}
+            >
+              {kicker}
+            </div>
           ) : null}
           {/* The name a size smaller on phones and tablets (23 Nov 2026, the user's wish) */}
           <h2
             id={titleId}
             ref={headingRef}
             tabIndex={-1}
-            className='-rotate-1 break-words pt-1 font-travel text-2xl uppercase leading-none text-poster-red text-stroke-poster [grid-area:title] focus:outline-none md:text-3xl lg:text-4xl sideways:pt-0 sideways:text-xl'
+            className={`break-words pt-1 text-2xl uppercase leading-none [grid-area:title] focus:outline-none md:text-3xl lg:text-4xl sideways:pt-0 sideways:text-xl ${
+              atlas
+                ? 'font-bold tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)]'
+                : '-rotate-1 font-travel text-poster-red text-stroke-poster'
+            }`}
           >
             {title}
           </h2>
@@ -73,12 +95,13 @@ function CountryTicket({ title, kicker, subtitle = null, stub = null, action = n
             <CloseStamp label={`Close ${title}`} onClick={onClose} smallUntilLg />
           </div>
         </header>
+        {atlas ? <span aria-hidden='true' className='atlas-rule mx-5 h-px' /> : null}
         <div className='grid content-start gap-4 overflow-y-auto px-5 py-4'>{children}</div>
       </div>
       {stub ? (
         <>
-          <span aria-hidden='true' className={`${PUNCH} -top-2.5 ${formTakesStub}`} />
-          <span aria-hidden='true' className={`${PUNCH} -bottom-2.5 ${formTakesStub}`} />
+          <span aria-hidden='true' className={`${punch} -top-2.5 ${formTakesStub}`} />
+          <span aria-hidden='true' className={`${punch} -bottom-2.5 ${formTakesStub}`} />
         </>
       ) : null}
     </section>

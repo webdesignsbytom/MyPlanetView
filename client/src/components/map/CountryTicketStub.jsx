@@ -5,6 +5,7 @@ import { FaBookOpen } from 'react-icons/fa';
 import PosterImage from './PosterImage';
 import PosterPlaceholder from './PosterPlaceholder';
 import PosterViewer from './PosterViewer';
+import { useAtlasLook } from '@/components/site/siteLook';
 // Data
 import { postersFor } from '@/utils/map/posterData';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
@@ -24,10 +25,12 @@ import { formatDay } from '@/utils/functions/dates';
 // bottom, a link to the country's guide, `/countries/<slug>` (a UK nation's is the UK's),
 // on every ticket: the guides are being written, and a guide not in this build yet opens
 // the site's "not found" page (the guides use the country list's slugs). A tap on the
-// poster shows it full screen (PosterViewer; 17 Nov 2026, the user's wish).
+// poster shows it full screen (PosterViewer; 17 Nov 2026, the user's wish). In the atlas look,
+// the boarding pass's stub (BoardingPassStub): the card's own navy behind a dashed gold line.
 function CountryTicketStub({ code, countryName, status, firstVisitedOn, controls = null }) {
   const [poster] = postersFor(code);
   const [viewing, setViewing] = useState(false);
+  const atlas = useAtlasLook();
   const guideSlug = COUNTRY_BY_CODE[countryOf(code)]?.slug;
   const visited = countsAsVisited(status);
   const stampWords = status ? VISIT_STATUS_LABELS[status] : 'Not been yet';
@@ -38,7 +41,9 @@ function CountryTicketStub({ code, countryName, status, firstVisitedOn, controls
 
   return (
     <aside
-      className={`paper-aged grid min-h-0 gap-4 overflow-hidden border-r-2 border-dashed border-poster-brown p-2 nophone:p-4 ${
+      className={`grid min-h-0 gap-4 overflow-hidden border-dashed p-2 nophone:p-4 ${
+        atlas ? 'border-r border-atlas-gold-muted' : 'paper-aged border-r-2 border-poster-brown'
+      } ${
         guideSlug ? 'grid-rows-[minmax(0,1fr)_auto]' : ''
       }`}
     >
