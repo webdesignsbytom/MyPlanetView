@@ -281,7 +281,9 @@ test.describe('The atlas look', () => {
       await expect(sitePage.locator('main#main-content')).toHaveCount(1);
       await expect(page.locator('footer[data-atlas-footer]')).toHaveCount(1);
       await expect(page.locator('html')).toHaveAttribute('data-site-look', 'atlas');
-      expect(await heading.evaluate((h1) => getComputedStyle(h1).fontFamily)).toMatch(/^"?Gelasio"?, Georgia/);
+      // Retried: a page's loading heading ("Opening the trip") can give way to its own just as
+      // it's read, and a heading taken off the page has no style ("")
+      await expect(heading).toHaveCSS('font-family', /^"?Gelasio"?, Georgia/);
     });
   }
 
