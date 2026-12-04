@@ -287,10 +287,12 @@ test.describe('The atlas look', () => {
 
   test('the passport’s book keeps its own look on its atlas page', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/maps/map-home/passport');
-    // A poster-look island, in its own type, while the page around it is the atlas's
+    // A poster-look island, its titles in its own type, while the page around it is the atlas's;
+    // its text in the site's Gelasio, as the map's (4 Dec 2026, the user's wish: it was Poppins)
     const book = page.getByRole('region', { name: 'Passport book' }).locator('.poster-look');
     await expect(book).toHaveCount(1, { timeout: 30_000 });
-    expect(await book.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^Poppins/);
+    expect(await book.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Gelasio"?, Georgia/);
+    expect(await book.evaluate((el) => getComputedStyle(el).getPropertyValue('--font-travel').trim())).toMatch(/^'?"?TravelFont/);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
     expect(await bar.evaluate((el) => el.closest('.poster-look'))).toBeNull();
   });

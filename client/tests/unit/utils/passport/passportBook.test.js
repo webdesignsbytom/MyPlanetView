@@ -148,7 +148,7 @@ describe('fitName', () => {
     expect(text).toBe('HISTORIC CENTRE OF ROME');
     expect(size).toBeLessThan(14);
     expect(size).toBeGreaterThanOrEqual(7.5);
-    expect(size * text.length * 0.74).toBeCloseTo(230, 5);
+    expect(size * text.length * 0.82).toBeCloseTo(230, 5);
   });
 
   it('cuts a name too long even at the smallest size, with an ellipsis', () => {
@@ -156,7 +156,7 @@ describe('fitName', () => {
     const { text, size } = fitName(name, curve);
     expect(size).toBe(7.5);
     expect(text.endsWith('…')).toBe(true);
-    expect(text.length).toBeLessThanOrEqual(Math.floor(230 / (7.5 * 0.74)));
+    expect(text.length).toBeLessThanOrEqual(Math.floor(230 / (7.5 * 0.82)));
     expect(name.toUpperCase().startsWith(text.slice(0, -1))).toBe(true);
   });
 });

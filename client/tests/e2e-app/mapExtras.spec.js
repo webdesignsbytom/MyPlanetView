@@ -256,6 +256,26 @@ test('Settings’ style and type cards load small strips, never the styles’ fu
   for (const file of loaded) expect(file).toMatch(/^preview-[a-z-]+-(320|640)\.(avif|webp)$/);
 });
 
+// 4 Dec 2026, the user's wish: the map reads in Gelasio, as every other page (it was Poppins), its
+// titles still in TravelFont; nothing on it asks for Poppins any more
+test('the map reads in Gelasio, its titles in TravelFont, and never fetches Poppins', { tag: '@phone' }, async ({ page }) => {
+  const fonts = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url().split('/').pop().split('?')[0]);
+  });
+  await openMap(page);
+  const familyOf = (locator) => locator.evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(await familyOf(page.locator('body'))).toMatch(/^"?Gelasio"?, Georgia/);
+  const list = await openTool(page, 'Country list', 'Countries');
+  expect(await familyOf(list.getByRole('heading', { name: 'Countries', exact: true }))).toMatch(/^"?TravelFont"?, "?Gelasio"?/);
+  expect(await familyOf(list.getByText('Afghanistan', { exact: true }).first())).toMatch(/^"?Gelasio"?, Georgia/);
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Gelasio' && face.status === 'loaded')))
+    .toBe(true);
+  expect(fonts.some((file) => file.startsWith('Gelasio'))).toBe(true);
+  expect(fonts.filter((file) => /poppins/i.test(file))).toEqual([]);
+});
+
 // 27 Nov 2026, the user's wish: Settings says who the map is for, the choices behind a button
 test('Settings keeps who the map is for behind “Change map type”', async ({ page }) => {
   await openMap(page);

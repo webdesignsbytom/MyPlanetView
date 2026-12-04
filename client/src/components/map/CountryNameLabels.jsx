@@ -7,8 +7,9 @@ import { UK_NATION_LABEL_WIDTH } from '@/utils/map/ukNationShapes';
 import { badgeRadiusFor } from '@/utils/map/badges';
 import { isAntarctic } from '@/utils/map/specialPlaces';
 
-// Roughly how wide a character is, as a share of the font size (Poppins, medium)
-const CHAR_WIDTH = 0.55;
+// Roughly how wide a character is, as a share of the font size: Gelasio medium, measured over
+// every place's name in Chromium (4 Dec 2026; 0.55 in Poppins before)
+const CHAR_WIDTH = 0.51;
 // A name too wide for its country shrinks to fit, down to this share of the usual size...
 const MIN_SHRINK = 0.65;
 // ...and never below this size on screen (in map units at zoom 1), so it stays readable

@@ -51,7 +51,9 @@ export const STAMP_GEOMETRY = {
   },
 };
 
-const AVERAGE_CAP_WIDTH = 0.74; // Poppins semibold capitals, with the stamps' letter spacing, per em
+// Gelasio semibold capitals, with the stamps' letter spacing, per em, with a little to spare
+// (measured 0.78 over every place's name in Chromium, 4 Dec 2026; 0.74 in Poppins before)
+const AVERAGE_CAP_WIDTH = 0.82;
 const SMALLEST = 7.5;
 
 /**

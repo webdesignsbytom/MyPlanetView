@@ -36,7 +36,8 @@ const EMPTY_EXTENT = { top: 0, bottom: 2000 };
 // Text at this size on screen (CSS px), and a pin this tall
 const LABEL_PX = 11;
 const PIN_PX = 30;
-const CHAR_WIDTH = 0.55;
+// A character's width as a share of the size, as the world map's names (CountryNameLabels)
+const CHAR_WIDTH = 0.51;
 // The closest zoom, set apart from the world map's so each can be tuned: 64, two of the zoom
 // stamps' steps (×1.6) past the old 25 (22 Nov 2026, the user's wish: on the UK's map London's
 // boroughs were as close as it went)

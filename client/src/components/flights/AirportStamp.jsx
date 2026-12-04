@@ -8,9 +8,10 @@ import { stampCity, stampDay } from '@/utils/flights/flightLog';
 // inner ring at 33 round a little plane and the airport's code
 const CITY_ARC = 'M13 50 A37 37 0 0 1 87 50';
 const DATE_ARC = 'M7 50 A43 43 0 0 0 93 50';
-// The room along the city's curve, and the letters' width for their size (with their spacing)
+// The room along the city's curve, and the letters' width for their size (with their spacing:
+// Gelasio semibold capitals, 4 Dec 2026; 0.72 in Poppins before)
 const CITY_ROOM = 96;
-const LETTER_WIDTH = 0.72;
+const LETTER_WIDTH = 0.8;
 
 // A scalloped edge, as some rubber stamps have: 28 bumps round the circle
 const SCALLOPS = 28;

@@ -49,7 +49,7 @@ describe('the atlas serif', () => {
     for (const body of faces('Gelasio')) expect(range(body)).toBe([...poppins][0]);
   });
 
-  it('is the one font every page preloads, not the map’s Poppins and TravelFont', () => {
+  it('is the one font every page preloads, not TravelFont or Poppins', () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
     const preloads = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((match) => match[1]);
     expect(preloads).toEqual(['/src/assets/fonts/Gelasio/Gelasio.woff2']);
@@ -62,5 +62,23 @@ describe('the atlas serif', () => {
       expect(css, name).not.toMatch(/font-family:\s*Georgia/);
     }
     expect(read('home.css')).toMatch(/\[data-home-page\] \{[^}]*font-family: var\(--font-atlas\);/);
+  });
+});
+
+// 4 Dec 2026, the user's wish: the map's text in Gelasio too (it was Poppins), and with it the
+// passport's book, which keeps the map's poster look; TravelFont stays for their titles
+describe('the poster look’s faces (the map and the passport’s book)', () => {
+  const token = (name) => indexCss.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+
+  it('reads in the atlas serif, its titles in TravelFont with Gelasio behind it', () => {
+    expect(token('--face-main')).toBe('var(--font-atlas)');
+    expect(token('--face-travel')).toBe(`'TravelFont', var(--font-atlas)`);
+  });
+
+  it('names Poppins nowhere a page’s text could take it from, only in its own faces', () => {
+    for (const name of fs.readdirSync(STYLES).filter((file) => file.endsWith('.css'))) {
+      const css = read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');
+      expect(css, name).not.toMatch(/Poppins/);
+    }
   });
 });

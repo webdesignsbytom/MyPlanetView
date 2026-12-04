@@ -84,7 +84,7 @@ The red poster frame (brass corner protectors like an old steamer trunk's, the n
 - **Layout and classes:** layout is grid and gap. Classes are written inline on the element.
 - **Fonts:**
   - **TravelFont** (SF Comic Script Bold, from my_planet) for page titles, section headings, the nav and the posters, with a black outline on the home headline;
-  - Poppins for body text.
+  - Gelasio for body text on every page, the map and the passport's book too (4 Dec 2026, the user's wish: one font that looks the same on every device; the map's was Poppins, which only the drawn pictures, share cards, posters and postcards, still use).
 
   The travel font's licence must be checked before launch.
 - **Home page** (29 Nov 2026, the user's design, first the draft at `/dev/home`; until then my_planet's poster in its red frame): its own dark bar with the site's links (a Menu below 1200px), then one screen: the user's travel collage behind "PICTURE YOUR TRAVEL", the tagline, a line on what the site is, four features and "Start Your Travel Map" on the left; the Earth turning on the right with three destination cards whose lines run to their places, each opening its photo (credited under it). Its own colours and Georgia (`styles/home.css`), not the poster look; phones and upright tablets stack the globe under the introduction.

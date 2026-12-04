@@ -145,10 +145,14 @@
   --scrim: rgb(10 12 14 / 0.7); /* modal backdrop, dark in both themes */
 
   /* The poster look's faces, which the theme's --font-main and --font-travel read (here, so a
-     poster-look island can point them back after atlas-paperwork moved them to the atlas serif) */
-  --face-main: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-  /* my_planet's display face: headings, the nav, poster titles */
-  --face-travel: 'TravelFont', 'Poppins', system-ui, sans-serif;
+     poster-look island can point them back after atlas-paperwork moved them to the atlas serif).
+     Its reading face is the atlas serif too, Gelasio (4 Dec 2026, the user's wish: one font that
+     looks the same everywhere, the map's text and the passport's book as well); it was Poppins,
+     which only the drawn pictures use now (share cards, posters, postcards) */
+  --face-main: var(--font-atlas);
+  /* my_planet's display face: headings, the nav, poster titles; Gelasio for the few letters it
+     hasn't (Ç) and while it loads, as Gelasio is already there */
+  --face-travel: 'TravelFont', var(--font-atlas);
 
   /* Each theme has its own shadow geometry, so every layer is listed once and is
      transparent in the theme it does not belong to. */
