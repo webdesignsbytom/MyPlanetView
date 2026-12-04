@@ -9,7 +9,7 @@ function FaqPageHeader() {
       page='Questions and answers'
       title='Frequently asked questions'
       headingId='faq-title'
-      subtitle='Who can see your map, how sharing works, what happens to the location in your photos, and how couples and families share a map.'
+      subtitle='What you can keep on your map, who can see it, what happens to your photos, and what the plans cost.'
       subtitleId='faq-subtitle'
       stamp={['Info', 'desk']}
     />

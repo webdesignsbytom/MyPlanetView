@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SettingsPanel from '@/components/map/SettingsPanel';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
+import { SEASON_STYLES } from '@/utils/map/mapStyles';
 
 vi.mock('@/utils/map/saveMapSetup', () => ({ saveMapSetup: vi.fn() }));
 // "This map"'s sections have tests of their own: stand-ins that say they're there
@@ -163,6 +164,41 @@ describe('SettingsPanel', () => {
     expect(screen.getByLabelText('Old map').checked).toBe(true);
     fireEvent.click(screen.getByLabelText('Starry night'));
     expect(onMapStyleChange).toHaveBeenCalledWith('starry');
+  });
+
+  // The Christmas map (3 Dec 2026, the user's wish), offered in December and January
+  it('offers the season’s style to the owner and co-owners in its season, as one of the map’s', () => {
+    const onMapStyleChange = vi.fn();
+    open({ mapStyle: 'old-map', onMapStyleChange, seasonalStyles: SEASON_STYLES });
+    const christmas = screen.getByLabelText(/^Christmas/);
+    expect(christmas.closest('label').textContent).toContain('December and January');
+    fireEvent.click(christmas);
+    expect(onMapStyleChange).toHaveBeenCalledWith('christmas');
+  });
+
+  it('offers no seasonal style out of season, nor for a viewer’s own style', () => {
+    open({ mapStyle: 'old-map', onMapStyleChange: vi.fn() });
+    expect(screen.queryByLabelText(/^Christmas/)).toBeNull();
+  });
+
+  it('puts the Christmas section in place of the visited look and the design while the map wears it', () => {
+    const onChristmasSwap = vi.fn();
+    const map = { ...MAP, seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31' };
+    const { container, sections } = open({
+      map,
+      mapStyle: 'christmas',
+      onMapStyleChange: vi.fn(),
+      seasonalStyles: SEASON_STYLES,
+      onDesignChange: vi.fn(),
+      onVisitedLookChange: vi.fn(),
+      onChristmasSwap,
+    });
+    expect(sections()).toEqual([]);
+    const section = container.querySelector('[data-christmas-settings]');
+    expect(section.textContent).toContain('Until 31 January');
+    expect(container.querySelector('label[data-map-style="christmas"] input').checked).toBe(true);
+    fireEvent.click(screen.getByLabelText(/Switch it round/));
+    expect(onChristmasSwap).toHaveBeenCalledWith(true);
   });
 
   it('keeps someone else’s choice of style for their own maps, saying so', () => {

@@ -8,7 +8,7 @@ import { NAV_TRIAL_STYLES, navTrialClass } from '@/components/nav/navStyleTrial'
 import { AuthContext } from '@/auth/AuthContext';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
 import { CompanyName } from '@/utils/constants/constants';
-import { CHALLENGES_PAGE_URL, COUNTRIES_PAGE_URL, MAP_PAGE_URL } from '@/utils/constants/routes';
+import { CHALLENGES_PAGE_URL, COUNTRIES_PAGE_URL, MAP_PAGE_URL, PASSPORT_PAGE_URL } from '@/utils/constants/routes';
 
 // Whether a country guide is checked: read when the nav's links are built
 const guides = vi.hoisted(() => ({ checked: false }));
@@ -41,18 +41,19 @@ describe('Navbar', () => {
     expect(labels()).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Contact', 'Login', 'Sign Up']);
   });
 
-  it('shows "Countries" after Home only once a guide is checked', () => {
+  it('shows "Travel" after About only once a guide is checked', () => {
     guides.checked = true;
     const { labels, desktop } = draw();
-    expect(labels().slice(0, 2)).toEqual(['Home', 'Countries']);
+    expect(labels().slice(0, 3)).toEqual(['Home', 'About', 'Travel']);
     expect(desktop.querySelector(`a[href="${COUNTRIES_PAGE_URL}"]`)).toBeTruthy();
     guides.checked = false;
   });
 
-  it('signed in: My map and Challenges first, Account and Logout last', () => {
+  it('signed in: Home first, then My map and Challenges, Passport in Pricing’s place, Account and Logout last', () => {
     guides.checked = false;
     const { labels, desktop } = draw({ user: { email: 'sam@example.com', role: 'USER' } });
-    expect(labels()).toEqual(['My map', 'Challenges', 'Home', 'About', 'FAQ', 'Pricing', 'Contact', 'Account', 'Logout']);
+    expect(labels()).toEqual(['Home', 'My map', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account', 'Logout']);
+    expect(desktop.querySelector(`a[href="${PASSPORT_PAGE_URL}"]`)).toBeTruthy();
     expect(desktop.querySelector(`a[href="${MAP_PAGE_URL}"]`)).toBeTruthy();
     expect(desktop.querySelector(`a[href="${CHALLENGES_PAGE_URL}"]`)).toBeTruthy();
   });

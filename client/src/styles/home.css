@@ -1,14 +1,16 @@
 /* The home page (the home page since 29 Nov 2026; first the draft at /dev/home), as the user
    designed it in the repo's main-home/ folder: its own colours and type, every rule scoped to
-   [data-home-page] so it touches nothing else (not on the site's tokens, src/styles/index.css,
-   yet). Imported by components/home/HomeView.jsx; the dev page's picker of pictures to try adds
+   [data-home-page] so it touches nothing else. Its main three colours are the atlas look's
+   tokens (src/styles/index.css, 3 Dec 2026), and its bar is the site's (styles/siteBar.css).
+   Imported by components/home/HomeView.jsx; the dev page's picker of pictures to try adds
    styles/homeDraft.css. */
 
 [data-home-page] {
-  --gold: #edbd64;
-  --cream: #ffedc9;
-  --green: #03120e;
-  --header: clamp(54px, 4.1vw, 82px);
+  --gold: var(--atlas-gold);
+  --cream: var(--atlas-cream);
+  --green: var(--atlas-night);
+  /* The bar's height (styles/siteBar.css) */
+  --header: var(--site-bar-height);
   /* Measured (27 Nov 2026): the introduction ends about 37vw down, "TRAVEL" is 5.04 times its
      size wide (in a 35.8vw column), and "Your Photos" 6.4 times its size (7.7vw, in a 9.9vw cell
      of the features' 40vw: 0.9vw either side of it, and room to spare) */
@@ -21,7 +23,9 @@
   overflow: hidden;
   background: var(--green);
   color: var(--cream);
-  font-family: Georgia, 'Times New Roman', serif;
+  /* The atlas serif, Gelasio (src/styles/index.css --font-atlas): the design's Georgia, which
+     Android hasn't, to the same widths */
+  font-family: var(--font-atlas);
 }
 [data-home-page] :is(button, a) {
   font: inherit;
@@ -41,152 +45,6 @@
 }
 [data-home-page] main:focus {
   outline: none;
-}
-
-/* The bar: the wordmark, and the site's links in a row (a Menu button below 1200px) */
-[data-home-page] header {
-  position: relative;
-  z-index: 20;
-  height: var(--header);
-  border-bottom: 1px solid #b9944f;
-  background: linear-gradient(120deg, #070e09, #00110f);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2vw;
-  padding: 0 3.25vw;
-}
-[data-home-page] .skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0.5rem;
-}
-[data-home-page] .skip-link:focus {
-  left: 1rem;
-  z-index: 40;
-  padding: 0.5em 1em;
-  border: 1px solid var(--gold);
-  border-radius: 8px;
-  background: #071b15;
-}
-[data-home-page] .wordmark {
-  display: flex;
-  align-items: center;
-  gap: 0.33em;
-  font-size: clamp(18px, 1.72vw, 34px);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-[data-home-page] .wordmark img {
-  width: clamp(40px, 3.8vw, 70px);
-}
-[data-home-page] nav {
-  font-size: clamp(15px, 1.12vw, 24px);
-}
-[data-home-page] nav ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.7vw, 40px);
-}
-[data-home-page] nav :is(a, button, summary) {
-  position: relative;
-  display: block;
-  padding: 0.45em 0;
-  white-space: nowrap;
-  cursor: pointer;
-}
-[data-home-page] nav :is(a, button, summary):hover,
-[data-home-page] nav a.current {
-  color: #ffda84;
-}
-[data-home-page] nav a.current::after {
-  content: '';
-  position: absolute;
-  bottom: -0.12em;
-  left: -15%;
-  width: 130%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #fff1b1, transparent);
-  filter: drop-shadow(0 0 4px #ffb335);
-}
-/* Admin's pages, for admins */
-[data-home-page] nav details {
-  position: relative;
-}
-[data-home-page] nav summary {
-  list-style: none;
-}
-[data-home-page] nav summary::-webkit-details-marker {
-  display: none;
-}
-[data-home-page] nav summary::after {
-  content: ' ▾';
-}
-[data-home-page] nav details ul {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  display: grid;
-  gap: 0.2em;
-  min-width: 12em;
-  padding: 0.6em 1.1em;
-  background: #071b15;
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-}
-[data-home-page] .nav-error {
-  margin: 0.4em 0 0;
-  font-size: 0.85em;
-  color: #ffb6a3;
-}
-[data-home-page] .menu-toggle {
-  display: none;
-  padding: 0.35em 1.1em;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  color: #ffda84;
-  font-size: clamp(15px, 2vw, 20px);
-}
-@media (max-width: 1199px) {
-  [data-home-page] .menu-toggle {
-    display: block;
-  }
-  [data-home-page] nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 3.25vw;
-    min-width: 14em;
-    padding: 0.8em 1.6em 1em;
-    font-size: 18px;
-    background: #071b15;
-    border: 1px solid var(--gold);
-    border-top: 0;
-    border-radius: 0 0 14px 14px;
-    box-shadow: 0 10px 24px #0009;
-  }
-  [data-home-page] nav[data-open] {
-    display: block;
-  }
-  [data-home-page] nav ul {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.1em;
-  }
-  [data-home-page] nav details ul {
-    position: static;
-    min-width: 0;
-    padding: 0 0 0 1em;
-    background: none;
-    border: 0;
-  }
-  [data-home-page] nav a.current::after {
-    left: 0;
-    width: 100%;
-  }
 }
 
 /* The hero: the user's travel collage behind it (HomeHeroPicture), the introduction on the left,
@@ -501,16 +359,6 @@
     --travel-size: min(15vw, 90px);
     --feature-size: clamp(12px, 3.1vw, 16px);
     --feature-pad: 0;
-  }
-  [data-home-page] header {
-    height: 56px;
-    padding: 0 3vw;
-  }
-  [data-home-page] .wordmark {
-    font-size: clamp(13px, 3.25vw, 21px);
-  }
-  [data-home-page] .wordmark img {
-    width: 32px;
   }
   [data-home-page] .hero {
     height: auto;

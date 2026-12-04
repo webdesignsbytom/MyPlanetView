@@ -108,7 +108,7 @@ function GiftPage() {
                     <p className='font-semibold'>
                       It’s yours: {grant.planName} until {formatDay(grant.endsAt)}.
                     </p>
-                    <div className='grid gap-2 sm:grid-cols-2'>
+                    <div className='grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3'>
                       <Link to={MAP_PAGE_URL} className='btn-poster text-center'>
                         Open your map
                       </Link>
@@ -124,7 +124,7 @@ function GiftPage() {
                 ) : authLoading ? null : !isAuthenticated ? (
                   <div className='grid gap-3'>
                     <p className='text-sm'>Sign in or create an account to redeem it, and you’ll come straight back here.</p>
-                    <div className='grid gap-3 sm:grid-cols-2'>
+                    <div className='grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3'>
                       <Link to={SIGN_UP_PAGE_URL} state={back} className='btn-poster text-center'>
                         Create an account
                       </Link>

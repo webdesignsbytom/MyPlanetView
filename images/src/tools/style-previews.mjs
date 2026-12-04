@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const DIR = path.join(ROOT, 'client/src/assets/images/map-styles');
 // Every picture a card shows: the styles' backgrounds and previews (utils/map/mapStyles.js),
 // and the map types' (utils/map/mapTypes.js)
-const NAMES = ['old-map', 'starry-night', 'engraved-ocean', 'regular', 'detailed'];
+const NAMES = ['old-map', 'starry-night', 'engraved-ocean', 'regular', 'detailed', 'christmas'];
 const WIDTHS = [320, 640];
 const ASPECT = 4; // width over height
 const FORMATS = [

@@ -71,15 +71,9 @@ describe('landmarks ticked "been here"', () => {
     expect(badges.find((b) => b.key === 'landmarks-1')).toMatchObject({ have: 1, need: 1, earnedAt: expect.any(String) });
   });
 
-  it('is in the passport of the traveller whose account ticked it, never another’s', async () => {
-    await owner.agent.patch(`/api/maps/${map.id}`).send({ groupType: 'FAMILY' });
-    const partner = data(await owner.agent.post(`/api/maps/${map.id}/travellers`).send({ name: 'Partner' })).traveller;
-    const { travellers } = data(await owner.agent.get(`/api/maps/${map.id}`)).map;
-    const mine = travellers.find((t) => t.userId === owner.user.id);
-    const stampsOf = async (travellerId) =>
-      data(await owner.agent.get(`/api/maps/${map.id}/passport?traveller=${travellerId}`)).passport.pages.flatMap((p) => p.stamps.map((s) => s.landmarkId));
-    expect(await stampsOf(mine.id)).toEqual([colosseum.id]);
-    expect(await stampsOf(partner.id)).toEqual([]);
+  it('stamps the map’s one passport, whoever on the map ticked it', async () => {
+    const stamps = data(await owner.agent.get(`/api/maps/${map.id}/passport`)).passport.pages.flatMap((p) => p.stamps.map((s) => s.landmarkId));
+    expect(stamps).toContain(colosseum.id);
   });
 
   it('goes in "Your data"', async () => {

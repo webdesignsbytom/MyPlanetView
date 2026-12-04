@@ -90,10 +90,9 @@ function Navbar({ variant = 'bar' }) {
       ref={navRef}
       role='navigation'
       aria-label='Main Navigation'
-      // The column variant is PosterFrame's `nav`: below lg a full-width bar across the top
-      // of the screen, the red frame and its brass corners starting under it; from lg a
-      // full-height column inside the frame (the corners sit over its ends). The plain bar
-      // (pages without the frame) stops short of the corners from md up. Both are the
+      // The poster look's nav (only the dev select lab uses it since 3 Dec 2026, when every
+      // page took the atlas look's bar): the column variant below lg a full-width bar, from lg
+      // a full-height column; the plain bar stops short of the edges from md up. Both are the
       // travel-paperwork card: aged parchment, thin brown edge, dashed printed line.
       className={`relative z-50 h-fit rounded-lg paper-aged ticket-edge text-poster-ink no__highlights ${
         column ? COLUMN_NAV : 'md:mx-14'

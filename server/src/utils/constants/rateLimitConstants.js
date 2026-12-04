@@ -41,6 +41,14 @@ export const SHARE_LOOKUP_RATE_LIMIT = {
   max: 30,
 };
 
+// A link preview's page (GET /api/previews/page) for an address that opens nothing, per IP: a
+// known link never counts, as every chat app's previews come from a few addresses (29 Nov 2026)
+export const LINK_PREVIEW_RATE_LIMIT = {
+  name: 'link-preview-lookup',
+  windowMs: 15 * MINUTES,
+  max: 30,
+};
+
 // Offer clicks counted per IP (GET /go/:offerId). Beyond it the click still goes through,
 // it just isn't counted, so nobody can pad an offer's tally
 export const OFFER_CLICK_COUNT_LIMIT = {

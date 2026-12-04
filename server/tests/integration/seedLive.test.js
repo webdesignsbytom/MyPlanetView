@@ -1,0 +1,149 @@
+// `npm run seed:live`'s accounts (prisma/seed/liveAccounts.js): the owner's and the special
+// accounts added to a database that already has people on it, never wiping, never changing an
+// account already there, never emailing anyone.
+import { afterAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import app from '../../src/server.js';
+import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
+import { addMissingAccounts } from '../../prisma/seed/liveAccounts.js';
+
+afterAll(cleanUp);
+
+const ownerAt = (email) => ({
+  email,
+  name: 'Tom',
+  role: 'DEVELOPER',
+  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Owner account, free for life' },
+  maps: [
+    { name: "Tom & Gigie's travels", groupType: 'COUPLE', travellers: ['Tom', 'Gigie'] },
+    { name: "Tom's travels", groupType: 'SOLO', travellers: ['Tom'] },
+  ],
+});
+
+const friendAt = (email, name = 'Chloe') => ({
+  email,
+  name,
+  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family' },
+  maps: [
+    { name: `${name}'s travels`, groupType: 'SOLO', travellers: [name] },
+    { name: `${name} & Vladana's travels`, groupType: 'COUPLE', travellers: [name, 'Vladana'] },
+  ],
+});
+
+async function track(email) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (user) trackUser(user.id);
+  return user;
+}
+
+async function signIn(email, password) {
+  const agent = request.agent(app);
+  const res = await agent.post('/api/auth/sign-in/email').send({ email, password });
+  return { agent, status: res.status };
+}
+
+const mapsOf = (userId) =>
+  prisma.travelMap.findMany({
+    where: { ownerId: userId },
+    orderBy: { createdAt: 'asc' },
+    include: { travellers: { orderBy: { position: 'asc' } } },
+  });
+
+describe('adding your accounts to the live site', () => {
+  it('adds the owner and the special accounts that have no login, as written, without an email', async () => {
+    const ownerEmail = testEmail('LiveOwner');
+    const friendEmail = testEmail('LiveFriend');
+    const announced = [];
+    const result = await addMissingAccounts({
+      owner: ownerAt(ownerEmail),
+      ownerPassword: PASSWORD,
+      accounts: [friendAt(friendEmail)],
+      onCreated: (login) => announced.push(login),
+    });
+    const owner = await track(ownerEmail);
+    const friend = await track(friendEmail);
+
+    expect(result.existing).toEqual([]);
+    expect(result.ownerSkipped).toBe(false);
+    // The owner's password is never handed back; the friend's new one is, as each is made
+    expect(result.created).toEqual([
+      { email: ownerEmail, password: null },
+      { email: friendEmail, password: expect.any(String) },
+    ]);
+    expect(announced).toEqual(result.created);
+
+    expect(owner).toMatchObject({ name: 'Tom', role: 'DEVELOPER', emailVerified: true });
+    expect(friend).toMatchObject({ name: 'Chloe', role: 'USER', emailVerified: true });
+    expect((await mapsOf(owner.id)).map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
+      ["Tom & Gigie's travels", 'COUPLE', true, [['Tom', owner.id], ['Gigie', null]]],
+      ["Tom's travels", 'SOLO', false, [['Tom', owner.id]]],
+    ]);
+
+    // Nobody is emailed
+    expect(sentEmails().filter((e) => [ownerEmail, friendEmail].includes(e.to))).toEqual([]);
+
+    // Both sign in, First Class for life on every map
+    for (const [email, password, user] of [
+      [ownerEmail, PASSWORD, owner],
+      [friendEmail, result.created[1].password, friend],
+    ]) {
+      const { agent, status } = await signIn(email, password);
+      expect(status).toBe(200);
+      expect(data(await agent.get('/api/billing'))).toMatchObject({
+        plan: 'PREMIUM',
+        source: 'COMPLIMENTARY',
+        grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
+        extraMapsGiven: 2,
+        lockedMapIds: [],
+      });
+      for (const map of await mapsOf(user.id)) {
+        expect(data(await agent.get(`/api/maps/${map.id}`)).map).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
+      }
+    }
+  });
+
+  it('leaves an account already there as it is: its password, maps and plan', async () => {
+    const { user, email } = await signUp('AlreadyLive');
+    const before = await mapsOf(user.id);
+
+    const result = await addMissingAccounts({
+      owner: ownerAt(email),
+      ownerPassword: 'a-different-password',
+      accounts: [friendAt(email.replace('@', '-friend@'))],
+    });
+    await track(email.replace('@', '-friend@'));
+
+    expect(result.existing).toEqual([email]);
+    expect(result.created.map((login) => login.email)).toEqual([email.replace('@', '-friend@')]);
+    expect(await mapsOf(user.id)).toEqual(before);
+    expect(await prisma.planGrant.findMany({ where: { userId: user.id } })).toEqual([]);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).toMatchObject({ role: user.role, name: user.name });
+    expect((await signIn(email, PASSWORD)).status).toBe(200);
+    expect((await signIn(email, 'a-different-password')).status).not.toBe(200);
+  });
+
+  it('skips the owner without a password, and still adds the others', async () => {
+    const ownerEmail = testEmail('NoPasswordOwner');
+    const friendEmail = testEmail('StillAdded');
+    const result = await addMissingAccounts({ owner: ownerAt(ownerEmail), ownerPassword: undefined, accounts: [friendAt(friendEmail, 'Sam')] });
+    await track(friendEmail);
+
+    expect(result.ownerSkipped).toBe(true);
+    expect(await prisma.user.findUnique({ where: { email: ownerEmail } })).toBeNull();
+    expect(result.created.map((login) => login.email)).toEqual([friendEmail]);
+  });
+
+  it('adds none when one is written wrong', async () => {
+    const ownerEmail = testEmail('WrongOwner');
+    const good = testEmail('FineButNotAdded');
+    await expect(
+      addMissingAccounts({
+        owner: ownerAt(ownerEmail),
+        ownerPassword: PASSWORD,
+        accounts: [friendAt(good), { email: testEmail('Wrong'), name: 'Wrong', membership: { plan: 'GOLD', forLife: true }, maps: [] }],
+      })
+    ).rejects.toThrow(/No accounts added/);
+    expect(await prisma.user.findUnique({ where: { email: ownerEmail } })).toBeNull();
+    expect(await prisma.user.findUnique({ where: { email: good } })).toBeNull();
+  });
+});

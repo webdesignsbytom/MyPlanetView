@@ -79,7 +79,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
       {linkToMap && trip.canOpenMap && trip.mapName ? (
         <Link
           to={mapPath(trip.mapId)}
-          className='grid grid-row items-center gap-2 justify-self-start font-travel text-base uppercase tracking-wide text-poster-red-deep underline underline-offset-4 hover:no-underline'
+          className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 justify-self-start font-travel text-base uppercase tracking-wide text-poster-red-deep underline underline-offset-4 hover:no-underline'
         >
           <FiArrowLeft aria-hidden='true' />
           Back to {trip.mapName}

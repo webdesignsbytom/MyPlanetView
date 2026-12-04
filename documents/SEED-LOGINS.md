@@ -18,7 +18,7 @@ The admin pages are at `/admin`; the developer account also sees `/admin/events`
 
 ## Mock mode login
 
-When the site runs without a server (`npm run dev`), only this account signs in (`client/src/dev/mock/seed.js`):
+When the site runs without a server (`npm run dev:mock`, or `npm run dev` with `?api=mock`), only this account signs in (`client/src/dev/mock/seed.js`):
 
 | Email | Password | Name |
 | --- | --- | --- |

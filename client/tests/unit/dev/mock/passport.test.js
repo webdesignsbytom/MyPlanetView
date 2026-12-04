@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildPassport, mapStamps } from '@/dev/mock/passport';
+import { passportTravellerOrder } from '@/utils/passport/travellerDetails';
+import { passportTravellerOrder as serverOrder } from '../../../../../server/src/utils/travellerPassport.js';
 import { ALEX, HOME_MAP, SAM_MAP, USER, db, freshStore } from './mockApi';
 import { loadMapFacts } from '@/dev/mock/achievements';
 import { mapStats } from '@/dev/mock/views';
@@ -53,18 +55,12 @@ describe('a landmark ticked "been here"', () => {
     expect(mapStamps(HOME_MAP, { includeHidden: true })).toHaveLength(25);
   });
 
-  it('is in the passport of the traveller whose account ticked it, never another’s', () => {
+  // One passport per map, everyone in it (29 Nov 2026): whoever ticked it
+  it('stamps the map’s one passport, whoever on the map ticked it', () => {
     tick('lm-alhambra', USER);
     tick('lm-delos', ALEX);
-    const ids = (travellerId) => stampIds(buildPassport(map(HOME_MAP), 'OWNER', { travellerId }));
-    expect(ids('trav-test')).toContain('lm-alhambra');
-    expect(ids('trav-test')).not.toContain('lm-delos');
-    expect(ids('trav-alex')).toContain('lm-delos');
-    expect(ids('trav-alex')).not.toContain('lm-alhambra');
-    // The seed's own: Schönbrunn ticked by Alex, Petra by Charlie
-    expect(ids('trav-alex')).toContain('lm-schonbrunn-palace');
-    expect(ids('trav-test')).not.toContain('lm-schonbrunn-palace');
-    expect(ids('trav-test')).toContain('lm-petra');
+    const ids = stampIds(buildPassport(map(HOME_MAP), 'OWNER'));
+    expect(ids).toEqual(expect.arrayContaining(['lm-alhambra', 'lm-delos', 'lm-schonbrunn-palace', 'lm-petra']));
   });
 });
 
@@ -74,7 +70,8 @@ describe('buildPassport', () => {
     expect(passport.totals).toMatchObject({ countries: 20, landmarks: 25, specialPlaces: 0, regions: 0, continents: 5 });
     expect(passport.totals.unesco).toBeGreaterThan(0);
     expect(new Set(stampIds(passport)).size).toBe(25);
-    expect(passport.map).toMatchObject({ id: HOME_MAP, ownerName: 'Charlie Reid', plan: { id: 'REGULAR' }, traveller: null });
+    expect(passport.map).toMatchObject({ id: HOME_MAP, ownerName: 'Charlie Reid', plan: { id: 'REGULAR' } });
+    expect('traveller' in passport.map).toBe(false);
     expect(passport.travellers.map((t) => t.name)).toEqual(['Charlie', 'Alex']);
   });
 
@@ -138,18 +135,31 @@ describe('buildPassport', () => {
     expect(passport.map.plan.id).toBe('FREE');
   });
 
-  it('builds one traveller’s own passport from their trips, moments and birthplace', () => {
-    const passport = buildPassport(map(HOME_MAP), 'OWNER', { travellerId: 'trav-alex' });
-    expect(passport.map.traveller).toEqual({ id: 'trav-alex', name: 'Alex' });
-    const codes = passport.pages.map((p) => p.countryCode);
-    expect(codes).toEqual(expect.arrayContaining(['IE', 'IT', 'ES', 'FR', 'AT']));
-    // Lisbon was Charlie's weekend alone
-    expect(codes).not.toContain('PT');
-    expect(stampIds(passport)).toContain('lm-colosseum');
-    expect(stampIds(passport)).not.toContain('lm-tower-of-belem');
-    // …and Vienna Alex's
-    expect(buildPassport(map(HOME_MAP), 'OWNER', { travellerId: 'trav-test' }).pages.map((p) => p.countryCode)).not.toContain('AT');
-    expect(buildPassport(map(HOME_MAP), 'OWNER', { travellerId: 'trav-sam' })).toBeNull();
+  // One passport per map (29 Nov 2026, the user's wish: "parents on the first pages and
+  // children on as many pages as needed"), as the server orders them
+  it('puts the owner and co-owners’ pages first, then the children oldest first, as the server does', () => {
+    const family = map('map-morgans');
+    const rows = db().travellers.filter((t) => t.mapId === family.id);
+    const kid = (name, birthDate) => ({ id: `trav-${name}`, mapId: family.id, name, position: rows.length + 1, userId: null, birthDate });
+    db().travellers.push(kid('Young', '2018-03-01'), kid('Older', '2011-07-09'), kid('Undated', null));
+    const names = buildPassport(family, 'OWNER').travellers.map((t) => t.name);
+    expect(names.slice(-3)).toEqual(['Older', 'Young', 'Undated']);
+    // The map's owner's own traveller first
+    const ownerTraveller = rows.find((t) => t.userId === family.ownerId);
+    if (ownerTraveller) expect(names[0]).toBe(ownerTraveller.name);
+  });
+
+  it('orders the travellers exactly as the server’s rule does', () => {
+    const list = [
+      { name: 'Cy', userId: null, birthDate: null },
+      { name: 'Lily', userId: null, birthDate: '2016-05-01' },
+      { name: 'Dad', userId: 'u-dad', birthDate: '1980-01-01' },
+      { name: 'Tom', userId: 'u-tom', birthDate: '2012-01-30' },
+      { name: 'Mum', userId: 'u-mum', birthDate: null },
+    ];
+    for (const adults of [['u-mum', 'u-dad'], [], ['u-tom']]) {
+      expect(passportTravellerOrder(list, adults).map((t) => t.name)).toEqual(serverOrder(list, adults).map((t) => t.name));
+    }
   });
 
   it('puts a UK landmark on its nation’s page on a map that splits the UK', () => {

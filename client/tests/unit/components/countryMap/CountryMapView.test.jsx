@@ -88,6 +88,23 @@ describe('CountryMapView', () => {
     expect(viewRenders.count).toBe(rendersBefore);
   });
 
+  // The Christmas map (3 Dec 2026): its papers on a country's own map too, kept the same size on
+  // screen as the zoom changes, without drawing the view again
+  it('draws the Christmas papers on the Christmas map, sized by the zoom', () => {
+    const { container } = render(<CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit christmas onClose={() => {}} />);
+    const svg = container.querySelector('svg[role="application"]');
+    expect(svg.querySelector('pattern#mpv-xmas-red')).not.toBeNull();
+    expect(svg.querySelector('pattern#mpv-xmas-green')).not.toBeNull();
+    expect(svg.querySelector('[data-state="LU-D"]').getAttribute('data-status')).toBe('VISITED');
+    const scale = () => Number(svg.querySelector('pattern#mpv-xmas-red').getAttribute('patternTransform').match(/scale\(([^)]+)\)/)[1]);
+    const before = scale();
+    const rendersBefore = viewRenders.count;
+    act(() => zoomStore.set(4));
+    expect(scale()).toBeCloseTo(before / 4, 6);
+    expect(viewRenders.count).toBe(rendersBefore);
+    expect(draw().container.querySelector('pattern#mpv-xmas-red')).toBeNull();
+  });
+
   it('still draws every state, as the map stands with it', () => {
     const { container } = draw();
     expect(container.querySelector('[data-state="LU-D"]').getAttribute('data-status')).toBe('VISITED');

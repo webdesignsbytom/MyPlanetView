@@ -22,6 +22,8 @@ import { MomentMarkSymbol } from './MomentMark';
 import MapKeyboardHint from './MapKeyboardHint';
 import FoilEdgeFilter from './FoilEdgeFilter';
 import VisitedFoil from './VisitedFoil';
+import ChristmasDefs from './ChristmasDefs';
+import SnowBanks from './christmas/SnowBanks';
 // Utils
 import { clearPointerFocus, markPointerFocus } from '@/utils/map/pointerFocus';
 
@@ -68,6 +70,9 @@ const GRAB_CURSORS = 'touch-none cursor-grab data-grabbing:cursor-grabbing [&[da
  * `visited` (the map's visited look, utils/map/mapDesign.js visitedLookFrom) and `visitedPreview`
  * (Settings' value store of it): a metallic finish for the places been to draws its sheet of metal
  * under them (VisitedFoil), in every map style.
+ * `christmas`: the Christmas map's wrapping papers (ChristmasDefs), which index.css puts on the
+ * places (MapExperience's data-christmas says which are wrapped), and its snow banked along the
+ * coasts (SnowBanks, a picture over the land).
  */
 function WorldMap({
   viewport,
@@ -103,6 +108,7 @@ function WorldMap({
   panZoom = true,
   visited = null,
   visitedPreview = null,
+  christmas = false,
 }) {
   const hintId = useId();
   const zoom = useViewportZoom(viewport);
@@ -119,8 +125,9 @@ function WorldMap({
         preserveAspectRatio='xMidYMid meet'
         // Never a focus ring round the whole map (19 Nov 2026, the user's wish: a click then
         // any key, a screenshot's shortcut too, drew one): its keyboard focus shows as the
-        // hint below instead
-        className={`peer h-full w-full select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] [&_circle]:[vector-effect:non-scaling-stroke] [&_polyline]:[vector-effect:non-scaling-stroke] ${
+        // hint below instead. Its drawing keeps the poster look on the map page's atlas paperwork
+        // (poster-look: the badges, pins and poles in their own colours; 4 Dec 2026)
+        className={`poster-look peer h-full w-full select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] [&_circle]:[vector-effect:non-scaling-stroke] [&_polyline]:[vector-effect:non-scaling-stroke] ${
           panZoom ? GRAB_CURSORS : ''
         }`}
         role={panZoom ? 'application' : 'img'}
@@ -137,6 +144,7 @@ function WorldMap({
         {/* A map design's metallic finish lights the places been to's edges with this, a few
             pixels wide at every zoom (in the names' steps), once the map is still */}
         <FoilEdgeFilter zoom={labelZoom(zoom)} />
+        {christmas ? <ChristmasDefs zoom={labelZoom(zoom)} /> : null}
         {seaDepths ? DEPTHS : null}
         {showGrid ? <MapGridLines showLabels={showGridLabels} zoom={zoom} showAntarctica={showAntarctica} coloured={gridColoured} /> : null}
         {visited || visitedPreview ? (
@@ -165,6 +173,7 @@ function WorldMap({
           splitUk={splitUk}
           detail={detail}
         />
+        {christmas ? <SnowBanks zoom={labelZoom(zoom)} /> : null}
         {showSky ? <SkyBodies zoom={zoom} /> : null}
         {showCountryNames ? (
           <CountryNameLabels zoom={labelZoom(zoom)} visitsByCode={visitsByCode} showAntarctica={showAntarctica} splitUk={splitUk} />

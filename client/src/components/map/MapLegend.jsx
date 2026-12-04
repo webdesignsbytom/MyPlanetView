@@ -15,17 +15,21 @@ import { PLANNED_OUTLINE } from '@/utils/map/visitStatus';
 // planned trip's dash-dot outline (once one goes somewhere not yet visited: `showPlanned`).
 // `visitedLook`: how the map's design shows the places been to (25 Nov 2026, the user's wish):
 // their badges, a colour (`--map-visited`, the design's) in their place, or both.
-function MapLegend({ showMoments = true, showSpots = false, showStamps = false, showPlanned = false, visitedLook = 'BADGE' }) {
+// `christmas`: the Christmas map's paper (MapExperience's data-christmas, 3 Dec 2026): 'visited'
+// wraps the places visited in red and lived in in green, 'unvisited' the places not been to;
+// the paper takes the visited look's place.
+function MapLegend({ showMoments = true, showSpots = false, showStamps = false, showPlanned = false, visitedLook = 'BADGE', christmas = null }) {
   return (
     <LuggageTag className='text-xs'>
       <ul aria-label='Map key' className='grid gap-1'>
-        {visitedLook !== 'BADGE' ? (
+        {christmas ? <ChristmasKey wrap={christmas} /> : null}
+        {visitedLook !== 'BADGE' && !christmas ? (
           <li className='grid grid-cols-reg items-center gap-2' data-key-visited-colour>
-            <span aria-hidden='true' className='h-3 w-5 rounded-sm border border-map-land-edge bg-map-visited' />
+            <span aria-hidden='true' className='h-3 w-5 border border-map-land-edge bg-map-visited' />
             Visited or lived there
           </li>
         ) : null}
-        {visitedLook !== 'COLOUR' ? (
+        {visitedLook !== 'COLOUR' || christmas ? (
           <>
             <li className='grid grid-cols-reg items-center gap-2'>
               <StarBadgeIcon />
@@ -42,7 +46,7 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
           Special place
         </li>
         <li className='grid grid-cols-reg items-center gap-2'>
-          <span aria-hidden='true' className='h-3 w-5 rounded-sm border-2 border-dashed border-map-wish bg-map-visit-3' />
+          <span aria-hidden='true' className='h-3 w-5 border-2 border-dashed border-map-wish bg-map-visit-3' />
           Want to go
         </li>
         {showPlanned ? (
@@ -73,6 +77,33 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
         ) : null}
       </ul>
     </LuggageTag>
+  );
+}
+
+// The paper's rows: a swatch of it, and what it wraps
+function ChristmasKey({ wrap }) {
+  const swatch = (green = false) => (
+    <span aria-hidden='true' className={`xmas-paper h-3 w-5 border border-map-land-edge ${green ? 'xmas-paper-green' : ''}`} />
+  );
+  if (wrap === 'unvisited') {
+    return (
+      <li className='grid grid-cols-reg items-center gap-2' data-key-christmas='unvisited'>
+        {swatch()}
+        Not been yet
+      </li>
+    );
+  }
+  return (
+    <>
+      <li className='grid grid-cols-reg items-center gap-2' data-key-christmas='visited'>
+        {swatch()}
+        Wrapped: visited
+      </li>
+      <li className='grid grid-cols-reg items-center gap-2' data-key-christmas='lived'>
+        {swatch(true)}
+        Wrapped: lived there
+      </li>
+    </>
   );
 }
 

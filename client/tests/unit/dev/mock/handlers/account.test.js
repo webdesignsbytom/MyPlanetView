@@ -194,6 +194,11 @@ describe('map settings', () => {
     // The supporter badge's switch (24 Nov 2026)
     expect((await put('/api/users/map-settings', { mapSettings: { showSupporterBadge: false } })).data.mapSettings).toEqual({ showSupporterBadge: false });
     expect((await put('/api/users/map-settings', { mapSettings: { showSupporterBadge: 'off' } })).status).toBe(400);
+    // The year the Christmas map was last offered (3 Dec 2026): a whole year, as the server's
+    expect((await put('/api/users/map-settings', { mapSettings: { christmasAsked: 2026 } })).data.mapSettings).toEqual({ christmasAsked: 2026 });
+    for (const christmasAsked of ['2026', 2025, 2026.5, true]) {
+      expect((await put('/api/users/map-settings', { mapSettings: { christmasAsked } })).status).toBe(400);
+    }
     // The distances' unit (24 Nov 2026)
     expect((await put('/api/users/map-settings', { mapSettings: { distanceUnit: 'miles' } })).data.mapSettings).toEqual({ distanceUnit: 'miles' });
     expect((await put('/api/users/map-settings', { mapSettings: { distanceUnit: 'furlongs' } })).status).toBe(400);

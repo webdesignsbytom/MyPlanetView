@@ -13,7 +13,7 @@ import MapRoundButton from './MapRoundButton';
 // shrinks its box and tap targets too, not only the drawing; 19 Nov 2026, the user's wish).
 function MapZoomControls({ viewport, resetLabel = 'Show the whole world', onReset }) {
   return (
-    <div className='ticket-edge paper-aged grid grid-flow-col gap-2 p-3 pointer-coarse:[zoom:0.9] pointer-fine:gap-2.5 pointer-fine:px-3.25 pointer-fine:py-2.5' role='group' aria-label='Zoom'>
+    <div className='ticket-edge paper-aged grid grid-flow-col rounded-xl gap-2 p-3 pointer-coarse:[zoom:0.9] pointer-fine:gap-2.5 pointer-fine:px-3.25 pointer-fine:py-2.5' role='group' aria-label='Zoom'>
       <MapRoundButton label='Zoom out' onClick={viewport.zoomOut}>
         <FiMinus aria-hidden='true' />
       </MapRoundButton>

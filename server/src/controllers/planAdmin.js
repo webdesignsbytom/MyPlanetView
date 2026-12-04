@@ -5,7 +5,8 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createBillingEvent, createMapEvent } from '../event/travelUtils.js';
 import { sanitizeEmail, sanitizeText } from '../utils/sanitize.js';
 import { isEmail, isUuid } from '../utils/travelValidation.js';
-import { GRANT_MONTHS, PAID_PLAN_IDS } from '../utils/constants/plans.js';
+import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS } from '../utils/constants/plans.js';
+import { FOR_LIFE_ENDS_AT } from '../utils/promoCodes.js';
 import { addMonths, effectivePlan, grantIsActive } from '../utils/plans.js';
 import { createGrantInDB, endGrantInDB, findGrant, findGrantsForUser, findSubscription } from '../domain/billing.js';
 import { findUserById, findUserForTransfer } from '../domain/users.js';
@@ -21,6 +22,7 @@ const grantView = (grant, now = new Date()) => ({
   plan: grant.plan,
   startsAt: grant.startsAt,
   endsAt: grant.endsAt,
+  extraMaps: grant.extraMaps ?? 0,
   reason: grant.reason,
   grantedById: grant.grantedById,
   createdAt: grant.createdAt,
@@ -37,14 +39,23 @@ export const listGrantsHandler = handler(DOMAINS.billing, 'List plan grants', as
   return sendDataResponse(res, 200, { grants: grants.map((g) => grantView(g, now)), plan, source });
 });
 
-// `{ plan: 'REGULAR' | 'PREMIUM', months: 1–36, reason? }`: from now, for whole months
+const isMonths = (value) => Number.isInteger(value) && value >= GRANT_MONTHS.min && value <= GRANT_MONTHS.max;
+const isExtraMaps = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
+
+/**
+ * `{ plan: 'REGULAR' | 'PREMIUM', months: 1–36 | forLife: true, extraMaps = 0, reason? }`: from
+ * now, for whole months or for life (ending FOR_LIFE_ENDS_AT), with `extraMaps` more maps on
+ * the plan while it runs (3 Dec 2026, the user's wish: Business for life on one map for some,
+ * First Class on all three for others; utils/mapSlots.js)
+ */
 export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', async (req, res) => {
   const target = await findUserById(req.params.userId);
   if (!target) return notFound(req, res, DOMAINS.billing, EVENT_MESSAGES.userNotFound);
   if (target.id === req.user.id) return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotGrantSelf);
 
-  const { plan, months, reason } = req.body || {};
-  if (!PAID_PLAN_IDS.includes(plan) || !Number.isInteger(months) || months < GRANT_MONTHS.min || months > GRANT_MONTHS.max) {
+  const { plan, months, forLife = false, extraMaps = 0, reason } = req.body || {};
+  const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
+  if (!PAID_PLAN_IDS.includes(plan) || !length || !isExtraMaps(extraMaps)) {
     return badRequest(req, res, DOMAINS.billing, EVENT_MESSAGES.invalidGrant);
   }
   const now = new Date();
@@ -52,12 +63,14 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
     userId: target.id,
     plan,
     startsAt: now,
-    endsAt: addMonths(now, months),
+    endsAt: forLife ? FOR_LIFE_ENDS_AT : addMonths(now, months),
+    extraMaps,
     reason: sanitizeText(reason, { maxLength: REASON_MAX }),
     grantedById: req.user.id,
   });
   // The reason is free text: it stays out of the event
-  logEvent(createBillingEvent({ user: req.user, action: 'Grant Create Success', id: grant.id, targetId: target.id, detail: `plan=${plan} months=${months}`, statusCode: 201 }));
+  const detail = `plan=${plan} ${forLife ? 'forLife' : `months=${months}`} extraMaps=${extraMaps}`;
+  logEvent(createBillingEvent({ user: req.user, action: 'Grant Create Success', id: grant.id, targetId: target.id, detail, statusCode: 201 }));
   return sendDataResponse(res, 201, { grant: grantView(grant, now) });
 });
 

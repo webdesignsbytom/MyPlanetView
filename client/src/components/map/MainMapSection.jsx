@@ -35,7 +35,7 @@ function MainMapSection({ map, locked = false, onChanged }) {
         Main map
       </h3>
       <p className='text-sm opacity-80'>
-        Your main map always runs on your plan; the others are free maps on Economy, or extra maps you pay for. Make
+        Your main map always runs on your plan; the others are free maps on Economy, or extra maps on your plan. Make
         “{map.name}” your main map, and your current main map takes its place.
       </p>
       {locked ? (

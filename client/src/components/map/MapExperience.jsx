@@ -14,6 +14,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 // Components
 import WorldMap from './WorldMap';
 import MapBackground from './MapBackground';
@@ -53,6 +54,7 @@ import {
   GuessGameDialog,
   FlightLogDialog,
   QuickFillDialog,
+  ChristmasInviteDialog,
   YearRecapDialog,
   MapSwitcher,
   MapTipsDialog,
@@ -90,7 +92,8 @@ import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { createValueStore } from '@/utils/map/valueStore';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
 import { mapExtent } from '@/utils/map/projection';
-import { isMonoStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
+import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
+import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
 import { collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
@@ -101,6 +104,7 @@ import AnniversaryTag from '@/components/moments/AnniversaryTag';
 import TripCountdownTag from '@/components/trips/TripCountdownTag';
 import TripHomeTag from '@/components/trips/TripHomeTag';
 import MapTagStack from './MapTagStack';
+import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
@@ -365,17 +369,26 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // (docs/API.md "Map styles"; 22 Nov 2026, the user's wish), else the viewer's own. The map's
   // own design for that style, when it has one switched on (docs/API.md "Map designs"; one per
   // style), goes on top: its picture for the sea, its colours for countries, names and grid
+  // A seasonal style the owner chose comes first while its season lasts, the viewer's own day
+  // (docs/API.md "Seasonal map styles": the Christmas map in December and January)
   const styleId = shownStyle(map, settings.style);
+  const christmas = styleId === CHRISTMAS_STYLE;
   const design = shownDesign(designFor(map, styleId));
   // The owner or a co-owner choosing it in Settings: the map's, and kept as their own too
-  // (for their maps that have none, and maps whose owner never chose one)
+  // (for their maps that have none, and maps whose owner never chose one). A seasonal style is
+  // the map's alone, until the season ends (never a viewer's own setting, which goes on after it)
   const setMapStyle = actions?.setMapStyle;
+  const setSeasonStyle = actions?.setSeasonStyle;
   const changeMapStyle = useCallback(
     (style) => {
+      if (isSeasonStyle(style)) {
+        setSeasonStyle?.(style, seasonEndFor(localDay()));
+        return;
+      }
       onChangeSetting('style', style);
       setMapStyle?.(style);
     },
-    [onChangeSetting, setMapStyle],
+    [onChangeSetting, setMapStyle, setSeasonStyle],
   );
   // The design as Settings changes it, before it's saved (MapDesignStyle follows it alone)
   const [designPreview] = useState(() => createValueStore(null));
@@ -386,9 +399,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     [map.visitedLook, map.visitedColour, map.visitedFinish],
   );
   const [visitedPreview] = useState(() => createValueStore(null));
+  // The Christmas paper covers the visited look while the map wears it (3 Dec 2026, the user's
+  // decision: their colours and finish are kept, and come back after the season)
+  const shownVisited = christmas ? null : visited;
+  const shownVisitedPreview = christmas ? null : visitedPreview;
 
-  // The containers over the map follow its style (19 Nov 2026, the user's wish); Black and
-  // white puts the grey tokens on <html> (useMapTheme)
+  // The containers over the map are the site's atlas look, as every other page is (4 Dec 2026,
+  // the user's wish: "the map itself is fine but all the containers need to match the rest of the
+  // site"): on <html> while the map is open, so portalled dialogs take it too; the map's own
+  // drawing keeps its look (a poster-look island: WorldMap, CountryMapView). Black and white puts
+  // the grey tokens on <html> (useMapTheme), the atlas's included.
+  useAtlasDocument();
   useMapTheme(styleId);
   const blackAndWhite = isMonoStyle(styleId);
 
@@ -458,19 +479,48 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const tipsWanted = settings.showTips !== false;
   const cookiesAnswered = useCookieChoiceMade();
   const [tipsOpen, setTipsOpen] = useState(false);
+  // Whether the tips have had their turn (shown, or not to show), for the Christmas pop-up below
+  const [tipsSettled, setTipsSettled] = useState(false);
   useEffect(() => {
-    if (!dataReady || !tipsWanted || !quickFillChecked || quickFill || !cookiesAnswered) return;
+    if (!dataReady || !quickFillChecked || quickFill || !cookiesAnswered) return;
+    if (!tipsWanted) {
+      setTipsSettled(true);
+      return;
+    }
     try {
-      if (sessionStorage.getItem(TIPS_SHOWN_KEY) === '1') return;
+      if (sessionStorage.getItem(TIPS_SHOWN_KEY) === '1') {
+        setTipsSettled(true);
+        return;
+      }
       sessionStorage.setItem(TIPS_SHOWN_KEY, '1');
     } catch {
       // Storage blocked: they show on each map opened instead
     }
-    MapTipsDialog.preload().then(
-      () => setTipsOpen(true),
+    MapTipsDialog.preload()
+      .then(
+        () => setTipsOpen(true),
+        () => {},
+      )
+      .finally(() => setTipsSettled(true));
+  }, [dataReady, tipsWanted, quickFillChecked, quickFill, cookiesAnswered]);
+
+  // "Try the Christmas theme" (ChristmasInviteDialog; 3 Dec 2026, the user's wish: a pop-up from
+  // 1 December with a picture of the snowy map): in December, for the owner or a co-owner on a
+  // map not already Christmassy, once a season (the viewer's setting `christmasAsked`, the year,
+  // set as it opens), after the cookie pop-up, "Where have you been?" and the tips
+  const christmasYear = canManage && setSeasonStyle && !christmas ? christmasInviteYear(localDay()) : null;
+  const askChristmas = christmasYear !== null && settings.christmasAsked !== christmasYear;
+  const [christmasInvite, setChristmasInvite] = useState(false);
+  useEffect(() => {
+    if (!askChristmas || !tipsSettled || tipsOpen || quickFill || christmasInvite) return;
+    ChristmasInviteDialog.preload().then(
+      () => {
+        setChristmasInvite(true);
+        onChangeSetting('christmasAsked', christmasYear);
+      },
       () => {},
     );
-  }, [dataReady, tipsWanted, quickFillChecked, quickFill, cookiesAnswered]);
+  }, [askChristmas, tipsSettled, tipsOpen, quickFill, christmasInvite, christmasYear, onChangeSetting]);
   const wantToGo = useMemo(() => map.visits.filter((v) => v.status === 'WANT_TO_GO').map((v) => v.countryCode), [map.visits]);
   const openBadges = useCallback(() => {
     dismissNews();
@@ -889,6 +939,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             map={map}
             mapStyle={styleId}
             onMapStyleChange={canManage && actions?.setMapStyle ? changeMapStyle : null}
+            // The Christmas map, offered in December and January (docs/API.md "Seasonal map styles")
+            seasonalStyles={canManage && setSeasonStyle && isChristmasSeason(localDay()) ? SEASON_STYLES : undefined}
+            onChristmasSwap={canManage ? actions?.setChristmasSwapped : null}
             canEdit={canEdit}
             isOwner={isOwner}
             canManage={canManage}
@@ -1172,15 +1225,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     <LandmarkMarksContext.Provider value={landmarkMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
     <MapChromeContext.Provider value={mapChrome}>
+    <SiteLookContext.Provider value='atlas'>
     <div
       data-map-style={styleId}
       data-map-design={design ? '' : undefined}
       // The map page's own wrapper: the visited look's rules apply under it (utils/map/mapDesign.js
       // visitedCss), never in Settings' pictures of the styles
       data-map-page=''
+      // The Christmas map: which places wear the paper (index.css; the map's switch round)
+      data-christmas={christmas ? christmasWrap(map) : undefined}
       className='relative h-dvh w-full overflow-hidden bg-map-sea text-map-ink'
     >
-      <MapDesignStyle design={design} preview={designPreview} visited={visited} visitedPreview={visitedPreview} />
+      <MapDesignStyle design={design} preview={designPreview} visited={shownVisited} visitedPreview={shownVisitedPreview} />
       {/* Black and white (a map style): everything here in greys (data-mono-map in index.css):
           the map's drawing through the grey tokens, so a design's own colours show on it (22 Nov
           2026, the user's wish: they turned grey), and a greyscale filter over the rest and the
@@ -1207,6 +1263,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
                   onNewPin={(draft) => dispatch({ type: 'newPin', draft })}
                   onVisitsChanged={stateVisitsChanged}
                   onClose={closeCountryMap}
+                  christmas={christmas}
                 />
               </Suspense>
             </ErrorBoundary>
@@ -1238,13 +1295,25 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             stampedLandmarks={stampedLandmarks}
             landmarkPins={pinMode}
             label={`${map.name}: world map`}
-            visited={visited}
-            visitedPreview={visitedPreview}
+            visited={shownVisited}
+            visitedPreview={shownVisitedPreview}
+            christmas={christmas}
           />
           )}
         </main>
+        {/* Snow falling on the Christmas map, while the sea's animation is on */}
+        {christmas && settings.animatedSea ? <FallingFlakes /> : null}
         {/* Every piece of the page's furniture below slides off by its closest side while the
             menus are hidden (SlideAway, MenusTab) */}
+        {/* A country's own map has its own header there. Before the notes column, so a note is
+            drawn over the ribbon's tail where a long name brings the two together (4 Dec 2026:
+            the atlas look's bold capitals widened the banner, and its tail covered "Welcome
+            home"'s close stamp on a 1280-pixel screen) */}
+        {bannerShows && !ui.countryMap ? (
+          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
+            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
+          </SlideAway>
+        ) : null}
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-3' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
@@ -1262,9 +1331,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           {canManage ? <TravelCopyBanner mapId={map.id} /> : null}
           {/* The notes that come and go, one at a time with arrows between them (MapTagStack;
               26 Nov 2026, the audit: stacked, they covered a third of the map), the most
-              pressing first */}
+              pressing first. Put away while a country is open on its own, as the goal tag is:
+              its header is there (5 Dec 2026: "Welcome home" covered its "World map" button
+              beside a long name, Bosnia and Herzegovina's) */}
           {shareCode ? null : (
-            <MapTagStack>
+            <MapTagStack hidden={Boolean(ui.countryMap)}>
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}
@@ -1303,13 +1374,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           ) : null}
           {phoneFlag ? null : <span aria-hidden='true' className='h-10 phone:order-first nophone:hidden' />}
         </SlideAway>
-
-        {/* A country's own map has its own header there */}
-        {bannerShows && !ui.countryMap ? (
-          <SlideAway className='pointer-events-none absolute inset-x-0 top-3 grid justify-items-center'>
-            <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
-          </SlideAway>
-        ) : null}
 
         {/* The tools at the top right: a column of stamps on wide screens, the "Menu"
             button on phones (MapToolbar) */}
@@ -1367,6 +1431,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
               showPlanned={plannedCodes.size > 0}
               // How the map shows the places been to (25 Nov 2026): badges, a colour or both
               visitedLook={visitedLookOf(visited)}
+              christmas={christmas ? christmasWrap(map) : null}
             />
           </SlideAway>
         )}
@@ -1477,6 +1542,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           </MapOverlayBoundary>
         ) : null}
 
+        {christmasInvite ? (
+          <MapOverlayBoundary onClose={() => setChristmasInvite(false)}>
+            <ChristmasInviteDialog onTry={() => changeMapStyle(CHRISTMAS_STYLE)} onClose={() => setChristmasInvite(false)} />
+          </MapOverlayBoundary>
+        ) : null}
+
         {recapYear ? (
           <MapOverlayBoundary onClose={() => setRecapYear(null)}>
             <YearRecapDialog map={map} design={design} year={recapYear} onClose={() => setRecapYear(null)} />
@@ -1584,6 +1655,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
 
       {dataReady ? null : <MapStatusScreen loading overlay />}
     </div>
+    </SiteLookContext.Provider>
     </MapChromeContext.Provider>
     </OneShotsContext.Provider>
     </LandmarkMarksContext.Provider>

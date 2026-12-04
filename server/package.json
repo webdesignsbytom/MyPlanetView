@@ -19,7 +19,8 @@
     "media:upload": "node scripts/upload-public-media.mjs",
     "media:empty": "node scripts/empty-buckets.mjs",
     "db:reference": "node scripts/load-reference-data.mjs",
-    "db:offers": "node scripts/load-offers.mjs"
+    "db:offers": "node scripts/load-offers.mjs",
+    "seed:live": "node scripts/seed-live.mjs"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -32,6 +33,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1079.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@vercel/functions": "^3.9.9",
     "better-auth": "1.7.20",
     "cors": "^2.8.5",

@@ -28,6 +28,7 @@ import {
   PRICING_PAGE_URL,
   SIGN_UP_PAGE_URL,
   MAP_PAGE_URL,
+  PASSPORT_PAGE_URL,
   WELCOME_PAGE_URL,
   countryPagePath,
   monthPagePath,
@@ -95,7 +96,7 @@ export const GiftPage = lazyPage(() => import('@/pages/gifts/GiftPage'));
 export const ImportPage = lazyPage(() => import('@/pages/import/ImportPage'));
 // An email's unsubscribe link (docs/API.md "Emails")
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
-// A map's passport (/maps/:mapId/passport, and /shared/:code/passport)
+// A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
@@ -158,6 +159,7 @@ const PAGES_BY_PATH = {
   [SIGN_UP_PAGE_URL]: RegisterPage,
   [FORGOT_PASS_PAGE_URL]: ForgettenPasswordPage,
   [MAP_PAGE_URL]: MapPage,
+  [PASSPORT_PAGE_URL]: PassportPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),

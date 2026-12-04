@@ -186,6 +186,29 @@ test.describe('Admin pages', () => {
     await expect(dialog).toBeHidden();
   });
 
+  // 3 Dec 2026, the user's wish: Business for life on one map for some, First Class on all three for others
+  test('Membership gives a plan for life, with extra maps on it', async ({ page }) => {
+    await openAs(page, '/admin/users', 'ADMIN', 'User Admin');
+    await userRow(page, 'Sam Rivers').getByRole('button', { name: 'Membership for Sam Rivers' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Membership: Sam Rivers' });
+    await expect(dialog).toContainText('Plan now: Economy (free)');
+
+    const extraMaps = dialog.getByRole('spinbutton', { name: 'Extra maps' });
+    await expect(extraMaps).toHaveValue('0');
+    await extraMaps.fill('-1');
+    await dialog.getByRole('button', { name: 'Give membership' }).click();
+    await expect(dialog.getByText('Give a whole number of extra maps from 0 to 1000.')).toBeVisible();
+
+    await dialog.getByRole('checkbox', { name: 'For life (no end date)' }).check();
+    await expect(dialog.getByRole('spinbutton', { name: /^Months/ })).toBeDisabled();
+    await extraMaps.fill('2');
+    await dialog.getByRole('button', { name: 'Give membership' }).click();
+    await expect(dialog.getByText('Sam Rivers has complimentary First Class for life, with 2 extra maps.')).toBeVisible();
+    await expect(dialog).toContainText('Plan now: First Class (complimentary)');
+    const grants = dialog.getByRole('region', { name: 'Complimentary memberships' });
+    await expect(grants.getByRole('listitem')).toContainText(/^First Class, .+ – for life, with 2 extra maps \(running\)/);
+  });
+
   test('Transfer a map checks its fields, asks, then moves the map', async ({ page }) => {
     await openAs(page, '/admin/users', 'ADMIN', 'User Admin');
     const card = page.getByRole('region', { name: 'Transfer a map' });

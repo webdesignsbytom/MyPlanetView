@@ -72,6 +72,26 @@ describe('MapTagStack', () => {
     expect(none.container.querySelector('[data-map-tag-stack]').className).toBe('hidden');
   });
 
+  it('puts the whole stack away while hidden, keeping the note the viewer moved to', () => {
+    const notes = (hidden) => (
+      <MapTagStack hidden={hidden}>
+        <Note key='home' name='Welcome home' />
+        <Note key='countdown' name='Your next trip' />
+      </MapTagStack>
+    );
+    const { container, rerender } = render(notes(false));
+    press(container, 'Next note');
+    expect(visibleNotes(container)).toEqual(['Your next trip']);
+    rerender(notes(true));
+    const stack = container.querySelector('[data-map-tag-stack]');
+    expect(stack.className).toBe('hidden');
+    // Still there, only put away
+    expect(stack.getAttribute('data-map-tag-stack')).toBe('2');
+    rerender(notes(false));
+    expect(stack.className).not.toBe('hidden');
+    expect(visibleNotes(container)).toEqual(['Your next trip']);
+  });
+
   it('keeps the note the viewer moved to when another arrives, and moves on when one is closed', async () => {
     const { container } = render(
       <MapTagStack>

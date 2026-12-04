@@ -36,6 +36,19 @@ describe('the sign-in pages', () => {
     renderPage(<LoginPage />, { path: LOGIN_PAGE_URL });
     expect(document.querySelector('section[aria-label="Login form"] form')).toBeTruthy();
   });
+
+  // 3 Dec 2026, the user's wish: the home page's style, the login page first
+  it('draws the login page in the atlas look: the site’s bar, Login the page you’re on, the pass and its torn photos', () => {
+    renderPage(<LoginPage />, { path: LOGIN_PAGE_URL });
+    const main = onlyMain().main;
+    expect(main.closest('[data-site-page]').querySelector('[data-site-bar] a.current').textContent).toBe('Login');
+    expect(main.querySelector('[data-boarding-pass]')).toBeTruthy();
+    // the user's design: a torn photo in two corners, behind the pass
+    expect([...main.querySelectorAll('[data-torn-corners] img')].map((img) => img.dataset.tornCorner)).toEqual(['left', 'right']);
+    expect(main.querySelector('button[type="submit"]').className).toContain('btn-atlas');
+    // no poster frame
+    expect(main.closest('.bg-poster-red')).toBeNull();
+  });
 });
 
 describe('VerifyEmailPage', () => {

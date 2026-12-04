@@ -57,6 +57,7 @@ import {
   IMPORT_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
+  PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
 } from '@/utils/constants/routes';
 import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants';
@@ -351,6 +352,15 @@ function App() {
           />
           <Route
             path={MAP_PASSPORT_PAGE_URL}
+            element={
+              <AuthenticateUser>
+                <PassportPage />
+              </AuthenticateUser>
+            }
+          />
+          {/* Your own map's passport (the site bar's "Passport") */}
+          <Route
+            path={PASSPORT_PAGE_URL}
             element={
               <AuthenticateUser>
                 <PassportPage />

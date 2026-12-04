@@ -135,7 +135,8 @@ describe('ShareDialog', () => {
     await loaded();
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'sam@example.com' } });
     fireEvent.change(screen.getByLabelText('Role'), { target: { value: 'EDITOR' } });
-    fireEvent.click(screen.getByText('Share'));
+    // The add-person form's own Share (the link box has one too)
+    fireEvent.click(within(screen.getByLabelText('Email address').closest('form')).getByText('Share'));
     expect(await screen.findByText('Shared with sam@example.com. They’ve been emailed.')).toBeTruthy();
     expect(addMember).toHaveBeenCalledWith('maps', 'm1', { email: 'sam@example.com', role: 'EDITOR' });
     expect(getSharing).toHaveBeenCalledTimes(2);
@@ -146,7 +147,7 @@ describe('ShareDialog', () => {
     open();
     await loaded();
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'sam@example.com' } });
-    fireEvent.click(screen.getByText('Share'));
+    fireEvent.click(within(screen.getByLabelText('Email address').closest('form')).getByText('Share'));
     expect(await screen.findByText('This map has 5 editors already.')).toBeTruthy();
   });
 

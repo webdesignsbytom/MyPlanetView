@@ -226,11 +226,10 @@ export const openShareCode = (code) => data(client.get(`${SHARED_API}/${enc(code
 // `shareCode`, through the map's share link (read only).
 const mapOrShared = ({ mapId, shareCode }, what) =>
   shareCode ? `${SHARED_API}/${enc(shareCode)}/${what}` : `${MAPS_API}/${enc(mapId)}/${what}`;
-// `travellerId`: that traveller's own passport (their places and stamps; 21 Nov 2026)
 // Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026) -> { added }
 export const quickFillVisits = (mapId, countryCodes) => data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, { countryCodes }));
-export const getPassport = (where, { travellerId = null } = {}) =>
-  data(client.get(`${mapOrShared(where, 'passport')}${query({ traveller: travellerId || undefined })}`));
+// One per map, everyone on it in the one book (29 Nov 2026)
+export const getPassport = (where) => data(client.get(mapOrShared(where, 'passport')));
 // A traveller's passport photo and signature (25 Nov 2026; docs/API.md "Passport"): any of
 // `{ photo: { photoId, focusX, focusY, zoom } | null, signature: path | null }` -> `{ traveller }`
 export const updateTravellerPassport = (mapId, travellerId, body) =>

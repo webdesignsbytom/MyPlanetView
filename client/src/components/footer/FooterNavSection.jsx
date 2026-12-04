@@ -3,15 +3,18 @@ import React from 'react';
 import AppLink from '@/components/common/AppLink';
 // Utils
 import { openCookieSettings } from '@/utils/analytics/consent';
+import { useAtlasLook } from '@/components/site/siteLook';
+import { ATLAS_HEADING } from './footerLook';
 
 const linkClass = 'text-sm hover:text-poster-red-deep hover:underline';
 const ACTIONS = { 'cookie-settings': openCookieSettings };
 
 // One titled column of footer links (groups in utils/data/footerData.js)
 function FooterNavSection({ id, title, links }) {
+  const atlas = useAtlasLook();
   return (
     <nav className='grid content-start gap-y-3' aria-labelledby={id}>
-      <h2 id={id} className='font-travel text-xl tracking-wide'>
+      <h2 id={id} className={atlas ? ATLAS_HEADING : 'font-travel text-xl tracking-wide'}>
         {title}
       </h2>
 

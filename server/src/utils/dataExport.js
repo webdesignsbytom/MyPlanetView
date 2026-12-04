@@ -106,7 +106,7 @@ export function exportAccountView({
             startedAt: iso(subscription.createdAt),
           }
         : null,
-      complimentary: grants.map((g) => ({ plan: g.plan, startsAt: iso(g.startsAt), endsAt: iso(g.endsAt), reason: g.reason ?? null })),
+      complimentary: grants.map((g) => ({ plan: g.plan, startsAt: iso(g.startsAt), endsAt: iso(g.endsAt), extraMaps: g.extraMaps ?? 0, reason: g.reason ?? null })),
       // Gifts of a year of a plan they bought (docs/API.md "Gifts")
       giftsBought: giftsBought.map((g) => ({
         code: g.code,
@@ -159,6 +159,11 @@ export function exportMapView(rows, { userId }) {
     homeCountryCode: map.homeCountryCode ?? null,
     // The style chosen for it, shown to everyone who opens it (null: the owner's own)
     style: map.style ?? null,
+    // A seasonal style chosen in its place, its season's last day, and the Christmas map switched
+    // round (docs/API.md "Seasonal map styles")
+    seasonStyle: map.seasonStyle ?? null,
+    seasonStyleUntil: map.seasonStyleUntil instanceof Date ? map.seasonStyleUntil.toISOString().slice(0, 10) : null,
+    christmasSwapped: Boolean(map.christmasSwapped),
     // Its passport's cover colour and lettering (null: the plan's own)
     passportColour: map.passportColour ?? null,
     passportLettering: map.passportLettering ?? null,

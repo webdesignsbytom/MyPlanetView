@@ -33,8 +33,9 @@ export const putLeavingPlan = (plan) => data(client.put(LEAVING_PLAN_API, plan))
 
 // Admin
 export const getPlanGrants = (userId) => data(client.get(`${ADMIN_PLAN_GRANTS_API}/${enc(userId)}`));
-export const createPlanGrant = (userId, { plan, months, reason }) =>
-  data(client.post(`${ADMIN_PLAN_GRANTS_API}/${enc(userId)}`, { plan, months, reason: reason || undefined }));
+// `{ plan, months | forLife: true, extraMaps, reason? }` (docs/API.md "Plans and billing")
+export const createPlanGrant = (userId, { plan, months, forLife, extraMaps, reason }) =>
+  data(client.post(`${ADMIN_PLAN_GRANTS_API}/${enc(userId)}`, { plan, months, forLife, extraMaps, reason: reason || undefined }));
 export const endPlanGrant = (grantId) => data(client.patch(`${ADMIN_END_PLAN_GRANT_API}/${enc(grantId)}`, {}));
 export const adminTransferMap = ({ mapId, toEmail, keepOldOwnerAsEditor }) =>
   data(client.post(ADMIN_TRANSFER_MAP_API, { mapId, toEmail, keepOldOwnerAsEditor }));

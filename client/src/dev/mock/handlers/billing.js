@@ -7,6 +7,7 @@ import { getDb, me, newId, session } from '../store';
 import { addMonths, billingView, effectivePlan, grantIsActive, grantsOf, isLive, subscriptionOf , usableInviteOffer } from '../plans';
 import { transferMapRecord } from './maps';
 import { promoTrialFor } from '../promoCodes';
+import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 
 // Server EVENT_MESSAGES
@@ -19,7 +20,7 @@ const M = {
   cancelInPortal: 'To stop paying altogether, cancel from the billing portal.',
   noBillingAccount: 'There’s no billing account yet. Choose a plan first.',
   leavingPlanInvalid: 'List each map you own once, with TRANSFER (to someone on that map) or DELETE, and say whether to leave your photos.',
-  invalidGrant: 'Give a plan of REGULAR or PREMIUM and a number of months from 1 to 36.',
+  invalidGrant: 'Give a plan of REGULAR or PREMIUM, a number of months from 1 to 36 or for life, and 0 or more extra maps.',
   grantNotFound: 'That membership doesn’t exist.',
   grantAlreadyEnded: 'That membership has already ended.',
   cannotGrantSelf: 'You can’t give yourself a membership.',
@@ -111,11 +112,15 @@ const grantView = (grant) => ({
   plan: grant.plan,
   startsAt: grant.startsAt,
   endsAt: grant.endsAt,
+  extraMaps: grant.extraMaps ?? 0,
   reason: grant.reason,
   grantedById: grant.grantedById,
   createdAt: grant.createdAt,
   active: grantIsActive(grant),
 });
+
+const isMonths = (value) => Number.isInteger(value) && value >= GRANT_MONTHS.min && value <= GRANT_MONTHS.max;
+const isExtraMaps = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
 
 export function registerBillingRoutes() {
   // ── Plans and billing ──
@@ -214,8 +219,10 @@ export function registerBillingRoutes() {
     const user = getDb().users.find((u) => u.id === params.userId);
     if (!user) return fail(404, 'Failed to find user(s).');
     if (user.id === me().id) return fail(403, M.cannotGrantSelf);
-    const { plan, months, reason } = body;
-    if (!PAID_PLAN_IDS.includes(plan) || !Number.isInteger(months) || months < GRANT_MONTHS.min || months > GRANT_MONTHS.max) {
+    // As the server: months or for life, and extra maps on the plan (3 Dec 2026)
+    const { plan, months, forLife = false, extraMaps = 0, reason } = body;
+    const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
+    if (!PAID_PLAN_IDS.includes(plan) || !length || !isExtraMaps(extraMaps)) {
       return fail(400, M.invalidGrant);
     }
     const now = new Date();
@@ -224,7 +231,8 @@ export function registerBillingRoutes() {
       userId: user.id,
       plan,
       startsAt: now.toISOString(),
-      endsAt: addMonths(now, months).toISOString(),
+      endsAt: forLife ? FOR_LIFE_ENDS_AT.toISOString() : addMonths(now, months).toISOString(),
+      extraMaps,
       reason: typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 200) : null,
       grantedById: me().id,
       createdAt: now.toISOString(),

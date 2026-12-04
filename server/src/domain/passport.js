@@ -10,12 +10,9 @@ import { prisma } from '../prisma.js';
  * taken), how many confirmed photos it has, and when it was first confirmed. Below
  * editor, hidden photos neither count nor show. A landmark ticked "been here" with no such
  * photo is a stamp too, with no photo (`photoId` null, `photoCount` 0), dated the day it was
- * ticked. `scope` (one traveller's passport: `{ tripIds, photoIds, userId }`) counts only
- * the photos on those trips or among those photos, and the ticks of the traveller's own
- * account (`userId`; none for a traveller with no login).
- * -> `[{ landmarkId, photoId, shotAt, photoCount, confirmedAt }]`
+ * ticked. -> `[{ landmarkId, photoId, shotAt, photoCount, confirmedAt }]`
  */
-export const findStamps = (mapId, { includeHidden, scope = null }) =>
+export const findStamps = (mapId, { includeHidden }) =>
   prisma.$queryRaw`
     WITH photo_stamps AS (
       SELECT DISTINCT ON (pl."landmarkId")
@@ -27,7 +24,6 @@ export const findStamps = (mapId, { includeHidden, scope = null }) =>
       FROM "photo_landmark" AS pl
       JOIN "photo" AS p ON p."id" = pl."photoId"
       WHERE pl."mapId" = ${mapId} AND pl."confirmed" AND p."kind" = 'PHOTO' AND (${includeHidden} OR NOT p."hidden")
-        AND (${scope === null} OR p."tripId" = ANY(${scope?.tripIds ?? []}::text[]) OR p."id" = ANY(${scope?.photoIds ?? []}::text[]))
       ORDER BY pl."landmarkId", p."shotAt", p."id"
     )
     SELECT * FROM photo_stamps
@@ -35,7 +31,6 @@ export const findStamps = (mapId, { includeHidden, scope = null }) =>
     SELECT lv."landmarkId", NULL::text AS "photoId", lv."createdAt" AS "shotAt", 0 AS "photoCount", lv."createdAt" AS "confirmedAt"
     FROM "landmark_visit" AS lv
     WHERE lv."mapId" = ${mapId}
-      AND (${scope === null} OR lv."createdById" = ${scope?.userId ?? null}::text)
       AND lv."landmarkId" NOT IN (SELECT "landmarkId" FROM photo_stamps)`;
 
 /** The photos picked for a map's stamps: `[{ landmarkId, photoId, hidden }]`. */
@@ -47,18 +42,14 @@ export const findLandmarkCovers = async (mapId) =>
     })
   ).map((cover) => ({ landmarkId: cover.landmarkId, photoId: cover.photoId, hidden: cover.photo.hidden }));
 
-/**
- * Each country's earliest photo on a map (when it was taken): Map code -> Date. `scope` as
- * findStamps: one traveller's photos only.
- */
-export const findFirstPhotoByCountry = async (mapId, { includeHidden, scope = null }) => {
+/** Each country's earliest photo on a map (when it was taken): Map code -> Date. */
+export const findFirstPhotoByCountry = async (mapId, { includeHidden }) => {
   const rows = await prisma.photo.groupBy({
     by: ['countryCode'],
     where: {
       mapId,
       countryCode: { not: null },
       ...(includeHidden ? {} : { hidden: false }),
-      ...(scope ? { OR: [{ tripId: { in: scope.tripIds } }, { id: { in: scope.photoIds } }] } : {}),
     },
     _min: { shotAt: true },
   });
@@ -92,31 +83,9 @@ export const findLandmarksByIds = (ids) =>
     : [];
 
 /**
- * What one traveller's passport is made of (docs/API.md "Passport"; 21 Nov 2026): the trips
- * they went on (status, dates and stops' places and first days) and the moments about them
- * (place, date and photos; hidden ones only with `includeHidden`).
- * -> `{ trips: [{ id, status, startDate, stops: [{ countryCode, arriveOn }] }], moments: [{ countryCode, happenedOn, photoIds }] }`
- */
-export async function findTravellerTravel(mapId, travellerId, { includeHidden }) {
-  const [trips, moments] = await Promise.all([
-    prisma.trip.findMany({
-      where: { mapId, travellers: { some: { travellerId } } },
-      select: { id: true, status: true, startDate: true, stops: { select: { countryCode: true, arriveOn: true } } },
-    }),
-    prisma.moment.findMany({
-      where: { mapId, travellers: { some: { travellerId } }, ...(includeHidden ? {} : { hidden: false }) },
-      select: { countryCode: true, happenedOn: true, photos: { select: { photoId: true } } },
-    }),
-  ]);
-  return {
-    trips,
-    moments: moments.map((m) => ({ countryCode: m.countryCode, happenedOn: m.happenedOn, photoIds: m.photos.map((p) => p.photoId) })),
-  };
-}
-
-/**
- * The travellers on the passport's photo page, with the account each is linked to (whose
- * ticks are their stamps: findStamps' scope; never sent on).
+ * The travellers on the passport's photo pages, with the account each is linked to (which
+ * puts the owner and co-owners first: utils/travellerPassport.js passportTravellerOrder;
+ * never sent on).
  */
 // A traveller as their passport page shows them (25 Nov 2026): the passport photo with its
 // crop and its DISPLAY file's key, the account's own picture (`user.image`) when there's none,
@@ -154,6 +123,10 @@ export const findPassportTravellers = (mapId) =>
     select: PASSPORT_TRAVELLER_SELECT,
     orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
   });
+
+/** The accounts of a map's co-owners (with the owner, the passport's first pages). */
+export const findCoOwnerUserIds = async (mapId) =>
+  (await prisma.mapMember.findMany({ where: { mapId, role: 'CO_OWNER' }, select: { userId: true } })).map((member) => member.userId);
 
 /** One of the map's travellers as their passport page shows them, or null. */
 export const findPassportTraveller = (mapId, travellerId) =>

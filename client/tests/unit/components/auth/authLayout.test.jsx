@@ -1,18 +1,18 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import AuthPageLayout from '@/components/auth/AuthPageLayout';
 import TravelTicket from '@/components/auth/TravelTicket';
 import TicketStub from '@/components/auth/TicketStub';
 import { CompanyName } from '@/utils/constants/constants';
-
-vi.mock('@/components/nav/Navbar', () => ({ default: ({ variant }) => <nav data-test-nav={variant}>Nav</nav> }));
+import { renderPage } from '../../pages/renderPage';
 
 describe('AuthPageLayout', () => {
-  it('has the page’s one main, with its props, beside the nav column', () => {
-    render(
+  // In the atlas look since 3 Dec 2026, as the login page
+  it('is an atlas page: the site’s bar, then the page’s one main, with its props, centring its pass', () => {
+    renderPage(
       <AuthPageLayout mainProps={{ 'aria-labelledby': 'h' }}>
-        <h1 id='h'>Log in</h1>
+        <TravelTicket kicker='New passport' title='Join' headingId='h' />
       </AuthPageLayout>,
     );
     const mains = document.querySelectorAll('main');
@@ -20,9 +20,11 @@ describe('AuthPageLayout', () => {
     expect(mains[0].id).toBe('main-content');
     expect(mains[0].getAttribute('tabindex')).toBe('-1');
     expect(mains[0].getAttribute('aria-labelledby')).toBe('h');
-    expect(document.querySelector('[data-test-nav]').getAttribute('data-test-nav')).toBe('column');
-    // in the red poster frame
-    expect(mains[0].closest('.bg-poster-red')).toBeTruthy();
+    expect(mains[0].className).toContain('justify-items-center');
+    expect(mains[0].closest('[data-site-page]').querySelector('[data-site-bar]')).toBeTruthy();
+    // its ticket is the atlas look's pass
+    expect(mains[0].querySelector('[data-boarding-pass]')).toBeTruthy();
+    expect(document.querySelector('footer')).toBeNull();
   });
 });
 

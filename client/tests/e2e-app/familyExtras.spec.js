@@ -1,33 +1,32 @@
 import { test, expect, openMap } from './fixtures.js';
 
-// Family extras (21 Nov 2026, the user's wish). Each traveller's own passport on a family's
-// map: the seeded "The Morgans" (the test user a viewer), whose Charlie went on "Spain at
-// Easter" (2010) and was born in the UK. And anniversaries as moments: the test user's
-// engagement at the Eiffel Tower, 12 April 2019, comes round on 12 April.
+// Family extras (21 Nov 2026, the user's wish). One passport for a family's map, everyone in it
+// (29 Nov 2026, the user's decision: "you dont get individual passports for everyone in the
+// family map, they all share one"), the parents' pages first: the seeded "The Morgans" (the test
+// user a viewer), Alex's map, with Nora (born 1962) and Charlie (born 1990) on it too. And
+// anniversaries as moments: the test user's engagement at the Eiffel Tower, 12 April 2019, comes
+// round on 12 April.
 
 const pageStatus = (page) => page.getByRole('status').filter({ hasText: /^Page \d+ of \d+/ });
 
-test('a family’s passport has a passport for each traveller, with only their places', async ({ page }) => {
-  await page.goto('/maps/map-morgans/passport');
+test('a family’s map has the one passport, everyone in it, the parents’ pages first', { tag: '@phone' }, async ({ page }) => {
+  // A link to one traveller's own passport (21 Nov 2026) opens the family's
+  await page.goto('/maps/map-morgans/passport?traveller=trav-morgan-charlie');
   await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/);
-  const whose = page.getByRole('group', { name: 'Whose passport' });
-  await expect(whose.getByRole('button', { name: 'The whole family' })).toHaveAttribute('aria-pressed', 'true');
-
-  await whose.getByRole('button', { name: 'Charlie', exact: true }).click();
-  await expect(page).toHaveURL(/\?traveller=trav-morgan-charlie$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Charlie’s passport' })).toBeVisible();
-  // Cover, the traveller's page, Spain (2010), the UK (born there, undated), the totals
-  await expect(pageStatus(page)).toHaveText('Page 1 of 5: Cover');
-  const pages = page.getByRole('combobox', { name: 'Go to a page' });
-  await expect(pages.locator('option')).toHaveText([/Cover/, /Travellers/, /Spain/, /United Kingdom/, /Totals/]);
-
-  // Back to the whole family's
-  await whose.getByRole('button', { name: 'The whole family' }).click();
-  await expect(page).toHaveURL(/\/passport$/);
   await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Whose passport' })).toHaveCount(0);
+
+  // Alex, whose map it is, first; then the others oldest first. Two a spread on a wide screen
+  // (a page each), one a page on a phone
+  const wide = page.viewportSize().width >= 768;
+  const expected = wide ? ['2. Alex and Nora', '3. Charlie'] : ['2. Alex', '3. Nora', '4. Charlie'];
+  const labels = await page.getByRole('combobox', { name: 'Go to a page' }).locator('option').allTextContents();
+  expect(labels.slice(1, expected.length + 1)).toEqual(expected);
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.getByRole('region', { name: 'Passport book' }).locator('[data-passport-traveller="trav-morgan-alex"]')).toBeVisible();
 });
 
-test('a couple’s passport has no switch', async ({ page }) => {
+test('a couple’s passport has no switch either', async ({ page }) => {
   await page.goto('/maps/map-home/passport');
   await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/);
   await expect(page.getByRole('group', { name: 'Whose passport' })).toHaveCount(0);

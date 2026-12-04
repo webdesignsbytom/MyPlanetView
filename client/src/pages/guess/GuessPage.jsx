@@ -11,6 +11,7 @@ import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import ShareLinkButton from '@/components/common/ShareLinkButton';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import GroupedOptionSelect from '@/components/ui/GroupedOptionSelect';
@@ -20,6 +21,7 @@ import GuessLeaderboard from '@/components/guess/GuessLeaderboard';
 import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { GUESS_NAME_MAX } from '@/utils/guess/guessScoring';
 import { guessLink, points, roundResultWords, scoreWords, shareScoreText } from '@/utils/guess/guessGame';
+import { guessScoreShare } from '@/utils/sharing/shareLinks';
 
 // Where to make your own (the reason the game exists: 23 Nov 2026, the user's wish)
 const SIGN_UP_FROM_GAME = `${SIGN_UP_PAGE_URL}?utm_source=guess&utm_medium=game&utm_campaign=guess-where`;
@@ -40,7 +42,6 @@ function GuessPage() {
   const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [board, setBoard] = useState(null); // { rank, leaderboard } once named
-  const [shared, setShared] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -90,19 +91,6 @@ function GuessPage() {
     if (!name.trim()) return setError('Give a name for the board.');
     return run(async () => setBoard(await nameGuessPlay(code, play.playId, name.trim())));
   };
-  const share = async () => {
-    const text = shareScoreText({ mapName: game.mapName, score: play.score, rounds });
-    const url = guessLink(window.location.origin, game.code);
-    try {
-      if (navigator.share) await navigator.share({ title: game.title, text, url });
-      else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-        setShared('Copied: paste it to your friends.');
-      }
-    } catch {
-      // The share sheet closed: nothing to say
-    }
-  };
 
   const heading = game ? game.title : 'Guess where I was';
   return (
@@ -113,7 +101,7 @@ function GuessPage() {
 
         {loaded.error ? (
           <PaperCard>
-            <div className='grid gap-3 px-6 py-5 sm:px-8'>
+            <div className='grid gap-3'>
               <p role='alert'>{loaded.error}</p>
               <Link to={SIGN_UP_FROM_GAME} className={LINK}>
                 Make your own travel map
@@ -126,7 +114,7 @@ function GuessPage() {
           </p>
         ) : !play ? (
           <PaperCard title='How to play' titleId='guess-how'>
-            <div className='grid gap-4 px-6 py-5 sm:px-8'>
+            <div className='grid gap-4'>
               <p>
                 {rounds} photos from “{game.mapName}”. For each, press the country on the map where you think it was taken, then
                 guess. Right is 1,000 points; close still scores.
@@ -147,7 +135,7 @@ function GuessPage() {
           </PaperCard>
         ) : !play.done ? (
           <PaperCard title={`Photo ${play.round + 1} of ${rounds}`} titleId='guess-round' data-guess-round={play.round}>
-            <div className='grid gap-4 px-4 py-4 sm:px-6'>
+            <div className='grid gap-4'>
               <img
                 src={game.rounds[play.round].url}
                 alt={`Photo ${play.round + 1}: where was it taken?`}
@@ -190,7 +178,7 @@ function GuessPage() {
           </PaperCard>
         ) : (
           <PaperCard title='Your score' titleId='guess-score' data-guess-done>
-            <div className='grid gap-4 px-6 py-5 sm:px-8'>
+            <div className='grid gap-4'>
               <p className='font-travel text-3xl uppercase text-poster-red-deep' data-guess-total={play.score}>
                 {scoreWords(play.score, rounds)}
               </p>
@@ -209,14 +197,21 @@ function GuessPage() {
               <InlineAlert>{error}</InlineAlert>
               <GuessLeaderboard rows={board?.leaderboard ?? loaded.leaderboard} highlight={board?.rank ?? null} />
               <div className='grid gap-2 sm:grid-cols-2'>
-                <Button quiet onClick={share}>
+                {/* The share dialog, with their score as the message */}
+                <ShareLinkButton
+                  {...guessScoreShare({
+                    link: guessLink(window.location.origin, game.code),
+                    title: game.title,
+                    words: shareScoreText({ mapName: game.mapName, score: play.score, rounds }),
+                  })}
+                  title='Challenge your friends'
+                >
                   Challenge your friends
-                </Button>
+                </ShareLinkButton>
                 <Link to={SIGN_UP_FROM_GAME} className='btn-poster text-center'>
                   Make your own travel map, free
                 </Link>
               </div>
-              {shared ? <p role='status' className='text-sm'>{shared}</p> : null}
             </div>
           </PaperCard>
         )}

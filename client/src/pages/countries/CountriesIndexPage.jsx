@@ -6,7 +6,7 @@ import { countriesIndexSchema } from '@/utils/countries/countrySchema';
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import PageTitleCard from '@/components/common/PageTitleCard';
-import CountryIndexList from '@/components/countries/CountryIndexList';
+import CountryFinder from '@/components/countries/CountryFinder';
 import CountryStartMap from '@/components/countries/CountryStartMap';
 import MonthLinks from '@/components/months/MonthLinks';
 import PaperCard from '@/components/common/PaperCard';
@@ -16,7 +16,8 @@ import { CHECKED_MONTH_PAGES } from '@/utils/months/monthPages';
 /**
  * /countries, the index of the country guides (public, pre-rendered, indexed). It exists
  * only when at least one guide is checked; `pages` are the guides this build has (the
- * checked ones; drafts too on the dev server, tagged), A–Z.
+ * checked ones; drafts too on the dev server, tagged), A–Z, with a search, the first letter and
+ * when to go to find one (CountryFinder).
  */
 function CountriesIndexPage({ pages }) {
   const meta = countriesIndexMeta(pages.map((page) => page.name));
@@ -41,12 +42,14 @@ function CountriesIndexPage({ pages }) {
           subtitleId='countries-subtitle'
           stamp={['Where', 'next?']}
         />
-        {CHECKED_MONTH_PAGES.length ? (
-          <PaperCard title='Month by month' titleId='countries-months-heading'>
-            <MonthLinks lead='Where to go in each month: the countries at their best, from these guides.' />
-          </PaperCard>
-        ) : null}
-        <CountryIndexList pages={pages} />
+        {/* The finder first, then the months, then the guides it finds (3 Dec 2026, the user's wish) */}
+        <CountryFinder pages={pages}>
+          {CHECKED_MONTH_PAGES.length ? (
+            <PaperCard title='Month by month' titleId='countries-months-heading'>
+              <MonthLinks lead='Where to go in each month: the countries at their best, from these guides.' />
+            </PaperCard>
+          ) : null}
+        </CountryFinder>
         <CountryStartMap />
       </PublicPageLayout>
     </>

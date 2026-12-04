@@ -16,10 +16,12 @@ import TravelCopySection from '@/components/travelCopies/TravelCopySection';
 import MapDesignSection from './design/MapDesignSection';
 import VisitedLookSection from './design/VisitedLookSection';
 import SupporterBadgeSection from './SupporterBadgeSection';
+import ChristmasSection from './christmas/ChristmasSection';
 import MapSetupForm from '@/components/onboarding/MapSetupForm';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
+import { isSeasonStyle } from '@/utils/map/mapStyles';
 
 const TABS = [
   { id: 'view', label: 'How it looks' },
@@ -34,7 +36,11 @@ const TABS = [
 // (VisitedLookSection, docs/API.md "The visited look"), and the map's own design under the map
 // style (MapDesignSection,
 // docs/API.md "Map designs"): one per map style, so the section is the map style's own; the
-// owner of a paid account, their supporter badge's switch (SupporterBadgeSection); and,
+// owner of a paid account, their supporter badge's switch (SupporterBadgeSection). In December
+// and January the owner and co-owners are offered the Christmas map too (`seasonalStyles`;
+// docs/API.md "Seasonal map styles"): while the map wears it, ChristmasSection takes the place of
+// the visited look and the design, which the Christmas paper covers (kept for after), with its
+// switch round (`onChristmasSwap`); and,
 // for editors,
 // this map's travellers and its photos as a zip ("Print or download"); for the owner and
 // co-owners, bringing travels from another map and the requests to copy from this one
@@ -61,6 +67,8 @@ function SettingsPanel({
   onMapDeleted,
   onUpgradePay,
   onShowTips = null,
+  seasonalStyles = undefined,
+  onChristmasSwap = null,
   onClose,
 }) {
   // Someone else's choice of style is what this map shows (their own applies to their maps)
@@ -130,6 +138,7 @@ function SettingsPanel({
             value={mapStyle}
             note='Everyone who opens this map sees it in this style, people you share it with too.'
             onChange={onMapStyleChange}
+            seasonal={seasonalStyles}
           />
         ) : (
           <MapStylePicker
@@ -140,11 +149,12 @@ function SettingsPanel({
         )}
         {/* How the places been to show, in every style (25 Nov 2026, the user's wish), so above the
             style's own design */}
-        {map && canManage && onVisitedLookChange ? (
+        {map && canManage && isSeasonStyle(mapStyle) ? <ChristmasSection map={map} onSwap={onChristmasSwap} /> : null}
+        {map && canManage && onVisitedLookChange && !isSeasonStyle(mapStyle) ? (
           <VisitedLookSection map={map} styleId={mapStyle} onSave={onVisitedLookChange} preview={visitedPreview} />
         ) : null}
         {/* Under the style it belongs to (23 Nov 2026, the user's wish: it was at the top) */}
-        {map && canManage && onDesignChange ? (
+        {map && canManage && onDesignChange && !isSeasonStyle(mapStyle) ? (
           <MapDesignSection key={mapStyle} map={map} styleId={mapStyle} onDesignChange={onDesignChange} preview={designPreview} />
         ) : null}
         {/* A paying owner's badge on their maps' banner, and its switch (24 Nov 2026, the user's wish) */}

@@ -65,9 +65,9 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved }) {
 
   return (
     <PaperCard>
-      <div className='grid gap-4 px-6 py-5 sm:px-8'>
+      <div className='grid gap-4'>
         <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4'>
-          <h2 id={headingId} className='font-travel text-2xl uppercase leading-tight tracking-wide text-colour6'>
+          <h2 id={headingId} className='font-travel text-xl uppercase leading-tight tracking-wide text-colour6 sm:text-2xl'>
             Travellers’ details
           </h2>
           <Button

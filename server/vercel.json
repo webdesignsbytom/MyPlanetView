@@ -1,5 +1,10 @@
 {
   "version": 2,
+  "git": {
+    "deploymentEnabled": {
+      "dev": false
+    }
+  },
   "builds": [
     {
       "src": "src/server.js",
@@ -8,7 +13,8 @@
         "maxDuration": 60,
         "includeFiles": [
           "prisma/**",
-          "node_modules/.prisma/**"
+          "node_modules/.prisma/**",
+          "src/assets/fonts/**"
         ]
       }
     }

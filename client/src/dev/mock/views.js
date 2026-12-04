@@ -7,6 +7,7 @@ import { PARENT_PLACE, isSpecialPlace, withParentPlaces } from '@/utils/map/spec
 import { isRegion } from '@/utils/map/regionPlaces';
 import { UK, countedCountryCodes, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
+import { SEASON_STYLE_IDS, localDay } from '@/utils/map/seasonStyles';
 import { ukNationAt } from './ukNationLookup';
 import { LANDMARKS } from './data/landmarks';
 import { getDb, me, session } from './store';
@@ -397,6 +398,12 @@ export function mapStyleOf(map) {
   return MAP_STYLE_IDS.includes(owners) ? owners : null;
 }
 
+/** A map's seasonal style while the season it was chosen for lasts, else none (the server's seasonStyleView). */
+export function seasonStyleView(map) {
+  const live = SEASON_STYLE_IDS.includes(map.seasonStyle) && typeof map.seasonStyleUntil === 'string' && map.seasonStyleUntil >= localDay();
+  return live ? { seasonStyle: map.seasonStyle, seasonStyleUntil: map.seasonStyleUntil } : { seasonStyle: null, seasonStyleUntil: null };
+}
+
 // `withPlan`: the map routes' own answers, where the owner and editors also get the
 // owner's plan, locked, graceUntil, photoCounts, videoCounts and uploadRules (never through a share link)
 export function mapView(map, role, { withPlan = false } = {}) {
@@ -413,6 +420,10 @@ export function mapView(map, role, { withPlan = false } = {}) {
     homeCountryCode: map.homeCountryCode ?? null,
     // The style everyone sees it in: its own, else the owner's (null: each viewer's own)
     style: mapStyleOf(map),
+    // A seasonal style in its place while its season lasts, and the Christmas map switched round
+    // (docs/API.md "Seasonal map styles"; the server's seasonStyleView, by this browser's day)
+    ...seasonStyleView(map),
+    christmasSwapped: Boolean(map.christmasSwapped),
     // How the places been to show, in every style (docs/API.md "The visited look")
     visitedLook: map.visitedLook ?? 'BADGE',
     visitedColour: map.visitedColour ?? null,

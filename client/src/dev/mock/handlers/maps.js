@@ -21,6 +21,7 @@ import {
 import { isPole, isSpecialPlace } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
+import { SEASON_STYLE_IDS, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { DESIGN_MESSAGES, parseVisitedLook } from '../mapDesigns';
 import { ukNationAt } from '../ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
@@ -347,10 +348,27 @@ export function registerMapRoutes() {
     if (body.passportLettering !== undefined && body.passportLettering !== null && !letteringIds.includes(body.passportLettering)) {
       return fail(400, 'Choose gold or silver lettering for the passport.');
     }
+    // A seasonal style in its place until the season ends, and the Christmas map switched round
+    // (docs/API.md "Seasonal map styles"; the server's utils/seasonStyles.js parseSeasonStyle, by
+    // this browser's day): choosing a style ends a seasonal one
+    const season = {};
+    if (body.seasonStyle !== undefined) {
+      if (body.seasonStyle === null) Object.assign(season, { seasonStyle: null, seasonStyleUntil: null });
+      else if (!SEASON_STYLE_IDS.includes(body.seasonStyle)) return fail(400, 'Choose the Christmas map, or none.');
+      else {
+        const until = seasonEndFor(localDay());
+        if (!until) return fail(400, 'The Christmas map is offered in December and January.');
+        Object.assign(season, { seasonStyle: body.seasonStyle, seasonStyleUntil: until });
+      }
+    } else if (body.style !== undefined) Object.assign(season, { seasonStyle: null, seasonStyleUntil: null });
+    if (body.christmasSwapped !== undefined) {
+      if (typeof body.christmasSwapped !== 'boolean') return fail(400, 'christmasSwapped must be true or false.');
+      season.christmasSwapped = body.christmasSwapped;
+    }
     // How the places been to show, in every style (docs/API.md "The visited look")
     const visited = parseVisitedLook(body);
     if (visited.error) return fail(400, DESIGN_MESSAGES[visited.error]);
-    Object.assign(map, visited.change);
+    Object.assign(map, visited.change, season);
     if (name) map.name = name;
     if (home !== undefined) map.homeCountryCode = home ? placeOnMap(home, false) : null;
     if (body.style !== undefined) map.style = body.style;

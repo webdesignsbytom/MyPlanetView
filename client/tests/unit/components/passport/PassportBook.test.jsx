@@ -78,7 +78,11 @@ describe('PassportBook', () => {
     const { container } = open();
     expect(status()).toBe('Page 1 of 5: Cover');
     expect(container.querySelector('[data-cover]').getAttribute('data-cover')).toBe('REGULAR');
-    expect(container.querySelector('section[aria-label="Passport book"]').className).toContain('passport-business');
+    // The book, in the poster look on a page in the atlas look; its page bar in the page's
+    const book = container.querySelector('[data-book-height]');
+    expect(book.className).toContain('passport-business');
+    expect(book.className).toContain('poster-look');
+    expect(container.querySelector('nav[aria-label="Passport pages"]').closest('.poster-look')).toBeNull();
     expect(previous().disabled).toBe(true);
     expect(next().disabled).toBe(false);
   });
@@ -100,7 +104,8 @@ describe('PassportBook', () => {
     open();
     expect([...pageList().querySelectorAll('option')].map((o) => o.textContent)).toEqual([
       '1. Cover',
-      '2. Travellers',
+      // Two travellers a spread on a wide screen, the owner and co-owners first (the API's order)
+      '2. Charlie Reid and Alex Byrne',
       '3. Italy',
       '4. France',
       '5. Totals',
@@ -111,12 +116,12 @@ describe('PassportBook', () => {
   it('turns the pages with the buttons, and stops at the back', () => {
     open();
     fireEvent.click(next());
-    expect(status()).toBe('Page 2 of 5: Travellers');
+    expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
     expect(live('Travellers').tagName).toBe('H2');
     fireEvent.click(next());
     expect(live('Italy').tagName).toBe('H2');
     fireEvent.click(previous());
-    expect(status()).toBe('Page 2 of 5: Travellers');
+    expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
     fireEvent.change(pageList(), { target: { value: '4' } });
     expect(status()).toBe('Page 5 of 5: Totals');
     expect(next().disabled).toBe(true);
@@ -150,7 +155,7 @@ describe('PassportBook', () => {
       const { rerender, onOpenPhoto } = open({ openAt: 'FR' });
       fireEvent.click(next());
       act(() => vi.advanceTimersByTime(1000));
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
       fireEvent.click(previous());
       rerender(<PassportBook passport={{ ...PASSPORT }} onOpenPhoto={onOpenPhoto} openAt='FR' />);
       act(() => vi.advanceTimersByTime(1000));
@@ -206,7 +211,7 @@ describe('PassportBook', () => {
     const { container } = open();
     fireEvent.click(next());
     await waitFor(() => expect(container.querySelectorAll('[inert]').length).toBe(0));
-    expect(status()).toBe('Page 2 of 5: Travellers');
+    expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
   });
 
   it('cancels a turn still running when the page turns again', () => {
@@ -236,11 +241,11 @@ describe('PassportBook', () => {
     it('turn the page from anywhere on the page', () => {
       open();
       fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
       fireEvent.keyDown(document.body, { key: 'ArrowRight' });
       expect(status()).toBe('Page 3 of 5: Italy');
       fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
     });
 
     it('stop at the cover and the back', () => {
@@ -272,7 +277,7 @@ describe('PassportBook', () => {
       expect(status()).toBe('Page 1 of 5: Cover');
       dialog.remove();
       fireEvent.keyDown(document.body, { key: 'ArrowRight' });
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
     });
 
     it('stop listening once the book has gone', () => {
@@ -290,7 +295,7 @@ describe('PassportBook', () => {
     it('opens the closed cover', () => {
       const { container } = open();
       fireEvent.doubleClick(container.querySelector('[data-cover] h2'));
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
     });
 
     it('does nothing in the space beside the closed cover', () => {
@@ -311,9 +316,10 @@ describe('PassportBook', () => {
     it('always turns on, on a phone’s single page', () => {
       media.wide = false;
       const { container } = open();
-      fireEvent.change(pageList(), { target: { value: '2' } });
+      // A phone has a page for each traveller: the cover, Charlie, Alex, Italy, France, the totals
+      fireEvent.change(pageList(), { target: { value: '3' } });
       fireEvent.doubleClick(livePage(container), { clientX: 100 });
-      expect(status()).toBe('Page 4 of 5: France');
+      expect(status()).toBe('Page 5 of 6: France');
     });
 
     it('leaves a stamp, a button or a link to do its own job', () => {
@@ -347,7 +353,7 @@ describe('PassportBook', () => {
     it('to the left turns on and to the right turns back', () => {
       const { container } = open();
       swipe(container, { from: 300, to: 200 });
-      expect(status()).toBe('Page 2 of 5: Travellers');
+      expect(status()).toBe('Page 2 of 5: Charlie Reid and Alex Byrne');
       swipe(container, { from: 200, to: 300 });
       expect(status()).toBe('Page 1 of 5: Cover');
     });
@@ -361,10 +367,21 @@ describe('PassportBook', () => {
     });
   });
 
-  it('shows only one traveller on their own passport', () => {
-    open({ passport: { ...PASSPORT, map: { ...PASSPORT.map, traveller: { id: 't2', name: 'Alex Byrne' } } } });
+  // One passport per map, everyone in it, a page each (29 Nov 2026, the user's wish)
+  it('gives every traveller a page: two a spread on a wide screen, one a page on a phone', () => {
+    const wide = open();
     fireEvent.click(next());
+    expect(live('Charlie Reid')).toBeTruthy();
     expect(live('Alex Byrne')).toBeTruthy();
+    wide.unmount();
+
+    media.wide = false;
+    open();
+    fireEvent.click(next());
+    expect(status()).toBe('Page 2 of 6: Charlie Reid');
+    expect(liveQuery('Alex Byrne')).toBeNull();
+    fireEvent.click(next());
+    expect(status()).toBe('Page 3 of 6: Alex Byrne');
     expect(liveQuery('Charlie Reid')).toBeNull();
   });
 

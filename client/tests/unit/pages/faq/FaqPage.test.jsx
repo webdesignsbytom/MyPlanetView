@@ -23,6 +23,23 @@ describe('FaqPage', () => {
     for (const { question } of faqsArray) expect(text).toContain(question);
   });
 
+  it('has the pictures under the title, then the questions, then the call to action', () => {
+    renderPage(<FaqPage />, { path: FAQ_PAGE_URL });
+    const main = document.querySelector('main');
+    const order = [...main.querySelectorAll('[data-faq-pictures], [data-faq-topics], [data-faq-group], [data-faq-cta]')].map(
+      (el) => [...el.attributes].find((a) => a.name.startsWith('data-faq-')).name,
+    );
+    expect(order[0]).toBe('data-faq-pictures');
+    expect(order[1]).toBe('data-faq-topics');
+    expect(order.at(-1)).toBe('data-faq-cta');
+    expect(order.filter((name) => name === 'data-faq-group')).toHaveLength(order.length - 3);
+  });
+
+  it('opens a question its address names', () => {
+    renderPage(<FaqPage />, { path: FAQ_PAGE_URL, at: `${FAQ_PAGE_URL}#faq-cost` });
+    expect(document.querySelector('#faq-cost-question').getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('marks the questions up as an FAQPage, the same ones as on the page', async () => {
     renderPage(<FaqPage />, { path: FAQ_PAGE_URL });
     await waitFor(() => expect(document.title).toMatch(/FAQ/));

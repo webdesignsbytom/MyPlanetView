@@ -1,5 +1,5 @@
-// The passport stamps the account page's backdrop (StampBackdrop), the empty map panels
-// (PanelEmptyState) and the map's loading screen (StampLoading) draw: rubber-stamp outlines
+// The passport stamps the empty map panels (PanelEmptyState) and the map's loading screen
+// (StampLoading) draw (the account page's backdrop went on 3 Dec 2026, with the atlas look): rubber-stamp outlines
 // from passports, every one a country's (19 Nov 2026, the user's wish: no stamp for nowhere).
 // Each is a shape (SHAPES) with its words; nine are laid out on one tile for the backdrops,
 // and the loading screen presses those and many more, every one a different place.

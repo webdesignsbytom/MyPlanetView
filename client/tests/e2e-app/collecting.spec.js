@@ -55,8 +55,11 @@ test('a tick stamps the passport too: a stamp with “Been here” in its frame 
   await expect(card.locator('[data-landmark-mark="ticked"]')).toHaveText('Stamped in the passport');
 
   await page.goto('/maps/map-home/passport');
-  // Spain's page: seventh of the map's places, in the order visited (24 Nov 2026)
-  await page.getByRole('combobox', { name: 'Go to a page' }).selectOption({ label: '7. Spain' });
+  // Spain's page, by its name: its number depends on the travellers' pages (one spread on a wide
+  // screen, a page each on a phone; 29 Nov 2026)
+  const spain = page.getByRole('combobox', { name: 'Go to a page' }).locator('option', { hasText: /^\d+\. Spain$/ });
+  await expect(spain).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Go to a page' }).selectOption(await spain.getAttribute('value'));
   const book = page.getByRole('region', { name: 'Passport book' });
   const stamps = book.getByRole('region', { name: 'Landmark stamps (2)' });
   const stamp = stamps.getByRole('img', { name: 'Stamp: Alhambra', exact: true });
@@ -76,20 +79,22 @@ test('a stamped landmark shows as stamped, with no tick to take it back', async 
   expect(await progressOf(ticket)).toBeGreaterThan(0);
 });
 
-test('on the starry night, a ticked box’s tick is the navy ink, so it shows on the pale blue', async ({ page }) => {
-  // 23 Nov 2026, the user's report: the forms plugin's white tick barely showed there
+test('on the starry night, a ticked box is the atlas’s gold with a navy tick, as in every style', async ({ page }) => {
+  // 23 Nov 2026, the user's report: the forms plugin's white tick barely showed on the starry
+  // night's pale blue; since 4 Dec 2026 the containers over the map are the atlas's in every
+  // style, the tick navy on gold
   await openMap(page);
   const settings = await openTool(page, 'Map settings', 'Settings');
   await settings.getByText('Starry night', { exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-map-theme', 'starry');
+  await expect(page.locator('[data-map-style="starry"]').first()).toBeAttached();
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 
   const ticket = await openCountry(page, 'Peru');
   const caral = ticket.getByRole('checkbox', { name: 'Been to Caral' });
   await caral.check();
-  // Once the box's colour has changed (read at once, it could still be the unticked navy)
-  await expect.poll(() => caral.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(191, 224, 247)');
-  expect(await caral.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/fill='%2308183a'/i);
+  // Once the box's colour has changed (read at once, it could still be the unticked field)
+  await expect.poll(() => caral.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(237, 189, 100)');
+  expect(await caral.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/fill='%23031d37'/i);
 });
 
 test('the account page switches “On this day” off and on', async ({ page }) => {

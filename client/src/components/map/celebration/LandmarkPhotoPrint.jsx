@@ -19,7 +19,7 @@ function LandmarkPhotoPrint({ slug, photoUrl = null }) {
   const photos = useLandmarkPhotos();
   const commons = photoUrl ? null : landmarkPhotoInfo(photos, slug);
   return (
-    <figure className='grid w-60 max-w-full -rotate-2 gap-1 bg-poster-cream p-2 text-poster-ink shadow-paper motion-safe:animate-model-pop'>
+    <figure className='grid w-60 max-w-full -rotate-2 lg:nophone:w-72 gap-1 bg-poster-cream p-2 text-poster-ink shadow-paper motion-safe:animate-model-pop'>
       <div className='aspect-[4/3] overflow-hidden bg-colour9/10'>
         {photoUrl ? (
           <img src={photoUrl} alt='' className='block h-full w-full object-cover' referrerPolicy='no-referrer' />

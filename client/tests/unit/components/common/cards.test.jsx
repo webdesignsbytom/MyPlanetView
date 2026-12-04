@@ -5,6 +5,10 @@ import PaperCard from '@/components/common/PaperCard';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperStripHeader from '@/components/common/PaperStripHeader';
 import { CompanyName } from '@/utils/constants/constants';
+import { SiteLookContext } from '@/components/site/siteLook';
+
+// Inside an atlas page (SitePage provides the look)
+const inAtlas = (ui) => render(<SiteLookContext.Provider value='atlas'>{ui}</SiteLookContext.Provider>);
 
 describe('PaperCard', () => {
   it('is a section named by its title strip, with an h2 by default', () => {
@@ -92,6 +96,88 @@ describe('PageTitleCard', () => {
     rerender(<PageTitleCard page='Admin' title='Users' embedded />);
     expect(container.querySelector('header').className).toContain('border-dashed');
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
+  });
+});
+
+// The atlas look's versions (3 Dec 2026, the user's wish: the public pages in the atlas look)
+describe('PaperCard in the atlas look', () => {
+  it('is the gold-edged card, named by its title over a gold rule, with its kicker and action', () => {
+    const { container } = inAtlas(
+      <PaperCard title='Plan your trip' titleId='plan' kicker='Travel desk' action={<button type='button'>Open</button>}>
+        <p>Body</p>
+      </PaperCard>,
+    );
+    const card = container.firstChild;
+    expect(card.hasAttribute('data-atlas-card')).toBe(true);
+    expect(card.className).toContain('atlas-card');
+    expect(card.className).not.toContain('ticket-edge');
+    expect(card.getAttribute('aria-labelledby')).toBe('plan');
+    expect(document.getElementById('plan').tagName).toBe('H2');
+    expect(screen.getByText('Travel desk')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy();
+    expect(card.querySelector('.atlas-rule').getAttribute('aria-hidden')).toBe('true');
+    expect(card.querySelector('.paper-aged')).toBeNull();
+    expect(screen.getByText('Body').parentElement.className).toContain('gap-4');
+  });
+
+  it('keeps its own element, header and heading level, and has no strip without a title', () => {
+    const { container } = inAtlas(
+      <PaperCard as='article' title='Lost' titleId='lost' headingLevel={1}>
+        <p>Body</p>
+      </PaperCard>,
+    );
+    expect(container.firstChild.tagName).toBe('ARTICLE');
+    expect(document.getElementById('lost').tagName).toBe('H1');
+    const { container: bare } = inAtlas(
+      <PaperCard header={<header data-own />}>
+        <p>Body</p>
+      </PaperCard>,
+    );
+    expect(bare.firstChild.getAttribute('aria-labelledby')).toBeNull();
+    expect(bare.querySelector('[data-own]')).toBeTruthy();
+  });
+});
+
+describe('PageTitleCard in the atlas look', () => {
+  it('is the page’s title as the boarding pass has it: kicker, one h1, a gold rule and the subtitle; no stamp', () => {
+    const ref = React.createRef();
+    const { container } = inAtlas(
+      <PageTitleCard
+        page='Pricing'
+        title='Pricing'
+        headingId='h'
+        headingRef={ref}
+        headingProps={{ tabIndex: -1 }}
+        subtitle='Every map starts in Economy.'
+        subtitleId='s'
+        stamp={['Admit', 'one']}
+      >
+        <p data-extra />
+      </PageTitleCard>,
+    );
+    const header = container.querySelector('header');
+    expect(header.hasAttribute('data-atlas-title')).toBe(true);
+    expect(header.className).not.toContain('ticket-edge');
+    expect(screen.getByText(`${CompanyName} · Pricing`)).toBeTruthy();
+    const heading = document.getElementById('h');
+    expect(heading.tagName).toBe('H1');
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(ref.current).toBe(heading);
+    expect(document.getElementById('s').textContent).toBe('Every map starts in Economy.');
+    expect(header.querySelector('.atlas-rule')).toBeTruthy();
+    expect(header.querySelector('[data-extra]')).toBeTruthy();
+    expect(header.textContent).not.toContain('Admit');
+  });
+
+  it('sits on the page alone, and at the top of its card when embedded', () => {
+    const { container, rerender } = inAtlas(<PageTitleCard page='Legal' title='Terms' />);
+    expect(container.querySelector('header').className).toContain('pt-2');
+    rerender(
+      <SiteLookContext.Provider value='atlas'>
+        <PageTitleCard page='Legal' title='Terms' embedded />
+      </SiteLookContext.Provider>,
+    );
+    expect(container.querySelector('header').className).toContain('pt-8');
   });
 });
 

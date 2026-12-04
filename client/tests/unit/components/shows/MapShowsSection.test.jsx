@@ -32,7 +32,7 @@ const button = (text) => screen.getByText(text).closest('button');
 
 beforeEach(() => {
   vi.clearAllMocks();
-  getMapPhotoShows.mockResolvedValue({ shows: [SHOW], limit: 10, plan: 'REGULAR' });
+  getMapPhotoShows.mockResolvedValue({ shows: [SHOW], limit: 25, plan: 'REGULAR' });
 });
 
 describe('MapShowsSection', () => {
@@ -45,14 +45,14 @@ describe('MapShowsSection', () => {
     expect(screen.getByLabelText('Link to Our favourite photos').value).toBe(`${window.location.origin}/show/SPN2-SHW8-TRP5`);
   });
 
-  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan
+  // 27 Nov 2026, the user's wish: 2, 10 or 25 saved a map, by its plan (2, 25 or 100 since 29 Nov 2026)
   it('says how many are saved of what the map keeps, counting one deleted', async () => {
     deletePhotoShow.mockResolvedValue({ deleted: true });
     render(<MapShowsSection mapId='map-1' />);
-    expect(await screen.findByText('1 of 10 saved on this map')).toBeTruthy();
+    expect(await screen.findByText('1 of 25 saved on this map')).toBeTruthy();
     fireEvent.click(button('Delete'));
     fireEvent.click(button('Delete it'));
-    expect(await screen.findByText('0 of 10 saved on this map')).toBeTruthy();
+    expect(await screen.findByText('0 of 25 saved on this map')).toBeTruthy();
   });
 
   it('plays one over the page, as its link plays it', async () => {

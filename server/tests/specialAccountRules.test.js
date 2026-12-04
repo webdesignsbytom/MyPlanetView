@@ -1,0 +1,106 @@
+// The seed's special accounts (prisma/seed/data/specialAccounts.js): their passwords, and the
+// check that each is written as the seed expects.
+import { describe, expect, it } from 'vitest';
+import { seedPassword, specialAccountProblem, travellerFields } from '../prisma/seed/specialAccountRules.js';
+import { SPECIAL_ACCOUNTS } from '../prisma/seed/data/specialAccounts.js';
+import { isValidPassword } from '../src/utils/passwordRules.js';
+
+const account = (over = {}) => ({
+  email: 'friend@example.com',
+  name: 'Friend',
+  membership: { plan: 'REGULAR', forLife: true, extraMaps: 0 },
+  maps: [{ name: 'My map', groupType: 'SOLO', travellers: ['Friend'] }],
+  ...over,
+});
+
+describe('special account passwords', () => {
+  it('meets the site’s password rules, and is new every time', () => {
+    const passwords = Array.from({ length: 200 }, seedPassword);
+    for (const password of passwords) {
+      expect(isValidPassword(password)).toBe(true);
+      expect(password).toMatch(/^[A-Za-z2-9]{5}-[A-Za-z2-9]{5}-[A-Za-z2-9]{5}$/);
+      // Nothing easily mixed up when read out
+      expect(password).not.toMatch(/[01OIlo]/);
+    }
+    expect(new Set(passwords).size).toBe(passwords.length);
+  });
+});
+
+describe('special accounts as written', () => {
+  it('has every account in the seed written correctly', () => {
+    for (const written of SPECIAL_ACCOUNTS) expect(specialAccountProblem(written)).toBeNull();
+    expect(new Set(SPECIAL_ACCOUNTS.map((a) => a.email.toLowerCase())).size).toBe(SPECIAL_ACCOUNTS.length);
+  });
+
+  it('has Chloe on First Class for life on her solo, couple’s and family maps', () => {
+    const chloe = SPECIAL_ACCOUNTS.find((a) => a.email === 'chloe@chloe.com');
+    expect(chloe.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(chloe.maps.map((m) => [m.groupType, m.travellers])).toEqual([
+      ['SOLO', ['Chloe']],
+      ['COUPLE', ['Chloe', 'Vladana']],
+      ['FAMILY', ['Chloe', 'Vladana', 'Luka']],
+    ]);
+  });
+
+  it('has Sam on the same, with a solo and a couple’s map and no family map yet', () => {
+    const sam = SPECIAL_ACCOUNTS.find((a) => a.email === 'sam@sam.com');
+    expect(sam.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(sam.maps.map((m) => [m.groupType, m.travellers])).toEqual([
+      ['SOLO', ['Sam']],
+      ['COUPLE', ['Sam', 'Alex']],
+    ]);
+  });
+
+  it('has Laura on the same, with a solo map', () => {
+    const laura = SPECIAL_ACCOUNTS.find((a) => a.email === 'laura44b@aol.com');
+    expect(laura).toMatchObject({ name: 'Laura', membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2 } });
+    expect(laura.maps.map((m) => [m.groupType, m.travellers])).toEqual([['SOLO', ['Laura']]]);
+  });
+
+  it('takes a membership for life or for some months, with extra maps, or none', () => {
+    expect(specialAccountProblem(account())).toBeNull();
+    expect(specialAccountProblem(account({ membership: { plan: 'PREMIUM', months: 24, extraMaps: 3 } }))).toBeNull();
+    expect(specialAccountProblem(account({ membership: null }))).toBeNull();
+    for (const membership of [
+      { plan: 'FREE', forLife: true },
+      { plan: 'PREMIUM' },
+      { plan: 'PREMIUM', forLife: true, months: 12 },
+      { plan: 'PREMIUM', months: 0 },
+      { plan: 'PREMIUM', forLife: true, extraMaps: -1 },
+      { plan: 'PREMIUM', forLife: true, extraMaps: 1.5 },
+    ]) {
+      expect(specialAccountProblem(account({ membership }))).toMatch(/^friend@example\.com: /);
+    }
+  });
+
+  it('takes a role, a user when left out', () => {
+    expect(specialAccountProblem(account({ role: 'DEVELOPER' }))).toBeNull();
+    expect(specialAccountProblem(account({ role: 'ADMIN' }))).toBeNull();
+    expect(specialAccountProblem(account({ role: 'SUPERADMIN' }))).toMatch(/role is USER, ADMIN, DEVELOPER/);
+  });
+
+  it('needs an address, a name and maps with a kind and travellers', () => {
+    expect(specialAccountProblem(account({ email: 'friend' }))).toMatch(/email/);
+    expect(specialAccountProblem(account({ name: ' ' }))).toMatch(/needs a name/);
+    expect(specialAccountProblem(account({ maps: [] }))).toMatch(/at least one map/);
+    expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'GROUP', travellers: ['A'] }] }))).toMatch(/SOLO, COUPLE, FAMILY/);
+    expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'SOLO', travellers: [] }] }))).toMatch(/needs a traveller/);
+    expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'SOLO', travellers: [{ name: 'A', birthDate: '2026-13-40' }] }] }))).toMatch(/birth date/);
+  });
+
+  it('seeds the maps as written, whatever the site’s limits', () => {
+    // A couple's map with three people: the site wouldn't let you, the seed does
+    expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'COUPLE', travellers: ['A', 'B', 'C'] }] }))).toBeNull();
+  });
+});
+
+describe('travellers as written', () => {
+  it('takes a first name or the details', () => {
+    expect(travellerFields('Luka')).toEqual({ name: 'Luka', lastName: null, birthDate: null });
+    expect(travellerFields({ name: ' Luka ', lastName: 'Novak', birthDate: '2026-05-01' })).toEqual({
+      name: 'Luka',
+      lastName: 'Novak',
+      birthDate: new Date('2026-05-01T00:00:00.000Z'),
+    });
+  });
+});

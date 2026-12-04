@@ -94,6 +94,10 @@ function mapView(map) {
     homeCountryCode: map.homeCountryCode ?? null,
     // The style chosen for it (null: the owner's own)
     style: map.style ?? null,
+    // A seasonal style chosen in its place, and the Christmas map switched round, as the server's
+    seasonStyle: map.seasonStyle ?? null,
+    seasonStyleUntil: map.seasonStyleUntil ?? null,
+    christmasSwapped: Boolean(map.christmasSwapped),
     // Its passport's cover colour and lettering (null: the plan's own), as the server's
     passportColour: map.passportColour ?? null,
     passportLettering: map.passportLettering ?? null,
@@ -273,7 +277,7 @@ export function registerDataExportRoutes() {
         subscription: sub
           ? { plan: sub.plan, interval: sub.interval, status: sub.status, extraMaps: sub.extraMaps, currentPeriodEnd: iso(sub.currentPeriodEnd), cancelAtPeriodEnd: Boolean(sub.cancelAtPeriodEnd), startedAt: null }
           : null,
-        complimentary: grantsOf(user.id).map((g) => ({ plan: g.plan, startsAt: iso(g.startsAt), endsAt: iso(g.endsAt), reason: g.reason ?? null })),
+        complimentary: grantsOf(user.id).map((g) => ({ plan: g.plan, startsAt: iso(g.startsAt), endsAt: iso(g.endsAt), extraMaps: g.extraMaps ?? 0, reason: g.reason ?? null })),
         // Gifts of a year of a plan they bought, as the server's (docs/API.md "Gifts")
         giftsBought: (db.gifts || [])
           .filter((g) => g.buyerId === user.id && g.paidAt)

@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CountryTicket from '@/components/map/CountryTicket';
+import { SiteLookContext } from '@/components/site/siteLook';
 
 const ticket = (props = {}) =>
   render(
@@ -81,5 +82,44 @@ describe('CountryTicket', () => {
     const header = container.querySelector('header');
     expect(header.querySelector('[class*="grid-area:kicker"]')).toBeNull();
     expect(header.querySelector('[class*="grid-area:subtitle"]')).toBeNull();
+  });
+});
+
+// The map page's tickets in the site's atlas look (4 Dec 2026, the user's wish): the boarding pass
+describe('CountryTicket in the atlas look', () => {
+  const atlasTicket = (props = {}) =>
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <CountryTicket title='Philippines' kicker='Asia' stub={<aside>Stub</aside>} onClose={() => {}} {...props}>
+          <p>Been there?</p>
+        </CountryTicket>
+      </SiteLookContext.Provider>,
+    );
+
+  it('is the atlas card, the name in gold capitals over a gold rule, the punches the page’s leather', () => {
+    const { container } = atlasTicket();
+    const section = container.querySelector('section');
+    expect(section.hasAttribute('data-atlas-card')).toBe(true);
+    expect(section.className).toContain('atlas-card');
+    expect(section.className).not.toContain('ticket-edge');
+    const header = container.querySelector('header');
+    expect(header.className).not.toContain('paper-aged');
+    const name = screen.getByText('Philippines');
+    expect(name.className).toContain('text-atlas-title');
+    expect(name.className).not.toContain('font-travel');
+    // Still a size smaller on phones and tablets
+    expect(name.className.split(' ')).toEqual(expect.arrayContaining(['text-2xl', 'md:text-3xl', 'lg:text-4xl']));
+    expect(screen.getByText('Asia').className).toContain('text-atlas-gold');
+    expect(container.querySelector('.atlas-rule')).toBeTruthy();
+    const punches = container.querySelectorAll('.atlas-leather');
+    expect(punches).toHaveLength(2);
+  });
+
+  it('keeps the poster look’s ticket elsewhere', () => {
+    const { container } = ticket({ stub: <aside>Stub</aside> });
+    const section = container.querySelector('section');
+    expect(section.className).toContain('ticket-edge');
+    expect(container.querySelector('.atlas-rule')).toBeNull();
+    expect(container.querySelectorAll('.bg-poster-red')).toHaveLength(2);
   });
 });

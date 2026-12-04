@@ -42,6 +42,30 @@ describe('ExtraMapsSummary', () => {
     expect(section.textContent).toContain('You pay for 3 extra maps (2 in use)');
   });
 
+  // 3 Dec 2026: a membership's extra maps, free
+  it('counts the extra maps a membership gives, and those paid for beside them', () => {
+    const { section, rerender } = open({ plan: 'PREMIUM', ownedMaps: 3, economyMapIds: [], extraMapsGiven: 2 });
+    expect(section.textContent).toContain(
+      'on Economy (0 in use). Your membership gives you 2 extra maps, each one more map on your plan (2 in use).',
+    );
+    rerender(
+      <ExtraMapsSummary billing={{ ...FREE, plan: 'PREMIUM', ownedMaps: 4, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 }} interval='MONTH' onAdd={vi.fn()} onRemoveUnused={vi.fn()} />,
+    );
+    expect(section.textContent).toContain('Your membership gives you 2 extra maps and you pay for 1 more, each one more map on your plan (3 in use).');
+  });
+
+  it('counts the given extra maps as in use before the paid ones', () => {
+    // 2 given, 1 paid, 2 in use: the paid one stands unused
+    const { section } = open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 3, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 });
+    expect(section.textContent).toContain('You pay for 1 extra map you aren’t using.');
+    expect(screen.getByText('Drop an unused one')).toBeTruthy();
+  });
+
+  it('offers nothing to drop when the given ones aren’t all in use', () => {
+    open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 2, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 0 });
+    expect(screen.queryByText('Drop an unused one')).toBeNull();
+  });
+
   it('names a locked map, and keeps its photos', () => {
     const { section } = open({ ownedMaps: 4, economyMapIds: ['a', 'b'], lockedMapIds: ['c'] }, { lockedNames: ['Old trips'] });
     expect(section.textContent).toContain('One of your maps isn’t paid for, so it can’t take new photos: “Old trips”. Nothing on it is deleted.');

@@ -41,12 +41,12 @@ describe('CountryPageHeader', () => {
     const { container } = show();
     const nav = container.querySelector('nav[aria-label="Breadcrumb"]');
     expect(nav.querySelector('a').getAttribute('href')).toBe('/countries');
-    expect(nav.querySelector('a').textContent).toBe('Countries');
+    expect(nav.querySelector('a').textContent).toBe('Travel');
     expect(nav.querySelector('[aria-current="page"]').textContent).toBe('France');
     // The trail as structured data, from the same list
     const ld = JSON.parse(container.querySelector('script[type="application/ld+json"]').textContent);
     expect(ld['@type']).toBe('BreadcrumbList');
-    expect(ld.itemListElement.map((item) => item.name)).toEqual(['Countries', 'France']);
+    expect(ld.itemListElement.map((item) => item.name)).toEqual(['Travel', 'France']);
   });
 
   it('gives the best months in short and the day it was last checked', () => {

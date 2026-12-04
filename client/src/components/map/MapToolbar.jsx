@@ -180,7 +180,7 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
         data-phone-menu=''
         className='fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-paper-cream p-0 text-poster-ink'
       >
-        <div className='ticket-edge grid h-full grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-paper-cream pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]'>
+        <div className='ticket-edge grid h-full grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden rounded-xl bg-paper-cream pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]'>
         {/* The close stamp exactly where the Menu stamp is (the screen's top right, 0.75rem in) */}
         <div className='paper-aged grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b-2 border-dashed border-poster-brown py-2.5 pl-4 pr-2.5'>
           <h2 id={titleId} className='font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>
@@ -343,7 +343,7 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
 
   return (
     <nav aria-label='Map tools' className='pointer-events-auto grid'>
-      <div className='ticket-edge paper-aged hidden gap-2 px-3 py-3 nophone:grid pointer-fine:gap-2.5 pointer-fine:px-2.5 pointer-fine:py-3.25'>
+      <div className='ticket-edge paper-aged hidden gap-2 rounded-xl px-3 py-3 nophone:grid pointer-fine:gap-2.5 pointer-fine:px-2.5 pointer-fine:py-3.25'>
         {showHome ? (
           <MapRoundButton label='Home page' onClick={goHome}>
             <IoHome aria-hidden='true' />

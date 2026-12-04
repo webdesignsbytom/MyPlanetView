@@ -3,7 +3,7 @@ import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
 import { LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
-import { faqSchemaItems, faqsArray } from '@/utils/data/faqData';
+import { faqCta, faqGroups, faqSchemaItems, faqsArray } from '@/utils/data/faqData';
 import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
 import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
 import { FooterLinkGroups } from '@/utils/data/footerData';
@@ -121,10 +121,18 @@ describe('pricingData', () => {
     expect(pricing.planTickets.map((ticket) => ticket.id)).toEqual([...PLAN_IDS]);
     for (const ticket of pricing.planTickets) {
       expect(ticket.features.map((f) => f.text)).toContain(`${count(PLANS[ticket.id].limits.photosPerCountry)} photos of each country, on each map`);
-      // Saved slideshows: 2, 10 and 25 a map (27 Nov 2026)
+      // Saved slideshows: 2, 25 and 100 a map (27 Nov 2026; 29 Nov 2026)
       expect(ticket.features.map((f) => f.text)).toContain(`${count(PLANS[ticket.id].limits.photoShows)} saved slideshows of your photos on each map, each with a link to share`);
       expect(ticket.features.some((f) => f.soon)).toBe(false);
     }
+  });
+
+  // 29 Nov 2026, the user's wish: "Ad free" at the top of each paid plan's list
+  it('opens each paid ticket with “Ad free”, never Economy’s', () => {
+    const texts = (id) => pricing.planTickets.find((ticket) => ticket.id === id).features.map((f) => f.text);
+    expect(texts('REGULAR')[0]).toBe('Ad free');
+    expect(texts('PREMIUM')[0]).toBe('Ad free');
+    expect(texts('FREE')).not.toContain('Ad free');
   });
 
   // Every plan picks its passport's leather (26 Nov 2026): the paid plans sell what stays theirs,
@@ -184,7 +192,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.5.0');
+    expect(LEGAL_VERSION.version).toBe('1.5.1');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -202,7 +210,10 @@ describe('termsData', () => {
     expect(stored).toContain('Postcards you send');
     expect(stored).toContain('a copy someone downloaded stays theirs');
     const others = text('data-sharing');
-    expect(others).toContain('creating an account, marking countries, uploading photos, sharing a map or trip, and starting and completing a payment');
+    // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
+    expect(others).toContain(
+      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment',
+    );
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
   });
 
@@ -239,6 +250,42 @@ describe('the page copy', () => {
     const cost = faqsArray.find((faq) => faq.question.endsWith('cost?')).answer;
     expect(cost).toContain(`${FREE_MAPS} maps, ${PLANS.FREE.limits.photosPerCountry} photos of each country`);
     expect(cost).toContain(formatPence(PLANS.REGULAR.price.MONTH));
+  });
+
+  it('groups the FAQ under titles, every group and question with its own `faq-` id', () => {
+    expect(faqsArray).toEqual(faqGroups.flatMap((group) => group.faqs));
+    const ids = [...faqGroups.map((group) => group.id), ...faqsArray.map((faq) => faq.id)];
+    expect(new Set(ids).size).toBe(ids.length);
+    // An ad blocker's page rules can hide an element by the start of its id: never `ad`, `ads`, `banner`…
+    for (const id of ids) expect(id).toMatch(/^faq-[a-z]+(-[a-z]+)*$/);
+    for (const group of faqGroups) {
+      expect(group.title).toBeTruthy();
+      expect(group.faqs.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('puts the FAQ’s links beside its answers, to the site’s own pages', () => {
+    const withLinks = faqsArray.filter((faq) => faq.links);
+    expect(withLinks.map((faq) => faq.id)).toEqual(['faq-polarsteps', 'faq-cost', 'faq-gifts', 'faq-download', 'faq-delete-account']);
+    for (const { links: faqLinks } of withLinks) {
+      for (const link of faqLinks) {
+        expect(ROUTE_VALUES.has(link.to)).toBe(true);
+        expect(link.label).toBeTruthy();
+      }
+    }
+    // The markup has the answers' words alone
+    for (const item of faqSchemaItems) expect(Object.keys(item)).toEqual(['q', 'a']);
+  });
+
+  it('answers the newer questions with the plans’ own names and numbers', () => {
+    const answer = (id) => faqsArray.find((faq) => faq.id === id).answer;
+    expect(answer('faq-stop-paying')).toMatch(/^Nothing is deleted\./);
+    expect(answer('faq-stop-paying')).toContain(`Your ${FREE_MAPS} free maps carry on`);
+    expect(answer('faq-gifts')).toContain(`a year of ${PLANS.REGULAR.name} or ${PLANS.PREMIUM.name}`);
+    expect(answer('faq-app')).toContain('Add to Home Screen');
+    expect(answer('faq-download')).toContain('“Your data”');
+    expect(faqCta.text).toContain(`${FREE_MAPS} maps and ${PLANS.FREE.limits.photosPerCountry} photos of each country`);
+    expect(faqCta.signedInText).toContain(PLANS.PREMIUM.name);
   });
 
   it('gives the home and about sections their ids and words', () => {
@@ -295,8 +342,8 @@ describe('navData', () => {
     const items = getNavLinkItemsArray(null);
     expect(paths(items)).toEqual([
       '/',
-      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
       '/about',
+      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
       '/faq',
       '/pricing',
       '/contact',
@@ -305,11 +352,24 @@ describe('navData', () => {
     ]);
   });
 
-  it('puts a signed-in person’s map first and their account last, with no admin menu', () => {
+  it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    expect(paths(items).slice(0, 3)).toEqual(['/map', '/challenges', '/']);
+    expect(paths(items).slice(0, 4)).toEqual(['/', '/map', '/challenges', '/about']);
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
+  });
+
+  // 3 Dec 2026, the user's wish: "when logged in i dont need to see the pricing page in the nav
+  // bar make it passport"
+  it('gives a signed-in person their passport where Pricing is for a visitor', () => {
+    const signedOut = getNavLinkItemsArray(null);
+    const signedIn = getNavLinkItemsArray({ role: 'USER' });
+    const after = (items, path) => paths(items)[paths(items).indexOf(path) + 1];
+    expect(paths(signedIn)).not.toContain('/pricing');
+    expect(signedIn.find((item) => item.path === '/passport').label).toBe('Passport');
+    expect(after(signedIn, '/faq')).toBe('/passport');
+    expect(after(signedOut, '/faq')).toBe('/pricing');
+    expect(paths(signedOut)).not.toContain('/passport');
   });
 
   it('gives an admin the admin pages, and only a developer the audit log', () => {

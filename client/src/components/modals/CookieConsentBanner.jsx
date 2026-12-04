@@ -52,7 +52,7 @@ export default function CookieConsentBanner({ onChoice, current = null, fromSett
     <section
       role='dialog'
       aria-label='Cookie choices'
-      className='ticket-edge paper-aged fixed inset-x-3 bottom-3 z-110 mx-auto grid max-h-[calc(100svh-1.5rem)] max-w-3xl overflow-y-auto text-poster-ink'
+      className='ticket-edge paper-aged fixed inset-x-3 bottom-3 z-110 rounded-lg mx-auto grid max-h-[calc(100svh-1.5rem)] max-w-3xl overflow-y-auto text-poster-ink'
     >
       <header className='grid grid-cols-rev items-center gap-3 border-b-2 border-dashed border-poster-brown py-2 pl-5 pr-4'>
         <h2 className='font-travel text-xl uppercase leading-tight tracking-wide text-poster-red-deep'>Cookies</h2>

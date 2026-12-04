@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import useHomeGlobe from '@/hooks/useHomeGlobe';
-import HomeHeader from './HomeHeader';
+import { HOME_PAGE_URL } from '@/utils/constants/routes';
+import SiteHeader from '@/components/site/SiteHeader';
+import { useAtlasDocument } from '@/components/site/siteLook';
 import HomeHeroPicture from './HomeHeroPicture';
 import HomeIntro from './HomeIntro';
 import HomeGlobe from './HomeGlobe';
@@ -30,6 +32,8 @@ function shutDialog(node) {
  * `picture` ({ id, src }) swaps the hero's picture for another (the dev page's choice).
  */
 export default function HomeView({ picture = null, children = null }) {
+  // The atlas look outside the page too: the cookie pop-up
+  useAtlasDocument();
   const dialogRef = useRef(null);
   const globe = useHomeGlobe({ dialogRef });
   const [place, setPlace] = useState(null);
@@ -41,7 +45,8 @@ export default function HomeView({ picture = null, children = null }) {
 
   return (
     <div data-home-page=''>
-      <HomeHeader />
+      {/* Home is the page you're on here, the dev page's copy (/dev/home) too */}
+      <SiteHeader current={HOME_PAGE_URL} />
       <main id='main-content' tabIndex={-1} aria-labelledby='home-heading' className='hero'>
         <HomeHeroPicture picture={picture} />
         <HomeIntro />

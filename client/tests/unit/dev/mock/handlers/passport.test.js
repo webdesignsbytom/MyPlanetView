@@ -21,10 +21,16 @@ describe('the passport', () => {
     expect((await get('/api/shared/nope/passport')).status).toBe(404);
   });
 
-  it('answers 404 with no role or for a traveller not on the map', async () => {
+  it('answers 404 with no role, and the one passport whatever traveller is asked for', async () => {
     expect((await get(`/api/maps/${TOM_MAP}/passport`)).status).toBe(404);
-    expect((await get(`/api/maps/${HOME_MAP}/passport`, { traveller: 'trav-alex' })).data.passport.map.traveller.name).toBe('Alex');
-    expect((await get(`/api/maps/${HOME_MAP}/passport`, { traveller: 'trav-sam' })).status).toBe(404);
+    // One passport per map, everyone in it (29 Nov 2026): ?traveller= is ignored, as the server does
+    const whole = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
+    for (const traveller of ['trav-alex', 'trav-sam']) {
+      const res = await get(`/api/maps/${HOME_MAP}/passport`, { traveller });
+      expect(res.status).toBe(200);
+      expect(res.data.passport.pages.length).toBe(whole.pages.length);
+      expect('traveller' in res.data.passport.map).toBe(false);
+    }
   });
 });
 

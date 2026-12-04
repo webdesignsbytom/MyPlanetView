@@ -10,6 +10,7 @@ import { sanitizeText } from '../utils/sanitize.js';
 import { MAP_STYLES, mapStyleOf } from '../utils/mapSettings.js';
 import { isPassportColour, isPassportLettering } from '../utils/passportCovers.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
+import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { supporterBadge } from '../utils/supporterBadge.js';
 import { canEdit, canManage, canView, isOwner } from '../utils/access.js';
 import {
@@ -42,13 +43,13 @@ import {
   upsertVisitInDB,
   setMapUpgradedInDB,
 } from '../domain/maps.js';
-import { findSubscription } from '../domain/billing.js';
+import { findGrantsInForce, findSubscription } from '../domain/billing.js';
 import { countPhotosByCountry } from '../domain/photos.js';
 import { countMomentsByCountry, findMomentSpots } from '../domain/moments.js';
 import { findUserForTransfer } from '../domain/users.js';
 import { deleteMapWithFiles, ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
 import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/plans.js';
-import { extraMapsPaid } from '../utils/plans.js';
+import { extraMapsGiven, extraMapsPaid } from '../utils/plans.js';
 import { mapSlots } from '../utils/mapSlots.js';
 import { extraMapPriceText, planView } from '../utils/constants/plans.js';
 import { OtherErrorEvent } from '../event/errorUtils.js';
@@ -192,6 +193,10 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     homeCountryCode: detail.homeCountryCode ?? null,
     // The style everyone sees it in: its own, else the owner's (null: each viewer's own)
     style: mapStyleOf(detail.style, detail.ownerSettings),
+    // A seasonal style shown in its place while the season it was chosen for lasts, and the
+    // Christmas map switched round (docs/API.md "Seasonal map styles"; 3 Dec 2026)
+    ...seasonStyleView(detail),
+    christmasSwapped: Boolean(detail.christmasSwapped),
     // How the places been to show, in every style, for everyone who opens it (docs/API.md "The
     // visited look"; 25 Nov 2026, the user's wish)
     visitedLook: detail.visitedLook ?? 'BADGE',
@@ -230,10 +235,12 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
 // Maps
 
 export const getMyMapsHandler = handler(D, 'Get my maps', async (req, res) => {
-  const [ownedMaps, memberships, subscription] = await Promise.all([
+  const now = new Date();
+  const [ownedMaps, memberships, subscription, grants] = await Promise.all([
     findOwnedMaps(req.user.id),
     findMemberMaps(req.user.id),
     findSubscription(req.user.id),
+    findGrantsInForce(req.user.id, now),
   ]);
   // The sign-up hook makes the default map; it's made here only if that ever failed
   // (or the default was handed to someone else)
@@ -242,7 +249,7 @@ export const getMyMapsHandler = handler(D, 'Get my maps', async (req, res) => {
     await ensureDefaultMap(req.user);
     owned = await findOwnedMaps(req.user.id);
   }
-  const slots = mapSlots({ maps: owned, extraMapsPaid: extraMapsPaid(subscription) });
+  const slots = mapSlots({ maps: owned, extraMapsPaid: extraMapsPaid(subscription), extraMapsGiven: extraMapsGiven(grants, now), now });
   const maps = [
     ...owned.map((map) => summaryView(map, 'OWNER', slots)),
     ...memberships.map((m) => summaryView(m.map, m.role)),
@@ -325,6 +332,11 @@ export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
     if (!MAP_STYLES.includes(body.style)) return badRequest(req, res, D, EVENT_MESSAGES.invalidMapStyle);
     data.style = body.style;
   }
+  // A seasonal style in its place until the season ends, and the Christmas map switched round
+  // (docs/API.md "Seasonal map styles"); choosing a style ends a seasonal one
+  const season = parseSeasonStyle(body);
+  if (season.error) return badRequest(req, res, D, EVENT_MESSAGES[season.error]);
+  Object.assign(data, season.data);
   // The passport's cover colour, for everyone who opens it (docs/API.md "Passport"): null is the plan's own
   if (body.passportColour !== undefined) {
     if (!isPassportColour(body.passportColour)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPassportColour);

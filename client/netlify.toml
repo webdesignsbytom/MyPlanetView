@@ -3,6 +3,9 @@
 [build]
   command = "npx playwright install chromium && npm run build"
   publish = "dist"
+  # Link previews: a chat app's preview bot on a share link gets its own title and picture
+  # (netlify/edge-functions/link-preview.js; docs/API.md "Link previews")
+  edge_functions = "netlify/edge-functions"
 
 [build.environment]
   PLAYWRIGHT_BROWSERS_PATH = "0"

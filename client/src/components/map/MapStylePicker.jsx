@@ -4,6 +4,8 @@ import StylePreviewImage from './StylePreviewImage';
 // Utils
 import { MAP_STYLES } from '@/utils/map/mapStyles';
 
+const NO_SEASONAL = [];
+
 // The five looks of the map, each previewed by its picture (`preview`, else its background;
 // Black and white's in greys), else in its own colours (the card carries the style's
 // data-map-style, so its sea colour applies to a plain block), as paper cards: the chosen
@@ -11,13 +13,16 @@ import { MAP_STYLES } from '@/utils/map/mapStyles';
 // `relative`, so its hidden radio (sr-only, absolutely placed) sits inside it: placed against
 // the page instead, far below the scrolled panel, focusing it scrolled the whole map page up
 // (22 Nov 2026, the user's report: a blank strip at the bottom of the screen).
-function MapStylePicker({ value, onChange, note = null }) {
+// `seasonal`: the styles of the season (mapStyles.js SEASON_STYLES; the Christmas map in December
+// and January), after the others with when they're offered, for the map's owner and co-owners
+// only (SettingsPanel): a map's, never anyone's own.
+function MapStylePicker({ value, onChange, note = null, seasonal = NO_SEASONAL }) {
   return (
     <fieldset className='grid gap-2'>
       <legend className='pb-3 font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>Map style</legend>
       {note ? <p className='text-sm'>{note}</p> : null}
       <div className='grid grid-cols-2 gap-2'>
-        {MAP_STYLES.map((style) => (
+        {[...MAP_STYLES, ...seasonal].map((style) => (
           <label
             key={style.id}
             data-map-style={style.id}
@@ -38,7 +43,10 @@ function MapStylePicker({ value, onChange, note = null }) {
             ) : (
               <span aria-hidden='true' className='block h-16 w-full bg-map-sea' />
             )}
-            <span className='px-2 pb-1.5 font-travel text-base uppercase tracking-wide'>{style.label}</span>
+            <span className='px-2 pb-1.5 font-travel text-base uppercase tracking-wide'>
+              {style.label}
+              {style.seasonal ? <span className='block font-main text-xs normal-case tracking-normal'>December and January</span> : null}
+            </span>
           </label>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { test, expect } from './fixtures.js';
+import { test, expect, goInApp, signOut } from './fixtures.js';
 
 // The pages' accessibility, checked by axe-core against WCAG 2.2 AA (26 Nov 2026, the
 // audit: cream lettering on the poster red, gold on the deep red, red words on paper, links
@@ -16,6 +16,7 @@ const PAGES = [
   ['sign-up', '/sign-up', 'h1'],
   ['forgot password', '/forgot-password', 'h1'],
   ['account', '/account', 'h1'],
+  ['countries', '/countries', '[data-country-finder]'],
   ['a country guide', '/countries/japan', 'h1'],
   ['a month', '/where-to-go/january', 'h1'],
   ['challenges', '/challenges', 'h1'],
@@ -43,6 +44,16 @@ test.describe('Accessibility', () => {
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
     });
   }
+
+  // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
+  // the atlas look, cream and gold on green)
+  test('the login page has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/login');
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
 
   test('the links inside sentences are underlined, not told apart by colour alone', async ({ page }) => {
     await page.goto('/forgot-password');

@@ -13,6 +13,7 @@ import MapPanel from '@/components/map/MapPanel';
 import MapKeyboardHint from '@/components/map/MapKeyboardHint';
 import SlideAway from '@/components/map/chrome/SlideAway';
 import { StarBadgeSymbols } from '@/components/map/StarBadge';
+import ChristmasDefs from '@/components/map/ChristmasDefs';
 import { MomentSpotIcon } from '@/components/map/MomentSpotPins';
 import StatePopover from './StatePopover';
 import LandmarkModelCard from './LandmarkModelCard';
@@ -35,7 +36,8 @@ const EMPTY_EXTENT = { top: 0, bottom: 2000 };
 // Text at this size on screen (CSS px), and a pin this tall
 const LABEL_PX = 11;
 const PIN_PX = 30;
-const CHAR_WIDTH = 0.55;
+// A character's width as a share of the size, as the world map's names (CountryNameLabels)
+const CHAR_WIDTH = 0.51;
 // The closest zoom, set apart from the world map's so each can be tuned: 64, two of the zoom
 // stamps' steps (×1.6) past the old 25 (22 Nov 2026, the user's wish: on the UK's map London's
 // boroughs were as close as it went)
@@ -66,6 +68,13 @@ const StateShapes = memo(function StateShapes({ areas, statuses }) {
       ))}
     </g>
   ));
+});
+
+// The Christmas map's papers (ChristmasDefs), in the zoom's eighths of a doubling as
+// the world map's, so a pinch re-renders them a few times a doubling, never every frame
+const ChristmasArt = memo(function ChristmasArt({ viewport }) {
+  const zoom = useViewportZoom(viewport, (z) => 2 ** (Math.floor(Math.log2(Math.max(z, 1e-3)) * 8) / 8));
+  return <ChristmasDefs zoom={zoom} />;
 });
 
 // A visited or lived-in state's star sticker at its label point, as the world map's badges
@@ -198,7 +207,7 @@ function stateAt(svg, x, y) {
  * the pins; `onVisitsChanged(implied)` runs after a state's change brought its country's visit
  * (`implied`: the visits it brought, as the server answers them; none after a clear).
  */
-function CountryMapView({ code, source, canEdit = false, locked = false, pinsVersion = 0, selectedPinId = null, onOpenPin, onNewPin, onVisitsChanged, onClose }) {
+function CountryMapView({ code, source, canEdit = false, locked = false, christmas = false, pinsVersion = 0, selectedPinId = null, onOpenPin, onNewPin, onVisitsChanged, onClose }) {
   const headingId = useId();
   const hintId = useId();
   const { geo, statuses, pins, error, setStatus } = useCountryMapData({ source, code, pinsVersion });
@@ -441,11 +450,13 @@ function CountryMapView({ code, source, canEdit = false, locked = false, pinsVer
         // cut off the touch moves (23 Nov 2026, the user's report: jerky, delayed panning on a phone)
         onPointerDownCapture={markPointerFocus}
         onBlur={clearPointerFocus}
-        className={`peer h-full w-full touch-none select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] ${placing ? 'cursor-crosshair' : 'cursor-grab data-[grabbing]:cursor-grabbing'}`}
+        // Its drawing keeps the poster look, as the world map's (poster-look)
+        className={`poster-look peer h-full w-full touch-none select-none outline-none [&_path]:[vector-effect:non-scaling-stroke] ${placing ? 'cursor-crosshair' : 'cursor-grab data-[grabbing]:cursor-grabbing'}`}
         {...viewport.handlers}
         onClick={handleClick}
       >
         <StarBadgeSymbols />
+        {christmas ? <ChristmasArt viewport={viewport} /> : null}
         {geo ? (
           <>
             {/* The insets' boxes, framed like a printed atlas's */}
@@ -481,7 +492,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, pinsVer
         <div
           ref={headerRef}
           data-country-map-header=''
-          className='ticket-edge paper-aged pointer-events-auto grid max-w-full justify-items-center gap-2 px-4 py-2 text-center text-poster-ink phone:gap-1.5'
+          className='ticket-edge paper-aged pointer-events-auto grid max-w-full justify-items-center rounded-xl gap-2 px-4 py-2 text-center text-poster-ink phone:gap-1.5'
         >
           <div className='grid items-center justify-items-center gap-2 phone:gap-1.5 nophone:grid-cols-[auto_auto_auto] nophone:gap-4'>
             <div className='hidden nophone:grid'>{backToWorld}</div>
@@ -557,7 +568,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, pinsVer
         </SlideAway>
       ) : error ? (
         <div className='absolute inset-0 grid place-items-center' role='alert'>
-          <p className='ticket-edge paper-aged px-4 py-3 text-sm'>{error}</p>
+          <p className='ticket-edge paper-aged rounded-xl px-4 py-3 text-sm'>{error}</p>
         </div>
       ) : (
         <CountryMapLoading name={name} />

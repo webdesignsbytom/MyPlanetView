@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import PassportPage from '@/pages/passport/PassportPage';
 import { getPassport, updateMap } from '@/api/travelApi';
-import { MAP_PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } from '@/utils/constants/routes';
-import { headings, here, onlyMain, renderPage, signedIn } from '../renderPage';
+import { myMaps } from '@/utils/map/mapListCache';
+import { MAP_PASSPORT_PAGE_URL, PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } from '@/utils/constants/routes';
+import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), updateMap: vi.fn() }));
+// The map list, for /passport (your own map's)
+vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { load: vi.fn() } }));
 // The book is PassportBook's own test's: a stand-in with its callback, saying what else it got
 vi.mock('@/components/passport/PassportBook', () => ({
   default: ({ passport, onOpenPhoto, openAt, travellerEdit, ...rest }) => (
@@ -80,7 +83,7 @@ vi.mock('@/components/passport/PassportDetailsCard', () => ({
 vi.mock('@/components/photos/PhotoViewer', () => ({ default: ({ photoId, shareCode }) => <div data-photo-viewer={photoId} data-share={shareCode ?? ''} /> }));
 
 const passport = (over = {}) => ({
-  map: { name: 'Charlie & Alex’s travels', groupType: 'COUPLE', traveller: null },
+  map: { name: 'Charlie & Alex’s travels', groupType: 'COUPLE' },
   travellers: [],
   pages: [{ stamps: [{ id: 's1', photoChosen: false }] }],
   ...over,
@@ -112,7 +115,7 @@ describe('PassportPage', () => {
     getPassport.mockResolvedValue({ passport: passport() });
     openOwn();
     await waitFor(() => expect(book()).toBeTruthy());
-    expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' }, { travellerId: null });
+    expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
     expect(headings()).toEqual(['Charlie & Alex’s travels']);
     expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
@@ -134,6 +137,66 @@ describe('PassportPage', () => {
     expect(book().getAttribute('data-open-at')).toBe('');
   });
 
+  // 3 Dec 2026, the user's wish: the site bar's "Passport" (in Pricing's place, signed in)
+  describe('/passport: your own map’s', () => {
+    const openMine = () => renderPage(<PassportPage />, { path: PASSPORT_PAGE_URL, auth: signedIn() });
+
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('opens your default map’s passport, found as /map finds it, with a way back to your map', async () => {
+      myMaps.load.mockResolvedValue([{ id: 'shared', role: 'VIEWER' }, { id: 'map-1', role: 'OWNER', isDefault: true }]);
+      getPassport.mockResolvedValue({ passport: passport() });
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(myMaps.load).toHaveBeenCalledWith('user-1');
+      expect(getPassport.mock.calls).toEqual([[{ mapId: 'map-1' }]]);
+      expect(headings()).toEqual(['Charlie & Alex’s travels']);
+      expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/map');
+      expect(JSON.parse(localStorage.getItem('mpv:defaultMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' });
+    });
+
+    it('waits, busy, for the map list before asking for a passport', () => {
+      myMaps.load.mockReturnValue(new Promise(() => {}));
+      openMine();
+      expect(onlyMain().main.getAttribute('aria-busy')).toBe('true');
+      expect(getPassport).not.toHaveBeenCalled();
+    });
+
+    it('starts with the map remembered from last time while the list confirms it', async () => {
+      localStorage.setItem('mpv:defaultMap', JSON.stringify({ userId: 'user-1', mapId: 'map-1' }));
+      myMaps.load.mockReturnValue(new Promise(() => {}));
+      getPassport.mockResolvedValue({ passport: passport() });
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
+    });
+
+    it('with no map at all, offers to set one up', async () => {
+      myMaps.load.mockResolvedValue([]);
+      openMine();
+      expect(await screen.findByText('You don’t have a map yet.')).toBeTruthy();
+      expect(screen.getByText('Set up my map').getAttribute('href')).toBe('/welcome');
+      expect(getPassport).not.toHaveBeenCalled();
+      expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
+    });
+
+    it('says why when your maps can’t be read', async () => {
+      myMaps.load.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Maps are resting.' }));
+      openMine();
+      expect(await screen.findByText('Maps are resting.')).toBeTruthy();
+      expect(screen.queryByText('Set up my map')).toBeNull();
+    });
+  });
+
+  it('a map’s own address never reads the map list', async () => {
+    getPassport.mockResolvedValue({ passport: passport() });
+    openOwn();
+    await waitFor(() => expect(book()).toBeTruthy());
+    expect(myMaps.load).not.toHaveBeenCalled();
+  });
+
   it('opens a stamp’s photo in the viewer', async () => {
     getPassport.mockResolvedValue({ passport: passport() });
     openOwn();
@@ -145,39 +208,28 @@ describe('PassportPage', () => {
     getPassport.mockResolvedValue({ passport: passport() });
     openShared();
     await waitFor(() => expect(book()).toBeTruthy());
-    expect(getPassport).toHaveBeenCalledWith({ shareCode: 'ABCD-EFGH-JKMN' }, { travellerId: null });
+    expect(getPassport).toHaveBeenCalledWith({ shareCode: 'ABCD-EFGH-JKMN' });
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKMN');
   });
 
-  it('a family’s map offers each traveller’s own passport, linked by ?traveller=', async () => {
+  // One passport per map, everyone in it (29 Nov 2026, the user's decision): no "Whose passport"
+  it('a family’s map has the one passport, named after the map, with no way to pick one traveller’s', async () => {
     const travellers = [
       { id: 't1', name: 'Alex' },
       { id: 't2', name: 'Charlie' },
     ];
-    getPassport.mockImplementation((_, { travellerId }) =>
-      Promise.resolve({
-        passport: passport({ map: { name: 'The Morgans', groupType: 'FAMILY', traveller: travellerId ? { id: 't2', name: 'Charlie' } : null }, travellers }),
-      }),
-    );
+    getPassport.mockResolvedValue({ passport: passport({ map: { name: 'The Morgans', groupType: 'FAMILY' }, travellers }) });
     openOwn('/maps/map-1/passport?traveller=t2');
-    await waitFor(() => expect(headings()).toEqual(['Charlie’s passport']));
-    expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' }, { travellerId: 't2' });
-    const group = document.querySelector('[role="group"][aria-label="Whose passport"]');
-    const buttons = [...group.querySelectorAll('button')];
-    expect(buttons.map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['The whole family', 'false'],
-      ['Alex', 'false'],
-      ['Charlie', 'true'],
-    ]);
-    fireEvent.click(buttons[0]);
-    await waitFor(() => expect(here()).toBe('/maps/map-1/passport'));
-    fireEvent.click(buttons[1]);
-    await waitFor(() => expect(here()).toBe('/maps/map-1/passport?traveller=t1'));
+    await waitFor(() => expect(headings()).toEqual(['The Morgans']));
+    expect(getPassport).toHaveBeenCalledWith({ mapId: 'map-1' });
+    expect(document.querySelector('[role="group"]')).toBeNull();
+    expect(screen.queryByText('Whose passport')).toBeNull();
+    expect(document.querySelector('[data-travellers]').getAttribute('data-travellers')).toBe('t1:,t2:');
   });
 
   // 25 Nov 2026, the user's wish: a traveller's passport photo and signature
   describe('a traveller’s photo and signature', () => {
-    const editable = () => passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', traveller: null, canEdit: true }, travellers: [{ id: 'trav-1', name: 'Charlie' }] });
+    const editable = () => passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', canEdit: true }, travellers: [{ id: 'trav-1', name: 'Charlie' }] });
 
     it('lets the map’s editors change them, saved into the book at once', async () => {
       getPassport.mockResolvedValue({ passport: editable() });
@@ -218,7 +270,7 @@ describe('PassportPage', () => {
   // 27 Nov 2026, the user's wish: "below the passport we should have a edit data container for
   // the peoples info"
   describe('the travellers’ details', () => {
-    const editable = () => passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', traveller: null, canEdit: true }, travellers: [{ id: 'trav-1', name: 'Charlie' }] });
+    const editable = () => passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', canEdit: true }, travellers: [{ id: 'trav-1', name: 'Charlie' }] });
     const card = () => document.querySelector('[data-details-card]');
 
     it('are under the book for the map’s editors, every traveller, locked for an unverified address', async () => {
@@ -255,14 +307,14 @@ describe('PassportPage', () => {
       expect(getPassport).toHaveBeenCalledTimes(1);
       fireEvent.click(screen.getByText('Save a birthplace'));
       await waitFor(() => expect(getPassport).toHaveBeenCalledTimes(2));
-      expect(getPassport).toHaveBeenLastCalledWith({ mapId: 'map-1' }, { travellerId: null });
+      expect(getPassport).toHaveBeenLastCalledWith({ mapId: 'map-1' });
     });
   });
 
   // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour"
   describe('the cover’s colour', () => {
     const ownable = (over = {}) =>
-      passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', traveller: null, plan: { id: 'FREE' }, passportColour: null, canChooseCover: true, ...over } });
+      passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', plan: { id: 'FREE' }, passportColour: null, canChooseCover: true, ...over } });
     const swatch = (id) => document.querySelector(`[data-cover-colour="${id}"] input`);
 
     it('lets the owner choose it under the book, shown at once and saved on the map', async () => {
@@ -323,9 +375,6 @@ describe('PassportPage', () => {
     const shared = openShared();
     expect(await screen.findByText('This link doesn’t work. It may have been reset, or sharing may have been turned off.')).toBeTruthy();
     shared.unmount();
-    const gone = openOwn('/maps/map-1/passport?traveller=t9');
-    expect(await screen.findByText('That traveller isn’t on this map any more.')).toBeTruthy();
-    gone.unmount();
     getPassport.mockRejectedValue(Object.assign(status(500), { friendlyMessage: 'Server trouble.' }));
     openOwn();
     expect(await screen.findByText('Server trouble.')).toBeTruthy();

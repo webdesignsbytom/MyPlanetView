@@ -33,6 +33,13 @@ export const grantIsActive = (grant, now = new Date()) =>
   Boolean(grant) && time(grant.startsAt) <= time(now) && time(now) < time(grant.endsAt);
 
 /**
+ * Extra maps given free (3 Dec 2026, the user's wish): every complimentary membership in force
+ * adds its own, apart from the ones paid for (`extraMapsPaid`, which Stripe's quantity is).
+ */
+export const extraMapsGiven = (grants = [], now = new Date()) =>
+  (grants || []).filter((g) => grantIsActive(g, now)).reduce((sum, g) => sum + Math.max(0, Math.floor(Number(g.extraMaps) || 0)), 0);
+
+/**
  * The plan in force: the highest-ranked of the subscription's plan (while its status
  * counts) and every grant in force at `now`; else FREE. On a tie the subscription wins
  * (it's what continues). `grant` is the best grant in force (longest-running on a tie),

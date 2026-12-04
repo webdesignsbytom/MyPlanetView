@@ -11,5 +11,5 @@
   ../../segovia-aqueduct/ (the Virgin in the niche over the arches), ../../seville-giralda/ (the
   Giraldillo on the top, in bronze), ../../ephesus/ (the four Virtues in the library's niches),
   ../../bellas-artes/ (the group over the great arch, and in bronze the four figures round the eagle
-  on the dome) and ../../angel-of-independence/ (in bronze, the four allegories on the pedestal's
-  corners), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.
+  on the dome), ../../angel-of-independence/ (in bronze, the four allegories on the pedestal's
+  corners) and ../../vittoriano/ (in marble, the statue of Roma at the Altar of the Fatherland), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.

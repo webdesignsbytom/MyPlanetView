@@ -4,6 +4,7 @@
 import { MAP_STYLE_IDS } from './mapStyles.js';
 import { MAP_TYPE_IDS } from './mapTypes.js';
 import { DISTANCE_UNIT_IDS } from './distanceUnits.js';
+import { isAskedYear } from './seasonStyles.js';
 
 export const MAP_SETTINGS_STORAGE_KEY = 'myPlanetViewMapSettings';
 
@@ -118,6 +119,8 @@ export function cleanMapSettings(value) {
     if (typeof input[key] === 'boolean') clean[key] = input[key];
   }
   if (typeof input.countriesAsked === 'boolean') clean.countriesAsked = input.countriesAsked;
+  // The December the map last offered its Christmas style (ChristmasInviteDialog): once a season
+  if (isAskedYear(input.christmasAsked)) clean.christmasAsked = input.christmasAsked;
   if (typeof input.showSupporterBadge === 'boolean') clean.showSupporterBadge = input.showSupporterBadge;
   return clean;
 }

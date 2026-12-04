@@ -1,7 +1,7 @@
-// Mock mode (the default for `npm run dev`, always on with `npm run dev:mock`): the whole
-// API answered in the browser, signed in as a test user, no server needed. main.jsx
-// imports this only in development, behind a constant production builds compile to
-// false, so none of it ships. `?api=real` turns it off (see main.jsx).
+// Mock mode (always on with `npm run dev:mock`; with `npm run dev` only after `?api=mock`):
+// the whole API answered in the browser, signed in as a test user, no server needed.
+// main.jsx imports this only in development, behind a constant production builds compile
+// to false, so none of it ships. `?api=real` turns it off (see main.jsx).
 import axios from 'axios';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';

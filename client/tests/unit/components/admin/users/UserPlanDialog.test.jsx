@@ -13,6 +13,7 @@ const GRANTS = {
   grants: [
     { id: 'g-2', plan: 'PREMIUM', startsAt: '2026-11-01T00:00:00Z', endsAt: '2028-11-01T00:00:00Z', active: true, reason: 'Influencer, autumn 2026' },
     { id: 'g-1', plan: 'REGULAR', startsAt: '2025-01-01T00:00:00Z', endsAt: '9999-12-31T00:00:00Z', active: false, reason: null },
+    { id: 'g-0', plan: 'PREMIUM', startsAt: '2024-01-01T00:00:00Z', endsAt: '9999-12-31T00:00:00Z', extraMaps: 2, active: false, reason: null },
   ],
 };
 
@@ -46,6 +47,7 @@ describe('UserPlanDialog', () => {
     expect(dialog.textContent).toContain('Plan now: First Class (complimentary)');
     expect(within(dialog).getByText('First Class, 1 Nov 2026 – 1 Nov 2028 (running)')).toBeTruthy();
     expect(within(dialog).getByText('Business, 1 Jan 2025 – for life')).toBeTruthy();
+    expect(within(dialog).getByText('First Class, 1 Jan 2024 – for life, with 2 extra maps')).toBeTruthy();
     expect(within(dialog).getByText('Influencer, autumn 2026')).toBeTruthy();
     // Only the running one can be ended
     const ends = dialog.querySelectorAll('button[aria-label$="membership now"]');
@@ -93,7 +95,7 @@ describe('UserPlanDialog', () => {
     fireEvent.change(within(dialog).getByLabelText('Reason (only admins see it)'), { target: { value: '  Spring 2027  ' } });
     fireEvent.click(within(dialog).getByText('Give membership'));
     expect(await within(dialog).findByText('Sam Carter has complimentary Business for 1 month.')).toBeTruthy();
-    expect(createPlanGrant).toHaveBeenCalledWith('user-1', { plan: 'REGULAR', months: 1, reason: 'Spring 2027' });
+    expect(createPlanGrant).toHaveBeenCalledWith('user-1', { plan: 'REGULAR', months: 1, extraMaps: 0, reason: 'Spring 2027' });
     expect(getPlanGrants).toHaveBeenCalledTimes(2);
     expect(within(dialog).getByLabelText('Reason (only admins see it)').value).toBe('');
   });
@@ -104,6 +106,40 @@ describe('UserPlanDialog', () => {
     await within(dialog).findByLabelText('Plan');
     fireEvent.click(within(dialog).getByText('Give membership'));
     expect(await within(dialog).findByText('Sam Carter has complimentary First Class for 24 months.')).toBeTruthy();
+  });
+
+  // 3 Dec 2026, the user's wish: Business for life on one map for some, First Class on all three for others
+  it('gives a membership for life with extra maps, without months', async () => {
+    createPlanGrant.mockResolvedValue({});
+    const { dialog } = open();
+    const months = await within(dialog).findByLabelText('Months (1 to 36)');
+    expect(within(dialog).getByLabelText('Extra maps').value).toBe('0');
+    fireEvent.click(within(dialog).getByLabelText('For life (no end date)'));
+    expect(months.disabled).toBe(true);
+    // Months don't matter for life
+    fireEvent.change(months, { target: { value: '0' } });
+    fireEvent.change(within(dialog).getByLabelText('Extra maps'), { target: { value: '2' } });
+    fireEvent.click(within(dialog).getByText('Give membership'));
+    expect(await within(dialog).findByText('Sam Carter has complimentary First Class for life, with 2 extra maps.')).toBeTruthy();
+    expect(createPlanGrant).toHaveBeenCalledWith('user-1', { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: '' });
+  });
+
+  it('gives Business for life on their main map only', async () => {
+    createPlanGrant.mockResolvedValue({});
+    const { dialog } = open();
+    fireEvent.change(await within(dialog).findByLabelText('Plan'), { target: { value: 'REGULAR' } });
+    fireEvent.click(within(dialog).getByLabelText('For life (no end date)'));
+    fireEvent.click(within(dialog).getByText('Give membership'));
+    expect(await within(dialog).findByText('Sam Carter has complimentary Business for life.')).toBeTruthy();
+    expect(createPlanGrant).toHaveBeenCalledWith('user-1', { plan: 'REGULAR', forLife: true, extraMaps: 0, reason: '' });
+  });
+
+  it.each([['-1'], ['1.5'], ['']])('refuses %j extra maps before asking the server', async (value) => {
+    const { dialog } = open();
+    fireEvent.change(await within(dialog).findByLabelText('Extra maps'), { target: { value } });
+    fireEvent.click(within(dialog).getByText('Give membership'));
+    expect(within(dialog).getByText('Give a whole number of extra maps from 0 to 1000.').getAttribute('role')).toBe('alert');
+    expect(createPlanGrant).not.toHaveBeenCalled();
   });
 
   it('ends a running membership now', async () => {

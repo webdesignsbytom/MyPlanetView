@@ -104,6 +104,7 @@ Object.assign(process.env, PRICES, { STRIPE_SECRET_KEY: 'sk_test_it_placeholder'
 const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmails, signUp, testEmail, trackUser } = await import('./helpers.js');
+const { FOR_LIFE_ENDS_AT } = await import('../../src/utils/promoCodes.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const eventIds = [];
@@ -165,6 +166,7 @@ describe('GET /billing', () => {
       includedMaps: 1,
       freeEconomyMaps: 2,
       extraMapsPaid: 0,
+      extraMapsGiven: 0,
       ownedMaps: 1,
       economyMapIds: [],
       lockedMapIds: [],
@@ -747,6 +749,72 @@ describe('complimentary memberships', () => {
       return rows;
     });
     expect(events.some((e) => e.message.includes('Travel creator'))).toBe(false);
+  });
+
+  // 3 Dec 2026, the user's wish: Business for life on one map for some people, First Class on
+  // all three for others, each set on its own
+  it('gives a membership for life with extra maps: they go on its plan, the rest stay on Economy', async () => {
+    const admin = await signUp('LifeAdmin');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    const friend = await signUp('LifeFriend');
+    const main = await defaultMapOf(friend.agent);
+    const url = `/api/users/admin/plan-grants/${friend.user.id}`;
+    for (const body of [
+      { plan: 'PREMIUM', forLife: true, months: 12 },
+      { plan: 'PREMIUM', forLife: 'yes' },
+      { plan: 'PREMIUM', forLife: false },
+      { plan: 'PREMIUM', forLife: true, extraMaps: -1 },
+      { plan: 'PREMIUM', forLife: true, extraMaps: 1.5 },
+      { plan: 'PREMIUM', months: 12, extraMaps: '2' },
+      { plan: 'FREE', forLife: true },
+    ]) {
+      expect((await admin.agent.post(url).send(body)).status).toBe(400);
+    }
+
+    const newMap = async (name) => data(await friend.agent.post('/api/maps').send({ name, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).map;
+    const second = await newMap('Second');
+    const third = await newMap('Third');
+    const tiers = async () => Object.fromEntries(data(await friend.agent.get('/api/maps')).maps.map((m) => [m.id, m.tier]));
+    const planOfMap = async (mapId) => data(await friend.agent.get(`/api/maps/${mapId}`)).map;
+
+    // Business for life on one map: the main map is Business, the two free maps stay on Economy
+    const business = await admin.agent.post(url).send({ plan: 'REGULAR', forLife: true, reason: 'A friend' });
+    expect(business.status).toBe(201);
+    expect(data(business).grant).toMatchObject({ plan: 'REGULAR', extraMaps: 0, endsAt: FOR_LIFE_ENDS_AT.toISOString(), active: true });
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'ECONOMY', [third.id]: 'ECONOMY' });
+    expect(await planOfMap(second.id)).toMatchObject({ plan: { id: 'FREE' }, accountPlan: { id: 'REGULAR' }, tier: 'ECONOMY' });
+    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0 });
+
+    // First Class for life with 2 extra maps: all three maps are First Class
+    const premium = data(await admin.agent.post(url).send({ plan: 'PREMIUM', forLife: true, extraMaps: 2 })).grant;
+    expect(premium).toMatchObject({ plan: 'PREMIUM', extraMaps: 2, endsAt: FOR_LIFE_ENDS_AT.toISOString() });
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN' });
+    expect(await planOfMap(third.id)).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN', uploadRules: { keepsOriginals: true } });
+    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({
+      plan: 'PREMIUM',
+      source: 'COMPLIMENTARY',
+      extraMapsPaid: 0,
+      extraMapsGiven: 2,
+      ownedMaps: 3,
+      economyMapIds: [],
+      lockedMapIds: [],
+    });
+    // A fourth map is one of the free ones, on Economy
+    const fourth = await newMap('Fourth');
+    expect((await tiers())[fourth.id]).toBe('ECONOMY');
+
+    // Ending it takes its extra maps with it (nothing is deleted)
+    expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${premium.id}`)).status).toBe(200);
+    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsGiven: 0 });
+    expect((await tiers())[main.id]).toBe('PLAN');
+    expect(Object.values(await tiers()).filter((tier) => tier === 'PLAN')).toHaveLength(1);
+
+    const detail = await vi.waitFor(async () => {
+      const rows = await prisma.appEvent.findMany({ where: { domain: 'billing', targetId: friend.user.id, action: 'Grant Create Success' } });
+      expect(rows).toHaveLength(2);
+      return rows.map((e) => e.message).join(' ');
+    });
+    expect(detail).toContain('forLife extraMaps=2');
   });
 });
 

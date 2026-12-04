@@ -3,6 +3,8 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Components
 import Button from '@/components/common/Button';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
+// Hooks
+import useMediaQuery from '@/hooks/useMediaQuery';
 import PassportCover from './PassportCover';
 import PassportPhotoPage from './PassportPhotoPage';
 import PassportVisaPage from './PassportVisaPage';
@@ -58,7 +60,7 @@ const TURN_KEYS = { ArrowLeft: -1, ArrowRight: 1 };
 const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role="dialog"], [role="application"]';
 
 /**
- * The passport as a book (docs/FEATURE-PLAN.md, "The passport"): the cover, the travellers,
+ * The passport as a book (docs/FEATURE-PLAN.md, "The passport"): the cover, the travellers' pages,
  * a visa page per country and the totals, one page at a time. Pages turn with the buttons
  * under the book, the page list, the left and right arrow keys, a swipe on a phone, or a
  * double-click (turnByDoubleClick, below); a real page turn on wide screens (TURN_MS,
@@ -75,7 +77,9 @@ const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role
  */
 function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = null }) {
   const bookId = useId();
-  const leaves = useMemo(() => bookLeaves(passport), [passport]);
+  // Two travellers a spread on a wide screen (a page each), one a page on a phone
+  const wide = useMediaQuery('(min-width: 768px)');
+  const leaves = useMemo(() => bookLeaves(passport, { perLeaf: wide ? 2 : 1 }), [passport, wide]);
   const [index, setIndex] = useState(0);
   // While a page turns: { from, dir, style, cover }, `cover` when the cover opens or closes
   const [turn, setTurn] = useState(null);
@@ -221,10 +225,10 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       case 'cover':
         return <PassportCover map={passport.map} headingId={headingFor(leaf)} />;
       case 'travellers':
-        // One traveller's own passport has their photo page alone
+        // This page's travellers: one a page, the owner and co-owners first
         return (
           <PassportPhotoPage
-            travellers={passport.map.traveller ? passport.travellers.filter((t) => t.id === passport.map.traveller.id) : passport.travellers}
+            travellers={leaf.travellers}
             home={passport.map.homeCountryCode ?? null}
             pageNumber={pageNumber}
             headingId={headingFor(leaf)}
@@ -271,12 +275,14 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const under = !sheet ? null : turn.dir > 0 ? (turn.cover ? null : { leaf: sheet.early, clip: LEFT_HALF }) : { leaf: sheet.late, clip: RIGHT_HALF };
 
   return (
-    <section aria-label='Passport book' className={`grid gap-4 ${passportCover(passport.map.plan).look}`} style={coverBoard(passport.map.passportColour, passport.map.passportLettering)}>
+    <section aria-label='Passport book' className='grid gap-4'>
+      {/* The book in its own look, the poster's, on a page in the atlas look (poster-look: 3 Dec
+          2026, the user's wish: the passport keeps its look), its page bar in the page's */}
       <div
         ref={bookRef}
         data-book-height={fitHeight ?? undefined}
-        style={fitHeight ? { '--book-h': `${fitHeight}px` } : undefined}
-        className={`relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] md:aspect-auto md:h-[var(--book-h,40rem)] ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
+        style={{ ...coverBoard(passport.map.passportColour, passport.map.passportLettering), ...(fitHeight ? { '--book-h': `${fitHeight}px` } : {}) }}
+        className={`poster-look relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] md:aspect-auto md:h-[var(--book-h,40rem)] ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
         }}

@@ -15,6 +15,7 @@ import { HOME_PAGE_URL, ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 import { helmetData } from '@/utils/data/helmetData';
 
 vi.mock('@/components/nav/Navbar', () => ({ default: () => <nav data-test-nav>Nav</nav> }));
+vi.mock('@/components/site/SiteHeader', () => ({ default: () => <header data-test-bar>Bar</header> }));
 // react-head's tags need its provider and portal: stand-ins drawn where they are, to read back
 vi.mock('react-head', () => ({
   Title: ({ children }) => <span data-head-title>{children}</span>,
@@ -46,7 +47,9 @@ describe('AppErrorScreen', () => {
     expect(screen.getByText('Reload the page').tagName).toBe('BUTTON');
     // a plain link: it sits outside the router
     expect(screen.getByText('Back to the home page').getAttribute('href')).toBe(HOME_PAGE_URL);
-    expect(screen.getByText('Flight')).toBeTruthy();
+    // An atlas page with no bar: the bar needs the router and the sign-in, which it sits outside
+    expect(main.closest('[data-site-page]').className).toContain('atlas-page');
+    expect(document.querySelector('[data-test-bar]')).toBeNull();
   });
 
   it('says so when offline, and reloads by itself once back online', () => {
@@ -55,7 +58,6 @@ describe('AppErrorScreen', () => {
     const { unmount } = render(<AppErrorScreen />);
     expect(document.getElementById('app-error-heading').textContent).toBe('You’re offline');
     expect(screen.getByText(/needs a connection/)).toBeTruthy();
-    expect(screen.getByText('signal')).toBeTruthy();
     const call = add.mock.calls.find(([type]) => type === 'online');
     expect(call[2]).toEqual({ once: true });
     const remove = vi.spyOn(window, 'removeEventListener');
@@ -214,13 +216,15 @@ describe('AppPageHead', () => {
 });
 
 describe('LoadingScreen and LoadingSpinner', () => {
-  it('announces that the page is loading, under the nav', () => {
+  it('announces that the page is loading, under the site’s bar, in the atlas look', () => {
     render(<LoadingScreen />);
     const screenEl = document.getElementById('loading-screen');
     expect(screenEl.getAttribute('aria-busy')).toBe('true');
     expect(screenEl.getAttribute('aria-labelledby')).toBe('loading-description');
     expect(document.getElementById('loading-description').textContent).toContain('loading');
-    expect(document.querySelector('[data-test-nav]')).toBeTruthy();
+    expect(document.querySelector('[data-test-bar]')).toBeTruthy();
+    expect(screenEl.parentElement.className).toContain('atlas-page');
+    expect(document.querySelector('main')).toBeNull();
     expect(screenEl.querySelector('svg').getAttribute('class')).toContain('w-12');
   });
 

@@ -71,8 +71,8 @@ describe('Photo slideshows', () => {
 
     const listed = data(await owner.agent.get(`/api/maps/${map.id}/photo-shows`));
     expect(listed.shows.map((s) => s.id)).toEqual([plain.id, show.id]);
-    // A First Class map keeps 25 saved
-    expect(listed).toMatchObject({ limit: 25, plan: 'PREMIUM' });
+    // A First Class map keeps 100 saved
+    expect(listed).toMatchObject({ limit: 100, plan: 'PREMIUM' });
     expect((await viewer.agent.get(`/api/maps/${map.id}/photo-shows`)).status).toBe(403);
     expect((await stranger.agent.get(`/api/maps/${map.id}/photo-shows`)).status).toBe(404);
   });
@@ -192,8 +192,9 @@ describe('Photo slideshows', () => {
     expect(await prisma.photoShow.findUnique({ where: { id: spareShow.id } })).toBeNull();
   });
 
-  // 27 Nov 2026, the user's wish: "2, 10, 25 is the amount per tier", each a list of photo ids
-  it('saves as many as the map’s plan keeps: 2 on Economy, 10 on Business, and keeps them when it goes down', async () => {
+  // 27 Nov 2026, the user's wish: "2, 10, 25 is the amount per tier", each a list of photo ids;
+  // 29 Nov 2026, the user's wish: 25 on Business, 100 on First Class
+  it('saves as many as the map’s plan keeps: 2 on Economy, 25 on Business, and keeps them when it goes down', async () => {
     const saver = await signUp('ShowSaver');
     const own = await defaultMapOf(saver.agent);
     const photo = data(await uploadPhoto(saver.agent, own.id, { countryCode: 'PT' })).photo;
@@ -209,9 +210,9 @@ describe('Photo slideshows', () => {
     // Nothing copied: a show is its photos' ids
     expect(await prisma.mediaItem.count({ where: { ownerId: saver.user.id } })).toBe(3);
 
-    // Business keeps 10
+    // Business keeps 25
     await givePlan(saver.user.id, { plan: 'REGULAR' });
-    expect(await list()).toMatchObject({ limit: 10, plan: 'REGULAR' });
+    expect(await list()).toMatchObject({ limit: 25, plan: 'REGULAR' });
     expect((await save()).status).toBe(201);
 
     // Back on Economy: the three saved stay and still play, and no more until there's room

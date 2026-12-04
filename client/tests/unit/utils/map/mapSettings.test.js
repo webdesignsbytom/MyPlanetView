@@ -205,4 +205,15 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ countriesAsked: false }).countriesAsked).toBe(false);
     expect(cleanMapSettings({}).countriesAsked).toBe(false);
   });
+
+  // The December pop-up "Try the Christmas theme" (3 Dec 2026): the year it last asked
+  it('keeps the year the Christmas map was offered, a whole year from 2026, as the server does', () => {
+    expect(cleanMapSettings({ christmasAsked: 2026 }).christmasAsked).toBe(2026);
+    expect(cleanMapSettings({}).christmasAsked).toBeUndefined();
+    for (const christmasAsked of ['2026', 2025, 2026.5, true]) {
+      expect(cleanMapSettings({ christmasAsked }).christmasAsked).toBeUndefined();
+      expect(server.cleanMapSettings({ christmasAsked }).ok).toBe(false);
+    }
+    expect(server.cleanMapSettings({ christmasAsked: 2026 })).toMatchObject({ value: { christmasAsked: 2026 } });
+  });
 });

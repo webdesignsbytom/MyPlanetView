@@ -15,9 +15,9 @@ const TAB_PAPER =
  * placed in the toolbar's wrapper, which slides right by the toolbar's own width, so the tab
  * stays on the screen's right edge, its arrow turned round. Wide screens only (phones have the
  * Menu stamp instead of the column). `hidden`: whether the menus are away; `onToggle()`.
- * Drawn in the toolbar's own paper and edge, so it always matches the map's style (25 Nov 2026,
- * the user's report): the shape is cut with clip-path, never an SVG, as the map's styles give
- * every SVG the poster's colours back (index.css, `:root[data-map-theme] svg`).
+ * Drawn in the toolbar's own paper and edge, so it always matches it (25 Nov 2026, the user's
+ * report): the shape is cut with clip-path, never an SVG, as the map's SVGs keep the poster's
+ * colours (index.css, the poster-look island) while the toolbar is the atlas's.
  */
 function MenusTab({ hidden, onToggle }) {
   const label = hidden ? 'Show the menus' : 'Hide the menus';

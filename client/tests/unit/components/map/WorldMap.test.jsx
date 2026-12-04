@@ -36,6 +36,8 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(svg.getAttribute('aria-label')).toBe('Our trips: world map');
     expect(svg.getAttribute('tabindex')).toBe('0');
     expect(svg.getAttribute('class')).toContain('outline-none');
+    // Its drawing keeps the poster look on the map page's atlas paperwork (4 Dec 2026)
+    expect(svg.getAttribute('class')).toContain('poster-look');
     const hint = document.getElementById(svg.getAttribute('aria-describedby'));
     expect(hint.textContent).toContain('use the arrow keys, to move the map');
     expect(vp.svgRef).toHaveBeenCalledWith(svg);
@@ -62,6 +64,24 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(container.querySelector('filter#mpv-foil-edge')).not.toBeNull();
     // None without a look, or in its plain colour
     expect(draw({ visitsByCode: { FR: 'VISITED' } }).container.querySelector('[data-visited-foil]')).toBeNull();
+  });
+
+  // The Christmas map (3 Dec 2026): its papers, sized for the zoom, and its snow's banks, a
+  // picture over the countries (3 Dec 2026: no filter, which drew the land again on every settle
+  // and hover), only when it's shown
+  it('draws the Christmas papers and snow banks only on the Christmas map', () => {
+    const { container } = draw({ christmas: true });
+    expect(container.querySelector('pattern#mpv-xmas-red')).not.toBeNull();
+    expect(container.querySelector('pattern#mpv-xmas-green')).not.toBeNull();
+    expect(container.querySelector('filter#mpv-snow')).toBeNull();
+    const banks = container.querySelector('image[data-snow-banks]');
+    expect(banks.getAttribute('class')).toContain('pointer-events-none');
+    // Over the land: after the countries, before their names
+    const countries = container.querySelector('[data-code="FR"]');
+    expect(countries.compareDocumentPosition(banks) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const plain = draw().container;
+    expect(plain.querySelector('pattern#mpv-xmas-red')).toBeNull();
+    expect(plain.querySelector('[data-snow-banks]')).toBeNull();
   });
 
   it('marks a pointer’s focus, so the hint shows for the keyboard only', () => {

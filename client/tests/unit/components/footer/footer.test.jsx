@@ -9,6 +9,8 @@ import FooterCopyrightSection from '@/components/footer/FooterCopyrightSection';
 import FooterLogoSection from '@/components/footer/FooterLogoSection';
 import { openCookieSettings } from '@/utils/analytics/consent';
 import { CompanyEmailAddress, CompanyName, CompanyTagLine, DEVELOPER_URL } from '@/utils/constants/constants';
+import { SiteLookContext } from '@/components/site/siteLook';
+import { ATLAS_HEADING } from '@/components/footer/footerLook';
 
 vi.mock('@/utils/analytics/consent', () => ({ openCookieSettings: vi.fn() }));
 
@@ -50,10 +52,10 @@ describe('FooterComponent', () => {
     expect(linksOf('footer-account')).toEqual(['My map', 'Challenges', 'Account']);
   });
 
-  it('adds Countries once a country guide is checked', { timeout: 20000 }, async () => {
+  it('adds Travel once a country guide is checked', { timeout: 20000 }, async () => {
     const show = await loadFooter(true);
     show();
-    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Countries', 'Contact']);
+    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Travel', 'Contact']);
   });
 });
 
@@ -113,6 +115,57 @@ describe('FooterCopyrightSection', () => {
     const link = document.querySelector(`a[href="${DEVELOPER_URL}"]`);
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+  });
+});
+
+// The atlas look's footer (3 Dec 2026): a band at the foot of an atlas page
+const inAtlas = (ui) => render(<SiteLookContext.Provider value='atlas'>{ui}</SiteLookContext.Provider>);
+
+describe('the footer in the atlas look', () => {
+  it('is a band across the page, its columns and small print as wide as the page’s cards', { timeout: 20000 }, async () => {
+    vi.resetModules();
+    const { default: FooterComponent } = await import('@/components/footer/FooterComponent');
+    const { AuthContext } = await import('@/auth/AuthContext');
+    const { SiteLookContext: Look } = await import('@/components/site/siteLook');
+    const { MemoryRouter: Router } = await import('react-router-dom');
+    render(
+      <AuthContext.Provider value={{ user: null }}>
+        <Router>
+          <Look.Provider value='atlas'>
+            <FooterComponent />
+          </Look.Provider>
+        </Router>
+      </AuthContext.Provider>,
+    );
+    const footer = document.querySelector('footer');
+    expect(footer.getAttribute('role')).toBe('contentinfo');
+    expect(footer.hasAttribute('data-atlas-footer')).toBe(true);
+    expect(footer.className).not.toContain('ticket-edge');
+    expect(footer.firstElementChild.className).toContain('max-w-6xl');
+    expect(footer.lastElementChild.className).toContain('max-w-6xl');
+    expect(footer.lastElementChild.querySelector('section').className).toContain('border-t');
+  });
+
+  it('names the site in words in place of the logo', () => {
+    inAtlas(<FooterLogoSection />);
+    const heading = document.getElementById('footer-brand');
+    expect(heading.textContent).toBe(CompanyName);
+    expect(heading.className).not.toContain('sr-only');
+    expect(document.querySelector('img')).toBeNull();
+    expect(screen.getByText(CompanyTagLine)).toBeTruthy();
+  });
+
+  it('heads its columns in small gold capitals', () => {
+    inAtlas(
+      <MemoryRouter>
+        <FooterNavSection id='explore' title='Explore' links={[{ name: 'About', route: '/about' }]} />
+        <FooterContactSection />
+      </MemoryRouter>,
+    );
+    for (const id of ['explore', 'footer-contact']) {
+      expect(document.getElementById(id).className).toContain(ATLAS_HEADING);
+      expect(document.getElementById(id).className).not.toContain('font-travel');
+    }
   });
 });
 

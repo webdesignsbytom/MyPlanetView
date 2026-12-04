@@ -34,8 +34,12 @@ export const test = base.extend({
   // country's first visit, so tests start with the viewer's setting off (this browser's copy:
   // the mock's profile has none, so it stands); celebration.spec.js turns this on to see it
   celebrations: [false, { option: true }],
+  // "Try the Christmas theme" (ChristmasInviteDialog) opens over the owner's map once each
+  // December, so tests start as if this December's had shown (the viewer's setting
+  // `christmasAsked`, this browser's copy); christmas.spec.js turns this on to see it
+  christmasInvite: [false, { option: true }],
 
-  page: async ({ page, mapTips, quickFill, celebrations }, provide) => {
+  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -69,6 +73,16 @@ export const test = base.extend({
           localStorage.setItem(key, JSON.stringify({ ...saved, showCelebrations: false }));
         } catch {
           // Storage blocked: a celebration may show
+        }
+      }, MAP_SETTINGS_STORAGE_KEY);
+    }
+    if (!christmasInvite) {
+      await page.addInitScript((key) => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+          localStorage.setItem(key, JSON.stringify({ ...saved, christmasAsked: new Date().getFullYear() }));
+        } catch {
+          // Storage blocked: the pop-up may show in December
         }
       }, MAP_SETTINGS_STORAGE_KEY);
     }

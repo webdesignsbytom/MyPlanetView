@@ -10,14 +10,14 @@ export const SHOW_SECONDS = Object.freeze([3, 5, 8]);
 export const SHOW_DEFAULT_SECONDS = 5;
 export const SHOW_DEFAULT_TITLE = 'A slideshow';
 
-/** How many slideshows a map keeps saved on its plan: Economy 2, Business 10, First Class 25 (27 Nov 2026). */
+/** How many slideshows a map keeps saved on its plan: Economy 2, Business 25, First Class 100 (27 Nov 2026; 29 Nov 2026, the user's wish). */
 export const showsAllowed = (planId) => planOf(planId).limits.photoShows;
 
 /** The server's 409, word for word: "2 of 2 slideshows saved on this map. Delete one, or upgrade to save more." */
 export const showsFullMessage = ({ count, cap, planId }) =>
   `${Math.min(count, cap)} of ${cap} slideshows saved on this map. ${isTopPlan(planId) ? 'Delete one to save another.' : 'Delete one, or upgrade to save more.'}`;
 
-/** "1 of 10 saved on this map"; a map whose plan went down keeps what it has: "3 saved on this map, more than the 2 it keeps now". */
+/** "1 of 25 saved on this map"; a map whose plan went down keeps what it has: "3 saved on this map, more than the 2 it keeps now". */
 export const showsSavedWords = (count, limit) =>
   count > limit ? `${count} saved on this map, more than the ${limit} it keeps now` : `${count} of ${limit} saved on this map`;
 

@@ -3,8 +3,9 @@
 // build scripts both use it.
 import { COUNTRIES_PAGE_URL, countryPagePath } from '../constants/routes.js';
 
-// The section, named one way everywhere: the index's h1, the breadcrumb, the footer link
-export const COUNTRIES_SECTION = { name: 'Countries', href: COUNTRIES_PAGE_URL };
+// The section, named one way in the nav, the footer link and the breadcrumbs: "Travel"
+// (3 Dec 2026, the user's wish). The index page's own h1 stays "Countries" (countryMeta.js)
+export const COUNTRIES_SECTION = { name: 'Travel', href: COUNTRIES_PAGE_URL };
 
 export const countryRoutesFor = (pages) =>
   pages.length ? [COUNTRIES_PAGE_URL, ...pages.map((page) => countryPagePath(page.slug))] : [];

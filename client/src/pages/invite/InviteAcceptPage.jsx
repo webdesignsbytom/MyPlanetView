@@ -113,7 +113,7 @@ function InviteAcceptPage() {
                     ? `New here? Create a free account with ${preview.email}: it opens straight away, with no email to confirm. Already have an account? Sign in.`
                     : 'Sign in to see what’s been shared with you. New here? Create an account with the email address the invite was sent to.'}
                 </p>
-                <div className='grid gap-3 sm:grid-cols-2'>
+                <div className='grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-3'>
                   <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                     Sign in
                   </Link>

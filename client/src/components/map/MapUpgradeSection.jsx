@@ -14,7 +14,8 @@ import { forgetMapLists } from '@/utils/map/mapListCache';
 /**
  * Which plan this map runs on, for its owner, on a map that isn't their main one (19 Nov 2026,
  * docs/API.md "Map limits"): every account has 3 free maps, the main one on the account's plan
- * and the others on Economy; each extra map paid for puts one more on the plan.
+ * and the others on Economy; each extra map, paid for or given with a membership (3 Dec 2026),
+ * puts one more on the plan.
  * - On Economy (`map.tier` ECONOMY), on a paid plan: "Upgrade this map" chooses it
  *   (POST /maps/:mapId/upgrade). If an extra map already paid for was free to move, it's on
  *   the plan at once; if not, `onPay()` opens the extra-map dialog to pay for one.
@@ -54,8 +55,8 @@ function MapUpgradeSection({ map, locked = false, onChanged, onPay }) {
   let text;
   if (map.tier === 'PLAN') {
     text = map.upgraded
-      ? `“${map.name}” runs on your ${accountPlan.name} plan, as one of the extra maps you pay for.`
-      : `“${map.name}” runs on your ${accountPlan.name} plan, using one of the extra maps you pay for.`;
+      ? `“${map.name}” runs on your ${accountPlan.name} plan, as one of your extra maps.`
+      : `“${map.name}” runs on your ${accountPlan.name} plan, using one of your extra maps.`;
   } else if (!paidAccount) {
     text = `“${map.name}” is one of your 3 free maps, on Economy. Choose Business or First Class for your account, and you can upgrade any of your maps.`;
   } else if (map.upgraded) {

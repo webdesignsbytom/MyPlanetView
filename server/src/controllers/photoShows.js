@@ -1,5 +1,5 @@
 // Slideshows of chosen photos, shared by a link of their own (25 Nov 2026, the user's wish;
-// docs/API.md "Photo slideshows"), saved on the map: 2, 10 or 25 by its plan (27 Nov 2026, the
+// docs/API.md "Photo slideshows"), saved on the map: 2, 25 or 100 by its plan (27 Nov 2026; 29 Nov 2026, the
 // user's wish), each a list of photo ids, never copies. A map's editors make, rename, re-link
 // and delete them; anyone with the link watches the photos and videos it holds, as a share
 // link's viewer sees them (never a hidden one, a video still converting, a position or an

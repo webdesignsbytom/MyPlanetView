@@ -245,6 +245,36 @@ describe('useTravelMap: the map’s details, style and design', () => {
     await waitFor(() => expect(result.current.map.style).toBe('old-map'));
   });
 
+  // The Christmas map (3 Dec 2026, the user's wish): shown at once until the season's end, saved
+  // with the map; a style chosen after ends it, as the server does
+  it('shows the Christmas map at once and saves it, and a style chosen after ends it', async () => {
+    const { result } = await open();
+    api.updateMap.mockResolvedValue({});
+    await act(async () => result.current.setSeasonStyle('christmas', '2027-01-31'));
+    expect(result.current.map).toMatchObject({ seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31' });
+    expect(api.updateMap).toHaveBeenCalledWith('m1', { seasonStyle: 'christmas' });
+    await act(async () => result.current.setMapStyle('starry'));
+    expect(result.current.map).toMatchObject({ style: 'starry', seasonStyle: null, seasonStyleUntil: null });
+  });
+
+  it('switches the Christmas map round at once and saves it', async () => {
+    const { result } = await open();
+    api.updateMap.mockResolvedValue({});
+    await act(async () => result.current.setChristmasSwapped(true));
+    expect(result.current.map.christmasSwapped).toBe(true);
+    expect(api.updateMap).toHaveBeenCalledWith('m1', { christmasSwapped: true });
+  });
+
+  it('reads the map again when the Christmas map couldn’t be saved', async () => {
+    const { result } = await open();
+    api.updateMap.mockRejectedValue(new Error('Out of season'));
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { seasonStyle: null, christmasSwapped: false }) });
+    await act(async () => result.current.setSeasonStyle('christmas', '2027-01-31'));
+    await waitFor(() => expect(result.current.map.seasonStyle).toBeNull());
+    await act(async () => result.current.setChristmasSwapped(true));
+    await waitFor(() => expect(result.current.map.christmasSwapped).toBe(false));
+  });
+
   // How the places been to show: the map's own, in every style (25 Nov 2026, the user's wish)
   it('shows a new visited look at once and saves it with the map', async () => {
     const { result } = await open();

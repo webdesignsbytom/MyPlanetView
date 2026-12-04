@@ -14,7 +14,9 @@ import FAQSchema from '@/utils/seo/FAQSchema';
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import FaqPageHeader from '@/components/faq/FaqPageHeader';
+import FaqPictures from '@/components/faq/FaqPictures';
 import FaqComponent from '@/components/faq/FaqComponent';
+import FaqCta from '@/components/faq/FaqCta';
 
 function FaqPage() {
   const pageHelmet = helmetData[FAQ_PAGE_URL];
@@ -32,7 +34,9 @@ function FaqPage() {
 
       <PublicPageLayout mainProps={{ 'aria-labelledby': 'faq-title', 'aria-describedby': 'faq-subtitle' }}>
         <FaqPageHeader />
+        <FaqPictures />
         <FaqComponent />
+        <FaqCta />
         <FAQSchema items={faqSchemaItems} />
       </PublicPageLayout>
     </>

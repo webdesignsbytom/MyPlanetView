@@ -26,21 +26,16 @@ function sharedMap(code) {
 }
 
 export function registerPassportRoutes() {
-  // ?traveller=<id>: that traveller's own passport (21 Nov 2026), as the server's
-  const answer = (map, role, query) => {
-    const passport = buildPassport(map, role, { travellerId: query?.traveller || null });
-    return passport ? ok({ passport }) : fail(404, TRAVELLER_NOT_FOUND);
-  };
-
-  route('GET', '/api/maps/:mapId/passport', ({ params, query }) => {
+  // One passport per map, everyone in it (29 Nov 2026), as the server's
+  route('GET', '/api/maps/:mapId/passport', ({ params }) => {
     const map = findMap(params.mapId);
     const role = mapRole(map);
-    return deny(role, 'VIEWER', MAP_NOT_FOUND) || answer(map, role, query);
+    return deny(role, 'VIEWER', MAP_NOT_FOUND) || ok({ passport: buildPassport(map, role) });
   });
 
-  route('GET', '/api/shared/:code/passport', ({ params, query }) => {
+  route('GET', '/api/shared/:code/passport', ({ params }) => {
     const shared = sharedMap(params.code);
-    return shared ? answer(shared.map, shared.role, query) : fail(404, LINK_NOT_FOUND);
+    return shared ? ok({ passport: buildPassport(shared.map, shared.role) }) : fail(404, LINK_NOT_FOUND);
   });
 
   // A traveller's passport photo and signature (25 Nov 2026), as the server's: the map's editors

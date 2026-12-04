@@ -6,7 +6,7 @@ import * as errors from '../src/event/errorUtils.js';
 import { ROLES } from '../src/utils/constants/userConstants.js';
 
 // Messages that start with a field's name, as the client sends it
-const STARTS_WITH_A_FIELD = ['invalidSplitUk', 'invalidPinHidden'];
+const STARTS_WITH_A_FIELD = ['invalidSplitUk', 'invalidPinHidden', 'invalidChristmasSwapped'];
 
 describe('EVENT_MESSAGES', () => {
   it('are all non-empty, trimmed text with single spaces', () => {

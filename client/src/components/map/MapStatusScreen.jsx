@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useMapTheme from '@/hooks/useMapTheme';
+import { useAtlasDocument } from '@/components/site/siteLook';
 // Utils
 import { mapStyleById } from '@/utils/map/mapStyles';
 // Components
@@ -12,16 +13,19 @@ import StampLoading from './StampLoading';
 // The full-screen map page while it loads, or when it can't open, on the sea. Loading, it's
 // "Loading…" in plain words over passport stamps pressed one after another all over it (StampLoading;
 // 17 Nov 2026, the user's wish: no card); when it can't open, a paper card (the map panels'
-// travel paperwork). `children` adds a way out (a btn-poster link).
+// travel paperwork, in the atlas look). `children` adds a way out (a btn-poster link).
 // `overlay`: over the map page while its panels' data loads (MapExperience), a layer of its
 // own instead of the page's <main>.
 // `styleId`: the viewer's map style, from the settings this browser kept, so the page's own
-// screen is in the style from the start, sea and paperwork alike, not the animated sea's
-// until the map arrives (19 Nov 2026, the user's wish). The overlay takes the map page's.
+// screen is in the style from the start, not the animated sea's until the map arrives (19 Nov
+// 2026, the user's wish). The overlay takes the map page's. The card and the words are the
+// site's atlas look, as the map page's containers (4 Dec 2026, the user's wish); the stamps keep
+// theirs (StampLoading).
 // `heading`: loading, the page's own screen has a hidden h1 saying what's opening, so the page
 // always has one (23 Nov 2026, the user's wish); the map's name takes its place once it opens.
 // The overlay has none: the map page under it already has its h1.
 function MapStatusScreen({ loading = false, overlay = false, styleId, title, message, heading = 'Opening the map', children }) {
+  useAtlasDocument();
   useMapTheme(styleId);
   const Shell = overlay ? 'div' : 'main';
   // data-map-loading: the e2e tests wait for the overlay to go before using the map

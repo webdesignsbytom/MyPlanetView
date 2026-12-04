@@ -1,30 +1,20 @@
 import React from 'react';
 // Components
-import Navbar from '@/components/nav/Navbar';
-import FooterComponent from '@/components/footer/FooterComponent';
-import PosterFrame from './PosterFrame';
+import SitePage from '@/components/site/SitePage';
 
 /**
- * The public pages' page (About, FAQ, Contact, legal, 404, maintenance, email checks):
- * the red poster frame with brass corners, the parchment nav (a column from lg up, a
- * bar with the MENU stamp below), the page's one <main>, then the footer.
- * Below lg the nav is a full-width bar above the frame, and the frame's padding sets the
- * content's edges (PosterFrame).
- * From lg up the cards and the footer fill everything right of the sticky nav, edge to
- * edge within the frame, 8px apart (the frame's own gap); long text keeps a comfortable
- * line length inside each card rather than by narrowing the cards.
+ * The public pages' page (About, FAQ, Pricing, Contact, legal, the country guides and month
+ * pages, 404, maintenance, email checks) and the trip page's (a trip, or a share link's), in
+ * the atlas look since 3 Dec 2026 (the user's wish: the home page's style for every page but
+ * the map): the site's top bar, the page's one <main> as a column of cards on the textured
+ * navy, then the footer.
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy.
  */
 function PublicPageLayout({ children, mainProps = {}, footer = true }) {
   return (
-    <PosterFrame nav={<Navbar variant='column' />}>
-      <div className='grid w-full min-w-0 content-start gap-4 lg:gap-2'>
-        <main id='main-content' role='main' tabIndex={-1} className='grid w-full min-w-0 content-start gap-4 lg:gap-2' {...mainProps}>
-          {children}
-        </main>
-        {footer ? <FooterComponent /> : null}
-      </div>
-    </PosterFrame>
+    <SitePage layout='column' footer={footer} mainProps={mainProps}>
+      {children}
+    </SitePage>
   );
 }
 

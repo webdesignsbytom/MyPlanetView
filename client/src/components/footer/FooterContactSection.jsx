@@ -8,15 +8,18 @@ import {
 } from '@/utils/constants/constants';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
+import { useAtlasLook } from '@/components/site/siteLook';
+import { ATLAS_HEADING } from './footerLook';
 
 // The address may wrap after the @ (a phone's half-width column), not mid-word
 const [emailUser, emailDomain] = CompanyEmailAddress.split('@');
 
 // How to reach us, and who runs the site
 function FooterContactSection() {
+  const atlas = useAtlasLook();
   return (
     <section className='grid content-start gap-y-3' aria-labelledby='footer-contact'>
-      <h2 id='footer-contact' className='font-travel text-xl tracking-wide'>
+      <h2 id='footer-contact' className={atlas ? ATLAS_HEADING : 'font-travel text-xl tracking-wide'}>
         Contact
       </h2>
 

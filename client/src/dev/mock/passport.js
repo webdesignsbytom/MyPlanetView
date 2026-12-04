@@ -9,7 +9,7 @@ import { isRegion } from '@/utils/map/regionPlaces';
 import { getDb } from './store';
 import { LANDMARK_ROWS, atLeast, landmarkById, photoThumbUrl, photoUrls, userName } from './views';
 import { homeOf } from './travelStats';
-import { travellingSince } from '@/utils/passport/travellerDetails';
+import { passportTravellerOrder, travellingSince } from '@/utils/passport/travellerDetails';
 import { mapPlanId } from './plans';
 import { planOf } from '@/utils/constants/plans';
 import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
@@ -28,12 +28,11 @@ const stampAt = (stamp) => (stamp.photo ? shotAt(stamp.photo) : stamp.tickedAt);
 /**
  * Each stamped landmark on a map: its earliest confirmed photo (by when it was taken), how
  * many confirmed photos it has, and when it was first confirmed. `includeHidden` for the
- * owner and editors; `inScope` (one traveller's passport) a test each photo must pass, with
- * `tickedBy` the account whose ticks count (their own; none without one). A landmark ticked
- * "been here" with no such photo is a stamp with none (`photo` null, `tickedAt`).
+ * owner and editors. A landmark ticked "been here" with no such photo is a stamp with none
+ * (`photo` null, `tickedAt`).
  * -> `[{ landmark, photo, photoCount, confirmedAt, tickedAt }]`
  */
-export function mapStamps(mapId, { includeHidden, inScope = null, tickedBy = null }) {
+export function mapStamps(mapId, { includeHidden }) {
   const db = getDb();
   const photoById = new Map(db.photos.map((p) => [p.id, p]));
   const byLandmark = new Map();
@@ -41,7 +40,6 @@ export function mapStamps(mapId, { includeHidden, inScope = null, tickedBy = nul
     const photo = photoById.get(match.photoId);
     if (!photo || !match.confirmed || (match.mapId ?? photo.mapId) !== mapId) continue;
     if (photo.hidden && !includeHidden) continue;
-    if (inScope && !inScope(photo)) continue;
     const landmark = landmarkById(match.landmarkId);
     if (!landmark) continue;
     if (!byLandmark.has(landmark.id)) byLandmark.set(landmark.id, { landmark, photos: [], confirmedAt: null });
@@ -58,44 +56,10 @@ export function mapStamps(mapId, { includeHidden, inScope = null, tickedBy = nul
   }));
   for (const tick of db.landmarkVisits || []) {
     if (tick.mapId !== mapId || byLandmark.has(tick.landmarkId)) continue;
-    if (inScope && (!tickedBy || tick.createdById !== tickedBy)) continue;
     const landmark = landmarkById(tick.landmarkId);
     if (landmark) stamps.push({ landmark, photo: null, photoCount: 0, confirmedAt: tick.createdAt, tickedAt: tick.createdAt });
   }
   return stamps;
-}
-
-/**
- * One traveller's places and stamps (the server's travellerFacts): their completed trips'
- * stops, the places of the photos on any trip of theirs or in a moment about them, those
- * moments' places and where they were born; the stamps of those photos; `firstAt` the day
- * each place was first reached.
- */
-function travellerFacts(map, traveller, { editor, placeOf }) {
-  const db = getDb();
-  const trips = db.trips.filter((t) => t.mapId === map.id && (t.travellerIds || []).includes(traveller.id));
-  const tripIds = new Set(trips.map((t) => t.id));
-  const moments = (db.moments || []).filter((m) => m.mapId === map.id && (m.travellerIds || []).includes(traveller.id) && (editor || !m.hidden));
-  const momentPhotoIds = new Set(moments.flatMap((m) => m.photoIds || []));
-  const inScope = (photo) => tripIds.has(photo.tripId) || momentPhotoIds.has(photo.id);
-  const stamps = mapStamps(map.id, { includeHidden: editor, inScope, tickedBy: traveller.userId ?? null });
-
-  const firstAt = new Map();
-  const reach = (code, date) => {
-    if (!code) return;
-    const known = firstAt.get(code);
-    if (!firstAt.has(code) || (date && (!known || time(date) < time(known)))) firstAt.set(code, date || null);
-  };
-  for (const trip of trips.filter((t) => t.status === 'COMPLETED')) {
-    for (const stop of db.stops.filter((s) => s.tripId === trip.id)) reach(stop.countryCode, stop.arriveOn || trip.startDate);
-  }
-  for (const moment of moments) reach(moment.countryCode, moment.happenedOn);
-  for (const photo of db.photos) {
-    if (photo.mapId === map.id && photo.countryCode && (editor || !photo.hidden) && inScope(photo)) reach(photo.countryCode, shotAt(photo));
-  }
-  for (const stamp of stamps) reach(placeOf(stamp.landmark), stampAt(stamp));
-  if (traveller.birthCountryCode) reach(traveller.birthCountryCode, null);
-  return { stamps, firstAt };
 }
 
 /**
@@ -141,24 +105,21 @@ export function passportTravellerView(traveller, map, { editor }) {
 }
 
 /**
- * The whole passport, as `role` may see it (the server's buildPassport); `travellerId`: that
- * traveller's own. -> null for a traveller not on the map
+ * The whole passport, as `role` may see it (the server's buildPassport): one per map, everyone
+ * on it in the one book, the owner and co-owners' pages first (29 Nov 2026)
  */
-export function buildPassport(map, role, { travellerId = null } = {}) {
+export function buildPassport(map, role) {
   const db = getDb();
   const editor = atLeast(role, 'EDITOR');
   const rows = db.travellers.filter((t) => t.mapId === map.id).sort((a, b) => a.position - b.position);
-  const travellers = rows.map((traveller) => passportTravellerView(traveller, map, { editor }));
-  // The traveller's own row: its account decides whose ticks are theirs
-  const holder = travellerId ? (db.travellers.find((t) => t.mapId === map.id && t.id === travellerId) ?? null) : null;
-  if (travellerId && !holder) return null;
+  const coOwnerIds = (db.mapMembers || []).filter((m) => m.mapId === map.id && m.role === 'CO_OWNER').map((m) => m.userId);
+  const travellers = passportTravellerOrder(rows, [map.ownerId, ...coOwnerIds]).map((traveller) => passportTravellerView(traveller, map, { editor }));
   const visits = db.visits.filter((v) => v.mapId === map.id);
   const visitByCode = new Map(visits.map((v) => [v.countryCode, v]));
   // When each was marked (`createdAt`, as the server's; the seed's have none)
   const markedAt = (code) => visitByCode.get(code)?.createdAt ?? null;
-  const own = holder ? travellerFacts(map, holder, { editor, placeOf: (landmark) => landmarkPlace(landmark, map.splitUk) }) : null;
-  const visited = own ? new Set(own.firstAt.keys()) : new Set(visits.filter((v) => COUNTED.has(v.status)).map((v) => v.countryCode));
-  const stamps = own ? own.stamps : mapStamps(map.id, { includeHidden: editor });
+  const visited = new Set(visits.filter((v) => COUNTED.has(v.status)).map((v) => v.countryCode));
+  const stamps = mapStamps(map.id, { includeHidden: editor });
 
   // Each country's earliest photo on the map (when it was taken)
   const firstPhotoAt = new Map();
@@ -168,7 +129,7 @@ export function buildPassport(map, role, { travellerId = null } = {}) {
     if (!firstPhotoAt.has(photo.countryCode) || time(at) < time(firstPhotoAt.get(photo.countryCode))) firstPhotoAt.set(photo.countryCode, at);
   }
   // The earlier of its first photo and the first visit as set, as the server's
-  const enteredOn = own ? (code) => own.firstAt.get(code) ?? null : (code) => earliestOf(firstPhotoAt.get(code), visitByCode.get(code)?.firstVisitedOn);
+  const enteredOn = (code) => earliestOf(firstPhotoAt.get(code), visitByCode.get(code)?.firstVisitedOn);
 
   // The pages: every country marked visited or lived, plus any with a stamp, in the order
   // they were visited, an undated one on the day it was marked (utils/passport/passportOrder.js)
@@ -190,9 +151,8 @@ export function buildPassport(map, role, { travellerId = null } = {}) {
     const stamped = new Set(onPage.map((s) => s.landmark.id));
     return {
       countryCode: code,
-      // VISITED or LIVED; null on a page that has only stamps (even if marked "want to go"); on a
-      // traveller's own, the map's status, else VISITED
-      status: COUNTED.has(visitByCode.get(code)?.status) ? visitByCode.get(code).status : own ? 'VISITED' : null,
+      // VISITED or LIVED; null on a page that has only stamps (even if marked "want to go")
+      status: COUNTED.has(visitByCode.get(code)?.status) ? visitByCode.get(code).status : null,
       enteredOn: dateOnly(enteredOn(code)),
       stamps: onPage.map((s) => {
         const photo = photoById.get(coverOf.get(s.landmark.id)) || s.photo;
@@ -232,8 +192,6 @@ export function buildPassport(map, role, { travellerId = null } = {}) {
       groupType: map.groupType,
       ownerName: userName(map.ownerId),
       plan: { id: planOf(mapPlanId(map)).id, name: planOf(mapPlanId(map)).name },
-      // Whose passport this is: one traveller's own, or null for the whole map's
-      traveller: holder ? { id: holder.id, name: holder.name } : null,
       // Home, on every traveller's page; whether the caller may change their photos and signatures
       homeCountryCode: homeOf({ homeCountryCode: map.homeCountryCode ?? null, ownerId: map.ownerId, travellers: rows }),
       canEdit: editor,

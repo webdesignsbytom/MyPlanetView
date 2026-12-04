@@ -7,10 +7,11 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
-import PostcardLinkBox from '@/components/postcards/PostcardLinkBox';
+import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
-import { postcardTitle, sentOnWords } from '@/utils/postcards/postcardRules';
+import { postcardLink, postcardTitle, sentOnWords } from '@/utils/postcards/postcardRules';
+import { postcardShare } from '@/utils/sharing/shareLinks';
 
 const titleOf = (card) => postcardTitle(COUNTRY_BY_CODE[card.countryCode]?.name ?? card.countryCode, card.kind === 'LANDMARK' ? card.landmark?.name : null);
 
@@ -55,7 +56,9 @@ function PostcardRow({ card, locked, onChanged, onDeleted }) {
         <span className='font-semibold'>{titleOf(card)}</span>
         <span className='text-xs'>{[card.toName ? `To ${card.toName}` : null, `sent ${sentOnWords(card.sentAt)}`].filter(Boolean).join(' · ')}</span>
       </p>
-      <PostcardLinkBox postcard={card} name={name} />
+      <ShareLinkBox
+        {...postcardShare({ link: postcardLink(window.location.origin, card.code), name, place: COUNTRY_BY_CODE[card.countryCode]?.name ?? '' })}
+      />
       {asking ? (
         <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm tone-warn' role='group' aria-label={asking === 'reset' ? 'Make a new link?' : 'Delete this postcard?'}>
           <p>

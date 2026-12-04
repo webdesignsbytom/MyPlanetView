@@ -18,10 +18,13 @@ const END = '/* mono-tokens:end */';
 const check = process.argv.includes('--check');
 
 const css = await readFile(cssPath, 'utf8');
-const rootStart = css.indexOf(':root {');
+// The token block: the first :root block (a poster-look island takes its values from copies
+// kept at :root in a later one)
+const rootMatch = css.match(/^:root \{/m);
+const rootStart = rootMatch ? rootMatch.index : -1;
 const rootEnd = css.indexOf('\n}', rootStart);
 if (rootStart < 0 || rootEnd < 0) throw new Error('No :root block in index.css');
-const root = css.slice(rootStart + ':root {'.length, rootEnd).replace(/\/\*[\s\S]*?\*\//g, '');
+const root = css.slice(rootStart + rootMatch[0].length, rootEnd).replace(/\/\*[\s\S]*?\*\//g, '');
 
 const grey = (r, g, b) => Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);
 

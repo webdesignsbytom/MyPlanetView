@@ -7,8 +7,13 @@ test.describe('The map page', () => {
     await expect(page.getByRole('heading', { level: 1, name: HOME_MAP })).toBeAttached();
     // Wide screens show the map's name on the banner, top centre; there's no title tag on any
     // screen ("Your maps" opens from the toolbar)
-    if (showsBanner(page)) await expect(page.getByRole('region', { name: 'Map banner' })).toContainText(HOME_MAP);
-    else await expect(page.getByRole('region', { name: 'Map banner' })).toHaveCount(0);
+    if (showsBanner(page)) {
+      const banner = page.getByRole('region', { name: 'Map banner' });
+      await expect(banner).toContainText(HOME_MAP);
+      // Its words can't be highlighted (4 Dec 2026, the user's wish): a triple-click selects nothing
+      await banner.locator('[data-banner-band] p').click({ clickCount: 3 });
+      expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
+    } else await expect(page.getByRole('region', { name: 'Map banner' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /\. Switch map$/ })).toHaveCount(0);
     await expectStats(page, '20 countries, 5 continents, 16 photos');
 

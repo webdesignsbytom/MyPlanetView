@@ -45,15 +45,28 @@ describe('MapStatusScreen', () => {
     expect(screen.queryByText('Back to the home page')).toBeNull();
   });
 
-  it('is in the viewer’s map style from the start, and puts it on the page', () => {
+  it('is in the viewer’s map style from the start, its card and words in the site’s atlas look', () => {
+    const root = document.documentElement;
     const { container, unmount } = render(withProviders(<MapStatusScreen loading styleId='starry' />));
     expect(container.querySelector('main').getAttribute('data-map-style')).toBe('starry');
-    expect(document.documentElement.getAttribute('data-map-theme')).toBe('starry');
+    // The containers are the atlas's in every style (4 Dec 2026, the user's wish)
+    expect(root.dataset.siteLook).toBe('atlas');
+    expect(root.hasAttribute('data-map-theme')).toBe(false);
     unmount();
-    expect(document.documentElement.hasAttribute('data-map-theme')).toBe(false);
+    expect(root.dataset.siteLook).toBeUndefined();
+    // Black and white greys the page
+    const { unmount: unmountMono } = render(withProviders(<MapStatusScreen loading styleId='mono' />));
+    expect(root.hasAttribute('data-mono')).toBe(true);
+    unmountMono();
+    expect(root.hasAttribute('data-mono')).toBe(false);
     // An unknown style is the standard one
     const { container: other } = render(withProviders(<MapStatusScreen loading styleId='galaxy' />));
     expect(other.querySelector('main').getAttribute('data-map-style')).toBe('animated');
+  });
+
+  it('keeps its stamps in their own inks (a poster-look island)', () => {
+    const { container } = render(withProviders(<MapStatusScreen loading />));
+    expect(container.querySelector('.poster-look')).toBeTruthy();
   });
 });
 

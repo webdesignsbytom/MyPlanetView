@@ -4,9 +4,9 @@ import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool, pr
 // "share just a slideshow of selected photos"; docs/API.md "Photo slideshows"). An editor picks
 // photos in the photo album, a country's ticket or a trip's page; whoever opens the link
 // watches just those, starting with the title, and nothing else of the map. They're saved on
-// the map (27 Nov 2026, the user's wish), 2, 10 or 25 by its plan, and the photo album's "Saved
+// the map (27 Nov 2026, the user's wish), 2, 25 or 100 by its plan (10 and 25 until 29 Nov 2026), and the photo album's "Saved
 // slideshows" plays them again. The seed has one, "Our favourite photos" (SPN2-SHW8-TRP5: the
-// Colosseum, the Eiffel Tower and Amsterdam), on the test user's Business map: 1 of 10.
+// Colosseum, the Eiffel Tower and Amsterdam), on the test user's Business map: 1 of 25.
 
 const SEEDED = 'SPN2-SHW8-TRP5';
 const CODE_LINK = /\/show\/[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/;
@@ -39,7 +39,7 @@ test.describe('Shared slideshows', () => {
     await album.getByRole('button', { name: 'Make a slideshow' }).click();
     const maker = page.getByRole('dialog', { name: 'Make a slideshow' });
     await expect(maker.getByText('None chosen yet')).toBeVisible();
-    await expect(maker.getByText('1 of 10 saved on this map')).toBeVisible();
+    await expect(maker.getByText('1 of 25 saved on this map')).toBeVisible();
     await expect(maker.getByRole('button', { name: 'Save the slideshow' })).toBeDisabled();
 
     await maker.getByRole('textbox', { name: 'Title' }).fill('Paris and Rome');
@@ -120,7 +120,7 @@ test.describe('Shared slideshows', () => {
     const section = dialog.getByRole('region', { name: 'Slideshows' });
     await expect(section.getByText('Our favourite photos')).toBeVisible();
     await expect(section.getByText(/3 photos · made/)).toBeVisible();
-    await expect(section.getByText('1 of 10 saved on this map')).toBeVisible();
+    await expect(section.getByText('1 of 25 saved on this map')).toBeVisible();
     await expect(section.getByRole('textbox', { name: 'Link to Our favourite photos' })).toHaveValue(new RegExp(`/show/${SEEDED}$`));
 
     await section.getByRole('button', { name: 'Rename' }).click();
@@ -138,7 +138,7 @@ test.describe('Shared slideshows', () => {
     await section.getByRole('button', { name: 'Delete' }).click();
     await section.getByRole('button', { name: 'Delete it' }).click();
     await expect(section.getByText(/No slideshows saved yet/)).toBeVisible();
-    await expect(section.getByText('0 of 10 saved on this map')).toBeVisible();
+    await expect(section.getByText('0 of 25 saved on this map')).toBeVisible();
 
     // The old link, and the deleted show's, say it's gone
     await page.goto(`/show/${SEEDED}`);

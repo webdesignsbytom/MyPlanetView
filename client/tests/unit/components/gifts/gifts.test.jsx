@@ -90,7 +90,7 @@ describe('GiftListCard', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue() }, configurable: true });
     const { container } = inRouter(<GiftListCard gifts={GIFTS} />);
     fireEvent.click(container.querySelector('button[aria-label="Copy the link to the gift AAAA-BBBB-CCCC"]'));
-    expect(await screen.findByText('Link copied')).toBeTruthy();
+    expect(await screen.findByText('Copied')).toBeTruthy();
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/gift/AAAA-BBBB-CCCC`);
   });
 

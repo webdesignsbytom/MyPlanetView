@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import CelebrationDialog from '@/components/map/celebration/CelebrationDialog';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
+import { burstStars } from '@/utils/map/celebrations';
 import { withProviders } from '../helpers';
 
 // The landmarks the session has (useLandmarks: every one, or a place's)
@@ -239,6 +240,27 @@ describe('CelebrationDialog', () => {
     it('gives the stamp room above it for its tilt', () => {
       const { dialog } = open(tick('lm-eiffel'));
       expect(dialog.querySelector('[data-celebration-stamp]').getAttribute('class').split(/\s+/)).toContain('pt-3');
+    });
+
+    // 4 Dec 2026, the user's wishes: on a wide screen the picture stands beside the ticket, its
+    // stars never behind it, both 20% bigger where the screen has room (the layout itself is
+    // measured in celebration.spec.js)
+    it('sets the picture beside the ticket on a wide screen, its column holding every star', () => {
+      const { dialog } = open({ kind: 'country', code: 'CN', status: 'VISITED', firstVisitedOn: '2026-12-04' });
+      const classes = dialog.getAttribute('class').split(/\s+/);
+      expect(classes).toContain('lg:nophone:grid-cols-[30rem_24rem]');
+      expect(classes).toContain('min-[70rem]:nophone:[zoom:1.2]');
+      // The picture first, then the ticket
+      const [picture, ticket] = dialog.children;
+      expect(picture.hasAttribute('data-celebration-picture')).toBe(true);
+      expect(ticket.hasAttribute('data-celebration-ticket')).toBe(true);
+      // Every place's burst inside the 30rem column: no star's edge past 15rem from its middle
+      const reach = Math.max(
+        ...['CN', 'FR', 'XN', 'lm-eiffel', 'lm-big-ben', 'big-five', 'equator'].flatMap((seed) =>
+          burstStars(seed).map((star) => Math.hypot(star.x, star.y) + star.size / 2),
+        ),
+      );
+      expect(reach).toBeLessThanOrEqual(15);
     });
 
     // 24 Nov 2026, the user's wish: no box to turn them off (Settings, Help, has the switch)

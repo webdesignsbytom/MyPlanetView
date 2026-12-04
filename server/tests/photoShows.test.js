@@ -53,19 +53,19 @@ describe('showablePhotoIds', () => {
   });
 });
 
-// 27 Nov 2026, the user's wish: "2, 10, 25 is the amount per tier"
+// 27 Nov 2026, the user's wish: "2, 10, 25 is the amount per tier"; 29 Nov 2026: 25 on Business, 100 on First Class
 describe('saved shows per map', () => {
-  it('keeps 2 on Economy, 10 on Business and 25 on First Class; anything unknown is Economy', () => {
+  it('keeps 2 on Economy, 25 on Business and 100 on First Class; anything unknown is Economy', () => {
     expect(showsAllowed('FREE')).toBe(2);
-    expect(showsAllowed('REGULAR')).toBe(10);
-    expect(showsAllowed('PREMIUM')).toBe(25);
+    expect(showsAllowed('REGULAR')).toBe(25);
+    expect(showsAllowed('PREMIUM')).toBe(100);
     expect(showsAllowed(undefined)).toBe(2);
   });
 
   it('says the map is full, and offers an upgrade below the top plan', () => {
     expect(showsFullMessage({ count: 2, cap: 2, planId: 'FREE' })).toBe('2 of 2 slideshows saved on this map. Delete one, or upgrade to save more.');
-    expect(showsFullMessage({ count: 10, cap: 10, planId: 'REGULAR' })).toBe('10 of 10 slideshows saved on this map. Delete one, or upgrade to save more.');
-    expect(showsFullMessage({ count: 25, cap: 25, planId: 'PREMIUM' })).toBe('25 of 25 slideshows saved on this map. Delete one to save another.');
+    expect(showsFullMessage({ count: 25, cap: 25, planId: 'REGULAR' })).toBe('25 of 25 slideshows saved on this map. Delete one, or upgrade to save more.');
+    expect(showsFullMessage({ count: 100, cap: 100, planId: 'PREMIUM' })).toBe('100 of 100 slideshows saved on this map. Delete one to save another.');
     // A map whose owner's plan went down keeps its shows, and is counted at its cap
     expect(showsFullMessage({ count: 7, cap: 2, planId: 'FREE' })).toMatch(/^2 of 2 slideshows/);
   });

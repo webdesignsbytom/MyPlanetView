@@ -36,6 +36,29 @@ test.describe('Signing in', () => {
   test('the test user signs in and lands on their map', { tag: '@phone' }, async ({ page }) => {
     await signedOutAt(page, '/login');
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+    // In the atlas look (3 Dec 2026): the site's bar, Login the page you're on (on a phone its
+    // links are behind the Menu button, so hidden until it's pressed)
+    const bar = page.getByRole('navigation', { name: 'Main', includeHidden: true });
+    await expect(bar.getByRole('link', { name: 'Login', exact: true, includeHidden: true })).toHaveAttribute('aria-current', 'page');
+    // The user's design: a torn photo in the bottom-left and top-right corners, from lg up
+    // (a phone's card covers them, so it never fetches them)
+    const corners = page.locator('[data-torn-corners] img');
+    if (page.viewportSize().width >= 1024) {
+      await expect(corners).toHaveCount(2);
+      for (const corner of await corners.all()) {
+        await expect(corner).toBeVisible();
+        await expect.poll(() => corner.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(300);
+      }
+      // in their corners: the tram's foot on the page's, the mountains' top under the bar
+      const main = await page.locator('main').boundingBox();
+      const [left, right] = [await corners.nth(0).boundingBox(), await corners.nth(1).boundingBox()];
+      expect(Math.round(left.x)).toBe(Math.round(main.x));
+      expect(Math.round(left.y + left.height)).toBe(Math.round(main.y + main.height));
+      expect(Math.round(right.x + right.width)).toBe(Math.round(main.x + main.width));
+      expect(Math.round(right.y)).toBe(Math.round(main.y));
+    } else {
+      await expect(corners.first()).toBeHidden();
+    }
     await expect(page.getByRole('link', { name: 'Go to password reset page' })).toHaveAttribute('href', '/forgot-password');
     await expect(page.getByRole('link', { name: 'Go to account registration page' })).toHaveAttribute('href', '/sign-up');
 

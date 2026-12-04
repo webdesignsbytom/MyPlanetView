@@ -11,6 +11,7 @@ import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
 import { saveConsent } from '@/utils/analytics/consent';
 import { COOKIE_POLICY_NAME } from '@/utils/constants/constants';
 import { todayDay } from '@/utils/map/celebrations';
+import { SEASON_STYLES } from '@/utils/map/mapStyles';
 import { withProviders } from './helpers';
 
 // Everything round the map page's state is a stand-in, so what's tested is what MapExperience
@@ -125,7 +126,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
     'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
-    'FeedbackPanel',
+    'FeedbackPanel', 'ChristmasInviteDialog',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
 });
@@ -278,6 +279,86 @@ describe('MapExperience', () => {
       const off = open({ settings: { ...DEFAULT_MAP_SETTINGS, showTips: false } });
       await waitFor(() => expect(off.q('[data-map-loading]')).toBeNull());
       expect(off.panel('MapTipsDialog')).toBeNull();
+    });
+  });
+
+  // The Christmas map (3 Dec 2026, the user's wish): a pop-up from 1 December for the map's owner
+  // and co-owners, once a season, after the first-load dialogs; and the page dressed in it
+  describe('the Christmas map', () => {
+    const on = (date) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(date);
+    };
+    const withSeason = () => ({ ...actions(), setSeasonStyle: vi.fn(), setChristmasSwapped: vi.fn() });
+    const CHRISTMAS_MAP = { ...MAP, seasonStyle: 'christmas', seasonStyleUntil: '2027-01-31', christmasSwapped: false };
+    beforeEach(() => localStorage.setItem(COOKIE_POLICY_NAME, JSON.stringify({ analytics: 'denied', version: '1.1.0' })));
+
+    it('offers it in December once the tips are closed, remembers the year, and tries it at once', async () => {
+      on(new Date(2026, 11, 3, 10));
+      sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
+      const season = withSeason();
+      const { panel, click, onChangeSetting } = open({ actions: season });
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('ChristmasInviteDialog')).toBeNull();
+      click('close MapTipsDialog');
+      await waitFor(() => expect(panel('ChristmasInviteDialog')).not.toBeNull());
+      expect(onChangeSetting).toHaveBeenCalledWith('christmasAsked', 2026);
+      act(() => panelProps.ChristmasInviteDialog.onTry());
+      expect(season.setSeasonStyle).toHaveBeenCalledWith('christmas', '2027-01-31');
+      click('close ChristmasInviteDialog');
+      expect(panel('ChristmasInviteDialog')).toBeNull();
+    });
+
+    it('never asks a viewer, an account asked this season, in January, or a map already in it', async () => {
+      const cases = [
+        [new Date(2026, 11, 3, 10), { role: 'VIEWER' }],
+        [new Date(2026, 11, 3, 10), { settings: { ...DEFAULT_MAP_SETTINGS, christmasAsked: 2026 } }],
+        [new Date(2027, 0, 10, 10), {}],
+        [new Date(2026, 11, 3, 10), { map: CHRISTMAS_MAP }],
+      ];
+      for (const [date, props] of cases) {
+        on(date);
+        seenDialogs();
+        const { q, panel, onChangeSetting, unmount } = open({ actions: withSeason(), ...props });
+        await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+        await act(async () => {});
+        expect(panel('ChristmasInviteDialog')).toBeNull();
+        expect(onChangeSetting).not.toHaveBeenCalledWith('christmasAsked', expect.anything());
+        unmount();
+      }
+    });
+
+    it('dresses the page: the places wrapped, flakes with the animated sea, until the season ends', () => {
+      on(new Date(2026, 11, 3, 10));
+      seenDialogs();
+      const swapped = open({ map: { ...CHRISTMAS_MAP, christmasSwapped: true }, actions: withSeason() });
+      expect(swapped.q('[data-map-page]').getAttribute('data-map-style')).toBe('christmas');
+      expect(swapped.q('[data-map-page]').getAttribute('data-christmas')).toBe('unvisited');
+      expect(swapped.q('[data-snowfall]')).not.toBeNull();
+      swapped.unmount();
+      const still = open({ map: CHRISTMAS_MAP, settings: { ...DEFAULT_MAP_SETTINGS, animatedSea: false } });
+      expect(still.q('[data-map-page]').getAttribute('data-christmas')).toBe('visited');
+      expect(still.q('[data-snowfall]')).toBeNull();
+      still.unmount();
+      // February: the map's own style again
+      on(new Date(2027, 1, 1, 10));
+      const after = open({ map: CHRISTMAS_MAP });
+      expect(after.q('[data-map-page]').getAttribute('data-map-style')).toBe('animated');
+      expect(after.q('[data-map-page]').getAttribute('data-christmas')).toBeNull();
+    });
+
+    it('offers the Christmas card in Settings to the owner in the season only', () => {
+      on(new Date(2026, 11, 3, 10));
+      seenDialogs();
+      const december = open({ actions: withSeason() });
+      december.click('tool settings');
+      expect(panelProps.SettingsPanel.seasonalStyles).toEqual(SEASON_STYLES);
+      expect(typeof panelProps.SettingsPanel.onChristmasSwap).toBe('function');
+      december.unmount();
+      on(new Date(2027, 2, 1, 10));
+      const march = open({ actions: withSeason() });
+      march.click('tool settings');
+      expect(panelProps.SettingsPanel.seasonalStyles).toBeUndefined();
     });
   });
 

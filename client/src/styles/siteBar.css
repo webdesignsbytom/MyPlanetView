@@ -1,0 +1,210 @@
+/* The site's top bar in the atlas look (components/site/SiteHeader.jsx), on the home page and
+   every page in the atlas look since 3 Dec 2026 (the login page first). Every rule is scoped
+   to [data-site-bar], the colours are the atlas tokens (src/styles/index.css).
+   Slimmer the same day (the user's wish: "i hate the logo and its too big", no underline on
+   the page you're on): no logo, the name in small spaced gold capitals as the boarding pass's
+   kicker; small links, the page you're on in a soft gold pill; Sign Up a gold-edged pill (`sign-up`: not `cta`, which the home page's own button is). */
+
+:root {
+  --site-bar-height: 60px;
+}
+
+[data-site-bar] {
+  position: relative;
+  z-index: 20;
+  height: var(--site-bar-height);
+  border-bottom: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 40%, transparent);
+  background: var(--atlas-bar);
+  color: var(--atlas-cream);
+  color-scheme: dark;
+  font-family: var(--font-atlas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0 clamp(16px, 3vw, 48px);
+}
+[data-site-bar] :is(button, a, summary) {
+  font: inherit;
+  color: inherit;
+}
+[data-site-bar] button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+[data-site-bar] a {
+  text-decoration: none;
+}
+[data-site-bar] :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--atlas-focus);
+  outline-offset: 2px;
+}
+[data-site-bar] .skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+}
+[data-site-bar] .skip-link:focus {
+  left: 1rem;
+  z-index: 40;
+  padding: 0.5em 1em;
+  border: 1px solid var(--atlas-gold);
+  border-radius: 8px;
+  background: var(--atlas-panel);
+}
+
+/* The name: small spaced capitals in the headings' gold */
+[data-site-bar] .wordmark {
+  padding: 0.4em 0;
+  font-size: 15px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--atlas-title);
+}
+[data-site-bar] .wordmark:hover {
+  color: var(--atlas-gold-bright);
+}
+
+/* The links: plain words, a pill behind the one you're on */
+[data-site-bar] nav {
+  font-size: 15px;
+}
+[data-site-bar] nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+[data-site-bar] nav :is(a, button, summary) {
+  display: block;
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--atlas-cream) 85%, transparent);
+}
+[data-site-bar] nav :is(a, button, summary):hover {
+  color: var(--atlas-gold-bright);
+  background: color-mix(in srgb, var(--atlas-gold) 8%, transparent);
+}
+[data-site-bar] nav a.current {
+  color: var(--atlas-gold-bright);
+  background: color-mix(in srgb, var(--atlas-gold) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 30%, transparent);
+}
+/* Sign Up: the bar's one call to action, filled gold when pointed at or open */
+[data-site-bar] nav a.sign-up {
+  margin-left: 0.4em;
+  color: var(--atlas-gold-bright);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--atlas-gold);
+}
+[data-site-bar] nav a.sign-up:hover,
+[data-site-bar] nav a.sign-up.current {
+  color: var(--atlas-deep);
+  background: var(--atlas-gold);
+}
+
+/* Admin's pages, for admins */
+[data-site-bar] nav details {
+  position: relative;
+}
+[data-site-bar] nav summary {
+  list-style: none;
+}
+[data-site-bar] nav summary::-webkit-details-marker {
+  display: none;
+}
+[data-site-bar] nav summary::after {
+  content: ' ▾';
+}
+[data-site-bar] nav details ul {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 0.1em;
+  min-width: 12em;
+  padding: 0.5em;
+  background: var(--atlas-panel);
+  border: 1px solid color-mix(in srgb, var(--atlas-gold) 50%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px var(--atlas-shadow);
+}
+[data-site-bar] .nav-error {
+  margin: 0.4em 0 0;
+  font-size: 0.85em;
+  color: var(--atlas-alert);
+}
+
+[data-site-bar] .menu-toggle {
+  display: none;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 60%, transparent);
+  color: var(--atlas-gold-bright);
+  font-size: 15px;
+}
+
+/* The links behind a Menu button below 1200px (an admin's eleven need the room) */
+@media (max-width: 1199px) {
+  [data-site-bar] .menu-toggle {
+    display: block;
+  }
+  [data-site-bar] nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: clamp(16px, 3vw, 48px);
+    min-width: 15em;
+    padding: 0.5em;
+    font-size: 16px;
+    background: var(--atlas-panel);
+    border: 1px solid color-mix(in srgb, var(--atlas-gold) 50%, transparent);
+    border-radius: 14px;
+    box-shadow: 0 12px 28px var(--atlas-shadow);
+  }
+  [data-site-bar] nav[data-open] {
+    display: block;
+  }
+  [data-site-bar] nav ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15em;
+  }
+  [data-site-bar] nav :is(a, button, summary) {
+    width: 100%;
+    padding: 0.55em 1em;
+    text-align: start;
+  }
+  [data-site-bar] nav a.sign-up {
+    margin: 0.3em 0 0;
+    text-align: center;
+  }
+  [data-site-bar] nav details ul {
+    position: static;
+    min-width: 0;
+    padding: 0 0 0 1em;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+/* Phones, and tablets held upright (the home page's stacked layout) */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1199px) {
+  :root {
+    --site-bar-height: 52px;
+  }
+  [data-site-bar] {
+    gap: 1rem;
+  }
+  [data-site-bar] .wordmark {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+  }
+}

@@ -120,7 +120,6 @@ function LoginForm() {
       <FormField
         id='email'
         label='Email'
-        hint='Enter the email you used to sign up.'
         error={fieldErrors.email || Boolean(loginError)}
       >
         <TextInput
@@ -142,7 +141,6 @@ function LoginForm() {
       <FormField
         id='password'
         label='Password'
-        hint='The password you chose for your account.'
         error={fieldErrors.password || Boolean(loginError)}
       >
         <PasswordInput
@@ -178,7 +176,7 @@ function LoginForm() {
       <div className='grid h-fit w-full'>
         <button
           type='submit'
-          className='btn-poster'
+          className='btn-atlas'
           disabled={loginInProgress}
         >
           {loginInProgress ? (
@@ -202,7 +200,7 @@ function LoginForm() {
             state={location.state?.from ? { from: location.state.from } : undefined}
             label='Sign up now!'
             description='account registration page'
-            className='font-medium text-colour6 hover:underline'
+            className='font-medium text-colour6 underline underline-offset-2 hover:brightness-110'
           />
         </p>
       </div>
