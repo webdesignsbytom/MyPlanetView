@@ -52,3 +52,7 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 27 Nov 2026: the most famous still in the toon look, buildings and structures, one natural sight)
 
 16. [x] tiananmen*, [x] castel-sant-angelo*, [x] agra-fort*, [x] prambanan*, [x] krak-des-chevaliers, [x] pamukkale, [x] toledo, [x] salzburg, [x] bruges, [x] tallinn
+
+## The next 10 (picked 4 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+17. [x] holy-sepulchre*, [x] vittoriano*, [x] chartres, [x] kronborg, [x] chillon, [x] kizhi, [x] boudhanath, [x] nara*, [x] marrakesh, [x] monticello

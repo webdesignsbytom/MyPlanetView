@@ -26,8 +26,9 @@ M['cannon'] = material('kCannon', '#2f3133', 0.4, metallic=0.7)
 M['sail'] = material('kSail', '#f3efe4', 0.7, sss=0.05)
 M['hull'] = material('kHull', '#4a3424', 0.6, vary='#3e2b1d', vary_scale=40)
 M['flagRed'] = material('dannebrog', '#c8102e', 0.6)
+M['kShadow'] = material('kShadow', '#262b2e', 0.85)
 
-S = 0.0172              # metres to the tile's units (the bastions and moat drawn tighter than they are)
+S = 0.0215              # metres to the tile's units (the bastions and moat drawn tighter than they are)
 Z0 = G + 0.004
 YARD = 5.2              # the ramparts' top, where the castle stands
 LAND = 2.4              # the land round the moat
@@ -50,42 +51,41 @@ def prism(name, mat, pts, z0, z1):
 BEFORE = set(bpy.data.objects)
 WIN = []
 
-# ------------------------------------------------------------------ the water: the Øresund and the moat, the land to the south and west
-slab('water', M['sound'], [(1.6 * math.cos(2 * math.pi * k / 96), 1.6 * math.sin(2 * math.pi * k / 96)) for k in range(96)], Z0 - 0.003, Z0 + 0.3 * S, margin=0.02)
-a0, a1 = math.radians(148), math.radians(332)
-
-
-def ring(r0, r1, b0, b1, n=40):
-    out = [(r1 * math.cos(b0 + (b1 - b0) * k / n), r1 * math.sin(b0 + (b1 - b0) * k / n)) for k in range(n + 1)]
-    return out + [(r0 * math.cos(b1 - (b1 - b0) * k / n), r0 * math.sin(b1 - (b1 - b0) * k / n)) for k in range(n + 1)]
-
-
-slab('land', M['lawn'], ring(79.0 * S, 1.6, a0, a1), Z0 - 0.003, Z0 + LAND * S, margin=0.022)
-slab('landEdge', M['scarp'], ring(78.0 * S, 79.4 * S, a0 - 0.006, a1 + 0.006), Z0 - 0.003, Z0 + (LAND + 0.08) * S, margin=0.03)
+# ------------------------------------------------------------------ the water: the whole base the Øresund, a strip of shore in front
+bpy.data.objects['turf'].data.materials[0] = M['sound']
+SHORE = -47.0
+slab('shore', M['lawn'], [(-120.0 * S, (SHORE - 0.6) * S), (120.0 * S, (SHORE - 0.6) * S), (120.0 * S, -120.0 * S), (-120.0 * S, -120.0 * S)],
+     Z0 - 0.006, Z0 + LAND * S, margin=0.03)
+slab('quay', M['scarp'], [(-120.0 * S, (SHORE + 0.4) * S), (120.0 * S, (SHORE + 0.4) * S), (120.0 * S, (SHORE - 1.0) * S), (-120.0 * S, (SHORE - 1.0) * S)],
+     Z0 - 0.006, Z0 + (LAND + 0.1) * S, margin=0.034)
+slab('road', M['gravel'], rect(0.0, (SHORE - 14.0) * S, 7.0 * S, 26.0 * S), Z0 + LAND * S - 0.001, Z0 + (LAND + 0.06) * S, margin=0.034)
 
 # ------------------------------------------------------------------ the star of ramparts: stone scarps from the water, grass on top
-CORNER = [(36.0, 21.0), (43.0, 23.0), (50.0, 50.0), (23.0, 43.0), (21.0, 36.0)]
+CORNER = [(34.0, 21.0), (40.0, 23.0), (44.0, 44.0), (23.0, 40.0), (21.0, 34.0)]
 STAR = []
 for q in range(4):
     c, s_ = math.cos(q * math.pi / 2), math.sin(q * math.pi / 2)
     STAR += [(c * x - s_ * y, s_ * x + c * y) for x, y in CORNER]
-prism('scarp', M['scarp'], STAR, 0.0, YARD)
+prism('scarp', M['scarp'], STAR, -0.5, YARD)
 prism('rampartTop', M['lawn'], [(x * 0.985, y * 0.985) for x, y in STAR], YARD - 0.05, YARD + 0.25)
-# the grassy parapet along the edge, a bank on the ramparts' outer rim
+# the grassy parapet along the ramparts' outer rim, open where the bridge comes in
 bm = bmesh.new()
-o = [bm.verts.new(P(x * 0.985, y * 0.985, YARD + 0.2)) for x, y in STAR]
-ot = [bm.verts.new(P(x * 0.975, y * 0.975, YARD + 2.0)) for x, y in STAR]
-it = [bm.verts.new(P(x * 0.93, y * 0.93, YARD + 2.0)) for x, y in STAR]
-i_ = [bm.verts.new(P(x * 0.9, y * 0.9, YARD + 0.2)) for x, y in STAR]
 n = len(STAR)
 for k in range(n):
-    j = (k + 1) % n
-    for a, b in ((o, ot), (ot, it), (it, i_), (i_, o)):
-        bm.faces.new((a[k], a[j], b[j], b[k]))
+    a, b = Vector(STAR[k]), Vector(STAR[(k + 1) % n])
+    spans = [(0.0, 1.0)]
+    if abs(a.y + 34.0) < 0.1 and abs(b.y + 34.0) < 0.1:
+        spans = [(0.0, 0.405), (0.595, 1.0)]
+    for t0, t1 in spans:
+        secs = []
+        for t in (t0, t1):
+            c = a + (b - a) * t
+            secs.append([bm.verts.new(P(c.x * f, c.y * f, YARD + z)) for f, z in ((0.985, 0.2), (0.975, 2.0), (0.93, 2.0), (0.9, 0.2))])
+        add_prism(bm, secs[0], secs[1])
 finish('parapet', bm, M['grass'], smooth_sides=False)
 # cannon on the bastions' points
 for q in range(4):
-    for x, y in ((40.0, 37.0), (37.0, 40.0)):
+    for x, y in ((36.0, 33.0), (33.0, 36.0)):
         c, s_ = math.cos(q * math.pi / 2), math.sin(q * math.pi / 2)
         cx, cy = c * x - s_ * y, s_ * x + c * y
         a = math.atan2(cy, cx)
@@ -93,19 +93,20 @@ for q in range(4):
                  matrix=Matrix.Translation(P(cx, cy, YARD + 2.3)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Rotation(math.pi / 2 - 0.05, 4, 'Y'))
         box(f'carriage{q}{x:.0f}', M['wood'], P(cx, cy, YARD + 1.4), (2.0 * S, 1.6 * S, 1.2 * S), rot_z=a, bevel=0.0002)
 
-# ------------------------------------------------------------------ the bridge to the gate in the south curtain
+# ------------------------------------------------------------------ the bridge from the shore to the gap in the south curtain
 bm = bmesh.new()
 sec = [(-3.0, 0.0), (3.0, 0.0), (3.0, 0.7), (-3.0, 0.7)]
-v0 = [bm.verts.new(P(x, -79.0, LAND - 0.5 + z)) for x, z in sec]
-v1 = [bm.verts.new(P(x, -35.5, YARD - 0.2 + z)) for x, z in sec]
+v0 = [bm.verts.new(P(x, SHORE - 0.5, LAND - 0.5 + z)) for x, z in sec]
+v1 = [bm.verts.new(P(x, -33.0, YARD - 0.4 + z)) for x, z in sec]
 add_prism(bm, v0, v1)
 finish('bridge', bm, M['wood'], smooth_sides=False)
-for k in range(5):
-    y = -74.0 + 9.0 * k
-    z = LAND - 0.5 + (YARD - LAND + 0.3) * (y + 79.0) / 43.5
+for k in range(3):
+    y = -36.5 - 3.6 * k
+    z = LAND - 0.5 + (YARD - LAND + 0.1) * (y - SHORE + 0.5) / (SHORE - 0.5 + 33.0) * -1
     for x in (-2.6, 2.6):
-        cylinder(f'bridgePost{k}{x:.0f}', M['trunk'], 0.35 * S, (z + 0.5) * S, P(x, y, -0.2), segs=8)
-WIN.append((0.0, -36.05 * S, Z0 + 0.4 * S, 4.4 * S, 4.4 * S, (0, -1), 'round'))
+        cylinder(f'bridgePost{k}{x:.0f}', M['trunk'], 0.35 * S, (z + 0.9) * S, P(x, y, -0.6), segs=8)
+for x in (-2.9, 2.9):
+    bar(f'rail{x:.0f}', M['wood'], P(x, SHORE - 0.5, LAND + 1.2), P(x, -33.0, YARD + 1.0), 0.25 * S)
 
 # ------------------------------------------------------------------ the castle: four wings round the courtyard
 CW, WD, WH = 26.0, 11.0, 15.5         # half the castle's width, a wing's depth, its walls' height
@@ -170,11 +171,20 @@ block('portal', M['kStoneDark'], -3.4, 3.4, -CW - 0.8, -CW + 0.2, Z1, Z1 + 8.0)
 WIN.append((0.0, (-CW - 0.85) * S, Z0 + Z1 * S, 3.4 * S, 5.6 * S, (0, -1), 'round'))
 
 
-def lantern_spire(name, x, y, z, r, profile):
-    """A copper spire of stacked lanterns and bulbs (radii and heights as shares of r), a gilt ball on top."""
+def lantern_spire(name, x, y, z, r, profile, lantern=None):
+    """A copper spire of stacked lanterns and bulbs (radii and heights as shares of r), a gilt ball on
+    top; `lantern` (z, radius, height as shares of r) cuts eight dark openings round its open stage."""
     lathe(name, M['kCopperR'], [(a * r * S, b * r * S) for a, b in profile], P(x, y, z), segs=16, smooth=False)
     top = z + profile[-1][1] * r
     lathe(name + 'Ball', M['gold'], [(0.0, 0.0), (0.35 * S, 0.3 * S), (0.4 * S, 0.7 * S), (0.0, 1.0 * S)], P(x, y, top - 0.2), segs=12, smooth=True)
+    if lantern:
+        lz, lr, lh = lantern
+        specs = []
+        for k in range(8):
+            a = 2 * math.pi * (k + 0.5) / 8
+            c = P(x + lr * r * 0.95 * math.cos(a), y + lr * r * 0.95 * math.sin(a), z + lz * r)
+            specs.append((c.x, c.y, c.z, 0.22 * lr * r * S, lh * r * S, (math.cos(a), math.sin(a)), 'round'))
+        windows(name + 'Openings', M['kShadow'], specs, depth=0.12 * r * S)
 
 
 # ------------------------------------------------------------------ the towers
@@ -185,36 +195,37 @@ block('trumpetersCornice', M['kStoneDark'], TX - 6.0, TX + 6.0, TY - 6.0, TY + 6
 for z in (20.0, 26.0):
     for nx, ny in ((0, -1), (-1, 0)):
         WIN.append(((TX + nx * 5.53) * S, (TY + ny * 5.53) * S, Z0 + (Z1 + z) * S, 1.6 * S, 3.0 * S, (nx, ny), 'round'))
-lantern_spire('trumpetersSpire', TX, TY, Z1 + 32.5, 5.4, ((1.0, 0.0), (0.98, 0.25), (0.62, 0.7), (0.7, 0.95), (0.42, 1.35), (0.42, 1.95), (0.58, 2.05), (0.26, 2.55),
-                                                         (0.32, 2.8), (0.18, 3.1), (0.18, 3.5), (0.26, 3.6), (0.08, 4.25), (0.0, 4.6)))
+lantern_spire('trumpetersSpire', TX, TY, Z1 + 32.5, 5.2, ((1.0, 0.0), (0.98, 0.2), (0.5, 0.75), (0.56, 0.95), (0.34, 1.3), (0.34, 2.05), (0.48, 2.15), (0.2, 2.75),
+                                                         (0.25, 3.0), (0.14, 3.3), (0.14, 3.85), (0.21, 3.95), (0.05, 5.3), (0.0, 5.8)), lantern=(1.38, 0.34, 0.55))
 # the smaller spired tower at the north-west corner
 block('flagTower', M['kStone'], -CW - 4.0, -CW + 6.0, CW - 6.0, CW + 4.0, Z1 - 0.1, Z1 + 25.0)
 block('flagTowerCornice', M['kStoneDark'], -CW - 4.5, -CW + 6.5, CW - 6.5, CW + 4.5, Z1 + 24.0, Z1 + 25.6, bevel=0)
-lantern_spire('flagTowerSpire', -CW + 1.0, CW - 1.0, Z1 + 25.5, 5.0, ((1.0, 0.0), (0.95, 0.25), (0.55, 0.85), (0.6, 1.05), (0.32, 1.45), (0.32, 1.9), (0.44, 2.0), (0.06, 3.1), (0.0, 3.3)))
+lantern_spire('flagTowerSpire', -CW + 1.0, CW - 1.0, Z1 + 25.5, 5.0, ((1.0, 0.0), (0.95, 0.2), (0.48, 0.8), (0.54, 1.0), (0.3, 1.35), (0.3, 1.95), (0.42, 2.05), (0.17, 2.55),
+                                                                (0.21, 2.75), (0.04, 3.9), (0.0, 4.3)), lantern=(1.4, 0.3, 0.45))
 # the octagonal stair tower at the south-east corner
 cylinder('stairTower', M['kStone'], 4.6 * S, 26.0 * S, P(CW - 1.0, -CW + 1.0, Z1 - 0.1), segs=8)
 lathe('stairTowerCornice', M['kStoneDark'], [(5.0 * S, 0.0), (5.0 * S, 1.2 * S), (0.0, 1.2 * S)], P(CW - 1.0, -CW + 1.0, Z1 + 25.0), segs=8)
-lantern_spire('stairTowerSpire', CW - 1.0, -CW + 1.0, Z1 + 26.0, 4.2, ((1.0, 0.0), (0.6, 0.8), (0.66, 1.0), (0.3, 1.4), (0.3, 1.8), (0.05, 3.2), (0.0, 3.4)))
+lantern_spire('stairTowerSpire', CW - 1.0, -CW + 1.0, Z1 + 26.0, 4.2, ((1.0, 0.0), (0.55, 0.8), (0.62, 1.0), (0.3, 1.4), (0.3, 1.9), (0.4, 2.0), (0.04, 3.7), (0.0, 4.0)), lantern=(1.45, 0.3, 0.4))
 for k in range(3):
     a = -math.pi / 2 + (k - 1) * math.pi / 4
     WIN.append(((CW - 1.0 + 4.3 * math.cos(a)) * S, (-CW + 1.0 + 4.3 * math.sin(a)) * S, Z0 + (Z1 + 6.0 + 7.0 * k) * S, 1.2 * S, 2.4 * S, (math.cos(a), math.sin(a)), 'round'))
 # the squat Cannon Tower at the north-east corner, flying the Dannebrog
-block('cannonTower', M['kStoneDark'], CW - 9.0, CW + 7.0, CW - 9.0, CW + 7.0, Z1 - 0.1, Z1 + 21.0)
-block('cannonTowerParapet', M['kStone'], CW - 9.6, CW + 7.6, CW - 9.6, CW + 7.6, Z1 + 21.0, Z1 + 22.8, bevel=0)
-block('cannonTowerRoof', M['court'], CW - 8.6, CW + 6.6, CW - 8.6, CW + 6.6, Z1 + 21.5, Z1 + 22.2, bevel=0)
+block('cannonTower', M['kStoneDark'], CW - 9.0, CW + 5.0, CW - 9.0, CW + 5.0, Z1 - 0.1, Z1 + 21.0)
+block('cannonTowerParapet', M['kStone'], CW - 9.6, CW + 5.6, CW - 9.6, CW + 5.6, Z1 + 21.0, Z1 + 22.8, bevel=0)
+block('cannonTowerRoof', M['court'], CW - 8.6, CW + 4.6, CW - 8.6, CW + 4.6, Z1 + 21.5, Z1 + 22.2, bevel=0)
 for nx, ny in ((1, 0), (0, 1), (-1, 0), (0, -1)):
     for u in (-4.0, 4.0):
-        x, y = (CW - 1.0 + nx * 8.03 + (u if ny else 0), CW - 1.0 + ny * 8.03 + (u if nx else 0))
+        x, y = (CW - 2.0 + nx * 7.03 + (u if ny else 0), CW - 2.0 + ny * 7.03 + (u if nx else 0))
         WIN.append((x * S, y * S, Z0 + (Z1 + 14.0) * S, 1.4 * S, 2.4 * S, (nx, ny), 'round'))
-cylinder('flagpole', M['white'], 0.15 * S, 12.0 * S, P(CW - 1.0, CW - 1.0, Z1 + 22.0), segs=8)
-FX, FY_, FZ = CW - 1.0, CW - 1.0, Z1 + 30.0
+cylinder('flagpole', M['white'], 0.15 * S, 12.0 * S, P(CW - 2.0, CW - 2.0, Z1 + 22.0), segs=8)
+FX, FY_, FZ = CW - 2.0, CW - 2.0, Z1 + 30.0
 block('flag', M['flagRed'], FX + 0.1, FX + 7.0, FY_ - 0.06, FY_ + 0.06, FZ, FZ + 4.4, bevel=0)
 block('flagCrossV', M['white'], FX + 2.0, FX + 2.7, FY_ - 0.09, FY_ + 0.09, FZ, FZ + 4.4, bevel=0)
 block('flagCrossH', M['white'], FX + 0.1, FX + 7.0, FY_ - 0.09, FY_ + 0.09, FZ + 1.85, FZ + 2.55, bevel=0)
 glazed('windows', WIN, M['kStoneDark'], depth=0.3 * S)
 
 # ------------------------------------------------------------------ a three-masted ship under sail on the Øresund
-SX, SY, SA = 52.0, 56.0, math.radians(-30)
+SX, SY, SA, SK = 55.0, 4.0, math.radians(-90), 0.6
 ship = []
 hull = [(-16.0, 0.0), (-14.0, -3.2), (12.0, -3.4), (17.0, 0.0), (12.0, 3.4), (-14.0, 3.2)]
 bm = bmesh.new()
@@ -235,14 +246,15 @@ for k, (mx, mh) in enumerate(((-7.0, 22.0), (2.0, 26.0), (10.0, 20.0))):
         ship.append(finish(f'sail{k}{j}', sail, M['sail'], smooth_sides=False))
     ship.append(box(f'pennant{k}', M['flagRed'], Vector(((mx - 1.2) * S, 0, (3.4 + mh - 0.6) * S)), (2.4 * S, 0.08 * S, 0.8 * S), bevel=0))
 for ob in ship:
-    ob.matrix_world = Matrix.Translation(P(SX, SY, 0.3)) @ Matrix.Rotation(SA, 4, 'Z') @ ob.matrix_world
+    ob.matrix_world = Matrix.Translation(P(SX, SY, 0.0)) @ Matrix.Rotation(SA, 4, 'Z') @ Matrix.Scale(SK, 4) @ ob.matrix_world
 
-# ------------------------------------------------------------------ trees on the land, people
-for k, (x, y) in enumerate(((-62.0, -52.0), (-70.0, -38.0), (-76.0, -10.0), (-74.0, 14.0), (-48.0, -70.0), (30.0, -78.0), (-24.0, -80.0))):
-    if math.hypot(x, y) < 80.0 or math.hypot(x * S, y * S) + 4.0 * S > PLINTH_R - 0.04:
+# ------------------------------------------------------------------ trees on the shore, people
+for k, (x, y) in enumerate(((-36.0, -51.0), (-46.0, -52.0), (38.0, -51.0), (47.0, -53.0), (-28.0, -58.0), (29.0, -59.0))):
+    if math.hypot(x * S, y * S) + 4.4 * S > PLINTH_R - 0.04:
         continue
     tree(f'tree{k}', x * S, y * S, h=11.0 * S, r=4.4 * S, mat='leaf', z=Z0 + LAND * S)
-for k, (x, y, z) in enumerate(((-1.0, -60.0, 3.8), (1.2, -52.0, 4.3), (-8.0, -84.0, LAND), (6.0, -83.0, LAND), (-4.0, -8.0, Z1 + 0.2), (5.0, 4.0, Z1 + 0.2), (34.0, -30.0, YARD + 0.3), (-36.0, 30.0, YARD + 0.3))):
+for k, (x, y, z) in enumerate(((-1.0, -40.0, 4.2), (1.2, -37.0, 4.6), (-1.5, -52.0, LAND + 0.06), (1.8, -57.0, LAND + 0.06), (-14.0, -52.0, LAND), (12.0, -54.0, LAND),
+                               (-4.0, -8.0, Z1 + 0.2), (5.0, 4.0, Z1 + 0.2), (30.0, -30.0, YARD + 0.3), (-31.0, 30.0, YARD + 0.3), (34.0, 30.0, YARD + 0.3))):
     c = P(x, y, z)
     person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green')[k % 4], z=c.z, scale=1.4)
 
