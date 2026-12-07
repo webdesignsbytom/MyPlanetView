@@ -127,19 +127,33 @@ describe('AccountPlanSection', () => {
     expect(forgetMapLists).toHaveBeenCalled();
   });
 
-  it('starts a free trial, says so, and tells the page its plan changed', async () => {
+  // A trial takes a card (7 Dec 2026): Stripe's Checkout, as a plan's
+  it('a free trial goes to Stripe’s Checkout, on the interval chosen', async () => {
+    getBilling.mockResolvedValue(BASE);
+    startTrial.mockResolvedValue({ url: 'https://checkout.stripe.com/c/trial' });
+    open();
+    const tryIt = await screen.findByText('Try Business free');
+    await act(async () => fireEvent.click(tryIt));
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
+    expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.com/c/trial');
+    expect(tryIt.closest('button').disabled).toBe(true);
+    // Counted as started once back with the card given
+    expect(JSON.parse(sessionStorage.getItem('mpv:trialCheckout'))).toEqual({ plan: 'REGULAR', method: 'account' });
+  });
+
+  it('a Business member’s trial starts at once: says so, and tells the page its plan changed', async () => {
     const heard = vi.fn();
     const stop = onPlanChanged(heard);
     getBilling.mockResolvedValue(BASE);
     startTrial.mockResolvedValue({
-      billing: { ...BASE, plan: 'REGULAR', trial: { plan: 'REGULAR', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30 } },
+      billing: { ...BASE, plan: 'PREMIUM', trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30, interval: 'MONTH' } },
     });
     open();
     const tryIt = await screen.findByText('Try Business free');
     await act(async () => fireEvent.click(tryIt));
-    expect(startTrial).toHaveBeenCalledWith('REGULAR');
-    expect(screen.getByText('Business is yours for 30 days, until 6 Jan 2027. No card, and nothing to cancel.')).toBeTruthy();
-    expect(document.querySelector('[data-plan-summary]').textContent).toBe('REGULAR');
+    expect(goToUrl).not.toHaveBeenCalled();
+    expect(screen.getByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(document.querySelector('[data-plan-summary]').textContent).toBe('PREMIUM');
     expect(heard).toHaveBeenCalledTimes(1);
     stop();
   });
@@ -265,6 +279,19 @@ describe('AccountPlanSection', () => {
     createMap.mockResolvedValue({ map: { id: 'm9', name: 'Japan 2027' } });
     await act(async () => fireEvent.click(screen.getByText('Make “Japan 2027” now')));
     expect(screen.getByText(/is ready/)).toBeTruthy();
+  });
+
+  it('back from a trial’s Checkout: says it started, counts it, reads the plan again, and leaves a waiting map be', async () => {
+    getBilling.mockResolvedValue(BASE);
+    sessionStorage.setItem('mpv:trialCheckout', JSON.stringify({ plan: 'REGULAR', method: 'pricing' }));
+    savePendingMap('u1', { name: 'Japan 2027' });
+    open('?billing=trial');
+    expect(await screen.findByText(/Your free trial has started: nothing is charged until it ends, and we email you a week before\./)).toBeTruthy();
+    expect(screen.queryByText(/checkout went through/)).toBeNull();
+    expect(sessionStorage.getItem('mpv:trialCheckout')).toBeNull();
+    await waitFor(() => expect(getBilling).toHaveBeenCalledTimes(2), { timeout: 4500 });
+    expect(createMap).not.toHaveBeenCalled();
+    expect(readPendingMap('u1')).toEqual({ name: 'Japan 2027' });
   });
 
   it('says why a waiting map couldn’t be made', async () => {

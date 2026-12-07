@@ -10,7 +10,7 @@ import useUpgradeDialog, { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUp
 import { getBilling, startCheckout, startTrial } from '@/api/plansApi';
 import { goToUrl } from '@/utils/plans/billing';
 import { onPlanChanged } from '@/utils/plans/planEvents';
-import { trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
+import { trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
 import { PLANS, formatPence } from '@/utils/constants/plans';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
@@ -21,6 +21,7 @@ vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
   trackUpgradeShown: vi.fn(),
   trackUpgradeChosen: vi.fn(),
   trackTrialStarted: vi.fn(),
+  trackTrialCheckout: vi.fn(),
   trackCheckoutStarted: vi.fn(),
 }));
 
@@ -79,21 +80,38 @@ describe('an owner at a limit', () => {
     expect(screen.getByText('Try Business free')).toBeTruthy();
     expect(screen.getByText('Try First Class free')).toBeTruthy();
     expect(screen.getByText('Choose Business')).toBeTruthy();
-    expect(dialog().textContent).toContain('no card needed');
+    expect(dialog().textContent).toContain('charged to your card when they end unless you cancel first');
+    expect(dialog().textContent).not.toMatch(/no card/i);
     expect(trackUpgradeShown).toHaveBeenCalledWith('photosPerCountry');
   });
 
-  it('starts a trial, says so, and tells the page its plan changed', async () => {
-    const heard = vi.fn();
-    const stop = onPlanChanged(heard);
-    startTrial.mockResolvedValue({ billing: billing({ plan: 'REGULAR', trials: ['PREMIUM'], trial: { plan: 'REGULAR', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30 } }) });
+  // A trial takes a card (7 Dec 2026): Stripe's Checkout
+  it('a trial goes to Stripe’s Checkout for the card', async () => {
+    startTrial.mockResolvedValue({ url: 'https://checkout.example/trial' });
     open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
     fireEvent.click(await screen.findByText('Try Business free'));
-    expect(await screen.findByText('Business is yours for 30 days, until 6 Jan 2027. No card, and nothing to cancel.')).toBeTruthy();
-    expect(startTrial).toHaveBeenCalledWith('REGULAR');
-    expect(heard).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/trial'));
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
     expect(trackUpgradeChosen).toHaveBeenCalledWith('photosPerCountry', 'try', 'REGULAR');
-    expect(trackTrialStarted).toHaveBeenCalledWith('REGULAR', 'dialog');
+    // Counted as started once back from Checkout with the card given
+    expect(trackTrialCheckout).toHaveBeenCalledWith('REGULAR', 'dialog');
+    expect(trackTrialStarted).not.toHaveBeenCalled();
+    expect(screen.getByText('Try Business free').closest('button').disabled).toBe(true);
+  });
+
+  it('a Business member’s trial starts at once: says so, and tells the page its plan changed', async () => {
+    const heard = vi.fn();
+    const stop = onPlanChanged(heard);
+    getBilling.mockResolvedValue(billing({ plan: 'REGULAR', source: 'STRIPE', status: 'active', trials: ['PREMIUM'] }));
+    startTrial.mockResolvedValue({
+      billing: billing({ plan: 'PREMIUM', source: 'STRIPE', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30, interval: 'MONTH' } }),
+    });
+    open('videos', {}, { map: { ...OWNER_MAP, mapPlan: 'REGULAR' } });
+    fireEvent.click(await screen.findByText('Try First Class free'));
+    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(goToUrl).not.toHaveBeenCalled();
+    expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'dialog');
+    expect(heard).toHaveBeenCalledTimes(1);
     expect(plansShown()).toEqual([]);
     fireEvent.click(screen.getByText('Carry on'));
     await waitFor(() => expect(dialog()).toBeNull());
@@ -129,12 +147,13 @@ describe('an owner at a limit', () => {
     expect(dialog().textContent).toContain('Videos are part of First Class');
   });
 
-  it('with payments off, only the trial', async () => {
+  it('with payments off, nothing to buy or try', async () => {
     getBilling.mockResolvedValue(billing({ paymentsEnabled: false }));
     open('photoShows', { used: 2, max: 2 });
     await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
-    expect(screen.getByText('Try Business free')).toBeTruthy();
+    expect(screen.queryByText('Try Business free')).toBeNull();
     expect(screen.queryByText('Choose Business')).toBeNull();
+    expect(dialog().textContent).not.toContain('charged to your card');
     expect(dialog().textContent).toContain('2 of 2 slideshows saved on this map.');
   });
 

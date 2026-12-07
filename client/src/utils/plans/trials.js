@@ -1,14 +1,14 @@
-// Free trials of the paid plans (docs/API.md "Free trials"; 7 Dec 2026, the user's wish: an
+// Free trials of the paid plans (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes: an
 // Economy account sees "Try Business" and "Try First Class", a Business one only "Try First
-// Class"). 30 days, no card, once per plan per account. The rules are a copy of the server's
+// Class"; and a trial takes a card). 30 days, once per plan per account: Stripe's Checkout takes
+// the card and charges the plan's price when they end, unless cancelled; a Business member's
+// subscription moves to First Class in a trial of its own. The rules are a copy of the server's
 // (server/src/utils/trials.js; the mock answers with them), compared by a test; the words are
 // the site's.
-import { COUNTING_SUBSCRIPTION_STATUSES, PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
+import { PAID_PLAN_IDS, formatPence, planOf } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
 
 export const TRIAL_DAYS = 30;
-// The reason on the membership a trial gives (the admin's users page shows it)
-export const TRIAL_REASON = 'Free trial';
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -30,39 +30,20 @@ export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan 
 /** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
 export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));
 
-/** The grants that came from no trial: a trial's membership is its `grantId`. */
-export function grantsWithoutTrials(grants = [], trials = []) {
-  const trialGrants = new Set(trials.map((t) => t.grantId).filter(Boolean));
-  return (grants || []).filter((g) => !trialGrants.has(g.id));
-}
-
-const grantIsActive = (grant, now) => Boolean(grant) && time(grant.startsAt) <= time(now) && time(now) < time(grant.endsAt);
-const subscriptionCounts = (sub) => Boolean(sub && COUNTING_SUBSCRIPTION_STATUSES.includes(sub.status));
-
-/** The plan the account has apart from its trials, as the server's effectivePlan answers. -> `{ plan, source }` */
-export function basePlanOf({ subscription = null, grants = [], trials = [], now = new Date() } = {}) {
-  const grant = grantsWithoutTrials(grants, trials)
-    .filter((g) => grantIsActive(g, now) && planOf(g.plan).id === g.plan)
-    .sort((a, b) => planOf(b.plan).rank - planOf(a.plan).rank || time(b.endsAt) - time(a.endsAt))[0];
-  const candidates = [];
-  if (subscriptionCounts(subscription) && planOf(subscription.plan).id === subscription.plan && subscription.plan !== 'FREE') {
-    candidates.push({ plan: subscription.plan, source: 'STRIPE' });
-  }
-  if (grant && grant.plan !== 'FREE') candidates.push({ plan: grant.plan, source: 'COMPLIMENTARY' });
-  const best = candidates.sort((a, b) => planOf(b.plan).rank - planOf(a.plan).rank)[0];
-  return best || { plan: 'FREE', source: 'FREE' };
-}
-
 /**
- * The account's trial worth showing: the best one whose membership is in force (each trial
- * carries its `grant`), unless the plan apart from its trials (`basePlan`) is as good.
- * -> `{ plan, endsAt }`, or null
+ * The account's trial, from its subscription: a paid plan in Stripe's trial, until the first
+ * payment. -> `{ plan, endsAt, interval, cancelling }`, or null
  */
-export function runningTrial(trials = [], { basePlan = 'FREE', now = new Date() } = {}) {
-  const running = (trials || [])
-    .filter((t) => t.grant && grantIsActive(t.grant, now) && planOf(t.plan).rank > planOf(basePlan).rank)
-    .sort((a, b) => planOf(b.plan).rank - planOf(a.plan).rank || time(b.grant.endsAt) - time(a.grant.endsAt))[0];
-  return running ? { plan: running.plan, endsAt: new Date(time(running.grant.endsAt)) } : null;
+export function runningTrial(subscription, now = new Date()) {
+  const sub = subscription;
+  if (sub?.status !== 'trialing' || !PAID_PLAN_IDS.includes(sub.plan) || !sub.currentPeriodEnd) return null;
+  if (time(sub.currentPeriodEnd) <= time(now)) return null;
+  return {
+    plan: sub.plan,
+    endsAt: new Date(time(sub.currentPeriodEnd)),
+    interval: sub.interval ?? 'MONTH',
+    cancelling: Boolean(sub.cancelAtPeriodEnd),
+  };
 }
 
 /** The reminder a trial is due at `now`: 'week', 'day' or null (the server's daily emails). */
@@ -74,13 +55,16 @@ export function trialNoticeDue(trial, now = new Date()) {
   return null;
 }
 
+/** A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year". */
+export const trialPriceText = (plan, interval = 'MONTH') => {
+  const amount = planOf(plan).price?.[interval];
+  return amount == null ? null : `${formatPence(amount)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
+};
+
 // The site's words
 
 /** A trial's button: "Try Business free". */
 export const tryLabel = (planId) => `Try ${planOf(planId).name} free`;
-
-/** Keeping a trial's plan: "Keep First Class". */
-export const keepLabel = (planId) => `Keep ${planOf(planId).name}`;
 
 /** "12 days left", "1 day left", or "ends today" (a trial's `daysLeft`). */
 export const daysLeftWords = (daysLeft) => (daysLeft > 1 ? `${daysLeft} days left` : daysLeft === 1 ? '1 day left' : 'ends today');
@@ -88,9 +72,32 @@ export const daysLeftWords = (daysLeft) => (daysLeft > 1 ? `${daysLeft} days lef
 /** The map's note and the account page's line: "First Class trial: 12 days left". */
 export const trialNoteText = (trial) => `${planOf(trial.plan).name} trial: ${daysLeftWords(trial.daysLeft)}`;
 
-/** Said once a trial starts: "Business is yours for 30 days, until 6 January 2027." */
-export const trialStartedText = (trial) =>
-  `${planOf(trial.plan).name} is yours for ${TRIAL_DAYS} days${trial.endsAt ? `, until ${formatDay(trial.endsAt)}` : ''}. No card, and nothing to cancel.`;
+/**
+ * What happens when a running trial ends: "Then £9.99 a month from 6 January 2027.", or once
+ * cancelled, "It ends on 6 January 2027, and nothing will be charged."
+ */
+export const trialThenText = (trial) => {
+  const day = trial.endsAt ? formatDay(trial.endsAt) : null;
+  if (trial.cancelling) return `It ends${day ? ` on ${day}` : ''}, and nothing will be charged.`;
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH');
+  return `Then ${price ?? 'its usual price'}${day ? ` from ${day}` : ''}.`;
+};
 
-/** What happens at the end, said wherever a trial is offered. */
-export const TRIAL_PROMISE = `${TRIAL_DAYS} days free, no card needed. When it ends your map goes back to its plan, and nothing you’ve added is deleted.`;
+/**
+ * Said once a trial starts on the site (a Business member's move to First Class; any other
+ * starts in Stripe's Checkout): "First Class is yours free until 6 January 2027. Then £9.99 a
+ * month, unless you change plan or cancel before then."
+ */
+export const trialStartedText = (trial) => {
+  const name = planOf(trial.plan).name;
+  const until = trial.endsAt ? ` until ${formatDay(trial.endsAt)}` : ` for ${TRIAL_DAYS} days`;
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH');
+  return `${name} is yours free${until}. Then ${price ?? 'its usual price'}, unless you change plan or cancel before then.`;
+};
+
+/** A plan's trial, said where it's offered: "30 days free, then £4.99 a month. Cancel any time before then." */
+export const trialPromise = (planId, interval = 'MONTH') =>
+  `${TRIAL_DAYS} days free, then ${trialPriceText(planId, interval) ?? 'its usual price'}. Cancel any time before then.`;
+
+/** What a trial asks and promises, said wherever one is offered. */
+export const TRIAL_PROMISE = `${TRIAL_DAYS} days free, then the plan’s price, charged to your card when they end unless you cancel first. We email you a week before. Nothing you’ve added is ever deleted.`;

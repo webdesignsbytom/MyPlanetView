@@ -148,6 +148,8 @@ Country guides, "Where to go in <month>", "Where to go next" from your wish list
 
 ## What paying adds
 
+**The pitch for paying** (7 Dec 2026, the user agreed): **the safe home for all your travel photos.** Every photo goes onto the map of your life by country and trip, with your originals kept as you took them and room for years of travel. A phone's gallery keeps photos in one long roll; here they're your travels.
+
 Use this for the upgrade dialog and the Pricing page. It lists every place a free member meets a limit.
 
 | | Economy (free) | Business (£4.99 a month, £49 a year) | First Class (£9.99 a month, £99 a year) |

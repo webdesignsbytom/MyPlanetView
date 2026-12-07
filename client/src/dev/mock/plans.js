@@ -19,7 +19,7 @@ import {
 import { countryName } from '@/utils/map/countries';
 import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
-import { basePlanOf, runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
+import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 
 const DAY_MS = 86400000;
 const time = (value) => new Date(value).getTime();
@@ -298,31 +298,31 @@ export function recordInviteOffer(user, mapPlan) {
   user.inviteOfferUsedAt = null;
 }
 
-// Free trials (the server's services/billing/trials.js trialsFrom): each trial carries its
-// membership, as the server's query does
+// Free trials (the server's services/billing/trials.js trialsFrom): a trial is the
+// subscription in its 30-day trial; `db.planTrials` records each plan tried
 
-export const trialsOf = (userId) =>
-  (getDb().planTrials || [])
-    .filter((t) => t.userId === userId)
-    .map((t) => ({ ...t, grant: (getDb().planGrants || []).find((g) => g.id === t.grantId) || null }));
+export const trialsOf = (userId) => (getDb().planTrials || []).filter((t) => t.userId === userId);
 
-/** `{ choices, running, basePlan, baseSource }`, as the server's trialsFrom. */
+/** `{ choices, running }`, as the server's trialsFrom: none to try while a trial runs. */
 export function trialsFor(userId, now = new Date()) {
-  const trials = trialsOf(userId);
   const sub = subscriptionOf(userId);
-  const base = basePlanOf({ subscription: sub, grants: grantsOf(userId), trials, now });
-  const running = runningTrial(trials, { basePlan: base.plan, now });
+  const running = runningTrial(sub, now);
   return {
-    choices: trialChoices({ plan: effectivePlan(userId, now.getTime()).plan, triedPlans: trials.map((t) => t.plan), subscriptionPlan: sub?.plan ?? null }),
+    choices: running ? [] : trialChoices({ plan: effectivePlan(userId, now.getTime()).plan, triedPlans: trialsOf(userId).map((t) => t.plan), subscriptionPlan: sub?.plan ?? null }),
     running: running && { ...running, daysLeft: trialDaysLeft(running.endsAt, now) },
-    basePlan: base.plan,
-    baseSource: base.source,
   };
 }
 
 /** A running trial as the replies show it, or null (the server's trialView). */
 export const trialView = (running) =>
-  running && { plan: running.plan, planName: planOf(running.plan).name, endsAt: new Date(running.endsAt).toISOString(), daysLeft: running.daysLeft };
+  running && {
+    plan: running.plan,
+    planName: planOf(running.plan).name,
+    endsAt: new Date(running.endsAt).toISOString(),
+    daysLeft: running.daysLeft,
+    interval: running.interval,
+    cancelling: running.cancelling,
+  };
 
 // GET /billing
 
@@ -336,8 +336,6 @@ export function billingView(userId) {
     source,
     trials: trials.choices,
     trial: trialView(trials.running),
-    basePlan: trials.basePlan,
-    baseSource: trials.baseSource,
     subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,

@@ -9,7 +9,7 @@ import { transferMapRecord } from './maps';
 import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
-import { TRIAL_REASON, trialEndsAt } from '@/utils/plans/trials';
+import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -39,6 +39,7 @@ const M = {
 
 // Where Checkout and the portal send you in mock mode
 const CHECKOUT_DONE_URL = '/account?billing=success';
+const TRIAL_DONE_URL = '/account?billing=trial';
 const PORTAL_URL = '/account';
 const LEAVING_PLAN_TTL_MS = 60 * 60 * 1000;
 const DAY_MS = 86400000;
@@ -180,39 +181,35 @@ export function registerBillingRoutes() {
     return ok({ billing: billingView(me().id) });
   });
 
-  // Free trials (docs/API.md "Free trials"): 30 days of a paid plan as a membership named
-  // "Free trial", once per plan per account, no card
+  // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user: a trial takes a card): the
+  // subscription in its 30-day trial, then the plan's price unless cancelled. As Checkout here,
+  // the card is "taken" at once: a new subscription in its trial, back to the account page, which
+  // says the trial has started (the server's `?billing=trial`). A
+  // Business member's subscription moves to First Class in a trial of its own. Each plan is
+  // recorded as tried (`db.planTrials`), as the server's webhook does.
   route('GET', '/api/billing/trial', () => (session.signedIn ? ok({ trial: trialView(trialsFor(me().id).running) }) : signedOut()));
 
   route('POST', '/api/billing/trials', ({ body }) => {
     if (!session.signedIn) return signedOut();
+    const interval = body?.interval ?? 'MONTH';
     if (!PAID_PLAN_IDS.includes(body?.plan)) return fail(400, M.invalidTrialPlan);
+    if (!isBillingInterval(interval)) return fail(400, M.invalidPlan);
     if (!trialsFor(me().id).choices.includes(body.plan)) return fail(409, M.trialNotAvailable);
-    const db = getDb();
     const now = new Date();
-    const grant = {
-      id: newId(),
-      userId: me().id,
-      plan: body.plan,
-      startsAt: now.toISOString(),
-      endsAt: trialEndsAt(now).toISOString(),
-      extraMaps: 0,
-      reason: TRIAL_REASON,
-      grantedById: null,
-      createdAt: now.toISOString(),
-    };
-    db.planGrants.push(grant);
-    db.planTrials.push({
-      id: newId(),
-      userId: me().id,
-      plan: body.plan,
-      startedAt: grant.startsAt,
-      endsAt: grant.endsAt,
-      grantId: grant.id,
-      weekNoticeAt: null,
-      dayNoticeAt: null,
-    });
-    return ok({ billing: billingView(me().id) }, 201);
+    const endsAt = trialEndsAt(now).toISOString();
+    const recordTried = () =>
+      getDb().planTrials.push({ id: newId(), userId: me().id, plan: body.plan, startedAt: now.toISOString(), endsAt, weekNoticeAt: null, dayNoticeAt: null });
+    const sub = subscriptionOf(me().id);
+    if (isLive(sub)) {
+      Object.assign(sub, { plan: body.plan, status: 'trialing', currentPeriodEnd: endsAt, cancelAtPeriodEnd: false });
+      recordTried();
+      return ok({ billing: billingView(me().id) });
+    }
+    // A promo code's free month not yet used is this trial (the server marks it used too)
+    if (promoTrialFor(me(), body.plan)) me().promoTrialUsedAt = now.toISOString();
+    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: TRIAL_DAYS });
+    recordTried();
+    return ok({ url: TRIAL_DONE_URL });
   });
 
   route('POST', '/api/billing/portal', () => {

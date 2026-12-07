@@ -83,3 +83,28 @@ export const trackUpgradeChosen = (limit, choice, plan = null) =>
 
 /** A free trial started: the plan, and where from (`method`: dialog, account or pricing). */
 export const trackTrialStarted = (plan, method) => trackEvent(ANALYTICS_EVENTS.startTrial, { plan: planOf(plan).name, method });
+
+// A trial's Checkout on its way (a trial takes a card, 7 Dec 2026): counted as started only once
+// back from Stripe with the card given (`?billing=trial`), never when someone leaves Checkout
+const TRIAL_KEY = 'mpv:trialCheckout';
+
+/** Off to Stripe's Checkout for a free trial of `plan`, from `method`. */
+export function trackTrialCheckout(plan, method) {
+  try {
+    sessionStorage.setItem(TRIAL_KEY, JSON.stringify({ plan, method }));
+  } catch {
+    // Storage blocked: no start_trial on the way back
+  }
+}
+
+/** Back from a trial's Checkout: the trial started, once (what was started, then forgotten). */
+export function trackTrialReturned() {
+  let started = null;
+  try {
+    started = JSON.parse(sessionStorage.getItem(TRIAL_KEY) || 'null');
+    sessionStorage.removeItem(TRIAL_KEY);
+  } catch {
+    return;
+  }
+  if (started?.plan) trackTrialStarted(started.plan, started.method);
+}

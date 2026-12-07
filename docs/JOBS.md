@@ -10,6 +10,8 @@ They're ordered by how directly each one turns visitors into paying members.
 
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
+| 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
+| 14 | A founding members' price for the first 500 | Medium | The founding prices (WAITING-ON-YOU.md) |
 | 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
 | 4 | Finish Google Analytics | Small | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
@@ -19,10 +21,14 @@ They're ordered by how directly each one turns visitors into paying members.
 | 9 | A link-in-bio address | Medium | The name and domain |
 | 10 | A colour-in map with no sign-up | Medium | Nothing |
 | 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
+| 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
+| 15 | What members say, on the Pricing page | Small | The quotes (the beta group) |
+| 16 | The daily landmark game | Medium | Nothing |
 
 **Done already** (7 Dec 2026):
 - The site never calls itself an app. The FAQ and the map's tips say it's a website you add to your home screen, and the Google Play idea is gone from FEATURE-PLAN.md.
-- **Job 1, free trials:** "Try Business free" and "Try First Class free", 30 days with no card, each plan once (docs/API.md "Free trials").
+- **Job 1, free trials:** "Try Business free" and "Try First Class free", 30 days, each plan once (docs/API.md "Free trials"). Built with no card that morning; job 12 changed that.
+- **Job 12, free trials take a card** (the user: "the whole point is they sign up and forget to cancel"): a trial is Stripe's Checkout with a 30-day trial, charged the plan's price when it ends unless cancelled, with the reminders 7 days and 1 day before naming the first payment. A Business member's "Try First Class" moves their subscription to First Class at once, free for the 30 days, the unused Business days taken off the first payment; to stay on Business they change plan before it ends. No new trial while one runs, so free days never follow free days. The terms say so (1.7.0). Left out: one trial per card (Stripe's card fingerprint), so a second account with the same card gets its own trial; it can be added if people abuse it.
 - **Job 2, one upgrade dialog at every limit** (docs/API.md "Map limits"). Its optional last row, "No ads with Business" under an ad card, wasn't added: it waits on your yes.
 
 Jobs keep their numbers, as the others refer to them.
@@ -317,3 +323,91 @@ FEATURE-PLAN.md has the idea. It keeps members more than it brings new ones, so 
 - **Client unit:** the tags menu and the search's words.
 - **Server unit and integration:** cleaning, the caps, who may change them, and hidden photos never found.
 - **End to end:** tag a photo in the viewer and find it in the album; a visitor on a share link searches but can't change anything.
+
+## 13. Emails that keep people, and pause instead of cancel
+
+**The plan: [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)** (7 Dec 2026, the user: "we need a doc with email plan to get people to stay"). It covers:
+- the first fortnight of a new account;
+- the trial's emails;
+- members' monthly note, "your map misses you" and the year's summary before a yearly renewal;
+- leaving: a page offering a pause or yearly before the cancel, one question why, and a "come back" email 30 days after. **Pause instead of cancel is agreed** (the user, 7 Dec 2026: "yes offer pause instead of cancel").
+
+Its "What to build" and order are this job's.
+
+**Waiting on:** the consent question ("On this day", `WAITING-ON-YOU.md`), which these emails share.
+
+**Tests:**
+- **Client unit:** the switches and the leaving page.
+- **Server unit and integration:** each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause.
+- **End to end:** pause instead of cancel, in mock mode.
+
+## 14. A founding members' price for the first 500
+
+**Decided (7 Dec 2026, the user):** "i agree with the founding price plan. can the system automatically count the first 500 people?" Yes: the server counts them. The first 500 paying members get a lower price that stays for as long as they keep paying without a break. Cancel and come back later, and it's the usual price.
+
+**How:**
+- **The prices:** Stripe prices of their own for Business and First Class, monthly and yearly (`STRIPE_PRICE_*_FOUNDING_*`), read as the plan's price by the webhook, as the usual ones are (`priceKind`).
+- **The count:** a `FoundingPlace` row per account (unique), claimed with a lock at Checkout, as a promo code's uses are (`claimPromoCodeInDB`). Checkout uses the founding price while places held are under 500. A place is held by a paying founding member, or by a founding trial still running. A trial cancelled, or a Checkout never finished, gives its place back, so the 500 are 500 who paid.
+- **A founding member** keeps the price on a change of plan (Business to First Class, monthly to yearly) while the subscription lives. When it ends, the place is gone and isn't given back.
+- **On the site:** the Pricing page and the upgrade dialog show the founding price with "N of 500 places left" (counted, and kept an hour), then the usual prices once they're gone. The account page says "Founding member". The emails of job 13 name it ("cancel and you lose your founder's price").
+- **A trial** started while places are left ends in the founding price.
+- **The terms** say what a founding price is and when it's lost.
+
+**Waiting on:** the founding prices, and whether the offer also ends on a date (say 3 months after launch) if 500 haven't paid by then (WAITING-ON-YOU.md).
+
+**Tests:**
+- **Server unit and integration:** the count under two Checkouts at once for the 500th place; a cancelled trial gives its place back; a change of plan keeps the price; an ended subscription loses it.
+- **Client unit:** the places left, and the founding price shown and then not.
+- **End to end:** in mock mode, with one place left, a trial takes it and the Pricing page shows the usual prices.
+
+## 15. What members say, on the Pricing page
+
+**Decided (7 Dec 2026, the user):** "yes great idea about quotes and reviews on the pricing page".
+
+**How:**
+- **The quotes:** three to six short quotes, each with a first name, where they're from and their plan, in a file of their own (`utils/data/pricingData.js`), only with each person's yes in writing. Never made up: until there are real ones, the section isn't shown.
+- **Where:** on the Pricing page, under the plans, and one on the home page.
+- **A live count:** "N countries coloured in on My Planet View", counted by the server once an hour (`GET /api/stats/public`, cached), on the home and Pricing pages.
+- **Reviews later:** once there are enough, a review site (Trustpilot or Google), with its rating shown. Only marked up for search (`Review` structured data) if the reviews are on the page.
+
+**Waiting on:** the quotes, from the beta group and the first members (GO-LIVE.md section 10).
+
+**Tests:**
+- **Client unit:** the section hidden with no quotes, and each quote's words.
+- **Server unit and integration:** the count, and its cache.
+- **End to end:** the Pricing page shows the quotes.
+- **The build:** `check-seo` passes.
+
+## 16. The daily landmark game
+
+**Decided (7 Dec 2026, the user):** "i love the daily landmark game we should def include that".
+
+**How:**
+- **The page:** public, no sign-up, its own address (for example `/daily`). Each day one landmark's 3D model, turning; guess the country in six tries. Each wrong guess says how far away and which way (from the model's spot), as the guess game's scoring does.
+- **The day's landmark:** from the 674 models on the maps, in a fixed order shuffled once, the same for everyone that day (by UTC date), so no server is needed to pick it. Never a model whose country is a guess's giveaway (its name in the model's name).
+- **The result:** coloured squares and the distance, to paste into chats, with the site's link; the day's number ("Landmark #12"). Kept in the browser (a streak, the days played), never on the server.
+- **After the game:** the landmark's card (its facts and photo), "Mark it on your map" (sign up, or tick it on your map), and tomorrow's countdown.
+- **Analytics:** a play and a finish, counted without the answer.
+- **Search:** in the sitemap, with its own title and description.
+
+**Tests:**
+- **Client unit:** the day's landmark from the date, the distance and direction words, the squares, the streak.
+- **End to end:** play a day in mock mode (Playwright's clock), win and lose, and copy the result.
+- **The build:** `check-seo` and `check-meta` pass.
+
+## 17. The photo scan from a folder
+
+**Decided (7 Dec 2026, the user):** "we need to make it a priority to finish the photo scan thing". Nothing of it is built yet. The pieces it reuses are: the Polarsteps import reads a folder in the browser, and the uploader reads where and when a photo was taken.
+
+**How:**
+- **Step 1, the scan:** "Scan a folder of photos" on `/welcome`, the account page and the country list. The browser reads only each photo's GPS and date (`exifr`, the uploader's `readPhotoMeta.js`), uploads nothing, and finds each country (the mock's point-in-polygon lookup on the map's own shapes, `countryLookup.js`, so it runs in the browser). Thousands of photos, read a few at a time, with progress and Stop.
+- **Step 2, the countries:** a list of the countries found, each with its photo count and its first and last day, all ticked; "Colour in N countries" marks them visited with their first visits (the quick-fill route, which needs no verified email, and the first visit only when earlier).
+- **Step 3, the photos:** offers to upload each country's photos (all, or chosen), through the uploader, under the plan's caps. That's where a free account meets the 30-photo limit, and the upgrade dialog.
+- **Trips:** photos close together in time, away from home, suggested as trips ("Photos sorted by date into trips" in FEATURE-PLAN.md), after the first version.
+- **Phones:** after, once we've checked what each phone's photo picker keeps of the location. An iPhone's picker can strip it.
+- **Nothing leaves the browser** until the person chooses to upload. The page says so.
+
+**Tests:**
+- **Client unit:** reading the folder, the country found for each photo, the first visits, and Stop.
+- **Server unit and integration:** the quick-fill with first visits.
+- **End to end:** pick a folder of test photos with GPS in mock mode, colour in the countries, and upload one country's photos.

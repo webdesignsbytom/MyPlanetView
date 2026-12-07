@@ -12,6 +12,7 @@ import { markPromoTrialUsedInDB } from '../../domain/promoCodes.js';
 import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
 import { rewardReferrerFor } from './referrals.js';
+import { recordTrialFromStripe } from './trials.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -110,6 +111,7 @@ export async function linkCheckoutSession(session) {
  * `metadata.userId` (set at checkout, for an event that comes before the checkout's).
  * A subscription with a trial that a promo code asked for (`metadata.promoCode`) records
  * the account's free month as used, whatever the event (once; promoTrialUsedAt).
+ * A subscription in its trial records the plan as tried (recordTrialFromStripe).
  * A second live one for an account that has a live subscription already is cancelled
  * instead (`{ userId, duplicate: id }`).
  * -> `{ userId, subscription }`, or null when it's no account's or out of date
@@ -134,7 +136,11 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   // A Checkout with the invite offer (its coupon): used, once
   if (sub.metadata?.inviteOffer) await markInviteOfferUsedInDB(row.userId);
   if (!shouldApplySubscriptionEvent(row, sub, { deleted })) return null;
-  const subscription = await saveSubscriptionState(row.userId, subscriptionStateFrom(sub, priceKind, { deleted }));
+  const state = subscriptionStateFrom(sub, priceKind, { deleted });
+  const subscription = await saveSubscriptionState(row.userId, state);
+  // A free trial, from Checkout, a move to First Class or a promo code's month (docs/API.md
+  // "Free trials"): its plan recorded as tried, and its end for the reminders
+  if (!deleted) await recordTrialFromStripe(row.userId, sub, state);
   // Paying now (after a friend's free month, its first payment): the month for whoever
   // invited them, once (docs/API.md "Give a month, get a month"). It never holds up this
   // account's own subscription: a credit Stripe didn't take is tried again on the account's

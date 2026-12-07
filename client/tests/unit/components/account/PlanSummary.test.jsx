@@ -43,7 +43,7 @@ describe('PlanSummary', () => {
 
   it('says a promo code’s free month ends with the first payment', () => {
     const lines = textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'trialing', interval: 'MONTH', renewsAt: '2026-12-20' });
-    expect(lines).toContain('Free until 20 Dec 2026. Your first payment is then, unless you cancel before.');
+    expect(lines).toContain('Free until 20 Dec 2026. Your first payment, £4.99 a month, is then, unless you cancel before.');
   });
 
   it('says when a cancelled plan stops, in the free month too', () => {
@@ -51,7 +51,7 @@ describe('PlanSummary', () => {
       'Cancelled: it stops on 5 Dec 2026, and nothing is deleted.',
     );
     expect(textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'trialing', interval: 'MONTH', renewsAt: '2026-12-05', cancelAtPeriodEnd: true })).toContain(
-      'Cancelled in your free month: it stops on 5 Dec 2026, nothing is charged and nothing is deleted.',
+      'Cancelled in your free trial: it stops on 5 Dec 2026, nothing is charged and nothing is deleted.',
     );
   });
 
@@ -100,36 +100,34 @@ describe('PlanSummary', () => {
   });
 });
 
+// A free trial (docs/API.md "Free trials"; 7 Dec 2026, a trial takes a card): the
+// subscription in its trial, its first payment when the 30 days end
 describe('PlanSummary: a free trial', () => {
-  it('says how long is left, what comes after, and how to keep it', () => {
-    const lines = textOf({
-      plan: 'PREMIUM',
-      source: 'COMPLIMENTARY',
-      basePlan: 'FREE',
-      grant: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z' },
-      trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12 },
-    });
+  const TRIAL = { plan: 'PREMIUM', source: 'STRIPE', status: 'trialing', interval: 'MONTH', renewsAt: '2027-01-06T08:00:00.000Z' };
+
+  it('says how long is left, and the first payment’s day and price', () => {
+    const lines = textOf({ ...TRIAL, trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12, interval: 'MONTH', cancelling: false } });
     expect(lines.slice(0, 3)).toEqual([
       'First Class',
       'Free trial: 12 days left, until 6 Jan 2027',
-      'Then you’re back on Economy, and nothing you’ve added goes. To stay on First Class, press “Keep First Class” below.',
+      'Free until 6 Jan 2027. Your first payment, £9.99 a month, is then, unless you cancel before.',
     ]);
-    expect(lines.join(' ')).not.toContain('Complimentary');
+    expect(lines.join(' ')).not.toContain('back on');
   });
 
-  it('a Business subscriber’s trial goes back to Business, the subscription carrying on beside it', () => {
-    const lines = textOf({
-      plan: 'PREMIUM',
-      source: 'COMPLIMENTARY',
-      basePlan: 'REGULAR',
-      status: 'active',
-      interval: 'MONTH',
-      renewsAt: '2026-12-20',
-      grant: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z' },
-      trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 1 },
-    });
+  it('a yearly one names the year’s price', () => {
+    const lines = textOf({ ...TRIAL, interval: 'YEAR', trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 3, interval: 'YEAR' } });
+    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £99 a year, is then, unless you cancel before.');
+  });
+
+  it('cancelled, nothing is charged', () => {
+    const lines = textOf({ ...TRIAL, cancelAtPeriodEnd: true, trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 1, cancelling: true } });
     expect(lines).toContain('Free trial: 1 day left, until 6 Jan 2027');
-    expect(lines.join(' ')).toContain('Then you’re back on Business');
-    expect(lines).toContain('Your subscription carries on beside it, and renews on 20 Dec 2026.');
+    expect(lines).toContain('Cancelled in your free trial: it stops on 6 Jan 2027, nothing is charged and nothing is deleted.');
+  });
+
+  it('a membership beside a trial isn’t mentioned', () => {
+    const lines = textOf({ ...TRIAL, grant: { plan: 'REGULAR', endsAt: '2027-03-01T00:00:00.000Z' }, trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12 } });
+    expect(lines.join(' ')).not.toContain('complimentary');
   });
 });

@@ -1,41 +1,39 @@
 import { prisma } from '../prisma.js';
-import { TRIAL_NOTICE_DAYS, TRIAL_REASON } from '../utils/trials.js';
+import { TRIAL_NOTICE_DAYS } from '../utils/trials.js';
 
-// Free trials (docs/API.md "Free trials"): one per plan per account, each a complimentary
-// membership (utils/trials.js).
+// Free trials (docs/API.md "Free trials"): one per plan per account, each a Stripe
+// subscription in its trial (utils/trials.js). A row records that the plan was tried, and
+// when the trial's reminders went.
 
 const TRIAL_SELECT = {
   id: true,
   plan: true,
   startedAt: true,
   endsAt: true,
-  grantId: true,
   weekNoticeAt: true,
   dayNoticeAt: true,
-  grant: { select: { startsAt: true, endsAt: true } },
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Every trial an account has had, oldest first, each with its membership's dates. */
+/** Every trial an account has had, oldest first. */
 export const findTrialsForUser = (userId) =>
   prisma.planTrial.findMany({ where: { userId }, select: TRIAL_SELECT, orderBy: { startedAt: 'asc' } });
 
 /**
- * Start a trial: its membership, then the trial pointing at it, in one transaction. A second
- * trial of the same plan (two clicks at once, or a plan tried before) hits the unique key, and
- * nothing is kept. -> the trial, or null when the account has had one of this plan
+ * Record a trial Stripe has started (the subscription's events, as often as they come): one
+ * row per plan per account, its end kept up to date with Stripe's. -> the row
  */
-export async function startTrialInDB({ userId, plan, now, endsAt }) {
+export async function recordTrialInDB({ userId, plan, startedAt, endsAt }) {
   try {
-    return await prisma.$transaction(async (tx) => {
-      const grant = await tx.planGrant.create({
-        data: { userId, plan, startsAt: now, endsAt, reason: TRIAL_REASON },
-        select: { id: true },
-      });
-      return tx.planTrial.create({ data: { userId, plan, startedAt: now, endsAt, grantId: grant.id }, select: TRIAL_SELECT });
+    return await prisma.planTrial.upsert({
+      where: { userId_plan: { userId, plan } },
+      create: { userId, plan, startedAt, endsAt },
+      update: { endsAt },
+      select: TRIAL_SELECT,
     });
   } catch (err) {
+    // Two of the subscription's events at once: the other one made the row
     if (err?.code === 'P2002') return null;
     throw err;
   }
@@ -43,21 +41,27 @@ export async function startTrialInDB({ userId, plan, now, endsAt }) {
 
 /**
  * The trials that may be due a reminder (utils/trials.js trialNoticeDue): ending in the next 7
- * days, the last reminder not sent, the membership still in force, on a verified, active
- * account; with the account's address, name and subscription, soonest first.
+ * days, the last reminder not sent, on a verified, active account; with the account's address,
+ * name and subscription (whether the trial is still running is the caller's check), soonest
+ * first.
  */
 export const findTrialNoticeCandidates = (now = new Date()) =>
   prisma.planTrial.findMany({
     where: {
       dayNoticeAt: null,
       endsAt: { gt: now, lte: new Date(now.getTime() + TRIAL_NOTICE_DAYS.week * DAY_MS) },
-      grant: { endsAt: { gt: now } },
       user: { emailVerified: true, isActive: true },
     },
     select: {
       ...TRIAL_SELECT,
       userId: true,
-      user: { select: { email: true, name: true, subscription: { select: { plan: true, status: true } } } },
+      user: {
+        select: {
+          email: true,
+          name: true,
+          subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true } },
+        },
+      },
     },
     orderBy: { endsAt: 'asc' },
   });

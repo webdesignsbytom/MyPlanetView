@@ -193,7 +193,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.6.0');
+    expect(LEGAL_VERSION.version).toBe('1.7.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -236,8 +236,12 @@ describe('termsData', () => {
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within the ${PROMO_TRIAL_DAYS} days`);
-    // Free trials (7 Dec 2026): no card, once per plan
-    expect(text('free-memberships-and-promo-codes')).toContain(`free for ${TRIAL_DAYS} days each, once per plan per account, with no card`);
+    // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled
+    expect(text('free-memberships-and-promo-codes')).toContain(`free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout.`);
+    expect(text('free-memberships-and-promo-codes')).toContain('charged the plan’s price when the trial ends');
+    expect(text('free-memberships-and-promo-codes')).toContain('We email you 7 days and again 1 day before the first payment.');
+    expect(text('free-memberships-and-promo-codes')).not.toMatch(/no card/);
+    expect(text('refunds')).toContain('After a free trial or a promo code’s free month');
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
     expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);

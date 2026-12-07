@@ -18,7 +18,7 @@ const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-07',
-  version: '1.6.0',
+  version: '1.7.0',
 };
 
 // Terms of use
@@ -111,7 +111,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Cancel, and tell us within ${REFUND_DAYS} days of that first payment, and we will refund it in full, even if you have used the plan meanwhile.`,
-      `With a promo code’s free month, the ${REFUND_DAYS} days start on the day of your first payment, when the free month ends.`,
+      `After a free trial or a promo code’s free month, the ${REFUND_DAYS} days start on the day of your first payment, when the free days end.`,
       `To ask, email ${CompanyEmailAddress} or use the contact page. The refund goes back to the card you paid with, within ${REFUND_DAYS} days of your asking.`,
       'Renewals, and payments after those first days, aren’t refunded. Nothing in these terms takes away your rights under consumer law, for example if the service isn’t as described.',
     ],
@@ -133,7 +133,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `We sometimes give a plan free for a set time, for example to people who help us spread the word. When it ends, your account moves to ${PLANS.FREE.name} unless you choose to pay. Nothing is charged and nothing is deleted.`,
-      `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account, with no card. A trial is a free membership: if you already pay for ${PLANS.REGULAR.name}, that carries on as usual while you try ${PLANS.PREMIUM.name}. When a trial ends, your account goes back to the plan it had. Nothing is charged and nothing is deleted.`,
+      `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout. If you don’t cancel within the ${TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged the plan’s price when the trial ends, and at each renewal after that. We email you 7 days and again 1 day before the first payment. Cancel with “Manage billing” on your account page: the plan stays until the trial ends, then your account moves to ${PLANS.FREE.name}, nothing is charged and nothing is deleted. If you already pay for ${PLANS.REGULAR.name}, trying ${PLANS.PREMIUM.name} moves your plan to ${PLANS.PREMIUM.name} straight away, free for the ${TRIAL_DAYS} days, with what’s left of your ${PLANS.REGULAR.name} payment taken off your first ${PLANS.PREMIUM.name} payment; to stay on ${PLANS.REGULAR.name}, change back before the trial ends.`,
       `A promo code gives you your first month of ${PAID} free, once per account. You give a card at checkout. If you don’t cancel within the ${PROMO_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free month ends, and at each renewal after that.`,
       `If you create your account from an invite to someone’s ${PAID} map, you can have that plan, or a lower paid one, at half price for your first 3 monthly payments, or the same amount off your first yearly payment, if you choose it within 7 days of creating your account. It is once per account, and not with a promo code: an account gets one introductory offer. After the offer, the plan carries on at its usual price unless you cancel.`,
     ],

@@ -4,7 +4,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { planOf } from '@/utils/constants/plans';
 import { isForLife } from '@/utils/plans/promoCodes';
 import { INTERVAL_NAMES, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
-import { daysLeftWords, keepLabel } from '@/utils/plans/trials';
+import { daysLeftWords } from '@/utils/plans/trials';
 
 const number = (n) => Number(n).toLocaleString('en-GB');
 const gigabytes = (bytes) => `${Math.round(bytes / 1000 ** 3)} GB`;
@@ -19,8 +19,8 @@ function PlanSummary({ billing }) {
   const grantPlan = billing.grant ? planOf(billing.grant.plan) : null;
   const subscribed = hasSubscription(billing);
 
-  // A free trial (docs/API.md "Free trials"): its plan in force until it ends, then back to the
-  // plan the account has apart from it
+  // A free trial (docs/API.md "Free trials"): a subscription in Stripe's trial, a card taken,
+  // its first payment when it ends unless cancelled (a promo code's free month is one too)
   const trial = billing.trial || null;
   const source = trial
     ? `Free trial: ${daysLeftWords(trial.daysLeft)}, until ${formatDay(trial.endsAt)}`
@@ -30,17 +30,18 @@ function PlanSummary({ billing }) {
         ? `Paid ${INTERVAL_NAMES[billing.interval] || ''}, ${priceText(planPrice(billing, billing.plan, billing.interval || 'MONTH'), billing.interval || 'MONTH')}`
         : 'Free';
 
-  // A promo code's free month is a Stripe trial: the period ends when the first payment is due
+  // In a trial, the period ends when the first payment is due
   const trialing = billing.status === 'trialing';
+  const firstPayment = priceText(planPrice(billing, billing.plan, billing.interval || 'MONTH'), billing.interval || 'MONTH');
   const renewal = !subscribed
     ? null
     : billing.cancelAtPeriodEnd
       ? trialing
-        ? `Cancelled in your free month: it stops on ${formatDay(billing.renewsAt)}, nothing is charged and nothing is deleted.`
+        ? `Cancelled in your free trial: it stops on ${formatDay(billing.renewsAt)}, nothing is charged and nothing is deleted.`
         : `Cancelled: it stops on ${formatDay(billing.renewsAt)}, and nothing is deleted.`
       : billing.renewsAt
         ? trialing
-          ? `Free until ${formatDay(billing.renewsAt)}. Your first payment is then, unless you cancel before.`
+          ? `Free until ${formatDay(billing.renewsAt)}. Your first payment, ${firstPayment}, is then, unless you cancel before.`
           : `Renews on ${formatDay(billing.renewsAt)}.`
         : null;
 
@@ -57,12 +58,6 @@ function PlanSummary({ billing }) {
       <p className='font-semibold' data-trial={trial ? trial.plan : undefined}>
         {source}
       </p>
-      {trial ? (
-        <p className='text-sm'>
-          Then you’re back on {planOf(billing.basePlan || 'FREE').name}, and nothing you’ve added goes. To stay on {planOf(trial.plan).name}, press “
-          {keepLabel(trial.plan)}” below.
-        </p>
-      ) : null}
       {renewal ? <p className='text-sm'>{renewal}</p> : null}
       {billing.status === 'past_due' ? (
         <p className='text-sm text-status-critical'>

@@ -1,19 +1,11 @@
-// Free trials (docs/API.md "Free trials"): what an account may try, starting one, and the two
-// reminders before one ends. The rules are pure (utils/trials.js); this reads their inputs.
-import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, startTrialInDB } from '../../domain/trials.js';
+// Free trials (docs/API.md "Free trials"): what an account may try, recording a trial Stripe
+// has started, and the two reminders before its first payment. The rules are pure
+// (utils/trials.js); this reads their inputs. Starting one is Stripe's (controllers/billing.js).
+import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, recordTrialInDB } from '../../domain/trials.js';
 import { loadUserPlan } from '../travel/plans.js';
-import {
-  basePlanOf,
-  runningTrial,
-  trialChoices,
-  trialDaysLeft,
-  trialEndsAt,
-  trialNoticeDue,
-  trialNoticeWords,
-} from '../../utils/trials.js';
+import { runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
 import { isQuotaError } from '../../utils/onThisDay.js';
 import { planOf } from '../../utils/constants/plans.js';
-import { subscriptionCounts } from '../../utils/plans.js';
 import { sendBillingEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
@@ -22,22 +14,19 @@ const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 
 /**
  * An account's trials, from its plan state (loadUserPlan's) and its trial rows:
- * `{ choices, running, basePlan, baseSource }`. `choices`: the plans it may try now;
- * `running`: `{ plan, endsAt, daysLeft }` or null; `basePlan`/`baseSource`: its plan apart from
- * its trials.
+ * `{ choices, running }`. `choices`: the plans it may try now, none while a trial (or a promo
+ * code's free month) runs, so free days never follow free days; `running`: `{ plan, endsAt,
+ * interval, cancelling, daysLeft }` or null.
  */
 export function trialsFrom(state, trials, now = new Date()) {
-  const base = basePlanOf({ subscription: state.subscription, grants: state.grants, trials, now });
-  const running = runningTrial(trials, { basePlan: base.plan, now });
+  const running = runningTrial(state.subscription, now);
   return {
-    choices: trialChoices({
+    choices: running ? [] : trialChoices({
       plan: state.plan,
       triedPlans: trials.map((t) => t.plan),
       subscriptionPlan: state.subscription?.plan ?? null,
     }),
     running: running && { ...running, daysLeft: trialDaysLeft(running.endsAt, now) },
-    basePlan: base.plan,
-    baseSource: base.source,
   };
 }
 
@@ -48,31 +37,29 @@ export async function loadTrials(userId, now = new Date()) {
 }
 
 /**
- * Start a 30-day trial of `plan`, if the account may try it now (trialChoices). -> the trial
- * (`{ plan, endsAt }`), or null when it may not
+ * A Stripe subscription in its trial (from Checkout, a Business member's move to First Class,
+ * or a promo code's free month): the plan is recorded as tried, so it's never offered again.
+ * `state` is subscriptionStateFrom's view of it. -> the row, or null when it isn't in a trial
  */
-export async function startTrial(userId, plan, now = new Date()) {
-  const { trials } = await loadTrials(userId, now);
-  if (!trials.choices.includes(plan)) return null;
-  return startTrialInDB({ userId, plan, now, endsAt: trialEndsAt(now) });
+export async function recordTrialFromStripe(userId, sub, state, now = new Date()) {
+  const trial = trialOfSubscription(sub, state, now);
+  return trial ? recordTrialInDB({ userId, ...trial }) : null;
 }
 
 /** The reminder's parts, for the template. */
-export function trialNoticeEmail({ plan, endsAt, kind, name }, now = new Date()) {
-  const words = trialNoticeWords({ plan, endsAt, kind });
-  const next = plan === 'PREMIUM' ? 'videos, 1,000 photos of each country' : '200 photos of each country';
+export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH' }, now = new Date()) {
+  const words = trialNoticeWords({ plan, endsAt, kind, interval });
   return {
     subject: words.subject,
     context: {
       title: words.subject,
-      preheader: `${words.ends} Keep it, or go back to what you had: nothing you’ve added goes.`,
+      preheader: `${words.charge} To stop it, cancel before then.`,
       headline: words.headline,
       greeting: name ? `Hello ${name},` : 'Hello,',
-      ends: words.ends,
+      charge: words.charge,
       planName: planOf(plan).name,
-      keeps: next,
-      keep: words.keep,
-      keepUrl: `${siteOrigin()}/account#account-plan-heading`,
+      manage: words.manage,
+      manageUrl: `${siteOrigin()}/account#account-plan-heading`,
       businessName: BusinessName,
       businessUrl: BusinessUrl,
       businessSiteUrl: BusinessSiteUrl,
@@ -83,8 +70,9 @@ export function trialNoticeEmail({ plan, endsAt, kind, name }, now = new Date())
 }
 
 /**
- * Send today's reminders: 7 days and 1 day before a trial ends, each claimed before it's sent.
- * None to an account whose subscription is on the trial's plan or better by now (it kept it).
+ * Send today's reminders: 7 days and 1 day before a trial's first payment, each claimed before
+ * it's sent. Only while the trial still runs: the subscription in its trial on that plan, not
+ * cancelled (nothing will be charged then).
  * -> `{ trials, sent, skipped, quotaReached }`: it stops at `maxEmails`, or once Resend says the
  * account's quota is used up
  */
@@ -96,12 +84,12 @@ export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity 
     const kind = trialNoticeDue(trial, now);
     if (!kind) continue;
     const sub = trial.user?.subscription;
-    if (subscriptionCounts(sub) && planOf(sub.plan).rank >= planOf(trial.plan).rank) continue;
+    if (sub?.status !== 'trialing' || sub.plan !== trial.plan || sub.cancelAtPeriodEnd) continue;
     if (!(await claimTrialNoticeInDB(trial.id, kind, now))) {
       totals.skipped += 1;
       continue;
     }
-    const email = trialNoticeEmail({ plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name }, now);
+    const email = trialNoticeEmail({ plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH' }, now);
     const report = {};
     const sent = await sendBillingEmail(trial.user.email, email.subject, 'trialEndingEmail', email.context, { report });
     if (sent) totals.sent += 1;

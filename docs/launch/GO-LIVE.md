@@ -22,7 +22,7 @@ Reserve every handle that day, even the ones you won't use yet. Then follow `doc
 ## 2. How we get to 1,000
 
 **The sums:** 1,000 paying members means about 20,000 sign-ups at 5% paying, or 40,000 at 2.5%. That's 55 to 110 sign-ups a day across the year. Two things move it most:
-- **Free trials** (built 7 Dec 2026, without a card: `docs/API.md` "Free trials"). In RevenueCat's 2026 figures, about four in ten people who start a trial of about a month go on to pay, against about one in fifty free sign-ups with no trial. Those are phone-app figures, where a trial takes a card; without a card, expect fewer.
+- **Free trials, with a card** (the user, 7 Dec 2026: a trial takes a card and is paid from day 31 unless cancelled; built without one that morning, changed the same day by `docs/JOBS.md` job 12, docs/API.md "Free trials"). In RevenueCat's 2026 figures, about four in ten people who start a trial of about a month go on to pay, against about one in fifty free sign-ups with no trial. Those are trials that take a card, as ours will.
 - **Yearly plans.** Some monthly members cancel every month, so reaching 1,000 at the end of the year means winning more than 1,000. The yearly price is about two months free; make it the first choice everywhere.
 
 **Where the sign-ups come from.** None of these is mass advertising: it's effort, a few features, and creators paid only for paying members.
@@ -179,3 +179,15 @@ The list and the outreach tracker are in `CREATOR-LIST.md`; the terms are in `CR
 - **Creators' bounties.** They're paid only from members who've already paid us more (`docs/JOBS.md` job 6).
 - **Optional paid boosts,** only with your OK and only for a post already doing well on its own: £20 to £50 to test.
 - **No other ads.**
+
+## 10. More ideas to talk over
+
+Claude's suggestions when the user asked what else could help (7 Dec 2026). Nothing here is agreed yet; the features among them are in `docs/FEATURE-PLAN.md`, "Ideas not built yet".
+
+- **A beta group before launch.** 50 to 100 people (friends, family, a post in a travel group), about four weeks before launch, with First Class free. They find the holes in sign-up, trials and paying; they give the first quotes for the Pricing page; and some become the first members who pay.
+- **Instagram's "Add Yours" sticker.** Start a chain, "How many countries have you been to?", with our story card (`docs/JOBS.md` job 7). Members and creators answer with their own card, and every answer links back.
+- **Printables for Pinterest.** A checklist of every country, of the US states and of the World Heritage Sites, as free PDFs with the site's link (or for an email address, for the waiting list). Printables are among the most saved pins.
+- **The yearly travel report.** Each January, counts from all maps with nobody named: the most visited countries by home country, the most stamped landmark, how many countries couples have been to together. Travel journalists and newsletters pick up stories like these. It needs a line in the privacy policy first.
+- **Businesses that give gifts.** Once the bulk gift codes are built: a short email to a few travel agents, tour operators and wedding planners each week.
+- **Podcasts and newsletters.** Ask to be a guest on travel podcasts and indie-founder podcasts. It's free, and a solo founder building a travel map is a story they like.
+- **The daily landmark game** (FEATURE-PLAN.md), once built: posted wherever the colour-in map goes (r/InternetIsBeautiful, the launch sites), and its result squares are the post.

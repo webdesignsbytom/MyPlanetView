@@ -18,14 +18,15 @@ import { billingFrom, goToUrl, hasSubscription, planPrice, priceText } from '@/u
 import { TRIAL_PROMISE, trialStartedText, tryLabel } from '@/utils/plans/trials';
 import { ECONOMY_MAP_TEXT, TOP_PLAN_TEXT, askOwnerText, upgradeChoices, upgradeWords } from '@/utils/plans/upgradeReasons';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
-import { trackCheckoutStarted, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
+import { trackCheckoutStarted, trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
 
 const LINK_CLASS = 'font-semibold underline underline-offset-2';
 
 /**
  * A plan's limit, hit (docs/API.md "Map limits"; 7 Dec 2026, the user's wish): what was hit,
  * then what each higher plan gives for it, its price, and its buttons: "Try Business free" (a
- * 30-day trial, no card: docs/API.md "Free trials") and "Choose Business" (Stripe's Checkout,
+ * 30-day trial with a card, through Stripe's Checkout, or at once for a Business member trying
+ * First Class: docs/API.md "Free trials") and "Choose Business" (Stripe's Checkout,
  * or the account page when there's a subscription to change). `reason`: `{ limit, used, max,
  * place, message }` and the map's `{ mapPlan, tier, isOwner, ownerName }`, or `account: true`
  * for the account's own limit (a postcard's front). Someone who isn't the map's owner is told to
@@ -72,13 +73,19 @@ function UpgradeDialog({ reason, onClose }) {
     setBusy(`try-${planId}`);
     setError(null);
     try {
-      const next = billingFrom(await startTrial(planId));
+      const answer = await startTrial(planId, 'MONTH');
+      // To Stripe's Checkout for the card; a Business member's subscription moved at once
+      if (answer?.url) {
+        trackTrialCheckout(planId, 'dialog');
+        goToUrl(answer.url);
+        return;
+      }
       trackTrialStarted(planId, 'dialog');
       announcePlanChanged();
-      setStarted(next?.trial || { plan: planId });
+      setStarted(billingFrom(answer)?.trial || { plan: planId });
+      setBusy(null);
     } catch (err) {
       setError(err.friendlyMessage || 'The trial couldn’t be started.');
-    } finally {
       setBusy(null);
     }
   };
@@ -127,7 +134,7 @@ function UpgradeDialog({ reason, onClose }) {
             {choices.length ? (
               <ul className='grid gap-3 sm:grid-cols-2' aria-label='Plans that give more'>
                 {choices.map((choice) => {
-                  const canTry = Boolean(billing?.trials?.includes(choice.plan));
+                  const canTry = Boolean(billing?.paymentsEnabled && billing?.trials?.includes(choice.plan));
                   return (
                     <li
                       key={choice.plan}
@@ -171,7 +178,7 @@ function UpgradeDialog({ reason, onClose }) {
                 })}
               </ul>
             ) : null}
-            {choices.some((c) => billing?.trials?.includes(c.plan)) ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
+            {billing?.paymentsEnabled && choices.some((c) => billing?.trials?.includes(c.plan)) ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
           </>
         )}
 

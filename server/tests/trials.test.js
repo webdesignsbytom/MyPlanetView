@@ -1,17 +1,17 @@
 // Free trials (docs/API.md "Free trials"; 7 Dec 2026): who may try which plan, the running
-// trial, the plan apart from trials, and the reminders (all pure).
+// trial (a Stripe subscription in its trial: a card taken), recording one, and the reminders
+// (all pure).
 import { describe, expect, it } from 'vitest';
 import {
   TRIAL_DAYS,
-  TRIAL_REASON,
-  basePlanOf,
-  grantsWithoutTrials,
   runningTrial,
   trialChoices,
   trialDaysLeft,
   trialEndsAt,
   trialNoticeDue,
   trialNoticeWords,
+  trialOfSubscription,
+  trialPriceText,
 } from '../src/utils/trials.js';
 import { trialsFrom } from '../src/services/billing/trials.js';
 
@@ -39,20 +39,14 @@ describe('which plans an account may try', () => {
     expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
   });
 
-  it('lasts 30 days, as a membership named "Free trial"', () => {
+  it('lasts 30 days', () => {
     expect(TRIAL_DAYS).toBe(30);
-    expect(TRIAL_REASON).toBe('Free trial');
     expect(trialEndsAt(NOW)).toEqual(inDays(30));
   });
 });
 
-describe('the running trial and the plan apart from it', () => {
-  const trial = (plan, endsDays, grantId = `g-${plan}`) => ({
-    plan,
-    grantId,
-    endsAt: inDays(endsDays),
-    grant: { startsAt: inDays(endsDays - 30), endsAt: inDays(endsDays) },
-  });
+describe('the running trial, from the subscription', () => {
+  const sub = (over = {}) => ({ plan: 'PREMIUM', status: 'trialing', interval: 'MONTH', currentPeriodEnd: inDays(12), cancelAtPeriodEnd: false, ...over });
 
   it('days left round up, and are 0 once it’s ended', () => {
     expect(trialDaysLeft(inDays(12), NOW)).toBe(12);
@@ -60,50 +54,43 @@ describe('the running trial and the plan apart from it', () => {
     expect(trialDaysLeft(inDays(-1), NOW)).toBe(0);
   });
 
-  it('the best one running, unless the account has its plan apart from trials', () => {
-    expect(runningTrial([trial('REGULAR', 12)], { now: NOW })).toEqual({ plan: 'REGULAR', endsAt: inDays(12) });
-    expect(runningTrial([trial('REGULAR', 12), trial('PREMIUM', 20)], { now: NOW }).plan).toBe('PREMIUM');
-    // Ended, or its membership deleted or ended early by an admin
-    expect(runningTrial([trial('REGULAR', -2)], { now: NOW })).toBeNull();
-    expect(runningTrial([{ ...trial('REGULAR', 12), grant: null }], { now: NOW })).toBeNull();
-    expect(runningTrial([{ ...trial('REGULAR', 12), grant: { startsAt: inDays(-18), endsAt: inDays(-1) } }], { now: NOW })).toBeNull();
-    // Chose Business since: nothing to remind
-    expect(runningTrial([trial('REGULAR', 12)], { basePlan: 'REGULAR', now: NOW })).toBeNull();
-    // A Business member on a First Class trial: shown
-    expect(runningTrial([trial('PREMIUM', 12)], { basePlan: 'REGULAR', now: NOW }).plan).toBe('PREMIUM');
+  it('a paid plan in Stripe’s trial, until its first payment', () => {
+    expect(runningTrial(sub(), NOW)).toEqual({ plan: 'PREMIUM', endsAt: inDays(12), interval: 'MONTH', cancelling: false });
+    expect(runningTrial(sub({ interval: 'YEAR', cancelAtPeriodEnd: true }), NOW)).toMatchObject({ interval: 'YEAR', cancelling: true });
+    // Paying now, a trial's end passed, extra maps alone, or no subscription: none
+    expect(runningTrial(sub({ status: 'active' }), NOW)).toBeNull();
+    expect(runningTrial(sub({ currentPeriodEnd: inDays(-1) }), NOW)).toBeNull();
+    expect(runningTrial(sub({ plan: 'FREE' }), NOW)).toBeNull();
+    expect(runningTrial(null, NOW)).toBeNull();
   });
 
-  it('the plan apart from trials leaves out the trials’ memberships only', () => {
-    const grants = [
-      { id: 'g-PREMIUM', plan: 'PREMIUM', startsAt: inDays(-5), endsAt: inDays(25) },
-      { id: 'gift', plan: 'REGULAR', startsAt: inDays(-5), endsAt: inDays(300) },
-    ];
-    const trials = [trial('PREMIUM', 25)];
-    expect(grantsWithoutTrials(grants, trials).map((g) => g.id)).toEqual(['gift']);
-    expect(basePlanOf({ grants, trials, now: NOW })).toEqual({ plan: 'REGULAR', source: 'COMPLIMENTARY' });
-    const subscription = { plan: 'REGULAR', status: 'active' };
-    expect(basePlanOf({ subscription, grants: grants.slice(0, 1), trials, now: NOW })).toEqual({ plan: 'REGULAR', source: 'STRIPE' });
-    expect(basePlanOf({ grants: grants.slice(0, 1), trials, now: NOW })).toEqual({ plan: 'FREE', source: 'FREE' });
+  it('a Stripe subscription records its trial only while it’s in one', () => {
+    const stripe = { trial_start: NOW.getTime() / 1000, trial_end: inDays(30).getTime() / 1000 };
+    expect(trialOfSubscription(stripe, { status: 'trialing', plan: 'REGULAR' }, NOW)).toEqual({ plan: 'REGULAR', startedAt: NOW, endsAt: inDays(30) });
+    // Stripe keeps trial_end after the trial: a paying subscription records nothing
+    expect(trialOfSubscription(stripe, { status: 'active', plan: 'PREMIUM' }, NOW)).toBeNull();
+    expect(trialOfSubscription(stripe, { status: 'trialing', plan: 'FREE' }, NOW)).toBeNull();
+    expect(trialOfSubscription({}, { status: 'trialing', plan: 'REGULAR' }, NOW)).toBeNull();
   });
 
-  it('trialsFrom: a Business subscriber on a First Class trial', () => {
-    const grants = [{ id: 'g-PREMIUM', plan: 'PREMIUM', startsAt: inDays(-18), endsAt: inDays(12) }];
-    const state = { plan: 'PREMIUM', subscription: { plan: 'REGULAR', status: 'active' }, grants };
-    expect(trialsFrom(state, [trial('PREMIUM', 12)], NOW)).toEqual({
+  it('trialsFrom: a Business member on a First Class trial may try nothing more', () => {
+    const state = { plan: 'PREMIUM', subscription: sub() };
+    expect(trialsFrom(state, [{ plan: 'PREMIUM' }], NOW)).toEqual({
       choices: [],
-      running: { plan: 'PREMIUM', endsAt: inDays(12), daysLeft: 12 },
-      basePlan: 'REGULAR',
-      baseSource: 'STRIPE',
+      running: { plan: 'PREMIUM', endsAt: inDays(12), interval: 'MONTH', cancelling: false, daysLeft: 12 },
     });
   });
 
-  it('trialsFrom: Economy on a Business trial may still try First Class', () => {
-    const grants = [{ id: 'g-REGULAR', plan: 'REGULAR', startsAt: inDays(-10), endsAt: inDays(20) }];
-    const state = { plan: 'REGULAR', subscription: null, grants };
-    const result = trialsFrom(state, [trial('REGULAR', 20)], NOW);
-    expect(result.choices).toEqual(['PREMIUM']);
-    expect(result.basePlan).toBe('FREE');
+  it('trialsFrom: on a Business trial, nothing more to try until it ends (free days never follow free days)', () => {
+    const state = { plan: 'REGULAR', subscription: sub({ plan: 'REGULAR', currentPeriodEnd: inDays(20) }) };
+    const result = trialsFrom(state, [{ plan: 'REGULAR' }], NOW);
+    expect(result.choices).toEqual([]);
     expect(result.running.daysLeft).toBe(20);
+    // Paid for once it ends: First Class can be tried then
+    const paying = { plan: 'REGULAR', subscription: sub({ plan: 'REGULAR', status: 'active', currentPeriodEnd: inDays(20) }) };
+    expect(trialsFrom(paying, [{ plan: 'REGULAR' }], NOW).choices).toEqual(['PREMIUM']);
+    // A promo code's free month is a trial too
+    expect(trialsFrom({ plan: 'REGULAR', subscription: sub({ plan: 'REGULAR' }) }, [], NOW).choices).toEqual([]);
   });
 });
 
@@ -121,11 +108,13 @@ describe('the reminders before a trial ends', () => {
     expect(trialNoticeDue(at(-1), NOW)).toBeNull();
   });
 
-  it('says when, and offers to keep the plan', () => {
+  it('says when, what it then costs, and where to stop it', () => {
     const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week' });
     expect(week.subject).toBe('Your First Class trial ends in 7 days');
-    expect(week.ends).toBe('It ends on Wednesday 6 January.');
-    expect(week.keep).toBe('Keep First Class');
+    expect(week.charge).toBe('From Wednesday 6 January, First Class is £9.99 a month, paid with the card you gave.');
+    expect(week.manage).toBe('Manage billing');
+    expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day', interval: 'YEAR' }).charge).toContain('Business is £49 a year');
     expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day' }).subject).toBe('Your Business trial ends tomorrow');
+    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£99 a year');
   });
 });

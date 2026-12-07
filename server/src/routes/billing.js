@@ -23,7 +23,7 @@ const billingLimiter = createDbRateLimiter({ ...BILLING_RATE_LIMIT, keyFor: keyB
 router.use(validateAuthentication);
 
 router.get('/', getBillingHandler);
-// Free trials (docs/API.md "Free trials"): the running one, and starting one (no Stripe)
+// Free trials (docs/API.md "Free trials"): the running one, and starting one (with a card, through Stripe)
 router.get('/trial', getTrialHandler);
 router.post('/trials', verified, billingLimiter, startTrialHandler);
 router.post('/checkout', verified, billingLimiter, checkoutHandler);

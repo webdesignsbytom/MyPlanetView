@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import PlanChoices from '@/components/account/PlanChoices';
 
@@ -115,16 +115,22 @@ describe('PlanChoices', () => {
   });
 });
 
-// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wish)
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a card)
 describe('PlanChoices: free trials', () => {
-  it('Economy may try both: "Try … free" beside each, which needs no payments set up', () => {
+  it('Economy may try both: "Try … free" beside each, on the interval chosen above', () => {
     const onTry = vi.fn();
-    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], paymentsEnabled: false }, { onTry });
+    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'] }, { onTry, interval: 'YEAR' });
     expect(screen.getByText('Try Business free').closest('button').disabled).toBe(false);
-    expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
-    expect(screen.getByText(/30 days free, no card needed/)).toBeTruthy();
+    expect(screen.getByText(/charged to your card when they end unless you cancel first/)).toBeTruthy();
+    expect(screen.queryByText(/no card/i)).toBeNull();
     fireEvent.click(screen.getByText('Try First Class free'));
-    expect(onTry).toHaveBeenCalledWith('PREMIUM');
+    expect(onTry).toHaveBeenCalledWith('PREMIUM', 'YEAR');
+  });
+
+  it('no trial button works without payments set up', () => {
+    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], paymentsEnabled: false }, { onTry: vi.fn() });
+    expect(screen.getByText('Try Business free').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
   });
 
   it('a Business member sees only "Try First Class"', () => {
@@ -136,27 +142,25 @@ describe('PlanChoices: free trials', () => {
   it('none once tried, and none without onTry', () => {
     open({ ...FREE, trials: [] }, { onTry: vi.fn() });
     expect(screen.queryByText(/^Try /)).toBeNull();
-    expect(screen.queryByText(/no card needed/)).toBeNull();
+    expect(screen.queryByText(/charged to your card/)).toBeNull();
+    cleanup();
+    open({ ...FREE, trials: ['REGULAR'] });
+    expect(screen.queryByText(/^Try /)).toBeNull();
   });
 
-  it('during a trial, the choices start from the plan apart from it, and its plan says Keep', () => {
-    // Economy on a First Class trial: Business to choose, First Class to keep
-    const { cards, onChoose } = open(
-      { ...FREE, plan: 'PREMIUM', source: 'COMPLIMENTARY', basePlan: 'FREE', baseSource: 'FREE', trials: [], trial: { plan: 'PREMIUM', daysLeft: 12 } },
-      { onTry: vi.fn() },
-    );
-    expect(cards()).toHaveLength(2);
+  it('a trial takes the place of a promo code’s free month, which it uses', () => {
+    const { container } = open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], promoTrial: { code: 'SAMTRAVELS', days: 30 } }, { onTry: vi.fn() });
+    expect(container.querySelector('[data-testid="promo-trial"]')).toBeNull();
     expect(screen.getByText('Upgrade to Business')).toBeTruthy();
-    fireEvent.click(screen.getByText('Keep First Class'));
-    expect(onChoose).toHaveBeenCalledWith('PREMIUM');
   });
 
-  it('a Business subscriber on a First Class trial keeps it by changing plan', () => {
-    open(
-      { ...PAYING, plan: 'PREMIUM', source: 'COMPLIMENTARY', basePlan: 'REGULAR', baseSource: 'STRIPE', trials: [], trial: { plan: 'PREMIUM', daysLeft: 3 } },
+  it('in a trial the subscription is the plan’s: the choices are a paying member’s', () => {
+    const { cards } = open(
+      { ...PAYING, plan: 'PREMIUM', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', daysLeft: 12, interval: 'MONTH' } },
       { onTry: vi.fn() },
     );
-    expect(screen.getByText('Keep First Class')).toBeTruthy();
+    expect(cards()).toHaveLength(1);
+    expect(screen.getByText('Change to Business')).toBeTruthy();
     expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
   });
 });

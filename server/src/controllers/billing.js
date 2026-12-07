@@ -28,7 +28,8 @@ import {
 } from '../services/billing/stripe.js';
 import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
 import { promoTrialFor } from '../services/billing/promo.js';
-import { loadTrials, startTrial } from '../services/billing/trials.js';
+import { loadTrials } from '../services/billing/trials.js';
+import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
@@ -43,8 +44,20 @@ const paymentsOff = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 50
 
 const isQuantity = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
 
-/** A running trial as replies show it: `{ plan, planName, endsAt, daysLeft }`, or null. */
-const trialView = (running) => running && { plan: running.plan, planName: planOf(running.plan).name, endsAt: running.endsAt, daysLeft: running.daysLeft };
+/**
+ * A running trial as replies show it: `{ plan, planName, endsAt, daysLeft, interval,
+ * cancelling }` (the first payment is on `endsAt`, at the plan's price for `interval`, unless
+ * `cancelling`), or null.
+ */
+const trialView = (running) =>
+  running && {
+    plan: running.plan,
+    planName: planOf(running.plan).name,
+    endsAt: running.endsAt,
+    daysLeft: running.daysLeft,
+    interval: running.interval,
+    cancelling: running.cancelling,
+  };
 
 /** What GET /billing answers (also the reply to a plan or extra-map change, or a trial). */
 async function billingView(userId) {
@@ -54,12 +67,10 @@ async function billingView(userId) {
     plan: state.plan,
     planName: planOf(state.plan).name,
     source: state.source,
-    // Free trials (docs/API.md "Free trials"): the plans it may try now, the one running, and
-    // the plan it has apart from its trials (what the account page offers to keep it from)
-    trials: trials.choices,
+    // Free trials (docs/API.md "Free trials"): the plans it may try now (none with payments off:
+    // a trial takes a card), and the one running
+    trials: paymentsEnabled() ? trials.choices : [],
     trial: trialView(trials.running),
-    basePlan: trials.basePlan,
-    baseSource: trials.baseSource,
     // The subscription row's own plan, whatever's in force (FREE for extra maps alone)
     subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
@@ -88,9 +99,11 @@ async function billingView(userId) {
 
 /**
  * A Checkout session for a new subscription: the plan line (none on FREE) and the
- * extra-map line. `trial` (`{ code, days }`, a promo code's free month) makes the first
- * days free: Stripe still takes a card, and charges when they end unless cancelled; the
- * code goes in the subscription's metadata, so the webhook records the month as used.
+ * extra-map line. `trial` (`{ days, code, isTrial }`: a free trial, or a promo code's free
+ * month) makes the first days free: Stripe still takes a card, and charges when they end unless
+ * cancelled; a promo `code` goes in the subscription's metadata, so the webhook records the
+ * month as used. A free trial's Checkout comes back to `?billing=trial`, a paid one's to
+ * `?billing=success`.
  * One Stripe customer per account (made at the first Checkout and kept on its row), and one
  * open Checkout at a time: any other still open is expired first, so two tabs or a double
  * click can't pay for two subscriptions (17 Nov 2026, the audit).
@@ -115,12 +128,12 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, tri
     metadata: { userId: user.id },
     ...(coupon ? { discounts: [{ coupon }] } : {}),
     subscription_data: {
-      metadata: { userId: user.id, ...(trial ? { promoCode: trial.code } : {}), ...(coupon ? { inviteOffer: inviteOffer.plan } : {}) },
+      metadata: { userId: user.id, ...(trial?.code ? { promoCode: trial.code } : {}), ...(coupon ? { inviteOffer: inviteOffer.plan } : {}) },
       ...(trial ? { trial_period_days: trial.days } : {}),
     },
     ...(trial ? { payment_method_collection: 'always' } : {}),
     customer,
-    success_url: accountUrl('?billing=success'),
+    success_url: accountUrl(trial?.isTrial ? '?billing=trial' : '?billing=success'),
     cancel_url: accountUrl('?billing=cancelled'),
   });
   return { url: session.url };
@@ -156,16 +169,53 @@ export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
   return sendDataResponse(res, 200, { trial: trialView(trials.running) });
 });
 
-// POST /billing/trials `{ plan }` -> 201 `{ billing }`: 30 days of Business or First Class, no
-// card (docs/API.md "Free trials"). 409 when the account may not try it now: it has the plan
-// or a better one, or has tried it. Needs no Stripe, so it works with payments off too.
+// POST /billing/trials `{ plan, interval }` (docs/API.md "Free trials"; 7 Dec 2026, the user:
+// a trial takes a card): 30 days of Business or First Class, then the plan's price at
+// `interval` (MONTH unless given) unless cancelled. With no live subscription, a Checkout with
+// the trial -> 200 `{ url }`: Stripe takes the card, and the webhook records the trial. A
+// Business member's subscription moves to First Class at once, in a trial of its own, its
+// unused Business days credited to the first payment -> 200 `{ billing }`. 409 when the account
+// may not try it now: it has the plan or a better one, or has tried it.
 export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
+  if (!paymentsEnabled()) return paymentsOff(req, res);
   const plan = req.body?.plan;
+  const interval = req.body?.interval ?? 'MONTH';
   if (!PAID_PLAN_IDS.includes(plan)) return badRequest(req, res, D, EVENT_MESSAGES.invalidTrialPlan);
-  const started = await startTrial(req.user.id, plan);
-  if (!started) return conflict(req, res, D, EVENT_MESSAGES.trialNotAvailable);
-  logEvent(createBillingEvent({ user: req.user, action: 'Trial Started', detail: `plan=${plan}` }));
-  return sendDataResponse(res, 201, { billing: await billingView(req.user.id) });
+  if (!isBillingInterval(interval)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPlan);
+  const { trials } = await loadTrials(req.user.id);
+  if (!trials.choices.includes(plan)) return conflict(req, res, D, EVENT_MESSAGES.trialNotAvailable);
+
+  const sub = await findSubscription(req.user.id);
+  if (hasLiveSubscription(sub)) {
+    // Paid on the subscription's own interval, as its other lines are
+    const paidEvery = sub.interval ?? interval;
+    const price = planPriceId(plan, paidEvery);
+    if (!price) return paymentsOff(req, res);
+    const stripe = await stripeClient();
+    const { planItem, extraItem } = await remoteLines(stripe, sub.stripeSubscriptionId);
+    const items = [planItem ? { id: planItem.id, price, quantity: 1 } : { price, quantity: 1 }];
+    if (extraItem) {
+      const extraPrice = extraMapPriceId(plan, paidEvery);
+      if (!extraPrice) return paymentsOff(req, res);
+      items.push({ id: extraItem.id, price: extraPrice, quantity: extraItem.quantity });
+    }
+    await updateSubscription(stripe, sub, items, { trial_end: Math.floor(trialEndsAt().getTime() / 1000) });
+    logEvent(createBillingEvent({ user: req.user, action: 'Trial Started', detail: `plan=${plan} interval=${paidEvery} subscription` }));
+    return sendDataResponse(res, 200, { billing: await billingView(req.user.id) });
+  }
+
+  // A promo code's free month not yet used is this trial (both 30 days): marked used with it
+  const promo = await promoTrialFor(req.user.id, plan);
+  const checkout = await createCheckout(req.user, {
+    plan,
+    interval,
+    extraMaps: 0,
+    customerId: sub?.stripeCustomerId,
+    trial: { days: TRIAL_DAYS, code: promo?.code ?? null, isTrial: true },
+  });
+  if (!checkout) return paymentsOff(req, res);
+  logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval}` }));
+  return sendDataResponse(res, 200, checkout);
 });
 
 // `{ plan, interval, extraMaps }`: FREE means extra maps only. 409 when the account

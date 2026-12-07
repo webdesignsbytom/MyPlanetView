@@ -10,7 +10,7 @@ import { INTERVAL_NAMES, hasSubscription, planPrice, priceText } from '@/utils/p
 import { promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { formatPence } from '@/utils/constants/plans';
-import { TRIAL_PROMISE, keepLabel, tryLabel } from '@/utils/plans/trials';
+import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -18,14 +18,13 @@ import { TRIAL_PROMISE, keepLabel, tryLabel } from '@/utils/plans/trials';
 // free when the account signed up with a promo code (`billing.promoTrial`). Stopping is in
 // Stripe's billing page. `onChoose(planId)` runs the change.
 // Free trials (docs/API.md "Free trials"; 7 Dec 2026): each plan the account may try
-// (`billing.trials`) has "Try … free", `onTry(planId)`, which needs no payments set up. While a
-// trial runs, its plan isn't the account's own: the choices start from the plan it has apart
-// from its trials (`basePlan`), and the trial's plan says "Keep First Class".
+// (`billing.trials`) has "Try … free", `onTry(planId, interval)`: 30 days with a card, then the
+// plan at `interval` unless cancelled. A trial running is the subscription's own plan, so its
+// choices are a paying member's.
 function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
-  const current = planOf(billing.basePlan ?? billing.plan);
-  // A subscription's own plan is only known when it's the one in force (apart from a trial)
-  const paying = hasSubscription(billing) && (billing.baseSource ?? billing.source) === 'STRIPE';
-  const trialPlan = billing.trial?.plan ?? null;
+  const current = planOf(billing.plan);
+  // A subscription's own plan is only known when it's the one in force
+  const paying = hasSubscription(billing) && billing.source === 'STRIPE';
   const tries = onTry ? billing.trials || [] : [];
 
   const choices = PAID_PLAN_IDS.map(planOf).filter((plan) =>
@@ -36,8 +35,9 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
     return <p className='text-sm'>You’re on our top plan, so there’s nothing to upgrade to.</p>;
   }
 
-  // A promo code's free month: only for a Checkout (no subscription yet)
-  const trial = !paying && !hasSubscription(billing) ? billing.promoTrial : null;
+  // A promo code's free month: only for a Checkout (no subscription yet), and said only where
+  // there's no trial to offer (a trial is the same 30 days, and uses it)
+  const trial = !paying && !hasSubscription(billing) && !tries.length ? billing.promoTrial : null;
   // The invite offer (19 Nov 2026): half price for 3 months, likewise only for a Checkout
   const offer = !trial && !hasSubscription(billing) ? billing.inviteOffer : null;
 
@@ -58,9 +58,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
           const label =
             plan.id === current.id
               ? `Pay ${INTERVAL_NAMES[interval]} instead`
-              : plan.id === trialPlan
-                ? keepLabel(plan.id)
-                : trial
+              : trial
                 ? `Start a free month of ${plan.name}`
                 : plan.rank > current.rank
                   ? `Upgrade to ${plan.name}`
@@ -83,7 +81,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
               </span>
               <span className='grid gap-2'>
                 {tries.includes(plan.id) ? (
-                  <Button busy={busy} onClick={() => onTry(plan.id)}>
+                  <Button busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
                     {tryLabel(plan.id)}
                   </Button>
                 ) : null}

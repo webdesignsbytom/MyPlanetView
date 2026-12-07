@@ -21,7 +21,7 @@ import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, billingFrom, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
-import { trackCheckoutPaid, trackCheckoutStarted, trackTrialStarted } from '@/utils/analytics/siteActions';
+import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
 import { trialStartedText } from '@/utils/plans/trials';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
 
@@ -75,11 +75,12 @@ function AccountPlanSection() {
   // Back from a paid Checkout: the purchase, counted once (utils/analytics/siteActions.js)
   useEffect(() => {
     if (billingReturn === 'success') trackCheckoutPaid('plan');
+    if (billingReturn === 'trial') trackTrialReturned();
   }, [billingReturn]);
 
   // Back from a paid Checkout: Stripe's webhook may land a moment after the person does
   useEffect(() => {
-    if (billingReturn !== 'success') return undefined;
+    if (billingReturn !== 'success' && billingReturn !== 'trial') return undefined;
     const timers = REREAD_AFTER_MS.map((ms) => setTimeout(() => reread().catch(() => {}), ms));
     return () => timers.forEach(clearTimeout);
   }, [billingReturn, reread]);
@@ -110,7 +111,8 @@ function AccountPlanSection() {
 
   // The new map that was waiting for this payment
   useEffect(() => {
-    if (!userId || !billingReturn) return;
+    // A trial's Checkout is never the payment a new map waits on
+    if (!userId || !billingReturn || billingReturn === 'trial') return;
     const body = readPendingMap(userId);
     if (!body) return;
     if (billingReturn === 'success') makePendingMap(body);
@@ -172,13 +174,17 @@ function AccountPlanSection() {
       `Done: you’re on ${planOf(planId).name}, paid ${INTERVAL_NAMES[interval]}.`,
     );
 
-  // A free trial: 30 days of the plan, no card (docs/API.md "Free trials")
-  const tryPlan = (planId) =>
+  // A free trial: 30 days of the plan with a card, then `trialInterval`'s price unless cancelled
+  // (docs/API.md "Free trials"): Stripe's Checkout, or at once for a Business member
+  const tryPlan = (planId, trialInterval = interval) =>
     act(
       async () => {
-        const answer = await startTrial(planId);
-        trackTrialStarted(planId, 'account');
-        announcePlanChanged();
+        const answer = await startTrial(planId, trialInterval);
+        if (answer?.url) trackTrialCheckout(planId, 'account');
+        else {
+          trackTrialStarted(planId, 'account');
+          announcePlanChanged();
+        }
         return answer;
       },
       (next) => trialStartedText(next?.trial || { plan: planId }),
@@ -204,6 +210,12 @@ function AccountPlanSection() {
         <InlineAlert tone='good'>
           Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few
           seconds.
+        </InlineAlert>
+      ) : null}
+      {billingReturn === 'trial' ? (
+        <InlineAlert tone='good'>
+          Your free trial has started: nothing is charged until it ends, and we email you a week before. It shows here as
+          soon as Stripe confirms it, usually within a few seconds.
         </InlineAlert>
       ) : null}
       {billingReturn === 'cancelled' ? <InlineAlert tone='info'>Checkout was cancelled, so nothing was charged.</InlineAlert> : null}

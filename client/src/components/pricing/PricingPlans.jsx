@@ -9,8 +9,9 @@ import { adsLine, planTickets } from '@/utils/data/pricingData';
 import PricingPlanCard from './PricingPlanCard';
 // Utils
 import { trialStartedText } from '@/utils/plans/trials';
+import { goToUrl } from '@/utils/plans/billing';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
-import { trackTrialStarted } from '@/utils/analytics/siteActions';
+import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteActions';
 
 // The three plans side by side (stacked on phones), then the one line about ads that
 // the plans allow (docs/FEATURE-PLAN.md, "Ads by tier"). Signed in, it asks which plan
@@ -41,11 +42,18 @@ function PricingPlans() {
   const currentPlan = mine ? current.plan : null;
   const trials = mine ? current.trials : [];
 
+  // A trial takes a card: Stripe's Checkout, or at once for a Business member trying First Class
   const tryPlan = async (planId) => {
     setTrying({ plan: planId, busy: true });
     try {
-      const { billing } = await startTrial(planId);
+      const answer = await startTrial(planId, 'MONTH');
+      if (answer?.url) {
+        trackTrialCheckout(planId, 'pricing');
+        goToUrl(answer.url);
+        return;
+      }
       trackTrialStarted(planId, 'pricing');
+      const billing = answer?.billing;
       announcePlanChanged();
       take(billing);
       setTrying({ plan: planId, text: trialStartedText(billing?.trial || { plan: planId }) });

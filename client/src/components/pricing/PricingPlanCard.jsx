@@ -17,8 +17,8 @@ import PricingFeature from '@/components/pricing/PricingFeature';
 // yearly, what it adds, and a way aboard (sign up; once signed in, the plan on the
 // account page, the account's own plan saying so once `currentPlan` is known). The first
 // render is signed out, as the pre-rendered page is. A paid plan can be tried free for 30 days
-// (docs/API.md "Free trials"): signed out the card says so; signed in, `canTry` (the account
-// may try it) adds "Try free for 30 days", `onTry(planId)`, and `trying` its answer.
+// with a card (docs/API.md "Free trials"): signed out the card says so; signed in, `canTry`
+// (the account may try it) adds "Try free for 30 days", `onTry(planId)`, and `trying` its answer.
 function PricingPlanCard({ ticket, currentPlan = null, canTry = false, trying = null, onTry }) {
   const { user } = useAuth();
   const plan = planOf(ticket.id);
@@ -76,7 +76,7 @@ function PricingPlanCard({ ticket, currentPlan = null, canTry = false, trying = 
             </Button>
           ) : !user && !free ? (
             <p className='text-center text-sm opacity-80' data-trial-note=''>
-              Try it free for {TRIAL_DAYS} days once you’ve signed up. No card needed.
+              Try it free for {TRIAL_DAYS} days once you’ve signed up. Cancel any time before then.
             </p>
           ) : null}
           {trying?.error ? <InlineAlert>{trying.error}</InlineAlert> : null}

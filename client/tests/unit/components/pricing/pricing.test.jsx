@@ -12,16 +12,19 @@ import PricingPlans from '@/components/pricing/PricingPlans';
 import { EDITORS_PER_MAP, FREE_MAPS, PLANS, formatPence } from '@/utils/constants/plans';
 import { adsLine, everyPlanFeatures, planTickets, pricingCta, pricingNotes } from '@/utils/data/pricingData';
 import { onPlanChanged } from '@/utils/plans/planEvents';
-import { trackTrialStarted } from '@/utils/analytics/siteActions';
+import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteActions';
+import { goToUrl } from '@/utils/plans/billing';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 const { getBilling, startTrial } = vi.hoisted(() => ({ getBilling: vi.fn(), startTrial: vi.fn() }));
 vi.mock('@/api/plansApi', () => ({ getBilling, startTrial }));
-vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackTrialStarted: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackTrialStarted: vi.fn(), trackTrialCheckout: vi.fn() }));
+vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOriginal()), goToUrl: vi.fn() }));
 
 beforeEach(() => {
   getBilling.mockReset();
   startTrial.mockReset();
+  goToUrl.mockReset();
   getBilling.mockResolvedValue({ plan: 'REGULAR' });
 });
 
@@ -109,10 +112,10 @@ describe('PricingPlanCard', () => {
     expect(container.querySelector('article').hasAttribute('data-current-plan')).toBe(false);
   });
 
-  // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wish)
+  // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a card)
   it('signed out, a paid plan says it can be tried free once signed up; Economy doesn’t', () => {
     const paid = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} />);
-    expect(paid.container.querySelector('[data-trial-note]').textContent).toBe('Try it free for 30 days once you’ve signed up. No card needed.');
+    expect(paid.container.querySelector('[data-trial-note]').textContent).toBe('Try it free for 30 days once you’ve signed up. Cancel any time before then.');
     paid.unmount();
     const free = renderPage(<PricingPlanCard ticket={ticket('FREE')} />);
     expect(free.container.querySelector('[data-trial-note]')).toBe(null);
@@ -166,23 +169,33 @@ describe('PricingPlans', () => {
     expect(labels).toEqual([`Move to ${PLANS.FREE.name}`, 'Your plan', `Choose ${PLANS.PREMIUM.name}`]);
   });
 
-  it('signed in on Economy, the paid plans offer a trial; starting one says so and tells the page', async () => {
+  it('signed in on Economy, the paid plans offer a trial, which goes to Stripe’s Checkout', async () => {
     getBilling.mockResolvedValue({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'] });
+    startTrial.mockResolvedValue({ url: 'https://checkout.example/trial' });
+    const { container } = renderPage(<PricingPlans />, { auth: signedIn() });
+    await waitFor(() => expect(screen.getAllByText('Try free for 30 days')).toHaveLength(2));
+    fireEvent.click(container.querySelector('#plan-regular-heading').closest('article').querySelector('button'));
+    await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/trial'));
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
+    expect(trackTrialCheckout).toHaveBeenCalledWith('REGULAR', 'pricing');
+    expect(trackTrialStarted).not.toHaveBeenCalled();
+  });
+
+  it('a Business member’s trial of First Class starts at once: says so and tells the page', async () => {
+    getBilling.mockResolvedValue({ plan: 'REGULAR', trials: ['PREMIUM'] });
     startTrial.mockResolvedValue({
-      billing: { plan: 'REGULAR', trials: ['PREMIUM'], trial: { plan: 'REGULAR', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30 } },
+      billing: { plan: 'PREMIUM', trials: [], trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30, interval: 'MONTH' } },
     });
     const heard = vi.fn();
     const stop = onPlanChanged(heard);
     const { container } = renderPage(<PricingPlans />, { auth: signedIn() });
-    await waitFor(() => expect(screen.getAllByText('Try free for 30 days')).toHaveLength(2));
-    fireEvent.click(container.querySelector('#plan-regular-heading').closest('article').querySelector('button'));
-    expect(await screen.findByText('Business is yours for 30 days, until 6 Jan 2027. No card, and nothing to cancel.')).toBeTruthy();
-    expect(startTrial).toHaveBeenCalledWith('REGULAR');
-    expect(trackTrialStarted).toHaveBeenCalledWith('REGULAR', 'pricing');
+    fireEvent.click(await screen.findByText('Try free for 30 days'));
+    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(goToUrl).not.toHaveBeenCalled();
+    expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'pricing');
     expect(heard).toHaveBeenCalledTimes(1);
-    // The account's plan is now Business, and First Class can still be tried
-    expect(container.querySelector('[data-current-plan] h3').textContent).toBe(PLANS.REGULAR.name);
-    expect(screen.getAllByText('Try free for 30 days')).toHaveLength(1);
+    expect(container.querySelector('[data-current-plan] h3').textContent).toBe(PLANS.PREMIUM.name);
+    expect(screen.queryByText('Try free for 30 days')).toBe(null);
     stop();
   });
 

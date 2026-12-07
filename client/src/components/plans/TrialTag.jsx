@@ -8,7 +8,7 @@ import CloseStamp from '@/components/common/CloseStamp';
 // Constants
 import { ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 // Utils
-import { keepLabel, trialNoteText } from '@/utils/plans/trials';
+import { trialNoteText, trialThenText } from '@/utils/plans/trials';
 import { onPlanChanged } from '@/utils/plans/planEvents';
 import { todayString } from '@/utils/offers/offerContext';
 
@@ -23,8 +23,8 @@ const readClosed = () => {
 
 /**
  * A free trial running (docs/API.md "Free trials"; 7 Dec 2026): on the maps the viewer owns, a
- * luggage tag in the map's notes, "First Class trial: 12 days left", with "Keep First Class" to
- * the account page's plan card. It asks for the account's trial once (GET /billing/trial), and
+ * luggage tag in the map's notes, "First Class trial: 12 days left", what happens when it ends
+ * ("Then £9.99 a month from 6 January 2027.") and "Your plan", to the account page's plan card. It asks for the account's trial once (GET /billing/trial), and
  * again when one starts in this tab. Closed, it stays away for the day.
  */
 function TrialTag() {
@@ -62,12 +62,12 @@ function TrialTag() {
       <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
         <span className='grid gap-1.5'>
           <span className='font-semibold'>{trialNoteText(trial)}</span>
-          <span className='text-xs'>When it ends nothing you’ve added goes.</span>
+          <span className='text-xs'>{trialThenText(trial)}</span>
           <Link
             to={`${ACCOUNT_PAGE_URL}#account-plan-heading`}
             className='justify-self-start text-xs font-semibold text-poster-red-deep underline underline-offset-2'
           >
-            {keepLabel(trial.plan)}
+            Your plan
           </Link>
         </span>
         <CloseStamp small onClick={close} label='Close: your free trial' />

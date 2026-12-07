@@ -8,6 +8,8 @@ import {
   trackPhotosUploaded,
   trackShare,
   trackSignUp,
+  trackTrialCheckout,
+  trackTrialReturned,
   trackTrialStarted,
   trackUpgradeChosen,
   trackUpgradeShown,
@@ -46,6 +48,19 @@ describe('analytics events', () => {
     expect(trackEvent).toHaveBeenLastCalledWith('select_promotion', expect.objectContaining({ promotion_id: 'videos', creative_slot: 'compare' }));
     trackTrialStarted('PREMIUM', 'dialog');
     expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'First Class', method: 'dialog' });
+  });
+
+  // A trial takes a card (7 Dec 2026): counted once back from Stripe's Checkout, never on leaving
+  it('a trial through Checkout counts as started once back, once', () => {
+    trackTrialCheckout('REGULAR', 'pricing');
+    expect(trackEvent).not.toHaveBeenCalled();
+    trackTrialReturned();
+    expect(trackEvent).toHaveBeenCalledWith('start_trial', { plan: 'Business', method: 'pricing' });
+    trackTrialReturned();
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    sessionStorage.setItem('mpv:trialCheckout', '{broken');
+    trackTrialReturned();
+    expect(trackEvent).toHaveBeenCalledTimes(1);
   });
 
   it('counts sign-ups, countries marked, uploads and shares, with no ids or places', () => {
