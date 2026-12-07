@@ -32,6 +32,7 @@ describe('videos', () => {
     const business = await uploadVideo(owner.agent, map.id);
     expect(business.status).toBe(403);
     expect(business.body.message).toMatch(/First Class/);
+    expect(business.body).toMatchObject({ limit: 'videos', used: null, max: null });
     await givePlan(owner.user.id, { plan: 'PREMIUM' });
     expect(data(await owner.agent.get(`/api/maps/${map.id}`)).map.uploadRules.videos).toMatchObject({ perCountry: 20, maxSeconds: 180 });
     const viaPhotos = await owner.agent.post(`/api/maps/${map.id}/photos/presign`).send({ kind: 'VIDEO', files: [] });

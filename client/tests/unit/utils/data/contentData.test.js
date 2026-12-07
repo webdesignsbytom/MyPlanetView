@@ -13,6 +13,7 @@ import { COMMON_COUNTRIES, COUNTRIES } from '@/utils/data/countryData';
 import * as icons from '@/utils/data/svgIcons';
 import { socialMediaLinks } from '@/utils/data/socialMediaData';
 import { CompanyName } from '@/utils/constants/constants';
+import { TRIAL_DAYS } from '@/utils/plans/trials';
 import * as links from '@/utils/constants/links';
 import { EDITORS_PER_MAP, FREE_MAPS, INCLUDED_MAPS, PLANS, PLAN_IDS, TRANSFER_GRACE_DAYS, formatPence } from '@/utils/constants/plans';
 import * as routes from '@/utils/constants/routes';
@@ -192,7 +193,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.5.1');
+    expect(LEGAL_VERSION.version).toBe('1.6.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -212,7 +213,7 @@ describe('termsData', () => {
     const others = text('data-sharing');
     // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
     expect(others).toContain(
-      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment',
+      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit (which limit, never the place), and starting and completing a payment',
     );
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
   });
@@ -235,6 +236,8 @@ describe('termsData', () => {
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within the ${PROMO_TRIAL_DAYS} days`);
+    // Free trials (7 Dec 2026): no card, once per plan
+    expect(text('free-memberships-and-promo-codes')).toContain(`free for ${TRIAL_DAYS} days each, once per plan per account, with no card`);
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
     expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);

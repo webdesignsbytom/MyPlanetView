@@ -3,7 +3,7 @@ import { prisma } from '../prisma.js';
 import { createMissingVisits } from './maps.js';
 import { UK, isUkNation } from '../utils/ukNations.js';
 import { POSITION_FIELD, POSITION_STEP, positionBetween, positionFirst } from '../utils/photoOrder.js';
-import { checkCountryCap, checkStorageCap, checkVideoCap } from '../utils/planLimits.js';
+import { checkCountryCap, checkStorageCap, checkVideoCap, countryCapDetails, storageCapDetails } from '../utils/planLimits.js';
 import { planOf } from '../utils/constants/plans.js';
 
 // Photos, their stored sizes and landmark matches
@@ -305,7 +305,7 @@ export const sumStoredPhotoBytes = async (mapId, db = prisma) => {
  * first (FOR NO KEY UPDATE: two saves to one map queue up, so neither counts without the
  * other's photo; other writes' foreign-key checks aren't blocked). `limits` is
  * `{ planId, countryName }` (the owner's plan; the name of `countryCode`).
- * -> null, or the 409 message
+ * -> null, or `{ message, details }`: the 409 message and its `limitDetails`
  */
 async function photoLimitProblem(tx, { mapId, countryCode, addingBytes = 0, limits }) {
   await tx.$queryRaw`SELECT 1 FROM "travel_map" WHERE "id" = ${mapId} FOR NO KEY UPDATE`;
@@ -315,9 +315,11 @@ async function photoLimitProblem(tx, { mapId, countryCode, addingBytes = 0, limi
   const count = await countPhotosInCountry(mapId, countryCode ?? null, tx, kind);
   const check = kind === 'VIDEO' ? checkVideoCap : checkCountryCap;
   const full = check({ count, planId: limits.planId, countryName: countryCode ? limits.countryName : null });
-  if (full) return full;
+  if (full) return { message: full, details: countryCapDetails({ count, planId: limits.planId, kind }) };
   if (addingBytes > 0 && planOf(limits.planId).limits.storageCapBytes !== null) {
-    return checkStorageCap({ storedBytes: await sumStoredPhotoBytes(mapId, tx), addingBytes, planId: limits.planId });
+    const storedBytes = await sumStoredPhotoBytes(mapId, tx);
+    const message = checkStorageCap({ storedBytes, addingBytes, planId: limits.planId });
+    if (message) return { message, details: storageCapDetails({ storedBytes, planId: limits.planId }) };
   }
   return null;
 }
@@ -327,7 +329,8 @@ async function photoLimitProblem(tx, { mapId, countryCode, addingBytes = 0, limi
  * PhotoVariants (first in its country's gallery and its trip's), the country marked
  * visited, GPS landmark suggestions. One transaction. With `limits` (`{ planId,
  * countryName }`), the plan's caps are checked first in the same transaction, and a
- * photo over them isn't saved. -> `{ id }`, or `{ id: null, refused: message }`
+ * photo over them isn't saved. -> `{ id }`, or `{ id: null, refused: message, limit }` (`limit`:
+ * its limitDetails, for the 409's reply)
  */
 export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = null }) =>
   prisma.$transaction(async (tx) => {
@@ -339,8 +342,8 @@ export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = nul
     if (limits) {
       // A video has no files here (it's in Stream): its own size counts instead
       const addingBytes = variants.reduce((sum, v) => sum + (Number(v.bytes) || 0), 0) + (Number(photo.videoBytes) || 0);
-      const refused = await photoLimitProblem(tx, { mapId: photo.mapId, countryCode: photo.countryCode, addingBytes, limits });
-      if (refused) return { id: null, refused };
+      const problem = await photoLimitProblem(tx, { mapId: photo.mapId, countryCode: photo.countryCode, addingBytes, limits });
+      if (problem) return { id: null, refused: problem.message, limit: problem.details };
     }
     for (const v of variants) {
       await tx.mediaItem.update({ where: { id: v.mediaId }, data: { bytes: v.bytes, contentType: v.contentType } });
@@ -379,7 +382,7 @@ export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = nul
  * first there, as a new upload does. One transaction, so the photo never moves without
  * its visit. With `limits` (`{ planId, countryName }` of the new country), a move into a
  * country that's full on the map is refused before anything changes.
- * -> `{ id, mapId }`, or `{ refused: message }`
+ * -> `{ id, mapId }`, or `{ refused: message, limit }` (`limit`: its limitDetails)
  */
 export const updatePhotoInDB = (photoId, data, { limits = null } = {}) => {
   const select = { id: true, mapId: true };
@@ -396,8 +399,8 @@ export const updatePhotoInDB = (photoId, data, { limits = null } = {}) => {
     if (!galleryMayChange) return tx.photo.update({ where: { id: photoId }, data, select });
     // Into another country, or out of every country (the ones with no country have a cap too)
     if (limits && data.countryCode !== undefined && data.countryCode !== current.countryCode) {
-      const refused = await photoLimitProblem(tx, { mapId: current.mapId, countryCode: data.countryCode, limits });
-      if (refused) return { refused };
+      const problem = await photoLimitProblem(tx, { mapId: current.mapId, countryCode: data.countryCode, limits });
+      if (problem) return { refused: problem.message, limit: problem.details };
     }
     const { createdAt: _createdAt, ...currentGallery } = current;
     const next = { ...currentGallery, ...data };

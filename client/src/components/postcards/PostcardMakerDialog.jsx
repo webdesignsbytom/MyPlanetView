@@ -5,6 +5,7 @@ import { getMyPostcards, sendPostcard } from '@/api/postcardsApi';
 // Hooks
 import { useAuth } from '@/auth/AuthContext';
 import useLandmarks from '@/hooks/useLandmarks';
+import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
@@ -63,6 +64,8 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
   const [side, setSide] = useState('front');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A front the sender's plan doesn't give: the upgrade dialog (the account's own limit)
+  const upgrade = useUpgradeDialog();
   const [made, setMade] = useState(null);
 
   useEffect(() => {
@@ -133,6 +136,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
       });
       setMade(postcard);
     } catch (err) {
+      upgrade.fromError(err, { account: true });
       setError(err?.friendlyMessage || 'The postcard couldn’t be sent.');
     } finally {
       setBusy(false);

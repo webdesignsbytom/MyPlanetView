@@ -4,7 +4,7 @@ import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb } from '../store';
 import { atLeast, canSeePhoto, countryExists, landmarkById, mapRole, markVisited, photoDetail, photoRole } from '../views';
 import { POSITION_FIELD, firstPosition, movePhotoAfter, setShotAt } from '../photoOrder';
-import { VIDEO_MESSAGES, countryCapProblem } from '../plans';
+import { VIDEO_MESSAGES, countryCapDetails, countryCapProblem } from '../plans';
 
 const NOT_FOUND = 'This photo could not be found.';
 
@@ -42,8 +42,9 @@ export function registerPhotoRoutes() {
     // A new country, or none, that's full on the map (the owner's plan) -> 409; a video
     // moves under the videos' own cap
     if (newCode !== undefined && newCode !== (photo.countryCode || null)) {
-      const full = countryCapProblem(db.maps.find((m) => m.id === photo.mapId), newCode, photo.kind || 'PHOTO');
-      if (full) return fail(409, full);
+      const target = db.maps.find((m) => m.id === photo.mapId);
+      const full = countryCapProblem(target, newCode, photo.kind || 'PHOTO');
+      if (full) return fail(409, full, countryCapDetails(target, newCode, photo.kind || 'PHOTO'));
     }
     if (body.tripId !== undefined) {
       // Moving a photo between trips needs editor on the map, not just the trip

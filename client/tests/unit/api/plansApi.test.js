@@ -17,6 +17,9 @@ const CASES = [
   ['setExtraMaps', () => api.setExtraMaps({ quantity: 3 }), 'post', ['/api/billing/extra-maps', { quantity: 3 }]],
   ['setExtraMaps', () => api.setExtraMaps({ quantity: 1, interval: 'month' }), 'post', ['/api/billing/extra-maps', { quantity: 1, interval: 'month' }]],
   ['openBillingPortal', () => api.openBillingPortal(), 'post', ['/api/billing/portal', {}]],
+  // Free trials (docs/API.md "Free trials")
+  ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM' }]],
+  ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial']],
   ['getLeavingOptions', () => api.getLeavingOptions(), 'get', ['/api/users/leaving-options']],
   ['putLeavingPlan', () => api.putLeavingPlan({ maps: [], leavePhotos: true }), 'put', ['/api/users/leaving-plan', { maps: [], leavePhotos: true }]],
   ['getPlanGrants', () => api.getPlanGrants('u 1'), 'get', ['/api/users/admin/plan-grants/u%201']],

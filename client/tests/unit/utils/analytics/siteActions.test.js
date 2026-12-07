@@ -8,6 +8,9 @@ import {
   trackPhotosUploaded,
   trackShare,
   trackSignUp,
+  trackTrialStarted,
+  trackUpgradeChosen,
+  trackUpgradeShown,
 } from '@/utils/analytics/siteActions';
 
 vi.mock('@/utils/analytics/initGA', () => ({ trackEvent: vi.fn() }));
@@ -27,7 +30,22 @@ describe('analytics events', () => {
       share: 'share',
       beginCheckout: 'begin_checkout',
       purchase: 'purchase',
+      viewPromotion: 'view_promotion',
+      selectPromotion: 'select_promotion',
+      startTrial: 'start_trial',
     });
+  });
+
+  // The upgrade dialog and free trials (7 Dec 2026): which limit, never the place; the plan by name
+  it('counts the upgrade dialog shown and chosen, and a trial started', () => {
+    trackUpgradeShown('photosPerCountry');
+    expect(trackEvent).toHaveBeenLastCalledWith('view_promotion', { promotion_id: 'photosPerCountry', promotion_name: 'upgrade' });
+    trackUpgradeChosen('photosPerCountry', 'try', 'REGULAR');
+    expect(trackEvent).toHaveBeenLastCalledWith('select_promotion', expect.objectContaining({ promotion_id: 'photosPerCountry', promotion_name: 'upgrade', creative_slot: 'try' }));
+    trackUpgradeChosen('videos', 'compare');
+    expect(trackEvent).toHaveBeenLastCalledWith('select_promotion', expect.objectContaining({ promotion_id: 'videos', creative_slot: 'compare' }));
+    trackTrialStarted('PREMIUM', 'dialog');
+    expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'First Class', method: 'dialog' });
   });
 
   it('counts sign-ups, countries marked, uploads and shares, with no ids or places', () => {

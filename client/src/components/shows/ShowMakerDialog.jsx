@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 // Api
 import { createPhotoShow, getMapPhotoShows } from '@/api/photoShowsApi';
+// Hooks
+import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
@@ -62,6 +64,8 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
   const [made, setMade] = useState(null);
   // { count, limit, plan } once the map's saved shows are read; null until then (the server checks anyway)
   const [room, setRoom] = useState(null);
+  // Full: the upgrade dialog says what keeps more (7 Dec 2026)
+  const upgrade = useUpgradeDialog();
 
   useEffect(() => {
     let alive = true;
@@ -89,6 +93,7 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
       setMade(show);
       setRoom((was) => was && { ...was, count: was.count + 1 });
     } catch (err) {
+      upgrade.fromError(err);
       setError(err?.friendlyMessage || 'The slideshow couldn’t be saved.');
     } finally {
       setBusy(false);
@@ -128,7 +133,15 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
             <div className={FULL_NOTE} data-shows-full=''>
               <p>{showsFullMessage({ count: room.count, cap: room.limit, planId: room.plan })}</p>
               <p>They’re in the photo album, under “Saved slideshows”.</p>
-              {isTopPlan(room.plan) ? null : (
+              {isTopPlan(room.plan) ? null : upgrade.available ? (
+                <button
+                  type='button'
+                  onClick={() => upgrade.open('photoShows', { used: room.count, max: room.limit, mapPlan: room.plan })}
+                  className='justify-self-start font-semibold text-poster-red-deep underline underline-offset-2'
+                >
+                  Keep more slideshows
+                </button>
+              ) : (
                 <Link to={PRICING_PAGE_URL} target='_blank' rel='noopener noreferrer' className='font-semibold text-poster-red-deep underline underline-offset-2'>
                   See the plans
                 </Link>

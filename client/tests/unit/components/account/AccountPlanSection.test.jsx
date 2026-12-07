@@ -4,11 +4,12 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import AccountPlanSection from '@/components/account/AccountPlanSection';
 import { AuthContext } from '@/auth/AuthContext';
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { goToUrl, readPendingMap, savePendingMap } from '@/utils/plans/billing';
 import { mapPath } from '@/utils/constants/routes';
+import { onPlanChanged } from '@/utils/plans/planEvents';
 
 vi.mock('@/api/plansApi', () => ({
   changePlan: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock('@/api/plansApi', () => ({
   openBillingPortal: vi.fn(),
   setExtraMaps: vi.fn(),
   startCheckout: vi.fn(),
+  startTrial: vi.fn(),
 }));
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn(), myMaps: { load: vi.fn() } }));
@@ -23,10 +25,15 @@ vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOr
 // The cards it holds have their own tests: stand-ins that hand back their choices
 vi.mock('@/components/account/PlanSummary', () => ({ default: ({ billing }) => <p data-plan-summary>{billing.plan}</p> }));
 vi.mock('@/components/account/PlanChoices', () => ({
-  default: ({ onChoose, interval, busy }) => (
-    <button type='button' data-choose-plan={interval} disabled={busy} onClick={() => onChoose('PREMIUM')}>
-      Choose First Class
-    </button>
+  default: ({ onChoose, onTry, interval, busy }) => (
+    <>
+      <button type='button' data-choose-plan={interval} disabled={busy} onClick={() => onChoose('PREMIUM')}>
+        Choose First Class
+      </button>
+      <button type='button' disabled={busy} onClick={() => onTry('REGULAR')}>
+        Try Business free
+      </button>
+    </>
   ),
 }));
 vi.mock('@/components/account/ExtraMapsSummary', () => ({
@@ -67,7 +74,7 @@ const flush = () =>
   });
 
 beforeEach(() => {
-  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, createMap, forgetMapLists, myMaps.load, goToUrl]) fn.mockReset();
+  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, createMap, forgetMapLists, myMaps.load, goToUrl]) fn.mockReset();
   myMaps.load.mockResolvedValue([]);
 });
 
@@ -118,6 +125,23 @@ describe('AccountPlanSection', () => {
     expect(screen.getByText('Done: you’re on First Class, paid monthly.')).toBeTruthy();
     expect(document.querySelector('[data-plan-summary]').textContent).toBe('PREMIUM');
     expect(forgetMapLists).toHaveBeenCalled();
+  });
+
+  it('starts a free trial, says so, and tells the page its plan changed', async () => {
+    const heard = vi.fn();
+    const stop = onPlanChanged(heard);
+    getBilling.mockResolvedValue(BASE);
+    startTrial.mockResolvedValue({
+      billing: { ...BASE, plan: 'REGULAR', trial: { plan: 'REGULAR', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30 } },
+    });
+    open();
+    const tryIt = await screen.findByText('Try Business free');
+    await act(async () => fireEvent.click(tryIt));
+    expect(startTrial).toHaveBeenCalledWith('REGULAR');
+    expect(screen.getByText('Business is yours for 30 days, until 6 Jan 2027. No card, and nothing to cancel.')).toBeTruthy();
+    expect(document.querySelector('[data-plan-summary]').textContent).toBe('REGULAR');
+    expect(heard).toHaveBeenCalledTimes(1);
+    stop();
   });
 
   it('opens on the subscription’s own interval', async () => {

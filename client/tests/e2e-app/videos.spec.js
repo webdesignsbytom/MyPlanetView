@@ -116,10 +116,13 @@ test.describe('Videos', () => {
     const panel = await openUploader(page, 'Italy');
     await expect(panel.getByText('Videos are part of First Class.')).toBeVisible();
     await expect(panel.getByText(/videos of Italy on this map/)).toHaveCount(0);
+    // A video picked there opens the upgrade dialog (7 Dec 2026), and isn't listed to upload
     await fileInput(panel).setInputFiles(videoUpload('rome.mp4', mp4(42)));
-    const item = panel.getByRole('listitem').filter({ hasText: 'rome.mp4' });
-    await expect(item).toContainText('Not added');
-    await expect(item).toContainText('Videos are part of First Class.');
+    const upgrade = page.getByRole('dialog', { name: 'Videos are part of First Class' });
+    await expect(upgrade.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('Videos: 20 of each country, up to 3 minutes each.');
+    await upgrade.getByRole('button', { name: 'Not now' }).click();
+    await expect(upgrade).toBeHidden();
+    await expect(panel.getByRole('listitem').filter({ hasText: 'rome.mp4' })).toHaveCount(0);
   });
 
   test('on First Class a video’s location is taken out, it uploads, shows its length and opens', async ({ page }) => {

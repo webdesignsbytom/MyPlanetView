@@ -8,8 +8,10 @@ import { countryAtPosition } from '../countryLookup';
 import { firstPosition, setShotAt } from '../photoOrder';
 import {
   LOCKED_MAP_MESSAGE,
+  countryCapDetails,
   countryCapProblem,
   graceForNewOwner,
+  limitDetails,
   isMapLocked,
   mapPlanId,
   mapSlots,
@@ -18,6 +20,7 @@ import {
   effectivePlan,
   VIDEO_MESSAGES,
 } from '../plans';
+import { FREE_ECONOMY_MAPS } from '@/utils/constants/plans';
 import { isPole, isSpecialPlace } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
@@ -249,7 +252,10 @@ export function registerMapRoutes() {
     }
     if (travellers.some(hasPole)) return fail(400, POLE_NOT_A_HOME);
     // The body first, then a free map slot (402 with the extra map's price on the plan)
-    if (!mapSlots(me().id).canCreate) return fail(402, mapSlotsMessage(effectivePlan(me().id).plan));
+    const slots = mapSlots(me().id);
+    if (!slots.canCreate) {
+      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
+    }
     const map = createMapRecord({ name, groupType: body.groupType, travellers });
     // Born there is been there, as the server's markBirthplaces: the place as each traveller
     // was saved ("de" is DE, a UK nation the UK), never the code as sent
@@ -658,7 +664,7 @@ export function registerMapRoutes() {
       const hint = cleanCountry(body.countryCode);
       if (!hint) return fail(400, 'Unknown country.');
       const full = countryCapProblem(map, placeOnMap(hint, map.splitUk), kind);
-      if (full) return fail(409, full);
+      if (full) return fail(409, full, countryCapDetails(map, placeOnMap(hint, map.splitUk), kind));
     }
     // As the server (429): too many files presigned in the last day and never saved
     const since = Date.now() - 86400000;
@@ -739,7 +745,7 @@ export function registerMapRoutes() {
     if (full) {
       dropUpload();
       session.presigned.delete(body.photoId);
-      return fail(409, full);
+      return fail(409, full, countryCapDetails(map, countryCode, kind));
     }
     const photo = {
       id: body.photoId,

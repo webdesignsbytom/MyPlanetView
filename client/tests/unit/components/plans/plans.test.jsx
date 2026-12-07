@@ -4,7 +4,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ExtraMapDialog from '@/components/plans/ExtraMapDialog';
 import IntervalPicker from '@/components/plans/IntervalPicker';
 import LockedMapNote from '@/components/plans/LockedMapNote';
-import PlanUpgradeLink from '@/components/plans/PlanUpgradeLink';
 import { getBilling, setExtraMaps } from '@/api/plansApi';
 import { goToUrl } from '@/utils/plans/billing';
 import { PLANS, formatPence } from '@/utils/constants/plans';
@@ -43,20 +42,10 @@ describe('IntervalPicker', () => {
   });
 });
 
-describe('LockedMapNote and PlanUpgradeLink', () => {
+describe('LockedMapNote', () => {
   it('tells the owner how to unlock the map, anyone else who can', () => {
     expect(render(<LockedMapNote isOwner />).container.textContent).toContain('Pay for it on the map’s page');
     expect(render(<LockedMapNote />).container.textContent).toContain('Its owner can pay for it as an extra map.');
-  });
-
-  it('sends the owner to their account, anyone else to the plans', () => {
-    const owner = renderPage(<PlanUpgradeLink isOwner />);
-    expect(owner.container.querySelector('a').textContent).toBe('Upgrade your plan');
-    expect(owner.container.querySelector('a').getAttribute('href')).toBe('/account');
-    owner.unmount();
-    const other = renderPage(<PlanUpgradeLink />);
-    expect(other.container.textContent).toContain('The map’s owner can upgrade its plan.');
-    expect(other.container.querySelector('a').getAttribute('href')).toBe('/pricing');
   });
 });
 

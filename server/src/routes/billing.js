@@ -4,7 +4,9 @@ import {
   checkoutHandler,
   extraMapsHandler,
   getBillingHandler,
+  getTrialHandler,
   portalHandler,
+  startTrialHandler,
 } from '../controllers/billing.js';
 import { giftCheckoutHandler } from '../controllers/gifts.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
@@ -21,6 +23,9 @@ const billingLimiter = createDbRateLimiter({ ...BILLING_RATE_LIMIT, keyFor: keyB
 router.use(validateAuthentication);
 
 router.get('/', getBillingHandler);
+// Free trials (docs/API.md "Free trials"): the running one, and starting one (no Stripe)
+router.get('/trial', getTrialHandler);
+router.post('/trials', verified, billingLimiter, startTrialHandler);
 router.post('/checkout', verified, billingLimiter, checkoutHandler);
 router.post('/change-plan', verified, billingLimiter, changePlanHandler);
 router.post('/extra-maps', verified, billingLimiter, extraMapsHandler);

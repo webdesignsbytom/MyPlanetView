@@ -47,6 +47,7 @@ describe('a map’s shows', () => {
     const full = await make();
     expect(full.status).toBe(409);
     expect(full.body.message).toBe(showsFullMessage({ count: 2, cap: 2, planId: 'FREE' }));
+    expect(full.body).toMatchObject({ limit: 'photoShows', used: 2, max: 2 });
     setMockPlan(USER, 'PREMIUM', 0);
     expect((await get(`/api/maps/${HOME_MAP}/photo-shows`)).data).toMatchObject({ limit: 100, plan: 'PREMIUM' });
     expect((await make()).status).toBe(201);

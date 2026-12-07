@@ -6,6 +6,7 @@ import LoadingScreen from './components/utils/LoadingScreen';
 import useScrollToTopOnRouteChange from './utils/functions/scrollToTop';
 import useFocusMainOnRouteChange from './hooks/FocusMainOnRouteChange';
 import OfflineNotice from './components/utils/OfflineNotice';
+import UpgradeDialogHost from './components/plans/UpgradeDialogHost';
 import useRememberPromoCode from './hooks/useRememberPromoCode';
 // Constants
 import {
@@ -225,266 +226,269 @@ function App() {
         </Suspense>
       )}
 
-      <Suspense fallback={<LoadingScreen />}>
-        <Routes>
-          <Route path={HOME_PAGE_URL} element={<HomePage />} />
-          <Route path={ABOUT_PAGE_URL} element={<AboutPage />} />
-          <Route path={FAQ_PAGE_URL} element={<FaqPage />} />
-          <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
-          <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
+      {/* The upgrade dialog, opened wherever a plan's limit is hit (useUpgradeDialog) */}
+      <UpgradeDialogHost>
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            <Route path={HOME_PAGE_URL} element={<HomePage />} />
+            <Route path={ABOUT_PAGE_URL} element={<AboutPage />} />
+            <Route path={FAQ_PAGE_URL} element={<FaqPage />} />
+            <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
+            <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
 
-          {/* Country guides: built from the checked content files (drafts too in development).
-              None checked: no index and no country routes, so those addresses are 404s */}
-          {CountriesIndexPage ? <Route path={COUNTRIES_PAGE_URL} element={<CountriesIndexPage />} /> : null}
-          {COUNTRY_GUIDE_PAGES.map((guide) => (
-            <Route key={guide.slug} path={guide.path} element={<guide.Page />} />
-          ))}
-          {/* "Where to go in <month>": the checked month files with enough countries (drafts in development) */}
-          {MONTH_GUIDE_PAGES.map((month) => (
-            <Route key={month.slug} path={month.path} element={<month.Page />} />
-          ))}
+            {/* Country guides: built from the checked content files (drafts too in development).
+                None checked: no index and no country routes, so those addresses are 404s */}
+            {CountriesIndexPage ? <Route path={COUNTRIES_PAGE_URL} element={<CountriesIndexPage />} /> : null}
+            {COUNTRY_GUIDE_PAGES.map((guide) => (
+              <Route key={guide.slug} path={guide.path} element={<guide.Page />} />
+            ))}
+            {/* "Where to go in <month>": the checked month files with enough countries (drafts in development) */}
+            {MONTH_GUIDE_PAGES.map((month) => (
+              <Route key={month.slug} path={month.path} element={<month.Page />} />
+            ))}
 
-          <Route
-            path={ADMIN_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminDashboardPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_CONTACT_FORM_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <ContactFormAdminPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_USERS_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminUsersPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_PROMO_CODES_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminPromoCodesPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_OFFERS_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminOffersPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_THEMES_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminThemesPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_FEEDBACK_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminFeedbackPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_GIFTS_PAGE_URL}
-            element={
-              <AuthenticateAdmin>
-                <AdminGiftsPage />
-              </AuthenticateAdmin>
-            }
-          />
-          <Route
-            path={ADMIN_EVENTS_PAGE_URL}
-            element={
-              <AuthenticateDeveloper>
-                <AdminEventsPage />
-              </AuthenticateDeveloper>
-            }
-          />
+            <Route
+              path={ADMIN_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminDashboardPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_CONTACT_FORM_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <ContactFormAdminPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_USERS_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminUsersPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_PROMO_CODES_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminPromoCodesPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_OFFERS_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminOffersPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_THEMES_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminThemesPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_FEEDBACK_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminFeedbackPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_GIFTS_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminGiftsPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_EVENTS_PAGE_URL}
+              element={
+                <AuthenticateDeveloper>
+                  <AdminEventsPage />
+                </AuthenticateDeveloper>
+              }
+            />
 
-          {/* The travel app */}
-          <Route
-            path={MAP_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <MapPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route
-            path={MAP_BY_ID_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <MapPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route
-            path={TRIP_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <TripPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route
-            path={WELCOME_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <WelcomePage />
-              </AuthenticateUser>
-            }
-          />
-          <Route
-            path={MAP_PASSPORT_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <PassportPage />
-              </AuthenticateUser>
-            }
-          />
-          {/* Your own map's passport (the site bar's "Passport") */}
-          <Route
-            path={PASSPORT_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <PassportPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route path={SHARED_PAGE_URL} element={<SharedPage />} />
-          <Route path={EMBED_PAGE_URL} element={<EmbedPage />} />
-          <Route path={GUESS_PAGE_URL} element={<GuessPage />} />
-          <Route path={SHOW_PAGE_URL} element={<ShowPage />} />
-          <Route path={POSTCARD_PAGE_URL} element={<PostcardPage />} />
-          <Route path={SHARED_PASSPORT_PAGE_URL} element={<PassportPage />} />
-          <Route path={INVITE_PAGE_URL} element={<InviteAcceptPage />} />
+            {/* The travel app */}
+            <Route
+              path={MAP_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={MAP_BY_ID_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <MapPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={TRIP_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <TripPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={WELCOME_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <WelcomePage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={MAP_PASSPORT_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <PassportPage />
+                </AuthenticateUser>
+              }
+            />
+            {/* Your own map's passport (the site bar's "Passport") */}
+            <Route
+              path={PASSPORT_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <PassportPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={SHARED_PAGE_URL} element={<SharedPage />} />
+            <Route path={EMBED_PAGE_URL} element={<EmbedPage />} />
+            <Route path={GUESS_PAGE_URL} element={<GuessPage />} />
+            <Route path={SHOW_PAGE_URL} element={<ShowPage />} />
+            <Route path={POSTCARD_PAGE_URL} element={<PostcardPage />} />
+            <Route path={SHARED_PASSPORT_PAGE_URL} element={<PassportPage />} />
+            <Route path={INVITE_PAGE_URL} element={<InviteAcceptPage />} />
 
-          {/* Friends challenges: yours (signed in), and a challenge's join link (anyone) */}
-          <Route
-            path={CHALLENGES_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <ChallengesPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route path={CHALLENGE_JOIN_PAGE_URL} element={<ChallengeJoinPage />} />
-          <Route
-            path={CHALLENGE_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <ChallengePage />
-              </AuthenticateUser>
-            }
-          />
+            {/* Friends challenges: yours (signed in), and a challenge's join link (anyone) */}
+            <Route
+              path={CHALLENGES_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ChallengesPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={CHALLENGE_JOIN_PAGE_URL} element={<ChallengeJoinPage />} />
+            <Route
+              path={CHALLENGE_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ChallengePage />
+                </AuthenticateUser>
+              }
+            />
 
-          {/* Vs mode: your comparisons and one compared (signed in), and a join link (anyone) */}
-          <Route
-            path={VS_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <VsPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route path={VS_JOIN_PAGE_URL} element={<VsJoinPage />} />
-          <Route
-            path={VS_GROUP_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <VsGroupPage />
-              </AuthenticateUser>
-            }
-          />
+            {/* Vs mode: your comparisons and one compared (signed in), and a join link (anyone) */}
+            <Route
+              path={VS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <VsPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={VS_JOIN_PAGE_URL} element={<VsJoinPage />} />
+            <Route
+              path={VS_GROUP_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <VsGroupPage />
+                </AuthenticateUser>
+              }
+            />
 
-          {/* Gifts of a year of a plan: buying and yours (signed in), and a gift's page (anyone) */}
-          <Route
-            path={GIFTS_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <GiftsPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route path={GIFT_PAGE_URL} element={<GiftPage />} />
+            {/* Gifts of a year of a plan: buying and yours (signed in), and a gift's page (anyone) */}
+            <Route
+              path={GIFTS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <GiftsPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={GIFT_PAGE_URL} element={<GiftPage />} />
 
-          {/* Comparing two maps the person can open (signed in) */}
-          <Route
-            path={COMPARE_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <ComparePage />
-              </AuthenticateUser>
-            }
-          />
+            {/* Comparing two maps the person can open (signed in) */}
+            <Route
+              path={COMPARE_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ComparePage />
+                </AuthenticateUser>
+              }
+            />
 
-          {/* An email's unsubscribe link (anyone) */}
-          <Route path={UNSUBSCRIBE_PAGE_URL} element={<UnsubscribePage />} />
+            {/* An email's unsubscribe link (anyone) */}
+            <Route path={UNSUBSCRIBE_PAGE_URL} element={<UnsubscribePage />} />
 
-          {/* Bringing your travels from Polarsteps (signed in) */}
-          <Route
-            path={IMPORT_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <ImportPage />
-              </AuthenticateUser>
-            }
-          />
+            {/* Bringing your travels from Polarsteps (signed in) */}
+            <Route
+              path={IMPORT_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ImportPage />
+                </AuthenticateUser>
+              }
+            />
 
-          {/* Users */}
-          <Route
-            path={ACCOUNT_PAGE_URL}
-            element={
-              <AuthenticateUser>
-                <AccountPage />
-              </AuthenticateUser>
-            }
-          />
-          <Route path={LOGIN_PAGE_URL} element={<LoginPage />} />
-          <Route path={SIGN_UP_PAGE_URL} element={<RegisterPage />} />
-          <Route path={VERIFY_EMAIL_PAGE_URL} element={<VerifyEmailPage />} />
-          <Route
-            path={FORGOT_PASS_PAGE_URL}
-            element={<ForgettenPasswordPage />}
-          />
-          <Route
-            path={RESET_PASS_PAGE_URL}
-            element={<ResetLostPasswordPage />}
-          />
+            {/* Users */}
+            <Route
+              path={ACCOUNT_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <AccountPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={LOGIN_PAGE_URL} element={<LoginPage />} />
+            <Route path={SIGN_UP_PAGE_URL} element={<RegisterPage />} />
+            <Route path={VERIFY_EMAIL_PAGE_URL} element={<VerifyEmailPage />} />
+            <Route
+              path={FORGOT_PASS_PAGE_URL}
+              element={<ForgettenPasswordPage />}
+            />
+            <Route
+              path={RESET_PASS_PAGE_URL}
+              element={<ResetLostPasswordPage />}
+            />
 
-          {/* Terms and conditions */}
-          <Route
-            path={LEGAL_AGREEMENTS_PAGE_URL}
-            element={<TermAndPoliciesPage />}
-          />
+            {/* Terms and conditions */}
+            <Route
+              path={LEGAL_AGREEMENTS_PAGE_URL}
+              element={<TermAndPoliciesPage />}
+            />
 
-          {/* Maintainance */}
-          <Route path={MAINTENANCE_PAGE_URL} element={<MaintenancePage />} />
+            {/* Maintainance */}
+            <Route path={MAINTENANCE_PAGE_URL} element={<MaintenancePage />} />
 
-          {/* Dev server only */}
-          {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
-          {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
+            {/* Dev server only */}
+            {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
+            {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
 
-          {/* Error */}
-          <Route path='*' element={<Error404 />} />
-        </Routes>
-      </Suspense>
+            {/* Error */}
+            <Route path='*' element={<Error404 />} />
+          </Routes>
+        </Suspense>
+      </UpgradeDialogHost>
     </>
   );
 }

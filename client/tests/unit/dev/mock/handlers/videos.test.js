@@ -28,7 +28,9 @@ describe('starting a video upload', () => {
 
   it('is First Class only, and an editor’s', async () => {
     setMockPlan(USER, 'REGULAR', 1);
-    expect((await start()).message).toBe('Videos are part of First Class. Upgrade this map’s owner to add them.');
+    const refused = await start();
+    expect(refused.message).toBe('Videos are part of First Class. Upgrade this map’s owner to add them.');
+    expect(refused.body).toMatchObject({ limit: 'videos', used: null, max: null });
     expect((await post(`/api/maps/${SAM_MAP}/videos/upload`, { bytes: 10, contentType: 'video/mp4', durationS: 5 })).status).toBe(403);
     expect((await post('/api/maps/map-tom/videos/upload', { bytes: 10, contentType: 'video/mp4', durationS: 5 })).status).toBe(404);
     expect((await post(`/api/maps/${FRAN_MAP}/videos/upload`, { bytes: 10, contentType: 'video/mp4', durationS: 5 })).status).toBe(403);
@@ -44,7 +46,9 @@ describe('starting a video upload', () => {
 
   it('holds 20 videos a country', async () => {
     db().photos.push(...Array.from({ length: 20 }, (_, i) => ({ id: `v${i}`, mapId: HOME_MAP, countryCode: 'FR', kind: 'VIDEO' })));
-    expect((await start({ countryCode: 'FR' })).status).toBe(409);
+    const full = await start({ countryCode: 'FR' });
+    expect(full.status).toBe(409);
+    expect(full.body).toMatchObject({ limit: 'videosPerCountry', used: 20, max: 20 });
   });
 });
 

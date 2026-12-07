@@ -81,6 +81,7 @@ model User {
   subscription Subscription?
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
+  planTrials   PlanTrial[]
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
   giftsBought   GiftCode[] @relation("GiftBuyer")
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
@@ -1780,6 +1781,8 @@ model PlanGrant {
   gift GiftCode?
   // The friend whose first payment gave it (docs/API.md "Give a month, get a month")
   referralReward ReferralReward?
+  // The free trial that gave it, when one did (docs/API.md "Free trials")
+  trial          PlanTrial?
 
   createdAt DateTime @default(now())
 
@@ -1788,6 +1791,35 @@ model PlanGrant {
   // Foreign key: SET NULL when the admin's account is deleted
   @@index([grantedById])
   @@map("plan_grant")
+}
+
+// A free trial of a paid plan (docs/API.md "Free trials"; 7 Dec 2026, the user's wish: "Try
+// Business" and "Try First Class" for Economy, "Try First Class" for Business): 30 days of the
+// plan, with no card, given as a complimentary membership (`grantId`), so the plan in force
+// needs no new rule and a Business member keeps paying Business meanwhile. One per plan per
+// account (the unique key), kept after the trial ends, so it's never given twice. The two
+// reminders before it ends are claimed before they're sent (`weekNoticeAt`, `dayNoticeAt`).
+// CHECKs in the migration: a paid plan only, and an end after the start.
+model PlanTrial {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan
+
+  startedAt DateTime @default(now())
+  endsAt    DateTime
+
+  // The membership it gave (null once an admin deletes it; ending it early keeps the link)
+  grantId String?    @unique
+  grant   PlanGrant? @relation(fields: [grantId], references: [id], onDelete: SetNull)
+
+  weekNoticeAt DateTime?
+  dayNoticeAt  DateTime?
+
+  @@unique([userId, plan])
+  // The daily reminders: trials ending in the next week
+  @@index([endsAt])
+  @@map("plan_trial")
 }
 
 // A landmark ticked "been here" on a map (docs/API.md "Collecting"; 21 Nov 2026, the user's wish,

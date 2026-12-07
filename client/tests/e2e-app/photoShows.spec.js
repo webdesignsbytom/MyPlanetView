@@ -165,7 +165,14 @@ test.describe('Shared slideshows', () => {
     await album.getByRole('button', { name: 'Make a slideshow' }).click();
     let maker = page.getByRole('dialog', { name: 'Make a slideshow' });
     await expect(maker.getByText('2 of 2 slideshows saved on this map. Delete one, or upgrade to save more.')).toBeVisible();
-    await expect(maker.getByRole('link', { name: 'See the plans' })).toHaveAttribute('href', '/pricing');
+    // The upgrade dialog (7 Dec 2026): what each plan keeps, over the maker
+    await maker.getByRole('button', { name: 'Keep more slideshows' }).click();
+    const upgrade = page.getByRole('dialog', { name: 'Every saved slideshow is in use' });
+    await expect(upgrade.getByText('2 of 2 slideshows saved on this map.')).toBeVisible();
+    await expect(upgrade.locator('[data-upgrade-plan="REGULAR"]')).toContainText('25 saved slideshows on each map');
+    await expect(upgrade.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('100 saved slideshows on each map');
+    await upgrade.getByRole('button', { name: 'Not now' }).click();
+    await expect(upgrade).toBeHidden();
     await maker.getByRole('button', { name: 'Evening by the Seine' }).click();
     await expect(maker.getByRole('button', { name: 'Save the slideshow' })).toBeDisabled();
     await maker.getByRole('button', { name: 'Cancel' }).click();

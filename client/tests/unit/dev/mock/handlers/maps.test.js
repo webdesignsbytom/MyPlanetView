@@ -104,6 +104,10 @@ describe('POST /api/maps', () => {
     const full = await post('/api/maps', { name: 'd', groupType: 'SOLO' });
     expect(full.status).toBe(402);
     expect(full.message).toMatch(/^You have your 3 free maps/);
+    // The server's limit, for the upgrade dialog (7 Dec 2026): every map in use
+    expect(full.body.limit).toBe('extraMap');
+    expect(full.body.used).toBe(full.body.max);
+    expect(full.body.max).toBe(4);
   });
 
   it('makes at most 20 maps a day, then 429', async () => {
@@ -520,6 +524,7 @@ describe('uploading a photo', () => {
     const full = await post(`/api/maps/${HOME_MAP}/photos/presign`, { files: files(), countryCode: 'FR' });
     expect(full.status).toBe(409);
     expect(full.message).toBe('200 of 200 photos of France on this map. Upgrade to add more.');
+    expect(full.body).toMatchObject({ limit: 'photosPerCountry', used: 200, max: 200 });
   });
 
   it('holds at most 60 files presigned and never saved', async () => {

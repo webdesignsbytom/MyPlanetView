@@ -68,6 +68,7 @@ describe('sending one', () => {
     const refused = await post('/api/postcards', landmark);
     expect(refused.status).toBe(403);
     expect(refused.body.message).toBe(M.postcardNeedsPlan);
+    expect(refused.body).toMatchObject({ limit: 'postcardFront', used: null, max: null });
     expect((await post('/api/postcards/picture/presign', { contentType: 'image/jpeg', bytes: 4 })).status).toBe(403);
     expect((await get('/api/postcards')).data.paidCards).toBe(false);
   });

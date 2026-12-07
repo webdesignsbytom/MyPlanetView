@@ -227,10 +227,17 @@ test('another map is made the main map, and /map opens it', async ({ page }) => 
   await expect(old.getByRole('button', { name: 'Make this my main map' })).toBeVisible();
 });
 
-test('the uploader’s “Upgrade to First Class” opens the plan on the account page', async ({ page }) => {
+// 7 Dec 2026, the user's wish: one upgrade dialog at every limit. The test user pays for
+// Business, so it offers First Class alone, and its plan changes on the account page
+test('the uploader’s “Add videos with First Class” opens the upgrade dialog, then the plan on the account page', async ({ page }) => {
   await openMap(page);
   const panel = await openUploader(page);
-  await panel.getByRole('link', { name: 'Upgrade to First Class' }).click();
+  await panel.getByRole('button', { name: 'Add videos with First Class' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Videos are part of First Class' });
+  await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(1);
+  await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('£9.99 a month');
+  await expect(dialog.getByRole('button', { name: 'Try First Class free' })).toBeVisible();
+  await dialog.getByRole('link', { name: 'Choose First Class' }).click();
   await expect(page).toHaveURL(/\/account#account-plan-heading$/);
   const heading = page.getByRole('heading', { name: 'Your plan', exact: true });
   await expect(heading).toBeInViewport();

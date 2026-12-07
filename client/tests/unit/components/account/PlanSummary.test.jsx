@@ -99,3 +99,37 @@ describe('PlanSummary', () => {
     expect(lines).toContain('Your subscription carries on beside it, and renews on 5 Dec 2026.');
   });
 });
+
+describe('PlanSummary: a free trial', () => {
+  it('says how long is left, what comes after, and how to keep it', () => {
+    const lines = textOf({
+      plan: 'PREMIUM',
+      source: 'COMPLIMENTARY',
+      basePlan: 'FREE',
+      grant: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z' },
+      trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12 },
+    });
+    expect(lines.slice(0, 3)).toEqual([
+      'First Class',
+      'Free trial: 12 days left, until 6 Jan 2027',
+      'Then you’re back on Economy, and nothing you’ve added goes. To stay on First Class, press “Keep First Class” below.',
+    ]);
+    expect(lines.join(' ')).not.toContain('Complimentary');
+  });
+
+  it('a Business subscriber’s trial goes back to Business, the subscription carrying on beside it', () => {
+    const lines = textOf({
+      plan: 'PREMIUM',
+      source: 'COMPLIMENTARY',
+      basePlan: 'REGULAR',
+      status: 'active',
+      interval: 'MONTH',
+      renewsAt: '2026-12-20',
+      grant: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z' },
+      trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 1 },
+    });
+    expect(lines).toContain('Free trial: 1 day left, until 6 Jan 2027');
+    expect(lines.join(' ')).toContain('Then you’re back on Business');
+    expect(lines).toContain('Your subscription carries on beside it, and renews on 20 Dec 2026.');
+  });
+});

@@ -11,7 +11,8 @@ const LATENCY_MS = 120;
 // Responses
 export const ok = (data, status = 200) => ({ status, body: { status: 'success', data } });
 export const raw = (body, status = 200) => ({ status, body });
-export const fail = (status, message) => ({ status, body: { status: status >= 500 ? 'error' : 'fail', message } });
+// `extra`: more of the body, as a plan limit's `{ limit, used, max }` (docs/API.md "Map limits")
+export const fail = (status, message, extra = null) => ({ status, body: { status: status >= 500 ? 'error' : 'fail', message, ...(extra || {}) } });
 
 // No role at all is a 404 (nothing to probe); a role that isn't enough is a 403
 // A co-owner (19 Nov 2026) sits between an editor and the owner, as on the server
@@ -59,6 +60,7 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',
   'POST /api/billing/portal',
+  'POST /api/billing/trials',
   'PUT /api/maps/:mapId/visits/:countryCode',
   'DELETE /api/maps/:mapId/visits/:countryCode',
   'POST /api/maps/:mapId/trips',

@@ -1,5 +1,6 @@
 // Maps, their travellers and countries visited
 import { isPole, isSpecialPlace } from '../utils/specialPlaces.js';
+import { limitDetails } from '../utils/planLimits.js';
 import { isUkNation, placeOnMap } from '../utils/ukNations.js';
 import { setMapSplitUk } from '../services/travel/ukNations.js';
 import { adsFor } from '../services/offers.js';
@@ -279,7 +280,9 @@ export const createMapHandler = handler(D, 'Create map', async (req, res) => {
   const owner = await loadUserPlan(req.user.id);
   if (!owner.slots.canCreate) {
     const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan)}`;
-    return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'));
+    // The maps in use against the ones there's room for (the map switcher's own dialog opens)
+    const details = limitDetails('extraMap', { used: owner.slots.activeIds.length, max: owner.slots.slots + owner.slots.freeEconomyMaps });
+    return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'), details);
   }
 
   const created = await createMapInDB({

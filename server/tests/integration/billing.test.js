@@ -161,6 +161,12 @@ describe('GET /billing', () => {
       renewsAt: null,
       cancelAtPeriodEnd: false,
       grant: null,
+      // Free trials (docs/API.md "Free trials"; 7 Dec 2026): Economy may try both
+      trials: ['REGULAR', 'PREMIUM'],
+      trial: null,
+      basePlan: 'FREE',
+      baseSource: 'FREE',
+      subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,
       includedMaps: 1,
@@ -732,6 +738,8 @@ describe('complimentary memberships', () => {
       // First Class takes videos
       videos: { perCountry: 20, maxSeconds: 180, maxBytes: 500 * 1024 * 1024, contentTypes: ['video/mp4', 'video/quicktime'] },
       locked: false,
+      plan: 'PREMIUM',
+      tier: 'PLAN',
     });
     expect(data(await admin.agent.get(url))).toMatchObject({ plan: 'PREMIUM', source: 'COMPLIMENTARY', grants: [{ id: grant.id, active: true }] });
 
@@ -782,7 +790,13 @@ describe('complimentary memberships', () => {
     expect(business.status).toBe(201);
     expect(data(business).grant).toMatchObject({ plan: 'REGULAR', extraMaps: 0, endsAt: FOR_LIFE_ENDS_AT.toISOString(), active: true });
     expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'ECONOMY', [third.id]: 'ECONOMY' });
-    expect(await planOfMap(second.id)).toMatchObject({ plan: { id: 'FREE' }, accountPlan: { id: 'REGULAR' }, tier: 'ECONOMY' });
+    expect(await planOfMap(second.id)).toMatchObject({
+      plan: { id: 'FREE' },
+      accountPlan: { id: 'REGULAR' },
+      tier: 'ECONOMY',
+      // The upgrade dialog knows a trial wouldn't lift this map's limits
+      uploadRules: { plan: 'FREE', tier: 'ECONOMY' },
+    });
     expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0 });
 
     // First Class for life with 2 extra maps: all three maps are First Class

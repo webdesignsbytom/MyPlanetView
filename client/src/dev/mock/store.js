@@ -68,6 +68,8 @@ export function loadStore() {
   // Stores saved before the plans (16 Nov 2026): the seed's subscription, no memberships
   if (!Array.isArray(db.subscriptions)) db.subscriptions = buildSeed().subscriptions;
   if (!Array.isArray(db.planGrants)) db.planGrants = [];
+  // Free trials (7 Dec 2026; docs/API.md "Free trials"): once per plan per account
+  if (!Array.isArray(db.planTrials)) db.planTrials = [];
   // Landmarks ticked "been here" (docs/API.md "Collecting"): { mapId, landmarkId, createdAt }
   if (!Array.isArray(db.landmarkVisits)) db.landmarkVisits = [];
   // Life's One Shots (24 Nov 2026): a store from before them gets the seed's

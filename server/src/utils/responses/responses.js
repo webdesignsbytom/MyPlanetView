@@ -306,6 +306,9 @@ export const EVENT_MESSAGES = {
   invalidExtraMaps: `Extra maps must be a whole number from 0 to 1000.`,
   nothingToBuy: `Choose a plan, or at least one extra map.`,
   subscriptionExists: `You already have a subscription. Change its plan or extra maps instead.`,
+  // Free trials (docs/API.md "Free trials")
+  invalidTrialPlan: `A trial is of REGULAR (Business) or PREMIUM (First Class).`,
+  trialNotAvailable: `You can't try that plan: you have it or a better one already, or you've tried it before.`,
   noSubscription: `You don't have a subscription to change yet. Choose a plan to start one.`,
   cancelInPortal: `To stop paying altogether, cancel from the billing portal.`,
   extraMapsAfterFreeMonth: `Extra maps can be added once your free month ends.`,
@@ -411,9 +414,12 @@ export function sendDataResponse(res, statusCode, payload) {
 }
 
 // Error responses
-export function sendMessageResponse(res, statusCode, message) {
+// `extra`: more fields beside the message, as a plan limit's `limit`, `used` and `max`
+// (docs/API.md "Map limits")
+export function sendMessageResponse(res, statusCode, message, extra = undefined) {
   return res.status(statusCode).json({
     status: STATUS_MESSAGES[statusCode],
     message,
+    ...(extra || {}),
   });
 }

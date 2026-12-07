@@ -24,6 +24,7 @@ import { forgetMapLists } from '@/utils/map/mapListCache';
 import { impliedVisits } from '@/utils/map/specialPlaces';
 import { stringKindOf } from '@/utils/map/mapStrings';
 import { trackCountriesMarked } from '@/utils/analytics/siteActions';
+import { onPlanChanged } from '@/utils/plans/planEvents';
 
 const EMPTY = { map: null, trips: [], loading: true, error: null };
 
@@ -115,6 +116,10 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     };
     await ask();
   }, [mapId]);
+
+  // The account's plan changed in this tab (a free trial started at a limit): the map's
+  // limits and counts are read again, so a full country takes photos at once (7 Dec 2026)
+  useEffect(() => onPlanChanged(() => refresh()), [refresh]);
 
   const refreshStats = useCallback(async () => {
     try {

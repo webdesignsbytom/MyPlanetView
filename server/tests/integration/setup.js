@@ -109,6 +109,7 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
     sendUserChangeEmailConfirmation: record('change-email'),
     sendContactEmail: record('contact'),
     sendMemoryEmail: record('memory'),
+    sendBillingEmail: record('billing'),
     sendAlertEmail: record('alert'),
   };
 });

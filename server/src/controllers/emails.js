@@ -19,6 +19,7 @@ import { findEmailPreferences, findMemoryPhotoKey, saveEmailPreferences, turnOff
 import { turnOffTripShareInDB } from '../domain/tripShare.js';
 import { sendOnThisDayEmails } from '../services/memories/onThisDay.js';
 import { sendTripShareEmails } from '../services/memories/tripShare.js';
+import { sendTrialNotices } from '../services/billing/trials.js';
 import { signPhotoUrl } from '../services/s3/mediaService.js';
 import { badRequest, handler } from './helpers/travel.js';
 
@@ -31,10 +32,12 @@ const matchesCron = (header) => {
   return Boolean(process.env.CRON_SECRET) && given.length === expected.length && crypto.timingSafeEqual(given, expected);
 };
 
-// GET /api/emails/on-this-day/cron (Vercel's cron, with CRON_SECRET; one daily run for both,
-// so it needs no second cron): first the "Welcome home" emails (a few a day, in their own short
-// budget), reported as `tripShare` (null if they failed: "On this day" still goes), then "On this
-// day" in what's left of its budget, its totals at the top as before. Both together send at most
+// GET /api/emails/on-this-day/cron (Vercel's cron, with CRON_SECRET; one daily run for all,
+// so it needs no second cron): first the free trials' reminders (docs/API.md "Free trials"; 7 Dec
+// 2026: they sell the plans, so they go first), reported as `trials` (null if they failed: the
+// rest still go), then the "Welcome home" emails (a few a day, in their own short budget),
+// reported as `tripShare` (null if they failed: "On this day" still goes), then "On this day" in
+// what's left of its budget, its totals at the top as before. All together send at most
 // MEMORY_EMAILS_PER_DAY (`limit`; 60 unset), so Resend's daily limit keeps room for sign-up and
 // password emails, and a run stops once Resend says the quota is used up (the audit, 26 Nov
 // 2026). Each run is recorded, and a failure emails the admins (services/system/cronRuns.js).
@@ -42,14 +45,21 @@ export const onThisDayCronHandler = async (req, res) => {
   if (!matchesCron(req.headers.authorization)) return res.status(401).json({ status: 'fail', message: 'Unauthorized' });
   const startedAt = Date.now();
   const limit = memoryEmailsPerDay(process.env.MEMORY_EMAILS_PER_DAY);
+  let trials = null;
+  try {
+    trials = await sendTrialNotices({ maxEmails: limit });
+  } catch (err) {
+    console.error('[emails] trial reminders failed:', err);
+  }
+  const afterTrials = trials?.quotaReached ? 0 : Math.max(0, limit - (trials?.sent ?? 0));
   let tripShare = null;
   try {
-    tripShare = await sendTripShareEmails({ maxEmails: Math.min(TRIP_SHARE_MAX_EMAILS, limit) });
+    tripShare = await sendTripShareEmails({ maxEmails: Math.min(TRIP_SHARE_MAX_EMAILS, afterTrials) });
   } catch (err) {
     console.error('[emails] welcome home failed:', err);
   }
   // What "Welcome home" sent comes off the day's limit; none once the quota's reached
-  const left = tripShare?.quotaReached ? 0 : Math.max(0, limit - (tripShare?.sent ?? 0));
+  const left = tripShare?.quotaReached ? 0 : Math.max(0, afterTrials - (tripShare?.sent ?? 0));
   let onThisDay = null;
   try {
     onThisDay = await sendOnThisDayEmails({
@@ -59,7 +69,7 @@ export const onThisDayCronHandler = async (req, res) => {
   } catch (err) {
     console.error('[emails] on this day failed:', err);
   }
-  const { problems, warnings } = emailRunProblems({ tripShare, onThisDay });
+  const { problems, warnings } = emailRunProblems({ trials, tripShare, onThisDay });
   await recordCronRun({
     job: 'emails',
     startedAt,
@@ -67,15 +77,16 @@ export const onThisDayCronHandler = async (req, res) => {
     warnings,
     summary: {
       limit,
+      trialRemindersSent: trials?.sent ?? null,
       welcomeHomeSent: tripShare?.sent ?? null,
       welcomeHomeAccounts: tripShare?.accounts ?? null,
       onThisDaySent: onThisDay?.sent ?? null,
       onThisDayAccounts: onThisDay?.accounts ?? null,
-      quotaReached: Boolean(tripShare?.quotaReached || onThisDay?.quotaReached),
+      quotaReached: Boolean(trials?.quotaReached || tripShare?.quotaReached || onThisDay?.quotaReached),
     },
   });
   if (!onThisDay) return res.status(500).json({ status: 'error', message: 'On this day failed.' });
-  return res.json({ status: 'success', data: { ...onThisDay, tripShare, limit } });
+  return res.json({ status: 'success', data: { ...onThisDay, tripShare, trials, limit } });
 };
 
 // GET /api/emails/photos/:photoId?t= : the email's picture, a fresh signed link to its DISPLAY

@@ -9,6 +9,7 @@ import ShowMakerDialog from '@/components/shows/ShowMakerDialog';
 import ShareShow from '@/components/shows/ShareShow';
 import { createPhotoShow, getMapPhotoShows } from '@/api/photoShowsApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 vi.mock('@/api/photoShowsApi', () => ({ createPhotoShow: vi.fn(), getMapPhotoShows: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
@@ -145,6 +146,41 @@ describe('ShowMakerDialog', () => {
     open();
     await waitFor(() => expect(document.querySelector('[data-shows-full]')?.textContent).toContain('Delete one to save another.'));
     expect(screen.queryByText('See the plans')).toBeNull();
+  });
+
+  // The upgrade dialog (7 Dec 2026, the user's wish): on a page that hosts it, the full note
+  // opens it with the map's numbers, and so does a refusal naming the limit
+  it('full, with the upgrade dialog on the page: “Keep more slideshows” opens it with the numbers', async () => {
+    getMapPhotoShows.mockResolvedValue(saved(2, 2, 'FREE'));
+    const show = vi.fn();
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <ShowMakerDialog mapId='map-1' source={{ mapId: 'map-1' }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByText('Keep more slideshows'));
+    expect(show).toHaveBeenCalledWith({ used: 2, max: 2, mapPlan: 'FREE', limit: 'photoShows' });
+    expect(screen.queryByText('See the plans')).toBeNull();
+  });
+
+  it('a refusal naming the limit opens the upgrade dialog with the server’s words', async () => {
+    const show = vi.fn();
+    createPhotoShow.mockRejectedValue(
+      Object.assign(new Error('x'), { friendlyMessage: '2 of 2 slideshows saved.', planLimit: { limit: 'photoShows', used: 2, max: 2 } }),
+    );
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <ShowMakerDialog mapId='map-1' source={{ mapId: 'map-1' }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(tile('p-old'));
+    fireEvent.click(makeButton());
+    await waitFor(() => expect(show).toHaveBeenCalledWith({ limit: 'photoShows', used: 2, max: 2, message: '2 of 2 slideshows saved.' }));
+    expect(screen.getByText('2 of 2 slideshows saved.')).toBeTruthy();
   });
 
   it('lets the server decide when the count can’t be read', async () => {

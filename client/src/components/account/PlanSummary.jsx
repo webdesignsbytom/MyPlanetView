@@ -4,6 +4,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { planOf } from '@/utils/constants/plans';
 import { isForLife } from '@/utils/plans/promoCodes';
 import { INTERVAL_NAMES, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { daysLeftWords, keepLabel } from '@/utils/plans/trials';
 
 const number = (n) => Number(n).toLocaleString('en-GB');
 const gigabytes = (bytes) => `${Math.round(bytes / 1000 ** 3)} GB`;
@@ -18,8 +19,12 @@ function PlanSummary({ billing }) {
   const grantPlan = billing.grant ? planOf(billing.grant.plan) : null;
   const subscribed = hasSubscription(billing);
 
-  const source =
-    billing.source === 'COMPLIMENTARY' && billing.grant
+  // A free trial (docs/API.md "Free trials"): its plan in force until it ends, then back to the
+  // plan the account has apart from it
+  const trial = billing.trial || null;
+  const source = trial
+    ? `Free trial: ${daysLeftWords(trial.daysLeft)}, until ${formatDay(trial.endsAt)}`
+    : billing.source === 'COMPLIMENTARY' && billing.grant
       ? `Complimentary ${grantPlan.name} ${grantEnd(billing.grant)}`
       : billing.source === 'STRIPE'
         ? `Paid ${INTERVAL_NAMES[billing.interval] || ''}, ${priceText(planPrice(billing, billing.plan, billing.interval || 'MONTH'), billing.interval || 'MONTH')}`
@@ -49,7 +54,15 @@ function PlanSummary({ billing }) {
   return (
     <div className='grid gap-2'>
       <p className='font-travel text-3xl uppercase leading-none tracking-wide text-poster-red-deep'>{plan.name}</p>
-      <p className='font-semibold'>{source}</p>
+      <p className='font-semibold' data-trial={trial ? trial.plan : undefined}>
+        {source}
+      </p>
+      {trial ? (
+        <p className='text-sm'>
+          Then you’re back on {planOf(billing.basePlan || 'FREE').name}, and nothing you’ve added goes. To stay on {planOf(trial.plan).name}, press “
+          {keepLabel(trial.plan)}” below.
+        </p>
+      ) : null}
       {renewal ? <p className='text-sm'>{renewal}</p> : null}
       {billing.status === 'past_due' ? (
         <p className='text-sm text-status-critical'>
@@ -57,7 +70,7 @@ function PlanSummary({ billing }) {
         </p>
       ) : null}
       {/* A membership running beside a subscription that wins, or the other way round */}
-      {billing.source !== 'COMPLIMENTARY' && billing.grant ? (
+      {billing.source !== 'COMPLIMENTARY' && billing.grant && !trial ? (
         <p className='text-sm'>
           You also have complimentary {grantPlan.name} {grantEnd(billing.grant)}.
         </p>

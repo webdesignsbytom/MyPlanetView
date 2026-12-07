@@ -15,6 +15,10 @@ export const ANALYTICS_EVENTS = Object.freeze({
   share: 'share',
   beginCheckout: 'begin_checkout',
   purchase: 'purchase',
+  // The upgrade dialog at a plan's limit (7 Dec 2026, jobs 1 and 2): which limits sell
+  viewPromotion: 'view_promotion',
+  selectPromotion: 'select_promotion',
+  startTrial: 'start_trial',
 });
 
 /** An account made (the sign-up form). */
@@ -63,3 +67,19 @@ export function trackCheckoutPaid(item) {
   if (!checkout || checkout.item !== item) return;
   trackEvent(ANALYTICS_EVENTS.purchase, checkoutParams(checkout));
 }
+
+/** The upgrade dialog opened at `limit` (a limit's key, never a place or id). */
+export const trackUpgradeShown = (limit) =>
+  trackEvent(ANALYTICS_EVENTS.viewPromotion, { promotion_id: limit, promotion_name: 'upgrade' });
+
+/** A button in it: `choice` try, choose or compare, and the plan when there is one. */
+export const trackUpgradeChosen = (limit, choice, plan = null) =>
+  trackEvent(ANALYTICS_EVENTS.selectPromotion, {
+    promotion_id: limit,
+    promotion_name: 'upgrade',
+    creative_slot: choice,
+    ...(plan ? { plan: planOf(plan).name } : {}),
+  });
+
+/** A free trial started: the plan, and where from (`method`: dialog, account or pricing). */
+export const trackTrialStarted = (plan, method) => trackEvent(ANALYTICS_EVENTS.startTrial, { plan: planOf(plan).name, method });

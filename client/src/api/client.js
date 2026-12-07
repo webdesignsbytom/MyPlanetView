@@ -43,6 +43,10 @@ const handleError = (error) => {
   }
 
   error.friendlyMessage = friendlyMessage;
+  // A plan's limit (docs/API.md "Map limits"): which one, and its numbers, so the page can
+  // open the upgrade dialog (utils/plans/upgradeReasons.js)
+  const body = error.response?.data;
+  if (body && typeof body.limit === 'string') error.planLimit = { limit: body.limit, used: body.used ?? null, max: body.max ?? null };
   return Promise.reject(error);
 };
 

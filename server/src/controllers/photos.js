@@ -28,7 +28,7 @@ import {
 } from '../services/s3/mediaService.js';
 import { findLandmarkById, findLandmarksInBox } from '../domain/places.js';
 import { loadMapPlan } from '../services/travel/plans.js';
-import { LOCKED_MAP_MESSAGE, VIDEO_MESSAGES, checkCountryCap, checkPhotoSizesForPlan } from '../utils/planLimits.js';
+import { LOCKED_MAP_MESSAGE, VIDEO_MESSAGES, checkCountryCap, checkPhotoSizesForPlan, countryCapDetails } from '../utils/planLimits.js';
 import {
   confirmPhotoLandmarkInDB,
   countPhotosInCountry,
@@ -139,11 +139,9 @@ export const presignPhotoHandler = handler(D, 'Presign photo', async (req, res) 
   if (hint.value) {
     // As the map keeps it: a UK nation is the UK on a map that doesn't split it
     const place = placeOnMap(hint.value, map.splitUk);
-    const full = checkCountryCap({
-      count: await countPhotosInCountry(map.id, place, undefined, kind),
-      ...(await photoLimits(mapPlan.plan, place, kind)),
-    });
-    if (full) return conflict(req, res, D, full);
+    const count = await countPhotosInCountry(map.id, place, undefined, kind);
+    const full = checkCountryCap({ count, ...(await photoLimits(mapPlan.plan, place, kind)) });
+    if (full) return conflict(req, res, D, full, countryCapDetails({ count, planId: mapPlan.plan, kind }));
   }
 
   // At most UNCONFIRMED_UPLOAD_LIMIT.photo files presigned and never saved, per user (429)
@@ -336,7 +334,7 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
   }
   if (saved.refused) {
     await discardUpload();
-    return conflict(req, res, D, saved.refused);
+    return conflict(req, res, D, saved.refused, saved.limit);
   }
   logEvent(createPhotoEvent({ user: req.user, action: 'Create Success', id: photoId, detail: `map=${map.id} kind=${kind}`, statusCode: 201 }));
   return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(photoId), role) });
@@ -494,7 +492,7 @@ export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) =>
       limits = await photoLimits(mapPlan?.plan ?? 'FREE', data.countryCode, photo.kind ?? 'PHOTO');
     }
     const updated = await updatePhotoInDB(photo.id, data, { limits });
-    if (updated?.refused) return conflict(req, res, D, updated.refused);
+    if (updated?.refused) return conflict(req, res, D, updated.refused, updated.limit);
     logEvent(createPhotoEvent({ user: req.user, action: 'Update Success', id: photo.id, detail: Object.keys(data).join(',') }));
   }
   return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role) });

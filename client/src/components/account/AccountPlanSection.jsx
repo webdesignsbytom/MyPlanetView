@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
@@ -21,7 +21,9 @@ import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, billingFrom, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
-import { trackCheckoutPaid, trackCheckoutStarted } from '@/utils/analytics/siteActions';
+import { trackCheckoutPaid, trackCheckoutStarted, trackTrialStarted } from '@/utils/analytics/siteActions';
+import { trialStartedText } from '@/utils/plans/trials';
+import { announcePlanChanged } from '@/utils/plans/planEvents';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // After Stripe's checkout the plan arrives with its webhook: read it again a little later
@@ -170,6 +172,18 @@ function AccountPlanSection() {
       `Done: you’re on ${planOf(planId).name}, paid ${INTERVAL_NAMES[interval]}.`,
     );
 
+  // A free trial: 30 days of the plan, no card (docs/API.md "Free trials")
+  const tryPlan = (planId) =>
+    act(
+      async () => {
+        const answer = await startTrial(planId);
+        trackTrialStarted(planId, 'account');
+        announcePlanChanged();
+        return answer;
+      },
+      (next) => trialStartedText(next?.trial || { plan: planId }),
+    );
+
   const addExtraMap = () =>
     act(
       () => setExtraMaps({ quantity: billing.extraMapsPaid + 1, interval: subscribed ? undefined : interval }),
@@ -243,7 +257,7 @@ function AccountPlanSection() {
             ) : (
               <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
             )}
-            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} />
+            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} onTry={tryPlan} />
           </section>
 
           <ExtraMapsSummary

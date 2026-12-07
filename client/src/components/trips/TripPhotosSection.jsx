@@ -5,6 +5,7 @@ import { FaPlay } from 'react-icons/fa';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
+import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 // Components
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import PhotoGrid from '@/components/photos/PhotoGrid';
@@ -59,8 +60,11 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode }) {
   // Some of its photos as a slideshow with its own link (25 Nov 2026; docs/API.md "Photo
   // slideshows"): the map's editors (`canDelete`: an editor role on the map, or owning it)
   const canShareShow = canEdit && Boolean(trip.canDelete) && !shareCode && photos.photos.length > 0;
+  // The map the upgrade dialog is about at a limit (its plan and tier come with uploadRules)
+  const upgradeMap = useMemo(() => upgradeMapOf(null, { isOwner, uploadRules }), [isOwner, uploadRules]);
 
   return (
+    <UpgradeMapContext.Provider value={upgradeMap}>
     <PaperCard title='Photos' titleId='trip-photos-heading' action={play}>
       {canEdit && uploadRules?.locked ? (
         <LockedMapNote isOwner={isOwner} />
@@ -135,6 +139,7 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode }) {
         </Suspense>
       ) : null}
     </PaperCard>
+    </UpgradeMapContext.Provider>
   );
 }
 

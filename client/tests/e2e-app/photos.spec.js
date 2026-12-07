@@ -195,7 +195,7 @@ test.describe('Photos', () => {
     await gallery.getByRole('button', { name: 'Add photos', exact: true }).click();
     const panel = page.getByRole('dialog', { name: 'Add photos', exact: true });
     await expect(panel.getByText('Videos are part of First Class.')).toBeVisible();
-    await expect(panel.getByRole('link', { name: 'Upgrade to First Class' })).toHaveAttribute('href', '/account#account-plan-heading');
+    await expect(panel.getByRole('button', { name: 'Add videos with First Class' })).toBeVisible();
 
     // A new photo comes first in the gallery, with its country under it
     await countryChoice(panel).selectOption({ label: 'Germany' });

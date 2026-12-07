@@ -10,110 +10,24 @@ They're ordered by how directly each one turns visitors into paying members.
 
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
-| 1 | Free trials: "Try Business", "Try First Class" | Medium | With a card or without (`WAITING-ON-YOU.md`) |
-| 2 | One upgrade dialog at every limit | Medium | Job 1, for its Try buttons |
-| 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Whether the sharer's free month goes on shared maps |
-| 4 | Finish Google Analytics | Small | Jobs 1 and 2 add two of its events |
+| 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
+| 4 | Finish Google Analytics | Small | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
 | 6 | Creator payouts | Medium | Nothing; the creator agreement follows it |
 | 7 | Story-shaped pictures (9:16) | Small | Nothing |
 | 8 | Videos for TikTok, Reels and Shorts | Big | Nothing |
 | 9 | A link-in-bio address | Medium | The name and domain |
 | 10 | A colour-in map with no sign-up | Medium | Nothing |
+| 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
 
-**Done already** (7 Dec 2026): the site never calls itself an app. The FAQ and the map's tips say it's a website you add to your home screen, and the Google Play idea is gone from FEATURE-PLAN.md.
+**Done already** (7 Dec 2026):
+- The site never calls itself an app. The FAQ and the map's tips say it's a website you add to your home screen, and the Google Play idea is gone from FEATURE-PLAN.md.
+- **Job 1, free trials:** "Try Business free" and "Try First Class free", 30 days with no card, each plan once (docs/API.md "Free trials").
+- **Job 2, one upgrade dialog at every limit** (docs/API.md "Map limits"). Its optional last row, "No ads with Business" under an ad card, wasn't added: it waits on your yes.
+
+Jobs keep their numbers, as the others refer to them.
 
 ---
-
-## 1. Free trials: "Try Business", "Try First Class"
-
-**Decided (7 Dec 2026, the user):**
-- A free member sees "Try Business" and "Try First Class".
-- A Business member sees only "Try First Class", as it's the only step up.
-- Each trial lasts 30 days.
-
-**Open:** whether a trial takes a card. Until you decide, build it without one (below), as that needs nothing from Stripe.
-
-**Today:** only a promo code gives a free month. It's a 30-day Stripe trial with a card on the first paid Checkout (`services/billing/promo.js` `promoTrialFor`, `Profile.promoTrialUsedAt`).
-
-**How (without a card):**
-- **A trial is a complimentary membership.** It's a `PlanGrant` of one month on the chosen plan, with the reason "Free trial", made by `POST /api/billing/trials { plan }` (verified email, rate limited per user).
-- **A Business member keeps paying Business.** `effectivePlan` already takes the best of the subscription and any grant, so they get First Class for 30 days, then Business again. Nothing in Stripe changes.
-- **Once per plan per account.** A new table `PlanTrial` (`userId`, `plan`, `startedAt`, `endsAt`; unique on user and plan). Someone who tried Business can still try First Class later. There's no trial of a plan the account has paid for, or of one it has better.
-- **Who sees which:** `trialChoices(plan, usedTrials, paidPlans)` in `server/src/utils/plans.js`, tested and copied in the client. `GET /api/billing` carries `trials: ['REGULAR', 'PREMIUM']`.
-- **Where the buttons go:**
-  - the upgrade dialog (job 2);
-  - the Pricing page's plan tickets ("Try free for 30 days");
-  - the account page's "Your plan" card.
-- **While it runs:**
-  - a note in the map's notes stack (`MapTagStack`): "First Class trial: 12 days left", with "Keep First Class" (Checkout);
-  - emails 7 days and 1 day before the end, from the daily cron (`sendMemoryEmail`'s way, with its daily limit).
-- **When it ends,** the "stop paying" rules apply: nothing is deleted, and a country over the cap keeps its photos but takes no more.
-- **With a card instead:** Economy members only. It's today's promo trial for anyone, at Checkout (`trial_period_days`). A Business member's First Class trial would still be a grant, because a Stripe trial would also pause their Business payments.
-- **A cost to watch:** First Class trials can upload videos, which Cloudflare Stream bills by stored minutes. Watch the bill in the first months.
-- **Creator codes:** today their perk is the free month. Once everyone has one, a code needs something more (open, `WAITING-ON-YOU.md`). Until decided, a code's sign-up keeps its card trial.
-- **Measuring it:**
-  - GA's `start_trial` (job 4);
-  - the admin overview's trials running, ended and turned into payments (job 3).
-
-**Tests:**
-- **Server unit:** `trialChoices`. Economy sees both plans, Business sees First Class, First Class sees none; a used trial is gone; a plan once paid for gets none.
-- **Server integration:**
-  - starting a trial works;
-  - the same plan twice gets a 409, and an unverified account a 403;
-  - a Business subscriber's First Class trial shows in `GET /billing`, and their map's photo cap becomes 1,000;
-  - when the grant ends, the plan goes back.
-- **Client unit:** the buttons per plan on the Pricing page, the account card and the dialog; the days-left note.
-- **Mock:** the trial route in `dev/mock/handlers/billing.js`, the rules copied in `dev/mock/plans.js`.
-- **End to end:**
-  - an Economy member starts a Business trial from the photo cap and uploads a 31st photo of France;
-  - a Business member sees only "Try First Class".
-
-## 2. One upgrade dialog at every limit
-
-**The user's wish:** a dialog that tells people to upgrade when they hit a limit, with tests, placed everywhere it's needed.
-
-**Today:** each limit is a line of text with a link, either `components/plans/PlanUpgradeLink.jsx` ("Upgrade your plan" for the owner, "See the plans" for anyone else) or the uploader's button. Only a new map past the free ones has a dialog (`ExtraMapDialog`).
-
-**How:**
-- **The dialog:** `components/plans/UpgradeDialog.jsx` (lazy, portalled, a `Modal`), opened through `useUpgradeDialog().open(limit, numbers)`. It shows:
-  - what was hit: "France is full: 30 of 30 photos";
-  - what each higher plan gives for it: "Business: 200 photos of each country", "First Class: 1,000";
-  - the prices (in the visitor's currency once job 5 is done);
-  - the buttons: "Try Business free" and "Try First Class free" (job 1), "Choose Business" (Checkout), and "Compare the plans".
-- **The words:** `utils/plans/upgradeReasons.js`, one entry per limit, for each plan.
-- **Someone who isn't the owner** (an editor on another person's map) can't upgrade that map, as its plan is the owner's. The dialog says so ("Ask Charlie, the map's owner") and offers nothing to buy.
-- **First Class at a limit:** the words alone, with no upgrade offered.
-- **The server says which limit.** Each 409 or 402 reply for a plan limit gains `limit` (`photosPerCountry`, `storage`, `videos`, `photoShows`, `postcardFront`, `extraMap`) plus `used` and `max`. So a refused save opens the same dialog, not only the checks made before it. Today these replies carry a message only (`utils/planLimits.js`).
-
-**Every place:**
-
-| Limit | Where | Today | What lifts it |
-| --- | --- | --- | --- |
-| Photos of a country | `PhotoUploader` (before uploading, from `uploadRules` and `photoCounts`), and the upload's 409 | A line and a link | Business 200, First Class 1,000 |
-| Storage | The upload's 409 | A message | First Class 200 GB |
-| Videos | `PhotoUploader` when a video is picked on Economy or Business; the upload panel's "Upgrade to First Class" | A button | First Class |
-| Originals | `PhotoUploader` and "Print or download" on Economy, as a quiet note: "Economy keeps a print copy; Business keeps your originals" | Nothing | Business |
-| Saved slideshows | `ShowMakerDialog` when the map has its plan's number | A note and "See the plans" | Business 25, First Class 100 |
-| Postcard fronts | `PostcardPictureFields`' locked Landmarks and Your photo tabs | "See the plans" | Business |
-| A new map past the free ones | `MapSwitcher`, the 402 from `POST /maps` | `ExtraMapDialog` | Stays as it is: an extra map is its own purchase |
-| A locked map | `MapPlanBanner` | `ExtraMapDialog` | Stays as it is |
-| Ad cards on Economy | Under an `OfferTile`: "No ads with Business" | Nothing | Business. Optional: ask the user before adding it |
-
-**Analytics:** GA's `view_promotion` when the dialog opens and `select_promotion` on a button, with `promotion_id` set to the limit's key (never a place or id). That shows which limits sell.
-
-**Tests:**
-- **Client unit:**
-  - the words for every limit and plan: Economy sees two plans, Business one, First Class none;
-  - owner versus editor;
-  - each place opens the dialog: the uploader at the cap, a video on Business, the show maker full, a locked postcard tab, a 409 reply;
-  - every `limit` the server can send has words. Compare the two lists, as other copied rules are compared.
-- **Server integration:** every plan-limit reply carries `limit`, `used` and `max`.
-- **End to end** (mock mode, the badge's Plan dropdown):
-  - Economy at France's 30 photos opens the dialog;
-  - a full show maker, a locked postcard tab, and a video on Business each open it;
-  - an editor on someone else's map is told to ask the owner.
-- **Done when:** `PlanUpgradeLink` has no uses left (delete it).
 
 ## 3. Where sign-ups come from, and inviting the people who look at a shared map
 
@@ -140,13 +54,14 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 - **"Make your own map" on shared maps and trips.** Today a shared map has no call to action besides the toolbar's Home stamp. The slideshow, postcard and game pages and the embed already have one, with campaign tags.
   - Add a small tag to shared maps and shared trips: "Make your own travel map, free". It links to sign-up with `?utm_source=shared&utm_medium=map` (or `trip`).
   - Tag the Vs and challenge join pages' sign-up buttons and the invite page the same way.
-- **An invitation once they've looked around** (added 7 Dec 2026, the user's question: "do we at any point when someone is looking at a map shared with them have a sign up modal or make an offer to them?" Today, no). Not a pop-up on arrival: they came to see a friend's map, and on a first visit the cookie pop-up is already there. **Decided (7 Dec 2026, the user):** "agreed not a pop up on arrival but we need a signup / get a free amount of time thing somewhere". So the card always offers free time: today, a first month free needs a code (the sharer's, below); once job 1 is built, "Try Business or First Class free for 30 days" works without one.
+- **An invitation once they've looked around** (added 7 Dec 2026, the user's question: "do we at any point when someone is looking at a map shared with them have a sign up modal or make an offer to them?" Today, no). Not a pop-up on arrival: they came to see a friend's map, and on a first visit the cookie pop-up is already there. **Decided (7 Dec 2026, the user):** "agreed not a pop up on arrival but we need a signup / get a free amount of time thing somewhere". So the card always offers free time, through the map owner's own invite code (below).
   - **When:** after they've opened three countries, or a minute on the map, or when a slideshow ends.
-  - **What:** a card rises from the foot, once a visit: "Like Charlie's map? Make your own: it's free and takes a minute." Its buttons are "Make my map" (sign-up, tagged as above) and "Not now" (closed for the visit, in sessionStorage).
+  - **What:** a card rises from the foot, once a visit: "Like Charlie's map? Make your own: it's free and takes a minute. Charlie gives you your first month of Business or First Class free." Its buttons are "Make my map" (sign-up, tagged as above, carrying Charlie's code) and "Not now" (closed for the visit, in sessionStorage). With no code (the owner turned it off, or isn't verified), the card has its first two sentences only.
   - **Where:** shared maps and shared trips. Never on the embed, and never over an open panel or the photo viewer.
-- **The sharer's free month** (to decide, `WAITING-ON-YOU.md`). The card could carry the map owner's own invite code (built: "Give a month, get a month", `PromoCode.ownerId`). Then the person looking gets a free month "from Charlie", and Charlie gets a month free when they pay. It rewards sharing, so people share more.
-  - **The server:** the shared map's reply gains `inviteCode` only when the owner has one and their Settings switch allows it ("Offer people who see my map a free month from me").
-  - **A clash with job 1:** once everyone gets a trial, the free month alone is nothing special, the same question as creators' codes. The owner's reward still works.
+- **The sharer's free month.** **Decided (7 Dec 2026, the user):** "yes use the owner's code on shared maps, on by default". The card carries the map owner's own invite code (built: "Give a month, get a month", `PromoCode.ownerId`). The person looking gets their first month free "from Charlie" when they choose a paid plan, and Charlie gets a month free once they pay (`docs/business/PRICES-AND-OFFERS.md` table 5). It rewards sharing, so people share more.
+  - **The server:** the shared map's reply (`GET /shared/:code`, and a shared trip's) gains `inviteCode` unless the owner has turned it off. An owner who never opened "Invite a friend" has no code yet, so the reply makes one with `ensureReferralCode` (`services/billing/referrals.js`), as `POST /users/referral` does, for a verified, active owner only; otherwise `inviteCode` is null.
+  - **The owner's switch:** the map setting `offerFreeMonth` (on by default; the server's `MAP_SETTING_FLAGS`, the mock's list), in Settings: "Offer people who see my map a free month from me". It's the owner's own setting, so it covers every map they own.
+  - **A clash with the free trials** (job 1, built): now everyone gets a trial, the free month alone is nothing special, the same question as creators' codes. The owner's reward still works.
 - **The privacy policy** says we note how an account found us (only the kind of page), with a new version.
 
 **Tests:**
@@ -160,7 +75,7 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 - **Server integration:**
   - a sign-up stores its source, and an unknown one is dropped;
   - the overview counts by source;
-  - the shared map's `inviteCode` appears only when the owner has a code and allows it.
+  - the shared map's `inviteCode` is there by default, made for an owner who had none; null when the owner turns it off, or isn't verified or active.
 - **End to end:**
   - open a share link, sign up, and the account has `shared-map`;
   - the tag is on a shared map and not on your own;
@@ -168,7 +83,7 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 
 ## 4. Finish Google Analytics
 
-**Today** (`utils/analytics/siteActions.js`): `sign_up`, `mark_country`, `upload_photos`, `share`, `begin_checkout` and `purchase`.
+**Today** (`utils/analytics/siteActions.js`): `sign_up`, `mark_country`, `upload_photos`, `share`, `begin_checkout` and `purchase`, and since jobs 1 and 2 (7 Dec 2026) `start_trial` (`plan`, `method`: dialog, account or pricing), `view_promotion` and `select_promotion` (`promotion_id`: the limit's key; `creative_slot`: try, choose or compare).
 
 **Events to add:**
 
@@ -176,8 +91,6 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 | --- | --- | --- |
 | `login` | Signing in | `method: email` |
 | `map_set_up` | `/welcome` finished | `group_type`: solo, couple or family |
-| `start_trial` | Job 1 | `plan` |
-| `view_promotion`, `select_promotion` | Job 2 | `promotion_id`: the limit's key |
 | `make_keepsake` | A poster downloaded, a postcard sent, a slideshow saved, a guess game made, a video made (job 8) | `content_type` |
 | `join_group` | Joining a challenge or a Vs comparison, accepting an invite | `content_type`: challenge, vs, map or trip |
 | `unlock_achievement` | A badge earned (the award pop-up) | `achievement_id`: the badge key, with the place taken out of collection keys (`collect-gold`, never `collect-it-gold`) |
@@ -370,3 +283,37 @@ FEATURE-PLAN.md has the idea. It's for searches such as "map of where I've been"
 - **Client unit:** the ticks are kept and carried over.
 - **End to end:** tick five countries, sign up in mock mode, and the new map has them.
 - **The build:** `check-seo` and `check-meta` pass.
+
+## 11. Tags on photos and videos, and searching by them
+
+FEATURE-PLAN.md has the idea. It keeps members more than it brings new ones, so it's last. We talk it over as we build it (the user, 7 Dec 2026), so this is a starting point, not a fixed plan.
+
+**Decided so far** (7 Dec 2026, the user):
+- **No room in a gallery:** tags are in a menu of their own that opens, where they're seen and changed.
+- **Everyone can search:** anyone who can see a photo can search by its tags, visitors on a share link too.
+- **Only the map's people change them:** the owner, co-owners and editors add or take off tags.
+
+**Where (to look at together):**
+- **The photo album:** a "Tags" button beside "Play my world", "Add photos", "Make a slideshow" and "Saved slideshows". It opens the map's tags, each with how many photos have it, and a search box that also finds what the map already knows: a country, a landmark, a trip, a year, a moment's kind (safari, dive, beach), a One Shot, a caption's words. Choosing one shows only those photos, with "Play these". For editors: "Tag photos", to pick several photos and add a tag to them all at once, and renaming or deleting a tag across the map.
+- **The photo viewer** (a photo opened from a country's ticket, a trip's Photos card or the unplaced photos): a "Tags" button under the photo, with the caption, landmarks and themes, opening that photo's tags. Editors add and take off tags there.
+- **Not in the album's full-screen viewer:** it stays the picture and its title (the user's wish, 16 Nov 2026).
+- **Share links:** the album and the viewer as above, search only.
+- **The pickers that choose photos:** making a slideshow, a monthly theme's "Choose photos" (photos tagged with the theme's word first), and a postcard's "Your photo".
+- **To decide when we design it:** should a country's ticket and a trip page's Photos card get a "Tags" button too, to search just that country's or trip's photos by tag? A country's ticket already has "Play slideshow", "Add photos" and "Plan a trip" above its photos, and a trip's Photos card has buttons of its own, so one more could crowd them, on phones most. Claude's suggestion: leave them out at first. The album's search covers the whole map and can be narrowed ("France" and "sunset"), and pressing a photo in either place opens the photo viewer, whose "Tags" button shows and changes its tags. Add them later if they're missed.
+
+**How (first thoughts):**
+- **The table:** `PhotoTag` (photo × tag, with the photo's `mapId`), indexed `[mapId, tag]`. A tag is cleaned, matched in lower case and at most 40 characters, with 20 a photo.
+- **The routes:**
+  - `GET /maps/:mapId/tags`: the tags, with counts.
+  - `?tag=` and `?q=` on the photo lists: the map's, a trip's and a share link's.
+  - Changing a photo's tags, and tagging many photos at once: editors, verified.
+- **Who sees what:**
+  - Viewers never see a hidden photo or its tags.
+  - Videos are tagged as photos are.
+- **What carries them:** "Your data" and travel copies carry them, and the mock mirrors it all.
+- **Plans:** free on every plan (Claude's suggestion, to confirm).
+
+**Tests:**
+- **Client unit:** the tags menu and the search's words.
+- **Server unit and integration:** cleaning, the caps, who may change them, and hidden photos never found.
+- **End to end:** tag a photo in the viewer and find it in the album; a visitor on a share link searches but can't change anything.

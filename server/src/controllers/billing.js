@@ -9,6 +9,7 @@ import { FrontendUrl } from '../utils/constants/siteConstants.js';
 import {
   FREE_ECONOMY_MAPS, INCLUDED_MAPS,
   MAX_EXTRA_MAPS,
+  PAID_PLAN_IDS,
   isBillingInterval,
   isPlanId,
   planOf,
@@ -17,7 +18,6 @@ import {
 import { hasLiveSubscription } from '../utils/stripeState.js';
 import { findSubscription, forgetStripeEvent, recordStripeEvent } from '../domain/billing.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
-import { loadUserPlan } from '../services/travel/plans.js';
 import {
   extraMapPriceId,
   paymentsEnabled,
@@ -28,6 +28,7 @@ import {
 } from '../services/billing/stripe.js';
 import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
 import { promoTrialFor } from '../services/billing/promo.js';
+import { loadTrials, startTrial } from '../services/billing/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
@@ -42,14 +43,25 @@ const paymentsOff = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 50
 
 const isQuantity = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
 
-/** What GET /billing answers (also the reply to a plan or extra-map change). */
+/** A running trial as replies show it: `{ plan, planName, endsAt, daysLeft }`, or null. */
+const trialView = (running) => running && { plan: running.plan, planName: planOf(running.plan).name, endsAt: running.endsAt, daysLeft: running.daysLeft };
+
+/** What GET /billing answers (also the reply to a plan or extra-map change, or a trial). */
 async function billingView(userId) {
-  const state = await loadUserPlan(userId);
+  const { state, trials } = await loadTrials(userId);
   const sub = state.subscription;
   return {
     plan: state.plan,
     planName: planOf(state.plan).name,
     source: state.source,
+    // Free trials (docs/API.md "Free trials"): the plans it may try now, the one running, and
+    // the plan it has apart from its trials (what the account page offers to keep it from)
+    trials: trials.choices,
+    trial: trialView(trials.running),
+    basePlan: trials.basePlan,
+    baseSource: trials.baseSource,
+    // The subscription row's own plan, whatever's in force (FREE for extra maps alone)
+    subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,
     renewsAt: sub?.currentPeriodEnd ?? null,
@@ -136,6 +148,25 @@ async function updateSubscription(stripe, sub, items, extra = {}) {
 export const getBillingHandler = handler(D, 'Get billing', async (req, res) =>
   sendDataResponse(res, 200, await billingView(req.user.id))
 );
+
+// GET /billing/trial -> `{ trial }`: the account's running trial, or null (the map's note of
+// the days left reads this alone, not the whole of GET /billing)
+export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
+  const { trials } = await loadTrials(req.user.id);
+  return sendDataResponse(res, 200, { trial: trialView(trials.running) });
+});
+
+// POST /billing/trials `{ plan }` -> 201 `{ billing }`: 30 days of Business or First Class, no
+// card (docs/API.md "Free trials"). 409 when the account may not try it now: it has the plan
+// or a better one, or has tried it. Needs no Stripe, so it works with payments off too.
+export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
+  const plan = req.body?.plan;
+  if (!PAID_PLAN_IDS.includes(plan)) return badRequest(req, res, D, EVENT_MESSAGES.invalidTrialPlan);
+  const started = await startTrial(req.user.id, plan);
+  if (!started) return conflict(req, res, D, EVENT_MESSAGES.trialNotAvailable);
+  logEvent(createBillingEvent({ user: req.user, action: 'Trial Started', detail: `plan=${plan}` }));
+  return sendDataResponse(res, 201, { billing: await billingView(req.user.id) });
+});
 
 // `{ plan, interval, extraMaps }`: FREE means extra maps only. 409 when the account
 // already has a subscription (change-plan and extra-maps change it).

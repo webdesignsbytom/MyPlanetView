@@ -526,6 +526,7 @@ function buildBaseSeed() {
       { userId: USER_ID, plan: 'REGULAR', interval: 'MONTH', status: 'active', currentPeriodEnd: daysFromNow(18), cancelAtPeriodEnd: false, extraMaps: 1, stripeCustomerId: 'cus_mock_test' },
     ],
     planGrants: [],
+    planTrials: [],
     // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups)
     // and a podcast's (Jo and Tom used it). Each gives the same offer: the follower's first
     // month free on a paid plan, as a trial on their first paid Checkout

@@ -42,17 +42,19 @@ export function cleanupProblems(purged, { uploadsFailed = false } = {}) {
 }
 
 /**
- * The email run's `{ problems, warnings }`: "Welcome home" (`tripShare`, null when it failed)
- * and "On this day" (`onThisDay`, null when it failed). Resend's quota reached is a problem:
- * sign-up and password emails fail until it resets. Not everyone sent theirs (the day's limit
- * or the time ran out) is a warning.
+ * The email run's `{ problems, warnings }`: the free trials' reminders (`trials`, null when they
+ * failed; left out, not counted), "Welcome home" (`tripShare`, null when it failed) and "On this
+ * day" (`onThisDay`, null when it failed). Resend's quota reached is a problem: sign-up and
+ * password emails fail until it resets. Not everyone sent theirs (the day's limit or the time
+ * ran out) is a warning.
  */
-export function emailRunProblems({ tripShare, onThisDay }) {
+export function emailRunProblems({ trials, tripShare, onThisDay }) {
   const problems = [];
   const warnings = [];
+  if (trials === null) problems.push('Free trial reminders failed');
   if (!tripShare) problems.push('“Welcome home” emails failed');
   if (!onThisDay) problems.push('“On this day” emails failed');
-  if (tripShare?.quotaReached || onThisDay?.quotaReached) {
+  if (trials?.quotaReached || tripShare?.quotaReached || onThisDay?.quotaReached) {
     problems.push('Resend’s sending quota was reached: sign-up and password emails may fail until it resets');
   } else if ((tripShare && !tripShare.complete) || (onThisDay && !onThisDay.complete)) {
     warnings.push('Not everyone was sent theirs today: the day’s limit (MEMORY_EMAILS_PER_DAY) or the time ran out');

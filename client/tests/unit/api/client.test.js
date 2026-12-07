@@ -83,6 +83,17 @@ describe('the API client', () => {
     expect(err.response.status).toBe(409);
   });
 
+  // A plan's limit (docs/API.md "Map limits"; 7 Dec 2026): the upgrade dialog opens from it
+  it('keeps a refusal’s plan limit as planLimit, and none on any other', async () => {
+    reply = failWith(409, { status: 'error', message: '30 of 30 photos of France on this map.', limit: 'photosPerCountry', used: 30, max: 30 });
+    const full = await client.post('/a', {}).catch((e) => e);
+    expect(full.planLimit).toEqual({ limit: 'photosPerCountry', used: 30, max: 30 });
+    reply = failWith(403, { status: 'error', message: 'Videos are part of First Class.', limit: 'videos' });
+    expect((await client.post('/a', {}).catch((e) => e)).planLimit).toEqual({ limit: 'videos', used: null, max: null });
+    reply = failWith(409, { status: 'error', message: 'Taken.' });
+    expect((await client.post('/a', {}).catch((e) => e)).planLimit).toBeUndefined();
+  });
+
   it.each([
     [401, 'Unauthorized - Please check your credentials.'],
     [403, 'Forbidden - You do not have access.'],

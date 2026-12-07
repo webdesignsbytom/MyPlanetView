@@ -4,10 +4,9 @@ import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import PhotoUploadItem from './PhotoUploadItem';
 import LockedMapNote from '@/components/plans/LockedMapNote';
-import PlanUpgradeLink from '@/components/plans/PlanUpgradeLink';
-import AppLink from '@/components/common/AppLink';
-// Constants
-import { ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
+import Button from '@/components/common/Button';
+// Hooks
+import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Utils
 import { countryName, countryOptionsFor } from '@/utils/map/countries';
 import useSplitUk from '@/hooks/useSplitUk';
@@ -58,7 +57,9 @@ function placedNote(photo, { video, hadLocation, chosen }) {
 //   only, else null) says how many videos each country takes, and how long and big;
 // - `photoCounts` and `videoCounts` (the map's photos and videos per country, on the map
 //   page): the chosen country's counts against the caps, and at the photo cap the drop
-//   zone stops, with a way to upgrade (`isOwner`: the owner's own plan; anyone else is
+//   zone stops. The upgrade dialog (useUpgradeDialog; 7 Dec 2026) says what lifts a limit:
+//   pressed at the cap, a refused upload that names its limit, a video on a map that isn't
+//   First Class, or the print copies' note (`isOwner`: the owner's own plan; anyone else is
 //   told it's the owner's).
 function PhotoUploader({
   mapId,
@@ -78,6 +79,7 @@ function PhotoUploader({
   const [dragging, setDragging] = useState(false);
   // The map's places: the UK's nations instead of it on a map that splits it
   const splitUk = useSplitUk();
+  const upgrade = useUpgradeDialog();
   const busy = items.some((i) => !['done', 'failed'].includes(i.stage));
   const sendingVideo = items.some((i) => i.video && !['done', 'failed', 'waiting'].includes(i.stage));
 
@@ -104,9 +106,24 @@ function PhotoUploader({
 
   const update = (id, patch) => setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
 
+  // The chosen country is full: the dialog, with its numbers (never past the cap, as the
+  // server's refusals: a plan gone down leaves more)
+  const openCountryFull = () => upgrade.open('photosPerCountry', { used: Math.min(count, cap), max: cap, place: country || null, isOwner });
+
   const start = async (fileList) => {
-    const files = Array.from(fileList || []);
-    if (!files.length || full) return;
+    let files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (full) {
+      openCountryFull();
+      return;
+    }
+    // A video on a map that isn't First Class: the dialog says what takes them, and the
+    // photos picked with it go on (with no dialog on the page, the video's row says why)
+    if (!videoRules && upgrade.available && files.some(isVideoFile)) {
+      upgrade.open('videos', { isOwner });
+      files = files.filter((file) => !isVideoFile(file));
+      if (!files.length) return;
+    }
     const added = files.map((file, i) => ({
       id: `${Date.now()}-${i}-${file.name}`,
       name: file.name,
@@ -122,6 +139,9 @@ function PhotoUploader({
     setItems((prev) => [...added, ...prev]);
 
     let saved = 0;
+    // The first refusal at a plan's limit (a country filled up mid-batch, the storage): the
+    // dialog opens once the batch is done
+    let limitError = null;
     await runWithConcurrencyLimit(AT_ONCE, added, async (item) => {
       // Progress at most once per percent: a 500 MB video reports thousands of times
       let shown = -1;
@@ -149,6 +169,7 @@ function PhotoUploader({
         saved += 1;
         onUploaded?.(photo);
       } catch (err) {
+        if (err?.planLimit && !limitError) limitError = err;
         update(item.id, { stage: 'failed', error: err.friendlyMessage || err.message || 'Something went wrong.', file: null });
       }
     });
@@ -156,6 +177,7 @@ function PhotoUploader({
       trackPhotosUploaded(saved);
       onBatchDone?.();
     }
+    if (limitError) upgrade.fromError(limitError, { isOwner });
   };
 
   if (uploadRules?.locked) return <LockedMapNote isOwner={isOwner} />;
@@ -186,8 +208,15 @@ function PhotoUploader({
           </p>
           <p>
             That’s the most this map’s plan keeps of one country. Choose another country, or leave it unset, to add photos
-            that carry their own location. <PlanUpgradeLink isOwner={isOwner} />
+            that carry their own location.
           </p>
+          {upgrade.available ? (
+            <div className='grid justify-items-start pt-1'>
+              <Button small onClick={openCountryFull}>
+                {isOwner ? 'Make room for more' : 'How to add more'}
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : count !== null ? (
         <p className='text-sm' role='status'>
@@ -208,6 +237,12 @@ function PhotoUploader({
       <label
         htmlFor={inputId}
         aria-disabled={full ? 'true' : undefined}
+        // Full: pressing it says what gives more room instead of opening the file picker
+        onClick={(e) => {
+          if (!full) return;
+          e.preventDefault();
+          openCountryFull();
+        }}
         onDragOver={(e) => {
           e.preventDefault();
           if (!full) setDragging(true);
@@ -251,24 +286,30 @@ function PhotoUploader({
       {keepsPrintCopy ? (
         <p className='text-sm'>
           Economy keeps a print-quality copy (good up to A4). Business keeps your full-size originals.
+          {upgrade.available ? (
+            <>
+              {' '}
+              <button
+                type='button'
+                onClick={() => upgrade.open('originals', { isOwner })}
+                className='font-semibold underline underline-offset-2'
+              >
+                Keep your originals
+              </button>
+            </>
+          ) : null}
         </p>
       ) : null}
-      {/* Videos on a map that isn't First Class: the owner gets a button to the plan on
-          their account page; anyone else is told the plan is the owner's (16 Nov 2026) */}
+      {/* Videos on a map that isn't First Class: the upgrade dialog says what takes them, and
+          tells anyone but the owner the plan is the owner's (7 Dec 2026) */}
       {videoRules ? null : (
         <div className='grid justify-items-start gap-2 text-sm'>
           <p>{VIDEOS_ARE_FIRST_CLASS}</p>
-          {isOwner ? (
-            <AppLink
-              to={`${ACCOUNT_PAGE_URL}#account-plan-heading`}
-              label='Upgrade to First Class'
-              className='btn-poster [--btn-leading:1.25rem] [--btn-pad-x:0.875rem] [--btn-pad-y:0.375rem] [--btn-size:1rem]'
-            />
-          ) : (
-            <p>
-              <PlanUpgradeLink />
-            </p>
-          )}
+          {upgrade.available ? (
+            <Button small onClick={() => upgrade.open('videos', { isOwner })}>
+              Add videos with First Class
+            </Button>
+          ) : null}
         </div>
       )}
       <p className='text-xs opacity-80'>

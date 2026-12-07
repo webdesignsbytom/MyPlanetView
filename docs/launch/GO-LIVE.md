@@ -22,7 +22,7 @@ Reserve every handle that day, even the ones you won't use yet. Then follow `doc
 ## 2. How we get to 1,000
 
 **The sums:** 1,000 paying members means about 20,000 sign-ups at 5% paying, or 40,000 at 2.5%. That's 55 to 110 sign-ups a day across the year. Two things move it most:
-- **Free trials** (`docs/JOBS.md` job 1). In RevenueCat's 2026 figures, about four in ten people who start a trial of about a month go on to pay, against about one in fifty free sign-ups with no trial. Those are phone-app figures, where a trial takes a card; without a card, expect fewer.
+- **Free trials** (built 7 Dec 2026, without a card: `docs/API.md` "Free trials"). In RevenueCat's 2026 figures, about four in ten people who start a trial of about a month go on to pay, against about one in fifty free sign-ups with no trial. Those are phone-app figures, where a trial takes a card; without a card, expect fewer.
 - **Yearly plans.** Some monthly members cancel every month, so reaching 1,000 at the end of the year means winning more than 1,000. The yearly price is about two months free; make it the first choice everywhere.
 
 **Where the sign-ups come from.** None of these is mass advertising: it's effort, a few features, and creators paid only for paying members.
@@ -139,7 +139,7 @@ Paying lags sign-ups by a month or so (the trial), so the first quarter's paying
 **What to watch, beside the totals:**
 - how many sign-ups start a trial;
 - how many trials turn into payments;
-- which limits sell, from GA's `select_promotion` (job 2);
+- which limits sell, from GA's `select_promotion` (the upgrade dialog, built 7 Dec 2026);
 - yearly against monthly.
 
 ## 7. Creators

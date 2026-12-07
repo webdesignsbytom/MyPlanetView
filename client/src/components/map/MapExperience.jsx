@@ -104,8 +104,10 @@ import AnniversaryTag from '@/components/moments/AnniversaryTag';
 import TripCountdownTag from '@/components/trips/TripCountdownTag';
 import TripHomeTag from '@/components/trips/TripHomeTag';
 import MapTagStack from './MapTagStack';
+import TrialTag from '@/components/plans/TrialTag';
 import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
+import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
@@ -254,6 +256,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // Feedback is for anyone signed in, on a share link too (FeedbackPanel)
   const signedIn = Boolean(currentUser);
   const photoSource = useMemo(() => (shareCode ? { shareCode } : { mapId: map.id }), [shareCode, map.id]);
+  // The map the upgrade dialog is about at a limit: its plan and tier, its owner (7 Dec 2026)
+  const upgradeMap = useMemo(
+    () => upgradeMapOf({ plan: map.plan, tier: map.tier, ownerName: map.ownerName, uploadRules: map.uploadRules }, { isOwner }),
+    [map.plan, map.tier, map.ownerName, map.uploadRules, isOwner],
+  );
   // The map's plan (the owner and editors get it; docs/API.md, "Map limits"): a locked map
   // (an extra map that isn't paid for) takes no photos, and says so on a tag under the
   // title; a map handed to its owner without a free slot is in a grace period
@@ -1225,6 +1232,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     <LandmarkMarksContext.Provider value={landmarkMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
     <MapChromeContext.Provider value={mapChrome}>
+    <UpgradeMapContext.Provider value={upgradeMap}>
     <SiteLookContext.Provider value='atlas'>
     <div
       data-map-style={styleId}
@@ -1336,6 +1344,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
               beside a long name, Bosnia and Herzegovina's) */}
           {shareCode ? null : (
             <MapTagStack hidden={Boolean(ui.countryMap)}>
+              {/* A free trial running, on the maps the viewer owns: days left, and keeping it
+                  (docs/API.md "Free trials"; 7 Dec 2026) */}
+              {isOwner && signedIn ? <TrialTag key='trial' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}
@@ -1656,6 +1667,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       {dataReady ? null : <MapStatusScreen loading overlay />}
     </div>
     </SiteLookContext.Provider>
+    </UpgradeMapContext.Provider>
     </MapChromeContext.Provider>
     </OneShotsContext.Provider>
     </LandmarkMarksContext.Provider>

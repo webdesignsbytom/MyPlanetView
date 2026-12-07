@@ -12,12 +12,13 @@ import {
 import { PLANS, TRANSFER_GRACE_DAYS } from '../constants/plans.js';
 import { REFUND_DAYS } from '../plans/billing.js';
 import { PROMO_TRIAL_DAYS } from '../plans/promoCodes.js';
+import { TRIAL_DAYS } from '../plans/trials.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-11-29',
-  version: '1.5.1',
+  lastUpdated: '2026-12-07',
+  version: '1.6.0',
 };
 
 // Terms of use
@@ -132,6 +133,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `We sometimes give a plan free for a set time, for example to people who help us spread the word. When it ends, your account moves to ${PLANS.FREE.name} unless you choose to pay. Nothing is charged and nothing is deleted.`,
+      `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account, with no card. A trial is a free membership: if you already pay for ${PLANS.REGULAR.name}, that carries on as usual while you try ${PLANS.PREMIUM.name}. When a trial ends, your account goes back to the plan it had. Nothing is charged and nothing is deleted.`,
       `A promo code gives you your first month of ${PAID} free, once per account. You give a card at checkout. If you don’t cancel within the ${PROMO_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free month ends, and at each renewal after that.`,
       `If you create your account from an invite to someone’s ${PAID} map, you can have that plan, or a lower paid one, at half price for your first 3 monthly payments, or the same amount off your first yearly payment, if you choose it within 7 days of creating your account. It is once per account, and not with a promo code: an account gets one introductory offer. After the offer, the plan carries on at its usual price unless you cancel.`,
     ],
@@ -311,7 +313,7 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), our database host and our email provider.',
-      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
+      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit (which limit, never the place), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
     ],

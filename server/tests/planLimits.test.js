@@ -12,6 +12,10 @@ import {
   checkStorageCap,
   checkTripPeopleCap,
   countryFullMessage,
+  PLAN_LIMITS,
+  countryCapDetails,
+  limitDetails,
+  storageCapDetails,
 } from '../src/utils/planLimits.js';
 import { heirFor, heirOf, parseLeavingPlan, usableLeavingPlan } from '../src/utils/leavingPlan.js';
 import {
@@ -296,5 +300,27 @@ describe('the audit fixes (17 Nov 2026)', () => {
     expect(isDuplicateSubscription(row, { id: 'sub_second', status: 'active' }, { deleted: true })).toBe(false);
     expect(isDuplicateSubscription({ ...row, status: 'canceled' }, { id: 'sub_second', status: 'active' })).toBe(false);
     expect(isDuplicateSubscription({ stripeSubscriptionId: null, status: null }, { id: 'sub_second', status: 'active' })).toBe(false);
+  });
+});
+
+// Which limit a refusal is (docs/API.md "Map limits"; 7 Dec 2026): every plan-limit reply
+// carries it, so the site opens one upgrade dialog at every limit
+describe('a plan limit’s details', () => {
+  it('names the limit, with the numbers or null', () => {
+    expect(limitDetails('postcardFront')).toEqual({ limit: 'postcardFront', used: null, max: null });
+    expect(limitDetails('photoShows', { used: 2, max: 2 })).toEqual({ limit: 'photoShows', used: 2, max: 2 });
+    expect(PLAN_LIMITS).toEqual(['photosPerCountry', 'videosPerCountry', 'storage', 'videos', 'photoShows', 'postcardFront', 'extraMap']);
+  });
+
+  it('a full country: its photos (or videos) against the plan’s cap, never more than the cap', () => {
+    expect(countryCapDetails({ count: 30, planId: 'FREE' })).toEqual({ limit: 'photosPerCountry', used: 30, max: 30 });
+    // Over the cap (a plan that went down): the cap
+    expect(countryCapDetails({ count: 140, planId: 'FREE' })).toEqual({ limit: 'photosPerCountry', used: 30, max: 30 });
+    expect(countryCapDetails({ count: 200, planId: 'REGULAR' }).max).toBe(200);
+    expect(countryCapDetails({ count: 20, planId: 'PREMIUM', kind: 'VIDEO' })).toEqual({ limit: 'videosPerCountry', used: 20, max: 20 });
+  });
+
+  it('storage, in bytes', () => {
+    expect(storageCapDetails({ storedBytes: 49e9, planId: 'REGULAR' })).toEqual({ limit: 'storage', used: 49e9, max: 50e9 });
   });
 });

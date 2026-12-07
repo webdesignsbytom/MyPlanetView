@@ -28,6 +28,7 @@ const EMAIL_PROFILES = {
   userReset: { templatesDir: 'users' },
   userChangeEmail: { templatesDir: 'users' }, // to the current address before an email change
   memories: { templatesDir: 'users' }, // "On this day" (docs/API.md "Emails"), with an unsubscribe link
+  billing: { templatesDir: 'users' }, // about the account's own plan: a free trial ending (docs/API.md "Free trials")
   contact: { templatesDir: 'contact' },
   alerts: { templatesDir: 'admin' }, // to the site's admins: a daily job went wrong
 };
@@ -168,6 +169,11 @@ export const sendUserChangeEmailConfirmation = (recipient, subject, template, co
 // `report` hears why one wasn't sent (sendEmail)
 export const sendMemoryEmail = (recipient, subject, template, context, { headers, report } = {}) =>
   sendEmail('memories', recipient, subject, template, context, { headers, report });
+
+// About the account's own plan: its free trial ending (services/billing/trials.js). No
+// unsubscribe link: it's about the account itself, two emails a trial. `report` as above.
+export const sendBillingEmail = (recipient, subject, template, context, { report } = {}) =>
+  sendEmail('billing', recipient, subject, template, context, { report });
 
 // To an admin: a daily job went wrong (services/system/cronRuns.js)
 export const sendAlertEmail = (recipient, subject, template, context = {}) =>

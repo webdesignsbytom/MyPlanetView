@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectivePlan, extraMapsPaid, subscriptionOf } from '@/dev/mock/plans';
-import { ALEX, HOME_MAP, JO, SAM, SAM_MAP, USER, db, freshStore, get, patch, post, put, registerAllRoutes, signOut, testUser } from '../mockApi';
+import { effectivePlan, extraMapsPaid, setMockPlan, subscriptionOf } from '@/dev/mock/plans';
+import { TRIAL_REASON } from '@/utils/plans/trials';
+import { ALEX, HOME_MAP, JO, SAM, SAM_MAP, USER, db, freshStore, get, patch, post, put, registerAllRoutes, setVerified, signOut, testUser } from '../mockApi';
 
 beforeAll(() => registerAllRoutes());
 beforeEach(() => freshStore());
@@ -14,6 +15,69 @@ describe('GET /api/billing', () => {
     expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 1, paymentsEnabled: true });
     signOut();
     expect((await get('/api/billing')).status).toBe(401);
+  });
+});
+
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wish): 30 days of a paid plan,
+// no card, once per plan per account, as the server's
+describe('free trials', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it('Economy may try Business and First Class; starting one makes a 30-day membership and says so', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'], trial: null, basePlan: 'FREE' });
+    expect((await get('/api/billing/trial')).data).toEqual({ trial: null });
+
+    const started = await post('/api/billing/trials', { plan: 'REGULAR' });
+    expect(started.status).toBe(201);
+    expect(started.data.billing).toMatchObject({ plan: 'REGULAR', trials: ['PREMIUM'], basePlan: 'FREE', trial: { plan: 'REGULAR', planName: 'Business', daysLeft: 30 } });
+    const grant = db().planGrants.find((g) => g.userId === USER);
+    expect(grant).toMatchObject({ plan: 'REGULAR', reason: TRIAL_REASON, extraMaps: 0 });
+    expect(new Date(grant.endsAt) - new Date(grant.startsAt)).toBe(30 * DAY);
+    expect(db().planTrials.filter((t) => t.userId === USER)).toEqual([expect.objectContaining({ plan: 'REGULAR', grantId: grant.id, weekNoticeAt: null, dayNoticeAt: null })]);
+    expect(effectivePlan(USER).plan).toBe('REGULAR');
+    expect((await get('/api/billing/trial')).data.trial).toMatchObject({ plan: 'REGULAR', daysLeft: 30 });
+  });
+
+  it('a plan once, never one already had or a lower one, and First Class has none', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    await post('/api/billing/trials', { plan: 'REGULAR' });
+    const again = await post('/api/billing/trials', { plan: 'REGULAR' });
+    expect(again.status).toBe(409);
+    expect(again.message).toBe("You can't try that plan: you have it or a better one already, or you've tried it before.");
+    // Business member: First Class only
+    setMockPlan(USER, 'REGULAR', 0);
+    expect((await get('/api/billing')).data.trials).toEqual(['PREMIUM']);
+    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(409);
+    setMockPlan(USER, 'PREMIUM', 0);
+    expect((await get('/api/billing')).data.trials).toEqual([]);
+    expect((await post('/api/billing/trials', { plan: 'PREMIUM' })).status).toBe(409);
+  });
+
+  it('refuses a plan that isn’t a paid one, signed out, or unverified', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    expect((await post('/api/billing/trials', { plan: 'FREE' })).status).toBe(400);
+    expect((await post('/api/billing/trials', {})).message).toBe('A trial is of REGULAR (Business) or PREMIUM (First Class).');
+    setVerified(false);
+    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(403);
+    setVerified(true);
+    signOut();
+    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(401);
+    expect((await get('/api/billing/trial')).status).toBe(401);
+  });
+
+  it('a Business member trying First Class stays a Business member underneath', async () => {
+    setMockPlan(USER, 'REGULAR', 0);
+    const { data } = await post('/api/billing/trials', { plan: 'PREMIUM' });
+    expect(data.billing).toMatchObject({ plan: 'PREMIUM', basePlan: 'REGULAR', baseSource: 'STRIPE', subscriptionPlan: 'REGULAR', trials: [] });
+  });
+
+  it('the badge’s plan choice starts afresh: the trials can be tried again', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    await post('/api/billing/trials', { plan: 'PREMIUM' });
+    setMockPlan(USER, 'FREE', 0);
+    expect(db().planTrials.some((t) => t.userId === USER)).toBe(false);
+    expect((await get('/api/billing')).data.trials).toEqual(['REGULAR', 'PREMIUM']);
   });
 });
 

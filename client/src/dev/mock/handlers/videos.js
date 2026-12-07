@@ -5,7 +5,7 @@ import { deny, fail, ok, route } from '../mockAdapter';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb, me, newId } from '../store';
 import { atLeast, countryExists, mapRole, markVisited, photoDetail, tripRole } from '../views';
-import { LOCKED_MAP_MESSAGE, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, VIDEO_MESSAGES, countryCapProblem, isMapLocked, videoNotAllowed } from '../plans';
+import { LOCKED_MAP_MESSAGE, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, VIDEO_MESSAGES, countryCapDetails, countryCapProblem, isMapLocked, limitDetails, videoNotAllowed } from '../plans';
 import { firstPosition, setShotAt } from '../photoOrder';
 import { MOCK_CONVERT_MS, convertMockVideo, createMockStreamUpload, deleteMockStreamVideo, mockStreamVideo } from '../stream';
 import { VIDEO_MAX_SECONDS } from '@/utils/constants/plans';
@@ -38,7 +38,7 @@ function videoTarget(mapId, tripId) {
   if (denied) return { reply: denied };
   if (isMapLocked(map)) return { reply: fail(403, LOCKED_MAP_MESSAGE) };
   const notAllowed = videoNotAllowed(map);
-  if (notAllowed) return { reply: fail(403, notAllowed) };
+  if (notAllowed) return { reply: fail(403, notAllowed, limitDetails('videos')) };
   return { map, trip };
 }
 
@@ -61,8 +61,9 @@ export function registerVideoRoutes() {
     }
     const hint = countryOf(body.countryCode);
     if (!hint.ok) return fail(400, MESSAGES.country);
-    const full = countryCapProblem(target.map, hint.value && placeOnMap(hint.value, target.map.splitUk), 'VIDEO');
-    if (full) return fail(409, full);
+    const place = hint.value && placeOnMap(hint.value, target.map.splitUk);
+    const full = countryCapProblem(target.map, place, 'VIDEO');
+    if (full) return fail(409, full, countryCapDetails(target.map, place, 'VIDEO'));
 
     const photoId = newId();
     const expiresAt = new Date(Date.now() + UPLOAD_MS).toISOString();
@@ -86,11 +87,12 @@ export function registerVideoRoutes() {
     const video = mockStreamVideo(ticket.uid);
     if (!video?.arrived) return fail(400, MESSAGES.notArrived);
     // The country's videos, with the final country: full -> 409, and the Stream video goes
-    const full = countryCapProblem(target.map, country.value && placeOnMap(country.value, target.map.splitUk), 'VIDEO');
+    const place = country.value && placeOnMap(country.value, target.map.splitUk);
+    const full = countryCapProblem(target.map, place, 'VIDEO');
     if (full) {
       deleteMockStreamVideo(ticket.uid);
       tickets.delete(body.ticket);
-      return fail(409, full);
+      return fail(409, full, countryCapDetails(target.map, place, 'VIDEO'));
     }
 
     const now = new Date();

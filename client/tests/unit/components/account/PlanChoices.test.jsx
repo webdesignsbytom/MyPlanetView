@@ -114,3 +114,49 @@ describe('PlanChoices', () => {
     expect(screen.getByText('Upgrade to Business').getAttribute('aria-busy')).toBe('true');
   });
 });
+
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wish)
+describe('PlanChoices: free trials', () => {
+  it('Economy may try both: "Try … free" beside each, which needs no payments set up', () => {
+    const onTry = vi.fn();
+    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], paymentsEnabled: false }, { onTry });
+    expect(screen.getByText('Try Business free').closest('button').disabled).toBe(false);
+    expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
+    expect(screen.getByText(/30 days free, no card needed/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Try First Class free'));
+    expect(onTry).toHaveBeenCalledWith('PREMIUM');
+  });
+
+  it('a Business member sees only "Try First Class"', () => {
+    open({ ...PAYING, trials: ['PREMIUM'] }, { onTry: vi.fn() });
+    expect(screen.getByText('Try First Class free')).toBeTruthy();
+    expect(screen.queryByText('Try Business free')).toBeNull();
+  });
+
+  it('none once tried, and none without onTry', () => {
+    open({ ...FREE, trials: [] }, { onTry: vi.fn() });
+    expect(screen.queryByText(/^Try /)).toBeNull();
+    expect(screen.queryByText(/no card needed/)).toBeNull();
+  });
+
+  it('during a trial, the choices start from the plan apart from it, and its plan says Keep', () => {
+    // Economy on a First Class trial: Business to choose, First Class to keep
+    const { cards, onChoose } = open(
+      { ...FREE, plan: 'PREMIUM', source: 'COMPLIMENTARY', basePlan: 'FREE', baseSource: 'FREE', trials: [], trial: { plan: 'PREMIUM', daysLeft: 12 } },
+      { onTry: vi.fn() },
+    );
+    expect(cards()).toHaveLength(2);
+    expect(screen.getByText('Upgrade to Business')).toBeTruthy();
+    fireEvent.click(screen.getByText('Keep First Class'));
+    expect(onChoose).toHaveBeenCalledWith('PREMIUM');
+  });
+
+  it('a Business subscriber on a First Class trial keeps it by changing plan', () => {
+    open(
+      { ...PAYING, plan: 'PREMIUM', source: 'COMPLIMENTARY', basePlan: 'REGULAR', baseSource: 'STRIPE', trials: [], trial: { plan: 'PREMIUM', daysLeft: 3 } },
+      { onTry: vi.fn() },
+    );
+    expect(screen.getByText('Keep First Class')).toBeTruthy();
+    expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
+  });
+});

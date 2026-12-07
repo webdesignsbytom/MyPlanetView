@@ -10,7 +10,14 @@ import { CAPTION_MAX, isUuid, parseDateTime } from '../utils/travelValidation.js
 import { sanitizeText } from '../utils/sanitize.js';
 import { VIDEO_MAX_SECONDS } from '../utils/constants/plans.js';
 import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../utils/constants/mediaConstants.js';
-import { LOCKED_MAP_MESSAGE, VIDEO_MESSAGES, checkVideoAllowed, checkVideoCap } from '../utils/planLimits.js';
+import {
+  LOCKED_MAP_MESSAGE,
+  VIDEO_MESSAGES,
+  checkVideoAllowed,
+  checkVideoCap,
+  countryCapDetails,
+  limitDetails,
+} from '../utils/planLimits.js';
 import { readUploadTicket, signUploadTicket, verifyStreamWebhook, videoStateFrom } from '../utils/streamTokens.js';
 import { STREAM_NOT_SET_UP, streamConfig, streamEnabled } from '../services/stream/streamConfig.js';
 import { createDirectUpload, deleteVideo, getVideo, updateVideo } from '../services/stream/streamApi.js';
@@ -54,7 +61,7 @@ async function videoTarget(req, res, mapId, tripId) {
   }
   const notAllowed = checkVideoAllowed(mapPlan.plan);
   if (notAllowed) {
-    forbidden(req, res, D, notAllowed);
+    forbidden(req, res, D, notAllowed, limitDetails('videos'));
     return null;
   }
   return { map, mapPlan };
@@ -93,11 +100,9 @@ export const startVideoUploadHandler = handler(D, 'Start video upload', async (r
   const hint = await parseOptionalCountry(body.countryCode);
   if (!hint.ok) return badRequest(req, res, D, EVENT_MESSAGES.countryNotFound);
   if (hint.value) {
-    const full = checkVideoCap({
-      count: await countPhotosInCountry(target.map.id, placeOnMap(hint.value, target.map.splitUk), undefined, 'VIDEO'),
-      ...(await videoLimits(target.mapPlan.plan, hint.value)),
-    });
-    if (full) return conflict(req, res, D, full);
+    const count = await countPhotosInCountry(target.map.id, placeOnMap(hint.value, target.map.splitUk), undefined, 'VIDEO');
+    const full = checkVideoCap({ count, ...(await videoLimits(target.mapPlan.plan, hint.value)) });
+    if (full) return conflict(req, res, D, full, countryCapDetails({ count, planId: target.mapPlan.plan, kind: 'VIDEO' }));
   }
 
   const photoId = crypto.randomUUID();
@@ -172,7 +177,7 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
     // Unless the same ticket, saved twice at once, was saved by the other request (which
     // filled the cap this one was refused at): that video is in use
     if (!(await findPhotoById(ticket.photoId))) await deleteVideo(ticket.uid).catch(() => {});
-    return conflict(req, res, D, saved.refused);
+    return conflict(req, res, D, saved.refused, saved.limit);
   }
   // Stream's own record names the row, for anyone looking at the account
   await updateVideo(ticket.uid, { meta: { photoId: ticket.photoId, mapId: target.map.id } }).catch((err) =>

@@ -4,11 +4,12 @@
 // back to /account?billing=success; the billing portal is the account page itself.
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
-import { addMonths, billingView, effectivePlan, grantIsActive, grantsOf, isLive, subscriptionOf , usableInviteOffer } from '../plans';
+import { addMonths, billingView, effectivePlan, grantIsActive, grantsOf, isLive, subscriptionOf, trialView, trialsFor, usableInviteOffer } from '../plans';
 import { transferMapRecord } from './maps';
 import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
+import { TRIAL_REASON, trialEndsAt } from '@/utils/plans/trials';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -32,6 +33,8 @@ const M = {
   cannotTransferToSelfAdmin: 'You can’t move a map to your own account from the admin panel.',
   cannotActOnDeveloper: 'Only a developer can manage developer accounts.',
   transferTargetNotReady: 'The new owner needs an active account with a verified email address.',
+  invalidTrialPlan: 'A trial is of REGULAR (Business) or PREMIUM (First Class).',
+  trialNotAvailable: "You can't try that plan: you have it or a better one already, or you've tried it before.",
 };
 
 // Where Checkout and the portal send you in mock mode
@@ -175,6 +178,41 @@ export function registerBillingRoutes() {
     if (quantity === 0 && sub.plan === 'FREE' && sub.extraMaps > 0) return fail(409, M.cancelInPortal);
     sub.extraMaps = quantity;
     return ok({ billing: billingView(me().id) });
+  });
+
+  // Free trials (docs/API.md "Free trials"): 30 days of a paid plan as a membership named
+  // "Free trial", once per plan per account, no card
+  route('GET', '/api/billing/trial', () => (session.signedIn ? ok({ trial: trialView(trialsFor(me().id).running) }) : signedOut()));
+
+  route('POST', '/api/billing/trials', ({ body }) => {
+    if (!session.signedIn) return signedOut();
+    if (!PAID_PLAN_IDS.includes(body?.plan)) return fail(400, M.invalidTrialPlan);
+    if (!trialsFor(me().id).choices.includes(body.plan)) return fail(409, M.trialNotAvailable);
+    const db = getDb();
+    const now = new Date();
+    const grant = {
+      id: newId(),
+      userId: me().id,
+      plan: body.plan,
+      startsAt: now.toISOString(),
+      endsAt: trialEndsAt(now).toISOString(),
+      extraMaps: 0,
+      reason: TRIAL_REASON,
+      grantedById: null,
+      createdAt: now.toISOString(),
+    };
+    db.planGrants.push(grant);
+    db.planTrials.push({
+      id: newId(),
+      userId: me().id,
+      plan: body.plan,
+      startedAt: grant.startsAt,
+      endsAt: grant.endsAt,
+      grantId: grant.id,
+      weekNoticeAt: null,
+      dayNoticeAt: null,
+    });
+    return ok({ billing: billingView(me().id) }, 201);
   });
 
   route('POST', '/api/billing/portal', () => {
