@@ -1,4 +1,4 @@
-// The home page's turning globe (the user's design in docs/design/main-home/), fetched once the page has
+// The home page's turning globe (the user's design), fetched once the page has
 // drawn (useHomeGlobe; the cards' rules are globeCards.js): the Earth drawn on a canvas from an
 // equirectangular texture, with each card's country outlined, a pin on its place and a line from
 // the card to the pin. The outlines, pins and lines share one orthographic projection (d3-geo).
