@@ -11,7 +11,7 @@ They're ordered by how directly each one turns visitors into paying members.
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
 | 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
-| 14 | A founding members' price for the first 500 | Medium | The founding prices (WAITING-ON-YOU.md) |
+| 14 | A founding members' price for the first 500 | Medium | Nothing |
 | 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
 | 4 | Finish Google Analytics | Small | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
@@ -345,15 +345,22 @@ Its "What to build" and order are this job's.
 
 **Decided (7 Dec 2026, the user):** "i agree with the founding price plan. can the system automatically count the first 500 people?" Yes: the server counts them. The first 500 paying members get a lower price that stays for as long as they keep paying without a break. Cancel and come back later, and it's the usual price.
 
+**The prices** (the user, 7 Dec 2026: "yes on the price"), about a fifth off:
+
+| Plan | Founding price | Usual price |
+| --- | --- | --- |
+| Business | £3.99 a month, or £39 a year | £4.99 a month, or £49 a year |
+| First Class | £7.99 a month, or £79 a year | £9.99 a month, or £99 a year |
+
+**No end date for now** (the user: "no ... end date yet. but if we need to write one in terms lets say 1 year"): the offer runs until the 500 places have gone. If the terms need a date, it's one year after launch.
+
 **How:**
 - **The prices:** Stripe prices of their own for Business and First Class, monthly and yearly (`STRIPE_PRICE_*_FOUNDING_*`), read as the plan's price by the webhook, as the usual ones are (`priceKind`).
 - **The count:** a `FoundingPlace` row per account (unique), claimed with a lock at Checkout, as a promo code's uses are (`claimPromoCodeInDB`). Checkout uses the founding price while places held are under 500. A place is held by a paying founding member, or by a founding trial still running. A trial cancelled, or a Checkout never finished, gives its place back, so the 500 are 500 who paid.
 - **A founding member** keeps the price on a change of plan (Business to First Class, monthly to yearly) while the subscription lives. When it ends, the place is gone and isn't given back.
 - **On the site:** the Pricing page and the upgrade dialog show the founding price with "N of 500 places left" (counted, and kept an hour), then the usual prices once they're gone. The account page says "Founding member". The emails of job 13 name it ("cancel and you lose your founder's price").
 - **A trial** started while places are left ends in the founding price.
-- **The terms** say what a founding price is and when it's lost.
-
-**Waiting on:** the founding prices, and whether the offer also ends on a date (say 3 months after launch) if 500 haven't paid by then (WAITING-ON-YOU.md).
+- **The terms** say what a founding price is, that it's for the first 500 paying members (and, if a date is needed, for one year after launch), and when it's lost.
 
 **Tests:**
 - **Server unit and integration:** the count under two Checkouts at once for the 500th place; a cancelled trial gives its place back; a change of plan keeps the price; an ended subscription loses it.
