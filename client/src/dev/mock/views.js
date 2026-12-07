@@ -84,13 +84,13 @@ export const userName = (id) => getDb().users.find((u) => u.id === id)?.name || 
 
 // Photos
 export function photoUrls(photo) {
-  // A real test photo from the repo's seed-photos/, which the dev server serves
+  // A real test photo from the repo's assets/seed-photos/, which the dev server serves
   // (vite.config.js), in the three copies an upload makes
   if (photo.image?.kind === 'seed') {
     const folder = `/seed-photos/${photo.image.slug}`;
     return { thumb: `${folder}/thumb.webp`, display: `${folder}/display.webp`, original: `${folder}/original.jpg` };
   }
-  // A demo video (seed-videos/, which the dev server serves at /seed-videos once the file
+  // A demo video (assets/seed-videos/, which the dev server serves at /seed-videos once the file
   // has been downloaded): its country's poster stands in for its thumbnails
   if (photo.image?.kind === 'seedVideo') {
     const poster = posterUrl(photo.image.poster, 'avif');

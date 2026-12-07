@@ -1,6 +1,6 @@
 # Database design review
 
-A review of [`server/prisma/schema.prisma`](../server/prisma/schema.prisma) (five migrations then, the last being `photo_order`; nine now) against what's built and what [FEATURE-PLAN.md](FEATURE-PLAN.md) plans, before building on it further.
+A review of [`server/prisma/schema.prisma`](../../server/prisma/schema.prisma) (five migrations then, the last being `photo_order`; nine now) against what's built and what [FEATURE-PLAN.md](../FEATURE-PLAN.md) plans, before building on it further.
 
 Reviewed 15 November 2026.
 

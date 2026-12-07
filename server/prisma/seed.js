@@ -52,7 +52,7 @@ async function seed() {
   await seedDemoPhotos();
   // The demo couple's timeline, holding those photos, and the trips' covers
   await seedDemoMoments();
-  // The First Class account's sample videos (seed-videos/; skipped where a file is missing)
+  // The First Class account's sample videos (assets/seed-videos/; skipped where a file is missing)
   await seedDemoVideos();
   await seedContactForms();
   await seedExampleOffers();

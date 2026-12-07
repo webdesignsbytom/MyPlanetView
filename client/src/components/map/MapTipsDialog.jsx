@@ -34,7 +34,7 @@ function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = 
   // Read once (the dialog opens after the map has drawn, never at build): the test the
   // phone menu's Full screen makes (hooks/useFullscreen.js)
   const [fullscreen] = useState(() => Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen));
-  // How this phone installs the site as an app: the browser's own offer, an iPhone's Share
+  // How this phone adds the site to its home screen: the browser's own offer, an iPhone's Share
   // menu, or the browser's menu (utils/pwa/installPrompt.js)
   const offered = useSyncExternalStore(subscribeInstallOffer, hasInstallOffer, () => false);
   const [ios] = useState(isIos);
@@ -81,11 +81,11 @@ function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = 
             {tip.action === 'install' ? (
               <div className='grid justify-start pt-1'>
                 <Button quiet onClick={async () => setInstalled(await installApp())}>
-                  Install the app
+                  Add to home screen
                 </Button>
               </div>
             ) : null}
-            {tip.id === 'install' && installed ? <p className='text-sm font-medium'>Installed: it’s on your home screen.</p> : null}
+            {tip.id === 'install' && installed ? <p className='text-sm font-medium'>Added: it’s on your home screen.</p> : null}
           </section>
         </div>
 

@@ -10,7 +10,7 @@
 // seed.js, on "Charlie & Alex's travels"). `owner` and `partner` are the map's two travellers
 // (the account holder and the partner with their own login); `{owner}` and `{partner}` in a
 // title are their names. Landmarks are named by slug (the seed's: slugify(name)), photos by their
-// seed-photos/ slug (seed-photos/photos.json gives each its date and trip).
+// assets/seed-photos/ slug (assets/seed-photos/photos.json gives each its date and trip).
 //
 // The story: born in Manchester (1990) and Dublin (1991), living in Dublin since 2012; a first
 // trip together in 2014, then a country at a time, each trip months or years apart, engaged in

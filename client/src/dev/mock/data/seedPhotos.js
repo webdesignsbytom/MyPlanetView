@@ -1,5 +1,5 @@
-// Mock mode only: the repo's seed-photos/photos.json (real photos from Wikimedia
-// Commons; credits in seed-photos/README.md), for the demo photos in seed.js. The files
+// Mock mode only: the repo's assets/seed-photos/photos.json (real photos from Wikimedia
+// Commons; credits in assets/seed-photos/README.md), for the demo photos in seed.js. The files
 // themselves are served in development at /seed-photos (vite.config.js). Re-generate
 // this list when photos.json changes. Never imported outside src/dev/mock.
 

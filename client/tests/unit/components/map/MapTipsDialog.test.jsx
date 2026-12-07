@@ -98,14 +98,14 @@ describe('MapTipsDialog', () => {
     expect(screen.getByText(/no app to install and no account needed/)).toBeTruthy();
   });
 
-  it('starts a phone with installing the app, in touch words', () => {
+  it('starts a phone with adding it to the home screen, in touch words', () => {
     stubMatchMedia(phoneQueries);
     const { titles } = open();
-    expect(titles[0]).toBe('Install the app');
+    expect(titles[0]).toBe('Add it to your home screen');
     expect(titles).toContain('Moving around');
     expect(showing()).toBe('install');
     // No offer from the browser: the browser's menu, and no button
-    expect(screen.queryByText('Install the app', { selector: 'button' })).toBeNull();
+    expect(screen.queryByText('Add to home screen', { selector: 'button' })).toBeNull();
     fireEvent.click(screen.getByLabelText(`Tip ${titles.indexOf('Countries') + 1}: Countries`));
     expect(screen.getByText(/Tap a country/)).toBeTruthy();
   });
@@ -115,13 +115,13 @@ describe('MapTipsDialog', () => {
     hasInstallOffer.mockReturnValue(true);
     installApp.mockResolvedValue(true);
     open();
-    fireEvent.click(screen.getByText('Install the app', { selector: 'button' }));
-    expect(await screen.findByText('Installed: it’s on your home screen.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Add to home screen', { selector: 'button' }));
+    expect(await screen.findByText('Added: it’s on your home screen.')).toBeTruthy();
   });
 
   it('gives no install tip in the installed app', () => {
     stubMatchMedia((query) => phoneQueries(query) || query === '(display-mode: standalone)');
-    expect(open().titles).not.toContain('Install the app');
+    expect(open().titles).not.toContain('Add it to your home screen');
   });
 
   it('turns the tips off at once with its box, without closing', () => {

@@ -123,4 +123,4 @@ More and more countries tax online services bought from abroad. Most have a thre
 
 - docs/FEATURE-PLAN.md, "Payments" and "Open decisions"
 - docs/WAITING-ON-YOU.md, section 3
-- docs/LAUNCH-CHECKLIST.md, "Payments"
+- docs/launch/LAUNCH-CHECKLIST.md, "Payments"

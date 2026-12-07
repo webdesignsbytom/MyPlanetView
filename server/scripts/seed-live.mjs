@@ -7,7 +7,7 @@
 //      there keeps its password, membership and maps. The owner's needs SEED_OWNER_PASSWORD;
 //      each new special account's password is printed, as nothing else keeps it (as it's made
 //      and again at the end, whatever fails after it);
-//   3. the site's images in media/ (posters, landmark, festival, One Shots' and postcard
+//   3. the site's images in assets/media/ (posters, landmark, festival, One Shots' and postcard
 //      photos) sent to the public bucket, only what it lacks (as `npm run media:upload`).
 // The user runs it, with the live env file:
 //   DOTENV_CONFIG_PATH=<the live env file> npm run seed:live

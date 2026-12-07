@@ -1,5 +1,5 @@
 /* The home page (the home page since 29 Nov 2026; first the draft at /dev/home), as the user
-   designed it in the repo's main-home/ folder: its own colours and type, every rule scoped to
+   designed it in the repo's docs/design/main-home/ folder: its own colours and type, every rule scoped to
    [data-home-page] so it touches nothing else. Its main three colours are the atlas look's
    tokens (src/styles/index.css, 3 Dec 2026), and its bar is the site's (styles/siteBar.css).
    Imported by components/home/HomeView.jsx; the dev page's picker of pictures to try adds

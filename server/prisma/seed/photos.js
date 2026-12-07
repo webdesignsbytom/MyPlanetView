@@ -1,10 +1,10 @@
-// Demo photos for the seeded USER's map: the 16 test photos in the repo's seed-photos/
+// Demo photos for the seeded USER's map: the 16 test photos in the repo's assets/seed-photos/
 // folder (from Wikimedia Commons; credits in its README). Each one becomes a real photo,
 // exactly as an upload by that person makes it:
 // - its files go to the PRIVATE bucket at the keys an upload gets (buildPhotoKey:
 //   `<photos prefix><mapId>/<photoId>/<size>-<random>.<ext>`), owned by the uploader;
 // - the copies the map's owner's plan keeps: THUMB and DISPLAY, plus the PRINT copy on
-//   Economy (as the browser makes it: seed-photos/<slug>/print.jpg, from
+//   Economy (as the browser makes it: assets/seed-photos/<slug>/print.jpg, from
 //   images/src/tools/seed-print-copies.mjs) or the ORIGINAL on a paid plan;
 // - then a MediaItem per file, the Photo with its PhotoVariants, a PHOTO visit for its
 //   country and GPS landmark suggestions (createPhotoInDB, in one transaction).
@@ -32,7 +32,7 @@ import { countryAtPosition } from '../../src/utils/countryLookup.js';
 import { DEMO_TRIPS } from './data/demoTravels.js';
 import { named } from './travel.js';
 
-export const SEED_PHOTOS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../seed-photos');
+export const SEED_PHOTOS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets/seed-photos');
 
 // The trips the manifest's `trip` names (the demo couple's trips' keys, data/demoTravels.js),
 // by the title travel.js gives them
@@ -73,7 +73,7 @@ export async function seedDemoPhotos({ dir = SEED_PHOTOS_DIR, ownerEmail = email
     // Files first, then the rows: a row never points at a file that isn't there
     for (const size of sizes) {
       const file = entry.files[size];
-      if (!file) throw new Error(`seed-photos/photos.json: ${entry.slug} has no ${size} copy`);
+      if (!file) throw new Error(`assets/seed-photos/photos.json: ${entry.slug} has no ${size} copy`);
       const body = await fs.readFile(path.join(dir, entry.slug, file.file));
       const key = buildPhotoKey({ mapId: map.id, photoId, size, contentType: file.contentType });
       await putPrivateObject({ key, body, contentType: file.contentType });

@@ -1,8 +1,8 @@
-// The browser's offer to install the site as an app (18 Nov 2026, the user's wish: a tip
-// saying the site can be an app on your phone). Chrome, Edge and Samsung Internet fire
-// `beforeinstallprompt` once the site is installable (a production build, with its service
-// worker); it's kept from page load, so the map's tips (MapTipsDialog) can offer an
-// "Install the app" button later, and its own banner is held back for that. Safari never
+// The browser's offer to add the site to the home screen (18 Nov 2026, the user's wish: a tip
+// saying it can go on your phone; it's a website, never called an app: 7 Dec 2026). Chrome, Edge
+// and Samsung Internet fire `beforeinstallprompt` once the site is installable (a production
+// build, with its service worker); it's kept from page load, so the map's tips (MapTipsDialog)
+// can offer an "Add to home screen" button later, and its own banner is held back for that. Safari never
 // fires it: an iPhone adds the site with Share, Add to Home Screen.
 let offer = null;
 const listeners = new Set();

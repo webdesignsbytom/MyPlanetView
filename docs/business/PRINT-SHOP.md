@@ -108,7 +108,7 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
   - you must have the rights to the picture you print;
   - we can refuse a picture that breaks Printful's content rules.
 - **The privacy policy:** the picture and the delivery address go to Printful to make and post the order, and are kept until it's delivered and the claims window has passed.
-- **VAT:** printed goods follow different rules from the subscriptions ([documents/VAT.md](../documents/VAT.md), question 8).
+- **VAT:** printed goods follow different rules from the subscriptions ([VAT.md](VAT.md), question 8).
 - **Only the customer's own pictures, and our own art:**
   - never the landmark photos from Wikimedia Commons, whose licences ask for credit and share-alike;
   - the country posters only once their rights are checked (the launch checklist).

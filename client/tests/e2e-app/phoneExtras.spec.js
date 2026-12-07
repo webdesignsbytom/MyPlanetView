@@ -4,7 +4,7 @@ import { test, expect, HOME_MAP, HOME_SHARE_CODE, openMap, toolbar } from './fix
 // Phone-only behaviour, on a Pixel 7 in this file whichever project runs it (the phone
 // project runs only @phone tests, so these run once, in the desktop project): a long press
 // on a country shows its postcard (CountryLayer, 17 Nov 2026), the full-screen menu (27 Nov
-// 2026), a long dropdown's list, and the tips' "Install the app" when the browser offers to
+// 2026), a long dropdown's list, and the tips' "Add to home screen" when the browser offers to
 // install the site (utils/pwa/installPrompt.js), or an iPhone's way.
 const { defaultBrowserType: _browser, ...pixel } = devices['Pixel 7'];
 test.use(pixel);
@@ -183,7 +183,7 @@ test.describe('The tips on a phone', () => {
     await expect(tips).toBeVisible();
     // No offer yet: the browser's menu is the way
     await expect(tips).toContainText('choose Install app or Add to Home screen');
-    await expect(tips.getByRole('button', { name: 'Install the app', exact: true })).toHaveCount(0);
+    await expect(tips.getByRole('button', { name: 'Add to home screen', exact: true })).toHaveCount(0);
 
     // The browser makes its offer (a production build with its service worker would)
     await page.evaluate(() => {
@@ -194,12 +194,12 @@ test.describe('The tips on a phone', () => {
       offer.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' });
       window.dispatchEvent(offer);
     });
-    await expect(tips).toContainText('Install it, and it opens from its own icon on your home screen');
-    await tips.getByRole('button', { name: 'Install the app', exact: true }).click();
-    await expect(tips.getByText('Installed: it’s on your home screen.')).toBeVisible();
+    await expect(tips).toContainText('Add it, and it opens from its own icon on your home screen');
+    await tips.getByRole('button', { name: 'Add to home screen', exact: true }).click();
+    await expect(tips.getByText('Added: it’s on your home screen.')).toBeVisible();
     expect(await page.evaluate(() => window.__installPrompted)).toBe(true);
     // An offer is used once
-    await expect(tips.getByRole('button', { name: 'Install the app', exact: true })).toHaveCount(0);
+    await expect(tips.getByRole('button', { name: 'Add to home screen', exact: true })).toHaveCount(0);
   });
 
   test.describe('on an iPhone', () => {
@@ -208,9 +208,9 @@ test.describe('The tips on a phone', () => {
     test('the tip says to use Share, then Add to Home Screen', async ({ page }) => {
       await openMap(page);
       const tips = tipsDialog(page);
-      await expect(tips.getByRole('heading', { name: 'Install the app', exact: true })).toBeVisible();
+      await expect(tips.getByRole('heading', { name: 'Add it to your home screen', exact: true })).toBeVisible();
       await expect(tips).toContainText('Tap Share, then Add to Home Screen');
-      await expect(tips.getByRole('button', { name: 'Install the app', exact: true })).toHaveCount(0);
+      await expect(tips.getByRole('button', { name: 'Add to home screen', exact: true })).toHaveCount(0);
     });
   });
 });

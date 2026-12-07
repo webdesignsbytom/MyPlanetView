@@ -16,7 +16,7 @@ test.describe('Map tips', () => {
     const tips = tipsDialog(page);
     await expect(tips).toBeVisible();
 
-    // A phone hears first that the site installs as an app (here from the browser's menu: in
+    // A phone hears first that the site goes on the home screen (here from the browser's menu: in
     // development the browser makes no offer of its own), then about full screen (the menu's
     // Full screen: Chromium has it); a wide screen hears neither, and starts with countries
     const phone = page.viewportSize().width < 768;
@@ -24,8 +24,8 @@ test.describe('Map tips', () => {
     const previous = tips.getByRole('button', { name: 'Previous tip', exact: true });
     await expect(previous).toBeDisabled();
     if (phone) {
-      await expect(tipHeading(tips)).toHaveText('Install the app');
-      await expect(tips).toContainText('works as an app on your phone, with no app store needed');
+      await expect(tipHeading(tips)).toHaveText('Add it to your home screen');
+      await expect(tips).toContainText('is a website, so there’s nothing to download from an app store');
       await expect(tips).toContainText('choose Install app or Add to Home screen');
       await next.click();
       await expect(tipHeading(tips)).toHaveText('Full screen');
@@ -35,7 +35,7 @@ test.describe('Map tips', () => {
     } else {
       await expect(tipHeading(tips)).toHaveText('Countries');
       await expect(tips).toContainText('Click a country to open its ticket');
-      await expect(tips.getByRole('button', { name: /^Tip \d+: Install the app$/ })).toHaveCount(0);
+      await expect(tips.getByRole('button', { name: /^Tip \d+: Add it to your home screen$/ })).toHaveCount(0);
       await expect(tips.getByRole('button', { name: /^Tip \d+: Full screen$/ })).toHaveCount(0);
     }
     await expect(tips).toContainText(/Tip \d of \d/);

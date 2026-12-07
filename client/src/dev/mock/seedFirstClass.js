@@ -1,5 +1,5 @@
 // Mock mode only. The First Class demo (docs/API.md, "Videos"): Fran, who pays yearly for
-// First Class, and her map of the four NASA clips in the repo's seed-videos/, shared with
+// First Class, and her map of the four NASA clips in the repo's assets/seed-videos/, shared with
 // the test user as a viewer, so videos can be watched without uploading one. (The server's
 // seed gives the same clips to its First Class account, firstclass@gmail.com.) The badge's
 // Plan dropdown makes the test user First Class too, for their own uploads.

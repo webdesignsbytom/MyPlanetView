@@ -15,7 +15,7 @@
 // REJECT (picks found wrong on the contact sheet).
 //
 // It writes, and touches nothing else:
-//   - media/oneShotPhotos/<key>-<width>.avif and .webp (480 px wide at most, 640 tall), the
+//   - assets/media/oneShotPhotos/<key>-<width>.avif and .webp (480 px wide at most, 640 tall), the
 //     copy of the public bucket's oneShotPhotos/ folder (npm run media:upload sends it);
 //   - client/src/utils/oneShots/oneShotPhotos.js, the credits the client shows;
 //   - contact.jpg in the cache folder: every pick with its key, to check by eye.
@@ -32,7 +32,7 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const catalogue = resolve(root, 'server/src/utils/constants/oneShots.js');
-const outDir = resolve(root, 'media/oneShotPhotos');
+const outDir = resolve(root, 'assets/media/oneShotPhotos');
 const manifestPath = resolve(root, 'client/src/utils/oneShots/oneShotPhotos.js');
 
 const args = process.argv.slice(2);
@@ -385,7 +385,7 @@ async function main() {
 // these picks and fills the gaps (OVERRIDES and REJECT in the script change one).
 //
 // A photo per item of Life's One Shots from Wikimedia Commons, credited as its licence asks.
-// The files are in the public bucket (copied in the repo's media/ folder) as
+// The files are in the public bucket (copied in the repo's assets/media/ folder) as
 // oneShotPhotos/<key>-<width>.avif and .webp.
 // ${rows.length} of ${ONE_SHOTS.length} items have one.
 

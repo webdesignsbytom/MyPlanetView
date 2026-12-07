@@ -240,7 +240,7 @@ Effort: **S** about an hour or less, **M** a few hours, **L** more.
     - `attachDatabasePool(pool)` (from `@vercel/functions`).
     - `connectionTimeoutMillis` and `idleTimeoutMillis` of 5000.
     - Document `DATABASE_URL` as the pooled URL and `DIRECT_DATABASE_URL` as the direct one.
-  - **Done:** all three, plus `max` from `DB_POOL_MAX` (default 5). Documented in `server/.env.example`, the README, `docs/LAUNCH-CHECKLIST.md` and CLAUDE.md. The adapter sends unnamed statements, so a transaction-mode pooler works. **To do on Vercel:** set `DATABASE_URL` to the pooled URL.
+  - **Done:** all three, plus `max` from `DB_POOL_MAX` (default 5). Documented in `server/.env.example`, the README, `docs/launch/LAUNCH-CHECKLIST.md` and CLAUDE.md. The adapter sends unnamed statements, so a transaction-mode pooler works. **To do on Vercel:** set `DATABASE_URL` to the pooled URL.
 - [x] **B7 [high] Pre-rendered pages are redrawn, and the critical CSS step does nothing** (M)
   - **Where:** `client/src/main.jsx:2,45` (`createRoot`), `scripts/inline-critical.mjs:28` (Critters `swap` keeps the stylesheet blocking and runs on the empty shell).
   - **Fix:** `hydrateRoot` for pre-rendered pages; run beasties per page after the pre-render, or drop the step.

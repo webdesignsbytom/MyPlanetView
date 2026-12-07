@@ -7,7 +7,7 @@ import { hasLocationMarker, readVideoInfo, stripVideoLocation, VIDEO_CHECK_FAILE
 // (src/dev/mock/stream.js) before it plays; a browser's own recording plays as HLS through
 // hls.js, as Stream serves every video. Fran's First Class map ("Fran's views from orbit",
 // src/dev/mock/seedFirstClass.js) is shared with them and holds four videos (the NASA clips
-// of seed-videos/, whose files aren't in git, so they show the "can't play" fallback
+// of assets/seed-videos/, whose files aren't in git, so they show the "can't play" fallback
 // unless downloaded).
 // The mock "converts" a video in 4 s; the gallery asks again after 5 s
 const READY_WITHIN = { timeout: 20000 };
@@ -309,7 +309,7 @@ test.describe('Videos', () => {
     await expect(tile).toContainText('0:34');
     await tile.click();
     const viewer = page.getByRole('dialog', { name: 'Northern Italy, Croatia and the Black Sea at night from the space station' });
-    // The clip plays once it has been downloaded into seed-videos/ (not in git); until then
+    // The clip plays once it has been downloaded into assets/seed-videos/ (not in git); until then
     // the player fails and the fallback offers the same file
     const player = viewer.locator('video');
     const fallback = viewer.getByText('This browser can’t play this video.');

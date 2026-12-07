@@ -26,7 +26,7 @@ People keep a travel map of the world: the countries they've been to, photos fro
 | --- | --- |
 | Home, About, FAQ, Pricing, Contact, Privacy, Terms | Login, sign-up, password reset, email verification, the maps, trips, shared views, account, admin |
 
-The SEO playbook (`documents/SEO-PLAYBOOK.md`) applies to the indexed pages:
+The SEO playbook (`docs/seo/SEO-PLAYBOOK.md`) applies to the indexed pages:
 - titles of 60 characters or fewer;
 - descriptions of 120–156 characters, in whole sentences;
 - every page's content in the pre-rendered HTML;
@@ -126,7 +126,7 @@ The red poster frame (brass corner protectors like an old steamer trunk's, the n
   - **Grid lines.** The old latitude/longitude lines were drawn as a straight even grid. On a Robinson map they're redrawn from the projection.
 - **Country posters:**
   - The posters cover 170 countries: the user's adventure posters (16 Nov 2026, 117 countries so far, more coming; `images/src/tools/country-posters.mjs`) and my_planet's for the rest (`client/src/utils/map/posterData.js`). They show in the hover box (when you have no photos from there) and, always, on the stub of a country's ticket (whether you've been or not).
-  - They live in the public bucket, not the client build: `visitCountryPosters/<name>-800.avif` with an 800 px WebP fallback (`<name>-800.webp`), loaded from `VITE_MEDIA_CDN`. The repo's `media/` folder holds the same files to upload, and serves them in development when `VITE_MEDIA_CDN` isn't set.
+  - They live in the public bucket, not the client build: `visitCountryPosters/<name>-800.avif` with an 800 px WebP fallback (`<name>-800.webp`), loaded from `VITE_MEDIA_CDN`. The repo's `assets/media/` folder holds the same files to upload, and serves them in development when `VITE_MEDIA_CDN` isn't set.
   - One size only: 800 px is sharp on retina screens at the sizes posters are shown (the hover box and the 15rem stub), and 400 px looked soft. They're cached for good, so a replaced poster gets a new name.
   - The 57 countries without a poster get a placeholder card with their name in the travel face, never another country's poster.
 - **Backgrounds:** the home artwork, the map styles' backgrounds and the "detailed" preview are image sets too.
@@ -354,7 +354,7 @@ Partner offers are our own cards, never a third party's script. The client fetch
 
 ## Database
 
-- **The schema:** see [`schema.prisma`](../server/prisma/schema.prisma) (Prisma 7.10.1), with nine migrations so far. The old database only held fake seed data, so the site starts on a fresh database with a new seed. No old data or passwords are carried over. Reviewed before the Phase 1 features in [DATABASE-REVIEW.md](DATABASE-REVIEW.md).
+- **The schema:** see [`schema.prisma`](../server/prisma/schema.prisma) (Prisma 7.10.1), with nine migrations so far. The old database only held fake seed data, so the site starts on a fresh database with a new seed. No old data or passwords are carried over. Reviewed before the Phase 1 features in [DATABASE-REVIEW.md](audits/DATABASE-REVIEW.md).
 - **Kept from the template:** the better-auth tables, `Profile`, `MediaItem`, `AvatarMediaItem`, a trimmed `ContactForm`, `AppEvent`, and `RateLimit` (from NextDummy).
 - **New:**
   - `Country` and `Landmark` (seeded);

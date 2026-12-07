@@ -19,7 +19,7 @@
 // map, plan, logo or flag.
 //
 // It writes, and touches nothing else:
-//   - media/landmarkPhotos/<slug>-<width>.avif and .webp (480 px wide at most, 640 tall),
+//   - assets/media/landmarkPhotos/<slug>-<width>.avif and .webp (480 px wide at most, 640 tall),
 //     the copy of the public bucket's landmarkPhotos/ folder (upload it there);
 //   - client/src/utils/map/landmarkPhotos.js, the credits (author, licence, Commons file)
 //     the client shows with each photo.
@@ -37,7 +37,7 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const dataDir = resolve(root, 'server/prisma/seed/data');
-const outDir = resolve(root, 'media/landmarkPhotos');
+const outDir = resolve(root, 'assets/media/landmarkPhotos');
 const manifestPath = resolve(root, 'client/src/utils/map/landmarkPhotos.js');
 
 const args = process.argv.slice(2);
@@ -514,7 +514,7 @@ async function main() {
 // picks and fills the gaps (OVERRIDES in the script changes one).
 //
 // A photo per landmark from Wikimedia Commons, credited as its licence asks. The files are
-// in the public bucket (copied in the repo's media/ folder) as
+// in the public bucket (copied in the repo's assets/media/ folder) as
 // landmarkPhotos/<slug>-<width>.avif and .webp.
 // ${rows.length} of ${landmarks.length} landmarks have one.
 

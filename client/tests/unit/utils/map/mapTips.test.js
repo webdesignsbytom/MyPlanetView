@@ -63,7 +63,7 @@ describe('mapTips', () => {
   it('says how this phone installs it, with a button only where the browser has offered', () => {
     const prompt = tip({ phone: true, install: 'prompt' }, 'install');
     expect(prompt.action).toBe('install');
-    expect(prompt.text).toMatch(/^My Planet View works as an app on your phone/);
+    expect(prompt.text).toMatch(/^My Planet View is a website, so there’s nothing to download/);
     expect(tip({ phone: true, install: 'ios' }, 'install').text).toContain('Tap Share, then Add to Home Screen');
     expect(tip({ phone: true, install: 'ios' }, 'install')).not.toHaveProperty('action');
     expect(tip({ phone: true }, 'install').text).toContain('Open your browser’s menu');

@@ -3,7 +3,7 @@
 // 20 places in a clear order with every kind of trip; homeHistory below), a map someone shared with them, a trip shared on
 // its own, a group trip from Tom's map that Alex added to the test user's map, moments,
 // the test user's plan (Business with one extra map), and the admin lists. The test user's map has real photos (the repo's
-// seed-photos/, from Wikimedia Commons); the other maps use posters as stand-ins, but for
+// assets/seed-photos/, from Wikimedia Commons); the other maps use posters as stand-ins, but for
 // Alex's family map "The Morgans" (travel copies, docs/API.md: the test user is on it as a
 // viewer and as its traveller Charlie, not linked to the account), which reuses three of them.
 import { seedPhotoBySlug } from './data/seedPhotos';
@@ -94,7 +94,7 @@ const MORE_SEED_PHOTOS = [
 // The photos' ids: the five demo photos keep the ids they had before the test photos came
 const PHOTO_IDS = { 'eiffel-tower': 'photo-eiffel', colosseum: 'photo-colosseum', alhambra: 'photo-alhambra', 'amsterdam-canal': 'photo-dam', 'belem-tower': 'photo-hidden' };
 const photoIdOf = (slug) => PHOTO_IDS[slug] ?? `photo-${slug}`;
-// A test photo's date and trip (seed-photos/photos.json, the server seed's too)
+// A test photo's date and trip (assets/seed-photos/photos.json, the server seed's too)
 const photoTrip = (slug) => (seedPhotoBySlug(slug).trip ? `trip-${seedPhotoBySlug(slug).trip}` : null);
 const photoTaken = (slug) => seedPhotoBySlug(slug).takenAt;
 
@@ -390,7 +390,7 @@ function buildBaseSeed() {
       goal('goal-isles', { mapId: homeMap, createdById: USER_ID, kind: 'REGION', region: 'british-isles', achievedAt: daysAgo(80), createdAt: daysAgo(85) }),
       goal('goal-sam-asia', { mapId: samMap, createdById: SAM_ID, kind: 'REGION', title: 'All of Southeast Asia', region: 'southeast-asia', createdAt: daysAgo(150) }),
     ],
-    // image.kind 'seed' = one of the real test photos in the repo's seed-photos/ (served
+    // image.kind 'seed' = one of the real test photos in the repo's assets/seed-photos/ (served
     // at /seed-photos in development; data/seedPhotos.js); 'asset' = one of the site's
     // posters, named as in posterData.js, standing in on the other people's maps
     photos: [
@@ -400,7 +400,7 @@ function buildBaseSeed() {
       { id: 'photo-dam', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('amsterdam-canal'), countryCode: 'NL', caption: 'Canals at dusk', takenAt: photoTaken('amsterdam-canal'), latitude: 52.3731, longitude: 4.8926, ...seedImage('amsterdam-canal'), hidden: false, createdAt: daysAgo(30) },
       { id: 'photo-hidden', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('belem-tower'), countryCode: 'PT', caption: 'Hidden from viewers (editors only)', takenAt: photoTaken('belem-tower'), latitude: 38.6916, longitude: -9.2159, ...seedImage('belem-tower'), hidden: true, createdAt: daysAgo(20) },
       // The rest of the test photos, on the same map: several per country, each on the trip
-      // it was taken on (seed-photos/photos.json)
+      // it was taken on (assets/seed-photos/photos.json)
       ...MORE_SEED_PHOTOS.map((slug, index) => seedPhoto(slug, {
         mapId: homeMap,
         uploaderId: seedPhotoBySlug(slug).uploader === 'partner' ? ALEX_ID : USER_ID,

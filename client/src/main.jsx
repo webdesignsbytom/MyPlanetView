@@ -94,5 +94,5 @@ if (window.__PRERENDER__) {
 
 // The installable app's service worker: production builds on the live site only
 registerServiceWorker();
-// The browser's offer to install it as an app, kept for the map's tips
+// The browser's offer to add it to the home screen, kept for the map's tips
 listenForInstallOffer();

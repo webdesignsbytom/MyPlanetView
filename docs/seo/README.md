@@ -1,10 +1,10 @@
 # SEO
 
-Search and AI search for Project World. The rules are in [`documents/SEO-PLAYBOOK.md`](../SEO-PLAYBOOK.md). This folder holds what goes with them.
+Search and AI search for Project World. The rules are in [`SEO-PLAYBOOK.md`](SEO-PLAYBOOK.md). This folder holds what goes with them.
 
 | Path | What it is |
 | --- | --- |
-| [`../SEO-PLAYBOOK.md`](../SEO-PLAYBOOK.md) | **The rules.** The twelve that matter most (section 1), how the engines behave (2), every rule with an ID (3), the checklists (4), traps (5), how to build each piece (6), the tools (7), the evidence (8) and the sources (9). Copied from DummyFullstack's, the main copy for Vite and React sites, on 24 November 2026 |
+| [`SEO-PLAYBOOK.md`](SEO-PLAYBOOK.md) | **The rules.** The twelve that matter most (section 1), how the engines behave (2), every rule with an ID (3), the checklists (4), traps (5), how to build each piece (6), the tools (7), the evidence (8) and the sources (9). Copied from DummyFullstack's, the main copy for Vite and React sites, on 24 November 2026 |
 | [`archive/SEO-PLAYBOOK-2026-10-08.md`](archive/SEO-PLAYBOOK-2026-10-08.md) | The previous version. Anything citing "Part 1" or "Part 2" by section number means this one |
 
 ## Where the rules come from
@@ -54,8 +54,8 @@ Before launch, check **C1 to C9** (pages with something of their own; claims tha
 ## How a review runs
 
 The method is shown in full in Memento's 12 November 2026 report:
-- **One dated report per review session**, `documents/seo/reports/<date>.md`, never appended to an older one.
-- **Every SEO change is logged before it ships**, in `documents/seo/data/changes.json`, with the baseline it will be judged against and the date it went live.
-- **Raw pulls go in dated folders**, `documents/seo/data/<date>/`. Decide before the first whether they're committed or gitignored.
+- **One dated report per review session**, `docs/seo/reports/<date>.md`, never appended to an older one.
+- **Every SEO change is logged before it ships**, in `docs/seo/data/changes.json`, with the baseline it will be judged against and the date it went live.
+- **Raw pulls go in dated folders**, `docs/seo/data/<date>/`. Decide before the first whether they're committed or gitignored.
 - **Compare like with like.** The same weeks before and after. Search Console's last three days are incomplete. Analytics counts only visitors who accept cookies, so read it as direction.
 - **After a deploy:** check the pages from outside, send IndexNow, resubmit the sitemap, and request indexing for the pages that matter.

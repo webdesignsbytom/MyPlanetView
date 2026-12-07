@@ -1,8 +1,8 @@
 // Makes each seed photo's PRINT copy, as the browser makes one for an Economy map
 // (client/src/utils/photos/makePhotoCopies.js): the original drawn with its longest side
 // at most 2,400 px, a JPEG with no metadata, quality 85 (then 75, 65) to stay within the
-// server's 5 MB. Writes seed-photos/<slug>/print.jpg and adds `PRINT` to each entry's
-// `files` in seed-photos/photos.json; the seed uploads it instead of the ORIGINAL when
+// server's 5 MB. Writes assets/seed-photos/<slug>/print.jpg and adds `PRINT` to each entry's
+// `files` in assets/seed-photos/photos.json; the seed uploads it instead of the ORIGINAL when
 // the map's owner is on Economy (server/prisma/seed/photos.js).
 //   node images/src/tools/seed-print-copies.mjs      (from the repo root)
 import fs from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const DIR = path.join(ROOT, 'seed-photos');
+const DIR = path.join(ROOT, 'assets/seed-photos');
 const PRINT_EDGE = 2400;
 const PRINT_QUALITIES = [85, 75, 65];
 const PRINT_MAX_BYTES = 5 * 1024 * 1024;

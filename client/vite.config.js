@@ -159,21 +159,21 @@ const hostLikePreview = () => ({
   },
 });
 
-// Development only, three of the repo's folders (images only, and videos in seed-videos/;
-// nothing outside them):
-// - media/ (a copy of the public bucket) at /local-media, used when VITE_MEDIA_CDN isn't
-//   set (src/utils/media/mediaUrl.js);
-// - seed-photos/ (the real test photos) at /seed-photos, for mock mode's demo photos
+// Development only, three of the repo's folders in assets/ (images only, and videos in
+// assets/seed-videos/; nothing outside them):
+// - assets/media/ (a copy of the public bucket) at /local-media, used when VITE_MEDIA_CDN
+//   isn't set (src/utils/media/mediaUrl.js);
+// - assets/seed-photos/ (the real test photos) at /seed-photos, for mock mode's demo photos
 //   (src/dev/mock/views.js). The server's seed puts the same photos in the private bucket;
-// - seed-videos/ (NASA's clips, downloaded by hand: seed-videos/README.md) at /seed-videos,
-//   for mock mode's First Class videos (src/dev/mock/seedFirstClass.js), with range
-//   requests so the player can seek, as R2 answers them.
+// - assets/seed-videos/ (NASA's clips, downloaded by hand: assets/seed-videos/README.md) at
+//   /seed-videos, for mock mode's First Class videos (src/dev/mock/seedFirstClass.js), with
+//   range requests so the player can seek, as R2 answers them.
 const IMAGE_TYPES = { '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
 const VIDEO_TYPES = { '.mp4': 'video/mp4', '.mov': 'video/quicktime' };
 const LOCAL_FOLDERS = {
-  '/local-media': { dir: path.resolve(__dirname, '../media'), types: IMAGE_TYPES },
-  '/seed-photos': { dir: path.resolve(__dirname, '../seed-photos'), types: IMAGE_TYPES },
-  '/seed-videos': { dir: path.resolve(__dirname, '../seed-videos'), types: { ...IMAGE_TYPES, ...VIDEO_TYPES } },
+  '/local-media': { dir: path.resolve(__dirname, '../assets/media'), types: IMAGE_TYPES },
+  '/seed-photos': { dir: path.resolve(__dirname, '../assets/seed-photos'), types: IMAGE_TYPES },
+  '/seed-videos': { dir: path.resolve(__dirname, '../assets/seed-videos'), types: { ...IMAGE_TYPES, ...VIDEO_TYPES } },
 };
 
 // "bytes=start-end" (either end may be missing) -> { start, end }, or null when it can't be served

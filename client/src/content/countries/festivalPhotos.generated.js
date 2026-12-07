@@ -3,7 +3,7 @@
 // these picks and fills the gaps (OVERRIDES and REJECT in the script change one).
 //
 // A photo per festival in the country guides, from Wikimedia Commons, credited as its
-// licence asks. The files are in the public bucket (copied in the repo's media/ folder) as
+// licence asks. The files are in the public bucket (copied in the repo's assets/media/ folder) as
 // festivalPhotos/<key>-<width>.avif and .webp, <key> being "<country code>-<festival slug>".
 // 206 of 1139 festivals have one.
 

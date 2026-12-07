@@ -1,4 +1,4 @@
-// What logs keep (docs/AUDIT.md D5): no share codes, tokens or query values in
+// What logs keep (docs/audits/AUDIT.md D5): no share codes, tokens or query values in
 // AppEvent.path or the request log, and no email addresses in events.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
