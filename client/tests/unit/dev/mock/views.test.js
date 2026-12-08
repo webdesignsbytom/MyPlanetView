@@ -175,6 +175,19 @@ describe('photoPage', () => {
     expect(page({ order: 'shuffle', seed: '42', limit: '8', cursor: half.nextCursor }).photos.map((p) => p.id)).toEqual(a.slice(8));
   });
 
+  // A year's slideshow (8 Dec 2026): the photos shot between two days, the second not included
+  it('keeps to the photos shot between two days, as the server does', () => {
+    const all = page({ order: 'taken', limit: '60' }).photos;
+    const shot = (p) => String(p.shotAt ?? p.takenAt).slice(0, 10);
+    const in2025 = page({ order: 'taken', limit: '60', shotFrom: '2025-01-01', shotTo: '2026-01-01' }).photos;
+    expect(in2025.map((p) => p.id)).toEqual(all.filter((p) => shot(p) >= '2025-01-01' && shot(p) < '2026-01-01').map((p) => p.id));
+    expect(in2025.length).toBeGreaterThan(0);
+    expect(in2025.length).toBeLessThan(all.length);
+    expect(page({ shotFrom: '1950-01-01', shotTo: '1951-01-01' }).photos).toEqual([]);
+    expect(page({ shotFrom: '2025-02-30' })).toEqual({ error: 'Malformed data.' });
+    expect(page({ shotTo: '2025' })).toEqual({ error: 'Malformed data.' });
+  });
+
   it('adds display copies, the best copies for editors, and the photos with no country', () => {
     expect(page({ display: '1', limit: '1' }).photos[0].displayUrl).toBeTruthy();
     const best = page({ best: '1', limit: '1' }).photos[0].best;

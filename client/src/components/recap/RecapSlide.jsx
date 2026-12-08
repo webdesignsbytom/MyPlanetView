@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 // Components
+import Button from '@/components/common/Button';
 import PosterImage from '@/components/map/PosterImage';
 import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
 import RadioInput from '@/components/ui/RadioInput';
@@ -19,24 +20,45 @@ const MAX_POSTERS = 8;
 // the slide's name for screen readers and takes focus when the slide shows (`headingRef`).
 // On the share card's slide, `closeUp` (true or false; null when a close-up would show nothing
 // more than the world) is the map's choice, "Whole world" or "Close up" (`onCloseUp(on)`).
-function RecapSlide({ kind, recap, map, card, closeUp = null, onCloseUp, headingRef }) {
+// A look back's (8 Dec 2026, utils/recap/lookBacks.js): `occasion` `{ kind: 'newYear' }` greets
+// the New Year on the cover, `{ kind: 'birthday', age, name }` a birthday (the recap then the
+// year since the last one); `onPlay` (null without photos) plays the slideshow of its photos,
+// from the cover and the photos' slide.
+function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, headingRef }) {
   const mapChoiceId = useId();
   const heading = (text) => (
     <h3 ref={headingRef} tabIndex={-1} className='font-travel text-3xl uppercase leading-tight tracking-wide text-poster-red-deep outline-none sm:text-4xl'>
       {text}
     </h3>
   );
+  const playButton = onPlay ? <Button onClick={onPlay}>Play the slideshow</Button> : null;
+
+  if (kind === 'cover' && occasion?.kind === 'birthday') {
+    return (
+      <div className='grid justify-items-center gap-3 py-6 text-center'>
+        <p className='font-semibold uppercase tracking-widest text-poster-brown'>Your year in travel</p>
+        <h3 ref={headingRef} tabIndex={-1} className='font-travel text-5xl leading-none text-poster-red-deep outline-none sm:text-6xl'>
+          Happy birthday{occasion.name ? `, ${occasion.name}` : ''}!
+        </h3>
+        <p className='max-w-md'>
+          You’re {occasion.age}! Here’s your year since your last birthday on “{map.name}”: the places, the photos and the stamps.
+        </p>
+        {playButton}
+      </div>
+    );
+  }
 
   if (kind === 'cover') {
     return (
       <div className='grid justify-items-center gap-3 py-6 text-center'>
-        <p className='font-semibold uppercase tracking-widest text-poster-brown'>Your year in travel</p>
+        <p className='font-semibold uppercase tracking-widest text-poster-brown'>{occasion?.kind === 'newYear' ? 'Happy New Year!' : 'Your year in travel'}</p>
         <h3 ref={headingRef} tabIndex={-1} className='font-travel text-7xl leading-none text-poster-red-deep outline-none sm:text-8xl'>
           {recap.year}
         </h3>
         <p className='max-w-md'>
-          Here’s {recap.year} on “{map.name}”: the places, the photos and the stamps.
+          {occasion?.kind === 'newYear' ? `Here’s your ${recap.year} in travel` : `Here’s ${recap.year}`} on “{map.name}”: the places, the photos and the stamps.
         </p>
+        {playButton}
       </div>
     );
   }
@@ -78,6 +100,7 @@ function RecapSlide({ kind, recap, map, card, closeUp = null, onCloseUp, heading
             Most of them in {countryName(top.countryCode)}: {count(top.photos)}.
           </p>
         ) : null}
+        {playButton ? <div className='grid justify-items-start'>{playButton}</div> : null}
         {recap.highlights.length ? (
           <ul className='grid grid-cols-2 gap-2 sm:grid-cols-3' aria-label='A photo from each country'>
             {recap.highlights.map((photo) => (
@@ -146,7 +169,7 @@ function RecapSlide({ kind, recap, map, card, closeUp = null, onCloseUp, heading
   // The share card
   return (
     <div className='grid gap-3'>
-      {heading(`Share your ${recap.year}`)}
+      {heading(recap.year ? `Share your ${recap.year}` : 'Share your year')}
       <p className='text-sm'>A picture of your year for Instagram, WhatsApp or anywhere you like: the places and counts, never your photos.</p>
       {closeUp !== null ? (
         <fieldset className='grid gap-2' data-recap-map-choice>

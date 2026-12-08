@@ -33,6 +33,7 @@ const CASES = [
   ['untieMapString', () => travelApi.untieMapString('m1', 's 1'), 'delete', ['/api/maps/m1/strings/s%201']],
   ['untieAllMapStrings', () => travelApi.untieAllMapStrings('m1', 'PLANNED'), 'delete', ['/api/maps/m1/strings', { params: { kind: 'PLANNED' } }]],
   ['getYearRecap', () => travelApi.getYearRecap('m1', 2025), 'get', ['/api/maps/m1/recap/2025']],
+  ['getRangeRecap', () => travelApi.getRangeRecap('m1', { from: '2025-01-14', to: '2026-01-14' }), 'get', ['/api/maps/m1/recap?from=2025-01-14&to=2026-01-14']],
   ['updateMapDesign', () => travelApi.updateMapDesign('m1', body), 'patch', ['/api/maps/m1/design', body]],
   ['presignDesignPicture', () => travelApi.presignDesignPicture('m1', body), 'post', ['/api/maps/m1/design/picture/presign', body]],
   ['saveDesignPicture', () => travelApi.saveDesignPicture('m1', 'starry', 'k1'), 'put', ['/api/maps/m1/design/picture', { key: 'k1', style: 'starry' }]],
@@ -117,6 +118,13 @@ const CASES = [
   ],
   // A seed only goes with a shuffle; flags that are off are left out
   ['getPhotoPage', () => travelApi.getPhotoPage({ mapId: 'm1', order: 'taken', seed: '7', display: false, best: false }), 'get', ['/api/maps/m1/photos?order=taken']],
+  // A year's slideshow: the photos shot between two days (8 Dec 2026)
+  [
+    'getPhotoPage',
+    () => travelApi.getPhotoPage({ mapId: 'm1', order: 'taken', shotFrom: '2025-01-14', shotTo: '2026-01-14', display: true }),
+    'get',
+    ['/api/maps/m1/photos?shotFrom=2025-01-14&shotTo=2026-01-14&order=taken&display=1'],
+  ],
   ['getPhotoPage', () => travelApi.getPhotoPage({ tripId: 't1', unplaced: false }), 'get', ['/api/trips/t1/photos']],
   ['getPhotoPage', () => travelApi.getPhotoPage({ shareCode: 'ABC', display: true }), 'get', ['/api/shared/ABC/photos?display=1']],
   ['getPhoto', () => travelApi.getPhoto('p1'), 'get', ['/api/photos/p1']],

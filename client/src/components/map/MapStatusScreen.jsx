@@ -9,10 +9,11 @@ import { useAtlasDocument } from '@/components/site/siteLook';
 import { mapStyleById } from '@/utils/map/mapStyles';
 // Components
 import StampLoading from './StampLoading';
+import LoadingBar from './LoadingBar';
 
 // The full-screen map page while it loads, or when it can't open, on the sea. Loading, it's
-// "Loading…" in plain words over passport stamps pressed one after another all over it (StampLoading;
-// 17 Nov 2026, the user's wish: no card); when it can't open, a paper card (the map panels'
+// "Loading" in plain words and the loading bar (LoadingBar) over passport stamps pressed one after
+// another all over it (StampLoading; 17 Nov 2026, the user's wish: no card); when it can't open, a paper card (the map panels'
 // travel paperwork, in the atlas look). `children` adds a way out (a btn-poster link).
 // `overlay`: over the map page while its panels' data loads (MapExperience), a layer of its
 // own instead of the page's <main>.
@@ -24,7 +25,9 @@ import StampLoading from './StampLoading';
 // `heading`: loading, the page's own screen has a hidden h1 saying what's opening, so the page
 // always has one (23 Nov 2026, the user's wish); the map's name takes its place once it opens.
 // The overlay has none: the map page under it already has its h1.
-function MapStatusScreen({ loading = false, overlay = false, styleId, title, message, heading = 'Opening the map', children }) {
+// `progress`: the overlay's jobs as they come in, which fill its loading bar (LoadingBar;
+// MapExperience's store); the page's own screen has none, and its bar creeps on by the clock.
+function MapStatusScreen({ loading = false, overlay = false, styleId, title, message, heading = 'Opening the map', progress = null, children }) {
   useAtlasDocument();
   useMapTheme(styleId);
   const Shell = overlay ? 'div' : 'main';
@@ -39,16 +42,20 @@ function MapStatusScreen({ loading = false, overlay = false, styleId, title, mes
       }`}
     >
       {loading ? (
-        // The words in the middle of the screen (17 Nov 2026, the user's wish), over the
-        // stamps landing all over it (18 Nov 2026), with a glow of sea round them so a stamp
-        // underneath never hides them
+        // The word in the middle of the screen (17 Nov 2026, the user's wish; "Loading", no
+        // dots, 8 Dec 2026), over the stamps landing all over it (18 Nov 2026), with a glow of
+        // sea round it so a stamp underneath never hides it; under it the loading bar with its
+        // plane, train and bus (8 Dec 2026, the user's wish)
         <>
           {overlay ? null : <h1 className='sr-only'>{heading}</h1>}
           <StampLoading />
-          <div role='status' className='relative z-10 grid justify-items-center'>
-            <span className='font-travel text-3xl uppercase tracking-wide text-map-sea-ink [text-shadow:0_0_6px_var(--color-map-sea),0_0_14px_var(--color-map-sea),0_0_24px_var(--color-map-sea)] sm:text-4xl'>
-              {title || 'Loading…'}
-            </span>
+          <div className='relative z-10 grid justify-items-center gap-2'>
+            <div role='status'>
+              <span className='font-travel text-3xl uppercase tracking-wide text-map-sea-ink [text-shadow:0_0_6px_var(--color-map-sea),0_0_14px_var(--color-map-sea),0_0_24px_var(--color-map-sea)] sm:text-4xl'>
+                {title || 'Loading'}
+              </span>
+            </div>
+            <LoadingBar progress={progress} />
           </div>
         </>
       ) : (

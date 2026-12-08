@@ -13,6 +13,7 @@ import { LANDMARKS } from './data/landmarks';
 import { getDb, me, session } from './store';
 import { byPosition, byShotAt } from './photoOrder';
 import { pageAfter, parseShuffleSeed, shuffled } from './shuffle';
+import { parseDateOnly } from './days';
 import { effectivePlan, mapPlanFields, mapSlots, uploadRules } from './plans';
 import { supporterBadge } from '@/utils/plans/supporterBadge';
 import { unMembersVisited } from '@/utils/map/unMembers';
@@ -251,10 +252,18 @@ const isUnplaced = (photo) =>
 export function photoPage(
   photos,
   role,
-  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best },
+  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best, shotFrom, shotTo },
   { allowBest = true } = {}
 ) {
   if (!isFlagValue(best)) return BAD_FILTER;
+  // Shot between two days (`shotTo` not included): a slideshow of a year's photos (8 Dec 2026)
+  const from = parseDateOnly(shotFrom);
+  const to = parseDateOnly(shotTo);
+  if (!from.ok || !to.ok) return BAD_FILTER;
+  const shotIn = (p) => {
+    const at = new Date(p.shotAt ?? p.takenAt ?? p.createdAt);
+    return (!from.value || at >= from.value) && (!to.value || at < to.value);
+  };
   const withBest = best === '1' || best === 'true';
   if (withBest && (!allowBest || !atLeast(role, 'EDITOR'))) return NO_BEST;
   const size = Math.min(Math.max(Number(limit) || 30, 1), withBest ? 200 : 60);
@@ -284,6 +293,7 @@ export function photoPage(
     .filter((p) => (onlyUnplaced ? isUnplaced(p) : !country || p.countryCode === country))
     .filter((p) => !tripId || p.tripId === tripId)
     .filter((p) => !atLandmark || atLandmark.has(p.id))
+    .filter(shotIn)
     .sort(sort);
   const item = (p) => {
     if (withBest) return { ...photoListItem(p, role), best: bestFile(p) };

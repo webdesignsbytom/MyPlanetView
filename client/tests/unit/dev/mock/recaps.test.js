@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { parseRecapYear, yearRecap } from '@/dev/mock/recaps';
+import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '@/dev/mock/recaps';
 import { HOME_MAP, db, freshStore } from './mockApi';
 
 beforeEach(() => freshStore());
@@ -50,5 +50,52 @@ describe('yearRecap', () => {
   it('is empty for a year with nothing in it', () => {
     const recap = yearRecap(home(), 'OWNER', 1950);
     expect(recap).toMatchObject({ places: [], countries: 0, photos: 0, moments: 0, trips: [], stamps: { count: 0, landmarks: [] }, highlights: [] });
+  });
+});
+
+// Any days up to a year apart (8 Dec 2026, the year since a birthday), as the server's
+describe('parseRecapRange', () => {
+  const now = new Date('2026-12-08T00:00:00Z');
+
+  it('takes two days, the second after the first, at most 366 apart', () => {
+    expect(parseRecapRange({ from: '2025-01-14', to: '2026-01-14' }, now)).toEqual({ from: new Date('2025-01-14T00:00:00Z'), to: new Date('2026-01-14T00:00:00Z') });
+    expect(parseRecapRange({ from: '2024-01-01', to: '2025-01-01' }, now)).not.toBeNull();
+  });
+
+  it('refuses anything else', () => {
+    for (const range of [
+      {},
+      { from: '2025-01-14' },
+      { from: '2026-01-14', to: '2025-01-14' },
+      { from: '2025-01-14', to: '2025-01-14' },
+      { from: '2024-01-01', to: '2025-01-03' },
+      { from: '1899-06-01', to: '1900-01-01' },
+      { from: '2027-06-01', to: '2028-06-01' },
+      { from: '2025-02-30', to: '2026-01-01' },
+      { from: 20250114, to: 20260114 },
+    ]) {
+      expect(parseRecapRange(range, now), JSON.stringify(range)).toBeNull();
+    }
+  });
+});
+
+describe('rangeRecap', () => {
+  it('counts a whole year’s days as that year’s recap, saying which days, without the years', () => {
+    const range = parseRecapRange({ from: '2025-01-01', to: '2026-01-01' });
+    const { year, years, ...sameYear } = yearRecap(home(), 'OWNER', 2025);
+    expect(year).toBe(2025);
+    expect(years.length).toBeGreaterThan(0);
+    const recap = rangeRecap(home(), 'OWNER', range);
+    expect(recap).toEqual({ ...sameYear, year: null, from: '2025-01-01', to: '2026-01-01' });
+    expect(recap.years).toBeUndefined();
+  });
+
+  it('counts only the days asked for', () => {
+    const half = rangeRecap(home(), 'OWNER', parseRecapRange({ from: '2025-01-01', to: '2025-07-01' }));
+    const whole = yearRecap(home(), 'OWNER', 2025);
+    expect(half.photos).toBeLessThanOrEqual(whole.photos);
+    expect(half.from).toBe('2025-01-01');
+    expect(half.to).toBe('2025-07-01');
+    expect(rangeRecap(home(), 'OWNER', parseRecapRange({ from: '1950-01-01', to: '1950-12-31' }))).toMatchObject({ places: [], photos: 0, trips: [] });
   });
 });

@@ -7,6 +7,7 @@ import { test as base, expect } from '@playwright/test';
 import { COOKIE_POLICY_NAME } from '../../src/utils/constants/constants.js';
 import { TIPS_SHOWN_KEY } from '../../src/utils/map/mapTips.js';
 import { QUICK_FILL_SHOWN_KEY } from '../../src/utils/map/quickFill.js';
+import { LOOK_BACK_SHOWN_KEY } from '../../src/utils/recap/lookBacks.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 import { REGION_CODES } from '../../src/utils/map/regionPlaces.js';
 
@@ -38,8 +39,12 @@ export const test = base.extend({
   // December, so tests start as if this December's had shown (the viewer's setting
   // `christmasAsked`, this browser's copy); christmas.spec.js turns this on to see it
   christmasInvite: [false, { option: true }],
+  // The looks back at a year (YearRecapDialog's pop-ups: last year's in January, the year since
+  // a birthday on it; the test user's is 14 January) open over the map once a visit, so tests
+  // start as if this visit's had shown; lookBacks.spec.js turns this on to see them
+  lookBacks: [false, { option: true }],
 
-  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite }, provide) => {
+  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite, lookBacks }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -94,6 +99,15 @@ export const test = base.extend({
           // Storage blocked: it may show over a new map
         }
       }, QUICK_FILL_SHOWN_KEY);
+    }
+    if (!lookBacks) {
+      await page.addInitScript((key) => {
+        try {
+          sessionStorage.setItem(key, '1');
+        } catch {
+          // Storage blocked: a look back may show in January or on a birthday
+        }
+      }, LOOK_BACK_SHOWN_KEY);
     }
 
     // An uncaught error, or a mock handler that threw or is missing, fails the test

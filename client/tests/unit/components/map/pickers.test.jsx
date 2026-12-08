@@ -101,16 +101,20 @@ describe('LandmarkPinsPicker', () => {
 });
 
 describe('MapSettingsToggles', () => {
-  it('lists the switches in their four groups, each on or off as set', () => {
-    const { container } = render(<MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, showMoments: false }} onChange={() => {}} />);
+  it('lists the switches in their five groups, each on or off as set', () => {
+    const { container } = render(<MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, showMoments: false, showBirthdayReview: false }} onChange={() => {}} />);
     expect([...container.querySelectorAll('legend')].map((l) => l.textContent)).toEqual([
       'Show on the map',
       'Map details',
       'Sea, sky and hover',
+      // The looks back at a year (8 Dec 2026)
+      'Looking back',
       'Help',
     ]);
     expect(container.querySelector('#setting-showMoments').checked).toBe(false);
     expect(container.querySelector('#setting-showVisited').checked).toBe(true);
+    expect(container.querySelector('#setting-showNewYearReview').checked).toBe(true);
+    expect(container.querySelector('#setting-showBirthdayReview').checked).toBe(false);
   });
 
   // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here

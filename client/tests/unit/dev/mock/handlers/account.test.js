@@ -199,6 +199,20 @@ describe('map settings', () => {
     for (const christmasAsked of ['2026', 2025, 2026.5, true]) {
       expect((await put('/api/users/map-settings', { mapSettings: { christmasAsked } })).status).toBe(400);
     }
+    // The looks back at a year (8 Dec 2026): their switches, and the year each last showed
+    expect((await put('/api/users/map-settings', { mapSettings: { showNewYearReview: false, showBirthdayReview: false } })).data.mapSettings).toEqual({
+      showNewYearReview: false,
+      showBirthdayReview: false,
+    });
+    expect((await put('/api/users/map-settings', { mapSettings: { showBirthdayReview: 'off' } })).status).toBe(400);
+    expect((await put('/api/users/map-settings', { mapSettings: { newYearReviewShown: 2027, birthdayReviewShown: 2026 } })).data.mapSettings).toEqual({
+      newYearReviewShown: 2027,
+      birthdayReviewShown: 2026,
+    });
+    for (const shown of ['2026', 2025, 2026.5, true]) {
+      expect((await put('/api/users/map-settings', { mapSettings: { birthdayReviewShown: shown } })).status).toBe(400);
+      expect((await put('/api/users/map-settings', { mapSettings: { newYearReviewShown: shown } })).status).toBe(400);
+    }
     // The distances' unit (24 Nov 2026)
     expect((await put('/api/users/map-settings', { mapSettings: { distanceUnit: 'miles' } })).data.mapSettings).toEqual({ distanceUnit: 'miles' });
     expect((await put('/api/users/map-settings', { mapSettings: { distanceUnit: 'furlongs' } })).status).toBe(400);

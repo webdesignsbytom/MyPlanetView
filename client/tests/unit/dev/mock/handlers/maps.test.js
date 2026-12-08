@@ -268,6 +268,17 @@ describe('stats and the year in travel', () => {
     expect((await get(`/api/maps/${HOME_MAP}/recap/1066`)).status).toBe(400);
     expect((await get(`/api/maps/${TOM_MAP}/recap/2025`)).status).toBe(404);
   });
+
+  // The year since a birthday (8 Dec 2026): any days up to a year apart
+  it('answers a recap between two days, 400 for days that aren’t a range, 404 for no role', async () => {
+    const { data } = await get(`/api/maps/${HOME_MAP}/recap?from=2025-01-01&to=2026-01-01`);
+    expect(data.recap).toMatchObject({ year: null, from: '2025-01-01', to: '2026-01-01', places: ['FR', 'IT'] });
+    expect(data.recap.years).toBeUndefined();
+    expect((await get(`/api/maps/${HOME_MAP}/recap?from=2026-01-01&to=2025-01-01`)).status).toBe(400);
+    expect((await get(`/api/maps/${HOME_MAP}/recap?from=2024-01-01&to=2026-01-01`)).status).toBe(400);
+    expect((await get(`/api/maps/${HOME_MAP}/recap`)).status).toBe(400);
+    expect((await get(`/api/maps/${TOM_MAP}/recap?from=2025-01-01&to=2026-01-01`)).status).toBe(404);
+  });
 });
 
 describe('travellers', () => {

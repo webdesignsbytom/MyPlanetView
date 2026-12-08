@@ -18,7 +18,7 @@ import {
   updateTravellerHandler,
 } from '../controllers/maps.js';
 import { createTripHandler, getMapTripsHandler } from '../controllers/trips.js';
-import { getYearRecapHandler } from '../controllers/recaps.js';
+import { getRangeRecapHandler, getYearRecapHandler } from '../controllers/recaps.js';
 import {
   deleteDesignPictureHandler,
   presignDesignPictureHandler,
@@ -123,6 +123,7 @@ router.post('/:mapId/strings/auto', verified, addAutoStringsHandler);
 router.delete('/:mapId/strings/:stringId', verified, deleteMapStringHandler);
 router.delete('/:mapId/strings', verified, deleteAllMapStringsHandler);
 // Its year in travel (docs/API.md "Year in travel"): anyone on the map
+router.get('/:mapId/recap', getRangeRecapHandler);
 router.get('/:mapId/recap/:year', getYearRecapHandler);
 // "Guess where I was" games made from its photos (docs/API.md "Guess where I was"): editors
 router.get('/:mapId/guess-games', getMapGuessGamesHandler);

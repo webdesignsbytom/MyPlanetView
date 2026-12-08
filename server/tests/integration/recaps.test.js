@@ -82,4 +82,58 @@ describe('year in travel', () => {
     expect((await recapOf(owner, 3000)).status).toBe(400);
     expect((await recapOf(stranger, 2025)).status).toBe(404);
   });
+
+  // 8 Dec 2026, the user's wish: the year since a birthday (here 1 June 2025 to 31 May 2026)
+  describe('between two days', () => {
+    const rangeOf = (who, from, to) => who.agent.get(`/api/maps/${map.id}/recap`).query({ from, to });
+
+    it('counts what the days hold, as the year does, with no year', async () => {
+      const res = await rangeOf(owner, '2025-06-01', '2026-06-01');
+      expect(res.status).toBe(200);
+      const { recap } = data(res);
+      expect(recap).toMatchObject({ year: null, from: '2025-06-01', to: '2026-06-01' });
+      expect(recap.years).toBeUndefined();
+      // Not Paris (May) or Rome (March): Japan, the hidden Peru, Portugal's moment, the hidden Greece
+      expect(recap.places).toEqual(['GR', 'JP', 'PE', 'PT']);
+      expect(recap.photos).toBe(3);
+      expect(recap.trips).toEqual([]);
+      expect(recap.stamps.count).toBe(0);
+      expect(recap.newCountries).toEqual(['JP']);
+    });
+
+    it('a viewer never sees the hidden photo or moment', async () => {
+      const { recap } = data(await rangeOf(viewer, '2025-06-01', '2026-06-01'));
+      expect(recap.places).toEqual(['JP', 'PT']);
+      expect(recap.photos).toBe(2);
+    });
+
+    it('refuses days that aren’t a range of up to a year, and a stranger gets a 404', async () => {
+      expect((await owner.agent.get(`/api/maps/${map.id}/recap`)).status).toBe(400);
+      expect((await rangeOf(owner, '2026-06-01', '2025-06-01')).status).toBe(400);
+      expect((await rangeOf(owner, '2024-01-01', '2025-06-01')).status).toBe(400);
+      expect((await rangeOf(owner, '2025-06-31', '2026-06-01')).status).toBe(400);
+      expect((await rangeOf(stranger, '2025-06-01', '2026-06-01')).status).toBe(404);
+    });
+  });
+
+  // The slideshow of the year's photos: the photo list between two days (shotFrom, shotTo)
+  describe('the photos shot between two days', () => {
+    const listOf = (who, query) => who.agent.get(`/api/maps/${map.id}/photos`).query({ order: 'taken', ...query });
+
+    it('lists only those, oldest first, as the caller may see them', async () => {
+      const own = data(await listOf(owner, { shotFrom: '2025-01-01', shotTo: '2026-01-01' })).photos;
+      expect(own.map((p) => p.countryCode)).toEqual(['FR', 'JP', 'JP', 'PE']);
+      const seen = data(await listOf(viewer, { shotFrom: '2025-01-01', shotTo: '2026-01-01' })).photos;
+      expect(seen.map((p) => p.countryCode)).toEqual(['FR', 'JP', 'JP']);
+      // The last day isn't included; either end alone works
+      expect(data(await listOf(owner, { shotFrom: '2025-10-01', shotTo: '2025-10-03' })).photos).toHaveLength(1);
+      expect(data(await listOf(owner, { shotTo: '2025-01-01' })).photos.map((p) => p.countryCode)).toEqual(['ES']);
+      expect(data(await listOf(owner, { shotFrom: '2025-12-01' })).photos.map((p) => p.countryCode)).toEqual(['PE']);
+    });
+
+    it('refuses a day that isn’t one', async () => {
+      expect((await listOf(owner, { shotFrom: '2025-13-01' })).status).toBe(400);
+      expect((await listOf(owner, { shotTo: 'last year' })).status).toBe(400);
+    });
+  });
 });

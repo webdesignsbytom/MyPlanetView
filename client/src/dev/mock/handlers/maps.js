@@ -30,7 +30,7 @@ import { ukNationAt } from '../ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
 import { newTripDatesProblem } from '../tripDates';
-import { parseRecapYear, yearRecap } from '../recaps';
+import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '../recaps';
 import {
   LANDMARK_ROWS,
   atLeast,
@@ -441,6 +441,16 @@ export function registerMapRoutes() {
     const year = parseRecapYear(params.year);
     if (!year) return fail(400, 'Choose a year from 1900 to next year.');
     return ok({ recap: yearRecap(map, role, year) });
+  });
+  // ...or between two days (the year since a birthday; 8 Dec 2026)
+  route('GET', '/api/maps/:mapId/recap', ({ params, query }) => {
+    const map = findMap(params.mapId);
+    const role = mapRole(map);
+    const denied = deny(role, 'VIEWER', NOT_FOUND);
+    if (denied) return denied;
+    const range = parseRecapRange(query);
+    if (!range) return fail(400, 'Choose two days, the first before the second, no more than a year apart.');
+    return ok({ recap: rangeRecap(map, role, range) });
   });
 
   // Travellers

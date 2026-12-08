@@ -45,7 +45,8 @@ describe('MapPage', { timeout: 20000 }, () => {
     const { count, id } = onlyMain();
     expect(count).toBe(1);
     expect(id).toBe('main-content');
-    expect(document.querySelector('main [role="status"]').textContent).toContain('Loading…');
+    expect(document.querySelector('main [role="status"]').textContent).toBe('Loading');
+    expect(document.querySelector('main [role="progressbar"]')).not.toBeNull();
     // The page always has its h1: a hidden one while loading, the map's name once it opens
     expect(headings()).toEqual(['Opening your map']);
     expect(document.querySelector('h1').className).toContain('sr-only');

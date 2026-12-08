@@ -95,6 +95,7 @@ import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
 import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
 import { createValueStore } from '@/utils/map/valueStore';
+import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
 import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
@@ -102,7 +103,8 @@ import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason,
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
 import { collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
-import { recapYearFor } from '@/utils/recap/recap';
+import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
+import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
 import RecapTag from '@/components/recap/RecapTag';
 import AnniversaryTag from '@/components/moments/AnniversaryTag';
@@ -339,6 +341,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     mapNowRef.current = map;
   }, [map]);
   const [loadedMapId, setLoadedMapId] = useState(null);
+  // How many of the jobs below are in, and the badges and One Shots (their hooks, below): the
+  // loading screen's bar fills with them (8 Dec 2026, the user's wish), and only the bar follows it
+  const [loadingProgress] = useState(createLoadingProgress);
   useEffect(() => {
     let left = false;
     const jobs = [
@@ -356,6 +361,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
     ];
+    const waiting = jobs.filter(Boolean);
+    loadingProgress.start(map.id, [...waiting.keys(), 'badges', 'oneShots']);
+    waiting.forEach((job, key) => {
+      const counted = () => {
+        if (!left) loadingProgress.done(key);
+      };
+      Promise.resolve(job).then(counted, counted);
+    });
     let cap = 0;
     const capped = new Promise((resolve) => {
       cap = window.setTimeout(resolve, LOADING_CAP_MS);
@@ -367,7 +380,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, photoSource, userId, shareCode]);
+  }, [map.id, canManage, photoSource, userId, shareCode, loadingProgress]);
 
   // A country the pointer rests on: its ticket's photos and moments start loading, so it
   // opens with them (phones open a ticket at the first press, so it loads then). Never a
@@ -465,6 +478,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   }, [achievements.badges, photoSource]);
   // The loading screen lifts once the panels' data and the badges and goals are in
   const dataReady = loadedMapId === map.id && !achievements.loading && !oneShots.loading;
+  // The badges and the One Shots counted in the loading bar as they come in (after the jobs'
+  // effect above, which starts the count for each map)
+  useEffect(() => {
+    if (!achievements.loading) loadingProgress.done('badges');
+  }, [achievements.loading, map.id, loadingProgress]);
+  useEffect(() => {
+    if (!oneShots.loading) loadingProgress.done('oneShots');
+  }, [oneShots.loading, map.id, loadingProgress]);
   // Focus to the page once it lifts (nothing on it could take focus while it was up)
   useEffect(() => {
     if (dataReady && (document.activeElement === document.body || !document.activeElement)) {
@@ -560,6 +581,75 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       () => {},
     );
   }, [askChristmas, tipsSettled, tipsOpen, quickFill, christmasInvite, christmasYear, onChangeSetting]);
+
+  // The looks back at a year of travel (YearRecapDialog; 8 Dec 2026, the user's wish: "New year
+  // pop up. Review of your last years travel and stats. With a optional slide show. Same thing
+  // for users birthdays.... and both will need a toggle for on and off"): in January last year's,
+  // and on your birthday (your own traveller's on the map) and the six days after it the year
+  // since the last one (utils/recap/lookBacks.js), while its switch is on (Settings, "Looking
+  // back"), once a year each (the settings `newYearReviewShown` and `birthdayReviewShown`, set as
+  // it opens) and one a visit, for anyone signed in on the map (never a share link), only when
+  // the map has something in those days, after the cookie pop-up, "Where have you been?", the
+  // tips and the Christmas pop-up
+  const ownBirthDate = ownTraveller(map, userId)?.birthDate ?? null;
+  const ownName = ownTraveller(map, userId)?.name ?? null;
+  const lookBack = useMemo(
+    () =>
+      signedIn && !shareCode
+        ? lookBackDue({
+            day: localDay(),
+            settings: {
+              showNewYearReview: settings.showNewYearReview,
+              newYearReviewShown: settings.newYearReviewShown,
+              showBirthdayReview: settings.showBirthdayReview,
+              birthdayReviewShown: settings.birthdayReviewShown,
+            },
+            traveller: ownBirthDate ? { birthDate: ownBirthDate, name: ownName } : null,
+          })
+        : null,
+    [
+      signedIn,
+      shareCode,
+      settings.showNewYearReview,
+      settings.newYearReviewShown,
+      settings.showBirthdayReview,
+      settings.birthdayReviewShown,
+      ownBirthDate,
+      ownName,
+    ],
+  );
+  const [lookBackOpen, setLookBackOpen] = useState(null);
+  const [lookBackChecked, setLookBackChecked] = useState(false);
+  const leftMapRef = useRef(false);
+  useEffect(() => {
+    leftMapRef.current = false;
+    return () => {
+      leftMapRef.current = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!lookBack || lookBackChecked || !tipsSettled || tipsOpen || quickFill || askChristmas || christmasInvite) return;
+    setLookBackChecked(true);
+    try {
+      if (sessionStorage.getItem(LOOK_BACK_SHOWN_KEY) === '1') return;
+    } catch {
+      // Storage blocked: the settings alone keep each to once a year
+    }
+    const recap = lookBack.kind === 'newYear' ? loadYearRecap(map.id, lookBack.year) : loadRangeRecap(map.id, lookBack.from, lookBack.to);
+    Promise.all([recap, YearRecapDialog.preload()]).then(
+      ([found]) => {
+        if (leftMapRef.current || !recapHasAnything(found)) return;
+        try {
+          sessionStorage.setItem(LOOK_BACK_SHOWN_KEY, '1');
+        } catch {
+          // Storage blocked: once a year all the same
+        }
+        setLookBackOpen(lookBack);
+        onChangeSetting(shownSettingFor(lookBack), lookBack.shownYear);
+      },
+      () => {},
+    );
+  }, [lookBack, lookBackChecked, tipsSettled, tipsOpen, quickFill, askChristmas, christmasInvite, map.id, onChangeSetting]);
   const wantToGo = useMemo(() => map.visits.filter((v) => v.status === 'WANT_TO_GO').map((v) => v.countryCode), [map.visits]);
   const openBadges = useCallback(() => {
     dismissNews();
@@ -1597,6 +1687,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           </MapOverlayBoundary>
         ) : null}
 
+        {/* The New Year's or a birthday's look back (utils/recap/lookBacks.js) */}
+        {lookBackOpen ? (
+          <MapOverlayBoundary onClose={() => setLookBackOpen(null)}>
+            <YearRecapDialog map={map} design={design} lookBack={lookBackOpen} onClose={() => setLookBackOpen(null)} />
+          </MapOverlayBoundary>
+        ) : null}
+
         {awardShare ? (
           <MapOverlayBoundary onClose={() => setAwardShare(null)}>
             <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} onClose={() => setAwardShare(null)} />
@@ -1696,7 +1793,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         </MapOverlayBoundary>
       ) : null}
 
-      {dataReady ? null : <MapStatusScreen loading overlay />}
+      {dataReady ? null : <MapStatusScreen loading overlay progress={loadingProgress} />}
     </div>
     </SiteLookContext.Provider>
     </UpgradeMapContext.Provider>

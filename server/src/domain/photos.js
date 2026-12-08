@@ -66,8 +66,10 @@ const BEST_LIST_SELECT = {
 const listSelect = ({ withDisplay, withBest }) =>
   withBest ? BEST_LIST_SELECT : withDisplay ? DISPLAY_LIST_SELECT : PHOTO_LIST_SELECT;
 
-const photoListWhere = ({ mapId, tripId, countryCode, unplaced, landmarkId, includeHidden }) => ({
+const photoListWhere = ({ mapId, tripId, countryCode, unplaced, landmarkId, shotFrom = null, shotTo = null, includeHidden }) => ({
   ...(mapId ? { mapId } : {}),
+  // Shot between two days (a slideshow of a year's photos; `shotTo` not included)
+  ...(shotFrom || shotTo ? { shotAt: { ...(shotFrom ? { gte: shotFrom } : {}), ...(shotTo ? { lt: shotTo } : {}) } } : {}),
   ...(tripId ? { tripId } : {}),
   // Unplaced: no country, or on a map that splits the UK, in the UK with its nation not
   // chosen yet (utils/ukNations.js)
@@ -86,7 +88,8 @@ const photoListWhere = ({ mapId, tripId, countryCode, unplaced, landmarkId, incl
  * One page of a map's (or trip's) photos, in the gallery's order (listOrder).
  * `cursor` is the last photo id of the previous page. `unplaced` keeps only the photos
  * with no country (no location in the file and none chosen, or a location at sea);
- * `landmarkId` only those confirmed as that landmark.
+ * `landmarkId` only those confirmed as that landmark; `shotFrom` and `shotTo` (Dates) only
+ * those shot between them.
  * `withDisplay` adds the DISPLAY copy (the slideshows show it, not the thumbnail);
  * `withBest` the best copy kept, with its type and size (the download lists).
  */
@@ -96,6 +99,8 @@ export const findPhotosPage = ({
   countryCode,
   unplaced = false,
   landmarkId,
+  shotFrom = null,
+  shotTo = null,
   includeHidden,
   cursor,
   limit,
@@ -104,7 +109,7 @@ export const findPhotosPage = ({
   withBest = false,
 }) =>
   prisma.photo.findMany({
-    where: photoListWhere({ mapId, tripId, countryCode, unplaced, landmarkId, includeHidden }),
+    where: photoListWhere({ mapId, tripId, countryCode, unplaced, landmarkId, shotFrom, shotTo, includeHidden }),
     select: listSelect({ withDisplay, withBest }),
     orderBy: listOrder({ tripId, countryCode, unplaced, landmarkId, order }),
     take: limit + 1,

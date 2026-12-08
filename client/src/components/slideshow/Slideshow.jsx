@@ -53,7 +53,8 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
 /**
  * A slideshow of a map's photos (worldwide), one country's, or one trip's (docs/FEATURE-
  * PLAN.md, "Slideshows"), full screen over the page. `source` is `{ mapId }`, `{ tripId }`
- * or `{ shareCode }`; `country` keeps one country's. The worldwide show (`titleCards`)
+ * or `{ shareCode }`, with `shotFrom` and `shotTo` (days, `shotTo` not included) for a year's
+ * look back's (8 Dec 2026); `country` keeps one country's. The worldwide show (`titleCards`)
  * puts the country's poster up whenever the country changes.
  *
  * - **Order:** oldest taken first; "Shuffle" starts it again in a new random order (a new
@@ -117,6 +118,8 @@ function Slideshow({
     tripId: source.tripId,
     shareCode: source.shareCode,
     showCode: source.showCode,
+    shotFrom: source.shotFrom,
+    shotTo: source.shotTo,
     country: country || undefined,
     order: shuffle ? 'shuffle' : 'taken',
     seed,

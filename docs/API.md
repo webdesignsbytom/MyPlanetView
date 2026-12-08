@@ -230,6 +230,7 @@ Each signed-in user's own viewing preferences, stored in `Profile.mapSettings` (
   - `showStrings` and `showPlannedStrings` (on unless set to `false`): the strings tied between places (see "Strings"; 23 Nov 2026). Only the view changes;
   - `showTips` (on unless set to `false`): the tips the map page opens with, once a visit (17 Nov 2026);
   - `showCelebrations` (on unless set to `false`): the celebration screen when a landmark is first stamped in the passport or a country is first marked visited from its ticket or the country list (24 Nov 2026). Its only switch is here: the screen has no box of its own;
+  - `showNewYearReview` and `showBirthdayReview` (both on unless set to `false`; 8 Dec 2026): the looks back at a year of travel the map opens with, in January and on your birthday (see "Year in travel"); `newYearReviewShown` and `birthdayReviewShown`, the year each last showed, a whole number from 2026 (anything else a 400), so each shows once a year;
   - `showSupporterBadge` (on unless set to `false`): the owner's own, unlike the rest: whether their paid plan's badge shows on the banner of the maps they own, for everyone (see "The supporter badge"; 24 Nov 2026).
 - **Unknown keys** are dropped. A known key with the wrong kind of value is refused (400).
 - **The whole object is replaced** on each `PUT`. Send every setting, not just the one that changed.
@@ -454,10 +455,11 @@ The slideshows play a map's photos (worldwide), one country's, or one trip's, th
 | `order=taken` | Oldest taken first, then by id: each photo's `shotAt`, which is its `takenAt`, or when it was uploaded if the file had no date. Changing `takenAt` moves it; clearing it puts it back at its upload time. The whole map's order has its own index (`[mapId, shotAt, id]`). |
 | `order=shuffle&seed=N` | A shuffled order fixed by `seed` (1 to 2,147,483,647): the same seed always gives the same order, so a show pages through it with `cursor` like any list. The client picks a new seed for each show. A `cursor` no longer in the list (the photo was deleted or hidden meanwhile) → 400: start the show again. A missing or bad seed → 400. |
 | `display=1` | Each photo also carries `displayUrl` (the 1,600 px copy the show plays), signed like the rest. |
+| `shotFrom=YYYY-MM-DD&shotTo=YYYY-MM-DD` | Only the photos shot (`shotAt`) from the first day, UTC, up to the second, not included; either may be left out (8 Dec 2026: a year's look back plays that year's photos). A day that isn't one → 400. |
 
 Anything else for `order` or `display` → 400.
 
-**Moments in a show** (16 Nov 2026): a show in date order (not a shuffled one) also reads the same source's moments (`GET /maps/:mapId/moments`, `/trips/:tripId/moments` or `/shared/:code/moments`, with `country` for a country's show; up to five pages of 60) and puts each dated one in as a card before the first photo taken on or after its day; the rest come before the end card. Undated moments aren't shown. In the worldwide show a moment in the next country goes after that country's title card, any other before it. The access is the moment routes' own, so viewers never get hidden ones.
+**Moments in a show** (16 Nov 2026): a show in date order (not a shuffled one) also reads the same source's moments (`GET /maps/:mapId/moments`, `/trips/:tripId/moments` or `/shared/:code/moments`, with `country` for a country's show; up to five pages of 60) and puts each dated one in as a card before the first photo taken on or after its day; the rest come before the end card. Undated moments aren't shown. A show of the photos between two days has only the moments dated between them (the client filters them). In the worldwide show a moment in the next country goes after that country's title card, any other before it. The access is the moment routes' own, so viewers never get hidden ones.
 
 ## Passport
 
@@ -564,7 +566,8 @@ Things seen or done once in a lifetime, ticked on a map (24 Nov 2026, the user's
 
 | Method and path | Role | Returns |
 | --- | --- | --- |
-| `GET /maps/:mapId/recap/:year` | viewer | `{ recap: { year, years, places, countries, newCountries, specialPlaces, continents, photos, videos, topCountries, moments, trips, stamps, highlights } }` |
+| `GET /maps/:mapId/recap/:year` | viewer | `{ recap: { year, from, to, years, places, countries, newCountries, specialPlaces, continents, photos, videos, topCountries, moments, trips, stamps, highlights } }` |
+| `GET /maps/:mapId/recap?from=YYYY-MM-DD&to=YYYY-MM-DD` | viewer | The same for any days up to a year apart (8 Dec 2026: the year since a birthday), `to` not included: `year` null and no `years`. |
 
 - `places`: every place the year touched, as the map keeps them (a UK nation on a split map, a region): photos and videos shot that year (`shotAt`), the stops of trips done or under way that year (a stop dated in the year, or undated on a trip whose dates touch it), moments dated that year, and countries first visited that year (a visited or lived-in country's `firstVisitedOn`). Planned trips never count.
 - `countries` counts those that are countries (`countedCountryCodes`), special places apart (`specialPlaces`); `newCountries` lists the countries first visited that year; `continents` counts the places' continents (a region's country gives it).
@@ -572,9 +575,16 @@ Things seen or done once in a lifetime, ticked on a map (24 Nov 2026, the user's
 - `stamps`: `{ count, landmarks }`, the landmarks confirmed on the year's photos, A to Z, the first 12 listed.
 - `trips`: `[{ id, title, status, startDate, endDate }]`; `moments`: a count.
 - `years`: every year the map has anything in (photos, first visits, trips done or under way, moments), newest first, so the client can offer them.
+- `from` and `to`: the days it covers, `to` not included (a year's are its 1 January and the next).
 - A year from 1900 to next year (else 400); one with nothing is answered empty. No role → 404.
+- Two days (`recaps.js` `parseRecapRange`): real days, `to` after `from` and at most 366 days on, from 1900 to the end of next year; anything else → 400 `Choose two days, the first before the second, no more than a year apart.` "New countries" are the places first visited between them.
 
 The client (`components/recap/`) shows it as slides (the cover, the places with their posters, the photos, the stamps, the trips and moments) ending on its share card (docs/SITE-DESIGN.md, "Share cards"), from the statistics panel any time, and in December and January from a tag on the map.
+
+**The looks back** (8 Dec 2026, the user's wish: "New year pop up. Review of your last years travel and stats. With a optional slide show. Same thing for users birthdays.... and both will need a toggle for on and off"): the map opens on the same slides by itself, for anyone signed in on it (never a share link), with "Play the slideshow" (the photos and moments between the days, in date order):
+- **at New Year:** in January, last year's, "Happy New Year!" on its cover;
+- **on your birthday:** on the day and the six after it, the year since your last birthday (`recap?from=&to=`), from the date of birth of your own traveller on the map (the one linked to your account; 29 February is the 28th in other years), "Happy birthday, <name>!", the share card "My year at <age>";
+- each while its map setting is on (`showNewYearReview`, `showBirthdayReview`: Settings, "Looking back"), once a year (`newYearReviewShown`, `birthdayReviewShown`, set as it opens), one a visit, and only when those days hold something, after the cookie pop-up, "Where have you been?", the tips and the Christmas pop-up. Rules in `client/src/utils/recap/lookBacks.js`.
 
 ## Photo themes
 

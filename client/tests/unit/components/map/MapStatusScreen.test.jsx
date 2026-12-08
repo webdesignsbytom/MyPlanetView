@@ -7,6 +7,7 @@ import MapBackground from '@/components/map/MapBackground';
 import MapDesignStyle from '@/components/map/MapDesignStyle';
 import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import { createValueStore } from '@/utils/map/valueStore';
+import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { withProviders } from './helpers';
 
 afterEach(() => vi.useRealTimers());
@@ -16,7 +17,14 @@ describe('MapStatusScreen', () => {
     const { container } = render(withProviders(<MapStatusScreen loading />));
     const main = container.querySelector('main#main-content');
     expect(main).not.toBeNull();
-    expect(screen.getByRole('status').textContent).toBe('Loading…');
+    // "Loading", no dots (8 Dec 2026, the user's wish), and the loading bar under it
+    expect(screen.getByRole('status').textContent).toBe('Loading');
+    const word = screen.getByRole('status');
+    const bar = container.querySelector('[data-loading-bar]');
+    expect(word.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bar.querySelector('[role="progressbar"]').getAttribute('aria-label')).toBe('Loading the map');
+    // The stamps stay under them both
+    expect(bar.parentElement.className).toContain('z-10');
     expect(main.hasAttribute('data-map-style')).toBe(false);
     // The page's hidden h1 while it loads, named by the page
     expect(container.querySelector('h1.sr-only').textContent).toBe('Opening the map');
@@ -33,8 +41,20 @@ describe('MapStatusScreen', () => {
     expect(container.querySelector('h1')).toBeNull();
   });
 
-  it('says when the map can’t open, with a way home', () => {
+  it('fills the overlay’s bar with the jobs it waits on', () => {
+    const progress = createLoadingProgress();
+    progress.start('map-1', ['photos', 'moments']);
+    const { container } = render(withProviders(<MapStatusScreen loading overlay progress={progress} />));
+    const filled = () => Number(container.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'));
+    const start = filled();
+    act(() => progress.done('photos'));
+    expect(filled()).toBeGreaterThanOrEqual(60);
+    expect(filled()).toBeGreaterThan(start);
+  });
+
+  it('says when the map can’t open, with a way home, and no loading bar', () => {
     const { container } = render(withProviders(<MapStatusScreen title='Map not found' message='It may have been deleted.' />));
+    expect(container.querySelector('[data-loading-bar]')).toBeNull();
     expect(container.querySelector('h1').textContent).toBe('Map not found');
     expect(screen.getByText('It may have been deleted.')).toBeTruthy();
     expect(container.querySelector('a').getAttribute('href')).toBe('/');

@@ -11,6 +11,7 @@ import {
   PHOTO_SIZES,
   isPixelSize,
   isUuid,
+  parseDateOnly,
   parseDateTime,
   parsePosition,
 } from '../utils/travelValidation.js';
@@ -353,7 +354,9 @@ const isFlag = (value) => value === undefined || isTrue(value) || value === '0' 
  * Shared by the map list and the share-code list. `unplaced=1` lists only the photos
  * with no country (it can't be combined with `country`); `landmark=<id>` only those
  * confirmed as that landmark, in any country (the passport's stamp photo picker).
- * `order` and `display=1` are for the slideshows (docs/API.md, "Slideshows"). `best=1`
+ * `order` and `display=1` are for the slideshows (docs/API.md, "Slideshows"), and so are
+ * `shotFrom` and `shotTo` (days, `shotTo` not included: the photos shot between them, by their
+ * `shotAt`; 8 Dec 2026, the New Year's and the birthday's looks back). `best=1`
  * (editors only: `{ forbidden }` below) adds each photo's best copy for "Print or
  * download" (docs/API.md, "Downloads").
  */
@@ -384,8 +387,20 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   // The download list has no use for the DISPLAY copy
   const withDisplay = isTrue(query.display) && !withBest;
   const mark = (p) => (withBest ? { ...p, withBest: true } : withDisplay ? { ...p, withDisplay: true } : p);
+  const shotFrom = parseDateOnly(query.shotFrom);
+  const shotTo = parseDateOnly(query.shotTo);
+  if (!shotFrom.ok || !shotTo.ok) return { error: EVENT_MESSAGES.invalidDate };
 
-  const filters = { mapId, tripId: filterTrip, countryCode: country, unplaced, landmarkId, includeHidden: canEdit(role) };
+  const filters = {
+    mapId,
+    tripId: filterTrip,
+    countryCode: country,
+    unplaced,
+    landmarkId,
+    shotFrom: shotFrom.value ?? null,
+    shotTo: shotTo.value ?? null,
+    includeHidden: canEdit(role),
+  };
   let page;
   let nextCursor;
   if (order === 'shuffle') {

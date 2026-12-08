@@ -17,6 +17,7 @@ import {
 import { COUNTRIES } from '@/utils/map/countries';
 import { PASSWORD_REGEX } from '@/utils/regex/regex';
 import { isAskedYear } from '@/utils/map/seasonStyles';
+import { SHOWN_YEAR_KEYS } from '@/utils/map/mapSettings';
 import { LANDMARK_ROWS } from '../views';
 
 const publicUser = () => {
@@ -48,7 +49,7 @@ const MAP_SETTING_KEYS = {
 // tag under the map's title; `showTripCountdown`: the next trip's countdown; `showMapKey`: the
 // map's key; `showTips`: the tips
 // the map opens with (the server's MAP_SETTING_FLAGS need each of them too)
-const MAP_SETTING_BOOLEANS = ['showGrid', 'showGridLabels', 'animatedSea', 'sunAndMoon', 'showCountryNames', 'hoverPreview', 'showVisited', 'showUnvisited', 'showUserBanner', 'showAntarctica', 'showMoments', 'showGoalTag', 'showTripCountdown', 'showMapKey', 'showTips', 'showCelebrations', 'countriesAsked', 'showStrings', 'showPlannedStrings', 'showSupporterBadge'];
+const MAP_SETTING_BOOLEANS = ['showGrid', 'showGridLabels', 'animatedSea', 'sunAndMoon', 'showCountryNames', 'hoverPreview', 'showVisited', 'showUnvisited', 'showUserBanner', 'showAntarctica', 'showMoments', 'showGoalTag', 'showTripCountdown', 'showMapKey', 'showTips', 'showCelebrations', 'showNewYearReview', 'showBirthdayReview', 'countriesAsked', 'showStrings', 'showPlannedStrings', 'showSupporterBadge'];
 
 // The test user's password: the seeded one until changed or reset here. Sign-in isn't
 // held to the rules below (the seeded one doesn't meet them, as on the server).
@@ -251,6 +252,12 @@ export function registerAccountRoutes() {
     if (input.christmasAsked !== undefined) {
       if (!isAskedYear(input.christmasAsked)) return fail(400, 'Unknown value for christmasAsked.');
       clean.christmasAsked = input.christmasAsked;
+    }
+    // The years the looks back last showed (8 Dec 2026), as the server's SHOWN_YEAR_KEYS
+    for (const key of SHOWN_YEAR_KEYS) {
+      if (input[key] === undefined) continue;
+      if (!isAskedYear(input[key])) return fail(400, `Unknown value for ${key}.`);
+      clean[key] = input[key];
     }
     for (const key of MAP_SETTING_BOOLEANS) {
       if (input[key] === undefined) continue;

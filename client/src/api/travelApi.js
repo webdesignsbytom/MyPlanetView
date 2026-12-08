@@ -53,6 +53,8 @@ export const untieMapString = (mapId, stringId) => data(client.delete(`${MAPS_AP
 export const untieAllMapStrings = (mapId, kind = 'VISITED') => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings`, { params: { kind } }));
 // One year of a map (docs/API.md "Year in travel") -> { recap }
 export const getYearRecap = (mapId, year) => data(client.get(`${MAPS_API}/${enc(mapId)}/recap/${enc(year)}`));
+// ...or between two days, `to` not included (the year since a birthday; 8 Dec 2026) -> { recap }
+export const getRangeRecap = (mapId, { from, to }) => data(client.get(`${MAPS_API}/${enc(mapId)}/recap${query({ from, to })}`));
 // A map's own design for a map style (docs/API.md "Map designs"):
 // { style, shown?, countries?, names?, grid?, hover? } -> { design }
 export const updateMapDesign = (mapId, body) => data(client.patch(`${MAPS_API}/${enc(mapId)}/design`, body));
@@ -163,9 +165,12 @@ export const deletePinVisit = (pinId, visitId) => data(client.delete(`${PINS_API
 // passes `best` (editors only, never a share link; docs/API.md "Downloads"): each photo
 // carries its best copy's link, type and size. `landmark` lists only the photos confirmed
 // as that landmark, in any country (the passport's stamp photo picker).
-export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best }) => {
+export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best, shotFrom, shotTo }) => {
   const filters = query({
     country,
+    // Shot between two days, `shotTo` not included (a year's slideshow; 8 Dec 2026)
+    shotFrom,
+    shotTo,
     unplaced: unplaced ? 1 : undefined,
     landmark,
     cursor,

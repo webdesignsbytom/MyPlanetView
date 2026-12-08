@@ -764,6 +764,15 @@
   --animate-sky-drift: sky-drift 90s linear infinite;
   /* A rubber stamp pressed on: the map's loading screen (StampLoading) */
   --animate-stamp-in: stamp-in 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  /* The map's loading bar's travellers (LoadingBar; only with motion-safe): a plane, then a
+     train, then a bus, each along the bar from its start to its end, in one 7.5 s round
+     (LoadingBar's ROUND_MS); the plane sways, the train and bus bump along, the train puffs */
+  --animate-plane-run: plane-run 7.5s linear infinite both;
+  --animate-train-run: train-run 7.5s linear infinite both;
+  --animate-bus-run: bus-run 7.5s linear infinite both;
+  --animate-plane-sway: plane-sway 1.3s ease-in-out infinite alternate;
+  --animate-road-bump: road-bump 0.35s ease-in-out infinite alternate;
+  --animate-steam-puff: steam-puff 1.2s ease-out infinite;
   /* The next tip sliding in (MapTipsDialog; only with motion-safe) */
   --animate-tip-in: tip-in 0.24s ease-out both;
   /* The celebration screen (components/map/celebration/; only with motion-safe): each star
@@ -811,6 +820,91 @@
     to {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+
+  /* Each traveller's part of the round: in at the bar's start, across, out at its end, and
+     out of sight for the rest (its box is as wide as the bar less the traveller, so 100% is
+     the traveller's nose on the bar's end) */
+  @keyframes plane-run {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+      animation-timing-function: ease-in-out;
+    }
+    3%,
+    21% {
+      opacity: 1;
+    }
+    24%,
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes train-run {
+    0%,
+    28% {
+      opacity: 0;
+      transform: translateX(0);
+      animation-timing-function: ease-in-out;
+    }
+    31%,
+    57% {
+      opacity: 1;
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes bus-run {
+    0%,
+    64% {
+      opacity: 0;
+      transform: translateX(0);
+      animation-timing-function: ease-in-out;
+    }
+    67%,
+    93% {
+      opacity: 1;
+    }
+    96%,
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes plane-sway {
+    from {
+      transform: translateY(2px) rotate(2deg);
+    }
+    to {
+      transform: translateY(-2px) rotate(-1deg);
+    }
+  }
+
+  @keyframes road-bump {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+
+  @keyframes steam-puff {
+    from {
+      opacity: 0.85;
+      transform: translate(0, 0) scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-10px, -10px) scale(1.8);
     }
   }
 

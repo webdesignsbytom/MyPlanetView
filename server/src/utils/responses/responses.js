@@ -348,7 +348,7 @@ export const EVENT_MESSAGES = {
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,
-  // Map designs (docs/API.md "Map designs")
+  invalidRecapRange: `Choose two days, the first before the second, no more than a year apart.`,  // Map designs (docs/API.md "Map designs")
   invalidDesign: `That design can't be saved.`,
   invalidDesignColour: `Colours must be six-digit colour codes, as a colour picker gives them (the strings' may add two for their opacity).`,
   invalidDesignPlace: `That place isn't on the map, so it can't take a colour.`,
