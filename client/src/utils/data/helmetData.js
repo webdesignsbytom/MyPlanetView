@@ -6,6 +6,7 @@ import {
   ABOUT_PAGE_URL,
   CONTACT_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   SIGN_UP_PAGE_URL,
   LOGIN_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
@@ -29,6 +30,9 @@ import {
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_MAP_ERROR_SESSION_PAGE_URL,
+  DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
+  DEV_MAP_ERROR_OFFLINE_PAGE_URL,
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
@@ -79,6 +83,13 @@ export const helmetData = {
     pageName: 'Pricing',
     title: `Pricing: Economy, Business and First Class | ${CompanyName}`,
     desc: `${CompanyName} pricing: Economy is free, Business is ${formatPence(PLANS.REGULAR.price.MONTH)} a month and First Class ${formatPence(PLANS.PREMIUM.price.MONTH)}. Every plan has private sharing and your travel map.`,
+    indexing: 'index,follow',
+  },
+
+  [DAILY_LANDMARK_PAGE_URL]: {
+    pageName: 'Daily Landmark',
+    title: `The Daily Landmark: Guess the Country | ${CompanyName}`,
+    desc: 'A new landmark every day, drawn as a little 3D model. Guess its country in six tries with distance and direction clues, then share your squares.',
     indexing: 'index,follow',
   },
 
@@ -384,5 +395,20 @@ export const helmetData = {
     pageName: 'Home Page Pictures (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The home page with other pictures to try behind its hero.',
+  },
+  [DEV_MAP_ERROR_SESSION_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: Session Ended (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen when the session has ended, to try new looks on.',
+  },
+  [DEV_MAP_ERROR_NOT_FOUND_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: Not Found (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen for a map not shared with you, deleted or an old link, to try new looks on.',
+  },
+  [DEV_MAP_ERROR_OFFLINE_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: No Response (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen when the server doesn’t answer, to try new looks on.',
   },
 };

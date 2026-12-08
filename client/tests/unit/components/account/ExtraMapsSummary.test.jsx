@@ -111,7 +111,7 @@ describe('ExtraMapsSummary', () => {
   it('waits for a promo code’s free month to end before adding maps', () => {
     open({ plan: 'REGULAR', status: 'trialing', interval: 'MONTH' });
     expect(screen.getByText('Add an extra map').disabled).toBe(true);
-    expect(screen.getByText('Extra maps can be added once your free month ends.')).toBeTruthy();
+    expect(screen.getByText('Extra maps can be added once your free trial ends.')).toBeTruthy();
   });
 
   it('is locked while payments aren’t set up, or busy', () => {

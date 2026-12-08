@@ -88,7 +88,7 @@ export const findOwnerName = async (userId) => (await prisma.user.findUnique({ w
 export const findProfilePromo = (userId) =>
   prisma.profile.findUnique({
     where: { userId },
-    select: { promoTrialUsedAt: true, promoCode: { select: { id: true, code: true, freePlan: true, maxUses: true, createdById: true } } },
+    select: { promoTrialUsedAt: true, promoCode: { select: { id: true, code: true, freePlan: true, ownerId: true, maxUses: true, createdById: true } } },
   });
 
 /**

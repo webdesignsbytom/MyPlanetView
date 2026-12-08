@@ -116,7 +116,7 @@ test.describe('Shared slideshows', () => {
   test('the share dialog lists the map’s slideshows: renamed, given a new link, deleted', async ({ page }) => {
     await openMap(page);
     await pressTool(page, 'Share this map');
-    const dialog = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     const section = dialog.getByRole('region', { name: 'Slideshows' });
     await expect(section.getByText('Our favourite photos')).toBeVisible();
     await expect(section.getByText(/3 photos · made/)).toBeVisible();

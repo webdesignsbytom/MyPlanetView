@@ -67,8 +67,8 @@ describe('TripHeader', () => {
   it('shows the notes and who went', () => {
     show();
     expect(screen.getByText(/Pasta\./)).toBeTruthy();
-    expect(screen.getByText('Charlie').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Alex').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Charlie').closest('button').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Alex').closest('button').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('saves a change of who went', async () => {

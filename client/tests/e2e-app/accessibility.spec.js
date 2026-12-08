@@ -45,6 +45,20 @@ test.describe('Accessibility', () => {
     });
   }
 
+  // The daily landmark (9 Dec 2026), while it's played and once it's won (landmark #1 is in
+  // Finland); its models' list takes a while on the dev server
+  test('the daily landmark has no WCAG AA problems, playing or finished', { tag: '@phone' }, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T12:00:00Z'));
+    await page.goto('/daily');
+    await expect(page.locator('[data-daily-guess-form]')).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    await page.getByRole('combobox', { name: 'Which country is it in?' }).fill('Finland');
+    await page.getByRole('button', { name: 'Guess', exact: true }).click();
+    await expect(page.locator('[data-daily-about] [data-daily-mark]')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
   // the atlas look, cream and gold on green)
   test('the login page has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {

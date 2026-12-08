@@ -167,6 +167,9 @@ describe('GET /billing', () => {
       subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,
+      // The founding members' price (docs/API.md "Founding members' price"): off here, as the
+      // test settings have no founding prices
+      founding: null,
       includedMaps: 1,
       freeEconomyMaps: 2,
       extraMapsPaid: 0,
@@ -302,14 +305,15 @@ describe("a promo code's free month", () => {
     return who;
   }
 
-  it('makes the first paid Checkout free for 30 days, with a card, once', async () => {
+  // A creator's code: 60 days (9 Dec 2026, the user's decision)
+  it('makes the first paid Checkout free for 60 days, with a card, once', async () => {
     const { agent, user } = await follower('Follower');
-    expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 30 });
+    expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 60 });
 
     // Extra maps with the plan: no free month (it would cover them too); it stays for later
     await agent.post('/api/billing/checkout').send({ plan: 'PREMIUM', interval: 'MONTH', extraMaps: 1 });
     expect(callsTo('checkout.sessions.create').at(-1).args[0].subscription_data).toEqual({ metadata: { userId: user.id } });
-    expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 30 });
+    expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 60 });
 
     // Extra maps alone: no free month, and it's still there afterwards
     await agent.post('/api/billing/checkout').send({ plan: 'FREE', interval: 'MONTH', extraMaps: 1 });
@@ -322,7 +326,7 @@ describe("a promo code's free month", () => {
     expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({
       line_items: [{ price: 'price_it_premium_month', quantity: 1 }],
       payment_method_collection: 'always',
-      subscription_data: { metadata: { userId: user.id, promoCode: CODE }, trial_period_days: 30 },
+      subscription_data: { metadata: { userId: user.id, promoCode: CODE }, trial_period_days: 60 },
     });
 
     // Stripe makes the subscription in its trial: the plan counts, and the month is used
@@ -352,7 +356,7 @@ describe("a promo code's free month", () => {
     const { agent, user } = await follower('Late Follower');
     await prisma.promoCode.update({ where: { id: promo.id }, data: { active: false } });
     try {
-      expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 30 });
+      expect(data(await agent.get('/api/billing')).promoTrial).toEqual({ code: CODE, days: 60 });
     } finally {
       await prisma.promoCode.update({ where: { id: promo.id }, data: { active: true } });
     }
@@ -445,7 +449,7 @@ describe('changing a subscription', () => {
 
     const extra = await s.agent.post('/api/billing/extra-maps').send({ quantity: 1 });
     expect(extra.status).toBe(409);
-    expect(extra.body.message).toBe('Extra maps can be added once your free month ends.');
+    expect(extra.body.message).toBe('Extra maps can be added once your free trial ends.');
     expect(callsTo('subscriptions.update')).toHaveLength(0);
 
     // Monthly to yearly on the same plan keeps the free month; another plan ends it

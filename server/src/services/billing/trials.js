@@ -5,6 +5,7 @@ import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, rec
 import { loadUserPlan } from '../travel/plans.js';
 import { runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
 import { isQuotaError } from '../../utils/onThisDay.js';
+import { placeIsLive } from '../../utils/foundingPlaces.js';
 import { planOf } from '../../utils/constants/plans.js';
 import { sendBillingEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
@@ -46,9 +47,9 @@ export async function recordTrialFromStripe(userId, sub, state, now = new Date()
   return trial ? recordTrialInDB({ userId, ...trial }) : null;
 }
 
-/** The reminder's parts, for the template. */
-export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH' }, now = new Date()) {
-  const words = trialNoticeWords({ plan, endsAt, kind, interval });
+/** The reminder's parts, for the template (`founding`: the trial ends in the founding members' price). */
+export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false }, now = new Date()) {
+  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding });
   return {
     subject: words.subject,
     context: {
@@ -89,7 +90,10 @@ export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity 
       totals.skipped += 1;
       continue;
     }
-    const email = trialNoticeEmail({ plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH' }, now);
+    // A trial on the founding members' price holds its place until then (docs/API.md "Founding
+    // members' price"), and its reminder names that price
+    const founding = placeIsLive(trial.user?.foundingPlace, now);
+    const email = trialNoticeEmail({ plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH', founding }, now);
     const report = {};
     const sent = await sendBillingEmail(trial.user.email, email.subject, 'trialEndingEmail', email.context, { report });
     if (sent) totals.sent += 1;

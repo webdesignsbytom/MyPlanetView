@@ -2,6 +2,8 @@
 
 Started 7 Dec 2026, while talking over Goals.md: 1,000 paying members within a year of launch day, with very little spent on ads. These are the jobs still missing for that goal, each with a plan to build it. New jobs are added here as we talk, and a job leaves once it's built and written up in CLAUDE.md and the docs.
 
+The one list of everything still to do, these jobs included, is [todo.md](todo.md); this file keeps each job's plan.
+
 Every job gets client unit tests, server unit and integration tests, and end-to-end tests (the user's rule). The mock mode gets its handler, and docs/API.md, docs/SITE-DESIGN.md and CLAUDE.md are kept in step with the code.
 
 ## The list
@@ -11,7 +13,6 @@ They're ordered by how directly each one turns visitors into paying members.
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
 | 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
-| 14 | A founding members' price for the first 500 | Medium | Nothing |
 | 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
 | 4 | Finish Google Analytics | Small | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
@@ -22,14 +23,16 @@ They're ordered by how directly each one turns visitors into paying members.
 | 10 | A colour-in map with no sign-up | Medium | Nothing |
 | 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
-| 15 | What members say, on the Pricing page | Small | The quotes (the beta group) |
-| 16 | The daily landmark game | Medium | Nothing |
+| 18 | Reviews on Trustpilot | Small | The name and domain |
 
 **Done already** (7 Dec 2026):
 - The site never calls itself an app. The FAQ and the map's tips say it's a website you add to your home screen, and the Google Play idea is gone from FEATURE-PLAN.md.
 - **Job 1, free trials:** "Try Business free" and "Try First Class free", 30 days, each plan once (docs/API.md "Free trials"). Built with no card that morning; job 12 changed that.
 - **Job 12, free trials take a card** (the user: "the whole point is they sign up and forget to cancel"): a trial is Stripe's Checkout with a 30-day trial, charged the plan's price when it ends unless cancelled, with the reminders 7 days and 1 day before naming the first payment. A Business member's "Try First Class" moves their subscription to First Class at once, free for the 30 days, the unused Business days taken off the first payment; to stay on Business they change plan before it ends. No new trial while one runs, so free days never follow free days. The terms say so (1.7.0). Left out: one trial per card (Stripe's card fingerprint), so a second account with the same card gets its own trial; it can be added if people abuse it.
-- **Job 2, one upgrade dialog at every limit** (docs/API.md "Map limits"). Its optional last row, "No ads with Business" under an ad card, wasn't added: it waits on your yes.
+- **Job 2, one upgrade dialog at every limit** (docs/API.md "Map limits"). Its last row, "No ads with Business" under an ad card, was added on 9 Dec 2026 at your yes.
+- **Job 14, the founding members' price** (9 Dec 2026; docs/API.md "Founding members' price"): Business £3.99 a month or £39 a year and First Class £7.99 or £79 for the first 500 paying members, kept for as long as their subscription carries on. The server counts the places under a lock, so two Checkouts at once never both take the 500th; a Checkout never finished gives its place back after about an hour, and a cancelled trial when it ends. A member keeps the price on a change of plan; once the subscription ends the price is gone, and coming back is at the usual price. The Pricing page, the account page and the upgrade dialog show it with "N of 500 places left", and the account page says "Founding member". No end date in the terms (the 500 are the limit). It's off until the four `STRIPE_PRICE_*_FOUNDING_*` prices are set. Built so PayPal can join later: the place rules take a payment provider's news as plain facts. Job 13's emails can read the account's `founding.standing` to name it.
+- **Job 15, what members say** (9 Dec 2026; docs/API.md "Community counts"): the Pricing page says how many countries are coloured in on everyone's maps ("48,210 countries coloured in on My Planet View", counted by the server once an hour, `GET /api/community`, shown only from 1,000), and so does the home page under its button. The quotes and reviews are ready and wait on real ones: each goes in `client/src/utils/data/membersSayData.js` with the person's written yes (`agreed`), and a test refuses one without it. Until there's one, nothing shows; then the Pricing page's "What members say" card under the plans, and the quote marked `home` under the home page's button. Reviews link to the review itself, and the review site's rating says the month it was read. No review markup for search (the SEO playbook's M4: reviews of your own business, marked up by yourself, risk a penalty).
+- **Job 16, the daily landmark** (9 Dec 2026; `/daily`, in the footer and the sitemap): one landmark model a day, the same for everyone by the UTC date, from 654 of the 674 on the maps in a fixed shuffled order (`client/src/utils/daily/dailyOrder.js`; a new model goes on its end). The 20 whose name gives their country away (Great Wall, Panama Canal, Monaco's palace…) are left out, as the name shows as a hint after the third miss. Six tries; each miss says how far the landmark is from the middle of the country guessed and which way, with a square (green right, yellow under 1,000 km, orange under 3,000, red further) and an arrow. The result pastes into chats as "Daily landmark #12: 3/6", the squares and the link, never the answer. Played, won, the streak and the best streak are kept in the browser, nothing on the server. Once it's over: the landmark's card (Wikipedia's words, its facts, its photo), "Been there? Tick it on my map" (or "Start your map, free" signed out) and the countdown to tomorrow's. Analytics counts a play and a finish (GA4's `level_start` and `level_end`), never the landmark or a guess; the privacy policy says so. The model is the still picture the country maps draw, not turning: a turning one would need each model rendered from several sides in Blender. Landmark #1 is 9 Dec 2026 (`DAILY_FIRST_DAY`), which can move to launch day.
 
 Jobs keep their numbers, as the others refer to them.
 
@@ -67,7 +70,7 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 - **The sharer's free month.** **Decided (7 Dec 2026, the user):** "yes use the owner's code on shared maps, on by default". The card carries the map owner's own invite code (built: "Give a month, get a month", `PromoCode.ownerId`). The person looking gets their first month free "from Charlie" when they choose a paid plan, and Charlie gets a month free once they pay (`docs/business/PRICES-AND-OFFERS.md` table 5). It rewards sharing, so people share more.
   - **The server:** the shared map's reply (`GET /shared/:code`, and a shared trip's) gains `inviteCode` unless the owner has turned it off. An owner who never opened "Invite a friend" has no code yet, so the reply makes one with `ensureReferralCode` (`services/billing/referrals.js`), as `POST /users/referral` does, for a verified, active owner only; otherwise `inviteCode` is null.
   - **The owner's switch:** the map setting `offerFreeMonth` (on by default; the server's `MAP_SETTING_FLAGS`, the mock's list), in Settings: "Offer people who see my map a free month from me". It's the owner's own setting, so it covers every map they own.
-  - **A clash with the free trials** (job 1, built): now everyone gets a trial, the free month alone is nothing special, the same question as creators' codes. The owner's reward still works.
+  - **A clash with the free trials** (job 1, built): now everyone gets a trial, the free month alone is nothing special. Creators' codes give two months since 9 Dec 2026 (the user's decision); members' invite codes, this one's, stay a month, so the card's offer is only the trial again unless they get more too. The owner's reward still works.
 - **The privacy policy** says we note how an account found us (only the kind of page), with a new version.
 
 **Tests:**
@@ -341,67 +344,6 @@ Its "What to build" and order are this job's.
 - **Server unit and integration:** each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause.
 - **End to end:** pause instead of cancel, in mock mode.
 
-## 14. A founding members' price for the first 500
-
-**Decided (7 Dec 2026, the user):** "i agree with the founding price plan. can the system automatically count the first 500 people?" Yes: the server counts them. The first 500 paying members get a lower price that stays for as long as they keep paying without a break. Cancel and come back later, and it's the usual price.
-
-**The prices** (the user, 7 Dec 2026: "yes on the price"), about a fifth off:
-
-| Plan | Founding price | Usual price |
-| --- | --- | --- |
-| Business | £3.99 a month, or £39 a year | £4.99 a month, or £49 a year |
-| First Class | £7.99 a month, or £79 a year | £9.99 a month, or £99 a year |
-
-**No end date for now** (the user: "no ... end date yet. but if we need to write one in terms lets say 1 year"): the offer runs until the 500 places have gone. If the terms need a date, it's one year after launch.
-
-**How:**
-- **The prices:** Stripe prices of their own for Business and First Class, monthly and yearly (`STRIPE_PRICE_*_FOUNDING_*`), read as the plan's price by the webhook, as the usual ones are (`priceKind`).
-- **The count:** a `FoundingPlace` row per account (unique), claimed with a lock at Checkout, as a promo code's uses are (`claimPromoCodeInDB`). Checkout uses the founding price while places held are under 500. A place is held by a paying founding member, or by a founding trial still running. A trial cancelled, or a Checkout never finished, gives its place back, so the 500 are 500 who paid.
-- **A founding member** keeps the price on a change of plan (Business to First Class, monthly to yearly) while the subscription lives. When it ends, the place is gone and isn't given back.
-- **On the site:** the Pricing page and the upgrade dialog show the founding price with "N of 500 places left" (counted, and kept an hour), then the usual prices once they're gone. The account page says "Founding member". The emails of job 13 name it ("cancel and you lose your founder's price").
-- **A trial** started while places are left ends in the founding price.
-- **The terms** say what a founding price is, that it's for the first 500 paying members (and, if a date is needed, for one year after launch), and when it's lost.
-
-**Tests:**
-- **Server unit and integration:** the count under two Checkouts at once for the 500th place; a cancelled trial gives its place back; a change of plan keeps the price; an ended subscription loses it.
-- **Client unit:** the places left, and the founding price shown and then not.
-- **End to end:** in mock mode, with one place left, a trial takes it and the Pricing page shows the usual prices.
-
-## 15. What members say, on the Pricing page
-
-**Decided (7 Dec 2026, the user):** "yes great idea about quotes and reviews on the pricing page".
-
-**How:**
-- **The quotes:** three to six short quotes, each with a first name, where they're from and their plan, in a file of their own (`utils/data/pricingData.js`), only with each person's yes in writing. Never made up: until there are real ones, the section isn't shown.
-- **Where:** on the Pricing page, under the plans, and one on the home page.
-- **A live count:** "N countries coloured in on My Planet View", counted by the server once an hour (`GET /api/stats/public`, cached), on the home and Pricing pages.
-- **Reviews later:** once there are enough, a review site (Trustpilot or Google), with its rating shown. Only marked up for search (`Review` structured data) if the reviews are on the page.
-
-**Waiting on:** the quotes, from the beta group and the first members (GO-LIVE.md section 10).
-
-**Tests:**
-- **Client unit:** the section hidden with no quotes, and each quote's words.
-- **Server unit and integration:** the count, and its cache.
-- **End to end:** the Pricing page shows the quotes.
-- **The build:** `check-seo` passes.
-
-## 16. The daily landmark game
-
-**Decided (7 Dec 2026, the user):** "i love the daily landmark game we should def include that".
-
-**How:**
-- **The page:** public, no sign-up, its own address (for example `/daily`). Each day one landmark's 3D model, turning; guess the country in six tries. Each wrong guess says how far away and which way (from the model's spot), as the guess game's scoring does.
-- **The day's landmark:** from the 674 models on the maps, in a fixed order shuffled once, the same for everyone that day (by UTC date), so no server is needed to pick it. Never a model whose country is a guess's giveaway (its name in the model's name).
-- **The result:** coloured squares and the distance, to paste into chats, with the site's link; the day's number ("Landmark #12"). Kept in the browser (a streak, the days played), never on the server.
-- **After the game:** the landmark's card (its facts and photo), "Mark it on your map" (sign up, or tick it on your map), and tomorrow's countdown.
-- **Analytics:** a play and a finish, counted without the answer.
-- **Search:** in the sitemap, with its own title and description.
-
-**Tests:**
-- **Client unit:** the day's landmark from the date, the distance and direction words, the squares, the streak.
-- **End to end:** play a day in mock mode (Playwright's clock), win and lose, and copy the result.
-- **The build:** `check-seo` and `check-meta` pass.
-
 ## 17. The photo scan from a folder
 
 **Decided (7 Dec 2026, the user):** "we need to make it a priority to finish the photo scan thing". Nothing of it is built yet. The pieces it reuses are: the Polarsteps import reads a folder in the browser, and the uploader reads where and when a photo was taken.
@@ -418,3 +360,24 @@ Its "What to build" and order are this job's.
 - **Client unit:** reading the folder, the country found for each photo, the first visits, and Stop.
 - **Server unit and integration:** the quick-fill with first visits.
 - **End to end:** pick a folder of test photos with GPS in mock mode, colour in the countries, and upload one country's photos.
+
+## 18. Reviews on Trustpilot
+
+**Decided (9 Dec 2026, the user):** "we need to be set up on trustpilot for reviews".
+
+**How:**
+- **The account:** a free Trustpilot business account for the site's domain, claimed with an email address at that domain, so it waits on the name and domain. Then the company's details, logo, a short description and its category, all saying it's a website, never an app.
+- **Asking for reviews, the same for everyone:** every paying member is asked at the same point, never only the ones who seem happy. Trustpilot's rules forbid picking who to ask by how they're likely to review. UK law (the Digital Markets, Competition and Consumers Act 2024) bans fake reviews, and rewards for reviews that aren't disclosed, so a review never earns a free month or a discount.
+  - **When:** a month after a member's first payment, one email with a "Review us on Trustpilot" button: one of job 13's emails, with its own switch and unsubscribe link, sent once.
+  - **And:** a "Review us on Trustpilot" link on the account page for anyone signed in.
+  - **How it's sent:** our own email with Trustpilot's plain review link, so no member's address goes to Trustpilot. If we ever let Trustpilot send its own invitations, the privacy policy needs a line first.
+- **Showing them:** job 15's "What members say" already takes reviews: each one chosen goes in `client/src/utils/data/membersSayData.js`, linked to the review, with Trustpilot's rating and the month it was read. Plus a plain "Read our reviews on Trustpilot" link on the Pricing page and in the footer once there are some.
+  - **No Trustpilot widget:** it's a script from another site, so the CSP would have to allow it. It may need the cookie consent, and ad blockers can hide it.
+  - **No review markup for search:** the SEO playbook's M4.
+- **Answering:** a reply to every review, good or bad, from Trustpilot's dashboard, with its email alerts on.
+- **Analytics:** a click on the review link is counted, nothing else.
+
+**Tests:**
+- **Client unit:** the account page's link, and the Pricing page's and footer's link showing only once it's set.
+- **Server unit and integration:** the review email's rule: once, a month after the first payment, never when switched off or unsubscribed.
+- **End to end:** the account page's link in mock mode.

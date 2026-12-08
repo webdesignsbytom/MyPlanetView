@@ -8,7 +8,7 @@ beforeEach(() => freshStore());
 describe('checking a code', () => {
   it('says what a usable code gives, to anyone', async () => {
     signOut();
-    expect((await get('/api/promo-codes/samtravels')).data.promoCode).toEqual({ code: 'SAMTRAVELS', freePlan: null, trialDays: 30, fromFriend: null });
+    expect((await get('/api/promo-codes/samtravels')).data.promoCode).toEqual({ code: 'SAMTRAVELS', freePlan: null, trialDays: 60, fromFriend: null });
     expect((await get('/api/promo-codes/NOPE')).message).toBe(PROMO_MESSAGES.invalid);
   });
 

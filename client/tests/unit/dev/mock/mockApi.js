@@ -36,6 +36,7 @@ import { registerFlightRoutes } from '@/dev/mock/handlers/flights';
 import { registerOneShotRoutes } from '@/dev/mock/handlers/oneShots';
 import { registerPhotoShowRoutes } from '@/dev/mock/handlers/photoShows';
 import { registerPostcardRoutes } from '@/dev/mock/handlers/postcards';
+import { registerCommunityRoutes } from '@/dev/mock/handlers/community';
 
 // The seeded people and maps (seed.js, seedFirstClass.js)
 export const USER = 'mock-user';
@@ -91,6 +92,7 @@ export function registerAllRoutes() {
   registerOneShotRoutes();
   registerPhotoShowRoutes();
   registerPostcardRoutes();
+  registerCommunityRoutes();
 }
 
 /** A freshly seeded store, signed in as the test user (verified), nothing uploaded. */

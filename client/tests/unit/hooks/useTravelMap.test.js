@@ -74,6 +74,29 @@ describe('useTravelMap: loading', () => {
     const { result } = await open();
     expect(result.current.error).toBe('Resource not found.');
     expect(result.current.map).toBeNull();
+    // No status on that error: no reason, so the plain card
+    expect(result.current.errorReason).toBeNull();
+  });
+
+  it('says why too, for the map page’s look for each reason', async () => {
+    const cases = [
+      [{ response: { status: 404, data: {} }, request: {} }, 'notFound'],
+      [{ response: { status: 401, data: {} }, request: {} }, 'session'],
+      [{ request: {} }, 'offline'],
+      [{ response: { status: 500, data: {} }, request: {} }, null],
+    ];
+    for (const [failure, reason] of cases) {
+      api.getMap.mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'Nope.' }, failure));
+      const { result, unmount } = await open();
+      expect(result.current.error).toBe('Nope.');
+      expect(result.current.errorReason).toBe(reason);
+      unmount();
+    }
+  });
+
+  it('has no reason while it loads or once loaded', async () => {
+    const { result } = await open();
+    expect(result.current.errorReason).toBeNull();
   });
 
   it('never lets a slower answer for the last map replace the one that’s open', async () => {

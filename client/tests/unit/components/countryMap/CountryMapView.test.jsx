@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import LU from '@/utils/map/countryMaps/LU.js';
 
 // A country's own map (components/countryMap/CountryMapView.jsx) on a phone (23 Nov 2026, the
@@ -124,11 +124,28 @@ describe('CountryMapView', () => {
     const buttons = [...header.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual(['World map', 'Add a pin', 'World map', 'Add a pin']);
     for (const button of buttons) {
-      // Shorter on phones…
-      expect(classes(button)).toEqual(expect.arrayContaining(['phone:[--btn-pad-y:0.125rem]', 'phone:[--btn-leading:1.25rem]']));
-      // …with the same words and sides everywhere, so the header keeps its width
-      expect(classes(button)).toEqual(expect.arrayContaining(['[--btn-pad-x:0.75rem]', '[--btn-size:0.875rem]']));
-      expect(classes(button).some((name) => /^phone:\[--btn-(pad-x|size)/.test(name))).toBe(false);
+      // 40px, and on phones 28px with a thinner ring, its words a size smaller and on one line
+      expect(classes(button)).toEqual(expect.arrayContaining(['h-10', 'border-4', 'text-sm', 'whitespace-nowrap', 'phone:h-7', 'phone:border-[3px]', 'phone:text-xs']));
     }
+  });
+
+  // 8 Dec 2026, the user's wish: the header's buttons in the close stamp's look, as the country
+  // ticket's "Open country"
+  it('draws its buttons as the map’s stamps, “Add a pin” pressed in while it waits', () => {
+    const { container } = draw();
+    const header = container.querySelector('[data-country-map-header]');
+    const look = ['rounded-full', 'border-double', 'border-poster-red', 'shadow-paper'];
+    for (const button of header.querySelectorAll('button')) {
+      expect([...button.classList]).toEqual(expect.arrayContaining([...look, 'bg-poster-paper', 'text-poster-red']));
+      expect(button.classList.contains('btn-paper')).toBe(false);
+    }
+    const addPin = [...header.querySelectorAll('button')].find((button) => button.textContent === 'Add a pin');
+    fireEvent.click(addPin);
+    for (const button of header.querySelectorAll('button[aria-pressed="true"]')) {
+      expect(button.textContent).toBe('Cancel');
+      expect([...button.classList]).toEqual(expect.arrayContaining([...look, 'bg-poster-red', 'text-(--poster-red-ink)']));
+      expect(button.classList.contains('bg-poster-paper')).toBe(false);
+    }
+    expect(header.querySelectorAll('button[aria-pressed="true"]').length).toBe(2);
   });
 });

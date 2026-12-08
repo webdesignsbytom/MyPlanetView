@@ -58,7 +58,7 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
           </Button>
         ) : null}
       </div>
-      {inFreeMonth ? <p className='text-sm'>Extra maps can be added once your free month ends.</p> : null}
+      {inFreeMonth ? <p className='text-sm'>Extra maps can be added once your free trial ends.</p> : null}
       <p className='text-xs opacity-80'>
         {subscribed
           ? `${priceText(extraMapPrice(billing, payInterval), payInterval)}, on your ${INTERVAL_NAMES[payInterval]} payment and adjusted for the time left.`

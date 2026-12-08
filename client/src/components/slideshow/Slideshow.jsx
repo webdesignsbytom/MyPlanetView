@@ -381,6 +381,7 @@ function Slideshow({
                   photos={list.photos}
                   nextTrip={nextTrip}
                   canFetchTrips={canFetchTrips}
+                  onLeave={onClose}
                 />
               ) : null}
             </div>

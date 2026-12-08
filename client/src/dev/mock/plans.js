@@ -20,6 +20,7 @@ import { countryName } from '@/utils/map/countries';
 import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
 import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
+import { accountFoundingView, dropPlace } from './foundingPlaces';
 
 const DAY_MS = 86400000;
 const time = (value) => new Date(value).getTime();
@@ -247,8 +248,9 @@ export function setMockPlan(userId, choice, extraMaps) {
   const sub = subscriptionOf(userId);
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
   db.planGrants = db.planGrants.filter((g) => g.userId !== userId);
-  // A fresh start: the free trials can be tried again
+  // A fresh start: the free trials can be tried again, and the founding members' price had again
   db.planTrials = (db.planTrials || []).filter((t) => t.userId !== userId);
+  dropPlace(userId);
   const paidPlan = choice === 'REGULAR' || choice === 'PREMIUM' ? choice : null;
   if (paidPlan || extraMaps > 0) {
     db.subscriptions.push({
@@ -314,7 +316,7 @@ export function trialsFor(userId, now = new Date()) {
 }
 
 /** A running trial as the replies show it, or null (the server's trialView). */
-export const trialView = (running) =>
+export const trialView = (running, founding = false) =>
   running && {
     plan: running.plan,
     planName: planOf(running.plan).name,
@@ -322,6 +324,7 @@ export const trialView = (running) =>
     daysLeft: running.daysLeft,
     interval: running.interval,
     cancelling: running.cancelling,
+    founding: Boolean(founding),
   };
 
 // GET /billing
@@ -330,12 +333,14 @@ export function billingView(userId) {
   const sub = subscriptionOf(userId);
   const { plan, source, grant } = effectivePlan(userId);
   const trials = trialsFor(userId);
+  // The founding members' price (docs/API.md "Founding members' price"): `./foundingPlaces.js`
+  const founding = accountFoundingView(userId);
   return {
     plan,
     planName: planOf(plan).name,
     source,
     trials: trials.choices,
-    trial: trialView(trials.running),
+    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing)),
     subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,
@@ -352,6 +357,7 @@ export function billingView(userId) {
     economyMapIds: mapSlots(userId).economyIds,
     lockedMapIds: mapSlots(userId).lockedIds,
     prices: pricesView(),
+    founding,
     paymentsEnabled: true,
   };
 }

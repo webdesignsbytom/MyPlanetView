@@ -146,7 +146,7 @@ Paying lags sign-ups by a month or so (the trial), so the first quarter's paying
 
 The list and the outreach tracker are in `CREATOR-LIST.md`; the terms are in `CREATOR-AGREEMENT.md`.
 
-**The offer:** a free First Class account, plus $5 for each follower who pays for Business with their code and $10 for First Class. They're paid monthly, once we've earned it back (`docs/JOBS.md` job 6; the agreement gains this once the payouts are built). What their followers get is still open (`docs/WAITING-ON-YOU.md`: once everyone gets a free trial, a code needs something more).
+**The offer:** a free First Class account, plus $5 for each follower who pays for Business with their code and $10 for First Class. They're paid monthly, once we've earned it back (`docs/JOBS.md` job 6; the agreement gains this once the payouts are built). Their followers get their first two months free with the code (60 days, with a card; decided 9 Dec 2026), where everyone else gets a 30-day trial.
 
 **The waves:**
 - **Wave 1:** about 20 small and medium creators (10,000 to 200,000 followers) who already post maps, country counts or couple travel. UK first, then the US, Canada and Australia.
@@ -190,4 +190,4 @@ Claude's suggestions when the user asked what else could help (7 Dec 2026). Noth
 - **The yearly travel report.** Each January, counts from all maps with nobody named: the most visited countries by home country, the most stamped landmark, how many countries couples have been to together. Travel journalists and newsletters pick up stories like these. It needs a line in the privacy policy first.
 - **Businesses that give gifts.** Once the bulk gift codes are built: a short email to a few travel agents, tour operators and wedding planners each week.
 - **Podcasts and newsletters.** Ask to be a guest on travel podcasts and indie-founder podcasts. It's free, and a solo founder building a travel map is a story they like.
-- **The daily landmark game** (FEATURE-PLAN.md), once built: posted wherever the colour-in map goes (r/InternetIsBeautiful, the launch sites), and its result squares are the post.
+- **The daily landmark game** (`/daily`, built 9 Dec 2026): posted wherever the colour-in map goes (r/InternetIsBeautiful, the launch sites), and its result squares are the post.

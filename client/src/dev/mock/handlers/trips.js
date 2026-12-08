@@ -16,7 +16,7 @@ import {
   tripView,
 } from '../views';
 import { adsFor } from '../offers';
-import { editedTripDatesProblem } from '../tripDates';
+import { editedTripDatesProblem, tripDay } from '../tripDates';
 import { placeOnMap } from '@/utils/map/ukNations';
 
 const TRIP_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED'];
@@ -113,8 +113,8 @@ export function registerTripRoutes() {
       if (!TRIP_STATUSES.includes(body.status)) return fail(400, 'Unknown trip status.');
       trip.status = body.status;
     }
-    if (body.startDate !== undefined) trip.startDate = body.startDate;
-    if (body.endDate !== undefined) trip.endDate = body.endDate;
+    if (body.startDate !== undefined) trip.startDate = tripDay(body.startDate);
+    if (body.endDate !== undefined) trip.endDate = tripDay(body.endDate);
     if (body.coverPhotoId !== undefined) {
       if (body.coverPhotoId && !getDb().photos.some((p) => p.id === body.coverPhotoId && p.tripId === trip.id)) {
         return fail(400, 'The cover must be one of this trip’s photos.');

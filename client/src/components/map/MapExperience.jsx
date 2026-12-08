@@ -1277,6 +1277,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             passportHref={passportHref}
             canEdit={canEdit}
             onOpenCountries={() => handleToggle('countries')}
+            // The trips panel's way in (its toolbar stamp went on 9 Dec 2026, the user's wish)
+            onOpenTrips={() => handleToggle('trips')}
             onClose={close}
           />
         );

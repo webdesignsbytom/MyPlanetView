@@ -46,7 +46,7 @@ describe('PromoCodeItem', () => {
     expect(card.textContent).toContain('Up to 500 sign-ups');
     expect(card.textContent).toContain('31 Mar 2099');
     expect(card.textContent).toContain(promoSignUpLink('SAMTRAVELS'));
-    expect(card.textContent).toContain('First month free');
+    expect(card.textContent).toContain('First two months free');
     expect(card.textContent).toContain('1,200');
     // over its limit: used up
     expect(screen.getByText('Used up')).toBeTruthy();
@@ -90,7 +90,7 @@ describe('PromoCodeCreateCard', () => {
     expect(createPromoCode).not.toHaveBeenCalled();
   });
 
-  it('makes a code with the usual free month, then starts afresh', async () => {
+  it('makes a code with the usual two free months, then starts afresh', async () => {
     createPromoCode.mockResolvedValue({ promoCode: { ...SAM } });
     const onCreated = vi.fn();
     render(<PromoCodeCreateCard onCreated={onCreated} />);
@@ -101,7 +101,7 @@ describe('PromoCodeCreateCard', () => {
     await press(screen.getByText('Make code'));
     expect(createPromoCode).toHaveBeenCalledWith({ code: 'SAMTRAVELS', label: 'Sam’s Travels', maxUses: 500, endsAt: '2027-03-31T23:59:59.999Z' });
     expect(onCreated).toHaveBeenCalledWith(SAM);
-    expect(screen.getByText('SAMTRAVELS is ready: their followers get their first month free.')).toBeTruthy();
+    expect(screen.getByText('SAMTRAVELS is ready: their followers get their first two months free.')).toBeTruthy();
     expect(byId('new-promo-code').value).toBe('');
   });
 

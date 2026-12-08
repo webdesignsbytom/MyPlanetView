@@ -45,6 +45,50 @@ test('a first visit is asked after a moment; a refusal is kept and not asked aga
   await expect(banner(page)).toHaveCount(0);
 });
 
+// The room above the title's capitals and below its baseline, inside its strip: the canvas
+// measures the face the heading is drawn in (its line box, the capitals' height)
+const titleRoom = (page) =>
+  banner(page)
+    .getByRole('heading', { name: 'Cookies' })
+    .evaluate((heading) => {
+      const style = getComputedStyle(heading);
+      const strip = heading.parentElement.getBoundingClientRect();
+      const box = heading.getBoundingClientRect();
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const m = context.measureText(heading.textContent.toUpperCase());
+      const lineHeight = parseFloat(style.lineHeight);
+      const baseline = box.top + (lineHeight - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+      const rule = parseFloat(getComputedStyle(heading.parentElement).borderBottomWidth);
+      return { above: baseline - m.actualBoundingBoxAscent - strip.top, below: strip.bottom - rule - baseline };
+    });
+
+test('the title sits in the middle of its strip, with or without the close stamp', async ({ page }) => {
+  // A first ask, with no stamp (the fixture's refusal taken back once)
+  await page.addInitScript((key) => {
+    if (!sessionStorage.getItem('e2e-cookies-cleared')) {
+      sessionStorage.setItem('e2e-cookies-cleared', '1');
+      localStorage.removeItem(key);
+    }
+  }, COOKIE_POLICY_NAME);
+  await page.clock.install();
+  await page.goto('/faq');
+  await page.locator('#main-content').waitFor({ state: 'attached' });
+  await page.clock.fastForward(COOKIE_TIMER);
+  await expect(banner(page)).toBeVisible();
+  await expect(banner(page).getByRole('button', { name: /^Close/ })).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  const firstAsk = await titleRoom(page);
+  expect(Math.abs(firstAsk.above - firstAsk.below)).toBeLessThanOrEqual(1);
+
+  // From Cookie settings, with the stamp beside it
+  await banner(page).getByRole('button', { name: 'No thanks' }).click();
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
+  await expect(banner(page).getByRole('button', { name: 'Close, keeping your choice' })).toBeVisible();
+  const withStamp = await titleRoom(page);
+  expect(Math.abs(withStamp.above - withStamp.below)).toBeLessThanOrEqual(1);
+});
+
 test('accepting is kept; Cookie settings shows it again, and a no withdraws it and deletes GA’s cookies', async ({ page }) => {
   await page.goto('/faq');
   await page.evaluate((key) => {

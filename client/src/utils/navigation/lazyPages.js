@@ -21,11 +21,15 @@ import {
   COUNTRIES_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_MAP_ERROR_SESSION_PAGE_URL,
+  DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
+  DEV_MAP_ERROR_OFFLINE_PAGE_URL,
   FORGOT_PASS_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   LOGIN_PAGE_URL,
   MAINTENANCE_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   SIGN_UP_PAGE_URL,
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
@@ -50,6 +54,7 @@ const lazyPage = (load) => {
 export const AboutPage = lazyPage(() => import('@/pages/about/AboutPage'));
 export const ContactPage = lazyPage(() => import('@/pages/contact/ContactPage'));
 export const PricingPage = lazyPage(() => import('@/pages/pricing/PricingPage'));
+export const DailyLandmarkPage = lazyPage(() => import('@/pages/daily/DailyLandmarkPage'));
 export const TermAndPoliciesPage = lazyPage(() => import('@/pages/policies/TermAndPoliciesPage'));
 export const MaintenancePage = lazyPage(() => import('@/pages/maintenance/MaintenancePage'));
 export const Error404 = lazyPage(() => import('@/pages/error/Error404'));
@@ -101,6 +106,7 @@ export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
+export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 
 // Country guides (src/content/countries/): a page's code and its content load together, so
 // its first render is complete, as the pre-render needs. One page per guide, from the
@@ -138,6 +144,7 @@ const PAGES_BY_PATH = {
   [ABOUT_PAGE_URL]: AboutPage,
   [CONTACT_PAGE_URL]: ContactPage,
   [PRICING_PAGE_URL]: PricingPage,
+  [DAILY_LANDMARK_PAGE_URL]: DailyLandmarkPage,
   [LEGAL_AGREEMENTS_PAGE_URL]: TermAndPoliciesPage,
   [MAINTENANCE_PAGE_URL]: MaintenancePage,
   [ADMIN_PAGE_URL]: AdminDashboardPage,
@@ -163,6 +170,13 @@ const PAGES_BY_PATH = {
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
+  ...(MapErrorDraftPage
+    ? {
+        [DEV_MAP_ERROR_SESSION_PAGE_URL]: MapErrorDraftPage,
+        [DEV_MAP_ERROR_NOT_FOUND_PAGE_URL]: MapErrorDraftPage,
+        [DEV_MAP_ERROR_OFFLINE_PAGE_URL]: MapErrorDraftPage,
+      }
+    : {}),
   ...(CountriesIndexPage ? { [COUNTRIES_PAGE_URL]: CountriesIndexPage } : {}),
   ...Object.fromEntries(COUNTRY_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),
   ...Object.fromEntries(MONTH_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),

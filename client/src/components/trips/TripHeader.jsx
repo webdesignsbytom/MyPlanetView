@@ -15,7 +15,7 @@ import PageTitleCard from '@/components/common/PageTitleCard';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
 import { TRIP_STATUS_LABELS } from '@/utils/trips/tripStatus';
-import { formatDayRange } from '@/utils/functions/dates';
+import { tripDatesOf } from '@/utils/trips/tripDates';
 
 // The editors' form, loaded when editing starts: share links never download it (19 Nov 2026, the audit)
 const TripForm = lazy(() => import('./TripForm'));
@@ -60,7 +60,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
 
   const summary = [
     TRIP_STATUS_LABELS[trip.status],
-    formatDayRange(trip.startDate, trip.endDate),
+    tripDatesOf(trip),
     ROLE_SUMMARY[trip.role] || null,
   ]
     .filter(Boolean)

@@ -60,7 +60,7 @@ function pressOne() {
  * all have been pressed (19 Nov 2026, the user's wish). Each lands with a stamp's thump
  * (animate-stamp-in); with reduced motion they just appear. One design prints in green here
  * (its `loadingInk`), among the cream and deep red. It fills the positioned box it's in.
- * Decorative: the screen's "Loading…" is the status.
+ * Decorative: the screen's "Loading" is the status.
  */
 function StampLoading() {
   const id = useId();

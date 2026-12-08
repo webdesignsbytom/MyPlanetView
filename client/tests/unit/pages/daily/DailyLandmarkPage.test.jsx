@@ -1,0 +1,55 @@
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { HeadProvider } from 'react-head';
+import { MemoryRouter } from 'react-router-dom';
+import DailyLandmarkPage from '@/pages/daily/DailyLandmarkPage';
+import { AuthContext } from '@/auth/AuthContext';
+import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
+import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
+
+// The day's model loads after the first render: none here, so the page stays on "Opening…"
+vi.mock('@/utils/daily/dailyModels', () => ({ loadDailyModels: () => new Promise(() => {}), modelById: () => null }));
+
+describe('DailyLandmarkPage', () => {
+  it('has one main, labelled by its h1', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const { count, main, id } = onlyMain();
+    expect(count).toBe(1);
+    expect(id).toBe('main-content');
+    expect(main.getAttribute('aria-labelledby')).toBe('daily-title');
+    expect(main.getAttribute('aria-describedby')).toBe('daily-subtitle');
+    expect(headings()).toEqual(['The daily landmark']);
+  });
+
+  it('draws the title, the rules and the closing card in the first render, never the day’s game', () => {
+    const html = renderToString(
+      <HeadProvider>
+        <AuthContext.Provider value={authValue()}>
+          <MemoryRouter initialEntries={[DAILY_LANDMARK_PAGE_URL]}>
+            <DailyLandmarkPage />
+          </MemoryRouter>
+        </AuthContext.Provider>
+      </HeadProvider>,
+    );
+    expect(html).toContain('The daily landmark');
+    expect(html).toContain('Opening today’s landmark…');
+    expect(html).toContain('How to play');
+    expect(html).toContain('Under 1,000 km away');
+    expect(html).toContain('Start your map');
+    expect(html).not.toContain('Landmark #');
+  });
+
+  it('closes with “Open your map” once signed in', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL, auth: signedIn() });
+    expect(document.querySelector('[data-call-to-action] a').textContent).toBe('Open your map');
+  });
+
+  it('is indexed, with its structured data', async () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow'));
+    expect(document.title).toBe('The Daily Landmark: Guess the Country | My Planet View');
+    expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThan(0);
+  });
+});

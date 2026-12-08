@@ -130,4 +130,48 @@ describe('PlanSummary: a free trial', () => {
     const lines = textOf({ ...TRIAL, grant: { plan: 'REGULAR', endsAt: '2027-03-01T00:00:00.000Z' }, trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12 } });
     expect(lines.join(' ')).not.toContain('complimentary');
   });
+
+  // The founding members' price (docs/API.md "Founding members' price")
+  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+
+  it('a founding member pays the founding price, and says so', () => {
+    const lines = textOf({
+      plan: 'REGULAR',
+      source: 'STRIPE',
+      status: 'active',
+      interval: 'YEAR',
+      renewsAt: '2027-12-05',
+      founding: { ...OFFER, left: 0, standing: 'MEMBER', since: '2026-12-09T10:00:00.000Z', applies: true },
+    });
+    expect(lines[1]).toBe('Paid yearly, £39 a year');
+    expect(lines[2]).toBe('Founding member since 9 Dec 2026. You keep your price for as long as you keep paying.');
+  });
+
+  it('a trial on the founding price says its first payment is at it', () => {
+    const lines = textOf({
+      plan: 'PREMIUM',
+      source: 'STRIPE',
+      status: 'trialing',
+      interval: 'MONTH',
+      renewsAt: '2027-01-06T08:00:00.000Z',
+      trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 28, founding: true },
+      founding: { ...OFFER, left: 0, standing: 'HELD', since: null, applies: true },
+    });
+    expect(lines).toContain('Founding member: your first payment is at the founding members’ price, and you keep it for as long as you keep paying.');
+    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £7.99 a month, is then, unless you cancel before.');
+  });
+
+  it('the usual price and no line once the price is lost, or for anyone else', () => {
+    for (const standing of ['LOST', null]) {
+      const lines = textOf({
+        plan: 'REGULAR',
+        source: 'STRIPE',
+        status: 'active',
+        interval: 'MONTH',
+        founding: { ...OFFER, left: 40, standing, since: standing ? '2026-12-09T10:00:00.000Z' : null, applies: !standing },
+      });
+      expect(lines[1]).toBe('Paid monthly, £4.99 a month');
+      expect(lines.join(' ')).not.toContain('Founding member');
+    }
+  });
 });

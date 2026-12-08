@@ -8,7 +8,7 @@ import { COOKIE_POLICY_NAME } from '../../src/utils/constants/constants.js';
 test('the share dialog gives the code for a website once the map is shared by link', async ({ page }) => {
   await openMap(page);
   await pressTool(page, 'Share this map');
-  const dialog = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+  const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   const section = dialog.getByRole('region', { name: 'On your website' });
   await expect(section).toContainText('Choose “Anyone with the link” above');
 

@@ -527,6 +527,14 @@ function buildBaseSeed() {
     ],
     planGrants: [],
     planTrials: [],
+    // The founding members' price (docs/API.md "Founding members' price"): 137 of the 500 places
+    // taken by other people, none by the store's accounts (dev/mock/foundingPlaces.js)
+    foundingPlaces: [],
+    foundingTaken: 137,
+    // The community counts (docs/API.md "Community counts"): countries coloured in on other
+    // people's maps, the store's added to them (dev/mock/community.js), so the home and Pricing
+    // pages show the line
+    othersColouredIn: 48173,
     // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups)
     // and a podcast's (Jo and Tom used it). Each gives the same offer: the follower's first
     // month free on a paid plan, as a trial on their first paid Checkout

@@ -1,0 +1,83 @@
+// The daily landmark's words (utils/daily/dailyWords.js): distances, a guess said, the result to
+// paste into chats (never the answer) and the countdown.
+import { describe, expect, it } from 'vitest';
+import {
+  DAILY_URL,
+  DIRECTION_ARROWS,
+  DIRECTION_WORDS,
+  countdownClock,
+  countdownWords,
+  distanceWords,
+  guessSentence,
+  guessesLeftWords,
+  resultText,
+  scoreWords,
+} from '@/utils/daily/dailyWords';
+import { COMPASS_POINTS } from '@/utils/daily/dailyRules';
+import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
+
+const miss = (code, km, direction) => ({ code, correct: false, km, direction });
+const right = (code) => ({ code, correct: true, km: 0, direction: null });
+
+describe('a guess in words', () => {
+  it('has words and an arrow for every compass point', () => {
+    for (const point of COMPASS_POINTS) {
+      expect(DIRECTION_WORDS[point]).toBeTruthy();
+      expect(DIRECTION_ARROWS[point]).toBeTruthy();
+    }
+  });
+
+  it('says a distance in kilometres and miles', () => {
+    expect(distanceWords(640)).toBe('640 km (398 miles)');
+    expect(distanceWords(12345)).toBe('12,345 km (7,671 miles)');
+    expect(distanceWords(1)).toBe('1 km (1 mile)');
+  });
+
+  it('says what a guess found', () => {
+    expect(guessSentence(right('FR'))).toBe('France: right!');
+    expect(guessSentence(miss('ES', 640, 'NE'))).toBe('Spain: 640 km (398 miles) away, to the north-east.');
+    expect(guessSentence(miss('ES', 640, null))).toBe('Spain: 640 km (398 miles) away.');
+    expect(guessSentence(miss('ES', null, null))).toBe('Spain: not it.');
+  });
+
+  it('says the guesses left', () => {
+    expect(guessesLeftWords(6)).toBe('6 guesses left');
+    expect(guessesLeftWords(1)).toBe('1 guess left');
+  });
+});
+
+describe('the result to share', () => {
+  it('scores a day found or not', () => {
+    expect(scoreWords([miss('ES', 1, 'N'), right('FR')], true)).toBe('2/6');
+    expect(scoreWords([miss('ES', 1, 'N')], false)).toBe('X/6');
+  });
+
+  it('gives the squares and arrows, and the page’s address, never the answer', () => {
+    expect(DAILY_URL).toBe(`${FULL_BUSINESS_URL}/daily`);
+    const text = resultText({ number: 12, guesses: [miss('DE', 4000, 'W'), miss('ES', 1500, 'NE'), right('FR')], won: true });
+    expect(text).toBe(['Daily landmark #12: 3/6', '🟥⬅️ 🟧↗️ 🟩', DAILY_URL].join('\n'));
+    expect(text).not.toMatch(/France|Spain|Germany/);
+  });
+
+  it('says the closest miss on a day not found, and leaves the address out when asked', () => {
+    const guesses = [miss('DE', 4000, 'W'), miss('ES', 640, 'NE'), miss('IT', 900, 'NW'), miss('PT', 1500, 'NE'), miss('BE', 260, 'S'), miss('CH', 480, 'NW')];
+    expect(resultText({ number: 3, guesses, won: false }, { url: null })).toBe(
+      ['Daily landmark #3: X/6', '🟥⬅️ 🟨↗️ 🟨↖️ 🟧↗️ 🟨⬇️ 🟨↖️', 'Closest: 260 km (162 miles) away'].join('\n'),
+    );
+  });
+});
+
+describe('the countdown', () => {
+  it('is a clock', () => {
+    expect(countdownClock((4 * 3600 + 12 * 60 + 9) * 1000)).toBe('04:12:09');
+    expect(countdownClock(500)).toBe('00:00:01');
+    expect(countdownClock(-5)).toBe('00:00:00');
+  });
+
+  it('and words for screen readers', () => {
+    expect(countdownWords((4 * 3600 + 12 * 60 + 9) * 1000)).toBe('4 hours and 12 minutes');
+    expect(countdownWords(3600 * 1000)).toBe('1 hour');
+    expect(countdownWords(61 * 1000)).toBe('1 minute');
+    expect(countdownWords(30 * 1000)).toBe('under a minute');
+  });
+});

@@ -76,9 +76,11 @@ const CRON = 'trials-cron-secret';
 const eventIds = [];
 let eventCounter = 0;
 
+const promoIds = [];
 afterAll(async () => {
   await prisma.stripeEvent.deleteMany({ where: { id: { in: eventIds } } });
   await cleanUp();
+  await prisma.promoCode.deleteMany({ where: { id: { in: promoIds } } });
 });
 
 beforeEach(() => {
@@ -183,6 +185,47 @@ describe('starting a free trial', () => {
     await sendEvent('customer.subscription.updated', paid);
     expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', status: 'active', trial: null, trials: ['PREMIUM'] });
     expect(await prisma.planTrial.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  // 9 Dec 2026, the user's decision: a creator's code gives 60 days, a member's invite code 30;
+  // the trial a code-holder starts is the code's free days, marked used with it
+  it('with a creator’s code, the trial is the code’s 60 days; with a member’s invite code, 30', async () => {
+    const creator = await prisma.promoCode.create({ data: { code: `TRC${RUN}`.toUpperCase().slice(0, 24), label: 'A creator' } });
+    promoIds.push(creator.id);
+    const { agent, user } = await signUp('Trial creator code');
+    await prisma.profile.upsert({ where: { userId: user.id }, update: { promoCodeId: creator.id }, create: { userId: user.id, promoCodeId: creator.id } });
+    expect(await billingOf(agent)).toMatchObject({ trials: ['REGULAR', 'PREMIUM'], promoTrial: { code: creator.code, days: 60 } });
+
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({
+      payment_method_collection: 'always',
+      subscription_data: { metadata: { userId: user.id, promoCode: creator.code }, trial_period_days: 60 },
+    });
+
+    const sub = subscription({
+      id: `sub_tr_${RUN}_creator`,
+      customer: `cus_tr_${RUN}_creator`,
+      userId: user.id,
+      status: 'trialing',
+      lines: [['price_tr_premium_month', 1]],
+      trialDays: 60,
+    });
+    sub.metadata.promoCode = creator.code;
+    expect((await sendEvent('customer.subscription.created', sub)).status).toBe(200);
+    const billing = await billingOf(agent);
+    expect(billing).toMatchObject({ plan: 'PREMIUM', status: 'trialing', promoTrial: null, trials: [] });
+    expect(billing.trial).toMatchObject({ plan: 'PREMIUM', daysLeft: 60 });
+    expect((await prisma.profile.findUnique({ where: { userId: user.id } })).promoTrialUsedAt).toBeInstanceOf(Date);
+
+    // A member's invite code: the trial stays 30 days
+    const member = await signUp('Trial code owner');
+    const friendCode = await prisma.promoCode.create({ data: { code: `TRF${RUN}`.toUpperCase().slice(0, 24), label: 'Invite', ownerId: member.user.id } });
+    promoIds.push(friendCode.id);
+    const friend = await signUp('Trial friend code');
+    await prisma.profile.upsert({ where: { userId: friend.user.id }, update: { promoCodeId: friendCode.id }, create: { userId: friend.user.id, promoCodeId: friendCode.id } });
+    expect((await billingOf(friend.agent)).promoTrial).toEqual({ code: friendCode.code, days: 30 });
+    expect((await friend.agent.post('/api/billing/trials').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0].subscription_data).toMatchObject({ metadata: { promoCode: friendCode.code }, trial_period_days: 30 });
   });
 
   it('a Business member tries First Class: the subscription moves to it in a trial, paid when it ends', async () => {

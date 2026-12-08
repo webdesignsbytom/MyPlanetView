@@ -17,6 +17,7 @@ import contactRouter from './routes/contact.js';
 import mediaRouter from './routes/mediaGeneric.js';
 // Travel
 import placesRouter from './routes/places.js';
+import communityRouter from './routes/community.js';
 import mapRouter from './routes/maps.js';
 import tripRouter from './routes/trips.js';
 import photoRouter from './routes/photos.js';
@@ -145,6 +146,7 @@ app.use('/api/media-services', mediaRouter);
 
 // Travel (contract: docs/API.md)
 app.use('/api', placesRouter); // /api/countries, /api/landmarks
+app.use('/api/community', communityRouter); // what members have done, for the public pages
 app.use('/api/maps', mapRouter);
 app.use('/api/trips', tripRouter);
 app.use('/api/photos', photoRouter);

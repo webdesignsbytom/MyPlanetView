@@ -6,6 +6,10 @@ import { DEV_HOME_DRAFT_PAGE_URL } from '@/utils/constants/routes';
 import { BACKGROUND_CHOICES, BACKGROUND_KEY } from '@/utils/homeDraft/backgroundChoices';
 import { authValue, headings, onlyMain, renderPage } from '../renderPage';
 
+// The community count (docs/API.md "Community counts") is asked for after the first render:
+// none here, so the page tries no network
+vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
+
 // The home page with other pictures to try behind its hero (dev server only, /dev/home). It shares
 // the home page's components, which HomePage.test.jsx tests; jsdom loads no pictures, so the globe
 // is never drawn here (the e2e test, homeDraft.spec.js, sees it)

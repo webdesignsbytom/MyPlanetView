@@ -9,16 +9,20 @@ import {
   OperatorName,
   ADDRESS_LINES,
 } from '../constants/constants.js';
-import { PLANS, TRANSFER_GRACE_DAYS } from '../constants/plans.js';
+import { FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPence, planPricePence } from '../constants/plans.js';
 import { REFUND_DAYS } from '../plans/billing.js';
-import { PROMO_TRIAL_DAYS } from '../plans/promoCodes.js';
+import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
+// "£3.99 a month or £39 a year": a paid plan's prices, the founding members' or the usual ones
+const pricesOf = (planId, founding) =>
+  `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
+
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-07',
-  version: '1.7.0',
+  lastUpdated: '2026-12-09',
+  version: '1.8.0',
 };
 
 // Terms of use
@@ -95,6 +99,18 @@ export const TermsSectionsArray = [
     ],
   },
   {
+    // The founding members' price (docs/API.md "Founding members' price"; job 14, 9 Dec 2026)
+    id: 'founding-members',
+    title: 'Founding members’ price',
+    group: 'agreements',
+    content: [
+      `The first ${FOUNDING_PLACES} members to pay for ${PAID} get a lower price, the founding members’ price: ${PLANS.REGULAR.name} for ${pricesOf('REGULAR', true)}, and ${PLANS.PREMIUM.name} for ${pricesOf('PREMIUM', true)}, instead of ${pricesOf('REGULAR', false)} and ${pricesOf('PREMIUM', false)}. The Pricing page says how many places are left.`,
+      'You take a place when you start a payment or a free trial while places are left. A payment you don’t finish gives its place back after about an hour, and a free trial you cancel gives it back when the trial ends. A free trial started while places are left ends in the founding members’ price.',
+      `You keep the price for as long as your subscription carries on without a break: at every renewal, if you switch between monthly and yearly, and if you move between ${PAID}. Extra maps are at their usual price.`,
+      'If your subscription ends, for any reason, the founding members’ price ends with it, and your place isn’t given to anyone else. If you pay for a plan again later, it is at the usual price.',
+    ],
+  },
+  {
     id: 'renewing-and-cancelling',
     title: 'Renewing and cancelling',
     group: 'agreements',
@@ -111,7 +127,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Cancel, and tell us within ${REFUND_DAYS} days of that first payment, and we will refund it in full, even if you have used the plan meanwhile.`,
-      `After a free trial or a promo code’s free month, the ${REFUND_DAYS} days start on the day of your first payment, when the free days end.`,
+      `After a free trial or a promo code’s free months, the ${REFUND_DAYS} days start on the day of your first payment, when the free days end.`,
       `To ask, email ${CompanyEmailAddress} or use the contact page. The refund goes back to the card you paid with, within ${REFUND_DAYS} days of your asking.`,
       'Renewals, and payments after those first days, aren’t refunded. Nothing in these terms takes away your rights under consumer law, for example if the service isn’t as described.',
     ],
@@ -134,7 +150,7 @@ export const TermsSectionsArray = [
     content: [
       `We sometimes give a plan free for a set time, for example to people who help us spread the word. When it ends, your account moves to ${PLANS.FREE.name} unless you choose to pay. Nothing is charged and nothing is deleted.`,
       `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout. If you don’t cancel within the ${TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged the plan’s price when the trial ends, and at each renewal after that. We email you 7 days and again 1 day before the first payment. Cancel with “Manage billing” on your account page: the plan stays until the trial ends, then your account moves to ${PLANS.FREE.name}, nothing is charged and nothing is deleted. If you already pay for ${PLANS.REGULAR.name}, trying ${PLANS.PREMIUM.name} moves your plan to ${PLANS.PREMIUM.name} straight away, free for the ${TRIAL_DAYS} days, with what’s left of your ${PLANS.REGULAR.name} payment taken off your first ${PLANS.PREMIUM.name} payment; to stay on ${PLANS.REGULAR.name}, change back before the trial ends.`,
-      `A promo code gives you your first month of ${PAID} free, once per account. You give a card at checkout. If you don’t cancel within the ${PROMO_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free month ends, and at each renewal after that.`,
+      `A creator’s promo code gives you your first two months of ${PAID} free, once per account, in place of the ${TRIAL_DAYS}-day trial. You give a card at checkout. If you don’t cancel within the ${CREATOR_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free months end, and at each renewal after that. We email you 7 days and again 1 day before the first payment.`,
       `If you create your account from an invite to someone’s ${PAID} map, you can have that plan, or a lower paid one, at half price for your first 3 monthly payments, or the same amount off your first yearly payment, if you choose it within 7 days of creating your account. It is once per account, and not with a promo code: an account gets one introductory offer. After the offer, the plan carries on at its usual price unless you cancel.`,
     ],
   },
@@ -154,7 +170,7 @@ export const TermsSectionsArray = [
     title: 'Invite a friend',
     group: 'agreements',
     content: [
-      `Your account page gives you an invite link with your own code. A friend who creates an account with it gets the same offer as any promo code: their first month of ${PAID} free. It shows them your first name, so they know who invited them.`,
+      `Your account page gives you an invite link with your own code. A friend who creates an account with it gets their first month of ${PAID} free (${FRIEND_TRIAL_DAYS} days, with a card at checkout, charged when the free month ends unless they cancel first). It shows them your first name, so they know who invited them.`,
       `When a friend you invited first pays for a plan, after their free month, you get a free month too: a month of your plan’s monthly price off your next bill if you pay by card, or otherwise a free month of ${PLANS.REGULAR.name} (or of the paid plan a free membership gives you), which starts when any free month you already have ends. It’s once per friend, up to 12 months in any year, and it can’t be exchanged for cash.`,
       'Invite only people you know, who want to hear from you. Links shared as spam, or accounts made to earn months, are against these terms: we may take back months earned that way and turn the code off.',
     ],
@@ -313,7 +329,7 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), our database host and our email provider.',
-      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit (which limit, never the place), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
+      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
     ],

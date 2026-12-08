@@ -7,7 +7,7 @@
 // already counts (utils/plans.js), so the plan in force needs no new rule. Each plan is tried
 // once per account (the `PlanTrial` rows). Pure: callers load the account's plan, its trials
 // and its subscription row. The client keeps a copy (utils/plans/trials.js), compared by a test.
-import { PAID_PLAN_IDS, formatPence, planOf } from './constants/plans.js';
+import { PAID_PLAN_IDS, formatPence, planOf, planPricePence } from './constants/plans.js';
 
 export const TRIAL_DAYS = 30;
 // The reminders before a trial's first payment (the daily emails run)
@@ -77,9 +77,12 @@ export function trialNoticeDue(trial, now = new Date()) {
   return null;
 }
 
-/** A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year". */
-export const trialPriceText = (plan, interval = 'MONTH') => {
-  const amount = planOf(plan).price?.[interval];
+/**
+ * A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year"; the founding
+ * members' price when `founding` (a trial started while places were left: "£7.99 a month").
+ */
+export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
+  const amount = PAID_PLAN_IDS.includes(plan) ? planPricePence(plan, interval, { founding }) : planOf(plan).price?.[interval];
   return amount == null ? null : `${formatPence(amount)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
@@ -88,16 +91,19 @@ const dayWords = (date) =>
 
 /**
  * The reminder's words: `{ subject, headline, charge, manage }` ("Your First Class trial ends in
- * 7 days", "From Monday 6 January, First Class is £9.99 a month.", "Manage billing").
+ * 7 days", "From Monday 6 January, First Class is £9.99 a month.", "Manage billing"). A trial
+ * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
+ * member's price for as long as you keep paying, paid with the card you gave."
  */
-export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH' }) {
+export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false }) {
   const name = planOf(plan).name;
   const when = kind === 'day' ? 'tomorrow' : `in ${TRIAL_NOTICE_DAYS.week} days`;
-  const price = trialPriceText(plan, interval);
+  const price = trialPriceText(plan, interval, founding);
+  const kept = founding ? ', your founding member’s price for as long as you keep paying' : '';
   return {
     subject: `Your ${name} trial ends ${when}`,
     headline: `Your ${name} trial ends ${when}`,
-    charge: `From ${dayWords(endsAt)}, ${name} is ${price ?? 'its usual price'}, paid with the card you gave.`,
+    charge: `From ${dayWords(endsAt)}, ${name} is ${price ?? 'its usual price'}${kept}, paid with the card you gave.`,
     manage: 'Manage billing',
   };
 }

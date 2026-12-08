@@ -17,11 +17,14 @@ describe('MapStatusScreen', () => {
     const { container } = render(withProviders(<MapStatusScreen loading />));
     const main = container.querySelector('main#main-content');
     expect(main).not.toBeNull();
-    // "Loading", no dots (8 Dec 2026, the user's wish), and the loading bar under it
+    // The loading bar, and "Loading", no dots, under it (8 Dec 2026, the user's wishes)
     expect(screen.getByRole('status').textContent).toBe('Loading');
     const word = screen.getByRole('status');
     const bar = container.querySelector('[data-loading-bar]');
-    expect(word.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bar.compareDocumentPosition(word) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // On the site's navy, which never changes colour
+    expect(main.className).toContain('bg-atlas-night');
+    expect(main.className).not.toContain('animate-ocean');
     expect(bar.querySelector('[role="progressbar"]').getAttribute('aria-label')).toBe('Loading the map');
     // The stamps stay under them both
     expect(bar.parentElement.className).toContain('z-10');

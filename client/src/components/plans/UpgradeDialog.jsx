@@ -14,8 +14,9 @@ import AppLink from '@/components/common/AppLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { isTopPlan } from '@/utils/constants/plans';
-import { billingFrom, goToUrl, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
-import { TRIAL_PROMISE, trialStartedText, tryLabel } from '@/utils/plans/trials';
+import { billingFrom, choicePrice, goToUrl, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { FOUNDING_NAME, FOUNDING_PROMISE, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
+import { trialDaysFor, trialPromiseText, trialStartedText, tryLabel } from '@/utils/plans/trials';
 import { ECONOMY_MAP_TEXT, TOP_PLAN_TEXT, askOwnerText, upgradeChoices, upgradeWords } from '@/utils/plans/upgradeReasons';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
 import { trackCheckoutStarted, trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
@@ -31,7 +32,9 @@ const LINK_CLASS = 'font-semibold underline underline-offset-2';
  * place, message }` and the map's `{ mapPlan, tier, isOwner, ownerName }`, or `account: true`
  * for the account's own limit (a postcard's front). Someone who isn't the map's owner is told to
  * ask them, as a map's plan is its owner's; one of the free Economy maps is told how to move it
- * onto the plan; First Class gets the words alone.
+ * onto the plan; First Class gets the words alone. While the founding members' price applies to
+ * the account (GET /billing's `founding.applies`: docs/API.md "Founding members' price"), each
+ * plan shows it, the usual price struck through, and how many places are left.
  */
 function UpgradeDialog({ reason, onClose }) {
   const { user } = useAuth();
@@ -67,6 +70,8 @@ function UpgradeDialog({ reason, onClose }) {
   // Once the account's plan is in: which trials it may start, and whether it pays already
   const choices = wantsBilling && billing && current ? upgradeChoices(limit, current) : [];
   const subscribed = hasSubscription(billing);
+  // The founding members' price, when the account's next plan would be at it
+  const founding = billing?.founding?.applies ? billing.founding : null;
 
   const tryPlan = async (planId) => {
     trackUpgradeChosen(limit, 'try', planId);
@@ -97,7 +102,7 @@ function UpgradeDialog({ reason, onClose }) {
     try {
       const answer = await startCheckout({ plan: planId, interval: 'MONTH' });
       if (answer?.url) {
-        trackCheckoutStarted({ item: 'plan', plan: planId, interval: 'MONTH', pence: planPrice(billing, planId, 'MONTH') });
+        trackCheckoutStarted({ item: 'plan', plan: planId, interval: 'MONTH', pence: choicePrice(billing, planId, 'MONTH') });
         goToUrl(answer.url);
         return;
       }
@@ -131,6 +136,14 @@ function UpgradeDialog({ reason, onClose }) {
               </div>
             ) : null}
 
+            {choices.length && founding ? (
+              <p className='text-sm' data-founding-offer={hasFoundingPrice(founding) ? 'member' : founding.left}>
+                <strong className='font-semibold'>
+                  {hasFoundingPrice(founding) ? `${FOUNDING_NAME}: yours on any plan` : `${FOUNDING_NAME}: ${placesLeftText(founding)}`}.
+                </strong>{' '}
+                {FOUNDING_PROMISE}
+              </p>
+            ) : null}
             {choices.length ? (
               <ul className='grid gap-3 sm:grid-cols-2' aria-label='Plans that give more'>
                 {choices.map((choice) => {
@@ -144,7 +157,17 @@ function UpgradeDialog({ reason, onClose }) {
                       <span className='grid gap-1'>
                         <span className='font-travel text-lg uppercase leading-tight tracking-wide'>{choice.name}</span>
                         <span className='text-sm'>{choice.gives[0].toUpperCase() + choice.gives.slice(1)}.</span>
-                        <span className='text-sm opacity-80'>{priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}</span>
+                        {founding ? (
+                          <span className='text-sm' data-founding-price={choice.plan}>
+                            <s className='opacity-70' aria-hidden='true'>
+                              {priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}
+                            </s>{' '}
+                            <strong className='font-semibold'>{priceText(choicePrice(billing, choice.plan, 'MONTH'), 'MONTH')}</strong>
+                            <span className='sr-only'>, usually {priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}</span>
+                          </span>
+                        ) : (
+                          <span className='text-sm opacity-80'>{priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}</span>
+                        )}
                       </span>
                       <span className='grid gap-2'>
                         {canTry ? (
@@ -178,7 +201,7 @@ function UpgradeDialog({ reason, onClose }) {
                 })}
               </ul>
             ) : null}
-            {billing?.paymentsEnabled && choices.some((c) => billing?.trials?.includes(c.plan)) ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
+            {billing?.paymentsEnabled && choices.some((c) => billing?.trials?.includes(c.plan)) ? <p className='text-xs opacity-80'>{trialPromiseText(trialDaysFor(billing))}</p> : null}
           </>
         )}
 

@@ -1,15 +1,15 @@
 // Mock mode only. Influencer codes (docs/API.md, "Promo codes"), as the server's
 // utils/promoCodes.js (which codes can be used, an admin's input), services/billing/promo.js
-// (the free month: a trial on the first paid Checkout, at most once) and domain/promoCodes.js
-// (the admin list's counts). A mock user who signed up with a code has `promoCodeId`, and
-// `promoTrialUsedAt` once its free month started.
+// (the free days: a trial on the first paid Checkout, at most once; a creator's code 60, a
+// member's invite code 30) and domain/promoCodes.js (the admin list's counts). A mock user who
+// signed up with a code has `promoCodeId`, and `promoTrialUsedAt` once its free days started.
 import { COUNTING_SUBSCRIPTION_STATUSES, PAID_PLAN_IDS } from '@/utils/constants/plans';
 import {
   FREE_PLAN_IDS,
   PROMO_CODE_INVALID,
   PROMO_LABEL_MAX,
   PROMO_MAX_USES_MAX,
-  PROMO_TRIAL_DAYS,
+  codeTrialDays,
   normalisePromoCode,
 } from '@/utils/plans/promoCodes';
 import { getDb } from './store';
@@ -45,15 +45,16 @@ export function usablePromoCode(value, now = Date.now()) {
 }
 
 /**
- * The account's free month, if it still has one: `{ code, days }`, else null. As the
- * server: it signed up with a code (kept if the code is turned off later), hasn't started
- * its free month, and `plan` is a paid one (extra maps alone get none).
+ * The account's free days, if it still has them: `{ code, days }` (a creator's code 60, a
+ * member's 30), else null. As the server: it signed up with a code (kept if the code is turned
+ * off later), hasn't started its free days, and `plan` is a paid one (extra maps alone get none).
  */
 export function promoTrialFor(user, plan = 'REGULAR') {
   const promo = user?.promoCodeId ? codes().find((p) => p.id === user.promoCodeId) : null;
-  // A code that gives a plan for life gives no free month
-  if (!promo || promo.freePlan || user.promoTrialUsedAt || !PAID_PLAN_IDS.includes(plan)) return null;
-  return { code: promo.code, days: PROMO_TRIAL_DAYS };
+  // A code that gives a plan for life gives no free days (codeTrialDays 0)
+  const days = codeTrialDays(promo);
+  if (!days || user.promoTrialUsedAt || !PAID_PLAN_IDS.includes(plan)) return null;
+  return { code: promo.code, days };
 }
 
 /** An admin's view of a code, with what it brought (GET /users/admin/promo-codes). */
@@ -67,7 +68,7 @@ export function promoCodeView(promo) {
   return {
     ...fields,
     freePlan: promo.freePlan ?? null,
-    trialDays: promo.freePlan ? 0 : PROMO_TRIAL_DAYS,
+    trialDays: codeTrialDays(promo),
     signUps: users.length,
     verified: users.filter((u) => u.emailVerified === true).length,
     trials: users.filter((u) => u.promoTrialUsedAt).length,

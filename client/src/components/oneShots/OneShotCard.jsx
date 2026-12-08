@@ -13,7 +13,8 @@ import { ONE_SHOT_TICK_WORDS, seenWords } from '@/utils/oneShots/oneShotWords';
  */
 function OneShotCard({ item, photo, tick, onOpen }) {
   const ticked = Boolean(tick);
-  const when = ticked ? seenWords(tick) : '';
+  // Only the year under the photo (9 Dec 2026, the user's wish): the dialog has the whole date
+  const when = ticked ? seenWords(tick, { yearOnly: true }) : '';
   return (
     <li className='group grid' data-one-shot={item.key} data-ticked={ticked ? '' : undefined}>
       <button
@@ -31,7 +32,10 @@ function OneShotCard({ item, photo, tick, onOpen }) {
           {ticked ? (
             <span
               aria-hidden='true'
-              className='absolute -right-1.5 -top-1.5 grid h-7 w-7 -rotate-12 place-items-center rounded-full border-2 border-poster-cream bg-poster-red text-sm text-poster-red-ink shadow-paper'
+              // The "Tick it" button's burgundy, gold edge and rings as a small seal, its tick gold
+              // (atlas-seal; 9 Dec 2026, the user's reports: cream on pale gold, then a gold disc)
+              data-one-shot-seal
+              className='atlas-seal absolute -right-2 -top-2 grid h-8 w-8 -rotate-12 place-items-center text-sm'
             >
               <FaCheck />
             </span>

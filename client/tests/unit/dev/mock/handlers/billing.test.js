@@ -66,10 +66,13 @@ describe('free trials', () => {
     db().subscriptions = db().subscriptions.filter((s) => s.userId !== USER);
     const promo = db().promoCodes.find((c) => c.code === 'SAMTRAVELS');
     Object.assign(testUser(), { promoCodeId: promo.id, promoTrialUsedAt: null });
-    expect((await get('/api/billing')).data.promoTrial).not.toBeNull();
+    expect((await get('/api/billing')).data.promoTrial).toEqual({ code: 'SAMTRAVELS', days: 60 });
     await post('/api/billing/trials', { plan: 'REGULAR' });
     expect(testUser().promoTrialUsedAt).not.toBeNull();
-    expect((await get('/api/billing')).data.promoTrial).toBeNull();
+    const billing = (await get('/api/billing')).data;
+    expect(billing.promoTrial).toBeNull();
+    // A creator's code: the trial is its 60 days, not 30 (9 Dec 2026)
+    expect(billing.trial).toMatchObject({ plan: 'REGULAR', daysLeft: 60 });
   });
 
   it('a plan once, never one already had or a lower one, and First Class has none', async () => {
@@ -189,7 +192,7 @@ describe('changing plan and extra maps', () => {
 
   it('waits for a free month to end before adding extra maps', async () => {
     db().subscriptions[0].status = 'trialing';
-    expect((await post('/api/billing/extra-maps', { quantity: 2 })).message).toBe('Extra maps can be added once your free month ends.');
+    expect((await post('/api/billing/extra-maps', { quantity: 2 })).message).toBe('Extra maps can be added once your free trial ends.');
     expect((await post('/api/billing/extra-maps', { quantity: 0 })).status).toBe(200);
   });
 

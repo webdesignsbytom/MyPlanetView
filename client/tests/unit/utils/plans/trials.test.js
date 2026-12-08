@@ -17,6 +17,8 @@ import {
   trialNoticeDue,
   trialPriceText,
   trialPromise,
+  trialDaysFor,
+  trialPromiseText,
   trialStartedText,
   trialThenText,
   tryLabel,
@@ -89,10 +91,15 @@ describe('the rules, as the server’s', () => {
 
   it('the price the trial’s end charges', () => {
     for (const plan of ['REGULAR', 'PREMIUM', 'FREE']) {
-      for (const interval of ['MONTH', 'YEAR', undefined]) expect(trialPriceText(plan, interval)).toBe(server.trialPriceText(plan, interval));
+      for (const interval of ['MONTH', 'YEAR', undefined]) {
+        for (const founding of [false, true]) expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
+      }
     }
     expect(trialPriceText('REGULAR')).toBe('£4.99 a month');
     expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£99 a year');
+    // The founding members' price (docs/API.md "Founding members' price")
+    expect(trialPriceText('REGULAR', 'MONTH', true)).toBe('£3.99 a month');
+    expect(trialPriceText('PREMIUM', 'YEAR', true)).toBe('£79 a year');
   });
 });
 
@@ -111,6 +118,7 @@ describe('the words', () => {
     expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH' })).toBe('Then £9.99 a month from 6 Jan 2027.');
     expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'YEAR' })).toBe('Then £49 a year from 6 Jan 2027.');
     expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
+    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH', founding: true })).toBe('Then £7.99 a month from 6 Jan 2027, your founding member’s price.');
   });
 
   it('says what starting one gave, and what it costs after', () => {
@@ -123,5 +131,15 @@ describe('the words', () => {
     expect(TRIAL_PROMISE).toContain('charged to your card');
     expect(TRIAL_PROMISE).toContain('We email you a week before');
     expect(TRIAL_PROMISE).not.toMatch(/no card/i);
+  });
+
+  // 9 Dec 2026: a creator's promo code makes the trial its 60 days (the server's startTrialHandler)
+  it('gives a promo code’s free days when longer than a trial', () => {
+    expect(trialDaysFor({ promoTrial: { code: 'SAMTRAVELS', days: 60 } })).toBe(60);
+    expect(trialDaysFor({ promoTrial: { code: 'SAMX7KQ2', days: 30 } })).toBe(TRIAL_DAYS);
+    expect(trialDaysFor({ promoTrial: null })).toBe(TRIAL_DAYS);
+    expect(trialDaysFor(null)).toBe(TRIAL_DAYS);
+    expect(trialPromiseText(60)).toMatch(/^60 days free, then the plan’s price/);
+    expect(trialPromiseText()).toBe(TRIAL_PROMISE);
   });
 });

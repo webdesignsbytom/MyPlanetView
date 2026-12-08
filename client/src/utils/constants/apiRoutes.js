@@ -57,6 +57,7 @@ export const GOALS_API = '/api/goals'; // /:goalId (PATCH, DELETE)
 export const SHARED_API = '/api/shared'; // /:code, /:code/photos, /:code/photos/:photoId, /:code/moments|passport|badges|goals
 export const PROMO_CODES_API = '/api/promo-codes'; // GET /:code (before signing up)
 export const OFFERS_API = '/api/offers'; // GET: every live travel offer (docs/API.md, "Travel offers")
+export const COMMUNITY_API = '/api/community'; // GET: the countries coloured in, for the public pages (docs/API.md, "Community counts")
 export const THEMES_API = '/api/themes'; // GET: this month's photo theme and the recent ones (docs/API.md, "Photo themes")
 export const ADMIN_THEMES_API = '/api/users/admin/themes'; // GET, POST, POST /suggested, PATCH|DELETE /:themeId
 export const FEEDBACK_API = '/api/feedback'; // POST a report; POST /screenshot/presign (docs/API.md, "Feedback")
@@ -89,7 +90,7 @@ export const inviteApi = (token) => `/api/invites/${encodeURIComponent(token)}`;
 export const MAP_SETTINGS_API = '/api/users/map-settings'; // GET, PUT { mapSettings }
 
 // Plans and billing (docs/API.md, "Plans and billing"). Paths below it are built in src/api/plansApi.js.
-export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout, /trials; GET /trial
+export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout, /trials; GET /trial, /founding
 export const GIFTS_API = '/api/gifts'; // GET (yours); GET /:code; POST /redeem
 // Leaving (docs/API.md, "Leaving")
 export const LEAVING_OPTIONS_API = '/api/users/leaving-options'; // GET

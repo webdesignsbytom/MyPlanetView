@@ -25,6 +25,7 @@ import {
   COUNTRIES_PAGE_URL,
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   FORGOT_PASS_PAGE_URL,
   HOME_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
@@ -35,6 +36,9 @@ import {
   VERIFY_EMAIL_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_MAP_ERROR_SESSION_PAGE_URL,
+  DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
+  DEV_MAP_ERROR_OFFLINE_PAGE_URL,
   MAP_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
   TRIP_PAGE_URL,
@@ -89,6 +93,7 @@ import {
   AdminGiftsPage,
   ContactPage,
   PricingPage,
+  DailyLandmarkPage,
   TermAndPoliciesPage,
   AccountPage,
   LoginPage,
@@ -100,6 +105,7 @@ import {
   Error404,
   SelectLabPage,
   HomeDraftPage,
+  MapErrorDraftPage,
   MapPage,
   TripPage,
   WelcomePage,
@@ -234,6 +240,7 @@ function App() {
             <Route path={ABOUT_PAGE_URL} element={<AboutPage />} />
             <Route path={FAQ_PAGE_URL} element={<FaqPage />} />
             <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
+            <Route path={DAILY_LANDMARK_PAGE_URL} element={<DailyLandmarkPage />} />
             <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
 
             {/* Country guides: built from the checked content files (drafts too in development).
@@ -483,6 +490,13 @@ function App() {
             {/* Dev server only */}
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
+            {MapErrorDraftPage ? (
+              <>
+                <Route path={DEV_MAP_ERROR_SESSION_PAGE_URL} element={<MapErrorDraftPage reason='session' />} />
+                <Route path={DEV_MAP_ERROR_NOT_FOUND_PAGE_URL} element={<MapErrorDraftPage reason='notFound' />} />
+                <Route path={DEV_MAP_ERROR_OFFLINE_PAGE_URL} element={<MapErrorDraftPage reason='offline' />} />
+              </>
+            ) : null}
 
             {/* Error */}
             <Route path='*' element={<Error404 />} />

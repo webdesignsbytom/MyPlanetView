@@ -8,8 +8,8 @@ This agreement is between **Byte Toast Studio**, which runs My Planet View (mypl
 
 - **First Class free for 24 months**, from the day we set it up on your account ([date]). There's no card and nothing to pay, and it doesn't renew on its own.
 - **Your own code**, [CODE], and sign-up link: myplanetview.com/sign-up?code=[CODE].
-- **An offer for your followers:** anyone who signs up with your code gets their first month free on Business or First Class, whichever they choose.
-- **Your numbers**, whenever you ask: how many people signed up with your code, verified their email, started a free month and now pay. These are totals only, never names or email addresses.
+- **An offer for your followers:** anyone who signs up with your code gets their first two months free on Business or First Class, whichever they choose (everyone else gets a 30-day trial).
+- **Your numbers**, whenever you ask: how many people signed up with your code, verified their email, started their free months and now pay. These are totals only, never names or email addresses.
 
 ## 2. What we ask
 
@@ -23,7 +23,7 @@ This agreement is between **Byte Toast Studio**, which runs My Planet View (mypl
 
 Describe it accurately, for example:
 
-> First month free on Business or First Class with code [CODE]. You'll need a card, and it renews as a paid plan after 30 days unless you cancel before then.
+> Two months free on Business or First Class with code [CODE]. You'll need a card, and it renews as a paid plan after 60 days unless you cancel before then.
 
 Don't call it "free" without saying that a card is needed and that it renews.
 
@@ -60,7 +60,7 @@ No money changes hands: the membership is given in return for your post. Free pr
 - Either of us can end this agreement at any time by email.
 - If you haven't posted by the deadline in section 2, or a post breaks section 3 or 4 and isn't fixed within 7 days of our asking, we may end your membership early.
 - If we end the agreement for any other reason, your membership carries on to its end date.
-- We can turn your code off when the campaign ends. People who signed up with it keep their free month.
+- We can turn your code off when the campaign ends. People who signed up with it keep their two free months.
 
 ## 10. Contact and agreeing
 

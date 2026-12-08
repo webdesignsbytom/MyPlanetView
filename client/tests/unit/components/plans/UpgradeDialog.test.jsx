@@ -10,7 +10,7 @@ import useUpgradeDialog, { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUp
 import { getBilling, startCheckout, startTrial } from '@/api/plansApi';
 import { goToUrl } from '@/utils/plans/billing';
 import { onPlanChanged } from '@/utils/plans/planEvents';
-import { trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
+import { trackCheckoutStarted, trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
 import { PLANS, formatPence } from '@/utils/constants/plans';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
@@ -83,6 +83,14 @@ describe('an owner at a limit', () => {
     expect(dialog().textContent).toContain('charged to your card when they end unless you cancel first');
     expect(dialog().textContent).not.toMatch(/no card/i);
     expect(trackUpgradeShown).toHaveBeenCalledWith('photosPerCountry');
+  });
+
+  // A creator's promo code (9 Dec 2026): the trial it starts is the code's 60 days
+  it('says a creator’s code makes the trial 60 days', async () => {
+    getBilling.mockResolvedValue(billing({ promoTrial: { code: 'SAMTRAVELS', days: 60 } }));
+    open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
+    await waitFor(() => expect(dialog().textContent).toContain('60 days free, then the plan’s price'));
+    expect(dialog().textContent).not.toContain('30 days free');
   });
 
   // A trial takes a card (7 Dec 2026): Stripe's Checkout
@@ -170,6 +178,64 @@ describe('an owner at a limit', () => {
     open('postcardFront', { account: true }, { map: null });
     await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
     expect(dialog().textContent).toContain('Famous landmarks and your own photos on postcards.');
+  });
+
+  // "No ads with Business" under an ad (9 Dec 2026): the viewer's own plan, even on someone
+  // else's map (a viewer who pays sees no ads anywhere), so never "ask the owner"
+  it('no ads: the account’s plan, on anyone’s map', async () => {
+    getBilling.mockResolvedValue(billing({ plan: 'FREE' }));
+    open('ads', { account: true }, { map: { mapPlan: 'FREE', tier: 'PLAN', isOwner: false, ownerName: 'Charlie Reid' } });
+    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
+    expect(dialog().textContent).toContain('No ads with Business or First Class');
+    expect(dialog().textContent).toContain('after every 12 photos');
+    expect(dialog().textContent).toContain('No ads, on any map you open.');
+    expect(dialog().querySelector('[data-upgrade-ask-owner]')).toBeNull();
+    expect(screen.getByText('Try Business free')).toBeTruthy();
+    expect(trackUpgradeShown).toHaveBeenCalledWith('ads');
+  });
+});
+
+// The founding members' price (docs/API.md "Founding members' price")
+describe("an owner at a limit, with the founding members' price", () => {
+  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+
+  it('shows each plan at it, the usual price struck through, and the places left', async () => {
+    getBilling.mockResolvedValue(billing({ founding: { ...OFFER, left: 7, standing: null, since: null, applies: true } }));
+    open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
+    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
+    expect(dialog().querySelector('[data-founding-offer]').textContent).toBe(
+      'Founding members’ price: 7 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+    );
+    expect(dialog().querySelector('[data-founding-price="REGULAR"]').textContent).toBe('£4.99 a month £3.99 a month, usually £4.99 a month');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£7.99 a month');
+  });
+
+  it('a Checkout is counted at the founding price', async () => {
+    getBilling.mockResolvedValue(billing({ trials: [], founding: { ...OFFER, left: 7, standing: null, since: null, applies: true } }));
+    startCheckout.mockResolvedValue({ url: 'https://checkout.example/plan' });
+    open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
+    fireEvent.click(await screen.findByText('Choose Business'));
+    await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/plan'));
+    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399 });
+  });
+
+  it('a founding member is told it’s theirs on any plan', async () => {
+    getBilling.mockResolvedValue(
+      billing({ plan: 'REGULAR', source: 'STRIPE', status: 'active', trials: [], founding: { ...OFFER, left: 0, standing: 'MEMBER', since: '2026-12-09T10:00:00.000Z', applies: true } }),
+    );
+    open('photosPerCountry', { used: 200, max: 200, place: 'FR' }, { map: { ...OWNER_MAP, mapPlan: 'REGULAR' } });
+    await waitFor(() => expect(plansShown()).toEqual(['PREMIUM']));
+    expect(dialog().querySelector('[data-founding-offer="member"]').textContent).toContain('Founding members’ price: yours on any plan.');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£7.99 a month');
+  });
+
+  it('none left: the usual prices, and nothing said', async () => {
+    getBilling.mockResolvedValue(billing({ founding: { ...OFFER, left: 0, standing: null, since: null, applies: false } }));
+    open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
+    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
+    expect(dialog().querySelector('[data-founding-offer]')).toBe(null);
+    expect(dialog().querySelector('[data-founding-price]')).toBe(null);
+    expect(dialog().textContent).toContain('£4.99 a month');
   });
 });
 

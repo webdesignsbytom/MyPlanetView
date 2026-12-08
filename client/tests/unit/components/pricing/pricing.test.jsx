@@ -16,8 +16,8 @@ import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteAct
 import { goToUrl } from '@/utils/plans/billing';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
-const { getBilling, startTrial } = vi.hoisted(() => ({ getBilling: vi.fn(), startTrial: vi.fn() }));
-vi.mock('@/api/plansApi', () => ({ getBilling, startTrial }));
+const { getBilling, getFoundingOffer, startTrial } = vi.hoisted(() => ({ getBilling: vi.fn(), getFoundingOffer: vi.fn(), startTrial: vi.fn() }));
+vi.mock('@/api/plansApi', () => ({ getBilling, getFoundingOffer, startTrial }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackTrialStarted: vi.fn(), trackTrialCheckout: vi.fn() }));
 vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOriginal()), goToUrl: vi.fn() }));
 
@@ -26,7 +26,12 @@ beforeEach(() => {
   startTrial.mockReset();
   goToUrl.mockReset();
   getBilling.mockResolvedValue({ plan: 'REGULAR' });
+  getFoundingOffer.mockReset();
+  getFoundingOffer.mockResolvedValue({ founding: null });
 });
+
+// The founding members' price (docs/API.md "Founding members' price")
+const FOUNDING = { places: 500, left: 363, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
 
 const ticket = (id) => planTickets.find((t) => t.id === id);
 const linkText = (container) => container.querySelector('a').textContent;
@@ -214,6 +219,55 @@ describe('PricingPlans', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(container.querySelector('[data-current-plan]')).toBe(null);
     expect([...container.querySelectorAll('article a')].map((a) => a.textContent)).toEqual(Object.values(PLANS).map((p) => `Choose ${p.name}`));
+  });
+});
+
+describe("the founding members' price", () => {
+  it('a paid card shows its founding fares, the usual monthly one struck through', () => {
+    const { container } = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} founding={FOUNDING} />);
+    expect(container.textContent).toContain('£3.99a month£4.99');
+    expect(container.textContent).toContain('or £39 a year: two months free');
+    expect(container.querySelector('s').getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('[data-founding-price="REGULAR"]').textContent).toBe('Founding members’ price, usually £4.99 a month or £49 a year');
+  });
+
+  it('Economy, or no offer, keeps the usual fares', () => {
+    const economy = renderPage(<PricingPlanCard ticket={ticket('FREE')} founding={FOUNDING} />);
+    expect(economy.container.querySelector('[data-founding-price]')).toBe(null);
+    economy.unmount();
+    const { container } = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} />);
+    expect(container.textContent).toContain(formatPence(PLANS.PREMIUM.price.MONTH));
+    expect(container.querySelector('s')).toBe(null);
+  });
+
+  it('PricingPlans asks for it after the first render, for anyone, and shows the places left', async () => {
+    getFoundingOffer.mockResolvedValue({ founding: FOUNDING });
+    const { container } = renderPage(<PricingPlans />);
+    // The first render is the usual prices, as the pre-rendered page has them
+    expect(container.querySelector('[data-founding-offer]')).toBe(null);
+    await waitFor(() =>
+      expect(container.querySelector('[data-founding-offer]')?.textContent).toBe(
+        'Founding members’ price: 363 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+      ),
+    );
+    expect([...container.querySelectorAll('[data-founding-price]')].map((el) => el.dataset.foundingPrice)).toEqual(['REGULAR', 'PREMIUM']);
+    expect(getFoundingOffer).toHaveBeenCalledTimes(1);
+    expect(getBilling).not.toHaveBeenCalled();
+  });
+
+  it('with none left, or the offer off or unreachable, the usual prices', async () => {
+    for (const answer of [{ founding: { ...FOUNDING, left: 0 } }, { founding: null }, null]) {
+      if (answer) getFoundingOffer.mockResolvedValue(answer);
+      else getFoundingOffer.mockRejectedValue(new Error('offline'));
+      const { container, unmount } = renderPage(<PricingPlans />);
+      await waitFor(() => expect(getFoundingOffer).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(container.querySelector('[data-founding-offer]')).toBe(null);
+      expect(container.querySelector('[data-founding-price]')).toBe(null);
+      expect(container.textContent).toContain(formatPence(PLANS.REGULAR.price.MONTH));
+      unmount();
+      getFoundingOffer.mockReset();
+    }
   });
 });
 

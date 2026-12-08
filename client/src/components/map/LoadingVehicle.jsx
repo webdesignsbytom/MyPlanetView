@@ -1,13 +1,13 @@
 import React from 'react';
 
-// The windows, hubs and lamps: the sea showing through, so each vehicle is a cut-out in the
-// loading words' ink (text-map-sea-ink, from its parent) in every map style
-const CUT = 'fill-map-sea';
-// The wheels: the ink, ringed in the sea's colour so they stand apart from the body
+// The windows, hubs and lamps: the page's navy showing through, so each vehicle is a cut-out in the
+// loading words' cream (text-atlas-cream, from its parent)
+const CUT = 'fill-atlas-night';
+// The wheels: the cream, ringed in the navy so they stand apart from the body
 function Wheel({ x, y, r }) {
   return (
     <>
-      <circle cx={x} cy={y} r={r} className='fill-current stroke-map-sea' strokeWidth='1' />
+      <circle cx={x} cy={y} r={r} className='fill-current stroke-atlas-night' strokeWidth='1' />
       <circle cx={x} cy={y} r={r * 0.35} className={CUT} />
     </>
   );
@@ -33,43 +33,31 @@ function Plane({ className }) {
   );
 }
 
-// A little steam engine and its carriage, facing right, puffing as it goes (the puffs rise
-// above its box, so the picture lets them out)
+// A bullet train, facing right (8 Dec 2026, the user's wishes: modern, not a steam engine; a
+// pointed nose, the wheels mostly hidden): a car whose roof slopes in one long curve down to a
+// low, pointed nose, and the car behind it; a dark window band, a slanted windscreen, a stripe
+// sweeping down to the nose's tip, a low pantograph, and skirts over the wheels (drawn first,
+// so the body hides all but their bottoms)
 function Train({ className }) {
   return (
-    <svg viewBox='0 0 96 30' preserveAspectRatio='xMidYMax meet' className={`overflow-visible ${className}`} aria-hidden='true' focusable='false'>
+    <svg viewBox='0 0 96 30' preserveAspectRatio='xMidYMax meet' className={className} aria-hidden='true' focusable='false'>
+      {[8, 13, 33, 38, 52, 57, 80, 85].map((x) => (
+        <Wheel key={x} x={x} y={27.6} r={2} />
+      ))}
       <g className='fill-current'>
-        {[0, 0.6].map((behind) => (
-          <circle
-            key={behind}
-            cx='77'
-            cy='2'
-            r='2.6'
-            className='opacity-0 [transform-box:fill-box] origin-center motion-safe:animate-steam-puff'
-            style={{ animationDelay: `-${behind}s` }}
-          />
-        ))}
-        <rect x='4' y='6' width='30' height='4' rx='2' />
-        <rect x='2' y='9' width='34' height='15' rx='3' />
-        <rect x='35' y='19' width='6' height='2' />
-        <rect x='38' y='3' width='20' height='3' rx='1.5' />
-        <rect x='40' y='5' width='16' height='19' rx='2' />
-        <rect x='55' y='11' width='30' height='13' rx='6' />
-        <rect x='63' y='8' width='6' height='4' rx='2' />
-        <path d='M73 4 H81 L79 11 H75 Z' />
-        <path d='M84 18 L93 26 H84 Z' />
-        <rect x='40' y='22' width='46' height='3' />
+        <path d='M16 12 L19 8.5 H23 V9.3 H19.6 L17.4 12 Z' />
+        <path d='M44 12 H7 C4 12 2 13.8 2 16.5 V26.5 C2 27.4 2.6 28 3.5 28 H44 Z' />
+        <rect x='43.5' y='14' width='3' height='12' />
+        <path d='M46 12 H62 C72 12 80 14.5 87 19.5 C91 22.3 94 24.4 95.5 26 C95.8 26.4 95.5 27 94.6 27.2 L90 28 H46 Z' />
       </g>
       <g className={CUT}>
-        {[6, 15, 24].map((x) => (
-          <rect key={x} x={x} y='12' width='7' height='6' rx='1' />
-        ))}
-        <rect x='44' y='8' width='8' height='7' rx='1' />
-        <circle cx='86' cy='15' r='1.5' />
+        <rect x='5' y='15' width='37' height='3.6' rx='1.2' />
+        <rect x='48' y='15' width='17' height='3.6' rx='1.2' />
+        <path d='M70 14.1 C76.5 14.4 81.5 16.2 85.5 19.1 C83.4 19.4 79 19 75 18.2 C72.6 17.7 70.8 16.2 70 14.1 Z' />
+        <rect x='2' y='21.6' width='42' height='1.4' />
+        <path d='M46 21.6 H70 C78 21.6 86 22.6 93.4 25 L92.6 25.9 C85.6 23.9 78 23 70 23 H46 Z' />
+        <ellipse cx='86' cy='21' rx='1.6' ry='0.65' transform='rotate(28 86 21)' />
       </g>
-      {[10, 28, 47, 62, 76].map((x) => (
-        <Wheel key={x} x={x} y={26} r={3.8} />
-      ))}
     </svg>
   );
 }
@@ -101,7 +89,7 @@ const VEHICLES = { plane: Plane, train: Train, bus: Bus };
 /**
  * One of the loading bar's travellers (LoadingBar; 8 Dec 2026, the user's wish: a plane, then
  * a train, then a bus along the bar): a side view facing right, in the ink of its parent with
- * the sea showing through its windows. Decorative.
+ * the navy showing through its windows. Decorative.
  */
 function LoadingVehicle({ kind, className = '' }) {
   const Vehicle = VEHICLES[kind];

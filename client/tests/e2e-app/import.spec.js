@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { test, expect, goInApp, makeJpeg, openMap, openTool } from './fixtures.js';
+import { test, expect, goInApp, makeJpeg, openMap, openTool, openTrips } from './fixtures.js';
 
 // Importing from Polarsteps (docs/API.md "Importing from Polarsteps"; 21 Nov 2026, the user's
 // wish). A download shaped as Polarsteps' is (every trip a folder with trip.json, every step a
@@ -126,7 +126,7 @@ test('a Polarsteps download’s trips, photos and stories come to the map, once'
   // On the map: the trips, Iceland visited
   await page.getByRole('link', { name: 'Open the map' }).click();
   await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible();
-  const trips = await openTool(page, 'Trips', 'Trips');
+  const trips = await openTrips(page);
   await expect(trips.getByText('Iceland 2019')).toBeVisible();
   await expect(trips.getByText('Highlands')).toBeVisible();
 

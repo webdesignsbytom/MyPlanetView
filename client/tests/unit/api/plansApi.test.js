@@ -22,6 +22,8 @@ const CASES = [
   // Paid yearly once the trial ends
   ['startTrial', () => api.startTrial('REGULAR', 'YEAR'), 'post', ['/api/billing/trials', { plan: 'REGULAR', interval: 'YEAR' }]],
   ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial']],
+  // The founding members' price (docs/API.md "Founding members' price"): anyone may ask
+  ['getFoundingOffer', () => api.getFoundingOffer(), 'get', ['/api/billing/founding']],
   ['getLeavingOptions', () => api.getLeavingOptions(), 'get', ['/api/users/leaving-options']],
   ['putLeavingPlan', () => api.putLeavingPlan({ maps: [], leavePhotos: true }), 'put', ['/api/users/leaving-plan', { maps: [], leavePhotos: true }]],
   ['getPlanGrants', () => api.getPlanGrants('u 1'), 'get', ['/api/users/admin/plan-grants/u%201']],

@@ -4,6 +4,7 @@ import {
   checkoutHandler,
   extraMapsHandler,
   getBillingHandler,
+  getFoundingHandler,
   getTrialHandler,
   portalHandler,
   startTrialHandler,
@@ -19,6 +20,10 @@ import { BILLING_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
 // parser, as it needs the raw body.
 const router = Router();
 const billingLimiter = createDbRateLimiter({ ...BILLING_RATE_LIMIT, keyFor: keyByUserId });
+
+// The founding members' price as the Pricing page shows it (docs/API.md "Founding members'
+// price"): for anyone, signed in or not, so it comes before the sign-in check
+router.get('/founding', getFoundingHandler);
 
 router.use(validateAuthentication);
 

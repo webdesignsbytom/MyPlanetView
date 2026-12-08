@@ -13,8 +13,8 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import TravelCopyPhotoPicker from './TravelCopyPhotoPicker';
 // Utils
 import { countryName } from '@/utils/map/countries';
-import { formatDay } from '@/utils/functions/dates';
 import { copyContents, copyPlaceName } from '@/utils/travelCopies/travelCopyWords';
+import { tripDatesOf } from '@/utils/trips/tripDates';
 
 const NOTHING = { tripIds: [], momentIds: [], countryCodes: [], photoIds: [] };
 const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -31,7 +31,7 @@ function Loading({ label }) {
 
 const tripLine = (trip) =>
   [
-    trip.startDate ? `${formatDay(trip.startDate)}${trip.endDate && trip.endDate !== trip.startDate ? ` to ${formatDay(trip.endDate)}` : ''}` : null,
+    tripDatesOf(trip) || null,
     trip.countries.map(countryName).join(', ') || null,
     `${trip.photos} ${trip.photos === 1 ? 'photo' : 'photos'}`,
   ]

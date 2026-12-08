@@ -31,6 +31,8 @@ export const PLANS = Object.freeze({
     name: 'Business',
     rank: 1,
     price: Object.freeze({ MONTH: 499, YEAR: 4900 }),
+    // The founding members' price (docs/API.md "Founding members' price"; 7 Dec 2026, the user)
+    foundingPrice: Object.freeze({ MONTH: 399, YEAR: 3900 }),
     extraMap: Object.freeze({ MONTH: 399, YEAR: 3900 }),
     adEvery: 24,
     limits: Object.freeze({ photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 25 }),
@@ -40,6 +42,7 @@ export const PLANS = Object.freeze({
     name: 'First Class',
     rank: 2,
     price: Object.freeze({ MONTH: 999, YEAR: 9900 }),
+    foundingPrice: Object.freeze({ MONTH: 799, YEAR: 7900 }),
     extraMap: Object.freeze({ MONTH: 599, YEAR: 5900 }),
     // A First Class map shows no cards to anyone
     adEvery: null,
@@ -108,3 +111,18 @@ export const pricesView = () => ({
   plans: Object.fromEntries(PLAN_IDS.map((id) => [id, { ...PLANS[id].price }])),
   extraMap: Object.fromEntries(PLAN_IDS.map((id) => [id, { ...PLANS[id].extraMap }])),
 });
+
+// The founding members' price (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
+// user: "can the system automatically count the first 500 people?"): about a fifth off
+// Business and First Class for the first FOUNDING_PLACES paying members, kept for as long as
+// they keep paying. Extra maps are always their usual price.
+export const FOUNDING_PLACES = 500;
+
+/** The paid plans' founding prices: `{ REGULAR: { MONTH, YEAR }, PREMIUM: { MONTH, YEAR } }`. */
+export const foundingPricesView = () => Object.fromEntries(PAID_PLAN_IDS.map((id) => [id, { ...PLANS[id].foundingPrice }]));
+
+/** A plan's price in pence at `interval`, the founding one when `founding` (FREE is 0). */
+export const planPricePence = (planId, interval, { founding = false } = {}) => {
+  const plan = planOf(planId);
+  return (founding && plan.foundingPrice ? plan.foundingPrice : plan.price)[interval] ?? null;
+};

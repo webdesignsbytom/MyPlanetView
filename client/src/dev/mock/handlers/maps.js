@@ -29,7 +29,7 @@ import { DESIGN_MESSAGES, parseVisitedLook } from '../mapDesigns';
 import { ukNationAt } from '../ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
-import { newTripDatesProblem } from '../tripDates';
+import { newTripDatesProblem, tripDay } from '../tripDates';
 import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '../recaps';
 import {
   LANDMARK_ROWS,
@@ -605,8 +605,8 @@ export function registerMapRoutes() {
       title,
       description: cleanText(body.description, 2000),
       status,
-      startDate: body.startDate,
-      endDate: body.endDate,
+      startDate: tripDay(body.startDate ?? null),
+      endDate: tripDay(body.endDate ?? null),
       coverPhotoId: null,
       linkAccess: 'RESTRICTED',
       shareCode: newShareCode(),

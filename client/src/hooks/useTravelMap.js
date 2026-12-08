@@ -25,8 +25,10 @@ import { impliedVisits } from '@/utils/map/specialPlaces';
 import { stringKindOf } from '@/utils/map/mapStrings';
 import { trackCountriesMarked } from '@/utils/analytics/siteActions';
 import { onPlanChanged } from '@/utils/plans/planEvents';
+import { mapErrorReason } from '@/utils/map/mapErrorReason';
 
-const EMPTY = { map: null, trips: [], loading: true, error: null };
+// `errorReason`: why it couldn't be loaded, for the map page's screen (utils/map/mapErrorReason.js)
+const EMPTY = { map: null, trips: [], loading: true, error: null, errorReason: null };
 
 // Visits put in place of the ones with the same country (or added)
 const withVisits = (visits, changed) => {
@@ -65,14 +67,20 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     if (!mapId) return;
     const run = ++loadRef.current;
     refreshRef.current += 1;
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({ ...prev, loading: true, error: null, errorReason: null }));
     try {
       const [{ map }, { trips }] = await Promise.all([getMap(mapId), getMapTrips(mapId)]);
       if (run !== loadRef.current) return;
-      setState({ map, trips: trips || [], loading: false, error: null });
+      setState({ map, trips: trips || [], loading: false, error: null, errorReason: null });
     } catch (err) {
       if (run !== loadRef.current) return;
-      setState({ map: null, trips: [], loading: false, error: err.friendlyMessage || 'This map could not be loaded.' });
+      setState({
+        map: null,
+        trips: [],
+        loading: false,
+        error: err.friendlyMessage || 'This map could not be loaded.',
+        errorReason: mapErrorReason(err),
+      });
     }
   }, [mapId]);
 

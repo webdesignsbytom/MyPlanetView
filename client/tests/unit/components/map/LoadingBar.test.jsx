@@ -122,8 +122,8 @@ describe('LoadingVehicle', () => {
       const svg = container.querySelector('svg');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.getAttribute('class')).toContain('h-6');
-      // Windows cut out in the sea's colour
-      expect(container.querySelector('.fill-map-sea')).not.toBeNull();
+      // Windows cut out in the page's navy
+      expect(container.querySelector('.fill-atlas-night')).not.toBeNull();
     });
     expect(render(<LoadingVehicle kind='boat' />).container.innerHTML).toBe('');
   });

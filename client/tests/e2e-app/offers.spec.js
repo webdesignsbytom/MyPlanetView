@@ -90,6 +90,25 @@ test.describe('Travel offers', () => {
     await expect(adLinks(gallery)).toHaveCount(1);
   });
 
+  // 9 Dec 2026, the user's yes: "No ads with Business" under the card opens the upgrade dialog
+  test('under the card, “No ads with Business” opens the upgrade dialog for the account’s plan', async ({ page }) => {
+    await morePhotosOfFrance(page, 13, { economy: true });
+    const panel = await openCountry(page, 'France');
+    const cardTile = photoGallery(panel).locator('[data-offer-slot]');
+    await expect(cardTile.getByRole('link', { name: /^Ad: / })).toBeVisible();
+    await cardTile.getByRole('button', { name: 'No ads with Business' }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'No ads with Business or First Class' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-upgrade-dialog="ads"]')).toContainText('after every 12 photos');
+    await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(2);
+    await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('No ads, on any map you open.');
+    await expect(dialog.getByRole('button', { name: 'Try Business free' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Not now' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(panel).toBeVisible();
+  });
+
   test('a paying viewer sees no cards, and still has the Travel Desk', async ({ page }) => {
     await morePhotosOfFrance(page, 13);
     const panel = await openCountry(page, 'France');
@@ -162,5 +181,10 @@ test.describe('Travel offers', () => {
     const card = adLinks(show);
     await expect(card).toHaveCount(1);
     await expect(card).toHaveAttribute('href', new RegExp(`\\?p=SLIDESHOW&dest=Japan&country=JP&${TRIP_DATES}$`));
+
+    // "No ads with Business" under it closes the show, then opens the upgrade dialog
+    await show.getByRole('button', { name: 'No ads with Business' }).click();
+    await expect(show).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'No ads with Business or First Class' })).toBeVisible();
   });
 });

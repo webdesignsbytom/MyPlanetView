@@ -43,8 +43,20 @@ export const test = base.extend({
   // a birthday on it; the test user's is 14 January) open over the map once a visit, so tests
   // start as if this visit's had shown; lookBacks.spec.js turns this on to see them
   lookBacks: [false, { option: true }],
+  // The founding members' price (docs/API.md "Founding members' price"): how many of the 500
+  // places other people have taken. Tests start with all 500 gone, so every page shows the
+  // usual prices; founding.spec.js leaves one
+  foundingTaken: [500, { option: true }],
+  // The community counts (docs/API.md "Community counts"): countries coloured in on other
+  // people's maps. Null leaves the seed's 48,173, so the home and Pricing pages show the line;
+  // membersSay.spec.js sets a number
+  colouredIn: [null, { option: true }],
+  // The test site's sample quotes, reviews and count (src/dev/memberSamples.js) show in
+  // development while utils/data/membersSayData.js is empty: tests start with them off, so the
+  // pages are as they are; membersSay.spec.js turns them on
+  memberSamples: [false, { option: true }],
 
-  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite, lookBacks }, provide) => {
+  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -99,6 +111,40 @@ export const test = base.extend({
           // Storage blocked: it may show over a new map
         }
       }, QUICK_FILL_SHOWN_KEY);
+    }
+    // The mock's MOCK_FOUNDING_TAKEN_KEY (src/dev/mock/foundingPlaces.js, not importable here)
+    await page.addInitScript(
+      ([key, taken]) => {
+        try {
+          localStorage.setItem(key, String(taken));
+        } catch {
+          // Storage blocked: the seed's 137 taken stand
+        }
+      },
+      ['mpv:mockFoundingTaken', foundingTaken],
+    );
+    // The mock's MOCK_COLOURED_IN_KEY (src/dev/mock/community.js)
+    if (colouredIn !== null) {
+      await page.addInitScript(
+        ([key, count]) => {
+          try {
+            localStorage.setItem(key, String(count));
+          } catch {
+            // Storage blocked: the seed's number stands
+          }
+        },
+        ['mpv:mockColouredIn', colouredIn],
+      );
+    }
+    // MEMBER_SAMPLES_KEY (src/dev/memberSamples.js)
+    if (!memberSamples) {
+      await page.addInitScript((key) => {
+        try {
+          localStorage.setItem(key, 'off');
+        } catch {
+          // Storage blocked: no samples either (memberSamplesOn)
+        }
+      }, 'mpv:memberSamples');
     }
     if (!lookBacks) {
       await page.addInitScript((key) => {
@@ -226,6 +272,18 @@ export async function pressTool(page, label) {
 export async function openTool(page, label, panelTitle) {
   await pressTool(page, label);
   const panel = page.getByRole('dialog', { name: panelTitle, exact: true });
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+/**
+ * The Trips panel, from Where to go next's "Plan a trip" ("See the trips" for someone who
+ * can't edit; the toolbar's own "Trips" stamp until 9 Dec 2026, the user's wish).
+ */
+export async function openTrips(page) {
+  const next = await openTool(page, 'Where to go next', 'Where to go next');
+  await next.getByRole('button', { name: /^(Plan a trip|See the trips)$/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Trips', exact: true });
   await expect(panel).toBeVisible();
   return panel;
 }

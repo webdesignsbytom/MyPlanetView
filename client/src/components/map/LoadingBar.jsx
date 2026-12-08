@@ -29,13 +29,13 @@ function beginOrCarryOn() {
   return { startedAt: kept.startedAt, from: kept.share, into: Math.max(0, now - kept.startedAt) % ROUND_MS };
 }
 
-// Each traveller's lane: the plane flies above the bar, the train and the bus run with their
+// Each traveller's lane: the plane skims the bar, the train and the bus run with their
 // wheels on its top edge. Each runs in a box as wide as the bar less its own width (its picture's
 // width at its height), so it starts with its tail on the bar's start and stops with its nose on
 // its end.
 const TRAVELLERS = [
-  { kind: 'plane', box: 'top-0 right-18 motion-safe:animate-plane-run', sway: 'motion-safe:animate-plane-sway', size: 'h-8 w-18' },
-  { kind: 'train', box: 'bottom-0 right-28 motion-safe:animate-train-run', sway: 'motion-safe:animate-road-bump', size: 'h-9 w-28' },
+  { kind: 'plane', box: 'bottom-1 right-18 motion-safe:animate-plane-run', sway: 'motion-safe:animate-plane-sway', size: 'h-8 w-18' },
+  { kind: 'train', box: 'bottom-0 right-28 motion-safe:animate-train-run', sway: '', size: 'h-9 w-28' },
   { kind: 'bus', box: 'bottom-0 right-21 motion-safe:animate-bus-run', sway: 'motion-safe:animate-road-bump', size: 'h-9 w-21' },
 ];
 
@@ -73,13 +73,13 @@ function LoadingBar({ progress = null }) {
 
   return (
     <div data-loading-bar='' className='relative z-10 grid w-[min(26rem,85vw)]'>
-      {/* The travellers, glowing with the sea so a stamp underneath never hides them; each
+      {/* The travellers, glowing with the navy so a stamp underneath never hides them; each
           carries on its round where the screen before left it (a negative delay) */}
-      <div aria-hidden='true' className='relative h-16 text-map-sea-ink motion-reduce:hidden'>
+      <div aria-hidden='true' className='relative h-10 text-atlas-cream motion-reduce:hidden'>
         {TRAVELLERS.map(({ kind, box, sway, size }) => (
           <div key={kind} data-vehicle={kind} className={`absolute left-0 ${box}`} style={{ animationDelay: `${-run.into}ms` }}>
             <div className={sway}>
-              <LoadingVehicle kind={kind} className={`block ${size} drop-shadow-[0_0_6px_var(--color-map-sea)]`} />
+              <LoadingVehicle kind={kind} className={`block ${size} drop-shadow-[0_0_6px_var(--color-atlas-night)]`} />
             </div>
           </div>
         ))}
@@ -90,11 +90,11 @@ function LoadingBar({ progress = null }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
-        className='h-7 rounded-full border-[3px] border-map-sea-ink bg-map-sea p-[3px] shadow-[0_0_14px_4px_var(--color-map-sea)]'
+        className='h-7 rounded-full border-[3px] border-atlas-cream bg-atlas-night p-[3px] shadow-[0_0_14px_4px_var(--color-atlas-night)]'
       >
         <div
           data-loading-fill=''
-          className='h-full rounded-full bg-linear-to-b from-map-sea-ink to-map-sea-ink/80 motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out'
+          className='h-full rounded-full bg-linear-to-b from-atlas-cream to-atlas-cream/80 motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out'
           style={{ width: `${share * 100}%` }}
         />
       </div>

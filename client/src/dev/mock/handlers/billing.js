@@ -10,6 +10,7 @@ import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
+import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -29,7 +30,7 @@ const M = {
   invalidEmail: 'Enter a valid email address.',
   transferTargetNoAccount: 'That address has no active account to move the map to.',
   transferToSelf: 'You already own this map.',
-  extraMapsAfterFreeMonth: 'Extra maps can be added once your free month ends.',
+  extraMapsAfterFreeMonth: 'Extra maps can be added once your free trial ends.',
   cannotTransferToSelfAdmin: 'You can’t move a map to your own account from the admin panel.',
   cannotActOnDeveloper: 'Only a developer can manage developer accounts.',
   transferTargetNotReady: 'The new owner needs an active account with a verified email address.',
@@ -52,10 +53,14 @@ const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut
 
 /**
  * A paid Checkout, applied at once: the account's subscription, with its two lines.
- * `trialDays` (a promo code's free month): in its trial, the period ending when it does.
+ * `trialDays` (a free trial, or a promo code's free days): in its trial, the period ending when it does.
+ * Its plan line is at the founding members' price while the account has a place or one is left
+ * (`claimPlace`, as the server's Checkout), and the place then follows the subscription at once
+ * (`syncPlace`: paid, or held through the trial), as the server's webhook does.
  */
 function subscribe(userId, { plan, interval, extraMaps, trialDays = 0 }) {
   const db = getDb();
+  const founding = plan !== 'FREE' && Boolean(claimPlace(userId));
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
   db.subscriptions.push({
     userId,
@@ -66,7 +71,9 @@ function subscribe(userId, { plan, interval, extraMaps, trialDays = 0 }) {
     cancelAtPeriodEnd: false,
     extraMaps,
     stripeCustomerId: `cus_mock_${userId}`,
+    founding,
   });
+  syncPlace(userId, db.subscriptions.at(-1));
 }
 
 // Owned maps, the default first, with everyone on them (longest-standing first)
@@ -129,6 +136,9 @@ const isExtraMaps = (value) => Number.isInteger(value) && value >= 0 && value <=
 export function registerBillingRoutes() {
   // ── Plans and billing ──
   route('GET', '/api/billing', () => (session.signedIn ? ok(billingView(me().id)) : signedOut()));
+  // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
+  // members' price"); counted on every request here
+  route('GET', '/api/billing/founding', () => ok({ founding: publicFoundingView() }));
 
   route('POST', '/api/billing/checkout', ({ body }) => {
     if (!session.signedIn) return signedOut();
@@ -158,7 +168,10 @@ export function registerBillingRoutes() {
     if (body.plan === 'FREE' && !(sub.extraMaps > 0)) return fail(409, M.cancelInPortal);
     // A new plan ends a free month: paid from now (the server's trial_end: 'now')
     if (sub.status === 'trialing' && body.plan !== sub.plan) Object.assign(sub, { status: 'active', currentPeriodEnd: periodEnd(body.interval) });
-    Object.assign(sub, { plan: body.plan, interval: body.interval });
+    // A founding member keeps the price on any plan; anyone else gets it while places are left
+    const founding = body.plan !== 'FREE' && Boolean(claimPlace(me().id));
+    Object.assign(sub, { plan: body.plan, interval: body.interval, founding });
+    syncPlace(me().id, sub);
     return ok({ billing: billingView(me().id) });
   });
 
@@ -187,7 +200,11 @@ export function registerBillingRoutes() {
   // says the trial has started (the server's `?billing=trial`). A
   // Business member's subscription moves to First Class in a trial of its own. Each plan is
   // recorded as tried (`db.planTrials`), as the server's webhook does.
-  route('GET', '/api/billing/trial', () => (session.signedIn ? ok({ trial: trialView(trialsFor(me().id).running) }) : signedOut()));
+  route('GET', '/api/billing/trial', () => {
+    if (!session.signedIn) return signedOut();
+    const { running } = trialsFor(me().id);
+    return ok({ trial: trialView(running, running && hasPlacePrice(me().id)) });
+  });
 
   route('POST', '/api/billing/trials', ({ body }) => {
     if (!session.signedIn) return signedOut();
@@ -196,18 +213,24 @@ export function registerBillingRoutes() {
     if (!isBillingInterval(interval)) return fail(400, M.invalidPlan);
     if (!trialsFor(me().id).choices.includes(body.plan)) return fail(409, M.trialNotAvailable);
     const now = new Date();
-    const endsAt = trialEndsAt(now).toISOString();
+    // A promo code's free days not yet used are this trial, when longer (a creator's 60), as the server's
+    const promo = promoTrialFor(me(), body.plan);
+    const days = Math.max(TRIAL_DAYS, promo?.days ?? 0);
+    const endsAt = (days === TRIAL_DAYS ? trialEndsAt(now) : new Date(now.getTime() + days * DAY_MS)).toISOString();
     const recordTried = () =>
       getDb().planTrials.push({ id: newId(), userId: me().id, plan: body.plan, startedAt: now.toISOString(), endsAt, weekNoticeAt: null, dayNoticeAt: null });
     const sub = subscriptionOf(me().id);
     if (isLive(sub)) {
-      Object.assign(sub, { plan: body.plan, status: 'trialing', currentPeriodEnd: endsAt, cancelAtPeriodEnd: false });
+      // A trial started while places are left ends in the founding members' price
+      const founding = Boolean(claimPlace(me().id));
+      Object.assign(sub, { plan: body.plan, status: 'trialing', currentPeriodEnd: endsAt, cancelAtPeriodEnd: false, founding });
+      syncPlace(me().id, sub);
       recordTried();
       return ok({ billing: billingView(me().id) });
     }
-    // A promo code's free month not yet used is this trial (the server marks it used too)
-    if (promoTrialFor(me(), body.plan)) me().promoTrialUsedAt = now.toISOString();
-    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: TRIAL_DAYS });
+    // Marked used with it (the server's webhook does the same)
+    if (promo) me().promoTrialUsedAt = now.toISOString();
+    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: days });
     recordTried();
     return ok({ url: TRIAL_DONE_URL });
   });

@@ -13,6 +13,10 @@ const getAuthConfig = () => ({ withCredentials: true });
 // Merge helper
 const mergeHeaders = (base = {}, extra = {}) => ({ ...base, ...extra });
 
+// What a request that got no answer says (the server down, or offline); also the map page's
+// "can't be opened" screen's dev copy (/dev/map-error/offline)
+export const NO_RESPONSE_MESSAGE = 'No response from the server. Please try again.';
+
 // Normalized error handler
 const handleError = (error) => {
   let friendlyMessage = 'An unexpected error occurred.';
@@ -37,7 +41,7 @@ const handleError = (error) => {
       }
     }
   } else if (error.request) {
-    friendlyMessage = 'No response from the server. Please try again.';
+    friendlyMessage = NO_RESPONSE_MESSAGE;
   } else {
     friendlyMessage = error.message;
   }

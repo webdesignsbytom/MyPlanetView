@@ -66,7 +66,7 @@ const topDialog = () => [...document.querySelectorAll('[role="dialog"]')].pop();
 describe('ShareDialog', () => {
   it('loads the sharing settings and lists who has access', async () => {
     open();
-    expect(screen.getByText('Share “Our map”')).toBeTruthy();
+    expect(screen.getByText('Share Our map')).toBeTruthy();
     expect(screen.getByText('Loading sharing settings…')).toBeTruthy();
     await loaded();
     expect(getSharing).toHaveBeenCalledWith('maps', 'm1');

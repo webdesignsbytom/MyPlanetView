@@ -8,6 +8,7 @@ import {
   LOGIN_PAGE_URL,
   MAP_PAGE_URL,
   CHALLENGES_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   PRICING_PAGE_URL,
   PRIVACY_POLICIES_PAGE_URL,
   SIGN_UP_PAGE_URL,
@@ -29,6 +30,7 @@ export const FooterLinkGroups = [
       { name: 'About', route: ABOUT_PAGE_URL },
       { name: 'FAQ', route: FAQ_PAGE_URL },
       { name: 'Pricing', route: PRICING_PAGE_URL },
+      { name: 'Daily landmark', route: DAILY_LANDMARK_PAGE_URL },
       // Only once a country guide is checked (before that, /countries doesn't exist)
       ...(HAS_CHECKED_COUNTRY_PAGES ? [{ name: COUNTRIES_SECTION.name, route: COUNTRIES_PAGE_URL }] : []),
       { name: 'Contact', route: CONTACT_PAGE_URL },

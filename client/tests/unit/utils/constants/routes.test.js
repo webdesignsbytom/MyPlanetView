@@ -11,8 +11,8 @@ const {
 const startsUnder = (path, prefix) => path === prefix || path.startsWith(`${prefix}/`);
 
 describe('PUBLIC_STATIC_ROUTES', () => {
-  it('is the six indexed pages', () => {
-    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/contact', '/user-agreements']);
+  it('is the seven indexed pages', () => {
+    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/daily', '/contact', '/user-agreements']);
   });
 
   it('has no page that is browser-only', () => {

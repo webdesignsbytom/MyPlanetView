@@ -17,6 +17,7 @@ import { deleteExpiredSessions, deleteExpiredVerifications } from '../domain/use
 import { deleteOldStripeEvents } from '../domain/billing.js';
 import { deleteUnnamedGuessPlays } from '../domain/guessGames.js';
 import { UNNAMED_PLAY_DAYS } from '../utils/guessGames.js';
+import { deleteLapsedFoundingHoldsInDB } from '../domain/foundingPlaces.js';
 import { cleanupProblems } from '../utils/cronRuns.js';
 import { recordCronRun } from '../services/system/cronRuns.js';
 import { sendDueReminders } from '../services/system/reminders.js';
@@ -77,8 +78,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // never saved, a video deleted with its map or account; services/stream/videos.js). Also
   // approved travel copies nobody's browser finished (docs/API.md "Travel copies"), and gifts
   // whose Checkout was never finished (docs/API.md "Gifts"), and "Guess where I was" plays never
-  // put on a leaderboard (docs/API.md "Guess where I was")
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays] =
+  // put on a leaderboard (docs/API.md "Guess where I was"), and founding members' places held by
+  // a Checkout never finished or a trial that ended unpaid, a day after their hold ran out (they
+  // stopped counting then; docs/API.md "Founding members' price")
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -90,6 +93,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('travel-copy', () => continueApprovedCopies({ budgetMs: 15000 })),
       purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * 24 * 60 * 60 * 1000))),
       purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * 24 * 60 * 60 * 1000))),
+      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - 24 * 60 * 60 * 1000))),
     ]);
   const purged = {
     expiredRateLimits,
@@ -102,6 +106,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     travelCopiesFinished,
     unpaidGifts,
     unnamedGuessPlays,
+    lapsedFoundingHolds,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

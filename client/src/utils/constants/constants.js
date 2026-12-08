@@ -73,6 +73,7 @@ export const PAGE_MEDIA = {
   aboutPreview: OG_DEFAULT,
   faqPreview: OG_DEFAULT,
   pricingPreview: OG_DEFAULT,
+  dailyPreview: OG_DEFAULT,
 
   maintenancePreview: OG_DEFAULT,
   termsPreview: OG_DEFAULT,

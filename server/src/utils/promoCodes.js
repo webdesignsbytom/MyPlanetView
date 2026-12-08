@@ -1,6 +1,6 @@
 // Promo codes (docs/API.md, "Promo codes"): their format, whether one can still be used,
-// what each gives (the influencers' codes: the first month free; the user's own: a paid
-// plan for life), and what an admin may set. Pure.
+// what each gives (the creators' codes: the first two months free; a member's invite code:
+// the first month free; the user's own: a paid plan for life), and what an admin may set. Pure.
 import { sanitizeText } from './sanitize.js';
 import { parseDateTime } from './travelValidation.js';
 import { PAID_PLAN_IDS } from './constants/plans.js';
@@ -9,10 +9,14 @@ export const PROMO_CODE_PATTERN = /^[A-Z0-9]{3,24}$/;
 export const PROMO_LABEL_MAX = 120;
 export const PROMO_MAX_USES_MAX = 1_000_000;
 
-// Every code's offer (the user's decision, 16 Nov 2026): the follower's first month free
-// on the paid plan they choose, as a Stripe trial on their first paid Checkout, with a
-// card (Stripe charges from then on unless they cancel first). The client copies it.
-export const PROMO_TRIAL_DAYS = 30;
+// A code's free days on the paid plan the follower chooses, as a Stripe trial on their first
+// paid Checkout, with a card (Stripe charges from then on unless they cancel first). A
+// creator's code (an admin's, no `ownerId`) gives two months (the user's decision, 9 Dec 2026:
+// once every account could try a plan free for 30 days, a creator's month gave nothing more); a
+// member's invite code ("Give a month, get a month") the first month, as before (16 Nov 2026).
+// The client copies them.
+export const CREATOR_TRIAL_DAYS = 60;
+export const FRIEND_TRIAL_DAYS = 30;
 
 // The user's own codes (17 Nov 2026): a code made with `freePlan` (Business or First Class,
 // chosen when it's made) gives the account that signs up with it that plan for life, as a
@@ -44,14 +48,20 @@ export const promoCodeUsable = (promo, { uses, now = new Date() }) =>
   (promo.maxUses == null || uses < promo.maxUses);
 
 /**
- * The free days a Checkout for `plan` gets: PROMO_TRIAL_DAYS when the account signed up with
- * a code (`profile.promoCode`) and hasn't had its free month (`promoTrialUsedAt`), and the
- * plan is a paid one (extra maps alone get none); else 0. The account keeps its free month
- * if the code is turned off later. Checkout itself already needs no live subscription. A code
- * that gives a plan for life (`freePlan`) gives no free month: the account has the plan.
+ * The free days a code gives: CREATOR_TRIAL_DAYS for a creator's code, FRIEND_TRIAL_DAYS for a
+ * member's invite code (`ownerId`), none for a code that gives a plan for life (`freePlan`).
+ */
+export const codeTrialDays = (promo) => (!promo || promo.freePlan ? 0 : promo.ownerId ? FRIEND_TRIAL_DAYS : CREATOR_TRIAL_DAYS);
+
+/**
+ * The free days a Checkout for `plan` gets: the code's (codeTrialDays) when the account signed
+ * up with one (`profile.promoCode`) and hasn't had its free days (`promoTrialUsedAt`), and the
+ * plan is a paid one (extra maps alone get none); else 0. The account keeps its free days if
+ * the code is turned off later. Checkout itself already needs no live subscription. A code
+ * that gives a plan for life (`freePlan`) gives no free days: the account has the plan.
  */
 export const promoTrialDays = (profile, plan) =>
-  profile?.promoCode && !profile.promoCode.freePlan && !profile.promoTrialUsedAt && PAID_PLAN_IDS.includes(plan) ? PROMO_TRIAL_DAYS : 0;
+  profile?.promoCode && !profile.promoTrialUsedAt && PAID_PLAN_IDS.includes(plan) ? codeTrialDays(profile.promoCode) : 0;
 
 /**
  * An admin's new code (`existing` absent) or change (`existing` is the stored row; the
@@ -66,7 +76,7 @@ export function parsePromoCodeInput(body, { existing = null } = {}) {
     const code = normalisePromoCode(body.code);
     if (!code) return { ok: false, message: 'promoCodeFormat' };
     data.code = code;
-    // What it gives, set once: a paid plan for life, or (null, left out) the first month free
+    // What it gives, set once: a paid plan for life, or (null, left out) the first two months free
     if (body.freePlan !== undefined && body.freePlan !== null) {
       if (!FREE_PLAN_IDS.includes(body.freePlan)) return { ok: false, message: 'promoCodeDetailsInvalid' };
       data.freePlan = body.freePlan;

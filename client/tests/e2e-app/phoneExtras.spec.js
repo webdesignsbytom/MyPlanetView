@@ -113,10 +113,10 @@ test.describe('The phone’s menu', () => {
   test('a tool chosen opens its panel, and Escape shuts the menu', async ({ page }) => {
     await openMap(page);
     await menuStamp(page).click();
-    await menuDialog(page).getByRole('button', { name: 'Trips', exact: true }).click();
+    await menuDialog(page).getByRole('button', { name: 'Where to go next', exact: true }).click();
     await expect(menuDialog(page)).toBeHidden();
-    await expect(page.getByRole('dialog', { name: 'Trips', exact: true })).toBeVisible();
-    await page.getByRole('dialog', { name: 'Trips', exact: true }).getByRole('button', { name: /^Close/ }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Where to go next', exact: true })).toBeVisible();
+    await page.getByRole('dialog', { name: 'Where to go next', exact: true }).getByRole('button', { name: /^Close/ }).first().click();
     await menuStamp(page).click();
     await expect(menuDialog(page)).toBeVisible();
     await page.keyboard.press('Escape');

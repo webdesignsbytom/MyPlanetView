@@ -30,6 +30,7 @@ const PURGE_LABELS = Object.freeze({
   travelCopiesFinished: 'Approved travel copies',
   unpaidGifts: 'Unpaid gifts',
   unnamedGuessPlays: 'Unnamed guess plays',
+  lapsedFoundingHolds: 'Founding members’ places given back',
 });
 
 /** The clean-up's problems: each purge that failed (its count is null), and the unused uploads if they did. */

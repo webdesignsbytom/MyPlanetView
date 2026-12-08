@@ -44,6 +44,7 @@ import { registerGuessGameRoutes } from './handlers/guessGames';
 import { registerPhotoShowRoutes } from './handlers/photoShows';
 import { registerPostcardRoutes } from './handlers/postcards';
 import { registerFlightRoutes } from './handlers/flights';
+import { registerCommunityRoutes } from './handlers/community';
 
 export function installMock() {
   // ?mockRole=ADMIN or DEVELOPER switches the test user's role, and is remembered
@@ -83,6 +84,7 @@ export function installMock() {
   registerPhotoShowRoutes();
   registerPostcardRoutes();
   registerFlightRoutes();
+  registerCommunityRoutes();
 
   // Every request goes to the adapter: the API client, the global axios (media uploads)
   // and the photo upload XHR

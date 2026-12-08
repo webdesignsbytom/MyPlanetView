@@ -29,6 +29,7 @@ function ChosenMark() {
  * (components/countryMap/PinVisitForm.jsx), with `fullText` saying so. `photosOnly` leaves
  * videos out; `coverLabel` ("On the card": Life's One Shots, 26 Nov 2026) marks the first
  * chosen photo so, every other one a button that puts it first. `legend` names the set.
+ * `besideChoose` puts another action beside "Choose photos", two to a row.
  */
 function MomentPhotoPicker({
   idPrefix,
@@ -41,6 +42,7 @@ function MomentPhotoPicker({
   photosOnly = false,
   coverLabel = null,
   legend = 'Photos',
+  besideChoose = null,
 }) {
   const [open, setOpen] = useState(false);
   const [everywhere, setEverywhere] = useState(false);
@@ -55,6 +57,17 @@ function MomentPhotoPicker({
 
   const toggle = (photo) =>
     onChange(chosenIds.has(photo.id) ? chosen.filter((p) => p.id !== photo.id) : [...chosen, { id: photo.id, thumbUrl: photo.thumbUrl }]);
+
+  const chooseButton = (
+    <button
+      type='button'
+      aria-expanded={open}
+      onClick={() => setOpen((on) => !on)}
+      className='justify-self-start text-sm font-medium underline underline-offset-2'
+    >
+      {open ? 'Done choosing photos' : 'Choose photos'}
+    </button>
+  );
 
   return (
     <fieldset className='grid gap-2'>
@@ -83,14 +96,15 @@ function MomentPhotoPicker({
           )}
         </ul>
       ) : null}
-      <button
-        type='button'
-        aria-expanded={open}
-        onClick={() => setOpen((on) => !on)}
-        className='justify-self-start text-sm font-medium underline underline-offset-2'
-      >
-        {open ? 'Done choosing photos' : 'Choose photos'}
-      </button>
+      {besideChoose ? (
+        // Another action beside it, two to a row (Life's One Shots' "Upload new photos": 9 Dec 2026, the user's wish)
+        <div className='grid grid-cols-2 gap-2' data-photo-picker-actions>
+          {chooseButton}
+          {besideChoose}
+        </div>
+      ) : (
+        chooseButton
+      )}
 
       {open ? (
         <div className='grid gap-2'>

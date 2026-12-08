@@ -5,6 +5,8 @@ import {
   trackCheckoutPaid,
   trackCheckoutStarted,
   trackCountriesMarked,
+  trackDailyFinished,
+  trackDailyStarted,
   trackPhotosUploaded,
   trackShare,
   trackSignUp,
@@ -35,7 +37,19 @@ describe('analytics events', () => {
       viewPromotion: 'view_promotion',
       selectPromotion: 'select_promotion',
       startTrial: 'start_trial',
+      levelStart: 'level_start',
+      levelEnd: 'level_end',
     });
+  });
+
+  // The daily landmark (9 Dec 2026, job 16): a play and a finish, never the landmark or a guess
+  it('counts the daily landmark played and finished, and nothing about which', () => {
+    trackDailyStarted();
+    expect(trackEvent).toHaveBeenLastCalledWith('level_start', { level_name: 'daily_landmark' });
+    trackDailyFinished({ won: true, guesses: 3 });
+    expect(trackEvent).toHaveBeenLastCalledWith('level_end', { level_name: 'daily_landmark', success: true, guesses: 3 });
+    trackDailyFinished({ won: false, guesses: 6 });
+    expect(trackEvent).toHaveBeenLastCalledWith('level_end', { level_name: 'daily_landmark', success: false, guesses: 6 });
   });
 
   // The upgrade dialog and free trials (7 Dec 2026): which limit, never the place; the plan by name

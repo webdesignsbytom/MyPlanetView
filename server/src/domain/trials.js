@@ -60,6 +60,8 @@ export const findTrialNoticeCandidates = (now = new Date()) =>
           email: true,
           name: true,
           subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true } },
+          // A founding members' place: its reminder names that price
+          foundingPlace: { select: { holdUntil: true, paidAt: true, endedAt: true } },
         },
       },
     },

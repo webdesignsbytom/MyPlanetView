@@ -8,7 +8,7 @@ import RadioInput from '@/components/ui/RadioInput';
 import { countryName } from '@/utils/map/countries';
 import { postersFor } from '@/utils/map/posterData';
 import { joinNames } from '@/utils/map/travellerNames';
-import { formatDayRange } from '@/utils/functions/dates';
+import { tripDatesOf } from '@/utils/trips/tripDates';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
@@ -152,7 +152,7 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
             {recap.trips.map((trip) => (
               <li key={trip.id} className='border-b border-dashed border-poster-brown/50 py-1'>
                 <span className='font-medium'>{trip.title}</span>
-                {trip.startDate ? <span className='text-sm opacity-80'>, {formatDayRange(trip.startDate, trip.endDate)}</span> : null}
+                {tripDatesOf(trip) ? <span className='text-sm opacity-80'>, {tripDatesOf(trip)}</span> : null}
               </li>
             ))}
           </ul>

@@ -51,6 +51,8 @@ export const DOMAINS = {
   postcards: 'postcards',
   // The two daily jobs' runs (utils/cronRuns.js)
   cron: 'cron',
+  // What members have done, for the public pages (docs/API.md "Community counts")
+  community: 'community',
 };
 
 export const EVENT_MESSAGES = {
@@ -159,7 +161,6 @@ export const EVENT_MESSAGES = {
   invalidTripStatus: `Status must be PLANNED, ACTIVE or COMPLETED.`,
   invalidTitle: `Give the trip a title of 1 to 120 characters.`,
   datesOutOfOrder: `The end date can't be before the start date.`,
-  tripDatesRequired: `Give the trip the day it starts and the day it ends.`,
   // "Guess where I was" (docs/API.md "Guess where I was")
   guessGameNotFound: `That game doesn't exist any more.`,
   guessPhotosInvalid: `Choose 3 to 10 of this map's photos, each one placed in a country and not hidden.`,
@@ -311,7 +312,7 @@ export const EVENT_MESSAGES = {
   trialNotAvailable: `You can't try that plan: you have it or a better one already, or you've tried it before.`,
   noSubscription: `You don't have a subscription to change yet. Choose a plan to start one.`,
   cancelInPortal: `To stop paying altogether, cancel from the billing portal.`,
-  extraMapsAfterFreeMonth: `Extra maps can be added once your free month ends.`,
+  extraMapsAfterFreeMonth: `Extra maps can be added once your free trial ends.`,
   subscriptionNotCancelled: `We couldn't cancel your subscription just now, so your account hasn't been deleted. Please try again in a few minutes.`,
   noBillingAccount: `There's no billing account yet. Choose a plan first.`,
   invalidGrant: `Give a plan of REGULAR or PREMIUM, a number of months from 1 to 36 or for life, and 0 or more extra maps.`,

@@ -5,7 +5,7 @@
 // (`db.referralRewards`, none to start with) and the friends who signed up with the code.
 import { ok, route } from '../mockAdapter';
 import { getDb, me, newId } from '../store';
-import { PROMO_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 
 const PER_YEAR = 12;
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -34,7 +34,7 @@ function referralView(code) {
   const thisYear = given.filter((r) => Date.now() - new Date(r.createdAt).getTime() < YEAR_MS).length;
   return {
     code: code?.code ?? null,
-    friendDays: PROMO_TRIAL_DAYS,
+    friendDays: FRIEND_TRIAL_DAYS,
     perYear: PER_YEAR,
     friendsJoined: code ? db.users.filter((u) => u.promoCodeId === code.id && u.emailVerified !== false).length : 0,
     friendsPaid: rewards.length,

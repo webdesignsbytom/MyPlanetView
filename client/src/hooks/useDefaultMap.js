@@ -5,6 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 // Utils
 import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import { myMaps } from '@/utils/map/mapListCache';
+import { mapErrorReason } from '@/utils/map/mapErrorReason';
 
 // Which map was opened as yours last time, for this user: it starts loading at once, while
 // the map list confirms it (or picks another)
@@ -26,7 +27,8 @@ function rememberedDefault(userId) {
  * map list. Each visit asks again (after handing your default map to someone, it's a new one).
  * `enabled` false (a map's own address) reads nothing.
  * Returns `mapId` (null until known), `confirmed` (the list has answered), `error` (the list
- * couldn't be read) and `noMap` (you have none).
+ * couldn't be read), `errorReason` (why, for the map page's screen: utils/map/mapErrorReason.js)
+ * and `noMap` (you have none).
  */
 export default function useDefaultMap(enabled) {
   const { key: visitKey } = useLocation();
@@ -35,6 +37,7 @@ export default function useDefaultMap(enabled) {
   const [mapId, setMapId] = useState(() => (enabled ? rememberedDefault(userId) : null));
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState(null);
+  const [errorReason, setErrorReason] = useState(null);
   const [noMap, setNoMap] = useState(false);
 
   useEffect(() => {
@@ -53,12 +56,14 @@ export default function useDefaultMap(enabled) {
         setConfirmed(true);
       })
       .catch((err) => {
-        if (!cancelled) setError(err.friendlyMessage || 'Your maps could not be loaded.');
+        if (cancelled) return;
+        setError(err.friendlyMessage || 'Your maps could not be loaded.');
+        setErrorReason(mapErrorReason(err));
       });
     return () => {
       cancelled = true;
     };
   }, [enabled, userId, visitKey]);
 
-  return { mapId: enabled ? mapId : null, confirmed, error, noMap };
+  return { mapId: enabled ? mapId : null, confirmed, error, errorReason, noMap };
 }

@@ -175,6 +175,14 @@ describe('plans', () => {
       expect(clientPlans.isPlanId(id)).toBe(serverPlans.isPlanId(id));
     }
     expect(clientPlans.pricesView()).toEqual(serverPlans.pricesView());
+    expect(clientPlans.foundingPricesView()).toEqual(serverPlans.foundingPricesView());
+    for (const id of ['FREE', 'REGULAR', 'PREMIUM']) {
+      for (const interval of ['MONTH', 'YEAR']) {
+        for (const founding of [false, true]) {
+          expect(clientPlans.planPricePence(id, interval, { founding })).toBe(serverPlans.planPricePence(id, interval, { founding }));
+        }
+      }
+    }
   });
 
   it('formats pence as pounds, whole pounds without pence', () => {

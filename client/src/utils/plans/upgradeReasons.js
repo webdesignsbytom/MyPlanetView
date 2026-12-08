@@ -1,8 +1,9 @@
 // The upgrade dialog's words (docs/API.md "Map limits"; 7 Dec 2026, the user's wish: one dialog
 // that tells people to upgrade wherever a limit is hit). One entry per limit: what was hit, and
 // what each plan gives for it. The server names the limit on each refusal (`limit`, `used`,
-// `max`: server/src/utils/planLimits.js PLAN_LIMITS); `originals` is the site's own, a note on
-// Economy's print copies. A test checks every limit the server can send has words here.
+// `max`: server/src/utils/planLimits.js PLAN_LIMITS); `originals` (Economy's print copies) and
+// `ads` (the travel ads Economy shows) are the site's own. A test checks every limit the server
+// can send has words here.
 import { PAID_PLAN_IDS, VIDEO_MAX_SECONDS, planOf } from '@/utils/constants/plans';
 import { countryName } from '@/utils/map/countries';
 
@@ -73,6 +74,15 @@ const REASONS = Object.freeze({
     why: 'Keep every photo as you took it, full size, to download or print any size.',
     amount: (planId) => (limitsOf(planId).keepsOriginals ? 1 : 0),
     gives: () => 'your full-size originals, as you took them',
+  },
+  // "No ads with Business" under a travel ad (components/plans/NoAdsLink.jsx; 9 Dec 2026): the
+  // account's own plan, as a viewer who pays sees none on any map (the server's adEveryFor)
+  ads: {
+    title: () => 'No ads with Business or First Class',
+    detail: () => `On Economy, photo galleries show a travel offer after every ${planOf('FREE').adEvery} photos, and slideshows one at the end.`,
+    why: 'Business and First Class show none, on your maps or anyone else’s.',
+    amount: (planId) => (planOf(planId).rank > 0 ? 1 : 0),
+    gives: () => 'no ads, on any map you open',
   },
 });
 

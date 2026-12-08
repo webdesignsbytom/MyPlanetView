@@ -1,4 +1,4 @@
-import { test, expect, makeJpeg, openMap, openTool, openUploader } from './fixtures.js';
+import { test, expect, makeJpeg, openMap, openTool, openTrips, openUploader } from './fixtures.js';
 
 // Rearranging a gallery: a country's on the map, and a trip's. Uploaded photos have no
 // caption, so the tiles are told apart by their pictures (each upload is its own blob URL).
@@ -108,7 +108,7 @@ test.describe('Rearranging photos', () => {
 
   test('a trip’s photos have their own order', async ({ page }) => {
     await openMap(page);
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     await trips.getByRole('link', { name: /Italian summer/ }).click();
     await expect(page.getByRole('heading', { name: 'Italian summer', level: 1 })).toBeVisible();
 

@@ -63,7 +63,9 @@ function ScreenshotField({ file, onChoose, onRemove, disabled }) {
       <p id={`${uid}-label`} className='text-sm font-medium'>
         A screenshot (if you like)
       </p>
-      <p id={`${uid}-tip`} className='text-xs opacity-80'>
+      {/* 14px, as the form's first line (9 Dec 2026, the user's wish: at 12px the instructions
+          were small to read on a phone); faded, it's 9.2:1 on the panel's navy */}
+      <p id={`${uid}-tip`} className='text-sm opacity-80' data-feedback-tip>
         A picture of your screen helps us see what you saw. On a phone, press the power and volume up buttons together. On Windows, press the Windows key, Shift
         and S. On a Mac, press Shift, Command and 4.
       </p>
@@ -219,7 +221,7 @@ function FeedbackPanel({ mapId = null, styleId = null, phone = false, onClose })
               />
             ) : null}
             <ScreenshotField file={screenshot} onChoose={setScreenshot} onRemove={() => setScreenshot(null)} disabled={busy} />
-            <p className='text-xs opacity-80' data-feedback-also>
+            <p className='text-sm opacity-80' data-feedback-also>
               With your message we also send the page you’re on, your browser and the size of your screen, so we can see what you saw. Never your photos or your
               password.
             </p>

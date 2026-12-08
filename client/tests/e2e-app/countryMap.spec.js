@@ -1127,6 +1127,23 @@ test('a country opens on its own on a phone too', { tag: '@phone' }, async ({ pa
   // A finger's drag and pinch are the map's own, as on the world map: without it the phone's
   // browser held back the touch moves, and panning was jerky (23 Nov 2026, the user's report)
   await expect(map.getByRole('application')).toHaveCSS('touch-action', 'none');
+  // The header's buttons in the close stamp's look (8 Dec 2026, the user's wish): each one's
+  // fill, double ring and ink compared with the list panel's close stamp
+  const look = (item) =>
+    item.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color, s.boxShadow];
+    });
+  await page.getByRole('button', { name: 'List the states, landmarks and pins' }).click();
+  const close = page.getByRole('dialog').getByRole('button', { name: /^Close/ }).first();
+  const closeLook = await look(close);
+  await close.click();
+  for (const name of ['World map', 'Add a pin']) {
+    const button = map.locator('[data-country-map-header]').getByRole('button', { name }).filter({ visible: true });
+    expect(await look(button)).toEqual(closeLook);
+    // On one line, on a phone too
+    expect((await button.boundingBox()).height).toBeLessThanOrEqual(test.info().project.name === 'phone' ? 30 : 42);
+  }
   // The header, a third less tall than it was (27 Nov 2026, the user's wish: 118px here, 148
   // with a name on two lines), as wide: the name, the count and both buttons on a phone's screen.
   // On a phone only: the desktop project runs this test too, with the wide header's buttons

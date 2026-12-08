@@ -462,11 +462,13 @@ describe('the map’s trips', () => {
     expect(status).toBe(201);
     expect(data.trip).toMatchObject({ title: 'Iceland', status: 'PLANNED', ...days, travellerIds: ['trav-test'], role: 'OWNER' });
     expect((await post(`/api/maps/${HOME_MAP}/trips`, {})).status).toBe(400);
-    // Every new trip has its days, real ones, in order (as the server: 23 Nov 2026)
-    const noDays = await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Someday' });
-    expect(noDays.status).toBe(400);
-    expect(noDays.message).toBe('Give the trip the day it starts and the day it ends.');
-    expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Half', startDate: '2027-08-01' })).status).toBe(400);
+    // Either day, both or neither, real ones, in order (as the server: 9 Dec 2026)
+    const made = async (body) => (await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Someday', ...body })).data.trip;
+    expect(await made({})).toMatchObject({ startDate: null, endDate: null });
+    expect(await made({ startDate: '', endDate: '' })).toMatchObject({ startDate: null, endDate: null });
+    expect(await made({ startDate: '2027-08-01' })).toMatchObject({ startDate: '2027-08-01', endDate: null });
+    expect(await made({ endDate: '2027-08-10' })).toMatchObject({ startDate: null, endDate: '2027-08-10' });
+    expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Odd', endDate: '2027-02-31' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Odd', startDate: '2027-02-31', endDate: '2027-03-02' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Back', startDate: '2027-08-10', endDate: '2027-08-01' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'x', status: 'DREAMT' })).status).toBe(400);

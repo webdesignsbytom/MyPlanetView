@@ -1,10 +1,14 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import HomePage from '@/pages/home/HomePage';
 import { HOME_PAGE_URL, LOGIN_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
+
+// The community count (docs/API.md "Community counts") is asked for after the first render:
+// none here, so the page tries no network
+vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
 
 // The home page (29 Nov 2026, the user's wish: the draft at /dev/home with its picture 19 made the
 // real one). jsdom loads no pictures, so the globe is never drawn here: the page's bar, cards and

@@ -19,7 +19,17 @@ export const ANALYTICS_EVENTS = Object.freeze({
   viewPromotion: 'view_promotion',
   selectPromotion: 'select_promotion',
   startTrial: 'start_trial',
+  // The daily landmark (9 Dec 2026, job 16): GA4's own game events
+  levelStart: 'level_start',
+  levelEnd: 'level_end',
 });
+
+/** The daily landmark's first guess of the day. Never which landmark, or a country. */
+export const trackDailyStarted = () => trackEvent(ANALYTICS_EVENTS.levelStart, { level_name: 'daily_landmark' });
+
+/** The daily landmark finished: got or not, in how many guesses. Never which landmark, or a country. */
+export const trackDailyFinished = ({ won, guesses }) =>
+  trackEvent(ANALYTICS_EVENTS.levelEnd, { level_name: 'daily_landmark', success: Boolean(won), guesses });
 
 /** An account made (the sign-up form). */
 export const trackSignUp = () => trackEvent(ANALYTICS_EVENTS.signUp, { method: 'email' });

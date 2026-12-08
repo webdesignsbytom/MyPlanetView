@@ -5,6 +5,8 @@ import PhotoGrid from '@/components/photos/PhotoGrid';
 import PhotoThumb from '@/components/photos/PhotoThumb';
 import PhotoThumbFace from '@/components/photos/PhotoThumbFace';
 import SortablePhotoGrid from '@/components/photos/SortablePhotoGrid';
+import { AuthContext } from '@/auth/AuthContext';
+import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 vi.mock('@/components/offers/OfferTile', () => ({
   default: ({ offer, href }) => (
@@ -111,6 +113,24 @@ describe('PhotoGrid', () => {
     expect(items[7].getAttribute('data-offer-slot')).toBe('1');
     // Slot 0's photos: the third, the fourth, the second, the fifth, the first, the sixth
     expect(cardAt.mock.calls[0][1].map((p) => p.id)).toEqual(['p3', 'p4', 'p2', 'p5', 'p1', 'p6']);
+  });
+
+  // 9 Dec 2026, the user's yes: "No ads with Business" under each card, for someone signed in
+  it('puts “No ads with Business” under each card, opening the upgrade dialog', () => {
+    const cardAt = (slot) => ({ offer: { title: `Offer ${slot}` }, href: `/go/${slot}` });
+    const show = vi.fn();
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={show}>
+          <PhotoGrid photos={photosOf(6)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    const slot = container.querySelector('[data-offer-slot="0"]');
+    expect(slot.querySelector('[data-offer-tile]')).toBeTruthy();
+    fireEvent.click(slot.querySelector('[data-no-ads]'));
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'ads', account: true }));
+    expect(container.querySelectorAll('[data-no-ads]')).toHaveLength(2);
   });
 
   it('leaves a slot empty when there is no card for it', () => {

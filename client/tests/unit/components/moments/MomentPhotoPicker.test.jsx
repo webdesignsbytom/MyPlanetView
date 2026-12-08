@@ -37,6 +37,20 @@ beforeEach(() => {
 });
 
 describe('MomentPhotoPicker', () => {
+  // 9 Dec 2026, the user's wish: Life's One Shots' "Upload new photos" beside "Choose photos"
+  it('puts another action beside “Choose photos”, two to a row, only when given one', () => {
+    const { container, unmount } = render(<Held besideChoose={<button type='button'>Upload new photos</button>} />);
+    const row = container.querySelector('[data-photo-picker-actions]');
+    expect(row.className).toContain('grid-cols-2');
+    expect([...row.children].map((el) => el.textContent)).toEqual(['Choose photos', 'Upload new photos']);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    expect(row.firstElementChild.textContent).toBe('Done choosing photos');
+    unmount();
+    const plain = render(<Held />);
+    expect(plain.container.querySelector('[data-photo-picker-actions]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Choose photos' })).toBeTruthy();
+  });
+
   it('offers the map’s photos and videos, up to its most', () => {
     const onChange = vi.fn();
     render(<Held onChange={onChange} max={2} fullText='Two at most.' />);

@@ -82,6 +82,8 @@ model User {
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
   planTrials   PlanTrial[]
+  // A founding member's place (docs/API.md "Founding members' price")
+  foundingPlace FoundingPlace?
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
   giftsBought   GiftCode[] @relation("GiftBuyer")
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
@@ -1609,8 +1611,8 @@ model PromoCode {
 
   // A code that gives a paid plan for life (REGULAR or PREMIUM, CHECK promo_code_free_plan;
   // the user's own codes, 17 Nov 2026): signing up with it gives the account a complimentary
-  // membership that never ends (utils/promoCodes.js). Null: the usual offer, the first month
-  // free. Set when the code is made, never changed.
+  // membership that never ends (utils/promoCodes.js). Null: the usual offer, the first two
+  // months free (a member's invite code: the first month). Set when the code is made, never changed.
   freePlan Plan?
 
   createdById String?
@@ -1815,6 +1817,29 @@ model PlanTrial {
   // The daily reminders: trials ending in the next week
   @@index([endsAt])
   @@map("plan_trial")
+}
+
+// A founding member's place (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
+// user): the first 500 paying members get Business or First Class about a fifth off, for as
+// long as they keep paying. One per account. A place counts once paid for (`paidAt`), or while
+// it's held (`holdUntil`: a Checkout's hour, or an unpaid trial's days); claims are counted under
+// a lock (domain/foundingPlaces.js). A hold that lapses unpaid gives the place back. Not tied to
+// Stripe: `subscriptionRef` is the payment provider's subscription id. When a paid place's
+// subscription ends, `endedAt`: still counted, the price gone for good. The account's deletion
+// leaves it (SET NULL), so the 500 stay 500 who paid. CHECK in the migration: only a paid place
+// ends.
+model FoundingPlace {
+  id     String  @id @default(uuid())
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  subscriptionRef String?
+  claimedAt       DateTime  @default(now())
+  holdUntil       DateTime?
+  paidAt          DateTime?
+  endedAt         DateTime?
+
+  @@map("founding_place")
 }
 
 // A landmark ticked "been here" on a map (docs/API.md "Collecting"; 21 Nov 2026, the user's wish,

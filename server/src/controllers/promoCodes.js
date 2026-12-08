@@ -4,7 +4,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/re
 import { logEvent } from '../utils/events/logEvent.js';
 import { createBillingEvent } from '../event/travelUtils.js';
 import { isUuid } from '../utils/travelValidation.js';
-import { PROMO_TRIAL_DAYS, parsePromoCodeInput } from '../utils/promoCodes.js';
+import { codeTrialDays, parsePromoCodeInput } from '../utils/promoCodes.js';
 import { usablePromoCode } from '../services/billing/promo.js';
 import { firstNameOf } from '../utils/referrals.js';
 import {
@@ -20,9 +20,10 @@ import { badRequest, conflict, handler, notFound } from './helpers/travel.js';
 const D = DOMAINS.billing;
 
 // Before signing up: is this code usable, and what does it give? (No label: that's for
-// admins.) A plan for life (`freePlan`), or the first PROMO_TRIAL_DAYS free on a paid plan.
-// A member's invite code also says who it's from, by first name (`fromFriend`: they shared
-// it; docs/API.md "Give a month, get a month").
+// admins.) A plan for life (`freePlan`), or `trialDays` free on a paid plan: 60 for a
+// creator's code, 30 for a member's invite code (codeTrialDays). A member's invite code also
+// says who it's from, by first name (`fromFriend`: they shared it; docs/API.md "Give a month,
+// get a month").
 export const checkPromoCodeHandler = handler(D, 'Check promo code', async (req, res) => {
   const promo = await usablePromoCode(req.params.code);
   if (!promo) return notFound(req, res, D, EVENT_MESSAGES.promoCodeInvalid);
@@ -30,17 +31,17 @@ export const checkPromoCodeHandler = handler(D, 'Check promo code', async (req, 
     promoCode: {
       code: promo.code,
       freePlan: promo.freePlan ?? null,
-      trialDays: promo.freePlan ? 0 : PROMO_TRIAL_DAYS,
+      trialDays: codeTrialDays(promo),
       fromFriend: promo.ownerId ? firstNameOf(await findOwnerName(promo.ownerId)) : null,
     },
   });
 });
 
 // Admins see what each gives; who made it stays out of the reply
-const promoView = ({ createdById: _createdById, ownerId: _ownerId, ...promo }) => ({
+const promoView = ({ createdById: _createdById, ownerId, ...promo }) => ({
   ...promo,
   freePlan: promo.freePlan ?? null,
-  trialDays: promo.freePlan ? 0 : PROMO_TRIAL_DAYS,
+  trialDays: codeTrialDays({ ...promo, ownerId }),
 });
 
 export const listPromoCodesHandler = handler(D, 'List promo codes', async (req, res) => {

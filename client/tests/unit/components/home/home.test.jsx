@@ -1,9 +1,13 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import HomeCreditLinks from '@/components/home/HomeCreditLinks';
 import HomeHeroPicture from '@/components/home/HomeHeroPicture';
 import HomeView from '@/components/home/HomeView';
 import { onlyMain, renderPage } from '../../pages/renderPage';
+
+// The community count (docs/API.md "Community counts") is asked for after the first render:
+// none here, so the page tries no network
+vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve({ countriesColouredIn: null }) }));
 
 describe('HomeHeroPicture', () => {
   it('draws the home page’s picture, AVIF first, and preloads it', () => {

@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useState } from 'react';
 // Components
 import PhotoThumb from './PhotoThumb';
 import OfferTile from '@/components/offers/OfferTile';
+import NoAdsLink from '@/components/plans/NoAdsLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 
 // The drag-to-rearrange grid (and dnd-kit) download only when an editor rearranges;
@@ -27,8 +28,9 @@ function photosAround(photos, index, reach) {
 // With `onMove(photoId, afterId)` (editors), "Rearrange photos" lets them drag photos
 // into a new order; it returns a promise, and a failure is shown under the grid.
 // `offerSlots` (useGalleryOffers): a travel offer card after every `every` photos (docs/API.md,
-// "Travel offers"), each one grid cell like a photo, in reading and keyboard order. Never
-// while rearranging, and the `photos` themselves never include them.
+// "Travel offers"), each one grid cell like a photo, in reading and keyboard order, with "No ads
+// with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
+// rearranging, and the `photos` themselves never include them.
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
 function PhotoGrid({
   photos,
@@ -77,8 +79,9 @@ function PhotoGrid({
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
     if (card) {
       tiles.push(
-        <li key={`offer-${slot}`} data-offer-slot={slot}>
+        <li key={`offer-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
           <OfferTile offer={card.offer} href={card.href} />
+          <NoAdsLink className='justify-self-center text-center' />
         </li>,
       );
     }

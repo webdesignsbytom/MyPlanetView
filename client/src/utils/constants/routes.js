@@ -4,6 +4,8 @@ export const ABOUT_PAGE_URL = '/about';
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';
+// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser
+export const DAILY_LANDMARK_PAGE_URL = '/daily';
 
 // Country guides (public, pre-rendered). Not in PUBLIC_STATIC_ROUTES: they're built from
 // the checked files in src/content/countries/ (scripts/country-pages.mjs), and with none
@@ -115,6 +117,10 @@ export const ADMIN_GIFTS_PAGE_URL = `${ADMIN_PAGE_URL}/gifts`;
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
+// The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
+export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
+export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
+export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
 
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
@@ -122,6 +128,7 @@ export const PUBLIC_STATIC_ROUTES = [
   ABOUT_PAGE_URL,
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   CONTACT_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
 ];

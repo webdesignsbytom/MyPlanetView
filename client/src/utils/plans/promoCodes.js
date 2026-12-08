@@ -11,13 +11,24 @@ export const PROMO_CODE_PATTERN = /^[A-Z0-9]{3,24}$/;
 export const PROMO_LABEL_MAX = 120;
 export const PROMO_MAX_USES_MAX = 1_000_000;
 
-// Every code's offer, as the server's PROMO_TRIAL_DAYS (16 Nov 2026): the follower's first
-// month free on the paid plan they choose, as a Stripe trial with a card
-export const PROMO_TRIAL_DAYS = 30;
+// A code's free days on the paid plan the follower chooses, as a Stripe trial with a card, as
+// the server's: a creator's code (no `ownerId`) the first two months (the user's decision, 9 Dec
+// 2026, once every account could try a plan free for 30 days), a member's invite code the first month
+export const CREATOR_TRIAL_DAYS = 60;
+export const FRIEND_TRIAL_DAYS = 30;
+
+/** The free days a code gives, as the server's codeTrialDays: none for a plan for life. */
+export const codeTrialDays = (promo) => (!promo || promo.freePlan ? 0 : promo.ownerId ? FRIEND_TRIAL_DAYS : CREATOR_TRIAL_DAYS);
+
+/** A code's free time from the start: "first month", "first two months", else "first 45 days". */
+export const firstFreeWords = (days) => (days === 30 ? 'first month' : days === 60 ? 'first two months' : `first ${days} days`);
+
+/** A code's free time on its own: "a free month", "two free months", else "45 free days". */
+export const freeTimeWords = (days) => (days === 30 ? 'a free month' : days === 60 ? 'two free months' : `${days} free days`);
 
 // The user's own codes (17 Nov 2026), as the server's: one made with `freePlan` (Business or
 // First Class) gives that plan for life once the address is verified, a complimentary membership ending in
-// 9999 (isForLife), with no free month
+// 9999 (isForLife), with no free days
 export const FREE_PLAN_IDS = PAID_PLAN_IDS;
 // The end a membership for life is given (the server's FOR_LIFE_ENDS_AT)
 export const FOR_LIFE_ENDS_AT = new Date('9999-12-31T00:00:00.000Z');
@@ -25,9 +36,9 @@ export const FOR_LIFE_ENDS_AT = new Date('9999-12-31T00:00:00.000Z');
 /** Does a membership ending at `endsAt` last for life? As the server's isForLife. */
 export const isForLife = (endsAt) => Boolean(endsAt) && new Date(endsAt).getTime() >= FOR_LIFE_ENDS_AT.getTime();
 
-/** What a code gives, for the admin's choice when making one ('' is the usual free month). */
+/** What a code gives, for the admin's choice when making one ('' is the usual two free months). */
 export const PROMO_OFFER_CHOICES = [
-  { value: '', label: 'The first month free (the usual offer)' },
+  { value: '', label: 'The first two months free (the usual offer)' },
   ...FREE_PLAN_IDS.map((id) => ({ value: id, label: `${planOf(id).name}, free for life` })),
 ];
 
@@ -44,27 +55,29 @@ export function normalisePromoCode(value) {
   return PROMO_CODE_PATTERN.test(code) ? code : null;
 }
 
-/** The followers' offer in a few words, for the admin page. */
-export const PROMO_OFFER_WORDS = `First month free on ${PAID_PLAN_NAMES} (${PROMO_TRIAL_DAYS} days, with a card)`;
+/** The creators' followers' offer in a few words, for the admin page. */
+export const PROMO_OFFER_WORDS = `First two months free on ${PAID_PLAN_NAMES} (${CREATOR_TRIAL_DAYS} days, with a card)`;
 
-/** What a code gives in a few words, for the admin page: its plan for life, or the free month. */
+/** What a code gives in a few words, for the admin page: its plan for life, or the two free months. */
 export const promoOfferWords = (promo) => (promo?.freePlan ? `${planOf(promo.freePlan).name}, free for life, once their email is verified` : PROMO_OFFER_WORDS);
 
 /**
- * What a usable code gives, for the sign-up form. A member's invite code (docs/API.md "Give a
- * month, get a month") says who it's from: `fromFriend`, their first name.
+ * What a usable code gives, for the sign-up form: the check's `trialDays` (a creator's 60, a
+ * member's 30). A member's invite code (docs/API.md "Give a month, get a month") says who it's
+ * from: `fromFriend`, their first name.
  */
-export const promoOfferText = ({ code, freePlan, fromFriend = null }) =>
-  freePlan
-    ? `${code}: ${planOf(freePlan).name} is yours, free for life. It starts once you’ve verified your email address.`
-    : `${fromFriend ? `${fromFriend} invited you` : code}: your first month of ${PAID_PLAN_NAMES} is free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for ${PROMO_TRIAL_DAYS} days.`;
+export const promoOfferText = ({ code, freePlan, fromFriend = null, trialDays }) => {
+  if (freePlan) return `${code}: ${planOf(freePlan).name} is yours, free for life. It starts once you’ve verified your email address.`;
+  const days = trialDays || (fromFriend ? FRIEND_TRIAL_DAYS : CREATOR_TRIAL_DAYS);
+  return `${fromFriend ? `${fromFriend} invited you` : code}: your ${firstFreeWords(days)} of ${PAID_PLAN_NAMES} ${days === 30 ? 'is' : 'are'} free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for ${days} days.`;
+};
 
 /** A member's invite link: the sign-up page on this site, with their code filled in. */
 export const inviteLinkFor = (code, origin) => `${origin}${SIGN_UP_PAGE_URL}?code=${encodeURIComponent(code)}`;
 
 /** The account page's offer: `promoTrial` is GET /billing's `{ code, days }`. */
 export const promoTrialText = (promoTrial) =>
-  `Your code ${promoTrial.code} makes your first month free on ${PAID_PLAN_NAMES}. Checkout asks for a card; nothing is charged for ${promoTrial.days} days, and if you cancel before then you pay nothing.`;
+  `Your code ${promoTrial.code} makes your ${firstFreeWords(promoTrial.days)} free on ${PAID_PLAN_NAMES}. Checkout asks for a card; nothing is charged for ${promoTrial.days} days, and if you cancel before then you pay nothing.`;
 
 /** The link a creator shares: the sign-up page with their code filled in. */
 export const promoSignUpLink = (code) => `${FULL_BUSINESS_URL}${SIGN_UP_PAGE_URL}?code=${encodeURIComponent(code)}`;

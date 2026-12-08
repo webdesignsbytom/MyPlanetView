@@ -714,6 +714,9 @@
   --color-poster-red: var(--poster-red);
   --color-poster-red-deep: var(--poster-red-deep);
   --color-poster-red-strong: var(--poster-red-strong);
+  /* The lettering on a poster-red fill (9 Dec 2026: text-poster-red-ink made no rule without
+     it, so a One Shot's tick was the page's cream on the atlas's pale gold) */
+  --color-poster-red-ink: var(--poster-red-ink);
   --color-poster-gold-bright: var(--poster-gold-bright);
   --color-poster-green: var(--poster-green);
   --color-poster-orange: var(--poster-orange);
@@ -772,7 +775,6 @@
   --animate-bus-run: bus-run 7.5s linear infinite both;
   --animate-plane-sway: plane-sway 1.3s ease-in-out infinite alternate;
   --animate-road-bump: road-bump 0.35s ease-in-out infinite alternate;
-  --animate-steam-puff: steam-puff 1.2s ease-out infinite;
   /* The next tip sliding in (MapTipsDialog; only with motion-safe) */
   --animate-tip-in: tip-in 0.24s ease-out both;
   /* The celebration screen (components/map/celebration/; only with motion-safe): each star
@@ -784,6 +786,9 @@
   --animate-rays-turn: rays-turn 60s linear infinite;
   --animate-model-pop: model-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both;
   --animate-stamp-slam: stamp-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) 0.75s both;
+  /* The map's "can't be opened" screens (components/map/cantOpen/; only with motion-safe): a
+     departures board's letters flapping over one after another (each after its --flap-delay) */
+  --animate-flap-in: flap-in 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) var(--flap-delay, 0ms) both;
 
   /* font sizes */
   --text-2xs: 0.6875rem; /* 11px: captions, chips, field hints */
@@ -897,17 +902,6 @@
     }
   }
 
-  @keyframes steam-puff {
-    from {
-      opacity: 0.85;
-      transform: translate(0, 0) scale(0.6);
-    }
-    to {
-      opacity: 0;
-      transform: translate(-10px, -10px) scale(1.8);
-    }
-  }
-
   @keyframes tip-in {
     from {
       opacity: 0;
@@ -968,6 +962,17 @@
     from {
       opacity: 0;
       transform: scale(2.4) rotate(-14deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes flap-in {
+    from {
+      opacity: 0;
+      transform: perspective(10rem) rotateX(-90deg);
     }
     to {
       opacity: 1;
@@ -1459,6 +1464,20 @@ textarea:-webkit-autofill {
    edge and a copper ring inside it, cream bold serif lettering (16:1). Every submit and
    call to action on an atlas page. --btn-size, --btn-pad-y and --btn-pad-x make a smaller one,
    as btn-poster's */
+/* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish): the
+   atlas button's burgundy, gold edge and rings as a small disc, its tick the look's gold */
+@utility atlas-seal {
+  border: 2px solid var(--atlas-red-edge);
+  border-radius: 999px;
+  background-color: var(--atlas-red);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  box-shadow:
+    inset 0 0 0 2px var(--atlas-ring-dark),
+    inset 0 0 0 3px var(--atlas-ring),
+    0 3px 8px var(--atlas-shadow);
+  color: var(--atlas-gold-bright);
+}
+
 @utility btn-atlas {
   display: grid;
   place-items: center;
@@ -1612,6 +1631,7 @@ textarea:-webkit-autofill {
   --color-poster-red: var(--atlas-gold-bright);
   --color-poster-red-deep: var(--atlas-gold);
   --color-poster-red-strong: var(--atlas-red);
+  --color-poster-red-ink: var(--atlas-deep);
   --color-poster-cream: var(--atlas-cream);
   --color-poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
   /* The map's ribbon banner (MapBanner) in the atlas button's burgundy, its lettering and
@@ -1801,11 +1821,25 @@ textarea:-webkit-autofill {
   --color-poster-red: var(--poster-red);
   --color-poster-red-deep: var(--poster-red-deep);
   --color-poster-red-strong: var(--poster-red-strong);
+  --color-poster-red-ink: var(--poster-red-ink);
   --color-poster-cream: var(--poster-cream);
   --color-poster-wash: var(--poster-wash);
 }
 
 /* A boarding pass's barcode in gold bars (decorative); give it a size */
+/* One letter's tile on a departures board (the map's "can't be opened" screen when the server
+   doesn't answer, FlightDelayed): the panel's navy split across the middle by a dark hinge */
+@utility flap-tile {
+  border-radius: 3px;
+  background-color: var(--atlas-raised);
+  background-image: linear-gradient(
+    transparent calc(50% - 0.5px),
+    var(--atlas-deep) calc(50% - 0.5px) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--atlas-cream) 12%, transparent);
+}
+
 @utility atlas-barcode {
   background-image: repeating-linear-gradient(
     90deg,

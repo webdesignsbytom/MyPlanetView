@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 // Icons
 import { IoContract, IoExpand, IoHome, IoMap, IoMenu, IoSettings, IoShareSocial } from 'react-icons/io5';
 import { IoIosImages, IoIosStats } from 'react-icons/io';
-import { FaBinoculars, FaCommentDots, FaCompass, FaHistory, FaListOl, FaPassport, FaRoute, FaSuitcase } from 'react-icons/fa';
+import { FaBinoculars, FaCommentDots, FaCompass, FaHistory, FaListOl, FaPassport, FaSuitcase } from 'react-icons/fa';
 // Constants
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
@@ -285,7 +285,8 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
 // its panel opened from the country list. `canFeedback`: a signed-in viewer's "Feedback" stamp,
 // before Settings (25 Nov 2026, the user's wish: report a problem, an idea or a question).
 // `passportHref`: the map's passport, "View passport" in the phone's menu (27 Nov 2026, the
-// user's wish: its full-screen menu has the room; the wide bar keeps its length).
+// user's wish: its full-screen menu has the room; the wide bar keeps its length). "Trips" went
+// on 9 Dec 2026 (the user's wish): Where to go next's "Plan a trip" opens its panel.
 function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null }) {
   const navigate = useNavigate();
 
@@ -301,8 +302,8 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
       figures: statsFigures(stats),
     },
     { id: 'countries', label: 'Country list', icon: <FaListOl aria-hidden='true' /> },
-    { id: 'trips', label: 'Trips', icon: <FaRoute aria-hidden='true' /> },
-    // The want-to-go countries by the best time for each (22 Nov 2026)
+    // The want-to-go countries by the best time for each (22 Nov 2026). Trips open from its
+    // "Plan a trip" since 9 Dec 2026 (the user's wish: their own stamp went, a shorter bar)
     { id: 'next', label: 'Where to go next', icon: <FaCompass aria-hidden='true' /> },
     // Strings between places (23 Nov 2026) open from the country list since 24 Nov 2026 (the
     // user's wish: a shorter bar)

@@ -14,8 +14,11 @@ export const INVITE_OFFER_PERCENT_OFF = 50;
 export const yearlyInviteSaving = (planId) =>
   Math.round((PLANS[planId].price.MONTH * INVITE_OFFER_MONTHS * INVITE_OFFER_PERCENT_OFF) / 100);
 
-/** A plan's monthly price with the offer, in pence (Stripe takes half off each of the 3 bills). */
-export const offerMonthlyPrice = (planId) => PLANS[planId].price.MONTH - Math.round((PLANS[planId].price.MONTH * INVITE_OFFER_PERCENT_OFF) / 100);
+/**
+ * A plan's monthly price with the offer, in pence (Stripe takes half off each of the 3 bills);
+ * `pence`: the price it's taken off (the founding members' price, when that applies).
+ */
+export const offerMonthlyPrice = (planId, pence = PLANS[planId].price.MONTH) => pence - Math.round((pence * INVITE_OFFER_PERCENT_OFF) / 100);
 
 /** Does the offer (`{ plan }`) cover this plan? Its own or a lower paid one. */
 export const offerCovers = (offer, planId) => Boolean(offer) && planId !== 'FREE' && planOf(planId).rank <= planOf(offer.plan).rank;

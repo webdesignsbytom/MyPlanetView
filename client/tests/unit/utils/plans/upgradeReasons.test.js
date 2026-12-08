@@ -15,9 +15,9 @@ import {
 } from '@/utils/plans/upgradeReasons';
 
 describe('every limit has words', () => {
-  it('each one the server can send, and the site’s own note on originals', () => {
+  it('each one the server can send, and the site’s own notes on originals and ads', () => {
     for (const limit of PLAN_LIMITS) expect(hasUpgradeWords(limit), limit).toBe(true);
-    expect(UPGRADE_LIMITS).toEqual(expect.arrayContaining([...PLAN_LIMITS, 'originals']));
+    expect(UPGRADE_LIMITS).toEqual(expect.arrayContaining([...PLAN_LIMITS, 'originals', 'ads']));
     expect(hasUpgradeWords('nonsense')).toBe(false);
     for (const limit of UPGRADE_LIMITS) {
       const words = upgradeWords(limit, { used: 3, max: 3, place: 'FR' });
@@ -51,6 +51,15 @@ describe('what each plan gives', () => {
     expect(plans('originals', 'REGULAR')).toEqual([]);
     expect(plans('postcardFront', 'FREE')).toEqual(['REGULAR', 'PREMIUM']);
     expect(plans('postcardFront', 'REGULAR')).toEqual([]);
+    // No ads (9 Dec 2026): any paid plan, so Business and First Class for Economy, nothing above
+    expect(plans('ads', 'FREE')).toEqual(['REGULAR', 'PREMIUM']);
+    expect(plans('ads', 'REGULAR')).toEqual([]);
+    expect(upgradeChoices('ads', 'FREE')[0].gives).toBe('no ads, on any map you open');
+    expect(upgradeWords('ads')).toEqual({
+      title: 'No ads with Business or First Class',
+      detail: 'On Economy, photo galleries show a travel offer after every 12 photos, and slideshows one at the end.',
+      why: 'Business and First Class show none, on your maps or anyone else’s.',
+    });
     // An extra map is its own purchase
     expect(plans('extraMap', 'FREE')).toEqual([]);
     expect(upgradeChoices('nonsense', 'FREE')).toEqual([]);

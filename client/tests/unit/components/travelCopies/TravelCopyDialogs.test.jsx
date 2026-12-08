@@ -96,7 +96,7 @@ describe('TravelCopyDialog', () => {
     const { select } = await open();
     await chooseMap(select);
     expect(screen.getByText('Spain at Easter')).toBeTruthy();
-    expect(screen.getByText('1 Apr 2010 to 8 Apr 2010 · Spain · 2 photos')).toBeTruthy();
+    expect(screen.getByText('1 Apr 2010 – 8 Apr 2010 · Spain · 2 photos')).toBeTruthy();
     expect(screen.getByText('Spain · 1 photo')).toBeTruthy();
     expect(screen.getByLabelText('Ireland (1)')).toBeTruthy();
     expect(screen.getByText('Tick something to bring.')).toBeTruthy();

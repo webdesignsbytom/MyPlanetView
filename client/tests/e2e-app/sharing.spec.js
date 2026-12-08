@@ -1,8 +1,8 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, openMap, openSwitcher, openTool, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, openMap, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
 
 async function openShareDialog(page) {
   await pressTool(page, 'Share this map');
-  const dialog = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+  const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await expect(dialog.getByRole('region', { name: 'People with access' })).toBeVisible();
   return dialog;
 }
@@ -29,6 +29,35 @@ test.describe('Sharing a map', () => {
       await expect(chosen).toHaveCSS('background-color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
       await expect(chosen).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
     }
+  });
+
+  // 9 Dec 2026, the user's wish: the link's field square-cornered beside the dialog's other
+  // fields, and its two buttons big and stretched
+  test('the link’s field matches the dialog’s fields, with small buttons and icons beside it, the code and its reset under', async ({ page }) => {
+    await openMap(page);
+    const dialog = await openShareDialog(page);
+    const look = (locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { edge: style.borderTopWidth, colour: style.borderTopColor, corner: style.borderTopLeftRadius, fill: style.backgroundColor };
+      });
+    const link = dialog.getByRole('textbox', { name: 'Share link' });
+    expect(await look(link)).toEqual(await look(dialog.getByRole('textbox', { name: 'Email address' })));
+    const field = await link.boundingBox();
+    for (const name of ['Copy link', 'Share the link']) {
+      const button = dialog.getByRole('button', { name, exact: true });
+      await expect(button.locator('svg')).toHaveCount(1);
+      const box = await button.boundingBox();
+      // On the field's line, as tall as it, and no wider than its words and icon
+      expect(Math.abs(box.y - field.y)).toBeLessThan(1);
+      expect(Math.abs(box.height - field.height)).toBeLessThan(1);
+      expect(box.width).toBeLessThan(140);
+    }
+    // The share code and "Reset link" on one row, the link at its end (9 Dec 2026, the user's wish)
+    const code = await dialog.getByText('Share code', { exact: false }).boundingBox();
+    const reset = await dialog.getByRole('button', { name: 'Reset link' }).boundingBox();
+    expect(Math.abs(code.y + code.height / 2 - (reset.y + reset.height / 2))).toBeLessThan(3);
+    expect(reset.x).toBeGreaterThan(code.x + code.width);
   });
 
   test('the owner copies the link and adds, changes and removes people', async ({ page }) => {
@@ -181,7 +210,7 @@ test.describe('Sharing a map', () => {
     await viewer.getByRole('button', { name: 'Close' }).click();
 
     // Trips are listed, not opened, and none can be planned
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     await expect(trips.getByText('South-East Asia loop')).toBeVisible();
     await expect(trips.getByRole('link')).toHaveCount(0);
     await expect(trips.getByRole('button', { name: 'Plan a new trip' })).toHaveCount(0);
@@ -205,7 +234,7 @@ test.describe('Sharing a map', () => {
   test('someone the map is shared with sees their role and can leave it', async ({ page }) => {
     await openMap(page, '/maps/map-sam');
     await pressTool(page, 'Share this map');
-    const dialog = page.getByRole('dialog', { name: `Share “${SAM_MAP}”` });
+    const dialog = page.getByRole('dialog', { name: `Share ${SAM_MAP}` });
     await expect(dialog.getByText('You’re a viewer on this map. Only its owner and co-owners can change who has access.')).toBeVisible();
     await expect(dialog.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
 

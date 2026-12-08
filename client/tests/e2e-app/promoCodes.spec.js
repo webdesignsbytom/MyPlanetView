@@ -1,13 +1,13 @@
 import { test, expect } from './fixtures.js';
 
 // Influencer codes (docs/API.md, "Promo codes") against mock mode. The seed has SAMTRAVELS
-// (up to 500 sign-ups) and TRAVELTALK (a podcast's; Jo and Tom used it). A code gives the
-// follower's first month free on a paid plan, as a trial on their first paid Checkout, or,
+// (up to 500 sign-ups) and TRAVELTALK (a podcast's; Jo and Tom used it). A creator's code gives
+// the follower's first two months free on a paid plan (9 Dec 2026), as a trial on their first paid Checkout, or,
 // made with a plan for life (the user's own codes), that plan from sign-up. Signing up in mock mode makes you the test user, renamed, with an address still
 // to verify (and the test user's Business subscription, which the badge can take away).
 
 const OFFER = (code) =>
-  `${code}: your first month of Business or First Class is free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 30 days.`;
+  `${code}: your first two months of Business or First Class are free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 60 days.`;
 
 const PASSWORD = 'Passport#2027';
 const INVALID = "That code isn't valid. Check it, or sign up without one.";
@@ -33,7 +33,7 @@ async function openAdmin(page) {
 const codeRow = (page, code) => page.getByRole('article', { name: code, exact: true });
 
 test.describe('Promo codes', () => {
-  test('a creator’s link fills the code and says what it gives; the first upgrade is a free month', { tag: '@phone' }, async ({ page }) => {
+  test('a creator’s link fills the code and says what it gives; the first upgrade is two free months', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/sign-up?code=SAMTRAVELS');
     await expect(promoField(page)).toHaveValue('SAMTRAVELS');
     await expect(promoStatus(page)).toHaveText(OFFER('SAMTRAVELS'));
@@ -47,7 +47,7 @@ test.describe('Promo codes', () => {
     await expect(page.getByText('Your email has been verified successfully.')).toBeVisible();
 
     // With no subscription (the badge takes the test user's away: no extra maps, then
-    // Economy; each reloads), the plans offer the free month
+    // Economy; each reloads), the plans offer the two free months, in place of the trials
     await page.goto('/account');
     await page.getByRole('button', { name: 'Mock mode' }).click();
     await page.getByRole('combobox', { name: 'Extra maps paid' }).selectOption('0');
@@ -55,17 +55,19 @@ test.describe('Promo codes', () => {
     await page.getByRole('combobox', { name: 'Plan' }).selectOption({ label: 'Economy' });
     const plan = page.getByRole('region', { name: 'Your plan' });
     await expect(plan.getByTestId('promo-trial')).toHaveText(
-      'Your code SAMTRAVELS makes your first month free on Business or First Class. Checkout asks for a card; nothing is charged for 30 days, and if you cancel before then you pay nothing.',
+      'Your code SAMTRAVELS makes your first two months free on Business or First Class. Checkout asks for a card; nothing is charged for 60 days, and if you cancel before then you pay nothing.',
     );
     await expect(plan).not.toContainText('complimentary');
-    await plan.getByRole('button', { name: 'Start a free month of Business' }).click();
+    await expect(plan.getByRole('button', { name: /^Try / })).toHaveCount(0);
+    await plan.getByRole('button', { name: 'Start two free months of Business' }).click();
 
-    // Back from Checkout: Business in its free month, and the offer is used
+    // Back from Checkout: Business in its free months, and the offer is used
     await expect(page).toHaveURL(/\/account\?billing=success$/);
-    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment is then, unless you cancel before\./);
+    await expect(plan).toContainText('Free trial: 60 days left');
+    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £4\.99 a month, is then, unless you cancel before\./);
     await expect(plan.getByTestId('promo-trial')).toHaveCount(0);
 
-    // The creator's count: one sign-up, verified, in a free month (which counts as paying)
+    // The creator's count: one sign-up, verified, in their free months (which count as paying)
     await openAdmin(page);
     await expect(codeRow(page, 'SAMTRAVELS').locator('dl').last()).toHaveText(
       /Sign-ups\s*1\s*Verified\s*1\s*Free months\s*1\s*Paying\s*1/,
@@ -134,7 +136,7 @@ test.describe('Promo codes', () => {
 
   test('an admin makes a code, sees it listed, changes it and turns it off', async ({ page }) => {
     await openAdmin(page);
-    await expect(codeRow(page, 'SAMTRAVELS')).toContainText('First month free on Business or First Class (30 days, with a card)');
+    await expect(codeRow(page, 'SAMTRAVELS')).toContainText('First two months free on Business or First Class (60 days, with a card)');
     await expect(codeRow(page, 'SAMTRAVELS')).toContainText('Up to 500 sign-ups');
     await expect(codeRow(page, 'TRAVELTALK').locator('dl').last()).toHaveText(
       /Sign-ups\s*2\s*Verified\s*2\s*Free months\s*0\s*Paying\s*0/,
@@ -144,12 +146,12 @@ test.describe('Promo codes', () => {
     const card = page.getByRole('region', { name: 'New code' });
     await card.getByRole('textbox', { name: 'Code', exact: true }).fill('ada-adventures');
     await card.getByRole('textbox', { name: 'Label (only admins see it)' }).fill('Ada’s Adventures, summer 2027');
-    // What it gives: the usual free month unless one of the plans for life is chosen
+    // What it gives: the usual two free months unless one of the plans for life is chosen
     await expect(card.getByRole('combobox', { name: 'What it gives' })).toHaveValue('');
     await card.getByRole('button', { name: 'Make code' }).click();
-    await expect(card.getByRole('status')).toHaveText('ADAADVENTURES is ready: their followers get their first month free.');
+    await expect(card.getByRole('status')).toHaveText('ADAADVENTURES is ready: their followers get their first two months free.');
     const row = codeRow(page, 'ADAADVENTURES');
-    await expect(row).toContainText('First month free on Business or First Class');
+    await expect(row).toContainText('First two months free on Business or First Class');
     await expect(row).toContainText('No limit');
     await expect(row).toContainText('myplanetview.com/sign-up?code=ADAADVENTURES');
     await expect(row.getByText('On', { exact: true })).toBeVisible();

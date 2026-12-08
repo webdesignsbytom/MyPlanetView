@@ -70,6 +70,12 @@ export function loadStore() {
   if (!Array.isArray(db.planGrants)) db.planGrants = [];
   // Free trials (7 Dec 2026; docs/API.md "Free trials"): once per plan per account
   if (!Array.isArray(db.planTrials)) db.planTrials = [];
+  // The founding members' price (docs/API.md "Founding members' price"): the accounts' places,
+  // and how many other people have taken
+  if (!Array.isArray(db.foundingPlaces)) db.foundingPlaces = [];
+  if (!Number.isInteger(db.foundingTaken)) db.foundingTaken = buildSeed().foundingTaken;
+  // The community counts (docs/API.md "Community counts"): other people's countries coloured in
+  if (!Number.isInteger(db.othersColouredIn)) db.othersColouredIn = buildSeed().othersColouredIn;
   // Landmarks ticked "been here" (docs/API.md "Collecting"): { mapId, landmarkId, createdAt }
   if (!Array.isArray(db.landmarkVisits)) db.landmarkVisits = [];
   // Life's One Shots (24 Nov 2026): a store from before them gets the seed's

@@ -13,6 +13,7 @@ import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
 import { rewardReferrerFor } from './referrals.js';
 import { recordTrialFromStripe } from './trials.js';
+import { syncFoundingPlaceFromStripe } from './founding.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -114,7 +115,10 @@ export async function linkCheckoutSession(session) {
  * A subscription in its trial records the plan as tried (recordTrialFromStripe).
  * A second live one for an account that has a live subscription already is cancelled
  * instead (`{ userId, duplicate: id }`).
- * -> `{ userId, subscription }`, or null when it's no account's or out of date
+ * Its founding members' place follows it (founding.js syncFoundingPlaceFromStripe): held while
+ * a founding price isn't paid yet, counted for good once paid, given back when it ends unpaid,
+ * and its price gone for good when it ends after paying (`founding`: what changed).
+ * -> `{ userId, subscription, founding }`, or null when it's no account's or out of date
  */
 export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   const stripeCustomerId = stripeIdOf(sub?.customer);
@@ -141,6 +145,7 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   // A free trial, from Checkout, a move to First Class or a promo code's month (docs/API.md
   // "Free trials"): its plan recorded as tried, and its end for the reminders
   if (!deleted) await recordTrialFromStripe(row.userId, sub, state);
+  const founding = await syncFoundingPlaceFromStripe(row.userId, sub, state, { deleted });
   // Paying now (after a friend's free month, its first payment): the month for whoever
   // invited them, once (docs/API.md "Give a month, get a month"). It never holds up this
   // account's own subscription: a credit Stripe didn't take is tried again on the account's
@@ -152,5 +157,5 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
       console.error('[billing] referral reward failed (tried again on the next event):', err?.message);
     }
   }
-  return { userId: row.userId, subscription };
+  return { userId: row.userId, subscription, founding };
 }

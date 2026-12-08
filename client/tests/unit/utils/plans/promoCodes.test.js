@@ -7,7 +7,11 @@ import {
   PROMO_MAX_USES_MAX,
   PROMO_OFFER_CHOICES,
   PROMO_OFFER_WORDS,
-  PROMO_TRIAL_DAYS,
+  CREATOR_TRIAL_DAYS,
+  FRIEND_TRIAL_DAYS,
+  codeTrialDays,
+  firstFreeWords,
+  freeTimeWords,
   forgetPromoCode,
   inviteLinkFor,
   FOR_LIFE_ENDS_AT,
@@ -29,7 +33,8 @@ describe('the format', () => {
     expect(PROMO_CODE_PATTERN.source).toBe(server.PROMO_CODE_PATTERN.source);
     expect(PROMO_LABEL_MAX).toBe(server.PROMO_LABEL_MAX);
     expect(PROMO_MAX_USES_MAX).toBe(server.PROMO_MAX_USES_MAX);
-    expect(PROMO_TRIAL_DAYS).toBe(server.PROMO_TRIAL_DAYS);
+    expect(CREATOR_TRIAL_DAYS).toBe(server.CREATOR_TRIAL_DAYS);
+    expect(FRIEND_TRIAL_DAYS).toBe(server.FRIEND_TRIAL_DAYS);
     expect(FREE_PLAN_IDS).toEqual(server.FREE_PLAN_IDS);
   });
 
@@ -38,6 +43,14 @@ describe('the format', () => {
     for (const value of typed) expect(normalisePromoCode(value)).toBe(server.normalisePromoCode(value));
     expect(normalisePromoCode('sam-travels ')).toBe('SAMTRAVELS');
     expect(normalisePromoCode('AB')).toBeNull();
+  });
+
+  // 9 Dec 2026, the user's decision: a creator's code 60 days, a member's invite code 30
+  it('gives each code its free days as the server does', () => {
+    const codes = [{ code: 'SAMTRAVELS' }, { code: 'SAMTRAVELS', ownerId: null }, { code: 'SAMX7KQ2', ownerId: 'member-1' }, { code: 'MINE', freePlan: 'PREMIUM' }, null];
+    for (const promo of codes) expect(codeTrialDays(promo)).toBe(server.codeTrialDays(promo));
+    expect(codeTrialDays({ code: 'SAMTRAVELS' })).toBe(60);
+    expect(codeTrialDays({ code: 'SAMX7KQ2', ownerId: 'member-1' })).toBe(30);
   });
 
   it('knows a membership for life as the server does', () => {
@@ -51,9 +64,9 @@ describe('the format', () => {
 });
 
 describe('the offer’s words', () => {
-  it('offers the free month or a paid plan for life when a code is made', () => {
+  it('offers two free months or a paid plan for life when a code is made', () => {
     expect(PROMO_OFFER_CHOICES).toEqual([
-      { value: '', label: 'The first month free (the usual offer)' },
+      { value: '', label: 'The first two months free (the usual offer)' },
       { value: 'REGULAR', label: 'Business, free for life' },
       { value: 'PREMIUM', label: 'First Class, free for life' },
     ]);
@@ -61,26 +74,39 @@ describe('the offer’s words', () => {
   });
 
   it('says what a code gives on the admin page', () => {
-    expect(PROMO_OFFER_WORDS).toBe('First month free on Business or First Class (30 days, with a card)');
+    expect(PROMO_OFFER_WORDS).toBe('First two months free on Business or First Class (60 days, with a card)');
     expect(promoOfferWords({ freePlan: 'PREMIUM' })).toBe('First Class, free for life, once their email is verified');
     expect(promoOfferWords({ freePlan: null })).toBe(PROMO_OFFER_WORDS);
     expect(promoOfferWords(null)).toBe(PROMO_OFFER_WORDS);
   });
 
   it('says what a code gives on the sign-up form', () => {
-    expect(promoOfferText({ code: 'SAMTRAVELS' })).toBe(
-      'SAMTRAVELS: your first month of Business or First Class is free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 30 days.',
+    expect(promoOfferText({ code: 'SAMTRAVELS', trialDays: 60 })).toBe(
+      'SAMTRAVELS: your first two months of Business or First Class are free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 60 days.',
     );
-    expect(promoOfferText({ code: 'FRIEND1', fromFriend: 'Alex' })).toMatch(/^Alex invited you: your first month/);
+    // Without the check's days, a creator's code is 60 and a friend's 30
+    expect(promoOfferText({ code: 'SAMTRAVELS' })).toBe(promoOfferText({ code: 'SAMTRAVELS', trialDays: 60 }));
+    expect(promoOfferText({ code: 'FRIEND1', fromFriend: 'Alex', trialDays: 30 })).toBe(
+      'Alex invited you: your first month of Business or First Class is free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 30 days.',
+    );
+    expect(promoOfferText({ code: 'FRIEND1', fromFriend: 'Alex' })).toMatch(/^Alex invited you: your first month of .* is free\..* 30 days\.$/);
     expect(promoOfferText({ code: 'MINE', freePlan: 'REGULAR' })).toBe(
       'MINE: Business is yours, free for life. It starts once you’ve verified your email address.',
     );
   });
 
-  it('words the account page’s free month', () => {
-    expect(promoTrialText({ code: 'SAMTRAVELS', days: 30 })).toBe(
-      'Your code SAMTRAVELS makes your first month free on Business or First Class. Checkout asks for a card; nothing is charged for 30 days, and if you cancel before then you pay nothing.',
+  it('words the account page’s free days', () => {
+    expect(promoTrialText({ code: 'SAMTRAVELS', days: 60 })).toBe(
+      'Your code SAMTRAVELS makes your first two months free on Business or First Class. Checkout asks for a card; nothing is charged for 60 days, and if you cancel before then you pay nothing.',
     );
+    expect(promoTrialText({ code: 'SAMX7KQ2', days: 30 })).toBe(
+      'Your code SAMX7KQ2 makes your first month free on Business or First Class. Checkout asks for a card; nothing is charged for 30 days, and if you cancel before then you pay nothing.',
+    );
+  });
+
+  it('says a code’s free time in words', () => {
+    expect([30, 60, 45].map(firstFreeWords)).toEqual(['first month', 'first two months', 'first 45 days']);
+    expect([30, 60, 45].map(freeTimeWords)).toEqual(['a free month', 'two free months', '45 free days']);
   });
 
   it('makes the links people share', () => {

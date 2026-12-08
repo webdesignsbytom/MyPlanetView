@@ -55,9 +55,7 @@ describe('changing a trip', () => {
     expect((await patch('/api/trips/trip-sam-asia', { title: 'x' })).status).toBe(403);
   });
 
-  it('changes a trip’s days, never takes them away, and keeps them in order (as the server)', async () => {
-    expect((await patch('/api/trips/trip-italy', { endDate: '' })).message).toBe('Give the trip the day it starts and the day it ends.');
-    expect((await patch('/api/trips/trip-italy', { startDate: null })).status).toBe(400);
+  it('changes a trip’s days, takes either away, and keeps them in order (as the server)', async () => {
     expect((await patch('/api/trips/trip-italy', { endDate: '2025-13-01' })).status).toBe(400);
     // Against the trip's own start (2 July 2025)
     expect((await patch('/api/trips/trip-italy', { endDate: '2025-07-01' })).status).toBe(400);
@@ -65,6 +63,10 @@ describe('changing a trip', () => {
     expect((await patch('/api/trips/trip-italy', { endDate: '2025-07-18' })).data.trip.endDate).toBe('2025-07-18');
     // A change that leaves them out keeps them
     expect((await patch('/api/trips/trip-italy', { title: 'Italy' })).data.trip).toMatchObject({ startDate: '2025-07-02', endDate: '2025-07-18' });
+    // null or "" takes one away (9 Dec 2026)
+    expect((await patch('/api/trips/trip-italy', { endDate: '' })).data.trip).toMatchObject({ startDate: '2025-07-02', endDate: null });
+    expect((await patch('/api/trips/trip-italy', { startDate: null, endDate: '2025-07-18' })).data.trip).toMatchObject({ startDate: null, endDate: '2025-07-18' });
+    expect((await patch('/api/trips/trip-italy', { startDate: '2025-07-20' })).status).toBe(400);
   });
 
   it('sets who went, only the map’s travellers', async () => {

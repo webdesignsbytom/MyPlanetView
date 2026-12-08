@@ -23,8 +23,8 @@ vi.mock('../src/domain/promoCodes.js', () => ({
 
 const { ensureStripeCustomer } = await import('../src/services/billing/customers.js');
 const { usablePromoCode, recordSignUpPromoCode, giveLifetimePlan, promoTrialFor } = await import('../src/services/billing/promo.js');
-const { paymentsEnabled, stripeClient, planPriceId, extraMapPriceId, priceKind } = await import('../src/services/billing/stripe.js');
-const { FOR_LIFE_ENDS_AT, PROMO_TRIAL_DAYS } = await import('../src/utils/promoCodes.js');
+const { paymentsEnabled, stripeClient, planPriceId, extraMapPriceId, priceKind, foundingPricesSet } = await import('../src/services/billing/stripe.js');
+const { FOR_LIFE_ENDS_AT, CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } = await import('../src/utils/promoCodes.js');
 
 beforeEach(() => {
   for (const fn of Object.values(db)) fn.mockReset();
@@ -185,10 +185,16 @@ describe('giveLifetimePlan', () => {
 describe('promoTrialFor', () => {
   const withCode = { promoCode: { code: 'SAMTRAVELS', freePlan: null }, promoTrialUsedAt: null };
 
-  it("gives the free month on a paid plan to an account that signed up with a code", async () => {
+  it("gives a creator's two free months on a paid plan to an account that signed up with their code", async () => {
     db.findProfilePromo.mockResolvedValue(withCode);
-    expect(await promoTrialFor('user-1')).toEqual({ code: 'SAMTRAVELS', days: PROMO_TRIAL_DAYS });
-    expect(await promoTrialFor('user-1', 'PREMIUM')).toEqual({ code: 'SAMTRAVELS', days: PROMO_TRIAL_DAYS });
+    expect(await promoTrialFor('user-1')).toEqual({ code: 'SAMTRAVELS', days: CREATOR_TRIAL_DAYS });
+    expect(await promoTrialFor('user-1', 'PREMIUM')).toEqual({ code: 'SAMTRAVELS', days: 60 });
+  });
+
+  it("gives a member's invite code's friend the first month", async () => {
+    db.findProfilePromo.mockResolvedValue({ ...withCode, promoCode: { code: 'SAMX7KQ2', freePlan: null, ownerId: 'member-1' } });
+    expect(await promoTrialFor('user-1')).toEqual({ code: 'SAMX7KQ2', days: FRIEND_TRIAL_DAYS });
+    expect(FRIEND_TRIAL_DAYS).toBe(30);
   });
 
   it('gives none for extra maps alone, once used, for a code for life, or without a code', async () => {
@@ -213,6 +219,10 @@ describe("Stripe's settings (stripe.js)", () => {
     STRIPE_PRICE_EXTRA_MAP_YEAR: 'price_map_y',
     STRIPE_PRICE_PREMIUM_EXTRA_MAP_MONTH: 'price_pmap_m',
     STRIPE_PRICE_PREMIUM_EXTRA_MAP_YEAR: 'price_pmap_y',
+    STRIPE_PRICE_REGULAR_FOUNDING_MONTH: 'price_reg_fm',
+    STRIPE_PRICE_REGULAR_FOUNDING_YEAR: 'price_reg_fy',
+    STRIPE_PRICE_PREMIUM_FOUNDING_MONTH: 'price_pre_fm',
+    STRIPE_PRICE_PREMIUM_FOUNDING_YEAR: 'price_pre_fy',
   };
 
   beforeEach(() => {
@@ -239,6 +249,22 @@ describe("Stripe's settings (stripe.js)", () => {
     expect(planPriceId('REGULAR', 'MONTH')).toBeNull();
   });
 
+  it("reads the founding members' price ids, and turns the offer on only with all four and payments", () => {
+    expect(planPriceId('REGULAR', 'MONTH', { founding: true })).toBe('price_reg_fm');
+    expect(planPriceId('REGULAR', 'YEAR', { founding: true })).toBe('price_reg_fy');
+    expect(planPriceId('PREMIUM', 'MONTH', { founding: true })).toBe('price_pre_fm');
+    expect(planPriceId('PREMIUM', 'YEAR', { founding: true })).toBe('price_pre_fy');
+    expect(planPriceId('FREE', 'MONTH', { founding: true })).toBeNull();
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_unit');
+    expect(foundingPricesSet()).toBe(true);
+    vi.stubEnv('STRIPE_PRICE_PREMIUM_FOUNDING_YEAR', '');
+    expect(foundingPricesSet()).toBe(false);
+    expect(planPriceId('PREMIUM', 'YEAR', { founding: true })).toBeNull();
+    vi.stubEnv('STRIPE_PRICE_PREMIUM_FOUNDING_YEAR', 'price_pre_fy');
+    vi.stubEnv('STRIPE_SECRET_KEY', '');
+    expect(foundingPricesSet()).toBe(false);
+  });
+
   it('gives First Class its own extra-map price; Economy and Business share one', () => {
     expect(extraMapPriceId('PREMIUM', 'MONTH')).toBe('price_pmap_m');
     expect(extraMapPriceId('PREMIUM', 'YEAR')).toBe('price_pmap_y');
@@ -249,8 +275,10 @@ describe("Stripe's settings (stripe.js)", () => {
   });
 
   it('says what a price id is, or null for one this site does not sell', () => {
-    expect(priceKind('price_pre_y')).toEqual({ kind: 'plan', plan: 'PREMIUM', interval: 'YEAR' });
-    expect(priceKind('price_reg_m')).toEqual({ kind: 'plan', plan: 'REGULAR', interval: 'MONTH' });
+    expect(priceKind('price_pre_y')).toEqual({ kind: 'plan', plan: 'PREMIUM', interval: 'YEAR', founding: false });
+    expect(priceKind('price_reg_m')).toEqual({ kind: 'plan', plan: 'REGULAR', interval: 'MONTH', founding: false });
+    expect(priceKind('price_reg_fy')).toEqual({ kind: 'plan', plan: 'REGULAR', interval: 'YEAR', founding: true });
+    expect(priceKind('price_pre_fm')).toEqual({ kind: 'plan', plan: 'PREMIUM', interval: 'MONTH', founding: true });
     expect(priceKind('price_map_y')).toEqual({ kind: 'extraMap', interval: 'YEAR' });
     expect(priceKind('price_pmap_m')).toEqual({ kind: 'extraMap', interval: 'MONTH' });
     expect(priceKind('price_someone_elses')).toBeNull();

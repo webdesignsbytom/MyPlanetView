@@ -21,7 +21,7 @@ import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { MAP_STYLES } from '@/utils/map/mapStyles';
 import { REFUND_DAYS } from '@/utils/plans/billing';
 import { INVITE_OFFER_DAYS, INVITE_OFFER_MONTHS, INVITE_OFFER_PERCENT_OFF } from '@/utils/plans/inviteOffer';
-import { PROMO_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, metaTitle } from '@/utils/seo/metaText';
 import getCanonical from '@/utils/seo/getCanonical';
 
@@ -193,7 +193,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.7.0');
+    expect(LEGAL_VERSION.version).toBe('1.8.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -213,7 +213,7 @@ describe('termsData', () => {
     const others = text('data-sharing');
     // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
     expect(others).toContain(
-      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit (which limit, never the place), and starting and completing a payment',
+      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses), and starting and completing a payment',
     );
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
   });
@@ -235,17 +235,36 @@ describe('termsData', () => {
 
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
-    expect(text('free-memberships-and-promo-codes')).toContain(`within the ${PROMO_TRIAL_DAYS} days`);
+    // A creator's code (9 Dec 2026): two months, in place of the trial; a friend's invite: a month
+    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account, in place of the ${TRIAL_DAYS}-day trial`);
+    expect(text('free-memberships-and-promo-codes')).toContain(`within the ${CREATOR_TRIAL_DAYS} days`);
+    expect(text('invite-a-friend')).toContain(`their first month of Business and First Class free (${FRIEND_TRIAL_DAYS} days, with a card at checkout`);
     // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled
     expect(text('free-memberships-and-promo-codes')).toContain(`free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout.`);
     expect(text('free-memberships-and-promo-codes')).toContain('charged the plan’s price when the trial ends');
     expect(text('free-memberships-and-promo-codes')).toContain('We email you 7 days and again 1 day before the first payment.');
     expect(text('free-memberships-and-promo-codes')).not.toMatch(/no card/);
-    expect(text('refunds')).toContain('After a free trial or a promo code’s free month');
+    expect(text('refunds')).toContain('After a free trial or a promo code’s free months');
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
     expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);
     expect(text('changing-plans')).toContain(`for ${TRANSFER_GRACE_DAYS} days`);
+  });
+
+  // The founding members' price (job 14, 9 Dec 2026): what it is, who gets it, when it's lost
+  it('says what the founding members’ price is, who gets it and when it’s lost', () => {
+    const founding = text('founding-members');
+    expect(founding).toContain(
+      'The first 500 members to pay for Business and First Class get a lower price, the founding members’ price: Business for £3.99 a month or £39 a year, and First Class for £7.99 a month or £79 a year, instead of £4.99 a month or £49 a year and £9.99 a month or £99 a year.',
+    );
+    expect(founding).toContain('A free trial started while places are left ends in the founding members’ price.');
+    expect(founding).toContain('a free trial you cancel gives it back when the trial ends');
+    expect(founding).toContain('You keep the price for as long as your subscription carries on without a break');
+    expect(founding).toContain('If your subscription ends, for any reason, the founding members’ price ends with it');
+    expect(founding).toContain('If you pay for a plan again later, it is at the usual price.');
+    // Just after the plans and their prices
+    const ids = TermsSectionsArray.map((section) => section.id);
+    expect(ids.indexOf('founding-members')).toBe(ids.indexOf('plans-and-prices') + 1);
   });
 });
 

@@ -10,15 +10,17 @@ const ShareCardDialog = lazy(loadDialog);
  * social sites; docs/FEATURE-PLAN.md "Sharing links"), its code fetched on the first press. In
  * every ShareLinkBox, and on its own where there's no link to show (a guess game's score).
  * `name` names what the link is to, for the button and the dialog ("Share Paris and Rome");
- * `children` the button's words when they aren't "Share"; `title` the dialog's heading.
+ * `children` the button's words when they aren't "Share"; `title` the dialog's heading. `small`
+ * and `icon` (before the words, the name kept) are ShareLinkBox's compact button.
  */
-function ShareLinkButton({ link, message = '', subject = '', contentType = 'link', name = null, title = null, quiet = true, children = null }) {
+function ShareLinkButton({ link, message = '', subject = '', contentType = 'link', name = null, title = null, quiet = true, small = false, icon = null, children = null }) {
   const [open, setOpen] = useState(false);
   const label = name ? `Share ${name}` : 'Share the link';
   return (
     <>
-      <Button quiet={quiet} onClick={() => setOpen(true)} ariaLabel={children ? undefined : label}>
-        {children ?? 'Share'}
+      <Button quiet={quiet} small={small} onClick={() => setOpen(true)} ariaLabel={children ? undefined : label}>
+        {icon}
+        {icon ? <span>{children ?? 'Share'}</span> : (children ?? 'Share')}
       </Button>
       {open ? (
         <Suspense fallback={null}>

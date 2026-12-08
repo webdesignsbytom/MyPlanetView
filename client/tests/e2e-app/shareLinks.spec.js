@@ -66,7 +66,7 @@ test.describe('Sending a link', () => {
   test('the map’s link opens the share dialog over the sharing dialog, which stays open behind it', async ({ page }) => {
     await openMap(page);
     await pressTool(page, 'Share this map');
-    const sharing = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const sharing = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(sharing.getByRole('region', { name: 'People with access' })).toBeVisible();
     const link = await sharing.getByRole('textbox', { name: 'Share link' }).inputValue();
     await catchOpened(page);

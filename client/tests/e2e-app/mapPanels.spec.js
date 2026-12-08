@@ -21,7 +21,7 @@ test('a tool from the toolbar closes the open panel, sharing included; the album
 
   const settings = await openTool(page, 'Map settings', 'Settings');
   await pressTool(page, 'Share this map');
-  await expect(page.getByRole('dialog', { name: `Share “${HOME_MAP}”` })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: `Share ${HOME_MAP}` })).toBeVisible();
   await expect(settings).toBeHidden();
 });
 
@@ -77,6 +77,18 @@ test('a country ticket’s buttons share the continent’s row on a phone, and s
     expect(middle(mapBox)).toBeLessThan(nameBox.y + nameBox.height);
     await expect(name).toHaveCSS('font-size', '36px');
   }
+
+  // "Open country" in the close stamp's look (8 Dec 2026, the user's wish): the same fill, double
+  // ring and ink, as tall as the stamp (28px on a phone, 40px on a laptop; the stamp's own box is
+  // bigger by its tilt), and on a phone a round stamp of its own with the icon alone
+  const look = (item) =>
+    item.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.borderTopStyle, s.borderTopWidth, s.borderTopColor, s.color, s.boxShadow];
+    });
+  expect(await look(mapButton)).toEqual(await look(close));
+  expect(mapBox.height).toBeCloseTo(page.viewportSize().width < 1024 ? 28 : 40, 0);
+  if (page.viewportSize().width < 768) expect(mapBox.width).toBeCloseTo(mapBox.height, 0);
 });
 
 // A country's buttons (23 Nov 2026, the user's wish: five in one row barely fit): the slideshow,
