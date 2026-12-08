@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useId, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 // Icons
@@ -18,9 +18,19 @@ import GoalForm from './GoalForm';
 import ThemeSection from '@/components/themes/ThemeSection';
 // Utils
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
+import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
-// A badge's own card, loaded when one is first opened
-const BadgeStoryDialog = lazy(() => import('./BadgeStoryDialog'));
+// A badge's own card: its code fetched as the panel opens (8 Dec 2026), so a card opens at once;
+// one download however often it's asked for, tried again after a failure
+let badgeStoryCode = null;
+const loadBadgeStoryDialog = () => {
+  badgeStoryCode ||= import('./BadgeStoryDialog').catch((err) => {
+    badgeStoryCode = null;
+    throw err;
+  });
+  return badgeStoryCode;
+};
+const BadgeStoryDialog = lazy(loadBadgeStoryDialog);
 
 const NO_ONE = [];
 
@@ -68,6 +78,14 @@ function BadgesGoalsPanel({
     [person, badges],
   );
   const full = (goals?.length || 0) >= GOALS_PER_MAP;
+  // The badges' cards ready to open at once (8 Dec 2026, the user's wish): their code, and their
+  // stories, which the map page loaded behind its loading screen, fetched again only when those
+  // are more than 20 minutes old (utils/achievements/badgeStoryCache.js)
+  useEffect(() => {
+    if (!mapId && !shareCode) return;
+    loadBadgeStoryDialog().catch(() => {});
+    preloadBadgeStories(shareCode ? { shareCode } : { mapId });
+  }, [mapId, shareCode]);
   const passport = shareCode ? sharedPassportPath(shareCode) : mapId ? mapPassportPath(mapId) : null;
 
   const footer = passport ? (

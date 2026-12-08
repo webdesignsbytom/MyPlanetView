@@ -420,8 +420,8 @@ function travellerBadges(trips, travellerId, splitUk = false) {
     .map((b) => ({ key: b.key, group: b.group, have: b.have, need: b.need, earnedOn: b.earned ? earnedOn.get(b.key) ?? null : null, earned: b.earned }));
 }
 
-// The map's people, each with their travel badges (mapBadges' `travellers`)
-function travellersWithBadges(mapId) {
+// The map's people, each with their travel badges (mapBadges' `travellers`; badgeStories.js too)
+export function travellersWithBadges(mapId) {
   const db = getDb();
   const splitUk = Boolean(db.maps.find((m) => m.id === mapId)?.splitUk);
   const trips = db.trips

@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool, watchForWords } from './fixtures.js';
 
 // Taking your travels with you (docs/API.md, "Travel copies") against mock mode, where an
 // approved copy is made at once. The seed (src/dev/mock/seed.js) has Alex's family map "The
@@ -109,12 +109,16 @@ test.describe('Travel copies', () => {
     );
     await mapReady(page);
 
+    // The request came with the map, behind its loading screen, so it opens without saying it's
+    // loading (8 Dec 2026, the user's choice)
+    const requestLoading = await watchForWords(page, 'Loading the request…');
     const tag = page.getByRole('region', { name: 'A request to copy travels' });
     await expect(tag).toContainText('Alex Morgan asks for copies of their travels as Alex.');
     await tag.getByRole('button', { name: 'Review it' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Copy their travels?' });
     await expect(dialog).toContainText(`for their own map “${FAMILY_MAP}”: 3 photos, 1 trip and 1 moment.`);
+    expect(await requestLoading()).toBe(false);
     await expect(dialog.getByRole('region', { name: 'Trips' })).toContainText('Italian summer');
     await expect(dialog.getByRole('region', { name: 'Moments' })).toContainText('Best gelato of the trip');
     await expect(dialog.getByRole('region', { name: 'Photos' })).toContainText('Italy: 3');

@@ -1,8 +1,8 @@
 // The mock tells a badge's story as the server does (server/src/utils/badgeStories.js): the same
 // facts give the same story, badge for badge.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { STORY_KINDS, badgeStory, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
-import { BADGES } from '@/dev/mock/achievements';
+import { STORY_KINDS, badgeStory, mapBadgeStories, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
+import { BADGES, mapBadges } from '@/dev/mock/achievements';
 import { COUNTRIES } from '@/utils/map/countries';
 import * as server from '../../../../../server/src/utils/badgeStories.js';
 import { HOME_MAP, db, freshStore } from './mockApi';
@@ -77,6 +77,24 @@ describe('a badge’s story in the mock', () => {
     const stamp = mapBadgeStory(HOME_MAP, 'landmarks-1', { includeHidden: true }).story;
     expect(stamp.items[0]).toMatchObject({ code: expect.any(String), name: expect.any(String) });
     expect('thumbUrl' in stamp.items[0]).toBe(true);
+  });
+
+  // 8 Dec 2026 (the server's mapBadgeStories): every earned badge's story in one reply
+  it('gives every badge awarded on the map its story at once, and each traveller’s earned ones', () => {
+    mapBadges(HOME_MAP, { award: true });
+    const awarded = db()
+      .badgeAwards.filter((a) => a.mapId === HOME_MAP)
+      .map((a) => a.badgeKey);
+    expect(awarded.length).toBeGreaterThan(3);
+    const { stories, travellers } = mapBadgeStories(HOME_MAP, { includeHidden: true });
+    expect(Object.keys(stories).sort()).toEqual([...awarded].sort());
+    for (const key of awarded) expect(stories[key], key).toEqual(mapBadgeStory(HOME_MAP, key, { includeHidden: true }).story);
+    // The test user's traveller, from the demo trips they were on
+    const theirs = travellers['trav-test'];
+    expect(Object.keys(theirs)).toContain('countries-1');
+    expect(theirs['countries-1']).toEqual(mapBadgeStory(HOME_MAP, 'countries-1', { includeHidden: true, travellerId: 'trav-test' }).story);
+    // Only earned ones
+    expect(Object.values(theirs).every((story) => story.earnedWith !== null)).toBe(true);
   });
 
   it('knows no badge it doesn’t have, nor a traveller off the map', () => {

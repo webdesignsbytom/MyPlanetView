@@ -88,6 +88,8 @@ const CASES = [
   ['getPins', () => travelApi.getPins({ shareCode: 'ABC' }, 'FR'), 'get', ['/api/shared/ABC/pins?country=FR']],
   ['getPin', () => travelApi.getPin({ mapId: 'm1' }, 'p1'), 'get', ['/api/pins/p1']],
   ['getPin', () => travelApi.getPin({ shareCode: 'ABC' }, 'p1'), 'get', ['/api/shared/ABC/pins/p1']],
+  ['getPinDetails', () => travelApi.getPinDetails({ mapId: 'm1' }), 'get', ['/api/maps/m1/pin-details']],
+  ['getPinDetails', () => travelApi.getPinDetails({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/pin-details']],
   ['createPin', () => travelApi.createPin('m1', body), 'post', ['/api/maps/m1/pins', body]],
   ['updatePin', () => travelApi.updatePin('p1', body), 'patch', ['/api/pins/p1', body]],
   ['deletePin', () => travelApi.deletePin('p1'), 'delete', ['/api/pins/p1']],
@@ -158,6 +160,8 @@ const CASES = [
   ['getBadgeStory', () => travelApi.getBadgeStory({ mapId: 'm1' }, 'countries-10'), 'get', ['/api/maps/m1/badges/countries-10']],
   ['getBadgeStory', () => travelApi.getBadgeStory({ shareCode: 'ABC' }, 'collect-IE-bronze'), 'get', ['/api/shared/ABC/badges/collect-IE-bronze']],
   ['getBadgeStory', () => travelApi.getBadgeStory({ mapId: 'm1' }, 'countries-1', { travellerId: 't-1' }), 'get', ['/api/maps/m1/badges/countries-1?traveller=t-1']],
+  ['getBadgeStories', () => travelApi.getBadgeStories({ mapId: 'm1' }), 'get', ['/api/maps/m1/badge-stories']],
+  ['getBadgeStories', () => travelApi.getBadgeStories({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/badge-stories']],
   // Life's One Shots (24 Nov 2026)
   ['getOneShots', () => travelApi.getOneShots({ mapId: 'm1' }), 'get', ['/api/maps/m1/one-shots']],
   ['getOneShots', () => travelApi.getOneShots({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/one-shots']],

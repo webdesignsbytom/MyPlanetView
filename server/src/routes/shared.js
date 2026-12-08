@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   getSharedBadgesHandler,
   getSharedBadgeStoryHandler,
+  getSharedBadgeStoriesHandler,
   getSharedOneShotsHandler,
   getSharedCountryListsHandler,
   getSharedGoalsHandler,
@@ -12,6 +13,7 @@ import {
   getSharedPhotosHandler,
   getSharedThemeAlbumHandler,
   getSharedPinHandler,
+  getSharedPinDetailsHandler,
   getSharedPinsHandler,
   getSharedSubdivisionsHandler,
   getSharedThemesHandler,
@@ -46,6 +48,7 @@ router.get('/:code/country-lists', failedLookupLimiter, shareBrowseLimiter, getS
 router.get('/:code/passport', failedLookupLimiter, shareBrowseLimiter, getSharedPassportHandler);
 router.get('/:code/badges', failedLookupLimiter, shareBrowseLimiter, getSharedBadgesHandler);
 router.get('/:code/badges/:badgeKey', failedLookupLimiter, shareBrowseLimiter, getSharedBadgeStoryHandler);
+router.get('/:code/badge-stories', failedLookupLimiter, shareBrowseLimiter, getSharedBadgeStoriesHandler);
 router.get('/:code/one-shots', failedLookupLimiter, shareBrowseLimiter, getSharedOneShotsHandler);
 router.get('/:code/goals', failedLookupLimiter, shareBrowseLimiter, getSharedGoalsHandler);
 router.get('/:code/themes', failedLookupLimiter, shareBrowseLimiter, getSharedThemesHandler);
@@ -54,5 +57,6 @@ router.get('/:code/themes/:themeId/photos', failedLookupLimiter, shareBrowseLimi
 router.get('/:code/subdivisions', failedLookupLimiter, shareBrowseLimiter, getSharedSubdivisionsHandler);
 router.get('/:code/pins', failedLookupLimiter, shareBrowseLimiter, getSharedPinsHandler);
 router.get('/:code/pins/:pinId', failedLookupLimiter, shareBrowseLimiter, getSharedPinHandler);
+router.get('/:code/pin-details', failedLookupLimiter, shareBrowseLimiter, getSharedPinDetailsHandler);
 
 export default router;

@@ -4,6 +4,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TravelCopyDialog from '@/components/travelCopies/TravelCopyDialog';
 import TravelCopyReviewDialog from '@/components/travelCopies/TravelCopyReviewDialog';
 import { getMyMaps } from '@/api/travelApi';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { fetchTravelCopy, keptTravelCopy } from '@/utils/travelCopies/travelCopyCache';
 import {
   approveTravelCopy,
   continueTravelCopy,
@@ -20,6 +22,7 @@ vi.mock('@/api/travelCopiesApi', () => ({
   continueTravelCopy: vi.fn(),
   declineTravelCopy: vi.fn(),
   getCopyChoices: vi.fn(),
+  getMapTravelCopies: vi.fn(),
   getTravelCopy: vi.fn(),
   previewTravelCopy: vi.fn(),
   requestTravelCopy: vi.fn(),
@@ -51,6 +54,7 @@ const PREVIEW = { photos: 3, trips: 1, moments: 0, fits: 3, alreadyCopied: 0, lo
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   getMyMaps.mockResolvedValue({ maps: MAPS });
   getCopyChoices.mockResolvedValue(CHOICES);
   previewTravelCopy.mockResolvedValue(PREVIEW);
@@ -201,6 +205,19 @@ describe('TravelCopyReviewDialog', () => {
     expect(screen.getByText('Photos with no country: 1')).toBeTruthy();
   });
 
+  // 8 Dec 2026, the user's choice: a request waiting on an answer loads behind the map's loading screen
+  it('opens a request kept by the map’s loading at once, and asks for it again quietly', async () => {
+    getTravelCopy.mockResolvedValue({ request: REQUEST });
+    await fetchTravelCopy('r1');
+    getTravelCopy.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
+    render(<TravelCopyReviewDialog requestId='r1' onClose={() => {}} />);
+    expect(screen.queryByText('Loading the request…')).toBeNull();
+    expect(screen.getByText(/for their own map “Charlie’s map”: 3 photos, 1 trip and 1 moment\./)).toBeTruthy();
+    await waitFor(() => expect(getTravelCopy).toHaveBeenCalledTimes(2));
+    await Promise.resolve();
+    expect(screen.queryByText('Offline.')).toBeNull();
+  });
+
   it('approves, then carries the copy on until it’s done', async () => {
     getTravelCopy.mockResolvedValue({ request: REQUEST });
     approveTravelCopy.mockResolvedValue({ request: { ...REQUEST, status: 'APPROVED', progress: { done: 1, copied: 1, skipped: 0 } } });
@@ -210,6 +227,8 @@ describe('TravelCopyReviewDialog', () => {
     fireEvent.click(await screen.findByText('Approve and copy'));
     expect(await screen.findByText('Copied 3 photos')).toBeTruthy();
     expect(approveTravelCopy).toHaveBeenCalledWith('r1');
+    // Kept as it now is, so it opens so next time
+    expect(keptTravelCopy('r1')).toMatchObject({ status: 'DONE', tripList: REQUEST.tripList });
     expect(continueTravelCopy).toHaveBeenCalledWith('r1');
     expect(onChanged).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'DONE' }));
     expect(screen.getByText('Close')).toBeTruthy();

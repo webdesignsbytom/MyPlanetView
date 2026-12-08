@@ -3,9 +3,10 @@
 // into the things each badge counts, in the order they happened.
 import { STORY_KINDS, badgeStory, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../../utils/badgeStories.js';
 import { toDateOnly } from '../../utils/travelValidation.js';
+import { travellerBadges } from '../../utils/badges.js';
 import { signPhotoUrl } from '../s3/mediaService.js';
 import { loadMapFacts } from './achievements.js';
-import { findCompletedTripsForTravellers } from '../../domain/achievements.js';
+import { findBadgeAwards, findCompletedTripsForTravellers } from '../../domain/achievements.js';
 import { findMapSplitUk, findMapTravellers, findNthPhoto } from '../../domain/maps.js';
 import { findOneShotDates } from '../../domain/oneShots.js';
 import { findThemesEnteredByMap } from '../../domain/themes.js';
@@ -26,6 +27,55 @@ async function photoItem(mapId, need, includeHidden) {
     takenOn: toDateOnly(photo.takenAt),
     thumbUrl: thumbs.has(photo.id) ? await signPhotoUrl(thumbs.get(photo.id)) : null,
   };
+}
+
+// What badges' stories need beyond the map's facts (`badges`: storyBadge's), each read once
+// however many badges ask for it: the One Shots seen, the themes entered, the photo that brought
+// each photo badge's count to its need, the places' landmark totals (the collections)
+async function storyExtras(mapId, badges, facts, { includeHidden }) {
+  const kinds = new Set(badges.map((badge) => STORY_KINDS[badge.measure]));
+  const photoNeeds = [
+    ...new Set(badges.filter((badge) => STORY_KINDS[badge.measure] === 'photos' && facts.photos >= badge.need).map((badge) => badge.need)),
+  ];
+  const [oneShots, themes, photos, totals] = await Promise.all([
+    kinds.has('oneShots') ? findOneShotDates(mapId).then(oneShotItems) : [],
+    kinds.has('themes')
+      ? findThemesEnteredByMap(mapId, { includeHidden }).then((rows) =>
+          rows.map((t) => ({ title: t.title, month: toDateOnly(t.month), on: toDateOnly(t.firstEnteredAt) }))
+        )
+      : [],
+    Promise.all(photoNeeds.map(async (need) => [need, await photoItem(mapId, need, includeHidden)])).then((pairs) => new Map(pairs)),
+    badges.some((badge) => badge.measure === 'collection') ? landmarkTotals(facts.splitUk) : new Map(),
+  ]);
+  return { oneShots, themes, photos, totals };
+}
+
+// A badge's story from the map's facts and storyExtras (null for one its place doesn't have)
+function storyFrom(key, badge, facts, extras) {
+  const kind = STORY_KINDS[badge.measure];
+  return badgeStory(key, {
+    places: kind === 'places' ? mapPlaces(facts) : [],
+    stamps: kind === 'stamps' ? stampItems(facts.stamps) : [],
+    oneShots: extras.oneShots,
+    themes: extras.themes,
+    photos: facts.photos,
+    photo: kind === 'photos' ? (extras.photos.get(badge.need) ?? null) : null,
+    splitUk: facts.splitUk,
+    continentByCode: facts.continentByCode,
+    landmarkTotals: extras.totals,
+  });
+}
+
+// The stamp that earned each stamp badge shows its photo, as in the passport (a tick has none):
+// every one's thumbnail read and signed together
+async function addEarnedThumbs(stories, facts) {
+  const earned = stories.filter((story) => story.kind === 'stamps' && story.earnedWith !== null).map((story) => story.items[story.earnedWith]);
+  if (!earned.length) return;
+  const photoOf = new Map(facts.stamps.map((stamp) => [stamp.landmarkId, stamp.photoId ?? null]));
+  const ids = [...new Set(earned.map((item) => photoOf.get(item.landmarkId)).filter(Boolean))];
+  const thumbs = ids.length ? await findThumbKeys(ids) : new Map();
+  const urls = new Map(await Promise.all([...thumbs].map(async ([id, key]) => [id, await signPhotoUrl(key)])));
+  for (const item of earned) item.thumbUrl = urls.get(photoOf.get(item.landmarkId)) ?? null;
 }
 
 /**
@@ -50,36 +100,52 @@ export async function mapBadgeStory(mapId, key, { includeHidden, travellerId = n
     return story ? { story } : { badgeNotFound: true };
   }
 
-  const kind = STORY_KINDS[badge.measure];
   const facts = await loadMapFacts(mapId, { includeHidden });
-  const [oneShots, themes, photo, totals] = await Promise.all([
-    kind === 'oneShots' ? findOneShotDates(mapId).then(oneShotItems) : [],
-    kind === 'themes'
-      ? findThemesEnteredByMap(mapId, { includeHidden }).then((rows) =>
-          rows.map((t) => ({ title: t.title, month: toDateOnly(t.month), on: toDateOnly(t.firstEnteredAt) }))
-        )
-      : [],
-    kind === 'photos' && facts.photos >= badge.need ? photoItem(mapId, badge.need, includeHidden) : null,
-    badge.measure === 'collection' ? landmarkTotals(facts.splitUk) : new Map(),
-  ]);
-  const story = badgeStory(key, {
-    places: kind === 'places' ? mapPlaces(facts) : [],
-    stamps: kind === 'stamps' ? stampItems(facts.stamps) : [],
-    oneShots,
-    themes,
-    photos: facts.photos,
-    photo,
-    splitUk: facts.splitUk,
-    continentByCode: facts.continentByCode,
-    landmarkTotals: totals,
-  });
+  const story = storyFrom(key, badge, facts, await storyExtras(mapId, [badge], facts, { includeHidden }));
   if (!story) return { badgeNotFound: true };
-  // The stamp that earned it shows its photo, as in the passport (a tick has none)
-  const earned = kind === 'stamps' && story.earnedWith !== null ? story.items[story.earnedWith] : null;
-  if (earned) {
-    const photoId = facts.stamps.find((s) => s.landmarkId === earned.landmarkId)?.photoId ?? null;
-    const thumbs = photoId ? await findThumbKeys([photoId]) : new Map();
-    earned.thumbUrl = thumbs.has(photoId) ? await signPhotoUrl(thumbs.get(photoId)) : null;
-  }
+  await addEarnedThumbs([story], facts);
   return { story };
+}
+
+/**
+ * Every earned badge's story at once (8 Dec 2026, the user's wish: a badge's card should open
+ * with no wait, its story loaded behind the map's loading screen and kept): each badge awarded on
+ * the map, and each traveller's travel badges earned on their trips (as `GET …/badges` gives them),
+ * every story as mapBadgeStory tells it, from one read of the map's facts. A badge award its place
+ * no longer has a story for is left out.
+ * -> `{ stories: { [badgeKey]: story }, travellers: { [travellerId]: { [badgeKey]: story } } }`
+ */
+export async function mapBadgeStories(mapId, { includeHidden }) {
+  const [facts, awards, people, trips] = await Promise.all([
+    loadMapFacts(mapId, { includeHidden }),
+    findBadgeAwards(mapId),
+    findMapTravellers(mapId),
+    findCompletedTripsForTravellers(mapId),
+  ]);
+  const earned = awards.map((award) => [award.badgeKey, storyBadge(award.badgeKey)]).filter(([, badge]) => badge);
+  const extras = await storyExtras(
+    mapId,
+    earned.map(([, badge]) => badge),
+    facts,
+    { includeHidden }
+  );
+  const stories = {};
+  for (const [key, badge] of earned) {
+    const story = storyFrom(key, badge, facts, extras);
+    if (story) stories[key] = story;
+  }
+  await addEarnedThumbs(Object.values(stories), facts);
+
+  const travellers = {};
+  const { continentByCode, splitUk } = facts;
+  for (const person of people) {
+    const theirs = {};
+    for (const badge of travellerBadges({ trips, travellerId: person.id, continentByCode, splitUk })) {
+      if (!badge.earned) continue;
+      const story = badgeStory(badge.key, { places: travellerPlaces(trips, person.id), continentByCode, splitUk });
+      if (story) theirs[badge.key] = story;
+    }
+    if (Object.keys(theirs).length) travellers[person.id] = theirs;
+  }
+  return { stories, travellers };
 }

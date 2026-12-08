@@ -126,6 +126,24 @@ export async function mapReady(page) {
   await expect(page.locator('[data-map-loading]')).toHaveCount(0);
 }
 
+/**
+ * Watches the page for `words` ever being added to it (a loading message, which the map's loading
+ * screen should have made unneeded: 8 Dec 2026, the user's wish). -> `seen()`, true once they were.
+ */
+export async function watchForWords(page, words) {
+  const name = `__seen${Math.random().toString(36).slice(2)}`;
+  await page.evaluate(
+    ([flag, text]) => {
+      window[flag] = false;
+      new MutationObserver((records) => {
+        if (records.some((record) => [...record.addedNodes].some((node) => (node.textContent || '').includes(text)))) window[flag] = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    },
+    [name, words],
+  );
+  return () => page.evaluate((flag) => window[flag], name);
+}
+
 export const toolbar = (page) => page.getByRole('navigation', { name: 'Map tools' });
 
 /**

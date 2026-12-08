@@ -152,6 +152,14 @@ export function pinList(mapId, country, role) {
     });
 }
 
+/** Every pin on a map as `role` sees it, each as pinDetail gives it, by name (the server's pinDetails). */
+export function pinDetails(mapId, role) {
+  return (getDb().pins || [])
+    .filter((p) => p.mapId === mapId && canSeePin(p, role))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .map((p) => pinDetail(p.id, role));
+}
+
 /** A pin as `role` sees it, or null. */
 export function pinDetail(pinId, role, { mapId } = {}) {
   const db = getDb();

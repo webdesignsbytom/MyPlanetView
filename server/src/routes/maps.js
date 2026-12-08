@@ -30,6 +30,7 @@ import { createMomentHandler, getMapMomentsHandler } from '../controllers/moment
 import {
   createPinHandler,
   deleteSubdivisionHandler,
+  getPinDetailsHandler,
   getPinsHandler,
   getSubdivisionsHandler,
   putSubdivisionHandler,
@@ -40,6 +41,7 @@ import {
   createGoalHandler,
   getBadgesHandler,
   getBadgeStoryHandler,
+  getBadgeStoriesHandler,
   getGoalsHandler,
   getPassportHandler,
   setStampPhotoHandler,
@@ -184,6 +186,8 @@ router.put('/:mapId/subdivisions/:code', verified, putSubdivisionHandler);
 router.delete('/:mapId/subdivisions/:code', verified, deleteSubdivisionHandler);
 router.get('/:mapId/pins', getPinsHandler);
 router.post('/:mapId/pins', verified, createPinHandler);
+// Every pin with its visits at once (8 Dec 2026), for the map page to load behind its loading screen
+router.get('/:mapId/pin-details', getPinDetailsHandler);
 
 // The passport, badges and goals (badges and goals are awarded as the owner or an editor
 // loads them; docs/API.md, "Badges and goals")
@@ -195,6 +199,8 @@ router.patch('/:mapId/travellers/:travellerId/passport', verified, updateTravell
 router.get('/:mapId/badges', getBadgesHandler);
 // What earned a badge (27 Nov 2026): never awards
 router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);
+// Every earned badge's story at once (8 Dec 2026), for the map page to load behind its loading screen
+router.get('/:mapId/badge-stories', getBadgeStoriesHandler);
 router.get('/:mapId/goals', getGoalsHandler);
 router.post('/:mapId/goals', verified, createGoalHandler);
 

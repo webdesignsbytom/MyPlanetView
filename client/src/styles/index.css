@@ -412,19 +412,9 @@
   paint-order: stroke fill;
 }
 
-/* The paper: the places wrapped wear ChristmasDefs' striped patterns (their ids here), each
-   pattern's flat colour where there's none (the patterns are in the world map's and a country
-   map's SVG). Never on the place under the pointer, which takes the gold hover, nor on a pole's
-   compass rose (no data-status). A country map's states carry data-status too. The same while
-   the map moves (3 Dec 2026, the user's report of lag and glitches: the paper went flat while
-   it moved and its stripes popped back as it stopped, with a slow frame each time). */
-[data-christmas='visited'] svg [data-status='VISITED']:not(:hover),
-[data-christmas='unvisited'] svg [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover) {
-  fill: url(#mpv-xmas-red) var(--xmas-red);
-}
-[data-christmas='visited'] svg [data-status='LIVED']:not(:hover) {
-  fill: url(#mpv-xmas-green) var(--xmas-green);
-}
+/* The paper on the places wrapped: its rules are drawn with its patterns, never here
+   (components/map/ChristmasDefs.jsx CHRISTMAS_PAPER_RULES; 8 Dec 2026, Samsung Internet drew a
+   `url(#…)` from this file as its flat fallback colour) */
 
 /* Falling snow over the map (FallingFlakes; while the sea's animation is on, never with reduced
    motion): two sheets of flakes, each a tile repeated and moved down one tile, over and over, by
@@ -1235,6 +1225,8 @@ textarea:-webkit-autofill {
 @utility btn-poster {
   display: grid;
   place-items: center;
+  /* A label that wraps stays centred (8 Dec 2026, the user's report) */
+  text-align: center;
   padding: var(--btn-pad-y, 0.5rem) var(--btn-pad-x, 1.25rem);
   border: 2px solid var(--poster-brown);
   border-radius: var(--radius-xs);
@@ -1263,6 +1255,8 @@ textarea:-webkit-autofill {
 @utility btn-danger {
   display: grid;
   place-items: center;
+  /* A label that wraps stays centred (8 Dec 2026, the user's report) */
+  text-align: center;
   padding: var(--btn-pad-y, 0.5rem) var(--btn-pad-x, 1.25rem);
   border: 2px solid var(--poster-red-deep);
   border-radius: var(--radius-xs);
@@ -1289,6 +1283,8 @@ textarea:-webkit-autofill {
 @utility btn-paper {
   display: grid;
   place-items: center;
+  /* A label that wraps stays centred (8 Dec 2026, the user's report) */
+  text-align: center;
   padding: var(--btn-pad-y, 0.5rem) var(--btn-pad-x, 1.25rem);
   border: 2px solid var(--poster-brown);
   border-radius: var(--radius-xs);
@@ -1372,6 +1368,8 @@ textarea:-webkit-autofill {
 @utility btn-atlas {
   display: grid;
   place-items: center;
+  /* A label that wraps stays centred (8 Dec 2026, the user's report) */
+  text-align: center;
   padding: var(--btn-pad-y, 0.65rem) var(--btn-pad-x, 1.75rem);
   border: 2px solid var(--atlas-red-edge);
   border-radius: 999px;
@@ -1483,6 +1481,20 @@ textarea:-webkit-autofill {
   --select-bg: var(--atlas-field);
   --select-list-bg: var(--atlas-panel);
   --select-border: var(--atlas-gold-muted);
+  /* The dropdowns as the text fields (8 Dec 2026, the user's reports): rounded-md's corners, a 1px
+     edge and the same inset, the list's chosen option the look's gold with navy lettering (the
+     bar's page-you're-on pill), never the poster red. Declared here, as select.css's :root
+     values resolve with the poster's square corners and red */
+  --select-radius: var(--radius-md);
+  --select-border-width: 1px;
+  --select-pad-x: 0.5rem;
+  --select-text: var(--atlas-cream);
+  --select-list-text: var(--atlas-cream);
+  --select-hover-bg: color-mix(in srgb, var(--atlas-gold) 18%, transparent);
+  --select-hover-text: var(--atlas-cream);
+  --select-checked-bg: var(--atlas-gold-bright);
+  --select-checked-text: var(--atlas-deep);
+  --select-focus: var(--atlas-focus);
   --color-colour1: var(--atlas-panel);
   --color-colour2: var(--atlas-cream);
   --color-colour3: var(--atlas-raised);
@@ -1662,6 +1674,16 @@ textarea:-webkit-autofill {
   --select-bg: var(--paper-cream);
   --select-list-bg: var(--paper-cream);
   --select-border: var(--poster-brown);
+  --select-radius: 0;
+  --select-border-width: 2px;
+  --select-pad-x: 0.75rem;
+  --select-text: var(--colour4);
+  --select-list-text: var(--colour4);
+  --select-hover-bg: var(--colour8);
+  --select-hover-text: var(--colour4);
+  --select-checked-bg: var(--poster-red);
+  --select-checked-text: var(--poster-red-ink);
+  --select-focus: var(--colour6);
   --color-colour1: var(--colour1);
   --color-colour2: var(--colour2);
   --color-colour3: var(--colour3);

@@ -10,6 +10,27 @@ async function openShareDialog(page) {
 const people = (dialog) => dialog.getByRole('region', { name: 'People with access' }).getByRole('listitem');
 
 test.describe('Sharing a map', () => {
+  // 8 Dec 2026, the user's reports: the dialog's dropdowns were square with a thick gold edge
+  // beside its rounded, thin-edged fields, and their chosen option was the poster's red
+  test('the dialog’s dropdowns match its fields: the same edge, corners and room, the chosen option gold', async ({ page }) => {
+    await openMap(page);
+    const dialog = await openShareDialog(page);
+    const look = (locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { edge: style.borderTopWidth, colour: style.borderTopColor, corner: style.borderTopLeftRadius, room: style.paddingLeft };
+      });
+    const field = await look(dialog.getByRole('textbox', { name: 'Email address' }));
+    expect(field.edge).toBe('1px');
+    for (const name of ['Role', 'Role for Alex Morgan']) {
+      const select = dialog.getByRole('combobox', { name, exact: true });
+      expect(await look(select), name).toEqual(field);
+      const chosen = select.locator('option:checked');
+      await expect(chosen).toHaveCSS('background-color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
+      await expect(chosen).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
+    }
+  });
+
   test('the owner copies the link and adds, changes and removes people', async ({ page }) => {
     await openMap(page);
     const dialog = await openShareDialog(page);

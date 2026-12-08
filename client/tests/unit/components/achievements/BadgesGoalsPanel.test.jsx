@@ -4,9 +4,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BadgesGoalsPanel from '@/components/achievements/BadgesGoalsPanel';
 import ThemeSection from '@/components/themes/ThemeSection';
+import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
 // The theme section has its own tests; here it only records what it's given
 vi.mock('@/components/themes/ThemeSection', () => ({ default: vi.fn(() => <div data-theme-section='' />) }));
+// The stories kept for the visit have their own tests: here, only that the panel asks
+vi.mock('@/utils/achievements/badgeStoryCache', () => ({ preloadBadgeStories: vi.fn() }));
 // A badge's card has its own tests too: here it says what it was opened with
 vi.mock('@/components/achievements/BadgeStoryDialog', () => ({
   default: ({ badge, where, traveller, onClose }) => (
@@ -154,6 +157,17 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
       expect(container.contains(dialog)).toBe(false);
       fireEvent.click(screen.getByText('Carry on'));
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Badge card' })).toBeNull());
+    });
+
+    // 8 Dec 2026, the user's wish: a card opens at once, its story kept (fetched again only
+    // once more than 20 minutes old)
+    it('has the badges’ stories ready as it opens, the map’s or the share link’s', () => {
+      preloadBadgeStories.mockClear();
+      const { unmount } = open();
+      expect(preloadBadgeStories).toHaveBeenCalledWith({ mapId: 'map-1' });
+      unmount();
+      open({ mapId: null, shareCode: 'ABCD-EFGH-JKMN' });
+      expect(preloadBadgeStories).toHaveBeenLastCalledWith({ shareCode: 'ABCD-EFGH-JKMN' });
     });
 
     it('asks through a share link’s code on a share link', async () => {

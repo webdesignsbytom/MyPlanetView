@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, openMap, openTool, expectStats } from './fixtures.js';
+import { test, expect, openMap, openTool, expectStats, watchForWords } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
 
 // Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
@@ -38,10 +38,13 @@ test('a country opens on its own, with its states and a pin’s visits kept apar
   await openMap(page);
   const map = await openCountryMap(page, 'France');
   await expect(map.getByText('0 of 103 departments visited')).toBeVisible();
-  // The pin in Paris: two visits, newest first, each with its own photos
+  // The pin in Paris: two visits, newest first, each with its own photos. Every pin came with the
+  // map, behind its loading screen, so it never says it's loading (8 Dec 2026, the user's choice)
+  const pinLoading = await watchForWords(page, 'Loading the pin…');
   await map.locator('[data-pin]').first().click();
   const pin = page.getByRole('dialog', { name: 'Paris' });
   await expect(pin.getByText('France · 2 visits')).toBeVisible();
+  expect(await pinLoading()).toBe(false);
   const visits = pin.locator('[data-pin-visit]');
   await expect(visits).toHaveCount(2);
   await expect(visits.nth(0).getByRole('heading')).toHaveText('May 2025');

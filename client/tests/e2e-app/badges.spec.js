@@ -89,6 +89,15 @@ test.describe('Badges and goals', () => {
   test('an earned badge opens its own card: what earned it, in order, the one that did marked', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    // No card ever shows a spinner (8 Dec 2026, the user's wish: opened again, it loaded again):
+    // every earned badge's story came with the map, behind its loading screen
+    await page.evaluate(() => {
+      window.__storySpinner = false;
+      const isSpinner = (node) => node.nodeType === 1 && (node.matches('[data-badge-story-loading]') || node.querySelector('[data-badge-story-loading]'));
+      new MutationObserver((records) => {
+        if (records.some((record) => [...record.addedNodes].some(isSpinner))) window.__storySpinner = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
     // Only earned badges open: the demo couple has ten countries, not 25
     await expect(panel.locator('[data-badge-open="countries-25"]')).toHaveCount(0);
     await panel.locator('[data-badge-open="countries-10"]').click();
@@ -118,6 +127,12 @@ test.describe('Badges and goals', () => {
     await expect(medal.locator('[data-badge-earned-with]')).toContainText('Cliffs of Moher');
     await medal.getByRole('button', { name: 'Carry on' }).click();
     await expect(medal).toBeHidden();
+
+    // Opened again, at once, from what's kept
+    await panel.locator('[data-badge-open="countries-10"]').click();
+    await expect(card.locator('[data-badge-earned-with]')).toContainText('Morocco');
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => window.__storySpinner)).toBe(false);
   });
 
   // 25 Nov 2026, the user's wish: "when you earn a badge have the popup modal have a share

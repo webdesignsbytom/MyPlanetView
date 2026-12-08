@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 // Icons
 import { FaChevronDown } from 'react-icons/fa';
 // Api
-import { addFlights, deleteFlight, getMapFlights } from '@/api/flightsApi';
+import { addFlights, deleteFlight } from '@/api/flightsApi';
 import { createStop, createTrip } from '@/api/travelApi';
 // Components
 import Modal from '@/components/common/Modal';
@@ -13,7 +13,8 @@ import FlightAddForm from './FlightAddForm';
 import AirportStamp from './AirportStamp';
 // Utils
 import { countryName } from '@/utils/map/countries';
-import { airportFrom, loadAirports } from '@/utils/flights/airports';
+import { airportFrom, loadAirports, loadedAirports } from '@/utils/flights/airports';
+import { fetchFlightLog, keptFlightLog, loadFlightLog } from '@/utils/flights/flightLogCache';
 import { distanceWords, firstFlownByAirport, flightCode } from '@/utils/flights/flightLog';
 import { distanceLike } from '@/utils/map/distanceComparisons';
 // Hooks
@@ -92,11 +93,14 @@ function FlightTotals({ totals, unit }) {
  * editor (`canEdit`, verified: `canAdd`), adding flights from a boarding pass, its text or typed
  * (FlightAddForm), which fills in the trip and the countries.
  * `onSetVisit(code, status)` marks a place; `onChanged()` reloads the map's trips and visits.
+ * The map page loads the log, and the airports when it has flights, behind its loading screen
+ * (utils/flights/flightLogCache.js; 8 Dec 2026, the user's wish), so it opens with them at once
+ * and asks for the log again quietly.
  */
 function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false, canEdit = false, canAdd = false, onSetVisit, onChanged, onClose }) {
   const unit = useDistanceUnit();
-  const [log, setLog] = useState(null);
-  const [airports, setAirports] = useState(null);
+  const [log, setLog] = useState(() => keptFlightLog(mapId));
+  const [airports, setAirports] = useState(loadedAirports);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -114,17 +118,27 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
 
   const reload = useCallback(
     () =>
-      getMapFlights(mapId)
+      fetchFlightLog(mapId)
         .then(setLog)
         .catch(() => setError('Your flight log couldn’t be loaded.')),
     [mapId],
   );
   useEffect(() => {
-    reload();
-    loadAirports()
-      .then(setAirports)
-      .catch(() => setError('The airports couldn’t be loaded.'));
-  }, [reload]);
+    let live = true;
+    // A kept log is shown at once and asked for again quietly: a failure then isn't worth saying
+    const shown = keptFlightLog(mapId);
+    (shown ? fetchFlightLog(mapId) : loadFlightLog(mapId))
+      .then((next) => live && setLog(next))
+      .catch(() => live && !shown && setError('Your flight log couldn’t be loaded.'));
+    if (!loadedAirports()) {
+      loadAirports()
+        .then((data) => live && setAirports(data))
+        .catch(() => live && setError('The airports couldn’t be loaded.'));
+    }
+    return () => {
+      live = false;
+    };
+  }, [mapId]);
 
   const airportOf = (code) => airportFrom(airports, code);
   const stamps = useMemo(() => (log && airports ? log.totals.airports.map((code) => airportFrom(airports, code) ?? { code, city: '' }) : []), [log, airports]);

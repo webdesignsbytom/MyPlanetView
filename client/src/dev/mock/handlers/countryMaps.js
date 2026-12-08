@@ -13,6 +13,7 @@ import {
   deletePin,
   deleteVisit,
   pinDetail,
+  pinDetails,
   pinList,
   setSubdivision,
   subdivisionStatuses,
@@ -67,6 +68,14 @@ export function registerCountryMapRoutes() {
     const country = countryMapOf(query.country, map.splitUk);
     if (!country) return fail(400, M.countryMapNotFound);
     return ok({ pins: pinList(map.id, country, role) });
+  });
+
+  // Every pin with its visits at once (8 Dec 2026), for the map page's loading screen
+  route('GET', '/api/maps/:mapId/pin-details', ({ params }) => {
+    const map = findMap(params.mapId);
+    const role = mapRole(map);
+    if (!atLeast(role, 'VIEWER')) return fail(404, M.mapNotFound);
+    return ok({ pins: pinDetails(map.id, role) });
   });
 
   route('POST', '/api/maps/:mapId/pins', async ({ params, body }) => {

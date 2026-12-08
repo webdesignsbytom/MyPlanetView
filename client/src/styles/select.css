@@ -16,6 +16,11 @@
   --select-checked-text: var(--poster-red-ink);
   --select-focus: var(--colour6);
   --select-radius: var(--radius-lg); /* follows the site's corner setting */
+  /* The box's and the open list's edge; the atlas look's is its text fields' 1px
+     (atlas-paperwork, 8 Dec 2026, the user's report: the dropdowns' thick square edge didn't
+     match the fields beside them) */
+  --select-border-width: 2px;
+  --select-pad-x: 0.75rem;
   --select-padding: 4px;
   --select-gap: 6px;
   --select-arrow: '▾';
@@ -35,8 +40,8 @@
   /* The closed box, in every browser */
   .app-select {
     width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 2px solid var(--select-border);
+    padding: 0.5rem var(--select-pad-x);
+    border: var(--select-border-width) solid var(--select-border);
     border-radius: var(--select-radius);
     background-color: var(--select-bg);
     color: var(--select-text);
@@ -76,7 +81,7 @@
     /* base-select draws its own arrow, so drop the forms plugin's */
     .app-select {
       background-image: none;
-      padding-right: 0.75rem;
+      padding-right: var(--select-pad-x);
     }
 
     .app-select::picker-icon {
@@ -99,7 +104,7 @@
       max-height: min(20rem, calc(100% - 2 * var(--select-gap)));
       margin-block: var(--select-gap);
       padding: var(--select-padding);
-      border: 2px solid var(--select-border);
+      border: var(--select-border-width) solid var(--select-border);
       border-radius: var(--select-radius);
       background: var(--select-list-bg);
       color: var(--select-list-text);

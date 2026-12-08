@@ -1,6 +1,6 @@
 // Mock mode only: Google Docs style sharing for maps and trips (one module for both),
 // invite links and share codes.
-import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinList, subdivisionStatuses } from '../countryMaps';
+import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from '../countryMaps';
 import { RANK, deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session, shareUrlFor } from '../store';
 import { canSeePhoto, higherRole, mapRole, mapTripsView, mapView, photoDetail, photoPage, tripRole, tripView } from '../views';
@@ -384,6 +384,12 @@ export function registerSharingRoutes() {
     if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
     const pin = pinDetail(params.pinId, shared.role, { mapId: shared.item.id });
     return pin ? ok({ pin }) : fail(404, COUNTRY_MAP_MESSAGES.pinNotFound);
+  });
+
+  route('GET', '/api/shared/:code/pin-details', ({ params }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
+    return ok({ pins: pinDetails(shared.item.id, shared.role) });
   });
 
   // The map's moments, or the trip's (with that trip's photos only); never hidden ones below editor

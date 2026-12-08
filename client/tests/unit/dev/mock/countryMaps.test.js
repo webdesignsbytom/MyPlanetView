@@ -8,6 +8,7 @@ import {
   deletePin,
   deleteVisit,
   pinDetail,
+  pinDetails,
   pinList,
   setSubdivision,
   subdivisionStatuses,
@@ -107,6 +108,13 @@ describe('pins', () => {
     db().photos.find((p) => p.id === 'photo-louvre').hidden = true;
     expect(pinDetail('pin-paris', 'VIEWER').visits[0].photos).toEqual([]);
     expect(pinDetail('pin-paris', 'OWNER', { mapId: 'other-map' })).toBeNull();
+  });
+
+  it('gives every pin on the map at once, each as its own route does, hidden ones to editors only', () => {
+    db().pins.push({ id: 'pin-ed', mapId: HOME_MAP, countryCode: 'GB', name: 'Edinburgh', notes: null, latitude: 55.95, longitude: -3.19, hidden: true, createdAt: 'x' });
+    db().pins.push({ id: 'pin-other', mapId: 'other-map', countryCode: 'FR', name: 'Elsewhere', notes: null, latitude: 48.8, longitude: 2.3, hidden: false, createdAt: 'x' });
+    expect(pinDetails(HOME_MAP, 'OWNER')).toEqual([pinDetail('pin-ed', 'OWNER'), pinDetail('pin-paris', 'OWNER')]);
+    expect(pinDetails(HOME_MAP, 'VIEWER')).toEqual([pinDetail('pin-paris', 'VIEWER')]);
   });
 
   it('lists a UK pin on its nation’s map by where it is', () => {

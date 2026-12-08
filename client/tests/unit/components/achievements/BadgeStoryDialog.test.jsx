@@ -2,9 +2,11 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import BadgeStoryDialog from '@/components/achievements/BadgeStoryDialog';
-import { getBadgeStory } from '@/api/travelApi';
+import { getBadgeStories, getBadgeStory } from '@/api/travelApi';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
-vi.mock('@/api/travelApi', () => ({ getBadgeStory: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ getBadgeStory: vi.fn(), getBadgeStories: vi.fn() }));
 // The One Shots' Commons photos are their own chunk
 vi.mock('@/hooks/useOneShotPhotos', () => ({ default: () => null }));
 
@@ -29,7 +31,11 @@ const show = (props = {}) => {
   return { ...view, onClose };
 };
 
-beforeEach(() => vi.resetAllMocks());
+// Stories are kept for the visit (badgeStoryCache.js): each test starts with none
+beforeEach(() => {
+  vi.resetAllMocks();
+  clearPanelCache();
+});
 
 describe('BadgeStoryDialog', () => {
   it('is a dialog named for the badge, with when it was earned and what it means', async () => {
@@ -184,6 +190,31 @@ describe('BadgeStoryDialog', () => {
     getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
     show({ where: { shareCode: 'ABCD-EFGH-JKMN' } });
     expect(getBadgeStory).toHaveBeenCalledWith({ mapId: null, shareCode: 'ABCD-EFGH-JKMN' }, 'countries-10', { travellerId: null });
+  });
+
+  // 8 Dec 2026, the user's wish: opened again, it loaded again; the map page loads every earned
+  // badge's story behind its loading screen, and the card shows the one kept at once
+  it('shows a story the map page loaded at once: no spinner, nothing asked for', async () => {
+    getBadgeStories.mockResolvedValue({
+      stories: { 'countries-10': placesStory(TEN) },
+      travellers: { 'trav-1': { 'countries-1': placesStory(['PT'], { key: 'countries-1' }) } },
+    });
+    await preloadBadgeStories({ mapId: 'map-1' });
+    const { container } = show();
+    expect(container.querySelector('[data-badge-story-loading]')).toBeNull();
+    expect(container.querySelector('[data-badge-earned-with]').textContent).toContain('Morocco');
+    expect(getBadgeStory).not.toHaveBeenCalled();
+  });
+
+  it('keeps a story it asked for alone: opened again, it shows at once', async () => {
+    getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
+    const first = show();
+    await waitFor(() => expect(first.container.querySelector('[data-badge-earned-with]')).not.toBeNull());
+    first.unmount();
+    const again = show();
+    expect(again.container.querySelector('[data-badge-story-loading]')).toBeNull();
+    expect(again.container.querySelector('[data-badge-earned-with]')).not.toBeNull();
+    expect(getBadgeStory).toHaveBeenCalledTimes(1);
   });
 
   it('closes with its stamp, “Carry on”, Escape or a press outside it', async () => {

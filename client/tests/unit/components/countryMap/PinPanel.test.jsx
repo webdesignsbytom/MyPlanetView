@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PinPanel from '@/components/countryMap/PinPanel';
 import PinVisitForm, { VISIT_PHOTOS_MAX } from '@/components/countryMap/PinVisitForm';
-import { addPinVisit, createPin, deletePin, deletePinVisit, getPin, updatePin, updatePinVisit } from '@/api/travelApi';
+import { addPinVisit, createPin, deletePin, deletePinVisit, getPin, getPinDetails, updatePin, updatePinVisit } from '@/api/travelApi';
+import { keptPin, preloadPinDetails } from '@/utils/map/pinDetailCache';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import { clearPanelCache } from '@/utils/data/panelCache';
 
 vi.mock('@/api/travelApi', () => ({
   addPinVisit: vi.fn(),
@@ -12,6 +14,7 @@ vi.mock('@/api/travelApi', () => ({
   deletePin: vi.fn(),
   deletePinVisit: vi.fn(),
   getPin: vi.fn(),
+  getPinDetails: vi.fn(),
   updatePin: vi.fn(),
   updatePinVisit: vi.fn(),
 }));
@@ -48,6 +51,7 @@ const PIN = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   usePhotoPage.mockReturnValue({ photos: [], loading: false, error: null, nextCursor: null, loadMore: vi.fn() });
   getPin.mockResolvedValue({ pin: PIN });
 });
@@ -129,6 +133,31 @@ describe('PinPanel', () => {
     expect(screen.queryByText('Change the pin')).toBeNull();
   });
 
+  // 8 Dec 2026, the user's choice: every pin is loaded behind the map's loading screen
+  it('opens a pin kept by the map’s loading at once, with no spinner, and asks for it again quietly', async () => {
+    getPinDetails.mockResolvedValue({ pins: [PIN] });
+    await preloadPinDetails({ mapId: 'm1' });
+    getPin.mockResolvedValue({ pin: { ...PIN, notes: 'Still the best croissants.' } });
+    panel();
+    expect(screen.queryByText('Loading the pin…')).toBeNull();
+    expect(screen.getByText('France · 2 visits · only the map’s editors see it')).toBeTruthy();
+    expect(screen.getByText('Best croissants.')).toBeTruthy();
+    expect(await screen.findByText('Still the best croissants.')).toBeTruthy();
+    expect(getPin).toHaveBeenCalledTimes(1);
+    expect(keptPin({ mapId: 'm1' }, 'pin1').notes).toBe('Still the best croissants.');
+  });
+
+  it('keeps showing a kept pin when asking again quietly fails', async () => {
+    getPinDetails.mockResolvedValue({ pins: [PIN] });
+    await preloadPinDetails({ mapId: 'm1' });
+    getPin.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
+    panel();
+    await waitFor(() => expect(getPin).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(screen.getByText('Best croissants.')).toBeTruthy();
+    expect(screen.queryByText('Offline.')).toBeNull();
+  });
+
   it('says why a pin couldn’t be loaded', async () => {
     getPin.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'This pin isn’t there.' }));
     panel();
@@ -152,6 +181,8 @@ describe('PinPanel', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(updatePin).toHaveBeenCalledWith('pin1', { name: 'The café', notes: 'Best croissants.', hidden: false });
     expect(screen.getByText('France · 2 visits · shared')).toBeTruthy();
+    // Kept as it now is, so it opens so next time
+    expect(keptPin({ mapId: 'm1' }, 'pin1')).toMatchObject({ name: 'The café', hidden: false });
   });
 
   it('asks for a name', async () => {
@@ -172,6 +203,7 @@ describe('PinPanel', () => {
     fireEvent.click(screen.getByText('Delete the pin and its visits'));
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(deletePin).toHaveBeenCalledWith('pin1');
+    expect(keptPin({ mapId: 'm1' }, 'pin1')).toBeNull();
   });
 
   it('adds, changes and deletes visits', async () => {
@@ -220,6 +252,8 @@ describe('PinPanel', () => {
       expect(screen.getByText('Our café: the first visit')).toBeTruthy();
       fireEvent.click(screen.getByText('Save the pin'));
       await waitFor(() => expect(onCreated).toHaveBeenCalledWith(pin));
+      // Kept, so the panel opens it at once
+      expect(keptPin({ mapId: 'm1' }, 'new')).toEqual(pin);
       expect(createPin).toHaveBeenCalledWith('m1', {
         name: 'Our café',
         notes: null,

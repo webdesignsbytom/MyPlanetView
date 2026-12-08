@@ -118,6 +118,41 @@ describe('pins with visits', () => {
     expect((await owner.agent.get(`/api/pins/${pin.id}`)).status).toBe(404);
   });
 
+  // 8 Dec 2026, the user's choice: every pin loads behind the map's loading screen
+  it('gives every pin with its visits at once, each as its own route does, as the caller sees the map', async () => {
+    const someone = await signUp('PinDetails');
+    const theirMap = await defaultMapOf(someone.agent);
+    const [shown, hiddenPhoto] = await Promise.all([
+      uploadPhoto(someone.agent, theirMap.id, { latitude: 35.36, longitude: 24.48 }).then((res) => data(res).photo.id),
+      uploadPhoto(someone.agent, theirMap.id, { latitude: 35.36, longitude: 24.48 }).then((res) => data(res).photo.id),
+    ]);
+    expect((await someone.agent.patch(`/api/photos/${hiddenPhoto}`).send({ hidden: true })).status).toBe(200);
+    const make = async (body) => data(await someone.agent.post(`/api/maps/${theirMap.id}/pins`).send({ countryCode: 'GR', latitude: 35.37, longitude: 24.47, ...body })).pin;
+    const taverna = await make({ name: 'The taverna', hidden: false, visit: { visitedOn: '2023-08', photoIds: [shown, hiddenPhoto] } });
+    const cove = await make({ name: 'A secret cove' });
+    await someone.agent.post(`/api/pins/${taverna.id}/visits`).send({ visitedOn: '2024-07-14' });
+    const own = async (agent, pinId) => data(await agent.get(`/api/pins/${pinId}`)).pin;
+
+    // The owner: both, by name, each exactly as its own route gives it
+    const all = data(await someone.agent.get(`/api/maps/${theirMap.id}/pin-details`)).pins;
+    expect(all).toEqual([await own(someone.agent, cove.id), await own(someone.agent, taverna.id)]);
+    expect(all[1].visits.map((v) => v.visitedOn)).toEqual(['2024-07-14', '2023-08-01']);
+    expect(all[1].visits[1].photos.map((p) => p.id)).toEqual([shown, hiddenPhoto]);
+
+    // Through the map's link: the shared pin alone, never its hidden photo or `hidden`
+    await someone.agent.patch(`/api/maps/${theirMap.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' });
+    const code = data(await someone.agent.get(`/api/maps/${theirMap.id}/sharing`)).shareCode;
+    const viaLink = data(await anon().get(`/api/shared/${code}/pin-details`)).pins;
+    expect(viaLink).toEqual([data(await anon().get(`/api/shared/${code}/pins/${taverna.id}`)).pin]);
+    expect('hidden' in viaLink[0]).toBe(false);
+    expect(viaLink[0].visits[1].photos.map((p) => p.id)).toEqual([shown]);
+
+    // A map with none, a stranger and an unknown link
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/pin-details`)).pins).toEqual([]);
+    expect((await owner.agent.get(`/api/maps/${theirMap.id}/pin-details`)).status).toBe(404);
+    expect((await anon().get('/api/shared/ZZZZ-ZZZZ-ZZZZ/pin-details')).status).toBe(404);
+  });
+
   it("finds a UK pin on its nation's map", async () => {
     const res = await owner.agent.post(`/api/maps/${map.id}/pins`).send({ name: 'Cardiff Bay', countryCode: 'XW', latitude: 51.46, longitude: -3.165 });
     expect(res.status).toBe(201);

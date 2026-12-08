@@ -156,5 +156,45 @@ describe('a badge’s story', () => {
     const nobody = await family.agent.get(url('countries-1', '00000000-0000-4000-8000-000000000001'));
     expect(nobody.status).toBe(404);
     expect(nobody.body.message).toBe("That traveller isn't on this map.");
+
+    // All at once (8 Dec 2026): her earned travel badges' stories, as her own route tells them
+    const all = data(await family.agent.get(`/api/maps/${familyMap.id}/badge-stories`));
+    expect(all.travellers[ann.id]['countries-1']).toEqual(data(res).story);
+    expect(Object.keys(all.travellers[ann.id])).toContain('continent-europe');
+    expect(all.travellers[ann.id]['landmarks-1']).toBeUndefined();
+  });
+
+  // 8 Dec 2026, the user's wish: a badge's card opens at once, every earned badge's story loaded
+  // behind the map's loading screen in one request
+  it('gives every earned badge’s story at once, each as its own route tells it, as the caller sees the map', async () => {
+    // The owner's load awards what the map has earned
+    const { badges } = data(await owner.agent.get(`/api/maps/${map.id}/badges`));
+    const earned = badges.filter((b) => b.earnedAt).map((b) => b.key);
+    expect(earned).toEqual(expect.arrayContaining(['countries-1', 'region-scandinavia', 'landmarks-1', 'collect-MT-bronze', 'photos-100']));
+    // Signed links are signed afresh for each reply: compared as "a link"
+    const plain = (value) => JSON.parse(JSON.stringify(value), (key, v) => (key === 'thumbUrl' && typeof v === 'string' ? 'signed' : v));
+
+    for (const who of [owner, viewer]) {
+      const reply = await who.agent.get(`/api/maps/${map.id}/badge-stories`);
+      expect(reply.status).toBe(200);
+      const { stories, travellers } = data(reply);
+      expect(Object.keys(stories).sort()).toEqual([...earned].sort());
+      for (const key of earned) expect(plain(stories[key]), key).toEqual(plain(await story(who, key)));
+      // The owner's traveller has no trips
+      expect(travellers).toEqual({});
+    }
+    // Only the one that earned a stamp badge carries its photo; a viewer never sees a hidden one
+    const forOwner = data(await owner.agent.get(`/api/maps/${map.id}/badge-stories`)).stories;
+    expect(forOwner['landmarks-1'].items[0].thumbUrl).toEqual(expect.any(String));
+    expect(forOwner['photos-100'].photo.thumbUrl).toEqual(expect.any(String));
+    expect(data(await viewer.agent.get(`/api/maps/${map.id}/badge-stories`)).stories['photos-100']).toMatchObject({ have: 99, photo: null });
+
+    // Through the map's link the same as a viewer; a stranger and an unknown link nothing
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    const shared = await anon().get(`/api/shared/${shareCode}/badge-stories`);
+    expect(shared.status).toBe(200);
+    expect(plain(data(shared))).toEqual(plain(data(await viewer.agent.get(`/api/maps/${map.id}/badge-stories`))));
+    expect((await stranger.agent.get(`/api/maps/${map.id}/badge-stories`)).status).toBe(404);
+    expect((await anon().get('/api/shared/ZZZZ-ZZZZ-ZZZZ/badge-stories')).status).toBe(404);
   });
 });

@@ -148,6 +148,8 @@ export const getPins = (source, country) => data(client.get(`${countryMapBase(so
 // -> { pin } with its visits, newest first
 export const getPin = (source, pinId) =>
   data(client.get(source.shareCode ? `${SHARED_API}/${enc(source.shareCode)}/pins/${enc(pinId)}` : `${PINS_API}/${enc(pinId)}`));
+// -> { pins: [pin] }: every pin on the map with its visits, each as getPin gives it (8 Dec 2026)
+export const getPinDetails = (source) => data(client.get(`${countryMapBase(source)}/pin-details`));
 export const createPin = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/pins`, body));
 export const updatePin = (pinId, body) => data(client.patch(`${PINS_API}/${enc(pinId)}`, body));
 export const deletePin = (pinId) => data(client.delete(`${PINS_API}/${enc(pinId)}`));
@@ -242,6 +244,8 @@ export const getBadges = (where) => data(client.get(mapOrShared(where, 'badges')
 // earned it; `travellerId`: one traveller's travel badge, from their trips
 export const getBadgeStory = (where, key, { travellerId = null } = {}) =>
   data(client.get(`${mapOrShared(where, `badges/${enc(key)}`)}${query({ traveller: travellerId || undefined })}`));
+// Every earned badge's story at once (8 Dec 2026): `{ stories: { key: story }, travellers: { id: { key: story } } }`
+export const getBadgeStories = (where) => data(client.get(mapOrShared(where, 'badge-stories')));
 // Life's One Shots (docs/API.md "Life's One Shots"): the ticks (and, for editors, what the
 // flights suggest), one ticked or changed (`{ oneShot, created, countryCode }`), one taken off
 export const getOneShots = (where) => data(client.get(mapOrShared(where, 'one-shots')));

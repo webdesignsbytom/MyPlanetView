@@ -8,7 +8,7 @@ import { isSpecialPlace, withParentPlaces } from '@/utils/map/specialPlaces';
 import { countedCountryCodes, landmarkPlace } from '@/utils/map/ukNations';
 import { BIG_FIVE, ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
-import { BADGES, collectionTiers, landmarkTotals, parseCollectionKey } from './achievements';
+import { BADGES, collectionTiers, landmarkTotals, parseCollectionKey, travellersWithBadges } from './achievements';
 import { mapStamps } from './passport';
 import { getDb } from './store';
 import { photoThumbUrl } from './views';
@@ -288,4 +288,27 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
     earned.thumbUrl = made ? photoThumbUrl(made) || null : null;
   }
   return { story };
+}
+
+/**
+ * Every earned badge's story at once (the server's mapBadgeStories; 8 Dec 2026): each badge awarded
+ * on the map, and each traveller's travel badges earned on their trips.
+ * -> `{ stories: { [badgeKey]: story }, travellers: { [travellerId]: { [badgeKey]: story } } }`
+ */
+export function mapBadgeStories(mapId, { includeHidden }) {
+  const stories = {};
+  for (const { badgeKey } of getDb().badgeAwards.filter((a) => a.mapId === mapId)) {
+    const { story } = mapBadgeStory(mapId, badgeKey, { includeHidden });
+    if (story) stories[badgeKey] = story;
+  }
+  const travellers = {};
+  for (const person of travellersWithBadges(mapId)) {
+    const theirs = {};
+    for (const badge of person.badges.filter((b) => b.earned)) {
+      const { story } = mapBadgeStory(mapId, badge.key, { includeHidden, travellerId: person.id });
+      if (story) theirs[badge.key] = story;
+    }
+    if (Object.keys(theirs).length) travellers[person.id] = theirs;
+  }
+  return { stories, travellers };
 }

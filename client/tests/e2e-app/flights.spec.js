@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, openMap, openTool, watchForWords } from './fixtures.js';
 
 // The flight log (23 Nov 2026, the user's wish: scan a boarding pass and the trip and its countries
 // fill in; flights, airports and distance flown to collect, like the passport's stamps). The seed
@@ -43,7 +43,11 @@ async function qrPicture(page, text) {
 
 test('the flight log shows the flights, the distance and the airports collected', async ({ page }) => {
   await openMap(page);
+  // The log and the airports came with the map, behind its loading screen, so it never says it's
+  // loading (8 Dec 2026, the user's choice)
+  const logLoading = await watchForWords(page, 'Loading your flights…');
   const dialog = await openFlightLog(page);
+  expect(await logLoading()).toBe(false);
   await expect(dialog.locator('[data-flight-totals]')).toContainText('56,654 miles (91,175 km)');
   // What that's like (24 Nov 2026)
   await expect(dialog.locator('[data-flight-totals]')).toContainText('About two and a half times round the world');

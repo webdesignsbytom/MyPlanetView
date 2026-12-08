@@ -44,6 +44,14 @@ describe('PassportVisaPage', () => {
     expect(local.getAttribute('lang')).toBe('it');
   });
 
+  // 8 Dec 2026, the user's wish: "i dont need the word visa"
+  it('has no "Visa" over the name: the name heads the page', () => {
+    const { container } = show();
+    const header = container.querySelector('header');
+    expect(header.textContent).not.toMatch(/visa/i);
+    expect(header.firstElementChild.querySelector('h2').textContent).toBe('Italy');
+  });
+
   it('leaves the local name out when it is the English one', () => {
     const { container } = show(pageOf({ countryCode: 'FR' }));
     expect(screen.getByText('France').tagName).toBe('H2');

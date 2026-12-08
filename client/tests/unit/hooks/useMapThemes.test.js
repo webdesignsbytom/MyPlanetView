@@ -1,7 +1,8 @@
 // useMapThemes and useThemeAlbum: a map's monthly photo themes and one theme's album
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import useMapThemes from '@/hooks/useMapThemes';
+import useMapThemes, { preloadMapThemes } from '@/hooks/useMapThemes';
+import { clearPanelCache } from '@/utils/data/panelCache';
 import useThemeAlbum from '@/hooks/useThemeAlbum';
 import { getMapThemes, getThemeAlbumPage } from '@/api/themesApi';
 
@@ -18,6 +19,8 @@ function deferred() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  // Themes are kept for the visit: each test starts with none
+  clearPanelCache();
   getMapThemes.mockResolvedValue(THEMES);
 });
 
@@ -40,6 +43,39 @@ describe('useMapThemes', () => {
     const { result } = renderHook(() => useMapThemes({ mapId: 'm1', enabled: false }));
     expect(result.current.loading).toBe(false);
     expect(getMapThemes).not.toHaveBeenCalled();
+  });
+
+  // 8 Dec 2026, the user's wish: the badges and goals panel loaded them every time it opened
+  it('shows the themes the map page loaded at once, asking for nothing while they’re fresh', async () => {
+    await preloadMapThemes({ mapId: 'm1' });
+    expect(getMapThemes).toHaveBeenCalledTimes(1);
+    const { result } = renderHook(() => useMapThemes({ mapId: 'm1' }));
+    expect(result.current).toMatchObject({ themes: THEMES, loading: false });
+    await act(async () => {});
+    expect(getMapThemes).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps what it loaded: opened again, they show at once', async () => {
+    const first = renderHook(() => useMapThemes({ mapId: 'm1' }));
+    await waitFor(() => expect(first.result.current.themes).toBe(THEMES));
+    first.unmount();
+    const again = renderHook(() => useMapThemes({ mapId: 'm1' }));
+    expect(again.result.current).toMatchObject({ themes: THEMES, loading: false });
+    // Another map's are its own
+    const other = renderHook(() => useMapThemes({ mapId: 'm2' }));
+    expect(other.result.current).toMatchObject({ themes: null, loading: true });
+    await waitFor(() => expect(other.result.current.themes).toBe(THEMES));
+  });
+
+  it('waits for the map page’s fetch on its way rather than asking twice', async () => {
+    const answer = deferred();
+    getMapThemes.mockReturnValue(answer.promise);
+    preloadMapThemes({ shareCode: 'ABC' });
+    const { result } = renderHook(() => useMapThemes({ shareCode: 'ABC' }));
+    expect(result.current.loading).toBe(true);
+    await act(async () => answer.resolve(THEMES));
+    expect(result.current).toMatchObject({ themes: THEMES, loading: false });
+    expect(getMapThemes).toHaveBeenCalledTimes(1);
   });
 
   it('says why the theme couldn’t be loaded', async () => {

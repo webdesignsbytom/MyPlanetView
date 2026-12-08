@@ -89,6 +89,11 @@ import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
+import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
+import { preloadMapThemes } from '@/hooks/useMapThemes';
+import { preloadPinDetails } from '@/utils/map/pinDetailCache';
+import { preloadFlightLog } from '@/utils/flights/flightLogCache';
+import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
 import { createValueStore } from '@/utils/map/valueStore';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
 import { mapExtent } from '@/utils/map/projection';
@@ -314,7 +319,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // the user's wish: the loading screen covers all of the person's travel data, so nothing
   // inside the map loads afterwards): the share settings (the owner's), the photo album's
   // and the timeline's first pages, every landmark (the country tickets' lists and the
-  // pins), your map lists, and every country ticket's photos and moments
+  // pins), your map lists, every earned badge's story and the monthly photo themes (8 Dec 2026,
+  // the user's wish: a badge's card, and the badges panel's theme, loaded every time they
+  // opened; utils/achievements/badgeStoryCache.js, hooks/useMapThemes.js), every pin on a
+  // country's own map with its visits, the flight log (with the airports when it has flights)
+  // and the requests to copy travels with each one waiting on an answer (8 Dec 2026, the user's
+  // choice; utils/map/pinDetailCache.js, utils/flights/flightLogCache.js,
+  // utils/travelCopies/travelCopyCache.js), and every country ticket's photos and moments
   // (preloadCountryLists: fetched where the map says there are some, kept empty elsewhere;
   // viewers' and share links' photo lists, which have no counts, when a country is hovered),
   // all into the panel cache (utils/data/panelCache.js); the badges and goals come with
@@ -335,6 +346,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       preloadPhotoPage({ ...photoSource, ...MAP_PHOTOS }),
       preloadMomentPage({ ...photoSource, limit: 30 }),
       preloadLandmarks(),
+      preloadBadgeStories(photoSource),
+      preloadMapThemes(photoSource),
+      // A country map's pins, the flight log, and the requests to copy travels (8 Dec 2026)
+      preloadPinDetails(photoSource),
+      userId && !shareCode ? preloadFlightLog(map.id) : null,
+      canManage ? preloadTravelCopies(map.id) : null,
       userId && !shareCode ? myMaps.load(userId).catch(() => {}) : null,
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
@@ -431,6 +448,21 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // Whether phones show the goal flag at the top left (GoalTag: an unmet goal, the tag not switched off)
   const phoneFlag = settings.showGoalTag !== false && Boolean(achievements.goals && achievements.badges && nearestGoal(achievements.goals));
   const { check: checkAchievements, dismissNews } = achievements;
+  // The badges' stories kept in step with the badges (badgeStoryCache.js): on their first read,
+  // any earned badge the stories fetched with the map lack (awarded by that very read) fetched
+  // again; on every later read (a visit, uploads, a photo changed), all of them afresh, as what
+  // earned a badge can change with the map. Per map: `reads` counts the badge reads of `source`.
+  const badgeReadsRef = useRef({ source: null, reads: 0 });
+  useEffect(() => {
+    if (!achievements.badges) return;
+    const seen = badgeReadsRef.current;
+    if (seen.source !== photoSource) badgeReadsRef.current = { source: photoSource, reads: 0 };
+    badgeReadsRef.current.reads += 1;
+    if (badgeReadsRef.current.reads === 1) ensureBadgeStories(photoSource, earnedBadgeKeys(achievements));
+    else refreshBadgeStories(photoSource);
+    // Only a new read of the badges, not the goals changing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [achievements.badges, photoSource]);
   // The loading screen lifts once the panels' data and the badges and goals are in
   const dataReady = loadedMapId === map.id && !achievements.loading && !oneShots.loading;
   // Focus to the page once it lifts (nothing on it could take focus while it was up)

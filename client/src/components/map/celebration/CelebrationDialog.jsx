@@ -46,7 +46,8 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
  * closes with its stamp, "Carry on", Escape or a press outside it. It has no box to turn it off
  * (24 Nov 2026, the user's wish): Settings, Help, has the switch (`showCelebrations`). On a
  * wide screen the picture and its stars stand beside the ticket, never behind it, the pair in
- * the middle of the screen (4 Dec 2026, the user's wish); on phones and tablets, above it.
+ * the middle of the screen (4 Dec 2026, the user's wish), and on a phone held sideways (8 Dec
+ * 2026, the user's wish); on phones held upright and tablets, above it.
  */
 function CelebrationDialog({ celebration, passportHref, onClose }) {
   const titleId = useId();
@@ -91,7 +92,7 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
 
   return (
     <div
-      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6'
+      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6 sideways:py-3'
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -105,18 +106,20 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
         aria-labelledby={titleId}
         aria-describedby={textId}
         data-celebration={celebration.kind}
-        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2]'
+        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2] sideways:w-auto sideways:max-w-full sideways:grid-cols-[minmax(0,20rem)_minmax(0,24rem)] sideways:grid-rows-[minmax(0,1fr)] sideways:items-center sideways:gap-x-4'
       >
         {/* The picture on the dimmed page, the stars bursting out round it. On a wide screen
             (4 Dec 2026, the user's wish) it stands beside the ticket, the pair in the middle of
             the screen: its column (30rem) holds the whole burst, the stars reaching 15rem from
             its middle at most (burstStars), so none of it passes behind the ticket. Both 20%
             bigger (the user's wish, the same day) once the screen has room for the pair at that
-            size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide */}
+            size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide.
+            A phone held sideways has them side by side too (8 Dec 2026, the user's wish: stacked,
+            the ticket's buttons ran past the screen's foot), the picture's column 20rem */}
         {/* One cell as tall as the box (not its content), so the picture fits it */}
         <div
           aria-hidden='true'
-          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-28 nophone:h-52 lg:nophone:h-72'
+          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >
           <CelebrationStars seed={isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : celebration.code} />

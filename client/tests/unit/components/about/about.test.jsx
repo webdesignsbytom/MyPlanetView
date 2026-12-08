@@ -34,6 +34,20 @@ describe('AboutSection', () => {
     expect(container.querySelector('h2#why').textContent).toBe('Why we made it');
     expect(texts(container, 'p')).toEqual(['One.', 'Two.']);
   });
+
+  it('gives each of the story’s sections an icon beside its heading, hidden from screen readers', () => {
+    for (const section of aboutSections) {
+      const { container, unmount } = renderPage(<AboutSection {...section} />);
+      const h2 = container.querySelector(`h2#${section.id}`);
+      const icon = h2.querySelector('[data-section-icon]');
+      expect(icon, section.id).toBeTruthy();
+      expect(icon.getAttribute('aria-hidden')).toBe('true');
+      expect(icon.querySelector('svg')).toBeTruthy();
+      // The heading's words are unchanged, so the section keeps its name
+      expect(h2.textContent).toBe(section.title);
+      unmount();
+    }
+  });
 });
 
 describe('AboutPageMainContainer', () => {
@@ -69,6 +83,17 @@ describe('HowItWorksFeatures', () => {
       expect(items[index].textContent).toContain(feature.text);
       expect(items[index].querySelector('[aria-hidden="true"] svg')).toBeTruthy();
     });
+  });
+
+  it('draws each icon in the poster red’s own ink, so it shows on the gold circle', () => {
+    const { container } = renderPage(<HowItWorksFeatures />);
+    const icons = container.querySelectorAll('[data-feature-icon]');
+    expect(icons.length).toBe(homeFeatures.length);
+    for (const icon of icons) {
+      expect(icon.className).toContain('bg-poster-red');
+      expect(icon.className).toContain('text-(--poster-red-ink)');
+      expect(icon.className).not.toContain('text-poster-ink');
+    }
   });
 });
 

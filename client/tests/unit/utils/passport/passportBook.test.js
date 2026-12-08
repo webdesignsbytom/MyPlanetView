@@ -179,8 +179,11 @@ describe('bookFitHeight', () => {
     expect(BOOK_MIN_PX + 72 + 16 + 8).toBeLessThanOrEqual(720);
   });
 
-  it('on a very short screen, as tall as fits with the bar, and never under 240 pixels', () => {
-    expect(bookFitHeight({ viewport: 500, top: 265, bar: 72 })).toBe(396);
-    expect(bookFitHeight({ viewport: 200, top: 100, bar: 72 })).toBe(240);
+  // 8 Dec 2026, the user's report: on a phone held sideways the book was squeezed to fit, and
+  // its closed cover ran down over the page bar and the cards under it
+  it('on a screen too short for both (a phone held sideways), keeps 28rem and lets the page scroll to the bar', () => {
+    expect(bookFitHeight({ viewport: 500, top: 265, bar: 72 })).toBe(BOOK_MIN_PX);
+    expect(bookFitHeight({ viewport: 412, top: 324, bar: 76 })).toBe(BOOK_MIN_PX);
+    expect(bookFitHeight({ viewport: 200, top: 100, bar: 72 })).toBe(BOOK_MIN_PX);
   });
 });

@@ -407,6 +407,56 @@ test.describe('The passport', () => {
     const barBox = await bar.boundingBox();
     expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(barBox.y);
   });
+
+  // 8 Dec 2026, the user's report: on a phone held sideways the book was squeezed to fit the
+  // screen with its bar, and its closed cover ran down over the bar and the cards under it
+  test.describe('on a phone held sideways', () => {
+    test.use({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true });
+
+    test('the book keeps 28rem, its cover inside it, and the page scrolls on to the bar under it', async ({ page }) => {
+      await openPassport(page);
+      const leaves = page.locator('[data-book-height]');
+      await expect.poll(async () => Number(await leaves.getAttribute('data-book-height'))).toBe(448);
+      const cover = book(page).locator('[data-cover]').first();
+      await expect(cover).toBeVisible();
+      // Nothing of the cover past its own foot, nor the cover past the book's
+      expect(await cover.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      const [bookBox, coverBox] = [await leaves.boundingBox(), await cover.boundingBox()];
+      expect(coverBox.y + coverBox.height).toBeLessThanOrEqual(bookBox.y + bookBox.height + 1);
+      const bar = page.getByRole('navigation', { name: 'Passport pages' });
+      expect((await bar.boundingBox()).y).toBeGreaterThanOrEqual(bookBox.y + bookBox.height);
+      // Taller than the screen: a scroll away
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(412);
+      await bar.scrollIntoViewIfNeeded();
+      await expect(bar).toBeInViewport();
+    });
+  });
+
+  // 8 Dec 2026, the user's wishes: "Back to the map" centred under the centred words above it,
+  // and the stamps a little smaller on a phone (only the stamps)
+  test('“Back to the map” is centred, and the stamps are smaller on a phone', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    const back = page.getByRole('link', { name: 'Back to the map' });
+    const offCentre = await back.evaluate((el) => {
+      const [own, around] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()];
+      return Math.abs(own.left + own.width / 2 - (around.left + around.width / 2));
+    });
+    expect(offCentre).toBeLessThanOrEqual(1);
+
+    const labels = await pageList(page).locator('option').allTextContents();
+    await pageList(page).selectOption(String(labels.findIndex((label) => label.endsWith('. France'))));
+    await expect(book(page).getByRole('heading', { level: 2, name: 'France' })).toBeVisible();
+    const phone = page.viewportSize().width < 768;
+    // Landmark stamps 8rem across on a phone (11rem wider up), the entry stamp 14rem (20rem)
+    const stamps = book(page).locator('[data-stamp] > :is(button, [role="img"])');
+    expect(await stamps.count()).toBeGreaterThan(0);
+    for (const stamp of await stamps.all()) {
+      expect((await stamp.boundingBox()).width).toBeLessThanOrEqual(phone ? 128.5 : 176.5);
+    }
+    const entry = book(page).locator('[data-entry-stamp-frame]').first();
+    expect((await entry.boundingBox()).width).toBeLessThanOrEqual(phone ? 224.5 : 320.5);
+  });
+
   test('on a phone the pages swipe', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const swipe = async (dx) => {

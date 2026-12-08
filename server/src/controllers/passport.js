@@ -9,7 +9,7 @@ import { isUuid } from '../utils/travelValidation.js';
 import { GOALS_PER_MAP, changesWhatsAsked, parseGoalInput } from '../utils/goals.js';
 import { buildPassport, passportTravellerView, travellingSinceByTraveller } from '../services/travel/passport.js';
 import { mapBadges, mapGoals, oneGoalView } from '../services/travel/achievements.js';
-import { mapBadgeStory } from '../services/travel/badgeStories.js';
+import { mapBadgeStories, mapBadgeStory } from '../services/travel/badgeStories.js';
 import {
   deleteLandmarkCover,
   findConfirmedMatch,
@@ -152,6 +152,21 @@ export const getBadgeStoryHandler = handler(D, 'Get badge story', async (req, re
   const loaded = await viewableMap(req, res);
   if (!loaded) return undefined;
   return sendBadgeStory(req, res, D, loaded.map.id, loaded.role);
+});
+
+/**
+ * Every earned badge's story in one reply (8 Dec 2026, the user's wish: the map page loads them
+ * behind its loading screen, so a badge's card opens at once), as `role` may see the map. Shared
+ * with the share link's route. Never awards anything.
+ */
+export async function sendBadgeStories(res, mapId, role) {
+  return sendDataResponse(res, 200, await mapBadgeStories(mapId, { includeHidden: canEdit(role) }));
+}
+
+export const getBadgeStoriesHandler = handler(D, 'Get badge stories', async (req, res) => {
+  const loaded = await viewableMap(req, res);
+  if (!loaded) return undefined;
+  return sendBadgeStories(res, loaded.map.id, loaded.role);
 });
 
 // Goals

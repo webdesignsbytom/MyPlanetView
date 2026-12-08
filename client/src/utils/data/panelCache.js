@@ -102,6 +102,11 @@ export function rememberIfMissing(key, value) {
   if (!recall(key) && !inFlight(key)) remember(key, value);
 }
 
+/** Drop what's kept under `key`, and any fetch on its way there (its answer isn't kept). */
+export function forget(key) {
+  entries.delete(key);
+}
+
 /** Everything goes (signing in or out). */
 export function clearPanelCache() {
   entries.clear();

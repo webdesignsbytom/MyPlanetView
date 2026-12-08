@@ -16,11 +16,11 @@ import { momentPage } from './moments.js';
 import { countryListPages } from './countryLists.js';
 import { adsFor } from '../services/offers.js';
 import { buildPassport } from '../services/travel/passport.js';
-import { sendBadgeStory } from './passport.js';
+import { sendBadgeStories, sendBadgeStory } from './passport.js';
 import { mapBadges, mapGoals } from '../services/travel/achievements.js';
 import { mapOneShots } from '../services/travel/oneShots.js';
 import { mapThemesView, themeAlbumPage } from './themes.js';
-import { countryMapOf, pinDetail, pinList, subdivisionStatuses } from './countryMaps.js';
+import { countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from './countryMaps.js';
 
 const D = DOMAINS.sharing;
 
@@ -174,6 +174,14 @@ export const getSharedPinHandler = handler(D, 'Open share link pin', async (req,
   return sendDataResponse(res, 200, { pin });
 });
 
+// Every pin a viewer may see, with its visits (8 Dec 2026): what the map page loads behind its
+// loading screen through a share link
+export const getSharedPinDetailsHandler = handler(D, 'Open share link pin details', async (req, res) => {
+  const shared = await sharedMap(req, res);
+  if (!shared) return undefined;
+  return sendDataResponse(res, 200, { pins: await pinDetails(shared.map.id, shared.role) });
+});
+
 export const getSharedPassportHandler = handler(D, 'Open share link passport', async (req, res) => {
   const shared = await sharedMap(req, res);
   if (!shared) return undefined;
@@ -202,6 +210,13 @@ export const getSharedBadgeStoryHandler = handler(D, 'Open share link badge stor
   const shared = await sharedMap(req, res);
   if (!shared) return undefined;
   return sendBadgeStory(req, res, D, shared.map.id, shared.role);
+});
+
+// Every earned badge's story at once, through the map's link (as the link's role sees the map)
+export const getSharedBadgeStoriesHandler = handler(D, 'Open share link badge stories', async (req, res) => {
+  const shared = await sharedMap(req, res);
+  if (!shared) return undefined;
+  return sendBadgeStories(res, shared.map.id, shared.role);
 });
 
 // A map's theme albums through its link (docs/API.md, "Photo themes"): as its viewers see
