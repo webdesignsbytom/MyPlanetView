@@ -16,6 +16,7 @@ import { registerSharingRoutes } from '@/dev/mock/handlers/sharing';
 import { registerAdminRoutes } from '@/dev/mock/handlers/admin';
 import { registerBillingRoutes } from '@/dev/mock/handlers/billing';
 import { registerPromoCodeRoutes } from '@/dev/mock/handlers/promoCodes';
+import { registerCreatorPayoutRoutes } from '@/dev/mock/handlers/creatorPayouts';
 import { registerOfferAdminRoutes } from '@/dev/mock/handlers/offerAdmin';
 import { registerOfferRoutes } from '@/dev/mock/handlers/offers';
 import { registerPassportRoutes } from '@/dev/mock/handlers/passport';
@@ -72,6 +73,7 @@ export function registerAllRoutes() {
   registerAdminRoutes();
   registerBillingRoutes();
   registerPromoCodeRoutes();
+  registerCreatorPayoutRoutes();
   registerOfferAdminRoutes();
   registerOfferRoutes();
   registerPassportRoutes();

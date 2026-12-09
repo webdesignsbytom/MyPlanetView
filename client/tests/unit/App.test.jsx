@@ -28,6 +28,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'AdminThemesPage',
     'AdminFeedbackPage',
     'AdminGiftsPage',
+    'AdminCreatorsPage',
     'ContactPage',
     'PricingPage',
     'DailyLandmarkPage',
@@ -160,6 +161,7 @@ const ADMIN = [
   ['/admin/themes', 'AdminThemesPage'],
   ['/admin/feedback', 'AdminFeedbackPage'],
   ['/admin/gifts', 'AdminGiftsPage'],
+  ['/admin/creators', 'AdminCreatorsPage'],
 ];
 
 describe('App: the route table', () => {

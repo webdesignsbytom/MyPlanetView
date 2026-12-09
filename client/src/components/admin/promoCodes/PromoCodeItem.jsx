@@ -40,6 +40,14 @@ function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
         <dd>{promo.maxUses == null ? 'No limit' : `Up to ${count(promo.maxUses)} sign-ups`}</dd>
         <dt className='font-semibold text-colour9'>Last day</dt>
         <dd>{promo.endsAt ? formatDay(promo.endsAt) : 'No end date'}</dd>
+        {promo.freePlan ? null : (
+          <>
+            <dt className='font-semibold text-colour9'>Creator</dt>
+            <dd className='break-words' data-promo-creator>
+              {promo.creator ? `${promo.creator.name} (${promo.creator.email})` : 'No account linked'}
+            </dd>
+          </>
+        )}
       </dl>
 
       <CreatorLinks code={promo.code} />

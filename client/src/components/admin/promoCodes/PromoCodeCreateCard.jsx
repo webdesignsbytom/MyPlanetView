@@ -63,7 +63,8 @@ function PromoCodeCreateCard({ onCreated }) {
         Business or First Class: a {CREATOR_TRIAL_DAYS}-day trial when they first upgrade, with a card, in place of the
         usual 30 days. Give the creator their own
         two years of First Class from the users page (Membership, 24 months). A creator given a free membership for
-        promoting the site must label their post as an ad.
+        promoting the site must label their post as an ad. Each follower who pays earns the creator $5 (Business) or $10
+        (First Class): see Creator Payouts. Link the creator’s own account, so their own payments never earn one.
       </p>
       <form className='grid gap-3' onSubmit={submit} noValidate aria-labelledby='admin-new-promo-heading'>
         <FormField
@@ -89,7 +90,7 @@ function PromoCodeCreateCard({ onCreated }) {
         >
           <PlainOptionSelect value={form.freePlan} options={PROMO_OFFER_CHOICES} onChange={(e) => change('freePlan', e.target.value)} />
         </FormField>
-        <PromoCodeFields idPrefix='new-promo' form={form} errors={errors} onChange={change} />
+        <PromoCodeFields idPrefix='new-promo' form={form} errors={errors} onChange={change} creatorField={!form.freePlan} />
         <InlineAlert>{error}</InlineAlert>
         {done ? <InlineAlert tone='good'>{done}</InlineAlert> : null}
         <div className='grid justify-end'>

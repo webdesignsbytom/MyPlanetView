@@ -212,6 +212,14 @@ export const EVENT_MESSAGES = {
   promoCodeFormat: `A code is 3 to 24 letters and numbers.`,
   promoCodeTaken: `That code is already in use.`,
   promoCodeNotFound: `That code doesn't exist.`,
+  promoCodeCreatorEmail: `Enter the creator's email address, or leave it empty.`,
+  promoCodeCreatorUnknown: `No account has that email address. Ask the creator to sign up first.`,
+  // Creator payouts
+  bountyNotFound: `That bounty doesn't exist.`,
+  bountiesInvalid: `Choose the bounties to mark paid.`,
+  bountyNoteMissing: `Add the payment's reference (PayPal or Wise), up to 200 characters.`,
+  bountiesNotPayable: `Some of these aren't payable any more. Reload the page and try again.`,
+  bountyNotHeld: `That bounty isn't held any more. Reload the page.`,
   // Monthly photo themes
   themeNotFound: `That theme doesn't exist.`,
   themeInvalid: `Check the theme: a month (YYYY-MM), a title of 1 to 60 characters and a blurb of up to 300.`,

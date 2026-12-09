@@ -28,6 +28,7 @@ import {
   listGrantsHandler,
 } from '../controllers/planAdmin.js';
 import { createPromoCodeHandler, listPromoCodesHandler, updatePromoCodeHandler } from '../controllers/promoCodes.js';
+import { cancelBountyHandler, listCreatorPayoutsHandler, markBountiesPaidHandler, releaseBountyHandler } from '../controllers/creatorPayouts.js';
 import { createThemeHandler, deleteThemeHandler, fillSuggestedThemesHandler, listThemesHandler, updateThemeHandler } from '../controllers/themes.js';
 import { deleteFeedbackHandler, getFeedbackHandler, listFeedbackHandler, updateFeedbackHandler } from '../controllers/feedback.js';
 import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler } from '../controllers/admin.js';
@@ -142,6 +143,12 @@ router.post('/admin/transfer-map', validateAuthentication, validateAdminRole, ad
 router.get('/admin/promo-codes', validateAuthentication, validateAdminRole, listPromoCodesHandler);
 router.post('/admin/promo-codes', validateAuthentication, validateAdminRole, createPromoCodeHandler);
 router.patch('/admin/promo-codes/:promoCodeId', validateAuthentication, validateAdminRole, updatePromoCodeHandler);
+
+// Creator payouts (docs/API.md "Creator payouts"): what each creator's code has earned, marked paid by hand
+router.get('/admin/creator-payouts', validateAuthentication, validateAdminRole, listCreatorPayoutsHandler);
+router.post('/admin/creator-bounties/paid', validateAuthentication, validateAdminRole, markBountiesPaidHandler);
+router.post('/admin/creator-bounties/:bountyId/release', validateAuthentication, validateAdminRole, releaseBountyHandler);
+router.post('/admin/creator-bounties/:bountyId/cancel', validateAuthentication, validateAdminRole, cancelBountyHandler);
 
 // Travel offers (docs/API.md, "Travel offers"): the ad cards and the Travel Desk
 router.get('/admin/offers', validateAuthentication, validateAdminRole, listAdminOffersHandler);

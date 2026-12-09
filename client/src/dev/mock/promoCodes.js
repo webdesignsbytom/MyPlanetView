@@ -12,6 +12,7 @@ import {
   codeTrialDays,
   normalisePromoCode,
 } from '@/utils/plans/promoCodes';
+import { isValidEmail } from '@/utils/regex/regex';
 import { getDb } from './store';
 import { sanitizeText } from './moments';
 
@@ -22,6 +23,8 @@ export const PROMO_MESSAGES = {
   taken: 'That code is already in use.',
   notFound: "That code doesn't exist.",
   detailsInvalid: "Check the code's details: a label, and limits that are whole numbers or empty.",
+  creatorEmail: "Enter the creator's email address, or leave it empty.",
+  creatorUnknown: 'No account has that email address. Ask the creator to sign up first.',
 };
 
 const codes = () => getDb().promoCodes || [];
@@ -57,17 +60,19 @@ export function promoTrialFor(user, plan = 'REGULAR') {
   return { code: promo.code, days };
 }
 
-/** An admin's view of a code, with what it brought (GET /users/admin/promo-codes). */
+/** An admin's view of a code, with what it brought (GET /users/admin/promo-codes), and its creator's account. */
 export function promoCodeView(promo) {
   const db = getDb();
+  const creator = promo.creatorId ? db.users.find((u) => u.id === promo.creatorId) : null;
   const users = db.users.filter((u) => u.promoCodeId === promo.id);
   const paying = users.filter((u) =>
     (db.subscriptions || []).some((s) => s.userId === u.id && COUNTING_SUBSCRIPTION_STATUSES.includes(s.status)),
   );
-  const { createdById: _createdBy, ...fields } = promo;
+  const { createdById: _createdBy, creatorId: _creatorId, ...fields } = promo;
   return {
     ...fields,
     freePlan: promo.freePlan ?? null,
+    creator: creator ? { name: creator.name, email: creator.email } : null,
     trialDays: codeTrialDays(promo),
     signUps: users.length,
     verified: users.filter((u) => u.emailVerified === true).length,
@@ -87,6 +92,7 @@ function parseDateTime(input) {
 
 /**
  * An admin's new code (`existing` absent) or change (the code itself never changes).
+ * `creatorEmail` comes back as `data.creatorEmail` (null clears it; never on a code for life).
  * -> `{ ok: true, data }`, or `{ ok: false, message }` (a PROMO_MESSAGES key)
  */
 export function parsePromoCodeInput(body, { existing = null } = {}) {
@@ -125,6 +131,13 @@ export function parsePromoCodeInput(body, { existing = null } = {}) {
     const endsAt = parseDateTime(body.endsAt);
     if (!endsAt.ok) return { ok: false, message: 'detailsInvalid' };
     data.endsAt = endsAt.value;
+  }
+  if (body.creatorEmail !== undefined) {
+    const forLife = existing ? existing.freePlan : data.freePlan;
+    if (body.creatorEmail === null || body.creatorEmail === '') data.creatorEmail = null;
+    else if (forLife) return { ok: false, message: 'detailsInvalid' };
+    else if (typeof body.creatorEmail !== 'string' || !isValidEmail(body.creatorEmail)) return { ok: false, message: 'creatorEmail' };
+    else data.creatorEmail = body.creatorEmail.trim().toLowerCase();
   }
   return { ok: true, data };
 }

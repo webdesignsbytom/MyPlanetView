@@ -112,6 +112,8 @@ export const ADMIN_THEMES_PAGE_URL = `${ADMIN_PAGE_URL}/themes`;
 export const ADMIN_FEEDBACK_PAGE_URL = `${ADMIN_PAGE_URL}/feedback`;
 // Gift codes and referral rewards (docs/API.md "Admin")
 export const ADMIN_GIFTS_PAGE_URL = `${ADMIN_PAGE_URL}/gifts`;
+// What each creator's code has earned, and marking it paid (docs/API.md "Creator payouts")
+export const ADMIN_CREATORS_PAGE_URL = `${ADMIN_PAGE_URL}/creators`;
 
 // Dev server only (not routed in production builds)
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';

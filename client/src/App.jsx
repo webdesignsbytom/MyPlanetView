@@ -20,6 +20,7 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
+  ADMIN_CREATORS_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
   CONTACT_PAGE_URL,
   COUNTRIES_PAGE_URL,
@@ -91,6 +92,7 @@ import {
   AdminThemesPage,
   AdminFeedbackPage,
   AdminGiftsPage,
+  AdminCreatorsPage,
   ContactPage,
   PricingPage,
   DailyLandmarkPage,
@@ -315,6 +317,14 @@ function App() {
               element={
                 <AuthenticateAdmin>
                   <AdminGiftsPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
+              path={ADMIN_CREATORS_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminCreatorsPage />
                 </AuthenticateAdmin>
               }
             />

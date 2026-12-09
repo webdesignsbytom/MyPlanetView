@@ -66,6 +66,9 @@ export const ADMIN_FEEDBACK_API = '/api/users/admin/feedback'; // GET ?status=&k
 export const ADMIN_OVERVIEW_API = '/api/users/admin/overview'; // GET
 export const ADMIN_GIFTS_API = '/api/users/admin/gifts'; // GET ?code=
 export const ADMIN_REFERRALS_API = '/api/users/admin/referrals'; // GET
+// Creator payouts (docs/API.md "Creator payouts")
+export const ADMIN_CREATOR_PAYOUTS_API = '/api/users/admin/creator-payouts'; // GET
+export const ADMIN_CREATOR_BOUNTIES_API = '/api/users/admin/creator-bounties'; // POST /paid, /:bountyId/release, /:bountyId/cancel
 export const CHALLENGES_API = '/api/challenges'; // GET, POST, /:challengeId (GET, PATCH, DELETE), /reset-link, /me, /join/:code (docs/API.md, "Friends challenges")
 // "Guess where I was" (docs/API.md): a game by its link's code (anyone): /:code, /:code/plays, /:code/plays/:playId (PATCH), /:code/plays/:playId/guesses.
 // A map's games are MAPS_API/:mapId/guess-games; deleting one GUESS_GAMES_API/:gameId

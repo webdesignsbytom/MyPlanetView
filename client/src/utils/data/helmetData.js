@@ -22,6 +22,7 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
+  ADMIN_CREATORS_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   TERMS_AND_CONDITIONS_PAGE_URL,
   PRIVACY_POLICIES_PAGE_URL,
@@ -344,6 +345,12 @@ export const helmetData = {
   },
   [ADMIN_GIFTS_PAGE_URL]: {
     pageName: 'Gifts and Referrals',
+    additionalMeta: [],
+    structuredData: [],
+    indexing: 'noindex,nofollow',
+  },
+  [ADMIN_CREATORS_PAGE_URL]: {
+    pageName: 'Creator Payouts',
     additionalMeta: [],
     structuredData: [],
     indexing: 'noindex,nofollow',

@@ -9,6 +9,7 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
+  ADMIN_CREATORS_PAGE_URL,
   CHALLENGES_PAGE_URL,
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
@@ -68,6 +69,7 @@ export const AdminOffersPage = lazyPage(() => import('@/pages/admin/AdminOffersP
 export const AdminThemesPage = lazyPage(() => import('@/pages/admin/AdminThemesPage'));
 export const AdminFeedbackPage = lazyPage(() => import('@/pages/admin/AdminFeedbackPage'));
 export const AdminGiftsPage = lazyPage(() => import('@/pages/admin/AdminGiftsPage'));
+export const AdminCreatorsPage = lazyPage(() => import('@/pages/admin/AdminCreatorsPage'));
 // Users
 export const AccountPage = lazyPage(() => import('@/pages/account/AccountPage'));
 export const LoginPage = lazyPage(() => import('@/users/login/LoginPage'));
@@ -156,6 +158,7 @@ const PAGES_BY_PATH = {
   [ADMIN_THEMES_PAGE_URL]: AdminThemesPage,
   [ADMIN_FEEDBACK_PAGE_URL]: AdminFeedbackPage,
   [ADMIN_GIFTS_PAGE_URL]: AdminGiftsPage,
+  [ADMIN_CREATORS_PAGE_URL]: AdminCreatorsPage,
   [CHALLENGES_PAGE_URL]: ChallengesPage,
   [VS_PAGE_URL]: VsPage,
   [GIFTS_PAGE_URL]: GiftsPage,

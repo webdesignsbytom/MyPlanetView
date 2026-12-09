@@ -160,13 +160,15 @@ describe('the code kept for the visit', () => {
 
 describe('the admin’s promo code form', () => {
   it('starts empty and fills from a stored code', () => {
-    expect(emptyPromoForm()).toEqual({ code: '', freePlan: '', label: '', maxUses: '', lastDay: '' });
+    expect(emptyPromoForm()).toEqual({ code: '', freePlan: '', label: '', maxUses: '', lastDay: '', creatorEmail: '' });
     expect(promoFormFrom({ code: 'SAM', label: null, maxUses: 500, endsAt: '2027-01-31T23:59:59.999Z' })).toEqual({
       code: 'SAM',
       label: '',
       maxUses: '500',
       lastDay: '2027-01-31',
+      creatorEmail: '',
     });
+    expect(promoFormFrom({ code: 'SAM', creator: { name: 'Sam', email: 'sam@example.test' } }).creatorEmail).toBe('sam@example.test');
     expect(promoFormFrom({ code: 'SAM', label: 'Sam', maxUses: null, endsAt: null })).toMatchObject({ maxUses: '', lastDay: '' });
   });
 
@@ -209,6 +211,25 @@ describe('the admin’s promo code form', () => {
       body: { label: 'Sam', maxUses: null },
     });
     expect(promoBodyFrom({ code: '', freePlan: '', label: 'Sam', maxUses: '', lastDay: '' }, { existing }).body.endsAt).toBeNull();
+  });
+
+  it('sends the creator’s address on a creator’s code as the server takes it, and on a change only when it changed', () => {
+    const made = promoBodyFrom({ ...emptyPromoForm(), code: 'SAM', label: 'Sam', creatorEmail: ' Sam@Example.test ' });
+    expect(made.body.creatorEmail).toBe('sam@example.test');
+    expect(server.parsePromoCodeInput(made.body)).toMatchObject({ ok: true, data: { creatorEmail: 'sam@example.test' } });
+    expect('creatorEmail' in promoBodyFrom({ ...emptyPromoForm(), code: 'SAM', label: 'Sam' }).body).toBe(false);
+    // Never on a code for life
+    expect('creatorEmail' in promoBodyFrom({ ...emptyPromoForm(), code: 'MINE', freePlan: 'PREMIUM', label: 'Mine', creatorEmail: 'x@example.test' }).body).toBe(false);
+    expect(promoBodyFrom({ ...emptyPromoForm(), code: 'SAM', label: 'Sam', creatorEmail: 'not an address' }).errors).toEqual({
+      creatorEmail: 'Enter the creator’s email address, or leave it empty.',
+    });
+
+    const existing = { code: 'SAM', endsAt: null, creator: { name: 'Sam', email: 'sam@example.test' } };
+    const form = { ...promoFormFrom(existing), label: 'Sam' };
+    expect('creatorEmail' in promoBodyFrom({ ...form, creatorEmail: 'SAM@example.test' }, { existing }).body).toBe(false);
+    expect(promoBodyFrom({ ...form, creatorEmail: '' }, { existing }).body.creatorEmail).toBeNull();
+    expect(promoBodyFrom({ ...form, creatorEmail: 'jo@example.test' }, { existing }).body.creatorEmail).toBe('jo@example.test');
+    expect('creatorEmail' in promoBodyFrom({ ...form, creatorEmail: 'jo@example.test' }, { existing: { ...existing, freePlan: 'REGULAR' } }).body).toBe(false);
   });
 
   it('says where a code stands', () => {

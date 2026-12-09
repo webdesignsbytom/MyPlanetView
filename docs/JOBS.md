@@ -15,7 +15,6 @@ They're ordered by how directly each one turns visitors into paying members.
 | 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
 | 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
-| 6 | Creator payouts | Medium | Nothing; the creator agreement follows it |
 | 7 | Story-shaped pictures (9:16) | Small | Nothing |
 | 8 | Videos for TikTok, Reels and Shorts | Big | Nothing |
 | 9 | A link-in-bio address | Medium | The name and domain |
@@ -33,6 +32,8 @@ They're ordered by how directly each one turns visitors into paying members.
 - **Job 15, what members say** (9 Dec 2026; docs/API.md "Community counts"): the Pricing page says how many countries are coloured in on everyone's maps ("48,210 countries coloured in on My Planet View", counted by the server once an hour, `GET /api/community`, shown only from 1,000), and so does the home page under its button. The quotes and reviews are ready and wait on real ones: each goes in `client/src/utils/data/membersSayData.js` with the person's written yes (`agreed`), and a test refuses one without it. Until there's one, nothing shows; then the Pricing page's "What members say" card under the plans, and the quote marked `home` under the home page's button. Reviews link to the review itself, and the review site's rating says the month it was read. No review markup for search (the SEO playbook's M4: reviews of your own business, marked up by yourself, risk a penalty).
 - **Job 16, the daily landmark** (9 Dec 2026; `/daily`, in the footer and the sitemap): one landmark model a day, the same for everyone by the UTC date, from 654 of the 674 on the maps in a fixed shuffled order (`client/src/utils/daily/dailyOrder.js`; a new model goes on its end). The 20 whose name gives their country away (Great Wall, Panama Canal, Monaco's palace…) are left out, as the name shows as a hint after the third miss. Six tries; each miss says how far the landmark is from the middle of the country guessed and which way, with a square (green right, yellow under 1,000 km, orange under 3,000, red further) and an arrow. The result pastes into chats as "Daily landmark #12: 3/6", the squares and the link, never the answer. Played, won, the streak and the best streak are kept in the browser, nothing on the server. Once it's over: the landmark's card (Wikipedia's words, its facts, its photo), "Been there? Tick it on my map" (or "Start your map, free" signed out) and the countdown to tomorrow's. Analytics counts a play and a finish (GA4's `level_start` and `level_end`), never the landmark or a guess; the privacy policy says so. The model is the still picture the country maps draw, not turning: a turning one would need each model rendered from several sides in Blender. Landmark #1 is 9 Dec 2026 (`DAILY_FIRST_DAY`), which can move to launch day.
 - **Job 4, Google Analytics finished** (9 Dec 2026): nine more events, each counted once where it happens and only after cookie consent: `login`, `map_set_up` (`group_type`), `make_keepsake` (a poster downloaded, a postcard sent, a slideshow saved, a guess game made: `content_type`), `join_group` (a challenge, a Vs comparison, a map or trip invite accepted), `unlock_achievement` (the badge key; a country collection's as `collect-gold`, never with its place), `mark_landmark` (`method`: tick or photo), `redeem_gift` (the plan), `add_to_home_screen` and `select_content` (a 3D model's card opened, never which one). Joining, invites and gifts happen on pages whose address holds a code, where analytics is paused: those events wait in the page and are sent on the next ordinary page, only with consent already given, five at most. `begin_checkout` and `purchase` say the currency the server's prices are in (pounds until job 5) and, for a founding member, the founding price (it said the usual price). Each promo code on the admin page has a sign-up link per platform, TikTok, Instagram, YouTube and anywhere else, tagged `utm_source=creator&utm_medium=<platform>`, so analytics sees the platform and never the code (you chose the sign-up page, as today, since only its form says what the code gives). The privacy policy lists every event (1.9.0), and a test fails if an event is added without it. The GA4 settings left for you are in docs/todo.md, section 4.
+
+- **Job 6, creator payouts** (9 Dec 2026; docs/API.md "Creator payouts"): $5 for each follower who signs up with a creator's code and pays for Business, $10 for First Class, earned at two monthly payments or one yearly one and payable 14 days after the payment that earned it, once it's past the refund window. The webhook counts each paid invoice (`invoice.paid`) with money in it on the follower's one bounty, ever: a trial's $0 invoice never counts, nor a change of plan's prorations, nor extra maps alone. A refund of a counted payment before the bounty is paid cancels it for good (`charge.refunded`, matched by the payment). Nothing for a member's invite code, a code for life, a code turned off, or the creator's own account, which an admin links on the code by its email address (your choice). A follower who pays with the same card as another follower of the same code is held for an admin, who pays it or cancels it (your choice: a couple may share a card). The admin page `/admin/creators` (Creator Payouts) states the rule, what's payable now with a CSV of it per creator, and each code's followers with where each stands; "Mark paid" takes a creator's payable bounties together with the PayPal or Wise reference. The creator agreement says the amounts and the rule (`docs/business/CREATOR-AGREEMENT.md`). Left for later: a creator's own page with their numbers (FEATURE-PLAN.md, "Creators' cut and their own page"). Add `invoice.paid` to the webhook's events in Stripe (docs/todo.md, section 4).
 
 Jobs keep their numbers, as the others refer to them.
 
@@ -136,38 +137,6 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
   - a customer billed in dollars can't switch.
 - **Client unit:** `formatPrice`; the picker; the Pricing page after hydration.
 - **End to end:** with the mock's currency set to USD, Pricing, the account page and the upgrade dialog show dollars.
-
-## 6. Creator payouts
-
-**Decided (7 Dec 2026, the user):**
-- $5 for each follower who signs up with the creator's code and pays for Business, and $10 for First Class, on top of the creator's free First Class;
-- paid only once we've earned it back, after a month or two.
-
-**The rule (suggested):** a follower counts once they've made two monthly payments or one yearly payment, and the last of those is past its 14-day refund window. Two monthly payments of Business come to about £9.30 after Stripe's fee, well over $5. A trial's $0 invoice never counts.
-
-**How:**
-- **Count the payments.** The webhook also takes `invoice.paid` (add it to the webhook's events in Stripe's dashboard). For an invoice with `amount_paid > 0`, on the subscription of an account that signed up with a creator's code (`Profile.promoCodeId`, a code with no `ownerId`, so not a member's invite code), it counts the payment on a new `CreatorBounty` row.
-  - One row per follower: `promoCodeId`, `followerId` (unique), `plan`, `payments`, `amountCents`, `currency` USD, `earnedAt`, `payableAt` (14 days after the last counted payment), `paidAt`, `paidNote`, `cancelledAt`.
-  - Each invoice counts once: the webhook already records event ids.
-- **Refunds:** a `charge.refunded` on a counted payment, before the bounty is paid, cancels it.
-- **Never paid:** for the creator's own accounts, or for a follower who looks like the creator (the same card). One bounty per follower, ever.
-- **The admin's "Creator payouts" page** (`/admin/creators`):
-  - each code's followers, paying members, bounties earned and payable now, and paid;
-  - "Mark paid" with a note (the PayPal or Wise reference);
-  - a CSV of what's due;
-  - monthly, by hand, at first.
-- **Later:** a creator's own page with their numbers (FEATURE-PLAN.md, "Creators' cut and their own page").
-- **Then the agreement.** `docs/business/CREATOR-AGREEMENT.md` gains the amounts, the rule above, monthly payment in dollars by PayPal or Wise, that their tax is their own, and that bounties stop when the code is turned off. A lawyer reads it, as with the rest of the agreement.
-
-**Tests:**
-- **Server unit:** the rule (two monthly payments, or one yearly; a $0 invoice; a refund).
-- **Server integration** (the fake Stripe's signed webhooks):
-  - two `invoice.paid` events earn a bounty;
-  - a refund before it's payable cancels it;
-  - a member's invite code earns nothing;
-  - the admin marks a bounty paid.
-- **Client unit:** the payouts page.
-- **End to end:** the mock's admin sees a payable bounty and marks it paid.
 
 ## 7. Story-shaped pictures (9:16)
 

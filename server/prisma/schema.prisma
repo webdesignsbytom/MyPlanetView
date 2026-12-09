@@ -71,6 +71,11 @@ model User {
   referralCode    PromoCode?       @relation("ReferralCodeOwner")
   referralRewards ReferralReward[] @relation("ReferralRewardReferrer")
   referredBy      ReferralReward?  @relation("ReferralRewardFriend")
+  // Creator payouts (docs/API.md "Creator payouts"): the codes this account is the creator of,
+  // the bounty its sign-up earns its creator, and the bounties this admin marked paid
+  creatorOfCodes  PromoCode[]      @relation("PromoCodeCreator")
+  creatorBounty   CreatorBounty?   @relation("CreatorBountyFollower")
+  bountiesPaid    CreatorBounty[]  @relation("CreatorBountyPaidBy")
 
   // App events
   actedAppEvents    AppEvent[] @relation("AppEventActor")
@@ -1627,12 +1632,76 @@ model PromoCode {
 
   profiles Profile[]
 
+  // The creator's own account (docs/API.md "Creator payouts"; 9 Dec 2026, the user's choice):
+  // set by an admin by its email address, so it never earns a bounty on its own code. SET NULL
+  // with the account. Only on an admin's code without `freePlan`.
+  creatorId String?
+  creator   User?   @relation("PromoCodeCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+
+  bounties CreatorBounty[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Foreign key: SET NULL when the admin's account is deleted
+  // Foreign keys: SET NULL when the admin's or the creator's account is deleted
   @@index([createdById])
+  @@index([creatorId])
   @@map("promo_code")
+}
+
+// What a creator earns for a follower who pays (docs/API.md "Creator payouts"; job 6, 9 Dec
+// 2026, the user's decision: $5 for Business, $10 for First Class, paid once we've earned it
+// back). One row per follower, ever, made by the first payment counted (the webhook's
+// `invoice.paid`): it's earned at two monthly payments or one yearly, and payable 14 days after
+// the last of them (the refund window). A refund of a counted payment before it's paid cancels
+// it; a follower paying with the same card as another follower of the code holds it for an
+// admin (Pay it or Cancel it). Rules in utils/creatorBounties.js; CHECK creator_bounty_shape.
+model CreatorBounty {
+  id          String    @id @default(uuid())
+  promoCodeId String
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  // Unique: one bounty per follower, ever. SET NULL if their account goes (an earned bounty is still owed)
+  followerId  String?   @unique
+  follower    User?     @relation("CreatorBountyFollower", fields: [followerId], references: [id], onDelete: SetNull)
+
+  // The plan of the latest payment counted (REGULAR or PREMIUM), and the payments counted:
+  // their invoices (each counted once) and payment intents (for a refund)
+  plan             Plan
+  monthlyPayments  Int       @default(0)
+  yearlyPayments   Int       @default(0)
+  invoiceIds       String[]  @default([])
+  paymentIntentIds String[]  @default([])
+  // The card of the first payment counted (Stripe's fingerprint), for the same-card hold
+  cardFingerprint  String?
+  lastPaymentAt    DateTime?
+
+  // Earned: when, its amount (US cents) and when it can be paid (the refund window past)
+  earnedAt    DateTime?
+  payableAt   DateTime?
+  amountCents Int?
+  currency    String    @default("usd")
+
+  // Held for an admin while `heldAt` is set (`holdReason`: SAME_CARD); kept as said once released
+  heldAt     DateTime?
+  holdReason String?
+
+  // Paid by hand (PayPal or Wise), with its reference
+  paidAt   DateTime?
+  paidNote String?
+  paidById String?
+  paidBy   User?     @relation("CreatorBountyPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+
+  // Never paid: REFUNDED (a counted payment refunded) or ADMIN (a held one cancelled)
+  cancelledAt  DateTime?
+  cancelReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // A code's bounties (the payouts page), and the foreign key SET NULL follows
+  @@index([promoCodeId, createdAt])
+  @@index([paidById])
+  @@map("creator_bounty")
 }
 
 // ── Travel offers: ad cards and the Travel Desk ────────────────────────────────

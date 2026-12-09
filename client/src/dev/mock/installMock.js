@@ -24,6 +24,7 @@ import { registerSharingRoutes } from './handlers/sharing';
 import { registerAdminRoutes } from './handlers/admin';
 import { registerBillingRoutes } from './handlers/billing';
 import { registerPromoCodeRoutes } from './handlers/promoCodes';
+import { registerCreatorPayoutRoutes } from './handlers/creatorPayouts';
 import { registerOfferAdminRoutes } from './handlers/offerAdmin';
 import { registerOfferRoutes } from './handlers/offers';
 import { registerPassportRoutes } from './handlers/passport';
@@ -64,6 +65,7 @@ export function installMock() {
   registerAdminRoutes();
   registerBillingRoutes();
   registerPromoCodeRoutes();
+  registerCreatorPayoutRoutes();
   registerOfferAdminRoutes();
   registerOfferRoutes();
   registerPassportRoutes();

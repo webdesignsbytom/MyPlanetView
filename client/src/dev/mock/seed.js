@@ -32,6 +32,64 @@ export const MOCK_PASSWORD = '12345678';
 const daysFromNow = (days) => new Date(Date.now() + days * 86400000).toISOString();
 const daysAgo = (days) => daysFromNow(-days);
 
+// SAMTRAVELS's bounties (creatorBounties above), each a row as the server keeps it
+export function exampleCreatorBounties() {
+  const row = (id, followerName, plan, fields) => ({
+    id: `bounty-${id}`,
+    promoCodeId: 'promo-samtravels',
+    followerId: null,
+    followerName,
+    plan,
+    monthlyPayments: 0,
+    yearlyPayments: 0,
+    cardFingerprint: `fp_mock_${id}`,
+    lastPaymentAt: null,
+    earnedAt: null,
+    payableAt: null,
+    amountCents: null,
+    currency: 'usd',
+    heldAt: null,
+    holdReason: null,
+    paidAt: null,
+    paidNote: null,
+    paidById: null,
+    cancelledAt: null,
+    cancelReason: null,
+    createdAt: daysAgo(30),
+    ...fields,
+  });
+  const earned = (daysSince, plan) => ({
+    lastPaymentAt: daysAgo(daysSince),
+    earnedAt: daysAgo(daysSince),
+    payableAt: daysFromNow(14 - daysSince),
+    amountCents: plan === 'PREMIUM' ? 1000 : 500,
+  });
+  return [
+    row('riley', 'Riley Shaw', 'PREMIUM', { yearlyPayments: 1, ...earned(20, 'PREMIUM'), createdAt: daysAgo(21) }),
+    row('noor', 'Noor Haddad', 'REGULAR', { monthlyPayments: 2, ...earned(16, 'REGULAR'), createdAt: daysAgo(47) }),
+    row('kim', 'Kim Lee', 'REGULAR', { monthlyPayments: 2, ...earned(3, 'REGULAR'), createdAt: daysAgo(34) }),
+    row('ola', 'Ola Berg', 'REGULAR', { monthlyPayments: 1, lastPaymentAt: daysAgo(5), createdAt: daysAgo(6) }),
+    row('ana', 'Ana Silva', 'REGULAR', {
+      yearlyPayments: 1,
+      cardFingerprint: 'fp_mock_silva',
+      ...earned(45, 'REGULAR'),
+      paidAt: daysAgo(25),
+      paidNote: 'PayPal 5HT81920LK',
+      paidById: 'mock-admin',
+      createdAt: daysAgo(46),
+    }),
+    row('ben', 'Ben Silva', 'REGULAR', {
+      yearlyPayments: 1,
+      cardFingerprint: 'fp_mock_silva',
+      ...earned(8, 'REGULAR'),
+      heldAt: daysAgo(8),
+      holdReason: 'SAME_CARD',
+      createdAt: daysAgo(9),
+    }),
+    row('lee', 'Lee Park', 'PREMIUM', { yearlyPayments: 1, ...earned(10, 'PREMIUM'), cancelledAt: daysAgo(7), cancelReason: 'REFUNDED', createdAt: daysAgo(11) }),
+  ];
+}
+
 // The example offers as the server stores them: every field, ids fixed by place in the file
 export const exampleOfferId = (index) => `0ffe0000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
 export const exampleOffers = () =>
@@ -535,13 +593,18 @@ function buildBaseSeed() {
     // people's maps, the store's added to them (dev/mock/community.js), so the home and Pricing
     // pages show the line
     othersColouredIn: 48173,
-    // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups)
-    // and a podcast's (Jo and Tom used it). Each gives the same offer: the follower's first
-    // month free on a paid plan, as a trial on their first paid Checkout
+    // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups),
+    // Sam's own account linked to it, and a podcast's (Jo and Tom used it). Each gives the same
+    // offer: the follower's first months free on a paid plan, as a trial on their first paid Checkout
     promoCodes: [
-      { id: 'promo-samtravels', code: 'SAMTRAVELS', label: 'Sam’s Travels on YouTube, spring 2027', active: true, maxUses: 500, endsAt: daysFromNow(120), createdById: 'mock-admin', createdAt: daysAgo(20) },
+      { id: 'promo-samtravels', code: 'SAMTRAVELS', label: 'Sam’s Travels on YouTube, spring 2027', active: true, maxUses: 500, endsAt: daysFromNow(120), creatorId: SAM_ID, createdById: 'mock-admin', createdAt: daysAgo(20) },
       { id: 'promo-traveltalk', code: 'TRAVELTALK', label: 'Travel Talk podcast', active: true, maxUses: null, endsAt: null, createdById: 'mock-admin', createdAt: daysAgo(45) },
     ],
+    // Creator payouts (docs/API.md "Creator payouts"): what SAMTRAVELS has earned, as the server
+    // keeps it. The followers are stand-ins (a name, no account in the store), as no payment
+    // earns one in the mock: $15 payable (Riley and Noor), one waiting, one earning, one paid,
+    // one held (the same card as the paid one's) and one cancelled by a refund
+    creatorBounties: exampleCreatorBounties(),
     // Travel offers (docs/API.md, "Travel offers"): the server's example file, as an import
     // leaves them (fixed ids by place in the file), and a few days of click tallies
     offers: exampleOffers(),

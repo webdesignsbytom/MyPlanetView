@@ -35,6 +35,7 @@ import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
+import { cancelBountiesForRefund, countCreatorPayment } from '../services/billing/creatorBounties.js';
 
 const D = DOMAINS.billing;
 
@@ -425,9 +426,24 @@ async function handleStripeEvent(event) {
       }
     }
   }
-  // A refund: a gift not yet redeemed stops working (subscriptions' refunds change nothing here)
+  // A payment: counted towards the bounty of the creator whose code the payer signed up with
+  // (docs/API.md "Creator payouts"; add `invoice.paid` to the webhook's events in Stripe)
+  if (event.type === 'invoice.paid') {
+    const counted = await countCreatorPayment(object);
+    if (counted?.changed) {
+      const { bounty } = counted;
+      const action = bounty.heldAt ? 'Creator Bounty Held' : bounty.earnedAt ? 'Creator Bounty Earned' : 'Creator Bounty Payment Counted';
+      logEvent(createBillingEvent({ user: { id: bounty.followerId }, action, id: bounty.id, detail: `code=${bounty.promoCodeId} plan=${bounty.plan}` }));
+    }
+    return;
+  }
+  // A refund: a gift not yet redeemed stops working, and a creator's bounty for one of the
+  // payments it counted is cancelled (subscriptions' refunds change nothing else here)
   if (event.type === 'charge.refunded') {
     await handleGiftRefund(object);
+    for (const bounty of await cancelBountiesForRefund(object)) {
+      logEvent(createBillingEvent({ user: null, action: 'Creator Bounty Refunded', id: bounty.id, detail: `code=${bounty.promoCodeId}` }));
+    }
     return;
   }
   // Anything else is recorded (so a retry is skipped) and ignored

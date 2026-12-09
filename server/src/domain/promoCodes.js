@@ -15,6 +15,9 @@ const PROMO_SELECT = {
   createdById: true,
   // A member's own invite code (docs/API.md "Give a month, get a month"); null for an admin's
   ownerId: true,
+  // The creator's own account (docs/API.md "Creator payouts"), shown to admins by name and address
+  creatorId: true,
+  creator: { select: { name: true, email: true } },
   createdAt: true,
 };
 

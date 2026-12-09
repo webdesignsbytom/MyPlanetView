@@ -105,6 +105,12 @@ export function loadStore() {
       delete user.promoOfferGrantedAt;
     }
   });
+  // ...and before creator payouts (9 Dec 2026): the seed's bounties, and Sam linked to SAMTRAVELS
+  if (!Array.isArray(db.creatorBounties)) {
+    db.creatorBounties = buildSeed().creatorBounties;
+    const sam = db.promoCodes.find((promo) => promo.id === 'promo-samtravels');
+    if (sam && sam.creatorId === undefined) sam.creatorId = 'mock-sam';
+  }
   // ...and before travel offers (16 Nov 2026): the example offers and their tallies
   if (!Array.isArray(db.offers)) db.offers = buildSeed().offers;
   if (!Array.isArray(db.offerClicks)) db.offerClicks = buildSeed().offerClicks;

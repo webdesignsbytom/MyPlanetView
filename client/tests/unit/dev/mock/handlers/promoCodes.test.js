@@ -47,6 +47,19 @@ describe('the admin’s codes', () => {
     expect((await post('/api/users/admin/promo-codes', { code: 'x', label: 'Short' })).message).toBe(PROMO_MESSAGES.format);
   });
 
+  it('links the creator’s own account by its address, or clears it; never on a code for life', async () => {
+    asAdmin();
+    expect((await get('/api/users/admin/promo-codes')).data.promoCodes[0].creator).toEqual({ name: 'Sam Rivers', email: 'sam@example.test' });
+    const made = await post('/api/users/admin/promo-codes', { code: 'JOCODE', label: 'Jo', creatorEmail: ' JO@example.test ' });
+    expect(made.data.promoCode.creator).toEqual({ name: 'Jo Patel', email: 'jo@example.test' });
+    expect('creatorId' in made.data.promoCode).toBe(false);
+    expect((await post('/api/users/admin/promo-codes', { code: 'NOBODY', label: 'x', creatorEmail: 'nobody@example.test' })).message).toBe(PROMO_MESSAGES.creatorUnknown);
+    expect((await post('/api/users/admin/promo-codes', { code: 'BADADDR', label: 'x', creatorEmail: 'not an address' })).message).toBe(PROMO_MESSAGES.creatorEmail);
+    expect((await post('/api/users/admin/promo-codes', { code: 'LIFEX', label: 'x', freePlan: 'PREMIUM', creatorEmail: 'jo@example.test' })).status).toBe(400);
+    const cleared = await patch('/api/users/admin/promo-codes/promo-samtravels', { creatorEmail: '' });
+    expect(cleared.data.promoCode.creator).toBeNull();
+  });
+
   it('changes a code but never the code itself, nor a member’s own', async () => {
     asAdmin();
     const { data } = await patch('/api/users/admin/promo-codes/promo-samtravels', { active: false, label: 'Paused' });

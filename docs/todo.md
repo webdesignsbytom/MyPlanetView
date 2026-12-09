@@ -22,14 +22,13 @@ In order: the jobs that most directly turn visitors into paying members come fir
    - "Make your own travel map, free" goes on shared maps and trips;
    - a card offers a free month from the map's owner.
 3. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
-4. **Creator payouts** (job 6): $5 or $10 per paying follower, counted from Stripe's invoices, and an admin page to mark them paid. Then the creator agreement is updated. Later, a creator's own page with their numbers.
-5. **Story-shaped pictures, 9:16** (job 7): a Post or Story choice on every share card, the year in travel as story slides, and the poster as a phone or desktop wallpaper.
-6. **Videos for TikTok, Reels and Shorts** (job 8): the map reveal first, then the slideshow as a video, then the passport flicked through.
-7. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
-8. **A colour-in map with no sign-up** (job 10): a public page to tick the countries you've been to, carried into a new map on sign-up. Then the same for the US states, Canada's provinces and Australia's states.
-9. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
-10. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
-11. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
+4. **Story-shaped pictures, 9:16** (job 7): a Post or Story choice on every share card, the year in travel as story slides, and the poster as a phone or desktop wallpaper.
+5. **Videos for TikTok, Reels and Shorts** (job 8): the map reveal first, then the slideshow as a video, then the passport flicked through.
+6. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
+7. **A colour-in map with no sign-up** (job 10): a public page to tick the countries you've been to, carried into a new map on sign-up. Then the same for the US states, Canada's provinces and Australia's states.
+8. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
+9. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
+10. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
 
 ## 2. Your decisions
 
@@ -58,7 +57,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **[block]** The operator details in `constants.js` are the ones you want published.
 - **[block]** A licence for the travel font (SF Comic Script) that allows web use, or another face. Then convert it to woff2. Change the server's copy too.
 - **[block]** The posters, the map style backgrounds and the logo are yours to publish.
-- **[block]** The legal text reviewed by you or someone qualified, payment terms included (plans, renewing and cancelling, refunds, gifts, "Invite a friend", free trials). Check too whether the UK's new subscription rules (Digital Markets, Competition and Consumers Act 2024) need more.
+- **[block]** The legal text reviewed by you or someone qualified, payment terms included (plans, renewing and cancelling, refunds, gifts, "Invite a friend", free trials). Check too whether the UK's new subscription rules (Digital Markets, Competition and Consumers Act 2024) need more. And whether the privacy policy should say that a follower of a creator's code has their payments counted towards the creator's payout, with Stripe's fingerprint of their card kept to spot the same card twice (never the card itself, and never shown to the creator).
 - **[block]** The ICO Children's Code self-assessment.
 - Real profile links in `links.js`, or leave it empty.
 - Every claim on the home, About, FAQ and Pricing pages matches what the site does.
@@ -69,12 +68,13 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - Reserve every social handle the day the name is chosen.
 - A demo map on the live site with link sharing on, for launch posts, Hacker News and the press.
 - 20 to 30 videos made ahead from the demo map.
-- Creator wave 1 contacted three to four weeks before launch, with their First Class accounts.
+- Creator wave 1 contacted three to four weeks before launch, with their First Class accounts. Link each creator's own account on their code (the promo codes page, "Creator's account"), so their own payments never earn a bounty.
+- **Creator payouts, once a month:** the Creator Payouts page (`/admin/creators`), "Download what's due", pay each creator in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
 - Product Hunt's gallery, video and first comment written ahead; BetaList submitted early.
 - Launch week: Product Hunt, Show HN, r/SideProject, Indie Hackers and AlternativeTo; r/InternetIsBeautiful once the colour-in map is built.
 
 **Payments (Stripe)**
-- **[block]** An account, the products and prices in pounds, the `STRIPE_*` keys, and the webhook with its events (`charge.refunded` too, and `invoice.paid` once creator payouts are built).
+- **[block]** An account, the products and prices in pounds, the `STRIPE_*` keys, and the webhook with its events (`charge.refunded` and `invoice.paid` too: `invoice.paid` counts creators' bounties).
 - **[block]** The founding members' prices: four more Stripe prices on the Business and First Class products, £3.99 a month, £39 a year, £7.99 a month and £79 a year, set as `STRIPE_PRICE_REGULAR_FOUNDING_MONTH`, `STRIPE_PRICE_REGULAR_FOUNDING_YEAR`, `STRIPE_PRICE_PREMIUM_FOUNDING_MONTH` and `STRIPE_PRICE_PREMIUM_FOUNDING_YEAR` (`server/.env.example`). Until all four are set, the offer is off and everyone sees the usual prices.
 - Review the terms' "Founding members' price" section (1.8.0) with the payment terms.
 - **[block]** The customer portal cancels at the end of the period, Stripe's renewal reminder emails are on, and failed payments end by cancelling.

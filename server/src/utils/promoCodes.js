@@ -1,7 +1,7 @@
 // Promo codes (docs/API.md, "Promo codes"): their format, whether one can still be used,
 // what each gives (the creators' codes: the first two months free; a member's invite code:
 // the first month free; the user's own: a paid plan for life), and what an admin may set. Pure.
-import { sanitizeText } from './sanitize.js';
+import { normalizeEmail, sanitizeText } from './sanitize.js';
 import { parseDateTime } from './travelValidation.js';
 import { PAID_PLAN_IDS } from './constants/plans.js';
 
@@ -66,7 +66,9 @@ export const promoTrialDays = (profile, plan) =>
 /**
  * An admin's new code (`existing` absent) or change (`existing` is the stored row; the
  * code itself never changes, as it's printed in people's posts, and nor does what it gives,
- * `freePlan`, as people signed up for it).
+ * `freePlan`, as people signed up for it). `creatorEmail`: the creator's own account, by its
+ * address (docs/API.md "Creator payouts"), or null to clear it; never on a code for life, which
+ * earns no bounties. It comes back as `data.creatorEmail` for the caller to find the account.
  * -> `{ ok: true, data }`, or `{ ok: false, message }` (a key of EVENT_MESSAGES)
  */
 export function parsePromoCodeInput(body, { existing = null } = {}) {
@@ -106,6 +108,16 @@ export function parsePromoCodeInput(body, { existing = null } = {}) {
     const endsAt = parseDateTime(body.endsAt);
     if (!endsAt.ok) return { ok: false, message: 'promoCodeDetailsInvalid' };
     data.endsAt = endsAt.value;
+  }
+  if (body.creatorEmail !== undefined) {
+    const forLife = existing ? existing.freePlan : data.freePlan;
+    if (body.creatorEmail === null || body.creatorEmail === '') data.creatorEmail = null;
+    else if (forLife) return { ok: false, message: 'promoCodeDetailsInvalid' };
+    else {
+      const email = normalizeEmail(body.creatorEmail);
+      if (!email) return { ok: false, message: 'promoCodeCreatorEmail' };
+      data.creatorEmail = email;
+    }
   }
   return { ok: true, data };
 }

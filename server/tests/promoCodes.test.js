@@ -95,4 +95,22 @@ describe('promo codes', () => {
       data: { active: false, maxUses: null },
     });
   });
+
+  it('take the creator’s own account by its address, or clear it, never on a code for life', () => {
+    expect(parsePromoCodeInput({ code: 'samtravels', label: 'Sam', creatorEmail: ' Sam@Example.COM ' }).data.creatorEmail).toBe('sam@example.com');
+    expect(parsePromoCodeInput({ creatorEmail: 'sam@example.com' }, { existing: { code: 'SAMTRAVELS', freePlan: null } })).toEqual({
+      ok: true,
+      data: { creatorEmail: 'sam@example.com' },
+    });
+    // Cleared with null or an empty field
+    for (const empty of [null, '']) {
+      expect(parsePromoCodeInput({ creatorEmail: empty }, { existing: { code: 'SAMTRAVELS', freePlan: null } }).data).toEqual({ creatorEmail: null });
+    }
+    // Not an address
+    expect(parsePromoCodeInput({ creatorEmail: 'sam' }, { existing: { code: 'SAMTRAVELS' } })).toEqual({ ok: false, message: 'promoCodeCreatorEmail' });
+    expect(parsePromoCodeInput({ creatorEmail: 42 }, { existing: { code: 'SAMTRAVELS' } }).ok).toBe(false);
+    // A code for life earns no bounties, so it has no creator
+    expect(parsePromoCodeInput({ code: 'FAMILY', label: 'Family', freePlan: 'PREMIUM', creatorEmail: 'a@b.co' }).ok).toBe(false);
+    expect(parsePromoCodeInput({ creatorEmail: 'a@b.co' }, { existing: { code: 'FAMILY', freePlan: 'PREMIUM' } }).ok).toBe(false);
+  });
 });

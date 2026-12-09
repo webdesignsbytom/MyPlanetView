@@ -9,6 +9,14 @@ import { codeTrialDays } from '@/utils/plans/promoCodes';
 
 const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
 const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
+// As the server's withCreator: the creator's address as their account's id
+function withCreator({ creatorEmail, ...data }) {
+  if (creatorEmail === undefined) return { data };
+  if (creatorEmail === null) return { data: { ...data, creatorId: null } };
+  const user = getDb().users.find((u) => String(u.email).toLowerCase() === creatorEmail);
+  return user ? { data: { ...data, creatorId: user.id } } : { unknown: true };
+}
+
 const newestFirst = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || String(b.id).localeCompare(String(a.id));
 
 export function registerPromoCodeRoutes() {
@@ -42,12 +50,14 @@ export function registerPromoCodeRoutes() {
     const db = getDb();
     db.promoCodes = db.promoCodes || [];
     if (db.promoCodes.some((p) => p.code === parsed.data.code)) return fail(409, PROMO_MESSAGES.taken);
+    const resolved = withCreator(parsed.data);
+    if (resolved.unknown) return fail(400, PROMO_MESSAGES.creatorUnknown);
     const promo = {
       id: newId(),
       active: true,
       maxUses: null,
       endsAt: null,
-      ...parsed.data,
+      ...resolved.data,
       createdById: me().id,
       createdAt: new Date().toISOString(),
     };
@@ -62,7 +72,9 @@ export function registerPromoCodeRoutes() {
     if (!promo) return fail(404, PROMO_MESSAGES.notFound);
     const parsed = parsePromoCodeInput(body, { existing: promo });
     if (!parsed.ok) return fail(400, PROMO_MESSAGES[parsed.message]);
-    Object.assign(promo, parsed.data);
+    const resolved = withCreator(parsed.data);
+    if (resolved.unknown) return fail(400, PROMO_MESSAGES.creatorUnknown);
+    Object.assign(promo, resolved.data);
     // As the server, the reply carries no counts
     const { signUps: _s, verified: _v, trials: _t, paying: _p, ...view } = promoCodeView(promo);
     return ok({ promoCode: view });
