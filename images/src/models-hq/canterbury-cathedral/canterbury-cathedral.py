@@ -251,7 +251,7 @@ for ring_r, step in ((78.0, 9.5),):
     for j in range(n):
         a = 2 * math.pi * j / n
         x, y = ring_r * math.cos(a) - XO, ring_r * math.sin(a)
-        if y < -40.0 and x > GX:          # the lawn before the south side stays open
+        if y < 12.0:                      # the lawn before the south side and the east end stay open
             continue
         w, d, h = rng.uniform(7.0, 9.0), rng.uniform(8.0, 10.0), rng.uniform(8.0, 11.0)
         if math.hypot((x + XO), y) + math.hypot(w, d) / 2 > R_MAX:
@@ -272,7 +272,7 @@ for ring_r, step in ((78.0, 9.5),):
         for ob in (house, rf, gw):
             ob.matrix_world = m
         k += 1
-for j, (x, y, h) in enumerate(((-30.0, -46.0, 13.0), (-2.0, -50.0, 12.0), (30.0, -44.0, 14.0), (52.0, -36.0, 12.0), (-70.0, -40.0, 11.0),
+for j, (x, y, h) in enumerate(((-30.0, -46.0, 13.0), (-2.0, -50.0, 12.0), (30.0, -44.0, 14.0), (52.0, -36.0, 12.0), (-18.0, -42.0, 11.0),
                                 (40.0, 40.0, 14.0), (10.0, 44.0, 13.0), (-40.0, 40.0, 13.0), (66.0, 30.0, 12.0))):
     c = P(x, y, 0.0)
     tree(f'tree{j}', c.x, c.y, h=h * S, r=4.6 * S, mat='leaf' if j % 2 else 'leafDark', z=Z0)
