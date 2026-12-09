@@ -5,5 +5,6 @@
 - Licence: CC BY 4.0, http://creativecommons.org/licenses/by/4.0/
 - Downloaded 26 Nov 2026 as glb (equestrian-napoleon.glb), unchanged.
 - Used in ../../sacre-coeur/: the two bronze riders over the porch (Joan of Arc and St Louis there),
-  given the diorama's bronze; and ../../vittoriano/: the equestrian statue of Victor Emmanuel II on
-  its pedestal, in bronze. Credit it wherever the model's picture is shown.
+  given the diorama's bronze; ../../vittoriano/: the equestrian statue of Victor Emmanuel II on
+  its pedestal, in bronze; and ../../reims/: standing in for Joan of Arc's equestrian statue on the
+  cathedral's parvis, in bronze. Credit it wherever the model's picture is shown.
