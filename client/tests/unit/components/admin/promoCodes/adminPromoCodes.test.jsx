@@ -6,7 +6,7 @@ import PromoCodeCreateCard from '@/components/admin/promoCodes/PromoCodeCreateCa
 import PromoCodeEditDialog from '@/components/admin/promoCodes/PromoCodeEditDialog';
 import PromoCodeItem from '@/components/admin/promoCodes/PromoCodeItem';
 import { createPromoCode, getPromoCodes, updatePromoCode } from '@/api/promoApi';
-import { promoSignUpLink } from '@/utils/plans/promoCodes';
+import { creatorLink, promoSignUpLink } from '@/utils/plans/promoCodes';
 
 vi.mock('@/api/promoApi', () => ({ getPromoCodes: vi.fn(), createPromoCode: vi.fn(), updatePromoCode: vi.fn() }));
 
@@ -50,6 +50,27 @@ describe('PromoCodeItem', () => {
     expect(card.textContent).toContain('1,200');
     // over its limit: used up
     expect(screen.getByText('Used up')).toBeTruthy();
+  });
+
+  it('gives the creator a link for each platform, tagged, each with its own Copy', async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<PromoCodeItem promo={SAM} busy={false} onEdit={() => {}} onToggle={() => {}} />);
+    const list = screen.getByLabelText('Links for SAMTRAVELS');
+    const rows = [...list.querySelectorAll('[data-creator-link]')];
+    expect(rows.map((row) => row.getAttribute('data-creator-link'))).toEqual(['tiktok', 'instagram', 'youtube', 'other']);
+    expect(rows.map((row) => row.querySelector('span').textContent)).toEqual(['TikTok', 'Instagram', 'YouTube', 'Anywhere else']);
+    expect(rows[2].textContent).toContain(creatorLink('SAMTRAVELS', 'youtube'));
+    await press(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube'));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith('https://myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=youtube');
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube').textContent).toBe('Copied');
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for TikTok').textContent).toBe('Copy');
+    expect(list.parentElement.querySelector('[role="status"]').textContent).toBe('Link copied.');
+    await press(screen.getByLabelText('Copy SAMTRAVELS’s link for anywhere else'));
+    expect(writeText).toHaveBeenLastCalledWith(creatorLink('SAMTRAVELS', 'other'));
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube').textContent).toBe('Copy');
+    delete navigator.clipboard;
   });
 
   it('says a code for life’s offer, no limits, and Off', () => {

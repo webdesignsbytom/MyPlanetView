@@ -4,11 +4,13 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import WelcomePage from '@/pages/onboarding/WelcomePage';
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
+import { trackMapSetUp } from '@/utils/analytics/siteActions';
 import { WELCOME_PAGE_URL } from '@/utils/constants/routes';
 import { elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn(), getMap: vi.fn(), getMyMaps: vi.fn(), updateMap: vi.fn() }));
 vi.mock('@/utils/map/saveMapSetup', async (importOriginal) => ({ ...(await importOriginal()), saveMapSetup: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackMapSetUp: vi.fn() }));
 
 const DEFAULT = { id: 'map-1', name: 'My map', groupType: 'SOLO', splitUk: true, travellers: [{ id: 't1', name: 'Charlie' }] };
 const open = (user = {}) => renderPage(<WelcomePage />, { path: WELCOME_PAGE_URL, auth: signedIn(user) });
@@ -43,6 +45,9 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(saveMapSetup).toHaveBeenCalledWith('map-1', DEFAULT, expect.objectContaining({ name: 'My map', groupType: 'SOLO', travellers: [expect.objectContaining({ id: 't1', name: 'Charlie' })] }),
     );
     expect(createMap).not.toHaveBeenCalled();
+    // Who the map is for, counted once (job 4, 9 Dec 2026)
+    expect(trackMapSetUp).toHaveBeenCalledTimes(1);
+    expect(trackMapSetUp).toHaveBeenCalledWith('SOLO');
   });
 
   it('with no map yet, starts the form from your name and makes the map', async () => {
@@ -61,6 +66,7 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     });
     // A new map splits the UK unless they turned it off
     expect(updateMap).toHaveBeenCalledWith('new', { splitUk: false });
+    expect(trackMapSetUp).toHaveBeenCalledTimes(1);
   });
 
   it('tells an unverified user what waits for the link', async () => {

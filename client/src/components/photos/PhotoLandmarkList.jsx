@@ -8,6 +8,8 @@ import useLandmarkMarks from '@/hooks/useLandmarkMarks';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+// Utils
+import { trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
 const distanceText = (m) => (m == null ? '' : m < 1000 ? ` (${m} m away)` : ` (${(m / 1000).toFixed(1)} km away)`);
 
@@ -28,7 +30,10 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
     try {
       const { photo: updated } = await action();
       onChanged(updated);
-      if (stamps && updated?.landmarks?.some((l) => l.id === stamps && l.confirmed)) onPhotoStamped?.(stamps, updated);
+      if (stamps && updated?.landmarks?.some((l) => l.id === stamps && l.confirmed)) {
+        trackLandmarkMarked('photo');
+        onPhotoStamped?.(stamps, updated);
+      }
     } catch (err) {
       setError(err.friendlyMessage || 'That change could not be saved.');
     } finally {

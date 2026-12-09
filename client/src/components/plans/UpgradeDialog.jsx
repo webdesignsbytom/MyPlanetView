@@ -102,7 +102,7 @@ function UpgradeDialog({ reason, onClose }) {
     try {
       const answer = await startCheckout({ plan: planId, interval: 'MONTH' });
       if (answer?.url) {
-        trackCheckoutStarted({ item: 'plan', plan: planId, interval: 'MONTH', pence: choicePrice(billing, planId, 'MONTH') });
+        trackCheckoutStarted({ item: 'plan', plan: planId, interval: 'MONTH', pence: choicePrice(billing, planId, 'MONTH'), currency: billing?.prices?.currency });
         goToUrl(answer.url);
         return;
       }

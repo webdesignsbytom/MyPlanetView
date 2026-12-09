@@ -101,7 +101,7 @@ import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
-import { collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
+import { awardCardOptions, collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
 import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
@@ -1151,6 +1151,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             perPerson={map.groupType === 'FAMILY'}
             // A country's medal as a picture to post: the map's own people, never a share link
             onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection)) : null}
+            // An earned badge's card shares its sticker, or the medal, as the award pop-up does
+            onShareBadge={
+              canEdit && !shareCode
+                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design }))
+                : null
+            }
             onClose={close}
           />
         );

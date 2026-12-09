@@ -2,6 +2,7 @@
 // redacted (privacy.js), and GA is paused while a page with a secret in its address shows.
 // Withdrawing consent (the footer's Cookie settings) stops it: stopGA.
 import { isAnalyticsExcluded, redactUrl } from './privacy';
+import { readConsent } from './consent';
 
 let started = false;
 let gaReady = false;
@@ -12,6 +13,10 @@ let measurement = '';
 // The page showing and the one before it, as GA may see them
 let page = '';
 let referrer = '';
+// Events done on a secret page (joining from an invite's link, a gift redeemed on its page),
+// held until a page that isn't one: trackEventLater
+let held = [];
+const HELD_MAX = 5;
 
 // GA's page title: the address's route pattern ('/maps/:mapId', '/about'), never
 // document.title, which on the map, trip and passport pages is the person's own map or trip
@@ -72,12 +77,15 @@ export function trackAddress(measurementId) {
   setPaused(isAnalyticsExcluded(window.location.pathname));
 
   const next = redactUrl(window.location.href);
-  if (next === page) return;
-  // The first page's referrer is the document's (another site's origin, or this site's
-  // address redacted, e.g. after a reload from a reset link)
-  referrer = page || redactUrl(document.referrer);
-  page = next;
-  if (gaReady) window.gtag('set', { page_location: page, page_referrer: referrer, page_title: titleOf(page) });
+  if (next !== page) {
+    // The first page's referrer is the document's (another site's origin, or this site's
+    // address redacted, e.g. after a reload from a reset link)
+    referrer = page || redactUrl(document.referrer);
+    page = next;
+    if (gaReady) window.gtag('set', { page_location: page, page_referrer: referrer, page_title: titleOf(page) });
+  }
+  // What was done on a secret page goes now, from this one, if it isn't one too
+  sendHeld();
 }
 
 // gtag.js can report address changes itself (GA4's "page changes based on browser history
@@ -104,6 +112,7 @@ export function stopGA(measurementId) {
   if (measurementId) measurement = measurementId;
   stopped = true;
   queue = [];
+  held = [];
   setPaused(true);
   if (gaReady) window.gtag('consent', 'update', { analytics_storage: 'denied' });
   clearGaCookies();
@@ -183,6 +192,33 @@ export function trackEvent(name, params = {}) {
   };
   if (gaReady) run();
   else queue.push(run);
+}
+
+/**
+ * An event that may happen on a secret page (job 4, 9 Dec 2026): joining a challenge from its
+ * link, accepting an invite, redeeming a gift. Sent as trackEvent sends it, or, on a secret page
+ * or before GA has started (it's never first loaded on one, and most people arrive there from a
+ * link), held until the next page that isn't one, and sent from there once GA has started. Held
+ * only once consent is given (nothing done before a yes is kept for after it), at most a few,
+ * and dropped if consent is withdrawn.
+ */
+export function trackEventLater(name, params = {}) {
+  if (stopped) return;
+  if (started && !isAnalyticsExcluded(window.location.pathname)) {
+    trackEvent(name, params);
+    return;
+  }
+  if (readConsent() !== 'granted' || held.length >= HELD_MAX) return;
+  held.push([name, cleanEventParams(params)]);
+}
+
+// The held events, once GA has started on a page that isn't secret (trackAddress, which
+// initGA runs as it starts and App on every address change)
+function sendHeld() {
+  if (!held.length || !started || stopped || isAnalyticsExcluded(window.location.pathname)) return;
+  const waiting = held;
+  held = [];
+  for (const [name, params] of waiting) trackEvent(name, params);
 }
 
 /** Queue-safe pageview for the address trackAddress last saw; never for a secret page */

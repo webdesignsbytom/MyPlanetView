@@ -3,7 +3,10 @@
 // and Samsung Internet fire `beforeinstallprompt` once the site is installable (a production
 // build, with its service worker); it's kept from page load, so the map's tips (MapTipsDialog)
 // can offer an "Add to home screen" button later, and its own banner is held back for that. Safari never
-// fires it: an iPhone adds the site with Share, Add to Home Screen.
+// fires it: an iPhone adds the site with Share, Add to Home Screen. Added, it's counted
+// (`add_to_home_screen`, after consent only: utils/analytics/siteActions.js).
+import { trackAddedToHomeScreen } from '@/utils/analytics/siteActions';
+
 let offer = null;
 const listeners = new Set();
 const changed = () => listeners.forEach((listener) => listener());
@@ -19,6 +22,7 @@ export function listenForInstallOffer() {
   window.addEventListener('appinstalled', () => {
     offer = null;
     changed();
+    trackAddedToHomeScreen();
   });
 }
 

@@ -20,6 +20,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { CHALLENGE_MEASURES, STATUS_WORDS, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
 // A friends challenge's join link (docs/API.md, "Friends challenges"): what it counts, the
 // dates and who started it, for anyone with the link. Signed in, you pick the map that
@@ -60,6 +61,8 @@ function ChallengeJoinPage() {
     setJoinError(null);
     try {
       const { challenge } = await joinChallenge(code, chosen);
+      // Sent from the challenge's page: this one has its code in the address
+      trackGroupJoined('challenge');
       navigate(challengePath(challenge.id), { replace: true });
     } catch (err) {
       setJoinError(err.friendlyMessage || 'You couldn’t join. Try again.');

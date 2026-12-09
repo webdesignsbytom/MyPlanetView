@@ -29,7 +29,7 @@ import { AuthContext } from './AuthContext';
 import { IS_LOGGED_IN_KEY, takeSessionRequest } from './bootSession';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import { clearPanelCache } from '@/utils/data/panelCache';
-import { trackSignUp } from '@/utils/analytics/siteActions';
+import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -100,7 +100,10 @@ export function AuthProvider({ children }) {
   async function login(email, password, rememberMe = true) {
     try {
       await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
-      return await refresh();
+      const result = await refresh();
+      // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
+      if (result?.ok) trackLogin();
+      return result;
     } catch (e) {
       clearUser();
       setLoading(false);

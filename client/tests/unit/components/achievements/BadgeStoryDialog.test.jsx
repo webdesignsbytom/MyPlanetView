@@ -229,4 +229,26 @@ describe('BadgeStoryDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(4);
     await waitFor(() => expect(container.querySelector('[data-badge-earned-with]')).not.toBeNull());
   });
+
+  // 9 Dec 2026, the user's wish: share the badge from its own card
+  it('offers “Share a picture” beside “Carry on” when it can be shared, handing over the badge', async () => {
+    getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
+    const onShare = vi.fn();
+    const { container, onClose } = show({ onShare });
+    const actions = container.querySelector('[data-badge-story-actions]');
+    expect([...actions.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['Share a picture', 'Carry on']);
+    fireEvent.click(screen.getByText('Share a picture'));
+    expect(onShare).toHaveBeenCalledWith(BADGE);
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(container.querySelector('[data-badge-earned-with]')).not.toBeNull());
+  });
+
+  it('has no share button without a way to share (a share link, one traveller’s badge)', async () => {
+    getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
+    const { container } = show();
+    expect(screen.queryByText('Share a picture')).toBeNull();
+    expect(container.querySelector('[data-badge-story-actions]')).toBeNull();
+    expect(screen.getByText('Carry on')).toBeTruthy();
+    await waitFor(() => expect(container.querySelector('[data-badge-earned-with]')).not.toBeNull());
+  });
 });

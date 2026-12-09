@@ -12,8 +12,13 @@ vi.mock('@/components/themes/ThemeSection', () => ({ default: vi.fn(() => <div d
 vi.mock('@/utils/achievements/badgeStoryCache', () => ({ preloadBadgeStories: vi.fn() }));
 // A badge's card has its own tests too: here it says what it was opened with
 vi.mock('@/components/achievements/BadgeStoryDialog', () => ({
-  default: ({ badge, where, traveller, onClose }) => (
+  default: ({ badge, where, traveller, onShare, onClose }) => (
     <div role='dialog' aria-label='Badge card' data-key={badge.key} data-where={JSON.stringify(where)} data-traveller={traveller ? JSON.stringify(traveller) : ''}>
+      {onShare ? (
+        <button type='button' onClick={() => onShare(badge)}>
+          Share a picture
+        </button>
+      ) : null}
       <button type='button' onClick={onClose}>
         Carry on
       </button>
@@ -185,6 +190,36 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
       fireEvent.click(screen.getByText('Charlie'));
       fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
       expect(JSON.parse((await card()).dataset.traveller)).toEqual({ id: 't-1', name: 'Charlie' });
+    });
+
+    // 9 Dec 2026, the user's wish: share the badge from its own card
+    it('shares the badge from its card, closing the card as the picture opens', async () => {
+      const onShareBadge = vi.fn();
+      const { container } = open({ onShareBadge });
+      fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      fireEvent.click(screen.getByText('Share a picture'));
+      expect(onShareBadge).toHaveBeenCalledWith(BADGES[0]);
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Badge card' })).toBeNull());
+    });
+
+    it('offers no sharing without a way to share, nor on one traveller’s badges', async () => {
+      const { container, unmount } = open();
+      fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      expect(screen.queryByText('Share a picture')).toBeNull();
+      unmount();
+
+      const travellers = [
+        { id: 't-1', name: 'Charlie', badges: [{ key: 'countries-1', group: 'countries', earned: true, earnedOn: '2025-07-04' }] },
+        { id: 't-2', name: 'Alex', badges: [] },
+      ];
+      const onShareBadge = vi.fn();
+      const family = open({ perPerson: true, onShareBadge, achievements: achievementsWith({ travellers }) });
+      fireEvent.click(screen.getByText('Charlie'));
+      fireEvent.click(family.container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      expect(screen.queryByText('Share a picture')).toBeNull();
     });
   });
 

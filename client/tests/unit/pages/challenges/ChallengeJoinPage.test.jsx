@@ -4,11 +4,13 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ChallengeJoinPage from '@/pages/challenges/ChallengeJoinPage';
 import { joinChallenge, previewChallenge } from '@/api/challengesApi';
 import { getMyMaps } from '@/api/travelApi';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/challengesApi', () => ({ previewChallenge: vi.fn(), joinChallenge: vi.fn() }));
 vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGroupJoined: vi.fn() }));
 
 const CODE = 'CHA2-YR5R-DTRP';
 const AT = `/challenges/join/${CODE}`;
@@ -39,6 +41,7 @@ const ticket = () => document.querySelector('main');
 
 describe('ChallengeJoinPage', () => {
   beforeEach(() => {
+    trackGroupJoined.mockClear();
     getMyMaps.mockResolvedValue({ maps: MAPS });
   });
 
@@ -132,6 +135,9 @@ describe('ChallengeJoinPage', () => {
     fireEvent.click(screen.getByText('Join the challenge'));
     await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/challenges/ch-1'));
     expect(joinChallenge).toHaveBeenCalledWith(CODE, 'm-edit');
+    // Counted for analytics once, as a challenge: never its code or title
+    expect(trackGroupJoined).toHaveBeenCalledTimes(1);
+    expect(trackGroupJoined).toHaveBeenCalledWith('challenge');
   });
 
   it('says why joining failed, and stays', async () => {
@@ -142,6 +148,7 @@ describe('ChallengeJoinPage', () => {
     await waitFor(() => expect(ticket().querySelector('[role="alert"]').textContent).toBe('You’re in too many challenges.'));
     expect(elsewhere()).toBeNull();
     expect(screen.getByText('Join the challenge').closest('button').disabled).toBe(false);
+    expect(trackGroupJoined).not.toHaveBeenCalled();
   });
 
   it('with no map to count, says you need one', async () => {

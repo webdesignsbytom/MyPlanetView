@@ -21,16 +21,15 @@ In order: the jobs that most directly turn visitors into paying members come fir
    - the admin overview shows sign-ups and the funnel by source;
    - "Make your own travel map, free" goes on shared maps and trips;
    - a card offers a free month from the map's owner.
-3. **Finish Google Analytics** (job 4): nine more events, the checkout's real currency, campaign tags on creators' links, and the privacy policy's list of events.
-4. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
-5. **Creator payouts** (job 6): $5 or $10 per paying follower, counted from Stripe's invoices, and an admin page to mark them paid. Then the creator agreement is updated. Later, a creator's own page with their numbers.
-6. **Story-shaped pictures, 9:16** (job 7): a Post or Story choice on every share card, the year in travel as story slides, and the poster as a phone or desktop wallpaper.
-7. **Videos for TikTok, Reels and Shorts** (job 8): the map reveal first, then the slideshow as a video, then the passport flicked through.
-8. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
-9. **A colour-in map with no sign-up** (job 10): a public page to tick the countries you've been to, carried into a new map on sign-up. Then the same for the US states, Canada's provinces and Australia's states.
-10. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
-11. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
-12. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
+3. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
+4. **Creator payouts** (job 6): $5 or $10 per paying follower, counted from Stripe's invoices, and an admin page to mark them paid. Then the creator agreement is updated. Later, a creator's own page with their numbers.
+5. **Story-shaped pictures, 9:16** (job 7): a Post or Story choice on every share card, the year in travel as story slides, and the poster as a phone or desktop wallpaper.
+6. **Videos for TikTok, Reels and Shorts** (job 8): the map reveal first, then the slideshow as a video, then the passport flicked through.
+7. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
+8. **A colour-in map with no sign-up** (job 10): a public page to tick the countries you've been to, carried into a new map on sign-up. Then the same for the US states, Canada's provinces and Australia's states.
+9. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
+10. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
+11. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
 
 ## 2. Your decisions
 
@@ -116,7 +115,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 **Measurement**
 - Google Search Console and Bing Webmaster Tools, with the sitemap submitted.
 - **[block]** IndexNow once live: `npm run indexnow -- --all`.
-- **[block]** GA4: `VITE_ANALYTICS_ID` set, and in GA's admin: "page changes based on browser history events" off; `sign_up`, `start_trial` and `purchase` as key events; Stripe's checkout as an unwanted referral; custom dimensions for the events' parameters; 14 months' data retention; your own visits filtered out; Search Console linked.
+- **[block]** GA4: `VITE_ANALYTICS_ID` set, and in GA's admin: "page changes based on browser history events" off; `sign_up`, `start_trial` and `purchase` as key events; Stripe's checkout as an unwanted referral; custom dimensions for the events' parameters (`method`, `content_type`, `group_type`, `achievement_id`, `plan`, `interval`, `item`, `status`, `promotion_id`, `creative_slot`), or they don't show in reports; 14 months' data retention; your own visits filtered out; Search Console linked.
 - The privacy policy names the cookies and events the site uses.
 - A launch-day baseline recorded, Search Console checked weekly for two months, and a plan for the first outside links.
 
@@ -140,7 +139,6 @@ None of these is agreed or scheduled.
 **Sharing**
 - Share links that stop working on a date, or ask for a password.
 - A travel goals card ("My travel goals for 2027") and a countdown card ("23 days until Japan"), in the story shape too.
-- A Share button on an earned badge's own card.
 - Your life in travel by age ("20 countries by 30"), as a chart and a share card.
 - A fly-through video of a trip or a year.
 - A map made as a present: children build their parents' map, then hand it over.

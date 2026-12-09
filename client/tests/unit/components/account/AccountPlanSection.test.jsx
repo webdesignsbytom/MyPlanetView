@@ -112,6 +112,23 @@ describe('AccountPlanSection', () => {
     expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.test/s1');
     // still busy while the browser leaves
     expect(document.querySelector('[data-choose-plan]').disabled).toBe(true);
+    // The checkout kept for its purchase event: the usual price, in pounds
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 9900 });
+  });
+
+  it('counts a founding member’s Checkout at the founding price, in the prices’ currency', async () => {
+    sessionStorage.removeItem('mpv:checkoutStarted');
+    getBilling.mockResolvedValue({
+      ...BASE,
+      prices: { currency: 'gbp', plans: { REGULAR: { MONTH: 499, YEAR: 4900 }, PREMIUM: { MONTH: 999, YEAR: 9900 } } },
+      founding: { places: 500, left: 12, standing: null, applies: true, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } },
+    });
+    startCheckout.mockResolvedValue({ url: 'https://checkout.stripe.test/s2' });
+    open();
+    await screen.findByText('Choose First Class');
+    await act(async () => fireEvent.click(screen.getByText('Choose First Class')));
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'MONTH', pence: 799, currency: 'gbp' });
+    sessionStorage.removeItem('mpv:checkoutStarted');
   });
 
   it('with a subscription, changes the plan in place and says so', async () => {

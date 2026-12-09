@@ -197,3 +197,101 @@ describe('stopGA', () => {
     expect(gtagCalls().filter(([kind]) => kind === 'event')).toEqual([]);
   });
 });
+
+// Job 4 (9 Dec 2026): what's done on a secret page (joining from a link, a gift redeemed on its
+// page) is sent from the next page that isn't one, once GA has started there
+describe('trackEventLater', () => {
+  const consent = (answer) => localStorage.setItem('CookiePolicy', JSON.stringify({ analytics: answer }));
+  const events = (name) => gtagCalls().filter(([kind, event]) => kind === 'event' && event === name);
+
+  beforeEach(() => {
+    initialize.mockClear();
+    localStorage.clear();
+    go('/');
+  });
+
+  afterEach(() => {
+    window.history.pushState = original.pushState;
+    window.history.replaceState = original.replaceState;
+    delete window[DISABLE];
+    delete window.gtag;
+    localStorage.clear();
+  });
+
+  it('sends at once on an ordinary page once GA has started', async () => {
+    consent('granted');
+    const { initGA, trackEventLater } = await freshGA();
+    initGA(ID);
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalled());
+    go('/map');
+    trackEventLater('join_group', { content_type: 'map' });
+    expect(events('join_group')).toEqual([['event', 'join_group', { content_type: 'map' }]]);
+  });
+
+  it('holds one done on a secret page until a page that isn’t one, then sends it once, from there', async () => {
+    consent('granted');
+    const { initGA, trackAddress, trackEventLater } = await freshGA();
+    initGA(ID);
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalled());
+    go('/gift/ABCD-EFGH-JKMN');
+    trackAddress();
+    trackEventLater('redeem_gift', { plan: 'Business', code: 'x'.repeat(41) });
+    expect(events('redeem_gift')).toEqual([]);
+
+    go('/account');
+    trackAddress();
+    expect(events('redeem_gift')).toEqual([['event', 'redeem_gift', { plan: 'Business' }]]);
+    // Sent from the account page, never the gift's
+    expect(gtagCalls()).toContainEqual(['set', expect.objectContaining({ page_location: `${origin}/account` })]);
+    trackAddress();
+    go('/map');
+    trackAddress();
+    expect(events('redeem_gift')).toHaveLength(1);
+  });
+
+  it('arrived on a secret page from a link, GA not started: held, then sent once GA starts on the next page', async () => {
+    consent('granted');
+    go('/challenges/join/CHA2-YR5R-DTRP');
+    const { initGA, trackAddress, trackEventLater } = await freshGA();
+    trackAddress(ID);
+    trackEventLater('join_group', { content_type: 'challenge' });
+    // The challenge's own page: App starts GA there
+    go('/challenges/abc-123');
+    trackAddress(ID);
+    initGA(ID);
+    await vi.waitFor(() => expect(events('join_group')).toEqual([['event', 'join_group', { content_type: 'challenge' }]]));
+  });
+
+  it('keeps nothing done before a yes, nor once consent is withdrawn, and at most a few', async () => {
+    // Not asked yet: nothing kept for after a yes
+    go('/invite/some-token');
+    let ga = await freshGA();
+    ga.trackEventLater('join_group', { content_type: 'map' });
+    consent('granted');
+    go('/map');
+    ga.initGA(ID);
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalled());
+    expect(events('join_group')).toEqual([]);
+
+    // Held, then consent withdrawn: dropped
+    go('/invite/some-token');
+    ga.trackAddress();
+    ga.trackEventLater('join_group', { content_type: 'trip' });
+    ga.stopGA(ID);
+    ga.trackEventLater('join_group', { content_type: 'map' });
+    ga.initGA(ID);
+    go('/map');
+    ga.trackAddress();
+    expect(events('join_group')).toEqual([]);
+
+    // At most five held
+    initialize.mockClear();
+    go('/gift/ABCD-EFGH-JKMN');
+    ga = await freshGA();
+    for (let i = 0; i < 8; i += 1) ga.trackEventLater('redeem_gift', { plan: 'Business' });
+    go('/account');
+    ga.initGA(ID);
+    await vi.waitFor(() => expect(initialize).toHaveBeenCalled());
+    expect(events('redeem_gift')).toHaveLength(5);
+  });
+});

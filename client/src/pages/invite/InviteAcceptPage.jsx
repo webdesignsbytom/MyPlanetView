@@ -10,6 +10,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { ROLE_WITH_ARTICLE } from '@/utils/sharing/shareRoles';
 import { invitePageOfferText } from '@/utils/plans/inviteOffer';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -49,6 +50,8 @@ function InviteAcceptPage() {
       .then(({ resource, id }) => {
         // The new map or trip isn't in the lists kept for this session yet
         forgetMapLists();
+        // Sent from the map's or trip's page: this one has the invite's token in the address
+        trackGroupJoined(resource === 'trip' ? 'trip' : 'map');
         navigate(resource === 'trip' ? tripPath(id) : mapPath(id), { replace: true });
       })
       .catch((err) => {

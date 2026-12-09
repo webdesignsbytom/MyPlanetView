@@ -5,11 +5,23 @@
 // someone is or where: no ids, names, countries, codes or addresses. The privacy policy lists them.
 // Named so, never `events.js` (27 Nov 2026): an ad blocker blocked `/analytics/events.js`, and on
 // the dev server, where every file is fetched at its own path, the whole site stayed blank.
-import { trackEvent } from './initGA';
-import { planOf } from '@/utils/constants/plans';
+import { trackEvent, trackEventLater } from './initGA';
+import { CURRENCY, planOf } from '@/utils/constants/plans';
 
+// Every event the site sends. The privacy policy names each one (termsData.js
+// ANALYTICS_EVENT_WORDS, compared with this list by a test, so none can be left out of it)
 export const ANALYTICS_EVENTS = Object.freeze({
   signUp: 'sign_up',
+  // Job 4 (9 Dec 2026): the steps after signing up, and what people make and collect
+  login: 'login',
+  mapSetUp: 'map_set_up',
+  makeKeepsake: 'make_keepsake',
+  joinGroup: 'join_group',
+  unlockAchievement: 'unlock_achievement',
+  markLandmark: 'mark_landmark',
+  redeemGift: 'redeem_gift',
+  addToHomeScreen: 'add_to_home_screen',
+  selectContent: 'select_content',
   markCountry: 'mark_country',
   uploadPhotos: 'upload_photos',
   share: 'share',
@@ -34,6 +46,56 @@ export const trackDailyFinished = ({ won, guesses }) =>
 /** An account made (the sign-up form). */
 export const trackSignUp = () => trackEvent(ANALYTICS_EVENTS.signUp, { method: 'email' });
 
+/** Signed in (the sign-in form). */
+export const trackLogin = () => trackEvent(ANALYTICS_EVENTS.login, { method: 'email' });
+
+/** /welcome finished: the map set up, and who it's for (SOLO, COUPLE or FAMILY). */
+export const trackMapSetUp = (groupType) => trackEvent(ANALYTICS_EVENTS.mapSetUp, { group_type: String(groupType || '').toLowerCase() });
+
+// What a keepsake can be (a video once job 8 makes them)
+export const KEEPSAKE_KINDS = Object.freeze(['poster', 'postcard', 'slideshow', 'guess_game']);
+
+/** A keepsake made: a poster downloaded, a postcard sent, a slideshow saved, a guess game made. Never what's in it. */
+export const trackKeepsakeMade = (kind) => {
+  if (KEEPSAKE_KINDS.includes(kind)) trackEvent(ANALYTICS_EVENTS.makeKeepsake, { content_type: kind });
+};
+
+// What can be joined: a friends challenge, a Vs mode comparison, a map or a trip from an invite
+export const GROUP_KINDS = Object.freeze(['challenge', 'vs', 'map', 'trip']);
+
+/**
+ * Joined something by its link: a challenge, a Vs comparison, a map or trip from an invite.
+ * Those pages have a code in their address, so it goes from the page after (trackEventLater).
+ */
+export const trackGroupJoined = (kind) => {
+  if (GROUP_KINDS.includes(kind)) trackEventLater(ANALYTICS_EVENTS.joinGroup, { content_type: kind });
+};
+
+// A country collection's key, `collect-<place>-<tier>` (utils/achievements/collections.js; not
+// imported, as it brings the country list into every page with it)
+const COLLECTION_KEY = /^collect-[^-]+-(bronze|silver|gold)$/i;
+
+/** A badge's key as GA may see it: a country collection's without its place (`collect-gold`, never `collect-IT-gold`). */
+export const achievementIdOf = (key) => {
+  const collection = COLLECTION_KEY.exec(String(key || ''));
+  return collection ? `collect-${collection[1].toLowerCase()}` : String(key || '');
+};
+
+/** A badge newly earned (what the award pop-up announces). */
+export const trackBadgeEarned = (key) => trackEvent(ANALYTICS_EVENTS.unlockAchievement, { achievement_id: achievementIdOf(key) });
+
+/** A landmark marked: "Been here" ticked (`tick`), or confirmed in a photo (`photo`). Never which one. */
+export const trackLandmarkMarked = (method) => trackEvent(ANALYTICS_EVENTS.markLandmark, { method });
+
+/** A gift redeemed, on its own page (a code in its address): sent from the page after. */
+export const trackGiftRedeemed = (plan) => trackEventLater(ANALYTICS_EVENTS.redeemGift, { plan: planOf(plan).name });
+
+/** The site added to the home screen (the browser's `appinstalled`). */
+export const trackAddedToHomeScreen = () => trackEvent(ANALYTICS_EVENTS.addToHomeScreen);
+
+/** A 3D landmark model's card opened (a country's own map): do the models draw people in? Never which one. */
+export const trackModelCardOpened = () => trackEvent(ANALYTICS_EVENTS.selectContent, { content_type: 'landmark_model' });
+
 /** Countries marked on a map: one from its ticket or the list (`status` VISITED, LIVED or WANT_TO_GO), or several at once ("Where have you been?"). */
 export const trackCountriesMarked = ({ status, count = 1, method = 'one' }) =>
   trackEvent(ANALYTICS_EVENTS.markCountry, { status: String(status || '').toLowerCase(), count, method });
@@ -47,15 +109,22 @@ export const trackShare = ({ method, contentType }) => trackEvent(ANALYTICS_EVEN
 // The checkout on its way, for the purchase on the way back (Stripe's Checkout is another site)
 const CHECKOUT_KEY = 'mpv:checkoutStarted';
 
-const checkoutParams = ({ item, plan, interval, pence }) => ({
-  currency: 'GBP',
+// The currency the price is in, as the server's prices say (GET /billing's `prices.currency`);
+// pounds until job 5 sells in others
+const currencyOf = (currency) => (/^[a-z]{3}$/i.test(String(currency || '')) ? String(currency).toUpperCase() : CURRENCY);
+
+const checkoutParams = ({ item, plan, interval, pence, currency }) => ({
+  currency: currencyOf(currency),
   value: Math.round(Number(pence) || 0) / 100,
   item,
   plan: planOf(plan).name,
   interval: interval || null,
 });
 
-/** Off to Stripe's Checkout: `item` 'plan' or 'gift', the plan, its interval (MONTH or YEAR) and price in pence. */
+/**
+ * Off to Stripe's Checkout: `item` 'plan' or 'gift', the plan, its interval (MONTH or YEAR), the
+ * price in pence that Checkout asks (a founding member's where it applies) and its `currency`.
+ */
 export function trackCheckoutStarted(checkout) {
   trackEvent(ANALYTICS_EVENTS.beginCheckout, checkoutParams(checkout));
   try {

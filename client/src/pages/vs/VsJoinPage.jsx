@@ -18,6 +18,8 @@ import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+// Utils
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
 // A Vs mode comparison's join link (docs/API.md "Vs mode"): its title, who started it and how
 // many are in (8 at most), for anyone with the link. Signed in, you pick the map that counts for
@@ -58,6 +60,8 @@ function VsJoinPage() {
     setJoinError(null);
     try {
       const { group } = await joinVsGroup(code, chosen);
+      // Sent from the comparison's page: this one has its code in the address
+      trackGroupJoined('vs');
       navigate(vsPath(group.id), { replace: true });
     } catch (err) {
       setJoinError(err.friendlyMessage || 'You couldn’t join. Try again.');

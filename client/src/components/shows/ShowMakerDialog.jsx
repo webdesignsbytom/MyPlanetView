@@ -31,6 +31,7 @@ import {
   showsSavedWords,
 } from '@/utils/shows/showRules';
 import { showShare } from '@/utils/sharing/shareLinks';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 const ORDER_OPTIONS = [
   { value: 'taken', label: 'When they were taken, oldest first' },
@@ -92,6 +93,7 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
       const { show } = await createPhotoShow(mapId, { title: title.trim() || SHOW_DEFAULT_TITLE, photoIds: showOrder(chosen, order), seconds });
       setMade(show);
       setRoom((was) => was && { ...was, count: was.count + 1 });
+      trackKeepsakeMade('slideshow');
     } catch (err) {
       upgrade.fromError(err);
       setError(err?.friendlyMessage || 'The slideshow couldn’t be saved.');

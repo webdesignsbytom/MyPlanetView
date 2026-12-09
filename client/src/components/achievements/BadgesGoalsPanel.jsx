@@ -51,6 +51,8 @@ const NO_ONE = [];
  * never a share link); only on the map's own badges, not one traveller's.
  * An earned badge opens its own card (BadgeStoryDialog; 27 Nov 2026, the user's wish): the badge
  * and what earned it, one traveller's from their trips while their badges show.
+ * `onShareBadge(badge)`: its "Share a picture" (9 Dec 2026, the user's wish), the badge's sticker
+ * or the medal as a share card; like `onShareCollection`, only on the map's own badges.
  */
 function BadgesGoalsPanel({
   achievements,
@@ -61,6 +63,7 @@ function BadgesGoalsPanel({
   shareCode = null,
   perPerson = false,
   onShareCollection = null,
+  onShareBadge = null,
   onClose,
 }) {
   const goalsId = useId();
@@ -183,6 +186,15 @@ function BadgesGoalsPanel({
                 badge={openBadge}
                 where={shareCode ? { shareCode } : { mapId }}
                 traveller={person ? { id: person.id, name: person.name } : null}
+                // The card closes as the picture's dialog opens, which would sit under it
+                onShare={
+                  onShareBadge && !person
+                    ? (badge) => {
+                        setOpenBadge(null);
+                        onShareBadge(badge);
+                      }
+                    : null
+                }
                 onClose={() => setOpenBadge(null)}
               />
             </Suspense>,

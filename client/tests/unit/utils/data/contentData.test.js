@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
-import { LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
+import { ANALYTICS_EVENT_WORDS, LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
+import { ANALYTICS_EVENTS } from '@/utils/analytics/siteActions';
 import { faqCta, faqGroups, faqSchemaItems, faqsArray } from '@/utils/data/faqData';
 import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
 import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
@@ -193,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.8.0');
+    expect(LEGAL_VERSION.version).toBe('1.9.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -213,9 +214,24 @@ describe('termsData', () => {
     const others = text('data-sharing');
     // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
     expect(others).toContain(
-      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses), and starting and completing a payment',
+      'so we can see where people get stuck: creating an account, signing in, setting up a map (whether it’s for one person, a couple or a family), marking countries,',
     );
+    expect(others).toContain('sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), ');
+    // Job 4 (9 Dec 2026): what people make, join and collect, never which or where
+    expect(others).toContain('earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)');
+    expect(others).toContain('making a poster, a postcard, a slideshow or a guessing game (which kind, never what’s in it)');
+    expect(others).toContain('starting and completing a payment (the plan, its price and currency), and redeeming a gift (the plan).');
+    expect(others).toContain('such as a creator’s link on TikTok, that place');
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
+  });
+
+  // Job 4 (9 Dec 2026): every event the site sends is in the policy's words, once, so a new one
+  // can't be left out of it
+  it('names every analytics event in the privacy policy, once', () => {
+    const named = ANALYTICS_EVENT_WORDS.flatMap((item) => item.events);
+    expect(new Set(named).size).toBe(named.length);
+    expect([...named].sort()).toEqual(Object.values(ANALYTICS_EVENTS).sort());
+    for (const item of ANALYTICS_EVENT_WORDS) expect(text('data-sharing')).toContain(item.words);
   });
 
   // Feedback from the map (25 Nov 2026): what it keeps, and who sees it

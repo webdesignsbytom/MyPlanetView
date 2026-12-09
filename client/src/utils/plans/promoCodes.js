@@ -82,6 +82,25 @@ export const promoTrialText = (promoTrial) =>
 /** The link a creator shares: the sign-up page with their code filled in. */
 export const promoSignUpLink = (code) => `${FULL_BUSINESS_URL}${SIGN_UP_PAGE_URL}?code=${encodeURIComponent(code)}`;
 
+// Where creators post their link (job 4, 9 Dec 2026, the user's choice: the sign-up page, one
+// link per platform). Each is tagged, so analytics says which platform brought a visitor; the
+// tags never hold the code, as analytics never gets codes (utils/analytics/privacy.js keeps only
+// the utm_ parameters). Each creator's own numbers are on the promo codes page.
+// `place`: the words after "a link for"
+export const CREATOR_PLATFORMS = Object.freeze([
+  { id: 'tiktok', name: 'TikTok', place: 'TikTok' },
+  { id: 'instagram', name: 'Instagram', place: 'Instagram' },
+  { id: 'youtube', name: 'YouTube', place: 'YouTube' },
+  { id: 'other', name: 'Anywhere else', place: 'anywhere else' },
+]);
+
+/** A creator's link for one platform: `/sign-up?code=CODE&utm_source=creator&utm_medium=tiktok`. */
+export const creatorLink = (code, platform) =>
+  `${promoSignUpLink(code)}&utm_source=creator&utm_medium=${encodeURIComponent(platform)}`;
+
+/** Every platform's link for a code: `[{ id, name, url }]`. */
+export const creatorLinks = (code) => CREATOR_PLATFORMS.map((platform) => ({ ...platform, url: creatorLink(code, platform.id) }));
+
 // The code from a `?code=` link, for this visit (the tab) only
 const PROMO_CODE_KEY = 'mpv:promoCode';
 

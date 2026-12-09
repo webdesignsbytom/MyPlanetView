@@ -4,9 +4,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import GuessGameDialog from '@/components/guess/GuessGameDialog';
 import { createGuessGame, deleteGuessGame, getMapGuessGames } from '@/api/guessApi';
 import { getPhotoPage } from '@/api/travelApi';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/guessApi', () => ({ getMapGuessGames: vi.fn(), createGuessGame: vi.fn(), deleteGuessGame: vi.fn() }));
 vi.mock('@/api/travelApi', () => ({ getPhotoPage: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 
 const photo = (id, countryCode, over = {}) => ({ id, countryCode, thumbUrl: `${id}.jpg`, caption: null, hidden: false, kind: 'PHOTO', ...over });
 const PHOTOS = [photo('f1', 'FR'), photo('f2', 'FR'), photo('i1', 'IT'), photo('j1', 'JP'), photo('h1', 'ES', { hidden: true }), photo('u1', null)];
@@ -41,6 +43,8 @@ describe('GuessGameDialog', () => {
     fireEvent.click(screen.getByText('Make the game'));
     await waitFor(() => expect(createGuessGame).toHaveBeenCalledWith('m1', { title: 'Our trips', photoIds: ['f1', 'i1', 'j1'] }));
     expect(await screen.findByText('Your game is ready')).toBeTruthy();
+    expect(trackKeepsakeMade).toHaveBeenCalledTimes(1);
+    expect(trackKeepsakeMade).toHaveBeenCalledWith('guess_game');
     expect(screen.getAllByLabelText('Link to Our trips')[0].value).toContain('/guess/NEWG-AME2-CODE');
   });
 

@@ -20,7 +20,7 @@ import ExtraMapsSummary from './ExtraMapsSummary';
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
-import { INTERVAL_NAMES, billingFrom, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
+import { INTERVAL_NAMES, billingFrom, choicePrice, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
 import { trialStartedText } from '@/utils/plans/trials';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
@@ -168,7 +168,10 @@ function AccountPlanSection() {
       async () => {
         if (subscribed) return changePlan({ plan: planId, interval });
         const answer = await startCheckout({ plan: planId, interval });
-        if (answer?.url) trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: planOf(planId).price[interval] });
+        // What Checkout asks: a founding member's price where it applies, in the prices' currency
+        if (answer?.url) {
+          trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: choicePrice(billing, planId, interval), currency: billing?.prices?.currency });
+        }
         return answer;
       },
       `Done: you’re on ${planOf(planId).name}, paid ${INTERVAL_NAMES[interval]}.`,

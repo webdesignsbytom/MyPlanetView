@@ -57,17 +57,33 @@ vi.mock('@/hooks/useCountryMapData', () => ({
   default: () => ({ geo: LU, statuses: new Map([['LU-D', 'VISITED']]), pins: [], error: null, setStatus: () => {} }),
 }));
 
+// A model's card, which loads its facts and photos, as its name alone
+vi.mock('@/components/countryMap/LandmarkModelCard', () => ({ default: ({ model }) => <div data-model-card={model.id} /> }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackModelCardOpened: vi.fn() }));
+
 const { default: CountryMapView } = await import('@/components/countryMap/CountryMapView');
+const { trackModelCardOpened } = await import('@/utils/analytics/siteActions');
 
 const draw = () => render(<CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
 
 beforeEach(() => {
   zoomStore.reset();
   viewRenders.count = 0;
+  vi.clearAllMocks();
 });
 afterEach(() => zoomStore.reset());
 
 describe('CountryMapView', () => {
+  it('counts a model’s card opened for analytics, once, never which model', () => {
+    const { container } = draw();
+    expect(trackModelCardOpened).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('button[aria-label^="List the "]'));
+    fireEvent.click(container.querySelector('[data-list-model="bock-casemates"]'));
+    expect(container.querySelector('[data-model-card="bock-casemates"]')).not.toBeNull();
+    expect(trackModelCardOpened).toHaveBeenCalledTimes(1);
+    expect(trackModelCardOpened).toHaveBeenCalledWith();
+  });
+
   it('keeps a finger’s drag and pinch for the map, as the world map does', () => {
     const { container } = draw();
     const svg = container.querySelector('svg[role="application"]');

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 // Icons
-import { FaStar } from 'react-icons/fa';
+import { FaShareAlt, FaStar } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useOneShotPhotos from '@/hooks/useOneShotPhotos';
@@ -77,8 +77,11 @@ function EarnedPicture({ story, item, oneShotPhotos }) {
  * The story is the one kept for the visit (8 Dec 2026, the user's wish: opened again, it loaded
  * again): the map page loads every earned badge's behind its loading screen
  * (utils/achievements/badgeStoryCache.js), so it shows at once; only one not kept is asked for.
+ * `onShare(badge)` (9 Dec 2026, the user's wish) puts "Share a picture" beside "Carry on": the
+ * badge's sticker, or the medal, as the award pop-up shares it (the map's own people, never a
+ * share link or one traveller's badges; BadgesGoalsPanel closes the card as it opens).
  */
-function BadgeStoryDialog({ badge, where, traveller = null, onClose }) {
+function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onClose }) {
   const titleId = useId();
   const textId = useId();
   const howId = useId();
@@ -250,7 +253,18 @@ function BadgeStoryDialog({ badge, where, traveller = null, onClose }) {
               ) : null}
             </section>
 
-            <Button onClick={onClose}>Carry on</Button>
+            {onShare ? (
+              // Side by side where they fit, one under the other on a narrow phone
+              <div className='grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2' data-badge-story-actions=''>
+                <Button quiet onClick={() => onShare(badge)}>
+                  <FaShareAlt aria-hidden='true' />
+                  <span>Share a picture</span>
+                </Button>
+                <Button onClick={onClose}>Carry on</Button>
+              </div>
+            ) : (
+              <Button onClick={onClose}>Carry on</Button>
+            )}
           </div>
         </div>
       </div>

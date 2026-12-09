@@ -14,7 +14,6 @@ They're ordered by how directly each one turns visitors into paying members.
 | --- | --- | --- | --- |
 | 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
 | 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
-| 4 | Finish Google Analytics | Small | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
 | 6 | Creator payouts | Medium | Nothing; the creator agreement follows it |
 | 7 | Story-shaped pictures (9:16) | Small | Nothing |
@@ -33,6 +32,7 @@ They're ordered by how directly each one turns visitors into paying members.
 - **Job 14, the founding members' price** (9 Dec 2026; docs/API.md "Founding members' price"): Business £3.99 a month or £39 a year and First Class £7.99 or £79 for the first 500 paying members, kept for as long as their subscription carries on. The server counts the places under a lock, so two Checkouts at once never both take the 500th; a Checkout never finished gives its place back after about an hour, and a cancelled trial when it ends. A member keeps the price on a change of plan; once the subscription ends the price is gone, and coming back is at the usual price. The Pricing page, the account page and the upgrade dialog show it with "N of 500 places left", and the account page says "Founding member". No end date in the terms (the 500 are the limit). It's off until the four `STRIPE_PRICE_*_FOUNDING_*` prices are set. Built so PayPal can join later: the place rules take a payment provider's news as plain facts. Job 13's emails can read the account's `founding.standing` to name it.
 - **Job 15, what members say** (9 Dec 2026; docs/API.md "Community counts"): the Pricing page says how many countries are coloured in on everyone's maps ("48,210 countries coloured in on My Planet View", counted by the server once an hour, `GET /api/community`, shown only from 1,000), and so does the home page under its button. The quotes and reviews are ready and wait on real ones: each goes in `client/src/utils/data/membersSayData.js` with the person's written yes (`agreed`), and a test refuses one without it. Until there's one, nothing shows; then the Pricing page's "What members say" card under the plans, and the quote marked `home` under the home page's button. Reviews link to the review itself, and the review site's rating says the month it was read. No review markup for search (the SEO playbook's M4: reviews of your own business, marked up by yourself, risk a penalty).
 - **Job 16, the daily landmark** (9 Dec 2026; `/daily`, in the footer and the sitemap): one landmark model a day, the same for everyone by the UTC date, from 654 of the 674 on the maps in a fixed shuffled order (`client/src/utils/daily/dailyOrder.js`; a new model goes on its end). The 20 whose name gives their country away (Great Wall, Panama Canal, Monaco's palace…) are left out, as the name shows as a hint after the third miss. Six tries; each miss says how far the landmark is from the middle of the country guessed and which way, with a square (green right, yellow under 1,000 km, orange under 3,000, red further) and an arrow. The result pastes into chats as "Daily landmark #12: 3/6", the squares and the link, never the answer. Played, won, the streak and the best streak are kept in the browser, nothing on the server. Once it's over: the landmark's card (Wikipedia's words, its facts, its photo), "Been there? Tick it on my map" (or "Start your map, free" signed out) and the countdown to tomorrow's. Analytics counts a play and a finish (GA4's `level_start` and `level_end`), never the landmark or a guess; the privacy policy says so. The model is the still picture the country maps draw, not turning: a turning one would need each model rendered from several sides in Blender. Landmark #1 is 9 Dec 2026 (`DAILY_FIRST_DAY`), which can move to launch day.
+- **Job 4, Google Analytics finished** (9 Dec 2026): nine more events, each counted once where it happens and only after cookie consent: `login`, `map_set_up` (`group_type`), `make_keepsake` (a poster downloaded, a postcard sent, a slideshow saved, a guess game made: `content_type`), `join_group` (a challenge, a Vs comparison, a map or trip invite accepted), `unlock_achievement` (the badge key; a country collection's as `collect-gold`, never with its place), `mark_landmark` (`method`: tick or photo), `redeem_gift` (the plan), `add_to_home_screen` and `select_content` (a 3D model's card opened, never which one). Joining, invites and gifts happen on pages whose address holds a code, where analytics is paused: those events wait in the page and are sent on the next ordinary page, only with consent already given, five at most. `begin_checkout` and `purchase` say the currency the server's prices are in (pounds until job 5) and, for a founding member, the founding price (it said the usual price). Each promo code on the admin page has a sign-up link per platform, TikTok, Instagram, YouTube and anywhere else, tagged `utm_source=creator&utm_medium=<platform>`, so analytics sees the platform and never the code (you chose the sign-up page, as today, since only its form says what the code gives). The privacy policy lists every event (1.9.0), and a test fails if an event is added without it. The GA4 settings left for you are in docs/todo.md, section 4.
 
 Jobs keep their numbers, as the others refer to them.
 
@@ -90,45 +90,6 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
   - the tag is on a shared map and not on your own;
   - the card comes after three countries, "Not now" keeps it away for the visit, and "Make my map" carries the owner's code to sign-up.
 
-## 4. Finish Google Analytics
-
-**Today** (`utils/analytics/siteActions.js`): `sign_up`, `mark_country`, `upload_photos`, `share`, `begin_checkout` and `purchase`, and since jobs 1 and 2 (7 Dec 2026) `start_trial` (`plan`, `method`: dialog, account or pricing), `view_promotion` and `select_promotion` (`promotion_id`: the limit's key; `creative_slot`: try, choose or compare).
-
-**Events to add:**
-
-| Event | When | What it carries |
-| --- | --- | --- |
-| `login` | Signing in | `method: email` |
-| `map_set_up` | `/welcome` finished | `group_type`: solo, couple or family |
-| `make_keepsake` | A poster downloaded, a postcard sent, a slideshow saved, a guess game made, a video made (job 8) | `content_type` |
-| `join_group` | Joining a challenge or a Vs comparison, accepting an invite | `content_type`: challenge, vs, map or trip |
-| `unlock_achievement` | A badge earned (the award pop-up) | `achievement_id`: the badge key, with the place taken out of collection keys (`collect-gold`, never `collect-it-gold`) |
-| `mark_landmark` | "Been here" ticked, or a photo's landmark confirmed | `method`: tick or photo |
-| `redeem_gift` | A gift redeemed | `plan` |
-| `add_to_home_screen` | The browser's `appinstalled` | Nothing |
-| `select_content` | A 3D model's card opened | `content_type: landmark_model`, so we see whether the models draw people in |
-
-**Fixes:**
-- **The checkout's currency.** `begin_checkout` and `purchase` say `GBP` whatever was paid; take it from the checkout once job 5 is done.
-- **Campaign tags on every link back to us.** Job 3 covers the share pages. Creators' links are `/?code=CODE&utm_source=creator&utm_medium=<tiktok|instagram|youtube>`, with no code in the tags, as GA never gets codes. Each creator's own numbers come from the promo codes page.
-- **The privacy policy** (`termsData.js` 1.5.1 lists the events) gains the new ones, with a new version.
-
-**Settings in GA4** (you do these in GA's admin):
-- mark `sign_up`, `start_trial` and `purchase` as key events;
-- turn off "Page changes based on browser history events" in Enhanced measurement (the site sends its own redacted page views);
-- add `checkout.stripe.com` to "List unwanted referrals", or every return from Checkout starts a session credited to Stripe;
-- register custom dimensions for the events' parameters (`method`, `content_type`, `plan`, `interval`, `item`, `status`, `promotion_id`, `group_type`), or they don't show in reports;
-- set data retention to 14 months;
-- add a filter for your own address (internal traffic);
-- link Search Console.
-
-**Read the totals from the admin overview** (job 3). GA only sees people who accepted cookies, so use it for paths and drop-offs.
-
-**Tests:**
-- `tests/unit/utils/analytics/siteActions.test.js` gains each new tracker: the parameters, and never an id, name or place.
-- Each place that fires one gets a unit test that it does, and only once.
-- The privacy text's list is compared with `ANALYTICS_EVENTS`, so a new event can't be left out of it.
-
 ## 5. Prices in the visitor's own currency
 
 **Decided (7 Dec 2026, the user):**
@@ -163,7 +124,7 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
   - extra maps, and `pricesView()` and `GET /billing` (prices per currency);
   - `formatPence`, which becomes `formatPrice(amount, currency)` with `Intl.NumberFormat`;
   - the Pricing page, the FAQ's price answer, the plan dialogs and the terms' prices;
-  - GA's currency (job 4).
+  - GA's currency: `begin_checkout` and `purchase` already say `GET /billing`'s `prices.currency` (job 4), so they follow once the server sends the visitor's.
 - **Pre-rendering:** the Pricing page is pre-rendered, so its first render can't depend on where the visitor is. The build draws one currency (to decide: US dollars, as most visitors will be outside the UK), and the page switches after hydration, as the footer's year does.
 
 **Tests:**

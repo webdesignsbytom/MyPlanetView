@@ -5,6 +5,7 @@ import MapPosterDialog from '@/components/poster/MapPosterDialog';
 import { drawMapPoster, posterPng, printablePixels } from '@/utils/poster/drawMapPoster';
 import { downloadImage } from '@/utils/shareCard/shareImage';
 import useOffers from '@/hooks/useOffers';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 // The canvas drawing is drawMapPoster's own; here it's a fake canvas that hands back a PNG
 vi.mock('@/utils/poster/drawMapPoster', async (importOriginal) => ({
@@ -15,6 +16,7 @@ vi.mock('@/utils/poster/drawMapPoster', async (importOriginal) => ({
 }));
 vi.mock('@/utils/shareCard/shareImage', () => ({ downloadImage: vi.fn() }));
 vi.mock('@/hooks/useOffers', () => ({ default: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 
 const POSTER = {
   title: 'Charlie & Alex’s travels',
@@ -152,6 +154,9 @@ describe('MapPosterDialog', () => {
     expect(posterPng).toHaveBeenCalledWith(expect.anything(), 300);
     expect(status().textContent).toBe('Saved: 4,961 × 3,508 pixels, A3 (42 × 29.7 cm) at 300 dpi.');
     expect(status().className).not.toContain('text-status-critical');
+    // A keepsake made, counted once (job 4, 9 Dec 2026)
+    expect(trackKeepsakeMade).toHaveBeenCalledTimes(1);
+    expect(trackKeepsakeMade).toHaveBeenCalledWith('poster');
   });
 
   it('says when the browser could only manage fewer dots per inch', async () => {
@@ -169,6 +174,7 @@ describe('MapPosterDialog', () => {
     await waitFor(() => expect(status().textContent).toContain('This browser can’t draw a poster that big'));
     expect(status().className).toContain('text-status-critical');
     expect(downloadImage).not.toHaveBeenCalled();
+    expect(trackKeepsakeMade).not.toHaveBeenCalled();
   });
 
   it('says when the preview couldn’t be drawn', async () => {

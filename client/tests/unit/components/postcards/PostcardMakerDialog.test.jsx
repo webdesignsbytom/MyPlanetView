@@ -12,8 +12,10 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import useLandmarks from '@/hooks/useLandmarks';
 import { photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
 import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/postcardsApi', () => ({ getMyPostcards: vi.fn(), sendPostcard: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { name: 'Charlie Reid' } }) }));
 vi.mock('@/hooks/useLandmarkPhotos', () => ({ default: () => null }));
 vi.mock('@/hooks/useLandmarks', () => ({ default: vi.fn() }));
@@ -105,6 +107,9 @@ describe('PostcardMakerDialog', () => {
       fromName: 'Charlie',
     });
     expect(document.querySelector('[data-postcard-made="ABCD-EFGH-JKMN"]')).not.toBeNull();
+    // Counted for analytics, once, as a postcard and nothing of it
+    expect(trackKeepsakeMade).toHaveBeenCalledTimes(1);
+    expect(trackKeepsakeMade).toHaveBeenCalledWith('postcard');
     expect(screen.getByLabelText('Link to your postcard to Gran').value).toContain('/postcard/ABCD-EFGH-JKMN');
     fireEvent.click(screen.getByText('Done'));
     expect(onClose).toHaveBeenCalled();
@@ -119,6 +124,7 @@ describe('PostcardMakerDialog', () => {
     write('Hi');
     await act(async () => fireEvent.click(sendButton()));
     expect(screen.getByText('Postcards of landmarks… come with Business')).toBeTruthy();
+    expect(trackKeepsakeMade).not.toHaveBeenCalled();
   });
 
   it('puts a wilderness photo on a country’s card, and a landmark’s on a landmark’s card', async () => {

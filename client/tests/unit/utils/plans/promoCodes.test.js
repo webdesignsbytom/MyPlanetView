@@ -7,9 +7,12 @@ import {
   PROMO_MAX_USES_MAX,
   PROMO_OFFER_CHOICES,
   PROMO_OFFER_WORDS,
+  CREATOR_PLATFORMS,
   CREATOR_TRIAL_DAYS,
   FRIEND_TRIAL_DAYS,
   codeTrialDays,
+  creatorLink,
+  creatorLinks,
   firstFreeWords,
   freeTimeWords,
   forgetPromoCode,
@@ -26,6 +29,7 @@ import {
   rememberedPromoCode,
 } from '@/utils/plans/promoCodes';
 import { emptyPromoForm, promoBodyFrom, promoFormFrom, promoState } from '@/utils/plans/promoCodeForm';
+import { redactUrl } from '@/utils/analytics/privacy';
 import * as server from '../../../../../server/src/utils/promoCodes.js';
 
 describe('the format', () => {
@@ -112,6 +116,25 @@ describe('the offer’s words', () => {
   it('makes the links people share', () => {
     expect(inviteLinkFor('ALEX 1', 'https://site.example')).toBe('https://site.example/sign-up?code=ALEX%201');
     expect(promoSignUpLink('SAMTRAVELS')).toBe('https://myplanetview.com/sign-up?code=SAMTRAVELS');
+  });
+
+  it('tags a creator’s link with the platform it’s for, on the sign-up page', () => {
+    expect(creatorLink('SAMTRAVELS', 'tiktok')).toBe('https://myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=tiktok');
+    expect(CREATOR_PLATFORMS.map((p) => p.id)).toEqual(['tiktok', 'instagram', 'youtube', 'other']);
+    expect(creatorLinks('SAMTRAVELS')).toEqual([
+      { id: 'tiktok', name: 'TikTok', place: 'TikTok', url: creatorLink('SAMTRAVELS', 'tiktok') },
+      { id: 'instagram', name: 'Instagram', place: 'Instagram', url: creatorLink('SAMTRAVELS', 'instagram') },
+      { id: 'youtube', name: 'YouTube', place: 'YouTube', url: creatorLink('SAMTRAVELS', 'youtube') },
+      { id: 'other', name: 'Anywhere else', place: 'anywhere else', url: creatorLink('SAMTRAVELS', 'other') },
+    ]);
+    // The sign-up form still reads its code
+    for (const { url } of creatorLinks('SAMTRAVELS')) expect(promoCodeInSearch(new URL(url).search)).toBe('SAMTRAVELS');
+  });
+
+  it('gives analytics the platform from a creator’s link, never the code', () => {
+    const reported = redactUrl(creatorLink('SAMTRAVELS', 'youtube'), 'https://myplanetview.com');
+    expect(reported).toBe('https://myplanetview.com/sign-up?utm_source=creator&utm_medium=youtube');
+    expect(reported).not.toContain('SAMTRAVELS');
   });
 });
 

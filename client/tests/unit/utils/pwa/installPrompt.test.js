@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/utils/analytics/siteActions', () => ({ trackAddedToHomeScreen: vi.fn() }));
+
 // The module keeps the offer and its listeners: each test loads it afresh
 let prompt;
+let actions;
 beforeEach(async () => {
   vi.resetModules();
   prompt = await import('@/utils/pwa/installPrompt');
+  actions = await import('@/utils/analytics/siteActions');
 });
 
 const offerEvent = (outcome = 'accepted') => {
@@ -58,5 +62,17 @@ describe('installPrompt', () => {
     window.dispatchEvent(offerEvent());
     window.dispatchEvent(new Event('appinstalled'));
     expect(prompt.hasInstallOffer()).toBe(false);
+  });
+
+  it('counts the site added to the home screen, once, with nothing else', () => {
+    // This load's own listener (the earlier tests' stay on the window)
+    const add = vi.spyOn(window, 'addEventListener');
+    prompt.listenForInstallOffer();
+    const installed = add.mock.calls.find(([type]) => type === 'appinstalled')[1];
+    add.mockRestore();
+    actions.trackAddedToHomeScreen.mockClear();
+    installed(new Event('appinstalled'));
+    expect(actions.trackAddedToHomeScreen).toHaveBeenCalledTimes(1);
+    expect(actions.trackAddedToHomeScreen).toHaveBeenCalledWith();
   });
 });

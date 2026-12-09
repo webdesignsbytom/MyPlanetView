@@ -23,7 +23,7 @@ import {
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { impliedVisits } from '@/utils/map/specialPlaces';
 import { stringKindOf } from '@/utils/map/mapStrings';
-import { trackCountriesMarked } from '@/utils/analytics/siteActions';
+import { trackCountriesMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
 import { onPlanChanged } from '@/utils/plans/planEvents';
 import { mapErrorReason } from '@/utils/map/mapErrorReason';
 
@@ -300,7 +300,10 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
       try {
         // The server's answer: `countryCode`, the place a tick marked visited
         const answer = been ? await tickLandmark(mapId, landmarkId) : await untickLandmark(mapId, landmarkId);
-        if (been) refresh();
+        if (been) {
+          trackLandmarkMarked('tick');
+          refresh();
+        }
         return answer;
       } catch (err) {
         apply(!been);

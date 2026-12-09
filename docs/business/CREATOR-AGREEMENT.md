@@ -7,7 +7,7 @@ This agreement is between **Byte Toast Studio**, which runs My Planet View (mypl
 ## 1. What you get
 
 - **First Class free for 24 months**, from the day we set it up on your account ([date]). There's no card and nothing to pay, and it doesn't renew on its own.
-- **Your own code**, [CODE], and sign-up link: myplanetview.com/sign-up?code=[CODE].
+- **Your own code**, [CODE], and a sign-up link for each place you post: TikTok, Instagram, YouTube, and one for anywhere else. Each is myplanetview.com/sign-up?code=[CODE] with a tag for the place on the end (for TikTok, `&utm_source=creator&utm_medium=tiktok`). Use the one for the place you're posting, so we can see which platform people come from.
 - **An offer for your followers:** anyone who signs up with your code gets their first two months free on Business or First Class, whichever they choose (everyone else gets a 30-day trial).
 - **Your numbers**, whenever you ask: how many people signed up with your code, verified their email, started their free months and now pay. These are totals only, never names or email addresses.
 

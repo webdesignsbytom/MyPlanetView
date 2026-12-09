@@ -126,6 +126,33 @@ test.describe('Promo codes', () => {
     await expect(plan.getByTestId('promo-trial')).toHaveCount(0);
   });
 
+  test('a creator gets a sign-up link for each platform, tagged with it, and each fills the code', async ({ page }) => {
+    await openAdmin(page);
+    const links = codeRow(page, 'SAMTRAVELS').getByRole('list', { name: 'Links for SAMTRAVELS' });
+    await expect(links.getByRole('listitem')).toHaveCount(4);
+    for (const [place, medium] of [
+      ['TikTok', 'tiktok'],
+      ['Instagram', 'instagram'],
+      ['YouTube', 'youtube'],
+      ['anywhere else', 'other'],
+    ]) {
+      await expect(links.locator(`[data-creator-link="${medium}"]`)).toContainText(
+        `myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=${medium}`,
+      );
+      await expect(links.getByRole('button', { name: `Copy SAMTRAVELS’s link for ${place}` })).toBeVisible();
+    }
+
+    await links.getByRole('button', { name: 'Copy SAMTRAVELS’s link for YouTube' }).click();
+    await expect(links.getByRole('button', { name: 'Copy SAMTRAVELS’s link for YouTube' })).toHaveText('Copied');
+    const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(copied.searchParams.get('utm_medium')).toBe('youtube');
+
+    // The link opens the sign-up form with the code and its offer, as the plain link does
+    await page.goto(`${copied.pathname}${copied.search}`);
+    await expect(promoField(page)).toHaveValue('SAMTRAVELS');
+    await expect(promoStatus(page)).toHaveText(OFFER('SAMTRAVELS'));
+  });
+
   test('a code from a link on another page is kept for the sign-up form', async ({ page }) => {
     await page.goto('/pricing?code=traveltalk');
     await expect(page.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();

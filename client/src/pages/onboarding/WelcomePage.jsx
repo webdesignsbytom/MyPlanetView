@@ -15,6 +15,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
+import { trackMapSetUp } from '@/utils/analytics/siteActions';
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
 // the map the server made for you; if there isn't one, it makes it.
@@ -59,6 +60,8 @@ function WelcomePage() {
       // 2026): only turning that off needs saying (19 Nov 2026, the audit)
       if (!form.splitUk && created?.map?.id) await updateMap(created.map.id, { splitUk: false });
     }
+    // Who the map is for, nothing about them (utils/analytics/siteActions.js)
+    trackMapSetUp(form.groupType);
     navigate(MAP_PAGE_URL, { replace: true });
   };
 

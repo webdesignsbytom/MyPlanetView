@@ -210,13 +210,15 @@ describe("an owner at a limit, with the founding members' price", () => {
     expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£7.99 a month');
   });
 
-  it('a Checkout is counted at the founding price', async () => {
-    getBilling.mockResolvedValue(billing({ trials: [], founding: { ...OFFER, left: 7, standing: null, since: null, applies: true } }));
+  it('a Checkout is counted at the founding price, in the prices’ currency', async () => {
+    const prices = { currency: 'GBP', plans: { REGULAR: PLANS.REGULAR.price, PREMIUM: PLANS.PREMIUM.price } };
+    getBilling.mockResolvedValue(billing({ trials: [], prices, founding: { ...OFFER, left: 7, standing: null, since: null, applies: true } }));
     startCheckout.mockResolvedValue({ url: 'https://checkout.example/plan' });
     open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
     fireEvent.click(await screen.findByText('Choose Business'));
     await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/plan'));
-    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399 });
+    expect(trackCheckoutStarted).toHaveBeenCalledTimes(1);
+    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399, currency: 'GBP' });
   });
 
   it('a founding member is told it’s theirs on any plan', async () => {

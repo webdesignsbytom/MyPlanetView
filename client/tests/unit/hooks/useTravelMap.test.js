@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import useTravelMap from '@/hooks/useTravelMap';
 import * as api from '@/api/travelApi';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   getMap: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock('@/api/travelApi', () => ({
   removeTripFromMap: vi.fn(),
 }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackLandmarkMarked: vi.fn() }));
 
 const visit = (countryCode, status = 'VISITED') => ({ countryCode, status, source: 'MANUAL', firstVisitedOn: null, notes: null });
 const mapOf = (id = 'm1', extra = {}) => ({
@@ -340,6 +342,8 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     });
     expect(result.current.map.tickedLandmarkIds).toEqual(['l1']);
     expect(api.tickLandmark).toHaveBeenCalledWith('m1', 'l1');
+    // Counted only once the server has it
+    expect(trackLandmarkMarked).not.toHaveBeenCalled();
     // A tick can mark its country visited: the map is read again
     api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedLandmarkIds: ['l1'], visits: [visit('FR'), visit('IT')] }) });
     let answer;
@@ -349,6 +353,8 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     });
     // The server's answer comes back: the place it marked (the celebration's "on your map now")
     expect(answer).toEqual({ landmarkId: 'l1', been: true, countryCode: 'IT' });
+    expect(trackLandmarkMarked).toHaveBeenCalledTimes(1);
+    expect(trackLandmarkMarked).toHaveBeenCalledWith('tick');
     await waitFor(() => expect(api.getMap.mock.calls.length).toBe(reads + 1));
     await waitFor(() => expect(codes(result).IT).toBe('VISITED'));
   });
@@ -359,6 +365,12 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     api.untickLandmark.mockRejectedValue(new Error('Forbidden'));
     await act(async () => expect(result.current.setLandmarkBeen('l1', false)).rejects.toThrow('Forbidden'));
     expect(result.current.map.tickedLandmarkIds).toEqual(['l1']);
+    // Taking a tick off, or a refused one, is never counted
+    api.untickLandmark.mockResolvedValue({ landmarkId: 'l1', been: false });
+    await act(async () => result.current.setLandmarkBeen('l1', false));
+    api.tickLandmark.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setLandmarkBeen('l2', true)).rejects.toThrow('Forbidden'));
+    expect(trackLandmarkMarked).not.toHaveBeenCalled();
   });
 
   it('adds, changes and removes travellers', async () => {

@@ -135,6 +135,47 @@ test.describe('Badges and goals', () => {
     expect(await page.evaluate(() => window.__storySpinner)).toBe(false);
   });
 
+  // 9 Dec 2026, the user's wish: a Share button on an earned badge's own card
+  test('an earned badge’s card shares it as a picture, a medal’s too', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.locator('[data-badge-open="countries-10"]').click();
+    const card = page.getByRole('dialog', { name: 'Ten countries' });
+    await card.getByRole('button', { name: 'Share a picture' }).click();
+    // The card makes way for the picture, the panel stays under it
+    await expect(card).toBeHidden();
+
+    const share = page.getByRole('dialog', { name: 'Share your badge' });
+    const post = share.getByRole('region', { name: 'Preview of your post' });
+    const picture = post.locator('img[data-share-card]');
+    await expect(picture).toHaveAccessibleName(/^Your share card: Ten countries, \d+ countries, \d+ continents/);
+    await expect.poll(() => picture.evaluate((img) => [img.naturalWidth, img.naturalHeight].join('×'))).toBe('1080×1350');
+    await expect(post.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^New badge on my travel map: Ten countries! \d+ countries so far\.$/);
+    const download = page.waitForEvent('download');
+    await share.getByRole('button', { name: 'Save the picture' }).click();
+    expect((await download).suggestedFilename()).toBe('my-planet-view-badge-countries-10.png');
+    await share.getByRole('button', { name: 'Close' }).click();
+    await expect(share).toBeHidden();
+    await expect(panel).toBeVisible();
+
+    // A country collection's medal shares the medal opened: Ireland's bronze
+    await panel.locator('[data-badge-open="collect-IE-bronze"]').click();
+    await page.getByRole('dialog', { name: 'Bronze for Ireland' }).getByRole('button', { name: 'Share a picture' }).click();
+    const medal = page.getByRole('dialog', { name: 'Share your medal' });
+    await expect(medal.locator('[data-share-card]')).toHaveAccessibleName(/^Your share card: Ireland, \d+ landmarks? stamped, \d+ landmarks in Ireland$/);
+    await expect(medal.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^Bronze for Ireland: \d+ of its \d+ landmarks stamped in my travel passport\.$/);
+  });
+
+  test('a viewer’s badge card has nothing to share: the picture is for the map’s own people', async ({ page }) => {
+    await openMap(page, '/maps/map-sam');
+    await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
+    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.locator('[data-badge-open]').first().click();
+    const card = page.locator('[data-badge-story]');
+    await expect(card.getByRole('button', { name: 'Carry on' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Share a picture' })).toHaveCount(0);
+  });
+
   // 25 Nov 2026, the user's wish: "when you earn a badge have the popup modal have a share
   // button. Share modal needs a preview of the post."
   test('a new badge is shared as a picture from its pop-up, the post previewed with its words', { tag: '@phone' }, async ({ page }) => {

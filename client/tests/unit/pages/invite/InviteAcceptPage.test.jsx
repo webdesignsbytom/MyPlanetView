@@ -4,11 +4,13 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import InviteAcceptPage from '@/pages/invite/InviteAcceptPage';
 import { acceptInvite, getInvite } from '@/api/travelApi';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 import { INVITE_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ acceptInvite: vi.fn(), getInvite: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGroupJoined: vi.fn() }));
 
 const AT = '/invite/tok-1';
 const open = (auth = authValue()) => renderPage(<InviteAcceptPage />, { path: INVITE_PAGE_URL, at: AT, auth });
@@ -75,10 +77,15 @@ describe('InviteAcceptPage', () => {
     expect(acceptInvite).toHaveBeenCalledWith('tok-1');
     expect(forgetMapLists).toHaveBeenCalled();
     expect(getInvite).not.toHaveBeenCalled();
+    // Counted once, as a map; then a trip's as a trip
+    expect(trackGroupJoined).toHaveBeenCalledTimes(1);
+    expect(trackGroupJoined).toHaveBeenCalledWith('map');
     first.unmount();
     acceptInvite.mockResolvedValue({ resource: 'trip', id: 'trip-3' });
     open(signedIn());
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/trips/trip-3'));
+    expect(trackGroupJoined).toHaveBeenCalledTimes(2);
+    expect(trackGroupJoined).toHaveBeenLastCalledWith('trip');
   });
 
   it('signed in: explains a refusal', async () => {
@@ -94,5 +101,6 @@ describe('InviteAcceptPage', () => {
     acceptInvite.mockRejectedValue(Object.assign(status(500), { friendlyMessage: 'Server trouble.' }));
     open(signedIn());
     expect(await screen.findByText('Server trouble.')).toBeTruthy();
+    expect(trackGroupJoined).not.toHaveBeenCalled();
   });
 });

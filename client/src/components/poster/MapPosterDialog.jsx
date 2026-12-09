@@ -25,6 +25,7 @@ import {
 } from '@/utils/poster/drawMapPoster';
 import { posterColoursFor } from '@/utils/poster/posterOptions';
 import { downloadImage } from '@/utils/shareCard/shareImage';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 // The preview's longer side in pixels (the poster's shape, drawn small)
 const PREVIEW_WIDTH = 1200;
@@ -111,6 +112,7 @@ function MapPosterDialog({ poster, onClose }) {
       canvas.width = 0;
       canvas.height = 0;
       downloadImage(blob, `${poster.fileBase}-poster-${posterFilePart(size)}.png`);
+      trackKeepsakeMade('poster');
       const quality = pixels.dpi < 300 ? `${pixels.dpi} dpi (the most this browser can draw)` : '300 dpi';
       setStatus({ text: `Saved: ${pixels.width.toLocaleString('en-GB')} × ${pixels.height.toLocaleString('en-GB')} pixels, ${size.label} at ${quality}.`, error: false });
     } catch (err) {

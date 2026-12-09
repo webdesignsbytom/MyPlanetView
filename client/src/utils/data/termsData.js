@@ -22,8 +22,39 @@ const pricesOf = (planId, founding) =>
 
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-09',
-  version: '1.8.0',
+  version: '1.9.0',
 };
+
+// What Google Analytics counts, in the privacy policy's words: every event the site sends
+// (utils/analytics/siteActions.js ANALYTICS_EVENTS, compared with this list by a test, so a new
+// one can't be left out), in the order the sentence names them. Not imported from there: the
+// legal page would carry the analytics code with it.
+export const ANALYTICS_EVENT_WORDS = [
+  { events: ['sign_up'], words: 'creating an account' },
+  { events: ['login'], words: 'signing in' },
+  { events: ['map_set_up'], words: 'setting up a map (whether it’s for one person, a couple or a family)' },
+  { events: ['mark_country'], words: 'marking countries' },
+  { events: ['mark_landmark'], words: 'ticking a landmark or confirming one in a photo (never which landmark)' },
+  { events: ['upload_photos'], words: 'uploading photos' },
+  { events: ['unlock_achievement'], words: 'earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)' },
+  { events: ['select_content'], words: 'opening a 3D landmark model’s card (never which one)' },
+  { events: ['share'], words: 'sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp)' },
+  { events: ['make_keepsake'], words: 'making a poster, a postcard, a slideshow or a guessing game (which kind, never what’s in it)' },
+  { events: ['join_group'], words: 'joining a challenge, a Vs comparison, or a map or trip you were invited to (which kind)' },
+  { events: ['add_to_home_screen'], words: 'adding the site to your home screen' },
+  { events: ['level_start', 'level_end'], words: 'playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses)' },
+  { events: ['start_trial'], words: 'starting a free trial (the plan)' },
+  {
+    events: ['view_promotion', 'select_promotion'],
+    words: 'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place)',
+  },
+  { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan, its price and currency)' },
+  { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
+];
+
+// "a, b, and c": the last comma too, as the items have their own "and"s
+const listWords = (items) =>
+  items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 
 // Terms of use
 export const TermsSectionsArray = [
@@ -329,7 +360,7 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), our database host and our email provider.',
-      'Google Analytics runs only if you accept analytics cookies. Besides the pages viewed, it then counts a few things done on the site, so we can see where people get stuck: creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), starting a free trial (the plan), seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses), and starting and completing a payment (the plan and its price). Never your name, email address, map, photos, places, or any link or code.',
+      `Google Analytics runs only if you accept analytics cookies. Besides the pages viewed (and, when you arrive from a link marked with where it was posted, such as a creator’s link on TikTok, that place), it then counts a few things done on the site, so we can see where people get stuck: ${listWords(ANALYTICS_EVENT_WORDS.map((item) => item.words))}. Never your name, email address, map, photos, places, or any link or code.`,
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
     ],

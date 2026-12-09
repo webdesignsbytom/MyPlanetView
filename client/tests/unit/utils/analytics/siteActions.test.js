@@ -1,12 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { trackEvent } from '@/utils/analytics/initGA';
+import { trackEvent, trackEventLater } from '@/utils/analytics/initGA';
 import {
   ANALYTICS_EVENTS,
+  achievementIdOf,
+  trackAddedToHomeScreen,
+  trackBadgeEarned,
   trackCheckoutPaid,
   trackCheckoutStarted,
   trackCountriesMarked,
   trackDailyFinished,
   trackDailyStarted,
+  trackGiftRedeemed,
+  trackGroupJoined,
+  trackKeepsakeMade,
+  trackLandmarkMarked,
+  trackLogin,
+  trackMapSetUp,
+  trackModelCardOpened,
   trackPhotosUploaded,
   trackShare,
   trackSignUp,
@@ -17,7 +27,7 @@ import {
   trackUpgradeShown,
 } from '@/utils/analytics/siteActions';
 
-vi.mock('@/utils/analytics/initGA', () => ({ trackEvent: vi.fn() }));
+vi.mock('@/utils/analytics/initGA', () => ({ trackEvent: vi.fn(), trackEventLater: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -29,6 +39,15 @@ describe('analytics events', () => {
   it('uses GA4’s own names where one fits', () => {
     expect(ANALYTICS_EVENTS).toEqual({
       signUp: 'sign_up',
+      login: 'login',
+      mapSetUp: 'map_set_up',
+      makeKeepsake: 'make_keepsake',
+      joinGroup: 'join_group',
+      unlockAchievement: 'unlock_achievement',
+      markLandmark: 'mark_landmark',
+      redeemGift: 'redeem_gift',
+      addToHomeScreen: 'add_to_home_screen',
+      selectContent: 'select_content',
       markCountry: 'mark_country',
       uploadPhotos: 'upload_photos',
       share: 'share',
@@ -107,5 +126,77 @@ describe('analytics events', () => {
   it('a return with nothing started sends nothing', () => {
     trackCheckoutPaid('plan');
     expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  // Job 4 (9 Dec 2026): the checkout's currency is the prices' own, pounds until job 5
+  it('a checkout carries the currency its price is in, the purchase too', () => {
+    trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399, currency: 'usd' });
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', { currency: 'USD', value: 3.99, item: 'plan', plan: 'Business', interval: 'MONTH' });
+    trackCheckoutPaid('plan');
+    expect(trackEvent).toHaveBeenLastCalledWith('purchase', { currency: 'USD', value: 3.99, item: 'plan', plan: 'Business', interval: 'MONTH' });
+    // None, or something that isn't a currency: pounds
+    trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 499, currency: 'pounds' });
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'GBP' }));
+    trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 499 });
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'GBP' }));
+  });
+});
+
+// Job 4 (9 Dec 2026): nine more events, each with nothing that says who or where
+describe('the steps after signing up', () => {
+  it('counts signing in and a map set up, and who the map is for', () => {
+    trackLogin();
+    expect(trackEvent).toHaveBeenLastCalledWith('login', { method: 'email' });
+    trackMapSetUp('COUPLE');
+    expect(trackEvent).toHaveBeenLastCalledWith('map_set_up', { group_type: 'couple' });
+    trackMapSetUp('FAMILY');
+    expect(trackEvent).toHaveBeenLastCalledWith('map_set_up', { group_type: 'family' });
+  });
+
+  it('counts a keepsake made by its kind, and nothing it doesn’t know', () => {
+    for (const kind of ['poster', 'postcard', 'slideshow', 'guess_game']) {
+      trackKeepsakeMade(kind);
+      expect(trackEvent).toHaveBeenLastCalledWith('make_keepsake', { content_type: kind });
+    }
+    trackKeepsakeMade('Paris photos');
+    expect(trackEvent).toHaveBeenCalledTimes(4);
+  });
+
+  it('counts joining from a page with a code in its address on the page after, by its kind only', () => {
+    for (const kind of ['challenge', 'vs', 'map', 'trip']) {
+      trackGroupJoined(kind);
+      expect(trackEventLater).toHaveBeenLastCalledWith('join_group', { content_type: kind });
+    }
+    trackGroupJoined('CHA2-YR5R-DTRP');
+    expect(trackEventLater).toHaveBeenCalledTimes(4);
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it('counts a gift redeemed on the page after, with its plan', () => {
+    trackGiftRedeemed('PREMIUM');
+    expect(trackEventLater).toHaveBeenLastCalledWith('redeem_gift', { plan: 'First Class' });
+    expect(trackEvent).not.toHaveBeenCalled();
+  });
+
+  it('counts a badge earned, a country collection’s medal without its country', () => {
+    expect(achievementIdOf('countries-10')).toBe('countries-10');
+    expect(achievementIdOf('collect-IT-gold')).toBe('collect-gold');
+    expect(achievementIdOf('collect-XE-bronze')).toBe('collect-bronze');
+    trackBadgeEarned('continents-all');
+    expect(trackEvent).toHaveBeenLastCalledWith('unlock_achievement', { achievement_id: 'continents-all' });
+    trackBadgeEarned('collect-MT-silver');
+    expect(trackEvent).toHaveBeenLastCalledWith('unlock_achievement', { achievement_id: 'collect-silver' });
+    expect(JSON.stringify(trackEvent.mock.calls)).not.toContain('MT');
+  });
+
+  it('counts a landmark marked by how, a model’s card opened and the site added to the home screen, never which', () => {
+    trackLandmarkMarked('tick');
+    expect(trackEvent).toHaveBeenLastCalledWith('mark_landmark', { method: 'tick' });
+    trackLandmarkMarked('photo');
+    expect(trackEvent).toHaveBeenLastCalledWith('mark_landmark', { method: 'photo' });
+    trackModelCardOpened();
+    expect(trackEvent).toHaveBeenLastCalledWith('select_content', { content_type: 'landmark_model' });
+    trackAddedToHomeScreen();
+    expect(trackEvent).toHaveBeenLastCalledWith('add_to_home_screen');
   });
 });

@@ -30,6 +30,7 @@ import { modelBox, modelPx, modelsOnMap, viewWithModels } from '@/utils/map/land
 import { MAP_WIDTH, REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 import { clearPointerFocus, markPointerFocus } from '@/utils/map/pointerFocus';
 import { STAMP_INK, STAMP_INK_PRESSED, STAMP_PILL } from '@/utils/layout/stampLook';
+import { trackModelCardOpened } from '@/utils/analytics/siteActions';
 
 // A map pin, its tip at (0, 0) (MomentSpotPins' drop), about 3 units tall
 const PIN_PATH = 'M0 0C-0.35-0.7-1-1.25-1-2A1 1 0 0 1 1-2C1-1.25 0.35-0.7 0 0Z';
@@ -307,6 +308,8 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
       setPopover(null);
       setModelCard(next);
       showMenus();
+      // Do the models draw people in? Never which one (utils/analytics/siteActions.js)
+      trackModelCardOpened();
     },
     [showMenus],
   );
