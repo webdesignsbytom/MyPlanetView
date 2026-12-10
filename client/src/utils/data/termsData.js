@@ -22,7 +22,7 @@ const pricesOf = (planId, founding) =>
 
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-10',
-  version: '1.10.0',
+  version: '1.11.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -35,6 +35,7 @@ export const ANALYTICS_EVENT_WORDS = [
   { events: ['map_set_up'], words: 'setting up a map (whether it’s for one person, a couple or a family)' },
   { events: ['mark_country'], words: 'marking countries' },
   { events: ['mark_landmark'], words: 'ticking a landmark or confirming one in a photo (never which landmark)' },
+  { events: ['mark_capital'], words: 'ticking a capital city (never which one)' },
   { events: ['upload_photos'], words: 'uploading photos' },
   { events: ['unlock_achievement'], words: 'earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)' },
   { events: ['select_content'], words: 'opening a 3D landmark model’s card (never which one)' },

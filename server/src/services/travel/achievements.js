@@ -10,6 +10,8 @@ import { continentsByCode } from '../../controllers/helpers/countries.js';
 import { landmarkTotals } from '../../controllers/helpers/landmarks.js';
 import { countMapThemesEntered } from '../../domain/themes.js';
 import { findOneShotKeys } from '../../domain/oneShots.js';
+import { findTickedCapitalKeys } from '../../domain/capitalVisits.js';
+import { countBucketList } from '../../domain/bucketList.js';
 import { landmarkPlace } from '../../utils/ukNations.js';
 
 /** continent -> the codes on it (special places included; the rules leave them out). */
@@ -48,12 +50,12 @@ export async function stampsFrom(stampRows, splitUk) {
 
 /**
  * A map's facts, as the caller may see them (`includeHidden` for the owner and editors):
- * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, themes, splitUk, oneShots }`.
+ * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, themes, splitUk, oneShots, capitals }`.
  * `stamps` is `[{ landmarkId, countryCode, isUnesco, firstShotAt, photoId, photoCount, confirmedAt }]`.
  * `splitUk`: the map shows the UK as its four nations (the rules count them one each).
  */
 export async function loadMapFacts(mapId, { includeHidden }) {
-  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, themes, splitUk, oneShots] = await Promise.all([
+  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, themes, splitUk, oneShots, capitals, bucket] = await Promise.all([
     findMapVisitsForStats(mapId),
     findFirstPhotoByCountry(mapId, { includeHidden }),
     findStamps(mapId, { includeHidden }),
@@ -63,6 +65,8 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     countMapThemesEntered(mapId, { includeHidden }),
     findMapSplitUk(mapId),
     findOneShotKeys(mapId),
+    findTickedCapitalKeys(mapId),
+    countBucketList(mapId),
   ]);
   const stamps = await stampsFrom(stampRows, splitUk);
   const counted = visits.filter((v) => COUNTED_VISIT_STATUSES.includes(v.status));
@@ -81,6 +85,10 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     splitUk,
     // Life's One Shots ticked (their keys): the badges count them
     oneShots,
+    // The capital cities ticked (their keys, in the order ticked): the badges count them
+    capitals,
+    // The bucket list: `{ items, done }` (a hidden tick counts: the list itself isn't hidden)
+    bucket,
   };
 }
 
@@ -113,8 +121,10 @@ export async function mapBadges(mapId, { award }) {
       for (const a of await findBadgeAwards(mapId)) earnedAt.set(a.badgeKey, a.earnedAt);
     }
   }
+  // The bucket list's badges show once the map has a list (or one was earned on it before)
+  const shown = progress.filter((b) => b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key));
   return {
-    badges: progress.map((b) => ({
+    badges: shown.map((b) => ({
       key: b.key,
       group: b.group,
       // A country collection's place and tier

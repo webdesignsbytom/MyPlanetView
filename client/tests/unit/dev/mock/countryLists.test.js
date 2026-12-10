@@ -13,7 +13,7 @@ describe('countryListPages', () => {
     expect(Object.keys(out.photos)).toEqual(['FR', 'PT']);
     expect(out.photos.FR.photos.every((p) => p.countryCode === 'FR')).toBe(true);
     expect(out.photos.FR.photos.length).toBe(db().photos.filter((p) => p.mapId === HOME_MAP && p.countryCode === 'FR').length);
-    expect(out.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged']);
+    expect(out.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged', 'moment-bucket-eiffel']);
   });
 
   it('keeps the lists’ own rules: a viewer never gets hidden photos', () => {

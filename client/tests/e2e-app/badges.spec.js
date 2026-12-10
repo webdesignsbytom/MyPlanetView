@@ -222,8 +222,9 @@ test.describe('Badges and goals', () => {
     const list = await openTool(page, 'Country list', 'Countries');
     await list.getByRole('button', { name: 'Malta', exact: true }).click();
     const malta = page.getByRole('dialog', { name: 'Malta' });
-    // Malta has three landmarks: bronze at one, silver at two, gold at three
-    const boxes = malta.getByRole('checkbox', { name: /^Been to / });
+    // Malta has three landmarks: bronze at one, silver at two, gold at three (its capital,
+    // Valletta, has a box of its own above them: job 19)
+    const boxes = malta.getByRole('region', { name: /^Landmarks/ }).getByRole('checkbox', { name: /^Been to / });
     await expect(boxes).toHaveCount(3);
     await boxes.nth(0).check();
     await expect(page.getByRole('status').filter({ hasText: 'Bronze for Malta' })).toBeVisible();

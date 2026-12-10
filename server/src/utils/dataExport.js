@@ -8,6 +8,7 @@ import { planOf } from './constants/plans.js';
 import { effectivePlan } from './plans.js';
 import { isUuid } from './travelValidation.js';
 import { storedColours } from './mapDesigns.js';
+import { capitalByKey } from './capitals.js';
 
 export const EXPORT_FORMAT = 'my-planet-view-data';
 export const EXPORT_VERSION = 1;
@@ -188,6 +189,13 @@ export function exportMapView(rows, { userId }) {
     })),
     // Landmarks ticked "been here" (docs/API.md "Collecting")
     landmarksBeenTo: (map.landmarkVisits ?? []).map((v) => ({ landmarkId: v.landmarkId, name: v.landmark?.name ?? null, countryCode: v.landmark?.countryCode ?? null, since: iso(v.createdAt) })),
+    // Capital cities ticked "been here" (docs/API.md "Capital cities"): the key is its Wikidata item
+    capitalsBeenTo: (map.capitalVisits ?? []).map((v) => ({
+      key: v.capitalKey,
+      name: capitalByKey(v.capitalKey)?.name ?? null,
+      countryCode: capitalByKey(v.capitalKey)?.countryCode ?? null,
+      since: iso(v.createdAt),
+    })),
     // Strings tied between its places (docs/API.md "Strings")
     strings: (map.strings ?? []).map((s) => ({ kind: s.kind ?? 'VISITED', from: s.fromCode, to: s.toCode, since: iso(s.createdAt) })),
     // Its flight log and "Guess where I was" games (their players' names aren't the owner's data)
@@ -216,6 +224,18 @@ export function exportMapView(rows, { userId }) {
       photoIds: (o.photos ?? []).map((p) => p.photoId),
       travellerIds: (o.travellers ?? []).map((t) => t.travellerId),
       ticked: iso(o.createdAt),
+    })),
+    // The bucket list in its order (docs/API.md "Bucket list"): a thing done is ticked off by its
+    // moment (in `moments`, with when, where and its photos)
+    bucketList: (map.bucketItems ?? []).map((b) => ({
+      id: b.id,
+      title: b.title,
+      notes: b.notes ?? null,
+      countryCode: b.countryCode ?? null,
+      landmark: b.landmark?.name ?? null,
+      done: Boolean(b.moment),
+      momentId: b.moment?.id ?? null,
+      added: iso(b.createdAt),
     })),
     linkAccess: map.linkAccess,
     shareCode: map.shareCode,
@@ -289,6 +309,8 @@ export function exportMapView(rows, { userId }) {
       spot: m.latitude === null || m.latitude === undefined ? null : { latitude: m.latitude, longitude: m.longitude, shared: m.spotShared },
       tripId: m.tripId ?? null,
       hidden: m.hidden,
+      // The bucket list item it ticks off, if it does
+      bucketItemId: m.bucketItemId ?? null,
       travellerIds: (travellersByMoment.get(m.id) ?? []).map((r) => r.travellerId),
       photoIds: (photosByMoment.get(m.id) ?? []).map((r) => r.photoId),
       createdAt: iso(m.createdAt),

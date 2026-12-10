@@ -4,6 +4,7 @@ import {
   FaBaby,
   FaBinoculars,
   FaBriefcase,
+  FaClipboardCheck,
   FaGem,
   FaGlassCheers,
   FaGraduationCap,
@@ -43,6 +44,8 @@ const KIND_ICONS = {
   MEAL: FaUtensils,
   SHOW: FaTheaterMasks,
   BEACH: FaUmbrellaBeach,
+  // A bucket list item ticked off (10 Dec 2026)
+  BUCKET_LIST: FaClipboardCheck,
 };
 
 // Decorative: the kind is always written beside it

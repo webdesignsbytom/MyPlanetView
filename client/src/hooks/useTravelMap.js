@@ -10,9 +10,11 @@ import {
   getMapTrips,
   putVisit,
   removeTripFromMap,
+  tickCapital,
   tickLandmark,
   tieAutoMapStrings,
   tieMapString,
+  untickCapital,
   untickLandmark,
   untieAllMapStrings,
   untieMapString,
@@ -23,7 +25,7 @@ import {
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { impliedVisits } from '@/utils/map/specialPlaces';
 import { stringKindOf } from '@/utils/map/mapStrings';
-import { trackCountriesMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
+import { trackCapitalMarked, trackCountriesMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
 import { onPlanChanged } from '@/utils/plans/planEvents';
 import { mapErrorReason } from '@/utils/map/mapErrorReason';
 
@@ -313,6 +315,34 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     [mapId, refresh],
   );
 
+  // A capital city ticked "been here", or not (docs/API.md "Capital cities"): shown at once, undone
+  // if it fails, as a landmark's tick. A tick can mark its place visited, so the map is read again
+  // quietly after one. `method`: `tick`, or `photos` from the checklist's suggestions.
+  const setCapitalBeen = useCallback(
+    async (capitalKey, been, { method = 'tick' } = {}) => {
+      const apply = (on) =>
+        setState((prev) => {
+          if (!onMap(prev, mapId)) return prev;
+          const keys = (prev.map.tickedCapitalKeys || []).filter((key) => key !== capitalKey);
+          return { ...prev, map: { ...prev.map, tickedCapitalKeys: on ? [...keys, capitalKey] : keys } };
+        });
+      apply(been);
+      try {
+        // The server's answer: `countryCode`, the place a tick marked visited
+        const answer = been ? await tickCapital(mapId, capitalKey) : await untickCapital(mapId, capitalKey);
+        if (been) {
+          trackCapitalMarked(method);
+          refresh();
+        }
+        return answer;
+      } catch (err) {
+        apply(!been);
+        throw err;
+      }
+    },
+    [mapId, refresh],
+  );
+
   // Strings between places (docs/API.md "Strings"): a tie waits for the server's string (its
   // id); untying shows at once, put back if the server says no. Each of a kind, VISITED or
   // PLANNED (25 Nov 2026; utils/map/mapStrings.js stringKindOf)
@@ -440,6 +470,7 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     setChristmasSwapped,
     setVisitedLook,
     setLandmarkBeen,
+    setCapitalBeen,
     tieString,
     tieAutoStrings,
     untieString,

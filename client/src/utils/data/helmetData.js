@@ -58,6 +58,8 @@ import {
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
 } from '../constants/routes.js';
 
 export const helmetData = {
@@ -286,6 +288,19 @@ export const helmetData = {
   [PASSPORT_PAGE_URL]: {
     pageName: 'Passport',
     desc: `Your ${CompanyName} passport: a page per country, a stamp per landmark photographed.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  // A map's bucket list (10 Dec 2026): its own address, and your own map's
+  [MAP_BUCKET_LIST_PAGE_URL]: {
+    pageName: 'Bucket List',
+    desc: `A ${CompanyName} map's bucket list: the things to do in a lifetime, ticked off on the map as they're done.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  [BUCKET_LIST_PAGE_URL]: {
+    pageName: 'Bucket List',
+    desc: `Your ${CompanyName} bucket list: the things to do in a lifetime, ticked off on your map as you do them.`,
     indexing: 'noindex,nofollow',
   },
 

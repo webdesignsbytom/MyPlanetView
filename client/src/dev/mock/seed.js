@@ -195,6 +195,38 @@ const moment = (id, fields) => ({
   ...fields,
 });
 
+// The demo couple's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): eight things, two
+// ticked off (2 of 8: the first badge earned, three more for "Half way"). Each tick is a moment
+// of kind BUCKET_LIST with the item's id and title: the kiss on the Paris trip with its photo,
+// the gondola on the Venice trip with a pin (not shared), after the Carnival's masks
+const BUCKET_LIST = [
+  ['bucket-eiffel', 'Kiss at the top of the Eiffel Tower', 'FR', 'lm-eiffel-tower', null],
+  ['bucket-gondola', 'Ride a gondola in Venice', 'IT', 'lm-venice-and-its-lagoon', null],
+  ['bucket-dolphins', 'Swim with dolphins', null, null, 'Anywhere warm will do.'],
+  ['bucket-lights', 'See the Northern Lights', 'IS', null, null],
+  ['bucket-kilimanjaro', 'Climb Kilimanjaro', 'TZ', 'lm-mount-kilimanjaro', null],
+  ['bucket-blossom', 'See the cherry blossom in Kyoto', 'JP', null, null],
+  ['bucket-inca', 'Walk the Inca Trail to Machu Picchu', 'PE', 'lm-machu-picchu', null],
+  ['bucket-balloon', 'Fly in a hot-air balloon', null, null, null],
+];
+const homeBucketItems = BUCKET_LIST.map(([id, title, countryCode, landmarkId, notes], position) => ({
+  id,
+  mapId: 'map-home',
+  title,
+  notes,
+  countryCode,
+  landmarkId,
+  position,
+  createdById: 'mock-user',
+  createdAt: daysAgo(60 - position),
+  updatedAt: daysAgo(60 - position),
+}));
+const bucketTitle = (id) => BUCKET_LIST.find(([itemId]) => itemId === id)[1];
+const homeBucketTicks = [
+  moment('moment-bucket-eiffel', { mapId: 'map-home', createdById: 'mock-user', kind: 'BUCKET_LIST', bucketItemId: 'bucket-eiffel', title: bucketTitle('bucket-eiffel'), happenedOn: '2019-04-14', datePrecision: 'DAY', countryCode: 'FR', landmarkId: 'lm-eiffel-tower', tripId: 'trip-paris', travellerIds: ['trav-test', 'trav-alex'], photoIds: ['photo-eiffel'], createdAt: daysAgo(20), updatedAt: daysAgo(20) }),
+  moment('moment-bucket-gondola', { mapId: 'map-home', createdById: 'mock-alex', kind: 'BUCKET_LIST', bucketItemId: 'bucket-gondola', title: bucketTitle('bucket-gondola'), happenedOn: '2026-02-15', datePrecision: 'DAY', countryCode: 'IT', landmarkId: 'lm-venice-and-its-lagoon', latitude: 45.43354, longitude: 12.33865, tripId: 'trip-venice', travellerIds: ['trav-test', 'trav-alex'], photoIds: ['photo-venice-grand-canal'], createdAt: daysAgo(10), updatedAt: daysAgo(10) }),
+];
+
 // A personal goal (docs/API.md "Badges and goals"): each kind fills only its own field
 const goal = (id, fields) => ({
   id,
@@ -436,6 +468,8 @@ function buildBaseSeed() {
       moment('moment-passport', { mapId: samMap, createdById: SAM_ID, kind: 'SAW_OR_DID', title: 'Lost my passport in Bangkok', happenedOn: '2024-01-15', datePrecision: 'DAY', countryCode: 'TH', hidden: true, tripId: samTrip, travellerIds: ['trav-sam'], photoIds: ['photo-bangkok'] }),
       moment('moment-nata', { mapId: joMap, createdById: JO_ID, kind: 'SAW_OR_DID', title: 'Pastéis de nata at Belém', happenedOn: '2026-10-04', datePrecision: 'DAY', countryCode: 'PT', landmarkId: 'lm-tower-of-belem', tripId: lisbonTrip, travellerIds: ['trav-jo', 'trav-jo-kid'], photoIds: ['photo-lisbon'] }),
       moment('moment-mia', { mapId: joMap, createdById: JO_ID, kind: 'BORN', title: 'Mia was born', happenedOn: '2018-03-01', datePrecision: 'MONTH', countryCode: 'GB', travellerIds: ['trav-jo-kid'] }),
+      // The bucket list's two ticks (docs/API.md "Bucket list"): each a moment of its item
+      ...homeBucketTicks,
       moment('moment-morgans-churros', { mapId: morgansMap, createdById: ALEX_ID, kind: 'SAW_OR_DID', title: 'Charlie’s first churros', happenedOn: '2010-04-03', datePrecision: 'DAY', countryCode: 'ES', placeName: 'Barcelona', tripId: morgansTrip, travellerIds: ['trav-morgan-charlie'], photoIds: ['photo-morgans-sagrada'] }),
     ],
     // Personal goals (docs/API.md "Badges and goals"). The test user's map: twenty-five
@@ -508,6 +542,15 @@ function buildBaseSeed() {
     landmarkCovers: [],
     // World Heritage Sites and other landmarks ticked "been here" (they stamp the passport too)
     landmarkVisits: home.landmarkVisits,
+    // Capital cities ticked "been here" (docs/API.md "Capital cities"; job 19), only in places the
+    // demo map has visited: London, Dublin and Lisbon of the UN's 193, and Cape Town, South
+    // Africa's other capital, one more. Paris is left to tick (capitals.spec.js)
+    capitalVisits: [
+      ['Q84', '2019-05-04'],
+      ['Q1761', '2019-05-05'],
+      ['Q597', '2021-04-10'],
+      ['Q5465', '2024-01-20'],
+    ].map(([capitalKey, on]) => ({ mapId: homeMap, capitalKey, createdById: USER_ID, createdAt: `${on}T12:00:00.000Z` })),
     // Strings between places: every place tied to the one visited before it
     mapStrings: home.mapStrings,
     // "Guess where I was" (docs/API.md): a game of the test user's photos, played once by Sam
@@ -573,6 +616,8 @@ function buildBaseSeed() {
     ],
     // Life's One Shots (24 Nov 2026): a puffin off Ireland, and the safari's
     oneShots: home.oneShots,
+    // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026): the test user's map's eight
+    bucketItems: homeBucketItems,
     // The flight log (docs/API.md "Flights"): every trip's flights
     flights: home.flights,
     guessPlays: [

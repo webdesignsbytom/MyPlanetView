@@ -65,6 +65,16 @@ describe('MapToolbar', () => {
     ]);
   });
 
+  // 10 Dec 2026, the user's wish: the bucket list's stamp, after Life's One Shots, on a map
+  // (never a share link: the map page passes `showBucket`)
+  it('has a Bucket list stamp after Life’s One Shots on a map, none on a share link', () => {
+    const shown = open({ showBucket: true });
+    const names = shown.stamps();
+    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Life’s One Shots') + 1);
+    shown.unmount?.();
+    expect(open().stamps()).not.toContain('Bucket list');
+  });
+
   it('has no “Play my world” or “Tips” stamp: the photo album and Settings have them', () => {
     const { row } = open();
     expect(row.querySelector('[aria-label="Play my world"]')).toBeNull();

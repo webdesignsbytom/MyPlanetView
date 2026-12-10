@@ -69,11 +69,19 @@ import {
 } from '../utils/constants/rateLimitConstants.js';
 import { getImportsHandler, getScannedPhotosHandler, importTripsHandler } from '../controllers/imports.js';
 import { tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
+import { capitalSuggestionsHandler, tickCapitalHandler, untickCapitalHandler } from '../controllers/capitalVisits.js';
 import { addAutoStringsHandler, addMapStringHandler, deleteAllMapStringsHandler, deleteMapStringHandler } from '../controllers/mapStrings.js';
 import { createGuessGameHandler, getMapGuessGamesHandler } from '../controllers/guessGames.js';
 import { createPhotoShowHandler, getMapPhotoShowsHandler } from '../controllers/photoShows.js';
 import { addFlightsHandler, getMapFlightsHandler } from '../controllers/flights.js';
 import { deleteOneShotHandler, getOneShotsHandler, saveOneShotHandler } from '../controllers/oneShots.js';
+import {
+  createBucketItemHandler,
+  deleteBucketItemHandler,
+  getBucketListHandler,
+  reorderBucketListHandler,
+  updateBucketItemHandler,
+} from '../controllers/bucketList.js';
 
 // Mounted at /api/maps. Everything needs a signed-in user; roles are checked per map.
 // `verified`: adding or changing content needs a verified email address. Setting up the
@@ -114,6 +122,18 @@ router.get('/:mapId/imports/scan', getScannedPhotosHandler);
 // Collecting (docs/API.md "Collecting"): a landmark ticked "been here", or not
 router.put('/:mapId/landmarks/:landmarkId/been', verified, tickLandmarkHandler);
 router.delete('/:mapId/landmarks/:landmarkId/been', verified, untickLandmarkHandler);
+// The capital cities checklist (docs/API.md "Capital cities"): a capital ticked "been here", or
+// not, and the capitals the map's photos say it's been to (editors)
+router.put('/:mapId/capitals/:capitalKey/been', verified, tickCapitalHandler);
+router.delete('/:mapId/capitals/:capitalKey/been', verified, untickCapitalHandler);
+router.get('/:mapId/capitals/suggestions', capitalSuggestionsHandler);
+// The bucket list (docs/API.md "Bucket list"): the list, an item added, changed or deleted, a new
+// order. An item is ticked off by a moment (POST /:mapId/moments with bucketItemId)
+router.get('/:mapId/bucket-list', getBucketListHandler);
+router.post('/:mapId/bucket-list', verified, createBucketItemHandler);
+router.put('/:mapId/bucket-list/order', verified, reorderBucketListHandler);
+router.patch('/:mapId/bucket-list/:itemId', verified, updateBucketItemHandler);
+router.delete('/:mapId/bucket-list/:itemId', verified, deleteBucketItemHandler);
 // Life's One Shots (docs/API.md "Life's One Shots"): the ticks (and what the flights suggest),
 // one ticked or changed, one taken off
 router.get('/:mapId/one-shots', getOneShotsHandler);

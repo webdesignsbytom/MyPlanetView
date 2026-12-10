@@ -35,6 +35,7 @@ import {
   SIGN_UP_PAGE_URL,
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
   WELCOME_PAGE_URL,
   countryPagePath,
   monthPagePath,
@@ -107,6 +108,8 @@ export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
 // A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
+// A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
+export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
@@ -173,6 +176,7 @@ const PAGES_BY_PATH = {
   [FORGOT_PASS_PAGE_URL]: ForgettenPasswordPage,
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
+  [BUCKET_LIST_PAGE_URL]: BucketListPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),

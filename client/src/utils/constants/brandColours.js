@@ -39,6 +39,10 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   // A badge's luggage sticker (25 Nov 2026; BadgeSticker's look): the double ring in poster
   // red on parchment, the icon and number in the deep red, the tick's disc and its mark
   sticker: Object.freeze({ ring: '#ef4444', face: '#dcbc90', ink: '#991b1b', tick: '#ef4444', tickInk: '#ffffff' }),
+  // A photo's print where the map goes (a bucket list item ticked off, 10 Dec 2026): its white
+  // border and the shadow under it (drawn at PRINT_SHADOW_ALPHA)
+  print: '#ffffff',
+  printShadow: '#000000',
 });
 
 // The map poster's looks (utils/poster/drawMapPoster.js), fixed for print as the share card's

@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import useTravelMap from '@/hooks/useTravelMap';
 import * as api from '@/api/travelApi';
 import { forgetMapLists } from '@/utils/map/mapListCache';
-import { trackLandmarkMarked } from '@/utils/analytics/siteActions';
+import { trackCapitalMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   getMap: vi.fn(),
@@ -14,6 +14,8 @@ vi.mock('@/api/travelApi', () => ({
   updateMap: vi.fn(),
   tickLandmark: vi.fn(),
   untickLandmark: vi.fn(),
+  tickCapital: vi.fn(),
+  untickCapital: vi.fn(),
   createTraveller: vi.fn(),
   updateTraveller: vi.fn(),
   deleteTraveller: vi.fn(),
@@ -21,7 +23,11 @@ vi.mock('@/api/travelApi', () => ({
   removeTripFromMap: vi.fn(),
 }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
-vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackLandmarkMarked: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
+  ...(await importOriginal()),
+  trackLandmarkMarked: vi.fn(),
+  trackCapitalMarked: vi.fn(),
+}));
 
 const visit = (countryCode, status = 'VISITED') => ({ countryCode, status, source: 'MANUAL', firstVisitedOn: null, notes: null });
 const mapOf = (id = 'm1', extra = {}) => ({
@@ -371,6 +377,39 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     api.tickLandmark.mockRejectedValue(new Error('Forbidden'));
     await act(async () => expect(result.current.setLandmarkBeen('l2', true)).rejects.toThrow('Forbidden'));
     expect(trackLandmarkMarked).not.toHaveBeenCalled();
+  });
+
+  // The capital cities checklist (job 19): a tick as a landmark's, counted by how it was made
+  it('ticks a capital at once, counts it once saved, and reads the map again', async () => {
+    const { result } = await open();
+    const reads = api.getMap.mock.calls.length;
+    api.tickCapital.mockResolvedValue({ capitalKey: 'Q220', been: true, countryCode: 'IT' });
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedCapitalKeys: ['Q220'], visits: [visit('FR'), visit('IT')] }) });
+    let answer;
+    await act(async () => {
+      answer = await result.current.setCapitalBeen('Q220', true, { method: 'photos' });
+    });
+    expect(answer).toEqual({ capitalKey: 'Q220', been: true, countryCode: 'IT' });
+    expect(api.tickCapital).toHaveBeenCalledWith('m1', 'Q220');
+    expect(trackCapitalMarked).toHaveBeenCalledWith('photos');
+    await waitFor(() => expect(api.getMap.mock.calls.length).toBe(reads + 1));
+    await waitFor(() => expect(codes(result).IT).toBe('VISITED'));
+    expect(result.current.map.tickedCapitalKeys).toEqual(['Q220']);
+  });
+
+  it('unticks a capital, and puts a tick back when the server refuses', async () => {
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedCapitalKeys: ['Q90'] }) });
+    const { result } = await open();
+    api.untickCapital.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setCapitalBeen('Q90', false)).rejects.toThrow('Forbidden'));
+    expect(result.current.map.tickedCapitalKeys).toEqual(['Q90']);
+    api.untickCapital.mockResolvedValue({ capitalKey: 'Q90', been: false });
+    await act(async () => result.current.setCapitalBeen('Q90', false));
+    expect(result.current.map.tickedCapitalKeys).toEqual([]);
+    api.tickCapital.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setCapitalBeen('Q84', true)).rejects.toThrow('Forbidden'));
+    expect(result.current.map.tickedCapitalKeys).toEqual([]);
+    expect(trackCapitalMarked).not.toHaveBeenCalled();
   });
 
   it('adds, changes and removes travellers', async () => {

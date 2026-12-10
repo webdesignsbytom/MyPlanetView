@@ -259,7 +259,12 @@ describe('maps', () => {
     expect(asOwner.travellers[0].userId).toBe('mock-user');
     expect(asOwner.plan.id).toBe('REGULAR');
     expect(asOwner.momentCountsByCountry.PT).toBe(1);
-    expect(asOwner.momentSpots.map((s) => s.id)).toEqual(['moment-born', 'moment-engaged']);
+    // The gondola's pin is a bucket list tick's, not shared
+    expect(asOwner.momentSpots.map((s) => [s.id, s.bucketItemId])).toEqual([
+      ['moment-born', null],
+      ['moment-engaged', null],
+      ['moment-bucket-gondola', 'bucket-gondola'],
+    ]);
     expect(asOwner).toMatchObject({ splitUk: false, homeCountryCode: null, style: null });
     // The heritage sites ticked "been here" (data/demoTravels.js)
     expect(asOwner.tickedLandmarkIds).toHaveLength(12);
@@ -268,7 +273,7 @@ describe('maps', () => {
 
   it('counts moments and pins as the server does', () => {
     // Every dated moment of the demo couple's; Portugal's is hidden
-    expect(momentCountsByCountry(HOME_MAP)).toEqual({ GB: 1, IE: 4, US: 1, ES: 1, FR: 1, GR: 1, MA: 1, JO: 1, TZ: 1, ZA: 1, IN: 1, MY: 2, NZ: 1, MX: 1, IT: 2, AT: 1 });
+    expect(momentCountsByCountry(HOME_MAP)).toEqual({ GB: 1, IE: 4, US: 1, ES: 1, FR: 2, GR: 1, MA: 1, JO: 1, TZ: 1, ZA: 1, IN: 1, MY: 2, NZ: 1, MX: 1, IT: 3, AT: 1 });
     expect(momentSpots(SAM_MAP)).toEqual([expect.objectContaining({ id: 'moment-angkor', countryCode: 'KH' })]);
     expect(stampedLandmarkIds(map(SAM_MAP), 'VIEWER')).toEqual(['lm-historic-city-of-ayutthaya']);
   });

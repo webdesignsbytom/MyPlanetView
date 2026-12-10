@@ -377,7 +377,8 @@ function copyMoments(db, request, ctx, trips) {
     db.moments.push({
       id: newId(),
       mapId: ctx.toMap.id,
-      kind: m.kind,
+      // A bucket list tick is the other map's list's: on this one it's a moment like any other
+      kind: m.kind === 'BUCKET_LIST' ? 'SAW_OR_DID' : m.kind,
       title: m.title,
       text: m.text ?? null,
       happenedOn: m.happenedOn ?? null,

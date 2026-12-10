@@ -60,6 +60,10 @@ export const MapTipsDialog = lazyPanel(() => import('./MapTipsDialog'));
 export const CelebrationDialog = lazyPanel(() => import('./celebration/CelebrationDialog'));
 // Life's One Shots: wildlife, nature's wonders, journeys and feats (docs/API.md "Life's One Shots")
 export const OneShotsPanel = lazyPanel(() => import('@/components/oneShots/OneShotsPanel'));
+// The capital cities checklist (docs/API.md "Capital cities"; job 19)
+export const CapitalsPanel = lazyPanel(() => import('@/components/capitals/CapitalsPanel'));
+// The map's bucket list, ticked off as things are done (docs/API.md "Bucket list"; 10 Dec 2026)
+export const BucketListPanel = lazyPanel(() => import('@/components/bucketList/BucketListPanel'));
 // A picture of the map to share (utils/shareCard/)
 export const ShareCardDialog = lazyPanel(() => import('@/components/shareCard/ShareCardDialog'));
 // A badge earned or a goal reached, as a picture to post (25 Nov 2026), from the award pop-up
@@ -111,6 +115,10 @@ const FOR_TOOL = {
   badges: [BadgesGoalsPanel],
   // A first tick is celebrated
   oneShots: [OneShotsPanel, CelebrationDialog],
+  // A tick is celebrated
+  bucket: [BucketListPanel, CelebrationDialog],
+  // A capital's place opens its ticket, and a new place is celebrated
+  capitals: [CapitalsPanel, CountryPanel, CelebrationDialog],
   play: [Slideshow],
   tips: [MapTipsDialog],
   feedback: [FeedbackPanel],

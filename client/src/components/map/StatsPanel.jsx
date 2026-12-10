@@ -45,7 +45,7 @@ import { lifeShareWords } from '@/utils/map/birthDates';
 // an American map or by choice; 24 Nov 2026, the user's wish), the other under it, and a line
 // says what the distance travelled is like ("27,300 km is nearly as far as the Pan-American
 // Highway": utils/map/distanceComparisons.js).
-function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
+function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
   const byTraveller = stats?.byTraveller || [];
   const unit = useDistanceUnit();
   const distance = aboutDistance(stats?.distanceKm, unit);
@@ -186,7 +186,14 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
             </Link>
           ) : null}
           {/* The UN's 193, beside the map's own count (24 Nov 2026): a counter, the map unchanged */}
-          <CollectorCounts count={stats.unCountries ?? null} visits={visits} onOpenCountry={onOpenCountry} />
+          <CollectorCounts
+            count={stats.unCountries ?? null}
+            visits={visits}
+            onOpenCountry={onOpenCountry}
+            // The capital cities ticked, and their checklist (job 19, 10 Dec 2026)
+            capitalKeys={capitalKeys}
+            onOpenCapitals={onOpenCapitals}
+          />
           <StatsTimeAway daysByYear={stats.daysByYear} daysByPlace={stats.daysByPlace} />
           {travellers.length > 1 && byTraveller.length ? (
             <section className='grid gap-2' aria-labelledby='stats-by-traveller'>

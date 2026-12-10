@@ -49,6 +49,7 @@ import {
 import { findGrantsInForce, findSubscription } from '../domain/billing.js';
 import { countPhotosByCountry } from '../domain/photos.js';
 import { countMomentsByCountry, findMomentSpots } from '../domain/moments.js';
+import { findTickedCapitalKeys } from '../domain/capitalVisits.js';
 import { findUserForTransfer } from '../domain/users.js';
 import { deleteMapWithFiles, ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
 import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/plans.js';
@@ -169,7 +170,7 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
   const editor = canEdit(role);
   // The owner's plan, read once: the plan fields' and the supporter badge's
   const mapPlanLoad = loadMapPlan(mapId);
-  const [detail, counts, mapPlan, planFields, momentCountsByCountry, momentSpots, designs, strings] = await Promise.all([
+  const [detail, counts, mapPlan, planFields, momentCountsByCountry, momentSpots, designs, strings, tickedCapitalKeys] = await Promise.all([
     findMapDetail(mapId),
     loadStatsCounts(mapId, role),
     mapPlanLoad,
@@ -182,6 +183,8 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     mapDesignsView(mapId),
     // The strings tied between its places, for everyone who opens it (docs/API.md "Strings")
     mapStringsView(mapId),
+    // The capitals ticked "been here", for everyone who opens it (docs/API.md "Capital cities")
+    findTickedCapitalKeys(mapId),
   ]);
   if (!detail) return null;
   const stats = statsFrom(detail, counts, { role });
@@ -229,6 +232,8 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     // ticked "been here" (docs/API.md "Collecting"), which stamp it too: both pins are marked
     stampedLandmarkIds: counts.stampedLandmarkIds,
     tickedLandmarkIds: counts.tickedLandmarkIds,
+    // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
+    tickedCapitalKeys,
     strings,
     designs,
     ...planFields,

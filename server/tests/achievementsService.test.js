@@ -21,6 +21,8 @@ const fake = vi.hoisted(() => ({
   landmarkTotals: vi.fn(),
   countMapThemesEntered: vi.fn(),
   findOneShotKeys: vi.fn(),
+  findTickedCapitalKeys: vi.fn(),
+  countBucketList: vi.fn(),
   badgeProgress: vi.fn(),
   travellerBadges: vi.fn(),
   goalProgress: vi.fn(),
@@ -34,6 +36,8 @@ vi.mock('../src/domain/achievements.js', () =>
 vi.mock('../src/controllers/helpers/countries.js', () => pick('continentsByCode'));
 vi.mock('../src/domain/themes.js', () => pick('countMapThemesEntered'));
 vi.mock('../src/domain/oneShots.js', () => pick('findOneShotKeys'));
+vi.mock('../src/domain/capitalVisits.js', () => pick('findTickedCapitalKeys'));
+vi.mock('../src/domain/bucketList.js', () => pick('countBucketList'));
 vi.mock('../src/controllers/helpers/landmarks.js', () => pick('landmarkTotals'));
 // The rules are faked, but reading a collection's key is the real thing
 vi.mock('../src/utils/badges.js', async (importOriginal) => ({
@@ -80,6 +84,8 @@ beforeEach(() => {
   fake.badgeProgress.mockReturnValue([]);
   fake.travellerBadges.mockReturnValue([]);
   fake.markGoalsAchieved.mockImplementation(async (ids) => ids);
+  fake.countBucketList.mockResolvedValue({ items: 0, done: 0 });
+  fake.findTickedCapitalKeys.mockResolvedValue([]);
 });
 
 describe('countriesByContinent', () => {
@@ -139,11 +145,15 @@ describe('loadMapFacts', () => {
     fake.countMapPhotos.mockResolvedValue(12);
     fake.countMapThemesEntered.mockResolvedValue(3);
     fake.findOneShotKeys.mockResolvedValue(['lion', 'northern-lights']);
+    fake.findTickedCapitalKeys.mockResolvedValue(['Q90', 'Q84']);
 
     const facts = await loadMapFacts('map-1', { includeHidden: true });
     // Life's One Shots ticked (24 Nov 2026): the badges count them
     expect(facts.oneShots).toEqual(['lion', 'northern-lights']);
     expect(fake.findOneShotKeys).toHaveBeenCalledWith('map-1');
+    // The capital cities ticked (10 Dec 2026): the badges count them
+    expect(facts.capitals).toEqual(['Q90', 'Q84']);
+    expect(fake.findTickedCapitalKeys).toHaveBeenCalledWith('map-1');
     expect(facts.visits).toHaveLength(3);
     expect([...facts.visited]).toEqual(['FR', 'JP']);
     expect(facts.firstVisitAt).toEqual(new Map([['FR', new Date('2019-04-01')], ['JP', new Date('2024-02-02')]]));

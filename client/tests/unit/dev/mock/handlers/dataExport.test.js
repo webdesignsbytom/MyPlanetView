@@ -60,6 +60,15 @@ describe('"Download my data": each owned map', () => {
     expect(Array.isArray(data.map.designs)).toBe(true);
   });
 
+  // The capital cities checklist (job 19): the capitals ticked, as the server's export
+  it('carries the capitals ticked', async () => {
+    await put(`/api/maps/${HOME_MAP}/capitals/Q90/been`);
+    const { data } = await get(`/api/users/export/maps/${HOME_MAP}`);
+    expect(data.map.capitalsBeenTo.map((c) => c.key)).toEqual(['Q84', 'Q1761', 'Q597', 'Q5465', 'Q90']);
+    expect(data.map.capitalsBeenTo.at(-1)).toMatchObject({ key: 'Q90', name: 'Paris', countryCode: 'FR' });
+    expect(typeof data.map.capitalsBeenTo.at(-1).since).toBe('string');
+  });
+
   // The Christmas map (3 Dec 2026): what was chosen and until when, as the server's export
   it('carries the Christmas map chosen and switched round', async () => {
     expect((await get(`/api/users/export/maps/${HOME_MAP}`)).data.map).toMatchObject({ seasonStyle: null, seasonStyleUntil: null, christmasSwapped: false });

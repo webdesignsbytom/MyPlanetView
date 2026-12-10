@@ -193,6 +193,61 @@ describe('CelebrationDialog', () => {
     });
   });
 
+  // A bucket list item ticked off (10 Dec 2026, the user's wish): its photo, how far the list
+  // is and the next reward, and a picture to share ("a special share option for I completed an item")
+  describe('a bucket list item', () => {
+    const done = (extra = {}) => ({ kind: 'bucket', itemId: 'b1', title: 'Ride a gondola in Venice', countryCode: 'IT', photoUrl: null, progress: { items: 8, done: 3 }, ...extra });
+    const openWithShare = (celebration, onShare = vi.fn()) => {
+      const onClose = vi.fn();
+      render(
+        withProviders(
+          <SplitUkProvider value={false}>
+            <LandmarkMarksContext.Provider value={{ stamped: new Set(), ticked: new Set(), onToggle: null, onPhotoStamped: null }}>
+              <CelebrationDialog celebration={celebration} passportHref='/maps/map-1/passport' onShare={onShare} onClose={onClose} />
+            </LandmarkMarksContext.Provider>
+          </SplitUkProvider>,
+        ),
+      );
+      return { dialog: screen.getByRole('dialog'), onShare, onClose };
+    };
+
+    it('is named by the thing, says it’s ticked off, how far the list is and what’s next', () => {
+      const { dialog } = open(done());
+      expect(dialog.getAttribute('data-celebration')).toBe('bucket');
+      expect(screen.getByRole('heading', { level: 2, name: 'Ride a gondola in Venice' })).toBeTruthy();
+      expect(dialog.textContent).toContain('Ticked off!');
+      const text = document.getElementById(dialog.getAttribute('aria-describedby'));
+      expect(text.textContent).toBe('Ticked off your bucket list.');
+      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('3 of 8 done. 2 more for Half way.');
+      // Nothing of the passport's
+      expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();
+    });
+
+    it('shows the tick’s photo as a print, else the place, else the list’s mark', () => {
+      const photo = open(done({ photoUrl: 'https://photos.example/gondola.webp' }));
+      expect(photo.dialog.querySelector('[data-celebration-picture] img').getAttribute('src')).toBe('https://photos.example/gondola.webp');
+      photo.unmount();
+      const nowhere = open(done({ countryCode: null }));
+      expect(nowhere.dialog.querySelector('[data-celebration-picture] svg')).toBeTruthy();
+      expect(nowhere.dialog.querySelector('[data-celebration-picture] img')).toBeNull();
+    });
+
+    it('shares a picture of it beside “Carry on”, only when it can', () => {
+      const { onShare, onClose } = openWithShare(done());
+      fireEvent.click(screen.getByRole('button', { name: 'Share a picture' }));
+      expect(onShare).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Carry on' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no share without one to make it (a share link’s viewer)', () => {
+      open(done());
+      expect(screen.queryByRole('button', { name: 'Share a picture' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Carry on' })).toBeTruthy();
+    });
+  });
+
   describe('its controls', () => {
     it('opens on its close stamp, and goes to the passport or carries on', () => {
       const { dialog, onClose } = open(tick('lm-eiffel'));

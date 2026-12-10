@@ -5,6 +5,8 @@ import {
   FaBinoculars,
   FaCalendarAlt,
   FaCamera,
+  FaCity,
+  FaClipboardCheck,
   FaCompass,
   FaGlobe,
   FaGlobeAfrica,
@@ -34,6 +36,8 @@ const GROUP_ICONS = {
   regions: FaMapSigns,
   landmarks: FaLandmark,
   oneShots: FaBinoculars,
+  capitals: FaCity,
+  bucket: FaClipboardCheck,
   photos: FaCamera,
   themes: FaCalendarAlt,
 };

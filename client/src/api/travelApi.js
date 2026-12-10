@@ -44,6 +44,11 @@ export const getMapStats = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}
 // A landmark ticked "been here", or not (docs/API.md "Collecting")
 export const tickLandmark = (mapId, landmarkId) => data(client.put(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`, {}));
 export const untickLandmark = (mapId, landmarkId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`));
+// A capital city ticked "been here", or not, and the capitals the map's photos say it's been to
+// (editors; docs/API.md "Capital cities")
+export const tickCapital = (mapId, capitalKey) => data(client.put(`${MAPS_API}/${enc(mapId)}/capitals/${enc(capitalKey)}/been`, {}));
+export const untickCapital = (mapId, capitalKey) => data(client.delete(`${MAPS_API}/${enc(mapId)}/capitals/${enc(capitalKey)}/been`));
+export const getCapitalSuggestions = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}/capitals/suggestions`));
 // Strings between places (docs/API.md "Strings"): tie one -> { string }; the automatic ones
 // -> { strings, added, full }; untie one -> { removed: id }; untie them all -> { removed: count }.
 // Each of a `kind`, VISITED or PLANNED (25 Nov 2026)
@@ -263,6 +268,14 @@ export const getBadgeStories = (where) => data(client.get(mapOrShared(where, 'ba
 export const getOneShots = (where) => data(client.get(mapOrShared(where, 'one-shots')));
 export const saveOneShot = (mapId, itemKey, body) => data(client.put(`${MAPS_API}/${enc(mapId)}/one-shots/${enc(itemKey)}`, body));
 export const deleteOneShot = (mapId, itemKey) => data(client.delete(`${MAPS_API}/${enc(mapId)}/one-shots/${enc(itemKey)}`));
+// The bucket list (docs/API.md "Bucket list"): -> { items, progress }; an item ticked off by a
+// moment (createMoment with `bucketItemId`), the tick taken off by deleting it
+const bucketListUrl = (mapId, rest = '') => `${MAPS_API}/${enc(mapId)}/bucket-list${rest}`;
+export const getBucketList = (mapId) => data(client.get(bucketListUrl(mapId)));
+export const addBucketItem = (mapId, body) => data(client.post(bucketListUrl(mapId), body));
+export const updateBucketItem = (mapId, itemId, body) => data(client.patch(bucketListUrl(mapId, `/${enc(itemId)}`), body));
+export const deleteBucketItem = (mapId, itemId) => data(client.delete(bucketListUrl(mapId, `/${enc(itemId)}`)));
+export const reorderBucketList = (mapId, itemIds) => data(client.put(bucketListUrl(mapId, '/order'), { itemIds }));
 // -> { goals, newlyAchieved }
 export const getGoals = (where) => data(client.get(mapOrShared(where, 'goals')));
 export const createGoal = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/goals`, body));

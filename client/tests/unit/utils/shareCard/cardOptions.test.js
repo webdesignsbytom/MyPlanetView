@@ -5,6 +5,7 @@ import { FaGlobeAsia, FaLandmark } from 'react-icons/fa';
 import {
   awardCardOptions,
   badgeCardOptions,
+  bucketCardOptions,
   collectionCardOptions,
   goalCardOptions,
   mapCardOptions,
@@ -293,5 +294,46 @@ describe('awardCardOptions', () => {
   it('gives a goal its card', () => {
     const goal = { kind: 'COUNTRY_COUNT', target: 10, progress: { have: 12, need: 10 } };
     expect(awardCardOptions({ type: 'goal', goal }, { badges, map: MAP })).toEqual(goalCardOptions(goal, MAP));
+  });
+});
+
+// "I ticked something off my bucket list" (10 Dec 2026, the user's wish)
+describe('bucketCardOptions', () => {
+  const ITEM = {
+    id: 'b1',
+    title: 'Ride a gondola in Venice',
+    countryCode: 'IT',
+    moment: {
+      countryCode: 'IT',
+      photos: [
+        { id: 'v1', kind: 'VIDEO', thumbUrl: '/video-thumb.webp' },
+        { id: 'p1', kind: 'PHOTO', thumbUrl: '/thumb.webp', displayUrl: '/display.webp' },
+      ],
+    },
+  };
+
+  it('puts the tick’s first photo where the map goes, with how far the list is', () => {
+    expect(bucketCardOptions(ITEM, { items: 8, done: 3 }, { splitUk: true })).toEqual({
+      kicker: 'Ticked off my bucket list',
+      title: 'Ride a gondola in Venice',
+      highlight: ['IT'],
+      stats: [
+        { value: 3, label: 'done' },
+        { value: 8, label: 'on my list' },
+      ],
+      splitUk: true,
+      colours: null,
+      mapView: 'fit',
+      photo: '/display.webp',
+      fileName: 'my-planet-view-bucket-list.png',
+      shareText: 'Ticked off my bucket list: Ride a gondola in Venice! That’s 3 of 8 things on my list.',
+      dialogTitle: 'Share what you ticked off',
+    });
+  });
+
+  it('shows the place close up with no photo, and the world with no place', () => {
+    const noPhoto = bucketCardOptions({ ...ITEM, moment: { countryCode: 'FR', photos: [] } }, null);
+    expect(noPhoto).toMatchObject({ photo: null, highlight: ['FR'], stats: [], shareText: 'Ticked off my bucket list: Ride a gondola in Venice!' });
+    expect(bucketCardOptions({ title: 'Fly in a hot-air balloon', countryCode: null, moment: { countryCode: null, photos: [] } }).highlight).toEqual([]);
   });
 });

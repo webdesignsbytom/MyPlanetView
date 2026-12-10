@@ -43,6 +43,7 @@ model User {
   travellerOf       Traveller[]
   addedTripLinks    TripMap[]
   createdMoments    Moment[]
+  bucketItemsAdded  BucketItem[]           @relation("BucketItemCreator")
   createdPins       MapPin[]
   createdGoals      Goal[]
   // Photos this user entered in a monthly theme
@@ -94,6 +95,8 @@ model User {
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
   // Landmarks ticked "been here" on maps (docs/API.md "Collecting")
   landmarkTicks LandmarkVisit[]
+  // Capitals ticked "been here" on maps (docs/API.md "Capital cities")
+  capitalTicks  CapitalVisit[]
   // Strings tied on maps (docs/API.md "Strings")
   stringsTied   MapString[]
   // Feedback sent from the map, and the reports an admin last changed (docs/API.md "Feedback")
@@ -262,6 +265,7 @@ model Country {
   photos       Photo[]
   homeProfiles Profile[]
   moments      Moment[]
+  bucketItems  BucketItem[]
   oneShots     OneShot[]
   offers       AffiliateOffer[]
   subdivisionVisits SubdivisionVisit[]
@@ -311,6 +315,7 @@ model Landmark {
   photoMatches PhotoLandmark[]
   tripStops    TripStop[]
   moments      Moment[]
+  bucketItems  BucketItem[]
   covers       LandmarkCover[]
   // Maps that ticked it "been here" (docs/API.md "Collecting")
   visits       LandmarkVisit[]
@@ -434,6 +439,8 @@ model TravelMap {
   // Group trips from other people's maps shown on this one ("Add to my map")
   tripLinks  TripMap[]
   moments    Moment[]
+  // Its bucket list (docs/API.md "Bucket list")
+  bucketItems BucketItem[]
   // Its country maps' states visited, and its pins (docs/API.md "Country maps")
   subdivisionVisits SubdivisionVisit[]
   pins              MapPin[]
@@ -443,6 +450,8 @@ model TravelMap {
   landmarkCovers   LandmarkCover[]
   // Landmarks ticked "been here", photo or not (docs/API.md "Collecting")
   landmarkVisits   LandmarkVisit[]
+  // Capital cities ticked "been here" (docs/API.md "Capital cities")
+  capitalVisits    CapitalVisit[]
   // Strings tied between its places, like thread between pins (docs/API.md "Strings")
   strings          MapString[]
   badges           BadgeAward[]
@@ -1054,6 +1063,12 @@ model Moment {
   // per map, so an import run again adds nothing twice
   importedFrom String?
 
+  // A bucket list item's tick (docs/API.md "Bucket list"; 10 Dec 2026): the moment is the item
+  // done, its kind BUCKET_LIST (CHECK moment_bucket_kind: that kind exactly when it has an item).
+  // Deleting the item deletes its tick; deleting the moment takes the tick off.
+  bucketItemId String?     @unique
+  bucketItem   BucketItem? @relation(fields: [bucketItemId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1067,6 +1082,47 @@ model Moment {
   @@index([landmarkId])
   @@index([createdById])
   @@map("moment")
+}
+
+// A bucket list item (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: for solo, couple
+// and family maps alike): something the map's people want to do, in their own words, with a
+// place or none ("swim with dolphins" can be done in many places). Written on its own page;
+// ticked off on the map, which makes its moment (Moment.bucketItemId): when, where, the pin,
+// who and the photos. Up to 500 a map, counted with the map's row locked.
+model BucketItem {
+  id    String    @id @default(uuid())
+  mapId String
+  map   TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  title String
+  notes String?
+
+  // Optional: where it's to be done, as the map places it (utils/ukNations.js placeOnMap); a
+  // landmark in that place
+  countryCode String?   @db.Char(2)
+  country     Country?  @relation(fields: [countryCode], references: [code], onDelete: Restrict)
+  landmarkId  String?
+  landmark    Landmark? @relation(fields: [landmarkId], references: [id], onDelete: SetNull)
+
+  // The list's order, smallest first (a reorder rewrites them all)
+  position Int
+
+  createdById String?
+  createdBy   User?   @relation("BucketItemCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Its tick, once done
+  moment Moment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // The list in its order
+  @@index([mapId, position])
+  // Foreign keys: a country's (RESTRICT), a landmark's (SET NULL), an account's (SET NULL)
+  @@index([countryCode])
+  @@index([landmarkId])
+  @@index([createdById])
+  @@map("bucket_item")
 }
 
 // Taking your travels with you (docs/API.md "Travel copies"; FEATURE-PLAN.md, 19 Nov 2026):
@@ -1936,6 +1992,26 @@ model LandmarkVisit {
   @@index([landmarkId])
   @@index([createdById])
   @@map("landmark_visit")
+}
+
+// A capital city ticked "been here" on a map (docs/API.md "Capital cities"; 10 Dec 2026, the
+// user's idea, docs/JOBS.md job 19): the key is the capital's Wikidata item, checked in code
+// against the list (src/utils/capitals.js, written by images/src/tools/capitals.mjs), so a new
+// capital needs no migration. Ticking one marks its place visited.
+model CapitalVisit {
+  mapId      String
+  map        TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  // A Wikidata item (CHECK capital_visit_key)
+  capitalKey String
+
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@id([mapId, capitalKey])
+  // Foreign key: a user deleted (SET NULL)
+  @@index([createdById])
+  @@map("capital_visit")
 }
 
 // A string tied between two places on a map, like thread between pins on a corkboard

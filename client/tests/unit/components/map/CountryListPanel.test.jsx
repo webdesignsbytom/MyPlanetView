@@ -162,4 +162,19 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     const viewer = open({ passportHref: '/maps/m1/passport' });
     expect([...viewer.panel.querySelectorAll('button')].some((b) => b.textContent === 'Strings')).toBe(false);
   });
+
+  // The capital cities checklist (10 Dec 2026, job 19): open to anyone, beside Strings
+  it('opens the capitals checklist, after Strings', () => {
+    const onOpenCapitals = vi.fn();
+    const all = open({ onQuickFill: vi.fn(), onOpenStrings: vi.fn(), onOpenCapitals, passportHref: '/maps/m1/passport' });
+    const row = all.panel.querySelector('[data-passport-link]').parentElement;
+    expect(row.textContent).toBe('Tick several countriesStringsCapital citiesOpen passport');
+    expect(row.className).toContain('sm:grid-cols-2');
+    fireEvent.click([...row.querySelectorAll('button')].find((b) => b.textContent === 'Capital cities'));
+    expect(onOpenCapitals).toHaveBeenCalledTimes(1);
+    all.unmount();
+    // A share link's viewer has it too, beside the passport
+    const viewer = open({ onOpenCapitals, passportHref: '/shared/ABCD-EFGH-JKMN/passport' });
+    expect(viewer.panel.querySelector('[data-passport-link]').parentElement.textContent).toBe('Capital citiesOpen passport');
+  });
 });

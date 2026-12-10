@@ -14,6 +14,20 @@ function confirmMatch(match) {
   match.confirmed = true;
 }
 
+// The bucket list items a photo is a photo of (docs/API.md "Bucket list"), as the server's: for
+// anyone on the map (never a trip-only member), a hidden tick's for editors only; list order
+function bucketItemsOf(photo) {
+  const db = getDb();
+  const onMap = mapRole(db.maps.find((m) => m.id === photo.mapId) || null);
+  if (!atLeast(onMap, 'VIEWER')) return [];
+  return db.moments
+    .filter((m) => m.bucketItemId && (m.photoIds || []).includes(photo.id) && (!m.hidden || atLeast(onMap, 'EDITOR')))
+    .map((m) => (db.bucketItems || []).find((item) => item.id === m.bucketItemId))
+    .filter(Boolean)
+    .sort((a, b) => a.position - b.position)
+    .map((item) => ({ id: item.id, title: item.title }));
+}
+
 // Viewers can't see hidden photos, so for them a hidden photo doesn't exist
 function loadPhoto(photoId, needed) {
   const photo = getDb().photos.find((p) => p.id === photoId) || null;
@@ -26,7 +40,7 @@ function loadPhoto(photoId, needed) {
 export function registerPhotoRoutes() {
   route('GET', '/api/photos/:photoId', ({ params }) => {
     const { photo, role, reply } = loadPhoto(params.photoId, 'VIEWER');
-    return reply || ok({ photo: photoDetail(photo, role) });
+    return reply || ok({ photo: { ...photoDetail(photo, role), bucketItems: bucketItemsOf(photo) } });
   });
 
   route('PATCH', '/api/photos/:photoId', ({ params, body }) => {

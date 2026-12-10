@@ -120,6 +120,8 @@ export const EVENT_MESSAGES = {
   // A traveller's optional date of birth (23 Nov 2026)
   invalidBirthDate: 'Give a date of birth from 1 January 1900 up to today, or leave it empty.',
   landmarkNotFound: `That landmark doesn't exist.`,
+  // The capital cities checklist (docs/API.md "Capital cities")
+  capitalNotFound: `That isn't one of the capital cities.`,
   // Strings between places (docs/API.md "Strings")
   stringInvalid: `Choose two places on the map to tie a string between.`,
   stringSamePlace: `A string needs two different places.`,
@@ -189,6 +191,13 @@ export const EVENT_MESSAGES = {
   oneShotNotFound: `That isn't one of Life's One Shots.`,
   oneShotInvalid: `Check the tick: a real date, a country on the map, a note of up to 500 characters and the map's own travellers.`,
   oneShotPhotoInvalid: `Choose up to 5 of this map's own photos (not videos).`,
+  // The bucket list (docs/API.md "Bucket list")
+  bucketItemNotFound: `That isn't on this map's bucket list.`,
+  bucketItemInvalid: `Give it a title of up to 120 characters, a note of up to 1,000 and, if you like, a place on the map.`,
+  bucketListFull: `This bucket list has 500 things on it, the most a list can have.`,
+  bucketOrderInvalid: `Send every item on the list exactly once.`,
+  bucketItemDone: `That's ticked off already.`,
+  bucketMomentFixed: `A bucket list tick keeps its kind and its item's title: rename the item on the list instead.`,
   travellersNotOnMap: `Every traveller must be one of this map's travellers.`,
   stopNotFound: `That stop isn't on this trip.`,
   invalidStopOrder: `Send every stop of the trip exactly once.`,

@@ -21,6 +21,7 @@ import { mockPlayback } from './stream';
 import { mockUpload } from './uploads';
 import { photoThemes } from './themes';
 import { designsView } from './mapDesigns';
+import { tickedCapitalKeys } from './capitals';
 import { compareMoments } from '@/utils/moments/momentDates';
 import { PLACE_POSITIONS, countriesInWorld, daysAway, homeOf, lifeAwayShare, travelExtras } from './travelStats';
 
@@ -473,6 +474,8 @@ export function mapView(map, role, { withPlan = false } = {}) {
     stampedLandmarkIds: stampedLandmarkIds(map, role),
     // The landmarks ticked "been here" (docs/API.md "Collecting")
     tickedLandmarkIds: (db.landmarkVisits || []).filter((v) => v.mapId === map.id).map((v) => v.landmarkId),
+    // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
+    tickedCapitalKeys: tickedCapitalKeys(map.id),
     // The strings tied between its places, for everyone who opens it (docs/API.md "Strings")
     // Each with its kind (25 Nov 2026): one from before kinds is VISITED
     strings: (db.mapStrings || []).filter((s) => s.mapId === map.id).map(({ id, kind, from, to }) => ({ id, kind: kind === 'PLANNED' ? 'PLANNED' : 'VISITED', from, to })),
@@ -481,12 +484,12 @@ export function mapView(map, role, { withPlan = false } = {}) {
   };
 }
 
-/** The map's pinned moments, `[{ id, kind, title, countryCode, latitude, longitude }]`, in date order. */
+/** The map's pinned moments, `[{ id, kind, title, countryCode, latitude, longitude, bucketItemId }]`, in date order (`bucketItemId`: a bucket list item's tick, its pin gold). */
 export function momentSpots(mapId, { includeHidden = false } = {}) {
   return getDb()
     .moments.filter((m) => m.mapId === mapId && m.latitude != null && (includeHidden || (!m.hidden && m.spotShared)))
     .sort(compareMoments)
-    .map(({ id, kind, title, countryCode, latitude, longitude }) => ({ id, kind, title, countryCode, latitude, longitude }));
+    .map(({ id, kind, title, countryCode, latitude, longitude, bucketItemId }) => ({ id, kind, title, countryCode, latitude, longitude, bucketItemId: bucketItemId ?? null }));
 }
 
 /** The map's moments per country, `{ [code]: n }`; countries with none are left out. */

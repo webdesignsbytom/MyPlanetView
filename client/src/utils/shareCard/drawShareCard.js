@@ -3,7 +3,8 @@
 // poster look, drawn on a canvas in the browser, nothing sent anywhere. Portrait, 1080 × 1350
 // (Instagram's 4:5; WhatsApp and stories show it whole). The places in `highlight` wear
 // their pastel (or the map design's colour), the rest plain land; under the map, up to three
-// big numbers. It never shows a photo, a pin or a name other than the title.
+// big numbers. It never shows a pin or a name other than the title, and a photo only when
+// its card brings one (a bucket list item ticked off, 10 Dec 2026: `photo`).
 // A card can ask for its places close up (`mapView: 'fit'`, cardMapView.js; 24 Nov 2026, the
 // user's wish): one country's own map with its states or provinces, or the world cropped round
 // places near each other. The trip card always does; the year's card when its owner chooses.
@@ -576,6 +577,54 @@ export function drawCardMap(ctx, { layout, top, shownMap, marked, splitUk = fals
   return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: shownMap.kind === 'crop' ? shownMap.view : null });
 }
 
+/**
+ * A photo for a card (`url`: its display copy), fetched afresh with CORS as the postcards' are
+ * (a cached copy an <img> took without CORS would taint the canvas), or null when it can't be.
+ */
+export async function loadCardPhoto(url) {
+  if (!url || typeof createImageBitmap !== 'function') return null;
+  try {
+    const { photoAsBlob } = await import('@/utils/postcards/uploadPostcardPicture');
+    return await createImageBitmap(await photoAsBlob(url));
+  } catch {
+    return null;
+  }
+}
+
+// How dark a photo print's shadow is
+const PRINT_SHADOW_ALPHA = 0.28;
+
+/**
+ * A photo as a print where the map goes: in a white border with a soft shadow, cropped to fill
+ * its box as CSS's `cover` does, a close-up's most height tall. -> its height in pixels
+ */
+export function drawCardPhoto(ctx, { layout, top, picture }) {
+  const box = { x: 90, y: top, width: layout.width - 180, height: layout.closeUpMax };
+  const border = 18;
+  const frame = [box.x - border, box.y - border, box.width + border * 2, box.height + border * 2];
+  // The shadow, faint (the colours are plain hex), then the border over it at full strength
+  ctx.save();
+  ctx.globalAlpha = PRINT_SHADOW_ALPHA;
+  ctx.shadowColor = C.printShadow;
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  ctx.fillStyle = C.print;
+  ctx.fillRect(...frame);
+  ctx.restore();
+  ctx.fillStyle = C.print;
+  ctx.fillRect(...frame);
+  const width = picture.naturalWidth || picture.width;
+  const height = picture.naturalHeight || picture.height;
+  const scale = Math.max(box.width / width, box.height / height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, box.width, box.height);
+  ctx.clip();
+  ctx.drawImage(picture, box.x + (box.width - width * scale) / 2, box.y + (box.height - height * scale) / 2, width * scale, height * scale);
+  ctx.restore();
+  return box.height + border;
+}
+
 /** A canvas as a PNG blob. */
 export function canvasPng(canvas) {
   return new Promise((resolve, reject) =>
@@ -593,7 +642,9 @@ export function canvasPng(canvas) {
  * drawn under the numbers on a card with no places to name. `mapView`: 'world' (the whole
  * world), or 'fit' (the places close up: a country's own map, or the world cropped round
  * them; the world when they're spread far apart). `format`: 'post' (1080 × 1350) or 'story'
- * (1080 × 1920, its words clear of the top and bottom bands: cardLayout).
+ * (1080 × 1920, its words clear of the top and bottom bands: cardLayout). `photo` (a photo's
+ * display copy: a bucket list item ticked off) is drawn as a print where the map goes, the
+ * places still named under it; the map when it can't be fetched.
  */
 export async function drawShareCard({
   title,
@@ -607,9 +658,14 @@ export async function drawShareCard({
   note = '',
   mapView = 'world',
   format = 'post',
+  photo = null,
 }) {
   const layout = cardLayout(format);
-  const [, shownMap] = await Promise.all([loadFonts(), medal || badge ? WORLD_VIEW : cardMap(highlight, mapView)]);
+  const [, shownMap, picture] = await Promise.all([
+    loadFonts(),
+    medal || badge ? WORLD_VIEW : cardMap(highlight, mapView),
+    photo && !medal && !badge ? loadCardPhoto(photo) : null,
+  ]);
   const { canvas, ctx } = cardCanvas(layout);
   const marked = new Set(highlight);
   const ownColours = cleanCountryColours(colours);
@@ -632,6 +688,8 @@ export async function drawShareCard({
     if (medal) drawMedal(ctx, { box, tier: medal });
     else drawBadgeSticker(ctx, { box, badge });
     mapHeight = box.height;
+  } else if (picture) {
+    mapHeight = drawCardPhoto(ctx, { layout, top: layout.mapTop + 18, picture }) + 18;
   } else {
     mapHeight = drawCardMap(ctx, { layout, top: layout.mapTop, shownMap, marked, splitUk, colours: ownColours });
   }

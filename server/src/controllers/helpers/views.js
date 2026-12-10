@@ -278,6 +278,8 @@ export async function momentView(moment, { role, photoAccess }) {
     travellerIds: moment.travellers.map((t) => t.travellerId),
     photos: await Promise.all(photos.map(async (p) => ({ id: p.id, thumbUrl: await signed(keyOf(p, 'THUMB')) }))),
     ...(canEdit(role) ? { hidden: moment.hidden } : {}),
+    // The bucket list item it ticks off (docs/API.md "Bucket list"), or null
+    bucketItemId: moment.bucketItemId ?? null,
     createdAt: moment.createdAt,
   };
 }

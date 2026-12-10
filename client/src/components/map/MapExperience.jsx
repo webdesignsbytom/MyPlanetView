@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // Constants
-import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -76,6 +76,8 @@ import {
   UnplacedPhotosPanel,
   MapPhotosPanel,
   OneShotsPanel,
+  CapitalsPanel,
+  BucketListPanel,
   PinPanel,
   preloadTool,
   preloadWhenIdle,
@@ -95,6 +97,7 @@ import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCount
 import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
 import { preloadMapThemes } from '@/hooks/useMapThemes';
+import { preloadBucketList } from '@/hooks/useBucketList';
 import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
 import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
@@ -105,7 +108,7 @@ import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
-import { awardCardOptions, collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
+import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
 import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
@@ -118,6 +121,7 @@ import MapTagStack from './MapTagStack';
 import TrialTag from '@/components/plans/TrialTag';
 import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
+import { CapitalMarksContext } from '@/hooks/useCapitalMarks';
 import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
@@ -314,6 +318,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         'timeline',
         'badges',
         'oneShots',
+        ...(shareCode ? [] : ['bucket']),
         'settings',
         'play',
         'photos',
@@ -321,7 +326,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         ...(canShare ? ['share', 'switcher'] : []),
         ...(signedIn ? ['feedback'] : []),
       ]),
-    [canEdit, canShare, signedIn],
+    [canEdit, canShare, signedIn, shareCode],
   );
 
   // Every panel's data, fetched behind the loading screen before the map shows (17 Nov 2026,
@@ -360,6 +365,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       preloadLandmarks(),
       preloadBadgeStories(photoSource),
       preloadMapThemes(photoSource),
+      // The bucket list (10 Dec 2026): never through a share link
+      shareCode ? null : preloadBucketList(map.id),
       // A country map's pins, the flight log, and the requests to copy travels (8 Dec 2026)
       preloadPinDetails(photoSource),
       userId && !shareCode ? preloadFlightLog(map.id) : null,
@@ -388,6 +395,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       window.clearTimeout(cap);
     };
   }, [map.id, canManage, photoSource, userId, shareCode, loadingProgress]);
+
+  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026):
+  // its panel opens once the loading screen lifts, once
+  const askedPanelRef = useRef(useLocation().state?.openPanel === 'bucket' && !shareCode ? 'bucket' : null);
+  useEffect(() => {
+    if (!askedPanelRef.current || loadedMapId !== map.id) return;
+    dispatch({ type: 'open', panel: askedPanelRef.current });
+    askedPanelRef.current = null;
+  }, [loadedMapId, map.id]);
 
   // A country the pointer rests on: its ticket's photos and moments start loading, so it
   // opens with them (phones open a ticket at the first press, so it loads then). Never a
@@ -849,6 +865,30 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     [photoStamped, tickedLandmarks, toggleLandmark, canChange, photoStampedLandmark],
   );
 
+  // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, job 19): a tick
+  // marks its place visited, so a new place is dated today, tied to the place before it and
+  // celebrated, as a landmark's tick does; the badges are asked again
+  const setCapitalBeen = canChange ? actions?.setCapitalBeen : null;
+  const toggleCapital = useMemo(
+    () =>
+      setCapitalBeen
+        ? async (capitalKey, been, options) => {
+            const visitsBefore = visitsRef.current || {};
+            const answer = await setCapitalBeen(capitalKey, been, options);
+            checkAchievements();
+            const place = been ? answer?.countryCode : null;
+            if (place && !countsAsVisited(visitsBefore[place])) {
+              const firstVisitedOn = await newPlaceMarkedRef.current(place);
+              celebrate({ kind: 'country', code: place, status: 'VISITED', firstVisitedOn });
+            }
+            return answer;
+          }
+        : null,
+    [setCapitalBeen, checkAchievements, celebrate],
+  );
+  const tickedCapitalKeys = map.tickedCapitalKeys;
+  const capitalMarks = useMemo(() => ({ ticked: new Set(tickedCapitalKeys || []), onToggle: toggleCapital }), [tickedCapitalKeys, toggleCapital]);
+
   // Photos with no country: no country panel shows them, so they get their own list
   const unplacedFilters = useMemo(() => ({ ...photoSource, ...UNPLACED_PHOTOS }), [photoSource]);
   const unplaced = usePhotoPage(unplacedFilters);
@@ -997,6 +1037,37 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         : undefined,
     [setVisit, visitMarked],
   );
+  // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): a tick is
+  // celebrated (its photo, how far the list is, and "Share a picture"), then the country it was
+  // in is marked if its form said so (dated today, tied and celebrated as from the country
+  // list), the map read again (its moment pins and counts) and the badges asked again
+  const bucketTicked = useCallback(
+    async (answer, mark) => {
+      const item = answer?.item;
+      if (item) {
+        const photo = (item.moment?.photos || []).find((p) => p.kind !== 'VIDEO') || null;
+        celebrate({
+          kind: 'bucket',
+          itemId: item.id,
+          title: item.title,
+          countryCode: item.moment?.countryCode || item.countryCode || null,
+          photoUrl: photo?.displayUrl || photo?.thumbUrl || null,
+          progress: answer.progress,
+          item,
+        });
+      }
+      if (mark && setVisitFromList) await setVisitFromList(mark.code, mark.status).catch(() => {});
+      refreshMap?.();
+      checkAchievements();
+    },
+    [celebrate, setVisitFromList, refreshMap, checkAchievements],
+  );
+  const bucketChanged = useCallback(() => {
+    refreshMap?.();
+    checkAchievements();
+  }, [refreshMap, checkAchievements]);
+  // "I ticked something off my bucket list" as a picture to post (the user's wish)
+  const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
   // A state's change on a country's map moved the map's visits: the world map and the badges
   // catch up (19 Nov 2026, the audit: badges were never checked after one). Each place it brought
   // that's newly visited or lived in (the country, and first a region: Hawaii) is dated today, as
@@ -1120,6 +1191,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // on a map that splits it, where the UK has none of its own)
             visits={map.visits}
             onOpenCountry={(code) => showCountry(code === 'GB' && map.splitUk ? 'XE' : code)}
+            // The capital cities ticked, and their checklist (job 19)
+            capitalKeys={map.tickedCapitalKeys || []}
+            onOpenCapitals={() => handleToggle('capitals')}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
             onShowUnplaced={showUnplaced}
@@ -1201,6 +1275,48 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             passportHref={passportHref}
             // The Strings panel, an editor's (its toolbar stamp until 24 Nov 2026, the user's wish)
             onOpenStrings={canEdit ? () => handleToggle('strings') : null}
+            // The capital cities checklist (job 19), for everyone who can see the map
+            onOpenCapitals={() => handleToggle('capitals')}
+            onClose={close}
+          />
+        );
+      case 'bucket':
+        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share link
+        return shareCode ? null : (
+          <BucketListPanel
+            mapId={map.id}
+            canEdit={canEdit}
+            locked={locked}
+            travellers={map.travellers}
+            trips={ownTrips}
+            photoSource={photoSource}
+            // A tick's new photos, uploaded from its form (editors who may add photos)
+            uploader={
+              canChange && !mapLocked
+                ? { mapId: map.id, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                : null
+            }
+            listHref={mapBucketListPath(map.id)}
+            // A place only wished for is offered as visited too: doing the thing means you went
+            visitStatusOf={(code) => {
+              const status = visitFor(code)?.status ?? null;
+              return status === 'WANT_TO_GO' ? null : status;
+            }}
+            onTicked={bucketTicked}
+            onChanged={bucketChanged}
+            onShare={canEdit ? shareBucket : null}
+            onClose={close}
+          />
+        );
+      case 'capitals':
+        // The capital cities checklist (docs/API.md "Capital cities"; job 19): an editor ticks
+        // (CapitalMarksContext), and gets what the photos suggest
+        return (
+          <CapitalsPanel
+            tickedKeys={map.tickedCapitalKeys || []}
+            mapId={shareCode ? null : map.id}
+            locked={locked}
+            onShowCountry={showCountry}
             onClose={close}
           />
         );
@@ -1385,6 +1501,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         miles for a map whose home is in the United States (24 Nov 2026, the user's wish) */}
     <DistanceUnitProvider value={distanceUnitFor(settings.distanceUnit, map.stats?.homeCountryCode)}>
     <LandmarkMarksContext.Provider value={landmarkMarks}>
+    <CapitalMarksContext.Provider value={capitalMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
     <MapChromeContext.Provider value={mapChrome}>
     <UpgradeMapContext.Provider value={upgradeMap}>
@@ -1561,6 +1678,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             stats={map.stats}
             // "View passport" in the phone's menu (27 Nov 2026, the user's wish)
             passportHref={passportHref}
+            // The bucket list (10 Dec 2026): on a map, never a share link
+            showBucket={!shareCode}
           />
           </div>
         </SlideAway>
@@ -1607,7 +1726,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           <SlideAway className='pointer-events-none absolute bottom-3 left-3 hidden nophone:grid'>
             <MapLegend
               showMoments={settings.showMoments}
-              showSpots={Boolean(map.momentSpots?.length)}
+              showSpots={Boolean(map.momentSpots?.some((spot) => !spot.bucketItemId))}
+              showBucketSpots={Boolean(map.momentSpots?.some((spot) => spot.bucketItemId))}
               showStamps={stampedLandmarks.size > 0}
               showPlanned={plannedCodes.size > 0}
               // How the map shows the places been to (25 Nov 2026): badges, a colour or both
@@ -1835,6 +1955,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             key={celebrations[0].id}
             celebration={celebration}
             passportHref={mapPassportPath(map.id)}
+            // A bucket list item ticked off: "Share a picture" (the map's own people)
+            onShare={
+              celebration.kind === 'bucket' && celebration.item && canEdit
+                ? () => {
+                    closeCelebration();
+                    shareBucket(celebration.item, celebration.progress);
+                  }
+                : null
+            }
             onClose={closeCelebration}
           />
         </MapOverlayBoundary>
@@ -1860,6 +1989,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     </UpgradeMapContext.Provider>
     </MapChromeContext.Provider>
     </OneShotsContext.Provider>
+    </CapitalMarksContext.Provider>
     </LandmarkMarksContext.Provider>
     </DistanceUnitProvider>
     </SplitUkProvider>

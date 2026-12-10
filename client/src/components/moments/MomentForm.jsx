@@ -8,6 +8,7 @@ import useLandmarks from '@/hooks/useLandmarks';
 import MomentDateFields from './MomentDateFields';
 import MomentPhotoPicker from './MomentPhotoPicker';
 import MomentSpotField from './MomentSpotField';
+import PhotoUploader from '@/components/photos/PhotoUploader';
 import TripTravellerChips from '@/components/trips/TripTravellerChips';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
@@ -19,7 +20,9 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 // Utils
 import {
+  BUCKET_MOMENT_KIND,
   MOMENT_KIND_OPTIONS,
+  MOMENT_PHOTOS_MAX,
   MOMENT_PLACE_MAX,
   MOMENT_TEXT_MAX,
   MOMENT_TITLE_MAX,
@@ -46,6 +49,12 @@ import { serverText } from '@/utils/regex/regex';
  * - A new moment in a country with no status (`visitStatus` null) offers to mark it with
  *   `onMarkVisit(status)`: Lived for a birth or a move, else Visited.
  * - A new birth offers to add the baby as a traveller born there (`onAddTraveller`).
+ * - `bucketItem` (10 Dec 2026, docs/API.md "Bucket list"): a new moment ticks that item off:
+ *   its title is the item's, its place starts at the item's, and `create(body)` saves it (the
+ *   bucket list's tick, answering `{ moment }`). `visitStatusOf(code)` gives the status of
+ *   whichever country is chosen, for the offer to mark it (`onMarkVisit(status, code)`).
+ * - `uploader` (the map page's upload settings, for editors who may add photos) uploads new
+ *   photos here, each chosen as it's saved; `submitLabel` names the save button.
  */
 function MomentForm({
   moment = null,
@@ -62,15 +71,20 @@ function MomentForm({
   onAddTraveller,
   onSaved,
   onCancel,
+  bucketItem = null,
+  create = null,
+  visitStatusOf = null,
+  uploader = null,
+  submitLabel = '',
 }) {
   const uid = useId();
   const [form, setForm] = useState(() => ({
-    kind: moment?.kind || 'SAW_OR_DID',
-    title: moment?.title || '',
+    kind: moment?.kind || (bucketItem ? BUCKET_MOMENT_KIND : 'SAW_OR_DID'),
+    title: moment?.title || bucketItem?.title || '',
     text: moment?.text || '',
     date: momentDateFields(moment),
-    countryCode: countryCode || moment?.countryCode || defaultCountryCode || '',
-    landmarkId: moment?.landmark?.id || '',
+    countryCode: countryCode || moment?.countryCode || bucketItem?.countryCode || defaultCountryCode || '',
+    landmarkId: moment?.landmark?.id || (!moment && bucketItem?.landmark?.id) || '',
     placeName: moment?.placeName || '',
     spot: moment?.spot || null,
     tripId: moment ? moment.tripId || '' : tripId || '',
@@ -82,6 +96,7 @@ function MomentForm({
     babyName: '',
   }));
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   // The traveller this form added for a birth, if it has (kept across a retry)
   const babyIdRef = useRef(null);
   const [error, setError] = useState(null);
@@ -96,7 +111,11 @@ function MomentForm({
   };
 
   const isNew = !moment;
-  const offerVisit = isNew && !visitStatus && Boolean(onMarkVisit) && Boolean(country);
+  // A bucket list item's tick (10 Dec 2026): its kind and title are its item's, so neither shows
+  const isBucket = form.kind === BUCKET_MOMENT_KIND;
+  // The chosen country's status: fixed (a country's panel), or looked up as it changes
+  const status = visitStatusOf ? visitStatusOf(country) : visitStatus;
+  const offerVisit = isNew && !status && Boolean(onMarkVisit) && Boolean(country);
   const offerBaby = isNew && form.kind === 'BORN' && Boolean(onAddTraveller) && Boolean(country) && !isPole(country);
   const placeName = country ? countryName(country) : 'this country';
 
@@ -127,8 +146,7 @@ function MomentForm({
       }
       if (form.addBaby && babyIdRef.current && !travellerIds.includes(babyIdRef.current)) travellerIds.push(babyIdRef.current);
       const body = {
-        kind: form.kind,
-        title: form.title,
+        ...(isBucket ? {} : { kind: form.kind, title: form.title }),
         text: form.text.trim() || null,
         ...date,
         countryCode: country,
@@ -141,18 +159,19 @@ function MomentForm({
         // A trip that's fixed is only sent when the moment is new (moving one needs the map)
         ...(trips ? { tripId: form.tripId || null } : isNew && tripId ? { tripId } : {}),
       };
-      const { moment: saved } = isNew ? await createMoment(mapId, body) : await updateMoment(moment.id, body);
+      const answer = isNew ? await (create ? create(body) : createMoment(mapId, body)) : await updateMoment(moment.id, body);
+      const saved = answer.moment;
       // A new moment in a country with no status: mark it, as offered (the panel shows a
       // failure). Waited for, so the map's refresh that follows the save sees the mark: asked
       // for at the same time, it could come back without it (19 Nov 2026, the audit)
       if (offerVisit && form.markVisit) {
         try {
-          await onMarkVisit(statusForKind(form.kind));
+          await onMarkVisit(statusForKind(form.kind), country);
         } catch {
           // The moment is saved; the panel says the mark didn't take
         }
       }
-      onSaved(saved);
+      onSaved(saved, answer);
     } catch (err) {
       setError(err.friendlyMessage || 'The moment could not be saved.');
       setSaving(false);
@@ -166,19 +185,25 @@ function MomentForm({
   // a phone, the stub steps aside to give it the width (CountryTicket).
   return (
     <form onSubmit={handleSubmit} className='grid gap-4' noValidate data-ticket-form=''>
-      <div className='grid gap-4 lg:grid-cols-2'>
-        <FormField id={`${uid}-kind`} label='What kind' align='start'>
-          {/* On a trip's page, a day's kinds first (a safari, a hike; 23 Nov 2026) */}
-          {tripId ? (
-            <GroupedOptionSelect value={form.kind} onChange={set('kind')} groups={TRIP_MOMENT_KIND_GROUPS} />
-          ) : (
-            <PlainOptionSelect value={form.kind} onChange={set('kind')} options={MOMENT_KIND_OPTIONS} />
-          )}
-        </FormField>
-        <FormField id={`${uid}-title`} label='Title' required align='start'>
-          <TextInput value={form.title} onChange={set('title')} maxLength={MOMENT_TITLE_MAX} required />
-        </FormField>
-      </div>
+      {isBucket ? (
+        <p className='text-sm'>
+          <span className='font-semibold'>Bucket list:</span> {form.title}
+        </p>
+      ) : (
+        <div className='grid gap-4 lg:grid-cols-2'>
+          <FormField id={`${uid}-kind`} label='What kind' align='start'>
+            {/* On a trip's page, a day's kinds first (a safari, a hike; 23 Nov 2026) */}
+            {tripId ? (
+              <GroupedOptionSelect value={form.kind} onChange={set('kind')} groups={TRIP_MOMENT_KIND_GROUPS} />
+            ) : (
+              <PlainOptionSelect value={form.kind} onChange={set('kind')} options={MOMENT_KIND_OPTIONS} />
+            )}
+          </FormField>
+          <FormField id={`${uid}-title`} label='Title' required align='start'>
+            <TextInput value={form.title} onChange={set('title')} maxLength={MOMENT_TITLE_MAX} required />
+          </FormField>
+        </div>
+      )}
       <FormField id={`${uid}-text`} label='The story' align='start'>
         <TextAreaInput value={form.text} onChange={set('text')} rows={3} maxLength={MOMENT_TEXT_MAX} />
       </FormField>
@@ -260,7 +285,36 @@ function MomentForm({
         wholeMap={wholeMap}
         chosen={form.photos}
         onChange={(photos) => setForm((prev) => ({ ...prev, photos }))}
+        besideChoose={
+          uploader ? (
+            <button
+              type='button'
+              aria-expanded={uploading}
+              onClick={() => setUploading((on) => !on)}
+              className='justify-self-start text-sm font-medium underline underline-offset-2'
+            >
+              {uploading ? 'Done uploading' : 'Upload new photos'}
+            </button>
+          ) : null
+        }
       />
+      {uploader && uploading ? (
+        <PhotoUploader
+          {...uploader}
+          defaultCountryCode={country}
+          // Each new photo or video joins the moment as it's saved, up to a moment's most
+          onUploaded={(photo) => {
+            if (photo) {
+              setForm((prev) =>
+                prev.photos.length >= MOMENT_PHOTOS_MAX || prev.photos.some((p) => p.id === photo.id)
+                  ? prev
+                  : { ...prev, photos: [...prev.photos, { id: photo.id, thumbUrl: photo.thumbUrl }] },
+              );
+            }
+            uploader.onUploaded?.(photo);
+          }}
+        />
+      ) : null}
 
       <CheckboxInput
         id={`${uid}-hidden`}
@@ -283,7 +337,7 @@ function MomentForm({
           Cancel
         </Button>
         <Button type='submit' busy={saving}>
-          {isNew ? 'Add moment' : 'Save moment'}
+          {submitLabel || (isNew ? 'Add moment' : 'Save moment')}
         </Button>
       </div>
     </form>

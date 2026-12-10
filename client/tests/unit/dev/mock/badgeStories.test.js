@@ -1,7 +1,7 @@
 // The mock tells a badge's story as the server does (server/src/utils/badgeStories.js): the same
 // facts give the same story, badge for badge.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { STORY_KINDS, badgeStory, mapBadgeStories, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
+import { STORY_KINDS, badgeStory, capitalItems, mapBadgeStories, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
 import { BADGES, mapBadges } from '@/dev/mock/achievements';
 import { COUNTRIES } from '@/utils/map/countries';
 import * as server from '../../../../../server/src/utils/badgeStories.js';
@@ -29,6 +29,9 @@ const ONE_SHOTS = ['lion', 'northern-lights', 'leopard', 'african-elephant', 'pu
   datePrecision: ['DAY', 'MONTH', 'YEAR'][i % 3],
 }));
 const THEMES = ['Doors', 'Worst weather', 'Reflections', 'Markets'].map((title, i) => ({ title, month: `2026-0${i + 1}-01`, on: `2026-0${i + 1}-03` }));
+// Capital cities ticked (job 19): enough for the first two badges
+const CAPITAL_KEYS = ['Q90', 'Q84', 'Q23436', 'Q220', 'Q5465', 'Q3926', 'Q1761', 'Q597', 'Q727', 'Q1764', 'Q1748', 'Q2807', 'Q1754', 'Q1757', 'Q216', 'Q1085', 'Q1741', 'Q1435', 'Q3820', 'Q19660', 'Q437', 'Q36600', 'Q472', 'Q1770', 'Q585', 'Q2280'];
+const CAPITAL_TICKS = CAPITAL_KEYS.map((capitalKey, i) => ({ capitalKey, createdAt: `2025-0${(i % 9) + 1}-1${i % 10}T10:00:00.000Z` }));
 const PHOTO = { id: 'p-100', video: false, code: 'FR', addedOn: '2024-01-01', takenOn: null, thumbUrl: null };
 const TOTALS = new Map([['FR', 4], ['MT', 3], ['IT', 1], ['JP', 12]]);
 
@@ -47,7 +50,10 @@ describe('a badge’s story in the mock', () => {
     const keys = [...BADGES.map((b) => b.key), 'collect-FR-bronze', 'collect-FR-silver', 'collect-FR-gold', 'collect-MT-silver', 'collect-IT-bronze', 'collect-IT-gold'];
     for (const splitUk of [false, true]) {
       for (const photos of [12, 120]) {
-        const facts = { places: PLACES, stamps: STAMPS, oneShots: ONE_SHOTS, themes: THEMES, photos, photo: PHOTO, splitUk, continentByCode, landmarkTotals: TOTALS };
+        const capitals = server.capitalItems(CAPITAL_TICKS, splitUk);
+        expect(capitals.length).toBeGreaterThan(20);
+        expect(capitalItems(CAPITAL_TICKS, splitUk)).toEqual(capitals);
+        const facts = { places: PLACES, stamps: STAMPS, oneShots: ONE_SHOTS, capitals, themes: THEMES, photos, photo: PHOTO, splitUk, continentByCode, landmarkTotals: TOTALS };
         for (const key of keys) expect(badgeStory(key, facts), `${key} split=${splitUk}`).toEqual(server.badgeStory(key, facts));
       }
     }

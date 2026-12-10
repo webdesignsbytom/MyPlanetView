@@ -18,6 +18,10 @@ export const BADGE_GROUPS = [
   { id: 'collections', label: 'Country collections' },
   // Life's One Shots (24 Nov 2026; utils/oneShots/)
   { id: 'oneShots', label: 'Life’s One Shots' },
+  // The capital cities ticked (10 Dec 2026; utils/map/capitalRules.js)
+  { id: 'capitals', label: 'Capital cities' },
+  // The bucket list ticked off (10 Dec 2026; utils/bucketList/), shown once the map has one
+  { id: 'bucket', label: 'Bucket list' },
   { id: 'photos', label: 'Photos' },
   { id: 'themes', label: 'Monthly themes' },
 ];
@@ -86,6 +90,20 @@ const WORDS = {
   'oneshots-journeys-5': { name: 'Five journeys', short: '5', description: '5 great journeys and feats done.' },
   'oneshots-journeys-15': { name: '15 journeys', short: '15', description: '15 great journeys and feats done.' },
   'big-five': { name: 'The Big Five', short: '5', description: 'A lion, a leopard, an elephant, a Cape buffalo and a rhino, all seen.' },
+  'capitals-5': { name: 'Five capitals', short: '5', description: '5 capital cities been to, ticked on the map.' },
+  'capitals-25': { name: '25 capitals', short: '25', description: '25 capital cities been to, ticked on the map.' },
+  'capitals-50': { name: '50 capitals', short: '50', description: '50 capital cities been to, ticked on the map.' },
+  'capitals-100': { name: '100 capitals', short: '100', description: '100 capital cities been to, ticked on the map.' },
+  // The bucket list (10 Dec 2026, the user's wish: "1st item done, half way, and completed"):
+  // things ticked off, then half and all of the list (on a list of 10 or more)
+  'bucket-1': { name: 'First thing done', short: '1', description: 'The first thing on the bucket list, ticked off.' },
+  'bucket-5': { name: 'Five things done', short: '5', description: '5 things on the bucket list ticked off.' },
+  'bucket-10': { name: 'Ten things done', short: '10', description: '10 things on the bucket list ticked off.' },
+  'bucket-25': { name: '25 things done', short: '25', description: '25 things on the bucket list ticked off.' },
+  'bucket-50': { name: '50 things done', short: '50', description: '50 things on the bucket list ticked off.' },
+  'bucket-100': { name: '100 things done', short: '100', description: '100 things on the bucket list ticked off.' },
+  'bucket-half': { name: 'Half way', short: '½', description: 'Half of the bucket list ticked off, on a list of 10 things or more.' },
+  'bucket-all': { name: 'All done', short: 'All', description: 'Everything on the bucket list ticked off, on a list of 10 things or more.' },
   'photos-100': { name: '100 photos', short: '100', description: '100 photos on the map.' },
   'photos-1000': { name: '1,000 photos', short: '1k', description: '1,000 photos on the map.' },
   'themes-3': { name: 'Three themes', short: '3', description: 'Photos entered in 3 monthly themes.' },

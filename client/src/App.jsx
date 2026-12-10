@@ -67,6 +67,8 @@ import {
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
 } from '@/utils/constants/routes';
 import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants';
 // Analytics
@@ -132,6 +134,7 @@ import {
   ScanPage,
   UnsubscribePage,
   PassportPage,
+  BucketListPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
@@ -389,6 +392,23 @@ function App() {
               element={
                 <AuthenticateUser>
                   <PassportPage />
+                </AuthenticateUser>
+              }
+            />
+            {/* A map's bucket list, written and changed off the map (10 Dec 2026), and your own map's */}
+            <Route
+              path={MAP_BUCKET_LIST_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <BucketListPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={BUCKET_LIST_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <BucketListPage />
                 </AuthenticateUser>
               }
             />

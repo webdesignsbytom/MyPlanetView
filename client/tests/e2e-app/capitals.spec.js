@@ -1,0 +1,100 @@
+import { test, expect, openMap, openTool, pressTool, goInApp, HOME_MAP, HOME_SHARE_CODE } from './fixtures.js';
+
+// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/JOBS.md job 19):
+// a place's capital on its ticket with a "Been here" tick, the statistics' count of the UN's 193,
+// the checklist with what the photos suggest, and a share link that sees the ticks but no boxes.
+// The seed's demo map has London, Dublin and Lisbon ticked (3 of 193) and Cape Town (1 more).
+
+const PARIS = 'Q90';
+const ROME = 'Q220';
+const DUBLIN = 'Q1761';
+
+async function openCountry(page, name) {
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name, exact: true }).click();
+  return page.getByRole('dialog', { name });
+}
+
+async function openStats(page) {
+  return openTool(page, 'Travel statistics', 'Travel statistics');
+}
+
+const capitalCount = async (stats) => Number(await stats.locator('[data-capital-count]').getAttribute('data-capital-count'));
+
+test('a capital ticked on its country’s ticket counts, and the checklist takes it back', async ({ page }) => {
+  await openMap(page);
+  let stats = await openStats(page);
+  await expect(stats.locator('[data-capital-count]')).toContainText('Capital cities');
+  const before = await capitalCount(stats);
+  await expect(stats.locator('[data-capital-count]')).toContainText(`${before} of 193`);
+  await stats.getByRole('button', { name: 'Close Travel statistics' }).click();
+
+  const france = await openCountry(page, 'France');
+  const paris = france.locator(`[data-capital="${PARIS}"]`);
+  await expect(paris).toContainText('Capital: Paris');
+  await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).check();
+  await expect(paris.getByRole('checkbox', { name: 'Been to Paris, the capital' })).toBeChecked();
+  await france.getByRole('button', { name: /^Close/ }).first().click();
+
+  stats = await openStats(page);
+  await expect.poll(() => capitalCount(stats)).toBe(before + 1);
+  await expect(stats.locator('[data-capital-count]')).toContainText(`${before + 1} of 193`);
+
+  // The checklist, from the statistics' count
+  await stats.locator('[data-open-capitals]').click();
+  const checklist = page.getByRole('dialog', { name: 'Capital cities', exact: true });
+  await expect(checklist).toBeVisible();
+  await expect(checklist.locator('[data-capitals-count]')).toHaveAttribute('data-capitals-count', String(before + 1));
+  const row = checklist.locator(`[data-capital-row="${PARIS}"]`);
+  await expect(row.getByRole('checkbox', { name: 'Been to Paris' })).toBeChecked();
+  await row.getByRole('checkbox', { name: 'Been to Paris' }).uncheck();
+  await expect(checklist.locator('[data-capitals-count]')).toHaveAttribute('data-capitals-count', String(before));
+
+  // Its place opens its ticket
+  await row.getByRole('button', { name: 'France' }).click();
+  await expect(page.getByRole('dialog', { name: 'France' })).toBeVisible();
+});
+
+test('the checklist suggests the capitals the photos were taken near, ticked only when asked', async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Capital cities' }).click();
+  const checklist = page.getByRole('dialog', { name: 'Capital cities', exact: true });
+  // The Colosseum's photo is in Rome
+  const rome = checklist.locator(`[data-capital-suggestion="${ROME}"]`);
+  await expect(rome).toContainText('Your photos say you’ve been to Rome');
+  await expect(checklist.locator(`[data-capital-row="${ROME}"]`).getByRole('checkbox', { name: 'Been to Rome' })).not.toBeChecked();
+  await rome.getByRole('button', { name: 'Tick it: Rome' }).click();
+  await expect(checklist.locator(`[data-capital-row="${ROME}"]`).getByRole('checkbox', { name: 'Been to Rome' })).toBeChecked();
+  await expect(rome).toHaveCount(0);
+
+  // The search finds it by its country, without accents
+  await checklist.getByRole('searchbox', { name: 'Search capitals and their countries' }).fill('reykjavik');
+  await expect(checklist.locator('[data-capital-row]')).toHaveCount(1);
+  await expect(checklist.locator('[data-capital-row]')).toContainText('Reykjavík');
+});
+
+test('a share link sees the capitals ticked, with nothing to change', async ({ page }) => {
+  await openMap(page);
+  await pressTool(page, 'Share this map');
+  const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+  await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
+  await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
+
+  const ireland = await openCountry(page, 'Ireland');
+  const dublin = ireland.locator(`[data-capital="${DUBLIN}"]`);
+  await expect(dublin).toContainText('Capital: Dublin');
+  await expect(dublin.locator('[data-capital-mark]')).toHaveText('Been here');
+  await expect(dublin.getByRole('checkbox')).toHaveCount(0);
+  await ireland.getByRole('button', { name: /^Close/ }).first().click();
+
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Capital cities' }).click();
+  const checklist = page.getByRole('dialog', { name: 'Capital cities', exact: true });
+  await expect(checklist.locator(`[data-capital-row="${DUBLIN}"] [data-capital-mark]`)).toHaveCount(1);
+  await expect(checklist.getByRole('checkbox')).toHaveCount(0);
+  await expect(checklist.locator('[data-capital-suggestions]')).toHaveCount(0);
+});

@@ -60,7 +60,7 @@ describe('badgeGroupLabel', () => {
   });
 
   it('keeps the groups in the suitcase’s order', () => {
-    expect(BADGE_GROUPS.map((group) => group.id)).toEqual(['countries', 'continents', 'special', 'regions', 'landmarks', 'collections', 'oneShots', 'photos', 'themes']);
+    expect(BADGE_GROUPS.map((group) => group.id)).toEqual(['countries', 'continents', 'special', 'regions', 'landmarks', 'collections', 'oneShots', 'capitals', 'bucket', 'photos', 'themes']);
   });
 
   // 24 Nov 2026: the World Heritage tiers up to 250, and the country collections

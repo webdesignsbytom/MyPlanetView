@@ -87,6 +87,8 @@ export async function findMapForExport(mapId) {
           },
           // Landmarks ticked "been here" (docs/API.md "Collecting")
           landmarkVisits: { select: { landmarkId: true, createdAt: true, landmark: { select: { name: true, countryCode: true } } }, orderBy: { createdAt: 'asc' } },
+          // Capital cities ticked "been here" (docs/API.md "Capital cities")
+          capitalVisits: { select: { capitalKey: true, createdAt: true }, orderBy: [{ createdAt: 'asc' }, { capitalKey: 'asc' }] },
           // Strings tied between its places (docs/API.md "Strings")
           strings: { select: { kind: true, fromCode: true, toCode: true, createdAt: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
           // Its flight log and "Guess where I was" games (docs/API.md "Flights", "Guess where I was")
@@ -110,6 +112,20 @@ export async function findMapForExport(mapId) {
               travellers: { select: { travellerId: true } },
             },
             orderBy: { createdAt: 'asc' },
+          },
+          // The bucket list in its order, each item's tick by its moment (docs/API.md "Bucket list")
+          bucketItems: {
+            select: {
+              id: true,
+              title: true,
+              notes: true,
+              countryCode: true,
+              landmark: { select: { name: true } },
+              position: true,
+              createdAt: true,
+              moment: { select: { id: true } },
+            },
+            orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
           },
         },
       }),
@@ -157,7 +173,7 @@ export async function findMapForExport(mapId) {
       prisma.tripMap.findMany({ where: onMap, select: { addedAt: true, trip: { select: { id: true, title: true, map: { select: { name: true } } } } }, orderBy: { addedAt: 'asc' } }),
       prisma.moment.findMany({
         where: onMap,
-        select: { id: true, kind: true, title: true, text: true, happenedOn: true, datePrecision: true, countryCode: true, ...PLACE, latitude: true, longitude: true, spotShared: true, tripId: true, hidden: true, createdAt: true, updatedAt: true },
+        select: { id: true, kind: true, title: true, text: true, happenedOn: true, datePrecision: true, countryCode: true, ...PLACE, latitude: true, longitude: true, spotShared: true, tripId: true, hidden: true, bucketItemId: true, createdAt: true, updatedAt: true },
         orderBy: { createdAt: 'asc' },
       }),
       prisma.momentTraveller.findMany({ where: { moment: onMap }, select: { momentId: true, travellerId: true } }),

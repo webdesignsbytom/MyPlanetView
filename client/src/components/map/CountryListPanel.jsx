@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaFolderOpen, FaThumbtack } from 'react-icons/fa';
+import { FaCity, FaFolderOpen, FaThumbtack } from 'react-icons/fa';
 // Data
 import { COUNTRY_BY_CODE, REGION_PLACES, SPECIAL_PLACES, countriesOnMap } from '@/utils/map/countries';
 // Hooks
@@ -84,6 +84,8 @@ function CountryListPanel({
   // The Strings panel (an editor's; docs/API.md "Strings"): its stamp on the toolbar until 24
   // Nov 2026, the user's wish: a shorter bar, the panel itself unchanged
   onOpenStrings = null,
+  // The capital cities checklist (job 19, 10 Dec 2026), for everyone who can see the map
+  onOpenCapitals = null,
   onClose,
 }) {
   const [search, setSearch] = useState('');
@@ -152,10 +154,10 @@ function CountryListPanel({
       {locked ? <VerifyFirstNote action='tick off countries' /> : null}
       {/* Side by side from sm, each as wide as the other; one alone takes the whole row; four
           two to a row, as one row squeezed their words */}
-      {onQuickFill || scanHref || onOpenStrings || passportHref ? (
+      {onQuickFill || scanHref || onOpenStrings || onOpenCapitals || passportHref ? (
         <div
           className={
-            [onQuickFill, scanHref, onOpenStrings, passportHref].filter(Boolean).length > 3
+            [onQuickFill, scanHref, onOpenStrings, onOpenCapitals, passportHref].filter(Boolean).length > 3
               ? 'grid gap-2 sm:grid-cols-2'
               : 'grid gap-2 sm:auto-cols-fr sm:grid-flow-col'
           }
@@ -175,6 +177,12 @@ function CountryListPanel({
             <MapActionButton quiet onClick={onOpenStrings}>
               <FaThumbtack aria-hidden='true' className='self-center' />
               <span>Strings</span>
+            </MapActionButton>
+          ) : null}
+          {onOpenCapitals ? (
+            <MapActionButton quiet onClick={onOpenCapitals}>
+              <FaCity aria-hidden='true' className='self-center' />
+              <span>Capital cities</span>
             </MapActionButton>
           ) : null}
           {passportHref ? <PassportLink href={passportHref} /> : null}

@@ -17,6 +17,7 @@ import MapActionButton from './MapActionButton';
 import VisitStatusSelect from './VisitStatusSelect';
 import FirstVisitDateField from './FirstVisitDateField';
 import CountryLandmarks from './CountryLandmarks';
+import CountryCapitals from '@/components/capitals/CountryCapitals';
 import OneShotsHere from '@/components/oneShots/OneShotsHere';
 import { ExpeditionStampIcon, PlaceBadgeIcon } from './StarBadge';
 import VerifyFirstNote from './VerifyFirstNote';
@@ -491,6 +492,8 @@ function CountryPanel({
         />
       </div>
 
+      {/* Its capital, to tick "been here" (job 19, 10 Dec 2026): above the landmarks */}
+      <CountryCapitals code={code} />
       {/* A region's: its country's landmarks inside it (useLandmarks) */}
       <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} />
       {/* Life's One Shots seen here, and still to see (24 Nov 2026) */}

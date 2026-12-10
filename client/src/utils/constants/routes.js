@@ -70,6 +70,11 @@ export const SHARED_PASSPORT_PAGE_URL = '/shared/:code/passport';
 // Your own map's passport, as /map is your own map (the site bar's "Passport", signed in)
 export const PASSPORT_PAGE_URL = '/passport';
 export const mapPassportPath = (mapId) => `${mapPath(mapId)}/passport`;
+// The map's bucket list (10 Dec 2026, the user's wish: "a page not on the map for editing and
+// creating it"): a map's, and your own map's (found as /map finds it)
+export const MAP_BUCKET_LIST_PAGE_URL = '/maps/:mapId/bucket-list';
+export const BUCKET_LIST_PAGE_URL = '/bucket-list';
+export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
@@ -152,6 +157,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   MAP_PAGE_URL,
   MAP_BY_ID_PAGE_URL.split('/:')[0],
   PASSPORT_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
   TRIP_PAGE_URL.split('/:')[0],
   WELCOME_PAGE_URL,
   SHARED_PAGE_URL.split('/:')[0],
@@ -205,6 +211,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   GIFT_PAGE_URL,
   CHALLENGE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,

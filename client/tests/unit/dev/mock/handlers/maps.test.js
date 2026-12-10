@@ -520,7 +520,7 @@ describe('the map’s photo lists', () => {
 
   it('answers every country ticket’s lists in one go', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}/country-lists`, { photos: 'FR', moments: 'FR' });
-    expect(data.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged']);
+    expect(data.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged', 'moment-bucket-eiffel']);
     expect((await get(`/api/maps/${HOME_MAP}/country-lists`, { photos: 'fr' })).status).toBe(400);
   });
 });

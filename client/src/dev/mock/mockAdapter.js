@@ -118,9 +118,16 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   // Collecting (docs/API.md "Collecting")
   'PUT /api/maps/:mapId/landmarks/:landmarkId/been',
   'DELETE /api/maps/:mapId/landmarks/:landmarkId/been',
+  // The capital cities checklist (docs/API.md "Capital cities")
+  'PUT /api/maps/:mapId/capitals/:capitalKey/been',
+  'DELETE /api/maps/:mapId/capitals/:capitalKey/been',
   // Life's One Shots (docs/API.md "Life's One Shots")
   'PUT /api/maps/:mapId/one-shots/:itemKey',
   'DELETE /api/maps/:mapId/one-shots/:itemKey',
+  'POST /api/maps/:mapId/bucket-list',
+  'PUT /api/maps/:mapId/bucket-list/order',
+  'PATCH /api/maps/:mapId/bucket-list/:itemId',
+  'DELETE /api/maps/:mapId/bucket-list/:itemId',
   // Strings between places (docs/API.md "Strings")
   'POST /api/maps/:mapId/strings',
   'POST /api/maps/:mapId/strings/auto',

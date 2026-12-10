@@ -26,6 +26,9 @@ const CASES = [
   ['getMapStats', () => travelApi.getMapStats('m1'), 'get', ['/api/maps/m1/stats']],
   ['tickLandmark', () => travelApi.tickLandmark('m1', 'l1'), 'put', ['/api/maps/m1/landmarks/l1/been', {}]],
   ['untickLandmark', () => travelApi.untickLandmark('m1', 'l1'), 'delete', ['/api/maps/m1/landmarks/l1/been']],
+  ['tickCapital', () => travelApi.tickCapital('m1', 'Q90'), 'put', ['/api/maps/m1/capitals/Q90/been', {}]],
+  ['untickCapital', () => travelApi.untickCapital('m1', 'Q90'), 'delete', ['/api/maps/m1/capitals/Q90/been']],
+  ['getCapitalSuggestions', () => travelApi.getCapitalSuggestions('m1'), 'get', ['/api/maps/m1/capitals/suggestions']],
   // Each of a kind (25 Nov 2026): VISITED unless asked
   ['tieMapString', () => travelApi.tieMapString('m1', 'FR', 'JP'), 'post', ['/api/maps/m1/strings', { from: 'FR', to: 'JP', kind: 'VISITED' }]],
   ['tieMapString', () => travelApi.tieMapString('m1', 'FR', 'JP', 'PLANNED'), 'post', ['/api/maps/m1/strings', { from: 'FR', to: 'JP', kind: 'PLANNED' }]],
@@ -182,6 +185,12 @@ const CASES = [
   ['getOneShots', () => travelApi.getOneShots({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/one-shots']],
   ['saveOneShot', () => travelApi.saveOneShot('m1', 'lion', { countryCode: 'KE' }), 'put', ['/api/maps/m1/one-shots/lion', { countryCode: 'KE' }]],
   ['deleteOneShot', () => travelApi.deleteOneShot('m1', 'lion'), 'delete', ['/api/maps/m1/one-shots/lion']],
+  // The bucket list (10 Dec 2026)
+  ['getBucketList', () => travelApi.getBucketList('m 1'), 'get', ['/api/maps/m%201/bucket-list']],
+  ['addBucketItem', () => travelApi.addBucketItem('m1', body), 'post', ['/api/maps/m1/bucket-list', body]],
+  ['updateBucketItem', () => travelApi.updateBucketItem('m1', 'i 1', body), 'patch', ['/api/maps/m1/bucket-list/i%201', body]],
+  ['deleteBucketItem', () => travelApi.deleteBucketItem('m1', 'i1'), 'delete', ['/api/maps/m1/bucket-list/i1']],
+  ['reorderBucketList', () => travelApi.reorderBucketList('m1', ['b', 'a']), 'put', ['/api/maps/m1/bucket-list/order', { itemIds: ['b', 'a'] }]],
   ['getGoals', () => travelApi.getGoals({ mapId: 'm1' }), 'get', ['/api/maps/m1/goals']],
   ['getGoals', () => travelApi.getGoals({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/goals']],
   ['createGoal', () => travelApi.createGoal('m1', body), 'post', ['/api/maps/m1/goals', body]],

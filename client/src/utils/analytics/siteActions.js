@@ -19,6 +19,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
   joinGroup: 'join_group',
   unlockAchievement: 'unlock_achievement',
   markLandmark: 'mark_landmark',
+  // A capital city ticked (job 19, 10 Dec 2026)
+  markCapital: 'mark_capital',
   redeemGift: 'redeem_gift',
   addToHomeScreen: 'add_to_home_screen',
   selectContent: 'select_content',
@@ -86,6 +88,9 @@ export const trackBadgeEarned = (key) => trackEvent(ANALYTICS_EVENTS.unlockAchie
 
 /** A landmark marked: "Been here" ticked (`tick`), or confirmed in a photo (`photo`). Never which one. */
 export const trackLandmarkMarked = (method) => trackEvent(ANALYTICS_EVENTS.markLandmark, { method });
+
+/** A capital city ticked "been here": on its own (`tick`) or from the photos' suggestions (`photos`). Never which one. */
+export const trackCapitalMarked = (method) => trackEvent(ANALYTICS_EVENTS.markCapital, { method });
 
 /** A gift redeemed, on its own page (a code in its address): sent from the page after. */
 export const trackGiftRedeemed = (plan) => trackEventLater(ANALYTICS_EVENTS.redeemGift, { plan: planOf(plan).name });

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 // Icons
 import { IoContract, IoExpand, IoHome, IoMap, IoMenu, IoSettings, IoShareSocial } from 'react-icons/io5';
 import { IoIosImages, IoIosStats } from 'react-icons/io';
-import { FaBinoculars, FaCommentDots, FaCompass, FaHistory, FaListOl, FaPassport, FaSuitcase } from 'react-icons/fa';
+import { FaBinoculars, FaClipboardCheck, FaCommentDots, FaCompass, FaHistory, FaListOl, FaPassport, FaSuitcase } from 'react-icons/fa';
 // Constants
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
@@ -287,7 +287,8 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
 // `passportHref`: the map's passport, "View passport" in the phone's menu (27 Nov 2026, the
 // user's wish: its full-screen menu has the room; the wide bar keeps its length). "Trips" went
 // on 9 Dec 2026 (the user's wish): Where to go next's "Plan a trip" opens its panel.
-function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null }) {
+// `showBucket`: the map's bucket list (10 Dec 2026, the user's wish), on a map, never a share link.
+function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null, showBucket = false }) {
   const navigate = useNavigate();
 
   const tools = [
@@ -311,6 +312,8 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
     { id: 'badges', label: 'Badges and goals', icon: <FaSuitcase aria-hidden='true' /> },
     // Wildlife seen, nature's wonders, journeys and feats (24 Nov 2026, the user's wish and name)
     { id: 'oneShots', label: 'Life’s One Shots', icon: <FaBinoculars aria-hidden='true' /> },
+    // The map's bucket list, ticked off as things are done (10 Dec 2026, the user's wish)
+    ...(showBucket ? [{ id: 'bucket', label: 'Bucket list', icon: <FaClipboardCheck aria-hidden='true' /> }] : []),
     // The map's photos, for everyone who can see the map (16 Nov 2026: it was "Add photos",
     // editors only); an editor adds photos from the panel's own button, and anyone plays them
     // from it ("Play my world", its own stamp until 24 Nov 2026, the user's wish: a shorter bar)

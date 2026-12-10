@@ -18,6 +18,14 @@ vi.mock('@/hooks/useMapViewport', () => ({ default: () => ({ focusOn: vi.fn(), a
 vi.mock('@/components/map/WorldMap', () => ({ default: ({ label }) => <svg data-world-map aria-label={label} /> }));
 vi.mock('@/components/map/MapBackground', () => ({ default: () => null }));
 vi.mock('@/components/map/MapZoomControls', () => ({ default: () => <button type='button'>Zoom in</button> }));
+// An uploader that saves one photo when pressed (a bucket list tick's new photos)
+vi.mock('@/components/photos/PhotoUploader', () => ({
+  default: ({ onUploaded, defaultCountryCode }) => (
+    <button type='button' onClick={() => onUploaded({ id: 'new-1', thumbUrl: '/new.webp' })}>
+      {`Upload (${defaultCountryCode || 'no country'})`}
+    </button>
+  ),
+}));
 
 const pageOf = (photos, extra = {}) => ({ photos, loading: false, error: null, nextCursor: null, loadMore: vi.fn(), ...extra });
 
@@ -317,7 +325,8 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByText('Charlie'));
     fireEvent.click(screen.getByLabelText('Hide from viewers (only you and the editors see it)'));
     fireEvent.click(screen.getByText('Add moment'));
-    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
+    // The saved moment, and the whole answer (a bucket list tick's carries the list's progress)
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved, { moment: saved }));
     expect(createMoment).toHaveBeenCalledWith('m1', {
       kind: 'ENGAGEMENT',
       title: 'Engaged',
@@ -356,7 +365,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Born' } });
     fireEvent.click(screen.getByText('Add moment'));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(onMarkVisit).toHaveBeenCalledWith('LIVED');
+    expect(onMarkVisit).toHaveBeenCalledWith('LIVED', 'FR');
   });
 
   it('never offers to mark a country that has a status', () => {
@@ -424,5 +433,83 @@ describe('MomentForm', { timeout: 20000 }, () => {
     const { onCancel } = form();
     fireEvent.click(screen.getByText('Cancel'));
     expect(onCancel).toHaveBeenCalled();
+  });
+});
+
+// Ticking a bucket list item off (10 Dec 2026, docs/API.md "Bucket list"): the moment form
+// with the item's title fixed and its place filled in
+describe('MomentForm ticking off a bucket list item', { timeout: 20000 }, () => {
+  const KILI = { id: 'b1', title: 'Climb Kilimanjaro', countryCode: 'TZ', landmark: { id: 'lm-kili', name: 'Mount Kilimanjaro' } };
+  const tick = (props = {}) => {
+    const onSaved = vi.fn();
+    const create = vi.fn().mockResolvedValue({ moment: { id: 'mo-1', kind: 'BUCKET_LIST' }, item: { id: 'b1', done: true }, progress: { items: 3, done: 1 } });
+    const utils = render(
+      <MomentForm mapId='m1' bucketItem={KILI} create={create} photoSource={{ mapId: 'm1' }} submitLabel='Tick it off' onSaved={onSaved} onCancel={() => {}} {...props} />,
+    );
+    return { onSaved, create, form: utils.container.querySelector('form') };
+  };
+
+  beforeEach(() => {
+    useLandmarks.mockReturnValue({ landmarks: [{ id: 'lm-kili', name: 'Mount Kilimanjaro' }] });
+  });
+
+  it('names the item instead of asking for a kind and a title, and starts at its place', () => {
+    tick();
+    expect(screen.queryByLabelText('What kind')).toBeNull();
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
+    expect(screen.getByText('Bucket list:').parentElement.textContent).toBe('Bucket list: Climb Kilimanjaro');
+    expect(screen.getByLabelText(/^Country/).value).toBe('TZ');
+    expect(screen.getByLabelText('Landmark').value).toBe('lm-kili');
+    expect(screen.getByRole('button', { name: 'Tick it off' })).toBeTruthy();
+  });
+
+  it('saves through the bucket list, never with a kind or title of its own, and hands on its answer', async () => {
+    const { create, onSaved, form } = tick();
+    fireEvent.change(screen.getByLabelText('The story'), { target: { value: 'Uhuru Peak at dawn' } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(createMoment).not.toHaveBeenCalled();
+    const body = create.mock.calls[0][0];
+    expect(body).toMatchObject({ text: 'Uhuru Peak at dawn', countryCode: 'TZ', landmarkId: 'lm-kili' });
+    expect('kind' in body || 'title' in body).toBe(false);
+    expect(onSaved).toHaveBeenCalledWith({ id: 'mo-1', kind: 'BUCKET_LIST' }, expect.objectContaining({ progress: { items: 3, done: 1 } }));
+  });
+
+  it('offers to mark a country with no status on the map, as it’s chosen', async () => {
+    const onMarkVisit = vi.fn().mockResolvedValue();
+    const visitStatusOf = (code) => (code === 'FR' ? 'VISITED' : null);
+    const { form } = tick({ visitStatusOf, onMarkVisit });
+    const mark = screen.getByLabelText('Mark Tanzania as visited on the map');
+    fireEvent.click(mark);
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: 'FR' } });
+    expect(screen.queryByLabelText(/^Mark France/)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: 'TZ' } });
+    fireEvent.click(screen.getByLabelText('Mark Tanzania as visited on the map'));
+    fireEvent.submit(form);
+    await waitFor(() => expect(onMarkVisit).toHaveBeenCalledWith('VISITED', 'TZ'));
+  });
+
+  it('uploads new photos here, each joining the tick as it’s saved', async () => {
+    const uploader = { mapId: 'm1', onUploaded: vi.fn() };
+    const { create, form } = tick({ uploader });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Upload (TZ)' }));
+    expect(uploader.onUploaded).toHaveBeenCalledWith({ id: 'new-1', thumbUrl: '/new.webp' });
+    fireEvent.submit(form);
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0][0].photoIds).toEqual(['new-1']);
+  });
+
+  it('changes a tick without its kind or title', async () => {
+    updateMoment.mockResolvedValue({ moment: { id: 'mo-1' } });
+    const onSaved = vi.fn();
+    const moment = { id: 'mo-1', kind: 'BUCKET_LIST', title: 'Climb Kilimanjaro', countryCode: 'TZ', happenedOn: null, datePrecision: null, travellerIds: [], photos: [] };
+    const { container } = render(<MomentForm mapId='m1' moment={moment} photoSource={{ mapId: 'm1' }} onSaved={onSaved} onCancel={() => {}} />);
+    expect(screen.queryByLabelText('What kind')).toBeNull();
+    fireEvent.change(screen.getByLabelText('The story'), { target: { value: 'Again' } });
+    fireEvent.submit(container.querySelector('form'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const body = updateMoment.mock.calls[0][1];
+    expect('kind' in body || 'title' in body).toBe(false);
   });
 });

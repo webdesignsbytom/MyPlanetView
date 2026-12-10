@@ -31,6 +31,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **Affiliate and print partners:** which ones to join (Booking.com, GetYourGuide, a print partner…). Until you import their offers, no offer cards show on the live site.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
+- **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **"On this day" and "Welcome home" as marketing:** UK law (PECR) may count them as marketing emails. Check with whoever reviews the terms; an opt-out at sign-up would settle it. Job 13's emails depend on the answer too.
 
 ## 3. Your proofreading
@@ -44,7 +45,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 **[block]** marks what the launch can't go ahead without. The steps are in LAUNCH-CHECKLIST.md.
 
 **Now, on the test site** (while Stripe is in test mode)
-- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 and 10 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties` and `20261210120000_signup_source`, and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile.
+- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 and 10 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties`, `20261210120000_signup_source`, `20261210140000_capital_visits` and `20261210160000_bucket_list`, and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile, opens a map or lists its moments.
 - **[block]** In Stripe's test mode, add `invoice.paid` to the webhook's events, and check `charge.refunded` is there. Without `invoice.paid`, no creator's payout is ever counted.
 - Try a creator's payout for real in test mode: sign up with a creator's code, pay for Business monthly, and move a Stripe test clock on a month so it's paid twice. `/admin/creators` should show it waiting, payable 14 days later. Then refund a payment in another round and check its payout is cancelled.
 
@@ -160,11 +161,9 @@ None of these is agreed or scheduled.
 - The passport's travellers page: countries per traveller, and a photo uploaded just for it.
 
 **Collecting and counting**
-- A capital cities checklist, free.
 - National parks as a collection, the US's 63 first.
 - The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
-- A Schengen and visa days counter, and a public page of it with no sign-up.
-- A couple's shared bucket list.
+- The bucket list's maybe ideas (feature-plan.md, "A bucket list").
 - Vs mode: a family map's travellers against each other, inviting by email, and the starter removing someone.
 - Editors seeing who else has access to a map.
 

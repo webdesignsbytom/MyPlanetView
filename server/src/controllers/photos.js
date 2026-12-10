@@ -65,6 +65,7 @@ import {
 } from './helpers/travel.js';
 import { countryNameOf, isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
 import { photoDetailView, photoListItem, visiblePhotos } from './helpers/views.js';
+import { findBucketItemsOfPhoto } from '../domain/bucketList.js';
 
 const D = DOMAINS.photos;
 const REQUIRED_SIZES = ['THUMB', 'DISPLAY'];
@@ -454,11 +455,17 @@ export const getTripPhotosHandler = handler(D, 'Get trip photos', async (req, re
 // One photo
 
 export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
-  const { photo, role } = await loadPhoto(req, req.params.photoId);
+  const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   // A video still converting (only editors see one): ask Stream, in case its notice is late
   if (photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING') await refreshVideoState(photo);
-  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role) });
+  const view = await photoDetailView(await findPhotoDetail(photo.id), role);
+  // The bucket list items it's a photo of (docs/API.md "Bucket list"), for anyone on the map: the
+  // list is the map's, never a trip-only member's; a hidden tick's for editors only
+  view.bucketItems = canView(mapRole)
+    ? (await findBucketItemsOfPhoto(photo.id)).filter((item) => !item.hidden || canEdit(mapRole)).map((item) => ({ id: item.id, title: item.title }))
+    : [];
+  return sendDataResponse(res, 200, { photo: view });
 });
 
 export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) => {

@@ -64,6 +64,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'GiftPage',
     'ImportPage',
     'ScanPage',
+    'BucketListPage',
     'UnsubscribePage',
     'PassportPage',
     'CountriesIndexPage',
@@ -152,6 +153,8 @@ const SIGNED_IN = [
   ['/compare?a=map-1&b=map-2', 'ComparePage'],
   ['/import?map=map-1', 'ImportPage'],
   ['/scan?map=map-1', 'ScanPage'],
+  ['/maps/map-1/bucket-list', 'BucketListPage'],
+  ['/bucket-list', 'BucketListPage'],
   ['/account', 'AccountPage'],
 ];
 

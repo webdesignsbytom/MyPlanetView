@@ -27,6 +27,9 @@ export const MOMENT_KINDS = Object.freeze([
   'MEAL',
   'SHOW',
   'BEACH',
+  // 10 Dec 2026 (the user's wish, docs/API.md "Bucket list"): a bucket list item ticked off.
+  // Only ever made by ticking an item (Moment.bucketItemId), never chosen from the list
+  'BUCKET_LIST',
 ]);
 
 export const MOMENT_KIND_LABELS = Object.freeze({
@@ -48,6 +51,10 @@ export const MOMENT_KIND_LABELS = Object.freeze({
   MEAL: 'A meal to remember',
   SHOW: 'Show, concert or festival',
   BEACH: 'Beach day',
+  BUCKET_LIST: 'Bucket list',
 });
+
+// The kind a bucket list tick has, and no other moment
+export const BUCKET_MOMENT_KIND = 'BUCKET_LIST';
 
 export const isMomentKind = (value) => typeof value === 'string' && MOMENT_KINDS.includes(value);

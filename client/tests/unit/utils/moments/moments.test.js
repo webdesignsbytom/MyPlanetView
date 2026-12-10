@@ -50,8 +50,11 @@ describe('momentKinds', () => {
     }
   });
 
-  it('offers every kind with its label, and knows a kind', () => {
-    expect(kinds.MOMENT_KIND_OPTIONS).toHaveLength(kinds.MOMENT_KINDS.length);
+  // 10 Dec 2026: a bucket list item's tick is a moment of its own kind, made only by ticking
+  it('offers every kind with its label but the bucket list’s, and knows a kind', () => {
+    expect(kinds.MOMENT_KIND_OPTIONS).toHaveLength(kinds.MOMENT_KINDS.length - 1);
+    expect(kinds.MOMENT_KIND_OPTIONS.map((o) => o.value)).not.toContain(kinds.BUCKET_MOMENT_KIND);
+    expect(kinds.isMomentKind(kinds.BUCKET_MOMENT_KIND)).toBe(true);
     expect(kinds.MOMENT_KIND_OPTIONS[0]).toEqual({ value: 'BORN', label: 'Born' });
     expect(kinds.isMomentKind('ANNIVERSARY')).toBe(true);
     expect(kinds.isMomentKind('born')).toBe(false);
@@ -65,7 +68,7 @@ describe('momentKinds', () => {
     expect(day.options.map((o) => o.value)).toEqual(['SAFARI', 'HIKE', 'DIVE', 'TOUR', 'MEAL', 'SHOW', 'BEACH', 'SAW_OR_DID']);
     expect(day.options[0]).toEqual({ value: 'SAFARI', label: 'Safari' });
     expect(life.label).toBe('Life events');
-    expect([...day.options, ...life.options].map((o) => o.value).sort()).toEqual([...kinds.MOMENT_KINDS].sort());
+    expect([...day.options, ...life.options].map((o) => o.value).sort()).toEqual(kinds.MOMENT_KINDS.filter((k) => k !== 'BUCKET_LIST').sort());
     for (const kind of kinds.TRIP_DAY_KINDS) expect(kinds.isMomentKind(kind)).toBe(true);
   });
 

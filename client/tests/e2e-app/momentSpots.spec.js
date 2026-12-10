@@ -3,8 +3,9 @@ import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTo
 // A moment's pin on the map (docs/API.md "Moments", "A pin on the map"). Seeded
 // (src/dev/mock/seed.js): on the test user's map, the birth in Manchester, pinned but not
 // shared (a home), and the engagement at the Eiffel Tower, pinned and shared; the flamenco
-// in Granada isn't pinned, but its photo knows where it was taken. On Sam's map, Angkor
-// Wat at sunrise, pinned and shared.
+// in Granada isn't pinned, but its photo knows where it was taken; the bucket list's gondola
+// ride in Venice, ticked off with a pin that isn't shared (a gold pin with a tick: 10 Dec 2026).
+// On Sam's map, Angkor Wat at sunrise, pinned and shared.
 
 /** Open a country's ticket from the country list. */
 async function openCountry(page, name) {
@@ -23,7 +24,8 @@ const mapsLink = (scope) => scope.getByRole('link', { name: /^See the spot on Go
 test.describe('A moment’s spot', () => {
   test('the owner sees every pin; a share link only the shared ones', async ({ page }) => {
     await openMap(page);
-    await expect(pins(page)).toHaveCount(2);
+    await expect(pins(page)).toHaveCount(3);
+    await expect(page.locator('[data-bucket-spot]')).toHaveCount(1);
     const france = await openCountry(page, 'France');
     const engaged = momentsIn(france).getByRole('article', { name: 'Got engaged at the Eiffel Tower' });
     await expect(mapsLink(engaged)).toHaveAttribute('href', 'https://www.google.com/maps/search/?api=1&query=48.858400%2C2.294500');
@@ -82,7 +84,7 @@ test.describe('A moment’s spot', () => {
     const card = moments.getByRole('article', { name: 'Picnic by the Spree' });
     await expect(card).toContainText('Everyone the map is shared with sees this spot');
     await expect(mapsLink(card)).toHaveAttribute('href', /query=5\d\.\d{6}%2C\d+\.\d{6}$/);
-    await expect(pins(page)).toHaveCount(3);
+    await expect(pins(page)).toHaveCount(4);
 
     // Taken off again
     await card.getByRole('button', { name: 'Edit Picnic by the Spree' }).click();
@@ -91,7 +93,7 @@ test.describe('A moment’s spot', () => {
     await expect(edit.getByText('Optional: put the moment on its exact spot.')).toBeVisible();
     await edit.getByRole('button', { name: 'Save moment' }).click();
     await expect(mapsLink(moments.getByRole('article', { name: 'Picnic by the Spree' }))).toHaveCount(0);
-    await expect(pins(page)).toHaveCount(2);
+    await expect(pins(page)).toHaveCount(3);
   });
 
   test('a pin comes from a photo that knows where it was taken, or from the device', async ({ page, context }) => {
@@ -108,7 +110,7 @@ test.describe('A moment’s spot', () => {
       'href',
       'https://www.google.com/maps/search/?api=1&query=37.176200%2C-3.588200',
     );
-    await expect(pins(page)).toHaveCount(3);
+    await expect(pins(page)).toHaveCount(4);
 
     // Where the device is, once it's allowed to say
     await context.grantPermissions(['geolocation']);
@@ -122,7 +124,7 @@ test.describe('A moment’s spot', () => {
     const seville = moments.getByRole('article', { name: 'Orange trees in Seville' });
     // Not shared unless ticked
     await expect(seville).toContainText('Only you and the map’s editors see this spot');
-    await expect(pins(page)).toHaveCount(4);
+    await expect(pins(page)).toHaveCount(5);
   });
 
   test('a spot outside the moment’s country is refused', async ({ page, context }) => {

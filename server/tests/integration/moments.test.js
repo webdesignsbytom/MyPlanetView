@@ -8,6 +8,7 @@ import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from '
 afterAll(cleanUp);
 
 const MOMENT_KEYS = [
+  'bucketItemId',
   'countryCode',
   'createdAt',
   'datePrecision',
@@ -389,6 +390,8 @@ describe('moments', () => {
       kind: 'SAW_OR_DID',
       title: 'Picnic under the tower',
       countryCode: 'FR',
+      // Not a bucket list item's tick (10 Dec 2026)
+      bucketItemId: null,
       ...SPOT,
     });
 

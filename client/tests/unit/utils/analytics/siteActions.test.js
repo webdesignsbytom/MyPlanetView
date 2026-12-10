@@ -14,6 +14,7 @@ import {
   trackGroupJoined,
   trackKeepsakeMade,
   trackLandmarkMarked,
+  trackCapitalMarked,
   trackLogin,
   trackMapSetUp,
   trackModelCardOpened,
@@ -44,6 +45,7 @@ describe('analytics events', () => {
       makeKeepsake: 'make_keepsake',
       joinGroup: 'join_group',
       unlockAchievement: 'unlock_achievement',
+      markCapital: 'mark_capital',
       markLandmark: 'mark_landmark',
       redeemGift: 'redeem_gift',
       addToHomeScreen: 'add_to_home_screen',
@@ -194,6 +196,11 @@ describe('the steps after signing up', () => {
     expect(trackEvent).toHaveBeenLastCalledWith('mark_landmark', { method: 'tick' });
     trackLandmarkMarked('photo');
     expect(trackEvent).toHaveBeenLastCalledWith('mark_landmark', { method: 'photo' });
+    // A capital city ticked (job 19), by a box or from the photos' suggestions
+    trackCapitalMarked('tick');
+    expect(trackEvent).toHaveBeenLastCalledWith('mark_capital', { method: 'tick' });
+    trackCapitalMarked('photos');
+    expect(trackEvent).toHaveBeenLastCalledWith('mark_capital', { method: 'photos' });
     trackModelCardOpened();
     expect(trackEvent).toHaveBeenLastCalledWith('select_content', { content_type: 'landmark_model' });
     trackAddedToHomeScreen();

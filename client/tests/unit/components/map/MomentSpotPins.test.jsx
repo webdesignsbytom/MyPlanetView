@@ -28,6 +28,24 @@ describe('MomentSpotIcon', () => {
 });
 
 describe('MomentSpotPins', () => {
+  // 10 Dec 2026: a bucket list item's tick, on the spot where it was done
+  it('draws a bucket list tick’s pin in gold with a tick in its head, named as one', () => {
+    const group = draw({ spots: [...SPOTS, { id: 's3', title: 'Ride a gondola', countryCode: 'IT', latitude: 45.43, longitude: 12.33, bucketItemId: 'b1' }] });
+    const pin = group.querySelector('[data-moment-spot="s3"]');
+    expect(pin.querySelector('title').textContent).toBe('Bucket list: Ride a gondola');
+    expect(pin.querySelector('path').getAttribute('class')).toContain('fill-poster-gold-bright');
+    expect(pin.querySelector('[data-bucket-spot]')).toBeTruthy();
+    expect(group.querySelector('[data-moment-spot="s1"] [data-bucket-spot]')).toBeNull();
+    expect(group.querySelector('[data-moment-spot="s1"] path').getAttribute('class')).toContain('fill-poster-red');
+  });
+
+  it('draws the key’s gold pin with its tick', () => {
+    const { container } = render(<MomentSpotIcon bucket />);
+    const paths = container.querySelectorAll('path');
+    expect(paths[0].getAttribute('class')).toContain('fill-poster-gold-bright');
+    expect(paths).toHaveLength(2);
+  });
+
   it('puts a pin with its tip on each spot, titled by its moment', () => {
     const group = draw();
     expect(group.getAttribute('data-moment-spots')).toBe('2');

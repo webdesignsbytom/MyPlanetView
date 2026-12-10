@@ -12,6 +12,7 @@ import {
   MAP_BOTTOM_WITH_ANTARCTICA,
   MAP_TOP,
   MAP_WIDTH,
+  drawCardPhoto,
   drawMap,
   drawShareCard,
   fittedText,
@@ -29,6 +30,10 @@ import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { FakePath2D, fakeContext, fillsOf, textsDrawn, wordsInBands } from './fakeCanvas';
+import { photoAsBlob } from '@/utils/postcards/uploadPostcardPicture';
+
+// A card's photo is fetched as the postcards' are (a bucket list tick's: 10 Dec 2026)
+vi.mock('@/utils/postcards/uploadPostcardPicture', () => ({ photoAsBlob: vi.fn() }));
 
 let contexts;
 let blobFor;
@@ -438,5 +443,44 @@ describe('cardOptions', () => {
       shareText: 'My travel map: 1 country so far.',
     });
     expect(mapCardOptions({ name: 'x' })).toMatchObject({ highlight: [], colours: null, splitUk: false, shareText: 'My travel map: 0 countries so far.' });
+  });
+});
+
+// A bucket list item ticked off (10 Dec 2026): its photo as a print where the map goes
+describe('a card with a photo', () => {
+  const PICTURE = { width: 2000, height: 1000 };
+
+  it('draws the photo in a cream border, cropped to fill its box, and no map', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    await drawShareCard({ kicker: 'Ticked off my bucket list', title: 'Ride a gondola in Venice', highlight: ['IT'], photo: '/display.webp', stats: [{ value: 3, label: 'done' }] });
+    expect(photoAsBlob).toHaveBeenCalledWith('/display.webp');
+    const ctx = contexts.at(-1);
+    const image = ctx.calls.find((c) => c.name === 'drawImage');
+    expect(image.args[0]).toBe(PICTURE);
+    expect(ctx.calls.some((c) => c.name === 'fillRect' && c.fillStyle === C.print)).toBe(true);
+    expect(fillsOf(ctx, COUNTRY_SHAPES.IT)).toEqual([]);
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['TICKED OFF MY BUCKET LIST', 'Ride a gondola in Venice', '3', 'done']));
+  });
+
+  it('draws the map instead when the photo can’t be fetched', async () => {
+    photoAsBlob.mockRejectedValue(new Error('offline'));
+    await drawShareCard({ title: 'Ride a gondola in Venice', highlight: ['IT'], photo: '/display.webp' });
+    const ctx = contexts.at(-1);
+    expect(ctx.calls.some((c) => c.name === 'drawImage')).toBe(false);
+    expect(fillsOf(ctx, COUNTRY_SHAPES.IT).length).toBeGreaterThan(0);
+  });
+
+  it('crops a picture to cover its box, as CSS’s cover does, and says how tall it is', () => {
+    const ctx = fakeContext();
+    const layout = cardLayout('post');
+    const height = drawCardPhoto(ctx, { layout, top: 300, picture: PICTURE });
+    expect(height).toBe(layout.closeUpMax + 18);
+    const [, x, y, w, h] = ctx.calls.find((c) => c.name === 'drawImage').args;
+    const box = { width: layout.width - 180, height: layout.closeUpMax };
+    const scale = Math.max(box.width / 2000, box.height / 1000);
+    expect([w, h]).toEqual([2000 * scale, 1000 * scale]);
+    expect(x).toBeCloseTo(90 + (box.width - w) / 2);
+    expect(y).toBeCloseTo(300 + (box.height - h) / 2);
   });
 });
