@@ -49,7 +49,6 @@ These targets are for steering, not forecasts. Each month, compare them with the
 - **Get the launch sites ready** (section 4):
   - Product Hunt: the gallery pictures, a 60-second video, and the first comment, written ahead;
   - BetaList: submit early, as its free queue takes weeks.
-- **Optional:** if launch is more than a month after the name is chosen, a waiting list page (FEATURE-PLAN.md, "Waiting list and founder pre-sales") collects emails from the first posts.
 
 ## 4. Launch week
 
@@ -68,8 +67,7 @@ Check each site's current rules before posting. They change, and a broken rule g
 
 The same week:
 - creator wave 1 posts;
-- our launch video goes on every account;
-- an email to anyone on the waiting list.
+- our launch video goes on every account.
 
 ## 5. Social media plan
 
@@ -186,7 +184,7 @@ Claude's suggestions when the user asked what else could help (7 Dec 2026). Noth
 
 - **A beta group before launch.** 50 to 100 people (friends, family, a post in a travel group), about four weeks before launch, with First Class free. They find the holes in sign-up, trials and paying; they give the first quotes for the Pricing page; and some become the first members who pay.
 - **Instagram's "Add Yours" sticker.** Start a chain, "How many countries have you been to?", with our story card (`docs/JOBS.md` job 7). Members and creators answer with their own card, and every answer links back.
-- **Printables for Pinterest.** A checklist of every country, of the US states and of the World Heritage Sites, as free PDFs with the site's link (or for an email address, for the waiting list). Printables are among the most saved pins.
+- **Printables for Pinterest.** A checklist of every country, of the US states and of the World Heritage Sites, as free PDFs with the site's link. Printables are among the most saved pins.
 - **The yearly travel report.** Each January, counts from all maps with nobody named: the most visited countries by home country, the most stamped landmark, how many countries couples have been to together. Travel journalists and newsletters pick up stories like these. It needs a line in the privacy policy first.
 - **Businesses that give gifts.** Once the bulk gift codes are built: a short email to a few travel agents, tour operators and wedding planners each week.
 - **Podcasts and newsletters.** Ask to be a guest on travel podcasts and indie-founder podcasts. It's free, and a solo founder building a travel map is a story they like.

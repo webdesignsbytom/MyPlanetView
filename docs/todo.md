@@ -124,7 +124,6 @@ None of these is agreed or scheduled.
 - The yearly price first: shown as a month ("£4.08 a month, paid yearly"), with the plan choice starting on yearly.
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
 - A waiting list and founder pre-sales ("Get early access").
-- A lifetime plan for the first 200 members, Business for life at one price. Not decided; weigh it against the founding price.
 - An unlimited plan above First Class, or First Class with no photo cap and storage sold as an add-on.
 - Gift codes in bulk for travel agents, tour operators and wedding planners.
 - One free trial per card (Stripe's card fingerprint), if people abuse trials.
@@ -143,12 +142,8 @@ None of these is agreed or scheduled.
 **The map**
 - The visited-country animation on the map itself (the country filling in, its star pressed on), and one summary screen after "Where have you been?".
 - The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
-- A fog map style: the world under cloud, cleared where you've been.
 - Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
 - Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
-- People on the map: pins for where family and friends live.
-- Roots: the countries your family comes from.
-- A shorter toolbar: Country list with Where to go next, Trips with Timeline, Badges and goals with Life's One Shots, Home inside Your maps.
 - The supporter badge as a rendered enamel pin, if the live site turns out slow on real phones.
 
 **Photos, trips and keepsakes**
@@ -165,7 +160,7 @@ None of these is agreed or scheduled.
 - The passport's travellers page: countries per traveller, and a photo uploaded just for it.
 
 **Collecting and counting**
-- A cities checklist, free.
+- A capital cities checklist, free.
 - National parks as a collection, the US's 63 first.
 - The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
 - A Schengen and visa days counter, and a public page of it with no sign-up.

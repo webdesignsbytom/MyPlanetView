@@ -84,3 +84,7 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
 
 24. [x] shirakawa-go, [x] matera*, [x] hashima, [x] fez-tanneries, [x] chain-bridge*, [x] scott-monument*, [x] shuri-castle, [x] schwerin-castle*, [x] burgos-cathedral, [x] kuwait-towers
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+25. [x] amiens-cathedral, [x] selimiye, [x] brihadeeswarar*, [x] hegra, [x] kazan-kremlin, [x] landwasser-viaduct, [x] holstentor, [x] horyu-ji*, [x] monaco-palace, [x] spis-castle
