@@ -44,9 +44,8 @@ def ashlar(name, base, mortar, vary, w, h, rough=0.82):
         l.new(comb.outputs['Vector'], br.inputs['Vector'])
         cols.append(br.outputs['Color'])
         facs.append(br.outputs['Fac'])
-    geo = n.new('ShaderNodeNewGeometry')
     nsep = n.new('ShaderNodeSeparateXYZ')
-    l.new(geo.outputs['Normal'], nsep.inputs['Vector'])
+    l.new(coord.outputs['Normal'], nsep.inputs['Vector'])           # the object's own normal, as the blocks are laid in its space
     pick = []
     for axis in ('X', 'Z'):
         ab = n.new('ShaderNodeMath')

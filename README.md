@@ -1,5 +1,7 @@
 # My Planet View
 
+stripe listen --forward-to localhost:4000/api/billing/webhook
+
 A private travel map of the world. People mark the countries they've been to, add photos from their trips (matched to landmarks from each photo's location), plan new trips, and share a map or a single trip with friends, Google Docs style. A map can be for a solo traveller, a couple or a family.
 
 - **client/**: React 19 + Vite + Tailwind 4. The public pages (home, about, FAQ, contact, legal) are pre-rendered at build; the map app runs in the browser. Hosted on InMotion (cPanel).

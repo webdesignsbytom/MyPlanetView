@@ -60,3 +60,11 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 9 Dec 2026: the most famous still in the toon look, buildings and structures)
 
 18. [x] canterbury-cathedral, [x] santiago-cathedral, [x] reims, [x] diocletians-palace, [x] macao, [x] wachau, [x] caernarfon-castle, [x] el-jem, [x] cst-mumbai, [x] amber-fort*
+
+## The next 10 (picked 9 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+19. [x] palmyra, [x] masada, [x] baalbek, [x] liberty-bell*, [x] el-escorial*, [x] astronomical-clock*, [x] blenheim, [x] hadrians-wall, [x] fatehpur-sikri*, [x] mesa-verde
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+20. [x] knossos, [x] olympia, [x] church-of-the-nativity, [x] jeronimos*, [x] sanssouci*, [x] dancing-house*, [x] hampi, [x] philae*, [x] mahabodhi, [x] umayyad-mosque

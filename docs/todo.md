@@ -9,7 +9,7 @@ The details stay where they were written:
 - the launch steps: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
 - the launch plan: [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
-Last updated: 9 Dec 2026.
+Last updated: 10 Dec 2026.
 
 ## 1. Build next
 
@@ -52,6 +52,11 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 
 **[block]** marks what the launch can't go ahead without. The steps are in LAUNCH-CHECKLIST.md.
 
+**Now, on the test site** (while Stripe is in test mode)
+- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 Dec 2026) are `20261209120000_founding_places` and `20261209140000_creator_bounties`, and the code reads the tables and columns they add: without them, the promo codes and billing pages fail.
+- **[block]** In Stripe's test mode, add `invoice.paid` to the webhook's events, and check `charge.refunded` is there. Without `invoice.paid`, no creator's payout is ever counted.
+- Try a creator's payout for real in test mode: sign up with a creator's code, pay for Business monthly, and move a Stripe test clock on a month so it's paid twice. `/admin/creators` should show it waiting, payable 14 days later. Then refund a payment in another round and check its payout is cancelled.
+
 **The name, the legal text and the content**
 - **[block]** Register the domain and put it in `constants.js` and `siteConstants.js`.
 - **[block]** The operator details in `constants.js` are the ones you want published.
@@ -68,6 +73,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - Reserve every social handle the day the name is chosen.
 - A demo map on the live site with link sharing on, for launch posts, Hacker News and the press.
 - 20 to 30 videos made ahead from the demo map.
+- **[block]** Read the creator agreement's new section 8, "Payment for paying followers" ([business/CREATOR-AGREEMENT.md](business/CREATOR-AGREEMENT.md)), before any creator agrees to it. Section 10 has a line Claude added for you to keep or take out: "When the agreement ends, we still pay what has already counted, with the next monthly payment."
 - Creator wave 1 contacted three to four weeks before launch, with their First Class accounts. Link each creator's own account on their code (the promo codes page, "Creator's account"), so their own payments never earn a bounty.
 - **Creator payouts, once a month:** the Creator Payouts page (`/admin/creators`), "Download what's due", pay each creator in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
 - Product Hunt's gallery, video and first comment written ahead; BetaList submitted early.
