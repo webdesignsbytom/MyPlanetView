@@ -194,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.9.0');
+    expect(LEGAL_VERSION.version).toBe('1.10.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -219,7 +219,8 @@ describe('termsData', () => {
     expect(others).toContain('sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), ');
     // Job 4 (9 Dec 2026): what people make, join and collect, never which or where
     expect(others).toContain('earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)');
-    expect(others).toContain('making a poster, a postcard, a slideshow or a guessing game (which kind, never what’s in it)');
+    // Job 8 (10 Dec 2026): a travel video is one kind more
+    expect(others).toContain('making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)');
     expect(others).toContain('starting and completing a payment (the plan, its price and currency), and redeeming a gift (the plan).');
     expect(others).toContain('such as a creator’s link on TikTok, that place');
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');

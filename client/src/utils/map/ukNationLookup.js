@@ -1,8 +1,9 @@
-// Which of the UK's nations a position is in, for the mock (a copy of
-// server/src/utils/ukNations.js ukNationAt, over the same outlines: data/ukNations.js, made
-// with server/src/data/ukNations.json by images/src/tools/uk-nations.mjs). For a position
+// Which of the UK's nations a position is in, for the photo scan (utils/scan/) and the mock
+// (a copy of server/src/utils/ukNations.js ukNationAt, over the same outlines:
+// ukNationOutlines.js, made with server/src/data/ukNations.json by
+// images/src/tools/uk-nations.mjs; about 110 kB, so imported only when needed). For a position
 // already found in the UK: inside a nation, else the nearest within half a degree.
-import { UK_NATION_OUTLINES } from './data/ukNations';
+import { UK_NATION_OUTLINES } from './ukNationOutlines';
 import { UK_NATION_CODES } from '@/utils/map/ukNations';
 
 const inRing = (ring, x, y) => {

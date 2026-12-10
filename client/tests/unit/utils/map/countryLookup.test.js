@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from '@/dev/mock/countryLookup';
+import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from '@/utils/map/countryLookup';
 // The server's own lookup, which the mock's copies (from the same shapes)
 import * as server from '../../../../../server/src/utils/countryLookup.js';
 

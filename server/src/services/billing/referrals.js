@@ -3,12 +3,13 @@
 // Called by the Stripe webhook (subscriptions.js) when a subscription is active: after a
 // promo free month that's the first payment. A credit goes to Stripe with the reward's own
 // idempotency key, so a webhook retried after a failure gives it once.
-import { referralCodeFor } from '../../utils/referrals.js';
+import { firstNameOf, offersFreeMonth, referralCodeFor } from '../../utils/referrals.js';
 import {
   claimReferralRewardInDB,
   createReferralCodeInDB,
   findReferralCode,
   findReferrerOf,
+  findShareLinkOwner,
   findStripeCustomerOf,
   markReferralRewardAppliedInDB,
 } from '../../domain/referrals.js';
@@ -32,6 +33,22 @@ export async function ensureReferralCode(user) {
     }
   }
   throw new Error('Could not make a referral code');
+}
+
+/**
+ * The invite a share link of `ownerId`'s map or trip carries for someone signed out
+ * (docs/API.md "Where sign-ups come from"): the owner's first name, for the card's "Like
+ * Charlie's map?", and their own invite code, made the first time it's needed (as "Invite a
+ * friend" makes it) while they offer a free month (`offersFreeMonth`) and the code is on, else
+ * null. -> `{ from, code }`, or null with no owner.
+ */
+export async function shareLinkInvite(ownerId) {
+  const owner = ownerId ? await findShareLinkOwner(ownerId) : null;
+  if (!owner) return null;
+  const from = firstNameOf(owner.name);
+  if (!offersFreeMonth(owner)) return { from, code: null };
+  const code = await ensureReferralCode(owner);
+  return { from, code: code?.code && code.active !== false ? code.code : null };
 }
 
 /**

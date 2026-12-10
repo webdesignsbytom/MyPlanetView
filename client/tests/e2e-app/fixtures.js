@@ -358,10 +358,11 @@ export async function pressCountry(page, code, { touch = false } = {}) {
 // Photos
 
 /**
- * A small JPEG made by the browser's canvas, optionally with a GPS position written into
- * its EXIF (as a phone would), for the upload tests. Returns setInputFiles' file payload.
+ * A small JPEG made by the browser's canvas, optionally with a GPS position and the time it
+ * was taken (`takenAt`, "YYYY-MM-DDTHH:mm:ss") written into its EXIF (as a phone would), for
+ * the upload tests and the photo scan. Returns setInputFiles' file payload.
  */
-export async function makeJpeg(page, { name = 'photo.jpg', gps = null } = {}) {
+export async function makeJpeg(page, { name = 'photo.jpg', gps = null, takenAt = null } = {}) {
   const base64 = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 320;
@@ -374,54 +375,80 @@ export async function makeJpeg(page, { name = 'photo.jpg', gps = null } = {}) {
     return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
   });
   let buffer = Buffer.from(base64, 'base64');
-  if (gps) buffer = Buffer.concat([buffer.subarray(0, 2), gpsExifSegment(gps.latitude, gps.longitude), buffer.subarray(2)]);
+  if (gps || takenAt) buffer = Buffer.concat([buffer.subarray(0, 2), exifSegment({ gps, takenAt }), buffer.subarray(2)]);
   return { name, mimeType: 'image/jpeg', buffer };
 }
 
-// An APP1 Exif segment holding only a GPS position: a big-endian TIFF header, IFD0 with
-// one entry (the GPS IFD's offset), then the GPS IFD (latitude and longitude, each a
-// reference letter and three rationals: degrees, minutes, seconds).
-function gpsExifSegment(latitude, longitude) {
-  const tiff = Buffer.alloc(128);
+// An APP1 Exif segment holding a GPS position, a date taken, or both: a big-endian TIFF
+// header, IFD0 with an entry for each (the Exif IFD's offset, then the GPS IFD's: tags in
+// order), the Exif IFD (DateTimeOriginal, "YYYY:MM:DD HH:MM:SS" as a camera writes it, no time
+// zone), then the GPS IFD (latitude and longitude, each a reference letter and three
+// rationals: degrees, minutes, seconds). `takenAt` is "YYYY-MM-DDTHH:mm:ss".
+function exifSegment({ gps = null, takenAt = null }) {
+  const tiff = Buffer.alloc(256);
   tiff.write('MM', 0, 'ascii');
   tiff.writeUInt16BE(42, 2);
   tiff.writeUInt32BE(8, 4); // IFD0 at 8
-  tiff.writeUInt16BE(1, 8); // one entry
-  tiff.writeUInt16BE(0x8825, 10); // GPSInfo, LONG, 1, at 26
-  tiff.writeUInt16BE(4, 12);
-  tiff.writeUInt32BE(1, 14);
-  tiff.writeUInt32BE(26, 18);
-  tiff.writeUInt32BE(0, 22); // no next IFD
-  tiff.writeUInt16BE(4, 26); // the GPS IFD: four entries
-  let at = 28;
-  const entry = (tag, type, count, write) => {
+  const entry = (at, tag, type, count, write) => {
     tiff.writeUInt16BE(tag, at);
     tiff.writeUInt16BE(type, at + 2);
     tiff.writeUInt32BE(count, at + 4);
     write(at + 8);
+  };
+  const pointers = (takenAt ? 1 : 0) + (gps ? 1 : 0);
+  let next = 8 + 2 + pointers * 12 + 4;
+  const exifAt = takenAt ? next : null;
+  if (takenAt) next += 2 + 12 + 4;
+  const gpsAt = gps ? next : null;
+  if (gps) next += 2 + 4 * 12 + 4;
+  const latitudeAt = next;
+  const longitudeAt = next + 24;
+  if (gps) next += 48;
+  const dateAt = next;
+
+  tiff.writeUInt16BE(pointers, 8);
+  let at = 10;
+  if (takenAt) {
+    entry(at, 0x8769, 4, 1, (o) => tiff.writeUInt32BE(exifAt, o)); // ExifIFD, LONG
     at += 12;
-  };
-  entry(1, 2, 2, (o) => tiff.write(latitude >= 0 ? 'N' : 'S', o, 'ascii'));
-  entry(2, 5, 3, (o) => tiff.writeUInt32BE(80, o));
-  entry(3, 2, 2, (o) => tiff.write(longitude >= 0 ? 'E' : 'W', o, 'ascii'));
-  entry(4, 5, 3, (o) => tiff.writeUInt32BE(104, o));
+  }
+  if (gps) {
+    entry(at, 0x8825, 4, 1, (o) => tiff.writeUInt32BE(gpsAt, o)); // GPSInfo, LONG
+    at += 12;
+  }
   tiff.writeUInt32BE(0, at); // no next IFD
-  const rationals = (value, offset) => {
-    const abs = Math.abs(value);
-    const degrees = Math.floor(abs);
-    const minutes = Math.floor((abs - degrees) * 60);
-    const milliSeconds = Math.round(((abs - degrees) * 60 - minutes) * 60 * 1000);
-    [
-      [degrees, 1],
-      [minutes, 1],
-      [milliSeconds, 1000],
-    ].forEach(([num, den], i) => {
-      tiff.writeUInt32BE(num, offset + i * 8);
-      tiff.writeUInt32BE(den, offset + i * 8 + 4);
-    });
-  };
-  rationals(latitude, 80);
-  rationals(longitude, 104);
+
+  if (takenAt) {
+    tiff.writeUInt16BE(1, exifAt);
+    entry(exifAt + 2, 0x9003, 2, 20, (o) => tiff.writeUInt32BE(dateAt, o)); // DateTimeOriginal, ASCII
+    tiff.writeUInt32BE(0, exifAt + 14);
+    tiff.write(`${takenAt.slice(0, 10).replaceAll('-', ':')} ${takenAt.slice(11, 19)}\0`, dateAt, 'ascii');
+  }
+  if (gps) {
+    const { latitude, longitude } = gps;
+    tiff.writeUInt16BE(4, gpsAt); // four entries
+    entry(gpsAt + 2, 1, 2, 2, (o) => tiff.write(latitude >= 0 ? 'N' : 'S', o, 'ascii'));
+    entry(gpsAt + 14, 2, 5, 3, (o) => tiff.writeUInt32BE(latitudeAt, o));
+    entry(gpsAt + 26, 3, 2, 2, (o) => tiff.write(longitude >= 0 ? 'E' : 'W', o, 'ascii'));
+    entry(gpsAt + 38, 4, 5, 3, (o) => tiff.writeUInt32BE(longitudeAt, o));
+    tiff.writeUInt32BE(0, gpsAt + 50); // no next IFD
+    const rationals = (value, offset) => {
+      const abs = Math.abs(value);
+      const degrees = Math.floor(abs);
+      const minutes = Math.floor((abs - degrees) * 60);
+      const milliSeconds = Math.round(((abs - degrees) * 60 - minutes) * 60 * 1000);
+      [
+        [degrees, 1],
+        [minutes, 1],
+        [milliSeconds, 1000],
+      ].forEach(([num, den], i) => {
+        tiff.writeUInt32BE(num, offset + i * 8);
+        tiff.writeUInt32BE(den, offset + i * 8 + 4);
+      });
+    };
+    rationals(latitude, latitudeAt);
+    rationals(longitude, longitudeAt);
+  }
   const body = Buffer.concat([Buffer.from('Exif\0\0', 'binary'), tiff]);
   const marker = Buffer.alloc(4);
   marker.writeUInt16BE(0xffe1, 0);

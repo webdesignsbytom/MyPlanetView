@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ukNationAt } from '@/dev/mock/ukNationLookup';
-import { UK_NATION_OUTLINES } from '@/dev/mock/data/ukNations';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
+import { UK_NATION_OUTLINES } from '@/utils/map/ukNationOutlines';
 import * as server from '../../../../../server/src/utils/ukNations.js';
 import serverOutlines from '../../../../../server/src/data/ukNations.json' with { type: 'json' };
 

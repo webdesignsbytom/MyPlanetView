@@ -39,3 +39,15 @@ export const upsertProfileUsername = (userId, username) =>
     update: { username },
     create: { userId, username },
   });
+
+/**
+ * How a new account found us (docs/API.md "Where sign-ups come from"; utils/signupSources.js,
+ * already cleaned): kept once, by the sign-up's after hook, creating the Profile row if missing.
+ */
+export const saveSignupSource = (userId, signupSource) =>
+  prisma.profile.upsert({
+    where: { userId },
+    update: { signupSource },
+    create: { userId, signupSource },
+    select: { signupSource: true },
+  });

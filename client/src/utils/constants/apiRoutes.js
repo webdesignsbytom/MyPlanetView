@@ -66,6 +66,8 @@ export const ADMIN_FEEDBACK_API = '/api/users/admin/feedback'; // GET ?status=&k
 export const ADMIN_OVERVIEW_API = '/api/users/admin/overview'; // GET
 export const ADMIN_GIFTS_API = '/api/users/admin/gifts'; // GET ?code=
 export const ADMIN_REFERRALS_API = '/api/users/admin/referrals'; // GET
+// Sign-ups by source and the funnel (docs/API.md "Where sign-ups come from")
+export const ADMIN_SIGNUP_SOURCES_API = '/api/users/admin/sign-up-sources'; // GET
 // Creator payouts (docs/API.md "Creator payouts")
 export const ADMIN_CREATOR_PAYOUTS_API = '/api/users/admin/creator-payouts'; // GET
 export const ADMIN_CREATOR_BOUNTIES_API = '/api/users/admin/creator-bounties'; // POST /paid, /:bountyId/release, /:bountyId/cancel

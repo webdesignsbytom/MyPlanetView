@@ -56,6 +56,10 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // The owner's own: the supporter badge on the banner of every map they own, for everyone
   // who opens them (docs/API.md "The supporter badge"; 24 Nov 2026; on unless turned off)
   'showSupporterBadge',
+  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // out who opens one of their share links (docs/API.md "Where sign-ups come from"; 10 Dec
+  // 2026, job 3; on unless turned off)
+  'offerFreeMonth',
 ]);
 
 // The year each look back last showed (whole numbers from 2026, as christmasAsked)

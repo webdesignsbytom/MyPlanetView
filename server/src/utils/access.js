@@ -47,6 +47,12 @@ export function linkRoleFor(linkAccess) {
 }
 
 export const canView = (role) => hasAtLeast(role, ROLES.VIEWER);
+/**
+ * The role a read is answered as: `as` 'viewer' (`?as=viewer`; 10 Dec 2026, job 8: the passport
+ * video) asks for what a viewer sees, never more than the caller's own; anything else the
+ * caller's own.
+ */
+export const roleAsAsked = (role, as) => (as === 'viewer' && canView(role) ? ROLES.VIEWER : role);
 export const canEdit = (role) => hasAtLeast(role, ROLES.EDITOR);
 /** The map's settings (name, kind, UK split, travellers) and its sharing: the owner or a co-owner. */
 export const canManage = (role) => hasAtLeast(role, ROLES.CO_OWNER);

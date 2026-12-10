@@ -26,7 +26,7 @@ test('the statistics make a poster of the map, at print size and 300 dpi', async
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue("Charlie & Alex's travels");
 
-  await dialog.getByLabel('Paper size').selectOption({ label: 'A4 (29.7 × 21 cm)' });
+  await dialog.getByLabel('Size', { exact: true }).selectOption({ label: 'A4 (29.7 × 21 cm)' });
   await dialog.getByLabel('Look').selectOption({ label: 'Old paper' });
   const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download the poster' }).click()]);
   expect(download.suggestedFilename()).toBe('charlie-alex-s-travels-poster-A4.png');
@@ -49,7 +49,7 @@ test('a poster in any map style’s look, at a custom size', async ({ page }) =>
   await expect(look).toHaveValue('animated');
 
   await look.selectOption({ label: 'Starry night' });
-  await dialog.getByLabel('Paper size').selectOption({ label: 'Custom size' });
+  await dialog.getByLabel('Size', { exact: true }).selectOption({ label: 'Custom size' });
   await expect(dialog.getByLabel('Width (cm)')).toHaveValue('42');
   await expect(dialog.getByLabel('Height (cm)')).toHaveValue('29.7');
   // Out of range: said, and no download
@@ -68,4 +68,29 @@ test('a poster in any map style’s look, at a custom size', async ({ page }) =>
   const info = pngInfo(fs.readFileSync(await download.path()));
   expect(info).toEqual({ signature: 'PNG', width: 3543, height: 4724, dpi: 300 });
   await expect(dialog.locator('[data-poster-status]')).toHaveText('Saved: 3,543 × 4,724 pixels, 30 × 40 cm at 300 dpi.');
+});
+
+// 10 Dec 2026, job 7: the poster as a phone's wallpaper, at a phone's pixels, its words clear
+// of the lock screen's clock
+test('a phone wallpaper of the map, at a phone screen’s pixels', async ({ page }) => {
+  await openMap(page);
+  await openStats(page);
+  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'A poster of my map' }).click();
+  const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
+  await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Have it printed' })).toBeVisible();
+
+  await dialog.getByLabel('Size', { exact: true }).selectOption({ label: 'Phone wallpaper (1,290 × 2,796 pixels)' });
+  await expect(dialog.locator('[data-poster-wallpaper-note="phone"]')).toContainText('lock screen');
+  await expect(dialog.getByRole('heading', { name: 'Have it printed' })).toHaveCount(0);
+  // The preview turns tall, the phone's shape
+  await expect
+    .poll(() => dialog.locator('[data-poster-preview]').evaluate((img) => (img.complete ? img.naturalHeight / img.naturalWidth : 0)))
+    .toBeCloseTo(2796 / 1290, 2);
+
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download the wallpaper' }).click()]);
+  expect(download.suggestedFilename()).toBe('charlie-alex-s-travels-wallpaper-phone.png');
+  const info = pngInfo(fs.readFileSync(await download.path()));
+  expect(info).toEqual({ signature: 'PNG', width: 1290, height: 2796, dpi: null });
+  await expect(dialog.locator('[data-poster-status]')).toHaveText('Saved: 1,290 × 2,796 pixels, for a phone’s screen.');
 });

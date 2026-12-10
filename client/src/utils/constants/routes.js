@@ -89,6 +89,9 @@ export const vsJoinPath = (code) => `/vs/join/${encodeURIComponent(code)}`;
 export const GIFTS_PAGE_URL = '/gifts';
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps"; signed in)
 export const IMPORT_PAGE_URL = '/import';
+// The photo scan from a folder (job 17; docs/API.md "The photo scan"; signed in): ?map=<id>
+export const SCAN_PAGE_URL = '/scan';
+export const scanPath = (mapId) => (mapId ? `${SCAN_PAGE_URL}?map=${encodeURIComponent(mapId)}` : SCAN_PAGE_URL);
 // Comparing two maps (22 Nov 2026; signed in): ?a=&b= are map ids
 export const COMPARE_PAGE_URL = '/compare';
 export const comparePath = (mapId) => `${COMPARE_PAGE_URL}?a=${encodeURIComponent(mapId)}`;
@@ -162,6 +165,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   GIFTS_PAGE_URL,
   GIFT_PAGE_URL.split('/:')[0],
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   COMPARE_PAGE_URL,
 ];

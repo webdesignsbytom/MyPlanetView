@@ -134,6 +134,19 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     expect(open().panel.querySelector('[data-passport-link]')).toBeNull();
   });
 
+  // The photo scan from a folder (job 17): the owner's and co-owners' way to it from the map
+  it('links to the photo scan, the four buttons two to a row', () => {
+    const all = open({ onQuickFill: vi.fn(), scanHref: '/scan?map=m1', onOpenStrings: vi.fn(), passportHref: '/maps/m1/passport' });
+    const link = all.panel.querySelector('[data-scan-link]');
+    expect(link.textContent).toBe('Scan your photos');
+    expect(link.getAttribute('href')).toBe('/scan?map=m1');
+    const row = link.parentElement;
+    expect(row.textContent).toBe('Tick several countriesScan your photosStringsOpen passport');
+    expect(row.className).toContain('sm:grid-cols-2');
+    all.unmount();
+    expect(open({ passportHref: '/maps/m1/passport' }).panel.querySelector('[data-scan-link]')).toBeNull();
+  });
+
   // 24 Nov 2026, the user's wish: the Strings panel opens from here, its toolbar stamp gone
   it('opens the Strings panel, in the row between ticking several and the passport', () => {
     const onOpenStrings = vi.fn();

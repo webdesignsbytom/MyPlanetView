@@ -8,7 +8,8 @@ import { useAuth } from '@/auth/AuthContext';
 import useCountableMaps from '@/hooks/useCountableMaps';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
-import { LOGIN_PAGE_URL, SIGN_UP_PAGE_URL, VS_JOIN_PAGE_URL, vsPath } from '@/utils/constants/routes';
+import { LOGIN_PAGE_URL, VS_JOIN_PAGE_URL, vsPath } from '@/utils/constants/routes';
+import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -106,7 +107,7 @@ function VsJoinPage() {
                     <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                       Sign in to join
                     </Link>
-                    <Link to={SIGN_UP_PAGE_URL} state={back} className='btn-paper'>
+                    <Link to={signUpInvitePath({ kind: 'vs' })} state={back} className='btn-paper'>
                       Create an account
                     </Link>
                   </div>

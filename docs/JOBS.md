@@ -12,13 +12,8 @@ They're ordered by how directly each one turns visitors into paying members.
 
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
-| 17 | **The photo scan from a folder** (a priority, the user's wish) | Big | Nothing |
-| 3 | Where sign-ups come from, and inviting the people who look at a shared map | Medium | Nothing |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
-| 7 | Story-shaped pictures (9:16) | Small | Nothing |
-| 8 | Videos for TikTok, Reels and Shorts | Big | Nothing |
 | 9 | A link-in-bio address | Medium | The name and domain |
-| 10 | A colour-in map with no sign-up | Medium | Nothing |
 | 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
 | 18 | Reviews on Trustpilot | Small | The name and domain |
@@ -34,62 +29,14 @@ They're ordered by how directly each one turns visitors into paying members.
 - **Job 4, Google Analytics finished** (9 Dec 2026): nine more events, each counted once where it happens and only after cookie consent: `login`, `map_set_up` (`group_type`), `make_keepsake` (a poster downloaded, a postcard sent, a slideshow saved, a guess game made: `content_type`), `join_group` (a challenge, a Vs comparison, a map or trip invite accepted), `unlock_achievement` (the badge key; a country collection's as `collect-gold`, never with its place), `mark_landmark` (`method`: tick or photo), `redeem_gift` (the plan), `add_to_home_screen` and `select_content` (a 3D model's card opened, never which one). Joining, invites and gifts happen on pages whose address holds a code, where analytics is paused: those events wait in the page and are sent on the next ordinary page, only with consent already given, five at most. `begin_checkout` and `purchase` say the currency the server's prices are in (pounds until job 5) and, for a founding member, the founding price (it said the usual price). Each promo code on the admin page has a sign-up link per platform, TikTok, Instagram, YouTube and anywhere else, tagged `utm_source=creator&utm_medium=<platform>`, so analytics sees the platform and never the code (you chose the sign-up page, as today, since only its form says what the code gives). The privacy policy lists every event (1.9.0), and a test fails if an event is added without it. The GA4 settings left for you are in docs/todo.md, section 4.
 
 - **Job 6, creator payouts** (9 Dec 2026; docs/API.md "Creator payouts"): $5 for each follower who signs up with a creator's code and pays for Business, $10 for First Class, earned at two monthly payments or one yearly one and payable 14 days after the payment that earned it, once it's past the refund window. The webhook counts each paid invoice (`invoice.paid`) with money in it on the follower's one bounty, ever: a trial's $0 invoice never counts, nor a change of plan's prorations, nor extra maps alone. A refund of a counted payment before the bounty is paid cancels it for good (`charge.refunded`, matched by the payment). Nothing for a member's invite code, a code for life, a code turned off, or the creator's own account, which an admin links on the code by its email address (your choice). A follower who pays with the same card as another follower of the same code is held for an admin, who pays it or cancels it (your choice: a couple may share a card). The admin page `/admin/creators` (Creator Payouts) states the rule, what's payable now with a CSV of it per creator, and each code's followers with where each stands; "Mark paid" takes a creator's payable bounties together with the PayPal or Wise reference. The creator agreement says the amounts and the rule (`docs/business/CREATOR-AGREEMENT.md`). Left for later: a creator's own page with their numbers (FEATURE-PLAN.md, "Creators' cut and their own page"). Add `invoice.paid` to the webhook's events in Stripe (docs/todo.md, section 4).
+- **Job 17, the photo scan from a folder** (10 Dec 2026; docs/API.md "The photo scan"; the page is `/scan`): "Scan a folder of photos" on the account page, the country list ("Scan your photos", for the owner and co-owners) and `/welcome` (a box under the form: "Then scan a folder of my photos…", which opens the scan for the map once it's saved). A folder (or some photos) is read on the person's own computer, six photos at a time, with how far it's got and Stop: only each photo's date and GPS position, nothing uploaded, and the page says so. JPEG and HEIC are read (an iPhone's photos copied to a computer are HEIC). Each position finds its country with the map's own outlines in the browser (the lookups moved out of mock mode into `client/src/utils/map/`, loaded only when a scan starts), and a UK photo its nation too. Then the countries, the earliest first, each with its photos and first and last day, all ticked; "Colour in N countries" marks them visited on the map chosen (one you own or co-own) through the quick fill, which now takes each country's first visit and sets it only where the map has none or a later one (no verified email needed, as before). Then each country's photos can be uploaded, all or chosen, oldest first, under the map's plan: on Economy that's where 30 photos a country meets "Make room for more" and the upgrade dialog, and the dialog opens by itself after an upload that left photos out. Each upload carries a key made from the photo's size, time and position (`scan:photo:…`), so scanning the same folder again never uploads a photo twice. HEIC photos are counted but not uploaded (save them as JPEGs first, as the uploader says). Left for later: suggesting trips from photos close together in time (FEATURE-PLAN.md "Photos sorted by date into trips"), phones (their photo pickers can take the location off), and a whole photo library rather than a folder (FEATURE-PLAN.md "Photo scan").
+- **Job 3, where sign-ups come from, and inviting the people who look at a shared map** (10 Dec 2026; docs/API.md "Where sign-ups come from"): the first page of a visit notes how it started, in the browser for the visit: a share page's kind (`shared-map`, `shared-trip`, `show`, `postcard`, `guess`, `embed`, `challenge`, `vs`, `invite`, `gift`, and `referral` for a member's invite link), else the link's `utm_source`, else the referring site (Google, Instagram, TikTok, Pinterest, Reddit, Facebook, YouTube, or "another site"), else `direct`; never a code or an id. The sign-up sends it, and the account keeps it (`Profile.signupSource`); anything not of that shape is dropped, never a reason to refuse the sign-up. The admin overview's new card, "Where sign-ups come from", counts every account by source, the last 30 days or all time, through the funnel: signed up, verified, a country marked (a birthplace doesn't count), a photo, something shared, a free trial, paying; from the database, so cookies don't matter. Accounts made before today show as "Not noted". Someone signed out on a shared map or trip sees a tag, "Make your own travel map, free", and, after opening three countries, a minute on the map or a slideshow's end, a card rising from the foot: "Like Sam’s map? Make your own: it’s free and takes a minute. Sam gives you your first month of Business or First Class free." "Make my map" goes to sign-up with Sam's own invite code and `utm_source=shared&utm_medium=map` (or `trip`); "Not now" closes it for the visit. Once a visit, never over a ticket, panel, the photo viewer, a slideshow or another pop-up, never before the cookie pop-up is answered, and never on the embed. The tag carries the code too. The owner's code is made the first time their link is opened, for a verified, active owner; their switch "Offer people who see my map a free month from me" (Settings, "This map", on by default) turns the free month off for every map they own, leaving the card's first two sentences. The Vs, challenge and invite pages' sign-up links are tagged the same way (`vs`, `challenge`, `invite`). The privacy policy says we note how an account found us (1.10.0). The shared reply's field is `invite: { from, code }` rather than the plan's `inviteCode`, as the card needs the owner's first name even with no code.
+- **Job 7, story-shaped pictures** (10 Dec 2026): every share picture comes as a post (1080 × 1350, as before) or a story (1080 × 1920), chosen under the picture with "Post" and "Story"; the choice is kept for the visit, so the next picture opens in the same shape. A story's words stay out of its top and bottom 250 px, where the apps put their buttons, the reply bar and a link sticker; the paper and frame run on through them, and a close-up's map can be taller than on a post. A story's file ends `-story.png`, and analytics counts it as a story. The year in travel's last slide has "Make my stories": a tall picture for each slide (the cover with the year big, the places, the photos' counts with the countries that have most, the landmarks stamped, the trips and moments, and the year's card), shared together where the phone takes several files, else saved one after another. Like the card, they show places and counts, never a photo. The poster's "Size" list (it was "Paper size") ends with "Phone wallpaper" (1,290 × 2,796 pixels, the biggest iPhone's screen; no frame, and the map, name, numbers and places sit between the lock screen's clock and its buttons) and "Computer wallpaper" (3,840 × 2,160, the framed poster). Wallpapers have no print partners' offers and no print resolution in the file.
+- **Job 8, videos for TikTok, Reels and Shorts** (10 Dec 2026): the statistics panel's "Make a video" (on your own maps, never a share link) makes one of three, upright 1080 × 1920 at 30 frames a second, 10 to 30 seconds, no music: **the map reveal** (the map filling in country by country in the order you first went, each with its gold star pressed on, the count climbing, the place and year under it, your strings drawing from each place to the next, ending on the total, the continents and the site's address; a close-up when the places are near each other), **the photo slideshow** (up to ten photos from all your years in the order taken, each with a slow pan and zoom and its country and month, each country's travel poster before its photos, an opening card with the map and an end card) and **the passport** (its cover in your colour and lettering swinging open, then a page a country in the order visited, the entry stamp landing, then up to four landmark stamps in their own shapes and inks, "and N more stamps", each page turning, and the totals at the end). Made on the device, nothing sent: H.264 MP4 through WebCodecs with Mediabunny (MPL-2.0, unchanged, 57 KB gzipped, its own chunk loaded only to encode; `client/THIRD-PARTY-NOTICES.md`); where WebCodecs is missing it's recorded in real time with MediaRecorder, a WebM where the browser makes no MP4, and the dialog says some apps refuse those. Then the phone's share sheet where it takes the file, else "Save the video". Every video carries the site's address (a corner mark, or under the book) and ends on its card, on every plan. Never a hidden photo, and the passport is read as a viewer sees it (`?as=viewer`), so a stamp from a hidden photo isn't in it; nothing is drawn from a share link. Analytics counts a video made (`make_keepsake`, `video`) and shared (`share`, `method: video`); the privacy policy's line names videos (1.10.0). Left for later: the turning 3D models in a video, and music.
 
 Jobs keep their numbers, as the others refer to them.
 
 ---
-
-## 3. Where sign-ups come from, and inviting the people who look at a shared map
-
-**The problem:**
-- The share pages (shared maps, slideshows, postcards, games, joins) pause Google Analytics on purpose, as their addresses are secret.
-- GA only counts people who accept cookies.
-
-So sign-ups that come from a shared link show as "direct", and GA's totals are low. The server should count instead.
-
-**How:**
-- **Note where the visit started.** The first page of a visit records a source for the visit (sessionStorage `mpv:signupSource`), in this order:
-  1. a share page records its kind: `shared-map`, `shared-trip`, `show`, `postcard`, `guess`, `embed`, `challenge`, `vs`, `invite`, `gift` or `referral`;
-  2. else `utm_source` (creators' and our own posts' links);
-  3. else the referring site's name, from a short list (google, instagram, tiktok, pinterest, reddit, facebook, youtube);
-  4. else `direct`.
-
-  Never a code or an id.
-- **Keep it on the account.** It's sent with the sign-up as `promoCode` is (`/sign-up/email` body `signupSource`), checked against the list in the before hook, and kept on `Profile.signupSource` (a migration).
-- **Show it in the admin overview:**
-  - sign-ups, verified accounts, trials and paying members by source, for the last 30 days and all time;
-  - the funnel: signed up → verified → a country marked → a photo → shared → trial → paying.
-
-  All of it comes from the database, so every account counts, cookies or not.
-- **"Make your own map" on shared maps and trips.** Today a shared map has no call to action besides the toolbar's Home stamp. The slideshow, postcard and game pages and the embed already have one, with campaign tags.
-  - Add a small tag to shared maps and shared trips: "Make your own travel map, free". It links to sign-up with `?utm_source=shared&utm_medium=map` (or `trip`).
-  - Tag the Vs and challenge join pages' sign-up buttons and the invite page the same way.
-- **An invitation once they've looked around** (added 7 Dec 2026, the user's question: "do we at any point when someone is looking at a map shared with them have a sign up modal or make an offer to them?" Today, no). Not a pop-up on arrival: they came to see a friend's map, and on a first visit the cookie pop-up is already there. **Decided (7 Dec 2026, the user):** "agreed not a pop up on arrival but we need a signup / get a free amount of time thing somewhere". So the card always offers free time, through the map owner's own invite code (below).
-  - **When:** after they've opened three countries, or a minute on the map, or when a slideshow ends.
-  - **What:** a card rises from the foot, once a visit: "Like Charlie's map? Make your own: it's free and takes a minute. Charlie gives you your first month of Business or First Class free." Its buttons are "Make my map" (sign-up, tagged as above, carrying Charlie's code) and "Not now" (closed for the visit, in sessionStorage). With no code (the owner turned it off, or isn't verified), the card has its first two sentences only.
-  - **Where:** shared maps and shared trips. Never on the embed, and never over an open panel or the photo viewer.
-- **The sharer's free month.** **Decided (7 Dec 2026, the user):** "yes use the owner's code on shared maps, on by default". The card carries the map owner's own invite code (built: "Give a month, get a month", `PromoCode.ownerId`). The person looking gets their first month free "from Charlie" when they choose a paid plan, and Charlie gets a month free once they pay (`docs/business/PRICES-AND-OFFERS.md` table 5). It rewards sharing, so people share more.
-  - **The server:** the shared map's reply (`GET /shared/:code`, and a shared trip's) gains `inviteCode` unless the owner has turned it off. An owner who never opened "Invite a friend" has no code yet, so the reply makes one with `ensureReferralCode` (`services/billing/referrals.js`), as `POST /users/referral` does, for a verified, active owner only; otherwise `inviteCode` is null.
-  - **The owner's switch:** the map setting `offerFreeMonth` (on by default; the server's `MAP_SETTING_FLAGS`, the mock's list), in Settings: "Offer people who see my map a free month from me". It's the owner's own setting, so it covers every map they own.
-  - **A clash with the free trials** (job 1, built): now everyone gets a trial, the free month alone is nothing special. Creators' codes give two months since 9 Dec 2026 (the user's decision); members' invite codes, this one's, stay a month, so the card's offer is only the trial again unless they get more too. The owner's reward still works.
-- **The privacy policy** says we note how an account found us (only the kind of page), with a new version.
-
-**Tests:**
-- **Client unit:**
-  - a share page beats a campaign tag, which beats the referrer, and the first page of the visit wins;
-  - nothing secret is kept;
-  - the shared map's tag;
-  - the invitation card: when it comes (three countries, a minute, a slideshow's end), once a visit, never over a panel or on the embed;
-  - the owner's code carried, or none.
-- **Server unit:** the list and its cleaning.
-- **Server integration:**
-  - a sign-up stores its source, and an unknown one is dropped;
-  - the overview counts by source;
-  - the shared map's `inviteCode` is there by default, made for an owner who had none; null when the owner turns it off, or isn't verified or active.
-- **End to end:**
-  - open a share link, sign up, and the account has `shared-map`;
-  - the tag is on a shared map and not on your own;
-  - the card comes after three countries, "Not now" keeps it away for the visit, and "Make my map" carries the owner's code to sign-up.
 
 ## 5. Prices in the visitor's own currency
 
@@ -138,54 +85,6 @@ So sign-ups that come from a shared link show as "direct", and GA's totals are l
 - **Client unit:** `formatPrice`; the picker; the Pricing page after hydration.
 - **End to end:** with the mock's currency set to USD, Pricing, the account page and the upgrade dialog show dollars.
 
-## 7. Story-shaped pictures (9:16)
-
-**Today:** the share cards are 1080 × 1350 (4:5, Instagram's feed): the map, a trip, badges, medals, Vs, One Shots and the year. Stories, Reels covers, TikTok's photo posts and WhatsApp status are all 9:16 (1080 × 1920).
-
-**How:**
-- **The drawing:** `drawShareCard` takes `format: 'post' | 'story'`. A story keeps words out of the top and bottom 250 px or so, where the apps' buttons and the link sticker go.
-- **The choice:** `ShareCardPreview` gets a "Post" and "Story" switch, and the share dialog sends the one chosen.
-- **The year in travel** as story slides, one picture per slide.
-- **The poster as a phone wallpaper** (FEATURE-PLAN.md).
-
-**Tests:**
-- **Client unit:** the sizes; no words in the kept-clear bands, measured by the layout function.
-- **End to end:** `shareCard.spec.js` downloads a story and reads its size.
-
-## 8. Videos for TikTok, Reels and Shorts
-
-Moving pictures are what sell on those apps. Three, all made in the browser, so they cost nothing to serve.
-
-### a. The map reveal
-
-- **What:** the world fills in country by country in the order you went. Each country gets its star pressed on, the count climbs and the strings draw, and it ends on the total and the site's address.
-- **Why first:** it's the strongest of the three ("POV: twelve years of travel in fifteen seconds"). FEATURE-PLAN.md has it as "A visited-country animation" and the scratch-off reveal.
-
-### b. The slideshow as a video
-
-Photos with a slow pan and zoom, the countries' poster title cards, and an end card (FEATURE-PLAN.md, "A slideshow video for Instagram and TikTok").
-
-### c. The passport flicked through
-
-Page by page, with the stamps landing.
-
-### How
-
-- **Drawing and encoding:**
-  - every frame is drawn on a canvas, with the share card's `drawMap` and the poster's drawing already there;
-  - encoded as an H.264 MP4 with WebCodecs' `VideoEncoder` and a small MP4 muxer (Mediabunny, say; check its licence and size first);
-  - 1080 × 1920 at 30 frames a second, 10 to 30 seconds.
-- **Older browsers:** MediaRecorder where WebCodecs is missing. It makes WebM, which some apps refuse, so say so.
-- **Loading:** its own lazy chunk, with a name the ad blockers' lists pass (`check-blocker-names`).
-- **Sharing:** the phone's share sheet with the file (`navigator.share({ files })`), else a download.
-- **No music.** We have no licences; people add a sound in the app, which also helps their reach.
-- **Branding:** a small corner mark and the end card, on every plan.
-- **Privacy:** never hidden photos, and never from a share link.
-
-**Tests:**
-- **Client unit:** the scenes come from the map's visits in first-visit order; hidden photos are left out; the timings.
-- **End to end:** make a three-second reveal in mock mode, then read the file's boxes (`videoFile.js` already reads MP4s): a video track of 1080 × 1920.
-
 ## 9. A link-in-bio address
 
 FEATURE-PLAN.md has the idea; it needs the name and domain first.
@@ -206,22 +105,6 @@ FEATURE-PLAN.md has the idea; it needs the name and domain first.
 - **Rules:** unit tests.
 - **Server integration:** a name taken, a reserved word, and link access off (404).
 - **End to end:** set a name and open `/@name`.
-
-## 10. A colour-in map with no sign-up
-
-FEATURE-PLAN.md has the idea. It's for searches such as "map of where I've been". Hacker News and r/InternetIsBeautiful want something people can use without signing up, so it's for the launch too.
-
-**How:**
-- **The page:** a public, pre-rendered page (address to choose) with the world map. Tap the countries you've been to and see the count, the continents and the UN's 193, plus a share picture (post and story).
-- **Saving it:** "Save it: make a free account" carries the ticks into the new map (localStorage, then `POST /maps/:mapId/visits/quick-fill` after `/welcome`, as "Where have you been?" does).
-- **Nothing is written to the server before sign-up.**
-- **Search:** in the sitemap, with its own title and description.
-- **Speed:** the world map's code is big, so check Lighthouse on a phone.
-
-**Tests:**
-- **Client unit:** the ticks are kept and carried over.
-- **End to end:** tick five countries, sign up in mock mode, and the new map has them.
-- **The build:** `check-seo` and `check-meta` pass.
 
 ## 11. Tags on photos and videos, and searching by them
 
@@ -273,23 +156,6 @@ Its "What to build" and order are this job's.
 - **Client unit:** the switches and the leaving page.
 - **Server unit and integration:** each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause.
 - **End to end:** pause instead of cancel, in mock mode.
-
-## 17. The photo scan from a folder
-
-**Decided (7 Dec 2026, the user):** "we need to make it a priority to finish the photo scan thing". Nothing of it is built yet. The pieces it reuses are: the Polarsteps import reads a folder in the browser, and the uploader reads where and when a photo was taken.
-
-**How:**
-- **Step 1, the scan:** "Scan a folder of photos" on `/welcome`, the account page and the country list. The browser reads only each photo's GPS and date (`exifr`, the uploader's `readPhotoMeta.js`), uploads nothing, and finds each country (the mock's point-in-polygon lookup on the map's own shapes, `countryLookup.js`, so it runs in the browser). Thousands of photos, read a few at a time, with progress and Stop.
-- **Step 2, the countries:** a list of the countries found, each with its photo count and its first and last day, all ticked; "Colour in N countries" marks them visited with their first visits (the quick-fill route, which needs no verified email, and the first visit only when earlier).
-- **Step 3, the photos:** offers to upload each country's photos (all, or chosen), through the uploader, under the plan's caps. That's where a free account meets the 30-photo limit, and the upgrade dialog.
-- **Trips:** photos close together in time, away from home, suggested as trips ("Photos sorted by date into trips" in FEATURE-PLAN.md), after the first version.
-- **Phones:** after, once we've checked what each phone's photo picker keeps of the location. An iPhone's picker can strip it.
-- **Nothing leaves the browser** until the person chooses to upload. The page says so.
-
-**Tests:**
-- **Client unit:** reading the folder, the country found for each photo, the first visits, and Stop.
-- **Server unit and integration:** the quick-fill with first visits.
-- **End to end:** pick a folder of test photos with GPS in mock mode, colour in the countries, and upload one country's photos.
 
 ## 18. Reviews on Trustpilot
 

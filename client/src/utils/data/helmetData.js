@@ -53,6 +53,7 @@ import {
   COMPARE_PAGE_URL,
   GIFT_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
@@ -266,6 +267,11 @@ export const helmetData = {
   [IMPORT_PAGE_URL]: {
     pageName: 'Bring your travels from Polarsteps',
     desc: `Bring your Polarsteps trips, photos and stories to your ${CompanyName} map, read on your own device.`,
+    indexing: 'noindex,nofollow',
+  },
+  [SCAN_PAGE_URL]: {
+    pageName: 'Scan your photos',
+    desc: `Colour in your ${CompanyName} map from a folder of your photos: where and when each was taken, read on your own device.`,
     indexing: 'noindex,nofollow',
   },
 

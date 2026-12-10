@@ -10,10 +10,10 @@
 //   England–Wales land borders, so the coastline is exactly the UK's: Northern Ireland is
 //   GB's shape on the island of Ireland, and each island goes to the nation it lies in.
 //   Also each nation's label width and pin (Natural Earth's label point, projected);
-// - server/src/data/ukNations.json and client/src/dev/mock/data/ukNations.js: the
+// - server/src/data/ukNations.json and client/src/utils/map/ukNationOutlines.js: the
 //   nations' real outlines in degrees (simplified to about 150 m), which the GPS lookups
-//   use once a position is in the UK (utils/ukNations.js on the server, the mock's
-//   ukNations.js): more exact than the map's coarse coast, and with every island.
+//   use once a position is in the UK (utils/ukNations.js on the server, the browser's
+//   utils/map/ukNationLookup.js): more exact than the map's coarse coast, and with every island.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -327,9 +327,9 @@ const lookup = Object.fromEntries(
 const lookupJson = JSON.stringify(lookup);
 fs.writeFileSync(path.join(ROOT, 'server/src/data/ukNations.json'), `${lookupJson}\n`);
 fs.writeFileSync(
-  path.join(ROOT, 'client/src/dev/mock/data/ukNations.js'),
-  `${header}// The nations' real outlines ([lng, lat] rings) for the mock's GPS lookups: a copy of
-// server/src/data/ukNations.json.
+  path.join(ROOT, 'client/src/utils/map/ukNationOutlines.js'),
+  `${header}// The nations' real outlines ([lng, lat] rings) for the browser's GPS lookups (the photo scan
+// and the mock: utils/map/ukNationLookup.js): a copy of server/src/data/ukNations.json.
 export const UK_NATION_OUTLINES = ${lookupJson};
 `,
 );

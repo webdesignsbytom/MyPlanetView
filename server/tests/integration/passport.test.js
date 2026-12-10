@@ -117,6 +117,14 @@ describe('the passport', () => {
     const forViewer = await passportOf(viewer.agent);
     expect(eiffelStamp(forViewer)).toBeUndefined();
     expect(forViewer.totals.landmarks).toBe(0);
+    // The owner asks for it as a viewer sees it (the passport video, job 8): the same
+    const asViewer = data(await owner.agent.get(`/api/maps/${map.id}/passport?as=viewer`)).passport;
+    expect(eiffelStamp(asViewer)).toBeUndefined();
+    expect(asViewer.totals.landmarks).toBe(0);
+    expect(asViewer.map.canEdit).toBe(false);
+    // A viewer asking so sees what they always see, and a stranger still nothing
+    expect((await viewer.agent.get(`/api/maps/${map.id}/passport?as=viewer`)).status).toBe(200);
+    expect((await stranger.agent.get(`/api/maps/${map.id}/passport?as=viewer`)).status).toBe(404);
     await owner.agent.patch(`/api/photos/${first.id}`).send({ hidden: false });
     await owner.agent.patch(`/api/photos/${second.id}`).send({ hidden: false });
 

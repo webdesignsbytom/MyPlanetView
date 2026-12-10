@@ -75,6 +75,10 @@ export const DEFAULT_MAP_SETTINGS = {
   // everyone who opens them (utils/plans/supporterBadge.js; 24 Nov 2026). Its switch is
   // Settings' SupporterBadgeSection, shown to the owner of a paid account only
   showSupporterBadge: true,
+  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // out who opens one of their share links (utils/sharing/signUpInvite.js; 10 Dec 2026, job 3).
+  // Its switch is Settings' FreeMonthSection, for a map's owner
+  offerFreeMonth: true,
 };
 
 // Grouped as the settings panel shows them.
@@ -135,5 +139,6 @@ export function cleanMapSettings(value) {
   if (isAskedYear(input.christmasAsked)) clean.christmasAsked = input.christmasAsked;
   for (const key of SHOWN_YEAR_KEYS) if (isAskedYear(input[key])) clean[key] = input[key];
   if (typeof input.showSupporterBadge === 'boolean') clean.showSupporterBadge = input.showSupporterBadge;
+  if (typeof input.offerFreeMonth === 'boolean') clean.offerFreeMonth = input.offerFreeMonth;
   return clean;
 }

@@ -90,7 +90,8 @@ describe('VsJoinPage', () => {
     expect(screen.getByText('Sign in to join').getAttribute('href')).toBe(LOGIN_PAGE_URL);
     expect(getMyMaps).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Create an account'));
-    expect(elsewhere().getAttribute('data-elsewhere')).toBe(SIGN_UP_PAGE_URL);
+    // Tagged as the shared things' sign-up links are (docs/API.md "Where sign-ups come from")
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe(`${SIGN_UP_PAGE_URL}?utm_source=shared&utm_medium=vs`);
     expect(elsewhere().getAttribute('data-from')).toBe(AT);
   });
 

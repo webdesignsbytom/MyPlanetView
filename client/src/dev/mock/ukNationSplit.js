@@ -8,7 +8,7 @@
 // later), and everything goes back to the UK remembering its nation.
 import { getDb } from './store';
 import { landmarkById, markVisited } from './views';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { UK, isUkNation, landmarkPlace } from '@/utils/map/ukNations';
 
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };

@@ -8,6 +8,7 @@ import useFocusMainOnRouteChange from './hooks/FocusMainOnRouteChange';
 import OfflineNotice from './components/utils/OfflineNotice';
 import UpgradeDialogHost from './components/plans/UpgradeDialogHost';
 import useRememberPromoCode from './hooks/useRememberPromoCode';
+import useRememberVisitSource from './hooks/useRememberVisitSource';
 // Constants
 import {
   ABOUT_PAGE_URL,
@@ -61,6 +62,7 @@ import {
   COMPARE_PAGE_URL,
   GIFT_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
@@ -127,6 +129,7 @@ import {
   ComparePage,
   GiftPage,
   ImportPage,
+  ScanPage,
   UnsubscribePage,
   PassportPage,
   CountriesIndexPage,
@@ -158,6 +161,8 @@ function App() {
   useFocusMainOnRouteChange();
   // A creator's ?code= link, kept for the visit until they sign up (in an effect)
   useRememberPromoCode();
+  // Where the visit started, sent with a sign-up (docs/API.md "Where sign-ups come from")
+  useRememberVisitSource();
 
   // A map framed on someone's website (/embed/:code) never shows our cookie pop-up: it's
   // their page, and nothing there sets a cookie or loads analytics
@@ -463,6 +468,16 @@ function App() {
               element={
                 <AuthenticateUser>
                   <ImportPage />
+                </AuthenticateUser>
+              }
+            />
+
+            {/* The photo scan from a folder (signed in) */}
+            <Route
+              path={SCAN_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ScanPage />
                 </AuthenticateUser>
               }
             />

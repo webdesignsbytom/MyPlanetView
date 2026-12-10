@@ -46,10 +46,10 @@ describe('the switches', () => {
     }
   });
 
-  it('are every true-or-false setting but countriesAsked, which isn’t a switch, and the supporter badge, which has its own section', () => {
+  it('are every true-or-false setting but countriesAsked, which isn’t a switch, and the supporter badge and the free month, which have their own sections', () => {
     const booleans = Object.keys(DEFAULT_MAP_SETTINGS).filter((key) => typeof DEFAULT_MAP_SETTINGS[key] === 'boolean');
     const toggles = MAP_SETTING_TOGGLES.map((toggle) => toggle.key);
-    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'showSupporterBadge']);
+    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'showSupporterBadge', 'offerFreeMonth']);
     expect(new Set(toggles).size).toBe(toggles.length);
   });
 
@@ -148,6 +148,7 @@ describe('cleanMapSettings', () => {
       showBirthdayReview: false,
       countriesAsked: true,
       showSupporterBadge: false,
+      offerFreeMonth: false,
       newYearReviewShown: 2027,
       birthdayReviewShown: 2026,
     };
@@ -214,6 +215,13 @@ describe('cleanMapSettings', () => {
     expect(DEFAULT_MAP_SETTINGS.showSupporterBadge).toBe(true);
     expect(cleanMapSettings({ showSupporterBadge: false }).showSupporterBadge).toBe(false);
     expect(cleanMapSettings({ showSupporterBadge: 'off' }).showSupporterBadge).toBe(true);
+  });
+
+  // The free month a shared map offers someone signed out (10 Dec 2026, job 3): on unless off
+  it('keeps the free month from a shared map on unless it’s turned off', () => {
+    expect(DEFAULT_MAP_SETTINGS.offerFreeMonth).toBe(true);
+    expect(cleanMapSettings({ offerFreeMonth: false }).offerFreeMonth).toBe(false);
+    expect(cleanMapSettings({ offerFreeMonth: 'no' }).offerFreeMonth).toBe(true);
   });
 
   it('keeps whether “Where have you been?” has been asked', () => {

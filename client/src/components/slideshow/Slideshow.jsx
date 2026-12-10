@@ -77,6 +77,8 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
  *   2026): its own photos in its own order, no moments, opening on a card with its title
  *   (`intro`, and `photoCount`), each photo up for `startSpeed` seconds unless this browser
  *   has a speed of its own; `endNote` goes on the end card (the page's "Make your own map").
+ * - `onEnd` is called each time the show reaches its end card (a shared map's "Make your own
+ *   map" card comes after it: docs/API.md "Where sign-ups come from").
  */
 function Slideshow({
   source,
@@ -91,6 +93,7 @@ function Slideshow({
   photoCount = null,
   startSpeed = DEFAULT_SLIDE_SPEED,
   endNote = null,
+  onEnd,
   onClose,
 }) {
   const titleId = useId();
@@ -150,6 +153,11 @@ function Slideshow({
   const next = useCallback(() => setIndex((i) => (i < lastIndex ? i + 1 : i)), [lastIndex]);
   const previous = useCallback(() => setIndex((i) => (i > 0 ? i - 1 : i)), []);
   const atEnd = slide?.type === 'end';
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+  useEffect(() => {
+    if (atEnd) onEndRef.current?.();
+  }, [atEnd]);
   const togglePlay = useCallback(() => {
     // Playing again from the end card starts the show over
     if (!playing && atEnd) restart(shuffle);

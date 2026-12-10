@@ -8,7 +8,7 @@ import { createTripEvent } from '../event/travelUtils.js';
 import { canEdit } from '../utils/access.js';
 import { firstDatesOf, parseImportedTrips } from '../utils/imports.js';
 import { placeCopy } from '../utils/travelCopies.js';
-import { createImportedTripInDB, findImportedKeys, findLinkedTravellerId } from '../domain/imports.js';
+import { createImportedTripInDB, findImportedKeys, findLinkedTravellerId, findScannedPhotoKeys } from '../domain/imports.js';
 import { setFirstVisitIfEarlierInDB } from '../domain/travelCopies.js';
 import { newUniqueShareCode } from '../services/travel/maps.js';
 import { isKnownCountry } from './helpers/countries.js';
@@ -21,6 +21,14 @@ export const getImportsHandler = handler(D, 'Get imports', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
   return sendDataResponse(res, 200, await findImportedKeys(map.id));
+});
+
+// GET /maps/:mapId/imports/scan (editors; job 17, the photo scan from a folder): `{ photos }`,
+// the keys of the photos uploaded from a scan, so the browser offers only the ones not there
+export const getScannedPhotosHandler = handler(D, 'Get scanned photos', async (req, res) => {
+  const { map, role } = await loadMap(req, req.params.mapId);
+  if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
+  return sendDataResponse(res, 200, { photos: await findScannedPhotoKeys(map.id) });
 });
 
 // POST /maps/:mapId/imports/polarsteps (editors, verified): `{ trips }` (utils/imports.js) ->

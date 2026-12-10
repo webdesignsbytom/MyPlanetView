@@ -63,6 +63,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'ComparePage',
     'GiftPage',
     'ImportPage',
+    'ScanPage',
     'UnsubscribePage',
     'PassportPage',
     'CountriesIndexPage',
@@ -80,6 +81,7 @@ vi.mock('@/components/utils/OfflineNotice', () => ({ default: () => null }));
 vi.mock('@/utils/functions/scrollToTop', () => ({ default: () => {} }));
 vi.mock('@/hooks/FocusMainOnRouteChange', () => ({ default: () => {} }));
 vi.mock('@/hooks/useRememberPromoCode', () => ({ default: () => {} }));
+vi.mock('@/hooks/useRememberVisitSource', () => ({ default: () => {} }));
 vi.mock('@/utils/analytics/initGA', () => ({ initGA: vi.fn(), sendPageView: vi.fn(), stopGA: vi.fn(), trackAddress: vi.fn() }));
 // A "no" from an earlier visit: no cookie pop-up is ever opened
 vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {} }));
@@ -149,6 +151,7 @@ const SIGNED_IN = [
   ['/gifts', 'GiftsPage'],
   ['/compare?a=map-1&b=map-2', 'ComparePage'],
   ['/import?map=map-1', 'ImportPage'],
+  ['/scan?map=map-1', 'ScanPage'],
   ['/account', 'AccountPage'],
 ];
 

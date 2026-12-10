@@ -68,3 +68,19 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
 
 20. [x] knossos, [x] olympia, [x] church-of-the-nativity, [x] jeronimos*, [x] sanssouci*, [x] dancing-house*, [x] hampi, [x] philae*, [x] mahabodhi, [x] umayyad-mosque
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+21. [x] brasilia, [x] avignon*, [x] bath*, [x] uxmal*, [x] trakai, [x] muhammad-ali-mosque*, [x] hue*, [x] fujian-tulou, [x] great-zimbabwe, [x] epidaurus
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+22. [x] porta-nigra, [x] ziggurat-of-ur, [x] castel-del-monte, [x] bologna-towers, [x] durham*, [x] assisi, [x] wartburg, [x] greenwich*, [x] ironbridge*, [x] ellora
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+23. [x] samarra, [x] villa-savoye*, [x] khajuraho, [x] jantar-mantar*, [x] kathmandu-durbar*, [x] wild-goose-pagoda*, [x] palau-de-la-musica*, [x] san-gimignano*, [x] siena*, [x] bahai-gardens
+
+## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+24. [x] shirakawa-go, [x] matera*, [x] hashima, [x] fez-tanneries, [x] chain-bridge*, [x] scott-monument*, [x] shuri-castle, [x] schwerin-castle*, [x] burgos-cathedral, [x] kuwait-towers

@@ -10,7 +10,7 @@ import { serverText } from '@/utils/regex/regex';
 import { parseMomentDate } from '@/utils/moments/momentDates';
 import { isSpecialPlace, withParentPlaces } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 
 export const MESSAGES = {
   mapNotFound: "That map doesn't exist, or it hasn't been shared with you.",

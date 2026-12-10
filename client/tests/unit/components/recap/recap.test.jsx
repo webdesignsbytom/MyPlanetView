@@ -6,9 +6,11 @@ import RecapTag from '@/components/recap/RecapTag';
 import YearRecapDialog from '@/components/recap/YearRecapDialog';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { drawShareCard } from '@/utils/shareCard/drawShareCard';
+import { drawRecapStories } from '@/utils/recap/recapStories';
 
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
+vi.mock('@/utils/recap/recapStories', () => ({ drawRecapStories: vi.fn() }));
 // The slideshow stands in as what it was given: its days, its title and a way out
 vi.mock('@/components/map/lazyMapPanels', async () => {
   const { createElement } = await import('react');
@@ -191,6 +193,28 @@ describe('YearRecapDialog', () => {
     expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'fit' }));
     fireEvent.click(world);
     expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'world' }));
+  });
+
+  // 10 Dec 2026, job 7: the year as stories, from its share slide
+  it('offers the year as stories on its share slide, close up when the card is', async () => {
+    drawRecapStories.mockReturnValue(new Promise(() => {}));
+    loadYearRecap.mockResolvedValue(recap());
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(document.querySelector('[data-recap-stories]')).toBeNull();
+    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    expect(document.querySelector('[data-recap-stories]').getAttribute('data-recap-stories')).toBe('idle');
+    fireEvent.click(screen.getByText('Make my stories'));
+    await waitFor(() => expect(drawRecapStories).toHaveBeenCalledTimes(1));
+    expect(drawRecapStories).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recap: expect.objectContaining({ year: 2025 }), map: MAP, design: null, occasion: null, closeUp: false }),
+    );
+    // Another choice of map starts them again
+    fireEvent.click(screen.getByLabelText('Close up'));
+    expect(document.querySelector('[data-recap-stories]').getAttribute('data-recap-stories')).toBe('idle');
+    fireEvent.click(screen.getByText('Make my stories'));
+    await waitFor(() => expect(drawRecapStories).toHaveBeenCalledTimes(2));
+    expect(drawRecapStories).toHaveBeenLastCalledWith(expect.objectContaining({ closeUp: true }));
   });
 
   it('offers no close-up when it would show the whole world anyway', async () => {

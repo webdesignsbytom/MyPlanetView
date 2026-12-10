@@ -202,6 +202,12 @@ model Profile {
   inviteOfferEndsAt DateTime?
   inviteOfferUsedAt DateTime?
 
+  // How this account found us (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3):
+  // the kind of page its first visit started on (a shared map, a slideshow, a postcard…),
+  // else the link's campaign tag, else the referring site, else "direct". Never a code or an
+  // id (utils/signupSources.js). Null for accounts made before it was kept.
+  signupSource String? @db.VarChar(40)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -85,11 +85,12 @@ jobs:
       - name: Build, pre-render and check (npm run build)
         run: npm run build
       # Mock mode is development only: none of it may ship, nor the test site's sample quotes
-      # and reviews (src/dev/memberSamples.js)
+      # and reviews (src/dev/memberSamples.js), nor the tests' short videos' length
+      # (src/utils/travelVideos/videoLength.js)
       - name: No mock code in the build
         run: |
-          if grep -rlE "mpv:apiSource|mpvMockStore|mpv:memberSamples" dist; then
-            echo "Mock-mode code or the sample quotes are in dist/"
+          if grep -rlE "mpv:apiSource|mpvMockStore|mpv:memberSamples|mpv:videoSeconds" dist; then
+            echo "Mock-mode code, the sample quotes or the tests' video length are in dist/"
             exit 1
           fi
 

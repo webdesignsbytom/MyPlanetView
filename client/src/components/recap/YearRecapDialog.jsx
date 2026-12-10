@@ -62,7 +62,12 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   const at = Math.min(index, Math.max(0, slides.length - 1));
   const years = recap?.years?.length ? [...new Set([year, ...recap.years])].sort((a, b) => b - a) : [year];
   // What the slides are of, in words, and the greeting on the cover (the New Year's on its own year alone)
-  const occasion = birthday ? { kind: 'birthday', age: birthday.age, name: birthday.name } : lookBack?.kind === 'newYear' && year === lookBack.year ? { kind: 'newYear' } : null;
+  const occasion = useMemo(
+    () => (birthday ? { kind: 'birthday', age: birthday.age, name: birthday.name } : lookBack?.kind === 'newYear' && year === lookBack.year ? { kind: 'newYear' } : null),
+    [birthday, lookBack, year],
+  );
+  // The year as stories, one picture a slide (10 Dec 2026, job 7): what they're drawn from
+  const stories = useMemo(() => (recap ? { recap, map, design, occasion, closeUp: Boolean(canCloseUp && closeUp), age } : null), [recap, map, design, occasion, canCloseUp, closeUp, age]);
   const showTitle = birthday ? `Your year at ${age}` : `${year} in travel`;
   // The slideshow's days: the recap's own (`to` not included)
   const canPlay = Boolean(recap && (recap.photos || recap.videos));
@@ -137,6 +142,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 closeUp={canCloseUp ? closeUp : null}
                 onCloseUp={setCloseUp}
                 onPlay={canPlay ? () => setPlaying(true) : null}
+                stories={stories}
                 headingRef={headingRef}
               />
             </section>

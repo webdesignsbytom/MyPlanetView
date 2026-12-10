@@ -401,6 +401,37 @@ describe('POST /api/maps/:mapId/visits/quick-fill', () => {
       expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes })).message).toBe(message);
     }
   });
+
+  // The photo scan from a folder (job 17): each country's earliest photo, a first visit only
+  // where the map has none or a later one
+  it('sets first visits from the photo scan, only when earlier', async () => {
+    visit(HOME_MAP, 'FR').firstVisitedOn = '2015-06-01';
+    visit(HOME_MAP, 'IT').firstVisitedOn = '2014-01-01';
+    // Germany new, France earlier, Italy later (tomorrow, the latest day a photo may have)
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const firstVisits = { DE: '2012-03-04', FR: '2010-07-08', IT: tomorrow };
+    const { data } = await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['DE', 'FR', 'IT'], firstVisits });
+    expect(data).toEqual({ added: 1, dated: 2 });
+    expect(visit(HOME_MAP, 'DE').firstVisitedOn).toBe('2012-03-04');
+    expect(visit(HOME_MAP, 'FR').firstVisitedOn).toBe('2010-07-08');
+    expect(visit(HOME_MAP, 'IT').firstVisitedOn).toBe('2014-01-01');
+  });
+
+  it('puts a UK nation’s first visit on the UK on a map that doesn’t split it, the earliest', async () => {
+    map(HOME_MAP).splitUk = false;
+    visit(HOME_MAP, 'GB').firstVisitedOn = null;
+    const { data } = await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['XE', 'XC'], firstVisits: { XE: '2001-05-05', XC: '1999-09-09' } });
+    expect(data.dated).toBe(1);
+    expect(visit(HOME_MAP, 'GB').firstVisitedOn).toBe('1999-09-09');
+    expect(visit(HOME_MAP, 'XE')).toBeUndefined();
+  });
+
+  it('refuses first visits it can’t read', async () => {
+    const message = 'Choose between 1 and 300 countries, each one on the map.';
+    for (const firstVisits of [['FR'], 'x', { DE: '2010-01-01' }, { FR: '1899-12-31' }, { FR: '2099-01-01' }, { FR: '2010-02-31' }, { FR: 5 }]) {
+      expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['FR'], firstVisits })).message).toBe(message);
+    }
+  });
 });
 
 describe('PUT and DELETE /api/maps/:mapId/visits/:countryCode', () => {
@@ -571,6 +602,11 @@ describe('uploading a photo', () => {
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: key } })).status).toBe(201);
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: key } })).status).toBe(409);
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: 'elsewhere:1' } })).status).toBe(400);
+    // The photo scan's keys (docs/API.md "The photo scan")
+    const scanned = `scan:photo:${'a1'.repeat(16)}`;
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: scanned } })).status).toBe(201);
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: scanned } })).status).toBe(409);
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: 'scan:trip:1' } })).status).toBe(400);
     expect(session.presigned.size).toBeGreaterThan(0);
   });
 });

@@ -1,4 +1,5 @@
-// Mock mode only. Which country a GPS position is in, worked out as the server does
+// The photo scan from a folder (job 17: utils/scan/) and mock mode, in the browser (out of
+// dev/mock since 10 Dec 2026). Which country a GPS position is in, worked out as the server does
 // (server/src/utils/countryLookup.js): a geographic pole by latitude alone, then circles
 // for the micro-states and the islands the map doesn't draw, then project onto the map
 // and point-in-polygon against the map's own shapes (Antarctica's too), the smallest

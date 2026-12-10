@@ -7,6 +7,8 @@
 // A card can ask for its places close up (`mapView: 'fit'`, cardMapView.js; 24 Nov 2026, the
 // user's wish): one country's own map with its states or provinces, or the world cropped round
 // places near each other. The trip card always does; the year's card when its owner chooses.
+// A card comes as a post or a story (`format`; 10 Dec 2026, job 7): the same card, laid out by
+// cardLayout for its shape, a story's words clear of the bands the apps cover.
 import { COUNTRIES, COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
@@ -22,6 +24,24 @@ import { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDT
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
 
+/**
+ * The shapes a card comes in: a post (Instagram's feed, 4:5) or a story (Stories, Reels covers,
+ * TikTok's photo posts and WhatsApp status, 9:16). A story keeps its words out of the top and
+ * bottom 250 px (`clearTop`, `clearBottom`), where the apps put their buttons, the reply bar
+ * and a link sticker; the frame and the paper run on through them.
+ */
+export const CARD_FORMATS = Object.freeze({
+  post: Object.freeze({ id: 'post', width: CARD_WIDTH, height: CARD_HEIGHT, clearTop: 0, clearBottom: 0 }),
+  story: Object.freeze({ id: 'story', width: 1080, height: 1920, clearTop: 250, clearBottom: 250 }),
+});
+export const cardFormat = (id) => CARD_FORMATS[id] ?? CARD_FORMATS.post;
+
+// The biggest each line's lettering is drawn, in pixels (the kicker, the title, the site's
+// address): what keeps a story's words out of its clear bands (cardLayout's tests)
+export const KICKER_SIZE = 30;
+export const TITLE_SIZE = 84;
+export const SITE_SIZE = 36;
+
 // The map's drawing is shared with the map poster (utils/poster/drawMapPoster.js); its edges
 // live with the close-up views (cardMapView.js)
 export { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH };
@@ -32,6 +52,35 @@ const CLOSE_UP_MAX = 600;
 // A badge's sticker stands taller than a world map's box, so the card has no empty band
 // between it and the numbers
 const BADGE_BOX_HEIGHT = 520;
+// The site's strip at the foot
+const STRIP_HEIGHT = 100;
+
+/**
+ * Where a card's parts go for its shape (`format`: 'post' or 'story'), in pixels: the format's
+ * size and clear bands, the kicker's and title's baselines, the map's top, a close-up's least
+ * and most height, a badge's box, the foot of the room for the numbers and names
+ * (`roomBottom`), and the site's strip (`stripTop`, `stripHeight`) with its baseline. A post is
+ * as the card has always been; a story starts below its top band and ends its strip above the
+ * bottom one, with more room for a close-up between.
+ */
+export function cardLayout(format = 'post') {
+  const shape = cardFormat(format);
+  const story = shape.id === 'story';
+  const stripTop = shape.height - Math.max(150, shape.clearBottom + 110);
+  return {
+    ...shape,
+    kickerY: story ? shape.clearTop + 80 : 124,
+    titleY: story ? shape.clearTop + 170 : 214,
+    mapTop: story ? shape.clearTop + 218 : 262,
+    closeUpMin: story ? 460 : CLOSE_UP_MIN,
+    closeUpMax: story ? 780 : CLOSE_UP_MAX,
+    badgeBoxHeight: story ? 640 : BADGE_BOX_HEIGHT,
+    roomBottom: stripTop - 25,
+    stripTop,
+    stripHeight: STRIP_HEIGHT,
+    siteY: stripTop + 64,
+  };
+}
 
 const SHAPED = COUNTRIES.filter((c) => COUNTRY_SHAPES[c.code]);
 const SHAPED_SPLIT_UK = [...SHAPED.filter((c) => c.code !== 'GB'), ...COUNTRIES.filter((c) => c.kind === 'NATION')];
@@ -172,9 +221,21 @@ function drawCover(ctx, picture, box) {
  * given, centred, the land round it showing. `seaPicture` (a loaded image: a poster's map
  * style's own sea, 27 Nov 2026) covers the sea, under the land. -> the map's height in pixels
  */
+/**
+ * Where drawMap puts the world in `box` (with `view`, a close-up's crop): `{ scale, x, y }`, a
+ * point in map units at canvas pixels `x + mapX * scale`, `y + mapY * scale`. The travel videos
+ * (job 8) place their stars and strings by it.
+ */
+export function mapTransform({ box, view = null }) {
+  const scale = view ? Math.min(box.width / view[2], box.height / view[3]) : box.width / MAP_WIDTH;
+  return view
+    ? { scale, x: box.x + box.width / 2 - (view[0] + view[2] / 2) * scale, y: box.y + box.height / 2 - (view[1] + view[3] / 2) * scale }
+    : { scale, x: box.x, y: box.y - MAP_TOP * scale };
+}
+
 export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica, view = null, palette = C, seaPicture = null, edgeWidth = 0.8, dotRadius = 5, frameWidth = 3 }) {
   const bottom = withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA;
-  const scale = view ? Math.min(box.width / view[2], box.height / view[3]) : box.width / MAP_WIDTH;
+  const { scale, x, y } = mapTransform({ box, view });
   ctx.save();
   ctx.beginPath();
   ctx.rect(box.x, box.y, box.width, box.height);
@@ -183,11 +244,7 @@ export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica,
   ctx.fillRect(box.x, box.y, box.width, box.height);
   if (seaPicture) drawCover(ctx, seaPicture, box);
 
-  if (view) {
-    ctx.translate(box.x + box.width / 2 - (view[0] + view[2] / 2) * scale, box.y + box.height / 2 - (view[1] + view[3] / 2) * scale);
-  } else {
-    ctx.translate(box.x, box.y - MAP_TOP * scale);
-  }
+  ctx.translate(x, y);
   ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
   ctx.lineWidth = edgeWidth / scale;
@@ -217,6 +274,40 @@ export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica,
   ctx.lineWidth = frameWidth;
   ctx.strokeRect(box.x, box.y, box.width, box.height);
   return view ? box.height : (bottom - MAP_TOP) * scale;
+}
+
+/**
+ * Only these places (`codes`), coloured in as drawMap colours them, over a map it drew in the
+ * same `box` and `view`, at `alpha` (a travel video's country fading in as it's reached; job 8).
+ */
+export function fillPlaces(ctx, { box, codes, colours = {}, view = null, alpha = 1, palette = C, edgeWidth = 0.8, dotRadius = 5 }) {
+  const { scale, x, y } = mapTransform({ box, view });
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, box.width, box.height);
+  ctx.clip();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = edgeWidth / scale;
+  ctx.strokeStyle = palette.landEdge;
+  for (const code of codes) {
+    ctx.fillStyle = fillFor(code, colours, palette);
+    const paths = pathsOf(code);
+    for (const path of paths) {
+      ctx.fill(path);
+      ctx.stroke(path);
+    }
+    const dot = DOTTED.find((place) => place.code === code);
+    if (!paths.length && dot) {
+      ctx.beginPath();
+      ctx.arc(dot.pinX, dot.pinY, dotRadius / scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // A country map's areas as Path2D objects, made once per map a session
@@ -277,7 +368,7 @@ export function drawCountryMap(ctx, { box, geo, palette = C, edgeWidth = 1.2, fr
  * with a country's own map loaded when that's the close-up: `{ kind, view?, geo? }`. A country
  * map that can't be loaded (offline) gives the world.
  */
-async function cardMap(highlight, mapView) {
+export async function cardMap(highlight, mapView) {
   const view = mapView === 'fit' ? cardMapView(highlight) : WORLD_VIEW;
   if (view.kind !== 'country') return view;
   try {
@@ -420,6 +511,78 @@ export function drawBadgeSticker(ctx, { box, badge }) {
   ctx.restore();
 }
 
+/** A new canvas the size of `layout` (cardLayout), and its 2D context. */
+export function cardCanvas(layout) {
+  const canvas = document.createElement('canvas');
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  return { canvas, ctx: canvas.getContext('2d') };
+}
+
+/** The poster frame, the paper on it and its dashed line, over the whole card. */
+export function drawCardFrame(ctx, layout) {
+  const { width, height } = layout;
+  ctx.fillStyle = C.frame;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(32, 32, width - 64, height - 64);
+  ctx.strokeStyle = C.brown;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 8]);
+  ctx.strokeRect(50, 50, width - 100, height - 100);
+  ctx.setLineDash([]);
+}
+
+/** The small line over the title, spaced capitals (centred: the card's `textAlign`). */
+export function drawKicker(ctx, layout, text) {
+  if (!text) return;
+  ctx.fillStyle = C.brown;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+  fittedText(ctx, String(text).toUpperCase(), { x: layout.width / 2, y: layout.kickerY, width: layout.width - 180, max: KICKER_SIZE, min: 20, family: 'Poppins', weight: '600' });
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+/** The card's title, big. */
+export function drawTitle(ctx, layout, text) {
+  ctx.fillStyle = C.title;
+  fittedText(ctx, text, { x: layout.width / 2, y: layout.titleY, width: layout.width - 160, max: TITLE_SIZE, min: 44, family: 'TravelFont' });
+}
+
+/** The site's address in its strip at the foot. */
+export function drawSiteStrip(ctx, layout) {
+  const { width, stripTop, stripHeight } = layout;
+  ctx.fillStyle = C.strip;
+  ctx.fillRect(50, stripTop, width - 100, stripHeight);
+  ctx.fillStyle = C.brown;
+  ctx.fillRect(50, stripTop, width - 100, 3);
+  ctx.fillStyle = C.ink;
+  fittedText(ctx, DISPLAY_BUSINESS_URL, { x: width / 2, y: layout.siteY, width: width - 180, max: SITE_SIZE, min: 24, family: 'Poppins', weight: '600' });
+}
+
+/**
+ * A card's map (`shownMap`: cardMap's) in a box from `top`, as wide as the card's room: the
+ * world (Antarctica only when it's one of the places), or a close-up as tall as its places'
+ * shape asks, between `layout`'s limits. -> the map's height in pixels
+ */
+export function drawCardMap(ctx, { layout, top, shownMap, marked, splitUk = false, colours = {} }) {
+  const withAntarctica = marked.has('AQ') || marked.has('XS');
+  const box = { x: 70, y: top, width: layout.width - 140, height: 0 };
+  box.height = ((withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA) - MAP_TOP) * (box.width / MAP_WIDTH);
+  if (shownMap.kind === 'crop') box.height = clamp((box.width * shownMap.view[3]) / shownMap.view[2], layout.closeUpMin, layout.closeUpMax);
+  if (shownMap.kind === 'country') {
+    box.height = clamp((box.width * shownMap.geo.view[3]) / shownMap.geo.view[2], layout.closeUpMin, layout.closeUpMax);
+    return drawCountryMap(ctx, { box, geo: shownMap.geo });
+  }
+  return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: shownMap.kind === 'crop' ? shownMap.view : null });
+}
+
+/** A canvas as a PNG blob. */
+export function canvasPng(canvas) {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The picture couldn’t be made.'))), 'image/png'),
+  );
+}
+
 /**
  * The card as a PNG blob. `title` (the map's name, or "2026 in travel"), `kicker` (a small
  * line above it), `highlight` (place codes to colour in), `stats` ([{ value, label }], at
@@ -429,7 +592,8 @@ export function drawBadgeSticker(ctx, { box, badge }) {
  * (`{ icon, short }`: a badge's card) its sticker. `note` (a sentence: what a badge is for) is
  * drawn under the numbers on a card with no places to name. `mapView`: 'world' (the whole
  * world), or 'fit' (the places close up: a country's own map, or the world cropped round
- * them; the world when they're spread far apart).
+ * them; the world when they're spread far apart). `format`: 'post' (1080 × 1350) or 'story'
+ * (1080 × 1920, its words clear of the top and bottom bands: cardLayout).
  */
 export async function drawShareCard({
   title,
@@ -442,70 +606,54 @@ export async function drawShareCard({
   badge = null,
   note = '',
   mapView = 'world',
+  format = 'post',
 }) {
+  const layout = cardLayout(format);
   const [, shownMap] = await Promise.all([loadFonts(), medal || badge ? WORLD_VIEW : cardMap(highlight, mapView)]);
-  const canvas = document.createElement('canvas');
-  canvas.width = CARD_WIDTH;
-  canvas.height = CARD_HEIGHT;
-  const ctx = canvas.getContext('2d');
+  const { canvas, ctx } = cardCanvas(layout);
   const marked = new Set(highlight);
   const ownColours = cleanCountryColours(colours);
+  const width = layout.width;
 
-  // The poster frame, then the paper
-  ctx.fillStyle = C.frame;
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
-  ctx.fillStyle = C.paper;
-  ctx.fillRect(32, 32, CARD_WIDTH - 64, CARD_HEIGHT - 64);
-  ctx.strokeStyle = C.brown;
-  ctx.lineWidth = 3;
-  ctx.setLineDash([12, 8]);
-  ctx.strokeRect(50, 50, CARD_WIDTH - 100, CARD_HEIGHT - 100);
-  ctx.setLineDash([]);
-
+  drawCardFrame(ctx, layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  const middle = CARD_WIDTH / 2;
-  if (kicker) {
-    ctx.fillStyle = C.brown;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
-    fittedText(ctx, kicker.toUpperCase(), { x: middle, y: 124, width: 900, max: 30, min: 20, family: 'Poppins', weight: '600' });
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  }
-  ctx.fillStyle = C.title;
-  fittedText(ctx, title, { x: middle, y: 214, width: 920, max: 84, min: 44, family: 'TravelFont' });
+  const middle = width / 2;
+  drawKicker(ctx, layout, kicker);
+  drawTitle(ctx, layout, title);
 
   // The map, Antarctica only when it's one of the places; a close-up as tall as its places'
-  // shape asks, within limits
+  // shape asks, within limits; or a medal or a badge's sticker in a box of their own
   const withAntarctica = marked.has('AQ') || marked.has('XS');
-  const box = { x: 70, y: 262, width: CARD_WIDTH - 140, height: 0 };
-  box.height = ((withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA) - MAP_TOP) * (box.width / MAP_WIDTH);
-  if (shownMap.kind === 'crop') box.height = clamp((box.width * shownMap.view[3]) / shownMap.view[2], CLOSE_UP_MIN, CLOSE_UP_MAX);
-  if (shownMap.kind === 'country') box.height = clamp((box.width * shownMap.geo.view[3]) / shownMap.geo.view[2], CLOSE_UP_MIN, CLOSE_UP_MAX);
-  if (badge) box.height = BADGE_BOX_HEIGHT;
-  let mapHeight = box.height;
-  if (medal) drawMedal(ctx, { box, tier: medal });
-  else if (badge) drawBadgeSticker(ctx, { box, badge });
-  else if (shownMap.kind === 'country') mapHeight = drawCountryMap(ctx, { box, geo: shownMap.geo });
-  else mapHeight = drawMap(ctx, { box, highlight: marked, splitUk, colours: ownColours, withAntarctica, view: shownMap.kind === 'crop' ? shownMap.view : null });
+  let mapHeight;
+  if (medal || badge) {
+    const box = { x: 70, y: layout.mapTop, width: width - 140, height: 0 };
+    box.height = badge ? layout.badgeBoxHeight : ((withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA) - MAP_TOP) * (box.width / MAP_WIDTH);
+    if (medal) drawMedal(ctx, { box, tier: medal });
+    else drawBadgeSticker(ctx, { box, badge });
+    mapHeight = box.height;
+  } else {
+    mapHeight = drawCardMap(ctx, { layout, top: layout.mapTop, shownMap, marked, splitUk, colours: ownColours });
+  }
 
   // Up to three big numbers, evenly across, then the places' names: together, centred in
   // the room between the map and the foot
   const shown = stats.slice(0, 3);
-  const roomTop = box.y + mapHeight + 30;
-  const roomBottom = CARD_HEIGHT - 175;
+  const roomTop = layout.mapTop + mapHeight + 30;
+  const roomBottom = layout.roomBottom;
   const statsHeight = shown.length ? 190 : 0;
   ctx.font = font(28, 'Poppins', '500');
   const names = namesOf(marked);
   const roomForLines = Math.max(1, Math.floor((roomBottom - roomTop - statsHeight - 20) / 40));
   const lines = names.length
-    ? nameLines(ctx, names, CARD_WIDTH - 180, roomForLines)
+    ? nameLines(ctx, names, width - 180, roomForLines)
     : note
-      ? textLines(ctx, note, CARD_WIDTH - 180, Math.min(3, roomForLines))
+      ? textLines(ctx, note, width - 180, Math.min(3, roomForLines))
       : [];
   const blockHeight = statsHeight + (lines.length ? 20 + lines.length * 40 : 0);
   const blockTop = roomTop + Math.max(0, (roomBottom - roomTop - blockHeight) / 2);
 
-  const column = (CARD_WIDTH - 140) / Math.max(1, shown.length);
+  const column = (width - 140) / Math.max(1, shown.length);
   shown.forEach((stat, i) => {
     const x = 70 + column * i + column / 2;
     const value = typeof stat.value === 'number' ? stat.value.toLocaleString('en-GB') : String(stat.value);
@@ -520,14 +668,6 @@ export async function drawShareCard({
   lines.forEach((text, i) => ctx.fillText(text, middle, blockTop + statsHeight + 20 + 28 + i * 40));
 
   // The site, at the foot
-  ctx.fillStyle = C.strip;
-  ctx.fillRect(50, CARD_HEIGHT - 150, CARD_WIDTH - 100, 100);
-  ctx.fillStyle = C.brown;
-  ctx.fillRect(50, CARD_HEIGHT - 150, CARD_WIDTH - 100, 3);
-  ctx.fillStyle = C.ink;
-  fittedText(ctx, DISPLAY_BUSINESS_URL, { x: middle, y: CARD_HEIGHT - 86, width: 900, max: 36, min: 24, family: 'Poppins', weight: '600' });
-
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The picture couldn’t be made.'))), 'image/png'),
-  );
+  drawSiteStrip(ctx, layout);
+  return canvasPng(canvas);
 }

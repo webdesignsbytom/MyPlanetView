@@ -16,6 +16,7 @@ import TravelCopySection from '@/components/travelCopies/TravelCopySection';
 import MapDesignSection from './design/MapDesignSection';
 import VisitedLookSection from './design/VisitedLookSection';
 import SupporterBadgeSection from './SupporterBadgeSection';
+import FreeMonthSection from './FreeMonthSection';
 import ChristmasSection from './christmas/ChristmasSection';
 import MapSetupForm from '@/components/onboarding/MapSetupForm';
 // Utils
@@ -201,6 +202,10 @@ function SettingsPanel({
           <MapImportSection map={map} />
           {/* Bringing travels from another map, and the requests to copy from this one (docs/API.md, "Travel copies") */}
           {canManage ? <TravelCopySection map={map} /> : null}
+          {/* A free month from the owner for whoever opens their links (docs/API.md "Where sign-ups come from") */}
+          {isOwner ? (
+            <FreeMonthSection checked={settings.offerFreeMonth !== false} onChange={(on) => onChangeSetting('offerFreeMonth', on)} />
+          ) : null}
           {isOwner && !map.isDefault ? <MapUpgradeSection map={map} locked={locked} onChanged={onMapSaved} onPay={onUpgradePay} /> : null}
           {isOwner && !map.isDefault ? <MainMapSection map={map} locked={locked} onChanged={onMapSaved} /> : null}
           {isOwner && !map.isDefault ? <DeleteMapSection map={map} locked={locked} onDeleted={onMapDeleted} /> : null}

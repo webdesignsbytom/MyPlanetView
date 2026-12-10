@@ -45,6 +45,8 @@ import { findUsableInviteByHash } from './domain/sharing.js';
 import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
+import { cleanSignupSource } from './utils/signupSources.js';
+import { saveSignupSource } from './domain/profiles.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
 import { dropInviteOffer } from './services/billing/inviteOffer.js';
 // Responses
@@ -167,6 +169,12 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   // Only the account this sign-up made (its new session), never a session the caller already
   // had: with autoSignIn off that would be someone else's account (19 Nov 2026, the audit)
   const newUser = ctx.context.newSession?.user ?? null;
+  // How it found us (docs/API.md "Where sign-ups come from"): kept if it's one we know, else
+  // left off; never a reason to refuse a sign-up, nor to fail one
+  const signupSource = ctx.path === '/sign-up/email' && newUser ? cleanSignupSource(ctx.body?.signupSource) : null;
+  if (signupSource) {
+    await saveSignupSource(newUser.id, signupSource).catch((err) => console.error('[AUTH] sign-up source not recorded:', err.message));
+  }
   if (ctx.path === '/sign-up/email' && newUser && promoCodeIn(ctx.body)) {
     await recordSignUpPromoCode(newUser, promoCodeIn(ctx.body)).catch((err) =>
       console.error('[AUTH] promo code not recorded:', err.message)

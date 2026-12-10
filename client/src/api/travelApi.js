@@ -233,10 +233,17 @@ export const openShareCode = (code) => data(client.get(`${SHARED_API}/${enc(code
 // `shareCode`, through the map's share link (read only).
 const mapOrShared = ({ mapId, shareCode }, what) =>
   shareCode ? `${SHARED_API}/${enc(shareCode)}/${what}` : `${MAPS_API}/${enc(mapId)}/${what}`;
-// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026) -> { added }
-export const quickFillVisits = (mapId, countryCodes) => data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, { countryCodes }));
+// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026), and the
+// photo scan's countries with their first visits (`firstVisits`: code -> YYYY-MM-DD; job 17)
+// -> { added, dated }
+export const quickFillVisits = (mapId, countryCodes, firstVisits) =>
+  data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, firstVisits ? { countryCodes, firstVisits } : { countryCodes }));
 // One per map, everyone on it in the one book (29 Nov 2026)
-export const getPassport = (where) => data(client.get(mapOrShared(where, 'passport')));
+// `asViewer` (job 8: the passport video): as a viewer sees it, hidden photos neither stamping nor counting
+export const getPassport = (where, { asViewer = false } = {}) =>
+  asViewer && !where.shareCode
+    ? data(client.get(mapOrShared(where, 'passport'), { params: { as: 'viewer' } }))
+    : data(client.get(mapOrShared(where, 'passport')));
 // A traveller's passport photo and signature (25 Nov 2026; docs/API.md "Passport"): any of
 // `{ photo: { photoId, focusX, focusY, zoom } | null, signature: path | null }` -> `{ traveller }`
 export const updateTravellerPassport = (mapId, travellerId, body) =>

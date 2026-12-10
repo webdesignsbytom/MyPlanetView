@@ -27,10 +27,11 @@ function sharedMap(code) {
 
 export function registerPassportRoutes() {
   // One passport per map, everyone in it (29 Nov 2026), as the server's
-  route('GET', '/api/maps/:mapId/passport', ({ params }) => {
+  // `?as=viewer` (job 8: the passport video): as a viewer sees it, as the server's roleAsAsked
+  route('GET', '/api/maps/:mapId/passport', ({ params, query }) => {
     const map = findMap(params.mapId);
     const role = mapRole(map);
-    return deny(role, 'VIEWER', MAP_NOT_FOUND) || ok({ passport: buildPassport(map, role) });
+    return deny(role, 'VIEWER', MAP_NOT_FOUND) || ok({ passport: buildPassport(map, query?.as === 'viewer' ? 'VIEWER' : role) });
   });
 
   route('GET', '/api/shared/:code/passport', ({ params }) => {

@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 // Api
 import { acceptInvite, getInvite } from '@/api/travelApi';
 // Constants
-import { INVITE_PAGE_URL, LOGIN_PAGE_URL, SIGN_UP_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
+import { INVITE_PAGE_URL, LOGIN_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
+import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Utils
@@ -120,7 +121,7 @@ function InviteAcceptPage() {
                   <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                     Sign in
                   </Link>
-                  <Link to={SIGN_UP_PAGE_URL} state={signUpState} className='btn-paper'>
+                  <Link to={signUpInvitePath({ kind: 'invite' })} state={signUpState} className='btn-paper'>
                     Create an account
                   </Link>
                 </div>

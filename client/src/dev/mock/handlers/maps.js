@@ -4,7 +4,7 @@ import { COVER_COLOURS, COVER_LETTERINGS } from '@/utils/passport/passportBook';
 import { countryListPages } from '../countryLists';
 import { getDb, me, newId, newShareCode, session } from '../store';
 import { declaredSizeProblem, mockUpload, presignMockUpload } from '../uploads';
-import { countryAtPosition } from '../countryLookup';
+import { countryAtPosition } from '@/utils/map/countryLookup';
 import { firstPosition, setShotAt } from '../photoOrder';
 import {
   LOCKED_MAP_MESSAGE,
@@ -26,7 +26,7 @@ import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
 import { SEASON_STYLE_IDS, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { DESIGN_MESSAGES, parseVisitedLook } from '../mapDesigns';
-import { ukNationAt } from '../ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
 import { newTripDatesProblem, tripDay } from '../tripDates';
@@ -49,6 +49,7 @@ import {
   tripView,
 } from '../views';
 import { sanitizeText } from '../moments';
+import { parseQuickFill, quickFillPlaces } from '../quickFill';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -519,19 +520,28 @@ export function registerMapRoutes() {
   // Visits
   // Ticking several countries at once (the map's "Where have you been?"), as the server's
   // quickFillVisitsHandler: the owner or a co-owner, no verified email needed, 1 to 300 known
-  // places, each marked visited where it isn't already
+  // places, each marked visited where it isn't already; with the photo scan's `firstVisits`,
+  // each place's first visit set where it has none or a later one (../quickFill.js)
   route('POST', '/api/maps/:mapId/visits/quick-fill', ({ params, body }) => {
     const map = findMap(params.mapId);
     const denied = deny(mapRole(map), 'CO_OWNER', NOT_FOUND);
     if (denied) return denied;
-    const codes = body?.countryCodes;
-    const invalid = 'Choose between 1 and 300 countries, each one on the map.';
-    if (!Array.isArray(codes) || !codes.length || codes.length > 300 || !codes.every((code) => typeof code === 'string' && countryExists(code))) {
-      return fail(400, invalid);
+    const parsed = parseQuickFill(body);
+    if (parsed.error || !parsed.codes.every((code) => countryExists(code))) {
+      return fail(400, 'Choose between 1 and 300 countries, each one on the map.');
     }
+    const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
     let added = 0;
-    for (const code of new Set(codes)) added += markVisited(map.id, code, 'MANUAL').length;
-    return ok({ added });
+    for (const code of places) added += markVisited(map.id, code, 'MANUAL').length;
+    let dated = 0;
+    for (const [code, day] of firstVisits) {
+      const visit = getDb().visits.find((v) => v.mapId === map.id && v.countryCode === code);
+      if (visit && (!visit.firstVisitedOn || visit.firstVisitedOn > day)) {
+        visit.firstVisitedOn = day;
+        dated += 1;
+      }
+    }
+    return ok({ added, dated });
   });
 
   route('PUT', '/api/maps/:mapId/visits/:countryCode', ({ params, body }) => {
@@ -734,15 +744,16 @@ export function registerMapRoutes() {
     }
     const hasGps = Number.isFinite(body.latitude) && Number.isFinite(body.longitude);
     // The chosen country stands in when there's no GPS, or the GPS finds no country (at sea)
-    // (point-in-polygon on the map's shapes, as the server: ../countryLookup.js)
+    // (point-in-polygon on the map's shapes, as the server: utils/map/countryLookup.js)
     // On a map that splits the UK, a position in the UK is in its nation; a chosen country is
     // kept as the map keeps places (as the server)
     const gpsCountry = hasGps ? await countryAtPosition(body.latitude, body.longitude) : null;
     const gpsPlace = gpsCountry === UK && map.splitUk ? (ukNationAt(body.latitude, body.longitude) ?? UK) : gpsCountry;
     const chosen = cleanCountry(body.countryCode);
     const countryCode = gpsPlace ?? (chosen ? placeOnMap(chosen, map.splitUk) : null);
-    // An import's key (docs/API.md "Importing from Polarsteps"): one photo per key on a map
-    if (body.importedFrom !== undefined && !/^polarsteps:photo:[A-Za-z0-9._/-]{1,200}$/.test(String(body.importedFrom))) {
+    // An import's key (docs/API.md "Importing from Polarsteps", "The photo scan"): one photo per
+    // key on a map
+    if (body.importedFrom !== undefined && !/^(polarsteps|scan):photo:[A-Za-z0-9._/-]{1,200}$/.test(String(body.importedFrom))) {
       return fail(400, 'That import key isn’t valid.');
     }
     if (body.importedFrom && db.photos.some((p) => p.mapId === map.id && p.importedFrom === body.importedFrom)) {

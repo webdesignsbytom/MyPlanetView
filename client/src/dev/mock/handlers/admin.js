@@ -4,6 +4,7 @@ import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, normaliseShareCode, session } from '../store';
 import { CONTACT_IMAGE_MAX_AGE_MS, UPLOAD_IMAGE_EXTENSIONS, mockUpload } from '../uploads';
 import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
+import { signupFunnelRows, signupSourcesView } from '../signupSources';
 
 // As the server's normalizeEmail (utils/sanitize.js): one plain address, at most 254
 const EMAIL_ADDRESS = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]+$/;
@@ -153,6 +154,10 @@ export function registerAdminRoutes() {
 
   // The overview, gifts by code and referral rewards (docs/API.md "Admin"; ../adminOverview.js)
   route('GET', '/api/users/admin/overview', () => (isAdmin() ? ok({ overview: mockOverview(getDb()) }) : forbidden()));
+  // Sign-ups by source and the funnel (docs/API.md "Where sign-ups come from"; ../signupSources.js)
+  route('GET', '/api/users/admin/sign-up-sources', () =>
+    isAdmin() ? ok({ signupSources: signupSourcesView(signupFunnelRows(getDb())) }) : forbidden(),
+  );
   route('GET', '/api/users/admin/gifts', ({ query }) => {
     if (!isAdmin()) return forbidden();
     const db = getDb();

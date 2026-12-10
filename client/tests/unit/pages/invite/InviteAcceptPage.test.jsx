@@ -48,7 +48,7 @@ describe('InviteAcceptPage', () => {
     expect(document.querySelector('[data-testid="invite-offer"]').textContent).toContain('First Class at half price');
     expect(document.querySelector('main').textContent).toContain('Create a free account with gigie@example.com');
     fireEvent.click(screen.getByText('Create an account'));
-    expect(elsewhere().getAttribute('data-elsewhere')).toBe('/sign-up');
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe('/sign-up?utm_source=shared&utm_medium=invite');
     const state = JSON.parse(elsewhere().textContent);
     expect(state).toEqual({ from: AT, invite: { token: 'tok-1', email: 'gigie@example.com', name: 'Gigie', kind: 'map', id: 'map-9' } });
   });

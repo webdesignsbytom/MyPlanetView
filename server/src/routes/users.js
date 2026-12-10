@@ -31,7 +31,7 @@ import { createPromoCodeHandler, listPromoCodesHandler, updatePromoCodeHandler }
 import { cancelBountyHandler, listCreatorPayoutsHandler, markBountiesPaidHandler, releaseBountyHandler } from '../controllers/creatorPayouts.js';
 import { createThemeHandler, deleteThemeHandler, fillSuggestedThemesHandler, listThemesHandler, updateThemeHandler } from '../controllers/themes.js';
 import { deleteFeedbackHandler, getFeedbackHandler, listFeedbackHandler, updateFeedbackHandler } from '../controllers/feedback.js';
-import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler } from '../controllers/admin.js';
+import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler, getAdminSignupSourcesHandler } from '../controllers/admin.js';
 import {
   createOfferHandler,
   deleteOfferHandler,
@@ -172,6 +172,8 @@ router.delete('/admin/feedback/:feedbackId', validateAuthentication, validateAdm
 
 // The overview, gifts by code and referral rewards (docs/API.md "Admin"; the audit, 26 Nov 2026)
 router.get('/admin/overview', validateAuthentication, validateAdminRole, getAdminOverviewHandler);
+// Where sign-ups come from, and how far each got (docs/API.md "Where sign-ups come from")
+router.get('/admin/sign-up-sources', validateAuthentication, validateAdminRole, getAdminSignupSourcesHandler);
 router.get('/admin/gifts', validateAuthentication, validateAdminRole, getAdminGiftsHandler);
 router.get('/admin/referrals', validateAuthentication, validateAdminRole, getAdminReferralsHandler);
 

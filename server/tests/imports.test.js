@@ -15,6 +15,14 @@ describe('parseImportKey', () => {
       expect(parseImportKey(value, 'trip').ok).toBe(false);
     }
   });
+  it('takes the photo scan’s keys for photos only (job 17)', () => {
+    const key = 'scan:photo:0123456789abcdef0123456789abcdef';
+    expect(parseImportKey(key, 'photo')).toEqual({ ok: true, value: key });
+    expect(parseImportKey('scan:trip:1', 'trip').ok).toBe(false);
+    expect(parseImportKey('scan:moment:1', 'moment').ok).toBe(false);
+    expect(parseImportKey(key, 'moment').ok).toBe(false);
+    expect(parseImportKey('scan:photo:', 'photo').ok).toBe(false);
+  });
 });
 
 describe('parseImportedTrips', () => {

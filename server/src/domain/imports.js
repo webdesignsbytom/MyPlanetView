@@ -1,6 +1,7 @@
 // Importing from other apps (docs/API.md "Importing from Polarsteps"): thin queries.
 import { prisma } from '../prisma.js';
 import { createMissingVisits } from './maps.js';
+import { SCAN_KEY_PREFIX } from '../utils/imports.js';
 
 const SOURCE = { startsWith: 'polarsteps:' };
 
@@ -17,6 +18,15 @@ export async function findImportedKeys(mapId) {
     moments: moments.map((moment) => moment.importedFrom),
   };
 }
+
+/**
+ * The photo scan's photos on a map (job 17): the keys of every photo uploaded from a scan
+ * (utils/imports.js SCAN_KEY_PREFIX), so the next scan offers only the ones not there.
+ */
+export const findScannedPhotoKeys = async (mapId) =>
+  (await prisma.photo.findMany({ where: { mapId, importedFrom: { startsWith: SCAN_KEY_PREFIX } }, select: { importedFrom: true } })).map(
+    (photo) => photo.importedFrom,
+  );
 
 /** The importing person's own traveller on the map (the one linked to their account), if any. */
 export const findLinkedTravellerId = async (mapId, userId) =>

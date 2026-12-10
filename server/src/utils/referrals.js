@@ -70,3 +70,16 @@ export function referralTotals(rewards, now = new Date()) {
 
 /** The first word of a name, for "From Sam: your first month free" (null when there's none). */
 export const firstNameOf = (name) => String(name ?? '').trim().split(/\s+/)[0] || null;
+
+/**
+ * Whether a map's owner offers the people who open their share links a free month through
+ * their own invite code (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3, the user's
+ * decision: on by default): a verified, active account whose own map setting `offerFreeMonth`
+ * isn't turned off (it covers every map they own). `owner`: `{ emailVerified, isActive,
+ * mapSettings }`, or null.
+ */
+export function offersFreeMonth(owner) {
+  if (!owner?.emailVerified || owner.isActive === false) return false;
+  const settings = owner.mapSettings && typeof owner.mapSettings === 'object' ? owner.mapSettings : {};
+  return settings.offerFreeMonth !== false;
+}

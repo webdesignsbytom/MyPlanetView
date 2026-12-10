@@ -9,6 +9,7 @@ import { planOf } from '@/utils/constants/plans';
 import { momentPage } from '../moments';
 import { countryListPages } from '../countryLists';
 import { adsFor } from '../offers';
+import { shareLinkInvite } from './referrals';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -342,15 +343,23 @@ export function registerSharingRoutes() {
     const shared = resolveCode(params.code);
     if (!shared) return fail(404, NOT_FOUND);
     const { kind, item, role } = shared;
+    // The owner's name and free month for someone signed out (docs/API.md "Where sign-ups come from")
+    const inviteFor = (ownerId) => (session.signedIn ? null : shareLinkInvite(ownerId));
     if (kind === 'map') {
       // Group trips added from other maps always in their limited form: a share link
       // never opens another map's trip
       const trips = mapTripsView(item, role, { viaShareLink: true });
-      return ok({ resource: 'map', id: item.id, role, map: { ...mapView(item, role), ads: adsFor(item) }, trips });
+      return ok({ resource: 'map', id: item.id, role, map: { ...mapView(item, role), ads: adsFor(item) }, trips, invite: inviteFor(item.ownerId) });
     }
     // As the map's: a signed-out visitor counts as Economy (docs/API.md, "Travel offers")
     const map = getDb().maps.find((m) => m.id === item.mapId);
-    return ok({ resource: 'trip', id: item.id, role, trip: { ...tripView(item, role, { viaShareLink: true }), ads: adsFor(map) } });
+    return ok({
+      resource: 'trip',
+      id: item.id,
+      role,
+      trip: { ...tripView(item, role, { viaShareLink: true }), ads: adsFor(map) },
+      invite: inviteFor(map?.ownerId),
+    });
   });
 
   route('GET', '/api/shared/:code/photos', ({ params, query }) => {

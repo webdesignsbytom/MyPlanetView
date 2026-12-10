@@ -154,12 +154,12 @@ describe('the steps after signing up', () => {
   });
 
   it('counts a keepsake made by its kind, and nothing it doesn’t know', () => {
-    for (const kind of ['poster', 'postcard', 'slideshow', 'guess_game']) {
+    for (const kind of ['poster', 'postcard', 'slideshow', 'guess_game', 'video']) {
       trackKeepsakeMade(kind);
       expect(trackEvent).toHaveBeenLastCalledWith('make_keepsake', { content_type: kind });
     }
     trackKeepsakeMade('Paris photos');
-    expect(trackEvent).toHaveBeenCalledTimes(4);
+    expect(trackEvent).toHaveBeenCalledTimes(5);
   });
 
   it('counts joining from a page with a code in its address on the page after, by its kind only', () => {

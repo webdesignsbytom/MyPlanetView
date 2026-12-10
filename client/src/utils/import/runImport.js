@@ -8,33 +8,12 @@ import { getImports, importTrips } from '@/api/importsApi';
 import { createMoment } from '@/api/travelApi';
 import { uploadPhoto } from '@/utils/photos/uploadPhoto';
 import { storyPayload, tripPayload } from './polarsteps';
+import { makePatient, statusOf, stopped } from './patiently';
 
 const TRIPS_PER_REQUEST = 20;
 const FIRST_FAILURES_KEPT = 5;
 // The server's words for an item imported before (responses.js photoAlreadyImported, momentAlreadyImported)
 const ALREADY = /imported already/i;
-
-const statusOf = (err) => err?.response?.status ?? null;
-
-/** How long the server asked us to wait (Retry-After, else RateLimit-Reset), in ms; a minute if it didn't say. */
-function waitAsked(err) {
-  const headers = err?.response?.headers ?? {};
-  const seconds = Number(headers['retry-after'] ?? headers['ratelimit-reset']);
-  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 15 * 60) * 1000 : 60 * 1000;
-}
-
-const stopped = () => Object.assign(new Error('The import was stopped.'), { name: 'AbortError' });
-
-function sleep(ms, signal) {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) return reject(stopped());
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(stopped());
-    }, { once: true });
-  });
-}
 
 /**
  * Run the import. `trips` from readPolarstepsExport (the chosen ones); `uploadRules` the map's
@@ -65,22 +44,13 @@ export async function runPolarstepsImport({ mapId, trips, withPhotos = true, wit
     if (progress.failures.length < FIRST_FAILURES_KEPT) progress.failures.push(err?.friendlyMessage || err?.message || 'Something went wrong.');
   };
   // Waits out a 429, as often as it takes
-  const patiently = async (job) => {
-    for (;;) {
-      if (signal?.aborted) throw stopped();
-      try {
-        return await job();
-      } catch (err) {
-        if (statusOf(err) !== 429) throw err;
-        const ms = waitAsked(err);
-        progress.waitingUntil = Date.now() + ms;
-        report();
-        await sleep(ms, signal);
-        progress.waitingUntil = null;
-        report();
-      }
-    }
-  };
+  const patiently = makePatient({
+    signal,
+    onWait: (until) => {
+      progress.waitingUntil = until;
+      report();
+    },
+  });
 
   report();
   const done = await patiently(() => getImports(mapId));

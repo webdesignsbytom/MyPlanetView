@@ -777,6 +777,8 @@
   --animate-road-bump: road-bump 0.35s ease-in-out infinite alternate;
   /* The next tip sliding in (MapTipsDialog; only with motion-safe) */
   --animate-tip-in: tip-in 0.24s ease-out both;
+  /* The "Make your own map" card rising from the foot of a shared map (SignUpInviteCard) */
+  --animate-rise-in: rise-in 0.35s ease-out both;
   /* The celebration screen (components/map/celebration/; only with motion-safe): each star
      bursts out to its place (--star-x, --star-y, after --star-delay) and then twinkles, the
      sunburst behind turns, the model pops up and the passport stamp comes down on the ticket */
@@ -910,6 +912,17 @@
     to {
       opacity: 1;
       transform: translateX(0);
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 

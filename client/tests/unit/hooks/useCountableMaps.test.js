@@ -28,6 +28,19 @@ describe('useCountableMaps', () => {
     expect(result.current.error).toBeNull();
   });
 
+  it('with `manage`, offers only the maps someone owns or co-owns (the photo scan)', async () => {
+    getMyMaps.mockResolvedValue({
+      maps: [
+        { id: 'm1', name: 'My map', role: 'OWNER' },
+        { id: 'm2', name: 'Our map', role: 'CO_OWNER' },
+        { id: 'm3', name: 'Jo’s map', role: 'EDITOR' },
+      ],
+    });
+    const { result } = renderHook(() => useCountableMaps({ manage: true }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.options.map((option) => option.value)).toEqual(['m1', 'm2']);
+  });
+
   it('asks nothing and isn’t loading while disabled (signed out)', () => {
     const { result } = renderHook(() => useCountableMaps({ enabled: false }));
     expect(result.current.loading).toBe(false);

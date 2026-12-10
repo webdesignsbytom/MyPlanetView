@@ -50,6 +50,22 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(trackMapSetUp).toHaveBeenCalledWith('SOLO');
   });
 
+  // The photo scan from a folder (job 17): ticked, the map's set up first, then the scan
+  it('opens the photo scan for the map once it’s saved, when asked to', async () => {
+    getMyMaps.mockResolvedValue({ maps: [{ id: 'map-1', role: 'OWNER', isDefault: true }] });
+    getMap.mockResolvedValue({ map: DEFAULT });
+    saveMapSetup.mockResolvedValue();
+    open();
+    await waitFor(() => expect(document.getElementById('traveller-0-name')?.value).toBe('Charlie'));
+    const box = document.getElementById('welcome-then-scan');
+    expect(box.checked).toBe(false);
+    expect(box.closest('[data-welcome-scan]')).toBeTruthy();
+    fireEvent.click(box);
+    fireEvent.click(screen.getByText('Start my map'));
+    await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/scan?map=map-1'));
+    expect(saveMapSetup).toHaveBeenCalled();
+  });
+
   it('with no map yet, starts the form from your name and makes the map', async () => {
     getMyMaps.mockResolvedValue({ maps: [] });
     createMap.mockResolvedValue({ map: { id: 'new' } });

@@ -13,6 +13,7 @@ import { isPassportColour, isPassportLettering } from '../utils/passportCovers.j
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { supporterBadge } from '../utils/supporterBadge.js';
+import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
 import { canEdit, canManage, canView, isOwner } from '../utils/access.js';
 import {
   GROUP_TYPES,
@@ -39,6 +40,7 @@ import {
   findOwnedMaps,
   findTraveller,
   makeDefaultMapInDB,
+  quickFillVisitsInDB,
   updateMapInDB,
   updateTravellerInDB,
   upsertVisitInDB,
@@ -530,31 +532,28 @@ export const deleteTravellerHandler = handler(D, 'Delete traveller', async (req,
 
 // Countries visited
 
-// At most this many countries ticked at once (more than the world has)
-export const QUICK_FILL_MAX = 300;
-
 /**
  * Ticking the countries you've been to, several at once (22 Nov 2026, the user's wish: the
  * map offers it the first time it loads, and the country list any time after). The owner or a
  * co-owner; like setting the map up (and its birthplaces), it needs no verified email, as a new
- * account opens its map before verifying, and it only adds to their own map. `{ countryCodes }`:
- * each place is marked visited (MANUAL) where it isn't marked visited or lived already (a "want
- * to go" becomes visited), as the map keeps places (placeOnMap). Nothing is ever taken off.
- * -> `{ added }`
+ * account opens its map before verifying, and it only adds to their own map. `{ countryCodes,
+ * firstVisits? }`: each place is marked visited (MANUAL) where it isn't marked visited or lived
+ * already (a "want to go" becomes visited), as the map keeps places (placeOnMap). The photo
+ * scan from a folder (job 17, 10 Dec 2026) sends `firstVisits` too (code -> `YYYY-MM-DD`, its
+ * earliest photo's day): a visit takes it when it has no first visit or a later one. Nothing is
+ * ever taken off. -> `{ added, dated }` (utils/quickFill.js)
  */
 export const quickFillVisitsHandler = handler(D, 'Quick fill visits', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return undefined;
-  const codes = req.body?.countryCodes;
-  if (!Array.isArray(codes) || !codes.length || codes.length > QUICK_FILL_MAX || !codes.every((code) => typeof code === 'string')) {
-    return badRequest(req, res, D, EVENT_MESSAGES.quickFillInvalid);
-  }
-  const known = await Promise.all(codes.map((code) => isKnownCountry(code)));
+  const parsed = parseQuickFill(req.body);
+  if (parsed.error) return badRequest(req, res, D, EVENT_MESSAGES[parsed.error]);
+  const known = await Promise.all(parsed.codes.map((code) => isKnownCountry(code)));
   if (known.includes(false)) return badRequest(req, res, D, EVENT_MESSAGES.quickFillInvalid);
-  const places = [...new Set(codes.map((code) => placeOnMap(code, Boolean(map.splitUk))))];
-  const { count } = await createMissingVisits(map.id, places, 'MANUAL');
-  logEvent(createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${count}` }));
-  return sendDataResponse(res, 200, { added: count });
+  const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
+  const { added, dated } = await quickFillVisitsInDB(map.id, places, firstVisits);
+  logEvent(createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${added},dated=${dated}` }));
+  return sendDataResponse(res, 200, { added, dated });
 });
 
 export const putVisitHandler = handler(D, 'Save visit', async (req, res) => {

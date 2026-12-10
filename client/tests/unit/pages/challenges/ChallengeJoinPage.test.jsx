@@ -73,11 +73,12 @@ describe('ChallengeJoinPage', () => {
     await waitFor(() => expect(screen.getByText('Sign in to join')).toBeTruthy());
     expect(ticket().textContent).toContain('Started by a friend, 1 person in');
     expect(screen.getByText('Sign in to join').getAttribute('href')).toBe(LOGIN_PAGE_URL);
-    expect(screen.getByText('Create an account').getAttribute('href')).toBe(SIGN_UP_PAGE_URL);
+    // Tagged as the shared things' sign-up links are (docs/API.md "Where sign-ups come from")
+    expect(screen.getByText('Create an account').getAttribute('href')).toBe(`${SIGN_UP_PAGE_URL}?utm_source=shared&utm_medium=challenge`);
     // No maps asked for while signed out
     expect(getMyMaps).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Create an account'));
-    expect(elsewhere().getAttribute('data-elsewhere')).toBe(SIGN_UP_PAGE_URL);
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe(`${SIGN_UP_PAGE_URL}?utm_source=shared&utm_medium=challenge`);
     expect(elsewhere().getAttribute('data-from')).toBe(AT);
   });
 

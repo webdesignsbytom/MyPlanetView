@@ -67,7 +67,7 @@ import {
   PHOTO_PRESIGN_RATE_LIMIT,
   TRAVEL_COPY_DAILY_USER_LIMIT,
 } from '../utils/constants/rateLimitConstants.js';
-import { getImportsHandler, importTripsHandler } from '../controllers/imports.js';
+import { getImportsHandler, getScannedPhotosHandler, importTripsHandler } from '../controllers/imports.js';
 import { tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
 import { addAutoStringsHandler, addMapStringHandler, deleteAllMapStringsHandler, deleteMapStringHandler } from '../controllers/mapStrings.js';
 import { createGuessGameHandler, getMapGuessGamesHandler } from '../controllers/guessGames.js';
@@ -108,6 +108,8 @@ router.get('/:mapId/stats', getMapStatsHandler);
 // and the trips (photos and stories come through the routes below, with their keys)
 router.get('/:mapId/imports/polarsteps', getImportsHandler);
 router.post('/:mapId/imports/polarsteps', verified, importTripsLimiter, importTripsHandler);
+// The photo scan from a folder (job 17): the photos it has uploaded, by their keys
+router.get('/:mapId/imports/scan', getScannedPhotosHandler);
 
 // Collecting (docs/API.md "Collecting"): a landmark ticked "been here", or not
 router.put('/:mapId/landmarks/:landmarkId/been', verified, tickLandmarkHandler);

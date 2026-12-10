@@ -15,6 +15,7 @@ import { photoPage } from './photos.js';
 import { momentPage } from './moments.js';
 import { countryListPages } from './countryLists.js';
 import { adsFor } from '../services/offers.js';
+import { shareLinkInvite } from '../services/billing/referrals.js';
 import { buildPassport } from '../services/travel/passport.js';
 import { sendBadgeStories, sendBadgeStory } from './passport.js';
 import { mapBadges, mapGoals } from '../services/travel/achievements.js';
@@ -48,6 +49,17 @@ async function resolveCode(req) {
   return null;
 }
 
+/**
+ * The owner's first name and free month for someone signed out who opens their link
+ * (docs/API.md "Where sign-ups come from"): `{ from, code }` or null. Never for a signed-in
+ * caller, and a failure only leaves it out: the link still opens.
+ */
+const inviteFor = (req, ownerId) =>
+  req.user ? null : shareLinkInvite(ownerId).catch((err) => {
+    console.error('[SHARED] invite code not made:', err.message);
+    return null;
+  });
+
 export const getSharedHandler = handler(D, 'Open share link', async (req, res) => {
   const shared = await resolveCode(req);
   if (!shared) return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
@@ -55,18 +67,20 @@ export const getSharedHandler = handler(D, 'Open share link', async (req, res) =
   if (shared.kind === 'map') {
     // Group trips added to the map are listed with their limited fields only: a share
     // link never opens another map's trip
-    const [map, trips, ads] = await Promise.all([
+    const [map, trips, ads, invite] = await Promise.all([
       mapDetailView(shared.map.id, shared.role),
       mapTripsView(shared.map.id, shared.role, req.user?.id ?? null, { viaShareLink: true }),
       adsFor({ mapId: shared.map.id, viewerId: req.user?.id ?? null }),
+      inviteFor(req, shared.map.ownerId),
     ]);
-    return sendDataResponse(res, 200, { resource: 'map', id: shared.map.id, role: shared.role, map: { ...map, ads }, trips });
+    return sendDataResponse(res, 200, { resource: 'map', id: shared.map.id, role: shared.role, map: { ...map, ads }, trips, invite });
   }
-  const [trip, ads] = await Promise.all([
+  const [trip, ads, invite] = await Promise.all([
     tripView(shared.trip.id, shared.role),
     adsFor({ mapId: shared.trip.mapId, viewerId: req.user?.id ?? null }),
+    inviteFor(req, shared.trip.map.ownerId),
   ]);
-  return sendDataResponse(res, 200, { resource: 'trip', id: shared.trip.id, role: shared.role, trip: { ...trip, ads } });
+  return sendDataResponse(res, 200, { resource: 'trip', id: shared.trip.id, role: shared.role, trip: { ...trip, ads }, invite });
 });
 
 export const getSharedPhotosHandler = handler(D, 'Open share link photos', async (req, res) => {

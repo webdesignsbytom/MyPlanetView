@@ -350,14 +350,16 @@ function buildBaseSeed() {
   return {
     version: 1,
     users: [
-      user(USER_ID, 'Charlie Reid', 'test@myplanetview.local'),
-      user(ALEX_ID, 'Alex Morgan', 'alex@example.test'),
-      user(SAM_ID, 'Sam Rivers', 'sam@example.test'),
+      // Each with where they came from (`signupSource`, docs/API.md "Where sign-ups come from"):
+      // the admin's sign-ups by source count them; the admin's own predates it
+      user(USER_ID, 'Charlie Reid', 'test@myplanetview.local', { signupSource: 'google' }),
+      user(ALEX_ID, 'Alex Morgan', 'alex@example.test', { signupSource: 'invite' }),
+      user(SAM_ID, 'Sam Rivers', 'sam@example.test', { signupSource: 'shared-map' }),
       // Both signed up with the podcast's code (promoCodes below)
-      user(JO_ID, 'Jo Patel', 'jo@example.test', { promoCodeId: 'promo-traveltalk' }),
-      user(TOM_ID, 'Tom Baker', 'tom@example.test', { promoCodeId: 'promo-traveltalk' }),
+      user(JO_ID, 'Jo Patel', 'jo@example.test', { promoCodeId: 'promo-traveltalk', signupSource: 'creator' }),
+      user(TOM_ID, 'Tom Baker', 'tom@example.test', { promoCodeId: 'promo-traveltalk', signupSource: 'creator' }),
       user('mock-admin', 'Ada Lawson', 'admin@example.test', { role: 'ADMIN' }),
-      user('mock-paused', 'Pat Quinn', 'paused@example.test', { isActive: false }),
+      user('mock-paused', 'Pat Quinn', 'paused@example.test', { isActive: false, signupSource: 'tiktok' }),
     ],
     maps: [
       { id: homeMap, name: "Charlie & Alex's travels", groupType: 'COUPLE', isDefault: true, ownerId: USER_ID, linkAccess: 'RESTRICTED', shareCode: 'K7QXM2PA9RTW', createdAt: daysAgo(90) },

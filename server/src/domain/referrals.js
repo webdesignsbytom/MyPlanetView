@@ -6,6 +6,15 @@ import { REFERRAL_GRANT_MONTHS, REFERRAL_GRANT_REASON, REFERRAL_LABEL, REFERRAL_
 const CODE_SELECT = { id: true, code: true, active: true };
 const REWARD_SELECT = { id: true, referrerId: true, kind: true, amountPence: true, planGrantId: true, appliedAt: true, createdAt: true };
 
+/** A map's owner, as a share link's free month needs them (`offersFreeMonth`), or null. */
+export const findShareLinkOwner = async (userId) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, name: true, emailVerified: true, isActive: true, profile: { select: { mapSettings: true } } },
+  });
+  return user && { id: user.id, name: user.name, emailVerified: user.emailVerified, isActive: user.isActive, mapSettings: user.profile?.mapSettings ?? null };
+};
+
 /** The member's own code, or null. */
 export const findReferralCode = (userId) => prisma.promoCode.findUnique({ where: { ownerId: userId }, select: CODE_SELECT });
 

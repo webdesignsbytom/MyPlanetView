@@ -8,7 +8,8 @@ import { useAuth } from '@/auth/AuthContext';
 import useCountableMaps from '@/hooks/useCountableMaps';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
-import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, SIGN_UP_PAGE_URL, challengePath } from '@/utils/constants/routes';
+import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, challengePath } from '@/utils/constants/routes';
+import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -127,7 +128,7 @@ function ChallengeJoinPage() {
                     <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                       Sign in to join
                     </Link>
-                    <Link to={SIGN_UP_PAGE_URL} state={back} className='btn-paper'>
+                    <Link to={signUpInvitePath({ kind: 'challenge' })} state={back} className='btn-paper'>
                       Create an account
                     </Link>
                   </div>

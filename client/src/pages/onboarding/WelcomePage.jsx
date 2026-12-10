@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 // Api
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 // Constants
-import { MAP_PAGE_URL, WELCOME_PAGE_URL } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Components
@@ -12,18 +12,21 @@ import AppPageShell from '@/components/common/AppPageShell';
 import TravelTicket from '@/components/auth/TravelTicket';
 import MapSetupForm from '@/components/onboarding/MapSetupForm';
 import InlineAlert from '@/components/common/InlineAlert';
+import CheckboxInput from '@/components/ui/CheckboxInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackMapSetUp } from '@/utils/analytics/siteActions';
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
-// the map the server made for you; if there isn't one, it makes it.
+// the map the server made for you; if there isn't one, it makes it. "Then scan a folder of my
+// photos" (job 17) goes on to the photo scan for that map instead of the map itself.
 function WelcomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [map, setMap] = useState(undefined); // undefined: loading; null: no map yet
   const [error, setError] = useState(null);
+  const [thenScan, setThenScan] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +45,7 @@ function WelcomePage() {
   }, []);
 
   const handleSubmit = async (form) => {
+    let mapId = map?.id ?? null;
     if (map) {
       await saveMapSetup(map.id, map, form);
     } else {
@@ -59,10 +63,11 @@ function WelcomePage() {
       // A new map starts with the UK as its four nations (the server's default since 18 Nov
       // 2026): only turning that off needs saying (19 Nov 2026, the audit)
       if (!form.splitUk && created?.map?.id) await updateMap(created.map.id, { splitUk: false });
+      mapId = created?.map?.id ?? null;
     }
     // Who the map is for, nothing about them (utils/analytics/siteActions.js)
     trackMapSetUp(form.groupType);
-    navigate(MAP_PAGE_URL, { replace: true });
+    navigate(thenScan && mapId ? scanPath(mapId) : MAP_PAGE_URL, { replace: true });
   };
 
   return (
@@ -107,6 +112,17 @@ function WelcomePage() {
                 }
                 submitLabel='Start my map'
                 onSubmit={handleSubmit}
+                beforeSubmit={
+                  <div className='grid gap-1' data-welcome-scan>
+                    <CheckboxInput
+                      id='welcome-then-scan'
+                      checked={thenScan}
+                      onChange={(e) => setThenScan(e.target.checked)}
+                      label='Then scan a folder of my photos to colour in the countries I’ve been to'
+                    />
+                    <p className='text-sm opacity-80'>Your photos are read on this computer; nothing is uploaded unless you choose.</p>
+                  </div>
+                }
               />
             ) : null}
           </div>

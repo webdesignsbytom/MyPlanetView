@@ -7,7 +7,7 @@
 // in R2 under the new map's keys). No emails are sent.
 import { planOf } from '@/utils/constants/plans';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { getDb, me, newId, newShareCode } from './store';
 import { byTripOrder, landmarkById, markVisited } from './views';
 import { countryCapProblem, isMapLocked } from './plans';

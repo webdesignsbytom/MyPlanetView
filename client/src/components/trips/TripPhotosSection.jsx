@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 // Icons
 import { FaPlay } from 'react-icons/fa';
 // Hooks
@@ -33,7 +33,10 @@ const PhotoUploader = lazy(() => import('@/components/photos/PhotoUploader'));
 // Travel offers (docs/API.md, "Travel offers"): a card every `trip.ads.every` photos (none
 // for a paying viewer, or on a First Class map) and one at the end of the slideshow,
 // chosen for this trip's destination and dates while it's planned and still to come.
-function TripPhotosSection({ trip, canEdit, locked = false, shareCode }) {
+// On a share link, `onOverlayChange(open)` says when the photo viewer or the slideshow opens and
+// closes, and `onSlideshowEnd` when a show reaches its end card (the "Make your own map" card
+// waits for them: docs/API.md "Where sign-ups come from").
+function TripPhotosSection({ trip, canEdit, locked = false, shareCode, onOverlayChange, onSlideshowEnd }) {
   // With their screen-sized copies, so the viewer opens a photo at once (and the trip page
   // starts this same list alongside the trip: TripPage)
   const source = useMemo(() => (shareCode ? { shareCode, display: true } : { tripId: trip.id, display: true }), [shareCode, trip.id]);
@@ -46,6 +49,10 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode }) {
   const [uploading, setUploading] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [playing, setPlaying] = useState(false);
+  const overlayOpen = Boolean(openId) || playing;
+  useEffect(() => {
+    onOverlayChange?.(overlayOpen);
+  }, [overlayOpen, onOverlayChange]);
   const play = photos.photos.length ? (
     <Button quiet onClick={() => setPlaying(true)} ariaLabel={`Slideshow of ${trip.title}`}>
       <FaPlay aria-hidden='true' className='self-center text-sm' />
@@ -134,6 +141,7 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode }) {
             adEvery={adEvery}
             nextTrip={upcoming ? trip : null}
             mapKey={`trip:${trip.id}`}
+            onEnd={onSlideshowEnd}
             onClose={() => setPlaying(false)}
           />
         </Suspense>

@@ -1,0 +1,83 @@
+// The photo scan's step 3 (job 17): uploading the chosen countries' photos, one at a time,
+// through the usual upload (utils/photos/uploadPhoto.js: the map's plan decides the copies),
+// each with its scan key, so it's never on the map twice. The plan (photoScan.js uploadPlan)
+// already left out what the plan's photos per country have no room for; a country the server
+// says is full after all (its count moved, or a photo placed elsewhere by its position) is
+// skipped from there, and a full storage stops it. A "slow down" (429) waits and goes on.
+import { uploadPhoto } from '@/utils/photos/uploadPhoto';
+import { makePatient, statusOf, stopped } from '@/utils/import/patiently';
+
+const FIRST_FAILURES_KEPT = 5;
+// The server's words for a key already on the map (responses.js photoAlreadyImported)
+const ALREADY = /imported already/i;
+
+/**
+ * Upload `plan`'s photos (uploadPlan's rows) to `mapId`. `onProgress(progress)` after each.
+ * Resolves the final progress: `{ stage: 'done', sent, total, already, full, failed,
+ * failures, limitError }` (`full` counts the plan's left-outs too; `limitError` the last
+ * refusal that named a plan's limit, for the upgrade dialog); rejects with an AbortError once
+ * `signal` stops it.
+ */
+export async function runScanUpload({ mapId, plan, uploadRules = null, signal, onProgress, upload = uploadPhoto }) {
+  const progress = {
+    stage: 'photos',
+    sent: 0,
+    total: plan.reduce((n, row) => n + row.send.length, 0),
+    already: 0,
+    full: plan.reduce((n, row) => n + row.overCap, 0),
+    failed: 0,
+    waitingUntil: null,
+    failures: [],
+    limitError: null,
+  };
+  const report = () => onProgress?.({ ...progress, failures: [...progress.failures] });
+  const fail = (err) => {
+    progress.failed += 1;
+    if (progress.failures.length < FIRST_FAILURES_KEPT) progress.failures.push(err?.friendlyMessage || err?.message || 'Something went wrong.');
+  };
+  const patiently = makePatient({
+    signal,
+    onWait: (until) => {
+      progress.waitingUntil = until;
+      report();
+    },
+  });
+
+  report();
+  const fullPlaces = new Set();
+  let storageFull = false;
+  outer: for (const row of plan) {
+    for (const photo of row.send) {
+      if (signal?.aborted) throw stopped();
+      if (storageFull || fullPlaces.has(row.code)) {
+        progress.full += 1;
+        report();
+        continue;
+      }
+      try {
+        await patiently(() => upload({ mapId, file: photo.file, countryCode: row.code, uploadRules, importedFrom: photo.key }));
+        progress.sent += 1;
+      } catch (err) {
+        if (err?.name === 'AbortError') throw err;
+        const status = statusOf(err);
+        if (status === 409 && ALREADY.test(err.friendlyMessage ?? '')) progress.already += 1;
+        else if (status === 409) {
+          // The plan's photos for this country, or its storage, are used up
+          progress.full += 1;
+          if (err.planLimit) progress.limitError = err;
+          if (err.planLimit?.limit === 'storage') storageFull = true;
+          else fullPlaces.add(row.code);
+        } else if (status === 403) {
+          // The map is locked (or the email isn't verified): no photo will go
+          fail(err);
+          break outer;
+        } else fail(err);
+      }
+      report();
+    }
+  }
+
+  progress.stage = 'done';
+  report();
+  return { ...progress, failures: [...progress.failures] };
+}

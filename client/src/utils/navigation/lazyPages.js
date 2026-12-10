@@ -15,6 +15,7 @@ import {
   GIFTS_PAGE_URL,
   COMPARE_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   ADMIN_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
@@ -101,6 +102,7 @@ export const ComparePage = lazyPage(() => import('@/pages/compare/ComparePage'))
 export const GiftPage = lazyPage(() => import('@/pages/gifts/GiftPage'));
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps")
 export const ImportPage = lazyPage(() => import('@/pages/import/ImportPage'));
+export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
 // An email's unsubscribe link (docs/API.md "Emails")
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
 // A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
@@ -164,6 +166,7 @@ const PAGES_BY_PATH = {
   [GIFTS_PAGE_URL]: GiftsPage,
   [COMPARE_PAGE_URL]: ComparePage,
   [IMPORT_PAGE_URL]: ImportPage,
+  [SCAN_PAGE_URL]: ScanPage,
   [ACCOUNT_PAGE_URL]: AccountPage,
   [LOGIN_PAGE_URL]: LoginPage,
   [SIGN_UP_PAGE_URL]: RegisterPage,

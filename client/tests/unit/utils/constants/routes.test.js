@@ -28,7 +28,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
         '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
-        '/gift', '/import', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
+        '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
       ].sort(),
     );
   });
@@ -98,6 +98,11 @@ describe('the path helpers', () => {
   it('opens the importer with a map, or without one', () => {
     expect(routes.importPath('m 1')).toBe('/import?map=m%201');
     expect(routes.importPath()).toBe('/import');
+  });
+
+  it('opens the photo scan with a map, or without one', () => {
+    expect(routes.scanPath('m 1')).toBe('/scan?map=m%201');
+    expect(routes.scanPath()).toBe('/scan');
   });
 
   it('points the legal links at the sections of one page', () => {

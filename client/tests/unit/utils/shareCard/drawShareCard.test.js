@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CARD_FORMATS,
   CARD_HEIGHT,
   CARD_WIDTH,
+  KICKER_SIZE,
+  SITE_SIZE,
+  TITLE_SIZE,
+  cardFormat,
+  cardLayout,
   MAP_BOTTOM_NO_ANTARCTICA,
   MAP_BOTTOM_WITH_ANTARCTICA,
   MAP_TOP,
@@ -22,7 +28,7 @@ import { SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
-import { FakePath2D, fakeContext, fillsOf, textsDrawn } from './fakeCanvas';
+import { FakePath2D, fakeContext, fillsOf, textsDrawn, wordsInBands } from './fakeCanvas';
 
 let contexts;
 let blobFor;
@@ -286,6 +292,112 @@ describe('drawShareCard', () => {
   it('says when the picture couldn’t be made', async () => {
     blobFor = () => null;
     await expect(drawShareCard({ title: 'x' })).rejects.toThrow('The picture couldn’t be made.');
+  });
+});
+
+// 10 Dec 2026, job 7: a story's shape, 9:16, its words clear of the apps' bars
+describe('card formats', () => {
+  it('has a post, 4:5, and a story, 9:16 with 250 px kept clear top and bottom; a post for anything else', () => {
+    expect(CARD_FORMATS.post).toEqual({ id: 'post', width: 1080, height: 1350, clearTop: 0, clearBottom: 0 });
+    expect(CARD_FORMATS.story).toEqual({ id: 'story', width: 1080, height: 1920, clearTop: 250, clearBottom: 250 });
+    expect(cardFormat('story').id).toBe('story');
+    expect(cardFormat('reel').id).toBe('post');
+    expect(cardFormat().id).toBe('post');
+  });
+
+  it('lays a post out as the card always was', () => {
+    expect(cardLayout('post')).toMatchObject({
+      width: CARD_WIDTH,
+      height: CARD_HEIGHT,
+      kickerY: 124,
+      titleY: 214,
+      mapTop: 262,
+      closeUpMin: 380,
+      closeUpMax: 600,
+      badgeBoxHeight: 520,
+      stripTop: 1200,
+      stripHeight: 100,
+      siteY: 1264,
+      roomBottom: 1175,
+    });
+    expect(cardLayout()).toEqual(cardLayout('post'));
+  });
+
+  it('keeps a story’s kicker, title, map and site strip between its clear bands', () => {
+    const story = cardLayout('story');
+    expect([story.width, story.height]).toEqual([1080, 1920]);
+    expect(story.kickerY - KICKER_SIZE).toBeGreaterThanOrEqual(story.clearTop);
+    expect(story.titleY - TITLE_SIZE).toBeGreaterThan(story.kickerY);
+    expect(story.mapTop).toBeGreaterThan(story.titleY);
+    expect(story.stripTop + story.stripHeight).toBeLessThanOrEqual(story.height - story.clearBottom);
+    expect(story.siteY + SITE_SIZE / 3).toBeLessThanOrEqual(story.stripTop + story.stripHeight);
+    expect(story.roomBottom).toBeLessThan(story.stripTop);
+    // More room for a close-up than a post has
+    expect(story.closeUpMax).toBeGreaterThan(cardLayout('post').closeUpMax);
+  });
+
+  it('leaves room under the tallest close-up for the numbers and a line of names, on either shape', () => {
+    for (const layout of [cardLayout('post'), cardLayout('story')]) {
+      // 30 under the map, the numbers' 190, then a line of names' 20 and 40
+      expect(layout.roomBottom - (layout.mapTop + layout.closeUpMax + 30), layout.id).toBeGreaterThanOrEqual(190 + 60);
+    }
+  });
+
+  describe('a story', () => {
+    const story = cardLayout('story');
+    const stats = [
+      { value: 26, label: 'countries' },
+      { value: 5, label: 'continents' },
+      { value: 1234, label: 'photos' },
+    ];
+    // Enough places for the names to run to every line the room has
+    const many = ['FR', 'JP', 'DE', 'ES', 'IT', 'PT', 'GR', 'TR', 'EG', 'MA', 'KE', 'TZ', 'ZA', 'IN', 'TH', 'VN', 'AU', 'NZ', 'BR', 'AR', 'CL', 'PE', 'MX', 'US', 'CA', 'IS', 'NO'];
+
+    it('is 1080 × 1920, the paper and frame over all of it', async () => {
+      const blob = await drawShareCard({ kicker: 'My travel map', title: 'Our map', highlight: ['FR'], stats, format: 'story' });
+      expect(blob.type).toBe('image/png');
+      const ctx = contexts.at(-1);
+      expect([ctx.canvas.width, ctx.canvas.height]).toEqual([1080, 1920]);
+      expect(ctx.calls[0]).toMatchObject({ name: 'fillRect', args: [0, 0, 1080, 1920] });
+      expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['MY TRAVEL MAP', 'Our map', '26', 'countries', 'France', 'myplanetview.com']));
+    });
+
+    it('keeps every word of a map card out of the bands, with many places and Antarctica', async () => {
+      await drawShareCard({ kicker: 'My travel map', title: 'A very long name for a map of the world', highlight: [...many, 'XS'], stats, format: 'story' });
+      expect(wordsInBands(contexts.at(-1), story)).toEqual([]);
+    });
+
+    it('keeps a close-up’s words out of the bands, its map taller than a post’s can be', async () => {
+      await drawShareCard({ title: 'Italian summer', highlight: ['IT'], stats, mapView: 'fit', format: 'story' });
+      const ctx = contexts.at(-1);
+      expect(wordsInBands(ctx, story)).toEqual([]);
+      const box = ctx.calls.find((c) => c.name === 'rect' && c.args[0] === 70 && c.args[1] === story.mapTop).args;
+      expect(box[3]).toBeGreaterThan(600);
+      expect(box[3]).toBeLessThanOrEqual(story.closeUpMax);
+    });
+
+    it('keeps a medal’s and a badge’s words out of the bands', async () => {
+      await drawShareCard({ kicker: 'Gold medal', title: 'Malta', medal: 'gold', stats: [{ value: 3, label: 'landmarks stamped' }], format: 'story' });
+      expect(wordsInBands(contexts.at(-1), story)).toEqual([]);
+      await drawShareCard({
+        kicker: 'New badge',
+        title: 'Ten countries',
+        badge: { icon: iconShape(FaGlobeAsia), short: '10' },
+        note: 'Ten countries visited or lived in, from the first trip abroad to the latest one, counted on your map.',
+        stats: [{ value: 12, label: 'countries' }],
+        format: 'story',
+      });
+      const ctx = contexts.at(-1);
+      expect(wordsInBands(ctx, story)).toEqual([]);
+      expect(textsDrawn(ctx)).toContain('10');
+    });
+
+    it('lets the words reach into the bands only on a post, where there are none', async () => {
+      await drawShareCard({ title: 'Our map', highlight: many, stats });
+      expect(wordsInBands(contexts.at(-1), cardLayout('post'))).toEqual([]);
+      // Measured against a story's bands, a post's site line is in the bottom one
+      expect(wordsInBands(contexts.at(-1), { ...story, height: CARD_HEIGHT }).length).toBeGreaterThan(0);
+    });
   });
 });
 

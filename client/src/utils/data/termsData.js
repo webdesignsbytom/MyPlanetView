@@ -21,8 +21,8 @@ const pricesOf = (planId, founding) =>
   `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
 
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-09',
-  version: '1.9.0',
+  lastUpdated: '2026-12-10',
+  version: '1.10.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -39,7 +39,7 @@ export const ANALYTICS_EVENT_WORDS = [
   { events: ['unlock_achievement'], words: 'earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)' },
   { events: ['select_content'], words: 'opening a 3D landmark model’s card (never which one)' },
   { events: ['share'], words: 'sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp)' },
-  { events: ['make_keepsake'], words: 'making a poster, a postcard, a slideshow or a guessing game (which kind, never what’s in it)' },
+  { events: ['make_keepsake'], words: 'making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)' },
   { events: ['join_group'], words: 'joining a challenge, a Vs comparison, or a map or trip you were invited to (which kind)' },
   { events: ['add_to_home_screen'], words: 'adding the site to your home screen' },
   { events: ['level_start', 'level_end'], words: 'playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses)' },
@@ -316,7 +316,8 @@ export const PrivacySectionsArray = [
       `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them.`,
       'Gifts you buy: the plan, who it’s for and your message, if you write them. Anyone with the gift’s code sees those on its page, with your name as who it’s from.',
       'Postcards you send: the place, the picture on the front (a photo of your own is kept for the card, apart from your map), the style, your message and the names you write on it. Anyone with its link sees the card and can download it, until you delete it or your account; a copy someone downloaded stays theirs.',
-      'Your invite code, if you ask for one: the friends who create accounts with it and the free months they bring you. Anyone with the code sees your first name.',
+      'Your invite code, if you ask for one: the friends who create accounts with it and the free months they bring you. Anyone with the code sees your first name. Unless you switch it off in your map’s settings, someone who isn’t signed in and opens a link to one of your maps or trips is invited to make their own, with your first name and a free month from your code, which we make for you then if you have none.',
+      'How you found us: when you create an account, the kind of page your visit started on (such as a shared map, a slideshow or a creator’s link) or the name of the site that sent you, such as Google. Never the link itself, its code or the page’s address. We use it only to count which ways of finding us lead to accounts.',
       'Messages you send through the contact form, and feedback you send from the map: your words, any screenshot you add, the page you were on, your browser and the size of your screen. Only our team sees it, and it goes when you delete your account.',
       'Security records: sign-in sessions, the device and IP address they came from, and a log of important actions, used to protect accounts and investigate problems.',
     ],

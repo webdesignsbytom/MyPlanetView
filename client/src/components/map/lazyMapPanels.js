@@ -70,6 +70,8 @@ export const QuickFillDialog = lazyPanel(() => import('./QuickFillDialog'));
 export const ChristmasInviteDialog = lazyPanel(() => import('./christmas/ChristmasInviteDialog'));
 // The map as a printed poster (utils/poster/)
 export const MapPosterDialog = lazyPanel(() => import('@/components/poster/MapPosterDialog'));
+// Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8)
+export const VideoMakerDialog = lazyPanel(() => import('@/components/travelVideos/VideoMakerDialog'));
 export const GuessGameDialog = lazyPanel(() => import('@/components/guess/GuessGameDialog'));
 export const FlightLogDialog = lazyPanel(() => import('@/components/flights/FlightLogDialog'));
 // "Your year in travel" (docs/API.md "Year in travel")

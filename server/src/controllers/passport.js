@@ -4,7 +4,7 @@
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
-import { canEdit, canView } from '../utils/access.js';
+import { canEdit, canView, roleAsAsked } from '../utils/access.js';
 import { isUuid } from '../utils/travelValidation.js';
 import { GOALS_PER_MAP, changesWhatsAsked, parseGoalInput } from '../utils/goals.js';
 import { buildPassport, passportTravellerView, travellingSinceByTraveller } from '../services/travel/passport.js';
@@ -58,8 +58,9 @@ export const travellerOption = (req) => {
 export const getPassportHandler = handler(D, 'Get passport', async (req, res) => {
   const loaded = await viewableMap(req, res);
   if (!loaded) return undefined;
-  // One passport per map, everyone in it (29 Nov 2026: each traveller's own went)
-  const passport = await buildPassport(loaded.map.id, loaded.role);
+  // One passport per map, everyone in it (29 Nov 2026: each traveller's own went). `?as=viewer`
+  // (job 8: the passport video): as a viewer sees it, hidden photos neither stamping nor counting
+  const passport = await buildPassport(loaded.map.id, roleAsAsked(loaded.role, req.query?.as));
   if (!passport) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
   return sendDataResponse(res, 200, { passport });
 });

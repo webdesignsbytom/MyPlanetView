@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
-import { FaBalanceScale, FaCalendarAlt, FaMedal, FaPassport, FaPlane, FaPrint, FaQuestionCircle, FaShareAlt, FaSuitcase } from 'react-icons/fa';
+import { FaBalanceScale, FaCalendarAlt, FaMedal, FaPassport, FaPlane, FaPrint, FaQuestionCircle, FaShareAlt, FaSuitcase, FaVideo } from 'react-icons/fa';
 // Components
 import MapPanel from './MapPanel';
 import MapActionButton from './MapActionButton';
@@ -28,7 +28,8 @@ import { lifeShareWords } from '@/utils/map/birthDates';
 // phone, the toolbar leaves their stamp out: MapToolbar). `passportHref` links to the map's
 // passport (its own address, or through the share link).
 // `onShareCard` makes a picture of the map to share (ShareCardDialog), `onPoster` the map as a
-// printed poster (MapPosterDialog, 22 Nov 2026); `compareHref` the compare page with this
+// printed poster (MapPosterDialog, 22 Nov 2026), `onMakeVideo` a video for TikTok, Reels and
+// Shorts (VideoMakerDialog, 10 Dec 2026, job 8); `compareHref` the compare page with this
 // map first (22 Nov 2026); `vsHref` Vs mode, you and friends compared with medals (26 Nov
 // 2026); `onYearRecap` opens
 // "Your year in travel" (YearRecapDialog). `collected` (the map's landmark marks: stamped and
@@ -44,7 +45,7 @@ import { lifeShareWords } from '@/utils/map/birthDates';
 // an American map or by choice; 24 Nov 2026, the user's wish), the other under it, and a line
 // says what the distance travelled is like ("27,300 km is nearly as far as the Pan-American
 // Highway": utils/map/distanceComparisons.js).
-function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
+function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
   const byTraveller = stats?.byTraveller || [];
   const unit = useDistanceUnit();
   const distance = aboutDistance(stats?.distanceKm, unit);
@@ -120,6 +121,13 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
             <MapActionButton quiet onClick={onPoster}>
               <FaPrint aria-hidden='true' />
               <span>A poster of my map</span>
+            </MapActionButton>
+          ) : null}
+          {/* Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8) */}
+          {onMakeVideo ? (
+            <MapActionButton quiet onClick={onMakeVideo}>
+              <FaVideo aria-hidden='true' />
+              <span>Make a video</span>
             </MapActionButton>
           ) : null}
           {/* The flight log (23 Nov 2026): flights, airports and distance, from boarding passes */}

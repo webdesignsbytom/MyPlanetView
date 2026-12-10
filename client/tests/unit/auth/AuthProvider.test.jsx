@@ -362,6 +362,20 @@ describe('AuthProvider: account actions', () => {
     expect(auth.user).toEqual(sam);
   });
 
+  // Job 3 (10 Dec 2026): where the visit started, kept on the account
+  it('sends where the visit started, when it was noted', async () => {
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    sessionStorage.setItem('mpv:signupSource', 'shared-map');
+    try {
+      await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam' }));
+    } finally {
+      sessionStorage.removeItem('mpv:signupSource');
+    }
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', signupSource: 'shared-map' });
+  });
+
   it('says why signing up failed', async () => {
     await renderAuth();
     client.post.mockRejectedValueOnce(httpError(400, "That code isn't valid."));

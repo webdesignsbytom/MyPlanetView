@@ -32,7 +32,7 @@ Reserve every handle that day, even the ones you won't use yet. Then follow `doc
 | Creators | Waves of outreach; free First Class plus $5 or $10 per paying follower (section 7) | 8,000 |
 | Our own posts | A short video a day on TikTok, Reels and Shorts (section 5) | 5,000 |
 | Shared links | Every shared map, postcard, slideshow, game and Vs comparison carries "Make your own map" (`docs/JOBS.md` job 3) | 3,000 |
-| Search and Pinterest | Country guides, "Where to go in <month>", the colour-in map (job 10), pins | 2,500 |
+| Search and Pinterest | Country guides, "Where to go in <month>", pins | 2,500 |
 | Launch sites and communities | Section 4, then answering people on Reddit and in Facebook groups | 1,500 |
 
 These targets are for steering, not forecasts. Each month, compare them with the admin overview's sign-ups by source (job 3), move effort to what works, and drop what doesn't.
@@ -63,7 +63,7 @@ Check each site's current rules before posting. They change, and a broken rule g
 | Indie Hackers | A product page and a post about building it | Also a place to report progress month by month. |
 | BetaList | Submitted weeks before (section 3) | Listed when its queue reaches it. |
 | AlternativeTo | Listed as an alternative to Polarsteps, been and Visited | It brings search traffic for years. |
-| r/InternetIsBeautiful | Only the colour-in map (job 10), once built | It wants things people can use at once. |
+| r/InternetIsBeautiful | Only the daily landmark game (`/daily`) | It wants things people can use at once, with no sign-up. |
 | Smaller launch sites | Uneed, Microlaunch | If time allows. |
 
 The same week:
@@ -131,7 +131,7 @@ Month 1 starts on launch day. Each quarter ends with a checkpoint. If we're unde
 | --- | --- | --- |
 | 1 to 3 | **Find what works.** The launch sites, creator wave 1 (the UK, the US, Canada, Australia), a post a day, a weekly look at the sources, then fix the biggest drop-off in the funnel. | 3,000 sign-ups, 100 paying |
 | 4 to 6 | **More of what worked.** Creator wave 2 (more of the kind of creator who sold in wave 1), the reveal video and story pictures in daily use, Pinterest every day. | 8,000 sign-ups, 350 paying |
-| 7 to 9 | **Wider.** Creator wave 3: people who post in English from everywhere else (India, the Philippines, Singapore, Nigeria, South Africa, and Europeans posting in English). Summer content; the colour-in map for search. | 14,000 sign-ups, 650 paying |
+| 7 to 9 | **Wider.** Creator wave 3: people who post in English from everywhere else (India, the Philippines, Singapore, Nigeria, South Africa, and Europeans posting in English). Summer content. | 14,000 sign-ups, 650 paying |
 | 10 to 12 | **The big season.** Black Friday and Christmas gifts (a year of Business or First Class), the Christmas map, "Your year in travel" in December and January: the year's biggest sharing moment. | 20,000 sign-ups, 1,000 paying |
 
 Paying lags sign-ups by a month or so (the trial), so the first quarter's paying number is the lowest.
@@ -190,4 +190,4 @@ Claude's suggestions when the user asked what else could help (7 Dec 2026). Noth
 - **The yearly travel report.** Each January, counts from all maps with nobody named: the most visited countries by home country, the most stamped landmark, how many countries couples have been to together. Travel journalists and newsletters pick up stories like these. It needs a line in the privacy policy first.
 - **Businesses that give gifts.** Once the bulk gift codes are built: a short email to a few travel agents, tour operators and wedding planners each week.
 - **Podcasts and newsletters.** Ask to be a guest on travel podcasts and indie-founder podcasts. It's free, and a solo founder building a travel map is a story they like.
-- **The daily landmark game** (`/daily`, built 9 Dec 2026): posted wherever the colour-in map goes (r/InternetIsBeautiful, the launch sites), and its result squares are the post.
+- **The daily landmark game** (`/daily`, built 9 Dec 2026): posted on r/InternetIsBeautiful and the launch sites, and its result squares are the post.

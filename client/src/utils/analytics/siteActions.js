@@ -52,10 +52,10 @@ export const trackLogin = () => trackEvent(ANALYTICS_EVENTS.login, { method: 'em
 /** /welcome finished: the map set up, and who it's for (SOLO, COUPLE or FAMILY). */
 export const trackMapSetUp = (groupType) => trackEvent(ANALYTICS_EVENTS.mapSetUp, { group_type: String(groupType || '').toLowerCase() });
 
-// What a keepsake can be (a video once job 8 makes them)
-export const KEEPSAKE_KINDS = Object.freeze(['poster', 'postcard', 'slideshow', 'guess_game']);
+// What a keepsake can be (a travel video since job 8, 10 Dec 2026)
+export const KEEPSAKE_KINDS = Object.freeze(['poster', 'postcard', 'slideshow', 'guess_game', 'video']);
 
-/** A keepsake made: a poster downloaded, a postcard sent, a slideshow saved, a guess game made. Never what's in it. */
+/** A keepsake made: a poster downloaded, a postcard sent, a slideshow saved, a guess game or a video made. Never what's in it. */
 export const trackKeepsakeMade = (kind) => {
   if (KEEPSAKE_KINDS.includes(kind)) trackEvent(ANALYTICS_EVENTS.makeKeepsake, { content_type: kind });
 };
@@ -96,14 +96,14 @@ export const trackAddedToHomeScreen = () => trackEvent(ANALYTICS_EVENTS.addToHom
 /** A 3D landmark model's card opened (a country's own map): do the models draw people in? Never which one. */
 export const trackModelCardOpened = () => trackEvent(ANALYTICS_EVENTS.selectContent, { content_type: 'landmark_model' });
 
-/** Countries marked on a map: one from its ticket or the list (`status` VISITED, LIVED or WANT_TO_GO), or several at once ("Where have you been?"). */
+/** Countries marked on a map: one from its ticket or the list (`status` VISITED, LIVED or WANT_TO_GO), or several at once ("Where have you been?", `quick_fill`; the photo scan, `photo_scan`). */
 export const trackCountriesMarked = ({ status, count = 1, method = 'one' }) =>
   trackEvent(ANALYTICS_EVENTS.markCountry, { status: String(status || '').toLowerCase(), count, method });
 
 /** A batch of uploads finished: how many were saved. */
 export const trackPhotosUploaded = (count) => trackEvent(ANALYTICS_EVENTS.uploadPhotos, { count });
 
-/** Something shared: `method` invite, link or picture; `contentType` map, trip, card. */
+/** Something shared: `method` invite, link or picture; `contentType` map, trip, card, story. */
 export const trackShare = ({ method, contentType }) => trackEvent(ANALYTICS_EVENTS.share, { method, content_type: contentType });
 
 // The checkout on its way, for the purchase on the way back (Stripe's Checkout is another site)

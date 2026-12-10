@@ -8,9 +8,10 @@ import { AuthContext } from '@/auth/AuthContext';
 // The contact forms' and the overview's cards have their own tests; here only that the dashboard shows them
 vi.mock('@/components/contact/admin/ContactFormDataSection', () => ({ default: () => <section data-contact-forms='' /> }));
 vi.mock('@/components/admin/overview/AdminOverviewSection', () => ({ default: () => <section data-overview='' /> }));
+vi.mock('@/components/admin/overview/AdminSignupSourcesSection', () => ({ default: () => <section data-sources='' /> }));
 
 describe('AdminDashboardMainContainer', () => {
-  it('shows the overview, the quick links, then the contact forms', () => {
+  it('shows the overview, where sign-ups come from, the quick links, then the contact forms', () => {
     const { container } = render(
       <AuthContext.Provider value={{ user: { id: 'me', role: 'ADMIN' } }}>
         <MemoryRouter>
@@ -20,8 +21,9 @@ describe('AdminDashboardMainContainer', () => {
     );
     const sections = container.querySelectorAll('section');
     expect(sections[0].hasAttribute('data-overview')).toBe(true);
-    expect(sections[1].getAttribute('aria-labelledby')).toBe('admin-quick-links-heading');
-    expect(sections[2].hasAttribute('data-contact-forms')).toBe(true);
+    expect(sections[1].hasAttribute('data-sources')).toBe(true);
+    expect(sections[2].getAttribute('aria-labelledby')).toBe('admin-quick-links-heading');
+    expect(sections[3].hasAttribute('data-contact-forms')).toBe(true);
     // Fragments only: the page's <main> is AppPageShell's
     expect(container.querySelector('main')).toBeNull();
   });

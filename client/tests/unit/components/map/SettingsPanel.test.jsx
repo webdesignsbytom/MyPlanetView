@@ -95,6 +95,27 @@ describe('SettingsPanel', () => {
     expect(container.querySelector('[data-section="setup"]').getAttribute('data-type-behind-button')).toBe('true');
   });
 
+  // Job 3 (10 Dec 2026): the owner's free month for whoever opens their links
+  it('gives the owner the free month’s switch, on to start with, and no one else', () => {
+    const { container, onChangeSetting } = open();
+    fireEvent.click(screen.getByText('This map'));
+    const box = container.querySelector('[data-free-month-settings] input[type="checkbox"]');
+    expect(box.checked).toBe(true);
+    expect(screen.getByLabelText('Offer people who see my map a free month from me')).toBe(box);
+    fireEvent.click(box);
+    expect(onChangeSetting).toHaveBeenCalledWith('offerFreeMonth', false);
+    expect(open({ settings: { ...DEFAULT_MAP_SETTINGS, offerFreeMonth: false } }).container.querySelectorAll('[data-free-month-settings] input')[0].checked).toBe(false);
+  });
+
+  it('never shows the free month to an editor or a co-owner', () => {
+    for (const props of [{ isOwner: false, canManage: false }, { isOwner: false, canManage: true }]) {
+      const { container, unmount } = open(props);
+      fireEvent.click(screen.getByText('This map'));
+      expect(container.querySelector('[data-free-month-settings]')).toBeNull();
+      unmount();
+    }
+  });
+
   it('gives an editor the travellers, downloads and imports only', () => {
     const { sections, container } = open({ isOwner: false, canManage: false });
     fireEvent.click(screen.getByText('This map'));

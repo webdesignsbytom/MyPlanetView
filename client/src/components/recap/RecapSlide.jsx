@@ -3,6 +3,7 @@ import React, { useId } from 'react';
 import Button from '@/components/common/Button';
 import PosterImage from '@/components/map/PosterImage';
 import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
+import RecapStories from './RecapStories';
 import RadioInput from '@/components/ui/RadioInput';
 // Utils
 import { countryName } from '@/utils/map/countries';
@@ -23,8 +24,9 @@ const MAX_POSTERS = 8;
 // A look back's (8 Dec 2026, utils/recap/lookBacks.js): `occasion` `{ kind: 'newYear' }` greets
 // the New Year on the cover, `{ kind: 'birthday', age, name }` a birthday (the recap then the
 // year since the last one); `onPlay` (null without photos) plays the slideshow of its photos,
-// from the cover and the photos' slide.
-function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, headingRef }) {
+// from the cover and the photos' slide. `stories` (the share slide's; 10 Dec 2026, job 7) are
+// RecapStories' options: the year as story pictures, one a slide.
+function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, headingRef }) {
   const mapChoiceId = useId();
   const heading = (text) => (
     <h3 ref={headingRef} tabIndex={-1} className='font-travel text-3xl uppercase leading-tight tracking-wide text-poster-red-deep outline-none sm:text-4xl'>
@@ -195,6 +197,7 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
         </fieldset>
       ) : null}
       <ShareCardPreview card={card} />
+      {stories ? <RecapStories key={stories.closeUp ? 'close' : 'world'} options={stories} shareText={card.shareText} /> : null}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { EXAMPLE_OFFERS } from '@/dev/mock/data/offers';
 import { SEED_PHOTOS, seedPhotoBySlug } from '@/dev/mock/data/seedPhotos';
 import { SEED_VIDEOS } from '@/dev/mock/data/seedVideos';
 import SUBDIVISIONS from '@/dev/mock/data/subdivisions';
-import { UK_NATION_OUTLINES } from '@/dev/mock/data/ukNations';
+import { UK_NATION_OUTLINES } from '@/utils/map/ukNationOutlines';
 import { LANDMARK_ROWS } from '@/dev/mock/views';
 import { countryExists } from '@/dev/mock/views';
 import { HOME_MAP, MORGANS_MAP, USER } from './mockApi';

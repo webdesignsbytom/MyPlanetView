@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 // Constants
-import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapPassportPath, mapPath, sharedPassportPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -14,6 +14,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import useSignUpInvite from '@/hooks/useSignUpInvite';
 import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 // Components
 import WorldMap from './WorldMap';
@@ -26,6 +27,8 @@ import SlideAway from './chrome/SlideAway';
 import MenusTab from './chrome/MenusTab';
 import MapZoomControls from './MapZoomControls';
 import StringModeTag from './StringModeTag';
+import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
+import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 import CountryMapLoading from '@/components/countryMap/CountryMapLoading';
 import MapLegend from './MapLegend';
 import MapHoverLayer from './MapHoverLayer';
@@ -51,6 +54,7 @@ import {
   ExtraMapDialog,
   ShareCardDialog,
   MapPosterDialog,
+  VideoMakerDialog,
   GuessGameDialog,
   FlightLogDialog,
   QuickFillDialog,
@@ -215,10 +219,11 @@ function uiReducer(state, action) {
 
 /**
  * The full-screen map with its toolbar and overlays: the signed-in map page, and the
- * read-only view a share link opens (`shareCode`, no `actions`).
+ * read-only view a share link opens (`shareCode`, no `actions`; `invite`, the share reply's
+ * owner's name and invite code for someone signed out: docs/API.md "Where sign-ups come from").
  * `actions` comes from useTravelMap; `settings` from useMapSettings.
  */
-function MapExperience({ map, trips, role, actions = null, shareCode = null, currentUser = null, settings, onChangeSetting }) {
+function MapExperience({ map, trips, role, actions = null, shareCode = null, invite = null, currentUser = null, settings, onChangeSetting }) {
   const navigate = useNavigate();
   const { showAntarctica } = settings;
   // The map reaches further down with Antarctica; the viewport re-fits when it's toggled
@@ -282,6 +287,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const [awardShare, setAwardShare] = useState(null);
   // The poster dialog's options (mapPosterOptions), while it's open
   const [poster, setPoster] = useState(null);
+  // The video maker (job 8): never on a share link
+  const [videoMakerOpen, setVideoMakerOpen] = useState(false);
   // "Guess where I was": the map's games for friends (23 Nov 2026)
   const [guessGameOpen, setGuessGameOpen] = useState(false);
   // The flight log (23 Nov 2026): flights from boarding passes, airports collected
@@ -727,6 +734,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const [celebrations, setCelebrations] = useState([]);
   const celebrationCount = useRef(0);
   const celebration = celebrations[0]?.value ?? null;
+
+  // "Make your own map" for someone signed out on a share link (docs/API.md "Where sign-ups
+  // come from"; 10 Dec 2026, job 3): a tag in the notes column, and a card from the foot once
+  // they've opened three countries, spent a minute on the map, or seen a slideshow's end
+  const inviteVisitor = Boolean(shareCode) && !currentUser;
+  const {
+    due: inviteDue,
+    countryOpened: inviteCountryOpened,
+    slideshowEnded: inviteSlideshowEnded,
+    close: closeInvite,
+  } = useSignUpInvite({ enabled: inviteVisitor, ready: dataReady });
+  useEffect(() => {
+    if (ui.panel === 'country' && ui.selectedCode) inviteCountryOpened(ui.selectedCode);
+  }, [ui.panel, ui.selectedCode, inviteCountryOpened]);
   const celebrate = useCallback(
     (...next) => {
       if (!celebrationsWanted) return;
@@ -1106,6 +1127,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
             onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map, design, styleId))}
+            // A video of the map, its photos or its passport (job 8): never through a share link
+            onMakeVideo={shareCode ? undefined : () => setVideoMakerOpen(true)}
             onGuessGame={canEdit ? () => setGuessGameOpen(true) : undefined}
             onFlightLog={shareCode || !currentUser ? undefined : () => setFlightLogOpen(true)}
             compareHref={shareCode ? null : comparePath(map.id)}
@@ -1170,6 +1193,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             onShowCountry={showCountry}
             // Ticking several at once: the owner and co-owners (as the first-load offer)
             onQuickFill={canManage ? () => setQuickFill('later') : null}
+            // The photo scan from a folder (job 17): its own page, the owner and co-owners
+            scanHref={canManage ? scanPath(map.id) : null}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
             onShowUnplaced={showUnplaced}
@@ -1455,6 +1480,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-3' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
+          {/* "Make your own travel map, free", for someone signed out on a share link */}
+          {inviteVisitor && !ui.countryMap ? <MakeYourOwnTag kind='map' code={invite?.code} /> : null}
           {planBanner ? (
             <MapPlanBanner
               locked={mapLocked}
@@ -1547,6 +1574,19 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             </div>
           </SlideAway>
         )}
+
+        {/* "Like Charlie's map? Make your own": never over a panel, the photo viewer, a
+            slideshow or another pop-up, nor before the cookie pop-up is answered (it sits at
+            the foot too); on phones above the zoom stamps, and above the map's keyboard hint
+            while that shows (MapKeyboardHint: the map focused from the keyboard, as it is once
+            a ticket shut with Escape gives it back) */}
+        {inviteDue && !panel && !ui.photoId && !ui.slideshow && !ui.sharing && !tipsOpen && !quickFill && !celebration && !stringMode && cookiesAnswered ? (
+          <div
+            className='pointer-events-none absolute inset-x-3 bottom-20 z-20 grid justify-items-center nophone:bottom-3 [[data-map-page]:has(svg.peer:focus-visible:not([data-pointer-focus]))_&]:bottom-36'
+          >
+            <SignUpInviteCard kind='map' from={invite?.from} code={invite?.code} onClose={closeInvite} />
+          </div>
+        ) : null}
 
         {/* String mode's tag at the foot of the map, clear of the zoom stamps */}
         {stringMode && !ui.countryMap ? (
@@ -1720,6 +1760,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           </MapOverlayBoundary>
         ) : null}
 
+        {videoMakerOpen && !shareCode ? (
+          <MapOverlayBoundary onClose={() => setVideoMakerOpen(false)}>
+            <VideoMakerDialog
+              map={map}
+              design={design}
+              showStrings={settings.showStrings !== false}
+              hasPhotos={(map.stats?.photos ?? 0) > 0}
+              onClose={() => setVideoMakerOpen(false)}
+            />
+          </MapOverlayBoundary>
+        ) : null}
+
         {flightLogOpen ? (
           <MapOverlayBoundary onClose={() => setFlightLogOpen(false)}>
             <FlightLogDialog
@@ -1796,6 +1848,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             titleCards={!ui.slideshow.country}
             {...offerProps}
             title={`Slideshow: ${ui.slideshow.country ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country : map.name}`}
+            onEnd={inviteVisitor ? inviteSlideshowEnded : undefined}
             onClose={() => dispatch({ type: 'stopPlaying' })}
           />
         </MapOverlayBoundary>

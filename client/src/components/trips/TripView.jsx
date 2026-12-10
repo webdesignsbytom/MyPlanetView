@@ -7,6 +7,8 @@ import TripStopList from './TripStopList';
 import TripPhotosSection from './TripPhotosSection';
 import TripMoments from './TripMoments';
 import TripMyMaps from './TripMyMaps';
+import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
+import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 // Lazy: only the trip's owner opens it, and share links never (19 Nov 2026, the audit)
 import { ShareDialog } from '@/components/map/lazyMapPanels';
 import Button from '@/components/common/Button';
@@ -14,6 +16,8 @@ import InlineAlert from '@/components/common/InlineAlert';
 // Hooks
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import useSignUpInvite from '@/hooks/useSignUpInvite';
+import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
 // Utils
 import { canEditRole } from '@/utils/sharing/shareRoles';
 import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@/utils/offers/offerContext';
@@ -26,8 +30,11 @@ import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@
  * removes the trip. An editor whose email address isn't verified yet (`locked`) sees it
  * as a viewer would, with the reason where the edit controls would be.
  * `styleId` and `showAntarctica` are the viewer's map settings, for the route map.
+ * Someone signed out on a share link gets "Make your own travel map, free" and, after a minute
+ * or a slideshow's end, the card with the owner's free month (`invite`, the share reply's:
+ * docs/API.md "Where sign-ups come from").
  */
-function TripView({ trip, onTripChange, shareCode = null, styleId, showAntarctica = true, currentUser = null, onDelete, onLeft }) {
+function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId, showAntarctica = true, currentUser = null, onDelete, onLeft }) {
   const roleCanEdit = !shareCode && canEditRole(trip.role);
   const mustVerify = useMustVerifyEmail();
   const locked = roleCanEdit && mustVerify;
@@ -36,6 +43,10 @@ function TripView({ trip, onTripChange, shareCode = null, styleId, showAntarctic
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const inviteVisitor = Boolean(shareCode) && !currentUser;
+  const { due: inviteDue, slideshowEnded, close: closeInvite } = useSignUpInvite({ enabled: inviteVisitor });
+  const [photoOverlay, setPhotoOverlay] = useState(false);
+  const cookiesAnswered = useCookieChoiceMade();
 
   // The Travel Desk (docs/FEATURE-PLAN.md, "Travel Desk"), for everyone who can see the
   // trip: offers for its countries, the links carrying each stop's place, and the trip's
@@ -62,6 +73,7 @@ function TripView({ trip, onTripChange, shareCode = null, styleId, showAntarctic
     // and photo pickers, the landmark lists (the trip page and trip share links alike)
     <SplitUkProvider value={Boolean(trip.splitUk)}>
     <div className='grid min-w-0 gap-4 lg:gap-2'>
+      {inviteVisitor ? <MakeYourOwnTag kind='trip' code={invite?.code} className='justify-self-end' /> : null}
       <TripHeader
         trip={trip}
         canEdit={canEdit}
@@ -95,7 +107,22 @@ function TripView({ trip, onTripChange, shareCode = null, styleId, showAntarctic
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
       <TripStopList trip={trip} canEdit={canEdit} onChanged={onTripChange} />
       <TripMoments trip={trip} canEdit={canEdit} shareCode={shareCode} onTripChange={onTripChange} />
-      <TripPhotosSection trip={trip} canEdit={canEdit} locked={locked} shareCode={shareCode} />
+      <TripPhotosSection
+        trip={trip}
+        canEdit={canEdit}
+        locked={locked}
+        shareCode={shareCode}
+        onOverlayChange={inviteVisitor ? setPhotoOverlay : undefined}
+        onSlideshowEnd={inviteVisitor ? slideshowEnded : undefined}
+      />
+
+      {/* "Like Charlie's trip? Make your own", at the foot of the window; never over the photo
+          viewer or a slideshow, nor before the cookie pop-up is answered */}
+      {inviteDue && !photoOverlay && cookiesAnswered ? (
+        <div className='pointer-events-none fixed inset-x-3 bottom-3 z-20 grid justify-items-center'>
+          <SignUpInviteCard kind='trip' from={invite?.from} code={invite?.code} onClose={closeInvite} />
+        </div>
+      ) : null}
 
       {sharing ? (
         <Suspense fallback={null}>
