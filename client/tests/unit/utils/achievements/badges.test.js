@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BADGE_GROUPS, badgeGroupLabel, badgeWords } from '@/utils/achievements/badges';
+import { BADGE_GROUPS, badgeGroupLabel, badgeWords, parseBucketYearKey } from '@/utils/achievements/badges';
 // The server's list of badges (the client words each key)
 import { BADGES } from '../../../../../server/src/utils/badges.js';
 
@@ -61,6 +61,13 @@ describe('badgeGroupLabel', () => {
 
   it('keeps the groups in the suitcase’s order', () => {
     expect(BADGE_GROUPS.map((group) => group.id)).toEqual(['countries', 'continents', 'special', 'regions', 'landmarks', 'collections', 'oneShots', 'capitals', 'bucket', 'photos', 'themes']);
+  });
+
+  // 10 Dec 2026: a badge for each year with something on the bucket list ticked off
+  it('names a year of the bucket list, its year on the sticker', () => {
+    expect(badgeWords('bucket-year-2019')).toEqual({ name: 'Done in 2019', short: '2019', description: 'Something on the bucket list ticked off in 2019.' });
+    expect(parseBucketYearKey('bucket-year-2026')).toBe(2026);
+    expect(parseBucketYearKey('bucket-half')).toBeNull();
   });
 
   // 24 Nov 2026: the World Heritage tiers up to 250, and the country collections

@@ -14,6 +14,7 @@ import { printSpecialLogins, seedSpecialAccounts } from './seed/specialAccounts.
 import { seedTravelDemo } from './seed/travel.js';
 import { seedDemoPhotos } from './seed/photos.js';
 import { seedDemoMoments } from './seed/moments.js';
+import { seedDemoBucketList } from './seed/bucketList.js';
 import { seedContactForms } from './seed/contact.js';
 import { seedExampleOffers } from './seed/offers.js';
 import { seedPlans } from './seed/plans.js';
@@ -52,6 +53,8 @@ async function seed() {
   await seedDemoPhotos();
   // The demo couple's timeline, holding those photos, and the trips' covers
   await seedDemoMoments();
+  // Their bucket list, two things ticked off (moments of their own, holding their photos)
+  await seedDemoBucketList();
   // The First Class account's sample videos (assets/seed-videos/; skipped where a file is missing)
   await seedDemoVideos();
   await seedContactForms();

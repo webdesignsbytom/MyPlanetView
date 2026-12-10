@@ -13,6 +13,7 @@ import {
   DEMO_LANDMARK_TICKS,
   DEMO_MOMENTS,
   DEMO_ONE_SHOTS,
+  DEMO_BUCKET_LIST,
   DEMO_STATES,
   DEMO_STRINGS,
   DEMO_TRAVELLERS,
@@ -195,38 +196,6 @@ const moment = (id, fields) => ({
   ...fields,
 });
 
-// The demo couple's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): eight things, two
-// ticked off (2 of 8: the first badge earned, three more for "Half way"). Each tick is a moment
-// of kind BUCKET_LIST with the item's id and title: the kiss on the Paris trip with its photo,
-// the gondola on the Venice trip with a pin (not shared), after the Carnival's masks
-const BUCKET_LIST = [
-  ['bucket-eiffel', 'Kiss at the top of the Eiffel Tower', 'FR', 'lm-eiffel-tower', null],
-  ['bucket-gondola', 'Ride a gondola in Venice', 'IT', 'lm-venice-and-its-lagoon', null],
-  ['bucket-dolphins', 'Swim with dolphins', null, null, 'Anywhere warm will do.'],
-  ['bucket-lights', 'See the Northern Lights', 'IS', null, null],
-  ['bucket-kilimanjaro', 'Climb Kilimanjaro', 'TZ', 'lm-mount-kilimanjaro', null],
-  ['bucket-blossom', 'See the cherry blossom in Kyoto', 'JP', null, null],
-  ['bucket-inca', 'Walk the Inca Trail to Machu Picchu', 'PE', 'lm-machu-picchu', null],
-  ['bucket-balloon', 'Fly in a hot-air balloon', null, null, null],
-];
-const homeBucketItems = BUCKET_LIST.map(([id, title, countryCode, landmarkId, notes], position) => ({
-  id,
-  mapId: 'map-home',
-  title,
-  notes,
-  countryCode,
-  landmarkId,
-  position,
-  createdById: 'mock-user',
-  createdAt: daysAgo(60 - position),
-  updatedAt: daysAgo(60 - position),
-}));
-const bucketTitle = (id) => BUCKET_LIST.find(([itemId]) => itemId === id)[1];
-const homeBucketTicks = [
-  moment('moment-bucket-eiffel', { mapId: 'map-home', createdById: 'mock-user', kind: 'BUCKET_LIST', bucketItemId: 'bucket-eiffel', title: bucketTitle('bucket-eiffel'), happenedOn: '2019-04-14', datePrecision: 'DAY', countryCode: 'FR', landmarkId: 'lm-eiffel-tower', tripId: 'trip-paris', travellerIds: ['trav-test', 'trav-alex'], photoIds: ['photo-eiffel'], createdAt: daysAgo(20), updatedAt: daysAgo(20) }),
-  moment('moment-bucket-gondola', { mapId: 'map-home', createdById: 'mock-alex', kind: 'BUCKET_LIST', bucketItemId: 'bucket-gondola', title: bucketTitle('bucket-gondola'), happenedOn: '2026-02-15', datePrecision: 'DAY', countryCode: 'IT', landmarkId: 'lm-venice-and-its-lagoon', latitude: 45.43354, longitude: 12.33865, tripId: 'trip-venice', travellerIds: ['trav-test', 'trav-alex'], photoIds: ['photo-venice-grand-canal'], createdAt: daysAgo(10), updatedAt: daysAgo(10) }),
-];
-
 // A personal goal (docs/API.md "Badges and goals"): each kind fills only its own field
 const goal = (id, fields) => ({
   id,
@@ -267,6 +236,46 @@ const travellerIdsOf = (who) => who.map((t) => HOME_TRAVELLERS[t]);
 const madeBy = (who) => (who.length === 1 && who[0] === 'partner' ? ALEX_ID : USER_ID);
 // The Italian summer's flights keep their ids
 const FLIGHT_IDS = { 'italy:LHR': 'flight-rome-out', 'italy:PSA': 'flight-pisa-home' };
+
+// The demo couple's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): the server seed's own
+// (data/demoTravels.js DEMO_BUCKET_LIST), eight things, two ticked off (2 of 8: the first badge
+// earned, three more for "Half way"). Ids are its keys (`bucket-eiffel`); each tick is a moment of
+// kind BUCKET_LIST with the item's id and title (`moment-bucket-eiffel`): the kiss on the Paris
+// trip with its photo, the gondola on the Venice trip with a pin (not shared).
+const homeBucketItems = DEMO_BUCKET_LIST.map((item, position) => ({
+  id: `bucket-${item.key}`,
+  mapId: 'map-home',
+  title: item.title,
+  notes: item.notes ?? null,
+  countryCode: item.countryCode ?? null,
+  landmarkId: landmarkIdOf(item.landmark),
+  position,
+  createdById: USER_ID,
+  createdAt: daysAgo(60 - position),
+  updatedAt: daysAgo(60 - position),
+}));
+// Ticked 20 and 10 days ago
+const homeBucketTicks = DEMO_BUCKET_LIST.filter((item) => item.done).map(({ key, title, countryCode, landmark, done }, i) =>
+  moment(`moment-bucket-${key}`, {
+    mapId: 'map-home',
+    createdById: HOME_USERS[done.by ?? 'owner'],
+    kind: 'BUCKET_LIST',
+    bucketItemId: `bucket-${key}`,
+    title,
+    happenedOn: done.happenedOn,
+    datePrecision: done.datePrecision,
+    countryCode: done.countryCode ?? countryCode,
+    landmarkId: landmarkIdOf(landmark),
+    latitude: done.spot?.latitude ?? null,
+    longitude: done.spot?.longitude ?? null,
+    spotShared: done.spot?.shared ?? false,
+    tripId: done.trip ? `trip-${done.trip}` : null,
+    travellerIds: travellerIdsOf(done.travellers),
+    photoIds: (done.photos ?? []).map(photoIdOf),
+    createdAt: daysAgo(20 - i * 10),
+    updatedAt: daysAgo(20 - i * 10),
+  }),
+);
 
 function homeHistory(mapId) {
   const trips = DEMO_TRIPS.map((trip) => ({

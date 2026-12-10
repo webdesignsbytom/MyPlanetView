@@ -100,6 +100,9 @@ export function storyLabel(story, { name = null } = {}) {
       return 'The one that made it half way';
     case 'bucketAll':
       return 'The last on the list';
+    // A year's badge (10 Dec 2026): the first thing done that year
+    case 'bucketYear':
+      return `The first thing ticked off in ${story.year}`;
     default:
       return ONE_SHOT_UNITS[story.measure] ? `${your} ${nth} ${ONE_SHOT_UNITS[story.measure]}` : null;
   }
@@ -138,5 +141,6 @@ const LIST_HEADINGS = {
 export function storyListHeading(story) {
   if (story.items.length < 2) return null;
   if (story.measure === 'oneShotsJourneys') return 'In the order done';
+  if (story.measure === 'bucketYear') return `Everything ticked off in ${story.year}`;
   return LIST_HEADINGS[story.kind] || null;
 }

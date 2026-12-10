@@ -29,6 +29,8 @@ import { findFeedbackSentBy } from '../domain/feedback.js';
 import { feedbackExportItem } from '../utils/feedback.js';
 import { findPostcardsSentBy } from '../domain/postcards.js';
 import { postcardExportItem } from '../utils/postcards.js';
+import { findShopOrdersForExport } from '../domain/shop.js';
+import { shopOrderExportItem } from '../utils/shop.js';
 import { formatShareCode } from '../utils/shareCodes.js';
 import { badRequest, handler, notFound } from './helpers/travel.js';
 
@@ -61,10 +63,11 @@ async function photoPage(rows, view, userId) {
 
 // GET /api/users/export: the account, its plan, and the maps and trips it's on
 export const getExportHandler = handler(D, 'Export account', async (req, res) => {
-  const [rows, feedback, postcardRows] = await Promise.all([
+  const [rows, feedback, postcardRows, shopRows] = await Promise.all([
     findAccountForExport(req.user.id),
     findFeedbackSentBy(req.user.id),
     findPostcardsSentBy(req.user.id),
+    findShopOrdersForExport(req.user.id),
   ]);
   // The postcards they sent (docs/API.md "Postcards"), each own photo with a link that works
   // for the export's days
@@ -82,6 +85,8 @@ export const getExportHandler = handler(D, 'Export account', async (req, res) =>
     // The feedback they sent (docs/API.md "Feedback"): their words and where each stands
     feedback: feedback.map(feedbackExportItem),
     postcards,
+    // What they ordered from the print shop (docs/API.md "The print shop"), never its picture
+    shopOrders: shopRows.map(shopOrderExportItem),
   });
 });
 

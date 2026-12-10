@@ -3,7 +3,7 @@
 // goals"): the things the badge counts, in the order they happened, up to as many as it needs,
 // and the one that earned it. Pure: the service loads the facts (services/travel/badgeStories.js);
 // the client words it. The mock keeps a copy (client/src/dev/mock/badgeStories.js).
-import { BADGES, TRAVELLER_BADGE_GROUPS, badgeNeed, collectionTiers, everyCountryOn, parseCollectionKey, tripDay, travellerTripsInOrder } from './badges.js';
+import { BADGES, TRAVELLER_BADGE_GROUPS, badgeNeed, collectionTiers, everyCountryOn, parseBucketYearKey, parseCollectionKey, tripDay, travellerTripsInOrder } from './badges.js';
 import { INHABITED_CONTINENTS, regionCodesOnMap } from './constants/regions.js';
 import { BIG_FIVE, ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { earliestOf, passportPageOrder } from './passportOrder.js';
@@ -11,6 +11,7 @@ import { isSpecialPlace, withParentPlaces } from './specialPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
 import { COUNTED_VISIT_STATUSES, toDateOnly } from './travelValidation.js';
 import { capitalByKey, capitalPlace } from './capitals.js';
+import { tickYear } from './bucketList.js';
 
 const BADGE_BY_KEY = new Map(BADGES.map((badge) => [badge.key, badge]));
 const ONE_SHOT_LIST = { oneShotsWildlife: 'WILDLIFE', oneShotsWonders: 'WONDERS', oneShotsJourneys: 'JOURNEYS' };
@@ -38,18 +39,24 @@ export const STORY_KINDS = Object.freeze({
   bucketDone: 'bucket',
   bucketHalf: 'bucket',
   bucketAll: 'bucket',
+  bucketYear: 'bucket',
   photos: 'photos',
   themes: 'themes',
 });
 
 /**
- * The badge a key names, or null: a fixed one from BADGES, or a country collection's tier as
- * `{ key, group: 'collections', measure: 'collection', place, tier }`. With `traveller`, only
+ * The badge a key names, or null: a fixed one from BADGES, a country collection's tier as
+ * `{ key, group: 'collections', measure: 'collection', place, tier }`, or a bucket list year's as
+ * `{ key, group: 'bucket', measure: 'bucketYear', year, need: 1 }`. With `traveller`, only
  * the travel badges one person has (utils/badges.js TRAVELLER_BADGE_GROUPS).
  */
 export function storyBadge(key, { traveller = false } = {}) {
   const collection = parseCollectionKey(key);
-  const badge = BADGE_BY_KEY.get(key) ?? (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null);
+  const year = parseBucketYearKey(key);
+  const badge =
+    BADGE_BY_KEY.get(key) ??
+    (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null) ??
+    (year ? { key, group: 'bucket', measure: 'bucketYear', year, need: 1 } : null);
   if (!badge) return null;
   return traveller && !TRAVELLER_BADGE_GROUPS.includes(badge.group) ? null : badge;
 }
@@ -116,13 +123,21 @@ export const capitalItems = (ticks, splitUk = false) =>
  * The bucket list's ticks in the order done, as a story's items: by the day done, else the day
  * ticked; then as ticked. `ticks`: `[{ bucketItemId, title, countryCode, happenedOn, datePrecision, hidden, createdAt }]`.
  * Without `includeHidden` (below editor) a hidden tick keeps only its title, which the list shows
- * anyway, and goes by the day ticked, so its day and place stay hidden.
+ * anyway, and goes by the day ticked, so its day and place stay hidden, and so does its `year`
+ * (the year it counts for, utils/bucketList.js tickYear: null there, so no year's badge lists it).
  */
 export const bucketItems = (ticks, { includeHidden = true } = {}) => {
   const shown = ticks.map((t) => (t.hidden && !includeHidden ? { ...t, countryCode: null, happenedOn: null, datePrecision: null } : t));
   return shown
     .sort((a, b) => timeOf(a.happenedOn ?? a.createdAt) - timeOf(b.happenedOn ?? b.createdAt) || timeOf(a.createdAt) - timeOf(b.createdAt))
-    .map((t) => ({ itemId: t.bucketItemId, title: t.title, code: t.countryCode ?? null, on: toDateOnly(t.happenedOn), datePrecision: t.datePrecision ?? null }));
+    .map((t) => ({
+      itemId: t.bucketItemId,
+      title: t.title,
+      code: t.countryCode ?? null,
+      on: toDateOnly(t.happenedOn),
+      datePrecision: t.datePrecision ?? null,
+      year: t.hidden && !includeHidden ? null : tickYear(t),
+    }));
 };
 
 /** The places a badge counts, in order (`places` as mapPlaces or travellerPlaces gives them). */
@@ -166,6 +181,8 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
 
 /** The stamps, Life's One Shots, capitals or themes a badge counts, in order. */
 function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) {
+  // A year's badge: the things ticked off that year
+  if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
   if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
   switch (badge.measure) {
     case 'capitals':
@@ -194,7 +211,7 @@ function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) 
  * @param {{ landmarkId, name, code, isUnesco, on, ticked }[]} facts.stamps the passport's, in the order stamped
  * @param {{ itemKey, code, on, datePrecision }[]} facts.oneShots ticked, in the order seen
  * @param {{ key, code, on }[]} facts.capitals ticked, in the order ticked (capitalItems)
- * @param {{ itemId, title, code, on, datePrecision }[]} facts.bucket the bucket list's ticks, in the order done (bucketItems)
+ * @param {{ itemId, title, code, on, datePrecision, year }[]} facts.bucket the bucket list's ticks, in the order done (bucketItems)
  * @param {number} facts.bucketListSize how many things the bucket list has (half and all need it)
  * @param {{ title, month, on }[]} facts.themes entered, in the order first entered
  * @param {number} facts.photos how many photos the map has
@@ -202,8 +219,8 @@ function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) 
  * @param {boolean} facts.splitUk the map shows the UK as its nations
  * @param {Map<string, string>} facts.continentByCode
  * @param {Map<string, number>} facts.landmarkTotals place -> its landmarks (the collections)
- * @returns {{ key, group, measure, kind, need, have, items, earnedWith, photo?, continent?, region?, code?, place?, tier? } | null}
- *   `items`: what counts, at most `need` of them; `earnedWith`: the index of the one that
+ * @returns {{ key, group, measure, kind, need, have, items, earnedWith, photo?, continent?, region?, code?, place?, tier?, year? } | null}
+ *   `items`: what counts, at most `need` of them (a bucket list year's: everything ticked off that year); `earnedWith`: the index of the one that
  *   earned the badge (the need-th), or null while there are fewer (an award is kept when a
  *   country comes off the map, and viewers never see hidden photos' stamps).
  */
@@ -234,7 +251,8 @@ export function badgeStory(
   if (!need) return null;
 
   const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, themes, bucket });
-  const items = all.slice(0, need);
+  // What counts, at most as many as it needs; a year's badge lists everything ticked off that year
+  const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {
     key,
     group: badge.group,
@@ -250,5 +268,6 @@ export function badgeStory(
   if (badge.region) story.region = badge.region;
   if (badge.measure === 'place') story.code = badge.code;
   if (badge.measure === 'collection') Object.assign(story, { place: badge.place, tier: badge.tier });
+  if (badge.measure === 'bucketYear') story.year = badge.year;
   return story;
 }

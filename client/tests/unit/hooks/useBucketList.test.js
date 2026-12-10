@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import useBucketList, { preloadBucketList } from '@/hooks/useBucketList';
 import { addBucketItem, createMoment, deleteBucketItem, deleteMoment, getBucketList, reorderBucketList, updateBucketItem } from '@/api/travelApi';
 import { clearPanelCache, recall } from '@/utils/data/panelCache';
+import { trackBucketTicked } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   getBucketList: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock('@/api/travelApi', () => ({
   createMoment: vi.fn(),
   deleteMoment: vi.fn(),
 }));
+vi.mock('@/utils/analytics/siteActions', () => ({ trackBucketTicked: vi.fn() }));
 
 const MAP = { id: 'm1', name: 'Our map', splitUk: true, canEdit: true };
 const item = (id, extra = {}) => ({ id, title: `Thing ${id}`, notes: null, countryCode: null, landmark: null, done: false, moment: null, ...extra });
@@ -47,6 +49,19 @@ describe('useBucketList', () => {
     const { result } = renderHook(() => useBucketList('m1'));
     expect(result.current.loading).toBe(false);
     expect(ids(result)).toEqual(['a', 'b', 'c']);
+  });
+
+  // A tick deleted from a country's moments or the timeline goes from the list the next time it opens
+  it('opens from its copy, then asks again quietly and shows what changed meanwhile', async () => {
+    const first = await loaded();
+    first.unmount();
+    getBucketList.mockResolvedValue(reply([item('a'), item('b'), item('c')]));
+    const { result } = renderHook(() => useBucketList('m1'));
+    expect(result.current.loading).toBe(false);
+    expect(result.current.progress).toEqual({ items: 3, done: 1 });
+    await waitFor(() => expect(result.current.progress).toEqual({ items: 3, done: 0 }));
+    expect(getBucketList).toHaveBeenCalledTimes(2);
+    expect(recall('bucket-list:m1').progress).toEqual({ items: 3, done: 0 });
   });
 
   it('asks for nothing when off or without a map', () => {
@@ -111,6 +126,17 @@ describe('useBucketList', () => {
     expect(createMoment).toHaveBeenCalledWith('m1', { countryCode: 'MX', happenedOn: '2024-12-01', datePrecision: 'DAY', bucketItemId: 'a' });
     expect(answer).toEqual({ moment: { id: 'mo-a', bucketItemId: 'a' }, item: expect.objectContaining({ id: 'a', done: true }), progress: { items: 3, done: 2 } });
     expect(result.current.progress).toEqual({ items: 3, done: 2 });
+    // Counted for analytics with the list's numbers alone
+    expect(trackBucketTicked).toHaveBeenCalledWith({ items: 3, done: 2 });
+  });
+
+  it('counts nothing when the tick is refused', async () => {
+    const { result } = await loaded();
+    createMoment.mockRejectedValue(new Error('refused'));
+    await act(async () => {
+      await expect(result.current.tick('a', {})).rejects.toThrow('refused');
+    });
+    expect(trackBucketTicked).not.toHaveBeenCalled();
   });
 
   it('takes a tick off by deleting its moment', async () => {

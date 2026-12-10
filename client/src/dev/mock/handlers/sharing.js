@@ -10,6 +10,7 @@ import { momentPage } from '../moments';
 import { countryListPages } from '../countryLists';
 import { adsFor } from '../offers';
 import { shareLinkInvite } from './referrals';
+import { bucketItemsOf } from './photos';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -428,6 +429,8 @@ export function registerSharingRoutes() {
     const photo = getDb().photos.find((p) => p.id === params.photoId);
     const inScope = photo && (shared.kind === 'map' ? photo.mapId === shared.item.id : photo.tripId === shared.item.id);
     if (!inScope || !canSeePhoto(photo, shared.role)) return fail(404, 'This photo could not be found.');
-    return deny(shared.role, 'VIEWER') || ok({ photo: photoDetail(photo, shared.role) });
+    // Its bucket list items through a map's link, as on the map (a trip's link has none)
+    const bucketItems = shared.kind === 'map' ? bucketItemsOf(photo, shared.role) : [];
+    return deny(shared.role, 'VIEWER') || ok({ photo: { ...photoDetail(photo, shared.role), bucketItems } });
   });
 }

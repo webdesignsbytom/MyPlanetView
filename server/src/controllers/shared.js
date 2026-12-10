@@ -11,7 +11,7 @@ import { badRequest, forbidden, handler, notFound } from './helpers/travel.js';
 import { photoDetailView } from './helpers/views.js';
 import { mapDetailView } from './maps.js';
 import { mapTripsView, tripView } from './trips.js';
-import { photoPage } from './photos.js';
+import { photoBucketItems, photoPage } from './photos.js';
 import { momentPage } from './moments.js';
 import { countryListPages } from './countryLists.js';
 import { adsFor } from '../services/offers.js';
@@ -141,7 +141,11 @@ export const getSharedPhotoHandler = handler(D, 'Open share link photo', async (
   if (!inScope || !canView(shared.role) || !canSeePhoto(shared.role, photo)) {
     return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   }
-  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), shared.role) });
+  const view = await photoDetailView(await findPhotoDetail(photo.id), shared.role);
+  // The bucket list items it's a photo of, through a map's link as on the map (a trip's link has
+  // none: the list is the map's)
+  view.bucketItems = await photoBucketItems(photo.id, shared.kind === 'map' ? shared.role : null);
+  return sendDataResponse(res, 200, { photo: view });
 });
 
 // A map's passport, badges and goals through its link (a trip link has none: 404). Viewers

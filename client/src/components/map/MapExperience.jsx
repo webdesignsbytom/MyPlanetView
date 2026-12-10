@@ -88,7 +88,7 @@ import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { shownSupporter } from '@/utils/plans/supporterBadge';
-import { firstVisitFor } from '@/utils/map/firstVisit';
+import { firstVisitFor, firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
@@ -1027,9 +1027,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const setVisitFromList = useMemo(
     () =>
       setVisit
-        ? async (code, status) => {
+        ? async (code, status, dated) => {
             const visit = visitRowsRef.current.find((v) => v.countryCode === code) || null;
-            const firstVisitedOn = status ? firstVisitFor(visit, status) : undefined;
+            // `dated`: a bucket list tick's day (firstVisitOfTick), for a place with no date yet
+            const firstVisitedOn = !status ? undefined : dated !== undefined && !visit?.firstVisitedOn ? dated : firstVisitFor(visit, status);
             const answer = await setVisit(code, status, status ? { firstVisitedOn } : undefined);
             visitMarked(code, visit?.status ?? null, status, firstVisitedOn);
             return answer;
@@ -1039,8 +1040,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   );
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): a tick is
   // celebrated (its photo, how far the list is, and "Share a picture"), then the country it was
-  // in is marked if its form said so (dated today, tied and celebrated as from the country
-  // list), the map read again (its moment pins and counts) and the badges asked again
+  // in is marked if its form said so (dated by the tick's day, else as from the country list;
+  // tied and celebrated as from it), the map read again (its moment pins and counts) and the badges asked again
   const bucketTicked = useCallback(
     async (answer, mark) => {
       const item = answer?.item;
@@ -1056,7 +1057,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           item,
         });
       }
-      if (mark && setVisitFromList) await setVisitFromList(mark.code, mark.status).catch(() => {});
+      if (mark && setVisitFromList) await setVisitFromList(mark.code, mark.status, firstVisitOfTick(answer?.moment)).catch(() => {});
       refreshMap?.();
       checkAchievements();
     },

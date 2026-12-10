@@ -4,12 +4,13 @@ Everything still to do on My Planet View, in one list: what to build next, what'
 
 The details stay where they were written:
 - each job's plan and tests: [JOBS.md](JOBS.md), by job number;
-- each idea's background: [feature-plan.md](feature-plan.md), "Ideas not built yet";
+- each idea's background: [feature-plan.md](feature-plan.md), "Ideas not built yet" and "Left from features already built";
+- what's been built, and the plans it was built from: [HISTORY.md](HISTORY.md);
 - the guides' doubtful facts: [WAITING-ON-YOU.md](WAITING-ON-YOU.md);
 - the launch steps: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
 - the launch plan: [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
-Last updated: 10 Dec 2026.
+Last updated: 11 Dec 2026.
 
 ## 1. Build next
 
@@ -20,6 +21,7 @@ In order: the jobs that most directly turn visitors into paying members come fir
 3. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
 4. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
 5. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
+6. **The print shop, through Printful** (job 20; the plan is [business/PRINT-SHOP.md](business/PRINT-SHOP.md)): your map's poster, printed postcards and photos on mugs, canvases and jigsaws, printed and posted by Printful to any address, gifts home too, with our own previews and only the products a picture prints well on. Reuses MementoAstra's Printful code. Waits on the prices and the countries to deliver to (section 2).
 
 ## 2. Your decisions
 
@@ -29,6 +31,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **Prices in other currencies:** the amounts (job 5 suggests USD, EUR, CAD and AUD) and which currency the pre-built Pricing page shows first (suggested: US dollars). Until then, pounds.
 - **EU VAT:** filed yourself through the EU's non-Union OSS scheme, or through a merchant of record such as Paddle ([business/VAT.md](business/VAT.md)). It also decides whether the euro prices include VAT.
 - **Affiliate and print partners:** which ones to join (Booking.com, GetYourGuide, a print partner…). Until you import their offers, no offer cards show on the live site.
+- **The print shop** (job 20; the store and its token are set up): a card or wallet balance in Printful before the first real order, samples, and the prices and the countries to deliver to (suggested: the UK until [business/VAT.md](business/VAT.md) question 8 is answered for the EU).
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
@@ -113,7 +116,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 **Measurement**
 - Google Search Console and Bing Webmaster Tools, with the sitemap submitted.
 - **[block]** IndexNow once live: `npm run indexnow -- --all`.
-- **[block]** GA4: `VITE_ANALYTICS_ID` set, and in GA's admin: "page changes based on browser history events" off; `sign_up`, `start_trial` and `purchase` as key events; Stripe's checkout as an unwanted referral; custom dimensions for the events' parameters (`method`, `content_type`, `group_type`, `achievement_id`, `plan`, `interval`, `item`, `status`, `promotion_id`, `creative_slot`), or they don't show in reports; 14 months' data retention; your own visits filtered out; Search Console linked.
+- **[block]** GA4: `VITE_ANALYTICS_ID` set, and in GA's admin: "page changes based on browser history events" off; `sign_up`, `start_trial` and `purchase` as key events; Stripe's checkout as an unwanted referral; custom dimensions for the events' parameters (`method`, `content_type`, `group_type`, `achievement_id`, `plan`, `interval`, `item`, `status`, `promotion_id`, `creative_slot`; `done` and `items` as custom metrics, the bucket list's `tick_bucket_list`), or they don't show in reports; 14 months' data retention; your own visits filtered out; Search Console linked.
 - The privacy policy names the cookies and events the site uses.
 - A launch-day baseline recorded, Search Console checked weekly for two months, and a plan for the first outside links.
 
@@ -124,7 +127,9 @@ None of these is agreed or scheduled.
 **Selling and keeping members**
 - The yearly price first: shown as a month ("£4.08 a month, paid yearly"), with the plan choice starting on yearly.
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
-- A waiting list and founder pre-sales ("Get early access").
+- The Pricing page saying "Business keeps your original photos, as you took them".
+- A creator's own page: their code's sign-ups, free months, paying followers and payouts.
+- R2's cheaper Infrequent Access storage for originals, which are rarely opened.
 - An unlimited plan above First Class, or First Class with no photo cap and storage sold as an add-on.
 - Gift codes in bulk for travel agents, tour operators and wedding planners.
 - One free trial per card (Stripe's card fingerprint), if people abuse trials.
@@ -138,6 +143,7 @@ None of these is agreed or scheduled.
 - A travel goals card ("My travel goals for 2027") and a countdown card ("23 days until Japan"), in the story shape too.
 - Your life in travel by age ("20 countries by 30"), as a chart and a share card.
 - A fly-through video of a trip or a year.
+- The travel videos with the turning 3D models, and music.
 - A map made as a present: children build their parents' map, then hand it over.
 
 **The map**
@@ -152,6 +158,7 @@ None of these is agreed or scheduled.
 - A trip's photos by day, beside its moments.
 - Photos with no location sorted into trips by their date.
 - Copy or move photos between maps you own.
+- Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
 - Time capsules: a note sealed on the map until a date.
 - Then and now: two photos of one spot years apart, with a slider between them.
 - Write my trip's story: an AI draft from the stops, dates and moments.
@@ -165,7 +172,9 @@ None of these is agreed or scheduled.
 - The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
 - The bucket list's maybe ideas (feature-plan.md, "A bucket list").
 - Vs mode: a family map's travellers against each other, inviting by email, and the starter removing someone.
+- Friends challenges: inviting by email, and the starter removing someone.
 - Editors seeing who else has access to a map.
+- Child logins a parent manages, with no email address, if asked for.
 
 **Bringing travels in**
 - Import from Google Maps Timeline.
@@ -176,12 +185,12 @@ None of these is agreed or scheduled.
 - Other languages: Spanish, French, German and Dutch.
 
 **The look**
-- The "This map can't be opened" screen's look for a map not found: the lost luggage tag, to judge (a dev page for each of its three reasons: `/dev/map-error/session`, `/not-found`, `/offline`; the boarding pass and the departures board are liked; more ideas in [feature-plan.md](feature-plan.md) "Ideas not built yet").
+- The "This map can't be opened" screen's look for a map not found: the lost luggage tag, to judge (a dev page for each of its three reasons: `/dev/map-error/session`, `/not-found`, `/offline`; the boarding pass and the departures board are liked; more ideas in [feature-plan.md](feature-plan.md), "Left from features already built").
 - Ivory cards on the atlas pages, or your own direction: keep the blue page and change the bar's and footer's colours.
 - An animated world map on the home page (from before the globe; you mentioned "that humming bird").
 
 **Things to sell** ([business/PRINT-SHOP.md](business/PRINT-SHOP.md))
-- Our own print shop through Printful's API (or Gelato or Prodigi): your map's poster printed and posted, prints of the country posters, photo books, printed postcards from your photos, a child's travel book, and the map on a jigsaw, mug, tote bag, canvas or fridge magnet.
+- Later in the print shop (job 20, after the poster, postcards and photo products): prints of the country posters, photo books (Gelato), a child's travel book, and the map on a tote bag or fridge magnet.
 - A logo shop, which needs a simple one-colour mark first.
 - Scratch-off maps with no stock: an affiliate link, a dropshipper, or our own printed poster of your map.
 

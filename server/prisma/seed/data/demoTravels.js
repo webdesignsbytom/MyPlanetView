@@ -379,6 +379,22 @@ export const DEMO_ONE_SHOTS = [
   { itemKey: 'rhino', seenOn: '2023-11-10', datePrecision: 'DAY', countryCode: 'ZA', notes: 'Two white rhinos at dusk', travellers: ['owner'] },
 ];
 
+// The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): eight things in
+// order, two ticked off (2 of 8: the first badge earned, three more for "Half way"). `landmark`
+// is a slug; `done` is the tick, a moment of the kind BUCKET_LIST with the item's title: its day,
+// its trip, who, its photos by slug, a pin, and `by` who ticked it. The kiss comes two days after
+// the engagement, the gondola the day after the Carnival's masks (pinned, not shared).
+export const DEMO_BUCKET_LIST = [
+  { key: 'eiffel', title: 'Kiss at the top of the Eiffel Tower', countryCode: 'FR', landmark: 'eiffel-tower', done: { happenedOn: '2019-04-14', datePrecision: 'DAY', trip: 'paris', travellers: ['owner', 'partner'], photos: ['eiffel-tower'], by: 'owner' } },
+  { key: 'gondola', title: 'Ride a gondola in Venice', countryCode: 'IT', landmark: 'venice-and-its-lagoon', done: { happenedOn: '2026-02-15', datePrecision: 'DAY', trip: 'venice', travellers: ['owner', 'partner'], photos: ['venice-grand-canal'], spot: { latitude: 45.43354, longitude: 12.33865, shared: false }, by: 'partner' } },
+  { key: 'dolphins', title: 'Swim with dolphins', notes: 'Anywhere warm will do.' },
+  { key: 'lights', title: 'See the Northern Lights', countryCode: 'IS' },
+  { key: 'kilimanjaro', title: 'Climb Kilimanjaro', countryCode: 'TZ', landmark: 'mount-kilimanjaro' },
+  { key: 'blossom', title: 'See the cherry blossom in Kyoto', countryCode: 'JP' },
+  { key: 'inca', title: 'Walk the Inca Trail to Machu Picchu', countryCode: 'PE', landmark: 'machu-picchu' },
+  { key: 'balloon', title: 'Fly in a hot-air balloon' },
+];
+
 // The states of the US visited (country maps)
 export const DEMO_STATES = ['US-NY', 'US-MA', 'US-CA'];
 

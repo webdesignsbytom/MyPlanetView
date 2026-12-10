@@ -4,6 +4,7 @@ import { addBucketItem, createMoment, deleteBucketItem, deleteMoment, getBucketL
 // Utils
 import { inFlight, prefetch, recall, remember } from '@/utils/data/panelCache';
 import { bucketProgress } from '@/utils/bucketList/bucketRules';
+import { trackBucketTicked } from '@/utils/analytics/siteActions';
 
 // Kept for the visit in the panel cache, as the other panels' data (the map page fetches it
 // behind its loading screen, so the panel opens with it)
@@ -20,7 +21,8 @@ const listOf = (reply) => ({ map: reply?.map ?? null, items: reply?.items ?? [],
  * the list's order, each with its tick (`moment`: when, where, who and the photos; null for an
  * item not done, or one done but hidden from this viewer), `progress` `{ items, done }`, and
  * `map` (`{ id, name, splitUk, canEdit }`: the map it's on, for the list's own page).
- * Shown at once from the visit's copy, fetched again quietly once old.
+ * Shown at once from the visit's copy, and asked again quietly every time it opens: a tick can
+ * change or go from a country's moments, the timeline or the trip page meanwhile.
  *
  * - `add(body)`, `update(itemId, body)`, `remove(itemId)`: the list's items (editors).
  * - `move(itemId, step)`: up (−1) or down (1) the list, at once, then saved (read again if refused).
@@ -65,10 +67,11 @@ export default function useBucketList(mapId, { enabled = true } = {}) {
     const kept = recall(key);
     if (kept) {
       setState({ ...listOf(kept), loading: false, error: null });
-      prefetch(key, () => getBucketList(mapId)).then(() => {
-        const now = recall(key);
-        if (now && run === runRef.current) setState({ ...listOf(now), loading: false, error: null });
-      });
+      // The copy shows at once (no spinner); the answer replaces it, a failure leaves it
+      (inFlight(key) || getBucketList(mapId)).then(
+        (reply) => show(reply, run),
+        () => {},
+      );
     } else {
       setState({ ...EMPTY, loading: true, error: null });
       (inFlight(key) || getBucketList(mapId)).then(
@@ -156,6 +159,8 @@ export default function useBucketList(mapId, { enabled = true } = {}) {
       const { moment } = await createMoment(mapId, { ...body, bucketItemId: itemId });
       const list = await reload();
       const item = list?.items.find((it) => it.id === itemId) ?? null;
+      // Counted for analytics: the list's numbers only, never which thing
+      trackBucketTicked(list?.progress ?? {});
       return { moment, item, progress: list?.progress ?? null };
     },
     [mapId, reload],

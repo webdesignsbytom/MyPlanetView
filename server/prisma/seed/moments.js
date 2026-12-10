@@ -10,7 +10,7 @@ import { day, demoLandmarkIds, findDemoMap, named } from './travel.js';
 import { SEED_PHOTOS_DIR } from './photos.js';
 
 /** The demo map's photos by their assets/seed-photos/ slug (found by caption): `Map(slug → id)`. */
-async function demoPhotoIds(mapId, dir) {
+export async function demoPhotoIds(mapId, dir) {
   const manifest = JSON.parse(await fs.readFile(path.join(dir, 'photos.json'), 'utf8'));
   const photos = await prisma.photo.findMany({ where: { mapId }, select: { id: true, caption: true } });
   const byCaption = new Map(photos.map((p) => [p.caption, p.id]));

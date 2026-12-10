@@ -1,4 +1,7 @@
 import { deleteUnpaidGiftsInDB } from '../domain/gifts.js';
+import { deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } from '../domain/shop.js';
+import { resendPaidShopOrders } from '../services/shop/orders.js';
+import { SHOP_CLAIMS_DAYS, SHOP_DRAFT_DAYS } from '../utils/shop.js';
 import { GIFT_UNPAID_DAYS } from '../utils/gifts.js';
 import crypto from 'node:crypto';
 import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
@@ -80,8 +83,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // whose Checkout was never finished (docs/API.md "Gifts"), and "Guess where I was" plays never
   // put on a leaderboard (docs/API.md "Guess where I was"), and founding members' places held by
   // a Checkout never finished or a trial that ended unpaid, a day after their hold ran out (they
-  // stopped counting then; docs/API.md "Founding members' price")
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds] =
+  // stopped counting then; docs/API.md "Founding members' price"). The print shop's too
+  // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
+  // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -94,6 +99,9 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * 24 * 60 * 60 * 1000))),
       purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * 24 * 60 * 60 * 1000))),
       purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - 24 * 60 * 60 * 1000))),
+      purge('shop-draft', () => deleteOldShopDraftsInDB({ olderThanDays: SHOP_DRAFT_DAYS })),
+      purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
+      purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -107,6 +115,9 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     unpaidGifts,
     unnamedGuessPlays,
     lapsedFoundingHolds,
+    unpaidShopOrders,
+    finishedShopOrders,
+    shopOrdersResent,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

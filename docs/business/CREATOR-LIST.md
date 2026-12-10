@@ -8,7 +8,7 @@ Started 7 Dec 2026 for goal 1 (1,000 paying members). The offer is in [CREATOR-A
 - The site is for travellers worldwide (the user, 7 Dec 2026). This first list leans towards the UK; the US, Canada and Australia are the next places to look (Feedspot's Canadian and Australian couple lists are under "Finding more").
 - Besides the free First Class, creators get $5 for each follower who signs up with their code and pays for Business, and $10 for First Class. It's paid once we've earned it back: suggested, after two monthly payments or one yearly one, past the 14-day refund window (decided 7 Dec 2026; the payouts are `docs/JOBS.md` job 6, and the agreement gains this once they're built).
 - What a creator's followers get from the code is open again: now every account can try a plan free (built 7 Dec 2026), the code's free month is nothing special (`docs/WAITING-ON-YOU.md`).
-- Large creators won't post for a free account. They're listed because they fit the product. Approach them later, with a paid post or a cut of what their followers pay ("Creators' cut" in docs/FEATURE-PLAN.md).
+- Large creators won't post for a free account. They're listed because they fit the product. Approach them later, with a paid post or a cut of what their followers pay ("Creators' cut" in docs/HISTORY.md).
 
 ## 1. UK couples and families: start here
 

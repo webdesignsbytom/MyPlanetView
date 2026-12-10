@@ -43,3 +43,6 @@ export const createFlightEvent = mk(DOMAINS.flights);
 export const createFeedbackEvent = mk(DOMAINS.feedback);
 // Postcards (docs/API.md "Postcards"): ids, kinds and places only, never a message or a name
 export const createPostcardEvent = mk(DOMAINS.postcards);
+// The print shop (docs/API.md "The print shop"): ids, products and statuses only, never an
+// address, a gift note or a picture
+export const createShopEvent = mk(DOMAINS.shop);

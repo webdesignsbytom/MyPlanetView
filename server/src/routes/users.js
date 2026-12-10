@@ -47,6 +47,7 @@ import {
 } from '../middleware/auth.js';
 import { createDbRateLimiter, keyByUserId } from '../middleware/dbRateLimit.js';
 import { DATA_EXPORT_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
+import { getAdminShopOrdersHandler, refundAdminShopOrderHandler, sendAdminShopOrderHandler } from '../controllers/shop.js';
 
 const router = Router();
 
@@ -169,6 +170,11 @@ router.get('/admin/feedback', validateAuthentication, validateAdminRole, listFee
 router.get('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, getFeedbackHandler);
 router.patch('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, updateFeedbackHandler);
 router.delete('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, deleteFeedbackHandler);
+
+// The print shop's orders (docs/API.md "The print shop"): the list, send one to Printful now, refund one
+router.get('/admin/shop-orders', validateAuthentication, validateAdminRole, getAdminShopOrdersHandler);
+router.post('/admin/shop-orders/:orderId/send', validateAuthentication, validateAdminRole, sendAdminShopOrderHandler);
+router.post('/admin/shop-orders/:orderId/refund', validateAuthentication, validateAdminRole, refundAdminShopOrderHandler);
 
 // The overview, gifts by code and referral rewards (docs/API.md "Admin"; the audit, 26 Nov 2026)
 router.get('/admin/overview', validateAuthentication, validateAdminRole, getAdminOverviewHandler);

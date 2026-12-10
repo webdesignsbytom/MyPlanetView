@@ -68,3 +68,16 @@ export const bucketHalfNeed = (items) => Math.max(Math.ceil(BUCKET_LIST_MIN / 2)
 
 /** What "All done" needs on a list of `items`: all of it, and a list of at least BUCKET_LIST_MIN. */
 export const bucketAllNeed = (items) => Math.max(BUCKET_LIST_MIN, items);
+
+/**
+ * The year a tick counts for (its year's badge, utils/badges.js bucketYearProgress): the year of its
+ * day (a month or a year alone too), else the year it was ticked off (UTC). `tick`: `{ happenedOn, createdAt }`.
+ */
+export const tickYear = (tick) => new Date(tick.happenedOn ?? tick.createdAt).getUTCFullYear();
+
+/**
+ * The years with something ticked off, oldest first. Below editor (`includeHidden` false) a hidden
+ * tick's year is left out, as its day is (utils/badgeStories.js bucketItems).
+ */
+export const bucketYears = (ticks, { includeHidden = true } = {}) =>
+  [...new Set(ticks.filter((tick) => includeHidden || !tick.hidden).map(tickYear))].sort((a, b) => a - b);

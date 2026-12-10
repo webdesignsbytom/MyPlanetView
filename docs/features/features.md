@@ -74,6 +74,29 @@ What each My Planet View feature is made of: the client files, the server files,
 - **Tables:** `Photo`, `PhotoVariant`, `PhotoLandmark`, `MediaItem`.
 - **Env:** `STORAGE_PRIVATE_*` (each falls back to `STORAGE_*`), `CRON_SECRET` (daily clean-up).
 
+## Travel videos (TikTok, Reels and Shorts)
+
+Built 10 Dec 2026 (job 8; docs/design/site-design.md "Travel videos"). The statistics panel's "Make a video", on your own maps only (never a share link), makes one of three upright videos, 1080 × 1920 at 30 frames a second, 10 to 30 seconds, no music: the map reveal, the photo slideshow (up to ten photos) or the passport flicked through. It's made on the device and nothing is sent, then shared with the phone's share sheet or saved.
+
+- **Client:**
+  - the button in `components/map/StatsPanel.jsx` (`onMakeVideo`), set by `components/map/MapExperience.jsx`;
+  - the dialog `components/travelVideos/VideoMakerDialog.jsx`, lazy in `components/map/lazyMapPanels.js`;
+  - `utils/travelVideos/`:
+    - `videoRules.js`: sizes and lengths, the order of the places, slides and passport pages, the file names;
+    - `videoDrawing.js`: the parts every video shares (the pressed stars, the strings, the corner mark, the end card);
+    - `drawReveal.js`, `drawSlideshow.js` and `drawPassport.js`: one for each kind of video;
+    - `makeTravelVideo.js`: gathers the map, photos, posters and passport, then makes the video;
+    - `encodeVideo.js` and `mp4Writer.js`: an MP4 through WebCodecs, else recorded with MediaRecorder (a WebM where the browser makes no MP4);
+    - `videoLength.js`: a shorter video for the end-to-end tests, development only;
+  - it draws with the share card's code (`utils/shareCard/drawShareCard.js` and `cardMapView.js`, the story layout) and shares or saves through `utils/shareCard/shareImage.js`; its colours are `TRAVEL_VIDEO_COLOURS` in `utils/constants/brandColours.js`;
+  - the passport is read as a viewer sees it: `getPassport(…, { asViewer: true })` in `api/travelApi.js`;
+  - analytics: `make_keepsake` (`video`) and `share` (`method: video`) in `utils/analytics/siteActions.js`, named in the privacy policy (`utils/data/termsData.js`);
+  - dependency `mediabunny` (MPL-2.0, used unchanged, its own chunk, loaded only to encode), credited in `client/THIRD-PARTY-NOTICES.md`.
+- **Server:** only `?as=viewer` on `GET /api/maps/:mapId/passport` (`src/controllers/passport.js`, `roleAsAsked` in `src/utils/access.js`), so a stamp from a hidden photo never shows in the video.
+- **Mock:** the same `?as=viewer` in `dev/mock/handlers/passport.js`.
+- **Tables:** none.
+- **Env:** none.
+
 ## Sharing and invites
 
 - **Client:**

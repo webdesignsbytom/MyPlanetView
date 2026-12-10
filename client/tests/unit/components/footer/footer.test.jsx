@@ -46,10 +46,10 @@ describe('FooterComponent', () => {
     expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Cookie settings']);
   });
 
-  it('links My map, Challenges and Account for someone signed in', { timeout: 20000 }, async () => {
+  it('links My map, Bucket list, Challenges and Account for someone signed in', { timeout: 20000 }, async () => {
     const show = await loadFooter(false);
     show({ email: 'sam@example.com' });
-    expect(linksOf('footer-account')).toEqual(['My map', 'Challenges', 'Account']);
+    expect(linksOf('footer-account')).toEqual(['My map', 'Bucket list', 'Challenges', 'Account']);
   });
 
   it('adds Travel once a country guide is checked', { timeout: 20000 }, async () => {

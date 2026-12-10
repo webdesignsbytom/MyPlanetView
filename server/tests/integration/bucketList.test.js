@@ -122,6 +122,10 @@ describe('the bucket list', () => {
     const detail = data(await owner.agent.get(`/api/maps/${map.id}`)).map;
     expect(detail.momentSpots.find((s) => s.bucketItemId === dolphins.id)).toMatchObject({ kind: 'BUCKET_LIST', title: 'Swim with dolphins' });
     expect(data(await viewer.agent.get(`/api/photos/${photo.id}`)).photo.bucketItems).toEqual([{ id: dolphins.id, title: 'Swim with dolphins' }]);
+    // And through the map's share link, as a viewer sees it
+    await owner.agent.patch(`/api/maps/${map.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' });
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    expect(data(await anon().get(`/api/shared/${shareCode}/photos/${photo.id}`)).photo.bucketItems).toEqual([{ id: dolphins.id, title: 'Swim with dolphins' }]);
   });
 
   it('ticks a thing off once, and only for the map’s editors', async () => {
@@ -160,6 +164,11 @@ describe('the bucket list', () => {
     await owner.agent.patch(`/api/moments/${dolphins.moment.id}`).send({ hidden: true });
     const seen = (await listOf(viewer)).items.find((i) => i.id === dolphins.id);
     expect(seen).toMatchObject({ done: true, moment: null });
+    // Its photo doesn't say so to a viewer, or through the share link
+    const photoId = dolphins.moment.photos[0].id;
+    expect(data(await viewer.agent.get(`/api/photos/${photoId}`)).photo.bucketItems).toEqual([]);
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    expect(data(await anon().get(`/api/shared/${shareCode}/photos/${photoId}`)).photo.bucketItems).toEqual([]);
     await owner.agent.patch(`/api/moments/${dolphins.moment.id}`).send({ hidden: false });
   });
 
@@ -168,6 +177,12 @@ describe('the bucket list', () => {
     expect(newlyEarned).toContain('bucket-1');
     expect(badges.find((b) => b.key === 'bucket-1')).toMatchObject({ earnedAt: expect.any(String) });
     expect(badges.find((b) => b.key === 'bucket-all')).toMatchObject({ have: 1, need: 10, earnedAt: null });
+    // A badge for the year it was done in, with everything ticked off that year
+    expect(newlyEarned).toContain('bucket-year-2019');
+    expect(badges.find((b) => b.key === 'bucket-year-2019')).toMatchObject({ group: 'bucket', year: 2019, have: 1, need: 1, earnedAt: expect.any(String) });
+    const year = data(await owner.agent.get(`/api/maps/${map.id}/badges/bucket-year-2019`)).story;
+    expect(year).toMatchObject({ measure: 'bucketYear', year: 2019, earnedWith: 0, items: [{ title: 'Swim with wild dolphins', year: 2019 }] });
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/badge-stories`)).stories['bucket-year-2019']).toMatchObject({ year: 2019 });
     const { story } = data(await owner.agent.get(`/api/maps/${map.id}/badges/bucket-1`));
     expect(story).toMatchObject({ kind: 'bucket', earnedWith: 0, items: [{ title: 'Swim with wild dolphins', code: 'MX', on: '2019-07-01' }] });
     // A hidden tick's story keeps its day and place from a viewer (its title is on the list anyway)
@@ -175,7 +190,10 @@ describe('the bucket list', () => {
     const dolphins = (await listOf(owner)).items.find((i) => i.id === tick.itemId);
     await owner.agent.patch(`/api/moments/${dolphins.moment.id}`).send({ hidden: true });
     const seen = data(await viewer.agent.get(`/api/maps/${map.id}/badges/bucket-1`)).story;
-    expect(seen.items).toEqual([{ itemId: dolphins.id, title: 'Swim with wild dolphins', code: null, on: null, datePrecision: null }]);
+    expect(seen.items).toEqual([{ itemId: dolphins.id, title: 'Swim with wild dolphins', code: null, on: null, datePrecision: null, year: null }]);
+    // Its year's badge, awarded, stays listed; its story shows the viewer nothing of the hidden tick
+    expect(data(await viewer.agent.get(`/api/maps/${map.id}/badges`)).badges.find((b) => b.key === 'bucket-year-2019')).toMatchObject({ earnedAt: expect.any(String) });
+    expect(data(await viewer.agent.get(`/api/maps/${map.id}/badges/bucket-year-2019`)).story).toMatchObject({ items: [], earnedWith: null });
     await owner.agent.patch(`/api/moments/${dolphins.moment.id}`).send({ hidden: false });
   });
 
@@ -185,6 +203,7 @@ describe('the bucket list', () => {
     expect((await listOf(owner)).items.find((i) => i.id === dolphins.id)).toMatchObject({ done: false, moment: null });
     const { badges } = data(await owner.agent.get(`/api/maps/${map.id}/badges`));
     expect(badges.find((b) => b.key === 'bucket-1').earnedAt).not.toBeNull();
+    expect(badges.find((b) => b.key === 'bucket-year-2019')).toMatchObject({ year: 2019, have: 1, earnedAt: expect.any(String) });
   });
 
   it('deletes an item with its tick; the photos stay', async () => {

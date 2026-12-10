@@ -21,8 +21,8 @@ const pricesOf = (planId, founding) =>
   `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
 
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-10',
-  version: '1.11.0',
+  lastUpdated: '2026-12-11',
+  version: '1.12.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -36,6 +36,7 @@ export const ANALYTICS_EVENT_WORDS = [
   { events: ['mark_country'], words: 'marking countries' },
   { events: ['mark_landmark'], words: 'ticking a landmark or confirming one in a photo (never which landmark)' },
   { events: ['mark_capital'], words: 'ticking a capital city (never which one)' },
+  { events: ['tick_bucket_list'], words: 'ticking something off your bucket list (how many things are on it and done, never what they are)' },
   { events: ['upload_photos'], words: 'uploading photos' },
   { events: ['unlock_achievement'], words: 'earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)' },
   { events: ['select_content'], words: 'opening a 3D landmark model’s card (never which one)' },

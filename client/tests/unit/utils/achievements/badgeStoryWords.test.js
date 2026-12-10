@@ -63,6 +63,7 @@ describe('a story’s label for the one that earned it', () => {
     expect(storyLabel(ticks('bucketDone', 25))).toBe('Your 25th thing ticked off');
     expect(storyLabel(ticks('bucketHalf', 5))).toBe('The one that made it half way');
     expect(storyLabel(ticks('bucketAll', 10))).toBe('The last on the list');
+    expect(storyLabel(ticks('bucketYear', 1, { year: 2019 }))).toBe('The first thing ticked off in 2019');
   });
 
   it('has none while nothing has earned it', () => {
@@ -128,6 +129,7 @@ describe('the rest of the card', () => {
     expect(storyListHeading(places('countries', ['GB']))).toBeNull();
     expect(storyListHeading({ kind: 'stamps', measure: 'landmarks', items: [{}, {}] })).toBe('In the order stamped');
     expect(storyListHeading({ kind: 'bucket', measure: 'bucketHalf', items: [{}, {}] })).toBe('In the order done');
+    expect(storyListHeading({ kind: 'bucket', measure: 'bucketYear', year: 2019, items: [{}, {}] })).toBe('Everything ticked off in 2019');
     expect(storyListHeading({ kind: 'oneShots', measure: 'bigFive', items: [{}, {}] })).toBe('In the order seen');
     expect(storyListHeading({ kind: 'oneShots', measure: 'oneShotsJourneys', items: [{}, {}] })).toBe('In the order done');
     expect(storyListHeading({ kind: 'themes', measure: 'themes', items: [{}, {}] })).toBe('In the order entered');

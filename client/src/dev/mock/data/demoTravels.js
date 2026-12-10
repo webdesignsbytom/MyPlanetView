@@ -1449,6 +1449,83 @@ export const DEMO_ONE_SHOTS = [
   }
 ];
 
+export const DEMO_BUCKET_LIST = [
+  {
+    "key": "eiffel",
+    "title": "Kiss at the top of the Eiffel Tower",
+    "countryCode": "FR",
+    "landmark": "eiffel-tower",
+    "done": {
+      "happenedOn": "2019-04-14",
+      "datePrecision": "DAY",
+      "trip": "paris",
+      "travellers": [
+        "owner",
+        "partner"
+      ],
+      "photos": [
+        "eiffel-tower"
+      ],
+      "by": "owner"
+    }
+  },
+  {
+    "key": "gondola",
+    "title": "Ride a gondola in Venice",
+    "countryCode": "IT",
+    "landmark": "venice-and-its-lagoon",
+    "done": {
+      "happenedOn": "2026-02-15",
+      "datePrecision": "DAY",
+      "trip": "venice",
+      "travellers": [
+        "owner",
+        "partner"
+      ],
+      "photos": [
+        "venice-grand-canal"
+      ],
+      "spot": {
+        "latitude": 45.43354,
+        "longitude": 12.33865,
+        "shared": false
+      },
+      "by": "partner"
+    }
+  },
+  {
+    "key": "dolphins",
+    "title": "Swim with dolphins",
+    "notes": "Anywhere warm will do."
+  },
+  {
+    "key": "lights",
+    "title": "See the Northern Lights",
+    "countryCode": "IS"
+  },
+  {
+    "key": "kilimanjaro",
+    "title": "Climb Kilimanjaro",
+    "countryCode": "TZ",
+    "landmark": "mount-kilimanjaro"
+  },
+  {
+    "key": "blossom",
+    "title": "See the cherry blossom in Kyoto",
+    "countryCode": "JP"
+  },
+  {
+    "key": "inca",
+    "title": "Walk the Inca Trail to Machu Picchu",
+    "countryCode": "PE",
+    "landmark": "machu-picchu"
+  },
+  {
+    "key": "balloon",
+    "title": "Fly in a hot-air balloon"
+  }
+];
+
 export const DEMO_STATES = [
   "US-NY",
   "US-MA",

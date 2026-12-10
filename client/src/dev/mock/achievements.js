@@ -16,7 +16,8 @@ import { oneShotCounts } from '@/utils/oneShots/oneShotRules';
 import { capitalCounts } from '@/utils/map/capitalRules';
 import { tickedCapitalKeys } from './capitals';
 import { sanitizeText } from './moments';
-import { bucketAllNeed, bucketHalfNeed } from '@/utils/bucketList/bucketRules';
+import { bucketAllNeed, bucketHalfNeed, bucketYears } from '@/utils/bucketList/bucketRules';
+import { parseBucketYearKey } from '@/utils/achievements/badges';
 
 // The server's EVENT_MESSAGES
 export const GOAL_MESSAGES = {
@@ -72,6 +73,15 @@ export const BADGES = Object.freeze([
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
 ]);
+
+// A badge for each year with something on the bucket list ticked off (the server's
+// bucketYearProgress; 10 Dec 2026): the years with a tick, and those awarded already
+export function bucketYearProgress({ years = [], keep = [] }) {
+  const ticked = new Set(years);
+  return [...new Set([...years, ...keep])]
+    .sort((a, b) => a - b)
+    .map((year) => ({ key: `bucket-year-${year}`, group: 'bucket', year, have: ticked.has(year) ? 1 : 0, need: 1, earned: ticked.has(year) }));
+}
 
 // Country collections (the server's collectionTiers, collectionProgress and helpers/landmarks.js;
 // 24 Nov 2026): bronze, silver and gold for a quarter, half and all of a place's landmarks
@@ -135,8 +145,20 @@ export function collectionProgress({ stamps = [], totals = new Map(), keep = [] 
 }
 
 // `splitUk`: the map shows the UK as its four nations (they count one each; a region holds them).
-// `keepPlaces`: places with a collection tier awarded already (still listed)
-export function badgeProgress({ visited = new Set(), stamps = [], photos = 0, themes = 0, splitUk = false, keepPlaces = [], oneShots = [], capitals = [], bucket = { items: 0, done: 0 } }) {
+// `keepPlaces`: places with a collection tier awarded already (still listed); `keepYears` the same
+// for a bucket list year's badge
+export function badgeProgress({
+  visited = new Set(),
+  stamps = [],
+  photos = 0,
+  themes = 0,
+  splitUk = false,
+  keepPlaces = [],
+  oneShots = [],
+  capitals = [],
+  bucket = { items: 0, done: 0 },
+  keepYears = [],
+}) {
   const countries = countedCountryCodes(
     [...visited].filter((code) => !isSpecialPlace(code)),
     splitUk,
@@ -193,6 +215,7 @@ export function badgeProgress({ visited = new Set(), stamps = [], photos = 0, th
       const need = needFor(badge);
       return { key: badge.key, group: badge.group, have: Math.min(have, need), need, earned: have >= need };
     }),
+    ...bucketYearProgress({ years: bucket.years ?? [], keep: keepYears }),
     ...collectionProgress({ stamps: placed, totals: landmarkTotals(splitUk), keep: keepPlaces }),
   ];
 }
@@ -384,8 +407,10 @@ export function loadMapFacts(mapId, { includeHidden }) {
   const oneShots = (db.oneShots || []).filter((t) => t.mapId === mapId).map((t) => t.itemKey);
   // The capital cities ticked (their keys): the badges count them
   const capitals = tickedCapitalKeys(mapId);
-  // The bucket list: its items and those ticked off (a hidden tick counts: the list isn't hidden)
-  const bucket = bucketCounts(mapId);
+  // The bucket list: its items and those ticked off (a hidden tick counts: the list isn't hidden),
+  // and the years with a tick (a hidden one's only for editors)
+  const ticks = db.moments.filter((m) => m.mapId === mapId && m.bucketItemId);
+  const bucket = { ...bucketCounts(mapId), years: bucketYears(ticks, { includeHidden }) };
   return { visited, firstVisitAt, firstPhotoAt, stamps: findStamps(mapId, photos), photos: photos.length, themes, splitUk, oneShots, capitals, bucket };
 }
 
@@ -397,8 +422,9 @@ export function mapBadges(mapId, { award }) {
   const db = getDb();
   const awards = db.badgeAwards.filter((a) => a.mapId === mapId);
   const keepPlaces = [...new Set(awards.map((a) => parseCollectionKey(a.badgeKey)?.place).filter(Boolean))];
+  const keepYears = awards.map((a) => parseBucketYearKey(a.badgeKey)).filter(Boolean);
   const facts = loadMapFacts(mapId, { includeHidden: award });
-  const progress = badgeProgress({ ...facts, keepPlaces });
+  const progress = badgeProgress({ ...facts, keepPlaces, keepYears });
   const earnedAt = new Map(awards.map((a) => [a.badgeKey, a.earnedAt]));
   let newlyEarned = [];
   if (award) {
@@ -415,8 +441,9 @@ export function mapBadges(mapId, { award }) {
     badges: shown.map((b) => ({
       key: b.key,
       group: b.group,
-      // A country collection's place and tier
+      // A country collection's place and tier; a bucket list year's year
       ...(b.place ? { place: b.place, tier: b.tier } : {}),
+      ...(b.year ? { year: b.year } : {}),
       // An award stays even if the map later has less (a country unmarked)
       have: earnedAt.has(b.key) ? b.need : b.have,
       need: b.need,

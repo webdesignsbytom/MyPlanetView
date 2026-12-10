@@ -9,7 +9,8 @@ import { countedCountryCodes, landmarkPlace } from '@/utils/map/ukNations';
 import { BIG_FIVE, ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
 import { BADGES, bucketCounts, collectionTiers, landmarkTotals, parseCollectionKey, travellersWithBadges } from './achievements';
-import { bucketAllNeed, bucketHalfNeed } from '@/utils/bucketList/bucketRules';
+import { bucketAllNeed, bucketHalfNeed, tickYear } from '@/utils/bucketList/bucketRules';
+import { parseBucketYearKey } from '@/utils/achievements/badges';
 import { mapStamps } from './passport';
 import { getDb } from './store';
 import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
@@ -39,6 +40,7 @@ export const STORY_KINDS = Object.freeze({
   bucketDone: 'bucket',
   bucketHalf: 'bucket',
   bucketAll: 'bucket',
+  bucketYear: 'bucket',
   photos: 'photos',
   themes: 'themes',
 });
@@ -58,10 +60,14 @@ function badgeNeed(badge, { splitUk, everyCountry, bucketItems: listSize = 0 }) 
   return badge.need;
 }
 
-/** The badge a key names (a country collection's tier too), or null; with `traveller`, travel badges only. */
+/** The badge a key names (a country collection's tier and a bucket list year's too), or null; with `traveller`, travel badges only. */
 export function storyBadge(key, { traveller = false } = {}) {
   const collection = parseCollectionKey(key);
-  const badge = BADGE_BY_KEY.get(key) ?? (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null);
+  const year = parseBucketYearKey(key);
+  const badge =
+    BADGE_BY_KEY.get(key) ??
+    (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null) ??
+    (year ? { key, group: 'bucket', measure: 'bucketYear', year, need: 1 } : null);
   if (!badge) return null;
   return traveller && !TRAVELLER_BADGE_GROUPS.includes(badge.group) ? null : badge;
 }
@@ -130,6 +136,8 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
 }
 
 function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) {
+  // A year's badge: the things ticked off that year
+  if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
   if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
   switch (badge.measure) {
     case 'capitals':
@@ -176,7 +184,8 @@ export function badgeStory(
       : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk), bucketItems: bucketListSize });
   if (!need) return null;
   const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, themes, bucket });
-  const items = all.slice(0, need);
+  // A year's badge lists everything ticked off that year
+  const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {
     key,
     group: badge.group,
@@ -192,6 +201,7 @@ export function badgeStory(
   if (badge.region) story.region = badge.region;
   if (badge.measure === 'place') story.code = badge.code;
   if (badge.measure === 'collection') Object.assign(story, { place: badge.place, tier: badge.tier });
+  if (badge.measure === 'bucketYear') story.year = badge.year;
   return story;
 }
 
@@ -238,13 +248,23 @@ function storeCapitals(mapId, splitUk) {
 
 /**
  * The server's bucketItems: the bucket list's ticks in the order done (by the day done, else the
- * day ticked; then as ticked). Without `includeHidden` a hidden tick keeps only its title.
+ * day ticked; then as ticked). Without `includeHidden` a hidden tick keeps only its title (its
+ * `year` too is null, so no year's badge lists it).
  */
 export const bucketItems = (ticks, { includeHidden = true } = {}) =>
   ticks
-    .map((t) => (t.hidden && !includeHidden ? { ...t, countryCode: null, happenedOn: null, datePrecision: null } : t))
+    .map((t) =>
+      t.hidden && !includeHidden ? { ...t, countryCode: null, happenedOn: null, datePrecision: null, year: null } : { ...t, year: tickYear(t) },
+    )
     .sort((a, b) => timeOf(a.happenedOn ?? a.createdAt) - timeOf(b.happenedOn ?? b.createdAt) || timeOf(a.createdAt) - timeOf(b.createdAt))
-    .map((t) => ({ itemId: t.bucketItemId, title: t.title, code: t.countryCode ?? null, on: dateOnly(t.happenedOn), datePrecision: t.datePrecision ?? null }));
+    .map((t) => ({
+      itemId: t.bucketItemId,
+      title: t.title,
+      code: t.countryCode ?? null,
+      on: dateOnly(t.happenedOn),
+      datePrecision: t.datePrecision ?? null,
+      year: t.year,
+    }));
 
 function storeBucket(mapId, includeHidden) {
   const ticks = getDb()

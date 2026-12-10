@@ -104,6 +104,8 @@ model User {
   feedbackHandled FeedbackReport[] @relation("FeedbackUpdater")
   // Postcards they sent by a link (docs/API.md "Postcards")
   postcardsSent   Postcard[]       @relation("PostcardSender")
+  // Things ordered from the print shop (docs/API.md "The print shop")
+  shopOrders      ShopOrder[]      @relation("ShopOrders")
 
   @@unique([email])
   @@map("user")
@@ -1341,6 +1343,8 @@ model MediaItem {
   usedAsFeedbackScreenshot FeedbackReport?
   // A postcard's own photo (docs/API.md "Postcards")
   usedAsPostcardPicture    Postcard?
+  // A print shop order's print file (docs/API.md "The print shop")
+  usedAsShopPrintFile      ShopOrder?
 
   createdAt DateTime @default(now())
 
@@ -2082,6 +2086,83 @@ model GiftCode {
   // Foreign key: SET NULL when the redeemer's account is deleted
   @@index([redeemedById])
   @@map("gift_code")
+}
+
+// The print shop (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the user's wish):
+// a thing printed with the customer's own picture and posted by Printful, paid for with a
+// one-off Stripe Checkout. Made when Checkout starts (DRAFT, its price and Printful's cost as
+// quoted then), PAID by the webhook, SENT once Printful has the order (confirmed, never a
+// draft), SHIPPED by Printful's webhook with its tracking; FAILED or CANCELLED at Printful;
+// REFUNDED. The buyer's: kept (with no buyer) when their account goes, as a record of a sale.
+// The delivery address and gift note are cleared, and the print file deleted, 60 days after
+// the order ends (the claims window); unpaid ones go after two days. One product an order.
+enum ShopOrderStatus {
+  DRAFT
+  PAID
+  SENT
+  SHIPPED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model ShopOrder {
+  id     String          @id @default(uuid())
+  userId String?
+  user   User?           @relation("ShopOrders", fields: [userId], references: [id], onDelete: SetNull)
+  status ShopOrderStatus @default(DRAFT)
+
+  // utils/constants/shopProducts.js: our product, and Printful's catalogue variant
+  productKey String
+  variantId  Int
+  // CHECK shop_order_amounts: 1 to 50, and the total is the items and the postage
+  quantity   Int
+  // A mug's layout ('wrap' or 'twice'), else null
+  layout     String?
+
+  // The picture as Printful prints it (the private bucket; deleted after the claims window)
+  printFileId String?    @unique
+  printFile   MediaItem? @relation(fields: [printFileId], references: [id], onDelete: SetNull)
+
+  // Who it goes to (utils/shop.js parseRecipient), cleared after the claims window
+  recipient Json?
+  giftNote  String?
+
+  // What the buyer paid, in pence (utils/shop.js quoteFromCosts), and Printful's cost as quoted
+  currency     String @default("gbp")
+  unitPence    Int
+  itemsPence   Int
+  postagePence Int
+  totalPence   Int
+  costPence    Int
+
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String? @unique
+  printfulOrderId       String? @unique
+  // Printful's own word for where it is (pending, onhold, inprocess, fulfilled…), and why if held
+  printfulStatus        String?
+  trackingNumber        String?
+  trackingUrl           String?
+  carrier               String?
+  // Tries at sending it to Printful, and the last error (the admins' page; never a customer's words)
+  sendAttempts          Int     @default(0)
+  lastError             String?
+  // Held while one request sends it to Printful (the Stripe webhook, the daily retry, an admin)
+  sendLockedUntil       DateTime?
+
+  paidAt      DateTime?
+  sentAt      DateTime?
+  shippedAt   DateTime?
+  endedAt     DateTime?
+  refundedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // The buyer's list, newest first (it also serves the buyer's foreign key)
+  @@index([userId, createdAt])
+  // The admins' list by status, the daily resend and clean-ups
+  @@index([status, createdAt])
+  @@map("shop_order")
 }
 
 // Webhook idempotency: Stripe retries, so each event id is applied once. The

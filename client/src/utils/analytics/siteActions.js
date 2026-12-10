@@ -21,6 +21,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
   markLandmark: 'mark_landmark',
   // A capital city ticked (job 19, 10 Dec 2026)
   markCapital: 'mark_capital',
+  // Something on a bucket list ticked off (10 Dec 2026, the user's wish)
+  tickBucketList: 'tick_bucket_list',
   redeemGift: 'redeem_gift',
   addToHomeScreen: 'add_to_home_screen',
   selectContent: 'select_content',
@@ -91,6 +93,16 @@ export const trackLandmarkMarked = (method) => trackEvent(ANALYTICS_EVENTS.markL
 
 /** A capital city ticked "been here": on its own (`tick`) or from the photos' suggestions (`photos`). Never which one. */
 export const trackCapitalMarked = (method) => trackEvent(ANALYTICS_EVENTS.markCapital, { method });
+
+/**
+ * Something on a bucket list ticked off: how many things the list has (`items`) and how many are
+ * done now (`done`), when known. Never which thing, where or when.
+ */
+export const trackBucketTicked = ({ done, items } = {}) =>
+  trackEvent(ANALYTICS_EVENTS.tickBucketList, {
+    ...(Number.isInteger(done) ? { done } : {}),
+    ...(Number.isInteger(items) ? { items } : {}),
+  });
 
 /** A gift redeemed, on its own page (a code in its address): sent from the page after. */
 export const trackGiftRedeemed = (plan) => trackEventLater(ANALYTICS_EVENTS.redeemGift, { plan: planOf(plan).name });

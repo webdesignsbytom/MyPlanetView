@@ -454,17 +454,24 @@ export const getTripPhotosHandler = handler(D, 'Get trip photos', async (req, re
 
 // One photo
 
+/**
+ * The bucket list items a photo is a photo of (docs/API.md "Bucket list"), for anyone on the map
+ * (`mapRole`; a share link of the map's gives VIEWER): the list is the map's, so never a trip-only
+ * member's or a trip link's (null); a hidden tick's for editors only. -> `[{ id, title }]`, list order
+ */
+export async function photoBucketItems(photoId, mapRole) {
+  if (!canView(mapRole)) return [];
+  return (await findBucketItemsOfPhoto(photoId)).filter((item) => !item.hidden || canEdit(mapRole)).map((item) => ({ id: item.id, title: item.title }));
+}
+
 export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
   const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   // A video still converting (only editors see one): ask Stream, in case its notice is late
   if (photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING') await refreshVideoState(photo);
   const view = await photoDetailView(await findPhotoDetail(photo.id), role);
-  // The bucket list items it's a photo of (docs/API.md "Bucket list"), for anyone on the map: the
-  // list is the map's, never a trip-only member's; a hidden tick's for editors only
-  view.bucketItems = canView(mapRole)
-    ? (await findBucketItemsOfPhoto(photo.id)).filter((item) => !item.hidden || canEdit(mapRole)).map((item) => ({ id: item.id, title: item.title }))
-    : [];
+  // The bucket list items it's a photo of
+  view.bucketItems = await photoBucketItems(photo.id, mapRole);
   return sendDataResponse(res, 200, { photo: view });
 });
 

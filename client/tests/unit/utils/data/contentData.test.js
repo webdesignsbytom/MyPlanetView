@@ -194,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.11.0');
+    expect(LEGAL_VERSION.version).toBe('1.12.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -397,7 +397,8 @@ describe('navData', () => {
 
   it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    expect(paths(items).slice(0, 4)).toEqual(['/', '/map', '/challenges', '/about']);
+    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
   });

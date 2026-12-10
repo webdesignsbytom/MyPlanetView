@@ -11,6 +11,7 @@ const STATUS_MESSAGES = {
   413: `fail`,
   429: `fail`,
   500: `error`,
+  502: `error`,
   503: `error`,
 };
 
@@ -53,6 +54,8 @@ export const DOMAINS = {
   cron: 'cron',
   // What members have done, for the public pages (docs/API.md "Community counts")
   community: 'community',
+  // The print shop (docs/API.md "The print shop")
+  shop: 'shop',
 };
 
 export const EVENT_MESSAGES = {
@@ -401,6 +404,25 @@ export const EVENT_MESSAGES = {
   postcardPictureExpired: `That photo took too long to send. Please add it again.`,
   postcardTooMany: `You have 1,000 postcards, the most at once. Delete some to send more.`,
   postcardNotFound: `That postcard isn't there any more. Ask whoever sent it for a new link.`,
+  // The print shop (docs/API.md "The print shop")
+  shopNotOpen: `The shop isn't open yet.`,
+  shopProductInvalid: `Choose one of the shop's products.`,
+  shopVariantInvalid: `Choose one of this product's sizes.`,
+  shopQuantityInvalid: `Choose between 1 and 50 of it.`,
+  shopLayoutInvalid: `Choose how the picture goes on the mug.`,
+  shopAddressInvalid: `Please check the delivery address.`,
+  shopGiftNoteTooLong: `A gift note is 200 characters at most.`,
+  shopPrintFileType: `The picture must be a JPEG or PNG.`,
+  shopPrintFileInvalid: `That picture upload isn't valid. Please make it again.`,
+  shopPrintFileTooLarge: `That picture is too big to print from. Please choose a smaller one.`,
+  shopPrintFileExpired: `That picture was made a while ago. Please make it again.`,
+  shopQuoteFailed: `The printer couldn't price that just now. Please try again in a minute.`,
+  shopCurrency: `The shop's prices aren't set up right yet.`,
+  shopPrinterRefused: `The printer couldn't take that order. Please check the address.`,
+  shopOrderNotFound: `That order couldn't be found.`,
+  shopOrderNotPaid: `That order hasn't been paid for.`,
+  shopOrderRefunded: `That order has been refunded already.`,
+  shopOrderSentAlready: `The printer has that order already.`,
   // Verification
   verificationTag: `Verification database.`,
   verificationNotFound: `Failed to find verification.`,

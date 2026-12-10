@@ -21,6 +21,8 @@ const PAGES = [
   ['a month', '/where-to-go/january', 'h1'],
   ['challenges', '/challenges', 'h1'],
   ['gifts', '/gifts', 'h1'],
+  // The bucket list's own page (10 Dec 2026): the list, its progress and the form
+  ['bucket list', '/bucket-list', '[data-bucket-row]'],
 ];
 
 /** Every WCAG A and AA problem axe finds on the page, one line each. */
@@ -61,6 +63,17 @@ test.describe('Accessibility', () => {
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
   // the atlas look, cream and gold on green)
+  // The bucket list with a thing being changed and another asked about before it's deleted
+  test('the bucket list has no WCAG AA problems while a thing is changed or deleted', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Change Swim with dolphins' }).click();
+    await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
+    await expect(page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' })).toBeVisible();
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
   test('the login page has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
     await signOut(page);
     await goInApp(page, '/login');

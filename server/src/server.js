@@ -37,6 +37,7 @@ import vsRouter from './routes/vs.js';
 import flightRouter from './routes/flights.js';
 import feedbackRouter from './routes/feedback.js';
 import { postcardRouter, postcardsRouter } from './routes/postcards.js';
+import { shopRouter } from './routes/shop.js';
 import previewRouter from './routes/previews.js';
 import sharedRouter from './routes/shared.js';
 import inviteRouter from './routes/invites.js';
@@ -179,6 +180,8 @@ app.use('/api/feedback', feedbackRouter);
 // Postcards: the sender's own, and one by its link's code (anyone; docs/API.md "Postcards")
 app.use('/api/postcards', postcardsRouter);
 app.use('/api/postcard', postcardRouter);
+// The print shop: products, a price, Checkout, the buyer's orders, Printful's webhook (docs/API.md)
+app.use('/api/shop', shopRouter);
 // An offer card's link (docs/API.md, "Travel offers"): counts the click and redirects
 app.use('/go', offerClickRouter);
 app.use('/api/shared', sharedRouter);

@@ -73,6 +73,27 @@ describe('how far a list is', () => {
   });
 });
 
+describe('the year a tick counts for', () => {
+  // The mock keeps days and times as text, the server as dates: both read alike
+  const ticks = [
+    { happenedOn: '2024-02-01', createdAt: '2026-12-01T10:00:00.000Z' },
+    { happenedOn: '2019-01-01', createdAt: '2026-12-02T10:00:00.000Z', hidden: true },
+    { happenedOn: null, createdAt: '2026-12-31T23:30:00.000Z' },
+    { happenedOn: new Date('2019-07-14'), createdAt: new Date('2026-12-03') },
+  ];
+
+  it('is its day\'s, else the year it was ticked, as the server reads it', () => {
+    for (const tick of ticks) expect(client.tickYear(tick), JSON.stringify(tick)).toBe(server.tickYear(tick));
+    expect(ticks.map(client.tickYear)).toEqual([2024, 2019, 2026, 2019]);
+  });
+
+  it('lists the years oldest first, a hidden tick\'s only for editors, as the server does', () => {
+    expect(client.bucketYears(ticks)).toEqual(server.bucketYears(ticks));
+    expect(client.bucketYears(ticks, { includeHidden: false })).toEqual(server.bucketYears(ticks, { includeHidden: false }));
+    expect(client.bucketYears(ticks, { includeHidden: false })).toEqual([2019, 2024, 2026]);
+  });
+});
+
 describe('nextBucketReward', () => {
   it('starts with the first thing done', () => {
     expect(client.nextBucketReward({ items: 3, done: 0 })).toEqual({ key: 'bucket-1', need: 1, left: 1 });

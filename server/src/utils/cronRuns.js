@@ -31,6 +31,9 @@ const PURGE_LABELS = Object.freeze({
   unpaidGifts: 'Unpaid gifts',
   unnamedGuessPlays: 'Unnamed guess plays',
   lapsedFoundingHolds: 'Founding members’ places given back',
+  unpaidShopOrders: 'Print shop orders never paid',
+  finishedShopOrders: 'Finished print shop orders’ addresses and pictures',
+  shopOrdersResent: 'Paid print shop orders sent to Printful again',
 });
 
 /** The clean-up's problems: each purge that failed (its count is null), and the unused uploads if they did. */

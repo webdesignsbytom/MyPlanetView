@@ -1,12 +1,13 @@
 // The demo couple's travels (prisma/seed/travel.js and moments.js, from data/demoTravels.js;
 // 24 Nov 2026, the user's wish: 20 places in a clear order, every kind of trip, birth dates, the
-// timeline, heritage sites ticked and the strings), seeded on two new accounts and read back
+// timeline, heritage sites ticked and the strings; 10 Dec 2026, the bucket list, bucketList.js), seeded on two new accounts and read back
 // through the API as the site reads them. No photos here (seedPhotos.test.js has them).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cleanUp, data, defaultMapOf, prisma, signUp } from './helpers.js';
 import { seedTravelDemo } from '../../prisma/seed/travel.js';
 import { seedDemoMoments } from '../../prisma/seed/moments.js';
-import { DEMO_FLIGHTS, DEMO_LANDMARK_TICKS, DEMO_MOMENTS, DEMO_STRINGS, DEMO_TRIPS } from '../../prisma/seed/data/demoTravels.js';
+import { seedDemoBucketList } from '../../prisma/seed/bucketList.js';
+import { DEMO_BUCKET_LIST, DEMO_FLIGHTS, DEMO_LANDMARK_TICKS, DEMO_MOMENTS, DEMO_STRINGS, DEMO_TRIPS } from '../../prisma/seed/data/demoTravels.js';
 
 let owner;
 let partner;
@@ -18,6 +19,7 @@ beforeAll(async () => {
   const accounts = { ownerEmail: owner.email, partnerEmail: partner.email };
   await seedTravelDemo(accounts);
   expect(await seedDemoMoments(accounts)).toEqual({ moments: DEMO_MOMENTS.length, covers: 0 });
+  expect(await seedDemoBucketList(accounts)).toEqual({ items: DEMO_BUCKET_LIST.length, done: 2 });
   map = data(await owner.agent.get(`/api/maps/${(await defaultMapOf(owner.agent)).id}`)).map;
 });
 
@@ -70,12 +72,28 @@ describe('the demo couple’s map', () => {
 
   it('has the timeline: both births, the trips’ days on their trips, one hidden from viewers', async () => {
     const { moments } = data(await owner.agent.get(`/api/maps/${map.id}/moments?limit=60`));
-    expect(moments).toHaveLength(DEMO_MOMENTS.length);
+    // ...and the bucket list's two ticks
+    expect(moments).toHaveLength(DEMO_MOMENTS.length + 2);
     expect(moments.filter((m) => m.kind === 'BORN').map((m) => m.title)).toEqual(['Sam was born', 'Alex was born']);
     const safari = moments.find((m) => m.kind === 'SAFARI');
     expect(safari).toMatchObject({ happenedOn: '2023-10-15', countryCode: 'TZ', tripId: expect.any(String) });
     expect(moments.filter((m) => m.hidden)).toHaveLength(1);
     // The partner, an editor, sees it all too
-    expect(data(await partner.agent.get(`/api/maps/${map.id}/moments?limit=60`)).moments).toHaveLength(DEMO_MOMENTS.length);
+    expect(data(await partner.agent.get(`/api/maps/${map.id}/moments?limit=60`)).moments).toHaveLength(DEMO_MOMENTS.length + 2);
+  });
+
+  it('has the bucket list: eight things in order, two ticked off on their trips, the gondola pinned', async () => {
+    const list = data(await owner.agent.get(`/api/maps/${map.id}/bucket-list`));
+    expect(list.items.map((item) => item.title)).toEqual(DEMO_BUCKET_LIST.map((item) => item.title));
+    expect(list.progress).toEqual({ items: 8, done: 2 });
+    const [kiss, gondola, dolphins] = list.items;
+    expect(kiss).toMatchObject({ countryCode: 'FR', landmark: { name: 'Eiffel Tower' }, done: true });
+    expect(kiss.moment).toMatchObject({ kind: 'BUCKET_LIST', title: 'Kiss at the top of the Eiffel Tower', happenedOn: '2019-04-14', tripId: expect.any(String) });
+    expect(kiss.moment.travellerIds).toHaveLength(2);
+    expect(gondola.moment).toMatchObject({ happenedOn: '2026-02-15', spot: { latitude: 45.43354, longitude: 12.33865, shared: false } });
+    expect(dolphins).toMatchObject({ countryCode: null, notes: 'Anywhere warm will do.', done: false, moment: null });
+    // The first badge, earned by the kiss
+    const { badges } = data(await owner.agent.get(`/api/maps/${map.id}/badges`));
+    expect(badges.find((b) => b.key === 'bucket-1')).toMatchObject({ have: 1, need: 1, earnedAt: expect.any(String) });
   });
 });

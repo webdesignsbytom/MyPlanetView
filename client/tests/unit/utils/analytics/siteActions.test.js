@@ -15,6 +15,7 @@ import {
   trackKeepsakeMade,
   trackLandmarkMarked,
   trackCapitalMarked,
+  trackBucketTicked,
   trackLogin,
   trackMapSetUp,
   trackModelCardOpened,
@@ -46,6 +47,7 @@ describe('analytics events', () => {
       joinGroup: 'join_group',
       unlockAchievement: 'unlock_achievement',
       markCapital: 'mark_capital',
+      tickBucketList: 'tick_bucket_list',
       markLandmark: 'mark_landmark',
       redeemGift: 'redeem_gift',
       addToHomeScreen: 'add_to_home_screen',
@@ -201,6 +203,11 @@ describe('the steps after signing up', () => {
     expect(trackEvent).toHaveBeenLastCalledWith('mark_capital', { method: 'tick' });
     trackCapitalMarked('photos');
     expect(trackEvent).toHaveBeenLastCalledWith('mark_capital', { method: 'photos' });
+    // Something on a bucket list ticked off: the list's numbers, never which thing
+    trackBucketTicked({ done: 3, items: 8 });
+    expect(trackEvent).toHaveBeenLastCalledWith('tick_bucket_list', { done: 3, items: 8 });
+    trackBucketTicked({});
+    expect(trackEvent).toHaveBeenLastCalledWith('tick_bucket_list', {});
     trackModelCardOpened();
     expect(trackEvent).toHaveBeenLastCalledWith('select_content', { content_type: 'landmark_model' });
     trackAddedToHomeScreen();

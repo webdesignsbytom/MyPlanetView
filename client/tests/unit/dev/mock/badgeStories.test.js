@@ -1,7 +1,7 @@
 // The mock tells a badge's story as the server does (server/src/utils/badgeStories.js): the same
 // facts give the same story, badge for badge.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { STORY_KINDS, badgeStory, capitalItems, mapBadgeStories, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
+import { STORY_KINDS, badgeStory, bucketItems, capitalItems, mapBadgeStories, mapBadgeStory, mapPlaces, storyBadge, travellerPlaces } from '@/dev/mock/badgeStories';
 import { BADGES, mapBadges } from '@/dev/mock/achievements';
 import { COUNTRIES } from '@/utils/map/countries';
 import * as server from '../../../../../server/src/utils/badgeStories.js';
@@ -34,6 +34,13 @@ const CAPITAL_KEYS = ['Q90', 'Q84', 'Q23436', 'Q220', 'Q5465', 'Q3926', 'Q1761',
 const CAPITAL_TICKS = CAPITAL_KEYS.map((capitalKey, i) => ({ capitalKey, createdAt: `2025-0${(i % 9) + 1}-1${i % 10}T10:00:00.000Z` }));
 const PHOTO = { id: 'p-100', video: false, code: 'FR', addedOn: '2024-01-01', takenOn: null, thumbUrl: null };
 const TOTALS = new Map([['FR', 4], ['MT', 3], ['IT', 1], ['JP', 12]]);
+// Bucket list ticks (10 Dec 2026): dated, a month, a year, undated and hidden, across three years
+const BUCKET_TICKS = [
+  { bucketItemId: 'b-1', title: 'Swim with dolphins', countryCode: 'MX', happenedOn: '2019-07-14', datePrecision: 'DAY', hidden: false, createdAt: '2026-01-02T10:00:00.000Z' },
+  { bucketItemId: 'b-2', title: 'See the Northern Lights', countryCode: 'IS', happenedOn: '2024-02-01', datePrecision: 'MONTH', hidden: true, createdAt: '2026-01-03T10:00:00.000Z' },
+  { bucketItemId: 'b-3', title: 'Ride a camel', countryCode: null, happenedOn: '2019-01-01', datePrecision: 'YEAR', hidden: false, createdAt: '2026-01-04T10:00:00.000Z' },
+  { bucketItemId: 'b-4', title: 'Learn to dive', countryCode: 'EG', happenedOn: null, datePrecision: null, hidden: false, createdAt: '2026-01-05T10:00:00.000Z' },
+];
 
 describe('a badge’s story in the mock', () => {
   it('names the server’s badges and kinds', () => {
@@ -43,18 +50,28 @@ describe('a badge’s story in the mock', () => {
       expect(storyBadge(badge.key, { traveller: true }), badge.key).toEqual(server.storyBadge(badge.key, { traveller: true }));
     }
     expect(storyBadge('collect-FR-gold')).toEqual(server.storyBadge('collect-FR-gold'));
+    expect(storyBadge('bucket-year-2019')).toEqual(server.storyBadge('bucket-year-2019'));
+    expect(STORY_KINDS.bucketYear).toBe(server.STORY_KINDS.bucketYear);
     expect(storyBadge('countries-7')).toBeNull();
   });
 
   it('tells every badge’s story as the server does, from the same facts', () => {
-    const keys = [...BADGES.map((b) => b.key), 'collect-FR-bronze', 'collect-FR-silver', 'collect-FR-gold', 'collect-MT-silver', 'collect-IT-bronze', 'collect-IT-gold'];
+    const keys = [
+      ...BADGES.map((b) => b.key),
+      ...['collect-FR-bronze', 'collect-FR-silver', 'collect-FR-gold', 'collect-MT-silver', 'collect-IT-bronze', 'collect-IT-gold'],
+      ...['bucket-year-2019', 'bucket-year-2024', 'bucket-year-2026', 'bucket-year-2001'],
+    ];
     for (const splitUk of [false, true]) {
       for (const photos of [12, 120]) {
         const capitals = server.capitalItems(CAPITAL_TICKS, splitUk);
         expect(capitals.length).toBeGreaterThan(20);
         expect(capitalItems(CAPITAL_TICKS, splitUk)).toEqual(capitals);
-        const facts = { places: PLACES, stamps: STAMPS, oneShots: ONE_SHOTS, capitals, themes: THEMES, photos, photo: PHOTO, splitUk, continentByCode, landmarkTotals: TOTALS };
-        for (const key of keys) expect(badgeStory(key, facts), `${key} split=${splitUk}`).toEqual(server.badgeStory(key, facts));
+        for (const includeHidden of [true, false]) {
+          const bucket = server.bucketItems(BUCKET_TICKS, { includeHidden });
+          expect(bucketItems(BUCKET_TICKS, { includeHidden })).toEqual(bucket);
+          const facts = { places: PLACES, stamps: STAMPS, oneShots: ONE_SHOTS, capitals, bucket, bucketListSize: 6, themes: THEMES, photos, photo: PHOTO, splitUk, continentByCode, landmarkTotals: TOTALS };
+          for (const key of keys) expect(badgeStory(key, facts), `${key} split=${splitUk}`).toEqual(server.badgeStory(key, facts));
+        }
       }
     }
   });

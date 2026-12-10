@@ -56,6 +56,20 @@ describe('setMapSplitUk', () => {
     expect(visit(TOM_MAP, 'GB')).toMatchObject({ status: 'LIVED', firstVisitedOn: '1990-01-01', notes: 'Wales: Rain' });
   });
 
+  it('moves a UK bucket list item to its landmark’s nation and back; one with no landmark stays the UK’s', () => {
+    db().bucketItems.push(
+      { id: 'bucket-castle', mapId: HOME_MAP, title: 'Walk the Royal Mile', countryCode: 'GB', landmarkId: 'lm-old-and-new-towns-of-edinburgh', position: 90 },
+      { id: 'bucket-pub', mapId: HOME_MAP, title: 'A proper pub lunch', countryCode: 'GB', landmarkId: null, position: 91 },
+    );
+    const item = (id) => db().bucketItems.find((i) => i.id === id);
+    setMapSplitUk(map(HOME_MAP), true);
+    expect(item('bucket-castle').countryCode).toBe('XC');
+    expect(item('bucket-pub').countryCode).toBe('GB');
+    setMapSplitUk(map(HOME_MAP), false);
+    expect(item('bucket-castle').countryCode).toBe('GB');
+    expect(item('bucket-pub').countryCode).toBe('GB');
+  });
+
   it('does nothing when the map is already that way', () => {
     const before = JSON.stringify(db());
     setMapSplitUk(map(HOME_MAP), false);

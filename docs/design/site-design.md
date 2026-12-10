@@ -4,7 +4,7 @@ How the site is built and why. Update this file whenever a decision changes. The
 
 Last updated: 15 November 2026.
 
-Planned features, and the decisions below they will change, are in [FEATURE-PLAN.md](FEATURE-PLAN.md).
+Planned features are in [feature-plan.md](../feature-plan.md); the plans the built ones were made from, in [HISTORY.md](../HISTORY.md).
 
 ## What the site does
 
@@ -34,7 +34,7 @@ The SEO playbook (`docs/seo/SEO-PLAYBOOK.md`) applies to the indexed pages:
 
 Analytics never runs on a share page, because the share code is in the address.
 
-**Planned:** public country pages (`/countries/<slug>`), indexed and in the sitemap. See [FEATURE-PLAN.md](FEATURE-PLAN.md#country-pages-culture-and-seasons).
+**Planned:** public country pages (`/countries/<slug>`), indexed and in the sitemap. See [HISTORY.md](../HISTORY.md#country-pages-culture-and-seasons).
 
 ## Look
 
@@ -300,7 +300,7 @@ The user's wishes, from "what else can we do to compete":
 
 ## A poster of your map, and where to go next (22 Nov 2026)
 
-- **The poster** (the business review's best thing to sell; `utils/poster/`): the statistics panel's "A poster of my map" draws the map at print size in the browser, reusing the share card's map drawing: landscape, A4 to 70 × 50 cm at 300 dpi, said in the PNG itself (a `pHYs` chunk) so a print shop prints it at the paper's size; or a custom size, 10 to 150 cm a side, wide or tall (27 Nov 2026, the user's wish; on a square or tall sheet the title and numbers come down to sit with the map in the middle). A phone's browser that can't draw a canvas that big gets the most it can (250, 200, 150 or, for the biggest custom sizes, 100 dpi), and says so. The map's name (editable), "8 countries · 2 continents · 3.5% of the world", the countries visited or lived in coloured in (that style's map design's colours if it has one), their names under the map if wanted, and the site's address, in a look per map style (27 Nov 2026, the user's wish: "all the map types as the look options"; starting in the map's own): World map, Black and white (its greys), Old map, Starry night and Engraved ocean (each pictured sea the style's own picture, its paper, frame and lettering the style's paperwork; on the starry night, where the site shows visits by their badges alone, the places been to are its "visited" purple), then "Old paper", the sepia atlas. Under it, the print partners' offers. Ordering prints through the site waits for a print partner. The "Size" list ends with two wallpapers (10 Dec 2026, JOBS.md job 7; FEATURE-PLAN.md "Your map as a phone or desktop wallpaper"): a phone's, 1,290 × 2,796 pixels (the biggest iPhone's screen; smaller phones scale it down), drawn with no frame (a phone's rounded corners would cut it) and its map, name, numbers, names and site together between the lock screen's clock (its top 30%) and its buttons and home bar (its bottom 12%); and a computer's, 3,840 × 2,160 (4K, 16:9), the poster as it is. A wallpaper's PNG carries no print resolution, and its dialog says how to set it rather than offering print partners.
+- **The poster** (the business review's best thing to sell; `utils/poster/`): the statistics panel's "A poster of my map" draws the map at print size in the browser, reusing the share card's map drawing: landscape, A4 to 70 × 50 cm at 300 dpi, said in the PNG itself (a `pHYs` chunk) so a print shop prints it at the paper's size; or a custom size, 10 to 150 cm a side, wide or tall (27 Nov 2026, the user's wish; on a square or tall sheet the title and numbers come down to sit with the map in the middle). A phone's browser that can't draw a canvas that big gets the most it can (250, 200, 150 or, for the biggest custom sizes, 100 dpi), and says so. The map's name (editable), "8 countries · 2 continents · 3.5% of the world", the countries visited or lived in coloured in (that style's map design's colours if it has one), their names under the map if wanted, and the site's address, in a look per map style (27 Nov 2026, the user's wish: "all the map types as the look options"; starting in the map's own): World map, Black and white (its greys), Old map, Starry night and Engraved ocean (each pictured sea the style's own picture, its paper, frame and lettering the style's paperwork; on the starry night, where the site shows visits by their badges alone, the places been to are its "visited" purple), then "Old paper", the sepia atlas. Under it, the print partners' offers. Ordering prints through the site waits for a print partner. The "Size" list ends with two wallpapers (10 Dec 2026, JOBS.md job 7; HISTORY.md "Your map as a phone or desktop wallpaper"): a phone's, 1,290 × 2,796 pixels (the biggest iPhone's screen; smaller phones scale it down), drawn with no frame (a phone's rounded corners would cut it) and its map, name, numbers, names and site together between the lock screen's clock (its top 30%) and its buttons and home bar (its bottom 12%); and a computer's, 3,840 × 2,160 (4K, 16:9), the poster as it is. A wallpaper's PNG carries no print resolution, and its dialog says how to set it rather than offering print partners.
 - **Where to go next** (a map tool, `utils/countries/whereNext.js`): the map's "want to go" countries matched to the guides' month ratings: those good this month (best first), then the rest at their next best month, then any with no guide yet. Each opens its ticket and links to its guide. Only checked guides are in a build, so a country with only a draft shows under "No guide yet" on the live site.
 
 ## Where have you been? (22 Nov 2026)
@@ -346,7 +346,7 @@ A year of Business or First Class as a gift (21 Nov 2026, the user's wish; docs/
 
 ## Plans and limits
 
-Built on 16 Nov 2026 (FEATURE-PLAN.md, "Tiers" and "Maps", has the reasons; docs/API.md, "Plans and billing" and "Map limits", the rules).
+Built on 16 Nov 2026 (HISTORY.md, "Tiers" and "Maps", has the reasons; docs/API.md, "Plans and billing" and "Map limits", the rules).
 
 - **Three plans:** Economy (free), Business (£4.99 a month, £49 a year) and First Class (£9.99, £99), paid through Stripe Checkout, with Stripe's billing portal for the card, invoices and cancelling. Admins can give complimentary memberships for a set time. Names, prices and limits live in one constants file on each side (`plans.js`), so renaming a plan never touches the database.
 - **A map's plan is its owner's,** for everything: photos per country (30, 200, 1,000, every uploader together), originals or a print copy, and the storage safety net (50 GB and 200 GB per map).
@@ -385,7 +385,7 @@ Partner offers are our own cards, never a third party's script. The client fetch
 - Everything is private by default.
 - GPS coordinates are shown only to the owner and editors. They are never inside a file a viewer can open.
 - Share pages are `noindex`, and analytics doesn't run on them. An account keeps only the kind of page its first visit started on (a shared map, a postcard…), never its code (10 Dec 2026, "Where sign-ups come from" above).
-- Economy maps show travel offer cards to everyone viewing them, and Business maps show fewer to non-paying viewers ("Travel offers", above). They're plain links with no ad scripts or tracking. Paying members never see them, and a Travel Desk button opens offers on request. See [FEATURE-PLAN.md](FEATURE-PLAN.md#ads-by-tier).
+- Economy maps show travel offer cards to everyone viewing them, and Business maps show fewer to non-paying viewers ("Travel offers", above). They're plain links with no ad scripts or tracking. Paying members never see them, and a Travel Desk button opens offers on request. See [HISTORY.md](../HISTORY.md#ads-by-tier).
 - **A copy of your data, free on every plan** ("Download my data" on the account page; the UK GDPR's rights of access and portability): one JSON file with the account, every map you own and its photos (each with a week-long link to its best copy), and your photos on other people's maps. Other people appear by name only, never by email address, apart from the invites you sent.
 - Deleting an account deletes that person's uploads. A map with other editors is handed to one of them first, or the deletion is refused, so nobody loses photos with someone else's account.
 

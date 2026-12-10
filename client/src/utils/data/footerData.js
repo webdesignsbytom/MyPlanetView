@@ -8,6 +8,7 @@ import {
   LOGIN_PAGE_URL,
   MAP_PAGE_URL,
   CHALLENGES_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
   PRICING_PAGE_URL,
   PRIVACY_POLICIES_PAGE_URL,
@@ -45,6 +46,7 @@ export const FooterLinkGroups = [
     ],
     signedInLinks: [
       { name: 'My map', route: MAP_PAGE_URL },
+      { name: 'Bucket list', route: BUCKET_LIST_PAGE_URL },
       { name: 'Challenges', route: CHALLENGES_PAGE_URL },
       { name: 'Account', route: ACCOUNT_PAGE_URL },
     ],

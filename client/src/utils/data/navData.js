@@ -19,6 +19,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
 } from '../constants/routes';
 // Utils
 import { hasRole, ROLES } from '../user/permissions';
@@ -30,10 +31,12 @@ export const getNavLinkItemsArray = (user) => [
   // Home first, for everyone
   { path: HOME_PAGE_URL, label: 'Home' },
 
-  // Signed in: your map next
+  // Signed in: your map next, then its bucket list (10 Dec 2026, the user's wish: a way to the
+  // list's page from outside the map)
   ...(user
     ? [
         { path: MAP_PAGE_URL, label: 'My map' },
+        { path: BUCKET_LIST_PAGE_URL, label: 'Bucket list' },
         { path: CHALLENGES_PAGE_URL, label: 'Challenges' },
       ]
     : []),

@@ -121,6 +121,6 @@ More and more countries tax online services bought from abroad. Most have a thre
 
 ## Where this is recorded
 
-- docs/FEATURE-PLAN.md, "Payments" and "Open decisions"
+- docs/HISTORY.md, "Payments", and docs/feature-plan.md, "Open decisions"
 - docs/WAITING-ON-YOU.md, section 3
 - docs/launch/LAUNCH-CHECKLIST.md, "Payments"

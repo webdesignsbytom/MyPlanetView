@@ -35,6 +35,7 @@ import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
+import { handleShopCheckout, handleShopRefund } from '../services/shop/orders.js';
 import { cancelBountiesForRefund, countCreatorPayment } from '../services/billing/creatorBounties.js';
 
 const D = DOMAINS.billing;
@@ -395,6 +396,8 @@ async function handleStripeEvent(event) {
   if (event.type === 'checkout.session.completed') {
     // A gift's one-off payment (docs/API.md "Gifts"): its own handling, nothing to link
     if (await handleGiftCheckout(object)) return;
+    // A print shop order (docs/API.md "The print shop"): paid, then sent to Printful
+    if (await handleShopCheckout(object)) return;
     const userId = await linkCheckoutSession(object);
     if (userId) logEvent(createBillingEvent({ user: { id: userId }, action: 'Checkout Completed', detail: `event=${event.id}` }));
     return;
@@ -437,10 +440,12 @@ async function handleStripeEvent(event) {
     }
     return;
   }
-  // A refund: a gift not yet redeemed stops working, and a creator's bounty for one of the
-  // payments it counted is cancelled (subscriptions' refunds change nothing else here)
+  // A refund: a gift not yet redeemed stops working, a print shop order refunded in full is
+  // over, and a creator's bounty for one of the payments it counted is cancelled
+  // (subscriptions' refunds change nothing else here)
   if (event.type === 'charge.refunded') {
     await handleGiftRefund(object);
+    await handleShopRefund(object);
     for (const bounty of await cancelBountiesForRefund(object)) {
       logEvent(createBillingEvent({ user: null, action: 'Creator Bounty Refunded', id: bounty.id, detail: `code=${bounty.promoCodeId}` }));
     }

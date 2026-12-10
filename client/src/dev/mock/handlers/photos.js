@@ -14,11 +14,11 @@ function confirmMatch(match) {
   match.confirmed = true;
 }
 
-// The bucket list items a photo is a photo of (docs/API.md "Bucket list"), as the server's: for
-// anyone on the map (never a trip-only member), a hidden tick's for editors only; list order
-function bucketItemsOf(photo) {
+// The bucket list items a photo is a photo of (docs/API.md "Bucket list"), as the server's
+// photoBucketItems: for anyone on the map (`onMap`, the caller's role on it; a map's share link
+// gives VIEWER), never a trip-only member or a trip's link; a hidden tick's for editors only; list order
+export function bucketItemsOf(photo, onMap = mapRole(getDb().maps.find((m) => m.id === photo.mapId) || null)) {
   const db = getDb();
-  const onMap = mapRole(db.maps.find((m) => m.id === photo.mapId) || null);
   if (!atLeast(onMap, 'VIEWER')) return [];
   return db.moments
     .filter((m) => m.bucketItemId && (m.photoIds || []).includes(photo.id) && (!m.hidden || atLeast(onMap, 'EDITOR')))

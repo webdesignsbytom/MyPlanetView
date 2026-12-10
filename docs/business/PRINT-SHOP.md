@@ -29,7 +29,7 @@ Printful's usual store sells fixed designs, but its API takes a print file with 
    - the map's poster (its look and title, as in the poster dialog);
    - a photo, cropped to the product's shape;
    - a postcard they made.
-4. **A preview** of the picture on the product, from Printful's mockup generator.
+4. **A preview** of the picture on the product, drawn by us in the browser on Printful's own product pictures (decided 10 Dec 2026), not by its mockup generator.
 5. **Pay:** Stripe Checkout, as gifts are paid for now, which also asks for the delivery address.
 6. **Emails:** "Order confirmed", then "On its way" with the tracking link. The account page lists "Your orders".
 
@@ -73,7 +73,7 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
   - our price per variant and per postage zone;
   - the print file's size, and the smallest picture that prints well;
   - which pictures a product takes.
-- **Printful's API** is wrapped in `services/print/printful.js` (catalogue checks, mockups, files, orders, cancelling), loaded on first use, as Stripe is. The integration tests replace it with an in-memory Printful, as they do Stream.
+- **Printful's API** is wrapped in `services/print/printful.js` (catalogue checks, files, orders, cancelling), loaded on first use, as Stripe is. The integration tests replace it with an in-memory Printful, as they do Stream.
 - **A `PrintOrder` table:**
   - who, the product and variant, the print file (a `MediaItem`);
   - our price, and Printful's cost and postage;
@@ -82,7 +82,6 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
 
   It needs a migration.
 - **The routes,** `/api/print-orders`:
-  - a mockup, rate limited and cached per print file and variant, as Printful limits its mockup generator;
   - Checkout: verified email, one-off, the delivery address asked for, only ids in Stripe's metadata;
   - your own orders;
   - the admin's list, with "Send again".
@@ -98,7 +97,7 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
 
 ### Mock mode
 
-`dev/mock/handlers/printShop.js`: the products; a "mockup" that's the print file on a plain background; Checkout paid at once; the order shipped a few seconds later.
+`dev/mock/handlers/printShop.js`: the products; Checkout paid at once; the order shipped a few seconds later. The previews are the same browser drawing as on the live site.
 
 ## Rules and words to write
 
@@ -115,7 +114,7 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
 
 ## What you do first
 
-1. **A Printful API store:** in Printful, add a store of the "Manual order platform / API" kind, then make a private API token for it. Claude adds `PRINTFUL_API_TOKEN`, `PRINTFUL_STORE_ID` and `PRINTFUL_WEBHOOK_SECRET` to `server/.env.example`, and you set them in the env files.
+1. **A Printful API store:** in Printful, add a store of the "Manual order platform / API" kind, then make a private API token for it. Claude adds `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID`, `PRINTFUL_WEBHOOK_TOKEN`, `SHOP_BASE_CURRENCY` (GBP) and `STORE_DEBUG` to `server/.env.example`, and you set them in the env files (done 11 Dec 2026, MementoAstra's names, so its code ports as it is). The webhook token is one you make up (a long random string, as MementoAstra's): it goes on the webhook's address and is checked when Printful calls, as Printful's v1 webhooks carry no signature. If its v2 webhooks sign their calls with a secret of their own, that replaces it (check when building).
 2. **Billing:** add a card in Printful, or top up its wallet.
 3. **Samples:** order samples of the first products to see the quality. Printful has sample discounts.
 4. **Prices and countries:** choose the prices and the countries to deliver to.
@@ -136,6 +135,24 @@ As every change gets:
 - **server unit tests:** prices, postage zones, the order sent to Printful;
 - **integration tests:** a fake Printful and Stripe, with real webhook signatures; paid means ordered exactly once; retries; Printful's webhooks; a refund;
 - **mock-mode e2e tests:** choose, preview, pay, then "Your orders".
+
+## Decided (10 Dec 2026, the user)
+
+- **Build it:** a store costs nothing to run, and it's extra money.
+- **Our own previews:** Printful's pictures of each product, downloaded once, with the customer's picture drawn on them in the browser.
+- **Low dpi is said, not hidden:** a picture too small to print well at a size gets a warning before paying.
+- **Gifts sent home:** people abroad sending a little travel gift to their parents: a delivery address that isn't theirs, and a gift note.
+- **Only what the picture prints well:** a photo is offered only the products and sizes it's big enough for (after its crop), the rest greyed with the reason.
+- **Reuse:** the user's MementoAstra site (`WorkTop/Memento/MementoAstra`, Next.js) has a working Printful shop: the API client (v1 and v2), orders (`confirm` is a query parameter, not a body field), Printful's webhook, refunds, shipping quotes, retrying stuck orders. Its shop sells fixed designs; ours sends a new file with each order, so the order code ports and the product publishing doesn't.
+- **Postcards are on Printful:** its Standard Postcard, 4 × 6 in, no minimum (Printful's QR code sits on the back's lower left corner). The postcard maker draws 3:2 already; the print file wants 1800 × 1200.
+
+**Decided 11 Dec 2026 (the user):**
+- **The store first, on its own pages:** nothing in the map yet; the two are joined later.
+- **35% profit after Printful and Stripe:** 35% of what the customer pays for an item is ours once Printful's cost (with any VAT or tax it charges us) and Stripe's fee are paid; postage at Printful's rate, plus Stripe's fee on it; prices round up to .99.
+- **Products:** posters and framed posters, canvases, mugs and postcards, each with the customer's own picture.
+- **Members only:** anyone can look; ordering needs an account with a verified email.
+- **Everywhere Printful posts,** as MementoAstra; EU VAT stays with the accountant.
+- **No samples needed** (the user knows Printful's quality); Printful's wallet is set up.
 
 ## To decide
 

@@ -151,6 +151,19 @@ describe('the bucket list in mock mode', () => {
     expect((await get('/api/photos/photo-colosseum')).data.photo.bucketItems).toEqual([]);
   });
 
+  it('names them through the map\'s share link too, never a hidden tick\'s, and never through a trip\'s link', async () => {
+    const home = db().maps.find((m) => m.id === HOME_MAP);
+    home.linkAccess = 'ANYONE_WITH_LINK';
+    const venice = db().trips.find((t) => t.id === 'trip-venice');
+    venice.linkAccess = 'ANYONE_WITH_LINK';
+    signOut();
+    const shared = async (code) => (await get(`/api/shared/${code}/photos/photo-venice-grand-canal`)).data.photo.bucketItems;
+    expect(await shared(home.shareCode)).toEqual([{ id: 'bucket-gondola', title: 'Ride a gondola in Venice' }]);
+    expect(await shared(venice.shareCode)).toEqual([]);
+    db().moments.find((m) => m.bucketItemId === 'bucket-gondola').hidden = true;
+    expect(await shared(home.shareCode)).toEqual([]);
+  });
+
   it('gives the tick’s pin its thing, drawn gold on the map', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}`);
     expect(data.map.momentSpots.find((s) => s.id === 'moment-bucket-gondola')).toMatchObject({ bucketItemId: 'bucket-gondola' });
@@ -159,10 +172,11 @@ describe('the bucket list in mock mode', () => {
 });
 
 describe('the bucket list’s badges in mock mode', () => {
-  it('shows them once a map has a list: the first earned, half way three more', async () => {
+  it('shows them once a map has a list: the first earned, half way three more, and a badge for each year', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}/badges`);
     const bucket = Object.fromEntries(data.badges.filter((b) => b.group === 'bucket').map((b) => [b.key, b]));
-    expect(Object.keys(bucket)).toEqual(['bucket-1', 'bucket-5', 'bucket-10', 'bucket-25', 'bucket-50', 'bucket-100', 'bucket-half', 'bucket-all']);
+    expect(Object.keys(bucket)).toEqual(['bucket-1', 'bucket-5', 'bucket-10', 'bucket-25', 'bucket-50', 'bucket-100', 'bucket-half', 'bucket-all', 'bucket-year-2019', 'bucket-year-2026']);
+    expect(bucket['bucket-year-2019']).toMatchObject({ year: 2019, have: 1, need: 1, earnedAt: expect.any(String) });
     expect(bucket['bucket-1'].earnedAt).not.toBeNull();
     expect(bucket['bucket-half']).toMatchObject({ have: 2, need: 5, earnedAt: null });
     expect(bucket['bucket-all']).toMatchObject({ have: 2, need: 10, earnedAt: null });
@@ -174,7 +188,13 @@ describe('the bucket list’s badges in mock mode', () => {
   it('tells the first badge’s story with the first thing done', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}/badges/bucket-1`);
     expect(data.story).toMatchObject({ kind: 'bucket', need: 1, have: 1, earnedWith: 0 });
-    expect(data.story.items).toEqual([{ itemId: 'bucket-eiffel', title: 'Kiss at the top of the Eiffel Tower', code: 'FR', on: '2019-04-14', datePrecision: 'DAY' }]);
+    expect(data.story.items).toEqual([{ itemId: 'bucket-eiffel', title: 'Kiss at the top of the Eiffel Tower', code: 'FR', on: '2019-04-14', datePrecision: 'DAY', year: 2019 }]);
+  });
+
+  it('tells a year\'s story with everything ticked off that year', async () => {
+    const { data } = await get(`/api/maps/${HOME_MAP}/badges/bucket-year-2026`);
+    expect(data.story).toMatchObject({ measure: 'bucketYear', year: 2026, earnedWith: 0 });
+    expect(data.story.items.map((item) => item.title)).toEqual(['Ride a gondola in Venice']);
   });
 
   it('orders a story’s ticks as the server does, a hidden one’s day and place kept from viewers', () => {
@@ -187,7 +207,7 @@ describe('the bucket list’s badges in mock mode', () => {
     for (const includeHidden of [true, false]) {
       expect(mockBucketItems(ticks, { includeHidden })).toEqual(serverBucketItems(asDates(ticks), { includeHidden }));
     }
-    expect(mockBucketItems(ticks, { includeHidden: false })[0]).toEqual({ itemId: 'a', title: 'A', code: 'MX', on: '2019-07-14', datePrecision: 'DAY' });
+    expect(mockBucketItems(ticks, { includeHidden: false })[0]).toEqual({ itemId: 'a', title: 'A', code: 'MX', on: '2019-07-14', datePrecision: 'DAY', year: 2019 });
   });
 });
 

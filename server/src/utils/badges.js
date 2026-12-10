@@ -124,6 +124,32 @@ export function collectionProgress({ stamps = [], totals = new Map(), keep = [] 
   });
 }
 
+// A badge for each year with something on the bucket list ticked off (10 Dec 2026, the user's
+// wish, from the bucket list's maybe ideas): a tick's year is its day's, else the year it was
+// ticked (utils/bucketList.js tickYear). Not in BADGES: only the years a map has (or one
+// awarded, so it's still listed after its tick comes off). Keys are `bucket-year-<year>`; never
+// rename one.
+export const bucketYearKey = (year) => `bucket-year-${year}`;
+
+const BUCKET_YEAR_KEY = /^bucket-year-(\d{4})$/;
+
+/** The year in a year's badge key (`bucket-year-2019` -> 2019), or null for any other key. */
+export function parseBucketYearKey(key) {
+  const match = BUCKET_YEAR_KEY.exec(String(key));
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Each year's badge, oldest first: the years with a tick (`years`, utils/bucketList.js bucketYears)
+ * and those in `keep` (awarded already). -> `[{ key, group: 'bucket', year, have, need, earned }]`
+ */
+export function bucketYearProgress({ years = [], keep = [] }) {
+  const ticked = new Set(years);
+  return [...new Set([...years, ...keep])]
+    .sort((a, b) => a - b)
+    .map((year) => ({ key: bucketYearKey(year), group: 'bucket', year, have: ticked.has(year) ? 1 : 0, need: 1, earned: ticked.has(year) }));
+}
+
 /** Every country a map shows (the UK's nations instead of the UK on one that splits it). */
 export const everyCountryOn = (continentByCode, splitUk) =>
   new Set(
@@ -161,8 +187,10 @@ export function badgeNeed(badge, { splitUk = false, everyCountry = new Set(), bu
  * @param {string[]} facts.keepPlaces places with a collection tier awarded already
  * @param {string[]} facts.oneShots the Life's One Shots items ticked (their keys)
  * @param {string[]} facts.capitals the capital cities ticked (their keys)
- * @param {{ items: number, done: number }} facts.bucket the bucket list: its items, and those ticked off
- * @returns {{ key: string, group: string, have: number, need: number, earned: boolean, place?: string, tier?: string }[]}
+ * @param {{ items: number, done: number, years?: number[] }} facts.bucket the bucket list: its items, those
+ *   ticked off, and the years with a tick (a badge each)
+ * @param {number[]} facts.keepYears years with their badge awarded already
+ * @returns {{ key: string, group: string, have: number, need: number, earned: boolean, place?: string, tier?: string, year?: number }[]}
  */
 export function badgeProgress({
   visited = new Set(),
@@ -176,6 +204,7 @@ export function badgeProgress({
   oneShots = [],
   capitals = [],
   bucket = { items: 0, done: 0 },
+  keepYears = [],
 }) {
   const countries = countedCountryCodes(
     [...visited].filter((code) => !isSpecialPlace(code)),
@@ -215,7 +244,8 @@ export function badgeProgress({
       const need = badgeNeed(badge, { splitUk, everyCountry, bucketItems: bucket.items });
       return { key: badge.key, group: badge.group, have: Math.min(have, need), need, earned: have >= need };
     }),
-    // The country collections, after the fixed list
+    // A badge for each year with something ticked off, then the country collections, after the fixed list
+    ...bucketYearProgress({ years: bucket.years ?? [], keep: keepYears }),
     ...collectionProgress({ stamps, totals: landmarkTotals, keep: keepPlaces }),
   ];
 }
