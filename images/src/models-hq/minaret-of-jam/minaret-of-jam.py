@@ -18,7 +18,7 @@ rng = random.Random(1190)
 S = 0.031
 TURN = math.radians(-25.0)
 L0 = 2.4                                              # the valley floor over the turf: the rivers sink below it
-WATER = 1.0                                           # the rivers' surface over the turf
+WATER = 0.15                                          # the rivers' surface over the turf: low, so the banks meet it where they slope down at the rim
 ZW = WATER - L0                                       # the rivers' surface in the model's heights
 ZBED = -L0 - 0.1                                      # just under the river bed: walls and posts start here
 
@@ -29,6 +29,7 @@ M['recessJ'] = material('jamRecess', '#5a3f2c', 0.9)
 M['valley'] = material('jamValley', '#cdb68c', 0.9, vary='#c2aa7f', vary_scale=40, bump=0.25, bump_scale=300)
 M['gravelJ'] = material('jamGravel', '#b3a895', 0.9, vary='#a59a86', vary_scale=60, bump=0.35, bump_scale=500)
 M['rockJ'] = material('jamRock', '#7c6c5f', 0.9, vary='#6a5c51', vary_scale=9, bump=0.6, bump_scale=120)
+M['rockJ2'] = material('jamRock2', '#86705f', 0.9, vary='#7b6556', vary_scale=9, bump=0.6, bump_scale=120)
 M['scree'] = material('jamScree', '#9d8a76', 0.9, vary='#8c7a68', vary_scale=14, bump=0.45, bump_scale=200)
 M['track'] = material('jamTrack', '#dccaa4', 0.9, vary='#d0bd95', vary_scale=60, bump=0.2, bump_scale=400)
 M['river'] = material('jamRiver', '#4c8ea2', 0.08, vary='#5a9db0', vary_scale=3, bump=0.04, bump_scale=40, coat=0.8)
@@ -92,7 +93,8 @@ JAM = [(-40.0, 62.0), (-30.0, 44.0), (-24.0, 26.0), (-18.0, 8.0), (-16.0, -1.0),
 HW_H, HW_J = 7.5, 4.5                                 # the rivers' half widths
 BX, BY0, BY1 = 25.0, -16.5, -34.5                      # the footbridge across the Hari
 HX, HY = 26.0, 1.0                                   # the guards' house
-PEAKS = [(-40.0, 4.0, 44.0, 11.0, 14.0), (-6.0, 32.0, 40.0, 11.0, 9.0), (14.0, 28.0, 32.0, 13.0, 8.0), (34.0, 16.0, 48.0, 11.0, 12.0),
+LEDGE = 3.2                                           # the height of the rock's beds
+PEAKS = [(-42.0, -6.0, 22.0, 10.0, 16.0), (-38.0, 14.0, 28.0, 11.0, 14.0), (-6.0, 32.0, 40.0, 11.0, 9.0), (14.0, 28.0, 32.0, 13.0, 8.0), (34.0, 16.0, 48.0, 11.0, 12.0),
          (44.0, -12.0, 24.0, 7.0, 9.0), (-44.0, 26.0, 30.0, 8.0, 10.0)]
 FLATS = [(MX, MY, 13.0), (HX, HY, 11.0), (BX, BY1 - 1.0, 8.0)]   # level ground kept round the minaret, the house and the bridge's far end
 
@@ -130,20 +132,17 @@ def mountains(x, y):
     if mass < 0.05:
         return 0.0
     h = mass * (0.55 + 0.3 * ridged(x, y, 13.0, 0.0) + 0.15 * ridged(x, y, 6.0, 3.7)) + 2.6 * smooth(mass / 8.0) * (ridged(x, y, 2.6, 7.1) - 0.4)
+    t = max(0.0, h) / LEDGE                           # the rock's beds: ledges of scree, steep faces between
+    h = LEDGE * (math.floor(t) + (t - math.floor(t)) ** 3) * 0.65 + max(0.0, h) * 0.35
     keep = min(smooth((line_dist(x, y, HARI) - HW_H - 3.0) / 14.0), smooth((line_dist(x, y, JAM) - HW_J - 3.0) / 12.0),
                *(smooth((math.hypot(x - fx, y - fy) - r) / 10.0) for fx, fy, r in FLATS))
     return max(0.0, h) * keep * smooth((1.47 - math.hypot(x * S, y * S)) / 0.32)
 
 
-def mouth(x, y):
-    """1 along the rivers and their banks: there the valley floor runs on to the base's edge and is cut off, as the water is."""
-    return max(smooth((HW_H + 4.0 - line_dist(x, y, HARI)) / 12.0), smooth((HW_J + 4.0 - line_dist(x, y, JAM)) / 12.0))
-
-
 def ground(x, y):
     """Metres over the turf."""
     rim = smooth((PLINTH_R * 0.985 - math.hypot(x * S, y * S)) / 0.14)
-    floor = L0 * (1.0 - smooth((1.05 - wet(x, y)) / 0.5)) * (rim + (1.0 - rim) * mouth(x, y))
+    floor = L0 * (1.0 - smooth((1.05 - wet(x, y)) / 0.5)) * rim
     return floor + mountains(x, y)
 
 
@@ -154,11 +153,15 @@ def Zg(x, y):
 
 TRACKS = [[(BX, BY0), (BX - 2.0, BY0 + 3.5), (MX + 9.0, MY - 4.0)], [(BX, BY0 + 1.0), (HX - 2.0, HY - 6.0)],
           [(BX, BY1), (BX - 10.0, -41.0), (-6.0, -42.5), (-22.0, -41.0), (-40.0, -38.0)], [(BX, BY1), (40.0, -35.0), (52.0, -33.0)]]
-FIELDS = [(-4.0, 9.0, -40.0, -36.0, 0), (10.0, 21.0, -40.0, -36.5, 1), (-20.0, -8.0, -38.5, -35.5, 1), (31.0, 39.0, -33.0, -29.5, 0)]   # wheat, green and ripe
+FIELDS = [(-22.0, -14.0, -40.2, -37.6, 0), (-13.4, -6.0, -40.4, -37.4, 1), (-5.4, 3.0, -40.6, -37.2, 0), (3.6, 11.0, -40.6, -37.0, 1), (11.6, 18.5, -40.4, -36.8, 0),
+          (-12.0, -4.0, -46.0, -43.6, 1), (-3.4, 5.0, -46.0, -43.8, 0), (5.6, 13.0, -46.0, -43.6, 1), (31.0, 39.0, -33.0, -29.5, 0)]   # wheat, green or ripe, with bunds between
 
 
 def on_track(x, y):
     return math.hypot(x - MX, y - MY) < 10.5 or any(line_dist(x, y, t) < 1.6 for t in TRACKS)
+
+
+ROCK_BEDS = (2, 7)                                    # the two rocks' places in the ground's materials, bed by bed
 
 
 def pick(z, nz, x, y):
@@ -168,28 +171,20 @@ def pick(z, nz, x, y):
     if on_track(xm, ym):
         return 4
     if mountains(xm, ym) > 1.5:
-        return 2 if nz < 0.8 else 3
+        return ROCK_BEDS[int(z / S / LEDGE) % 2] if nz < 0.8 else 3
     for x0, x1, y0, y1, ripe in FIELDS:
         if x0 < xm < x1 and y0 < ym < y1:
             return 5 + ripe
     return 0
 
 
-land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['valley'], M['gravelJ'], M['rockJ'], M['scree'], M['track'], M['wheat'], M['ripe']], pick, rings=230, segs=700)
-RE = PLINTH_R * 0.995                                 # the terrain's edge: where the floor runs on to it, a cut face down to the turf
-bm = bmesh.new()
-for k in range(1400):
-    a0, a1 = 2 * math.pi * k / 1400, 2 * math.pi * (k + 1) / 1400
-    top = [(RE * math.cos(a), RE * math.sin(a), ground(RE * math.cos(a) / S, RE * math.sin(a) / S) * S + 0.0006) for a in (a0, a1)]
-    if max(t[2] for t in top) > 0.002:
-        bm.faces.new([bm.verts.new(top[0]), bm.verts.new(top[1]), bm.verts.new((*top[1][:2], G - 0.002)), bm.verts.new((*top[0][:2], G - 0.002))])
-bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
-finish('valleyCut', bm, M['valley'], smooth_sides=False)
+land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['valley'], M['gravelJ'], M['rockJ'], M['scree'], M['track'], M['wheat'], M['ripe'], M['rockJ2']], pick, rings=230, segs=700)
 bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
 lathe('turf', M['valley'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
       (0, 0, G - TURF), segs=720)
 
-# the rivers' water: a sheet over the polar grid where the rivers run, its cut side showing at the base's edge
+# the rivers' water: a sheet over the polar grid where the rivers run, its edges dropped to the turf, so
+# no gap shows where the banks slope down to it at the base's edge
 RINGS, SEGS, RW = 200, 700, PLINTH_R * 0.995
 bm = bmesh.new()
 grid = [[bm.verts.new((RW * i / RINGS * math.cos(2 * math.pi * k / SEGS), RW * i / RINGS * math.sin(2 * math.pi * k / SEGS), G + WATER * S))
@@ -200,12 +195,12 @@ for i in range(RINGS - 1):
         a, b = grid[i][k].co, grid[i + 1][j].co
         if wet((a.x + b.x) / 2 / S, (a.y + b.y) / 2 / S) < 1.0:
             bm.faces.new((grid[i][k], grid[i + 1][k], grid[i + 1][j], grid[i][j]))
-            if i == RINGS - 2:
-                lo = [bm.verts.new((v.co.x, v.co.y, G + 0.0004)) for v in (grid[i + 1][k], grid[i + 1][j])]
-                bm.faces.new((grid[i + 1][j], grid[i + 1][k], lo[0], lo[1]))
-bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
 loose = [v for v in bm.verts if not v.link_faces]
 bmesh.ops.delete(bm, geom=loose, context='VERTS')
+for e in [e for e in bm.edges if len(e.link_faces) == 1]:
+    v0, v1 = e.verts
+    lo = [bm.verts.new((v.co.x, v.co.y, G + 0.0004)) for v in (v0, v1)]
+    bm.faces.new((v1, v0, lo[0], lo[1]))
 finish('rivers', bm, M['river'], smooth_sides=False)
 
 BEFORE = set(bpy.data.objects)
@@ -519,7 +514,7 @@ ruined_wall([(19.0, 17.0), (25.0, 14.5)], 33)
 finish('ruins', RUIN, M['ruinJ'], smooth_sides=False)
 
 # ------------------------------------------------------------------ poplars along the banks, scrub on the slopes, boulders in the riverbeds
-POPLARS = [(-24.0, -35.0, 13.0), (-28.5, -35.5, 15.0), (-32.5, -33.5, 12.0), (-20.0, -37.0, 11.0), (36.0, 3.0, 14.0), (37.5, -2.0, 12.5),
+POPLARS = [(-24.0, -35.0, 13.0), (-28.5, -35.5, 15.0), (-31.5, -32.0, 12.0), (-20.0, -37.0, 11.0), (36.0, 3.0, 14.0), (37.5, -2.0, 12.5),
            (-25.0, -11.0, 13.0), (-26.5, -16.5, 11.5), (-24.5, -5.0, 12.0)]
 for k, (x, y, h) in enumerate(POPLARS):
     z = Zg(x, y)
@@ -544,9 +539,12 @@ for p in scatter_on(land, 900, (-1.5, 1.5, -1.5, 1.5), lambda p, m: m == 1 and p
     stones.append(((p.x, p.y, p.z), r, 0.6))
 blob_cloud('boulders', M['rock'], stones)
 
+for k, (x, y) in enumerate(((-11.0, -38.6), (-8.0, -39.2), (6.0, -38.4), (8.6, -39.4), (-9.5, -44.6))):   # stooks of cut wheat
+    lathe(f'stook{k}', M['ripe'], [(0.0, 0.0), (0.6 * S, 0.0), (0.55 * S, 0.7 * S), (0.3 * S, 1.2 * S), (0.0, 1.4 * S)], P(x, y, Zg(x, y) - 0.05), segs=12, smooth=True)
+
 # ------------------------------------------------------------------ people
 SPOTS = [(MX - 7.0, MY - 7.0, 0.0), (MX + 7.5, MY - 5.5, 0.0), (MX + 3.0, MY - 9.0, 0.0), (MX - 8.5, MY + 3.0, 0.0), (BX, -24.0, deck_z(-24.0) + 0.05),
-         (HX - 4.0, YY0 - 1.5, 0.0), (BX - 6.0, -40.5, Zg(BX - 6.0, -40.5))]
+         (HX - 4.0, YY0 - 1.5, 0.0), (BX - 6.0, -40.5, Zg(BX - 6.0, -40.5)), (-7.0, -38.0, Zg(-7.0, -38.0))]
 for k, (x, y, z) in enumerate(SPOTS):
     person(f'p{k}', *xy(x, y), rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white', 'denim')[k % 6], scale=0.88, z=Z(z) + 0.0006)
 
@@ -559,6 +557,6 @@ glazed('blueDoor', BLUE, M['timberJ'], glass=M['blueDoor'], depth=0.1 * S, bars=
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
-for ob in (land, bpy.data.objects['turf'], bpy.data.objects['rivers'], bpy.data.objects['valleyCut']):
+for ob in (land, bpy.data.objects['turf'], bpy.data.objects['rivers']):
     ob.matrix_world = R @ ob.matrix_world
 render('minaret-of-jam')
