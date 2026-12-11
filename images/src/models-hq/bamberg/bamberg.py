@@ -225,6 +225,15 @@ LX0, LX1 = -12.0, TX - TW / 2
 block('link', M['fresco'], LX0, LX1, -6.0, 6.0, ISL - 0.5, ISL + 7.6)
 block('linkCornice', M['sandDark'], LX0, LX1, -6.35, 6.35, ISL + 7.0, ISL + 7.6, bevel=0)
 gable_roof('linkRoof', M['tileB'], LX0 * S, LX1 * S, -6.4 * S, 6.4 * S, Z0 + (ISL + 7.55) * S, 5.0 * S, over=0.0, along='x')
+KW = []
+for ny in (-1, 1):
+    for xw in (LX0 + 1.8, LX1 - 1.8):
+        for z, h in ((ISL + 1.4, 2.2), (ISL + 4.4, 2.0)):
+            c = P(xw, ny * 6.05, 0)
+            KW.append((c.x, c.y, Z0 + z * S, 1.2 * S, h * S, (0, ny), 'rect'))
+            cubes(PNT['paintRose'], P(xw, ny * 6.03, z + h / 2), (1.9 * S, 0.06 * S, (h + 0.6) * S))
+    cubes(PNT['paintOchre'], P((LX0 + LX1) / 2, ny * 6.03, ISL + 3.9), ((LX1 - LX0) * S, 0.06 * S, 0.35 * S))
+glazed('linkWindows', KW, M['sandDark'], depth=0.25 * S)
 RX0, RX1 = -30.0, -12.0              # the Rottmeisterhaus, its end over the river beyond the island's tip
 RY = 6.2
 TIM = bmesh.new()
