@@ -202,3 +202,33 @@ granite flags on the Obradoiro.
   them, with city blocks in warm stone colours beyond. KLCC Park and its lake are the green in front.
 - **Santiago:** the granite is coursed. The towers have string courses, window hoods, sills, jambs and
   plinths, and the side buildings have cornices, plinths and quoins.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+33. [x] jameh-isfahan*, [x] arles-arena*, [x] avila*, [x] bamberg, [x] ravenna*, [x] sergiev-posad*, [x] saint-sophia, [x] cape-coast-castle, [x] mohenjo-daro, [x] fourviere
+
+Each iwan of the Jameh Mosque is a deep pointed vault behind its tiled portal, with a stepped muqarnas
+hood at its back. The prayer halls are drawn shallower than they are, and the north side lower, so the
+courtyard and its pool show over them. Ávila is one corner of its walls with the gate, with generic
+houses inside and no cathedral. Arles' arena is drawn smaller in its square. Bamberg's houses on the far
+bank are generic. At Ravenna, Galla Placidia's mausoleum is moved round for the view and San Vitale's
+narthex is turned with it. The Trinity Lavra is laid out tighter than it is, its bell tower lower and
+its gate church moved aside. Saint Sophia's bell tower stands closer and lower. Cape Coast Castle is
+compact, with a generic town. At Mohenjo-daro the citadel and the lower town are drawn close together,
+and the Great Bath stands in front of the stupa, as the usual view shows them. Fourvière's golden Virgin
+is the scanned Madonnina and its St Michael the scanned archangel. Its iron tower is drawn at well under
+half its height, and Vieux Lyon is a row of houses along the Saône.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+34. [x] vizcaya-bridge, [x] regensburg, [x] salamanca, [x] sighisoara, [x] pingyao, [x] stone-town, [x] cuenca-hanging-houses, [x] royal-exhibition-building, [x] taos-pueblo, [x] cordouan
+
+The Vizcaya Bridge's backstays are shorter than they are, so they end on the base. At Regensburg the
+cathedral is brought nearer the Stone Bridge, and the Danube is narrower. Salamanca's Roman bridge is
+left out. Sighișoara is its Clock Tower and the walls round it, without the Church on the Hill.
+Pingyao is drawn as built: a stretch of its wall and gate tower, and the courtyard houses inside. At
+Stone Town, the Old Fort and the Palace Museum stand closer to the House of Wonders than they are. The
+cliff at Cuenca is lower, the San Pablo bridge's spans are shorter, and the bridge stops at the base's
+edge. The Royal Exhibition Building's naves are shorter, and the Hochstetter Fountain has no figures,
+as there's no scan of them. At Taos the chapel is moved nearer the North House, and Taos Mountain is
+lower. Cordouan's reef is smaller than the real plateau.
