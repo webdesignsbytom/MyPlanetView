@@ -194,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.13.0');
+    expect(LEGAL_VERSION.version).toBe('1.14.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -203,6 +203,10 @@ describe('termsData', () => {
   // signatures, imports, games, slideshows, comparisons; and what analytics counts
   it('says what the newer features keep, and what analytics counts', () => {
     const stored = text('data-we-collect');
+    // 11 Dec 2026: a passport photo uploaded for it alone, and each traveller's home
+    expect(stored).toContain('one you upload for the passport or one you choose from your map’s photos');
+    expect(stored).toContain('never added to your map’s photos');
+    expect(stored).toContain('a birth country, home, favourite country');
     expect(stored).toContain('never the pass itself or the name on it');
     expect(stored).toContain('a signature drawn with a finger or mouse');
     expect(stored).toContain('Polarsteps');

@@ -12,23 +12,58 @@ export const SIGNATURE_MAX_LENGTH = 20000;
 export const PORTRAIT_ZOOM_MIN = 1;
 export const PORTRAIT_ZOOM_MAX = 4;
 
+// A passport photo uploaded for the traveller alone (11 Dec 2026, the user's wish: "i should
+// also be allowed to upload one"): the browser draws it again at most 1,600 pixels on its long
+// side, as WebP or JPEG (PNG allowed), saved within 50 minutes of its presign, as a photo is (the
+// clean-up waits a day for these), and at most 10 presigned and never saved per user a day
+export const PORTRAIT_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/webp', 'image/png']);
+export const PORTRAIT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
+export const PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES = 50;
+export const PORTRAIT_PICTURE_UNSAVED_LIMIT = 10;
+const KEY_MAX_LENGTH = 512;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isNumber = (n) => typeof n === 'number' && Number.isFinite(n);
 const round = (n, places) => Number(n.toFixed(places));
 
 /**
- * The passport photo from a request: null takes it off; else `{ photoId, focusX?, focusY?,
- * zoom? }` (the middle and no zoom when left out). -> `{ value }` (null, or the crop rounded
- * to thousandths), or `{ error: true }`
+ * The passport photo from a request: null takes it off; else one of `{ photoId }` (one of the
+ * map's photos), `{ key }` (a picture uploaded for it: 11 Dec 2026) or `{ current: true }` (the
+ * one it has, placed again), with `focusX?, focusY?, zoom?` (the middle and no zoom when left
+ * out). -> `{ value }` (null, or the choice with the crop rounded to thousandths), or
+ * `{ error: true }`
  */
 export function parsePortrait(input) {
   if (input === null) return { value: null };
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: true };
-  const { photoId, focusX = 0.5, focusY = 0.5, zoom = PORTRAIT_ZOOM_MIN } = input;
-  if (typeof photoId !== 'string' || !UUID.test(photoId)) return { error: true };
+  const { photoId, key, current, focusX = 0.5, focusY = 0.5, zoom = PORTRAIT_ZOOM_MIN } = input;
+  const given = [photoId !== undefined, key !== undefined, current !== undefined].filter(Boolean).length;
+  if (given !== 1) return { error: true };
+  let choice;
+  if (photoId !== undefined) {
+    if (typeof photoId !== 'string' || !UUID.test(photoId)) return { error: true };
+    choice = { photoId };
+  } else if (key !== undefined) {
+    if (typeof key !== 'string' || !key || key.length > KEY_MAX_LENGTH) return { error: true };
+    choice = { key };
+  } else {
+    if (current !== true) return { error: true };
+    choice = { current: true };
+  }
   if (![focusX, focusY, zoom].every(isNumber)) return { error: true };
   if (focusX < 0 || focusX > 1 || focusY < 0 || focusY > 1 || zoom < PORTRAIT_ZOOM_MIN || zoom > PORTRAIT_ZOOM_MAX) return { error: true };
-  return { value: { photoId, focusX: round(focusX, 3), focusY: round(focusY, 3), zoom: round(zoom, 3) } };
+  return { value: { ...choice, focusX: round(focusX, 3), focusY: round(focusY, 3), zoom: round(zoom, 3) } };
+}
+
+/**
+ * An uploaded passport photo's presign request: its type and exact size.
+ * -> null, or the problem: 'portraitPictureType', 'portraitPictureInvalid', 'portraitPictureTooLarge'
+ */
+export function checkPortraitPicture({ contentType, bytes }) {
+  if (!PORTRAIT_PICTURE_TYPES.includes(contentType)) return 'portraitPictureType';
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) return 'portraitPictureInvalid';
+  if (bytes > PORTRAIT_PICTURE_MAX_BYTES) return 'portraitPictureTooLarge';
+  return null;
 }
 
 const COMMAND = /^([ML])\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\s*$/;

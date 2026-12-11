@@ -30,12 +30,18 @@ import { isPassportColour, isPassportLettering } from '../../utils/passportCover
 import { homeOf } from '../../utils/travelStats.js';
 
 /**
- * The passport photo a traveller's page shows (25 Nov 2026): the map photo chosen for it, with
- * its crop (the DISPLAY copy signed, as a photo's; a hidden one for editors only), else the
- * picture on their own account (a linked traveller's), else null (their initials).
- * -> `{ source: 'MAP'|'ACCOUNT', photoId, url, width, height, focusX, focusY, zoom }` or null
+ * The passport photo a traveller's page shows (25 Nov 2026): a picture uploaded for it alone
+ * (11 Dec 2026; signed, for everyone who can open the passport, as the map's photos are), or the
+ * map photo chosen for it, each with its crop (the DISPLAY copy signed, as a photo's; a hidden one
+ * for editors only), else the picture on their own account (a linked traveller's), else null
+ * (their initials).
+ * -> `{ source: 'UPLOAD'|'MAP'|'ACCOUNT', photoId, url, width, height, focusX, focusY, zoom }` or null
  */
 async function portraitOf(row, editor) {
+  const crop = { focusX: row.portraitFocusX ?? 0.5, focusY: row.portraitFocusY ?? 0.5, zoom: row.portraitZoom ?? 1 };
+  if (row.portraitPicture?.key) {
+    return { source: 'UPLOAD', photoId: null, url: await signPhotoUrl(row.portraitPicture.key), width: null, height: null, ...crop };
+  }
   const photo = row.portraitPhoto;
   const key = photo?.variants?.[0]?.media?.key;
   if (photo && key && photo.kind === 'PHOTO' && (editor || !photo.hidden)) {
@@ -45,9 +51,7 @@ async function portraitOf(row, editor) {
       url: await signPhotoUrl(key),
       width: photo.width ?? null,
       height: photo.height ?? null,
-      focusX: row.portraitFocusX ?? 0.5,
-      focusY: row.portraitFocusY ?? 0.5,
-      zoom: row.portraitZoom ?? 1,
+      ...crop,
     };
   }
   if (row.user?.image) return { source: 'ACCOUNT', photoId: null, url: row.user.image, width: null, height: null, focusX: 0.5, focusY: 0.5, zoom: 1 };
@@ -72,6 +76,8 @@ export async function passportTravellerView(row, { editor, since = null }) {
     nationalityCode: row.nationalityCode ?? null,
     birthCountryCode: row.birthCountryCode ?? null,
     favouriteCountryCode: row.favouriteCountryCode ?? null,
+    // Their own home, the passport's Home (11 Dec 2026: it was the map's, the same for everyone)
+    homeCountryCode: row.homeCountryCode ?? null,
     ...(editor ? { birthDate: toDateOnly(row.birthDate) } : {}),
     issuedOn: toDateOnly(row.createdAt),
     travellingSince: toDateOnly(since),
@@ -199,7 +205,8 @@ export async function buildPassport(mapId, role) {
       groupType: map.groupType,
       ownerName: map.owner?.name ?? null,
       plan: { id: planOf(mapPlan?.plan).id, name: planOf(mapPlan?.plan).name },
-      // Home, on every traveller's page (the map's, else the owner's birthplace: utils/travelStats.js)
+      // The map's home, for the statistics (the map's, else the owner's traveller's home or
+      // birthplace: utils/travelStats.js); each traveller's page shows their own (11 Dec 2026)
       homeCountryCode: homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers }),
       // Whether the caller may change the travellers' photos and signatures (the map's editors)
       canEdit: editor,

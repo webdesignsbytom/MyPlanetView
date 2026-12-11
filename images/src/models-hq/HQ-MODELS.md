@@ -141,3 +141,64 @@ camera, not east; the Citadelle stands on only the top of its mountain, its cour
 fortress reads as one mass; Carthage's Antonine Baths are a simplified plan, drawn smaller, their walls
 low so the granite column stands above them; Troy's mound and walls are drawn closer together round the
 wooden horse, which stands on a wheeled platform. Bulguksa's roofs use Shaolin's `cn_roof`.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+32. [x] tower-of-hercules*, [x] urnes-stave-church*, [x] speyer-cathedral, [x] zytglogge, [x] white-tower, [x] visegrad-bridge, [x] speicherstadt, [x] jodrell-bank, [x] el-tajin, [x] drottningholm
+
+The Menin Gate was passed over for the lion on its top, a statue, so Drottningholm took its place. At
+the user's wish Urnes' church is drawn 15% bigger than the rest of its scene, and Speyer is turned 20°
+further round, so its left side faces the camera more. The Zytglogge stands among fewer houses, one row
+each side of the Kramgasse, so the tower can be bigger, and without the street's fountains (statues).
+Other liberties: the sea at the Tower of Hercules and the fjord at Urnes run out to the rim of the base.
+The Speicherstadt is an idealised junction of two fleets, with the Wasserschloss on the point between
+them. Višegrad's town is generic houses, a mosque and its minaret. Jodrell Bank's towers are a
+simplified lattice. El Tajín's temple, now lost, is drawn as the reconstructions show it. Drottningholm's
+courtyards are left out, its fountain is drawn without its bronze statues, and its steamboat is moored
+where it can be seen, behind the palace's left end.
+
+## Six more remade after the user's review (11 Dec 2026)
+
+Hassan Tower, the Grand Palace, Fisherman's Bastion, Buckingham Palace, Brasília and Hadrian's Villa
+were remade at the user's word ("more detail, effort, and shading so the buildings dont match the
+ground colour"): shading in the hollows of every stone, and ground that stands apart from the
+buildings. Hassan Tower's carved panels, arched openings and lattice now stand out. The Grand Palace's
+roofs are steeper, its mosaic darker, on grey paving. Fisherman's Bastion now has arched lower walls,
+an open upper arcade on columns, towers with corbels and arched windows, darker cobbles on the hill and
+trees kept low on the slope. The Matthias Church has buttresses, tracery, a many-sided apse, a Zsolnay
+diamond-tile roof, the Béla tower and an openwork spire. The whole church is drawn shorter, and moved to
+the middle behind the bastion. Buckingham Palace is drawn bigger: Webb's façade with its giant order,
+pediments, balcony, arches and attics, on darker gravel, with red roads, geranium beds and a built-up
+Victoria Memorial. Its memorial is drawn nearer than it stands, and its sentry boxes are drawn black.
+Brasília has a deeper green lawn, paved plazas, glazing mullions, a roof parapet and proper roads with
+lane markings in place of the old loop. Hadrian's Villa gains the Serapeum, a brick half-dome over its
+plastered hollow with niches, its dining couch and the channel down to the pool. The pool is set in a
+darker gravel walk, and the villa is turned so the curved colonnade is seen from inside.
+
+## Eight more remade after the user's review (11 Dec 2026)
+
+Teotihuacan, the Hawa Mahal, Kraków's Main Square, the Ruins of St Paul's, Malbork, the Panama Canal,
+the Petronas Towers and Santiago Cathedral were remade at the user's word. Their notes: "some have a
+green ring around them when they are not even on grass", "the petronas towers ... are in a city, but
+do have a little grass near them", "the canal ... goes from ocean to ocean", and the others "less like
+a blob of colour". The base's rim now wears each scene's own ground: dry grass at Teotihuacan,
+pavement in Jaipur, the Rynek's setts in Kraków, calçada waves in Macau, paving round Petronas and
+granite flags on the Obradoiro.
+
+- **Teotihuacan:** its terraces have ledges, its stairs have balustrades, and its platforms are in
+  talud-tablero, with framed panels.
+- **The Hawa Mahal:** each bay has framed latticed windows, pilasters and an eave.
+- **Kraków:** St Mary's has buttresses and tracery. St Adalbert's church stands in the square, and the
+  tenement houses are drawn round its edge.
+- **Macau:** the platform's wall is cut stone, and the shophouses have floor bands, pilasters,
+  balconies with railings and shop signs.
+- **Malbork:** its roofs are tiled in a lighter red than its brick. It has dark glazed-brick plinths and
+  string courses, white frieze panels under the eaves, dormers, corbelled tower parapets, buttresses on
+  the river wall and stone window frames. The Nogat runs off the base at both ends.
+- **The Panama Canal:** the locks are drawn smaller. Miraflores Lake's channel runs off the base
+  upstream and the channel to the Pacific downstream, with banks sloping into the water. The locks
+  have gates and rounded wall noses at both ends, and their concrete is cast in courses.
+- **Petronas:** the towers are a brighter silver. Streets with lane markings and street trees surround
+  them, with city blocks in warm stone colours beyond. KLCC Park and its lake are the green in front.
+- **Santiago:** the granite is coursed. The towers have string courses, window hoods, sills, jambs and
+  plinths, and the side buildings have cornices, plinths and quoins.

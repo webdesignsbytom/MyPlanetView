@@ -6,6 +6,8 @@ import InlineAlert from '@/components/common/InlineAlert';
 import SavedStamp from '@/components/common/SavedStamp';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import TravellerFieldset from '@/components/onboarding/TravellerFieldset';
+import PassportPortrait from './PassportPortrait';
+import PassportSignature from './PassportSignature';
 // Utils
 import { saveTravellerDetails } from '@/utils/map/saveMapSetup';
 
@@ -17,23 +19,73 @@ const formOf = (t) => ({
   nationalityCode: t.nationalityCode || '',
   birthCountryCode: t.birthCountryCode || '',
   favouriteCountryCode: t.favouriteCountryCode || '',
+  homeCountryCode: t.homeCountryCode || '',
   birthDate: t.birthDate || '',
 });
+
+const hasOwnPhoto = (traveller) => ['MAP', 'UPLOAD'].includes(traveller?.photo?.source);
+
+/**
+ * A traveller's passport photo and signature in their details (11 Dec 2026, the user's wishes:
+ * "an image container and change image option in the travellers details section", then "people
+ * can update photo and signature in the travellers details sections from then on": the passport
+ * itself offers each only until it's there). Each as the passport shows it, the signature on a
+ * strip of the passport's paper, and a button opening the passport's own dialog. `locked`: an
+ * unverified address, as the rest of the card.
+ */
+function DetailsPassport({ traveller, onEditPhoto, onEditSignature, locked }) {
+  const hasPhoto = hasOwnPhoto(traveller);
+  return (
+    <div className='grid gap-4 sm:grid-cols-2'>
+      {onEditPhoto ? (
+        <div className='grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4' data-details-photo={traveller.id}>
+          <PassportPortrait name={traveller.name} photo={traveller.photo} className='aspect-[3/4] w-[4.5rem]' />
+          <div className='grid justify-items-start gap-2'>
+            <p className='text-sm font-medium'>Passport photo</p>
+            <Button quiet small disabled={locked} onClick={() => onEditPhoto(traveller)} ariaLabel={`${hasPhoto ? 'Change' : 'Add'} ${traveller.name}’s passport photo`}>
+              {hasPhoto ? 'Change the photo' : 'Add a photo'}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {onEditSignature ? (
+        <div className='grid content-center justify-items-start gap-2' data-details-signature={traveller.id}>
+          <p className='text-sm font-medium'>Signature</p>
+          {/* The passport's paper and ink, on the card's dark ground */}
+          <div className='poster-look grid w-full max-w-[16rem] border border-colour9/50 bg-paper-cream px-3 py-1'>
+            <PassportSignature name={traveller.name} signature={traveller.signature} className='h-10' />
+          </div>
+          <Button
+            quiet
+            small
+            disabled={locked}
+            onClick={() => onEditSignature(traveller)}
+            ariaLabel={`${traveller.signature ? 'Sign again' : 'Sign'} as ${traveller.name}`}
+          >
+            {traveller.signature ? 'Sign again' : 'Sign'}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /**
  * "Travellers’ details" under the passport (27 Nov 2026, the user's wish: "below the passport we
  * should have a edit data container for the peoples info"): for the map's editors, never through
  * a share link, each traveller's first and last name, nationality, birthplace, favourite country
- * and date of birth, as the travellers page shows them, with the same fields as Settings
+ * date of birth and home (11 Dec 2026: each their own), as the travellers page shows them, with the same fields as Settings
  * (TravellerFieldset). "Save details" sends only what changed (saveTravellerDetails); travellers
  * are added and taken off in Settings. `travellers` are the passport's (every traveller on the
  * map); `onSaved(saved, { birthplaceChanged })` hands the saved ones back, so the book shows them
  * (a new birthplace can bring a page, so the page reads the passport again). `locked`: an
  * unverified address, told why it can't save yet. The fields fold away behind "Edit details"
  * (27 Nov 2026, the user's wish: the form was a big block under the book); closed, they're
- * kept, so what was typed is still there when it opens again.
+ * kept, so what was typed is still there when it opens again. `onEditPhoto(traveller)` and
+ * `onEditSignature(traveller)`: each traveller's passport photo and signature there too, opening
+ * the passport's own dialogs (11 Dec 2026): the passport offers each only until it's there.
  */
-function PassportDetailsCard({ mapId, travellers, locked = false, onSaved }) {
+function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEditPhoto = null, onEditSignature = null }) {
   const headingId = useId();
   const fieldsId = useId();
   const [open, setOpen] = useState(false);
@@ -95,6 +147,12 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved }) {
                 onRemove={() => {}}
                 canRemove={false}
                 askBirthDate
+                askHome
+                photo={
+                  (onEditPhoto || onEditSignature) && travellers[i] ? (
+                    <DetailsPassport traveller={travellers[i]} onEditPhoto={onEditPhoto} onEditSignature={onEditSignature} locked={locked} />
+                  ) : null
+                }
               />
             ))}
           </div>

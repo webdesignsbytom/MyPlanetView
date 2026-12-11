@@ -17,7 +17,11 @@ setup()
 rng = random.Random(1557)
 S = 0.0136                      # scene units per metre
 
-M['concrete'] = material('niemeyerConcrete', '#efeee9', 0.6, vary='#e2e1dc', vary_scale=20, bump=0.15, bump_scale=300)
+M['concrete'] = cavity(material('niemeyerConcrete', '#f1efe9', 0.6, vary='#e4e2dc', vary_scale=20, bump=0.15, bump_scale=300), 0.02, 0.45)
+M['roofConcrete'] = cavity(material('roofConcrete', '#d9d6ce', 0.75, vary='#cfccc4', vary_scale=30, bump=0.2, bump_scale=300), 0.02, 0.55)
+M['brPaving'] = cavity(ashlar('brPaving', '#a29e95', '#918d85', '#aba79e', 2.0, 2.0, S, rough=0.85), 0.02, 0.6)
+M['esplanade'] = material('esplanadeLawn', '#5a9a3a', 0.9, vary='#67a845', vary_scale=14, bump=0.2, bump_scale=400)
+M['lane'] = material('laneWhite', '#f2f2ee', 0.6)
 M['darkGlass'] = material('congressGlass', '#2c4250', 0.12, coat=0.6)
 M['towerGlass'] = material('towerGlass', '#4f6f78', 0.1, vary='#3f5a64', vary_scale=30, coat=0.6)
 M['stained'] = material('stainedGlass', '#4f86c6', 0.15, vary='#e4eef6', vary_scale=6, coat=0.5)
@@ -49,9 +53,44 @@ def mbox(bm, x0, x1, y0, y1, z0, z1):
 con, glassbm, bands = bmesh.new(), bmesh.new(), bmesh.new()
 
 # ------------------------------------------------------------------ the roads and the pools
-for x0, x1 in ((-34.0, -26.0), (26.0, 34.0)):
-    slab(f'axisRoad{int(x0)}', M['asphalt'], [Q(x0, -130.0), Q(x1, -130.0), Q(x1, -32.0), Q(x0, -32.0)], Z0, Z0 + 0.08 * S, margin=0.01)
-slab('frontRoad', M['asphalt'], [Q(-34.0, -40.0), Q(34.0, -40.0), Q(34.0, -32.0), Q(-34.0, -32.0)], Z0, Z0 + 0.1 * S, margin=0.01)
+bpy.data.objects['turf'].data.materials[0] = M['esplanade']
+
+
+def road(name, pts, w):
+    """A road along a centreline: its asphalt, and the white dashes down its middle."""
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        a = Vector(pts[max(0, i - 1)]) if i else Vector(pts[0])
+        b = Vector(pts[min(len(pts) - 1, i + 1)])
+        t = (b - a).normalized()
+        n = Vector((-t.y, t.x))
+        left.append((x + n.x * w / 2, y + n.y * w / 2))
+        right.append((x - n.x * w / 2, y - n.y * w / 2))
+    slab(name, M['asphalt'], [Q(x, y) for x, y in left + right[::-1]], Z0, Z0 + 0.15 * S, margin=0.01)
+    bm = bmesh.new()
+    run = 0.0
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        d = math.hypot(x1 - x0, y1 - y0)
+        k = 0.0
+        while k < d:
+            if (run + k) % 7.0 < 3.0:
+                c = Vector((x0, y0)).lerp(Vector((x1, y1)), k / d)
+                if math.hypot(c.x + XO, c.y + YO) < RC - 3.0:
+                    ang = math.atan2(y1 - y0, x1 - x0)
+                    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P(c.x, c.y, 0.17)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Diagonal((1.0 * S, 0.3 * S, 0.04 * S, 1)))
+            k += 1.0
+        run += d
+    finish(name + 'Dashes', bm, M['lane'], smooth_sides=False)
+
+
+for s in (-1, 1):
+    pts = [(s * 30.5, -140.0), (s * 30.5, -14.0)]
+    for k in range(1, 9):
+        a = math.pi / 2 * k / 8
+        pts.append((s * (40.5 - 10.0 * math.cos(a)), -14.0 + 10.0 * math.sin(a)))
+    pts.append((s * 140.0, -4.0))
+    road(f'axisRoad{s}', pts, 7.0)
+slab('congressPlaza', M['brPaving'], [Q(-70.0, 0.5), Q(70.0, 0.5), Q(70.0, 56.0), Q(-70.0, 56.0)], Z0, Z0 + 0.1 * S, margin=0.01)
 for x0, x1 in ((-60.0, -6.0), (6.0, 60.0)):
     slab(f'frontPool{int(x0)}', M['water'], [Q(x0, 3.0), Q(x1, 3.0), Q(x1, 18.5), Q(x0, 18.5)], Z0, Z0 + 0.25 * S, margin=0.01)
 slab('towerPool', M['water'], [Q(-30.0, 53.0), Q(30.0, 53.0), Q(30.0, 80.0), Q(-30.0, 80.0)], Z0, Z0 + 0.25 * S, margin=0.01)
@@ -60,6 +99,26 @@ slab('towerPool', M['water'], [Q(-30.0, 53.0), Q(30.0, 53.0), Q(30.0, 80.0), Q(-
 PX, PY0, PY1, PZ = 65.0, 20.0, 52.0, 9.0
 mbox(con, -PX, PX, PY0, PY1, PZ - 2.0, PZ)                            # the platform's roof, a square on top
 mbox(glassbm, -PX + 2.0, PX - 2.0, PY0 + 2.0, PY1 - 2.0, 0.0, PZ - 2.0)
+roofbm = bmesh.new()
+mbox(roofbm, -PX + 0.7, PX - 0.7, PY0 + 0.7, PY1 - 0.7, PZ - 0.1, PZ + 0.06)
+for x0, x1, y0, y1 in ((-PX, PX, PY0, PY0 + 0.7), (-PX, PX, PY1 - 0.7, PY1), (-PX, -PX + 0.7, PY0, PY1), (PX - 0.7, PX, PY0, PY1)):
+    mbox(con, x0, x1, y0, y1, PZ - 0.2, PZ + 0.45)                    # the roof's parapet
+mbox(con, -PX - 0.3, PX + 0.3, PY0 - 0.3, PY1 + 0.3, PZ - 2.0, PZ - 1.6)
+k = 0
+x = -PX + 2.0
+while x <= PX - 2.0 + 0.01:                                           # the glass walls' mullions
+    for y in (PY0 + 2.0, PY1 - 2.0):
+        mbox(con, x - 0.12, x + 0.12, y - 0.12, y + 0.12, 0.0, PZ - 2.0)
+    x += 2.4
+y = PY0 + 2.0
+while y <= PY1 - 2.0 + 0.01:
+    for x in (-PX + 2.0, PX - 2.0):
+        mbox(con, x - 0.12, x + 0.12, y - 0.12, y + 0.12, 0.0, PZ - 2.0)
+    y += 2.4
+for x0, x1 in ((-PX + 2.0, PX - 2.0),):
+    for y in (PY0 + 2.0, PY1 - 2.0):
+        mbox(con, x0, x1, y - 0.14, y + 0.14, 3.2, 3.45)
+finish('congressRoof', roofbm, M['roofConcrete'], smooth_sides=False)
 for x in [-PX + 3.0 + 6.0 * i for i in range(22)]:
     mbox(con, x - 0.3, x + 0.3, PY0 + 0.6, PY0 + 1.2, 0.0, PZ - 2.0)
     mbox(con, x - 0.3, x + 0.3, PY1 - 1.2, PY1 - 0.6, 0.0, PZ - 2.0)
@@ -90,6 +149,8 @@ for s in (-1, 1):
         for k in range(28):
             z = 2.0 + (TH - 2.6) * k / 28
             mbox(bands, x0 + 0.6, x1 - 0.6, min(y + d * 0.25, y + d * 0.45), max(y + d * 0.25, y + d * 0.45), z, z + 0.55)
+    mbox(con, x0 + 2.0, x0 + 6.5, TY0 + 2.0, TY1 - 2.0, TH + 1.2, TH + 3.6)    # the plant on the roof
+    mbox(con, x1 - 5.0, x1 - 2.2, TY0 + 3.0, TY1 - 3.0, TH + 1.2, TH + 2.6)
 mbox(con, -2.7, 2.7, TY0 + 0.6, TY1 - 0.6, 36.0, 46.0)                 # the bridge between them
 mbox(glassbm, -2.7, 2.7, TY0 + 0.4, TY0 + 0.6, 37.0, 45.0)
 finish('congress', con, M['concrete'], smooth_sides=False)
@@ -134,6 +195,7 @@ for i in range(16):
 finish('cathedralRibs', ribs, M['concrete'], smooth_sides=True)
 lathe('cathedralGlass', M['stained'], [((rib_r(z) - 0.45) * S, z * S) for z in [ZW * k / 16 for k in range(17)]] + [(0.0, ZW * S)], P(CX, CY, 0.0), segs=96, smooth=True)
 annulus('cathedralRing', M['concrete'], (RW + 1.0) * S, (RW - 0.6) * S, P(0, 0, ZW - 0.6).z, P(0, 0, ZW + 0.5).z, segs=64, center=Q(CX, CY))
+cylinder('cathedralPlaza', M['brPaving'], 30.5 * S, 0.1 * S, P(CX, CY, 0.0), segs=96)
 annulus('cathedralPool', M['water'], 27.0 * S, (RB + 2.2) * S, Z0, Z0 + 0.25 * S, segs=96, center=Q(CX, CY))
 annulus('cathedralPoolEdge', M['concrete'], 27.6 * S, 27.0 * S, Z0, Z0 + 0.5 * S, segs=96, center=Q(CX, CY))
 mbox_e = bmesh.new()                                                  # the dark way in, down a ramp
@@ -172,13 +234,16 @@ for k, (x, y) in enumerate(((-90.0, 10.0), (-84.0, 30.0), (-96.0, -10.0), (74.0,
         tree(f'ipe{k}', q.x, q.y, 10.0 * S, 4.5 * S, ('ipeYellow', 'ipePink', 'leaf')[k % 3], z=Z0)
 for k, (x, y, z, rot, shirt) in enumerate(((-1.5, -10.0, None, 0.0, 'red'), (1.0, 4.0, None, 3.1, 'yellow'), (-10.0, 30.0, PZ, 1.2, 'white'), (5.0, 44.0, PZ, 2.0, 'blue'),
                                            (-14.0, 24.0, PZ, 0.4, 'green'), (12.0, -50.0, 0.0, 0.3, 'denim'), (-62.0, -76.0, 0.0, 0.1, 'white'), (-58.0, -74.0, 0.0, 2.9, 'red'),
-                                           (-20.0, -55.0, 0.0, 1.0, 'yellow'), (20.0, 26.0, PZ, 2.5, 'white'))):
+                                           (-20.0, -55.0, 0.0, 1.0, 'yellow'), (20.0, 26.0, PZ, 2.5, 'white'), (-30.0, 10.0, 0.1, 0.6, 'red'),
+                                           (40.0, 12.0, 0.1, 2.2, 'blue'), (-50.0, 1.5, 0.1, 1.4, 'green'), (-70.0, -73.0, 0.1, 0.5, 'yellow'),
+                                           (-84.0, -50.0, 0.1, 1.8, 'blue'), (-86.0, -36.0, 0.1, 2.6, 'white'), (-44.0, -64.0, 0.1, 3.0, 'denim'),
+                                           (62.0, 30.0, 0.1, 1.0, 'red'), (-60.0, 54.0, 0.1, 2.0, 'yellow'), (30.0, 46.0, PZ, 0.8, 'green'))):
     if z is None:
         z = max(0.0, PZ * (y + 24.0) / (PY0 + 24.5))
     q = P(x, y, z)
     person(f'visitor{k}', q.x, q.y, rot, shirt, scale=1.75 * S / 0.075, z=q.z)
 
-R = Matrix.Rotation(math.radians(0.0), 4, 'Z')
+R = Matrix.Rotation(math.radians(-8.0), 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     ob.matrix_world = R @ ob.matrix_world
 render('brasilia')

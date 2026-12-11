@@ -189,7 +189,15 @@ function PassportPage() {
           <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
         ) : null}
         {passport && canEditTravellers ? (
-          <PassportDetailsCard key={passport.map.id} mapId={passport.map.id} travellers={passport.travellers} locked={mustVerifyEmail} onSaved={detailsSaved} />
+          <PassportDetailsCard
+            key={passport.map.id}
+            mapId={passport.map.id}
+            travellers={passport.travellers}
+            locked={mustVerifyEmail}
+            onSaved={detailsSaved}
+            onEditPhoto={travellerEdit?.onEditPhoto ?? null}
+            onEditSignature={travellerEdit?.onEditSignature ?? null}
+          />
         ) : null}
         {passport?.map.canChooseCover && !shareCode ? (
           <PaperCard>

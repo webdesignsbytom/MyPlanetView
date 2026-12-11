@@ -12,21 +12,42 @@ from hq import *
 
 setup(top='paving')
 rng = random.Random(1602)
-M['mg'] = material('mcGranite', '#b9ab90', 0.74, vary='#968a73', vary_scale=7, bump=0.14, bump_scale=160)
-M['mgDark'] = material('mcGraniteDark', '#9d907a', 0.78, vary='#82776a', vary_scale=7, bump=0.14, bump_scale=160)
+M['mg'] = cavity(material('mcGranite', '#bcae93', 0.74, vary='#968a73', vary_scale=7, bump=0.14, bump_scale=160), 0.015, 0.4)
+M['mgDark'] = cavity(material('mcGraniteDark', '#9d907a', 0.78, vary='#82776a', vary_scale=7, bump=0.14, bump_scale=160), 0.015, 0.45)
 M['mcShadow'] = material('mcShadow', '#3c372f', 0.9)
 M['sky'] = material('mcSky', '#bfd3e6', 0.5)
-M['bank'] = material('mcBank', '#a59a86', 0.85, vary='#8f8573', vary_scale=10, bump=0.2, bump_scale=200)
-M['calcada'] = masonry('mcCalcada', '#ece6da', '#cfc7b7', scale=200, rough=0.7, vary='#e2dccf')
+M['bank'] = cavity(ashlar('mcBank', '#ab9f89', '#7a705f', '#b7ab95', 1.4, 0.7, 0.035), 0.02, 0.5)
+M['calcada'] = cavity(masonry('mcCalcada', '#8f8b84', '#7a766f', scale=160, rough=0.8, vary='#88847d'), 0.02, 0.6)
+M['railIron'] = material('mcRail', '#2f4a3c', 0.6, metallic=0.4)
+M['houseWhite'] = cavity(material('mcHouseWhite', '#f6f2ea', 0.7), 0.015, 0.5)
+M['signGold'] = material('mcSignGold', '#e0b33c', 0.5, metallic=0.3)
+wave = material('mcWave', '#ece6da', 0.75)
+wn, wl = wave.node_tree.nodes, wave.node_tree.links
+wt = wn.new('ShaderNodeTexWave')
+wt.wave_type = 'BANDS'
+wt.bands_direction = 'X'
+wt.inputs['Scale'].default_value = 5.0
+wt.inputs['Distortion'].default_value = 3.0
+wt.inputs['Detail'].default_value = 1.0
+wl.new([x for x in wn if x.bl_idname == 'ShaderNodeTexCoord'][0].outputs['Object'], wt.inputs['Vector'])
+wr = wn.new('ShaderNodeValToRGB')
+wr.color_ramp.interpolation = 'CONSTANT'
+wr.color_ramp.elements[0].color = lin('#5a564f')
+wr.color_ramp.elements[1].position = 0.18
+wr.color_ramp.elements[1].color = lin('#ddd7cb')
+wl.new(wt.outputs['Color'], wr.inputs['Fac'])
+wl.new(wr.outputs['Color'], wn['Principled BSDF'].inputs['Base Color'])
+M['waves'] = cavity(wave, 0.02, 0.6)
+bpy.data.objects['turf'].data.materials[0] = M['waves']
 M['hill'] = material('mcHill', '#5f9e45', 0.85, vary='#4f8c3a', vary_scale=6, bump=0.3, bump_scale=120)
-M['fort'] = material('mcFort', '#c8b48e', 0.8, vary='#b29e79', vary_scale=10, bump=0.15, bump_scale=160)
+M['fort'] = cavity(material('mcFort', '#c8b48e', 0.8, vary='#b29e79', vary_scale=10, bump=0.15, bump_scale=160), 0.02, 0.45)
 M['taipa'] = material('mcTaipa', '#c99a62', 0.9, vary='#b5854f', vary_scale=8, bump=0.3, bump_scale=120)
 M['tile'] = banded(material('mcTile', '#b9633f', 0.7, vary='#a5553a', vary_scale=12, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25)
 M['greenTile'] = banded(material('mcGreenTile', '#4f7d62', 0.6, vary='#456f57', vary_scale=12, bump=0.1, bump_scale=200), 'Z', 380.0, strength=0.25)
 M['templeRed'] = material('mcTempleRed', '#a8372b', 0.6)
 M['banyan'] = material('mcBanyan', '#3f7d35', 0.85, vary='#4c8c3e', vary_scale=14, bump=0.35, bump_scale=90)
 M['shutter'] = material('mcShutter', '#3f7a58', 0.7)
-PASTEL = [material(f'mcHouse{k}', c, 0.75, vary=c, vary_scale=30, bump=0.05, bump_scale=200) for k, c in enumerate(('#f0cf6a', '#eaa99f', '#f3eee4', '#a9cdb3', '#f2b96e', '#9fc2d6'))]
+PASTEL = [cavity(material(f'mcHouse{k}', c, 0.75, vary=c, vary_scale=30, bump=0.05, bump_scale=200), 0.015, 0.5) for k, c in enumerate(('#f0cf6a', '#eaa99f', '#f3eee4', '#a9cdb3', '#f2b96e', '#9fc2d6'))]
 
 S = 0.035              # metres to the tile's units
 Z0 = G + 0.004
@@ -180,7 +201,7 @@ for sx in (-1, 1):
     while abs(x) < 46.0:
         w = rng.uniform(6.0, 8.0)
         x1 = x + sx * w
-        for y0, y1 in ((-24.0, FRONT - 0.2), (-38.0, -24.2)):
+        for y0, y1 in ((-30.0, FRONT - 0.2),):
             h = rng.uniform(8.5, 11.5) if y0 > -30 else rng.uniform(7.5, 10.0)
             xa, xb = sorted((x, x1))
             if max(math.hypot(xx, yy + YO) for xx in (xa, xb) for yy in (y0, y1)) > R_MAX - 0.8:
@@ -203,6 +224,24 @@ for sx in (-1, 1):
                 win(xx, y0 - 0.05, 0.2, 1.8, 2.8, (0, -1), shape='rect')
                 for row in range(1, int((h - 1.0) / 3.4)):
                     win(xx, y0 - 0.05, 0.6 + 3.4 * row, 1.2, 2.0, (0, -1), shape='rect', house=True)
+            HD = bmesh.new()
+            RAIL = bmesh.new()
+            for zc in [3.2 + 3.4 * r for r in range(int((h - 1.0) / 3.4)) if 3.2 + 3.4 * r < h - 1.0]:      # white bands at each floor
+                cubes(HD, P((xa + xb) / 2, (y0 + y1) / 2, zc + 0.15), ((xb - xa + 0.24) * S, (y1 - y0 + 0.24) * S, 0.3 * S))
+            for cx_ in (xa, xb):                                                                       # corner pilasters
+                for cy_ in (y0, y1):
+                    cubes(HD, P(cx_, cy_, h / 2), (0.6 * S, 0.6 * S, h * S))
+            for row in range(1, int((h - 1.0) / 3.4)):                                                 # balconies on the faces that show
+                zb = 0.6 + 3.4 * row - 0.35
+                cubes(HD, P((xa + xb) / 2, y0 - 0.5, zb - 0.12), ((xb - xa - 0.6) * S, 1.0 * S, 0.24 * S))
+                cubes(RAIL, P((xa + xb) / 2, y0 - 0.95, zb + 0.5), ((xb - xa - 0.6) * S, 0.1 * S, 1.0 * S))
+                fx2 = fx - sx * 0.3
+                cubes(HD, P(fx2, (y0 + y1) / 2, zb - 0.12), (0.6 * S, (y1 - y0 - 0.6) * S, 0.24 * S))
+                cubes(RAIL, P(fx - sx * 0.57, (y0 + y1) / 2, zb + 0.5), (0.08 * S, (y1 - y0 - 0.6) * S, 1.0 * S))
+            finish(f'shopTrim{k}', HD, M['houseWhite'], smooth_sides=False)
+            finish(f'shopRails{k}', RAIL, M['railIron'], smooth_sides=False)
+            block(f'shopSign{k}', M['templeRed'], xa + 0.6, xb - 0.6, y0 - 0.25, y0, 2.95, 3.55, bevel=0)
+            block(f'shopSignTrim{k}', M['signGold'], xa + 0.9, xb - 0.9, y0 - 0.3, y0 - 0.2, 3.1, 3.4, bevel=0)
             k += 1
         x = x1 + sx * 0.4
 for j, (x, y) in enumerate(((-17.0, -2.0), (17.5, -1.0), (-30.0, 0.0), (32.0, 2.0))):
@@ -223,7 +262,7 @@ for j in range(30):
         jj = rng.randrange(16)
         x, y, z = rng.uniform(-SW + 1.0, SW - 1.0), y0 + (jj + 0.5) * 7.6 / 16, z0 + 0.25 * (jj + 1)
     elif j < 24:
-        x, y, z = rng.uniform(-SW, SW), rng.uniform(-46.0, -41.0), 0.0
+        x, y, z = rng.uniform(-16.0, 16.0), rng.uniform(-48.0, -41.0), 0.0
     else:
         x, y, z = rng.uniform(-12.0, 12.0), rng.uniform(-6.0, -1.5), L + 0.1
     if math.hypot(x, y + YO) > R_MAX - 1.5:

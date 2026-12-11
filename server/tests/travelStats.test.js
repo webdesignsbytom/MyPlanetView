@@ -190,6 +190,21 @@ describe('home', () => {
     expect(homeOf({ ownerId: 'someone', travellers })).toBe('IE');
     expect(homeOf({ travellers: [{ id: 'x', birthCountryCode: null }] })).toBeNull();
   });
+
+  // 11 Dec 2026, the user's report: a birthplace isn't always home
+  it('takes a traveller’s own home before any birthplace', () => {
+    const withHomes = [
+      { id: 't1', userId: null, birthCountryCode: 'IE', homeCountryCode: 'PH' },
+      { id: 't2', userId: 'owner', birthCountryCode: 'AF', homeCountryCode: 'GB' },
+    ];
+    expect(homeOf({ ownerId: 'owner', travellers: withHomes })).toBe('GB');
+    expect(homeOf({ homeCountryCode: 'FR', ownerId: 'owner', travellers: withHomes })).toBe('FR');
+    // No owner's traveller: the first home known, before the first birthplace
+    expect(homeOf({ ownerId: 'someone', travellers: withHomes })).toBe('PH');
+    expect(homeOf({ ownerId: 'someone', travellers: [{ id: 'a', birthCountryCode: 'IE' }, { id: 'b', homeCountryCode: 'NZ' }] })).toBe('NZ');
+    // The owner's own birthplace before someone else's home
+    expect(homeOf({ ownerId: 'owner', travellers: [{ id: 'a', homeCountryCode: 'NZ' }, { id: 'b', userId: 'owner', birthCountryCode: 'AF' }] })).toBe('AF');
+  });
 });
 
 describe('furthest from home', () => {

@@ -7,12 +7,14 @@ export const DEMO_TRAVELLERS = {
   "owner": {
     "birthDate": "1990-01-14",
     "birthCountryCode": "GB",
-    "favouriteCountryCode": "JP"
+    "favouriteCountryCode": "JP",
+    "homeCountryCode": "GB"
   },
   "partner": {
     "birthDate": "1991-06-03",
     "birthCountryCode": "IE",
-    "favouriteCountryCode": "IT"
+    "favouriteCountryCode": "IT",
+    "homeCountryCode": "GB"
   }
 };
 

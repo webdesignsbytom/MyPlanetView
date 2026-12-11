@@ -1,7 +1,9 @@
 // Mock mode's traveller passport page (dev/mock/passport.js passportTravellerView and the PATCH
 // in handlers/passport.js; 25 Nov 2026): the server's rules over the store.
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { HOME_MAP, SAM_MAP, db, freshStore, get, patch, registerAllRoutes, setVerified } from '../mockApi';
+import { receiveMockUpload } from '@/dev/mock/uploads';
+import { session } from '@/dev/mock/store';
+import { HOME_MAP, SAM_MAP, db, freshStore, get, patch, post, registerAllRoutes, setVerified, stubObjectUrls } from '../mockApi';
 import { EVENT_MESSAGES } from '../../../../../../server/src/utils/responses/responses.js';
 
 beforeAll(() => registerAllRoutes());
@@ -60,6 +62,73 @@ describe('a traveller’s passport page in the mock', () => {
     expect((await charlie()).photo.source).toBe('MAP');
     await patch(route(), { photo: null, signature: null });
     expect(await charlie()).toMatchObject({ photo: { source: 'ACCOUNT' }, signature: null });
+  });
+});
+
+// 11 Dec 2026, the user's wish: "i should also be allowed to upload one"
+describe('a passport photo uploaded in the mock', () => {
+  beforeEach(() => stubObjectUrls());
+
+  const presign = (body = { contentType: 'image/webp', bytes: 4 }, id = 'trav-test', map = HOME_MAP) =>
+    post(`/api/maps/${map}/travellers/${id}/passport/photo/presign`, body);
+  async function upload(id = 'trav-test') {
+    const signed = await presign(undefined, id);
+    expect(signed.status).toBe(200);
+    await receiveMockUpload(signed.data.upload.url, new Blob(['abcd']), 'image/webp');
+    return signed.data.key;
+  }
+
+  it('is presigned as the server’s, in its words, for the map’s editors with a verified address', async () => {
+    const signed = await presign();
+    expect(signed.data.key).toMatch(/^myplanetview\/portraits\/map-home\/face-.+\.webp$/);
+    expect((await presign({ contentType: 'image/heic', bytes: 4 })).body.message).toBe(curly(EVENT_MESSAGES.portraitPictureType));
+    expect((await presign({ contentType: 'image/png', bytes: 6 * 1024 * 1024 })).status).toBe(413);
+    expect((await presign(undefined, 'nobody')).status).toBe(404);
+    expect([403, 404]).toContain((await presign(undefined, 'trav-sam', SAM_MAP)).status);
+    setVerified(false);
+    expect((await presign()).status).toBe(403);
+  });
+
+  it('is saved with its crop, shown as uploaded, re-placed with `current`, and deleted once replaced', async () => {
+    const key = await upload();
+    const saved = await patch(route(), { photo: { key, focusX: 0.3, zoom: 2 } });
+    expect(saved.status).toBe(200);
+    expect(saved.data.traveller.photo).toMatchObject({ source: 'UPLOAD', photoId: null, focusX: 0.3, zoom: 2 });
+    expect(saved.data.traveller.photo.url).toBe(session.blobs.get(key));
+    const moved = await patch(route(), { photo: { current: true, focusX: 0.7, zoom: 1.5 } });
+    expect(moved.data.traveller.photo).toMatchObject({ source: 'UPLOAD', focusX: 0.7, zoom: 1.5 });
+    // A map photo in its place deletes it
+    expect((await patch(route(), { photo: { photoId: 'photo-dam' } })).data.traveller.photo.source).toBe('MAP');
+    expect(session.blobs.has(key)).toBe(false);
+  });
+
+  it('refuses what the server refuses: another traveller’s, nothing sent, nothing to re-place', async () => {
+    const key = await upload();
+    expect((await patch(route(), { photo: { key } })).status).toBe(200);
+    // One a traveller already uses
+    expect((await patch(route('trav-alex'), { photo: { key } })).body.message).toBe(curly(EVENT_MESSAGES.portraitPictureInvalid));
+    // Presigned, never sent
+    const unsent = (await presign()).data.key;
+    expect((await patch(route('trav-alex'), { photo: { key: unsent } })).status).toBe(400);
+    const none = await patch(route('trav-alex'), { photo: { current: true } });
+    expect(none.status).toBe(400);
+    expect(none.body.message).toBe(EVENT_MESSAGES.noPortraitToPlace);
+  });
+});
+
+// 11 Dec 2026, the user's report: Home was the map's, else the owner's birthplace, the same for everyone
+describe('each traveller’s own home in the mock', () => {
+  it('is theirs alone, shown on their passport page, never from a birthplace, and a pole is refused', async () => {
+    const set = (id, body) => patch(`/api/maps/${HOME_MAP}/travellers/${id}`, body);
+    expect((await set('trav-test', { homeCountryCode: 'FR' })).status).toBe(200);
+    const travellers = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.travellers;
+    expect(travellers.find((t) => t.id === 'trav-test').homeCountryCode).toBe('FR');
+    // The seed's couple both live in the UK; the other keeps theirs
+    expect(travellers.find((t) => t.id === 'trav-alex').homeCountryCode).toBe('GB');
+    expect((await set('trav-test', { birthCountryCode: 'AF' })).status).toBe(200);
+    expect((await charlie()).homeCountryCode).toBe('FR');
+    expect((await set('trav-test', { homeCountryCode: 'XN' })).status).toBe(400);
+    expect((await set('trav-test', { homeCountryCode: '' })).data.traveller.homeCountryCode).toBeNull();
   });
 });
 

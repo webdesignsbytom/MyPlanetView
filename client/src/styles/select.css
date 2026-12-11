@@ -71,6 +71,13 @@
     cursor: not-allowed;
   }
 
+  /* A dropdown with its words centred (the passport's page list, 11 Dec 2026, the user's
+     wish): the closed box's choice and, where the list is styled, its options */
+  .app-select-centred {
+    text-align: center;
+    text-align-last: center;
+  }
+
   /* Fully styled list where the browser supports customizable select (Chrome/Edge); others keep the native one */
   @supports (appearance: base-select) {
     .app-select,
@@ -207,6 +214,18 @@
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
+    }
+
+    /* Centred on the whole box: as much room on the left as the arrow takes on the right (its
+       0.5em gap and the ▾, about 0.8em; 21 pixels measured at 16) */
+    .app-select-centred > button {
+      justify-content: center;
+      padding-inline-start: 1.3em;
+    }
+
+    .app-select-centred option {
+      justify-content: center;
+      text-align: center;
     }
 
     /* RichOptionSelect: the chosen icon beside its title */

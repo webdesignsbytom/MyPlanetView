@@ -23,7 +23,7 @@ const pricesOf = (planId, founding) =>
 
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-11',
-  version: '1.13.0',
+  version: '1.14.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -324,10 +324,10 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'Your account: your name, email address and a securely hashed password.',
-      'Your maps: the countries you mark, your trips and their stops, and the travellers on each map (names, and optionally a birth country, favourite country and date of birth). A date of birth is seen only by the map’s owner and its editors, never through a share link, and is used only to show how much of that person’s life they have spent travelling.',
+      'Your maps: the countries you mark, your trips and their stops, and the travellers on each map (names, and optionally a birth country, home, favourite country and date of birth). A date of birth is seen only by the map’s owner and its editors, never through a share link, and is used only to show how much of that person’s life they have spent travelling.',
       'Your photos: the files you upload, their captions, the date each was taken and, where your phone saved it, the place it was taken.',
       'Flights you log: the two airports, the day, the airline and the flight number. A boarding pass’s barcode is read in your own browser and only those details are sent to us, never the pass itself or the name on it.',
-      'Your passport’s travellers page: a photo you choose from your map’s photos for each traveller, how it is cropped, and a signature drawn with a finger or mouse. Everyone who can open the map’s passport sees them, people with its share link included.',
+      'Your passport’s travellers page: a photo of each traveller, one you upload for the passport or one you choose from your map’s photos, how it is cropped, and a signature drawn with a finger or mouse. A photo you upload for the passport is kept for it alone, never added to your map’s photos, and is deleted when you replace it, take it off, or delete the traveller or the map. Everyone who can open the map’s passport sees them, people with its share link included.',
       'What you bring from Polarsteps: your browser reads the download you choose and sends us only the trips, photos and stories you pick from it.',
       'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge or a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
       `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them.`,

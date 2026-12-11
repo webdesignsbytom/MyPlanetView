@@ -1,7 +1,7 @@
 // The passport, badges and goals (docs/API.md, "Passport", "Badges and goals"). Reads are
 // for anyone who can view the map; the owner and editors also award badges and goals as
 // they load. Choosing a stamp's photo and changing goals needs editor on the map.
-import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
+import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
 import { canEdit, canView, roleAsAsked } from '../utils/access.js';
@@ -15,10 +15,27 @@ import {
   findConfirmedMatch,
   findPassportTraveller,
   findPortraitCandidate,
+  findPortraitUpload,
+  findTravellerPortrait,
   updateTravellerPassportInDB,
   upsertLandmarkCover,
 } from '../domain/passport.js';
-import { parsePortrait, parseSignature } from '../utils/travellerPassport.js';
+import {
+  PORTRAIT_PICTURE_MAX_BYTES,
+  PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES,
+  PORTRAIT_PICTURE_TYPES,
+  PORTRAIT_PICTURE_UNSAVED_LIMIT,
+  checkPortraitPicture,
+  parsePortrait,
+  parseSignature,
+} from '../utils/travellerPassport.js';
+import {
+  buildPortraitPictureKey,
+  deleteStoredObjects,
+  headPrivateObject,
+  portraitPictureFolder,
+  presignPortraitPicture,
+} from '../services/s3/mediaService.js';
 import { createGoalInDB, deleteGoalInDB, findGoal, updateGoalInDB } from '../domain/achievements.js';
 import { continentsByCode } from './helpers/countries.js';
 import { badRequest, conflict, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
@@ -92,30 +109,92 @@ export const clearStampPhotoHandler = handler(D, 'Clear stamp photo', async (req
 
 // Badges
 
+/** `{ map }` for an editor of the map with the traveller on it; otherwise the reply is sent. */
+async function editableTraveller(req, res) {
+  const loaded = await editableMap(req, res);
+  if (!loaded) return null;
+  const { travellerId } = req.params;
+  if (!isUuid(travellerId) || !(await findPassportTraveller(loaded.map.id, travellerId))) {
+    notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
+    return null;
+  }
+  return loaded;
+}
+
+// A passport photo uploaded for the traveller alone (11 Dec 2026, the user's wish: "i should also
+// be allowed to upload one"; docs/API.md "Passport"): the browser draws it again (at most 1,600
+// pixels) and sends it straight to the private bucket, then saves it with the PATCH below.
+// POST /maps/:mapId/travellers/:travellerId/passport/photo/presign { contentType, bytes }
+// -> { key, upload }. The map's editors, verified.
+export const presignTravellerPortraitHandler = handler(D, 'Presign passport photo', async (req, res) => {
+  const loaded = await editableTraveller(req, res);
+  if (!loaded) return undefined;
+  const { contentType, bytes } = req.body || {};
+  const problem = checkPortraitPicture({ contentType, bytes });
+  if (problem === 'portraitPictureTooLarge') return sendMessageResponse(res, 413, EVENT_MESSAGES[problem]);
+  if (problem) return badRequest(req, res, D, EVENT_MESSAGES[problem]);
+  const key = buildPortraitPictureKey({ mapId: loaded.map.id, contentType });
+  const { url, expiresIn } = await presignPortraitPicture({ key, contentType, bytes, userId: req.user.id, limit: PORTRAIT_PICTURE_UNSAVED_LIMIT });
+  return sendDataResponse(res, 200, { key, upload: { url, method: 'PUT', headers: { 'Content-Type': contentType }, bytes, expiresIn } });
+});
+
+/**
+ * An uploaded passport photo, checked as a design's picture is: the caller's own upload of a
+ * passport photo for this map, not used by another traveller, saved in time, and in the bucket
+ * at a size and type allowed (a wrong one is deleted). -> `{ picture }`, or `{ reply }` sent
+ */
+async function checkedPortraitUpload(req, res, map, key) {
+  const invalid = () => ({ reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureInvalid) });
+  if (!key.startsWith(`${portraitPictureFolder(map.id)}face-`)) return invalid();
+  const item = await findPortraitUpload(key);
+  if (!item || item.resource !== 'portrait' || item.ownerId !== req.user.id || item.usedAsPortrait) return invalid();
+  if (Date.now() - new Date(item.createdAt).getTime() > PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES * 60 * 1000) {
+    return { reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureExpired) };
+  }
+  const stored = await headPrivateObject(key);
+  if (!stored) return invalid();
+  if (stored.bytes > PORTRAIT_PICTURE_MAX_BYTES || !PORTRAIT_PICTURE_TYPES.includes(stored.contentType)) {
+    await deleteStoredObjects([key]);
+    return stored.bytes > PORTRAIT_PICTURE_MAX_BYTES
+      ? { reply: sendMessageResponse(res, 413, EVENT_MESSAGES.portraitPictureTooLarge) }
+      : { reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureType) };
+  }
+  return { picture: { mediaId: item.id, bytes: stored.bytes, contentType: stored.contentType } };
+}
+
 // A traveller's passport page (25 Nov 2026, the user's wish; docs/API.md "Passport"): their
-// photo, one of the map's own photos (not a video, not hidden) with its crop, and their drawn
-// signature; null takes either off. The map's editors, verified (it's content).
+// photo, one of the map's own photos (not a video, not hidden) or one uploaded for it (11 Dec
+// 2026), with its crop, or the one it has placed again (`current`), and their drawn signature;
+// null takes either off. A picture uploaded for it that's replaced or taken off is deleted.
+// The map's editors, verified (it's content).
 // PATCH /maps/:mapId/travellers/:travellerId/passport { photo?, signature? } -> { traveller }
 export const updateTravellerPassportHandler = handler(D, 'Update traveller passport', async (req, res) => {
-  const loaded = await editableMap(req, res);
+  const loaded = await editableTraveller(req, res);
   if (!loaded) return undefined;
   const { map } = loaded;
   const { travellerId } = req.params;
-  if (!isUuid(travellerId) || !(await findPassportTraveller(map.id, travellerId))) {
-    return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
-  }
   const body = req.body || {};
   const data = {};
+  let picture = null;
   if (body.photo !== undefined) {
     const portrait = parsePortrait(body.photo);
     if (portrait.error) return badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid);
-    if (portrait.value) {
+    const crop = portrait.value && { portraitFocusX: portrait.value.focusX, portraitFocusY: portrait.value.focusY, portraitZoom: portrait.value.zoom };
+    if (!portrait.value) {
+      Object.assign(data, { portraitPhotoId: null, portraitPictureId: null, portraitFocusX: null, portraitFocusY: null, portraitZoom: null });
+    } else if (portrait.value.current) {
+      const has = await findTravellerPortrait(travellerId);
+      if (!has?.portraitPhotoId && !has?.portraitPictureId) return badRequest(req, res, D, EVENT_MESSAGES.noPortraitToPlace);
+      Object.assign(data, crop);
+    } else if (portrait.value.key) {
+      const checked = await checkedPortraitUpload(req, res, map, portrait.value.key);
+      if (checked.reply) return checked.reply;
+      picture = checked.picture;
+      Object.assign(data, { portraitPictureId: picture.mediaId, portraitPhotoId: null, ...crop });
+    } else {
       const photo = await findPortraitCandidate(map.id, portrait.value.photoId);
       if (!photo || photo.kind !== 'PHOTO' || photo.hidden) return badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid);
-      const { photoId, focusX, focusY, zoom } = portrait.value;
-      Object.assign(data, { portraitPhotoId: photoId, portraitFocusX: focusX, portraitFocusY: focusY, portraitZoom: zoom });
-    } else {
-      Object.assign(data, { portraitPhotoId: null, portraitFocusX: null, portraitFocusY: null, portraitZoom: null });
+      Object.assign(data, { portraitPhotoId: photo.id, portraitPictureId: null, ...crop });
     }
   }
   if (body.signature !== undefined) {
@@ -125,7 +204,9 @@ export const updateTravellerPassportHandler = handler(D, 'Update traveller passp
   }
   if (!Object.keys(data).length) return badRequest(req, res, D, EVENT_MESSAGES.malformedData);
 
-  await updateTravellerPassportInDB(travellerId, data);
+  const { oldKey } = await updateTravellerPassportInDB(travellerId, data, { picture });
+  // The row no longer points at it, so it can go (never throws; a failure is the daily clean-up's)
+  if (oldKey) await deleteStoredObjects([oldKey]);
   const [row, since] = await Promise.all([findPassportTraveller(map.id, travellerId), travellingSinceByTraveller(map.id)]);
   logEvent(createMapEvent({ user: req.user, action: 'Traveller Passport Update Success', id: map.id, detail: `traveller=${travellerId}` }));
   return sendDataResponse(res, 200, { traveller: await passportTravellerView(row, { editor: true, since: since.get(travellerId) ?? null }) });

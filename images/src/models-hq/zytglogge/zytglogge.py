@@ -13,23 +13,23 @@ from hq import *
 
 setup()
 rng = random.Random(1530)
-S = 0.03                # metres to the tile's units
+S = 0.042               # metres to the tile's units
 CY0 = 6.0               # the plan's middle: the tower
 RC = (PLINTH_R - 0.04) / S
 
 M['ztPlaster'] = cavity(material('ztPlaster', '#ecd9b2', 0.8, vary='#e2cda4', vary_scale=20, bump=0.08, bump_scale=300), 0.02, 0.6)
-M['ztSand'] = cavity(ashlar('ztSand', '#a7ac93', '#8a8f78', '#b2b79f', 1.0, 0.5, S), 0.02, 0.5)
-M['ztRoof'] = cavity(ashlar('ztRoof', '#4a3a33', '#2c221e', '#55443b', 0.4, 0.3, S, rough=0.75), 0.02, 0.5)
-M['ztTile'] = cavity(ashlar('ztTile', '#a14e33', '#733523', '#ad5d40', 0.4, 0.32, S, rough=0.75), 0.02, 0.5)
-M['ztCobble'] = ashlar('ztCobble', '#a9a39a', '#86807a', '#9d978e', 0.5, 0.4, S, rough=0.85)
+M['ztSand'] = cavity(ashlar('ztSand', '#a7ac93', '#979c84', '#b2b79f', 1.4, 0.6, S), 0.02, 0.5)
+M['ztRoof'] = cavity(ashlar('ztRoof', '#4a3a33', '#3a2d27', '#55443b', 0.3, 0.24, S, rough=0.75), 0.02, 0.5)
+M['ztTile'] = cavity(ashlar('ztTile', '#a14e33', '#84402a', '#ad5d40', 0.3, 0.24, S, rough=0.75), 0.02, 0.5)
+M['ztCobble'] = ashlar('ztCobble', '#a9a39a', '#9a948b', '#9f998f', 0.3, 0.26, S, rough=0.85)
 M['ztBlue'] = material('ztBlue', '#1f3d8a', 0.5)
 M['ztDial'] = material('ztDial', '#1a1a1c', 0.5)
 M['ztRed'] = material('ztRed', '#b8312b', 0.6)
 M['ztFlower'] = material('ztFlower', '#d8322b', 0.7, vary='#3f7a2e', vary_scale=200)
 M['ztFrame'] = material('ztFrame', '#efeae0', 0.6)
-HOUSE = [cavity(ashlar(f'ztHouse{k}', c, m, v, 1.0, 0.5, S), 0.02, 0.5) for k, (c, m, v) in enumerate((
-    ('#a9ae95', '#8d927a', '#b4b9a0'), ('#b9b49b', '#9a9580', '#c3bea6'), ('#c9b48f', '#a8946f', '#d2bd99'),
-    ('#a3a891', '#878c76', '#aeb39c'), ('#d6c8a8', '#b3a585', '#ded1b2')))]
+HOUSE = [cavity(ashlar(f'ztHouse{k}', c, m, v, 1.6, 0.7, S), 0.02, 0.5) for k, (c, m, v) in enumerate((
+    ('#a9ae95', '#9ba087', '#b4b9a0'), ('#b9b49b', '#aba68e', '#c3bea6'), ('#c9b48f', '#b9a480', '#d2bd99'),
+    ('#a3a891', '#959a83', '#aeb39c'), ('#d6c8a8', '#c5b797', '#ded1b2')))]
 bpy.data.objects['turf'].data.materials[0] = M['ztCobble']
 Z0 = G
 
@@ -136,7 +136,7 @@ STREET = 9.5                 # half the Kramgasse's width, facade to facade
 DORMERS = bmesh.new()
 
 
-def house(k, xf, xb, y0, y1, h, arcade=True):
+def house(k, xf, xb, y0, y1, h, arcade=True, front_end=False):
     """A house with its front at x = xf facing away from xb, from y0 to y1, h to the eaves."""
     mat = HOUSE[k % len(HOUSE)]
     f = 1 if xf > xb else -1                    # which way its front faces
@@ -155,6 +155,11 @@ def house(k, xf, xb, y0, y1, h, arcade=True):
             WIN.append(spec(xf, y, z, 1.1, 1.65, (f, 0)))
             if rng.random() < 0.4:
                 bmesh.ops.create_cube(FLOWERS, size=1.0, matrix=Matrix.Translation(P(xf + f * 0.35, y, z - 0.15)) @ Matrix.Diagonal((0.5 * S, 1.3 * S, 0.4 * S, 1)))
+    if front_end:                               # the end wall facing down the street: windows too
+        me = max(2, int(abs(xf - xb) / 3.0))
+        for floor in range(int((h - 2.0) / 3.0)):
+            for j in range(me):
+                WIN.append(spec(xf + (xb - xf) * (j + 0.5) / me, y0 + 0.05, 2.0 + floor * 3.0, 1.1, 1.65, (0, -1)))
     blk(f'eave{k}', M['ztSand'], xf + f * 0.35, xb - f * 0.35, y0, y1, h - 0.4, h + 0.05)
     rise = 5.0
     xa, xc = sorted((P(xf, 0, 0).x, P(xb, 0, 0).x))
@@ -176,36 +181,40 @@ def house(k, xf, xb, y0, y1, h, arcade=True):
         blk(f'chimney{k}', M['ztSand'], cx - 0.45, cx + 0.45, cy - 0.45, cy + 0.45, h + 1.0, h + 5.4)
 
 
-def row(xf, xb, ys, ye, arcade=True):
-    """Houses side by side from ys to ye, each kept inside the base, their eaves in small steps."""
+def row(xf, g, ys, ye, arcade=True):
+    """Houses side by side from ys to ye with their fronts at x = xf and their backs towards g (+1 or -1),
+    each as deep as the base lets it be (9 to 18 m), their eaves in small steps."""
     global K
     h0 = rng.choice((12.5, 13.0, 13.5))
     y = ys
+    first = ye <= TY
     while y < ye - 3.0:
         y1 = min(ye, y + rng.uniform(7.0, 10.0))
         if ye - y1 < 4.0:
             y1 = ye
-        if all(rad(cx, cy) < RC - 1.5 for cx in (xf, xb) for cy in (y, y1)):
-            house(K, xf, xb, y, y1, h0 + rng.choice((-0.5, 0.0, 0.0, 0.5, 1.0)), arcade)
-            K += 1
+        for d in range(18, 8, -1):
+            xb = xf + g * d
+            if all(rad(cx, cy) < RC - 1.2 for cx in (xf, xb) for cy in (y, y1)):
+                house(K, xf, xb, y, y1, h0 + rng.choice((-0.5, 0.0, 0.0, 0.5, 1.0)), arcade, front_end=first)
+                first = False
+                K += 1
+                break
         y = y1
 
 
 K = 0
+WING = 16.0                  # how far back the houses joined to the tower reach
 for s in (-1, 1):
-    # the Kramgasse's row, in front of the tower and behind it
-    row(s * STREET, s * (STREET + 14.0), -70.0, TY - HW, True)
-    row(s * STREET, s * (STREET + 14.0), TY + HW, 70.0, True)
-    # the row behind it, facing the next street out, then that street's far side
-    row(s * (STREET + 28.0), s * (STREET + 14.0), -70.0, 70.0, True)
-    row(s * (STREET + 39.0), s * (STREET + 53.0), -70.0, 70.0, True)
+    # the Kramgasse's row each side, in front of the tower, and the Marktgasse's behind it
+    row(s * STREET, s, -70.0, TY - HW, True)
+    row(s * STREET, s, TY + HW, 70.0, True)
 # the houses joined to the tower's sides, their gables to the street
 for s in (-1, 1):
-    blk(f'towerWing{s}', HOUSE[2 + s], s * (HW - 0.2), s * (STREET + 14.0), TY - HW + 0.4, TY + HW - 0.4, -0.5, 13.5)
-    blk(f'towerWingEave{s}', M['ztSand'], s * (HW - 0.2), s * (STREET + 14.35), TY - HW + 0.05, TY + HW - 0.05, 13.1, 13.55)
-    xa, xc = sorted((P(s * (HW - 0.2), 0, 0).x, P(s * (STREET + 14.0), 0, 0).x))
+    blk(f'towerWing{s}', HOUSE[2 + s], s * (HW - 0.2), s * (STREET + WING), TY - HW + 0.4, TY + HW - 0.4, -0.5, 13.5)
+    blk(f'towerWingEave{s}', M['ztSand'], s * (HW - 0.2), s * (STREET + WING + 0.35), TY - HW + 0.05, TY + HW - 0.05, 13.1, 13.55)
+    xa, xc = sorted((P(s * (HW - 0.2), 0, 0).x, P(s * (STREET + WING), 0, 0).x))
     gable_roof(f'towerWingRoof{s}', M['ztTile'], xa, xc, P(0, TY - HW + 0.4, 0).y, P(0, TY + HW - 0.4, 0).y, P(0, 0, 13.5).z, 5.0 * S, over=0.9 * S, along='x')
-    for xx in (s * (HW + 2.2), s * (HW + 5.4), s * (HW + 8.6), s * (HW + 11.8), s * (HW + 15.0)):
+    for xx in (s * (HW + 2.2), s * (HW + 5.4), s * (HW + 8.6), s * (HW + 11.8), s * (HW + 15.0), s * (HW + 18.2)):
         for z in (5.6, 8.6):
             WIN.append(spec(xx, TY - HW + 0.4, z, 1.1, 1.75, (0, -1)))
 finish('flowers', FLOWERS, M['ztFlower'], smooth_sides=False)

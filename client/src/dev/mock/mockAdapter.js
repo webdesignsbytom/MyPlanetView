@@ -37,6 +37,7 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'DELETE /api/guess-games/:gameId',
   'POST /api/maps/:mapId/photo-shows',
   'PATCH /api/maps/:mapId/travellers/:travellerId/passport',
+  'POST /api/maps/:mapId/travellers/:travellerId/passport/photo/presign',
   'PATCH /api/photo-shows/:showId',
   'POST /api/photo-shows/:showId/reset-link',
   'DELETE /api/photo-shows/:showId',

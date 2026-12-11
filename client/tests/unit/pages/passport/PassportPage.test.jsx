@@ -69,8 +69,14 @@ vi.mock('@/components/passport/TravellerSignatureDialog', () => ({
 }));
 // The details card under the book (tested on its own): where it shows, and what its saves do
 vi.mock('@/components/passport/PassportDetailsCard', () => ({
-  default: ({ mapId, travellers, locked, onSaved }) => (
+  default: ({ mapId, travellers, locked, onSaved, onEditPhoto, onEditSignature }) => (
     <div data-details-card={`${mapId}:${travellers.map((t) => t.id).join(',')}`} data-locked={String(locked)}>
+      <button type='button' onClick={() => onEditPhoto(travellers[0])}>
+        Details photo
+      </button>
+      <button type='button' onClick={() => onEditSignature(travellers[0])}>
+        Details signature
+      </button>
       <button type='button' onClick={() => onSaved([{ id: 'trav-1', name: 'Charles', lastName: 'Reid' }], { birthplaceChanged: false })}>
         Save a name
       </button>
@@ -284,6 +290,18 @@ describe('PassportPage', () => {
       unmount();
       renderPage(<PassportPage />, { path: MAP_PASSPORT_PAGE_URL, at: '/maps/map-1/passport', auth: signedIn({ emailVerified: false }) });
       await waitFor(() => expect(card()?.getAttribute('data-locked')).toBe('true'));
+    });
+
+    // 11 Dec 2026, the user's wish: the passport offers each only until it's there; then they're changed here
+    it('open the photo and signature dialogs for each traveller', async () => {
+      getPassport.mockResolvedValue({ passport: editable() });
+      openOwn();
+      await waitFor(() => expect(card()).toBeTruthy());
+      fireEvent.click(screen.getByText('Details photo'));
+      expect(document.querySelector('[data-photo-dialog="map-1:trav-1"]')).toBeTruthy();
+      fireEvent.click(screen.getByText('Close it'));
+      fireEvent.click(screen.getByText('Details signature'));
+      expect(document.querySelector('[data-signature-dialog="trav-1"]')).toBeTruthy();
     });
 
     it('aren’t offered through a share link or to a viewer', async () => {

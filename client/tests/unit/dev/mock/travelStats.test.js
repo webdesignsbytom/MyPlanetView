@@ -136,6 +136,19 @@ describe('homeOf', () => {
     expect(homeOf({ travellers: [{ birthCountryCode: null }] })).toBeNull();
     expect(homeOf({})).toBeNull();
   });
+
+  // 11 Dec 2026, the user's report: a birthplace isn't always home
+  it('takes a traveller’s own home before any birthplace, as the server’s', async () => {
+    const server = await import('../../../../../server/src/utils/travelStats.js');
+    const cases = [
+      { ownerId: 'owner', travellers: [{ userId: 'owner', birthCountryCode: 'AF', homeCountryCode: 'GB' }] },
+      { ownerId: 'someone', travellers: [{ birthCountryCode: 'IE', homeCountryCode: null }, { homeCountryCode: 'NZ' }] },
+      { ownerId: 'owner', travellers: [{ homeCountryCode: 'NZ' }, { userId: 'owner', birthCountryCode: 'AF' }] },
+      { homeCountryCode: 'FR', ownerId: 'owner', travellers: [{ userId: 'owner', homeCountryCode: 'GB' }] },
+    ];
+    expect(cases.map(homeOf)).toEqual(['GB', 'NZ', 'AF', 'FR']);
+    for (const input of cases) expect(homeOf(input)).toBe(server.homeOf(input));
+  });
 });
 
 describe('furthestFromHome', () => {

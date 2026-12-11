@@ -1,5 +1,6 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { FaUpload } from 'react-icons/fa';
 // Api
 import { updateTravellerPassport } from '@/api/travelApi';
 // Hooks
@@ -12,11 +13,14 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import PassportPortrait from './PassportPortrait';
 // Utils
 import { PORTRAIT_ZOOM_MAX, PORTRAIT_ZOOM_MIN, dragFocus } from '@/utils/passport/travellerDetails';
+import { NOT_A_PICTURE, preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
 const TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
 const STEP = 0.02;
 const clamp = (n) => Math.min(1, Math.max(0, n));
+// A new photo starts in the middle, not zoomed
+const START = { focusX: 0.5, focusY: 0.5, zoom: 1 };
 
 /**
  * Where the photo sits in the passport's box: dragged with a finger or the mouse (the photo
@@ -86,25 +90,51 @@ function PortraitCropper({ name, url, crop, onChange }) {
 
 /**
  * A traveller's passport photo (25 Nov 2026, the user's wish: "improve passport page for user
- * avatars and info"; docs/API.md "Passport"): one of the map's photos (not a video or a hidden
- * one), then where it sits in the box. Saved for the map's editors; "Take the photo off" goes
- * back to their account's picture or initials. `onSaved` gets the traveller as the passport
- * shows them. Portalled, so it sits over the whole page.
+ * avatars and info"; docs/API.md "Passport"): a photo uploaded from the device for it alone (11
+ * Dec 2026, the user's wish: "i should also be allowed to upload one": utils/passport/
+ * uploadPortrait.js, sent only once it's saved), or one of the map's photos (not a video or a
+ * hidden one), then where it sits in the passport's box (PortraitCropper). It opens on the
+ * choice, with the photo it has, "Move or zoom this photo" and "Take the photo off" (back to
+ * their account's picture or initials). Saved for the map's editors; `onSaved` gets the
+ * traveller as the passport shows them. Portalled, so it sits over the whole page.
  */
 function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
-  const current = traveller.photo?.source === 'MAP' ? traveller.photo : null;
-  const [chosen, setChosen] = useState(current ? { id: current.photoId, url: current.url } : null);
-  const [crop, setCrop] = useState({ focusX: current?.focusX ?? 0.5, focusY: current?.focusY ?? 0.5, zoom: current?.zoom ?? 1 });
-  const [choosing, setChoosing] = useState(!current);
+  const fileId = useId();
+  const fileRef = useRef(null);
+  // The photo it has, uploaded or the map's (an account's picture has no crop to change)
+  const current = ['MAP', 'UPLOAD'].includes(traveller.photo?.source) ? traveller.photo : null;
+  // { kind: 'current'|'map'|'file', url, id?, blob?, contentType? }
+  const [chosen, setChosen] = useState(null);
+  const [crop, setCrop] = useState(START);
+  const [reading, setReading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const photos = usePhotoPage({ mapId, display: true, limit: 60 });
   const offered = photos.photos.filter((photo) => photo.kind !== 'VIDEO' && !photo.hidden);
 
-  const pick = (photo) => {
-    setChosen({ id: photo.id, url: photo.displayUrl || photo.thumbUrl });
-    setCrop({ focusX: 0.5, focusY: 0.5, zoom: 1 });
-    setChoosing(false);
+  // A picture read from the device lives as an object URL until it's replaced or the dialog goes
+  const fileUrl = chosen?.kind === 'file' ? chosen.url : null;
+  useEffect(() => (fileUrl ? () => URL.revokeObjectURL(fileUrl) : undefined), [fileUrl]);
+
+  const place = (next, startCrop = START) => {
+    setError('');
+    setChosen(next);
+    setCrop(startCrop);
+  };
+  const pickFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setReading(true);
+    setError('');
+    try {
+      const picture = await preparePortrait(file);
+      place({ kind: 'file', ...picture });
+    } catch (err) {
+      setError(err?.message || NOT_A_PICTURE);
+    } finally {
+      setReading(false);
+    }
   };
   const send = async (photo) => {
     setBusy(true);
@@ -118,41 +148,98 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
       setBusy(false);
     }
   };
+  const save = async () => {
+    if (chosen.kind === 'current') return send({ current: true, ...crop });
+    if (chosen.kind === 'map') return send({ photoId: chosen.id, ...crop });
+    setBusy(true);
+    setError('');
+    let key;
+    try {
+      key = await uploadPortrait(mapId, traveller.id, chosen);
+    } catch (err) {
+      setError(err?.friendlyMessage || 'The photo couldn’t be uploaded. Please try again.');
+      setBusy(false);
+      return undefined;
+    }
+    return send({ key, ...crop });
+  };
 
   return createPortal(
     <Modal title={`${traveller.name}’s passport photo`} onClose={onClose}>
-      {choosing || !chosen ? (
-        <div className='grid gap-3'>
-          <p className='text-sm'>Choose a photo of {traveller.name} from the map’s photos. You’ll place it in the box next.</p>
-          {offered.length ? (
-            <ul className='grid grid-cols-3 gap-2 sm:grid-cols-4' aria-label='The map’s photos'>
-              {offered.map((photo) => (
-                <li key={photo.id}>
-                  <button type='button' onClick={() => pick(photo)} className={`${TILE} border-poster-cream hover:border-poster-red`} data-portrait-choice={photo.id}>
-                    {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
-                    <span className='sr-only'>{photoLabel(photo)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : photos.loading ? null : (
-            <p className='text-sm opacity-80'>{photos.error || 'No photos on the map yet. Add one of them first.'}</p>
-          )}
-          {photos.loading ? (
-            <div className='grid place-items-center py-2' role='status'>
-              <LoadingSpinner />
-              <span className='sr-only'>Loading photos…</span>
+      {!chosen ? (
+        <div className='grid gap-4' data-portrait-choose=''>
+          {current ? (
+            <div className='grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4' data-portrait-current={current.source}>
+              <PassportPortrait name={traveller.name} photo={current} className='aspect-[3/4] w-[4.5rem]' />
+              <div className='grid justify-items-start gap-2'>
+                <p className='text-sm'>The photo in {traveller.name}’s passport now.</p>
+                <button
+                  type='button'
+                  onClick={() => place({ kind: 'current', url: current.url }, { focusX: current.focusX, focusY: current.focusY, zoom: current.zoom })}
+                  className='text-sm font-medium underline underline-offset-2'
+                >
+                  Move or zoom this photo
+                </button>
+              </div>
             </div>
           ) : null}
-          {photos.nextCursor && !photos.loading ? (
-            <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>
-              Show more photos
-            </button>
-          ) : null}
+          <div className='grid gap-2'>
+            <p className='text-sm'>Upload a photo of {traveller.name}, or choose one from the map’s photos. You’ll fit it in the passport’s photo box next.</p>
+            <input
+              ref={fileRef}
+              id={fileId}
+              type='file'
+              accept='image/jpeg,image/png,image/webp'
+              onChange={pickFile}
+              className='sr-only'
+              tabIndex={-1}
+              aria-hidden='true'
+              data-portrait-file=''
+            />
+            <Button busy={reading} onClick={() => fileRef.current?.click()} ariaLabel={`Upload a photo of ${traveller.name}`}>
+              <FaUpload aria-hidden='true' />
+              <span>Upload a photo</span>
+            </Button>
+            <p className='text-xs opacity-80'>It’s kept for the passport alone, never added to the map’s photos.</p>
+          </div>
+          <InlineAlert>{error}</InlineAlert>
+          <div className='grid gap-3'>
+            <h3 className='text-sm font-semibold'>Or choose one of the map’s photos</h3>
+            {offered.length ? (
+              <ul className='grid grid-cols-3 gap-2 sm:grid-cols-4' aria-label='The map’s photos'>
+                {offered.map((photo) => (
+                  <li key={photo.id}>
+                    <button
+                      type='button'
+                      onClick={() => place({ kind: 'map', id: photo.id, url: photo.displayUrl || photo.thumbUrl })}
+                      className={`${TILE} border-poster-cream hover:border-poster-red`}
+                      data-portrait-choice={photo.id}
+                    >
+                      {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
+                      <span className='sr-only'>{photoLabel(photo)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : photos.loading ? null : (
+              <p className='text-sm opacity-80'>{photos.error || 'No photos on the map yet.'}</p>
+            )}
+            {photos.loading ? (
+              <div className='grid place-items-center py-2' role='status'>
+                <LoadingSpinner />
+                <span className='sr-only'>Loading photos…</span>
+              </div>
+            ) : null}
+            {photos.nextCursor && !photos.loading ? (
+              <button type='button' onClick={photos.loadMore} className='justify-self-start text-sm font-medium underline underline-offset-2'>
+                Show more photos
+              </button>
+            ) : null}
+          </div>
           <div className='grid gap-2 sm:grid-cols-2'>
-            {chosen ? (
-              <Button quiet onClick={() => setChoosing(false)}>
-                Back to the photo
+            {current ? (
+              <Button quiet danger busy={busy} onClick={() => send(null)}>
+                Take the photo off
               </Button>
             ) : null}
             <Button quiet onClick={onClose}>
@@ -163,21 +250,15 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
       ) : (
         <div className='grid gap-4'>
           <PortraitCropper name={traveller.name} url={chosen.url} crop={crop} onChange={setCrop} />
-          <button type='button' onClick={() => setChoosing(true)} className='justify-self-center text-sm font-medium underline underline-offset-2'>
+          <button type='button' onClick={() => place(null)} className='justify-self-center text-sm font-medium underline underline-offset-2'>
             Choose another photo
           </button>
           <InlineAlert>{error}</InlineAlert>
           <div className='grid gap-2 sm:grid-cols-2'>
-            {current ? (
-              <Button quiet danger busy={busy} onClick={() => send(null)}>
-                Take the photo off
-              </Button>
-            ) : (
-              <Button quiet onClick={onClose}>
-                Cancel
-              </Button>
-            )}
-            <Button busy={busy} onClick={() => send({ photoId: chosen.id, ...crop })}>
+            <Button quiet onClick={onClose}>
+              Cancel
+            </Button>
+            <Button busy={busy} onClick={save}>
               Save the photo
             </Button>
           </div>

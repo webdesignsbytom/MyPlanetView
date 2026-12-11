@@ -2,11 +2,14 @@
 // crop, the drawn signature, the made-up passport number, and the server's rules copied
 import { describe, expect, it } from 'vitest';
 import {
+  PORTRAIT_PICTURE_MAX_BYTES,
+  PORTRAIT_PICTURE_TYPES,
   PORTRAIT_ZOOM_MAX,
   PORTRAIT_ZOOM_MIN,
   SIGNATURE_HEIGHT,
   SIGNATURE_MAX_LENGTH,
   SIGNATURE_WIDTH,
+  checkPortraitPicture,
   dragFocus,
   fullName,
   machineLine,
@@ -27,8 +30,35 @@ describe('the server’s rules, copied', () => {
     expect([PORTRAIT_ZOOM_MIN, PORTRAIT_ZOOM_MAX]).toEqual([server.PORTRAIT_ZOOM_MIN, server.PORTRAIT_ZOOM_MAX]);
   });
 
+  it('has the same limits for an uploaded photo, and reads its presign alike (11 Dec 2026)', () => {
+    expect(PORTRAIT_PICTURE_TYPES).toEqual(server.PORTRAIT_PICTURE_TYPES);
+    expect(PORTRAIT_PICTURE_MAX_BYTES).toBe(server.PORTRAIT_PICTURE_MAX_BYTES);
+    const files = [
+      { contentType: 'image/webp', bytes: 1000 },
+      { contentType: 'image/heic', bytes: 1000 },
+      { contentType: 'image/jpeg', bytes: 0 },
+      { contentType: 'image/png', bytes: PORTRAIT_PICTURE_MAX_BYTES + 1 },
+    ];
+    for (const file of files) expect(checkPortraitPicture(file), JSON.stringify(file)).toBe(server.checkPortraitPicture(file));
+  });
+
   it('reads the same photos and signatures alike', () => {
-    const portraits = [null, undefined, 'x', { photoId: PHOTO }, { photoId: PHOTO, focusX: 0.123456, focusY: 0, zoom: 3.9999 }, { photoId: PHOTO, zoom: 5 }, { photoId: 'photo-eiffel' }];
+    const key = 'myplanetview/portraits/m/face-abc.webp';
+    const portraits = [
+      null,
+      undefined,
+      'x',
+      { photoId: PHOTO },
+      { photoId: PHOTO, focusX: 0.123456, focusY: 0, zoom: 3.9999 },
+      { photoId: PHOTO, zoom: 5 },
+      { photoId: 'photo-eiffel' },
+      { key, focusX: 0.25 },
+      { key: '' },
+      { current: true, zoom: 2 },
+      { current: false },
+      { photoId: PHOTO, key },
+      {},
+    ];
     for (const input of portraits) expect(parsePortrait(input), JSON.stringify(input)).toEqual(server.parsePortrait(input));
     const signatures = [null, '', 'M1 1L2 2', 'M10 50 L 20.25 40.04 L30,45', 'L1 1', 'M1 1', 'M1 1L301 1', 'M1 1Q2 2 3 3', 7];
     for (const input of signatures) expect(parseSignature(input), String(input)).toEqual(server.parseSignature(input));

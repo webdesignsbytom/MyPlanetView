@@ -172,6 +172,13 @@ const CASES = [
     'patch',
     ['/api/maps/m%201/travellers/t1/passport', { signature: 'M1 1L2 2' }],
   ],
+  // A passport photo uploaded for the traveller alone (11 Dec 2026)
+  [
+    'presignTravellerPortrait',
+    () => travelApi.presignTravellerPortrait('m 1', 't1', { contentType: 'image/webp', bytes: 10 }),
+    'post',
+    ['/api/maps/m%201/travellers/t1/passport/photo/presign', { contentType: 'image/webp', bytes: 10 }],
+  ],
   ['getBadges', () => travelApi.getBadges({ mapId: 'm1' }), 'get', ['/api/maps/m1/badges']],
   ['getBadges', () => travelApi.getBadges({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/badges']],
   // What earned a badge (27 Nov 2026), one traveller's with ?traveller=

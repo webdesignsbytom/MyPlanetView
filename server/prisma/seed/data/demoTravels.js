@@ -23,9 +23,10 @@
 // tests mark or compare them.
 import { airportByCode, flightDistanceKm } from '../../../src/utils/flights.js';
 
+// Both live in the UK (each traveller's own home, 11 Dec 2026: the passport's Home)
 export const DEMO_TRAVELLERS = {
-  owner: { birthDate: '1990-01-14', birthCountryCode: 'GB', favouriteCountryCode: 'JP' },
-  partner: { birthDate: '1991-06-03', birthCountryCode: 'IE', favouriteCountryCode: 'IT' },
+  owner: { birthDate: '1990-01-14', birthCountryCode: 'GB', favouriteCountryCode: 'JP', homeCountryCode: 'GB' },
+  partner: { birthDate: '1991-06-03', birthCountryCode: 'IE', favouriteCountryCode: 'IT', homeCountryCode: 'GB' },
 };
 
 // Every place on the map: lived in, visited (with its first visit: each its own day, so the

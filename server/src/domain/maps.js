@@ -149,7 +149,7 @@ export const findMapDetail = async (mapId) => {
     prisma.profile.findFirst({ where: { user: { ownedMaps: { some: { id: mapId } } } }, select: { mapSettings: true } }),
     prisma.traveller.findMany({
       where: { mapId },
-      select: { id: true, name: true, lastName: true, position: true, userId: true, nationalityCode: true, birthCountryCode: true, favouriteCountryCode: true, birthDate: true },
+      select: { id: true, name: true, lastName: true, position: true, userId: true, nationalityCode: true, birthCountryCode: true, favouriteCountryCode: true, homeCountryCode: true, birthDate: true },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     }),
     prisma.countryVisit.findMany({
@@ -181,6 +181,7 @@ export const createMapInDB = ({ ownerId, name, groupType, isDefault = false, sha
           userId: t.userId ?? null,
           birthCountryCode: t.birthCountryCode ?? null,
           favouriteCountryCode: t.favouriteCountryCode ?? null,
+          homeCountryCode: t.homeCountryCode ?? null,
           birthDate: t.birthDate ?? null,
         })),
       },
@@ -226,7 +227,7 @@ export const findMapTravellers = (mapId) =>
     where: { mapId },
     // The account and birth country find the map's home when it has none set (utils/travelStats.js
     // homeOf); the date of birth, each traveller's share of a life away (editors' stats)
-    select: { id: true, name: true, userId: true, birthCountryCode: true, birthDate: true },
+    select: { id: true, name: true, userId: true, birthCountryCode: true, homeCountryCode: true, birthDate: true },
     orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
   });
 
@@ -245,6 +246,7 @@ const TRAVELLER_SELECT = {
   userId: true,
   birthCountryCode: true,
   favouriteCountryCode: true,
+  homeCountryCode: true,
   birthDate: true,
 };
 

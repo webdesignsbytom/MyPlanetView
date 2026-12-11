@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, goInApp, openMap, openStats, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, goInApp, makeJpeg, openMap, openStats, openTool, signOut } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
 import { LOCAL_NAMES } from '../../src/utils/map/countryLocalNames.js';
 
@@ -264,7 +264,9 @@ test.describe('The passport', () => {
     const photo = charlie.locator('[data-passport-photo="MAP"] img');
     await expect(photo).toBeVisible();
     await expect(photo).toHaveAttribute('style', /scale\(2\)/);
-    await expect(charlie.getByRole('button', { name: 'Change the photo of Charlie' })).toBeVisible();
+    // Done: the photo's button and its camera are gone for good (11 Dec 2026, the user's wish)
+    await expect(charlie.getByRole('button', { name: 'Choose a photo of Charlie' })).toHaveCount(0);
+    await expect(charlie.locator('[data-portrait-camera]')).toHaveCount(0);
 
     // A signature drawn with the mouse (or a finger)
     await charlie.getByRole('button', { name: 'Sign as Charlie' }).click();
@@ -279,7 +281,11 @@ test.describe('The passport', () => {
     await sign.getByRole('button', { name: 'Save the signature' }).click();
     await expect(sign).toBeHidden();
     await expect(charlie.getByRole('img', { name: 'Charlie’s signature' })).toBeVisible();
-    await expect(charlie.getByRole('button', { name: 'Sign again as Charlie' })).toBeVisible();
+    // Both done: the passport looks like a real one, with nothing to press; the details under it change them
+    await expect(charlie.getByRole('button')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    await expect(page.locator('[data-details-signature="trav-test"]').getByRole('button', { name: 'Sign again as Charlie' })).toBeVisible();
+    await expect(page.locator('[data-details-photo="trav-test"]').getByRole('button', { name: 'Change Charlie’s passport photo' })).toBeVisible();
 
     // Through the map's share link: the photo and the signature, nothing to change (the owner
     // keeps their role there, so still sees the date of birth)
@@ -303,6 +309,59 @@ test.describe('The passport', () => {
     await expect(shared.getByRole('img', { name: 'Charlie’s signature' })).toBeVisible();
     await expect(shared).not.toContainText('Date of birth');
     await expect(shared.getByRole('button')).toHaveCount(0);
+  });
+
+  // 11 Dec 2026, the user's wishes: "a little upload photo button to each of these, which opens a
+  // modal ... where you can find a image that will fit nicely in the frame", "an image container
+  // and change image option in the travellers details section", "i should also be allowed to
+  // upload one"; and their report: "born in option and home option are set together ... and it
+  // set the home for both people at once"
+  test('a photo uploaded from the camera button, changed from the details, and each traveller’s own home', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    await page.getByRole('button', { name: 'Next page' }).click();
+    const charlie = book(page).locator('[data-passport-traveller="trav-test"]');
+    await charlie.getByRole('button', { name: 'Add Charlie’s passport photo' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Charlie’s passport photo' });
+    await expect(dialog.getByText('It’s kept for the passport alone, never added to the map’s photos.')).toBeVisible();
+    await dialog.locator('[data-portrait-file]').setInputFiles(await makeJpeg(page, { name: 'me.jpg' }));
+    // Fitted to the passport's frame before anything is sent
+    await expect(dialog.locator('[data-portrait-cropper] img')).toHaveAttribute('src', /^blob:/);
+    await dialog.getByLabel('Zoom').fill('1.5');
+    await dialog.getByRole('button', { name: 'Save the photo' }).click();
+    await expect(dialog).toBeHidden();
+    const photo = charlie.locator('[data-passport-photo="UPLOAD"] img');
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute('style', /scale\(1\.5\)/);
+    // The camera and "Choose a photo" are gone once it has one (11 Dec 2026, the user's wish)
+    await expect(charlie.locator('[data-portrait-camera]')).toHaveCount(0);
+    await expect(charlie.getByRole('button', { name: 'Choose a photo of Charlie' })).toHaveCount(0);
+    await expect(charlie.getByRole('button', { name: 'Sign as Charlie' })).toBeVisible();
+    // Never one of the map's photos
+    const photos = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).photos.length, MOCK_STORE_KEY);
+
+    // Under the book: the same photo, and "Change the photo" opens the same dialog, where it's moved
+    await page.getByRole('button', { name: 'Edit details' }).click();
+    const details = page.locator('[data-details-photo="trav-test"]');
+    await expect(details.locator('[data-passport-photo="UPLOAD"] img')).toBeVisible();
+    await details.getByRole('button', { name: 'Change Charlie’s passport photo' }).click();
+    await expect(dialog.locator('[data-portrait-current="UPLOAD"]')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Move or zoom this photo' }).click();
+    await dialog.getByLabel('Zoom').fill('3');
+    await dialog.getByRole('button', { name: 'Save the photo' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(photo).toHaveAttribute('style', /scale\(3\)/);
+    expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).photos.length, MOCK_STORE_KEY)).toBe(photos);
+
+    // Each traveller's own home: Charlie moves to France, born in Afghanistan; Alex stays in the UK
+    await page.locator('#traveller-0-home').selectOption('FR');
+    await page.locator('#traveller-0-birth').selectOption('AF');
+    await page.getByRole('button', { name: 'Save details' }).click();
+    await expect(page.locator('[data-passport-details]').getByText('Saved')).toBeVisible();
+    // A new birthplace brings a page and reads the passport again
+    const charlieNow = await turnToTraveller(page, 'Charlie', 'trav-test');
+    await expect(charlieNow).toContainText('HomeFrance');
+    await expect(charlieNow).toContainText('Born inAfghanistan');
+    await expect(await turnToTraveller(page, 'Alex', 'trav-alex')).toContainText('HomeUnited Kingdom');
   });
 
   // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour"; and its
@@ -369,7 +428,9 @@ test.describe('The passport', () => {
   // 26 Nov 2026, the audit: on a 720-pixel screen the book and bar never both fitted. 27 Nov
   // 2026, the user's wishes: the book 10% taller than the room left above the bar on the first
   // view (it looked short on a laptop), and the bar under it, never floating over its foot
-  test('the book is 10% taller than the first view’s room, its page bar under it, and book and bar fit together once scrolled to', async ({ page }) => {
+  // 11 Dec 2026, the user's wishes: taller where the travellers' pages need it (below), never
+  // shorter than this
+  test('the book is at least 10% taller than the first view’s room, its page bar under it, and book and bar fit together once scrolled to', async ({ page }) => {
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
     const leaves = page.locator('[data-book-height]');
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -380,7 +441,7 @@ test.describe('The passport', () => {
     let barBox = await bar.boundingBox();
     // 16 between the book and the bar, 8 under the bar
     const room = 900 - barBox.height - 16 - 8 - bookBox.y;
-    expect(Math.abs(bookBox.height - Math.round(room * 1.1))).toBeLessThanOrEqual(1);
+    expect(bookBox.height).toBeGreaterThanOrEqual(Math.round(room * 1.1) - 1);
     expect(barBox.y).toBeGreaterThanOrEqual(bookBox.y + bookBox.height);
     await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     bookBox = await leaves.boundingBox();
@@ -390,13 +451,62 @@ test.describe('The passport', () => {
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect.poll(async () => Number(await leaves.getAttribute('data-book-height'))).toBe(448);
+    // The travellers' pages need 648: as much of it as fits with the bar once scrolled to
+    const barHeight = (await bar.boundingBox()).height;
+    await expect.poll(async () => Number(await leaves.getAttribute('data-book-height'))).toBe(Math.round(720 - barHeight - 16 - 8 - 8));
     await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     bookBox = await leaves.boundingBox();
     barBox = await bar.boundingBox();
     expect(bookBox.y).toBeGreaterThanOrEqual(0);
     expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(barBox.y);
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(720);
+  });
+
+  // 11 Dec 2026, the user's wishes: "make the passport a little taller so the person pages dont
+  // need to scroll", then "its too tall now with loads of blank space" at a fixed 42rem; and
+  // "we dont need these two stray << on thier own line"
+  test('a travellers’ page shows whole with no blank room under it, its machine line on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Charlie and Alex with every detail; Sam's map with no date of birth
+    for (const [path, height] of [
+      ['/maps/map-home/passport', 648],
+      ['/maps/map-sam/passport', 613],
+    ]) {
+      await openPassport(page, path);
+      await pageList(page).selectOption('1');
+      const traveller = book(page).locator('[data-passport-traveller]').first();
+      await expect(traveller).toBeVisible();
+      const leaves = page.locator('[data-book-height]');
+      await expect.poll(async () => Math.abs(Number(await leaves.getAttribute('data-book-height')) - height)).toBeLessThanOrEqual(3);
+      const room = await traveller.evaluate((el) => {
+        const scroller = el.closest('.overflow-y-auto');
+        const style = getComputedStyle(scroller);
+        const content = scroller.firstElementChild.offsetHeight + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        return { scrolls: scroller.scrollHeight - scroller.clientHeight, spare: scroller.clientHeight - content };
+      });
+      expect(room.scrolls).toBe(0);
+      expect(room.spare).toBeLessThanOrEqual(2);
+      // The hidden copy the book measured is gone
+      await expect(page.locator('[data-measuring-leaves]')).toHaveCount(0);
+      const line = book(page).locator('p.font-mono');
+      expect(await line.evaluate((el) => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
+    }
+  });
+
+  // 11 Dec 2026, the user's wish: the page list's words centred
+  test('the page list’s words are centred, in the box and the open list', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPassport(page);
+    const list = pageList(page);
+    await list.selectOption('3');
+    const [box, words] = await list.evaluate((select) => {
+      const range = document.createRange();
+      range.selectNodeContents(select.querySelector('selectedcontent'));
+      const [s, t] = [select.getBoundingClientRect(), range.getBoundingClientRect()];
+      return [s.left + s.width / 2, t.left + t.width / 2];
+    });
+    expect(Math.abs(box - words)).toBeLessThanOrEqual(2);
+    await expect(list.locator('option').first()).toHaveCSS('text-align', 'center');
   });
 
   test('the page bar sits under the book, never over its foot, on a phone too', { tag: '@phone' }, async ({ page }) => {
@@ -521,6 +631,11 @@ test.describe('The passport', () => {
   test('a double-click opens the cover and turns the pages, and the book’s words can’t be selected', async ({ page }) => {
     await openPassport(page);
     const front = book(page).locator('[data-cover]');
+    // The pointing hand over the cover and the pages, never the space beside the closed cover (11 Dec 2026, the user's wish)
+    const cursorAt = (locator) => locator.evaluate((el) => getComputedStyle(el).cursor);
+    expect(await cursorAt(front)).toBe('pointer');
+    expect(await cursorAt(front.locator('*').first())).toBe('pointer');
+    expect(await cursorAt(page.locator('[data-book-height] > div').last())).toBe('auto');
     await front.dblclick();
     await expect(pageStatus(page)).toHaveText('Page 2 of 23: Charlie and Alex');
     // The double-click highlighted nothing
@@ -532,6 +647,8 @@ test.describe('The passport', () => {
       const box = await book(page).getByRole('region').first().boundingBox();
       await page.mouse.dblclick(box.x + box.width * share, box.y + box.height * 0.8);
     };
+    expect(await cursorAt(book(page).locator('.passport-board').first())).toBe('pointer');
+    expect(await cursorAt(book(page).locator('[data-passport-surname]').first())).toBe('pointer');
     await doubleClickAt(0.75);
     await expect(pageStatus(page)).toHaveText('Page 3 of 23: United Kingdom');
     await doubleClickAt(0.25);

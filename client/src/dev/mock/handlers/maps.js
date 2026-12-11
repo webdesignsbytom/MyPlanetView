@@ -98,7 +98,8 @@ const signedOut = () => fail(401, 'No valid session. Please sign in.');
 // As the server's EVENT_MESSAGES.poleNotATravellerCountry: Antarctica can be a birth or
 // favourite place, a pole can't
 const POLE_NOT_A_HOME = 'Choose a country or Antarctica, not a pole.';
-const TRAVELLER_COUNTRY_FIELDS = ['birthCountryCode', 'favouriteCountryCode'];
+// Where they live (11 Dec 2026, the passport's Home, each traveller's own), as a birthplace
+const TRAVELLER_COUNTRY_FIELDS = ['birthCountryCode', 'favouriteCountryCode', 'homeCountryCode'];
 const hasPole = (traveller) => TRAVELLER_COUNTRY_FIELDS.some((field) => isPole(cleanCountry(traveller?.[field])));
 
 const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
@@ -184,6 +185,7 @@ export function createMapRecord({ name, groupType, isDefault = false, travellers
       userId: i === 0 ? owner.id : null,
       birthCountryCode: travellerCountry(t.birthCountryCode ?? null).value ?? null,
       favouriteCountryCode: travellerCountry(t.favouriteCountryCode ?? null).value ?? null,
+      homeCountryCode: travellerCountry(t.homeCountryCode ?? null).value ?? null,
       birthDate: birthDateOf(t.birthDate ?? null).value ?? null,
     });
   });
@@ -466,7 +468,7 @@ export function registerMapRoutes() {
     if (db.travellers.filter((t) => t.mapId === map.id).length >= MAX_TRAVELLERS) return fail(400, TOO_MANY_TRAVELLERS);
     if (db.travellers.filter((t) => t.mapId === map.id).length >= GROUP_MAX_TRAVELLERS[map.groupType]) return fail(409, groupFull(map.groupType));
     const position = fields.position ?? db.travellers.filter((t) => t.mapId === map.id).length;
-    const traveller = { id: newId(), mapId: map.id, userId: null, lastName: null, nationalityCode: null, birthCountryCode: null, favouriteCountryCode: null, birthDate: null, ...fields, position };
+    const traveller = { id: newId(), mapId: map.id, userId: null, lastName: null, nationalityCode: null, birthCountryCode: null, favouriteCountryCode: null, homeCountryCode: null, birthDate: null, ...fields, position };
     db.travellers.push(traveller);
     // Born there is been there, as the server's markBirthplaces
     markVisited(map.id, traveller.birthCountryCode, 'MANUAL');

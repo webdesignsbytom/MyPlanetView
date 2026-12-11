@@ -6,7 +6,7 @@ import { COUNTRIES } from '@/utils/map/countries';
 import { landmarkPlace } from '@/utils/map/ukNations';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { isRegion } from '@/utils/map/regionPlaces';
-import { getDb } from './store';
+import { getDb, session } from './store';
 import { LANDMARK_ROWS, atLeast, landmarkById, photoThumbUrl, photoUrls, userName } from './views';
 import { homeOf } from './travelStats';
 import { passportTravellerOrder, travellingSince } from '@/utils/passport/travellerDetails';
@@ -64,8 +64,10 @@ export function mapStamps(mapId, { includeHidden }) {
 
 /**
  * A traveller as their passport page shows them (the server's passportTravellerView; 25 Nov
- * 2026): the map photo chosen for it with its crop (a hidden one for editors only), else their
- * account's picture, else none; the date of birth for editors only; the day of issue (when they
+ * 2026): a picture uploaded for it (11 Dec 2026; the session's blob, gone after a reload as every
+ * mock upload), or the map photo chosen for it, each with its crop (a hidden one for editors
+ * only), else their account's picture, else none; their own home (11 Dec 2026); the date of
+ * birth for editors only; the day of issue (when they
  * were added: the map's day for the seed's, which have none); their first trip that isn't still
  * planned; their signature.
  */
@@ -74,7 +76,19 @@ export function passportTravellerView(traveller, map, { editor }) {
   const photo = traveller.portraitPhotoId ? db.photos.find((p) => p.id === traveller.portraitPhotoId && p.mapId === map.id) : null;
   const account = traveller.userId ? db.users.find((u) => u.id === traveller.userId) : null;
   let shown = null;
-  if (photo && (photo.kind || 'PHOTO') === 'PHOTO' && (editor || !photo.hidden)) {
+  const uploaded = traveller.portraitPictureKey ? session.blobs.get(traveller.portraitPictureKey) : null;
+  if (uploaded) {
+    shown = {
+      source: 'UPLOAD',
+      photoId: null,
+      url: uploaded,
+      width: null,
+      height: null,
+      focusX: traveller.portraitFocusX ?? 0.5,
+      focusY: traveller.portraitFocusY ?? 0.5,
+      zoom: traveller.portraitZoom ?? 1,
+    };
+  } else if (photo && (photo.kind || 'PHOTO') === 'PHOTO' && (editor || !photo.hidden)) {
     shown = {
       source: 'MAP',
       photoId: photo.id,
@@ -96,6 +110,7 @@ export function passportTravellerView(traveller, map, { editor }) {
     nationalityCode: traveller.nationalityCode ?? null,
     birthCountryCode: traveller.birthCountryCode ?? null,
     favouriteCountryCode: traveller.favouriteCountryCode ?? null,
+    homeCountryCode: traveller.homeCountryCode ?? null,
     ...(editor ? { birthDate: traveller.birthDate ?? null } : {}),
     issuedOn: String(traveller.createdAt ?? map.createdAt ?? '').slice(0, 10) || null,
     travellingSince: travellingSince(trips),

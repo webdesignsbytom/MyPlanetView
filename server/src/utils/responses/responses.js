@@ -147,6 +147,12 @@ export const EVENT_MESSAGES = {
   travellerNotFound: `That traveller isn't on this map.`,
   // A traveller's passport page (docs/API.md "Passport")
   passportPhotoInvalid: `Choose one of this map's photos (not a video or a hidden one), cropped inside the photo.`,
+  // An uploaded passport photo (11 Dec 2026)
+  portraitPictureType: `The photo must be a JPEG, PNG or WebP image.`,
+  portraitPictureInvalid: `That photo upload isn't valid. Please choose the photo again.`,
+  portraitPictureTooLarge: `That photo is too big. Please choose a smaller one.`,
+  portraitPictureExpired: `That upload took too long. Please choose the photo again.`,
+  noPortraitToPlace: `This traveller has no passport photo to move. Choose one first.`,
   signatureInvalid: `That signature couldn't be saved. Please draw it again.`,
   lastTraveller: `A map needs at least one traveller.`,
   travellerIsCoOwner: `This traveller is a co-owner, or invited as one. Take that away in Share first.`,

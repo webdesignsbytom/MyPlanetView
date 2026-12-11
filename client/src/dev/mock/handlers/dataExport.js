@@ -124,6 +124,7 @@ function mapView(map) {
         linkedToAnAccount: Boolean(t.userId),
         birthCountryCode: t.birthCountryCode ?? null,
         favouriteCountryCode: t.favouriteCountryCode ?? null,
+        homeCountryCode: t.homeCountryCode ?? null,
         birthDate: t.birthDate ?? null,
         addedAt: iso(t.createdAt),
       })),

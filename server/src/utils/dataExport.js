@@ -251,12 +251,22 @@ export function exportMapView(rows, { userId }) {
       linkedToAnAccount: Boolean(t.userId),
       birthCountryCode: t.birthCountryCode ?? null,
       favouriteCountryCode: t.favouriteCountryCode ?? null,
+      // Where they live, their passport's Home (11 Dec 2026)
+      homeCountryCode: t.homeCountryCode ?? null,
       // "YYYY-MM-DD" or null (23 Nov 2026)
       birthDate: t.birthDate ? new Date(t.birthDate).toISOString().slice(0, 10) : null,
-      // Their passport page (25 Nov 2026): the map photo chosen for it, with its crop, and their signature
-      passportPhoto: t.portraitPhotoId
-        ? { photoId: t.portraitPhotoId, focusX: t.portraitFocusX ?? null, focusY: t.portraitFocusY ?? null, zoom: t.portraitZoom ?? null }
-        : null,
+      // Their passport page (25 Nov 2026): the map photo chosen for it, or one uploaded for it alone
+      // (`uploaded`, 11 Dec 2026), with its crop, and their signature
+      passportPhoto:
+        t.portraitPhotoId || t.portraitPictureId
+          ? {
+              photoId: t.portraitPhotoId ?? null,
+              uploaded: Boolean(t.portraitPictureId),
+              focusX: t.portraitFocusX ?? null,
+              focusY: t.portraitFocusY ?? null,
+              zoom: t.portraitZoom ?? null,
+            }
+          : null,
       signature: t.signature ?? null,
       addedAt: iso(t.createdAt),
     })),

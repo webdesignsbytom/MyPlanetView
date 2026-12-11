@@ -32,6 +32,9 @@ const travellerBody = (t, position) => ({
   birthCountryCode: t.birthCountryCode || null,
   favouriteCountryCode: t.favouriteCountryCode || null,
   ...(t.birthDate !== undefined ? { birthDate: t.birthDate || null } : {}),
+  // Only from a form that asks it (the passport's details card, 11 Dec 2026): Settings never
+  // sends it, so never clears it
+  ...(t.homeCountryCode !== undefined ? { homeCountryCode: t.homeCountryCode || null } : {}),
   position,
 });
 
@@ -42,6 +45,7 @@ const changed = (before, body) =>
   (before.birthCountryCode || null) !== body.birthCountryCode ||
   (before.favouriteCountryCode || null) !== body.favouriteCountryCode ||
   ('birthDate' in body && (before.birthDate || null) !== body.birthDate) ||
+  ('homeCountryCode' in body && (before.homeCountryCode || null) !== body.homeCountryCode) ||
   before.position !== body.position;
 
 /**

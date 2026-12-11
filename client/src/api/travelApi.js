@@ -253,6 +253,10 @@ export const getPassport = (where, { asViewer = false } = {}) =>
 // `{ photo: { photoId, focusX, focusY, zoom } | null, signature: path | null }` -> `{ traveller }`
 export const updateTravellerPassport = (mapId, travellerId, body) =>
   data(client.patch(`${MAPS_API}/${enc(mapId)}/travellers/${enc(travellerId)}/passport`, body));
+// A passport photo uploaded for the traveller alone (11 Dec 2026): { contentType, bytes } -> { key, upload };
+// then saved with updateTravellerPassport's `photo: { key, focusX, focusY, zoom }`
+export const presignTravellerPortrait = (mapId, travellerId, body) =>
+  data(client.post(`${MAPS_API}/${enc(mapId)}/travellers/${enc(travellerId)}/passport/photo/presign`, body));
 // A stamp's photo isn't chosen in the passport any more (24 Nov 2026, the user's wish): the
 // server's PUT|DELETE …/passport/stamps/:landmarkId/photo stay, unused by the site
 // -> { badges, newlyEarned } (the owner and editors award as they load)

@@ -108,4 +108,82 @@ describe('PassportDetailsCard', () => {
     expect(saveButton().disabled).toBe(true);
     expect(screen.getByText(/Verify your email address to change these details/)).toBeTruthy();
   });
+
+  // 11 Dec 2026, the user's report: Home was the map's, else the owner's birthplace, the same for everyone
+  it('asks each traveller’s own home, beside their nationality, and saves it with the rest', async () => {
+    const withHomes = [{ ...TRAVELLERS[0], homeCountryCode: 'AF' }, TRAVELLERS[1]];
+    const { onSaved } = open({ travellers: withHomes });
+    expect(byId('traveller-0-home').value).toBe('AF');
+    expect(byId('traveller-1-home').value).toBe('');
+    // Side by side in a row of their own
+    let row = byId('traveller-0-home').parentElement;
+    while (!row.contains(byId('traveller-0-nationality'))) row = row.parentElement;
+    expect(row.tagName).toBe('DIV');
+    expect(row.className).toContain('sm:grid-cols-2');
+    fireEvent.change(byId('traveller-0-home'), { target: { value: 'GB' } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [, , form] = saveTravellerDetails.mock.calls[0];
+    expect(form.map((t) => t.homeCountryCode)).toEqual(['GB', '']);
+  });
+
+  // 11 Dec 2026, the user's wish: "an image container and change image option in the travellers details section"
+  describe('each traveller’s passport photo', () => {
+    const withPhotos = [
+      { ...TRAVELLERS[0], photo: { source: 'UPLOAD', photoId: null, url: 'blob:charlie', focusX: 0.5, focusY: 0.5, zoom: 1 } },
+      { ...TRAVELLERS[1], photo: null },
+    ];
+
+    it('shows it as the passport does, with a button opening the photo dialog', () => {
+      const onEditPhoto = vi.fn();
+      open({ travellers: withPhotos, onEditPhoto });
+      const charlie = document.querySelector('[data-details-photo="t1"]');
+      expect(charlie.closest('fieldset').querySelector('legend').textContent).toBe('Charlie');
+      expect(charlie.querySelector('[data-passport-photo="UPLOAD"] img').getAttribute('src')).toBe('blob:charlie');
+      fireEvent.click(screen.getByLabelText('Change Charlie’s passport photo'));
+      expect(onEditPhoto).toHaveBeenCalledWith(withPhotos[0]);
+      // None yet: their initials, and "Add a photo"
+      const alex = document.querySelector('[data-details-photo="t2"]');
+      expect(alex.querySelector('[data-passport-photo=""]').textContent).toBe('A');
+      expect(screen.getByLabelText('Add Alex’s passport photo').textContent).toBe('Add a photo');
+    });
+
+    it('is locked with the rest until the address is verified, and not there without the dialog', () => {
+      open({ travellers: withPhotos, onEditPhoto: vi.fn(), locked: true });
+      expect(screen.getByLabelText('Change Charlie’s passport photo').disabled).toBe(true);
+    });
+
+    it('is left out without the photo dialog', () => {
+      open({ travellers: withPhotos });
+      expect(document.querySelector('[data-details-photo]')).toBeNull();
+      expect(document.querySelector('[data-details-signature]')).toBeNull();
+    });
+  });
+
+  // 11 Dec 2026, the user's wish: "people can update photo and signature in the travellers details
+  // sections from then on" (the passport offers each only until it's there)
+  describe('each traveller’s signature', () => {
+    const signed = [{ ...TRAVELLERS[0], signature: 'M10 50L40 30' }, { ...TRAVELLERS[1], signature: null }];
+
+    it('shows it as the passport does, on its paper, with a button opening the signature dialog', () => {
+      const onEditSignature = vi.fn();
+      open({ travellers: signed, onEditSignature });
+      const charlie = document.querySelector('[data-details-signature="t1"]');
+      expect(charlie.querySelector('[data-signature="drawn"] path').getAttribute('d')).toBe('M10 50L40 30');
+      expect(charlie.querySelector('.poster-look')).toBeTruthy();
+      fireEvent.click(screen.getByLabelText('Sign again as Charlie'));
+      expect(onEditSignature).toHaveBeenCalledWith(signed[0]);
+      // None drawn: the name in handwriting, and "Sign"
+      const alex = document.querySelector('[data-details-signature="t2"]');
+      expect(alex.querySelector('[data-signature="name"]').textContent).toBe('Alex');
+      expect(screen.getByLabelText('Sign as Alex').textContent).toBe('Sign');
+      // Photos only with their own dialog
+      expect(document.querySelector('[data-details-photo]')).toBeNull();
+    });
+
+    it('is locked with the rest until the address is verified', () => {
+      open({ travellers: signed, onEditSignature: vi.fn(), locked: true });
+      expect(screen.getByLabelText('Sign again as Charlie').disabled).toBe(true);
+    });
+  });
 });

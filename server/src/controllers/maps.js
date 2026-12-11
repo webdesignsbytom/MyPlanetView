@@ -50,6 +50,8 @@ import { findGrantsInForce, findSubscription } from '../domain/billing.js';
 import { countPhotosByCountry } from '../domain/photos.js';
 import { countMomentsByCountry, findMomentSpots } from '../domain/moments.js';
 import { findTickedCapitalKeys } from '../domain/capitalVisits.js';
+import { findTravellerPortraitKey } from '../domain/passport.js';
+import { deleteStoredObjects } from '../services/s3/mediaService.js';
 import { findUserForTransfer } from '../domain/users.js';
 import { deleteMapWithFiles, ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
 import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/plans.js';
@@ -82,10 +84,12 @@ async function parseTraveller(body, { partial = false } = {}) {
     if (body.lastName !== null && typeof body.lastName !== 'string') return { error: EVENT_MESSAGES.invalidName };
     out.lastName = body.lastName === null ? null : cleanName(body.lastName) || null;
   }
-  for (const field of ['birthCountryCode', 'favouriteCountryCode']) {
+  // Where they live (11 Dec 2026, the passport's Home, each traveller's own) as a birthplace;
+  // only a new birthplace marks a visit (markBirthplaces)
+  for (const field of ['birthCountryCode', 'favouriteCountryCode', 'homeCountryCode']) {
     const parsed = await parseOptionalCountry(body[field]);
     if (!parsed.ok) return { error: EVENT_MESSAGES.countryNotFound };
-    // Antarctica can be a birth or favourite place; a pole can't
+    // Antarctica can be a birth, favourite or home place; a pole can't
     if (isPole(parsed.value)) return { error: EVENT_MESSAGES.poleNotATravellerCountry };
     // A traveller's places are countries: a UK nation (a birth moment in Scotland) is the UK
     if (parsed.value !== undefined) out[field] = parsed.value ? placeOnMap(parsed.value, false) : parsed.value;
@@ -221,6 +225,7 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
       nationalityCode: t.nationalityCode ?? null,
       birthCountryCode: t.birthCountryCode,
       favouriteCountryCode: t.favouriteCountryCode,
+      homeCountryCode: t.homeCountryCode ?? null,
       // The account it's linked to, and the date of birth (23 Nov 2026), for editors only
       ...(editor ? { userId: t.userId, birthDate: toDateOnly(t.birthDate) } : {}),
     })),
@@ -526,11 +531,15 @@ export const deleteTravellerHandler = handler(D, 'Delete traveller', async (req,
   if (!(await findTraveller(map.id, req.params.travellerId))) {
     return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
   }
+  // Their uploaded passport photo's file goes with them (read first; a failure leaves it for the
+  // daily clean-up, as the row no longer uses it)
+  const portraitKey = await findTravellerPortraitKey(req.params.travellerId);
   const removed = await deleteTravellerInDB(map.id, req.params.travellerId);
   if (removed.last) return conflict(req, res, D, EVENT_MESSAGES.lastTraveller);
   if (removed.coOwner) return conflict(req, res, D, EVENT_MESSAGES.travellerIsCoOwner);
   if (removed.coOwnerRoom) return conflict(req, res, D, EVENT_MESSAGES.coOwnersNeedTravellers);
   if (!removed.deleted) return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
+  if (portraitKey) await deleteStoredObjects([portraitKey]);
   logEvent(createMapEvent({ user: req.user, action: 'Traveller Delete Success', id: map.id, detail: `traveller=${req.params.travellerId}` }));
   return sendDataResponse(res, 200, { message: 'Traveller removed.' });
 });

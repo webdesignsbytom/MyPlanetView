@@ -2,8 +2,10 @@
 // the photo's crop, the drawn signature, and when they started travelling. Pure.
 import { describe, expect, it } from 'vitest';
 import {
+  PORTRAIT_PICTURE_MAX_BYTES,
   PORTRAIT_ZOOM_MAX,
   SIGNATURE_MAX_LENGTH,
+  checkPortraitPicture,
   parsePortrait,
   parseSignature,
   passportTravellerOrder,
@@ -39,6 +41,45 @@ describe('parsePortrait', () => {
     ]) {
       expect(parsePortrait(bad), JSON.stringify(bad)).toEqual({ error: true });
     }
+  });
+
+  // 11 Dec 2026, the user's wish: "i should also be allowed to upload one"
+  it('takes a picture uploaded for it by its key, or the one it has placed again, each with its crop', () => {
+    const key = 'myplanetview/portraits/map-1/face-abc.webp';
+    expect(parsePortrait({ key, focusX: 0.25, zoom: 3 })).toEqual({ value: { key, focusX: 0.25, focusY: 0.5, zoom: 3 } });
+    expect(parsePortrait({ current: true, focusY: 0.12345 })).toEqual({ value: { current: true, focusX: 0.5, focusY: 0.123, zoom: 1 } });
+  });
+
+  it('refuses a key that isn’t one, `current` that isn’t true, or more than one choice', () => {
+    for (const bad of [
+      { key: '' },
+      { key: 42 },
+      { key: 'k'.repeat(513) },
+      { current: false },
+      { current: 'yes' },
+      { photoId: PHOTO, key: 'myplanetview/portraits/m/face-a.webp' },
+      { photoId: PHOTO, current: true },
+      { key: 'myplanetview/portraits/m/face-a.webp', current: true },
+      { focusX: 0.5 },
+      { key: 'myplanetview/portraits/m/face-a.webp', zoom: 5 },
+    ]) {
+      expect(parsePortrait(bad), JSON.stringify(bad)).toEqual({ error: true });
+    }
+  });
+});
+
+describe('checkPortraitPicture', () => {
+  it('takes a JPEG, PNG or WebP of 5 MB at most, its exact size given', () => {
+    for (const contentType of ['image/jpeg', 'image/png', 'image/webp']) expect(checkPortraitPicture({ contentType, bytes: 1000 })).toBeNull();
+    expect(checkPortraitPicture({ contentType: 'image/webp', bytes: PORTRAIT_PICTURE_MAX_BYTES })).toBeNull();
+  });
+
+  it('says what’s wrong with anything else', () => {
+    expect(checkPortraitPicture({ contentType: 'image/svg+xml', bytes: 10 })).toBe('portraitPictureType');
+    expect(checkPortraitPicture({ contentType: 'image/heic', bytes: 10 })).toBe('portraitPictureType');
+    expect(checkPortraitPicture({ contentType: 'image/jpeg', bytes: 0 })).toBe('portraitPictureInvalid');
+    expect(checkPortraitPicture({ contentType: 'image/jpeg', bytes: 1.5 })).toBe('portraitPictureInvalid');
+    expect(checkPortraitPicture({ contentType: 'image/jpeg', bytes: PORTRAIT_PICTURE_MAX_BYTES + 1 })).toBe('portraitPictureTooLarge');
   });
 });
 

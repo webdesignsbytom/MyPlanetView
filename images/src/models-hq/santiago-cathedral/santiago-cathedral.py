@@ -13,14 +13,14 @@ from hq import *
 
 setup(top='paving')
 rng = random.Random(1750)
-M['gr'] = material('stGranite', '#c7b083', 0.72, vary='#a9a47f', vary_scale=9, bump=0.12, bump_scale=160)
-M['grDark'] = material('stGraniteDark', '#ad9a74', 0.76, vary='#958f6e', vary_scale=9, bump=0.12, bump_scale=160)
-M['grRoof'] = banded(material('stRoof', '#b8aa8a', 0.8, vary='#9f9a80', vary_scale=9, bump=0.1, bump_scale=160), 'Z', 500.0, strength=0.3)
+M['gr'] = cavity(ashlar('stGranite', '#cdb07c', '#ae9867', '#bfac7c', 1.9, 0.95, 0.019, rough=0.72), 0.02, 0.4)
+M['grDark'] = cavity(material('stGraniteDark', '#a68e63', 0.76, vary='#8c8664', vary_scale=9, bump=0.12, bump_scale=160), 0.015, 0.45)
+M['grRoof'] = cavity(banded(material('stRoof', '#b8aa8a', 0.8, vary='#9f9a80', vary_scale=9, bump=0.1, bump_scale=160), 'Z', 500.0, strength=0.3), 0.02, 0.5)
 M['stGlass'] = material('stGlass', '#2e3842', 0.3, vary='#3a4550', vary_scale=40)
 M['stShadow'] = material('stShadow', '#433d33', 0.9)
-M['square'] = masonry('obradoiro', '#d6d1c6', '#b3ada1', scale=70, rough=0.8, vary='#cbc5b8')
+M['square'] = cavity(ashlar('obradoiro', '#9e9b94', '#85827b', '#a8a59e', 3.2, 2.2, 0.019, rough=0.8), 0.02, 0.6)
 M['tile'] = banded(material('stTile', '#b5603f', 0.7, vary='#a35237', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25)
-M['whitewash'] = material('stWall', '#ece4d4', 0.8, vary='#e0d6c2', vary_scale=30, bump=0.06, bump_scale=200)
+M['whitewash'] = cavity(material('stWall', '#ece4d4', 0.8, vary='#e0d6c2', vary_scale=30, bump=0.06, bump_scale=200), 0.02, 0.5)
 bpy.data.objects['turf'].data.materials[0] = M['square']
 
 S = 0.019              # metres to the tile's units
@@ -81,6 +81,8 @@ def ring_balustrade(x0, x1, y0, y1, z):
 FY = -8.0                 # the front's face
 CW, TW = 9.0, 21.0        # the middle's half width, the towers' outer edge
 block('front', M['gr'], -CW - 0.5, CW + 0.5, FY, FY + 14.0, 0.0, 38.0)
+block('frontPlinth', M['grDark'], -CW - 0.6, CW + 0.6, FY - 0.45, FY + 13.0, 0.0, 6.9, bevel=0)
+block('frontCourse', M['grDark'], -CW - 0.6, CW + 0.6, FY - 1.0, FY + 13.0, 9.2, 10.0, bevel=0)
 for k, (z0, h) in enumerate(((11.0, 13.5), (27.0, 9.0))):
     win(0.0, FY - 0.05, z0, 7.4, h, (0, -1))
     for sx in (-1, 1):
@@ -120,6 +122,14 @@ for sx in (-1, 1):
         block(f'towerPilaster{sx}{u:.0f}', M['grDark'], tx + u - 0.8, tx + u + 0.8, FY - 1.6, FY - 0.6, 0.0, 35.0, bevel=0)
     win(tx, FY - 1.05, 14.0, 3.0, 6.0, (0, -1))
     win(tx, FY - 1.05, 25.0, 2.6, 6.5, (0, -1))
+    for zc in (10.6, 22.2):                # string courses between the stages
+        block(f'towerCourse{sx}{zc:.0f}', M['grDark'], tx - hw - 0.35, tx + hw + 0.35, FY - 1.45, FY + 11.35, zc, zc + 0.8, bevel=0)
+    for z0, h, w in ((14.0, 6.0, 3.0), (25.0, 6.5, 2.6)):            # a hood and a sill to each window
+        block(f'towerHood{sx}{z0:.0f}', M['grDark'], tx - w / 2 - 0.9, tx + w / 2 + 0.9, FY - 1.9, FY - 0.9, z0 + h + 0.5, z0 + h + 1.2, bevel=0)
+        block(f'towerSill{sx}{z0:.0f}', M['grDark'], tx - w / 2 - 0.6, tx + w / 2 + 0.6, FY - 1.75, FY - 0.9, z0 - 0.55, z0 - 0.05, bevel=0)
+        for u in (-1, 1):
+            block(f'towerJamb{sx}{z0:.0f}{u}', M['grDark'], tx + u * (w / 2 + 0.55) - 0.35, tx + u * (w / 2 + 0.55) + 0.35, FY - 1.55, FY - 0.9, z0 - 0.05, z0 + h + 0.5, bevel=0)
+    block(f'towerPlinth{sx}', M['grDark'], tx - hw - 0.45, tx + hw + 0.45, FY - 1.55, FY + 11.45, 0.0, 2.6, bevel=0)
     win(tx + sx * (hw + 0.05), ty, 22.0, 2.4, 6.0, (sx, 0))
     block(f'towerCornice{sx}', M['grDark'], tx - hw - 0.6, tx + hw + 0.6, FY - 1.7, FY + 11.6, 35.9, 37.0, bevel=0)
     ring_balustrade(tx - hw, tx + hw, FY - 1.3, FY + 11.3, 37.0)
@@ -220,7 +230,10 @@ for j in range(8):
 lathe('clockLantern', M['grDark'], [(0.9 * S, 0.0), (0.9 * S, 2.4 * S), (0.5 * S, 3.2 * S), (0.0, 4.0 * S)], P(KX, KY, 54.9), segs=8)
 
 # ------------------------------------------------------------------ either side of the front: the Pazo de Xelmírez and the cloister wing
-block('xelmirez', M['grDark'], -40.0, -TW + 0.5, FY + 2.0, FY + 34.0, 0.0, 17.0)
+block('xelmirez', M['gr'], -40.0, -TW + 0.5, FY + 2.0, FY + 34.0, 0.0, 17.0)
+block('xelmirezCornice', M['grDark'], -40.5, -TW + 0.3, FY + 1.5, FY + 34.5, 16.1, 17.0, bevel=0)
+block('xelmirezPlinth', M['grDark'], -40.3, -TW + 0.3, FY + 1.7, FY + 34.3, 0.0, 1.4, bevel=0)
+block('xelmirezCourse', M['grDark'], -40.25, -TW + 0.3, FY + 1.75, FY + 34.25, 6.9, 7.4, bevel=0)
 hip_roof('xelmirezRoof', M['tile'], P(-30.5, FY + 18.0, 0).x, P(-30.5, FY + 18.0, 0).y, Z0 + 16.9 * S, 19.6 * S, 32.6 * S, 4.0 * S, over=0.4 * S)
 for k in range(5):
     win(-40.05, FY + 6.0 + 6.0 * k, 9.0, 1.6, 3.4, (-1, 0), shape='rect')
@@ -228,6 +241,9 @@ for u in (-37.0, -32.0, -27.0):
     win(u, FY + 1.95, 9.0, 1.6, 3.4, (0, -1), shape='rect')
     win(u, FY + 1.95, 2.0, 1.6, 3.6, (0, -1), shape='rect', dark=True)
 block('cloisterWing', M['gr'], TW - 0.5, 52.0, FY + 2.0, FY + 30.0, 0.0, 19.0)
+block('cloisterCornice', M['grDark'], TW - 0.3, 52.5, FY + 1.5, FY + 30.5, 18.1, 19.0, bevel=0)
+block('cloisterPlinth', M['grDark'], TW - 0.3, 52.3, FY + 1.7, FY + 30.3, 0.0, 1.4, bevel=0)
+block('cloisterCourse', M['grDark'], TW - 0.3, 52.25, FY + 1.75, FY + 30.25, 8.4, 8.9, bevel=0)
 hip_roof('cloisterRoof', M['tile'], P(36.0, FY + 16.0, 0).x, P(36.0, FY + 16.0, 0).y, Z0 + 18.9 * S, 31.6 * S, 28.6 * S, 4.0 * S, over=0.4 * S)
 for k in range(6):
     win(24.0 + 5.0 * k, FY + 1.95, 11.0, 1.6, 3.4, (0, -1), shape='rect')
@@ -247,7 +263,12 @@ windows('openings', M['stShadow'], DARK, depth=0.3 * S)
 R_MAX = (PLINTH_R - 0.06) / S
 WIN, DARK = [], []
 for name, x0, x1, y0, y1, h in (('hostal', -52.0, -38.0, -50.0, -16.0, 14.0), ('sanXerome', 40.0, 52.0, -46.0, -20.0, 13.0)):
-    block(name, M['whitewash'] if name == 'sanXerome' else M['grDark'], x0, x1, y0, y1, 0.0, h)
+    block(name, M['whitewash'] if name == 'sanXerome' else M['gr'], x0, x1, y0, y1, 0.0, h)
+    block(name + 'Cornice', M['grDark'], x0 - 0.45, x1 + 0.45, y0 - 0.45, y1 + 0.45, h - 0.9, h - 0.15, bevel=0)
+    block(name + 'Plinth', M['grDark'], x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, 0.0, 1.0, bevel=0)
+    for cx in (x0, x1):                    # corner quoins
+        for cy in (y0, y1):
+            block(f'{name}Quoin{cx:.0f}{cy:.0f}', M['grDark'], cx - 0.55, cx + 0.55, cy - 0.55, cy + 0.55, 0.0, h - 0.9, bevel=0)
     hip_roof(name + 'Roof', M['tile'], P((x0 + x1) / 2, (y0 + y1) / 2, 0).x, P((x0 + x1) / 2, (y0 + y1) / 2, 0).y, Z0 + (h - 0.1) * S, (x1 - x0 + 0.6) * S, (y1 - y0 + 0.6) * S, 3.6 * S, over=0.3 * S)
     xf = x1 if x0 < 0 else x0
     nx = 1 if x0 < 0 else -1

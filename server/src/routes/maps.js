@@ -46,6 +46,7 @@ import {
   getPassportHandler,
   setStampPhotoHandler,
   updateTravellerPassportHandler,
+  presignTravellerPortraitHandler,
 } from '../controllers/passport.js';
 import { sharingHandlers } from '../controllers/sharing.js';
 import {
@@ -219,6 +220,8 @@ router.put('/:mapId/passport/stamps/:landmarkId/photo', verified, setStampPhotoH
 router.delete('/:mapId/passport/stamps/:landmarkId/photo', verified, clearStampPhotoHandler);
 // A traveller's passport photo and signature (docs/API.md "Passport"): editors, verified
 router.patch('/:mapId/travellers/:travellerId/passport', verified, updateTravellerPassportHandler);
+// One uploaded for it alone (11 Dec 2026): presigned, then saved with the PATCH above
+router.post('/:mapId/travellers/:travellerId/passport/photo/presign', verified, presignTravellerPortraitHandler);
 router.get('/:mapId/badges', getBadgesHandler);
 // What earned a badge (27 Nov 2026): never awards
 router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);

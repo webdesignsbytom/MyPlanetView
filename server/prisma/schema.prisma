@@ -277,6 +277,7 @@ model Country {
   birthTravellers     Traveller[] @relation("TravellerBirthCountry")
   favouriteTravellers Traveller[] @relation("TravellerFavouriteCountry")
   nationalTravellers  Traveller[] @relation("TravellerNationality")
+  homeTravellers      Traveller[] @relation("TravellerHomeCountry")
   // Strings tied between places on maps (docs/API.md "Strings")
   stringsFrom MapString[] @relation("MapStringFrom")
   stringsTo   MapString[] @relation("MapStringTo")
@@ -558,6 +559,11 @@ model Traveller {
   // nationality"): a country, never a special place; the passport's Nationality. Marks no visit
   nationalityCode      String?  @db.Char(2)
   nationality          Country? @relation("TravellerNationality", fields: [nationalityCode], references: [code], onDelete: SetNull)
+  // Where they live, optional (11 Dec 2026, the user's report: the passport's Home was the map's,
+  // else the owner's birthplace, the same for everyone): the passport's Home, each traveller's
+  // own. A country or Antarctica, never a pole, as a birthplace. Marks no visit
+  homeCountryCode      String?  @db.Char(2)
+  homeCountry          Country? @relation("TravellerHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull)
   // Optional date of birth (23 Nov 2026, the user's wish: asked when people are added to a
   // map, never at sign-up): the share of a life spent away. Seen by the map's editors only.
   // CHECK traveller_birth_date: from 1900; not in the future is checked in code
@@ -571,6 +577,12 @@ model Traveller {
   // photo clears it
   portraitPhotoId String?
   portraitPhoto   Photo?  @relation("TravellerPortrait", fields: [portraitPhotoId], references: [id], onDelete: SetNull)
+  // Or a picture uploaded for it alone (11 Dec 2026, the user's wish: "i should also be allowed to
+  // upload one"): private bucket, resource "portrait", never one of the map's photos, so never in
+  // its album, galleries or slideshows. One or the other, with the crop: CHECK
+  // traveller_portrait_picture. Replacing or taking it off deletes its file
+  portraitPictureId String?    @unique
+  portraitPicture   MediaItem? @relation("TravellerPortraitPicture", fields: [portraitPictureId], references: [id], onDelete: SetNull)
   portraitFocusX  Float?
   portraitFocusY  Float?
   portraitZoom    Float?
@@ -1345,6 +1357,8 @@ model MediaItem {
   usedAsPostcardPicture    Postcard?
   // A print shop order's print file (docs/API.md "The print shop")
   usedAsShopPrintFile      ShopOrder?
+  // A traveller's passport photo, uploaded for it (docs/API.md "Passport")
+  usedAsPortrait           Traveller? @relation("TravellerPortraitPicture")
 
   createdAt DateTime @default(now())
 
