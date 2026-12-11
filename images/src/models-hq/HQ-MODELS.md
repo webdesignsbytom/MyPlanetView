@@ -232,3 +232,21 @@ cliff at Cuenca is lower, the San Pablo bridge's spans are shorter, and the brid
 edge. The Royal Exhibition Building's naves are shorter, and the Hochstetter Fountain has no figures,
 as there's no scan of them. At Taos the chapel is moved nearer the North House, and Taos Mountain is
 lower. Cordouan's reef is smaller than the real plateau.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+35. [x] cusco*, [x] historic-cairo*, [x] sanaa, [x] menin-gate, [x] graz-clock-tower, [x] guaita-tower, [x] vaduz-castle, [x] fort-jesus, [x] yazd, [x] suomenlinna
+
+Cusco's Plaza de Armas is smaller than it is, its fountain has no statue, as there's no scan of it,
+and La Compañía is left out. Cairo's citadel spur and the city below it are pressed together, and
+the al-Nasir Muhammad Mosque is moved to the south-east. Sana'a's walls are one arc with Bab al-Yemen,
+and its mosque is a generic one. The Menin Gate's lion is left out, the moat is narrower and the town's
+houses are generic; its walls and road follow the ground down to the base's edge. The Schlossberg at
+Graz is far lower than it is, the Clock Tower is drawn 1.4 times larger, and the Glockenturm is
+simplified. Guaita's cliff is far lower, the Cesta and the Montale are left out, and the town is
+smaller. Vaduz Castle's ledge is far lower, and St. Florin and the snowy Alps are left out. Fort
+Jesus's plan is simplified to a square with an arrowhead bastion at each corner, without its moat,
+and the Old Town's houses are generic. The Jameh Mosque of Yazd is drawn shorter than it is, its dome
+chamber stands straight behind the main iwan, and the old town is packed close round it, with two
+windcatchers on the mosque's roof. Suomenlinna is drawn on one island with a simplified trace, its
+islands are smaller, and the church keeps its later Lutheran look.
