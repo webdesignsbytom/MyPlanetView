@@ -44,11 +44,28 @@ describe('the products', () => {
     for (const product of SHOP_PRODUCTS) {
       for (const variant of product.variants) {
         expect(variant.size).toBeTruthy();
-        expect(Math.abs(variant.printFile.width - (variant.widthCm / 2.54) * 300)).toBeLessThan(1);
-        expect(Math.abs(variant.printFile.height - (variant.heightCm / 2.54) * 300)).toBeLessThan(1);
+        const width = (variant.widthCm / 2.54) * 300;
+        const height = (variant.heightCm / 2.54) * 300;
+        if (product.edge) {
+          // A canvas's wrap, a postcard's trim: bigger all round, the same way round
+          expect(variant.printFile.width - width, `${variant.id}`).toBeGreaterThan(30);
+          expect(variant.printFile.height - height, `${variant.id}`).toBeGreaterThan(30);
+          expect(variant.printFile.width >= variant.printFile.height).toBe(width >= height);
+        } else {
+          expect(Math.abs(variant.printFile.width - width)).toBeLessThan(1);
+          expect(Math.abs(variant.printFile.height - height)).toBeLessThan(1);
+        }
         expect(variant.fallbackCostPence).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('wraps a canvas’s picture round its sides and gives a postcard a trim edge', () => {
+    expect(shopProductFor('canvas').edge).toBe('wrap');
+    expect(shopVariantFor(shopProductFor('canvas'), 19293).printFile).toEqual({ width: 3300, height: 3900 });
+    expect(shopProductFor('postcard').edge).toBe('trim');
+    expect(shopVariantFor(shopProductFor('postcard'), 11513).printFile).toEqual({ width: 1842, height: 1240 });
+    expect(shopVariantFor(shopProductFor('mug'), 4830).printFile).toEqual({ width: 2700, height: 1140 });
   });
 
   it('offers every framed size in black, white and oak', () => {

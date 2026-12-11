@@ -32,8 +32,19 @@ describe('useShopCatalogue', () => {
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current).toEqual({ catalogue: null, error: 'No response from the server.', loaded: true });
     getShopProducts.mockResolvedValueOnce(CATALOGUE);
-    await expect(loadShopCatalogue()).resolves.toBe(CATALOGUE);
+    await expect(loadShopCatalogue()).resolves.toEqual(CATALOGUE);
     expect(getShopProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives each print file its front once, so every page shares the same catalogue', async () => {
+    getShopProducts.mockResolvedValue({
+      products: [{ key: 'canvas', variants: [{ id: 19293, pricePence: 2999, available: true, printFile: { width: 3900, height: 3300, dpi: 300 } }] }],
+      currency: 'gbp',
+      open: true,
+    });
+    const first = await loadShopCatalogue();
+    expect(first.products[0].variants[0].printFile.face).toEqual({ x: 450, y: 450, width: 3000, height: 2400 });
+    expect(await loadShopCatalogue()).toBe(first);
   });
 
   it('finds a product and a variant in it', () => {

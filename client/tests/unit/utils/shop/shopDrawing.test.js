@@ -2,7 +2,8 @@
 // photo for the preview, a mug's band round its mug, and the file Printful prints. jsdom draws
 // nothing, so every canvas gets the share card tests' fake context, which keeps each call.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MUG_BAND_SHARE, drawPrint, drawProductPreview, makePrintFile, mugBandAt, seenPrint, shopPictureFor } from '@/utils/shop/shopDrawing';
+import { MUG_BAND_SHARE, drawPrint, drawProductPreview, makePrintFile, mirrorEdges, mugBandAt, seenPrint, shopPictureFor } from '@/utils/shop/shopDrawing';
+import { withFace } from '@/utils/shop/shopRules';
 import { SHOP_PICTURES } from '@/utils/shop/shopPictures';
 import { shopProductFor, shopVariantFor } from '@/utils/shop/shopProducts';
 import { SHOP_COLOURS } from '@/utils/constants/brandColours';
@@ -30,6 +31,32 @@ afterEach(() => vi.restoreAllMocks());
 const product = (key) => shopProductFor(key);
 const printFileOf = (key, id) => ({ ...shopVariantFor(product(key), id).printFile, dpi: 300 });
 const draws = (ctx, source) => ctx.calls.filter((call) => call.name === 'drawImage' && (!source || call.args[0] === source));
+
+// Where each drawImage lands on the canvas: its source rectangle, and its destination's box
+// once the transforms are applied, with whether it was flipped across or up and down
+function landings(ctx) {
+  let m = [1, 0, 0, 1, 0, 0];
+  const saved = [];
+  const at = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const out = [];
+  for (const { name, args } of ctx.calls) {
+    if (name === 'save') saved.push([...m]);
+    else if (name === 'restore') m = saved.pop();
+    else if (name === 'translate') m = [m[0], m[1], m[2], m[3], m[4] + m[0] * args[0] + m[2] * args[1], m[5] + m[1] * args[0] + m[3] * args[1]];
+    else if (name === 'scale') m = [m[0] * args[0], m[1] * args[0], m[2] * args[1], m[3] * args[1], m[4], m[5]];
+    else if (name === 'rotate') {
+      const [cos, sin] = [Math.cos(args[0]), Math.sin(args[0])];
+      m = [m[0] * cos + m[2] * sin, m[1] * cos + m[3] * sin, m[2] * cos - m[0] * sin, m[3] * cos - m[1] * sin, m[4], m[5]];
+    } else if (name === 'drawImage') {
+      const [source, sx, sy, sw, sh, dx, dy, dw, dh] = args;
+      const [x1, y1] = at(dx, dy);
+      const [x2, y2] = at(dx + dw, dy + dh);
+      const round = (n) => Math.round(n * 1000) / 1000;
+      out.push({ source, from: [sx, sy, sw, sh], to: [round(Math.min(x1, x2)), round(Math.min(y1, y2)), round(Math.abs(x2 - x1)), round(Math.abs(y2 - y1))], flippedAcross: m[0] < 0, flippedDown: m[3] < 0 });
+    }
+  }
+  return out;
+}
 
 describe('the product photos', () => {
   it('draws a framed poster in its frame’s colour, the rest on their own photo', () => {
@@ -79,6 +106,34 @@ describe('drawPrint', () => {
     expect(ctx.calls.find((call) => call.name === 'rotate').args[0]).toBeCloseTo(Math.PI / 2);
     expect(ctx.calls.find((call) => call.name === 'translate').args).toEqual([600, 0]);
     expect(draws(ctx)[0].args.slice(5)).toEqual([0, 0, 800, 600]);
+  });
+
+  it('fills only the front inside a canvas’s wrap, then mirrors the front’s edges round it', () => {
+    const canvas = { width: 1100, height: 1300 };
+    const ctx = fakeContext(canvas);
+    const face = { x: 150, y: 150, width: 800, height: 1000 };
+    drawPrint(ctx, source, box, { copies: 1 }, 1100, 1300, { face });
+    const [front, left, right, top, bottom] = landings(ctx);
+    expect(front).toMatchObject({ source, from: [10, 20, 300, 400], to: [150, 150, 800, 1000] });
+    expect(left).toMatchObject({ source: canvas, from: [150, 150, 150, 1000], to: [0, 150, 150, 1000], flippedAcross: true });
+    expect(right).toMatchObject({ source: canvas, from: [800, 150, 150, 1000], to: [950, 150, 150, 1000], flippedAcross: true });
+    expect(top).toMatchObject({ source: canvas, from: [0, 150, 1100, 150], to: [0, 0, 1100, 150], flippedDown: true });
+    expect(bottom).toMatchObject({ source: canvas, from: [0, 1000, 1100, 150], to: [0, 1150, 1100, 150], flippedDown: true });
+  });
+
+  it('turns a picture into a front that lies on its side', () => {
+    const ctx = fakeContext({ width: 1300, height: 1100 });
+    drawPrint(ctx, source, box, { copies: 1 }, 1300, 1100, { turn: true, face: { x: 150, y: 150, width: 1000, height: 800 } });
+    expect(landings(ctx)[0]).toMatchObject({ source, to: [150, 150, 1000, 800] });
+  });
+
+  it('mirrors no more than the front holds, and nothing where there’s no edge', () => {
+    const ctx = fakeContext({ width: 100, height: 100 });
+    mirrorEdges(ctx, { x: 0, y: 0, width: 100, height: 100 }, 100, 100);
+    expect(draws(ctx)).toHaveLength(0);
+    const wide = fakeContext({ width: 300, height: 100 });
+    mirrorEdges(wide, { x: 100, y: 0, width: 60, height: 100 }, 300, 100);
+    expect(landings(wide).map((landing) => landing.from[2])).toEqual([60, 60]);
   });
 
   it('puts a mug’s two copies a quarter of the way in from each end', () => {
@@ -155,6 +210,29 @@ describe('makePrintFile', () => {
     const [canvas] = HTMLCanvasElement.prototype.toBlob.mock.contexts;
     expect(HTMLCanvasElement.prototype.toBlob.mock.calls[0].slice(1)).toEqual(['image/jpeg', 0.92]);
     expect(contextOf(canvas).calls.find((call) => call.name === 'rotate').args[0]).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('makes a canvas’s file at Printful’s size, the picture on its front and its wrap mirrored', async () => {
+    const canvasProduct = product('canvas');
+    const live = withFace(canvasProduct, shopVariantFor(canvasProduct, 19293), { width: 3900, height: 3300, dpi: 300 });
+    const source = { width: 4800, height: 6000 };
+    const file = await makePrintFile(source, canvasProduct, live, { orientation: 'portrait' });
+    expect([file.width, file.height]).toEqual([3900, 3300]);
+    const [made] = HTMLCanvasElement.prototype.toBlob.mock.contexts;
+    const [front, ...edges] = landings(contextOf(made));
+    // The upright picture turned onto the front, which lies on its side in the file
+    expect(front).toMatchObject({ source, to: [450, 450, 3000, 2400] });
+    expect(edges).toHaveLength(4);
+    expect(edges.every((edge) => edge.source === made)).toBe(true);
+  });
+
+  it('scales a canvas’s front with its file when the picture is smaller', async () => {
+    const canvasProduct = product('canvas');
+    const live = withFace(canvasProduct, shopVariantFor(canvasProduct, 19293), { width: 3300, height: 3900, dpi: 300 });
+    const file = await makePrintFile({ width: 1200, height: 1500 }, canvasProduct, live, { orientation: 'portrait' });
+    expect([file.width, file.height]).toEqual([1650, 1950]);
+    const [made] = HTMLCanvasElement.prototype.toBlob.mock.contexts;
+    expect(landings(contextOf(made))[0].to).toEqual([225, 225, 1200, 1500]);
   });
 
   it('is never bigger than the picture can fill', async () => {

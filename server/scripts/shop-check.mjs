@@ -12,7 +12,9 @@ import { printfulConfig } from '../src/services/shop/printfulConfig.js';
 import { estimateOrderCosts, getPrintFiles, getVariantCosts } from '../src/services/shop/printfulApi.js';
 
 const pounds = (pence) => (pence == null ? '—' : `£${(pence / 100).toFixed(2)}`);
-const SAMPLE_PICTURE = 'https://files.cdn.printful.com/o/upload/product-catalog-img/8c/8c4ac4a450b8485bc8a6e041a5a23666_l';
+// Any public JPEG: Printful refuses a file address that doesn't end in an image's name (11 Dec
+// 2026: "file URL is not a valid URL"). The Eiffel Tower, from Wikimedia Commons; never ordered.
+const SAMPLE_PICTURE = 'https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg';
 
 try {
   const { currency } = printfulConfig();
@@ -26,7 +28,8 @@ try {
       const ours = `${variant.printFile.width}×${variant.printFile.height}`;
       const theirs = file ? `${file.width}×${file.height} at ${file.dpi} dpi` : 'none given';
       const label = [variant.size, variant.frame].filter(Boolean).join(', ');
-      console.log(`  ${variant.id} ${label}: cost ${pounds(cost)}, shown ${pounds(cost ? displayPricePence(cost) : null)}; print file ${theirs} (ours ${ours})`);
+      const offered = cost ? `shown ${pounds(displayPricePence(cost))}` : 'not offered (no price from Printful)';
+      console.log(`  ${variant.id} ${label}: cost ${pounds(cost)}, ${offered}; print file ${theirs} (ours ${ours})`);
     }
     console.log('');
   }

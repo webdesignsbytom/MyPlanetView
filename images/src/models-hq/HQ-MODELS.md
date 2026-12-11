@@ -118,3 +118,26 @@ blues on a dry hillside, the land cut in layers at the edge, the colonnade in cl
 pines behind it). What the review taught: the landmark is the most worked thing and in the middle; a
 pale building needs shading in its hollows and ground of another colour; rock never stands on a
 ring of grass; water meant to surround something has to.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+30. [x] fontainebleau*, [x] museum-island*, [x] kew-gardens*, [x] caserta*, [x] villa-deste*, [x] hadrians-villa*, [x] mycenae*, [x] shaolin*, [x] leon-cathedral, [x] novodevichy*
+
+`hq.py` gained three helpers with this batch: `sst(a, b, x)` (a smoothstep), `cavity(mat, distance,
+low)` (darkens a material in its hollows, by ambient occlusion: what keeps pale walls from reading
+flat) and `ashlar(name, base, mortar, vary, w, h, unit, rough)` (coursed blocks `w` by `h` metres;
+`unit` is the model's metres-to-tile scale, `S`). Mycenae's lions are a shallow relief built from code
+(the gate's relief slab), as Knossos's bull is; no statue stands round Hadrian's Canopus, as no scan
+of them is in `_sources/`.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+31. [x] maison-carree*, [x] villa-rotonda*, [x] newgrange, [x] bauhaus, [x] tivoli, [x] bulguksa, [x] citadelle, [x] rhodes, [x] troy, [x] carthage
+
+Historic Cairo was passed over: its HQ model would have been the Muhammad Ali Mosque again, which has
+one of its own, so the Bauhaus took its place. Liberties: Newgrange is drawn smaller across and taller
+than it is, so its white quartz face and kerb read; the Bauhaus workshop wing's balconies face the
+camera, not east; the Citadelle stands on only the top of its mountain, its courtyard raised so the
+fortress reads as one mass; Carthage's Antonine Baths are a simplified plan, drawn smaller, their walls
+low so the granite column stands above them; Troy's mound and walls are drawn closer together round the
+wooden horse, which stands on a wheeled platform. Bulguksa's roofs use Shaolin's `cn_roof`.

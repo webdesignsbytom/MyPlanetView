@@ -53,6 +53,18 @@ describe('ShopChoices', () => {
     expect(onChange).toHaveBeenCalledWith({ frame: 'oak', variantId: 11791 });
   });
 
+  it('never offers a size Printful no longer makes, nor its price', () => {
+    const framed = pricedOf('framed-poster');
+    const gone = { ...framed, variants: framed.variants.map((v) => (v.id === 19653 ? { ...v, pricePence: null, available: false } : v)) };
+    render(<ShopChoices product={shopProductFor('framed-poster')} catalogueProduct={gone} picture={null} choice={choice({ variantId: 11790, frame: 'oak' })} onChange={vi.fn()} currency='gbp' />);
+    const a2 = size(19653);
+    expect(a2.querySelector('input').disabled).toBe(true);
+    expect(a2.getAttribute('data-shop-quality')).toBe('unavailable');
+    expect(a2.textContent).toContain('Not available just now.');
+    expect(a2.textContent).not.toMatch(/£/);
+    expect(size(11790).querySelector('input').disabled).toBe(false);
+  });
+
   it('offers a mug’s two layouts, and never turns it', () => {
     const onChange = show('mug', { variantId: 1320, layout: 'wrap' });
     expect(screen.getByText('All the way round')).toBeTruthy();

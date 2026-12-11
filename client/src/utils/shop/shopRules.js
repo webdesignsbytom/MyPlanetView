@@ -2,6 +2,7 @@
 // server's limits (copied; a test compares them), how sharp a picture prints at each size, the
 // part of it a print shows, and the print file's size. Pure, so tested on their own.
 import { SHOP_ADDRESS_LIMITS } from './shopAddresses';
+import { SHOP_PRODUCTS } from './shopProducts';
 
 const MB = 1024 * 1024;
 
@@ -34,24 +35,73 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 /** A picture's own way round: landscape when wider than tall, else portrait */
 export const pictureOrientation = (picture) => (picture && picture.width > picture.height ? 'landscape' : 'portrait');
 
+// An edge counts past a few pixels: a poster's file may be a pixel off its size
+const EDGE_MIN_PX = 4;
+
+/**
+ * Printful's print file with the part that's the thing's front (`face`: x, y, width, height in
+ * the file's pixels) when the file is bigger than its variant: a canvas's holds the picture's
+ * wrap round the sides, a postcard's a trim edge (11 Dec 2026: Printful's 8″ × 10″ canvas file
+ * is 11″ × 13″). The variant's own size sits in the middle, the file's way round; the edges
+ * are the picture's own edges mirrored (shopDrawing.js). A mug's band, and a file no bigger
+ * than its variant, is all front (`face: null`).
+ */
+export function withFace(product, variant, printFile) {
+  if (!printFile) return printFile;
+  if (product?.layouts || !variant?.widthCm || !variant?.heightCm) return { ...printFile, face: null };
+  const dpi = printFile.dpi || 300;
+  const inPixels = (centimetres) => Math.round((centimetres / 2.54) * dpi);
+  const long = inPixels(Math.max(variant.widthCm, variant.heightCm));
+  const short = inPixels(Math.min(variant.widthCm, variant.heightCm));
+  const wide = printFile.width >= printFile.height;
+  const width = Math.min(printFile.width, wide ? long : short);
+  const height = Math.min(printFile.height, wide ? short : long);
+  if (printFile.width - width < EDGE_MIN_PX && printFile.height - height < EDGE_MIN_PX) return { ...printFile, face: null };
+  return { ...printFile, face: { x: Math.round((printFile.width - width) / 2), y: Math.round((printFile.height - height) / 2), width, height } };
+}
+
+/** The catalogue as the shop's pages use it: each variant's print file with its front (withFace) */
+export function prepareCatalogue(catalogue) {
+  if (!catalogue?.products) return catalogue;
+  return {
+    ...catalogue,
+    products: catalogue.products.map((entry) => {
+      const product = SHOP_PRODUCTS.find((p) => p.key === entry.key) ?? null;
+      return {
+        ...entry,
+        variants: (entry.variants ?? []).map((priced) => {
+          const variant = product?.variants.find((v) => v.id === priced.id) ?? null;
+          return { ...priced, printFile: withFace(product, variant, priced.printFile) };
+        }),
+      };
+    }),
+  };
+}
+
 /** Can this product's print go either way round? (A square print and a mug can't.) */
-export const canTurn = (product, printFile) => Boolean(product?.turns) && printFile.width !== printFile.height;
+export const canTurn = (product, printFile) => {
+  const shape = printFile.face ?? printFile;
+  return Boolean(product?.turns) && shape.width !== shape.height;
+};
 
 /**
  * The shape the picture is cut to, as the thing will be seen (`width`, `height` in the print
- * file's pixels), how many copies it holds, and whether it's turned into the file: a landscape
- * poster's picture goes into Printful's upright file on its side.
+ * file's pixels: its front's), how many copies it holds, whether it's turned into the file (a
+ * landscape poster's picture goes into Printful's upright file on its side), and the front's
+ * place in the file (`face`, or null when the front is the whole file).
  */
 export function printTarget(product, printFile, { orientation = 'portrait', layout = null } = {}) {
   if (product?.layouts) {
-    if (layout === 'twice') return { width: Math.round(printFile.width * MUG_SIDE_SHARE), height: printFile.height, turned: false, copies: 2 };
-    return { width: printFile.width, height: printFile.height, turned: false, copies: 1 };
+    if (layout === 'twice') return { width: Math.round(printFile.width * MUG_SIDE_SHARE), height: printFile.height, turned: false, copies: 2, face: null };
+    return { width: printFile.width, height: printFile.height, turned: false, copies: 1, face: null };
   }
-  if (!canTurn(product, printFile)) return { width: printFile.width, height: printFile.height, turned: false, copies: 1 };
-  const long = Math.max(printFile.width, printFile.height);
-  const short = Math.min(printFile.width, printFile.height);
+  const face = printFile.face ?? null;
+  const shape = face ?? printFile;
+  if (!canTurn(product, printFile)) return { width: shape.width, height: shape.height, turned: false, copies: 1, face };
+  const long = Math.max(shape.width, shape.height);
+  const short = Math.min(shape.width, shape.height);
   const width = orientation === 'landscape' ? long : short;
-  return { width, height: width === long ? short : long, turned: width !== printFile.width, copies: 1 };
+  return { width, height: width === long ? short : long, turned: width !== shape.width, copies: 1, face };
 }
 
 /** A fresh crop: the middle of the picture, as much of it as fits */
@@ -97,7 +147,8 @@ export const dpiQuality = (dpi) => (dpi >= GOOD_DPI ? 'good' : dpi >= MIN_DPI ? 
 
 /**
  * How well a picture suits one variant, the whole picture used (no zoom): `{ dpi, quality }`.
- * A size is offered only when it isn't 'poor'.
+ * A size is offered only when it isn't 'poor'. (The print file is withFace's: the front's
+ * pixels count, never a canvas's wrap.)
  */
 export function variantFit(product, printFile, picture, { orientation, layout } = {}) {
   const target = printTarget(product, printFile, { orientation, layout });
@@ -125,9 +176,12 @@ export function formatPence(pence, currency = 'gbp') {
   }
 }
 
+/** Can this variant be ordered? Not once Printful has stopped giving its price (the server's catalogue) */
+export const isAvailable = (priced) => priced?.available !== false;
+
 /** The lowest price of a product in the catalogue, for "From £8.99" */
 export function fromPrice(catalogueProduct) {
-  const prices = (catalogueProduct?.variants ?? []).map((variant) => variant.pricePence).filter(Number.isFinite);
+  const prices = (catalogueProduct?.variants ?? []).filter(isAvailable).map((variant) => variant.pricePence).filter(Number.isFinite);
   return prices.length ? Math.min(...prices) : null;
 }
 

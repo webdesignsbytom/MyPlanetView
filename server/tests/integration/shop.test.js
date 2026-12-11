@@ -144,9 +144,9 @@ describe('the print shop', () => {
     expect(catalogue).toMatchObject({ currency: 'gbp', live: true, open: true });
     expect(catalogue.products.map((p) => p.key)).toEqual(['poster', 'framed-poster', 'canvas', 'mug', 'postcard']);
     const posters = catalogue.products[0].variants;
-    expect(posters.find((v) => v.id === 8948)).toEqual({ id: 8948, pricePence: displayPricePence(900), printFile: { width: 3543, height: 4724, dpi: 300 } });
-    // A variant Printful gave nothing for keeps the list's own
-    expect(posters.find((v) => v.id === 8952).printFile).toEqual({ width: 5906, height: 8268, dpi: 300 });
+    expect(posters.find((v) => v.id === 8948)).toEqual({ id: 8948, pricePence: displayPricePence(900), printFile: { width: 3543, height: 4724, dpi: 300 }, available: true });
+    // A variant Printful gave no price for isn't offered, and keeps the list's own print file
+    expect(posters.find((v) => v.id === 8952)).toEqual({ id: 8952, pricePence: null, printFile: { width: 5906, height: 8268, dpi: 300 }, available: false });
     expect(res.headers['cache-control']).toBe('public, max-age=600');
   });
 

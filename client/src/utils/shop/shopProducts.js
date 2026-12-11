@@ -11,6 +11,12 @@ const sized = (id, size, widthCm, heightCm, dollars, extra = {}) =>
 // One measured in inches
 const inches = (id, size, width, height, dollars, extra = {}) => sized(id, size, cm(width), cm(height), dollars, extra);
 
+// A print file bigger than its variant (Printful's own sizes, read 11 Dec 2026, upright): a
+// canvas's holds the picture's wrap round the sides, a postcard's a trim edge. The variant's
+// size sits in its middle (the client's shopRules.js withFace), the rest the picture's edges
+// mirrored. The product says which (`edge`).
+const edged = (width, height) => ({ printFile: Object.freeze({ width, height }) });
+
 const FRAMED = [
   // [size, widthCm, heightCm, [black id, $], [white id, $], [oak id, $]]
   ['21 × 30 cm', 21, 30, [9356, 21.95], [10296, 21.95], [11790, 23.5]],
@@ -59,14 +65,15 @@ export const SHOP_PRODUCTS = Object.freeze([
     printfulProductId: 3,
     turns: true,
     picture: 'canvas',
+    edge: 'wrap',
     variants: Object.freeze([
-      inches(19293, '8″ × 10″', 8, 10, 16.25),
-      inches(823, '12″ × 12″', 12, 12, 22.75),
-      inches(5, '12″ × 16″', 12, 16, 24.25),
-      inches(824, '16″ × 16″', 16, 16, 28.95),
-      inches(6, '16″ × 20″', 16, 20, 29.5),
-      inches(7, '18″ × 24″', 18, 24, 34.75),
-      inches(825, '24″ × 36″', 24, 36, 53.5),
+      inches(19293, '8″ × 10″', 8, 10, 16.25, edged(3300, 3900)),
+      inches(823, '12″ × 12″', 12, 12, 22.75, edged(5400, 5400)),
+      inches(5, '12″ × 16″', 12, 16, 24.25, edged(5400, 6600)),
+      inches(824, '16″ × 16″', 16, 16, 28.95, edged(6600, 6600)),
+      inches(6, '16″ × 20″', 16, 20, 29.5, edged(6600, 7800)),
+      inches(7, '18″ × 24″', 18, 24, 34.75, edged(7200, 9000)),
+      inches(825, '24″ × 36″', 24, 36, 53.5, edged(9000, 12600)),
     ]),
   }),
   Object.freeze({
@@ -77,7 +84,7 @@ export const SHOP_PRODUCTS = Object.freeze([
     picture: 'mug',
     layouts: MUG_LAYOUTS,
     // The print round the mug: wide, so its sizes are the band's, never the mug's
-    variants: Object.freeze([inches(1320, '11 oz', 9, 3.5, 6.5), inches(4830, '15 oz', 9, 4, 8.75)]),
+    variants: Object.freeze([inches(1320, '11 oz', 9, 3.5, 6.5), inches(4830, '15 oz', 9, 3.8, 8.75)]),
   }),
   Object.freeze({
     key: 'postcard',
@@ -85,8 +92,9 @@ export const SHOP_PRODUCTS = Object.freeze([
     printfulProductId: 433,
     turns: true,
     picture: 'postcard',
+    edge: 'trim',
     // Printful's own back (its QR code in the lower left); the picture is the front, 6″ × 4″
-    variants: Object.freeze([inches(11513, '4″ × 6″', 6, 4, 1.5)]),
+    variants: Object.freeze([inches(11513, '4″ × 6″', 6, 4, 1.5, edged(1842, 1240))]),
   }),
 ]);
 

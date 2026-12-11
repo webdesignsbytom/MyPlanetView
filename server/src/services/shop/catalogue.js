@@ -61,19 +61,26 @@ async function catalogueData() {
 
 /**
  * The products as the shop's pages show them: each variant's price for one (a UK buyer's,
- * before postage), its print file, and whether the price is Printful's own today.
- * -> `{ products: [{ key, variants: [{ id, pricePence, printFile }] }], currency, live, open }`
+ * before postage), its print file, whether it can be had, and whether the prices are Printful's
+ * own today. Once Printful has answered, a variant it gave no price for isn't offered
+ * (`available: false`, no price): Printful no longer makes it, or not for this store (its oak
+ * frames at A2 and A1, 11 Dec 2026).
+ * -> `{ products: [{ key, variants: [{ id, pricePence, printFile, available }] }], currency, live, open }`
  */
 export async function shopCatalogue() {
   const { costs, files, live } = await catalogueData();
   return {
     products: SHOP_PRODUCTS.map((product) => ({
       key: product.key,
-      variants: product.variants.map((variant) => ({
-        id: variant.id,
-        pricePence: displayPricePence(costs.get(variant.id) ?? variant.fallbackCostPence),
-        printFile: files.get(variant.id) ?? { ...variant.printFile, dpi: 300 },
-      })),
+      variants: product.variants.map((variant) => {
+        const available = !live || costs.has(variant.id);
+        return {
+          id: variant.id,
+          pricePence: available ? displayPricePence(costs.get(variant.id) ?? variant.fallbackCostPence) : null,
+          printFile: files.get(variant.id) ?? { ...variant.printFile, dpi: 300 },
+          available,
+        };
+      }),
     })),
     currency: printfulConfig().currency,
     live,

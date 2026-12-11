@@ -26,11 +26,44 @@ export function makeCanvas(width, height) {
 }
 
 /**
+ * The edges round a print's front (`face`) filled with the front's own edges mirrored, so a
+ * canvas's sides carry on from its front and a postcard's trim is never a white line: left and
+ * right beside the front first, then the top and bottom across the whole width (their corners
+ * mirrored from the sides). Read from the canvas itself.
+ */
+export function mirrorEdges(ctx, face, width, height) {
+  const canvas = ctx.canvas;
+  const flip = (sx, sy, sw, sh, dx, dy, across) => {
+    if (sw <= 0 || sh <= 0) return;
+    ctx.save();
+    if (across) {
+      ctx.translate(dx + sw, dy);
+      ctx.scale(-1, 1);
+    } else {
+      ctx.translate(dx, dy + sh);
+      ctx.scale(1, -1);
+    }
+    ctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+    ctx.restore();
+  };
+  const left = Math.min(face.x, face.width);
+  const right = Math.min(width - face.x - face.width, face.width);
+  const top = Math.min(face.y, face.height);
+  const bottom = Math.min(height - face.y - face.height, face.height);
+  flip(face.x, face.y, left, face.height, face.x - left, face.y, true);
+  flip(face.x + face.width - right, face.y, right, face.height, face.x + face.width, face.y, true);
+  flip(0, face.y, width, top, 0, face.y - top, false);
+  flip(0, face.y + face.height - bottom, width, bottom, 0, face.y + face.height, false);
+}
+
+/**
  * The picture's window (`box`) drawn into `width` × `height`: once, filling it (turned a quarter
  * clockwise with `turn`, for a print going into Printful's file on its side), or, for a mug's
- * "on both sides", twice on white, a quarter of the way in from each end.
+ * "on both sides", twice on white, a quarter of the way in from each end. With `face` (its
+ * place in these pixels: a canvas's front inside its wrap), the window fills the front and the
+ * edges round it are mirrored.
  */
-export function drawPrint(ctx, source, box, target, width, height, { turn = false } = {}) {
+export function drawPrint(ctx, source, box, target, width, height, { turn = false, face = null } = {}) {
   ctx.fillStyle = SHOP_COLOURS.paper;
   ctx.fillRect(0, 0, width, height);
   if (target.copies === 2) {
@@ -40,15 +73,17 @@ export function drawPrint(ctx, source, box, target, width, height, { turn = fals
     }
     return;
   }
+  const area = face ?? { x: 0, y: 0, width, height };
   if (turn) {
     ctx.save();
-    ctx.translate(width, 0);
+    ctx.translate(area.x + area.width, area.y);
     ctx.rotate(Math.PI / 2);
-    ctx.drawImage(source, box.sx, box.sy, box.sw, box.sh, 0, 0, height, width);
+    ctx.drawImage(source, box.sx, box.sy, box.sw, box.sh, 0, 0, area.height, area.width);
     ctx.restore();
-    return;
+  } else {
+    ctx.drawImage(source, box.sx, box.sy, box.sw, box.sh, area.x, area.y, area.width, area.height);
   }
-  ctx.drawImage(source, box.sx, box.sy, box.sw, box.sh, 0, 0, width, height);
+  if (face) mirrorEdges(ctx, face, width, height);
 }
 
 /**
@@ -193,7 +228,8 @@ const toBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob
 
 /**
  * The file Printful prints: its print file's shape, as sharp as the picture allows (never
- * enlarged, never past a browser's canvas), turned into it where the print is, as a JPEG.
+ * enlarged, never past a browser's canvas), turned into it where the print is, as a JPEG. A
+ * canvas's or postcard's front sits in its place in the file, the edges round it mirrored.
  * -> `{ blob, width, height, contentType }`
  */
 export async function makePrintFile(source, product, printFile, { orientation, layout, crop }) {
@@ -203,7 +239,16 @@ export async function makePrintFile(source, product, printFile, { orientation, l
   const canvas = makeCanvas(size.width, size.height);
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
-  drawPrint(ctx, source, box, target, size.width, size.height, { turn: target.turned });
+  const scale = size.width / printFile.width;
+  const face = target.face
+    ? {
+        x: Math.round(target.face.x * scale),
+        y: Math.round(target.face.y * scale),
+        width: Math.round(target.face.width * scale),
+        height: Math.round(target.face.height * scale),
+      }
+    : null;
+  drawPrint(ctx, source, box, target, size.width, size.height, { turn: target.turned, face });
   const blob = await toBlob(canvas, 'image/jpeg', PRINT_FILE_QUALITY);
   canvas.width = 0;
   canvas.height = 0;

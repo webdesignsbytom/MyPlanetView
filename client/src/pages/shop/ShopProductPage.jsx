@@ -24,7 +24,7 @@ import ShopPhotoCard from '@/components/shop/ShopPhotoCard';
 import { putFile } from '@/utils/photos/putFile';
 import { makePrintFile } from '@/utils/shop/shopDrawing';
 import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
-import { FULL_CROP, cropBox, dpiQuality, pictureOrientation, printDpi, printTarget, variantFit } from '@/utils/shop/shopRules';
+import { FULL_CROP, cropBox, dpiQuality, isAvailable, pictureOrientation, printDpi, printTarget, variantFit } from '@/utils/shop/shopRules';
 import { PRODUCT_WORDS, TOO_ZOOMED, itemName, qualityWords } from '@/utils/shop/shopWords';
 
 const firstChoice = (product) => ({
@@ -35,18 +35,22 @@ const firstChoice = (product) => ({
   crop: FULL_CROP,
 });
 
-// The size to offer with a photo: the one chosen while it prints well enough, else the biggest
-// that prints sharp, else the biggest it can print at all (a framed poster's in its frame)
+// The size to offer: the one chosen while it can be had and prints well enough, else the
+// biggest that prints sharp, else the biggest it can print at all (a framed poster's in its
+// frame). With no photo yet, any size that can be had prints well.
 function settledVariant(product, priced, picture, choice) {
-  if (!picture || !priced) return choice.variantId;
+  if (!priced) return choice.variantId;
   const fit = (variant) => {
-    const printFile = priced.variants.find((v) => v.id === variant.id)?.printFile;
-    return printFile ? variantFit(product, printFile, picture, choice).quality : 'poor';
+    const entry = priced.variants.find((v) => v.id === variant.id);
+    if (!isAvailable(entry)) return 'poor';
+    if (!picture) return 'good';
+    return entry?.printFile ? variantFit(product, entry.printFile, picture, choice).quality : 'poor';
   };
   const current = product.variants.find((v) => v.id === choice.variantId);
   if (current && fit(current) !== 'poor') return current.id;
   const sizes = product.variants.filter((v) => !product.frames || v.frame === choice.frame);
-  const best = [...sizes].reverse();
+  // Without a photo, the nearest size that can be had, not the biggest
+  const best = picture ? [...sizes].reverse() : [...sizes].sort((a, b) => Math.abs(sizes.indexOf(a) - sizes.indexOf(current)) - Math.abs(sizes.indexOf(b) - sizes.indexOf(current)));
   return (best.find((v) => fit(v) === 'good') ?? best.find((v) => fit(v) === 'soft') ?? current ?? sizes[0]).id;
 }
 

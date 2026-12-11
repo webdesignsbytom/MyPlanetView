@@ -38,7 +38,7 @@ describe('the catalogue', () => {
     expect(res.status).toBe(200);
     expect(res.data).toMatchObject({ currency: 'gbp', open: true, live: false });
     expect(res.data.products.map((p) => p.key)).toEqual(SHOP_PRODUCT_KEYS);
-    expect(res.data.products[0].variants[0]).toEqual({ id: 8947, pricePence: expect.any(Number), printFile: { width: 2480, height: 3543, dpi: 300 } });
+    expect(res.data.products[0].variants[0]).toEqual({ id: 8947, pricePence: expect.any(Number), printFile: { width: 2480, height: 3543, dpi: 300 }, available: true });
   });
 });
 

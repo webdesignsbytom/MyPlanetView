@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 // Utils
-import { FRAME_WORDS, LAYOUT_WORDS, ORIENTATION_WORDS, PRODUCT_WORDS, qualityWords } from '@/utils/shop/shopWords';
-import { canTurn, formatPence, variantFit } from '@/utils/shop/shopRules';
+import { FRAME_WORDS, LAYOUT_WORDS, NOT_AVAILABLE, ORIENTATION_WORDS, PRODUCT_WORDS, qualityWords } from '@/utils/shop/shopWords';
+import { canTurn, formatPence, isAvailable, variantFit } from '@/utils/shop/shopRules';
 
 // A radio card: the choice, its price or words, and a note under it
 function ChoiceCard({ name, value, checked, disabled, onChange, title, detail, note, data }) {
@@ -42,7 +42,8 @@ function ChoiceGroup({ legend, children, hint }) {
  * A product's choices (docs/API.md "The print shop"): its size with each one's price, a framed
  * poster's frame, a mug's layout, and which way round a print goes. With a photo chosen, each
  * size says how sharp it will print; one the photo has too few pixels for can't be chosen
- * (the user's wish, 11 Dec 2026: "limit the products available ... so they dont get something bad").
+ * (the user's wish, 11 Dec 2026: "limit the products available ... so they dont get something bad"),
+ * nor one Printful no longer makes.
  */
 function ShopChoices({ product, catalogueProduct, picture, choice, onChange, currency }) {
   const uid = useId();
@@ -104,7 +105,8 @@ function ShopChoices({ product, catalogueProduct, picture, choice, onChange, cur
 
       <ChoiceGroup legend='Size' hint={PRODUCT_WORDS[product.key]?.sizesNote}>
         {sizes.map((variant) => {
-          const fit = fitOf(variant);
+          const available = isAvailable(priced(variant.id));
+          const fit = available ? fitOf(variant) : null;
           const price = priced(variant.id)?.pricePence;
           return (
             <ChoiceCard
@@ -112,12 +114,12 @@ function ShopChoices({ product, catalogueProduct, picture, choice, onChange, cur
               name={`${uid}-size`}
               value={variant.id}
               checked={choice.variantId === variant.id}
-              disabled={fit?.quality === 'poor'}
+              disabled={!available || fit?.quality === 'poor'}
               onChange={() => onChange({ variantId: variant.id })}
               title={variant.size}
-              detail={Number.isFinite(price) ? formatPence(price, currency) : null}
-              note={fit ? qualityWords(fit.quality) : null}
-              data={{ 'data-shop-size': variant.id, 'data-shop-quality': fit?.quality ?? 'unknown' }}
+              detail={available && Number.isFinite(price) ? formatPence(price, currency) : null}
+              note={available ? (fit ? qualityWords(fit.quality) : null) : NOT_AVAILABLE}
+              data={{ 'data-shop-size': variant.id, 'data-shop-quality': available ? (fit?.quality ?? 'unknown') : 'unavailable' }}
             />
           );
         })}

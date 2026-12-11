@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { getShopProducts } from '@/api/shopApi';
+import { prepareCatalogue } from '@/utils/shop/shopRules';
 
 // The print shop's catalogue (docs/API.md "The print shop"): each variant's price and print
 // file, and whether orders are taken. Asked once a visit and shared by the shop's pages; a
-// failure is asked again next time a page wants it.
+// failure is asked again next time a page wants it. Each print file comes with its front
+// (shopRules.js withFace), worked out once here so the pages' objects never change.
 let kept = null;
 
 export function loadShopCatalogue() {
   if (!kept) {
-    kept = getShopProducts().catch((err) => {
+    kept = getShopProducts().then(prepareCatalogue, (err) => {
       kept = null;
       throw err;
     });

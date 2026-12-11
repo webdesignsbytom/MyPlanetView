@@ -42,6 +42,9 @@ export function qualityWords(quality) {
   return '';
 }
 
+/** A size Printful no longer makes (the server's catalogue: `available: false`) */
+export const NOT_AVAILABLE = 'Not available just now.';
+
 /** Why a zoomed-in crop can't be ordered */
 export const TOO_ZOOMED = `Zoomed in this far, your photo would print blurry (under ${MIN_DPI} dots an inch). Zoom out, or choose a smaller size.`;
 

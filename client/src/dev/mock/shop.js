@@ -41,6 +41,7 @@ export const mockCatalogue = () => ({
       id: variant.id,
       pricePence: displayPricePence(variant.fallbackCostPence),
       printFile: { ...variant.printFile, dpi: 300 },
+      available: true,
     })),
   })),
   currency: 'gbp',

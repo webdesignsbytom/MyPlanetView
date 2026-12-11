@@ -59,6 +59,21 @@ describe('ShopProductPage', () => {
     expect(size(19293).textContent).toMatch(/£\d+\.99/);
   });
 
+  it('moves a frame’s change off a size Printful no longer makes, to the nearest it does', async () => {
+    const catalogue = mockCatalogue();
+    const framed = catalogue.products.find((p) => p.key === 'framed-poster');
+    framed.variants = framed.variants.map((v) => (v.id === 19653 ? { ...v, pricePence: null, available: false } : v));
+    getShopProducts.mockResolvedValue({ ...catalogue, live: true });
+    open('framed-poster');
+    await waitFor(() => expect(document.querySelectorAll('[data-shop-size]')).toHaveLength(5));
+    fireEvent.click(size(19643).querySelector('input')); // A2, black
+    await waitFor(() => expect(size(19643).querySelector('input').checked).toBe(true));
+    fireEvent.click(document.querySelector('[data-shop-frame="oak"] input'));
+    // A2 in oak can't be had: the nearest oak size that can, 30 × 40 cm, is chosen
+    await waitFor(() => expect(size(11791).querySelector('input').checked).toBe(true));
+    expect(size(19653).querySelector('input').disabled).toBe(true);
+  });
+
   it('sends an unknown product back to the shop', () => {
     open('tea-towel');
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/shop');
@@ -122,7 +137,7 @@ describe('ShopProductPage', () => {
     fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: 'GB' } });
     fireEvent.click(screen.getByText('See the price'));
     await waitFor(() => expect(document.querySelector('[data-shop-total]')).toBeTruthy());
-    expect(makePrintFile).toHaveBeenCalledWith(picture.full, expect.objectContaining({ key: 'poster' }), { width: 2480, height: 3543, dpi: 300 }, expect.objectContaining({ variantId: 8947, orientation: 'portrait' }));
+    expect(makePrintFile).toHaveBeenCalledWith(picture.full, expect.objectContaining({ key: 'poster' }), { width: 2480, height: 3543, dpi: 300, face: null }, expect.objectContaining({ variantId: 8947, orientation: 'portrait' }));
     expect(presignShopPrintFile).toHaveBeenCalledWith({ contentType: 'image/jpeg', bytes: 4 });
     expect(putFile).toHaveBeenCalledWith('https://bucket.test/put', expect.any(Blob), 'image/jpeg', undefined, 4);
     expect(quoteShopOrder).toHaveBeenCalledWith(expect.objectContaining({ printFileKey: 'myplanetview/shop/user-1/print-1.jpg', variantId: 8947 }));
