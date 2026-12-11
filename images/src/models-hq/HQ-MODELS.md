@@ -268,3 +268,18 @@ tower's line. Mir Castle's courtyard is smaller, its gate tower turned to the fr
 brought close. At the Omar Ali Saifuddien Mosque the terrace and the hall are smaller, the minaret
 stands on the terrace beside the hall, the river is brought round the back and the west of the
 lagoon, and Kampong Ayer's houses stand close, a short walkway out to them.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+37. [x] skellig-michael, [x] minaret-of-jam, [x] gobekli-tepe, [x] galle-fort, [x] melaka, [x] fountains-abbey, [x] carnac, [x] mogao-caves, [x] ohrid, [x] coimbra
+
+Skellig Michael is far smaller than it is, its peaks steeper, and the monastery and Little Skellig are
+brought close. The Minaret of Jam's valley is narrower and its mountains lower. Göbekli Tepe's
+enclosures are drawn close together, the tell is lower, and the front of the shelter's roof is left off
+so the pillars show. Galle Fort is one corner of the fort, its streets closer together than they are.
+At Melaka the square, the river and St Paul's Hill are brought together. Fountains Abbey's church and
+ranges are a little shorter. Carnac's Ménec alignments are far shorter than their kilometre, and the
+Saint-Michel tumulus is brought close. The Mogao Caves' cliff is far shorter than its mile. Kaneo at
+Ohrid is a handful of houses by its beach. Coimbra's hill is lower and the Paço das Escolas smaller,
+the Joanina's portal faces the terrace from the west wing's south end, and the town's houses are
+generic.
