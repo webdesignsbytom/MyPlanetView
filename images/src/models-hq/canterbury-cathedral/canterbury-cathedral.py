@@ -3,8 +3,7 @@
 # tall lancets; the west front's two pinnacled towers and its great window; the south-west porch; the long
 # Perpendicular nave and its aisles under their low lead roofs behind battlements, the flying buttresses, the
 # western and eastern transepts and their small towers, the older choir under its steep roof, the Trinity
-# Chapel and the round Corona at the east end; Christ Church Gate with its two turrets, the town's houses
-# round the close, trees on the lawn, and people.
+# Chapel and the round Corona at the east end; the cathedral alone on its lawn, with trees and people.
 # Run: blender -b --factory-startup -P canterbury-cathedral.py -- canterbury-cathedral-1024.png 1024 canterbury-cathedral.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
@@ -22,7 +21,7 @@ M['herald'] = material('cbHerald', '#2f5aa0', 0.6)
 WALLS = [material(f'cbHouse{k}', c, 0.8, vary=c, vary_scale=30, bump=0.06, bump_scale=200) for k, c in enumerate(('#efe6d2', '#e6d2b2', '#f3ecdf', '#dcc6a4', '#ead9bf'))]
 ROOFS = [banded(material('cbTile', '#9c5a40', 0.7, vary='#8a4f38', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25), M['slate']]
 
-S = 0.0170             # metres to the tile's units
+S = 0.0176             # metres to the tile's units
 Z0 = G + 0.004
 XO = -1.5              # the cathedral's middle along its length
 
@@ -221,57 +220,9 @@ finish('flyers', FLY, M['cbOld'], smooth_sides=False)
 glazed('windows', WIN, M['cb'], glass=M['cbGlass'], depth=0.35 * S)
 windows('openings', M['cbShadow'], DARK, depth=0.3 * S)
 
-# ------------------------------------------------------------------ Christ Church Gate, the way into the precincts from the town
-GX, GY = -46.0, -56.0
-BAT = bmesh.new()
-block('gate', M['cbOld'], GX - 7.0, GX + 7.0, GY - 3.0, GY + 4.0, 0.0, 13.0)
-ring_parapet(GX - 7.0, GX + 7.0, GY - 3.0, GY + 4.0, 13.0, t=0.6)
-win(GX, GY - 3.05, 0.0, 4.6, 8.4, (0, -1), dark=True)
-for u in (-3.6, -1.2, 1.2, 3.6):
-    box(f'shield{u:.0f}', M['herald'] if u < 0 else M['red'], P(GX + u, GY - 3.15, 10.4), (1.2 * S, 0.3 * S, 1.4 * S), bevel=0)
-for sx in (-1, 1):
-    cylinder(f'gateTurret{sx}', M['cbOld'], 2.3 * S, 18.0 * S, P(GX + sx * 7.0, GY - 2.2, 0.0), segs=8)
-    for k in range(8):
-        a = 2 * math.pi * k / 8 + math.pi / 8
-        cubes(BAT, P(GX + sx * 7.0 + 2.1 * math.cos(a), GY - 2.2 + 2.1 * math.sin(a), 18.4), (1.0 * S, 0.6 * S, 1.0 * S), a + math.pi / 2)
-    win(GX + sx * 7.0, GY - 4.55, 11.0, 0.8, 2.6, (0, -1), dark=True)
-finish('gateBattlements', BAT, M['cbOld'], smooth_sides=False)
-
-# ------------------------------------------------------------------ the precincts: walks round the cathedral, the lawn, trees, the town's houses
+# ------------------------------------------------------------------ the precincts: walks round the cathedral, the lawn, trees
 slab('walkSouth', M['walk'], rect(P(-10.0, -22.0, 0).x, P(-10.0, -22.0, 0).y, 120.0 * S, 7.0 * S), Z0 - 0.002, Z0 + 0.15 * S)
-gx0, gy0, gx1, gy1 = -59.0, -24.0, GX, GY - 4.0
-slab('walkGate', M['walk'], rect(P((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0).x, P((gx0 + gx1) / 2, (gy0 + gy1) / 2, 0).y, math.hypot(gx1 - gx0, gy1 - gy0) * S, 6.0 * S,
-                                 math.atan2(gy1 - gy0, gx1 - gx0)), Z0 - 0.002, Z0 + 0.15 * S)
-FOOT = [(-79.0, 81.0, -20.0, 20.0), (-15.0, 1.0, -31.0, 31.0), (13.0, 34.0, -25.0, 25.0), (-64.0, -54.0, -25.0, -15.0), (GX - 10.0, GX + 10.0, GY - 6.0, GY + 5.0)]
 slab('walkWest', M['walk'], rect(P(-83.0, 0.0, 0).x, P(-83.0, 0.0, 0).y, 8.0 * S, 40.0 * S), Z0 - 0.002, Z0 + 0.15 * S)
-R_MAX = (PLINTH_R - 0.05) / S
-k = 0
-for ring_r, step in ((78.0, 9.5),):
-    n = int(2 * math.pi * ring_r / step)
-    for j in range(n):
-        a = 2 * math.pi * j / n
-        x, y = ring_r * math.cos(a) - XO, ring_r * math.sin(a)
-        if y < 12.0:                      # the lawn before the south side and the east end stay open
-            continue
-        w, d, h = rng.uniform(7.0, 9.0), rng.uniform(8.0, 10.0), rng.uniform(8.0, 11.0)
-        if math.hypot((x + XO), y) + math.hypot(w, d) / 2 > R_MAX:
-            continue
-        if any(x0 - 7.0 < x < x1 + 7.0 and y0 - 7.0 < y < y1 + 7.0 for x0, x1, y0, y1 in FOOT):
-            continue
-        mat, roof = WALLS[k % len(WALLS)], ROOFS[(k // 3) % 2]
-        bm = bmesh.new()
-        cubes(bm, Vector((0, 0, Z0 + h / 2 * S)), (w * S, d * S, h * S))
-        house = finish(f'house{k}', bm, mat, smooth_sides=False)
-        rf = gable_roof(f'houseRoof{k}', roof, -w / 2 * S, w / 2 * S, -d / 2 * S, d / 2 * S, Z0 + (h - 0.05) * S, rng.uniform(4.5, 6.5) * S, over=0.3 * S, along='x')
-        wins = []
-        for row in range(int(h / 3.2)):
-            for u in (-w * 0.25, w * 0.25):
-                wins.append((u * S, (-d / 2 - 0.02) * S, Z0 + (1.0 + 3.2 * row) * S, 1.0 * S, 1.6 * S, (0, -1), 'rect'))
-        gw = windows(f'houseWin{k}', M['window'], wins, depth=0.25 * S)
-        m = Matrix.Translation(P(x, y, 0) - Vector((0, 0, Z0))) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z')
-        for ob in (house, rf, gw):
-            ob.matrix_world = m
-        k += 1
 for j, (x, y, h) in enumerate(((-30.0, -46.0, 13.0), (-2.0, -50.0, 12.0), (30.0, -44.0, 14.0), (52.0, -36.0, 12.0), (-18.0, -42.0, 11.0),
                                 (40.0, 40.0, 14.0), (10.0, 44.0, 13.0), (-40.0, 40.0, 13.0), (66.0, 30.0, 12.0))):
     c = P(x, y, 0.0)
@@ -280,8 +231,7 @@ for j in range(22):
     if j < 12:
         x, y = rng.uniform(-62.0, 40.0), rng.uniform(-24.5, -19.5)
     else:
-        t = rng.uniform(0.1, 0.9)
-        x, y = gx0 + (gx1 - gx0) * t + rng.uniform(-1.5, 1.5), gy0 + (gy1 - gy0) * t
+        x, y = rng.uniform(-60.0, 50.0), rng.uniform(-48.0, -30.0)
     c = P(x, y, 0.0)
     person(f'p{j}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green', 'white')[j % 5], z=c.z, scale=1.3)
 

@@ -1,9 +1,11 @@
 # The Wartburg in the high-quality look (hq.py), laid out in metres: the castle along the narrow top of
-# its wooded hill above Eisenach, the gatehouse and drawbridge at its north end, the outer bailey's
+# its hill above Eisenach (the hill kept low and the castle drawn large, so it stands in the tile's
+# middle), its red rock under the walls, the road along the spur to the drawbridge at its north end
+# with walkers on it, the gatehouse, the outer bailey's
 # half-timbered Vogtei and Ritterhaus in white plaster and dark oak with the Elisabethengang along the
 # wall, the inner gate, the square keep with its battlements, slate spire and gilded cross, the Neue
 # Kemenate, the Romanesque Palas with its rows of arcaded windows, the south tower, the curtain walls on
-# the rock, the forest down every slope, and visitors in the courtyards.
+# the rock, a ring of beech and spruce forest round the meadows below, and visitors in the courtyards.
 # Run: blender -b --factory-startup -P wartburg.py -- wartburg-1024.png 1024 wartburg.blend [samples]
 import os, sys, time
 T0 = time.time()
@@ -13,7 +15,7 @@ from hq import *
 
 setup()
 rng = random.Random(2563)
-S = 0.0145                      # scene units per metre
+S = 0.0168                      # scene units per metre
 
 def ashlar(name, base, mortar, vary, w, h, rough=0.82):
     """Coursed ashlar on every face: blocks w x h metres, laid on x and z on the faces turned to y, on
@@ -99,12 +101,13 @@ M['forest'] = material('thuringianForest', '#3c6b34', 0.8, vary='#477a3c', vary_
 M['forestDark'] = material('thuringianForestDark', '#2f5a2f', 0.8, vary='#386636', vary_scale=40, bump=0.45, bump_scale=300)
 M['forestLight'] = material('thuringianForestLight', '#5a8a3e', 0.8, vary='#669646', vary_scale=40, bump=0.45, bump_scale=300)
 M['hillGrass'] = material('wartburgMeadow', '#6f9a48', 0.92, vary='#638e40', vary_scale=25, bump=0.35, bump_scale=600)
-M['rockFace'] = material('wartburgRock', '#8f8273', 0.9, vary='#7d7163', vary_scale=8, bump=0.6, bump_scale=40)
+M['rockFace'] = material('wartburgRock', '#8d6a55', 0.9, vary='#74574a', vary_scale=9, bump=0.6, bump_scale=45)
+M['road'] = material('wartburgRoad', '#cbbfa6', 0.9, vary='#bdb097', vary_scale=40, bump=0.2, bump_scale=300)
 bpy.data.objects['turf'].data.materials[0] = M['hillGrass']
 BEFORE = set(bpy.data.objects)
-HT = 52.0                                       # the hilltop, above the base
+HT = 16.0                                       # the hilltop, above the base (its hill kept low, so the castle stands in the tile's middle)
 Z0 = G + 0.004
-XO, YO = 0.0, 0.0
+XO, YO = 8.0, 0.0
 RC = (PLINTH_R - 0.006) / S
 
 
@@ -225,11 +228,15 @@ def ground_m(u, v):
     d = ridge_d(u, v) + 0.9 * math.sin(u * 0.13) * math.sin(v * 0.21 + 0.4)
     if d < 0.0:
         h = HT
-    elif d < 6.0:
-        h = HT - 10.0 * (d / 6.0) ** 1.2
+    elif d < 5.0:
+        h = HT - 7.0 * (d / 5.0) ** 1.2
     else:
-        h = (HT - 10.0) * (1.0 - sst(6.0, 66.0, d))
-    r = math.hypot(u, v)
+        h = (HT - 7.0) * (1.0 - sst(5.0, 34.0, d))
+    gx0 = A0 - RAD - 11.0                       # the spur the road follows to the drawbridge, a ditch before it
+    if u < gx0 + 2.0:
+        spur = (HT - 1.2 - 0.16 * (gx0 - u)) * math.exp(-(v / 9.0) ** 2)
+        h = max(h, spur)
+    r = math.hypot(u + XO, v + YO)
     return 0.4 + max(0.0, h - 0.4) * (1.0 - sst(RC - 10.0, RC - 0.6, r))
 
 
@@ -287,6 +294,22 @@ bmesh.ops.create_cube(db, size=1.0, matrix=Matrix.Translation(Q(GX - 7.0, 0.0, -
 for y in (-1.8, 1.8):
     bmesh.ops.create_cube(db, size=1.0, matrix=Matrix.Translation(Q(GX - 7.0, y, 0.4)) @ Matrix.Diagonal((10.0 * S, 0.2 * S, 0.9 * S, 1)))
 finish('drawbridge', db, M['oak'], smooth_sides=False)
+rb = bmesh.new()                                # the road along the spur to the drawbridge
+ROAD = []
+u = GX - 12.0
+while math.hypot(u + XO, 0.0) < RC - 3.0:
+    ROAD.append((u, 0.6 * math.sin((GX - 12.0 - u) * 0.05)))
+    u -= 2.0
+prev = None
+for (u, v) in ROAD:
+    row = [rb.verts.new(P(u, v + dv, ground_m(u, v + dv) + 0.12)) for dv in (-1.9, 1.9)]
+    if prev:
+        rb.faces.new((prev[0], prev[1], row[1], row[0]))
+    prev = row
+finish('road', rb, M['road'], smooth_sides=False)
+pier = bmesh.new()
+qbox(pier, GX - 13.5, GX - 10.5, -2.2, 2.2, ground_m(GX - 12.0, 0.0) - HT - 1.0, -0.4)
+finish('drawbridgePier', pier, M['stoneOld'], smooth_sides=False)
 
 # ------------------------------------------------------------------ the outer bailey: Vogtei, Ritterhaus, Elisabethengang
 pl, tb = bmesh.new(), bmesh.new()
@@ -407,14 +430,20 @@ finish('cistern', wl, M['stone'])
 crowns, dark, light = [], [], []
 spruce = bmesh.new()
 tries = 0
-while len(crowns) + len(dark) + len(light) < 820 and tries < 40000:
+while len(crowns) + len(dark) + len(light) < 300 and tries < 40000:
     tries += 1
     u, v = rng.uniform(-RC, RC), rng.uniform(-RC, RC)
     d = ridge_d(u, v)
-    if d < 6.0 or d > 64.0 or (d > 50.0 and rng.random() < 0.6):
+    if d < 9.0 or d > 64.0:
         continue
-    rad = rng.uniform(3.2, 4.8)
-    if math.hypot(u, v) + rad > RC - 2.0:
+    if v < 0.0 and d < 30.0 and -60.0 < u < 50.0:              # the meadow in front of the castle left open
+        continue
+    if u < A0 - RAD - 4.0 and abs(v) < 9.0:                    # and the road along the spur
+        continue
+    if v < -8.0 and rng.random() < 0.55:
+        continue
+    rad = rng.uniform(3.0, 4.4)
+    if math.hypot(u + XO, v + YO) + rad > RC - 2.0:
         continue
     if -14.0 < u < 6.0 and v < -20.0 and d < 40.0 and abs(u + 4.0 + (d - 6.0) * 0.12) < 3.5:
         continue
@@ -437,6 +466,9 @@ for i, (u, v, rot, shirt) in enumerate(((GX + 12.0, -3.0, 0.3, 'red'), (GX + 16.
                                         (GX + 44.0, -3.0, 3.6, 'yellow'), (PX0 + 2.0, -7.0, 0.2, 'green'), (PX0 + 12.0, -3.0, 4.2, 'denim'),
                                         (PX0 + 22.0, -8.0, 1.7, 'red'), (GX - 6.0, 0.3, 1.5, 'white'))):
     q = Q(u, v, 0.0)
+    person(f'visitor{i}', q.x, q.y, rot, shirt, scale=1.75 * S / 0.075, z=q.z)
+for i, (u, v, rot, shirt) in enumerate(((GX - 20.0, -0.8, 1.6, 'blue'), (GX - 27.0, 0.7, 4.7, 'yellow'), (GX - 31.0, -0.5, 1.5, 'green'))):
+    q = P(u, v, ground_m(u, v) + 0.12)
     person(f'visitor{i}', q.x, q.y, rot, shirt, scale=1.75 * S / 0.075, z=q.z)
 
 windows('openings', M['dark'], SPEC, depth=0.005)

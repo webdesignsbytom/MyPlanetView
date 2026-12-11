@@ -100,3 +100,20 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
 
 28. [x] last-supper, [x] babylon, [x] agrigento, [x] aachen-cathedral, [x] wurzburg, [x] sanchi, [x] shore-temple, [x] rani-ki-vav, [x] kairouan, [x] pfalzgrafenstein
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+29. [x] aleppo-citadel, [x] leptis-magna, [x] meroe, [x] bam-citadel, [x] st-catherines, [x] chogha-zanbil, [x] monte-alban, [x] aksum, [x] maiden-tower, [x] pergamon
+
+## Remade after the user's review (11 Dec 2026)
+
+canterbury-cathedral (the cathedral alone, no houses or gate), chambord (shading in its hollows, a
+gravel walk and lawns round it, never ground of its own colour), mont-saint-michel (rebuilt to
+Amiens' level of detail: coursed stone, the abbey, ramparts, village and gardens, the bay all round,
+St Michael from `_sources/st-michael/` on the spire), wartburg (the castle bigger and in the middle,
+the hill and wood lower), brandenburg-gate (granite paving and lawns round its stone), grand-canyon
+(its rim in the canyon's rock, no grass), pamukkale (a white fan of fluted, dripping basins in three
+blues on a dry hillside, the land cut in layers at the edge, the colonnade in clear view with the
+pines behind it). What the review taught: the landmark is the most worked thing and in the middle; a
+pale building needs shading in its hollows and ground of another colour; rock never stands on a
+ring of grass; water meant to surround something has to.

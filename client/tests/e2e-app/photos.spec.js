@@ -21,6 +21,8 @@ test.describe('Photos', () => {
   test('a photo with no location goes in the chosen country, shows in its panel and opens', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const { panel, item } = await upload(page, await makeJpeg(page, { name: 'harbour.jpg' }), { country: 'Germany' });
+    // The drop zone shows a photo icon (a Business map: photos only)
+    await expect(panel.locator('label [data-upload-icon="photos"] svg')).toBeVisible();
     await expect(item).toContainText('No location in the file, so it went in Germany.');
     // A photo from a country you hadn't marked makes it visited
     await expectStats(page, '21 countries, 5 continents, 17 photos');

@@ -49,6 +49,17 @@ describe('PhotoUploader', () => {
     expect(fileInput().disabled).toBe(false);
   });
 
+  it('shows a photo icon in the drop zone, a photo-and-video one when videos are taken', () => {
+    const { unmount } = renderUploader({ uploadRules: RULES });
+    const icon = document.querySelector('label [data-upload-icon]');
+    expect(icon.getAttribute('data-upload-icon')).toBe('photos');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).toBeTruthy();
+    unmount();
+    renderUploader({ uploadRules: VIDEO_RULES });
+    expect(document.querySelector('label [data-upload-icon]').getAttribute('data-upload-icon')).toBe('photos-videos');
+  });
+
   it('stops at the cap, and opens the upgrade dialog with its numbers', () => {
     renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 30 }, isOwner: true });
     expect(screen.getByText('30 of 30 photos of France on this map.')).toBeTruthy();

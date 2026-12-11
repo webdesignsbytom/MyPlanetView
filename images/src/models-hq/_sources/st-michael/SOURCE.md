@@ -12,4 +12,5 @@
   bell tower), ../../angel-of-independence/ (cut from the dragon and gilded, standing in for the
   winged Victory on the column) and ../../castel-sant-angelo/ (cut from the dragon: in bronze for the
   archangel on the castle's top, and in white marble, small, for the angels on the Ponte
-  Sant'Angelo's parapets). Credit it wherever the model's picture is shown.
+  Sant'Angelo's parapets) and ../../mont-saint-michel/ (gilded, on the abbey's spire, as the real
+  one is). Credit it wherever the model's picture is shown.

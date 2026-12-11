@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { FaImages, FaPhotoVideo } from 'react-icons/fa';
 // Components
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
@@ -261,6 +262,10 @@ function PhotoUploader({
               : 'cursor-pointer border-poster-brown/60 hover:bg-poster-paper/20'
         }`}
       >
+        {/* A picture of what goes in it: photos, or photos and a film on First Class */}
+        <span data-upload-icon={videoRules ? 'photos-videos' : 'photos'} aria-hidden='true' className='pb-1 text-4xl text-colour6'>
+          {videoRules ? <FaPhotoVideo /> : <FaImages />}
+        </span>
         <span className='font-travel text-xl uppercase tracking-wide text-colour6'>
           {videoRules ? 'Choose photos or videos' : 'Choose photos'}
         </span>
