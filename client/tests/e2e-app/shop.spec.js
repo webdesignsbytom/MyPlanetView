@@ -1,0 +1,147 @@
+import { test, expect, goInApp, signOut } from './fixtures.js';
+
+// The print shop (JOBS.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
+// "get the store going on its own pages"): your own photos printed by Printful as posters,
+// framed posters, canvases, mugs and postcards, posted anywhere. Anyone tries a photo on a
+// product; the sizes the photo has too few pixels for aren't offered; a signed-in member with a
+// verified email sees the printer's price for an address, pays, and follows the order. Mock
+// mode pays at once and posts it five seconds later; an address in North Korea is refused as
+// Printful refuses a country it can't post to. The seed has one order, a framed poster for Gran.
+
+// The preview's code holds the little 3D models' list on the dev server (as the postcards' does)
+const DRAWN = { timeout: 45_000 };
+
+/** A JPEG of `width` × `height`, drawn by the browser, for the photo input. */
+async function photoOf(page, width, height) {
+  const base64 = await page.evaluate(
+    ([w, h]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, 'rgb(40, 110, 170)');
+      sky.addColorStop(1, 'rgb(240, 220, 160)');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+    },
+    [width, height],
+  );
+  return { name: 'harbour.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(base64, 'base64') };
+}
+
+/** Open a product and choose a photo of `width` × `height` for it, drawn on the product. */
+async function tryPhoto(page, product, width = 3000, height = 2000) {
+  await page.goto(`/shop/${product}`);
+  await expect(page.locator('[data-shop-photo="none"]')).toBeVisible();
+  await page.locator('[data-shop-photo-input]').setInputFiles(await photoOf(page, width, height));
+  await expect(page.locator('[data-shop-photo="chosen"] [data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+}
+
+/** The address form, filled for Gran in Whitby (or another country). */
+async function sendToGran(page, country = 'GB') {
+  const order = page.locator('[data-shop-order]');
+  await order.locator('input[autocomplete="shipping name"]').fill('Gran');
+  await order.locator('input[autocomplete="shipping address-line1"]').fill('12 Harbour Row');
+  await order.locator('input[autocomplete="shipping address-level2"]').fill('Whitby');
+  await order.locator('input[autocomplete="shipping postal-code"]').fill('YO21 1AA');
+  await order.getByLabel(/^Country/).selectOption(country);
+  return order;
+}
+
+const size = (page, id) => page.locator(`[data-shop-size="${id}"]`);
+
+test.describe('The print shop', () => {
+  test('lists every product wearing a sample, with its lowest price', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/shop');
+    await expect(page.getByRole('heading', { level: 1, name: 'Your travels, printed' })).toBeVisible();
+    const products = page.locator('[data-shop-product]');
+    await expect(products).toHaveCount(5);
+    await expect(page.locator('[data-shop-from]')).toHaveText([/^From £\d+\.99$/, /^From £\d+\.99$/, /^From £\d+\.99$/, /^From £\d+\.99$/, /^From £\d+\.99$/]);
+    await expect(page.locator('[data-shop-product="mug"] [data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+    await page.locator('[data-shop-product="canvas"]').getByText('Try your photo').click();
+    await expect(page).toHaveURL(/\/shop\/canvas$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Canvas' })).toBeVisible();
+  });
+
+  test('offers only the sizes a photo prints well enough at, and warns when one may look soft', async ({ page }) => {
+    await tryPhoto(page, 'poster', 3000, 2000);
+    // A landscape photo: the poster lies on its side
+    await expect(page.locator('[data-shop-orientation="landscape"] input')).toBeChecked();
+    await expect(size(page, 8947)).toHaveAttribute('data-shop-quality', 'good');
+    await expect(size(page, 19516)).toHaveAttribute('data-shop-quality', 'soft');
+    await expect(size(page, 19516)).toContainText('may look a little soft');
+    await expect(size(page, 19515)).toHaveAttribute('data-shop-quality', 'poor');
+    await expect(size(page, 19515).locator('input')).toBeDisabled();
+    await expect(size(page, 8954).locator('input')).toBeDisabled();
+
+    // Zoomed right in, even the smallest would print blurry, and can't be priced
+    await page.locator('[data-shop-zoom]').fill('4');
+    await expect(page.locator('[data-shop-sharpness]')).toContainText('would print blurry');
+    await expect(page.getByRole('button', { name: 'See the price' })).toBeDisabled();
+    await page.locator('[data-shop-zoom]').fill('1');
+    await expect(page.getByRole('button', { name: 'See the price' })).toBeEnabled();
+  });
+
+  test('a member prices a present for Gran, pays, and follows the order to the post', { tag: '@phone' }, async ({ page }) => {
+    await tryPhoto(page, 'framed-poster', 2400, 3200);
+    await page.locator('[data-shop-frame="oak"]').click();
+    await expect(page.locator('[data-shop-frame="oak"] input')).toBeChecked();
+    const order = await sendToGran(page);
+    await order.getByLabel('It’s a present').check();
+    await order.getByLabel('A note to go with it (optional)').fill('For your wall. Love, Charlie');
+    await order.getByRole('button', { name: 'See the price' }).click();
+
+    const quote = order.locator('[data-shop-quote]');
+    await expect(quote).toBeVisible();
+    await expect(quote.locator('[data-shop-total]')).toHaveText(/^£\d+\.\d\d$/);
+    const total = await quote.locator('[data-shop-total]').textContent();
+    await expect(quote).toContainText('oak frame');
+    await order.getByRole('button', { name: `Pay ${total}` }).click();
+
+    await expect(page).toHaveURL(/\/shop\/orders\/[^/?]+\?paid=1$/);
+    await expect(page.locator('[data-shop-thanks]')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Framed poster, .+, oak frame$/ })).toBeVisible();
+    await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SENT');
+    await expect(page.getByRole('main')).toContainText('For your wall. Love, Charlie');
+    await expect(page.getByRole('main')).toContainText(total);
+
+    // A few seconds later the printer has posted it
+    await expect(async () => {
+      await page.reload();
+      await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SHIPPED', { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
+    await expect(page.locator('[data-shop-tracking]')).toContainText('Royal Mail');
+
+    await page.getByRole('link', { name: 'All your orders' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
+    await expect(page.locator('[data-shop-order-item]')).toHaveCount(2);
+    await expect(page.locator('[data-shop-order-item]').first()).toContainText(total);
+
+    // The admins see it, with what it cost and left us
+    await page.goto('/admin/shop?mockRole=ADMIN');
+    await expect(page.getByRole('heading', { level: 1, name: 'Print shop orders' })).toBeVisible();
+    await expect(page.locator('[data-admin-shop-order]')).toHaveCount(2);
+    await expect(page.locator('[data-admin-shop-order]').first()).toContainText('Left for us');
+  });
+
+  test('the printer’s refusal of an address is said in words', async ({ page }) => {
+    await tryPhoto(page, 'mug', 3000, 1200);
+    await expect(page.locator('[data-shop-layout="wrap"] input')).toBeChecked();
+    const order = await sendToGran(page, 'KP');
+    await order.getByRole('button', { name: 'See the price' }).click();
+    await expect(order.getByRole('alert')).toContainText('Printful can\'t ship to this country');
+    await expect(order.locator('[data-shop-quote]')).toHaveCount(0);
+  });
+
+  test('a visitor tries a photo, then is asked to sign in to order', async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/shop/postcard');
+    await expect(page.getByRole('heading', { level: 1, name: 'Postcard' })).toBeVisible();
+    await page.locator('[data-shop-photo-input]').setInputFiles(await photoOf(page, 1800, 1200));
+    await expect(page.locator('[data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+    await expect(page.locator('[data-shop-sign-in]')).toBeVisible();
+    await expect(page.locator('[data-shop-order]')).toHaveCount(0);
+  });
+});

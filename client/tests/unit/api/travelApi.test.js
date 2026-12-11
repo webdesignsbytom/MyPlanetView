@@ -34,7 +34,7 @@ const CASES = [
   ['tieMapString', () => travelApi.tieMapString('m1', 'FR', 'JP', 'PLANNED'), 'post', ['/api/maps/m1/strings', { from: 'FR', to: 'JP', kind: 'PLANNED' }]],
   ['tieAutoMapStrings', () => travelApi.tieAutoMapStrings('m1', 'PLANNED'), 'post', ['/api/maps/m1/strings/auto', { kind: 'PLANNED' }]],
   ['untieMapString', () => travelApi.untieMapString('m1', 's 1'), 'delete', ['/api/maps/m1/strings/s%201']],
-  ['untieAllMapStrings', () => travelApi.untieAllMapStrings('m1', 'PLANNED'), 'delete', ['/api/maps/m1/strings', { params: { kind: 'PLANNED' } }]],
+  ['untieAllMapStrings', () => travelApi.untieAllMapStrings('m1', 'PLANNED'), 'delete', ['/api/maps/m1/strings', true, { params: { kind: 'PLANNED' } }]],
   ['getYearRecap', () => travelApi.getYearRecap('m1', 2025), 'get', ['/api/maps/m1/recap/2025']],
   ['getRangeRecap', () => travelApi.getRangeRecap('m1', { from: '2025-01-14', to: '2026-01-14' }), 'get', ['/api/maps/m1/recap?from=2025-01-14&to=2026-01-14']],
   ['updateMapDesign', () => travelApi.updateMapDesign('m1', body), 'patch', ['/api/maps/m1/design', body]],
@@ -162,7 +162,7 @@ const CASES = [
     ['/api/maps/m1/visits/quick-fill', { countryCodes: ['FR'], firstVisits: { FR: '2015-03-12' } }],
   ],
   ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }), 'get', ['/api/maps/m1/passport']],
-  ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }, { asViewer: true }), 'get', ['/api/maps/m1/passport', { params: { as: 'viewer' } }]],
+  ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }, { asViewer: true }), 'get', ['/api/maps/m1/passport', true, { params: { as: 'viewer' } }]],
   // One passport per map (29 Nov 2026): never one traveller's
   ['getPassport', () => travelApi.getPassport({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/passport']],
   // A traveller's passport photo and signature (25 Nov 2026)

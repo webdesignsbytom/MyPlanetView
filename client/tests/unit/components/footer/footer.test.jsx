@@ -41,7 +41,7 @@ describe('FooterComponent', () => {
     const footer = document.querySelector('footer');
     expect(footer.getAttribute('role')).toBe('contentinfo');
     expect(footer.getAttribute('aria-label')).toBe(`${CompanyName} site footer`);
-    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Contact']);
+    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Print shop', 'Contact']);
     expect(linksOf('footer-account')).toEqual(['Sign up', 'Log in']);
     expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Cookie settings']);
   });
@@ -55,7 +55,7 @@ describe('FooterComponent', () => {
   it('adds Travel once a country guide is checked', { timeout: 20000 }, async () => {
     const show = await loadFooter(true);
     show();
-    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Travel', 'Contact']);
+    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Print shop', 'Travel', 'Contact']);
   });
 });
 

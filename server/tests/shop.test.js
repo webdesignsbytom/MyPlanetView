@@ -1,7 +1,7 @@
 // The print shop (11 Dec 2026; docs/API.md "The print shop"): the products
 // (src/utils/constants/shopProducts.js), the prices, the checks on an order and its address,
 // and what Printful is sent and says back (src/utils/shop.js, src/utils/shopAddresses.js).
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { MUG_LAYOUTS, SHOP_FRAMES, SHOP_PRODUCTS, SHOP_VARIANT_IDS, shopProductFor, shopVariantFor } from '../src/utils/constants/shopProducts.js';
 import { NOT_POSTAL_CODES, SHOP_STATES, isPostalCountry, needsState } from '../src/utils/shopAddresses.js';
 import {
@@ -28,6 +28,7 @@ import {
   tidyPrice,
   toPence,
 } from '../src/utils/shop.js';
+import { shopTestOrders } from '../src/services/shop/printfulConfig.js';
 
 const ORDER_ID = '0b6f2c1e-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
 const ADDRESS = { name: 'Gran Smith', address1: '1 High Street', city: 'York', countryCode: 'GB', zip: 'YO1 7HH' };
@@ -312,5 +313,34 @@ describe('an order’s views', () => {
     expect(view.buyer).toEqual({ id: 'u1', name: 'Sam', email: 'sam@example.com' });
     expect(view.profitPence).toBe(shopProfitPence(row));
     expect(view.hasPrintFile).toBe(true);
+  });
+});
+
+describe('test payments', () => {
+  const KEYS = ['STRIPE_SECRET_KEY', 'SHOP_PRINT_TEST_ORDERS'];
+  const before = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]));
+  afterEach(() => {
+    for (const key of KEYS) {
+      if (before[key] === undefined) delete process.env[key];
+      else process.env[key] = before[key];
+    }
+  });
+
+  it('sends Printful drafts while Stripe’s key is a test one, unless told to print them', () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_abc';
+    delete process.env.SHOP_PRINT_TEST_ORDERS;
+    expect(shopTestOrders()).toBe(true);
+    process.env.STRIPE_SECRET_KEY = 'rk_test_abc';
+    expect(shopTestOrders()).toBe(true);
+    process.env.SHOP_PRINT_TEST_ORDERS = 'true';
+    expect(shopTestOrders()).toBe(false);
+  });
+
+  it('prints every order paid with a live key', () => {
+    delete process.env.SHOP_PRINT_TEST_ORDERS;
+    process.env.STRIPE_SECRET_KEY = 'sk_' + 'live_abc';
+    expect(shopTestOrders()).toBe(false);
+    delete process.env.STRIPE_SECRET_KEY;
+    expect(shopTestOrders()).toBe(false);
   });
 });

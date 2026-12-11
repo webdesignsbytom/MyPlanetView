@@ -43,6 +43,8 @@ Object.assign(process.env, {
   PRINTFUL_STORE_ID: '123',
   PRINTFUL_WEBHOOK_TOKEN: PRINTFUL_TOKEN,
   SHOP_BASE_CURRENCY: 'GBP',
+  // The Stripe key is a test one: without this, Printful would only get drafts (one test below)
+  SHOP_PRINT_TEST_ORDERS: 'true',
 });
 
 const { default: Stripe } = await import('stripe');
@@ -228,6 +230,21 @@ describe('the print shop', () => {
     expect(view).not.toHaveProperty('costPence');
     expect(view).not.toHaveProperty('printfulOrderId');
     expect((await other.agent.get(`/api/shop/orders/${paid.id}`)).status).toBe(404);
+  });
+
+  it('sends a test card’s order to Printful as a draft, never printed', async () => {
+    delete process.env.SHOP_PRINT_TEST_ORDERS;
+    try {
+      const { session } = await startCheckout(buyer);
+      const sent = await pay(buyer, session);
+      expect(sent).toMatchObject({ status: 'SENT', printfulStatus: 'draft', lastError: null });
+      expect(printful().orders.get(sent.id)).toMatchObject({ status: 'draft', confirmed: false });
+      // An admin's "Send to Printful" never confirms it either
+      expect((await admin.agent.post(`/api/users/admin/shop-orders/${sent.id}/send`)).status).toBe(409);
+      expect(printful().calls.some((c) => c.name === 'confirmOrder')).toBe(false);
+    } finally {
+      process.env.SHOP_PRINT_TEST_ORDERS = 'true';
+    }
   });
 
   it('hears from Printful when it’s posted, only with the right token', async () => {

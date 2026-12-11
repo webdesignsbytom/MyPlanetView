@@ -23,6 +23,7 @@ import {
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
+  ADMIN_SHOP_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   TERMS_AND_CONDITIONS_PAGE_URL,
   PRIVACY_POLICIES_PAGE_URL,
@@ -52,6 +53,10 @@ import {
   GIFTS_PAGE_URL,
   COMPARE_PAGE_URL,
   GIFT_PAGE_URL,
+  SHOP_PAGE_URL,
+  SHOP_PRODUCT_PAGE_URL,
+  SHOP_ORDERS_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
@@ -261,6 +266,26 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  // The print shop (docs/API.md "The print shop"): browser-only for now
+  [SHOP_PAGE_URL]: {
+    pageName: 'Print Shop',
+    desc: 'Your own travel photos printed as posters, framed posters, canvases, mugs and postcards, and posted anywhere in the world.',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_PRODUCT_PAGE_URL]: {
+    pageName: 'Print Shop',
+    desc: 'Try your own travel photo on a poster, a frame, a canvas, a mug or a postcard, and have it posted.',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_ORDERS_PAGE_URL]: {
+    pageName: 'Your Orders',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_ORDER_PAGE_URL]: {
+    pageName: 'Your Order',
+    indexing: 'noindex,nofollow',
+  },
+
   [UNSUBSCRIBE_PAGE_URL]: {
     pageName: 'Stop emails',
     desc: `Stop ${CompanyName}'s "On this day" emails.`,
@@ -372,6 +397,12 @@ export const helmetData = {
   },
   [ADMIN_CREATORS_PAGE_URL]: {
     pageName: 'Creator Payouts',
+    additionalMeta: [],
+    structuredData: [],
+    indexing: 'noindex,nofollow',
+  },
+  [ADMIN_SHOP_PAGE_URL]: {
+    pageName: 'Print Shop Orders',
     additionalMeta: [],
     structuredData: [],
     indexing: 'noindex,nofollow',

@@ -29,6 +29,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'AdminFeedbackPage',
     'AdminGiftsPage',
     'AdminCreatorsPage',
+    'AdminShopPage',
     'ContactPage',
     'PricingPage',
     'DailyLandmarkPage',
@@ -68,6 +69,10 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'UnsubscribePage',
     'PassportPage',
     'CountriesIndexPage',
+    'ShopPage',
+    'ShopProductPage',
+    'ShopOrdersPage',
+    'ShopOrderPage',
   ];
   return {
     ...Object.fromEntries(names.map((name) => [name, stub(name)])),
@@ -129,6 +134,8 @@ const PUBLIC = [
   ['/vs/join/VS22-FRND-8MAX', 'VsJoinPage'],
   ['/gift/AAAA-BBBB-CCCC', 'GiftPage'],
   ['/unsubscribe?u=1&t=2', 'UnsubscribePage'],
+  ['/shop', 'ShopPage'],
+  ['/shop/canvas', 'ShopProductPage'],
   ['/dev/select-lab', 'SelectLabPage'],
   ['/dev/home', 'HomeDraftPage'],
   ['/dev/map-error/session', 'MapErrorDraftPage'],
@@ -155,6 +162,8 @@ const SIGNED_IN = [
   ['/scan?map=map-1', 'ScanPage'],
   ['/maps/map-1/bucket-list', 'BucketListPage'],
   ['/bucket-list', 'BucketListPage'],
+  ['/shop/orders', 'ShopOrdersPage'],
+  ['/shop/orders/order-1', 'ShopOrderPage'],
   ['/account', 'AccountPage'],
 ];
 
@@ -168,6 +177,7 @@ const ADMIN = [
   ['/admin/feedback', 'AdminFeedbackPage'],
   ['/admin/gifts', 'AdminGiftsPage'],
   ['/admin/creators', 'AdminCreatorsPage'],
+  ['/admin/shop', 'AdminShopPage'],
 ];
 
 describe('App: the route table', () => {

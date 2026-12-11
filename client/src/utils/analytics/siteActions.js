@@ -130,17 +130,18 @@ const CHECKOUT_KEY = 'mpv:checkoutStarted';
 // pounds until job 5 sells in others
 const currencyOf = (currency) => (/^[a-z]{3}$/i.test(String(currency || '')) ? String(currency).toUpperCase() : CURRENCY);
 
+// A print from the shop has no plan or interval
 const checkoutParams = ({ item, plan, interval, pence, currency }) => ({
   currency: currencyOf(currency),
   value: Math.round(Number(pence) || 0) / 100,
   item,
-  plan: planOf(plan).name,
-  interval: interval || null,
+  ...(plan ? { plan: planOf(plan).name, interval: interval || null } : {}),
 });
 
 /**
- * Off to Stripe's Checkout: `item` 'plan' or 'gift', the plan, its interval (MONTH or YEAR), the
- * price in pence that Checkout asks (a founding member's where it applies) and its `currency`.
+ * Off to Stripe's Checkout: `item` 'plan', 'gift' or 'print' (the print shop), the plan and its
+ * interval (MONTH or YEAR) for a plan or a gift, the price in pence that Checkout asks (a
+ * founding member's where it applies) and its `currency`.
  */
 export function trackCheckoutStarted(checkout) {
   trackEvent(ANALYTICS_EVENTS.beginCheckout, checkoutParams(checkout));

@@ -40,6 +40,7 @@ import { registerBucketListRoutes } from '@/dev/mock/handlers/bucketList';
 import { registerPhotoShowRoutes } from '@/dev/mock/handlers/photoShows';
 import { registerPostcardRoutes } from '@/dev/mock/handlers/postcards';
 import { registerCommunityRoutes } from '@/dev/mock/handlers/community';
+import { registerShopRoutes } from '@/dev/mock/handlers/shop';
 
 // The seeded people and maps (seed.js, seedFirstClass.js)
 export const USER = 'mock-user';
@@ -99,6 +100,7 @@ export function registerAllRoutes() {
   registerPhotoShowRoutes();
   registerPostcardRoutes();
   registerCommunityRoutes();
+  registerShopRoutes();
 }
 
 /** A freshly seeded store, signed in as the test user (verified), nothing uploaded. */

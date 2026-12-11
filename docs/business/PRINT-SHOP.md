@@ -1,6 +1,8 @@
 # The print shop: a plan (Printful)
 
-Written 29 Nov 2026 at the user's request. Not built yet. Printful's features and prices are as of mid-2026: check them in its API documentation when building.
+Written 29 Nov 2026 at the user's request. Printful's features and prices are as of mid-2026: check them in its API documentation when building.
+
+**The store on its own pages was built 11 Dec 2026** ([JOBS.md](../JOBS.md) job 20): where it differs from this plan (prices with 35% left, postage at Printful's rate on top, everywhere Printful posts, the routes under `/api/shop`), [docs/API.md](../API.md) "The print shop" is how it works. Joining it to the map is still to do.
 
 ## The idea
 

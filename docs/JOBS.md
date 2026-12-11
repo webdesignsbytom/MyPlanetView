@@ -17,7 +17,7 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 | 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
 | 18 | Reviews on Trustpilot | Small | The name and domain |
-| 20 | The print shop, through Printful | Big | The prices and the countries to deliver to |
+| 20 | The print shop joined to the map (its own pages are built) | Medium | Your word to join them |
 
 ---
 
@@ -163,28 +163,26 @@ Its "What to build" and order are this job's.
 
 ## 20. The print shop, through Printful
 
-**The plan: [business/PRINT-SHOP.md](business/PRINT-SHOP.md)** (written 29 Nov 2026; talked over 10 Dec 2026, the user: "it costs us nothing to have a store and sell stuff so why not. i like extra money"; added as a job 11 Dec 2026). Its "How it works in the code", "Phases" and "Tests" are this job's. Extra money more than paying members, so it comes last in the list; it does nudge towards the paid plans, which keep the originals for big prints.
+**The plan: [business/PRINT-SHOP.md](business/PRINT-SHOP.md)** (written 29 Nov 2026; talked over 10 Dec 2026, the user: "it costs us nothing to have a store and sell stuff so why not. i like extra money"; added as a job 11 Dec 2026). Extra money more than paying members, so it comes last in the list; it does nudge towards the paid plans, which keep the originals for big prints.
 
-**What it is:** people order real things with their own pictures on them, and Printful prints and posts them, to any address. Printful's products are blank: with each order we send the picture.
-- **The map's poster** (the statistics panel's "A poster of my map", already built) as a poster or a framed poster.
-- **Printed postcards** from the postcard maker: Printful's Standard Postcard, 4 × 6 in, no minimum. The maker draws 3:2 already; the print file is 1800 × 1200, its back's lower left corner left clear for Printful's QR code.
-- **Photos** on mugs, canvases and jigsaws.
+**Built 11 Dec 2026: the store on its own pages** (the user: "dont build anything into the map yet, jsut get the store going on its own pages, we can intergate the two later"; HISTORY.md "Job 20, the print shop's own pages"; docs/API.md "The print shop"). `/shop`, a product's page, the buyer's orders and `/admin/shop`: a photo from the device on a poster, framed poster, canvas, mug or postcard, priced from Printful's quote, paid through Stripe's Checkout, sent to Printful confirmed once paid.
 
-**Decided (10 Dec 2026, the user):**
+**Decided (10 and 11 Dec 2026, the user):**
 - **Our own previews:** Printful's pictures of each product, downloaded once, with the customer's picture drawn on them in the browser; not Printful's mockup generator.
-- **Only what the picture prints well:** a photo is offered only the products and sizes it's big enough for, after its crop; the rest greyed, with the reason.
-- **Low dpi is said:** a picture that would print soft gets a warning before paying.
-- **Gifts sent home:** people abroad sending a little travel gift to their parents: a delivery address that isn't theirs, and a gift note.
-- **Reuse MementoAstra's Printful code** (`WorkTop/Memento/MementoAstra`, Next.js): the API client, creating orders (`confirm` is a query parameter, not a body field), Printful's webhook, refunds, shipping quotes and retrying stuck orders, ported to the Express server. Its shop sells fixed designs, so its product publishing isn't needed.
+- **Only what the picture prints well:** a size under 100 dpi after the crop is greyed out with the reason; under 150 dpi it says the print may be soft.
+- **Gifts sent home:** any delivery address, and a gift note on the packing slip.
+- **MementoAstra's Printful code** reused, ported to the Express server: the API client (`confirm` a query parameter), orders, the webhook, refunds, quotes and retrying.
+- **Prices:** 35% left after Printful's cost and Stripe's fee; postage charged on top at Printful's rate.
+- **Products:** posters and framed posters, canvases, mugs, and postcards with the customer's own picture.
+- **Who orders:** any signed-in member with a verified email (every plan); anyone browses.
+- **Countries:** everywhere Printful posts, as MementoAstra.
+- **No samples** (the user has used Printful a lot); the wallet is set up.
 
-**To settle as we build:**
-- **The big poster's file:** a phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so it would print at about 175 dpi). The server could draw the print file instead, or phones get fewer sizes.
+**Left: joining it to the map** (when you say):
+- **The map's poster** (the statistics panel's "A poster of my map") ordered as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so about 175 dpi): the server could draw the print file instead, or phones get fewer sizes.
+- **Printed postcards from the postcard maker:** its card (3:2) as the front, 1800 × 1200 at 300 dpi.
+- **A photo on the map ordered from the map:** the photo viewer and a country's "Print or download" opening the shop with that photo (its original on a paid plan).
+- **Jigsaws**, not among the first products.
 - **Printful alone, or Gelato too** (for photo books later).
-- **The rest of PRINT-SHOP.md's "To decide":** the first products, whether UK postage is in the price, and whether Economy members order (suggested yes).
 
-**Waiting on** (PRINT-SHOP.md "What you do first"):
-- a card or wallet balance in Printful, before the first real order;
-- samples of the first products;
-- the prices and the countries to deliver to. EU orders wait on the accountant's answer to [VAT.md](business/VAT.md) question 8; until then, the UK (Claude's suggestion).
-
-**Tests:** as PRINT-SHOP.md's "Tests": client unit, server unit and integration (a fake Printful and Stripe, real webhook signatures, paid means ordered exactly once), and mock-mode end to end.
+**Tests** for the next part, as the store's: client unit, server unit and integration (the in-memory Printful, a fake Stripe, real webhook signatures), and mock-mode end to end.

@@ -1,0 +1,45 @@
+// The print shop's catalogue (hooks/useShopCatalogue.js): asked once a visit, shared, and
+// asked again after a failure.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
+import useShopCatalogue, { catalogueProduct, catalogueVariant, forgetShopCatalogue, loadShopCatalogue } from '@/hooks/useShopCatalogue';
+import { getShopProducts } from '@/api/shopApi';
+
+vi.mock('@/api/shopApi', () => ({ getShopProducts: vi.fn() }));
+
+const CATALOGUE = { products: [{ key: 'poster', variants: [{ id: 8947, pricePence: 1299 }] }], currency: 'gbp', open: true };
+
+beforeEach(() => {
+  forgetShopCatalogue();
+  getShopProducts.mockReset();
+});
+afterEach(() => forgetShopCatalogue());
+
+describe('useShopCatalogue', () => {
+  it('asks once, however many pages want it', async () => {
+    getShopProducts.mockResolvedValue(CATALOGUE);
+    const first = renderHook(() => useShopCatalogue());
+    const second = renderHook(() => useShopCatalogue());
+    await waitFor(() => expect(first.result.current.loaded).toBe(true));
+    await waitFor(() => expect(second.result.current.loaded).toBe(true));
+    expect(first.result.current).toEqual({ catalogue: CATALOGUE, error: '', loaded: true });
+    expect(getShopProducts).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why it failed, and asks again next time', async () => {
+    getShopProducts.mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'No response from the server.' }));
+    const { result } = renderHook(() => useShopCatalogue());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current).toEqual({ catalogue: null, error: 'No response from the server.', loaded: true });
+    getShopProducts.mockResolvedValueOnce(CATALOGUE);
+    await expect(loadShopCatalogue()).resolves.toBe(CATALOGUE);
+    expect(getShopProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it('finds a product and a variant in it', () => {
+    expect(catalogueProduct(CATALOGUE, 'poster')).toBe(CATALOGUE.products[0]);
+    expect(catalogueVariant(CATALOGUE, 'poster', 8947)).toEqual({ id: 8947, pricePence: 1299 });
+    expect(catalogueVariant(CATALOGUE, 'mug', 1320)).toBeNull();
+    expect(catalogueProduct(null, 'poster')).toBeNull();
+  });
+});

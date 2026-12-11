@@ -96,3 +96,7 @@ card and the celebration. `[x]` is done (rendered at 1024 px, 256 samples).
 ## The next 10 (picked 10 Dec 2026: the most famous still in the toon look, buildings and structures)
 
 27. [x] porto, [x] warsaw, [x] nikko, [x] riga, [x] valparaiso, [x] shibam, [x] temple-of-the-tooth, [x] lahore-fort, [x] golestan, [x] el-morro
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+28. [x] last-supper, [x] babylon, [x] agrigento, [x] aachen-cathedral, [x] wurzburg, [x] sanchi, [x] shore-temple, [x] rani-ki-vav, [x] kairouan, [x] pfalzgrafenstein

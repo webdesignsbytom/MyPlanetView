@@ -204,13 +204,13 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
       const order = pf().orders.get(externalId);
       return order ? { id: order.id, status: order.status } : null;
     },
-    createOrder: async (body) => {
+    createOrder: async (body, { confirm = true } = {}) => {
       call('createOrder', body);
       if (pf().failCreate) throw new PrintfulError(pf().failCreate, 400);
       if (pf().orders.has(body.external_id)) throw new PrintfulError('External ID already exists', 400);
-      const order = { id: String(pf().next++), status: pf().keepDraft ? 'draft' : 'pending', body };
+      const order = { id: String(pf().next++), status: !confirm || pf().keepDraft ? 'draft' : 'pending', confirmed: confirm, body };
       pf().orders.set(body.external_id, order);
-      if (order.status === 'draft') throw new PrintfulError(`Printful kept order ${order.id} as a draft`, 402);
+      if (confirm && order.status === 'draft') throw new PrintfulError(`Printful kept order ${order.id} as a draft`, 402);
       return { id: order.id, status: order.status };
     },
     confirmOrder: async (printfulOrderId) => {

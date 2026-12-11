@@ -5,6 +5,7 @@
 import { fail, ok, route } from '../mockAdapter';
 import { feedbackExportItem } from '../feedback';
 import { postcardExportItem } from './postcards';
+import { shopOrderExportItem, shopOrdersOf } from './shop';
 import { getDb, me } from '../store';
 import { landmarkById, photoDetail, userName } from '../views';
 import { effectivePlan, grantsOf, subscriptionOf } from '../plans';
@@ -337,6 +338,8 @@ export function registerDataExportRoutes() {
       feedback: (db.feedback || []).filter((f) => f.userId === user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map(feedbackExportItem),
       // The postcards they sent (docs/API.md "Postcards"), newest first
       postcards: (db.postcards || []).filter((c) => c.senderId === user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map(postcardExportItem),
+      // What they ordered from the print shop (docs/API.md "The print shop"), newest first
+      shopOrders: shopOrdersOf(user.id).map(shopOrderExportItem),
     });
   });
 

@@ -1,0 +1,142 @@
+// One product of the print shop (src/pages/shop/ShopProductPage.jsx; JOBS.md job 20): anyone
+// tries a photo on it; only a signed-in member with a verified email orders, and the print
+// file is made and uploaded once for each photo, size and crop.
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import ShopProductPage from '@/pages/shop/ShopProductPage';
+import { getShopProducts, presignShopPrintFile, quoteShopOrder } from '@/api/shopApi';
+import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import useShopPicture from '@/hooks/useShopPicture';
+import { forgetShopCatalogue } from '@/hooks/useShopCatalogue';
+import { makePrintFile } from '@/utils/shop/shopDrawing';
+import { putFile } from '@/utils/photos/putFile';
+import { mockCatalogue } from '@/dev/mock/shop';
+import { SHOP_PRODUCT_PAGE_URL } from '@/utils/constants/routes';
+import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
+
+vi.mock('@/api/shopApi', () => ({ getShopProducts: vi.fn(), presignShopPrintFile: vi.fn(), quoteShopOrder: vi.fn(), startShopCheckout: vi.fn() }));
+vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
+vi.mock('@/hooks/useShopPicture', () => ({ default: vi.fn() }));
+vi.mock('@/utils/photos/putFile', () => ({ putFile: vi.fn() }));
+vi.mock('@/utils/shop/shopDrawing', async (importOriginal) => ({
+  ...(await importOriginal()),
+  productPicture: vi.fn(() => new Promise(() => {})),
+  makePrintFile: vi.fn(),
+}));
+
+const photoOf = (width, height) => ({ id: 1, full: { width, height, kind: 'full' }, small: { width: width / 4, height: height / 4 }, width, height });
+const choose = vi.fn();
+const withPhoto = (picture) => useShopPicture.mockReturnValue({ picture, busy: false, error: '', choose });
+
+const open = (product = 'poster', { auth = signedIn(), at } = {}) =>
+  renderPage(<ShopProductPage />, { path: SHOP_PRODUCT_PAGE_URL, at: at ?? `/shop/${product}`, auth });
+const size = (id) => document.querySelector(`[data-shop-size="${id}"]`);
+const type = (selector, value) => fireEvent.change(document.querySelector(selector), { target: { value } });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  forgetShopCatalogue();
+  getShopProducts.mockResolvedValue(mockCatalogue());
+  useMustVerifyEmail.mockReturnValue(false);
+  withPhoto(null);
+  makePrintFile.mockResolvedValue({ blob: new Blob(['jpeg']), width: 2480, height: 3543, contentType: 'image/jpeg' });
+  presignShopPrintFile.mockResolvedValue({ key: 'myplanetview/shop/user-1/print-1.jpg', upload: { url: 'https://bucket.test/put' } });
+  putFile.mockResolvedValue(undefined);
+  quoteShopOrder.mockResolvedValue({ quote: { unitPence: 1999, itemsPence: 1999, postagePence: 517, totalPence: 2516, currency: 'gbp' } });
+});
+
+describe('ShopProductPage', () => {
+  it('has one main and one h1, the product’s sizes and prices, and asks for a photo', async () => {
+    open('canvas');
+    await waitFor(() => expect(document.querySelectorAll('[data-shop-size]')).toHaveLength(7));
+    expect(onlyMain().count).toBe(1);
+    expect(headings()).toEqual(['Canvas']);
+    expect(document.querySelector('[data-shop-photo]').getAttribute('data-shop-photo')).toBe('none');
+    expect(screen.getByText('Choose a photo')).toBeTruthy();
+    expect(document.querySelector('[data-shop-order]')).toBeNull();
+    expect(size(19293).textContent).toMatch(/£\d+\.99/);
+  });
+
+  it('sends an unknown product back to the shop', () => {
+    open('tea-towel');
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe('/shop');
+  });
+
+  it('turns to a landscape photo’s way round, and says how sharp it prints', async () => {
+    withPhoto(photoOf(1600, 1200));
+    open();
+    await waitFor(() => expect(document.querySelector('[data-shop-orientation="landscape"] input').checked).toBe(true));
+    expect(document.querySelector('[data-shop-photo]').getAttribute('data-shop-photo')).toBe('chosen');
+    expect(size(8947).getAttribute('data-shop-quality')).toBe('soft');
+    expect(document.querySelector('[data-shop-sharpness]').textContent).toContain('may look a little soft');
+    expect(size(19515).querySelector('input').disabled).toBe(true);
+  });
+
+  it('moves off a size the photo can’t print', async () => {
+    withPhoto(photoOf(6000, 9000));
+    open();
+    await waitFor(() => expect(size(8947).getAttribute('data-shop-quality')).toBe('good'));
+    fireEvent.click(size(8954).querySelector('input'));
+    expect(size(8954).querySelector('input').checked).toBe(true);
+  });
+
+  it('asks a visitor to sign in to order, and to come back here', async () => {
+    withPhoto(photoOf(6000, 9000));
+    open('poster', { auth: authValue() });
+    const card = await waitFor(() => {
+      const found = document.querySelector('[data-shop-sign-in]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    fireEvent.click(screen.getByText('Sign in'));
+    expect(elsewhere().getAttribute('data-from')).toBe('/shop/poster');
+    expect(card).toBeTruthy();
+  });
+
+  it('asks an unverified member to verify first', async () => {
+    useMustVerifyEmail.mockReturnValue(true);
+    withPhoto(photoOf(6000, 9000));
+    open();
+    await waitFor(() => expect(document.querySelector('[data-shop-verify]')).toBeTruthy());
+    expect(document.querySelector('[data-shop-order]')).toBeNull();
+  });
+
+  it('takes no orders while the shop is closed', async () => {
+    getShopProducts.mockResolvedValue({ ...mockCatalogue(), open: false });
+    withPhoto(photoOf(6000, 9000));
+    open();
+    await waitFor(() => expect(document.querySelector('[data-shop-closed]')).toBeTruthy());
+    expect(document.querySelector('[data-shop-order]')).toBeNull();
+  });
+
+  it('makes the print file from the photo itself, uploads it once, and prices the order', async () => {
+    const picture = photoOf(6000, 9000);
+    withPhoto(picture);
+    open();
+    await waitFor(() => expect(document.querySelector('[data-shop-order]')).toBeTruthy());
+    type('[autocomplete="shipping name"]', 'Gran');
+    type('[autocomplete="shipping address-line1"]', '12 Harbour Row');
+    type('[autocomplete="shipping address-level2"]', 'Whitby');
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: 'GB' } });
+    fireEvent.click(screen.getByText('See the price'));
+    await waitFor(() => expect(document.querySelector('[data-shop-total]')).toBeTruthy());
+    expect(makePrintFile).toHaveBeenCalledWith(picture.full, expect.objectContaining({ key: 'poster' }), { width: 2480, height: 3543, dpi: 300 }, expect.objectContaining({ variantId: 8947, orientation: 'portrait' }));
+    expect(presignShopPrintFile).toHaveBeenCalledWith({ contentType: 'image/jpeg', bytes: 4 });
+    expect(putFile).toHaveBeenCalledWith('https://bucket.test/put', expect.any(Blob), 'image/jpeg', undefined, 4);
+    expect(quoteShopOrder).toHaveBeenCalledWith(expect.objectContaining({ printFileKey: 'myplanetview/shop/user-1/print-1.jpg', variantId: 8947 }));
+
+    // Another address: the same print file, priced again
+    type('[autocomplete="shipping address-level2"]', 'Scarborough');
+    fireEvent.click(screen.getByText('See the price'));
+    await waitFor(() => expect(quoteShopOrder).toHaveBeenCalledTimes(2));
+    expect(makePrintFile).toHaveBeenCalledTimes(1);
+    expect(presignShopPrintFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('says no payment was taken, back from a cancelled Checkout', async () => {
+    open('poster', { at: '/shop/poster?cancelled=1' });
+    expect(await screen.findByText(/No payment was taken/)).toBeTruthy();
+  });
+});

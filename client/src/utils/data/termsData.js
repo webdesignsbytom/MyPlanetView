@@ -13,6 +13,7 @@ import { FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPence, planPricePenc
 import { REFUND_DAYS } from '../plans/billing.js';
 import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
+import { SHOP_CLAIMS_DAYS } from '../shop/shopRules.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
@@ -22,7 +23,7 @@ const pricesOf = (planId, founding) =>
 
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-11',
-  version: '1.12.0',
+  version: '1.13.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -50,7 +51,7 @@ export const ANALYTICS_EVENT_WORDS = [
     events: ['view_promotion', 'select_promotion'],
     words: 'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place)',
   },
-  { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan, its price and currency)' },
+  { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
 ];
 
@@ -199,6 +200,20 @@ export const TermsSectionsArray = [
     ],
   },
   {
+    // The print shop (JOBS.md job 20, 11 Dec 2026; docs/API.md "The print shop")
+    id: 'print-shop',
+    title: 'The print shop',
+    group: 'agreements',
+    content: [
+      'The print shop prints your own photos as posters, framed posters, canvases, mugs and postcards. They are made and posted for us by our print partner, Printful, to the address you give, anywhere they deliver. Ordering needs an account with a verified email address.',
+      'The price for your order, with its postage and any VAT or tax, is shown before you pay, and that is what you pay. Payments are handled by Stripe, as for plans.',
+      `Each one is made to order from your photo, so it can’t be returned or refunded because you’ve changed your mind: the ${REFUND_DAYS} days to change your mind are for plans, not prints. Your rights under consumer law still apply.`,
+      `If it arrives damaged or misprinted, or doesn’t arrive, tell us within ${SHOP_CLAIMS_DAYS} days of it being posted, with a photo where you can, and we will reprint it or refund you in full.`,
+      'Only order prints of photos that are yours to print: ones you took, or ones you have the right to use. Printful may refuse to print something that breaks the law or someone else’s rights; if it does, we refund you in full.',
+      'We tell you when a photo may look soft at a size, and don’t offer the sizes it has too few pixels for. The preview is a guide: colours on paper, canvas and mugs can look a little different from your screen.',
+    ],
+  },
+  {
     id: 'invite-a-friend',
     title: 'Invite a friend',
     group: 'agreements',
@@ -317,6 +332,7 @@ export const PrivacySectionsArray = [
       'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge or a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
       `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them.`,
       'Gifts you buy: the plan, who it’s for and your message, if you write them. Anyone with the gift’s code sees those on its page, with your name as who it’s from.',
+      `Print shop orders: what you ordered and paid, the name, address and (if you give it) phone number it goes to, yours or someone else’s, a gift note, and the print file made from your photo. Printful receives the address, phone number, gift note and print file to make and post it. The address, note and print file are deleted ${SHOP_CLAIMS_DAYS} days after the order is posted, refunded or cancelled, in case something goes wrong with it; what was ordered and paid stays with the payment records.`,
       'Postcards you send: the place, the picture on the front (a photo of your own is kept for the card, apart from your map), the style, your message and the names you write on it. Anyone with its link sees the card and can download it, until you delete it or your account; a copy someone downloaded stays theirs.',
       'Your invite code, if you ask for one: the friends who create accounts with it and the free months they bring you. Anyone with the code sees your first name. Unless you switch it off in your map’s settings, someone who isn’t signed in and opens a link to one of your maps or trips is invited to make their own, with your first name and a free month from your code, which we make for you then if you have none.',
       'How you found us: when you create an account, the kind of page your visit started on (such as a shared map, a slideshow or a creator’s link) or the name of the site that sent you, such as Google. Never the link itself, its code or the page’s address. We use it only to count which ways of finding us lead to accounts.',
@@ -362,7 +378,7 @@ export const PrivacySectionsArray = [
     title: 'Who else handles it',
     group: 'policies',
     content: [
-      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), our database host and our email provider.',
+      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), Printful (making and posting print shop orders), our database host and our email provider.',
       `Google Analytics runs only if you accept analytics cookies. Besides the pages viewed (and, when you arrive from a link marked with where it was posted, such as a creator’s link on TikTok, that place), it then counts a few things done on the site, so we can see where people get stuck: ${listWords(ANALYTICS_EVENT_WORDS.map((item) => item.words))}. Never your name, email address, map, photos, places, or any link or code.`,
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
@@ -396,7 +412,8 @@ export const PrivacySectionsArray = [
       'We keep your account and content until you delete them or close your account.',
       'Deleting a photo deletes all its files. Closing your account deletes your maps, trips and uploads, apart from shared maps that are handed to another editor first.',
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
-      'Records of payments (invoices and receipts, kept in our Stripe account) are kept for six years, as UK tax law requires, even after you close your account.',
+      `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
+      'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',
     ],
   },
   {

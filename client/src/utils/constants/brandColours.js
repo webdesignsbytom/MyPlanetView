@@ -261,3 +261,10 @@ export const TRAVEL_VIDEO_COLOURS = Object.freeze({
     'text-status-good': '#1f6f4d',
   }),
 });
+
+// The print shop (utils/shop/): the white a print file starts on (round a mug's two pictures,
+// and behind a picture with see-through parts), and the previews' ground, the white of
+// Printful's product photos
+export const SHOP_COLOURS = Object.freeze({
+  paper: '#ffffff',
+});

@@ -97,6 +97,9 @@ export const MAP_SETTINGS_API = '/api/users/map-settings'; // GET, PUT { mapSett
 // Plans and billing (docs/API.md, "Plans and billing"). Paths below it are built in src/api/plansApi.js.
 export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout, /trials; GET /trial, /founding
 export const GIFTS_API = '/api/gifts'; // GET (yours); GET /:code; POST /redeem
+// The print shop (docs/API.md, "The print shop")
+export const SHOP_API = '/api/shop'; // GET /products; POST /print-file/presign, /quote, /checkout; GET /orders, /orders/:orderId
+export const ADMIN_SHOP_ORDERS_API = '/api/users/admin/shop-orders'; // GET ?status=; POST /:orderId/send, /:orderId/refund
 // Leaving (docs/API.md, "Leaving")
 export const LEAVING_OPTIONS_API = '/api/users/leaving-options'; // GET
 export const LEAVING_PLAN_API = '/api/users/leaving-plan'; // PUT { maps, leavePhotos }

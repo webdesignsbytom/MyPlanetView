@@ -23,6 +23,9 @@ const PAGES = [
   ['gifts', '/gifts', 'h1'],
   // The bucket list's own page (10 Dec 2026): the list, its progress and the form
   ['bucket list', '/bucket-list', '[data-bucket-row]'],
+  // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
+  ['print shop', '/shop', '[data-shop-from]'],
+  ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
 ];
 
 /** Every WCAG A and AA problem axe finds on the page, one line each. */
@@ -71,6 +74,31 @@ test.describe('Accessibility', () => {
     await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
     await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
     await expect(page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' })).toBeVisible();
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // A print shop product with a photo chosen, its sizes judged, and the printer's price shown
+  test('a print shop product has no WCAG AA problems with a photo and a price', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/shop/poster');
+    await expect(page.locator('[data-shop-photo="none"]')).toBeVisible();
+    const photo = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 3000;
+      canvas.height = 2000;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgb(40, 110, 170)';
+      ctx.fillRect(0, 0, 3000, 2000);
+      return canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+    });
+    await page.locator('[data-shop-photo-input]').setInputFiles({ name: 'sea.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
+    await expect(page.locator('[data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', { timeout: 45_000 });
+    const order = page.locator('[data-shop-order]');
+    await order.locator('input[autocomplete="shipping name"]').fill('Gran');
+    await order.locator('input[autocomplete="shipping address-line1"]').fill('12 Harbour Row');
+    await order.locator('input[autocomplete="shipping address-level2"]').fill('Whitby');
+    await order.getByLabel(/^Country/).selectOption('GB');
+    await order.getByRole('button', { name: 'See the price' }).click();
+    await expect(order.locator('[data-shop-quote]')).toBeVisible();
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
   });
 

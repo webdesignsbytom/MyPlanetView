@@ -128,13 +128,14 @@ export async function findOrder(externalId) {
  * A new order, confirmed for printing (utils/shop.js printfulOrderBody). `confirm` is a query
  * parameter, never a body field: in the body Printful ignores it and keeps a draft nobody
  * prints (MementoAstra's first order, 18 Aug 2026). A draft back is an error too: Printful
- * leaves one when it can't charge the store's wallet or card. -> `{ id, status }`
+ * leaves one when it can't charge the store's wallet or card. With `confirm: false` (a test
+ * payment, printfulConfig.js shopTestOrders) it's left a draft on purpose. -> `{ id, status }`
  */
-export async function createOrder(body) {
-  const data = await call(V1, '/orders?confirm=1', { method: 'POST', body });
+export async function createOrder(body, { confirm = true } = {}) {
+  const data = await call(V1, confirm ? '/orders?confirm=1' : '/orders', { method: 'POST', body });
   const order = data?.result;
   if (!order?.id) throw new PrintfulError('Printful made no order', 502, data);
-  if (order.status === 'draft') {
+  if (confirm && order.status === 'draft') {
     throw new PrintfulError(`Printful kept order ${order.id} as a draft, so it won’t be printed: check the store’s billing (its wallet or card)`, 402, data);
   }
   return { id: String(order.id), status: order.status };

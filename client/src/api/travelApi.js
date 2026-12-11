@@ -55,7 +55,7 @@ export const getCapitalSuggestions = (mapId) => data(client.get(`${MAPS_API}/${e
 export const tieMapString = (mapId, from, to, kind = 'VISITED') => data(client.post(`${MAPS_API}/${enc(mapId)}/strings`, { from, to, kind }));
 export const tieAutoMapStrings = (mapId, kind = 'VISITED') => data(client.post(`${MAPS_API}/${enc(mapId)}/strings/auto`, { kind }));
 export const untieMapString = (mapId, stringId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings/${enc(stringId)}`));
-export const untieAllMapStrings = (mapId, kind = 'VISITED') => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings`, { params: { kind } }));
+export const untieAllMapStrings = (mapId, kind = 'VISITED') => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings`, true, { params: { kind } }));
 // One year of a map (docs/API.md "Year in travel") -> { recap }
 export const getYearRecap = (mapId, year) => data(client.get(`${MAPS_API}/${enc(mapId)}/recap/${enc(year)}`));
 // ...or between two days, `to` not included (the year since a birthday; 8 Dec 2026) -> { recap }
@@ -247,7 +247,7 @@ export const quickFillVisits = (mapId, countryCodes, firstVisits) =>
 // `asViewer` (job 8: the passport video): as a viewer sees it, hidden photos neither stamping nor counting
 export const getPassport = (where, { asViewer = false } = {}) =>
   asViewer && !where.shareCode
-    ? data(client.get(mapOrShared(where, 'passport'), { params: { as: 'viewer' } }))
+    ? data(client.get(mapOrShared(where, 'passport'), true, { params: { as: 'viewer' } }))
     : data(client.get(mapOrShared(where, 'passport')));
 // A traveller's passport photo and signature (25 Nov 2026; docs/API.md "Passport"): any of
 // `{ photo: { photoId, focusX, focusY, zoom } | null, signature: path | null }` -> `{ traveller }`

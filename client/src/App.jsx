@@ -22,6 +22,7 @@ import {
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
+  ADMIN_SHOP_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
   CONTACT_PAGE_URL,
   COUNTRIES_PAGE_URL,
@@ -61,6 +62,10 @@ import {
   GIFTS_PAGE_URL,
   COMPARE_PAGE_URL,
   GIFT_PAGE_URL,
+  SHOP_PAGE_URL,
+  SHOP_PRODUCT_PAGE_URL,
+  SHOP_ORDERS_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
@@ -97,6 +102,7 @@ import {
   AdminFeedbackPage,
   AdminGiftsPage,
   AdminCreatorsPage,
+  AdminShopPage,
   ContactPage,
   PricingPage,
   DailyLandmarkPage,
@@ -130,6 +136,10 @@ import {
   GiftsPage,
   ComparePage,
   GiftPage,
+  ShopPage,
+  ShopProductPage,
+  ShopOrdersPage,
+  ShopOrderPage,
   ImportPage,
   ScanPage,
   UnsubscribePage,
@@ -337,6 +347,14 @@ function App() {
               }
             />
             <Route
+              path={ADMIN_SHOP_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminShopPage />
+                </AuthenticateAdmin>
+              }
+            />
+            <Route
               path={ADMIN_EVENTS_PAGE_URL}
               element={
                 <AuthenticateDeveloper>
@@ -468,6 +486,26 @@ function App() {
               }
             />
             <Route path={GIFT_PAGE_URL} element={<GiftPage />} />
+
+            {/* The print shop: the products and each one's maker (anyone; ordering signed in), your orders (signed in) */}
+            <Route path={SHOP_PAGE_URL} element={<ShopPage />} />
+            <Route
+              path={SHOP_ORDERS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ShopOrdersPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={SHOP_ORDER_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <ShopOrderPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route path={SHOP_PRODUCT_PAGE_URL} element={<ShopProductPage />} />
 
             {/* Comparing two maps the person can open (signed in) */}
             <Route

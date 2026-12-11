@@ -21,7 +21,7 @@ In order: the jobs that most directly turn visitors into paying members come fir
 3. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
 4. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
 5. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
-6. **The print shop, through Printful** (job 20; the plan is [business/PRINT-SHOP.md](business/PRINT-SHOP.md)): your map's poster, printed postcards and photos on mugs, canvases and jigsaws, printed and posted by Printful to any address, gifts home too, with our own previews and only the products a picture prints well on. Reuses MementoAstra's Printful code. Waits on the prices and the countries to deliver to (section 2).
+6. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
 
 ## 2. Your decisions
 
@@ -29,9 +29,8 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 
 - **The name.** The domain, the social handles, the Trustpilot page and the launch all wait on it. Check the domain, handles and trademarks on the day you choose it (GO-LIVE section 1).
 - **Prices in other currencies:** the amounts (job 5 suggests USD, EUR, CAD and AUD) and which currency the pre-built Pricing page shows first (suggested: US dollars). Until then, pounds.
-- **EU VAT:** filed yourself through the EU's non-Union OSS scheme, or through a merchant of record such as Paddle ([business/VAT.md](business/VAT.md)). It also decides whether the euro prices include VAT.
+- **EU VAT:** filed yourself through the EU's non-Union OSS scheme, or through a merchant of record such as Paddle ([business/VAT.md](business/VAT.md)). It also decides whether the euro prices include VAT, and covers the print shop's sales to the EU (the shop posts everywhere Printful does; [business/VAT.md](business/VAT.md) question 8).
 - **Affiliate and print partners:** which ones to join (Booking.com, GetYourGuide, a print partner…). Until you import their offers, no offer cards show on the live site.
-- **The print shop** (job 20; the store and its token are set up): a card or wallet balance in Printful before the first real order, samples, and the prices and the countries to deliver to (suggested: the UK until [business/VAT.md](business/VAT.md) question 8 is answered for the EU).
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
@@ -49,6 +48,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 
 **Now, on the test site** (while Stripe is in test mode)
 - **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 and 10 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties`, `20261210120000_signup_source`, `20261210140000_capital_visits` and `20261210160000_bucket_list`, and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile, opens a map or lists its moments.
+- **The print shop** (11 Dec 2026): set `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID`, `PRINTFUL_WEBHOOK_TOKEN` and `SHOP_BASE_CURRENCY=GBP` on Vercel too (leave `SHOP_PRINT_TEST_ORDERS` empty), run `npx prisma migrate deploy` for `20261211120000_shop_orders`, then from `server/`, with `DOTENV_CONFIG_PATH` set to the live env file (so its webhook token is Vercel's), `npm run shop:webhook -- https://my-planet-view.vercel.app` (Printful's webhook) and `npm run shop:check` (Printful's cost beside our price for every size, ordering nothing). While Stripe is in test mode, an order paid with a test card reaches Printful as a draft, never printed or charged: try one end to end, then delete the draft in Printful.
 - **[block]** In Stripe's test mode, add `invoice.paid` to the webhook's events, and check `charge.refunded` is there. Without `invoice.paid`, no creator's payout is ever counted.
 - Try a creator's payout for real in test mode: sign up with a creator's code, pay for Business monthly, and move a Stripe test clock on a month so it's paid twice. `/admin/creators` should show it waiting, payable 14 days later. Then refund a payment in another round and check its payout is cancelled.
 

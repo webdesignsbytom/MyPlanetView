@@ -10,6 +10,9 @@ import {
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
+  ADMIN_SHOP_PAGE_URL,
+  SHOP_PAGE_URL,
+  SHOP_ORDERS_PAGE_URL,
   CHALLENGES_PAGE_URL,
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
@@ -72,6 +75,7 @@ export const AdminThemesPage = lazyPage(() => import('@/pages/admin/AdminThemesP
 export const AdminFeedbackPage = lazyPage(() => import('@/pages/admin/AdminFeedbackPage'));
 export const AdminGiftsPage = lazyPage(() => import('@/pages/admin/AdminGiftsPage'));
 export const AdminCreatorsPage = lazyPage(() => import('@/pages/admin/AdminCreatorsPage'));
+export const AdminShopPage = lazyPage(() => import('@/pages/admin/AdminShopPage'));
 // Users
 export const AccountPage = lazyPage(() => import('@/pages/account/AccountPage'));
 export const LoginPage = lazyPage(() => import('@/users/login/LoginPage'));
@@ -101,6 +105,11 @@ export const VsJoinPage = lazyPage(() => import('@/pages/vs/VsJoinPage'));
 export const GiftsPage = lazyPage(() => import('@/pages/gifts/GiftsPage'));
 export const ComparePage = lazyPage(() => import('@/pages/compare/ComparePage'));
 export const GiftPage = lazyPage(() => import('@/pages/gifts/GiftPage'));
+// The print shop (docs/API.md "The print shop")
+export const ShopPage = lazyPage(() => import('@/pages/shop/ShopPage'));
+export const ShopProductPage = lazyPage(() => import('@/pages/shop/ShopProductPage'));
+export const ShopOrdersPage = lazyPage(() => import('@/pages/shop/ShopOrdersPage'));
+export const ShopOrderPage = lazyPage(() => import('@/pages/shop/ShopOrderPage'));
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps")
 export const ImportPage = lazyPage(() => import('@/pages/import/ImportPage'));
 export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
@@ -164,9 +173,12 @@ const PAGES_BY_PATH = {
   [ADMIN_FEEDBACK_PAGE_URL]: AdminFeedbackPage,
   [ADMIN_GIFTS_PAGE_URL]: AdminGiftsPage,
   [ADMIN_CREATORS_PAGE_URL]: AdminCreatorsPage,
+  [ADMIN_SHOP_PAGE_URL]: AdminShopPage,
   [CHALLENGES_PAGE_URL]: ChallengesPage,
   [VS_PAGE_URL]: VsPage,
   [GIFTS_PAGE_URL]: GiftsPage,
+  [SHOP_PAGE_URL]: ShopPage,
+  [SHOP_ORDERS_PAGE_URL]: ShopOrdersPage,
   [COMPARE_PAGE_URL]: ComparePage,
   [IMPORT_PAGE_URL]: ImportPage,
   [SCAN_PAGE_URL]: ScanPage,

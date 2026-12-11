@@ -92,6 +92,14 @@ export const vsJoinPath = (code) => `/vs/join/${encodeURIComponent(code)}`;
 // Gifts of a year of a plan (docs/API.md "Gifts"): buying and yours (signed in), and a
 // gift's own page (anyone with its code)
 export const GIFTS_PAGE_URL = '/gifts';
+// The print shop (JOBS.md job 20; docs/API.md "The print shop"): the products and each one's
+// maker (anyone; ordering signed in), your orders and one order (signed in)
+export const SHOP_PAGE_URL = '/shop';
+export const SHOP_PRODUCT_PAGE_URL = '/shop/:productKey';
+export const SHOP_ORDERS_PAGE_URL = '/shop/orders';
+export const SHOP_ORDER_PAGE_URL = '/shop/orders/:orderId';
+export const shopProductPath = (productKey) => `/shop/${encodeURIComponent(productKey)}`;
+export const shopOrderPath = (orderId) => `/shop/orders/${encodeURIComponent(orderId)}`;
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps"; signed in)
 export const IMPORT_PAGE_URL = '/import';
 // The photo scan from a folder (job 17; docs/API.md "The photo scan"; signed in): ?map=<id>
@@ -122,6 +130,8 @@ export const ADMIN_FEEDBACK_PAGE_URL = `${ADMIN_PAGE_URL}/feedback`;
 export const ADMIN_GIFTS_PAGE_URL = `${ADMIN_PAGE_URL}/gifts`;
 // What each creator's code has earned, and marking it paid (docs/API.md "Creator payouts")
 export const ADMIN_CREATORS_PAGE_URL = `${ADMIN_PAGE_URL}/creators`;
+// The print shop's orders: sending one to the printer again, refunding (docs/API.md "The print shop")
+export const ADMIN_SHOP_PAGE_URL = `${ADMIN_PAGE_URL}/shop`;
 
 // Dev server only (not routed in production builds)
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
@@ -170,6 +180,8 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
   GIFT_PAGE_URL.split('/:')[0],
+  // The print shop, browser-only for now (its product list could be pre-rendered later)
+  SHOP_PAGE_URL,
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
@@ -210,6 +222,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   VS_GROUP_PAGE_URL,
   GIFT_PAGE_URL,
   CHALLENGE_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,

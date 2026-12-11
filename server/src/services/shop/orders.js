@@ -25,7 +25,7 @@ import { findAlertRecipients } from '../../domain/admin.js';
 import { signShopPrintUrl } from '../s3/mediaService.js';
 import { sendAlertEmail, sendUserEmail } from '../email/emailHandler.js';
 import { cancelOrder, confirmOrder, createOrder, findOrder } from './printfulApi.js';
-import { printfulEnabled } from './printfulConfig.js';
+import { printfulEnabled, shopTestOrders } from './printfulConfig.js';
 
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 export const shopOrderUrl = (orderId) => `${siteOrigin()}/shop/orders/${orderId}`;
@@ -115,19 +115,21 @@ async function alertAdmins(order, heading, lines) {
 /**
  * Send a paid order to Printful, confirmed for printing, unless another try holds it. One
  * Printful already has (an earlier try that timed out after it was made) is used as it is; a
- * draft left behind is confirmed. -> `{ sent: true, printfulOrderId }`, `{ sent: false, error }`
+ * draft left behind is confirmed. While payments are Stripe's test ones (shopTestOrders) it
+ * goes as a draft, never printed. -> `{ sent: true, printfulOrderId }`, `{ sent: false, error }`
  * (the reason kept on the order, the admins told), or `{ sent: false, skipped: true }`.
  */
 export async function sendShopOrder(orderId, { by = 'payment' } = {}) {
   const order = await claimShopOrderSendInDB(orderId);
   if (!order) return { sent: false, skipped: true };
+  const confirm = !shopTestOrders();
   try {
     if (!order.printFile?.key) throw new Error('Its print file is gone');
     let made = await findOrder(order.id);
-    if (made?.status === 'draft') made = await confirmOrder(made.id);
-    if (!made) made = await createOrder(printfulOrderBody(order, { fileUrl: await signShopPrintUrl(order.printFile.key) }));
+    if (confirm && made?.status === 'draft') made = await confirmOrder(made.id);
+    if (!made) made = await createOrder(printfulOrderBody(order, { fileUrl: await signShopPrintUrl(order.printFile.key) }), { confirm });
     await markShopOrderSentInDB({ orderId: order.id, printfulOrderId: made.id, printfulStatus: made.status ?? null });
-    log('Sent To Printful', order, { detail: `printful=${made.id} by=${by}` });
+    log('Sent To Printful', order, { detail: `printful=${made.id} by=${by}${confirm ? '' : ' draft=test-payment'}` });
     return { sent: true, printfulOrderId: made.id };
   } catch (err) {
     const error = String(err?.message ?? err).slice(0, 500);

@@ -127,6 +127,14 @@ describe('analytics events', () => {
     expect(trackEvent).toHaveBeenCalledTimes(3);
   });
 
+  // The print shop (11 Dec 2026, JOBS.md job 20): a print's checkout, with no plan
+  it('a print’s checkout carries its price and nothing of what was printed', () => {
+    trackCheckoutStarted({ item: 'print', pence: 3158, currency: 'gbp' });
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', { currency: 'GBP', value: 31.58, item: 'print' });
+    trackCheckoutPaid('print');
+    expect(trackEvent).toHaveBeenLastCalledWith('purchase', { currency: 'GBP', value: 31.58, item: 'print' });
+  });
+
   it('a return with nothing started sends nothing', () => {
     trackCheckoutPaid('plan');
     expect(trackEvent).not.toHaveBeenCalled();

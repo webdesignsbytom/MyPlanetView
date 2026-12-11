@@ -40,6 +40,10 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'PATCH /api/photo-shows/:showId',
   'POST /api/photo-shows/:showId/reset-link',
   'DELETE /api/photo-shows/:showId',
+  // The print shop (docs/API.md "The print shop"): a print file, a price, paying
+  'POST /api/shop/print-file/presign',
+  'POST /api/shop/quote',
+  'POST /api/shop/checkout',
   // Postcards (docs/API.md "Postcards"): sending one, its photo, a new link and deleting
   'POST /api/postcards/picture/presign',
   'POST /api/postcards',

@@ -36,6 +36,7 @@ import { registerTravelCopyRoutes } from './handlers/travelCopies';
 import { registerMapDesignRoutes } from './handlers/mapDesigns';
 import { registerFeedbackRoutes } from './handlers/feedback';
 import { registerGiftRoutes } from './handlers/gifts';
+import { registerShopRoutes } from './handlers/shop';
 import { registerImportRoutes } from './handlers/imports';
 import { registerCollectingRoutes } from './handlers/collecting';
 import { registerCapitalRoutes } from './handlers/capitals';
@@ -79,6 +80,7 @@ export function installMock() {
   registerMapDesignRoutes();
   registerFeedbackRoutes();
   registerGiftRoutes();
+  registerShopRoutes();
   registerImportRoutes();
   registerCollectingRoutes();
   registerCapitalRoutes();

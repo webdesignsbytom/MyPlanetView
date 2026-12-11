@@ -5,6 +5,10 @@
 // SHOP_BASE_CURRENCY the store's currency (GBP: Printful's quotes must be in it).
 // STORE_DEBUG=true logs each Printful call's path and status. Without the key and the store,
 // or with payments off, ordering answers 503 "The shop isn't open yet."
+//
+// While Stripe's key is a test key (`sk_test_`, `rk_test_`), a test card's payment sends the
+// order to Printful as a draft: never printed, posted or charged to the wallet, so the test
+// site can be tried end to end. SHOP_PRINT_TEST_ORDERS=true prints them anyway.
 import { paymentsEnabled } from '../billing/stripe.js';
 import { SHOP_CURRENCY } from '../../utils/shop.js';
 
@@ -15,6 +19,12 @@ export const printfulConfig = () => ({
   currency: (process.env.SHOP_BASE_CURRENCY || SHOP_CURRENCY).toLowerCase(),
   debug: process.env.STORE_DEBUG === 'true',
 });
+
+const TEST_KEY = /^(sk|rk)_test_/;
+
+/** Orders are paid with test cards: Printful gets drafts, unless told to print them */
+export const shopTestOrders = () =>
+  TEST_KEY.test(process.env.STRIPE_SECRET_KEY || '') && process.env.SHOP_PRINT_TEST_ORDERS !== 'true';
 
 export const printfulEnabled = () => {
   const c = printfulConfig();

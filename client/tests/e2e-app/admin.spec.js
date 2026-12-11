@@ -24,6 +24,7 @@ test.describe('Admin pages', () => {
       /^Users/,
       /^Promo Codes/,
       /^Creator Payouts/,
+      /^Print Shop Orders/,
       /^Travel Offers/,
       /^Photo Themes/,
       /^Feedback/,
@@ -33,7 +34,7 @@ test.describe('Admin pages', () => {
     await expect(page.getByRole('region', { name: 'Contact Forms' }).getByRole('article')).toHaveCount(2);
 
     await openAs(page, '/admin', 'DEVELOPER', 'Admin Dashboard');
-    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(9);
+    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(10);
     await page.getByRole('region', { name: 'Manage' }).getByRole('link', { name: /^Audit Log/ }).click();
     await expect(page).toHaveURL(/\/admin\/events$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeVisible();
