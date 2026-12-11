@@ -250,3 +250,21 @@ and the Old Town's houses are generic. The Jameh Mosque of Yazd is drawn shorter
 chamber stands straight behind the main iwan, and the old town is packed close round it, with two
 windcatchers on the mosque's roof. Suomenlinna is drawn on one island with a simplified trace, its
 islands are smaller, and the church keeps its later Lutheran look.
+
+## The next 10 (picked 11 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+36. [x] willemstad, [x] salvador, [x] lima, [x] quito, [x] antigua-guatemala, [x] bom-jesus-goa, [x] bom-jesus-braga, [x] echmiatsin, [x] mir-castle, [x] omar-ali-saifuddien-mosque
+
+Willemstad's bay is narrower and its pontoon bridge shorter, Otrobanda is a quay, and the houses behind
+the waterfront are generic. At Salvador the escarpment and the Lacerda Elevator are lower, the bay is
+narrower, and the São Marcelo fort is nearer. Lima's Plaza Mayor is smaller, its west and south sides
+are left open, and a street runs in front. Quito's Basílica del Voto Nacional is lower and shorter,
+and the Panecillo and the volcano are brought close. At Antigua the volcano stands right behind the
+town and is far smaller, and the blocks are shorter (remade on the user's review, with more detail).
+At Bom Jesus in Goa the Sé Cathedral is brought nearer and drawn smaller, and the nave is shorter.
+Braga's hill is lower, the stairway shorter, and the funicular brought in beside it. Etchmiadzin's
+court is smaller, with fewer buildings standing closer together, and its gate is moved off the bell
+tower's line. Mir Castle's courtyard is smaller, its gate tower turned to the front, and the pond
+brought close. At the Omar Ali Saifuddien Mosque the terrace and the hall are smaller, the minaret
+stands on the terrace beside the hall, the river is brought round the back and the west of the
+lagoon, and Kampong Ayer's houses stand close, a short walkway out to them.
