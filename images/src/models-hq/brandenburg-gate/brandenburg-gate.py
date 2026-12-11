@@ -3,8 +3,9 @@
 # the two guardhouses with their colonnades and green roofs reaching forward on Pariser Platz (the
 # gate itself is the model in _sources/brandenburg-gate/, Res1n, CC BY 4.0, given the diorama's
 # sandstone and copper, its hollows shaded so the columns stand out); Pariser Platz in front, paved in
-# grey granite slabs with a paler band down the axis and its two lawns with their round fountains; the Platz des 18. März behind, paved too, the Tiergarten's lawns and trees
-# beyond, a ring of grass round it all, and people.
+# grey granite slabs all round to the base's edge, a paler band down the axis from edge to edge through
+# the gate's middle passage (no grass, trees, fountain beds, road or ring of other tiles: the user's
+# wishes, 11 Dec 2026), and people.
 # Run: blender -b --factory-startup -P brandenburg-gate.py -- brandenburg-gate-1024.png 1024 brandenburg-gate.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
@@ -69,36 +70,18 @@ M['sandstoneBG'] = cavity(material('sandstoneBG', '#e0cfa8', 0.65, vary='#cfbd95
 M['copperBG'] = material('copperBG', '#5f9f86', 0.5, vary='#4d8a72', vary_scale=18, bump=0.1, bump_scale=200, metallic=0.2)
 M['granite'] = slabs('pariserGranite', '#8f8d88', '#7f7d78', '#5d5b57', 0.075)
 M['graniteLight'] = slabs('pariserAxis', '#b6b2aa', '#a9a59d', '#7d7a74', 0.075)
-M['kerb'] = material('kerbBG', '#c9c5bc', 0.7)
-M['lawnBG'] = material('lawnBG', '#5fae3c', 0.85, vary='#53a034', vary_scale=20, bump=0.15, bump_scale=300)
-M['asphaltBG'] = material('asphaltBG', '#55575b', 0.85, vary='#4c4e52', vary_scale=30)
-bpy.data.objects['turf'].data.materials[0] = M['lawnBG']
+bpy.data.objects['turf'].data.materials[0] = M['granite']      # Pariser Platz's granite slabs to the base's edge, never grass
+M['rimStone'] = material('rimStone', '#9a968e', 0.8, vary='#8d8981', vary_scale=40, bump=0.1, bump_scale=200)
+_turf = bpy.data.objects['turf'].data
+_turf.materials.append(M['rimStone'])                           # its edge plain stone, not stretched slabs
+for f in _turf.polygons:
+    if abs(f.normal.z) < 0.6:
+        f.material_index = 1
 
 # ------------------------------------------------------------------ Pariser Platz, in front (-y)
 GY0 = 0.135                     # the gate's front, between the guardhouses
-slab('platz', M['granite'], [(-1.42, -1.6), (1.42, -1.6), (1.42, -0.62), (0.63, -0.62), (0.63, GY0 + 0.02), (-0.63, GY0 + 0.02), (-0.63, -0.62), (-1.42, -0.62)],
-     G - 0.004, G + 0.004, margin=0.14)
-slab('platzAxis', M['graniteLight'], rect(0.0, -0.75, 0.42, 1.8), G - 0.004, G + 0.0055, margin=0.14)
-for sx in (-1, 1):
-    cx, cy = sx * 0.62, -0.9
-    slab(f'kerb{sx}', M['kerb'], rect(cx, cy, 0.5, 0.3), G - 0.004, G + 0.0085, margin=0.1)
-    slab(f'lawn{sx}', M['lawnBG'], rect(cx, cy, 0.44, 0.24), G - 0.004, G + 0.011, margin=0.12)
-    annulus(f'fountainRim{sx}', M['kerb'], 0.07, 0.055, G + 0.008, G + 0.02, segs=40, center=(cx, cy))
-    cylinder(f'fountainWater{sx}', M['water'], 0.056, 0.016, (cx, cy, G + 0.002), segs=40)
-    cylinder(f'fountainJet{sx}', M['kerb'], 0.01, 0.026, (cx, cy, G + 0.012), segs=12, r2=0.005)
+slab('platzAxis', M['graniteLight'], rect(0.0, 0.0, 0.42, 3.2), G - 0.004, G + 0.0055, margin=0.02)   # edge to edge, through the gate
 
-# ------------------------------------------------------------------ the Platz des 18. März and the Tiergarten behind (+y)
-slab('westPlatz', M['granite'], rect(0.0, 0.73, 2.9, 0.36), G - 0.004, G + 0.004, margin=0.14)
-slab('road', M['asphaltBG'], rect(0.0, 1.17, 0.5, 0.55), G - 0.004, G + 0.003, margin=0.1)
-for k in range(10):
-    x = -1.15 + k * 0.255
-    if abs(x) < 0.35:
-        continue
-    y = 1.02 + 0.08 * (k % 2)
-    if math.hypot(x, y) + 0.12 < PLINTH_R - 0.05:
-        tree(f'tiergarten{k}', x, y, h=0.24, r=0.1)
-for k, x in enumerate((-0.55, -0.32, 0.32, 0.55)):
-    tree(f'tiergartenFront{k}', x, 1.28 - 0.06 * (k % 2), h=0.2, r=0.08)
 
 # ------------------------------------------------------------------ the gate
 SCALE = 0.9
@@ -108,8 +91,8 @@ if src is not None:
     xs = [v.co.x for v in me.vertices]
     ys = [v.co.y for v in me.vertices]
     zs = [v.co.z for v in me.vertices]
-    me.transform(Matrix.Translation((0, 0, G + 0.004)) @ Matrix.Scale(SCALE, 4) @ Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, -min(zs))))
-    zmax = G + 0.004 + (max(zs) - min(zs)) * SCALE
+    me.transform(Matrix.Translation((0, 0, G - 0.001)) @ Matrix.Scale(SCALE, 4) @ Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, -min(zs))))
+    zmax = G - 0.001 + (max(zs) - min(zs)) * SCALE
     me.materials.clear()
     me.materials.append(M['sandstoneBG'])
     me.materials.append(M['copperBG'])
@@ -122,6 +105,7 @@ if src is not None:
 
 for k, (x, y, shirt) in enumerate(((-0.25, -0.5, 'red'), (0.05, -0.62, 'blue'), (0.12, -0.3, 'yellow'), (-0.1, -1.0, 'green'), (0.2, -1.25, 'red'),
                                    (-0.05, -0.15, 'blue'), (0.45, -0.68, 'yellow'), (-0.5, -0.7, 'white'), (0.3, -1.32, 'denim'), (-0.28, -1.2, 'red'))):
-    person(f'p{k}', x, y, rng.random() * 6, shirt, z=G + 0.0055)
+    on_axis = abs(x) < 0.21
+    person(f'p{k}', x, y, rng.random() * 6, shirt, z=G + (0.0055 if on_axis else 0.0))
 
 render('brandenburg-gate')

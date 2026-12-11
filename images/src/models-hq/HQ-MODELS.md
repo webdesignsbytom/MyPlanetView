@@ -111,7 +111,8 @@ canterbury-cathedral (the cathedral alone, no houses or gate), chambord (shading
 gravel walk and lawns round it, never ground of its own colour), mont-saint-michel (rebuilt to
 Amiens' level of detail: coursed stone, the abbey, ramparts, village and gardens, the bay all round,
 St Michael from `_sources/st-michael/` on the spire), wartburg (the castle bigger and in the middle,
-the hill and wood lower), brandenburg-gate (granite paving and lawns round its stone), grand-canyon
+the hill and wood lower), brandenburg-gate (Pariser Platz's granite slabs to the base's edge, a paler band down the axis from
+edge to edge through the gate, no grass, trees, fountain beds, road or ring of other tiles), grand-canyon
 (its rim in the canyon's rock, no grass), pamukkale (a white fan of fluted, dripping basins in three
 blues on a dry hillside, the land cut in layers at the edge, the colonnade in clear view with the
 pines behind it). What the review taught: the landmark is the most worked thing and in the middle; a

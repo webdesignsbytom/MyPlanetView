@@ -2993,9 +2993,9 @@ export const LANDMARK_MODELS = [
     longitude: 13.37772,
     maps: ['DE'],
     landmark: 'Q82425',
-    aspect: 1.6835,
-    size: 0.648,
-    anchor: [0.5, 0.5151],
+    aspect: 1.688,
+    size: 0.647,
+    anchor: [0.5, 0.5141],
     images: { 160: brandenburgGate160, 320: brandenburgGate320 },
   },
   {
