@@ -22,12 +22,22 @@ async function openSamsMapSignedOut(page) {
   await mapReady(page);
 }
 
+/**
+ * Escape on an open ticket: the ticket hears it once its heading has the focus, which comes just
+ * after it shows (useMapPanel's effect), so a key pressed before then went nowhere on a busy
+ * runner (12 Dec 2026)
+ */
+async function escapeFrom(page, ticket) {
+  await expect.poll(() => ticket.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('Escape');
+}
+
 /** Opens a country's ticket from the map, then closes it. */
 async function openAndClose(page, code, name) {
   await pressCountry(page, code);
   const ticket = page.getByRole('dialog', { name });
   await expect(ticket).toBeVisible();
-  await page.keyboard.press('Escape');
+  await escapeFrom(page, ticket);
   await expect(ticket).toHaveCount(0);
 }
 
@@ -88,9 +98,10 @@ test.describe('Make your own map', () => {
 
     // The third: due, but not over the open ticket
     await pressCountry(page, 'TD');
-    await expect(page.getByRole('dialog', { name: 'Chad' })).toBeVisible();
+    const chad = page.getByRole('dialog', { name: 'Chad' });
+    await expect(chad).toBeVisible();
     await expect(card(page)).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    await escapeFrom(page, chad);
 
     await expect(card(page)).toBeVisible();
     await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('Like Sam’s map?');
