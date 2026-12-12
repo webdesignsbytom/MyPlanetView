@@ -46,8 +46,8 @@ describe('todayDay', () => {
 });
 
 describe('the words over the name', () => {
-  it('say been here, and seen it or done it (Life’s One Shots); a country’s heading says it itself', () => {
-    expect(CELEBRATION_KICKERS).toEqual({ landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!' });
+  it('say been here, seen it or done it (Life’s One Shots) and ticked off (the bucket list); a country’s heading says it itself', () => {
+    expect(CELEBRATION_KICKERS).toEqual({ landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!' });
   });
 });
 

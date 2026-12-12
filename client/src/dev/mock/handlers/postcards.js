@@ -27,6 +27,8 @@ const signedOut = () => fail(401, 'No valid session. Please sign in.');
 const cards = () => (getDb().postcards ||= []);
 const folderOf = (userId) => `myplanetview/postcards/${userId}/card-`;
 const paidCards = () => canSendPostcardKind(effectivePlan(me().id).plan, 'PHOTO');
+// A front the sender's plan doesn't give (the server's limitDetails('postcardFront'))
+const POSTCARD_LIMIT = Object.freeze({ limit: 'postcardFront', used: null, max: null });
 const landmarkView = (id) => {
   const l = id ? LANDMARK_ROWS.find((row) => row.id === id) : null;
   return l ? { id: l.id, name: l.name, slug: l.slug, wikidataId: l.wikidataId, countryCode: l.countryCode } : null;
@@ -77,7 +79,7 @@ export function registerPostcardRoutes() {
 
   route('POST', '/api/postcards/picture/presign', ({ body }) => {
     if (!session.signedIn) return signedOut();
-    if (!paidCards()) return fail(403, M.postcardNeedsPlan);
+    if (!paidCards()) return fail(403, M.postcardNeedsPlan, POSTCARD_LIMIT);
     const { contentType, bytes } = body || {};
     const problem = checkPostcardPicture({ contentType, bytes });
     if (problem) return fail(problem === 'postcardPictureTooLarge' ? 413 : 400, M[problem]);
@@ -93,14 +95,14 @@ export function registerPostcardRoutes() {
     if (!parsed.ok) return fail(400, M[parsed.error]);
     const { pictureKey, ...card } = parsed.value;
     if (!COUNTRY_BY_CODE[card.countryCode]) return fail(400, M.countryNotFound);
-    if (card.kind !== 'COUNTRY' && !paidCards()) return fail(403, M.postcardNeedsPlan);
+    if (card.kind !== 'COUNTRY' && !paidCards()) return fail(403, M.postcardNeedsPlan, POSTCARD_LIMIT);
     if (card.landmarkId) {
       const landmark = landmarkView(card.landmarkId);
       if (!landmark || !landmarkFitsPlace(landmark.countryCode, card.countryCode)) return fail(400, M.postcardLandmarkInvalid);
       // A country's card carries a city's or the wilderness's photo, never a landmark's
       if (card.kind === 'COUNTRY' && !isFreePhotoGroup(POSTCARD_PHOTOS[landmark.slug])) {
         if (POSTCARD_PHOTOS[landmark.slug] !== 'l') return fail(400, M.postcardLandmarkInvalid);
-        if (!paidCards()) return fail(403, M.postcardNeedsPlan);
+        if (!paidCards()) return fail(403, M.postcardNeedsPlan, POSTCARD_LIMIT);
       }
     }
     if (card.kind === 'PHOTO') {

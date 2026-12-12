@@ -40,8 +40,8 @@ function PassportVisaPage({ page, pageNumber, headingId, onOpenPhoto }) {
           the stamps on the right-hand page, clear of the fold */}
       <div className='grid content-start gap-6 md:grid-cols-2 md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-16'>
         <div className='grid content-start gap-5 md:col-start-1 md:row-start-1'>
+          {/* No "Visa" over the name (8 Dec 2026, the user's wish) */}
           <header className='grid gap-1'>
-            <p className='font-travel text-xs uppercase tracking-xl text-colour9'>Visa</p>
             {/* The name, and beside it (below when there's no room) the country's own name
                 for itself in each of its languages, where that's different */}
             <div className='text-3xl leading-tight'>
@@ -64,8 +64,11 @@ function PassportVisaPage({ page, pageNumber, headingId, onOpenPhoto }) {
             </div>
             <p className='text-sm'>{statusLine(page)}</p>
           </header>
+          {/* A little smaller on a phone (8 Dec 2026, the user's wish), as the landmark stamps */}
           <div className='grid justify-items-center px-4'>
-            <EntryStamp countryCode={page.countryCode} status={page.status} enteredOn={page.enteredOn} />
+            <div className='grid w-full max-w-56 md:max-w-xs' data-entry-stamp-frame=''>
+              <EntryStamp countryCode={page.countryCode} status={page.status} enteredOn={page.enteredOn} />
+            </div>
           </div>
         </div>
 

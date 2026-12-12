@@ -8,14 +8,27 @@ import { prisma } from '../prisma.js';
  * caller's own map and trip memberships, read side by side (as findPhotoAccess).
  * Memberships are read only when there's a user: a filter with `userId: undefined`
  * means no filter, and an anonymous caller would get the first member's role.
- * -> `{ id, mapId, tripId, countryCode, landmarkId, hidden, map: { ownerId, members }, trip: { members } | null }`, or null
+ * -> `{ id, mapId, tripId, kind, title, countryCode, landmarkId, hidden, bucketItemId, map: { ownerId, members }, trip: { members } | null }`, or null
  */
 export const findMomentAccess = async (momentId, userId) => {
   const ofMoment = { moments: { some: { id: momentId } } };
   const [moment, map, mapMember, tripMember] = await Promise.all([
     prisma.moment.findUnique({
       where: { id: momentId },
-      select: { id: true, mapId: true, tripId: true, countryCode: true, landmarkId: true, latitude: true, longitude: true, hidden: true },
+      select: {
+        id: true,
+        mapId: true,
+        tripId: true,
+        kind: true,
+        title: true,
+        countryCode: true,
+        landmarkId: true,
+        latitude: true,
+        longitude: true,
+        hidden: true,
+        // A bucket list item's tick (docs/API.md "Bucket list"): its kind and title stay
+        bucketItemId: true,
+      },
     }),
     prisma.travelMap.findFirst({ where: ofMoment, select: { ownerId: true, splitUk: true } }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: ofMoment }, select: { role: true } }) : null,
@@ -49,6 +62,8 @@ const MOMENT_SELECT = {
   spotShared: true,
   tripId: true,
   hidden: true,
+  // The bucket list item it ticks off, if it does (docs/API.md "Bucket list")
+  bucketItemId: true,
   createdAt: true,
   travellers: { select: { travellerId: true }, orderBy: { traveller: { position: 'asc' } } },
   photos: {
@@ -112,13 +127,13 @@ export async function findAnniversaryMoments({ mapId, month, days, before, inclu
 
 /**
  * The map's pinned moments, to draw their pins: `[{ id, kind, title, countryCode, latitude,
- * longitude }]`. Editors (`includeHidden`) get every pin, hidden moments' too; anyone else
+ * longitude, bucketItemId }]` (a bucket list tick's pin is drawn as one). Editors (`includeHidden`) get every pin, hidden moments' too; anyone else
  * only the pins shared with them, on moments they can see.
  */
 export const findMomentSpots = (mapId, { includeHidden = false } = {}) =>
   prisma.moment.findMany({
     where: { mapId, latitude: { not: null }, ...(includeHidden ? {} : { hidden: false, spotShared: true }) },
-    select: { id: true, kind: true, title: true, countryCode: true, latitude: true, longitude: true },
+    select: { id: true, kind: true, title: true, countryCode: true, latitude: true, longitude: true, bucketItemId: true },
     orderBy: [{ happenedOn: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
   });
 

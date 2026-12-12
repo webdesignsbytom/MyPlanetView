@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, openMap, openTool, expectStats } from './fixtures.js';
+import { test, expect, openMap, openTool, expectStats, watchForWords } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
 
 // Every landmark model's model.json (images/src/models/<id>/), as the export reads them: the maps
@@ -38,10 +38,13 @@ test('a country opens on its own, with its states and a pin’s visits kept apar
   await openMap(page);
   const map = await openCountryMap(page, 'France');
   await expect(map.getByText('0 of 103 departments visited')).toBeVisible();
-  // The pin in Paris: two visits, newest first, each with its own photos
+  // The pin in Paris: two visits, newest first, each with its own photos. Every pin came with the
+  // map, behind its loading screen, so it never says it's loading (8 Dec 2026, the user's choice)
+  const pinLoading = await watchForWords(page, 'Loading the pin…');
   await map.locator('[data-pin]').first().click();
   const pin = page.getByRole('dialog', { name: 'Paris' });
   await expect(pin.getByText('France · 2 visits')).toBeVisible();
+  expect(await pinLoading()).toBe(false);
   const visits = pin.locator('[data-pin-visit]');
   await expect(visits).toHaveCount(2);
   await expect(visits.nth(0).getByRole('heading')).toHaveText('May 2025');
@@ -144,10 +147,11 @@ test('the models remade in the high-quality look are drawn as dioramas, each bas
   const map = await openCountryMap(page, 'United Kingdom');
   const bigBen = await expectModelOn(map, 'big-ben', 'GB-WSM');
   const castle = await expectModelOn(map, 'edinburgh-castle', 'GB-EDH');
-  const caernarfon = await expectModelOn(map, 'caernarfon-castle', 'GB-GWN');
+  // A model not remade yet (Caernarfon Castle was)
+  const lakes = await expectModelOn(map, 'lake-district', 'GB-CMA');
   await expect(bigBen).toHaveAttribute('data-landmark-model-hq', '');
   await expect(castle).toHaveAttribute('data-landmark-model-hq', '');
-  await expect(caernarfon).not.toHaveAttribute('data-landmark-model-hq');
+  await expect(lakes).not.toHaveAttribute('data-landmark-model-hq');
   const [tower, fortress] = await Promise.all([bigBen.locator('image').boundingBox(), castle.locator('image').boundingBox()]);
   expect(Math.abs(tower.width - fortress.width) / fortress.width).toBeLessThan(0.05);
   // Big Ben's clock tower stands taller than the castle on its rock
@@ -1124,6 +1128,23 @@ test('a country opens on its own on a phone too', { tag: '@phone' }, async ({ pa
   // A finger's drag and pinch are the map's own, as on the world map: without it the phone's
   // browser held back the touch moves, and panning was jerky (23 Nov 2026, the user's report)
   await expect(map.getByRole('application')).toHaveCSS('touch-action', 'none');
+  // The header's buttons in the close stamp's look (8 Dec 2026, the user's wish): each one's
+  // fill, double ring and ink compared with the list panel's close stamp
+  const look = (item) =>
+    item.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.borderTopStyle, s.borderTopColor, s.color, s.boxShadow];
+    });
+  await page.getByRole('button', { name: 'List the states, landmarks and pins' }).click();
+  const close = page.getByRole('dialog').getByRole('button', { name: /^Close/ }).first();
+  const closeLook = await look(close);
+  await close.click();
+  for (const name of ['World map', 'Add a pin']) {
+    const button = map.locator('[data-country-map-header]').getByRole('button', { name }).filter({ visible: true });
+    expect(await look(button)).toEqual(closeLook);
+    // On one line, on a phone too
+    expect((await button.boundingBox()).height).toBeLessThanOrEqual(test.info().project.name === 'phone' ? 30 : 42);
+  }
   // The header, a third less tall than it was (27 Nov 2026, the user's wish: 118px here, 148
   // with a name on two lines), as wide: the name, the count and both buttons on a phone's screen.
   // On a phone only: the desktop project runs this test too, with the wide header's buttons

@@ -11,8 +11,11 @@ import { getMyPostcards, sendPostcard } from '@/api/postcardsApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLandmarks from '@/hooks/useLandmarks';
 import { photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
+import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/postcardsApi', () => ({ getMyPostcards: vi.fn(), sendPostcard: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ user: { name: 'Charlie Reid' } }) }));
 vi.mock('@/hooks/useLandmarkPhotos', () => ({ default: () => null }));
 vi.mock('@/hooks/useLandmarks', () => ({ default: vi.fn() }));
@@ -104,6 +107,9 @@ describe('PostcardMakerDialog', () => {
       fromName: 'Charlie',
     });
     expect(document.querySelector('[data-postcard-made="ABCD-EFGH-JKMN"]')).not.toBeNull();
+    // Counted for analytics, once, as a postcard and nothing of it
+    expect(trackKeepsakeMade).toHaveBeenCalledTimes(1);
+    expect(trackKeepsakeMade).toHaveBeenCalledWith('postcard');
     expect(screen.getByLabelText('Link to your postcard to Gran').value).toContain('/postcard/ABCD-EFGH-JKMN');
     fireEvent.click(screen.getByText('Done'));
     expect(onClose).toHaveBeenCalled();
@@ -118,6 +124,7 @@ describe('PostcardMakerDialog', () => {
     write('Hi');
     await act(async () => fireEvent.click(sendButton()));
     expect(screen.getByText('Postcards of landmarks… come with Business')).toBeTruthy();
+    expect(trackKeepsakeMade).not.toHaveBeenCalled();
   });
 
   it('puts a wilderness photo on a country’s card, and a landmark’s on a landmark’s card', async () => {
@@ -192,6 +199,46 @@ describe('PostcardMakerDialog', () => {
     fireEvent.click(tab('own'));
     expect(document.querySelector('[data-postcard-file]')).toBeNull();
     expect(document.querySelector('[data-postcard-locked]')).not.toBeNull();
+  });
+
+  // The upgrade dialog (7 Dec 2026, the user's wish): a locked tab pressed opens it, as the
+  // account's own limit; so does the note's button and a refusal naming the limit
+  it('with the upgrade dialog on the page, a locked tab opens it for the account', async () => {
+    getMyPostcards.mockResolvedValue({ postcards: [], paidCards: false });
+    const show = vi.fn();
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <PostcardMakerDialog countryCode='FR' placeName='France' photoFilters={{ mapId: 'm1', country: 'FR', display: true }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(tab('l').querySelector('svg')).not.toBeNull());
+    fireEvent.click(tab('c'));
+    expect(show).not.toHaveBeenCalled();
+    fireEvent.click(tab('l'));
+    expect(show).toHaveBeenCalledWith({ account: true, limit: 'postcardFront' });
+    fireEvent.click(screen.getByText('See how to send them'));
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('See the plans')).toBeNull();
+  });
+
+  it('a refused front opens the upgrade dialog for the account', async () => {
+    const show = vi.fn();
+    sendPostcard.mockRejectedValue(
+      Object.assign(new Error('x'), { friendlyMessage: 'Landmark fronts come with Business.', planLimit: { limit: 'postcardFront', used: null, max: null } }),
+    );
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <PostcardMakerDialog countryCode='FR' placeName='France' photoFilters={{ mapId: 'm1', country: 'FR', display: true }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(getMyPostcards).toHaveBeenCalled());
+    write('Hi');
+    await act(async () => fireEvent.click(sendButton()));
+    expect(show).toHaveBeenCalledWith({ limit: 'postcardFront', used: null, max: null, message: 'Landmark fronts come with Business.', account: true });
   });
 
   it('offers a place’s travel poster when it has no city or wilderness photo', async () => {

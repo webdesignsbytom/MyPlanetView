@@ -4,7 +4,7 @@ import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb } from '../store';
 import { atLeast, canSeePhoto, countryExists, landmarkById, mapRole, markVisited, photoDetail, photoRole } from '../views';
 import { POSITION_FIELD, firstPosition, movePhotoAfter, setShotAt } from '../photoOrder';
-import { VIDEO_MESSAGES, countryCapProblem } from '../plans';
+import { VIDEO_MESSAGES, countryCapDetails, countryCapProblem } from '../plans';
 
 const NOT_FOUND = 'This photo could not be found.';
 
@@ -12,6 +12,20 @@ const NOT_FOUND = 'This photo could not be found.';
 function confirmMatch(match) {
   if (!match.confirmed || !match.confirmedAt) match.confirmedAt = new Date().toISOString();
   match.confirmed = true;
+}
+
+// The bucket list items a photo is a photo of (docs/API.md "Bucket list"), as the server's
+// photoBucketItems: for anyone on the map (`onMap`, the caller's role on it; a map's share link
+// gives VIEWER), never a trip-only member or a trip's link; a hidden tick's for editors only; list order
+export function bucketItemsOf(photo, onMap = mapRole(getDb().maps.find((m) => m.id === photo.mapId) || null)) {
+  const db = getDb();
+  if (!atLeast(onMap, 'VIEWER')) return [];
+  return db.moments
+    .filter((m) => m.bucketItemId && (m.photoIds || []).includes(photo.id) && (!m.hidden || atLeast(onMap, 'EDITOR')))
+    .map((m) => (db.bucketItems || []).find((item) => item.id === m.bucketItemId))
+    .filter(Boolean)
+    .sort((a, b) => a.position - b.position)
+    .map((item) => ({ id: item.id, title: item.title }));
 }
 
 // Viewers can't see hidden photos, so for them a hidden photo doesn't exist
@@ -26,7 +40,7 @@ function loadPhoto(photoId, needed) {
 export function registerPhotoRoutes() {
   route('GET', '/api/photos/:photoId', ({ params }) => {
     const { photo, role, reply } = loadPhoto(params.photoId, 'VIEWER');
-    return reply || ok({ photo: photoDetail(photo, role) });
+    return reply || ok({ photo: { ...photoDetail(photo, role), bucketItems: bucketItemsOf(photo) } });
   });
 
   route('PATCH', '/api/photos/:photoId', ({ params, body }) => {
@@ -42,8 +56,9 @@ export function registerPhotoRoutes() {
     // A new country, or none, that's full on the map (the owner's plan) -> 409; a video
     // moves under the videos' own cap
     if (newCode !== undefined && newCode !== (photo.countryCode || null)) {
-      const full = countryCapProblem(db.maps.find((m) => m.id === photo.mapId), newCode, photo.kind || 'PHOTO');
-      if (full) return fail(409, full);
+      const target = db.maps.find((m) => m.id === photo.mapId);
+      const full = countryCapProblem(target, newCode, photo.kind || 'PHOTO');
+      if (full) return fail(409, full, countryCapDetails(target, newCode, photo.kind || 'PHOTO'));
     }
     if (body.tripId !== undefined) {
       // Moving a photo between trips needs editor on the map, not just the trip

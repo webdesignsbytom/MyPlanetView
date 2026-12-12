@@ -82,7 +82,9 @@ export function registerPhotoShowRoutes() {
     if (seconds === null) return fail(400, SECONDS_INVALID);
     const plan = mapPlanId(map);
     const saved = db.photoShows.filter((s) => s.mapId === map.id).length;
-    if (saved >= showsAllowed(plan)) return fail(409, showsFullMessage({ count: saved, cap: showsAllowed(plan), planId: plan }));
+    if (saved >= showsAllowed(plan)) {
+      return fail(409, showsFullMessage({ count: saved, cap: showsAllowed(plan), planId: plan }), { limit: 'photoShows', used: saved, max: showsAllowed(plan) });
+    }
     const now = new Date().toISOString();
     const show = {
       id: newId(),

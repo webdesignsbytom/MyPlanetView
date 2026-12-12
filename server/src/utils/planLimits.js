@@ -2,6 +2,37 @@
 // these decide and word the answer. A map's limits are always its owner's plan.
 import { EDITORS_PER_MAP, PEOPLE_PER_TRIP, isTopPlan, planOf } from './constants/plans.js';
 
+// ── Which limit a refusal is (docs/API.md "Map limits") ──────────────────────
+
+// Every plan-limit reply carries `limit`, `used` and `max` beside its message, so the site opens
+// its upgrade dialog with the numbers, whichever check refused it (7 Dec 2026, the user's wish:
+// one dialog at every limit). `storage` counts bytes; the rest count items, or null where
+// there's nothing to count. The client keeps the list (utils/plans/upgradeReasons.js), compared
+// by a test.
+export const PLAN_LIMITS = Object.freeze([
+  'photosPerCountry',
+  'videosPerCountry',
+  'storage',
+  'videos',
+  'photoShows',
+  'postcardFront',
+  'extraMap',
+]);
+
+/** A refusal's `{ limit, used, max }`. */
+export const limitDetails = (limit, { used = null, max = null } = {}) => ({ limit, used, max });
+
+/** A full country's: its photos (or videos) against the plan's cap. */
+export function countryCapDetails({ count, planId, kind = 'PHOTO' }) {
+  const limit = kind === 'VIDEO' ? 'videosPerCountry' : 'photosPerCountry';
+  const max = planOf(planId).limits[limit];
+  return limitDetails(limit, { used: Math.min(count, max), max });
+}
+
+/** The storage safety net's, in bytes. */
+export const storageCapDetails = ({ storedBytes, planId }) =>
+  limitDetails('storage', { used: Number(storedBytes), max: planOf(planId).limits.storageCapBytes });
+
 // ── Which copies a photo keeps ───────────────────────────────────────────────
 
 export const PHOTO_SIZE_MESSAGES = Object.freeze({

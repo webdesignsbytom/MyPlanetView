@@ -311,6 +311,21 @@ describe('TripView', () => {
     expect(screen.queryByText('Share the trip')).toBeNull();
   });
 
+  // Job 3 (10 Dec 2026): "Make your own travel map, free" for someone signed out on a share link
+  it('asks someone signed out on a share link to make their own, with the owner’s code', () => {
+    view({ shareCode: 'ABCD', currentUser: null, invite: { from: 'Charlie', code: 'CHARLIE2345' } });
+    const tag = document.querySelector('[data-make-your-own="trip"]');
+    expect(tag.textContent).toBe('Make your own travel map, free');
+    expect(tag.getAttribute('href')).toBe('/sign-up?code=CHARLIE2345&utm_source=shared&utm_medium=trip');
+  });
+
+  it('never asks a signed-in viewer, or on the trip’s own page', () => {
+    view({ shareCode: 'ABCD', invite: null });
+    expect(document.querySelector('[data-make-your-own]')).toBeNull();
+    view();
+    expect(document.querySelector('[data-make-your-own]')).toBeNull();
+  });
+
   it('opens the share dialog for a signed-in viewer', async () => {
     view();
     fireEvent.click(screen.getByText('Share the trip'));

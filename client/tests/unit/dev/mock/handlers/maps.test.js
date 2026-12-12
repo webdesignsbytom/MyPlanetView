@@ -104,6 +104,10 @@ describe('POST /api/maps', () => {
     const full = await post('/api/maps', { name: 'd', groupType: 'SOLO' });
     expect(full.status).toBe(402);
     expect(full.message).toMatch(/^You have your 3 free maps/);
+    // The server's limit, for the upgrade dialog (7 Dec 2026): every map in use
+    expect(full.body.limit).toBe('extraMap');
+    expect(full.body.used).toBe(full.body.max);
+    expect(full.body.max).toBe(4);
   });
 
   it('makes at most 20 maps a day, then 429', async () => {
@@ -264,6 +268,17 @@ describe('stats and the year in travel', () => {
     expect((await get(`/api/maps/${HOME_MAP}/recap/1066`)).status).toBe(400);
     expect((await get(`/api/maps/${TOM_MAP}/recap/2025`)).status).toBe(404);
   });
+
+  // The year since a birthday (8 Dec 2026): any days up to a year apart
+  it('answers a recap between two days, 400 for days that aren’t a range, 404 for no role', async () => {
+    const { data } = await get(`/api/maps/${HOME_MAP}/recap?from=2025-01-01&to=2026-01-01`);
+    expect(data.recap).toMatchObject({ year: null, from: '2025-01-01', to: '2026-01-01', places: ['FR', 'IT'] });
+    expect(data.recap.years).toBeUndefined();
+    expect((await get(`/api/maps/${HOME_MAP}/recap?from=2026-01-01&to=2025-01-01`)).status).toBe(400);
+    expect((await get(`/api/maps/${HOME_MAP}/recap?from=2024-01-01&to=2026-01-01`)).status).toBe(400);
+    expect((await get(`/api/maps/${HOME_MAP}/recap`)).status).toBe(400);
+    expect((await get(`/api/maps/${TOM_MAP}/recap?from=2025-01-01&to=2026-01-01`)).status).toBe(404);
+  });
 });
 
 describe('travellers', () => {
@@ -386,6 +401,37 @@ describe('POST /api/maps/:mapId/visits/quick-fill', () => {
       expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes })).message).toBe(message);
     }
   });
+
+  // The photo scan from a folder (job 17): each country's earliest photo, a first visit only
+  // where the map has none or a later one
+  it('sets first visits from the photo scan, only when earlier', async () => {
+    visit(HOME_MAP, 'FR').firstVisitedOn = '2015-06-01';
+    visit(HOME_MAP, 'IT').firstVisitedOn = '2014-01-01';
+    // Germany new, France earlier, Italy later (tomorrow, the latest day a photo may have)
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const firstVisits = { DE: '2012-03-04', FR: '2010-07-08', IT: tomorrow };
+    const { data } = await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['DE', 'FR', 'IT'], firstVisits });
+    expect(data).toEqual({ added: 1, dated: 2 });
+    expect(visit(HOME_MAP, 'DE').firstVisitedOn).toBe('2012-03-04');
+    expect(visit(HOME_MAP, 'FR').firstVisitedOn).toBe('2010-07-08');
+    expect(visit(HOME_MAP, 'IT').firstVisitedOn).toBe('2014-01-01');
+  });
+
+  it('puts a UK nation’s first visit on the UK on a map that doesn’t split it, the earliest', async () => {
+    map(HOME_MAP).splitUk = false;
+    visit(HOME_MAP, 'GB').firstVisitedOn = null;
+    const { data } = await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['XE', 'XC'], firstVisits: { XE: '2001-05-05', XC: '1999-09-09' } });
+    expect(data.dated).toBe(1);
+    expect(visit(HOME_MAP, 'GB').firstVisitedOn).toBe('1999-09-09');
+    expect(visit(HOME_MAP, 'XE')).toBeUndefined();
+  });
+
+  it('refuses first visits it can’t read', async () => {
+    const message = 'Choose between 1 and 300 countries, each one on the map.';
+    for (const firstVisits of [['FR'], 'x', { DE: '2010-01-01' }, { FR: '1899-12-31' }, { FR: '2099-01-01' }, { FR: '2010-02-31' }, { FR: 5 }]) {
+      expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['FR'], firstVisits })).message).toBe(message);
+    }
+  });
 });
 
 describe('PUT and DELETE /api/maps/:mapId/visits/:countryCode', () => {
@@ -447,11 +493,13 @@ describe('the map’s trips', () => {
     expect(status).toBe(201);
     expect(data.trip).toMatchObject({ title: 'Iceland', status: 'PLANNED', ...days, travellerIds: ['trav-test'], role: 'OWNER' });
     expect((await post(`/api/maps/${HOME_MAP}/trips`, {})).status).toBe(400);
-    // Every new trip has its days, real ones, in order (as the server: 23 Nov 2026)
-    const noDays = await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Someday' });
-    expect(noDays.status).toBe(400);
-    expect(noDays.message).toBe('Give the trip the day it starts and the day it ends.');
-    expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Half', startDate: '2027-08-01' })).status).toBe(400);
+    // Either day, both or neither, real ones, in order (as the server: 9 Dec 2026)
+    const made = async (body) => (await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Someday', ...body })).data.trip;
+    expect(await made({})).toMatchObject({ startDate: null, endDate: null });
+    expect(await made({ startDate: '', endDate: '' })).toMatchObject({ startDate: null, endDate: null });
+    expect(await made({ startDate: '2027-08-01' })).toMatchObject({ startDate: '2027-08-01', endDate: null });
+    expect(await made({ endDate: '2027-08-10' })).toMatchObject({ startDate: null, endDate: '2027-08-10' });
+    expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Odd', endDate: '2027-02-31' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Odd', startDate: '2027-02-31', endDate: '2027-03-02' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'Back', startDate: '2027-08-10', endDate: '2027-08-01' })).status).toBe(400);
     expect((await post(`/api/maps/${HOME_MAP}/trips`, { title: 'x', status: 'DREAMT' })).status).toBe(400);
@@ -472,7 +520,7 @@ describe('the map’s photo lists', () => {
 
   it('answers every country ticket’s lists in one go', async () => {
     const { data } = await get(`/api/maps/${HOME_MAP}/country-lists`, { photos: 'FR', moments: 'FR' });
-    expect(data.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged']);
+    expect(data.moments.FR.moments.map((m) => m.id)).toEqual(['moment-engaged', 'moment-bucket-eiffel']);
     expect((await get(`/api/maps/${HOME_MAP}/country-lists`, { photos: 'fr' })).status).toBe(400);
   });
 });
@@ -520,6 +568,7 @@ describe('uploading a photo', () => {
     const full = await post(`/api/maps/${HOME_MAP}/photos/presign`, { files: files(), countryCode: 'FR' });
     expect(full.status).toBe(409);
     expect(full.message).toBe('200 of 200 photos of France on this map. Upgrade to add more.');
+    expect(full.body).toMatchObject({ limit: 'photosPerCountry', used: 200, max: 200 });
   });
 
   it('holds at most 60 files presigned and never saved', async () => {
@@ -553,6 +602,11 @@ describe('uploading a photo', () => {
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: key } })).status).toBe(201);
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: key } })).status).toBe(409);
     expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: 'elsewhere:1' } })).status).toBe(400);
+    // The photo scan's keys (docs/API.md "The photo scan")
+    const scanned = `scan:photo:${'a1'.repeat(16)}`;
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: scanned } })).status).toBe(201);
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: scanned } })).status).toBe(409);
+    expect((await uploadPhoto(HOME_MAP, { save: { countryCode: 'FR', importedFrom: 'scan:trip:1' } })).status).toBe(400);
     expect(session.presigned.size).toBeGreaterThan(0);
   });
 });

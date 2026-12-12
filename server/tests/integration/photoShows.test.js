@@ -207,6 +207,7 @@ describe('Photo slideshows', () => {
     const full = await save();
     expect(full.status).toBe(409);
     expect(full.body.message).toBe('2 of 2 slideshows saved on this map. Delete one, or upgrade to save more.');
+    expect(full.body).toMatchObject({ limit: 'photoShows', used: 2, max: 2 });
     // Nothing copied: a show is its photos' ids
     expect(await prisma.mediaItem.count({ where: { ownerId: saver.user.id } })).toBe(3);
 

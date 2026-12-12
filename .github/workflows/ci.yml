@@ -84,11 +84,13 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
       - name: Build, pre-render and check (npm run build)
         run: npm run build
-      # Mock mode is development only: none of it may ship
+      # Mock mode is development only: none of it may ship, nor the test site's sample quotes
+      # and reviews (src/dev/memberSamples.js), nor the tests' short videos' length
+      # (src/utils/travelVideos/videoLength.js)
       - name: No mock code in the build
         run: |
-          if grep -rlE "mpv:apiSource|mpvMockStore" dist; then
-            echo "Mock-mode code is in dist/"
+          if grep -rlE "mpv:apiSource|mpvMockStore|mpv:memberSamples|mpv:videoSeconds" dist; then
+            echo "Mock-mode code, the sample quotes or the tests' video length are in dist/"
             exit 1
           fi
 

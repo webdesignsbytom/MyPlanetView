@@ -1,17 +1,21 @@
 // Mock mode only: "Your year in travel" (docs/API.md "Year in travel"), as the server's
 // utils/recaps.js and controllers/recaps.js, counted over the store: one calendar year (UTC)
-// of a map, counting what the caller may see (hidden photos and moments for editors only).
+// of a map, or any range up to a year (the year since a birthday; 8 Dec 2026), counting what
+// the caller may see (hidden photos and moments for editors only).
 import { COUNTRIES } from '@/utils/map/countries';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { isRegion } from '@/utils/map/regionPlaces';
 import { countedCountryCodes } from '@/utils/map/ukNations';
 import { getDb } from './store';
 import { atLeast, canSeePhoto, landmarkById, photoListItem, photoUrls } from './views';
+import { parseDateOnly } from './days';
 
 const continentByCode = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
 const HIGHLIGHTS = 6;
 const STAMPS_LISTED = 12;
+const RANGE_MAX_DAYS = 366;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A year from the address: 1900 to next year, else null. */
 export function parseRecapYear(value, now = new Date()) {
@@ -19,38 +23,57 @@ export function parseRecapYear(value, now = new Date()) {
   return Number.isInteger(year) && year >= 1900 && year <= now.getUTCFullYear() + 1 ? year : null;
 }
 
-const yearOf = (date) => (date ? new Date(date).getUTCFullYear() : null);
-const inYear = (date, year) => yearOf(date) === year;
+/** Two days from the address (`to` not included), up to a year apart, as the server's parseRecapRange. -> `{ from, to }` or null */
+export function parseRecapRange({ from, to } = {}, now = new Date()) {
+  const start = typeof from === 'string' && from ? parseDateOnly(from).value : null;
+  const end = typeof to === 'string' && to ? parseDateOnly(to).value : null;
+  if (!start || !end || end <= start) return null;
+  if ((end - start) / DAY_MS > RANGE_MAX_DAYS) return null;
+  if (start.getUTCFullYear() < 1900 || end > Date.UTC(now.getUTCFullYear() + 2, 0, 1)) return null;
+  return { from: start, to: end };
+}
 
-// The trips the year counts: done or under way, touching the year; their stops in it
-function tripsInYear(trips, stops, year) {
-  const from = new Date(Date.UTC(year, 0, 1));
-  const to = new Date(Date.UTC(year + 1, 0, 1));
+const yearOf = (date) => (date ? new Date(date).getUTCFullYear() : null);
+const yearRange = (year) => ({ from: new Date(Date.UTC(year, 0, 1)), to: new Date(Date.UTC(year + 1, 0, 1)) });
+const inRange = (date, { from, to }) => Boolean(date) && new Date(date) >= from && new Date(date) < to;
+const dayOf = (date) => date.toISOString().slice(0, 10);
+
+// The trips the range counts: done or under way, touching it; their stops in it
+function tripsInRange(trips, stops, range) {
   return trips
     .filter((trip) => trip.status === 'COMPLETED' || trip.status === 'ACTIVE')
     .map((trip) => ({ trip, stops: stops.filter((stop) => stop.tripId === trip.id) }))
     .filter(({ trip, stops: own }) => {
       const start = trip.startDate ? new Date(trip.startDate) : null;
       const end = trip.endDate ? new Date(trip.endDate) : start;
-      if (!start && !end) return own.some((stop) => inYear(stop.arriveOn, year));
-      return (start ?? end) < to && (end ?? start) >= from;
+      if (!start && !end) return own.some((stop) => inRange(stop.arriveOn, range));
+      return (start ?? end) < range.to && (end ?? start) >= range.from;
     })
-    .map(({ trip, stops: own }) => ({ trip, codes: own.filter((stop) => !stop.arriveOn || inYear(stop.arriveOn, year)).map((s) => s.countryCode) }));
+    .map(({ trip, stops: own }) => ({ trip, codes: own.filter((stop) => !stop.arriveOn || inRange(stop.arriveOn, range)).map((s) => s.countryCode) }));
 }
 
-/** The recap reply for `map` and `year`, as the caller (`role`) may see it. */
+/** The recap reply for `map` and `year`, as the caller (`role`) may see it (with `years`). */
 export function yearRecap(map, role, year) {
+  return recapOf(map, role, yearRange(year), year);
+}
+
+/** The recap reply for `map` between two days (`range`, `to` not included; `year` null), as the caller may see it. */
+export function rangeRecap(map, role, range) {
+  return recapOf(map, role, range, null);
+}
+
+function recapOf(map, role, range, year) {
   const db = getDb();
   const editor = atLeast(role, 'EDITOR');
   const photos = db.photos.filter((p) => p.mapId === map.id && canSeePhoto(p, role));
-  const yearPhotos = photos.filter((p) => inYear(p.shotAt ?? p.takenAt ?? p.createdAt, year));
+  const yearPhotos = photos.filter((p) => inRange(p.shotAt ?? p.takenAt ?? p.createdAt, range));
   const visits = db.visits.filter((v) => v.mapId === map.id && v.firstVisitedOn && COUNTED.includes(v.status));
   const ownTrips = db.trips.filter((t) => t.mapId === map.id);
-  const trips = tripsInYear(ownTrips, db.stops, year);
+  const trips = tripsInRange(ownTrips, db.stops, range);
   const moments = db.moments.filter((m) => m.mapId === map.id && (editor || !m.hidden));
-  const yearMoments = moments.filter((m) => inYear(m.happenedOn, year));
+  const yearMoments = moments.filter((m) => inRange(m.happenedOn, range));
 
-  const firstVisits = visits.filter((v) => inYear(v.firstVisitedOn, year)).map((v) => v.countryCode);
+  const firstVisits = visits.filter((v) => inRange(v.firstVisitedOn, range)).map((v) => v.countryCode);
   const places = [
     ...new Set([
       ...yearPhotos.map((p) => p.countryCode).filter(Boolean),
@@ -90,6 +113,8 @@ export function yearRecap(map, role, year) {
 
   return {
     year,
+    from: dayOf(range.from),
+    to: dayOf(range.to),
     places,
     countries: countries.length,
     newCountries: countedCountryCodes(firstVisits.filter((code) => !isSpecialPlace(code)), map.splitUk).sort(),
@@ -100,7 +125,8 @@ export function yearRecap(map, role, year) {
     topCountries: top.slice(0, 3),
     moments: yearMoments.length,
     trips: trips.map(({ trip }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null })),
-    years: [...years].filter(Boolean).sort((a, b) => b - a),
+    // The year's reply alone lists every year the map has anything in
+    ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },
     highlights,
   };

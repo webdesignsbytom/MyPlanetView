@@ -1,0 +1,139 @@
+import { test, expect, goInApp, signOut } from './fixtures.js';
+
+// The daily landmark (9 Dec 2026, the user's wish, docs/JOBS.md job 16): one 3D model a day,
+// its country guessed in six tries, a result in squares to paste into chats. Landmark #1 (9 Dec
+// 2026, UTC) is Verla Mill in Finland; #2 (10 Dec) the Orkhon Valley in Mongolia. Plays are kept
+// in the browser, so each test starts with none. On a phone too: there the open list of countries
+// covered the Guess button while it sat under the box.
+
+const DAY_ONE = new Date('2026-12-09T12:00:00Z');
+const DAY_TWO = new Date('2026-12-10T12:00:00Z');
+// The models' list is about 1,800 picture modules on the dev server
+const LOADS = { timeout: 60_000 };
+
+const guess = async (page, name) => {
+  await page.getByRole('combobox', { name: 'Which country is it in?' }).fill(name);
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
+};
+
+const openDaily = async (page) => {
+  await page.goto('/daily');
+  await expect(page.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
+  await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
+};
+
+test('a day won: the guesses, the result to copy and share, and the landmark ticked on your map', { tag: '@phone' }, async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await openDaily(page);
+  await expect(page.getByRole('heading', { name: 'Landmark #1' })).toBeVisible();
+  // Never named while it's played
+  await expect(page.locator('main')).not.toContainText('Verla Mill');
+
+  // Chosen from the list with the keyboard, then guessed
+  const box = page.getByRole('combobox', { name: 'Which country is it in?' });
+  await box.fill('swe');
+  await expect(page.locator('[data-daily-option]').first()).toHaveAttribute('data-daily-option', 'SE');
+  await box.press('ArrowDown');
+  await box.press('Enter');
+  await expect(box).toHaveValue('Sweden');
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
+  const sweden = page.locator('[data-daily-guess="SE"]');
+  await expect(sweden).toHaveAttribute('data-correct', 'false');
+  await expect(sweden).toContainText(/[\d,]+ km \([\d,]+ miles\) away/);
+  await expect(page.getByText('5 guesses left')).toBeVisible();
+
+  await guess(page, 'Finland');
+  const result = page.locator('[data-daily-result]');
+  await expect(result).toHaveAttribute('data-daily-result', 'won');
+  await expect(result.getByRole('heading', { name: 'You got it in 2!' })).toBeVisible();
+  await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
+  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: 2/6');
+  await expect(page.locator('[data-daily-stats]')).toContainText('Played1');
+  await expect(page.locator('[data-daily-countdown]')).toContainText(/Next landmark in \d\d:\d\d:\d\d/);
+
+  // The result to paste, never the answer
+  await page.getByRole('button', { name: 'Copy the result' }).click();
+  await expect(page.getByText('The result is copied: paste it into a chat.')).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  // Sweden is under 1,000 km west of it: a yellow square, the arrow east
+  expect(copied.replace(/\r\n/g, '\n')).toMatch(/^Daily landmark #1: 2\/6\n🟨➡️ 🟩\nhttps:\/\/[^\s]+\/daily$/u);
+  expect(copied).not.toContain('Finland');
+
+  await page.getByRole('button', { name: 'Share your result' }).click();
+  const share = page.getByRole('dialog', { name: 'Share your result' });
+  await expect(share.getByRole('textbox', { name: 'Your message' })).toHaveValue(/^Daily landmark #1: 2\/6/);
+  await share.getByRole('button', { name: /^Close/ }).first().click();
+
+  // The landmark's own card, then ticked "been here" on the test user's map
+  const about = page.locator('[data-daily-about="verla"]');
+  await expect(about.getByRole('heading', { name: 'About Verla Mill' })).toBeVisible();
+  await about.getByRole('button', { name: 'Been there? Tick it on my map' }).click();
+  await expect(about.getByText(/Ticked on your map: Verla Mill is stamped in your passport\./)).toBeVisible();
+
+  // Kept: the day stays played after a reload
+  await page.reload();
+  await expect(page.locator('[data-daily-result]')).toHaveAttribute('data-daily-result', 'won', LOADS);
+  await expect(page.getByRole('combobox', { name: 'Which country is it in?' })).toHaveCount(0);
+});
+
+test('a day lost: the name as a hint after three misses, the answer, and the closest miss', { tag: '@phone' }, async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await openDaily(page);
+  for (const name of ['Sweden', 'Norway', 'Estonia']) await guess(page, name);
+  await expect(page.locator('[data-daily-hint]')).toHaveAttribute('data-daily-hint', 'shown');
+  await expect(page.locator('[data-daily-hint]')).toContainText('Verla Mill');
+  await expect(page.getByText('3 guesses left')).toBeVisible();
+
+  // A country can't be guessed twice
+  await page.getByRole('combobox', { name: 'Which country is it in?' }).fill('Sweden');
+  await page.getByRole('button', { name: 'Guess', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('You’ve guessed Sweden already.');
+
+  for (const name of ['Latvia', 'Denmark', 'Iceland']) await guess(page, name);
+  await expect(page.locator('[data-daily-result]')).toHaveAttribute('data-daily-result', 'lost');
+  await expect(page.getByRole('heading', { name: 'Not this time' })).toBeVisible();
+  await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
+  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: X/6');
+  await expect(page.locator('[data-daily-share-text]')).toContainText(/Closest: [\d,]+ km/);
+  await expect(page.locator('[data-daily-guess]')).toHaveCount(6);
+});
+
+test('the next day brings the next landmark, and the streak grows', async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await openDaily(page);
+  await guess(page, 'Finland');
+  await expect(page.getByRole('heading', { name: 'First time!' })).toBeVisible();
+  await expect(page.locator('[data-daily-stats] dd')).toHaveText(['1', '1', '1', '1']);
+
+  await page.clock.setFixedTime(DAY_TWO);
+  await openDaily(page);
+  await expect(page.getByRole('heading', { name: 'Landmark #2' })).toBeVisible();
+  await guess(page, 'China');
+  await expect(page.locator('[data-daily-guess="CN"]')).toHaveAttribute('data-correct', 'false');
+  await guess(page, 'Mongolia');
+  await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Orkhon Valley, in Mongolia.');
+  // Played 2, won 2, a streak of 2, the best 2
+  await expect(page.locator('[data-daily-stats] dd')).toHaveText(['2', '2', '2', '2']);
+});
+
+test('signed out it plays the same, and offers a map of your own', async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  // Signed out in the page (a new page load would sign the mock's test user in again)
+  await signOut(page);
+  await goInApp(page, '/daily');
+  await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
+  await guess(page, 'Finland');
+  const about = page.locator('[data-daily-about="verla"]');
+  await expect(about.locator('[data-daily-mark="signed-out"]')).toBeVisible();
+  await expect(about.getByRole('link', { name: 'Start your map, free' })).toHaveAttribute('href', '/sign-up');
+  await expect(page.locator('[data-call-to-action]').getByRole('link', { name: 'Start your map' })).toBeVisible();
+});
+
+test('the page is in the footer, with the rules and the squares’ key', async ({ page }) => {
+  await page.goto('/pricing');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Daily landmark' }).click();
+  await expect(page).toHaveURL(/\/daily$/);
+  const how = page.locator('[data-daily-how]');
+  await expect(how.getByRole('heading', { name: 'How to play' })).toBeVisible(LOADS);
+  await expect(how.locator('[data-daily-key] li')).toHaveText(['🟩Right', '🟨Under 1,000 km away', '🟧Under 3,000 km away', '🟥Further']);
+});

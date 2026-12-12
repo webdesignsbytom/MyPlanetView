@@ -1,0 +1,79 @@
+import { prisma } from '../prisma.js';
+import { TRIAL_NOTICE_DAYS } from '../utils/trials.js';
+
+// Free trials (docs/API.md "Free trials"): one per plan per account, each a Stripe
+// subscription in its trial (utils/trials.js). A row records that the plan was tried, and
+// when the trial's reminders went.
+
+const TRIAL_SELECT = {
+  id: true,
+  plan: true,
+  startedAt: true,
+  endsAt: true,
+  weekNoticeAt: true,
+  dayNoticeAt: true,
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Every trial an account has had, oldest first. */
+export const findTrialsForUser = (userId) =>
+  prisma.planTrial.findMany({ where: { userId }, select: TRIAL_SELECT, orderBy: { startedAt: 'asc' } });
+
+/**
+ * Record a trial Stripe has started (the subscription's events, as often as they come): one
+ * row per plan per account, its end kept up to date with Stripe's. -> the row
+ */
+export async function recordTrialInDB({ userId, plan, startedAt, endsAt }) {
+  try {
+    return await prisma.planTrial.upsert({
+      where: { userId_plan: { userId, plan } },
+      create: { userId, plan, startedAt, endsAt },
+      update: { endsAt },
+      select: TRIAL_SELECT,
+    });
+  } catch (err) {
+    // Two of the subscription's events at once: the other one made the row
+    if (err?.code === 'P2002') return null;
+    throw err;
+  }
+}
+
+/**
+ * The trials that may be due a reminder (utils/trials.js trialNoticeDue): ending in the next 7
+ * days, the last reminder not sent, on a verified, active account; with the account's address,
+ * name and subscription (whether the trial is still running is the caller's check), soonest
+ * first.
+ */
+export const findTrialNoticeCandidates = (now = new Date()) =>
+  prisma.planTrial.findMany({
+    where: {
+      dayNoticeAt: null,
+      endsAt: { gt: now, lte: new Date(now.getTime() + TRIAL_NOTICE_DAYS.week * DAY_MS) },
+      user: { emailVerified: true, isActive: true },
+    },
+    select: {
+      ...TRIAL_SELECT,
+      userId: true,
+      user: {
+        select: {
+          email: true,
+          name: true,
+          subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true } },
+          // A founding members' place: its reminder names that price
+          foundingPlace: { select: { holdUntil: true, paidAt: true, endedAt: true } },
+        },
+      },
+    },
+    orderBy: { endsAt: 'asc' },
+  });
+
+/**
+ * Claim a trial's reminder before sending it, so two runs never both send it: 'week' only while
+ * neither is sent, 'day' while it isn't. -> true when this run claimed it
+ */
+export async function claimTrialNoticeInDB(trialId, kind, now = new Date()) {
+  const where = kind === 'day' ? { id: trialId, dayNoticeAt: null } : { id: trialId, weekNoticeAt: null, dayNoticeAt: null };
+  const { count } = await prisma.planTrial.updateMany({ where, data: kind === 'day' ? { dayNoticeAt: now } : { weekNoticeAt: now } });
+  return count === 1;
+}

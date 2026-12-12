@@ -1,6 +1,8 @@
 import React from 'react';
 // Icons
 import { FaDownload } from 'react-icons/fa';
+// Hooks
+import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Utils
 import { PART_MAX_BYTES, formatBytes } from '@/utils/photos/photoDownload';
 
@@ -9,9 +11,11 @@ const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n =
 /**
  * What "Print or download" (PrintDownloadDialog) will give: how many photos and how big,
  * which copies they are, and what's left out. `list` is the dialog's ready list
- * (photoDownload.js zipEntries), `parts` the zips it comes as.
+ * (photoDownload.js zipEntries), `parts` the zips it comes as. Print copies say, quietly, that
+ * Business keeps originals (the upgrade dialog; 7 Dec 2026).
  */
 function PrintDownloadSummary({ list, parts, streamToDisk }) {
+  const upgrade = useUpgradeDialog();
   const { files, videos, missing, totalBytes, unknownSizes } = list;
   const prints = files.filter((f) => f.copy === 'PRINT').length;
   const originals = files.length - prints;
@@ -45,6 +49,14 @@ function PrintDownloadSummary({ list, parts, streamToDisk }) {
         <p>
           {originals ? plural(prints, 'photo is a print copy', 'photos are print copies') : 'They’re print copies'}, as Economy
           keeps: sharp in prints up to about A4, with the location taken out.
+          {upgrade.available ? (
+            <>
+              {' '}
+              <button type='button' onClick={() => upgrade.open('originals')} className='font-semibold underline underline-offset-2'>
+                Business keeps your originals
+              </button>
+            </>
+          ) : null}
         </p>
       ) : null}
       {videos ? <p>{plural(videos, 'video')} {videos === 1 ? 'isn’t' : 'aren’t'} included: videos play on the map but can’t be downloaded.</p> : null}

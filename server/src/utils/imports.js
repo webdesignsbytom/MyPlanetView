@@ -7,8 +7,15 @@
 import { sanitizeText } from './sanitize.js';
 import { TITLE_MAX, TRIP_STATUSES, parseDateOnly } from './travelValidation.js';
 
-// "polarsteps:trip:12345", "polarsteps:photo:98177523/abc.jpg", "polarsteps:moment:98177523"
-const KEY = /^polarsteps:(trip|photo|moment):[A-Za-z0-9._/-]{1,200}$/;
+// "polarsteps:trip:12345", "polarsteps:photo:98177523/abc.jpg", "polarsteps:moment:98177523",
+// and the photo scan's (job 17, 10 Dec 2026: a folder of photos read in the browser, then
+// chosen countries' photos uploaded): "scan:photo:<32 hex>", from the photo's size, when it was
+// taken and where (client utils/scan/scanKeys.js), so a second scan uploads nothing twice
+const KEY = /^(polarsteps|scan):(trip|photo|moment):[A-Za-z0-9._/-]{1,200}$/;
+// What each source sends: a scan only ever photos
+const SOURCE_KINDS = { polarsteps: ['trip', 'photo', 'moment'], scan: ['photo'] };
+// The prefix of the scan's keys (domain/imports.js findScannedPhotoKeys)
+export const SCAN_KEY_PREFIX = 'scan:photo:';
 // One request's trips, and one trip's stops (a long trip of daily steps is a few hundred)
 export const IMPORT_MAX_TRIPS = 100;
 export const IMPORT_MAX_STOPS = 1000;
@@ -19,7 +26,8 @@ export const IMPORT_MAX_STOPS = 1000;
  */
 export function parseImportKey(value, kind) {
   if (value === undefined || value === null) return { ok: true, value: undefined };
-  if (typeof value !== 'string' || !KEY.test(value) || !value.startsWith(`polarsteps:${kind}:`)) return { ok: false };
+  const match = typeof value === 'string' ? KEY.exec(value) : null;
+  if (!match || match[2] !== kind || !SOURCE_KINDS[match[1]].includes(kind)) return { ok: false };
   return { ok: true, value };
 }
 

@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
-import { FaThumbtack } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+import { FaCity, FaFolderOpen, FaThumbtack } from 'react-icons/fa';
 // Data
 import { COUNTRY_BY_CODE, REGION_PLACES, SPECIAL_PLACES, countriesOnMap } from '@/utils/map/countries';
 // Hooks
@@ -14,6 +15,7 @@ import PassportLink from './PassportLink';
 import VerifyFirstNote from './VerifyFirstNote';
 import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
+import { mapActionClass } from '@/utils/map/mapActionClass';
 
 const FILTERS = [
   { value: 'ALL', label: 'All places' },
@@ -74,11 +76,16 @@ function CountryListPanel({
   // "Where have you been?": tick several countries at once (QuickFillDialog; the owner and
   // co-owners; 22 Nov 2026)
   onQuickFill = null,
+  // The photo scan from a folder (job 17, its own page; the owner and co-owners, never a share
+  // link): the countries coloured in from where the photos were taken
+  scanHref = null,
   // The map's passport ("Open passport"; 24 Nov 2026, the user's wish)
   passportHref = null,
   // The Strings panel (an editor's; docs/API.md "Strings"): its stamp on the toolbar until 24
   // Nov 2026, the user's wish: a shorter bar, the panel itself unchanged
   onOpenStrings = null,
+  // The capital cities checklist (job 19, 10 Dec 2026), for everyone who can see the map
+  onOpenCapitals = null,
   onClose,
 }) {
   const [search, setSearch] = useState('');
@@ -145,18 +152,37 @@ function CountryListPanel({
     <CountryTicket title='Countries' kicker='Travel log, A to Z' onClose={onClose}>
       {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} /> : null}
       {locked ? <VerifyFirstNote action='tick off countries' /> : null}
-      {/* Side by side from sm, each as wide as the other; one alone takes the whole row */}
-      {onQuickFill || onOpenStrings || passportHref ? (
-        <div className='grid gap-2 sm:auto-cols-fr sm:grid-flow-col'>
+      {/* Side by side from sm, each as wide as the other; one alone takes the whole row; four
+          two to a row, as one row squeezed their words */}
+      {onQuickFill || scanHref || onOpenStrings || onOpenCapitals || passportHref ? (
+        <div
+          className={
+            [onQuickFill, scanHref, onOpenStrings, onOpenCapitals, passportHref].filter(Boolean).length > 3
+              ? 'grid gap-2 sm:grid-cols-2'
+              : 'grid gap-2 sm:auto-cols-fr sm:grid-flow-col'
+          }
+        >
           {onQuickFill ? (
             <MapActionButton quiet onClick={onQuickFill}>
               Tick several countries
             </MapActionButton>
           ) : null}
+          {scanHref ? (
+            <Link to={scanHref} className={mapActionClass({ quiet: true })} data-scan-link>
+              <FaFolderOpen aria-hidden='true' className='self-center' />
+              <span>Scan your photos</span>
+            </Link>
+          ) : null}
           {onOpenStrings ? (
             <MapActionButton quiet onClick={onOpenStrings}>
               <FaThumbtack aria-hidden='true' className='self-center' />
               <span>Strings</span>
+            </MapActionButton>
+          ) : null}
+          {onOpenCapitals ? (
+            <MapActionButton quiet onClick={onOpenCapitals}>
+              <FaCity aria-hidden='true' className='self-center' />
+              <span>Capital cities</span>
             </MapActionButton>
           ) : null}
           {passportHref ? <PassportLink href={passportHref} /> : null}

@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
+import { INPUT_SURFACE_CLASS } from '@/components/ui/TextInput';
 import { trackShare } from '@/utils/analytics/siteActions';
 
 vi.mock('@/utils/analytics/siteActions', () => ({ trackShare: vi.fn() }));
@@ -44,6 +45,37 @@ describe('ShareLinkBox', () => {
     expect(open.getAttribute('target')).toBe('_blank');
   });
 
+  // 9 Dec 2026, the user's wish: the field as every other field, never square-cornered, and the
+  // buttons small with icons, not two big ones stretched across
+  it('draws the link as a text field, with small buttons and their icons beside it', () => {
+    render(<ShareLinkBox link={LINK} openable />);
+    expect(screen.getByLabelText('Share link').className).toContain(INPUT_SURFACE_CLASS);
+    const row = document.querySelector('[data-share-link-row]');
+    expect(row.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
+    const actions = row.querySelector('[data-share-link-actions]');
+    const buttons = [...actions.querySelectorAll('button, a')];
+    expect(buttons.map((b) => b.textContent)).toEqual(['Copy link', 'Share', 'Open it']);
+    for (const button of buttons) {
+      expect(button.className).toContain('btn-paper');
+      expect(button.className).toContain('[--btn-pad-y:0.25rem]');
+      expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    }
+    // Side by side on phones, under the field
+    expect(actions.className).toContain('grid-cols-3');
+  });
+
+  it('puts more buttons on a row of their own, under the link’s', () => {
+    render(
+      <ShareLinkBox link={LINK}>
+        <button type='button'>Delete</button>
+      </ShareLinkBox>,
+    );
+    const actions = document.querySelector('[data-share-link-actions]');
+    expect(actions.className).toContain('grid-cols-2');
+    expect(actions.contains(screen.getByText('Delete'))).toBe(false);
+    expect(document.querySelector('[data-share-link-row]').contains(screen.getByText('Delete'))).toBe(false);
+  });
+
   it('says so when it can’t copy', async () => {
     writeText.mockRejectedValueOnce(new Error('denied'));
     render(<ShareLinkBox link={LINK} />);
@@ -78,6 +110,19 @@ describe('ShareLinkBox', () => {
     await act(async () => fireEvent.click(screen.getByText('Reset link')));
     await waitFor(() => expect(screen.queryByText('Keep this one')).toBeNull());
     expect(onConfirm).toHaveBeenCalledTimes(2);
+  });
+
+  // 9 Dec 2026, the user's wish: the share code and "Reset link" on one row
+  it('puts the details and the reset’s link on one row, its question under it', () => {
+    render(<ShareLinkBox link={LINK} details={<p>Share code ABCD-EFGH-JKMN</p>} reset={{ label: 'Reset link', question: 'Make a new link?', busy: false, onConfirm: vi.fn() }} />);
+    const foot = document.querySelector('[data-share-link-foot]');
+    expect(foot.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
+    expect([...foot.children].map((child) => child.textContent)).toEqual(['Share code ABCD-EFGH-JKMN', 'Reset link']);
+    fireEvent.click(screen.getByText('Reset link'));
+    // The question replaces the link, under the row, which keeps the details alone
+    expect(foot.contains(screen.getByText('Make a new link?'))).toBe(false);
+    expect([...foot.children].map((child) => child.textContent)).toEqual(['Share code ABCD-EFGH-JKMN']);
+    expect(foot.className).not.toContain('grid-cols-');
   });
 
   it('offers no new link without a reset', () => {

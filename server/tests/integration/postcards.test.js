@@ -95,6 +95,7 @@ describe('postcards', () => {
     const refused = await free.agent.post('/api/postcards').send(landmark);
     expect(refused.status).toBe(403);
     expect(refused.body.message).toMatch(/Business and First Class/);
+    expect(refused.body).toMatchObject({ limit: 'postcardFront' });
     expect((await free.agent.post('/api/postcards/picture/presign').send(PICTURE)).status).toBe(403);
     expect(data(await free.agent.get('/api/postcards')).paidCards).toBe(false);
 

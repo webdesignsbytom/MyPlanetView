@@ -1,7 +1,7 @@
 // What the passport, badges and goals count (docs/API.md, "Passport", "Badges and goals"):
 // one read of a map's facts, then the pure rules in utils/badges.js and utils/goals.js.
 import { COUNTED_VISIT_STATUSES } from '../../utils/travelValidation.js';
-import { badgeProgress, parseCollectionKey, travellerBadges } from '../../utils/badges.js';
+import { badgeProgress, parseBucketYearKey, parseCollectionKey, travellerBadges } from '../../utils/badges.js';
 import { goalProgress } from '../../utils/goals.js';
 import { countMapPhotos, findMapSplitUk, findMapTravellers, findMapVisitsForStats } from '../../domain/maps.js';
 import { findFirstPhotoByCountry, findLandmarksByIds, findStamps } from '../../domain/passport.js';
@@ -10,6 +10,9 @@ import { continentsByCode } from '../../controllers/helpers/countries.js';
 import { landmarkTotals } from '../../controllers/helpers/landmarks.js';
 import { countMapThemesEntered } from '../../domain/themes.js';
 import { findOneShotKeys } from '../../domain/oneShots.js';
+import { findTickedCapitalKeys } from '../../domain/capitalVisits.js';
+import { countBucketList, findBucketTicks } from '../../domain/bucketList.js';
+import { bucketYears } from '../../utils/bucketList.js';
 import { landmarkPlace } from '../../utils/ukNations.js';
 
 /** continent -> the codes on it (special places included; the rules leave them out). */
@@ -48,12 +51,12 @@ export async function stampsFrom(stampRows, splitUk) {
 
 /**
  * A map's facts, as the caller may see them (`includeHidden` for the owner and editors):
- * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, themes, splitUk, oneShots }`.
+ * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, themes, splitUk, oneShots, capitals }`.
  * `stamps` is `[{ landmarkId, countryCode, isUnesco, firstShotAt, photoId, photoCount, confirmedAt }]`.
  * `splitUk`: the map shows the UK as its four nations (the rules count them one each).
  */
 export async function loadMapFacts(mapId, { includeHidden }) {
-  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, themes, splitUk, oneShots] = await Promise.all([
+  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, themes, splitUk, oneShots, capitals, bucket, bucketTicks] = await Promise.all([
     findMapVisitsForStats(mapId),
     findFirstPhotoByCountry(mapId, { includeHidden }),
     findStamps(mapId, { includeHidden }),
@@ -63,6 +66,9 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     countMapThemesEntered(mapId, { includeHidden }),
     findMapSplitUk(mapId),
     findOneShotKeys(mapId),
+    findTickedCapitalKeys(mapId),
+    countBucketList(mapId),
+    findBucketTicks(mapId),
   ]);
   const stamps = await stampsFrom(stampRows, splitUk);
   const counted = visits.filter((v) => COUNTED_VISIT_STATUSES.includes(v.status));
@@ -81,6 +87,11 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     splitUk,
     // Life's One Shots ticked (their keys): the badges count them
     oneShots,
+    // The capital cities ticked (their keys, in the order ticked): the badges count them
+    capitals,
+    // The bucket list: `{ items, done, years }` (a hidden tick counts: the list itself isn't hidden;
+    // but its year, a detail of its day, only for those who may see it: a badge for each year)
+    bucket: { ...bucket, years: bucketYears(bucketTicks, { includeHidden }) },
   };
 }
 
@@ -88,11 +99,12 @@ export async function loadMapFacts(mapId, { includeHidden }) {
  * The map's badges. With `award` (the owner or an editor), badges now earned are stored
  * first (counted from everything, hidden photos too) and listed in `newlyEarned`.
  * The country collections (utils/badges.js collectionProgress) come after the fixed list,
- * each with its `place` and `tier`: the places with a stamp, and any with a tier awarded.
+ * each with its `place` and `tier`: the places with a stamp, and any with a tier awarded;
+ * before them, a badge for each year with something on the bucket list ticked off (`year`).
  * Below editor, progress counts only what the caller can see; awards are as stored.
  * `travellers`: each of the map's people with their travel badges, from the completed trips
  * they were on (utils/badges.js travellerBadges; worked out, never stored or announced).
- * -> `{ badges: [{ key, group, place?, tier?, have, need, earnedAt }], newlyEarned, travellers: [{ id, name, badges: [{ key, group, have, need, earnedOn }] }] }`
+ * -> `{ badges: [{ key, group, place?, tier?, year?, have, need, earnedAt }], newlyEarned, travellers: [{ id, name, badges: [{ key, group, have, need, earnedOn }] }] }`
  */
 export async function mapBadges(mapId, { award }) {
   const [facts, stored, people, trips] = await Promise.all([
@@ -102,7 +114,9 @@ export async function mapBadges(mapId, { award }) {
     findCompletedTripsForTravellers(mapId),
   ]);
   const keepPlaces = [...new Set(stored.map((a) => parseCollectionKey(a.badgeKey)?.place).filter(Boolean))];
-  const progress = badgeProgress({ ...facts, landmarkTotals: await landmarkTotals(facts.splitUk), keepPlaces });
+  // A year's bucket list badge awarded stays listed, as a collection's place does
+  const keepYears = stored.map((a) => parseBucketYearKey(a.badgeKey)).filter(Boolean);
+  const progress = badgeProgress({ ...facts, landmarkTotals: await landmarkTotals(facts.splitUk), keepPlaces, keepYears });
   const earnedAt = new Map(stored.map((a) => [a.badgeKey, a.earnedAt]));
   let newlyEarned = [];
   if (award) {
@@ -113,12 +127,15 @@ export async function mapBadges(mapId, { award }) {
       for (const a of await findBadgeAwards(mapId)) earnedAt.set(a.badgeKey, a.earnedAt);
     }
   }
+  // The bucket list's badges show once the map has a list (or one was earned on it before)
+  const shown = progress.filter((b) => b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key));
   return {
-    badges: progress.map((b) => ({
+    badges: shown.map((b) => ({
       key: b.key,
       group: b.group,
-      // A country collection's place and tier
+      // A country collection's place and tier; a bucket list year's year
       ...(b.place ? { place: b.place, tier: b.tier } : {}),
+      ...(b.year ? { year: b.year } : {}),
       // An award stays even if the map later has less (a country unmarked)
       have: earnedAt.has(b.key) ? b.need : b.have,
       need: b.need,

@@ -69,9 +69,10 @@ export function progressWords(list, { have, total }) {
 }
 
 /** A tick's when and where: "March 2024, in Kenya", "In Kenya", "12 Mar 2024", or ''. */
-export function seenWords(tick) {
+export function seenWords(tick, { yearOnly = false } = {}) {
   if (!tick) return '';
-  const when = tick.seenOn ? formatMomentDate({ happenedOn: tick.seenOn, datePrecision: tick.datePrecision }) : '';
+  // `yearOnly`: the year alone, for a card under its photo (9 Dec 2026, the user's wish)
+  const when = !tick.seenOn ? '' : yearOnly ? String(tick.seenOn).slice(0, 4) : formatMomentDate({ happenedOn: tick.seenOn, datePrecision: tick.datePrecision });
   const where = tick.countryCode ? countryName(tick.countryCode) : '';
   if (when && where) return `${when}, in ${where}`;
   if (where) return `In ${where}`;

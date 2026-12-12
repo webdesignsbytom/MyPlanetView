@@ -20,8 +20,28 @@ describe('TripTravellerChips', () => {
     expect(container.querySelector('legend').textContent).toBe('Who’s going');
     const buttons = container.querySelectorAll('button');
     expect(buttons.length).toBe(3);
-    expect(screen.getByText('Charlie').getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('Alex').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Charlie').closest('button').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Alex').closest('button').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  // 9 Dec 2026, the user's reports: the square paper tag was the old look's, and a gold-filled
+  // pill an ugly gold button
+  it('draws each as the form’s fields do, a tick on the chosen and a plus on the rest', () => {
+    render(<TripTravellerChips travellers={TRAVELLERS} selectedIds={['b']} onChange={vi.fn()} />);
+    const on = screen.getByText('Alex').closest('button');
+    const off = screen.getByText('Charlie').closest('button');
+    expect(on.getAttribute('data-traveller-chip')).toBe('on');
+    expect(off.getAttribute('data-traveller-chip')).toBe('off');
+    for (const chip of [on, off]) {
+      expect(chip.className).toContain('rounded-md');
+      expect(chip.className).not.toContain('paper-aged');
+      expect(chip.className).not.toContain('shadow-paper');
+      expect(chip.className).not.toContain('bg-atlas-gold');
+      expect(chip.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    }
+    expect(on.className).toContain('border-atlas-gold bg-atlas-field text-atlas-cream');
+    expect(off.className).not.toContain('bg-atlas-field ');
+    expect(on.textContent).toBe('Alex');
   });
 
   it('adds a traveller who is not chosen, and takes off one who is', () => {
@@ -37,6 +57,8 @@ describe('TripTravellerChips', () => {
     const { container } = render(<TripTravellerChips travellers={TRAVELLERS} selectedIds={['a', 'c']} />);
     expect(container.querySelectorAll('button').length).toBe(0);
     expect(screen.getByText('Charlie').tagName).toBe('SPAN');
+    expect(screen.getByText('Charlie').className).toContain('rounded-md');
+    expect(screen.getByText('Charlie').className).toContain('bg-atlas-field');
     expect(screen.getByText('Mia')).toBeTruthy();
     expect(screen.queryByText('Alex')).toBeNull();
   });

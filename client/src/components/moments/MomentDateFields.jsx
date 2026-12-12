@@ -8,8 +8,10 @@ import { DATE_PRECISION_OPTIONS, MONTH_OPTIONS } from '@/utils/moments/momentDat
 
 // When a moment happened, as much as is known: a day (a date picker), a month (the month
 // and the year), only the year, or no date at all. `value` is momentDateFields' shape. Side
-// by side on wide screens (lg, as MomentForm's fields), else one to a row.
-function MomentDateFields({ idPrefix, value, onChange }) {
+// by side on wide screens (lg, as MomentForm's fields), else one to a row. `inline` leaves the
+// fields to the caller's grid (`display: contents`), so another field can sit beside "When"
+// (Life's One Shots' "Where", 9 Dec 2026, the user's wish).
+function MomentDateFields({ idPrefix, value, onChange, inline = false }) {
   const set = (key) => (e) => onChange({ ...value, [key]: e.target.value });
   const yearField = (
     <FormField id={`${idPrefix}-year`} label='Year' className='grid grid-cols-1 gap-y-2' align='start'>
@@ -18,7 +20,7 @@ function MomentDateFields({ idPrefix, value, onChange }) {
   );
 
   return (
-    <div className='grid gap-4 lg:grid-cols-2'>
+    <div className={inline ? 'contents' : 'grid gap-4 lg:grid-cols-2'}>
       <FormField id={`${idPrefix}-when`} label='When' align='start'>
         <PlainOptionSelect value={value.precision} onChange={set('precision')} options={DATE_PRECISION_OPTIONS} />
       </FormField>

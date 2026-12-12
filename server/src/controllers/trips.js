@@ -185,9 +185,8 @@ export const createTripHandler = handler(D, 'Create trip', async (req, res) => {
   const startDate = parseDateOnly(body.startDate);
   const endDate = parseDateOnly(body.endDate);
   if (!startDate.ok || !endDate.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidDate);
-  // Every new trip has its days (23 Nov 2026, the user's wish: the "Welcome home" email goes the
-  // day after it ends). Imports and copies keep what they bring.
-  if (!startDate.value || !endDate.value) return badRequest(req, res, D, EVENT_MESSAGES.tripDatesRequired);
+  // Either day, both or neither (9 Dec 2026, the user's wish: a planned trip may know only when
+  // it leaves, or only when it's back); a trip with no end gets no "Welcome home" email
   if (!datesInOrder(startDate.value, endDate.value)) return badRequest(req, res, D, EVENT_MESSAGES.datesOutOfOrder);
   const travellerIds = body.travellerIds ?? [];
   if (!isSubsetOf(travellerIds, await findTravellerIds(map.id))) {
@@ -249,8 +248,7 @@ export const updateTripHandler = handler(D, 'Update trip', async (req, res) => {
   const startDate = parseDateOnly(body.startDate);
   const endDate = parseDateOnly(body.endDate);
   if (!startDate.ok || !endDate.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidDate);
-  // A trip's days can be changed, never taken away (an older trip without them may still lack them)
-  if (startDate.value === null || endDate.value === null) return badRequest(req, res, D, EVENT_MESSAGES.tripDatesRequired);
+  // Either day can be changed or taken away (null), as a new trip may have either, both or neither
   if (startDate.value !== undefined) data.startDate = startDate.value;
   if (endDate.value !== undefined) data.endDate = endDate.value;
   const nextStart = data.startDate !== undefined ? data.startDate : current.startDate;

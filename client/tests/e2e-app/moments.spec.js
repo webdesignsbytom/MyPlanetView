@@ -270,6 +270,7 @@ test.describe('Moments', () => {
       /^Saw flamenco in Granada/,
       /^Paris in spring/,
       /^Got engaged at the Eiffel Tower/,
+      /^Kiss at the top of the Eiffel Tower/,
       /^Lisbon long weekend/,
       /^Our wedding/,
       /^Honeymoon: Athens and Istanbul/,
@@ -290,6 +291,7 @@ test.describe('Moments', () => {
       /^Best gelato of the trip/,
       /^Venice for Carnival/,
       /^Masks at the Carnival/,
+      /^Ride a gondola in Venice/,
       /^Alex’s conference in Vienna/,
       /^Alex skipped a session for Schönbrunn/,
       /^Norway in November/,
@@ -315,6 +317,7 @@ test.describe('Moments', () => {
       /^Saw flamenco in Granada/,
       /^Paris in spring/,
       /^Got engaged at the Eiffel Tower/,
+      /^Kiss at the top of the Eiffel Tower/,
       /^Our wedding/,
       /^Honeymoon: Athens and Istanbul/,
       /^Sunset at the Acropolis/,
@@ -333,6 +336,7 @@ test.describe('Moments', () => {
       /^Best gelato of the trip/,
       /^Venice for Carnival/,
       /^Masks at the Carnival/,
+      /^Ride a gondola in Venice/,
       /^Alex’s conference in Vienna/,
       /^Alex skipped a session for Schönbrunn/,
       /^Norway in November/,
@@ -362,8 +366,8 @@ test.describe('Moments', () => {
     await expect(timeline.getByRole('link', { name: /Italian summer/ })).toHaveCount(0);
 
     await timeline.getByRole('button', { name: 'Show more of the story' }).click();
-    // 57 moments (the demo couple's 22 and these 35) and 15 trips
-    await expect(timeline.getByRole('listitem')).toHaveCount(72);
+    // 59 moments (the demo couple's 22, the bucket list's two ticks and these 35) and 15 trips
+    await expect(timeline.getByRole('listitem')).toHaveCount(74);
     await expect(timeline.getByRole('link', { name: /^Italian summer/ })).toBeVisible();
     await expect(timeline.getByRole('button', { name: 'Show more of the story' })).toHaveCount(0);
     await expect(timeline.getByRole('listitem').last()).toHaveText(/^Planning a surprise party/);

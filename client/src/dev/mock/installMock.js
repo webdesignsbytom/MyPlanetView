@@ -24,6 +24,7 @@ import { registerSharingRoutes } from './handlers/sharing';
 import { registerAdminRoutes } from './handlers/admin';
 import { registerBillingRoutes } from './handlers/billing';
 import { registerPromoCodeRoutes } from './handlers/promoCodes';
+import { registerCreatorPayoutRoutes } from './handlers/creatorPayouts';
 import { registerOfferAdminRoutes } from './handlers/offerAdmin';
 import { registerOfferRoutes } from './handlers/offers';
 import { registerPassportRoutes } from './handlers/passport';
@@ -35,15 +36,19 @@ import { registerTravelCopyRoutes } from './handlers/travelCopies';
 import { registerMapDesignRoutes } from './handlers/mapDesigns';
 import { registerFeedbackRoutes } from './handlers/feedback';
 import { registerGiftRoutes } from './handlers/gifts';
+import { registerShopRoutes } from './handlers/shop';
 import { registerImportRoutes } from './handlers/imports';
 import { registerCollectingRoutes } from './handlers/collecting';
+import { registerCapitalRoutes } from './handlers/capitals';
 import { registerOneShotRoutes } from './handlers/oneShots';
+import { registerBucketListRoutes } from './handlers/bucketList';
 import { registerMapStringRoutes } from './handlers/mapStrings';
 import { registerReferralRoutes } from './handlers/referrals';
 import { registerGuessGameRoutes } from './handlers/guessGames';
 import { registerPhotoShowRoutes } from './handlers/photoShows';
 import { registerPostcardRoutes } from './handlers/postcards';
 import { registerFlightRoutes } from './handlers/flights';
+import { registerCommunityRoutes } from './handlers/community';
 
 export function installMock() {
   // ?mockRole=ADMIN or DEVELOPER switches the test user's role, and is remembered
@@ -63,6 +68,7 @@ export function installMock() {
   registerAdminRoutes();
   registerBillingRoutes();
   registerPromoCodeRoutes();
+  registerCreatorPayoutRoutes();
   registerOfferAdminRoutes();
   registerOfferRoutes();
   registerPassportRoutes();
@@ -74,15 +80,19 @@ export function installMock() {
   registerMapDesignRoutes();
   registerFeedbackRoutes();
   registerGiftRoutes();
+  registerShopRoutes();
   registerImportRoutes();
   registerCollectingRoutes();
+  registerCapitalRoutes();
   registerOneShotRoutes();
+  registerBucketListRoutes();
   registerMapStringRoutes();
   registerReferralRoutes();
   registerGuessGameRoutes();
   registerPhotoShowRoutes();
   registerPostcardRoutes();
   registerFlightRoutes();
+  registerCommunityRoutes();
 
   // Every request goes to the adapter: the API client, the global axios (media uploads)
   // and the photo upload XHR

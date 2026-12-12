@@ -134,6 +134,19 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     expect(open().panel.querySelector('[data-passport-link]')).toBeNull();
   });
 
+  // The photo scan from a folder (job 17): the owner's and co-owners' way to it from the map
+  it('links to the photo scan, the four buttons two to a row', () => {
+    const all = open({ onQuickFill: vi.fn(), scanHref: '/scan?map=m1', onOpenStrings: vi.fn(), passportHref: '/maps/m1/passport' });
+    const link = all.panel.querySelector('[data-scan-link]');
+    expect(link.textContent).toBe('Scan your photos');
+    expect(link.getAttribute('href')).toBe('/scan?map=m1');
+    const row = link.parentElement;
+    expect(row.textContent).toBe('Tick several countriesScan your photosStringsOpen passport');
+    expect(row.className).toContain('sm:grid-cols-2');
+    all.unmount();
+    expect(open({ passportHref: '/maps/m1/passport' }).panel.querySelector('[data-scan-link]')).toBeNull();
+  });
+
   // 24 Nov 2026, the user's wish: the Strings panel opens from here, its toolbar stamp gone
   it('opens the Strings panel, in the row between ticking several and the passport', () => {
     const onOpenStrings = vi.fn();
@@ -148,5 +161,20 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     // Not for viewers
     const viewer = open({ passportHref: '/maps/m1/passport' });
     expect([...viewer.panel.querySelectorAll('button')].some((b) => b.textContent === 'Strings')).toBe(false);
+  });
+
+  // The capital cities checklist (10 Dec 2026, job 19): open to anyone, beside Strings
+  it('opens the capitals checklist, after Strings', () => {
+    const onOpenCapitals = vi.fn();
+    const all = open({ onQuickFill: vi.fn(), onOpenStrings: vi.fn(), onOpenCapitals, passportHref: '/maps/m1/passport' });
+    const row = all.panel.querySelector('[data-passport-link]').parentElement;
+    expect(row.textContent).toBe('Tick several countriesStringsCapital citiesOpen passport');
+    expect(row.className).toContain('sm:grid-cols-2');
+    fireEvent.click([...row.querySelectorAll('button')].find((b) => b.textContent === 'Capital cities'));
+    expect(onOpenCapitals).toHaveBeenCalledTimes(1);
+    all.unmount();
+    // A share link's viewer has it too, beside the passport
+    const viewer = open({ onOpenCapitals, passportHref: '/shared/ABCD-EFGH-JKMN/passport' });
+    expect(viewer.panel.querySelector('[data-passport-link]').parentElement.textContent).toBe('Capital citiesOpen passport');
   });
 });

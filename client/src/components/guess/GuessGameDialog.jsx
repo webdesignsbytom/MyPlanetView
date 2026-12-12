@@ -15,6 +15,7 @@ import { countryName } from '@/utils/map/countries';
 import { GUESS_DEFAULT_TITLE, GUESS_ROUNDS_MAX, GUESS_ROUNDS_MIN, GUESS_TITLE_MAX } from '@/utils/guess/guessScoring';
 import { guessLink, playablePhotos, points, suggestGamePhotos } from '@/utils/guess/guessGame';
 import { guessShare } from '@/utils/sharing/shareLinks';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
@@ -84,6 +85,7 @@ function GuessGameDialog({ mapId, canMake = true, onClose }) {
       const { game } = await createGuessGame(mapId, { title: title.trim() || GUESS_DEFAULT_TITLE, photoIds: chosen });
       setGames((prev) => [game, ...(prev || [])]);
       setMade(game);
+      trackKeepsakeMade('guess_game');
     } catch (err) {
       setError(err?.friendlyMessage || 'The game couldn’t be made.');
     } finally {

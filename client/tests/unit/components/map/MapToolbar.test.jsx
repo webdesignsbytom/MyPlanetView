@@ -45,7 +45,8 @@ describe('MapToolbar', () => {
 
   // 24 Nov 2026, the user's wish: a shorter bar ("Play my world" in the photo album, "Tips" in
   // Settings, "Strings" in the country list)
-  it('is the map’s tools, twelve stamps with Home on wide screens, Settings last', () => {
+  // 9 Dec 2026, the user's wish: no "Trips" stamp, Where to go next's "Plan a trip" opens them
+  it('is the map’s tools, eleven stamps with Home on wide screens, Settings last', () => {
     const { nav, stamps } = open();
     expect(nav.getAttribute('aria-label')).toBe('Map tools');
     expect(stamps()).toEqual([
@@ -53,7 +54,6 @@ describe('MapToolbar', () => {
       'Your maps',
       'Travel statistics',
       'Country list',
-      'Trips',
       'Where to go next',
       'Timeline',
       'Badges and goals',
@@ -63,6 +63,16 @@ describe('MapToolbar', () => {
       'Share this map',
       'Map settings',
     ]);
+  });
+
+  // 10 Dec 2026, the user's wish: the bucket list's stamp, after Life's One Shots, on a map
+  // (never a share link: the map page passes `showBucket`)
+  it('has a Bucket list stamp after Life’s One Shots on a map, none on a share link', () => {
+    const shown = open({ showBucket: true });
+    const names = shown.stamps();
+    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Life’s One Shots') + 1);
+    shown.unmount?.();
+    expect(open().stamps()).not.toContain('Bucket list');
   });
 
   it('has no “Play my world” or “Tips” stamp: the photo album and Settings have them', () => {
@@ -93,7 +103,7 @@ describe('MapToolbar', () => {
     expect(stamps()).not.toContain('Your maps');
     expect(stamps()).not.toContain('Share this map');
     expect(stamps()).not.toContain('Home page');
-    expect(stamps().length).toBe(9);
+    expect(stamps().length).toBe(8);
   });
 
   it('reads the map’s counts as the statistics stamp’s description', () => {
@@ -106,8 +116,8 @@ describe('MapToolbar', () => {
   });
 
   it('opens a tool, presses the open one in, and fetches its code on intent', () => {
-    const { row, onToggle, onIntent } = open({ openPanel: 'trips' });
-    expect(row.querySelector('[aria-label="Trips"]').getAttribute('aria-pressed')).toBe('true');
+    const { row, onToggle, onIntent } = open({ openPanel: 'next' });
+    expect(row.querySelector('[aria-label="Where to go next"]').getAttribute('aria-pressed')).toBe('true');
     expect(row.querySelector('[aria-label="Timeline"]').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(row.querySelector('[aria-label="Timeline"]'));
     expect(onToggle).toHaveBeenCalledWith('timeline');
@@ -143,7 +153,7 @@ describe('the phone’s menu', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(menu().hasAttribute('open')).toBe(true);
     const tools = [...menu().querySelectorAll('ul button')].map((b) => b.textContent);
-    expect(tools).toEqual(['Your maps', 'Country list', 'Trips', 'Where to go next', 'Timeline', 'Badges and goals', 'Life’s One Shots', 'Photo album', 'Share this map', 'Map settings']);
+    expect(tools).toEqual(['Your maps', 'Country list', 'Where to go next', 'Timeline', 'Badges and goals', 'Life’s One Shots', 'Photo album', 'Share this map', 'Map settings']);
   });
 
   it('opens as a modal dialog where the browser has them, and shuts it again', () => {
@@ -256,7 +266,7 @@ describe('the phone’s menu', () => {
     const { toggle, item } = open({ openPanel: 'countries' });
     fireEvent.click(toggle());
     expect(item('Country list').getAttribute('aria-pressed')).toBe('true');
-    expect(item('Trips').getAttribute('aria-pressed')).toBe('false');
+    expect(item('Timeline').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('closes on Escape first, keeping the key from the map', () => {
@@ -265,7 +275,7 @@ describe('the phone’s menu', () => {
     document.addEventListener('keydown', outer);
     try {
       fireEvent.click(toggle());
-      fireEvent.keyDown(item('Trips'), { key: 'Escape' });
+      fireEvent.keyDown(item('Timeline'), { key: 'Escape' });
       expect(menu().hasAttribute('open')).toBe(false);
       expect(document.activeElement).toBe(toggle());
       expect(outer).not.toHaveBeenCalled();

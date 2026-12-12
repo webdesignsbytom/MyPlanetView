@@ -10,7 +10,7 @@ import { serverText } from '@/utils/regex/regex';
 import { parseMomentDate } from '@/utils/moments/momentDates';
 import { isSpecialPlace, withParentPlaces } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 
 export const MESSAGES = {
   mapNotFound: "That map doesn't exist, or it hasn't been shared with you.",
@@ -150,6 +150,14 @@ export function pinList(mapId, country, role) {
         ...(atLeast(role, 'EDITOR') ? { hidden: p.hidden } : {}),
       };
     });
+}
+
+/** Every pin on a map as `role` sees it, each as pinDetail gives it, by name (the server's pinDetails). */
+export function pinDetails(mapId, role) {
+  return (getDb().pins || [])
+    .filter((p) => p.mapId === mapId && canSeePin(p, role))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .map((p) => pinDetail(p.id, role));
 }
 
 /** A pin as `role` sees it, or null. */

@@ -1,6 +1,6 @@
 // Public media (the country posters, avatars, contact images) lives in the public
 // bucket, at VITE_MEDIA_CDN. In development without it, the files come from the repo's
-// media/ folder, which mirrors the bucket and is served at /local-media (vite.config.js).
+// assets/media/ folder, which mirrors the bucket and is served at /local-media (vite.config.js).
 const CDN_BASE = import.meta.env.VITE_MEDIA_CDN || (import.meta.env.DEV ? '/local-media' : '');
 
 // Resolve an object key to a full media URL

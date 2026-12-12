@@ -8,6 +8,8 @@ import { HOME_PAGE_URL, SHARED_PAGE_URL } from '@/utils/constants/routes';
 import { useAuth } from '@/auth/AuthContext';
 // Hooks
 import useMapSettings from '@/hooks/useMapSettings';
+// Utils
+import { refineVisitSource } from '@/utils/account/visitSource';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
@@ -36,7 +38,10 @@ function SharedPage() {
     setError(null);
     openShareCode(code)
       .then((result) => {
-        if (!cancelled) setShared(result);
+        if (cancelled) return;
+        // A shared trip's link looks like a map's: the visit's source says which, once known
+        if (result?.resource === 'trip') refineVisitSource('shared-map', 'shared-trip');
+        setShared(result);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -83,6 +88,9 @@ function SharedPage() {
             <TripView
               trip={{ ...shared.trip, role: shared.role }}
               shareCode={code}
+              invite={shared.invite}
+              // Signed in or not: only someone signed out is asked to make their own map
+              currentUser={user}
               styleId={settings.style}
               showAntarctica={settings.showAntarctica}
               onTripChange={() => {}}
@@ -102,6 +110,7 @@ function SharedPage() {
           trips={shared.trips || []}
           role={shared.role}
           shareCode={code}
+          invite={shared.invite}
           currentUser={user}
           settings={settings}
           onChangeSetting={updateSetting}

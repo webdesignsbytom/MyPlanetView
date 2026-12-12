@@ -5,10 +5,12 @@
 // visits their photos and completed trips bring, and their visits from before come back
 // (the map's `ukNationVisits`) if the UK's visit is as it left it. A UK visit that says no
 // more than the nations goes. Off: the nations' visits become one UK visit (kept for
-// later), and everything goes back to the UK remembering its nation.
+// later), and everything goes back to the UK remembering its nation. Bucket list items
+// keep no nation of their own: on, a UK one with a landmark goes to its landmark's nation;
+// off, every nation's goes back to the UK.
 import { getDb } from './store';
 import { landmarkById, markVisited } from './views';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { UK, isUkNation, landmarkPlace } from '@/utils/map/ukNations';
 
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
@@ -40,6 +42,10 @@ function splitOn(db, map) {
   const momentTargets = moments.map((m) => [m, nationOrNull(m.ukNation) ?? pinned(m) ?? landmarkNation(m.landmarkId)]);
   for (const [row, nation] of [...photoTargets, ...stopTargets, ...momentTargets]) {
     if (nation) Object.assign(row, { countryCode: nation, ukNation: null });
+  }
+  for (const item of (db.bucketItems || []).filter((i) => i.mapId === map.id && i.countryCode === UK)) {
+    const nation = landmarkNation(item.landmarkId);
+    if (nation) item.countryCode = nation;
   }
 
   // Visits: the nations' from before, then what the moved photos and completed trips bring
@@ -98,6 +104,7 @@ function splitOff(db, map) {
   ]) {
     if (isUkNation(row.countryCode)) Object.assign(row, { ukNation: row.countryCode, countryCode: UK });
   }
+  for (const item of (db.bucketItems || []).filter((i) => i.mapId === map.id && isUkNation(i.countryCode))) item.countryCode = UK;
   map.splitUk = false;
   map.ukNationVisits = stash;
 }

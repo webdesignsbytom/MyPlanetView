@@ -9,6 +9,7 @@ import PrintPartnerOffers from '@/components/photos/PrintPartnerOffers';
 import { listDownloadFiles } from '@/utils/photos/photoDownload';
 import { canStreamToDisk, pickZipFile, saveZip } from '@/utils/photos/zipDownload';
 import useOffers from '@/hooks/useOffers';
+import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 vi.mock('@/utils/photos/photoDownload', async (importOriginal) => ({ ...(await importOriginal()), listDownloadFiles: vi.fn() }));
 vi.mock('@/utils/photos/zipDownload', () => ({ canStreamToDisk: vi.fn(), pickZipFile: vi.fn(), saveZip: vi.fn() }));
@@ -59,6 +60,27 @@ describe('PrintDownloadSummary', () => {
     expect(screen.getByText(/1 photo is a print copy, as Economy keeps/)).toBeTruthy();
     expect(screen.getByText(/1 video isn’t included/)).toBeTruthy();
     expect(screen.getByText('2 photos have no copy kept to download.')).toBeTruthy();
+  });
+
+  // The upgrade dialog (7 Dec 2026, the user's wish): print copies say, quietly, that Business
+  // keeps originals, where a page hosts the dialog; never where it doesn't, or for originals
+  it('print copies offer “Business keeps your originals” when the upgrade dialog is on the page', () => {
+    const show = vi.fn();
+    const hosted = (list) =>
+      render(
+        <UpgradeDialogContext.Provider value={show}>
+          <PrintDownloadSummary list={{ videos: 0, missing: 0, unknownSizes: 0, totalBytes: 1e6, ...list }} parts={[list.files]} />
+        </UpgradeDialogContext.Provider>,
+      );
+    const prints = hosted({ files: [{ copy: 'PRINT' }] });
+    fireEvent.click(screen.getByText('Business keeps your originals'));
+    expect(show).toHaveBeenCalledWith({ limit: 'originals' });
+    prints.unmount();
+    const originals = hosted({ files: [{ copy: 'ORIGINAL' }] });
+    expect(screen.queryByText('Business keeps your originals')).toBeNull();
+    originals.unmount();
+    summary({ files: [{ copy: 'PRINT' }], totalBytes: 1e6 });
+    expect(screen.queryByText('Business keeps your originals')).toBeNull();
   });
 
   it('says how the zip comes: chosen on disk, or in parts', () => {

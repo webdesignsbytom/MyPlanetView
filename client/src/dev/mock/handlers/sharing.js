@@ -1,6 +1,6 @@
 // Mock mode only: Google Docs style sharing for maps and trips (one module for both),
 // invite links and share codes.
-import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinList, subdivisionStatuses } from '../countryMaps';
+import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from '../countryMaps';
 import { RANK, deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session, shareUrlFor } from '../store';
 import { canSeePhoto, higherRole, mapRole, mapTripsView, mapView, photoDetail, photoPage, tripRole, tripView } from '../views';
@@ -9,6 +9,8 @@ import { planOf } from '@/utils/constants/plans';
 import { momentPage } from '../moments';
 import { countryListPages } from '../countryLists';
 import { adsFor } from '../offers';
+import { shareLinkInvite } from './referrals';
+import { bucketItemsOf } from './photos';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -342,15 +344,23 @@ export function registerSharingRoutes() {
     const shared = resolveCode(params.code);
     if (!shared) return fail(404, NOT_FOUND);
     const { kind, item, role } = shared;
+    // The owner's name and free month for someone signed out (docs/API.md "Where sign-ups come from")
+    const inviteFor = (ownerId) => (session.signedIn ? null : shareLinkInvite(ownerId));
     if (kind === 'map') {
       // Group trips added from other maps always in their limited form: a share link
       // never opens another map's trip
       const trips = mapTripsView(item, role, { viaShareLink: true });
-      return ok({ resource: 'map', id: item.id, role, map: { ...mapView(item, role), ads: adsFor(item) }, trips });
+      return ok({ resource: 'map', id: item.id, role, map: { ...mapView(item, role), ads: adsFor(item) }, trips, invite: inviteFor(item.ownerId) });
     }
     // As the map's: a signed-out visitor counts as Economy (docs/API.md, "Travel offers")
     const map = getDb().maps.find((m) => m.id === item.mapId);
-    return ok({ resource: 'trip', id: item.id, role, trip: { ...tripView(item, role, { viaShareLink: true }), ads: adsFor(map) } });
+    return ok({
+      resource: 'trip',
+      id: item.id,
+      role,
+      trip: { ...tripView(item, role, { viaShareLink: true }), ads: adsFor(map) },
+      invite: inviteFor(map?.ownerId),
+    });
   });
 
   route('GET', '/api/shared/:code/photos', ({ params, query }) => {
@@ -386,6 +396,12 @@ export function registerSharingRoutes() {
     return pin ? ok({ pin }) : fail(404, COUNTRY_MAP_MESSAGES.pinNotFound);
   });
 
+  route('GET', '/api/shared/:code/pin-details', ({ params }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
+    return ok({ pins: pinDetails(shared.item.id, shared.role) });
+  });
+
   // The map's moments, or the trip's (with that trip's photos only); never hidden ones below editor
   route('GET', '/api/shared/:code/moments', ({ params, query }) => {
     const shared = resolveCode(params.code);
@@ -413,6 +429,8 @@ export function registerSharingRoutes() {
     const photo = getDb().photos.find((p) => p.id === params.photoId);
     const inScope = photo && (shared.kind === 'map' ? photo.mapId === shared.item.id : photo.tripId === shared.item.id);
     if (!inScope || !canSeePhoto(photo, shared.role)) return fail(404, 'This photo could not be found.');
-    return deny(shared.role, 'VIEWER') || ok({ photo: photoDetail(photo, shared.role) });
+    // Its bucket list items through a map's link, as on the map (a trip's link has none)
+    const bucketItems = shared.kind === 'map' ? bucketItemsOf(photo, shared.role) : [];
+    return deny(shared.role, 'VIEWER') || ok({ photo: { ...photoDetail(photo, shared.role), bucketItems } });
   });
 }

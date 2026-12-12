@@ -4,13 +4,21 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BadgesGoalsPanel from '@/components/achievements/BadgesGoalsPanel';
 import ThemeSection from '@/components/themes/ThemeSection';
+import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
 // The theme section has its own tests; here it only records what it's given
 vi.mock('@/components/themes/ThemeSection', () => ({ default: vi.fn(() => <div data-theme-section='' />) }));
+// The stories kept for the visit have their own tests: here, only that the panel asks
+vi.mock('@/utils/achievements/badgeStoryCache', () => ({ preloadBadgeStories: vi.fn() }));
 // A badge's card has its own tests too: here it says what it was opened with
 vi.mock('@/components/achievements/BadgeStoryDialog', () => ({
-  default: ({ badge, where, traveller, onClose }) => (
+  default: ({ badge, where, traveller, onShare, onClose }) => (
     <div role='dialog' aria-label='Badge card' data-key={badge.key} data-where={JSON.stringify(where)} data-traveller={traveller ? JSON.stringify(traveller) : ''}>
+      {onShare ? (
+        <button type='button' onClick={() => onShare(badge)}>
+          Share a picture
+        </button>
+      ) : null}
       <button type='button' onClick={onClose}>
         Carry on
       </button>
@@ -156,6 +164,17 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Badge card' })).toBeNull());
     });
 
+    // 8 Dec 2026, the user's wish: a card opens at once, its story kept (fetched again only
+    // once more than 20 minutes old)
+    it('has the badges’ stories ready as it opens, the map’s or the share link’s', () => {
+      preloadBadgeStories.mockClear();
+      const { unmount } = open();
+      expect(preloadBadgeStories).toHaveBeenCalledWith({ mapId: 'map-1' });
+      unmount();
+      open({ mapId: null, shareCode: 'ABCD-EFGH-JKMN' });
+      expect(preloadBadgeStories).toHaveBeenLastCalledWith({ shareCode: 'ABCD-EFGH-JKMN' });
+    });
+
     it('asks through a share link’s code on a share link', async () => {
       const { container } = open({ mapId: null, shareCode: 'ABCD-EFGH-JKMN' });
       fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
@@ -171,6 +190,36 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
       fireEvent.click(screen.getByText('Charlie'));
       fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
       expect(JSON.parse((await card()).dataset.traveller)).toEqual({ id: 't-1', name: 'Charlie' });
+    });
+
+    // 9 Dec 2026, the user's wish: share the badge from its own card
+    it('shares the badge from its card, closing the card as the picture opens', async () => {
+      const onShareBadge = vi.fn();
+      const { container } = open({ onShareBadge });
+      fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      fireEvent.click(screen.getByText('Share a picture'));
+      expect(onShareBadge).toHaveBeenCalledWith(BADGES[0]);
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Badge card' })).toBeNull());
+    });
+
+    it('offers no sharing without a way to share, nor on one traveller’s badges', async () => {
+      const { container, unmount } = open();
+      fireEvent.click(container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      expect(screen.queryByText('Share a picture')).toBeNull();
+      unmount();
+
+      const travellers = [
+        { id: 't-1', name: 'Charlie', badges: [{ key: 'countries-1', group: 'countries', earned: true, earnedOn: '2025-07-04' }] },
+        { id: 't-2', name: 'Alex', badges: [] },
+      ];
+      const onShareBadge = vi.fn();
+      const family = open({ perPerson: true, onShareBadge, achievements: achievementsWith({ travellers }) });
+      fireEvent.click(screen.getByText('Charlie'));
+      fireEvent.click(family.container.querySelector('[data-badge-open="countries-1"]'));
+      await card();
+      expect(screen.queryByText('Share a picture')).toBeNull();
     });
   });
 

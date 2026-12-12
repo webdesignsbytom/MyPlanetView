@@ -8,11 +8,12 @@ import { isRegion } from '@/utils/map/regionPlaces';
 import { UK, countedCountryCodes, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
 import { SEASON_STYLE_IDS, localDay } from '@/utils/map/seasonStyles';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { LANDMARKS } from './data/landmarks';
 import { getDb, me, session } from './store';
 import { byPosition, byShotAt } from './photoOrder';
 import { pageAfter, parseShuffleSeed, shuffled } from './shuffle';
+import { parseDateOnly } from './days';
 import { effectivePlan, mapPlanFields, mapSlots, uploadRules } from './plans';
 import { supporterBadge } from '@/utils/plans/supporterBadge';
 import { unMembersVisited } from '@/utils/map/unMembers';
@@ -20,6 +21,7 @@ import { mockPlayback } from './stream';
 import { mockUpload } from './uploads';
 import { photoThemes } from './themes';
 import { designsView } from './mapDesigns';
+import { tickedCapitalKeys } from './capitals';
 import { compareMoments } from '@/utils/moments/momentDates';
 import { PLACE_POSITIONS, countriesInWorld, daysAway, homeOf, lifeAwayShare, travelExtras } from './travelStats';
 
@@ -84,13 +86,13 @@ export const userName = (id) => getDb().users.find((u) => u.id === id)?.name || 
 
 // Photos
 export function photoUrls(photo) {
-  // A real test photo from the repo's seed-photos/, which the dev server serves
+  // A real test photo from the repo's assets/seed-photos/, which the dev server serves
   // (vite.config.js), in the three copies an upload makes
   if (photo.image?.kind === 'seed') {
     const folder = `/seed-photos/${photo.image.slug}`;
     return { thumb: `${folder}/thumb.webp`, display: `${folder}/display.webp`, original: `${folder}/original.jpg` };
   }
-  // A demo video (seed-videos/, which the dev server serves at /seed-videos once the file
+  // A demo video (assets/seed-videos/, which the dev server serves at /seed-videos once the file
   // has been downloaded): its country's poster stands in for its thumbnails
   if (photo.image?.kind === 'seedVideo') {
     const poster = posterUrl(photo.image.poster, 'avif');
@@ -251,10 +253,18 @@ const isUnplaced = (photo) =>
 export function photoPage(
   photos,
   role,
-  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best },
+  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best, shotFrom, shotTo },
   { allowBest = true } = {}
 ) {
   if (!isFlagValue(best)) return BAD_FILTER;
+  // Shot between two days (`shotTo` not included): a slideshow of a year's photos (8 Dec 2026)
+  const from = parseDateOnly(shotFrom);
+  const to = parseDateOnly(shotTo);
+  if (!from.ok || !to.ok) return BAD_FILTER;
+  const shotIn = (p) => {
+    const at = new Date(p.shotAt ?? p.takenAt ?? p.createdAt);
+    return (!from.value || at >= from.value) && (!to.value || at < to.value);
+  };
   const withBest = best === '1' || best === 'true';
   if (withBest && (!allowBest || !atLeast(role, 'EDITOR'))) return NO_BEST;
   const size = Math.min(Math.max(Number(limit) || 30, 1), withBest ? 200 : 60);
@@ -284,6 +294,7 @@ export function photoPage(
     .filter((p) => (onlyUnplaced ? isUnplaced(p) : !country || p.countryCode === country))
     .filter((p) => !tripId || p.tripId === tripId)
     .filter((p) => !atLandmark || atLandmark.has(p.id))
+    .filter(shotIn)
     .sort(sort);
   const item = (p) => {
     if (withBest) return { ...photoListItem(p, role), best: bestFile(p) };
@@ -441,7 +452,7 @@ export function mapView(map, role, { withPlan = false } = {}) {
       .filter((t) => t.mapId === map.id)
       .sort((a, b) => a.position - b.position)
       .map((t) => {
-        const out = { id: t.id, name: t.name, lastName: t.lastName ?? null, nationalityCode: t.nationalityCode ?? null, position: t.position, birthCountryCode: t.birthCountryCode, favouriteCountryCode: t.favouriteCountryCode };
+        const out = { id: t.id, name: t.name, lastName: t.lastName ?? null, nationalityCode: t.nationalityCode ?? null, position: t.position, birthCountryCode: t.birthCountryCode, favouriteCountryCode: t.favouriteCountryCode, homeCountryCode: t.homeCountryCode ?? null };
         // The account it's linked to, and the date of birth (23 Nov 2026), for editors only
         if (atLeast(role, 'EDITOR')) {
           out.userId = t.userId;
@@ -463,6 +474,8 @@ export function mapView(map, role, { withPlan = false } = {}) {
     stampedLandmarkIds: stampedLandmarkIds(map, role),
     // The landmarks ticked "been here" (docs/API.md "Collecting")
     tickedLandmarkIds: (db.landmarkVisits || []).filter((v) => v.mapId === map.id).map((v) => v.landmarkId),
+    // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
+    tickedCapitalKeys: tickedCapitalKeys(map.id),
     // The strings tied between its places, for everyone who opens it (docs/API.md "Strings")
     // Each with its kind (25 Nov 2026): one from before kinds is VISITED
     strings: (db.mapStrings || []).filter((s) => s.mapId === map.id).map(({ id, kind, from, to }) => ({ id, kind: kind === 'PLANNED' ? 'PLANNED' : 'VISITED', from, to })),
@@ -471,12 +484,12 @@ export function mapView(map, role, { withPlan = false } = {}) {
   };
 }
 
-/** The map's pinned moments, `[{ id, kind, title, countryCode, latitude, longitude }]`, in date order. */
+/** The map's pinned moments, `[{ id, kind, title, countryCode, latitude, longitude, bucketItemId }]`, in date order (`bucketItemId`: a bucket list item's tick, its pin gold). */
 export function momentSpots(mapId, { includeHidden = false } = {}) {
   return getDb()
     .moments.filter((m) => m.mapId === mapId && m.latitude != null && (includeHidden || (!m.hidden && m.spotShared)))
     .sort(compareMoments)
-    .map(({ id, kind, title, countryCode, latitude, longitude }) => ({ id, kind, title, countryCode, latitude, longitude }));
+    .map(({ id, kind, title, countryCode, latitude, longitude, bucketItemId }) => ({ id, kind, title, countryCode, latitude, longitude, bucketItemId: bucketItemId ?? null }));
 }
 
 /** The map's moments per country, `{ [code]: n }`; countries with none are left out. */

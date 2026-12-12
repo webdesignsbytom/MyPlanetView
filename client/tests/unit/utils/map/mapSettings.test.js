@@ -10,6 +10,7 @@ import {
   MAP_SETTINGS_STORAGE_KEY,
   MAP_SETTING_GROUPS,
   MAP_SETTING_TOGGLES,
+  SHOWN_YEAR_KEYS,
   cleanMapSettings,
 } from '@/utils/map/mapSettings';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
@@ -45,16 +46,27 @@ describe('the switches', () => {
     }
   });
 
-  it('are every true-or-false setting but countriesAsked, which isn’t a switch, and the supporter badge, which has its own section', () => {
+  it('are every true-or-false setting but countriesAsked, which isn’t a switch, and the supporter badge and the free month, which have their own sections', () => {
     const booleans = Object.keys(DEFAULT_MAP_SETTINGS).filter((key) => typeof DEFAULT_MAP_SETTINGS[key] === 'boolean');
     const toggles = MAP_SETTING_TOGGLES.map((toggle) => toggle.key);
-    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'showSupporterBadge']);
+    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'showSupporterBadge', 'offerFreeMonth']);
     expect(new Set(toggles).size).toBe(toggles.length);
   });
 
   it('put the tips and the celebrations under Help (24 Nov 2026)', () => {
     expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === 'help').map((toggle) => toggle.key)).toEqual(['showTips', 'showCelebrations']);
     expect(DEFAULT_MAP_SETTINGS.showCelebrations).toBe(true);
+  });
+
+  // The looks back at a year of travel (8 Dec 2026, the user's wish: each with a switch)
+  it('put the looks back at a year under “Looking back”, both on to start with', () => {
+    expect(MAP_SETTING_GROUPS.find((group) => group.id === 'lookBack')?.legend).toBe('Looking back');
+    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === 'lookBack').map((toggle) => [toggle.key, toggle.label])).toEqual([
+      ['showNewYearReview', 'Your last year of travel, at New Year'],
+      ['showBirthdayReview', 'Your year of travel, on your birthday'],
+    ]);
+    expect(DEFAULT_MAP_SETTINGS.showNewYearReview).toBe(true);
+    expect(DEFAULT_MAP_SETTINGS.showBirthdayReview).toBe(true);
   });
 
   it('every group has a switch', () => {
@@ -132,8 +144,13 @@ describe('cleanMapSettings', () => {
       showPlannedStrings: false,
       showTips: false,
       showCelebrations: false,
+      showNewYearReview: false,
+      showBirthdayReview: false,
       countriesAsked: true,
       showSupporterBadge: false,
+      offerFreeMonth: false,
+      newYearReviewShown: 2027,
+      birthdayReviewShown: 2026,
     };
     expect(cleanMapSettings(input)).toEqual(input);
   });
@@ -200,6 +217,13 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ showSupporterBadge: 'off' }).showSupporterBadge).toBe(true);
   });
 
+  // The free month a shared map offers someone signed out (10 Dec 2026, job 3): on unless off
+  it('keeps the free month from a shared map on unless it’s turned off', () => {
+    expect(DEFAULT_MAP_SETTINGS.offerFreeMonth).toBe(true);
+    expect(cleanMapSettings({ offerFreeMonth: false }).offerFreeMonth).toBe(false);
+    expect(cleanMapSettings({ offerFreeMonth: 'no' }).offerFreeMonth).toBe(true);
+  });
+
   it('keeps whether “Where have you been?” has been asked', () => {
     expect(cleanMapSettings({ countriesAsked: true }).countriesAsked).toBe(true);
     expect(cleanMapSettings({ countriesAsked: false }).countriesAsked).toBe(false);
@@ -215,5 +239,20 @@ describe('cleanMapSettings', () => {
       expect(server.cleanMapSettings({ christmasAsked }).ok).toBe(false);
     }
     expect(server.cleanMapSettings({ christmasAsked: 2026 })).toMatchObject({ value: { christmasAsked: 2026 } });
+  });
+
+  // The looks back at a year (8 Dec 2026): the year each last showed, as the server keeps them
+  it('keeps the year each look back last showed, a whole year from 2026, as the server does', () => {
+    expect(SHOWN_YEAR_KEYS).toEqual(['newYearReviewShown', 'birthdayReviewShown']);
+    for (const key of SHOWN_YEAR_KEYS) {
+      expect(cleanMapSettings({ [key]: 2027 })[key], key).toBe(2027);
+      expect(cleanMapSettings({})[key], key).toBeUndefined();
+      for (const year of ['2026', 2025, 2026.5, true, null]) {
+        expect(cleanMapSettings({ [key]: year })[key], key).toBeUndefined();
+        if (year !== null) expect(server.cleanMapSettings({ [key]: year }).ok, key).toBe(false);
+      }
+      expect(server.cleanMapSettings({ [key]: 2027 })).toMatchObject({ value: { [key]: 2027 } });
+    }
+    expect(server.cleanMapSettings({ showNewYearReview: false, showBirthdayReview: true })).toMatchObject({ value: { showNewYearReview: false, showBirthdayReview: true } });
   });
 });

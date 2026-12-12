@@ -2,12 +2,13 @@
 // server's controllers/imports.js: what a map has imported already, and the trips with their
 // stops (a completed one marks its countries visited and gives first visits when earlier).
 // Editors only; places follow the map (a UK stop goes to its nation on a split map, by position).
+// Also the photo scan's keys (docs/API.md "The photo scan").
 import { deny, fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, newShareCode } from '../store';
 import { mapRole, markVisited } from '../views';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { UK, placeOnMap } from '@/utils/map/ukNations';
-import { ukNationAt } from '../ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 
 const NOT_FOUND = 'This map could not be found.';
 const INVALID = 'That import can’t be read. Choose the download from Polarsteps again.';
@@ -31,6 +32,18 @@ function importedKeys(mapId) {
 }
 
 export function registerImportRoutes() {
+  // The photo scan from a folder (docs/API.md "The photo scan"): the scan keys of the photos
+  // a map has from earlier scans, so a scan never uploads one twice
+  route('GET', '/api/maps/:mapId/imports/scan', ({ params }) => {
+    const map = findMap(params.mapId);
+    const denied = deny(mapRole(map), 'EDITOR', NOT_FOUND);
+    if (denied) return denied;
+    const photos = getDb()
+      .photos.filter((photo) => photo.mapId === map.id && typeof photo.importedFrom === 'string' && photo.importedFrom.startsWith('scan:photo:'))
+      .map((photo) => photo.importedFrom);
+    return ok({ photos });
+  });
+
   route('GET', '/api/maps/:mapId/imports/polarsteps', ({ params }) => {
     const map = findMap(params.mapId);
     return deny(mapRole(map), 'EDITOR', NOT_FOUND) || ok(importedKeys(map.id));

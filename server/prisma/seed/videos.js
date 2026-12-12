@@ -1,6 +1,6 @@
 // Sample videos for the First Class seed account (docs/API.md, "Videos"): the clips listed
-// in the repo's seed-videos/videos.json, each a `video.mp4` downloaded by hand into its
-// folder (seed-videos/README.md; the files aren't in git). Each is uploaded to Cloudflare
+// in the repo's assets/seed-videos/videos.json, each a `video.mp4` downloaded by hand into its
+// folder (assets/seed-videos/README.md; the files aren't in git). Each is uploaded to Cloudflare
 // Stream from here (a whole-file upload, up to 200 MB), then saved as a video on the
 // account's default map, PROCESSING until Stream has converted it (its notice, or the
 // first time an editor opens it, makes it READY). Clips that are missing, unreadable, too
@@ -21,7 +21,7 @@ import { streamEnabled } from '../../src/services/stream/streamConfig.js';
 import { updateVideo, uploadFile } from '../../src/services/stream/streamApi.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const SEED_VIDEOS_DIR = path.resolve(here, '../../../seed-videos');
+export const SEED_VIDEOS_DIR = path.resolve(here, '../../../assets/seed-videos');
 // Stream's whole-file upload takes up to 200 MB (the app's own uploads go up to 500 MB, resumably)
 const SEED_MAX_BYTES = 200 * 1024 * 1024;
 
@@ -52,7 +52,7 @@ export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedA
   for (const entry of [...manifest].reverse()) {
     const file = path.join(dir, entry.slug, 'video.mp4');
     if (!existsSync(file)) {
-      console.log(`⏭️  ${entry.slug}: no video.mp4 yet (seed-videos/README.md says where to get it)`);
+      console.log(`⏭️  ${entry.slug}: no video.mp4 yet (assets/seed-videos/README.md says where to get it)`);
       continue;
     }
     const buffer = await fs.readFile(file);

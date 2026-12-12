@@ -11,7 +11,8 @@ const LATENCY_MS = 120;
 // Responses
 export const ok = (data, status = 200) => ({ status, body: { status: 'success', data } });
 export const raw = (body, status = 200) => ({ status, body });
-export const fail = (status, message) => ({ status, body: { status: status >= 500 ? 'error' : 'fail', message } });
+// `extra`: more of the body, as a plan limit's `{ limit, used, max }` (docs/API.md "Map limits")
+export const fail = (status, message, extra = null) => ({ status, body: { status: status >= 500 ? 'error' : 'fail', message, ...(extra || {}) } });
 
 // No role at all is a 404 (nothing to probe); a role that isn't enough is a 403
 // A co-owner (19 Nov 2026) sits between an editor and the owner, as on the server
@@ -36,9 +37,14 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'DELETE /api/guess-games/:gameId',
   'POST /api/maps/:mapId/photo-shows',
   'PATCH /api/maps/:mapId/travellers/:travellerId/passport',
+  'POST /api/maps/:mapId/travellers/:travellerId/passport/photo/presign',
   'PATCH /api/photo-shows/:showId',
   'POST /api/photo-shows/:showId/reset-link',
   'DELETE /api/photo-shows/:showId',
+  // The print shop (docs/API.md "The print shop"): a print file, a price, paying
+  'POST /api/shop/print-file/presign',
+  'POST /api/shop/quote',
+  'POST /api/shop/checkout',
   // Postcards (docs/API.md "Postcards"): sending one, its photo, a new link and deleting
   'POST /api/postcards/picture/presign',
   'POST /api/postcards',
@@ -59,6 +65,7 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',
   'POST /api/billing/portal',
+  'POST /api/billing/trials',
   'PUT /api/maps/:mapId/visits/:countryCode',
   'DELETE /api/maps/:mapId/visits/:countryCode',
   'POST /api/maps/:mapId/trips',
@@ -116,9 +123,16 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   // Collecting (docs/API.md "Collecting")
   'PUT /api/maps/:mapId/landmarks/:landmarkId/been',
   'DELETE /api/maps/:mapId/landmarks/:landmarkId/been',
+  // The capital cities checklist (docs/API.md "Capital cities")
+  'PUT /api/maps/:mapId/capitals/:capitalKey/been',
+  'DELETE /api/maps/:mapId/capitals/:capitalKey/been',
   // Life's One Shots (docs/API.md "Life's One Shots")
   'PUT /api/maps/:mapId/one-shots/:itemKey',
   'DELETE /api/maps/:mapId/one-shots/:itemKey',
+  'POST /api/maps/:mapId/bucket-list',
+  'PUT /api/maps/:mapId/bucket-list/order',
+  'PATCH /api/maps/:mapId/bucket-list/:itemId',
+  'DELETE /api/maps/:mapId/bucket-list/:itemId',
   // Strings between places (docs/API.md "Strings")
   'POST /api/maps/:mapId/strings',
   'POST /api/maps/:mapId/strings/auto',

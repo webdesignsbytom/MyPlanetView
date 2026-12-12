@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 // Icons
-import { FaCalendarCheck, FaMapMarkedAlt, FaPlaneDeparture, FaSuitcaseRolling } from 'react-icons/fa';
+import { FaCalendarCheck, FaMapMarkedAlt, FaPlaneDeparture, FaRoute, FaSuitcaseRolling } from 'react-icons/fa';
 // Components
 import MapPanel from './MapPanel';
 import MapActionButton from './MapActionButton';
@@ -60,8 +60,11 @@ const Heading = ({ id, children }) => (
  * (PanelEmptyState, as the trips' and the timeline's; 27 Nov 2026, the user's wish: a line of
  * text at the top looked bare): a plane, what the panel does, and for an editor (`canEdit`) how
  * to start, with "Open the country list" (`onOpenCountries`).
+ * `onOpenTrips` puts "Plan a trip" beside "Open passport", opening the trips panel (9 Dec
+ * 2026, the user's wish: the trips' way in, its toolbar stamp gone); "See the trips" for
+ * someone who can't edit (a share link's viewer), whose only way to the trips' list it is.
  */
-function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEdit = false, onOpenCountries = null, onClose }) {
+function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEdit = false, onOpenCountries = null, onOpenTrips = null, onClose }) {
   // This month, read once as the panel opens (the map page is never pre-rendered)
   const [month] = useState(() => new Date().getMonth());
   const codes = useMemo(() => visits.filter((v) => v.status === 'WANT_TO_GO').map((v) => v.countryCode), [visits]);
@@ -70,12 +73,23 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
   const waiting = !guides.length && codes.some((code) => COUNTRY_PAGES.some((page) => page.code === countryOf(code)));
   const plan = useMemo(() => whereNext({ codes, guides, month }), [codes, guides, month]);
   const empty = !codes.length;
+  const topRow = Boolean(passportHref || onOpenTrips);
 
   return (
     <MapPanel title='Where to go next' onClose={onClose} fill={empty}>
       {/* Empty, one cell that fills the panel: the passport link on top, the empty page below it */}
-      <div className={`grid gap-4 ${empty ? (passportHref ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
-      {passportHref ? <PassportLink href={passportHref} /> : null}
+      <div className={`grid gap-4 ${empty ? (topRow ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
+      {topRow ? (
+        <div className={`grid gap-2 ${passportHref && onOpenTrips ? 'grid-cols-2' : ''}`} data-where-next-actions>
+          {passportHref ? <PassportLink href={passportHref} /> : null}
+          {onOpenTrips ? (
+            <MapActionButton quiet onClick={onOpenTrips}>
+              <FaRoute aria-hidden='true' className='self-center' />
+              <span>{canEdit ? 'Plan a trip' : 'See the trips'}</span>
+            </MapActionButton>
+          ) : null}
+        </div>
+      ) : null}
       {empty ? (
         <PanelEmptyState
           icon={<FaPlaneDeparture />}

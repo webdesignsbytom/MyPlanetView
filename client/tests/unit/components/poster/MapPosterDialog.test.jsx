@@ -5,6 +5,7 @@ import MapPosterDialog from '@/components/poster/MapPosterDialog';
 import { drawMapPoster, posterPng, printablePixels } from '@/utils/poster/drawMapPoster';
 import { downloadImage } from '@/utils/shareCard/shareImage';
 import useOffers from '@/hooks/useOffers';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 // The canvas drawing is drawMapPoster's own; here it's a fake canvas that hands back a PNG
 vi.mock('@/utils/poster/drawMapPoster', async (importOriginal) => ({
@@ -15,6 +16,7 @@ vi.mock('@/utils/poster/drawMapPoster', async (importOriginal) => ({
 }));
 vi.mock('@/utils/shareCard/shareImage', () => ({ downloadImage: vi.fn() }));
 vi.mock('@/hooks/useOffers', () => ({ default: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 
 const POSTER = {
   title: 'Charlie & Alex’s travels',
@@ -64,11 +66,15 @@ describe('MapPosterDialog', () => {
   });
 
   // 27 Nov 2026, the user's wish: every map style as a look, and a custom size
-  it('offers every paper size and a custom one, and every map style’s look, A3 and the map’s own style first', () => {
+  it('offers every paper size, a custom one and the wallpapers, and every map style’s look, A3 and the map’s own style first', () => {
     open();
-    const size = screen.getByLabelText('Paper size');
-    expect([...size.querySelectorAll('option')].map((o) => o.value)).toEqual(['A4', 'A3', 'A2', '70x50', 'custom']);
-    expect([...size.querySelectorAll('option')].at(-1).textContent).toBe('Custom size');
+    const size = screen.getByLabelText('Size');
+    expect([...size.querySelectorAll('option')].map((o) => o.value)).toEqual(['A4', 'A3', 'A2', '70x50', 'custom', 'phone', 'desktop']);
+    expect([...size.querySelectorAll('option')].slice(4).map((o) => o.textContent)).toEqual([
+      'Custom size',
+      'Phone wallpaper (1,290 × 2,796 pixels)',
+      'Computer wallpaper (3,840 × 2,160 pixels)',
+    ]);
     expect(size.value).toBe('A3');
     const look = screen.getByLabelText('Look');
     expect([...look.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
@@ -87,7 +93,7 @@ describe('MapPosterDialog', () => {
 
   it('redraws the preview with each choice', async () => {
     open();
-    fireEvent.change(screen.getByLabelText('Paper size'), { target: { value: '70x50' } });
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: '70x50' } });
     fireEvent.change(screen.getByLabelText('Look'), { target: { value: 'paper' } });
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Our world' } });
     fireEvent.click(screen.getByLabelText('Name the countries under the map'));
@@ -106,7 +112,7 @@ describe('MapPosterDialog', () => {
 
   it('takes a custom size, starting as the size chosen before, wide or tall', async () => {
     open();
-    fireEvent.change(screen.getByLabelText('Paper size'), { target: { value: 'custom' } });
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'custom' } });
     const width = screen.getByLabelText('Width (cm)');
     const height = screen.getByLabelText('Height (cm)');
     expect([width.value, height.value]).toEqual(['42', '29.7']);
@@ -125,7 +131,7 @@ describe('MapPosterDialog', () => {
 
   it('says what’s wrong with a custom size, and won’t make it', async () => {
     open();
-    fireEvent.change(screen.getByLabelText('Paper size'), { target: { value: 'custom' } });
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'custom' } });
     await waitFor(() => expect(drawMapPoster).toHaveBeenCalled());
     const drawn = drawMapPoster.mock.calls.length;
     fireEvent.change(screen.getByLabelText('Width (cm)'), { target: { value: '500' } });
@@ -152,6 +158,9 @@ describe('MapPosterDialog', () => {
     expect(posterPng).toHaveBeenCalledWith(expect.anything(), 300);
     expect(status().textContent).toBe('Saved: 4,961 × 3,508 pixels, A3 (42 × 29.7 cm) at 300 dpi.');
     expect(status().className).not.toContain('text-status-critical');
+    // A keepsake made, counted once (job 4, 9 Dec 2026)
+    expect(trackKeepsakeMade).toHaveBeenCalledTimes(1);
+    expect(trackKeepsakeMade).toHaveBeenCalledWith('poster');
   });
 
   it('says when the browser could only manage fewer dots per inch', async () => {
@@ -164,11 +173,12 @@ describe('MapPosterDialog', () => {
   it('says why a poster too big for the browser couldn’t be made', async () => {
     printablePixels.mockReturnValue(null);
     open();
-    fireEvent.change(screen.getByLabelText('Paper size'), { target: { value: '70x50' } });
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: '70x50' } });
     fireEvent.click(screen.getByText('Download the poster'));
     await waitFor(() => expect(status().textContent).toContain('This browser can’t draw a poster that big'));
     expect(status().className).toContain('text-status-critical');
     expect(downloadImage).not.toHaveBeenCalled();
+    expect(trackKeepsakeMade).not.toHaveBeenCalled();
   });
 
   it('says when the preview couldn’t be drawn', async () => {
@@ -181,5 +191,62 @@ describe('MapPosterDialog', () => {
     open();
     expect(dialog().querySelector('#print-them-heading').textContent).toBe('Have it printed');
     expect(dialog().textContent).toContain('Any print shop or photo printer’s website takes this file');
+  });
+
+  // 10 Dec 2026, job 7: the poster as a phone's or a computer's wallpaper
+  describe('as a wallpaper', () => {
+    it('draws a phone’s tall and says what it’s for, with no print partners', async () => {
+      open();
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'phone' } });
+      await waitFor(() => expect(drawMapPoster).toHaveBeenLastCalledWith(expect.objectContaining({ wallpaper: 'phone', width: 554, height: 1200 })));
+      const note = dialog().querySelector('[data-poster-wallpaper-note]');
+      expect(note.getAttribute('data-poster-wallpaper-note')).toBe('phone');
+      expect(note.textContent).toContain('set it as your lock screen or home screen');
+      expect(dialog().querySelector('#print-them-heading')).toBeNull();
+      expect(dialog().querySelector('[data-poster-custom-size]')).toBeNull();
+    });
+
+    it('downloads a phone’s at its pixels, with no print resolution, and says so', async () => {
+      printablePixels.mockReturnValue({ width: 1290, height: 2796, dpi: null });
+      open();
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'phone' } });
+      fireEvent.click(screen.getByText('Download the wallpaper'));
+      expect(status().textContent).toBe('Drawing your wallpaper at full size… this takes a moment.');
+      await waitFor(() => expect(downloadImage).toHaveBeenCalledWith(PNG, 'charlie-alex-wallpaper-phone.png'));
+      expect(printablePixels).toHaveBeenCalledWith(expect.objectContaining({ id: 'phone', px: [1290, 2796] }));
+      expect(drawMapPoster).toHaveBeenLastCalledWith(expect.objectContaining({ wallpaper: 'phone', width: 1290, height: 2796 }));
+      expect(posterPng).toHaveBeenCalledWith(expect.anything(), null);
+      expect(status().textContent).toBe('Saved: 1,290 × 2,796 pixels, for a phone’s screen.');
+      expect(trackKeepsakeMade).toHaveBeenCalledWith('poster');
+    });
+
+    it('downloads a computer’s, as wide as a 4K screen', async () => {
+      printablePixels.mockReturnValue({ width: 3840, height: 2160, dpi: null });
+      open();
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'desktop' } });
+      expect(dialog().querySelector('[data-poster-wallpaper-note="desktop"]').textContent).toContain('desktop background');
+      await waitFor(() => expect(drawMapPoster).toHaveBeenLastCalledWith(expect.objectContaining({ wallpaper: 'desktop', width: 1200, height: 675 })));
+      fireEvent.click(screen.getByText('Download the wallpaper'));
+      await waitFor(() => expect(downloadImage).toHaveBeenCalledWith(PNG, 'charlie-alex-wallpaper-desktop.png'));
+      expect(status().textContent).toBe('Saved: 3,840 × 2,160 pixels, for a computer’s screen.');
+    });
+
+    it('says when a wallpaper is too big for the browser', async () => {
+      printablePixels.mockReturnValue(null);
+      open();
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'phone' } });
+      fireEvent.click(screen.getByText('Download the wallpaper'));
+      await waitFor(() => expect(status().textContent).toContain('This browser can’t draw a wallpaper that big'));
+      expect(downloadImage).not.toHaveBeenCalled();
+    });
+
+    it('starts a custom size after a wallpaper as A3', () => {
+      open();
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'phone' } });
+      fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'custom' } });
+      expect([screen.getByLabelText('Width (cm)').value, screen.getByLabelText('Height (cm)').value]).toEqual(['42', '29.7']);
+      expect(dialog().querySelector('[data-poster-wallpaper-note]')).toBeNull();
+      expect(screen.getByText('Download the poster')).toBeTruthy();
+    });
   });
 });

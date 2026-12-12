@@ -12,6 +12,8 @@ import { saveConsent } from '@/utils/analytics/consent';
 import { COOKIE_POLICY_NAME } from '@/utils/constants/constants';
 import { todayDay } from '@/utils/map/celebrations';
 import { SEASON_STYLES } from '@/utils/map/mapStyles';
+import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
+import { LOOK_BACK_SHOWN_KEY } from '@/utils/recap/lookBacks';
 import { withProviders } from './helpers';
 
 // Everything round the map page's state is a stand-in, so what's tested is what MapExperience
@@ -56,6 +58,8 @@ vi.mock('@/hooks/useMomentPage', () => ({ preloadMomentPage: vi.fn(() => Promise
 vi.mock('@/hooks/useLandmarks', () => ({ default: () => ({ landmarks: [] }), preloadLandmarks: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/hooks/useOneShots', async (importOriginal) => ({ ...(await importOriginal()), default: () => oneShotsState }));
+// The looks back at a year: what the recap holds, as a test sets it
+vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 // A wide screen only where a test asks for one (the banner's query)
 const { media } = vi.hoisted(() => ({ media: { wide: false } }));
 vi.mock('@/hooks/useMediaQuery', () => ({ default: (query) => media.wide && query.startsWith('(min-width: 1024px)') }));
@@ -142,11 +146,13 @@ const MAP = {
 };
 const actions = () => ({ setVisit: vi.fn(), refresh: vi.fn(), reload: vi.fn(), setMapStyle: vi.fn(), setDesign: vi.fn(), addTrip: vi.fn() });
 
-const open = (props = {}) => {
+const open = ({ as = MapExperience, ...props } = {}) => {
+  // The page itself, or a test's wrapper round it
+  const Page = as;
   const onChangeSetting = vi.fn();
   const result = render(
     withProviders(
-      <MapExperience
+      <Page
         map={MAP}
         trips={[]}
         role='OWNER'
@@ -176,6 +182,8 @@ describe('MapExperience', () => {
     vi.clearAllMocks();
     media.wide = false;
     preloadCountryLists.mockImplementation(() => Promise.resolve());
+    loadYearRecap.mockReset();
+    loadRangeRecap.mockReset();
   });
   afterEach(() => vi.useRealTimers());
 
@@ -189,6 +197,12 @@ describe('MapExperience', () => {
       expect(q('[inert]')).not.toBeNull();
       // The map is drawn underneath meanwhile
       expect(q('[data-world-map="Our trips: world map"]')).not.toBeNull();
+      // Its bar fills as the jobs come in (8 Dec 2026, the user's wish): with the country lists
+      // still out, past the jobs' start (a fifth) but not full
+      await act(async () => {});
+      const filled = Number(q('[data-map-loading] [role="progressbar"]').getAttribute('aria-valuenow'));
+      expect(filled).toBeGreaterThan(20);
+      expect(filled).toBeLessThan(100);
       await act(async () => finish());
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(q('[inert]')).toBeNull();
@@ -359,6 +373,108 @@ describe('MapExperience', () => {
       const march = open({ actions: withSeason() });
       march.click('tool settings');
       expect(panelProps.SettingsPanel.seasonalStyles).toBeUndefined();
+    });
+  });
+
+  // The looks back at a year of travel (8 Dec 2026, the user's wish: "New year pop up. Review of
+  // your last years travel and stats. With a optional slide show. Same thing for users
+  // birthdays.... and both will need a toggle for on and off")
+  describe('the looks back at a year', () => {
+    const on = (date) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(date);
+    };
+    const SOMETHING = { places: ['FR'], countries: 1, photos: 2, videos: 0, stamps: { count: 0 }, trips: [], moments: 0 };
+    const NOTHING = { places: [], countries: 0, photos: 0, videos: 0, stamps: { count: 0 }, trips: [], moments: 0 };
+    // Charlie's own traveller on the map, born on 3 June 1990
+    const BIRTHDAY_MAP = { ...MAP, travellers: [{ id: 't1', name: 'Charlie', userId: 'user-1', birthDate: '1990-06-03' }] };
+    const settled = async (q) => {
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      await act(async () => {});
+    };
+    beforeEach(() => {
+      localStorage.setItem(COOKIE_POLICY_NAME, JSON.stringify({ analytics: 'denied', version: '1.1.0' }));
+      sessionStorage.removeItem(LOOK_BACK_SHOWN_KEY);
+      loadYearRecap.mockResolvedValue(SOMETHING);
+      loadRangeRecap.mockResolvedValue(SOMETHING);
+    });
+
+    it('in January opens on last year once the tips are closed, keeping it to once a year and one a visit', async () => {
+      on(new Date(2027, 0, 6, 10));
+      sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
+      sessionStorage.removeItem(TIPS_SHOWN_KEY);
+      const { panel, click, onChangeSetting } = open();
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('YearRecapDialog')).toBeNull();
+      click('close MapTipsDialog');
+      await waitFor(() => expect(panel('YearRecapDialog')).not.toBeNull());
+      expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2026);
+      expect(panelProps.YearRecapDialog.lookBack).toEqual({ kind: 'newYear', year: 2026, shownYear: 2027 });
+      expect(onChangeSetting).toHaveBeenCalledWith('newYearReviewShown', 2027);
+      expect(sessionStorage.getItem(LOOK_BACK_SHOWN_KEY)).toBe('1');
+      click('close YearRecapDialog');
+      expect(panel('YearRecapDialog')).toBeNull();
+    });
+
+    it('on a birthday opens on the year since the last one', async () => {
+      on(new Date(2026, 5, 5, 10));
+      seenDialogs();
+      const { q, panel, onChangeSetting } = open({ map: BIRTHDAY_MAP });
+      await settled(q);
+      await waitFor(() => expect(panel('YearRecapDialog')).not.toBeNull());
+      expect(loadRangeRecap).toHaveBeenCalledWith('map-1', '2025-06-03', '2026-06-03');
+      expect(panelProps.YearRecapDialog.lookBack).toEqual({ kind: 'birthday', from: '2025-06-03', to: '2026-06-03', age: 36, name: 'Charlie', shownYear: 2026 });
+      expect(onChangeSetting).toHaveBeenCalledWith('birthdayReviewShown', 2026);
+    });
+
+    it('a birthday in December waits for the Christmas pop-up', async () => {
+      on(new Date(2026, 11, 3, 10));
+      seenDialogs();
+      // Settings that keep what's changed, as the page's own do
+      function KeepsSettings(props) {
+        const [settings, setSettings] = React.useState(DEFAULT_MAP_SETTINGS);
+        return <MapExperience {...props} settings={settings} onChangeSetting={(key, value) => setSettings((now) => ({ ...now, [key]: value }))} />;
+      }
+      const { panel, click } = open({
+        map: { ...BIRTHDAY_MAP, travellers: [{ ...BIRTHDAY_MAP.travellers[0], birthDate: '1990-12-01' }] },
+        actions: { ...actions(), setSeasonStyle: vi.fn() },
+        as: KeepsSettings,
+      });
+      await waitFor(() => expect(panel('ChristmasInviteDialog')).not.toBeNull());
+      expect(panel('YearRecapDialog')).toBeNull();
+      expect(loadRangeRecap).not.toHaveBeenCalled();
+      click('close ChristmasInviteDialog');
+      await waitFor(() => expect(panel('YearRecapDialog')).not.toBeNull());
+      expect(panelProps.YearRecapDialog.lookBack.kind).toBe('birthday');
+    });
+
+    it('stays away with its switch off, once shown this year or this visit, on a share link, signed out, or with nothing to show', async () => {
+      const january = new Date(2027, 0, 6, 10);
+      const cases = [
+        [january, { settings: { ...DEFAULT_MAP_SETTINGS, showNewYearReview: false } }],
+        [january, { settings: { ...DEFAULT_MAP_SETTINGS, newYearReviewShown: 2027 } }],
+        [january, {}, () => sessionStorage.setItem(LOOK_BACK_SHOWN_KEY, '1')],
+        [january, { shareCode: 'ABCD-EFGH-JKLM', role: 'VIEWER', actions: null }],
+        [january, { currentUser: null, role: 'VIEWER', actions: null }],
+        [january, {}, () => loadYearRecap.mockResolvedValue(NOTHING)],
+        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...DEFAULT_MAP_SETTINGS, showBirthdayReview: false } }],
+        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...DEFAULT_MAP_SETTINGS, birthdayReviewShown: 2026 } }],
+        // Someone else's birthday on the map isn't yours
+        [new Date(2026, 5, 5, 10), { map: { ...BIRTHDAY_MAP, travellers: [{ ...BIRTHDAY_MAP.travellers[0], userId: 'user-2' }] } }],
+      ];
+      for (const [date, props, before] of cases) {
+        on(date);
+        seenDialogs();
+        sessionStorage.removeItem(LOOK_BACK_SHOWN_KEY);
+        before?.();
+        const { q, panel, onChangeSetting, unmount } = open(props);
+        await settled(q);
+        expect(panel('YearRecapDialog'), JSON.stringify(props)).toBeNull();
+        expect(onChangeSetting).not.toHaveBeenCalledWith('newYearReviewShown', expect.anything());
+        expect(onChangeSetting).not.toHaveBeenCalledWith('birthdayReviewShown', expect.anything());
+        unmount();
+        loadYearRecap.mockResolvedValue(SOMETHING);
+      }
     });
   });
 

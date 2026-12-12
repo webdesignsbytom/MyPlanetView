@@ -207,6 +207,25 @@ export const POSTCARD_LOOKUP_RATE_LIMIT = {
   max: 30,
 };
 
+// The print shop (docs/API.md "The print shop"), per user: print files uploaded an hour, prices
+// asked (each one a call to Printful, which allows 120 a minute for the whole store) and
+// Checkouts started
+export const SHOP_PRESIGN_RATE_LIMIT = {
+  name: 'shop-presign-user',
+  windowMs: 60 * MINUTES,
+  max: 30,
+};
+export const SHOP_QUOTE_RATE_LIMIT = {
+  name: 'shop-quote-user',
+  windowMs: 15 * MINUTES,
+  max: 40,
+};
+export const SHOP_CHECKOUT_RATE_LIMIT = {
+  name: 'shop-checkout-user',
+  windowMs: 60 * MINUTES,
+  max: 20,
+};
+
 export const DATA_EXPORT_RATE_LIMIT = {
   name: 'data-export',
   windowMs: 60 * MINUTES,

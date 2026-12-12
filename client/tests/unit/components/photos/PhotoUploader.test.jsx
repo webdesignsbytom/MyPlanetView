@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import PhotoUploader from '@/components/photos/PhotoUploader';
 import PhotoUploadItem from '@/components/photos/PhotoUploadItem';
 import PhotoUploadPanel from '@/components/photos/PhotoUploadPanel';
+import { UpgradeDialogContext, UpgradeMapContext } from '@/hooks/useUpgradeDialog';
 import { uploadPhoto } from '@/utils/photos/uploadPhoto';
 import { uploadVideo } from '@/utils/photos/uploadVideo';
 
@@ -22,7 +23,20 @@ vi.mock('@/components/map/MapPanel', () => ({
 const RULES = { keepsOriginals: true, photosPerCountry: 30, videos: null, locked: false };
 const VIDEO_RULES = { ...RULES, videos: { perCountry: 20, maxSeconds: 180, maxBytes: 500 * 1024 * 1024 } };
 
-const renderUploader = (props = {}) => render(<PhotoUploader mapId='m1' {...props} />, { wrapper: MemoryRouter });
+// The upgrade dialog's host, as App has it: `show` records what it was asked to open (7 Dec 2026)
+const show = vi.fn();
+const MAP = { mapPlan: 'FREE', tier: 'PLAN', isOwner: false, ownerName: 'Sam' };
+function Hosted({ children }) {
+  return (
+    <MemoryRouter>
+      <UpgradeDialogContext.Provider value={show}>
+        <UpgradeMapContext.Provider value={MAP}>{children}</UpgradeMapContext.Provider>
+      </UpgradeDialogContext.Provider>
+    </MemoryRouter>
+  );
+}
+const renderUploader = (props = {}, { hosted = true } = {}) =>
+  render(<PhotoUploader mapId='m1' {...props} />, { wrapper: hosted ? Hosted : MemoryRouter });
 const fileInput = () => document.querySelector('input[type="file"]');
 const jpeg = (name = 'a.jpg') => new File(['x'], name, { type: 'image/jpeg' });
 
@@ -35,20 +49,42 @@ describe('PhotoUploader', () => {
     expect(fileInput().disabled).toBe(false);
   });
 
-  it('stops at the cap, with a way for the owner to upgrade', () => {
+  it('shows a photo icon in the drop zone, a photo-and-video one when videos are taken', () => {
+    const { unmount } = renderUploader({ uploadRules: RULES });
+    const icon = document.querySelector('label [data-upload-icon]');
+    expect(icon.getAttribute('data-upload-icon')).toBe('photos');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).toBeTruthy();
+    unmount();
+    renderUploader({ uploadRules: VIDEO_RULES });
+    expect(document.querySelector('label [data-upload-icon]').getAttribute('data-upload-icon')).toBe('photos-videos');
+  });
+
+  it('stops at the cap, and opens the upgrade dialog with its numbers', () => {
     renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 30 }, isOwner: true });
     expect(screen.getByText('30 of 30 photos of France on this map.')).toBeTruthy();
     expect(screen.getByText(/That’s the most this map’s plan keeps of one country/)).toBeTruthy();
-    expect(screen.getByText('Upgrade your plan')).toBeTruthy();
     expect(fileInput().disabled).toBe(true);
-    expect(document.querySelector('label[aria-disabled="true"]')).toBeTruthy();
+    const zone = document.querySelector('label[aria-disabled="true"]');
+    expect(zone).toBeTruthy();
+    fireEvent.click(screen.getByText('Make room for more'));
+    expect(show).toHaveBeenCalledWith({ ...MAP, limit: 'photosPerCountry', used: 30, max: 30, place: 'FR', isOwner: true });
+    // Pressing the full drop zone says the same
+    fireEvent.click(zone);
+    expect(show).toHaveBeenCalledTimes(2);
   });
 
-  it('tells anyone but the owner that the plan is the owner’s', () => {
+  it('asks anyone but the owner how to add more, the dialog telling them it’s the owner’s', () => {
     renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 31 } });
-    const cap = screen.getByText(/That’s the most this map’s plan keeps/);
-    expect(cap.textContent).toContain('The map’s owner can upgrade its plan.');
-    expect(screen.queryByText('Upgrade your plan')).toBeNull();
+    expect(screen.queryByText('Make room for more')).toBeNull();
+    fireEvent.click(screen.getByText('How to add more'));
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'photosPerCountry', used: 30, max: 30, isOwner: false, ownerName: 'Sam' }));
+  });
+
+  it('offers no upgrade without the dialog’s host', () => {
+    renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 30 }, isOwner: true }, { hosted: false });
+    expect(screen.queryByText('Make room for more')).toBeNull();
+    expect(screen.queryByText('Add videos with First Class')).toBeNull();
   });
 
   it('gives the cap alone when the counts aren’t known, and nothing with no country chosen', () => {
@@ -71,13 +107,47 @@ describe('PhotoUploader', () => {
     renderUploader({ uploadRules: { ...RULES, keepsOriginals: false } });
     expect(screen.getByText(/Economy keeps a print-quality copy/)).toBeTruthy();
     expect(screen.getByText(/Every copy has the location taken out/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Keep your originals'));
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'originals' }));
   });
 
-  it('offers the owner of a map without videos an upgrade to First Class', () => {
+  it('opens the upgrade dialog for videos on a map without them', () => {
     renderUploader({ uploadRules: RULES, isOwner: true });
     expect(screen.getByText('Videos come with First Class.')).toBeTruthy();
-    expect(screen.getByText('Upgrade to First Class').closest('a').getAttribute('href')).toBe('/account#account-plan-heading');
+    fireEvent.click(screen.getByText('Add videos with First Class'));
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'videos', isOwner: true }));
     expect(fileInput().getAttribute('accept')).toBe('image/jpeg,image/png,image/webp');
+  });
+
+  it('with no upgrade dialog on the page, a video picked there is listed as not added, saying why', async () => {
+    renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 1 } }, { hosted: false });
+    fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'clip.mp4', { type: 'video/mp4' })] } });
+    expect(await screen.findByText(/Not added/)).toBeTruthy();
+  });
+
+  it('a video dropped on a map without videos opens the dialog, and its photos still go', async () => {
+    uploadPhoto.mockResolvedValue({ photo: { id: 'x', countryCode: 'FR' }, hadLocation: true });
+    renderUploader({ uploadRules: RULES });
+    const zone = document.querySelector('label[for]:not([for$="-country"])');
+    fireEvent.drop(zone, { dataTransfer: { files: [new File(['x'], 'clip.mp4', { type: 'video/mp4' }), jpeg()] } });
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'videos' }));
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(uploadVideo).not.toHaveBeenCalled();
+  });
+
+  it('a refusal at a plan’s limit opens the dialog once the batch is done', async () => {
+    const full = Object.assign(new Error('x'), {
+      friendlyMessage: '30 of 30 photos of Spain on this map. Upgrade to add more.',
+      planLimit: { limit: 'photosPerCountry', used: 30, max: 30 },
+    });
+    uploadPhoto.mockRejectedValue(full);
+    renderUploader({ uploadRules: RULES, isOwner: true });
+    fireEvent.change(fileInput(), { target: { files: [jpeg('a.jpg'), jpeg('b.jpg')] } });
+    await waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+    expect(show).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 'photosPerCountry', used: 30, max: 30, message: full.friendlyMessage, isOwner: true }),
+    );
+    expect(screen.getAllByText(full.friendlyMessage).length).toBe(2);
   });
 
   it('takes videos on First Class, counted against their own cap', () => {

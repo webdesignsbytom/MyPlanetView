@@ -1,6 +1,8 @@
 import React from 'react';
 // Icons
 import { IoClose } from 'react-icons/io5';
+// Utils
+import { STAMP_INK, STAMP_SHAPE } from '@/utils/layout/stampLook';
 
 // The close button on travel paperwork (map panels, dialogs, the cookie banner): a small
 // round rubber stamp in a double red ring, like the MENU stamp. It straightens when
@@ -23,7 +25,7 @@ function CloseStamp({ label, hint, onClick, small = false, smallUntilLg = false,
       disabled={disabled}
       aria-label={label}
       title={hint || label}
-      className={`grid -rotate-12 place-items-center rounded-full border-double border-poster-red bg-poster-paper text-poster-red shadow-paper transition hover:rotate-0 hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:-rotate-12 disabled:active:scale-100 ${size}`}
+      className={`grid -rotate-12 place-items-center ${STAMP_SHAPE} ${STAMP_INK} hover:rotate-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:-rotate-12 disabled:active:scale-100 ${size}`}
     >
       <IoClose aria-hidden='true' />
     </button>

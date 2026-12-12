@@ -1,12 +1,17 @@
 import React from 'react';
+import { FaCheck, FaPlus } from 'react-icons/fa';
 
-// A small paper tag: parchment, brown edge, the warm shadow. 40px tall on touch screens.
-const TAG = 'border-2 px-3 py-1 text-sm transition pointer-coarse:py-2';
+// A tag in the atlas look, as the form's own fields (9 Dec 2026, the user's reports: the square
+// paper tag with its shadow was the old look's, and a gold-filled pill an ugly gold button):
+// rounded-md corners, a 1px edge. 40px tall on touch screens. The atlas's own tokens, as every
+// page showing them is an atlas page.
+const TAG = 'grid grid-flow-col items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition pointer-coarse:py-2';
 
-// Who went (or is going): one toggle tag per traveller on the map. A chosen traveller's
-// tag is parchment edged in red; the others are dashed outlines waiting to be picked.
-// Read-only when `onChange` is missing: only the chosen travellers' tags show.
-// `legend` names the group (a moment's form: "Who it’s about").
+// Who went (or is going): one toggle tag per traveller on the map. A chosen traveller's is a
+// field (its navy fill, a gold edge) with a gold tick; the others are see-through with a faint
+// edge and a plus, waiting to be picked. Read-only when `onChange` is missing: only the chosen
+// travellers' tags show, as fields with no mark. `legend` names the group (a moment's form:
+// "Who it’s about").
 function TripTravellerChips({ travellers, selectedIds, onChange, disabled = false, legend = 'Who’s going' }) {
   if (!travellers?.length) return null;
   const toggle = (id) =>
@@ -25,14 +30,18 @@ function TripTravellerChips({ travellers, selectedIds, onChange, disabled = fals
               aria-pressed={on}
               disabled={disabled}
               onClick={() => toggle(traveller.id)}
+              data-traveller-chip={on ? 'on' : 'off'}
               className={`${TAG} disabled:opacity-50 ${
-                on ? 'paper-aged border-poster-red text-poster-ink shadow-paper' : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'
+                on
+                  ? 'border-atlas-gold bg-atlas-field text-atlas-cream'
+                  : 'border-atlas-gold-muted/50 text-atlas-muted hover:border-atlas-gold-muted hover:bg-atlas-field/50 hover:text-atlas-cream'
               }`}
             >
-              {traveller.name}
+              {on ? <FaCheck aria-hidden='true' className='text-xs text-atlas-gold' /> : <FaPlus aria-hidden='true' className='text-xs' />}
+              <span>{traveller.name}</span>
             </button>
           ) : on ? (
-            <span key={traveller.id} className={`${TAG} paper-aged border-poster-brown text-poster-ink shadow-paper`}>
+            <span key={traveller.id} className={`${TAG} border-atlas-gold-muted bg-atlas-field text-atlas-cream`}>
               {traveller.name}
             </span>
           ) : null;

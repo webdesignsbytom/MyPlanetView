@@ -1,18 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CUSTOM_SIZE,
+  PHONE_CLEAR,
   POSTER_LOOKS,
   POSTER_SIZES,
   PRINT_DPI,
+  WALLPAPER_SIZES,
   customSize,
   drawMapPoster,
+  isWallpaper,
   parseCustomSize,
+  phoneWallpaperLayout,
   posterFilePart,
   posterLook,
   posterPixels,
   posterPng,
   posterSize,
   printablePixels,
+  sizeShape,
 } from '@/utils/poster/drawMapPoster';
 import { mapPosterOptions, posterColoursFor, posterFileBase, posterSubtitle } from '@/utils/poster/posterOptions';
 import { MAP_STYLES } from '@/utils/map/mapStyles';
@@ -104,6 +109,35 @@ describe('paper sizes', () => {
     expect(parseCustomSize('-5', '40').error).toMatch(/^The width and the height are numbers/);
     expect(parseCustomSize('9.9', '40')).toEqual({ error: 'Each side is 10 to 150 cm.' });
     expect(parseCustomSize('60', '150.1')).toEqual({ error: 'Each side is 10 to 150 cm.' });
+  });
+});
+
+// 10 Dec 2026, job 7: the poster as a phone's or a computer's wallpaper
+describe('wallpaper sizes', () => {
+  it('lists a phone’s, tall, and a computer’s, 16:9, in pixels', () => {
+    expect(WALLPAPER_SIZES.map((s) => [s.id, s.px, s.wallpaper])).toEqual([
+      ['phone', [1290, 2796], 'phone'],
+      ['desktop', [3840, 2160], 'desktop'],
+    ]);
+    expect(posterSize('phone').id).toBe('phone');
+    expect(posterSize(WALLPAPER_SIZES[1])).toBe(WALLPAPER_SIZES[1]);
+    expect(isWallpaper('phone')).toBe(true);
+    expect(isWallpaper('A3')).toBe(false);
+    expect(isWallpaper(customSize(30, 40))).toBe(false);
+    expect(sizeShape('desktop')).toEqual([3840, 2160]);
+    expect(sizeShape('A4')).toEqual([297, 210]);
+    expect(posterFilePart('phone')).toBe('wallpaper-phone');
+    expect(posterFilePart('desktop')).toBe('wallpaper-desktop');
+  });
+
+  it('keeps a screen’s pixels whatever the resolution, and says none', () => {
+    expect(posterPixels('phone')).toEqual({ width: 1290, height: 2796 });
+    expect(posterPixels('desktop', 100)).toEqual({ width: 3840, height: 2160 });
+    expect(printablePixels('phone')).toEqual({ width: 1290, height: 2796, dpi: null });
+    expect(printablePixels('desktop')).toEqual({ width: 3840, height: 2160, dpi: null });
+    // A canvas too small for it: never a smaller wallpaper
+    canvasLimit = 1000 * 1000;
+    expect(printablePixels('phone')).toBeNull();
   });
 });
 
@@ -254,6 +288,80 @@ describe('drawMapPoster', () => {
   });
 });
 
+describe('a phone wallpaper', () => {
+  const [PHONE_WIDTH, PHONE_HEIGHT] = WALLPAPER_SIZES[0].px;
+  const options = { width: PHONE_WIDTH, height: PHONE_HEIGHT, wallpaper: 'phone', title: 'Charlie & Alex’s travels', subtitle: '8 countries · 2 continents', highlight: ['FR', 'JP'] };
+  // Each line of words: its baseline and its lettering's size (the font's px)
+  const lines = (ctx) => ctx.calls.filter((c) => c.name === 'fillText').map((c) => ({ text: c.args[0], y: c.args[2], size: Number(/([\d.]+)px/.exec(c.font)[1]) }));
+
+  it('keeps the map and every line between the lock screen’s clock and its buttons', () => {
+    for (const shape of [
+      { withAntarctica: false, nameLines: 0, subtitle: false },
+      { withAntarctica: true, nameLines: 3, subtitle: true },
+      { withAntarctica: false, nameLines: 2, subtitle: true },
+    ]) {
+      const layout = phoneWallpaperLayout({ width: PHONE_WIDTH, height: PHONE_HEIGHT, ...shape });
+      expect(layout.clearTop).toBeCloseTo(PHONE_HEIGHT * PHONE_CLEAR.top, 5);
+      expect(layout.clearBottom).toBeCloseTo(PHONE_HEIGHT * (1 - PHONE_CLEAR.bottom), 5);
+      expect(layout.map.y).toBeGreaterThanOrEqual(layout.clearTop);
+      expect(layout.map.x).toBeGreaterThan(0);
+      expect(layout.map.x * 2 + layout.map.width).toBeCloseTo(PHONE_WIDTH, 5);
+      expect(layout.titleY - layout.sizes.title).toBeGreaterThan(layout.map.y + layout.map.height);
+      expect(layout.siteY).toBeLessThanOrEqual(layout.clearBottom);
+      // In the middle of the room: as much of it above the map as below the site
+      expect(layout.map.y - layout.clearTop).toBeCloseTo(layout.clearBottom - layout.siteY, 5);
+      expect(layout.subtitleY === null).toBe(!shape.subtitle);
+      expect(layout.namesY === null).toBe(!shape.nameLines);
+    }
+  });
+
+  it('draws the paper with no frame, and every word inside the clear room', async () => {
+    const canvas = await drawMapPoster(options);
+    expect([canvas.width, canvas.height]).toEqual([PHONE_WIDTH, PHONE_HEIGHT]);
+    const ctx = contexts.at(-1);
+    expect(ctx.calls[0]).toMatchObject({ name: 'fillRect', args: [0, 0, PHONE_WIDTH, PHONE_HEIGHT], fillStyle: POSTER_COLOURS.animated.paper });
+    // The map's own thin frame only, never the paper's two lines round the edge
+    const framed = ctx.calls.filter((c) => c.name === 'strokeRect');
+    expect(framed).toHaveLength(1);
+    expect(framed[0].args[1]).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
+    const drawn = lines(ctx);
+    expect(drawn.map((line) => line.text)).toEqual(['Charlie & Alex’s travels', '8 COUNTRIES · 2 CONTINENTS', 'France · Japan', 'myplanetview.com']);
+    for (const line of drawn) {
+      expect(line.y - line.size, line.text).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
+      expect(line.y, line.text).toBeLessThanOrEqual(PHONE_HEIGHT * (1 - PHONE_CLEAR.bottom));
+    }
+    // The map's box too: under the clock
+    const mapBox = ctx.calls.find((c) => c.name === 'rect').args;
+    expect(mapBox[1]).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
+    expect(new Set(fillsOf(ctx, COUNTRY_SHAPES.FR)).size).toBe(1);
+    expect(new Set(fillsOf(ctx, COUNTRY_SHAPES.DE))).toEqual(new Set([POSTER_COLOURS.animated.land]));
+  });
+
+  it('keeps a long list of names inside the room, in a pictured look, with Antarctica', async () => {
+    const many = ['FR', 'JP', 'DE', 'ES', 'IT', 'PT', 'GR', 'TR', 'EG', 'MA', 'KE', 'TZ', 'ZA', 'IN', 'TH', 'VN', 'AU', 'NZ', 'BR', 'AR', 'CL', 'PE', 'MX', 'US', 'CA', 'XS'];
+    await drawMapPoster({ ...options, highlight: many, look: 'starry' });
+    const ctx = contexts.at(-1);
+    expect(fillsOf(ctx, COUNTRY_SHAPES.AQ).length).toBeGreaterThan(0);
+    expect(ctx.calls.some((c) => c.name === 'drawImage')).toBe(true);
+    const drawn = lines(ctx);
+    expect(drawn.length).toBeLessThanOrEqual(6);
+    for (const line of drawn) {
+      expect(line.y - line.size, line.text).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
+      expect(line.y, line.text).toBeLessThanOrEqual(PHONE_HEIGHT * (1 - PHONE_CLEAR.bottom));
+    }
+  });
+
+  it('draws a computer’s wallpaper as the poster, framed', async () => {
+    await drawMapPoster({ ...options, width: 3840, height: 2160, wallpaper: 'desktop' });
+    const ctx = contexts.at(-1);
+    // The paper's two lines round the edge, then the map's own
+    const framed = ctx.calls.filter((c) => c.name === 'strokeRect');
+    expect(framed).toHaveLength(3);
+    expect(framed[0].args.slice(0, 2)).toEqual([28 * 2.16, 28 * 2.16]);
+    expect(textsDrawn(ctx).at(-1)).toBe('myplanetview.com');
+  });
+});
+
 describe('posterPng', () => {
   it('makes the canvas a PNG that says its print resolution', async () => {
     const png = await import('node:zlib').then(({ deflateSync, crc32 }) => {
@@ -273,6 +381,11 @@ describe('posterPng', () => {
     const blob = await posterPng(canvas, 250);
     expect(blob.type).toBe('image/png');
     expect(pngInfo(await readBytes(blob))).toEqual({ width: 3, height: 2, dpi: 250 });
+  });
+
+  it('leaves a wallpaper’s PNG as the canvas made it, with no print resolution', async () => {
+    const made = new Blob(['png'], { type: 'image/png' });
+    expect(await posterPng({ toBlob: (callback) => callback(made) }, null)).toBe(made);
   });
 
   it('says when the browser couldn’t make it', async () => {

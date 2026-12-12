@@ -124,7 +124,8 @@ function ShareDialog({ resource, id, name, role, travellers = null, currentUserI
   };
 
   return (
-    <Modal title={`Share “${name}”`} onClose={onClose}>
+    // The name without quote marks round it (9 Dec 2026, the user's wish)
+    <Modal title={`Share ${name}`} onClose={onClose}>
       <InlineAlert>{error}</InlineAlert>
       {notice ? <InlineAlert tone='good'>{notice}</InlineAlert> : null}
 

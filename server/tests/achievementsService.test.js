@@ -21,6 +21,9 @@ const fake = vi.hoisted(() => ({
   landmarkTotals: vi.fn(),
   countMapThemesEntered: vi.fn(),
   findOneShotKeys: vi.fn(),
+  findTickedCapitalKeys: vi.fn(),
+  countBucketList: vi.fn(),
+  findBucketTicks: vi.fn(),
   badgeProgress: vi.fn(),
   travellerBadges: vi.fn(),
   goalProgress: vi.fn(),
@@ -34,12 +37,18 @@ vi.mock('../src/domain/achievements.js', () =>
 vi.mock('../src/controllers/helpers/countries.js', () => pick('continentsByCode'));
 vi.mock('../src/domain/themes.js', () => pick('countMapThemesEntered'));
 vi.mock('../src/domain/oneShots.js', () => pick('findOneShotKeys'));
+vi.mock('../src/domain/capitalVisits.js', () => pick('findTickedCapitalKeys'));
+vi.mock('../src/domain/bucketList.js', () => pick('countBucketList', 'findBucketTicks'));
 vi.mock('../src/controllers/helpers/landmarks.js', () => pick('landmarkTotals'));
-// The rules are faked, but reading a collection's key is the real thing
-vi.mock('../src/utils/badges.js', async (importOriginal) => ({
-  ...pick('badgeProgress', 'travellerBadges'),
-  parseCollectionKey: (await importOriginal()).parseCollectionKey,
-}));
+// The rules are faked, but reading a collection's or a bucket list year's key is the real thing
+vi.mock('../src/utils/badges.js', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...pick('badgeProgress', 'travellerBadges'),
+    parseCollectionKey: real.parseCollectionKey,
+    parseBucketYearKey: real.parseBucketYearKey,
+  };
+});
 vi.mock('../src/utils/goals.js', () => pick('goalProgress'));
 
 const { countriesByContinent, stampsFrom, loadMapFacts, mapBadges, goalView, mapGoals, oneGoalView } = await import(
@@ -80,6 +89,9 @@ beforeEach(() => {
   fake.badgeProgress.mockReturnValue([]);
   fake.travellerBadges.mockReturnValue([]);
   fake.markGoalsAchieved.mockImplementation(async (ids) => ids);
+  fake.countBucketList.mockResolvedValue({ items: 0, done: 0 });
+  fake.findBucketTicks.mockResolvedValue([]);
+  fake.findTickedCapitalKeys.mockResolvedValue([]);
 });
 
 describe('countriesByContinent', () => {
@@ -139,11 +151,15 @@ describe('loadMapFacts', () => {
     fake.countMapPhotos.mockResolvedValue(12);
     fake.countMapThemesEntered.mockResolvedValue(3);
     fake.findOneShotKeys.mockResolvedValue(['lion', 'northern-lights']);
+    fake.findTickedCapitalKeys.mockResolvedValue(['Q90', 'Q84']);
 
     const facts = await loadMapFacts('map-1', { includeHidden: true });
     // Life's One Shots ticked (24 Nov 2026): the badges count them
     expect(facts.oneShots).toEqual(['lion', 'northern-lights']);
     expect(fake.findOneShotKeys).toHaveBeenCalledWith('map-1');
+    // The capital cities ticked (10 Dec 2026): the badges count them
+    expect(facts.capitals).toEqual(['Q90', 'Q84']);
+    expect(fake.findTickedCapitalKeys).toHaveBeenCalledWith('map-1');
     expect(facts.visits).toHaveLength(3);
     expect([...facts.visited]).toEqual(['FR', 'JP']);
     expect(facts.firstVisitAt).toEqual(new Map([['FR', new Date('2019-04-01')], ['JP', new Date('2024-02-02')]]));
@@ -220,6 +236,29 @@ describe('mapBadges', () => {
     expect(result.badges).toEqual([
       { key: 'collect-XE-bronze', group: 'collections', place: 'XE', tier: 'bronze', have: 1, need: 1, earnedAt },
       { key: 'collect-XE-silver', group: 'collections', place: 'XE', tier: 'silver', have: 0, need: 2, earnedAt: null },
+    ]);
+    expect(fake.createBadgeAwards).not.toHaveBeenCalled();
+  });
+
+  // A badge for each year with something ticked off the bucket list (11 Dec 2026): the years
+  // awarded stay listed, as the collections' places do, and each badge carries its year
+  it('keeps the bucket list years awarded and gives each year badge its year', async () => {
+    fake.findBucketTicks.mockResolvedValue([
+      { happenedOn: new Date('2019-04-14T00:00:00Z'), createdAt: new Date('2026-12-01T00:00:00Z'), hidden: false },
+    ]);
+    const earnedAt = new Date('2026-12-01T00:00:00Z');
+    fake.findBadgeAwards.mockResolvedValue([{ badgeKey: 'bucket-year-2019', earnedAt }, { badgeKey: 'bucket-year-2024', earnedAt }]);
+    fake.badgeProgress.mockReturnValue([
+      { key: 'bucket-year-2019', group: 'bucket', year: 2019, have: 1, need: 1, earned: true },
+      { key: 'bucket-year-2024', group: 'bucket', year: 2024, have: 0, need: 1, earned: false },
+    ]);
+    const result = await mapBadges('map-1', { award: true });
+    expect(fake.badgeProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ keepYears: [2019, 2024], bucket: { items: 0, done: 0, years: [2019] } })
+    );
+    expect(result.badges).toEqual([
+      { key: 'bucket-year-2019', group: 'bucket', year: 2019, have: 1, need: 1, earnedAt },
+      { key: 'bucket-year-2024', group: 'bucket', year: 2024, have: 1, need: 1, earnedAt },
     ]);
     expect(fake.createBadgeAwards).not.toHaveBeenCalled();
   });

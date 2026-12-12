@@ -6,7 +6,7 @@ import PromoCodeCreateCard from '@/components/admin/promoCodes/PromoCodeCreateCa
 import PromoCodeEditDialog from '@/components/admin/promoCodes/PromoCodeEditDialog';
 import PromoCodeItem from '@/components/admin/promoCodes/PromoCodeItem';
 import { createPromoCode, getPromoCodes, updatePromoCode } from '@/api/promoApi';
-import { promoSignUpLink } from '@/utils/plans/promoCodes';
+import { creatorLink, promoSignUpLink } from '@/utils/plans/promoCodes';
 
 vi.mock('@/api/promoApi', () => ({ getPromoCodes: vi.fn(), createPromoCode: vi.fn(), updatePromoCode: vi.fn() }));
 
@@ -18,6 +18,7 @@ const SAM = {
   maxUses: 500,
   endsAt: '2099-03-31T23:59:59.999Z',
   freePlan: null,
+  creator: { name: 'Sam Ray', email: 'sam@example.test' },
   signUps: 1200,
   verified: 10,
   trials: 4,
@@ -46,10 +47,32 @@ describe('PromoCodeItem', () => {
     expect(card.textContent).toContain('Up to 500 sign-ups');
     expect(card.textContent).toContain('31 Mar 2099');
     expect(card.textContent).toContain(promoSignUpLink('SAMTRAVELS'));
-    expect(card.textContent).toContain('First month free');
+    expect(card.textContent).toContain('First two months free');
     expect(card.textContent).toContain('1,200');
+    expect(card.querySelector('[data-promo-creator]').textContent).toBe('Sam Ray (sam@example.test)');
     // over its limit: used up
     expect(screen.getByText('Used up')).toBeTruthy();
+  });
+
+  it('gives the creator a link for each platform, tagged, each with its own Copy', async () => {
+    const writeText = vi.fn().mockResolvedValue();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<PromoCodeItem promo={SAM} busy={false} onEdit={() => {}} onToggle={() => {}} />);
+    const list = screen.getByLabelText('Links for SAMTRAVELS');
+    const rows = [...list.querySelectorAll('[data-creator-link]')];
+    expect(rows.map((row) => row.getAttribute('data-creator-link'))).toEqual(['tiktok', 'instagram', 'youtube', 'other']);
+    expect(rows.map((row) => row.querySelector('span').textContent)).toEqual(['TikTok', 'Instagram', 'YouTube', 'Anywhere else']);
+    expect(rows[2].textContent).toContain(creatorLink('SAMTRAVELS', 'youtube'));
+    await press(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube'));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith('https://myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=youtube');
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube').textContent).toBe('Copied');
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for TikTok').textContent).toBe('Copy');
+    expect(list.parentElement.querySelector('[role="status"]').textContent).toBe('Link copied.');
+    await press(screen.getByLabelText('Copy SAMTRAVELS’s link for anywhere else'));
+    expect(writeText).toHaveBeenLastCalledWith(creatorLink('SAMTRAVELS', 'other'));
+    expect(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube').textContent).toBe('Copy');
+    delete navigator.clipboard;
   });
 
   it('says a code for life’s offer, no limits, and Off', () => {
@@ -59,6 +82,8 @@ describe('PromoCodeItem', () => {
     expect(card.textContent).toContain('No limit');
     expect(card.textContent).toContain('No end date');
     expect(screen.getByText('Off')).toBeTruthy();
+    // A code for life earns no bounties, so it has no creator
+    expect(card.querySelector('[data-promo-creator]')).toBeNull();
   });
 
   it('changes and turns on or off, locked while busy', () => {
@@ -90,7 +115,7 @@ describe('PromoCodeCreateCard', () => {
     expect(createPromoCode).not.toHaveBeenCalled();
   });
 
-  it('makes a code with the usual free month, then starts afresh', async () => {
+  it('makes a code with the usual two free months, then starts afresh', async () => {
     createPromoCode.mockResolvedValue({ promoCode: { ...SAM } });
     const onCreated = vi.fn();
     render(<PromoCodeCreateCard onCreated={onCreated} />);
@@ -101,15 +126,31 @@ describe('PromoCodeCreateCard', () => {
     await press(screen.getByText('Make code'));
     expect(createPromoCode).toHaveBeenCalledWith({ code: 'SAMTRAVELS', label: 'Sam’s Travels', maxUses: 500, endsAt: '2027-03-31T23:59:59.999Z' });
     expect(onCreated).toHaveBeenCalledWith(SAM);
-    expect(screen.getByText('SAMTRAVELS is ready: their followers get their first month free.')).toBeTruthy();
+    expect(screen.getByText('SAMTRAVELS is ready: their followers get their first two months free.')).toBeTruthy();
     expect(byId('new-promo-code').value).toBe('');
+  });
+
+  it('links the creator’s own account by its address', async () => {
+    createPromoCode.mockResolvedValue({ promoCode: { ...SAM } });
+    render(<PromoCodeCreateCard onCreated={() => {}} />);
+    fireEvent.change(byId('new-promo-code'), { target: { value: 'SAMTRAVELS' } });
+    fireEvent.change(byId('new-promo-label'), { target: { value: 'Sam' } });
+    fireEvent.change(byId('new-promo-creator-email'), { target: { value: 'sam@' } });
+    await press(screen.getByText('Make code'));
+    expect(byId('new-promo-creator-email-error').textContent).toBe('Enter the creator’s email address, or leave it empty.');
+    fireEvent.change(byId('new-promo-creator-email'), { target: { value: 'Sam@Example.test' } });
+    await press(screen.getByText('Make code'));
+    expect(createPromoCode).toHaveBeenCalledWith(expect.objectContaining({ code: 'SAMTRAVELS', creatorEmail: 'sam@example.test' }));
   });
 
   it('makes a code for life with the plan chosen', async () => {
     createPromoCode.mockResolvedValue({ promoCode: { ...OWN, freePlan: 'REGULAR' } });
     render(<PromoCodeCreateCard onCreated={() => {}} />);
     fireEvent.change(byId('new-promo-code'), { target: { value: 'TOMFREE' } });
+    expect(byId('new-promo-creator-email')).toBeTruthy();
     fireEvent.change(byId('new-promo-offer'), { target: { value: 'REGULAR' } });
+    // A code for life earns no bounties: no creator's account
+    expect(byId('new-promo-creator-email')).toBeNull();
     fireEvent.change(byId('new-promo-label'), { target: { value: 'Mine' } });
     await press(screen.getByText('Make code'));
     expect(createPromoCode.mock.calls[0][0]).toMatchObject({ code: 'TOMFREE', freePlan: 'REGULAR', maxUses: null, endsAt: null });
@@ -136,11 +177,23 @@ describe('PromoCodeEditDialog', () => {
     expect(byId('edit-promo-label').value).toBe(SAM.label);
     expect(byId('edit-promo-max-uses').value).toBe('500');
     expect(byId('edit-promo-last-day').value).toBe('2099-03-31');
+    expect(byId('edit-promo-creator-email').value).toBe('sam@example.test');
     fireEvent.change(byId('edit-promo-max-uses'), { target: { value: '600' } });
     await press(screen.getByText('Save changes'));
     // the last day didn't change, so it isn't sent
     expect(updatePromoCode).toHaveBeenCalledWith('p1', { label: SAM.label, maxUses: 600 });
     expect(onSaved).toHaveBeenCalledWith({ ...SAM, maxUses: 600 });
+  });
+
+  it('changes or clears the creator’s account, and has none on a code for life', async () => {
+    updatePromoCode.mockResolvedValue({ promoCode: { ...SAM, creator: null } });
+    const { unmount } = render(<PromoCodeEditDialog promo={SAM} onSaved={() => {}} onClose={() => {}} />);
+    fireEvent.change(byId('edit-promo-creator-email'), { target: { value: '' } });
+    await press(screen.getByText('Save changes'));
+    expect(updatePromoCode).toHaveBeenCalledWith('p1', { label: SAM.label, maxUses: 500, creatorEmail: null });
+    unmount();
+    render(<PromoCodeEditDialog promo={OWN} onSaved={() => {}} onClose={() => {}} />);
+    expect(byId('edit-promo-creator-email')).toBeNull();
   });
 
   it('says what a field needs and shows a refusal', async () => {

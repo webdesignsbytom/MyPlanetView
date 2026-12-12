@@ -28,6 +28,17 @@ describe('MapLegend', () => {
     expect(hidden).not.toContain('Moments');
   });
 
+  // 10 Dec 2026: a bucket list item done on its exact spot is a gold pin with a tick
+  it('adds the bucket list’s pins only once one shows, while moments show', () => {
+    const { list, words } = rows({ showBucketSpots: true });
+    expect(words).toContain('Bucket list, done here');
+    expect(words).not.toContain('A moment’s spot');
+    const icon = [...list.querySelectorAll('li')].find((li) => li.textContent.includes('Bucket list')).querySelector('path');
+    expect(icon.getAttribute('class')).toContain('fill-poster-gold-bright');
+    expect(rows().words).not.toContain('Bucket list, done here');
+    expect(rows({ showBucketSpots: true, showMoments: false }).words).not.toContain('Bucket list, done here');
+  });
+
   it('adds the stamped landmark once the map has one', () => {
     expect(rows({ showStamps: true }).words).toContain('Stamped landmark');
     expect(rows().words).not.toContain('Stamped landmark');

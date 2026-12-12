@@ -7,7 +7,7 @@
 // in R2 under the new map's keys). No emails are sent.
 import { planOf } from '@/utils/constants/plans';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
-import { ukNationAt } from './ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { getDb, me, newId, newShareCode } from './store';
 import { byTripOrder, landmarkById, markVisited } from './views';
 import { countryCapProblem, isMapLocked } from './plans';
@@ -377,7 +377,8 @@ function copyMoments(db, request, ctx, trips) {
     db.moments.push({
       id: newId(),
       mapId: ctx.toMap.id,
-      kind: m.kind,
+      // A bucket list tick is the other map's list's: on this one it's a moment like any other
+      kind: m.kind === 'BUCKET_LIST' ? 'SAW_OR_DID' : m.kind,
       title: m.title,
       text: m.text ?? null,
       happenedOn: m.happenedOn ?? null,

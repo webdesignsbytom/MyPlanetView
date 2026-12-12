@@ -1,0 +1,129 @@
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026): who may try which plan, the running
+// trial (a Stripe subscription in its trial: a card taken), recording one, and the reminders
+// (all pure).
+import { describe, expect, it } from 'vitest';
+import {
+  TRIAL_DAYS,
+  runningTrial,
+  trialChoices,
+  trialDaysLeft,
+  trialEndsAt,
+  trialNoticeDue,
+  trialNoticeWords,
+  trialOfSubscription,
+  trialPriceText,
+} from '../src/utils/trials.js';
+import { trialsFrom } from '../src/services/billing/trials.js';
+
+const NOW = new Date('2026-12-07T08:00:00Z');
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (days) => new Date(NOW.getTime() + days * DAY);
+
+describe('which plans an account may try', () => {
+  it('Economy tries Business and First Class; Business only First Class; First Class nothing', () => {
+    expect(trialChoices({ plan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
+    expect(trialChoices({ plan: 'REGULAR' })).toEqual(['PREMIUM']);
+    expect(trialChoices({ plan: 'PREMIUM' })).toEqual([]);
+  });
+
+  it('never a plan tried before, but another still', () => {
+    expect(trialChoices({ plan: 'FREE', triedPlans: ['REGULAR'] })).toEqual(['PREMIUM']);
+    expect(trialChoices({ plan: 'FREE', triedPlans: ['REGULAR', 'PREMIUM'] })).toEqual([]);
+  });
+
+  it('never the plan of the subscription row, or one below it, whatever its status', () => {
+    // Paid for Business once (cancelled since): only First Class
+    expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'REGULAR' })).toEqual(['PREMIUM']);
+    expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'PREMIUM' })).toEqual([]);
+    // Extra maps alone (FREE) change nothing
+    expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
+  });
+
+  it('lasts 30 days', () => {
+    expect(TRIAL_DAYS).toBe(30);
+    expect(trialEndsAt(NOW)).toEqual(inDays(30));
+  });
+});
+
+describe('the running trial, from the subscription', () => {
+  const sub = (over = {}) => ({ plan: 'PREMIUM', status: 'trialing', interval: 'MONTH', currentPeriodEnd: inDays(12), cancelAtPeriodEnd: false, ...over });
+
+  it('days left round up, and are 0 once it’s ended', () => {
+    expect(trialDaysLeft(inDays(12), NOW)).toBe(12);
+    expect(trialDaysLeft(new Date(NOW.getTime() + 3 * 60 * 60 * 1000), NOW)).toBe(1);
+    expect(trialDaysLeft(inDays(-1), NOW)).toBe(0);
+  });
+
+  it('a paid plan in Stripe’s trial, until its first payment', () => {
+    expect(runningTrial(sub(), NOW)).toEqual({ plan: 'PREMIUM', endsAt: inDays(12), interval: 'MONTH', cancelling: false });
+    expect(runningTrial(sub({ interval: 'YEAR', cancelAtPeriodEnd: true }), NOW)).toMatchObject({ interval: 'YEAR', cancelling: true });
+    // Paying now, a trial's end passed, extra maps alone, or no subscription: none
+    expect(runningTrial(sub({ status: 'active' }), NOW)).toBeNull();
+    expect(runningTrial(sub({ currentPeriodEnd: inDays(-1) }), NOW)).toBeNull();
+    expect(runningTrial(sub({ plan: 'FREE' }), NOW)).toBeNull();
+    expect(runningTrial(null, NOW)).toBeNull();
+  });
+
+  it('a Stripe subscription records its trial only while it’s in one', () => {
+    const stripe = { trial_start: NOW.getTime() / 1000, trial_end: inDays(30).getTime() / 1000 };
+    expect(trialOfSubscription(stripe, { status: 'trialing', plan: 'REGULAR' }, NOW)).toEqual({ plan: 'REGULAR', startedAt: NOW, endsAt: inDays(30) });
+    // Stripe keeps trial_end after the trial: a paying subscription records nothing
+    expect(trialOfSubscription(stripe, { status: 'active', plan: 'PREMIUM' }, NOW)).toBeNull();
+    expect(trialOfSubscription(stripe, { status: 'trialing', plan: 'FREE' }, NOW)).toBeNull();
+    expect(trialOfSubscription({}, { status: 'trialing', plan: 'REGULAR' }, NOW)).toBeNull();
+  });
+
+  it('trialsFrom: a Business member on a First Class trial may try nothing more', () => {
+    const state = { plan: 'PREMIUM', subscription: sub() };
+    expect(trialsFrom(state, [{ plan: 'PREMIUM' }], NOW)).toEqual({
+      choices: [],
+      running: { plan: 'PREMIUM', endsAt: inDays(12), interval: 'MONTH', cancelling: false, daysLeft: 12 },
+    });
+  });
+
+  it('trialsFrom: on a Business trial, nothing more to try until it ends (free days never follow free days)', () => {
+    const state = { plan: 'REGULAR', subscription: sub({ plan: 'REGULAR', currentPeriodEnd: inDays(20) }) };
+    const result = trialsFrom(state, [{ plan: 'REGULAR' }], NOW);
+    expect(result.choices).toEqual([]);
+    expect(result.running.daysLeft).toBe(20);
+    // Paid for once it ends: First Class can be tried then
+    const paying = { plan: 'REGULAR', subscription: sub({ plan: 'REGULAR', status: 'active', currentPeriodEnd: inDays(20) }) };
+    expect(trialsFrom(paying, [{ plan: 'REGULAR' }], NOW).choices).toEqual(['PREMIUM']);
+    // A promo code's free month is a trial too
+    expect(trialsFrom({ plan: 'REGULAR', subscription: sub({ plan: 'REGULAR' }) }, [], NOW).choices).toEqual([]);
+  });
+});
+
+describe('the reminders before a trial ends', () => {
+  const at = (days, sent = {}) => ({ endsAt: inDays(days), weekNoticeAt: null, dayNoticeAt: null, ...sent });
+
+  it('a week before, then the day before, once each', () => {
+    expect(trialNoticeDue(at(8), NOW)).toBeNull();
+    expect(trialNoticeDue(at(7), NOW)).toBe('week');
+    expect(trialNoticeDue(at(3, { weekNoticeAt: NOW }), NOW)).toBeNull();
+    expect(trialNoticeDue(at(0.5, { weekNoticeAt: NOW }), NOW)).toBe('day');
+    expect(trialNoticeDue(at(0.5, { weekNoticeAt: NOW, dayNoticeAt: NOW }), NOW)).toBeNull();
+    // The week's missed: the day's still goes, never both
+    expect(trialNoticeDue(at(1), NOW)).toBe('day');
+    expect(trialNoticeDue(at(-1), NOW)).toBeNull();
+  });
+
+  it('says when, what it then costs, and where to stop it', () => {
+    const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week' });
+    expect(week.subject).toBe('Your First Class trial ends in 7 days');
+    expect(week.charge).toBe('From Wednesday 6 January, First Class is £9.99 a month, paid with the card you gave.');
+    expect(week.manage).toBe('Manage billing');
+    expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day', interval: 'YEAR' }).charge).toContain('Business is £49 a year');
+    expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day' }).subject).toBe('Your Business trial ends tomorrow');
+    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£99 a year');
+  });
+
+  it("names the founding members' price when the trial ends in it", () => {
+    const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week', founding: true });
+    expect(week.charge).toBe(
+      'From Wednesday 6 January, First Class is £7.99 a month, your founding member’s price for as long as you keep paying, paid with the card you gave.'
+    );
+    expect(trialPriceText('REGULAR', 'YEAR', true)).toBe('£39 a year');
+    expect(trialPriceText('REGULAR', 'MONTH', false)).toBe('£4.99 a month');
+  });
+});

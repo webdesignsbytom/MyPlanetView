@@ -196,6 +196,30 @@ test('on a wide screen the picture and its stars stand beside the ticket, in the
   await expectSideBySide(page, wall);
 });
 
+// 8 Dec 2026, the user's report: on a phone held sideways the picture sat over the ticket and
+// the ticket's buttons ran past the screen's foot; side by side now, as on a wide screen
+test.describe('on a phone held sideways', () => {
+  test.use({ viewport: { width: 860, height: 360 }, isMobile: true, hasTouch: true });
+
+  test('the picture stands beside the ticket, and the ticket’s buttons are inside it, on the screen', async ({ page }) => {
+    await openMap(page);
+    const ticket = await openCountry(page, 'China');
+    await ticket.getByRole('combobox', { name: 'Been there?' }).selectOption('Visited');
+    const china = celebrationOf(page, 'You visited China!');
+    await expect(china.locator('[data-celebration-outline="CN"]')).toBeVisible();
+    const [card, picture] = [await china.locator('[data-celebration-ticket]').boundingBox(), await china.locator('[data-celebration-picture]').boundingBox()];
+    expect(picture.x + picture.width).toBeLessThanOrEqual(card.x);
+    const middle = (box) => box.y + box.height / 2;
+    expect(Math.abs(middle(picture) - middle(card))).toBeLessThanOrEqual(32);
+    for (const control of [china.getByRole('link', { name: 'Open passport' }), china.getByRole('button', { name: 'Carry on' })]) {
+      const box = await control.boundingBox();
+      expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height);
+      expect(box.y + box.height).toBeLessThanOrEqual(360);
+    }
+  });
+});
+
 // 24 Nov 2026, the user's wish: "Open passport" goes to the new country's page, the cover first
 // (its opening), then straight there, the pages between skipped
 test('“Open passport” opens the book from its cover straight to the new country’s page', async ({ page }) => {

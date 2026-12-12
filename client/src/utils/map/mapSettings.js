@@ -63,6 +63,11 @@ export const DEFAULT_MAP_SETTINGS = {
   // The celebration when a landmark is first stamped or a country first marked visited
   // (components/map/celebration/CelebrationDialog.jsx, whose box turns this off; 24 Nov 2026)
   showCelebrations: true,
+  // The looks back at a year of travel (components/recap/YearRecapDialog.jsx; 8 Dec 2026, the
+  // user's wish): last year's in January, and the year since your birthday on it
+  // (utils/recap/lookBacks.js), each once a year
+  showNewYearReview: true,
+  showBirthdayReview: true,
   // Whether the map has offered "Where have you been?" (components/map/QuickFillDialog.jsx;
   // 22 Nov 2026): once per account. Not a switch in Settings
   countriesAsked: false,
@@ -70,6 +75,10 @@ export const DEFAULT_MAP_SETTINGS = {
   // everyone who opens them (utils/plans/supporterBadge.js; 24 Nov 2026). Its switch is
   // Settings' SupporterBadgeSection, shown to the owner of a paid account only
   showSupporterBadge: true,
+  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // out who opens one of their share links (utils/sharing/signUpInvite.js; 10 Dec 2026, job 3).
+  // Its switch is Settings' FreeMonthSection, for a map's owner
+  offerFreeMonth: true,
 };
 
 // Grouped as the settings panel shows them.
@@ -93,6 +102,8 @@ export const MAP_SETTING_TOGGLES = [
   { key: 'animatedSea', label: 'Animated sea', group: 'sky' },
   { key: 'sunAndMoon', label: 'Sun and moon', group: 'sky' },
   { key: 'hoverPreview', label: 'Country posters on hover', group: 'sky' },
+  { key: 'showNewYearReview', label: 'Your last year of travel, at New Year', group: 'lookBack' },
+  { key: 'showBirthdayReview', label: 'Your year of travel, on your birthday', group: 'lookBack' },
   { key: 'showTips', label: 'Tips when the map opens', group: 'help' },
   { key: 'showCelebrations', label: 'Celebrations for new stamps and countries', group: 'help' },
 ];
@@ -101,8 +112,13 @@ export const MAP_SETTING_GROUPS = [
   { id: 'countries', legend: 'Show on the map' },
   { id: 'map', legend: 'Map details' },
   { id: 'sky', legend: 'Sea, sky and hover' },
+  { id: 'lookBack', legend: 'Looking back' },
   { id: 'help', legend: 'Help' },
 ];
+
+// The year each look back last showed (YearRecapDialog's pop-ups; whole numbers from 2026, as
+// christmasAsked): New Year's the January's year, the birthday's the birthday's year
+export const SHOWN_YEAR_KEYS = ['newYearReviewShown', 'birthdayReviewShown'];
 
 /** Keeps only known keys with the right types; anything else falls back to the default. */
 export function cleanMapSettings(value) {
@@ -121,6 +137,8 @@ export function cleanMapSettings(value) {
   if (typeof input.countriesAsked === 'boolean') clean.countriesAsked = input.countriesAsked;
   // The December the map last offered its Christmas style (ChristmasInviteDialog): once a season
   if (isAskedYear(input.christmasAsked)) clean.christmasAsked = input.christmasAsked;
+  for (const key of SHOWN_YEAR_KEYS) if (isAskedYear(input[key])) clean[key] = input[key];
   if (typeof input.showSupporterBadge === 'boolean') clean.showSupporterBadge = input.showSupporterBadge;
+  if (typeof input.offerFreeMonth === 'boolean') clean.offerFreeMonth = input.offerFreeMonth;
   return clean;
 }

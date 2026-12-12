@@ -65,3 +65,16 @@ describe('importing from Polarsteps', () => {
     expect((await get(`/api/maps/${SAM_MAP}/imports/polarsteps`)).status).toBe(403);
   });
 });
+
+describe('the photo scan’s keys', () => {
+  it('lists the map’s scanned photos only, for its editors', async () => {
+    db().photos.push(
+      { id: 'p1', mapId: HOME_MAP, importedFrom: 'scan:photo:abc' },
+      { id: 'p2', mapId: HOME_MAP, importedFrom: 'polarsteps:photo:a' },
+      { id: 'p3', mapId: SAM_MAP, importedFrom: 'scan:photo:def' },
+    );
+    expect((await get(`/api/maps/${HOME_MAP}/imports/scan`)).data).toEqual({ photos: ['scan:photo:abc'] });
+    expect((await get(`/api/maps/${SAM_MAP}/imports/scan`)).status).toBe(403);
+    expect((await get(`/api/maps/${TOM_MAP}/imports/scan`)).status).toBe(404);
+  });
+});

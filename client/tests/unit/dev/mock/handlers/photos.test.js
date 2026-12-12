@@ -31,7 +31,9 @@ describe('PATCH /api/photos/:photoId', () => {
     expect((await patch('/api/photos/photo-dam', { countryCode: null })).data.photo.countryCode).toBeNull();
     expect((await patch('/api/photos/photo-dam', { countryCode: 'ZZ' })).status).toBe(400);
     db().photos.push(...Array.from({ length: 200 }, (_, i) => ({ id: `x${i}`, mapId: HOME_MAP, countryCode: 'DE' })));
-    expect((await patch('/api/photos/photo-eiffel', { countryCode: 'DE' })).status).toBe(409);
+    const full = await patch('/api/photos/photo-eiffel', { countryCode: 'DE' });
+    expect(full.status).toBe(409);
+    expect(full.body).toMatchObject({ limit: 'photosPerCountry', used: 200, max: 200 });
   });
 
   it('moves a photo to another of the map’s trips, for the map’s editors only', async () => {

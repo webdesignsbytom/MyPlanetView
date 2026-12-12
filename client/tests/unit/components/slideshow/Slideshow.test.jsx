@@ -200,6 +200,20 @@ describe('Slideshow', () => {
     expect(useSlideshowPhotos.mock.lastCall[0].order).toBe('shuffle');
   });
 
+  // Job 3 (10 Dec 2026): a shared map's "Make your own map" card comes after a show's end
+  it('says each time it reaches the end card', () => {
+    const onEnd = vi.fn();
+    open({ onEnd });
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(onEnd).not.toHaveBeenCalled();
+    for (let i = 0; i < 2; i++) fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(kind()).toBe('end');
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(onEnd).toHaveBeenCalledTimes(2);
+  });
+
   it('turns Shuffle on and off, pressed while on', () => {
     open();
     fireEvent.click(screen.getByLabelText('Shuffle'));

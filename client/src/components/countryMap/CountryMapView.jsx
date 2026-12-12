@@ -29,6 +29,8 @@ import { LANDMARK_MODELS, LANDMARK_MODEL_HEIGHTS } from '@/utils/map/landmarkMod
 import { modelBox, modelPx, modelsOnMap, viewWithModels } from '@/utils/map/landmarkModelSize';
 import { MAP_WIDTH, REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 import { clearPointerFocus, markPointerFocus } from '@/utils/map/pointerFocus';
+import { STAMP_INK, STAMP_INK_PRESSED, STAMP_PILL } from '@/utils/layout/stampLook';
+import { trackModelCardOpened } from '@/utils/analytics/siteActions';
 
 // A map pin, its tip at (0, 0) (MomentSpotPins' drop), about 3 units tall
 const PIN_PATH = 'M0 0C-0.35-0.7-1-1.25-1-2A1 1 0 0 1 1-2C1-1.25 0.35-0.7 0 0Z';
@@ -42,9 +44,11 @@ const CHAR_WIDTH = 0.51;
 // stamps' steps (×1.6) past the old 25 (22 Nov 2026, the user's wish: on the UK's map London's
 // boroughs were as close as it went)
 const COUNTRY_MAX_ZOOM = 64;
-// The header's buttons on phones: 28px tall instead of 40, their words and sides as before
-// (27 Nov 2026, the user's wish: the header a third less tall, as wide)
-const PHONE_HEADER_BUTTON = 'phone:[--btn-pad-y:0.125rem] phone:[--btn-leading:1.25rem]';
+// The header's buttons in the map's stamps' look (utils/layout/stampLook.js; 8 Dec 2026, the
+// user's wish, as the country ticket's "Open country"): 40px tall, and on phones 28px with a
+// thinner ring and their words a size smaller, so both fit side by side on one line each
+// (27 Nov 2026, the user's wish: the header a third less tall)
+const HEADER_BUTTON = `${STAMP_PILL} h-10 whitespace-nowrap border-4 px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 phone:h-7 phone:border-[3px] phone:px-2.5 phone:text-xs`;
 
 // A state's look, as a country's on the world map (18 Nov 2026, the user's wish): every one
 // wears one of the seven pastels (`colour`, no two neighbours alike), a visited or lived-in
@@ -304,6 +308,8 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
       setPopover(null);
       setModelCard(next);
       showMenus();
+      // Do the models draw people in? Never which one (utils/analytics/siteActions.js)
+      trackModelCardOpened();
     },
     [showMenus],
   );
@@ -409,9 +415,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
     }
   };
 
-  // The header's buttons: on phones a third less tall, the same width (27 Nov 2026, the user's
-  // wish: the header took too much of a phone's screen)
-  const headerButton = `grid-flow-col gap-2 [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:0.875rem] ${PHONE_HEADER_BUTTON}`;
+  // "Add a pin" is pressed in, filled with the ring's colour, while it waits for the press
   const addPin = canEdit ? (
     <button
       type='button'
@@ -421,7 +425,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
         dropCards();
         setPlacing((on) => !on);
       }}
-      className={`${placing ? 'btn-poster' : 'btn-paper'} ${headerButton} disabled:opacity-50`}
+      className={`${HEADER_BUTTON} ${placing ? STAMP_INK_PRESSED : STAMP_INK}`}
     >
       {/* The pin as the map draws it: red, outlined in black */}
       <MomentSpotIcon className='h-5 w-5 self-center phone:h-4 phone:w-4' />
@@ -429,7 +433,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
     </button>
   ) : null;
   const backToWorld = (
-    <button type='button' onClick={onClose} className={`btn-paper ${headerButton}`}>
+    <button type='button' onClick={onClose} className={`${HEADER_BUTTON} ${STAMP_INK}`}>
       <FaArrowLeft aria-hidden='true' className='self-center' />
       World map
     </button>

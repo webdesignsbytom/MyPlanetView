@@ -96,6 +96,12 @@ async function splitOn(mapId, tx) {
   });
   const pinned = (m) => (m.latitude !== null && m.longitude !== null ? ukNationAt(m.latitude, m.longitude) : null);
   await moveTo('moment', moments.map((m) => [m.id, nationOrNull(m.ukNation) ?? pinned(m) ?? located(m)]), tx);
+  // Bucket list items in the UK (10 Dec 2026): their landmark's nation; one with none stays the UK
+  const items = await tx.bucketItem.findMany({ where: { mapId, countryCode: UK, landmarkId: { not: null } }, select: { id: true, landmark: LANDMARK } });
+  for (const nation of UK_NATION_CODES) {
+    const ids = items.filter((item) => item.landmark && nationOrNull(landmarkPlace(item.landmark, true)) === nation).map((item) => item.id);
+    if (ids.length) await tx.bucketItem.updateMany({ where: { id: { in: ids } }, data: { countryCode: nation } });
+  }
 
   // Visits: the nations' from before, then what the moved photos and completed trips bring
   const ukVisit = await tx.countryVisit.findUnique({ where: { mapId_countryCode: { mapId, countryCode: UK } }, select: VISIT_FIELDS });
@@ -163,6 +169,8 @@ async function splitOff(mapId, tx) {
     await tx.photo.updateMany({ where: { mapId, countryCode: nation }, data: { countryCode: UK, ukNation: nation } });
     await tx.tripStop.updateMany({ where: { countryCode: nation, trip: { mapId } }, data: { countryCode: UK, ukNation: nation } });
     await tx.moment.updateMany({ where: { mapId, countryCode: nation }, data: { countryCode: UK, ukNation: nation } });
+    // Bucket list items keep no nation of their own: their landmark brings it back
+    await tx.bucketItem.updateMany({ where: { mapId, countryCode: nation }, data: { countryCode: UK } });
   }
 
   await tx.travelMap.update({ where: { id: mapId }, data: { splitUk: false, ukNationVisits: stash ?? Prisma.DbNull } });

@@ -228,6 +228,22 @@ describe('PhotoViewer', () => {
     expect(document.querySelector('[data-theme-line]').getAttribute('data-theme-line')).toBe('view');
   });
 
+  // 10 Dec 2026, the user's wish: photos "tagged as a bucket list item"
+  it('names the bucket list things a photo is of, once its own reply says so', async () => {
+    getPhoto.mockResolvedValue({
+      photo: { id: 'p2', countryCode: 'IT', bucketItems: [{ id: 'b1', title: 'Ride a gondola in Venice' }, { id: 'b2', title: 'Eat gelato every day' }] },
+    });
+    open();
+    await screen.findByText('Italy');
+    expect(document.querySelector('[data-photo-bucket]').textContent).toBe('Bucket list: Ride a gondola in Venice, Eat gelato every day');
+  });
+
+  it('has no bucket list line for a photo of nothing on it', async () => {
+    open();
+    await screen.findByText('France');
+    expect(document.querySelector('[data-photo-bucket]')).toBeNull();
+  });
+
   describe('a video still being prepared', () => {
     afterEach(() => vi.useRealTimers());
 

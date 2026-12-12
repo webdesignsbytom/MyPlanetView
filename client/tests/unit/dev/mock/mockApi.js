@@ -16,6 +16,7 @@ import { registerSharingRoutes } from '@/dev/mock/handlers/sharing';
 import { registerAdminRoutes } from '@/dev/mock/handlers/admin';
 import { registerBillingRoutes } from '@/dev/mock/handlers/billing';
 import { registerPromoCodeRoutes } from '@/dev/mock/handlers/promoCodes';
+import { registerCreatorPayoutRoutes } from '@/dev/mock/handlers/creatorPayouts';
 import { registerOfferAdminRoutes } from '@/dev/mock/handlers/offerAdmin';
 import { registerOfferRoutes } from '@/dev/mock/handlers/offers';
 import { registerPassportRoutes } from '@/dev/mock/handlers/passport';
@@ -34,8 +35,12 @@ import { registerReferralRoutes } from '@/dev/mock/handlers/referrals';
 import { registerGuessGameRoutes } from '@/dev/mock/handlers/guessGames';
 import { registerFlightRoutes } from '@/dev/mock/handlers/flights';
 import { registerOneShotRoutes } from '@/dev/mock/handlers/oneShots';
+import { registerCapitalRoutes } from '@/dev/mock/handlers/capitals';
+import { registerBucketListRoutes } from '@/dev/mock/handlers/bucketList';
 import { registerPhotoShowRoutes } from '@/dev/mock/handlers/photoShows';
 import { registerPostcardRoutes } from '@/dev/mock/handlers/postcards';
+import { registerCommunityRoutes } from '@/dev/mock/handlers/community';
+import { registerShopRoutes } from '@/dev/mock/handlers/shop';
 
 // The seeded people and maps (seed.js, seedFirstClass.js)
 export const USER = 'mock-user';
@@ -71,6 +76,7 @@ export function registerAllRoutes() {
   registerAdminRoutes();
   registerBillingRoutes();
   registerPromoCodeRoutes();
+  registerCreatorPayoutRoutes();
   registerOfferAdminRoutes();
   registerOfferRoutes();
   registerPassportRoutes();
@@ -89,8 +95,12 @@ export function registerAllRoutes() {
   registerGuessGameRoutes();
   registerFlightRoutes();
   registerOneShotRoutes();
+  registerCapitalRoutes();
+  registerBucketListRoutes();
   registerPhotoShowRoutes();
   registerPostcardRoutes();
+  registerCommunityRoutes();
+  registerShopRoutes();
 }
 
 /** A freshly seeded store, signed in as the test user (verified), nothing uploaded. */

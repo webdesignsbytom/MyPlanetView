@@ -24,6 +24,8 @@ describe('moment kinds', () => {
       'MEAL',
       'SHOW',
       'BEACH',
+      // 10 Dec 2026: an item ticked off the bucket list
+      'BUCKET_LIST',
     ]);
     expect(Object.isFrozen(MOMENT_KINDS)).toBe(true);
   });

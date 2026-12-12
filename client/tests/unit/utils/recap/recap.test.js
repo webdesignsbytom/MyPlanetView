@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/api/travelApi', () => ({ getYearRecap: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ getYearRecap: vi.fn(), getRangeRecap: vi.fn() }));
 
-import { getYearRecap } from '@/api/travelApi';
+import { getRangeRecap, getYearRecap } from '@/api/travelApi';
 
 let recap;
 beforeEach(async () => {
   // The session's recaps are kept in the module: each test starts afresh
   vi.resetModules();
   getYearRecap.mockReset();
+  getRangeRecap.mockReset();
   recap = await import('@/utils/recap/recap');
 });
 
@@ -91,6 +92,15 @@ describe('recapCardOptions', () => {
     ]);
     expect(options).toMatchObject({ colours: null, splitUk: false, shareText: 'My 2025 in travel: 1 country.' });
   });
+
+  // The year since a birthday (8 Dec 2026): the year at an age
+  it('makes the year since a birthday the year at that age', () => {
+    expect(recap.recapCardOptions(year({ year: null }), { name: 'M' }, null, { age: 35 })).toMatchObject({
+      title: 'My year at 35',
+      fileName: 'my-planet-view-at-35.png',
+      shareText: 'My year of travel at 35: 2 countries.',
+    });
+  });
 });
 
 describe('loadYearRecap', () => {
@@ -111,5 +121,19 @@ describe('loadYearRecap', () => {
     await expect(recap.loadYearRecap('m1', 2025)).rejects.toThrow('offline');
     await expect(recap.loadYearRecap('m1', 2025)).resolves.toEqual(year());
     expect(getYearRecap).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('loadRangeRecap', () => {
+  it('asks once per map and pair of days in a session, apart from the years', async () => {
+    const since = year({ year: null, from: '2025-01-14', to: '2026-01-14' });
+    getRangeRecap.mockResolvedValue({ recap: since });
+    expect(await recap.loadRangeRecap('m1', '2025-01-14', '2026-01-14')).toEqual(since);
+    await recap.loadRangeRecap('m1', '2025-01-14', '2026-01-14');
+    expect(getRangeRecap).toHaveBeenCalledTimes(1);
+    expect(getRangeRecap).toHaveBeenCalledWith('m1', { from: '2025-01-14', to: '2026-01-14' });
+    await recap.loadRangeRecap('m1', '2024-01-14', '2025-01-14');
+    expect(getRangeRecap).toHaveBeenCalledTimes(2);
+    expect(getYearRecap).not.toHaveBeenCalled();
   });
 });

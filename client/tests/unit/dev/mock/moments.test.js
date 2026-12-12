@@ -67,7 +67,8 @@ describe('who sees what', () => {
 
 describe('momentPage', () => {
   it('lists the map’s moments oldest first, undated last, hidden ones for editors', () => {
-    // The demo couple's timeline (data/demoTravels.js), the hidden note with no date last
+    // The demo couple's timeline (data/demoTravels.js), with the bucket list's two ticks, the
+    // hidden note with no date last
     expect(ids(page({}))).toEqual([
       'moment-born',
       'moment-partner-born',
@@ -75,6 +76,7 @@ describe('momentPage', () => {
       'moment-first-trip',
       'moment-flamenco',
       'moment-engaged',
+      'moment-bucket-eiffel',
       'moment-wedding',
       'moment-acropolis',
       'moment-tagine',
@@ -89,6 +91,7 @@ describe('momentPage', () => {
       'moment-anniversary',
       'moment-gelato',
       'moment-carnival',
+      'moment-bucket-gondola',
       'moment-schonbrunn',
       'moment-party',
     ]);
@@ -108,7 +111,7 @@ describe('momentPage', () => {
   });
 
   it('filters by country and trip, and refuses an unknown country', () => {
-    expect(ids(page({ country: 'FR' }))).toEqual(['moment-engaged']);
+    expect(ids(page({ country: 'FR' }))).toEqual(['moment-engaged', 'moment-bucket-eiffel']);
     expect(ids(page({ tripId: 'trip-italy' }))).toEqual(['moment-gelato']);
     expect(ids(momentPage({ query: { tripId: 'nope' }, mapId: HOME_MAP, tripId: 'trip-italy', ...owner }))).toEqual(['moment-gelato']);
     expect(page({ country: 'ZZ' })).toEqual({ error: MOMENT_MESSAGES.countryNotFound });

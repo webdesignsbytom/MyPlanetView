@@ -40,12 +40,17 @@ describe('usablePromoCode', () => {
 });
 
 describe('promoTrialFor', () => {
-  it('gives a code’s follower one free month on a paid plan', () => {
+  it('gives a creator’s code’s follower two free months on a paid plan', () => {
     const jo = db().users.find((u) => u.id === 'mock-jo');
-    expect(promoTrialFor(jo)).toEqual({ code: 'TRAVELTALK', days: 30 });
-    expect(promoTrialFor(jo, 'PREMIUM')).toEqual({ code: 'TRAVELTALK', days: server.PROMO_TRIAL_DAYS });
+    expect(promoTrialFor(jo)).toEqual({ code: 'TRAVELTALK', days: 60 });
+    expect(promoTrialFor(jo, 'PREMIUM')).toEqual({ code: 'TRAVELTALK', days: server.CREATOR_TRIAL_DAYS });
     expect(promoTrialFor(jo, 'FREE')).toBeNull();
     expect(promoTrialFor({ ...jo, promoTrialUsedAt: new Date().toISOString() })).toBeNull();
+  });
+
+  it('gives a member’s invite code’s friend the first month', () => {
+    promo('TRAVELTALK').ownerId = 'mock-sam';
+    expect(promoTrialFor(db().users.find((u) => u.id === 'mock-jo'))).toEqual({ code: 'TRAVELTALK', days: server.FRIEND_TRIAL_DAYS });
   });
 
   it('gives none without a code, or for a code that gives a plan for life', () => {
@@ -61,7 +66,7 @@ describe('promoCodeView', () => {
     db().subscriptions.push({ userId: 'mock-jo', plan: 'REGULAR', status: 'trialing' });
     db().users.find((u) => u.id === 'mock-tom').promoTrialUsedAt = new Date().toISOString();
     const view = promoCodeView(promo('TRAVELTALK'));
-    expect(view).toMatchObject({ code: 'TRAVELTALK', freePlan: null, trialDays: 30, signUps: 2, verified: 2, trials: 1, paying: 1 });
+    expect(view).toMatchObject({ code: 'TRAVELTALK', freePlan: null, trialDays: 60, signUps: 2, verified: 2, trials: 1, paying: 1 });
     expect('createdById' in view).toBe(false);
     expect(promoCodeView({ ...promo('SAMTRAVELS'), freePlan: 'REGULAR' }).trialDays).toBe(0);
   });

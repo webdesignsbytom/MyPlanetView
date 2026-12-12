@@ -9,7 +9,7 @@ import { FOLDERS, uploadPublicMedia } from '../scripts/upload-public-media.mjs';
 const BUCKET = 'public-test-bucket';
 let mediaDir;
 
-// media/<folder>/<name> with `bytes` bytes
+// assets/media/<folder>/<name> with `bytes` bytes
 async function writeFile(key, bytes) {
   const file = path.join(mediaDir, key);
   await fs.mkdir(path.dirname(file), { recursive: true });
@@ -112,7 +112,7 @@ describe('uploadPublicMedia', () => {
     expect(await upload(bucket, { force: true })).toMatchObject({ sent: 2 });
   });
 
-  it('with prune, deletes what the bucket has in a folder that media/ no longer does', async () => {
+  it('with prune, deletes what the bucket has in a folder that assets/media/ no longer does', async () => {
     await writeFile('festivalPhotos/ie-st-patricks-day-480.webp', 20);
     const bucket = fakeBucket({ 'festivalPhotos/ie-st-patricks-day-480.webp': 20, 'festivalPhotos/ie-old-pick-480.webp': 20 });
 

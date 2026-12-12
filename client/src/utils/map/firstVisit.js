@@ -12,3 +12,15 @@ import { todayDay } from './celebrations';
  */
 export const firstVisitFor = (visit, nextStatus, today = todayDay()) =>
   visit?.firstVisitedOn || (countsAsVisited(nextStatus) && !countsAsVisited(visit?.status) ? today : undefined);
+
+/**
+ * The first visit a bucket list tick gives the place it marks (10 Dec 2026): the tick's own day
+ * (a day still to come is today), null for a tick dated only to a month or a year (its place
+ * left undated rather than dated today, which would be wrong), and undefined for an undated tick,
+ * which leaves it to `firstVisitFor` (today, as by hand). `moment` is the tick as saved.
+ */
+export function firstVisitOfTick(moment, today = todayDay()) {
+  if (!moment?.happenedOn) return undefined;
+  if (moment.datePrecision !== 'DAY') return null;
+  return moment.happenedOn <= today ? moment.happenedOn : today;
+}

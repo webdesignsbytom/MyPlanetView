@@ -43,6 +43,14 @@ describe('useSlideshowPhotos', () => {
     expect(getPhotoPage.mock.calls[1][0].cursor).toBe('c1');
   });
 
+  // A year's look back (8 Dec 2026): the photos shot between two days
+  it('asks for the photos shot between a show’s two days', async () => {
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1')], nextCursor: null });
+    const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', order: 'taken', shotFrom: '2025-01-14', shotTo: '2026-01-14' }));
+    await waitFor(() => expect(result.current.complete).toBe(true));
+    expect(getPhotoPage.mock.calls[0][0]).toMatchObject({ mapId: 'm1', order: 'taken', shotFrom: '2025-01-14', shotTo: '2026-01-14' });
+  });
+
   // A shared slideshow (25 Nov 2026): its own photos, in its own order where the others go by date
   it('plays a shared slideshow’s photos by its code, in its order or shuffled', async () => {
     getPhotoShowPage.mockResolvedValue({ photos: [photo('p2'), photo('p1')], nextCursor: null });
@@ -110,6 +118,17 @@ describe('useSlideshowMoments', () => {
     expect(ids(result.current.moments)).toEqual(['a', 'b']);
     expect(getMomentPage).toHaveBeenNthCalledWith(1, { mapId: 'm1', tripId: undefined, shareCode: undefined, country: 'FR', cursor: undefined, limit: 60 });
     expect(getMomentPage.mock.calls[1][0].cursor).toBe('c1');
+  });
+
+  // A year's look back (8 Dec 2026): only the moments dated between its two days
+  it('keeps to the moments between a show’s two days, the second not included', async () => {
+    getMomentPage.mockResolvedValueOnce({
+      moments: [moment('before', '2025-01-13'), moment('first', '2025-01-14'), moment('month', '2025-06-01T00:00:00.000Z'), moment('last', '2026-01-14')],
+      nextCursor: null,
+    });
+    const { result } = renderHook(() => useSlideshowMoments({ source: { mapId: 'm1', shotFrom: '2025-01-14', shotTo: '2026-01-14' } }));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(ids(result.current.moments)).toEqual(['first', 'month']);
   });
 
   it('stops after five pages', async () => {

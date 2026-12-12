@@ -47,6 +47,16 @@ describe('the daily jobs', () => {
     expect(capped.warnings[0]).toContain('MEMORY_EMAILS_PER_DAY');
   });
 
+  it('counts the free trials’ reminders when they ran (7 Dec 2026)', () => {
+    const done = { sent: 1, complete: true, quotaReached: false };
+    // Left out (an older caller): nothing said about them
+    expect(emailRunProblems({ tripShare: done, onThisDay: done }).problems).toEqual([]);
+    expect(emailRunProblems({ trials: { sent: 2, quotaReached: false }, tripShare: done, onThisDay: done }).problems).toEqual([]);
+    expect(emailRunProblems({ trials: null, tripShare: done, onThisDay: done }).problems).toEqual(['Free trial reminders failed']);
+    const quota = emailRunProblems({ trials: { sent: 0, quotaReached: true }, tripShare: done, onThisDay: done });
+    expect(quota.problems[0]).toContain('quota');
+  });
+
   it('a run’s level and message', () => {
     expect(cronRunLevel({})).toBe('INFO');
     expect(cronRunLevel({ warnings: ['w'] })).toBe('WARNING');

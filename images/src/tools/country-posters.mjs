@@ -8,7 +8,7 @@
 // place's too (antarctica, north-pole, south-pole...) and a UK nation's (england, scotland,
 // wales, northern-ireland; 17 Nov 2026), whose own poster shows on a map that splits the UK
 // (posterData.js postersFor). One per place is the user's way (17 Nov 2026). For each,
-// it writes media/visitCountryPosters/<code>-<title>-800.avif and .webp (800px wide; files
+// it writes assets/media/visitCountryPosters/<code>-<title>-800.avif and .webp (800px wide; files
 // already there are kept), then sets that country's posters in
 // client/src/utils/map/posterData.js to the folder's ones, A–Z by title (the first is the
 // main one). Countries the folder has no poster for keep the ones they had. Re-run it as
@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const OUT_DIR = join(root, 'media/visitCountryPosters');
+const OUT_DIR = join(root, 'assets/media/visitCountryPosters');
 const POSTER_DATA = join(root, 'client/src/utils/map/posterData.js');
 const WIDTH = 800;
 
@@ -113,7 +113,7 @@ const body = [...lines.keys()].sort().map((code) => lines.get(code)).join('\n');
 const next = `${source.slice(0, start)}${head}${body}${source.slice(end)}`;
 if (!dryRun && next !== source) await writeFile(POSTER_DATA, crlf ? next.replace(/\n/g, '\r\n') : next);
 
-// The replaced posters' files go (17 Nov 2026: 114 of them sat unused in media/ and the
+// The replaced posters' files go (17 Nov 2026: 114 of them sat unused in assets/media/ and the
 // bucket), unless a poster is still listed or the mock's stand-in photos name it
 // (image: { kind: 'asset', name }); `npm run media:upload -- --prune` then removes them
 // from the bucket

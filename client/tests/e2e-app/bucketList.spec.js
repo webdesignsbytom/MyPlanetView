@@ -1,0 +1,231 @@
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTool, signOut } from './fixtures.js';
+
+// The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
+// on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
+// exact spot), shared as a picture once done, and its own badges. The seed (src/dev/mock/seed.js)
+// gives the test user's map eight things, two done: a kiss at the top of the Eiffel Tower (Paris
+// in spring, 14 Apr 2019) and a gondola in Venice (15 Feb 2026, pinned but not shared): a badge
+// for each of those years. The site bar and the footer lead to the list's page.
+
+const rows = (page) => page.locator('[data-bucket-row]');
+const row = (page, title) => rows(page).filter({ hasText: title });
+const progressOf = (scope) => scope.locator('[data-bucket-progress]');
+const celebrationOf = (page, name) => page.getByRole('dialog', { name, exact: true }).and(page.locator('[data-celebration]'));
+
+test.describe('The bucket list', () => {
+  test('is written and changed on its own page, then the map opens with it to tick things off', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
+    await expect(rows(page)).toHaveCount(8);
+    await expect(progressOf(page)).toContainText('2 of 8 done');
+    await expect(progressOf(page)).toContainText('3 more for Half way.');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toHaveAttribute('data-bucket-done', 'true');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
+    await expect(row(page, 'Swim with dolphins')).toContainText('Anywhere warm will do.');
+
+    // A new thing, somewhere
+    const add = page.getByRole('form', { name: 'Add to the bucket list' });
+    await add.getByRole('textbox', { name: 'What is it?' }).fill('See the pyramids');
+    await add.getByRole('combobox', { name: 'Where' }).selectOption({ label: 'Egypt' });
+    await add.getByRole('button', { name: 'Add it' }).click();
+    await expect(rows(page)).toHaveCount(9);
+    await expect(rows(page).last()).toContainText('See the pyramids');
+    await expect(rows(page).last()).toContainText('Egypt');
+    await expect(progressOf(page)).toContainText('2 of 9 done');
+    await expect(add.getByRole('textbox', { name: 'What is it?' })).toHaveValue('');
+
+    // Changed, then moved up one
+    await page.getByRole('button', { name: 'Change See the pyramids' }).click();
+    const change = page.getByRole('form', { name: 'Change See the pyramids' });
+    await change.getByRole('textbox', { name: 'What is it?' }).fill('See the pyramids at Giza');
+    await change.getByRole('button', { name: 'Save' }).click();
+    await expect(rows(page).last()).toContainText('See the pyramids at Giza');
+    await page.getByRole('button', { name: 'Move See the pyramids at Giza up' }).click();
+    await expect(rows(page).nth(7)).toContainText('See the pyramids at Giza');
+    await expect(rows(page).last()).toContainText('Fly in a hot-air balloon');
+
+    // Deleted, after asking
+    await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
+    await page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' }).getByRole('button', { name: 'Delete it' }).click();
+    await expect(rows(page)).toHaveCount(8);
+    await expect(row(page, 'Fly in a hot-air balloon')).toHaveCount(0);
+
+    // Kept, in that order
+    await page.reload();
+    await expect(rows(page)).toHaveCount(8);
+    await expect(rows(page).last()).toContainText('See the pyramids at Giza');
+
+    // Back to the map: it opens with the bucket list's panel
+    await page.locator('[data-bucket-map-link]').click();
+    const panel = page.getByRole('dialog', { name: 'Bucket list', exact: true });
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
+    await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
+  });
+
+  test.describe('ticked off on the map', () => {
+    test.use({ celebrations: true });
+
+    test('a tick is celebrated, marks its country, and moves the list on', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await expect(progressOf(panel)).toContainText('2 of 8 done');
+      await panel.getByRole('button', { name: 'Tick off Swim with dolphins' }).click();
+
+      // The form names the thing; it had no place, so one is chosen, and Egypt (not on the
+      // map) is offered as visited, ticked to start with
+      const tick = page.getByRole('dialog', { name: 'Tick it off' });
+      await expect(tick).toContainText('Bucket list: Swim with dolphins');
+      await tick.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'Egypt' });
+      await tick.getByRole('combobox', { name: 'When' }).selectOption({ label: 'A day' });
+      await tick.getByLabel('Day', { exact: true }).fill('2024-03-03');
+      await expect(tick.getByRole('checkbox', { name: 'Mark Egypt as visited on the map' })).toBeChecked();
+      await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+      const party = celebrationOf(page, 'Swim with dolphins');
+      await expect(party).toBeVisible();
+      await expect(party).toHaveAttribute('data-celebration', 'bucket');
+      await expect(party.getByText('Ticked off!')).toBeVisible();
+      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done. 2 more for Half way.');
+      await party.getByRole('button', { name: 'Carry on' }).click();
+
+      // Then Egypt's own, as marked from the country list, but dated by the tick's day, not today
+      const egypt = celebrationOf(page, 'You visited Egypt!');
+      await expect(egypt).toBeVisible();
+      await expect(egypt.locator('[data-celebration-stamp]')).toContainText('3 MAR 2024');
+      await egypt.getByRole('button', { name: 'Carry on' }).click();
+      await expect(page.locator('[data-celebration]')).toHaveCount(0);
+
+      await expect(progressOf(panel)).toContainText('3 of 8 done');
+      await expect(panel.locator('[data-bucket-item="bucket-dolphins"]')).toHaveAttribute('data-bucket-done', 'true');
+      await expect(panel.locator('[data-bucket-item="bucket-dolphins"]')).toContainText('3 Mar 2024 · Egypt');
+      // The first thing done in 2024: that year's badge
+      await expect(page.getByRole('status').filter({ hasText: 'Done in 2024' })).toBeVisible();
+    });
+
+    test('a place only wished for is offered as visited, and the tick shares as a picture', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off See the Northern Lights' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off' });
+      // Iceland is on the map as "want to go": doing the thing means going
+      await expect(tick.getByRole('checkbox', { name: 'Mark Iceland as visited on the map' })).toBeChecked();
+      await tick.getByRole('checkbox', { name: 'Mark Iceland as visited on the map' }).uncheck();
+      await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+      const party = celebrationOf(page, 'See the Northern Lights');
+      await expect(party).toBeVisible();
+      await party.getByRole('button', { name: 'Share a picture' }).click();
+      await expect(party).toBeHidden();
+      // Not marked: no country's celebration after it
+      await expect(page.locator('[data-celebration]')).toHaveCount(0);
+
+      const share = page.getByRole('dialog', { name: 'Share what you ticked off' });
+      await expect(share.locator('img[data-share-card]')).toBeVisible();
+      await expect(share.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(
+        'Ticked off my bucket list: See the Northern Lights! That’s 3 of 8 things on my list.',
+      );
+    });
+  });
+
+  test('a thing done opens its card: shared as a picture, or taken off again', async ({ page }) => {
+    await openMap(page);
+    // The gondola's pin is gold with a tick
+    await expect(page.locator('[data-bucket-spot]')).toHaveCount(1);
+    const panel = await openTool(page, 'Bucket list', 'Bucket list');
+    await panel.getByRole('button', { name: /^Done: Kiss at the top of the Eiffel Tower/ }).click();
+
+    const card = page.getByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
+    await expect(card).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
+    await expect(card).toContainText('Charlie, Alex');
+    await card.getByRole('button', { name: 'Share a picture' }).click();
+    const share = page.getByRole('dialog', { name: 'Share what you ticked off' });
+    await expect(share.locator('img[data-share-card]')).toBeVisible();
+    await expect(share.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(
+      'Ticked off my bucket list: Kiss at the top of the Eiffel Tower! That’s 2 of 8 things on my list.',
+    );
+    await share.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(share).toBeHidden();
+    // Back on the thing's card, as it was
+    await expect(card).toBeVisible();
+    await card.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(card).toBeHidden();
+
+    // Taken off, after asking: back to the things still to do
+    await panel.getByRole('button', { name: /^Done: Ride a gondola in Venice/ }).click();
+    const gondola = page.getByRole('dialog', { name: 'Ride a gondola in Venice' });
+    await gondola.getByRole('button', { name: 'Take it off' }).click();
+    await gondola.getByRole('group', { name: 'Take it off the list of things done?' }).getByRole('button', { name: 'Take it off' }).click();
+    await expect(gondola).toBeHidden();
+    await expect(progressOf(panel)).toContainText('1 of 8 done');
+    await expect(panel.getByRole('button', { name: 'Tick off Ride a gondola in Venice' })).toBeVisible();
+    // Its pin went with it
+    await expect(page.locator('[data-bucket-spot]')).toHaveCount(0);
+  });
+
+  test('the site bar and the footer lead to the list’s page; the bar still fits a developer’s links', async ({ page }) => {
+    // At the narrowest the links sit in a row, signed in as a developer (the most links)
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('/account?mockRole=DEVELOPER');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const nav = page.locator('#site-nav');
+    await expect(nav.getByRole('link', { name: 'Bucket list' })).toBeVisible();
+    const fit = await page.evaluate(() => {
+      const bar = document.querySelector('[data-site-bar]').getBoundingClientRect();
+      const name = document.querySelector('[data-site-bar] .wordmark').getBoundingClientRect();
+      const items = [...document.querySelectorAll('#site-nav > ul > li')].map((li) => li.getBoundingClientRect());
+      return { rows: new Set(items.map((r) => Math.round(r.top))).size, right: Math.max(...items.map((r) => r.right)), left: Math.min(...items.map((r) => r.left)), barRight: bar.right, nameRight: name.right };
+    });
+    expect(fit.rows).toBe(1);
+    expect(fit.right).toBeLessThanOrEqual(fit.barRight);
+    expect(fit.left).toBeGreaterThan(fit.nameRight);
+
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Bucket list' })).toHaveAttribute('href', '/bucket-list');
+    await nav.getByRole('link', { name: 'Bucket list' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Bucket list' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('its photos say so, and its badges count the things done', async ({ page }) => {
+    await openMap(page);
+    const badges = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await expect(badges.locator('[data-badge-group="bucket"]')).toBeVisible();
+    await badges.locator('[data-badge-open="bucket-1"]').click();
+    const story = page.getByRole('dialog', { name: 'First thing done' });
+    await expect(story).toContainText(/Earned \d+ \w+ \d{4}/);
+    await expect(story.locator('[data-badge-earned-with]')).toContainText('Kiss at the top of the Eiffel Tower');
+    await story.getByRole('button', { name: 'Carry on' }).click();
+
+    // A badge for each year with something ticked off: the kiss in 2019, the gondola in 2026
+    await expect(badges.locator('[data-badge-open^="bucket-year-"]')).toHaveCount(2);
+    await badges.locator('[data-badge-open="bucket-year-2026"]').click();
+    const year = page.getByRole('dialog', { name: 'Done in 2026' });
+    await expect(year).toContainText('Something on the bucket list ticked off in 2026.');
+    await expect(year.locator('[data-badge-earned-with]')).toContainText('Ride a gondola in Venice');
+    await year.getByRole('button', { name: 'Carry on' }).click();
+    await badges.getByRole('button', { name: 'Close Badges and goals' }).click();
+
+    // The photo it was ticked off with
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await list.getByRole('button', { name: 'France', exact: true }).click();
+    const france = page.getByRole('dialog', { name: 'France' });
+    await france.getByRole('region', { name: 'Photos' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
+
+    // And to anyone with the map's link (turned on here), signed out
+    await page.evaluate((key) => {
+      const db = JSON.parse(localStorage.getItem(key));
+      db.maps.find((m) => m.id === 'map-home').linkAccess = 'ANYONE_WITH_LINK';
+      localStorage.setItem(key, JSON.stringify(db));
+    }, MOCK_STORE_KEY);
+    await signOut(page);
+    await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    const sharedList = await openTool(page, 'Country list', 'Countries');
+    await sharedList.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await sharedList.getByRole('button', { name: 'France', exact: true }).click();
+    const sharedFrance = page.getByRole('dialog', { name: 'France' });
+    await sharedFrance.getByRole('region', { name: 'Photos' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
+  });
+});

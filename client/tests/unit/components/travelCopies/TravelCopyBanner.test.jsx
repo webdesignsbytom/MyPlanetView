@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TravelCopyBanner from '@/components/travelCopies/TravelCopyBanner';
 import TravelCopyReviewDialog from '@/components/travelCopies/TravelCopyReviewDialog';
-import { getMapTravelCopies } from '@/api/travelCopiesApi';
+import { getMapTravelCopies, getTravelCopy } from '@/api/travelCopiesApi';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
 
-vi.mock('@/api/travelCopiesApi', () => ({ getMapTravelCopies: vi.fn() }));
+vi.mock('@/api/travelCopiesApi', () => ({ getMapTravelCopies: vi.fn(), getTravelCopy: vi.fn() }));
 vi.mock('@/components/travelCopies/TravelCopyReviewDialog', () => ({
   default: vi.fn(({ requestId, onChanged, onClose }) => (
     <div data-review={requestId}>
@@ -26,7 +28,11 @@ const request = (id, extra = {}) => ({
 });
 
 describe('TravelCopyBanner', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearPanelCache();
+    getTravelCopy.mockImplementation((id) => Promise.resolve({ request: request(id) }));
+  });
 
   it('shows nothing when no request waits for this person', async () => {
     getMapTravelCopies.mockResolvedValue({
@@ -35,6 +41,18 @@ describe('TravelCopyBanner', () => {
     const { container } = render(<TravelCopyBanner mapId='map-1' />);
     await waitFor(() => expect(getMapTravelCopies).toHaveBeenCalledWith('map-1'));
     expect(container.innerHTML).toBe('');
+  });
+
+  // 8 Dec 2026, the user's choice: the requests load behind the map's loading screen
+  it('is there as it appears with the requests the map’s loading kept, asking nothing again', async () => {
+    getMapTravelCopies.mockResolvedValue({ incoming: [request('r-1'), request('r-2')] });
+    await preloadTravelCopies('map-1');
+    // The request waiting on an answer, ready to review
+    expect(getTravelCopy.mock.calls).toEqual([['r-1'], ['r-2']]);
+    render(<TravelCopyBanner mapId='map-1' />);
+    expect(screen.getByLabelText('A request to copy travels').textContent).toContain('Charlie asks');
+    await Promise.resolve();
+    expect(getMapTravelCopies).toHaveBeenCalledTimes(1);
   });
 
   it('shows nothing when the requests couldn’t be loaded', async () => {

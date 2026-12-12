@@ -236,4 +236,28 @@ describe('saveTravellerDetails', () => {
     await expect(saveTravellerDetails('m1', before, form)).rejects.toMatchObject({ friendlyMessage: NEEDS_EVERY_NAME });
     expect(updateTraveller).not.toHaveBeenCalled();
   });
+  // 11 Dec 2026, the user's report: each traveller's own home, asked only under the passport
+  it('sends a home only from a form that asks it, and only the traveller whose home changed', async () => {
+    updateTraveller.mockImplementation(async (_m, id, body) => ({ traveller: { id, ...body } }));
+    const homes = before.map((t) => ({ ...t, homeCountryCode: t.id === 't1' ? 'GB' : null }));
+    const form = homes.map((t) => ({ ...asForm(t), homeCountryCode: t.homeCountryCode || '' }));
+    expect(await saveTravellerDetails('m1', homes, form)).toEqual([]);
+    form[1] = { ...form[1], homeCountryCode: 'PH' };
+    await saveTravellerDetails('m1', homes, form);
+    expect(updateTraveller).toHaveBeenCalledTimes(1);
+    expect(updateTraveller).toHaveBeenCalledWith('m1', 't2', expect.objectContaining({ homeCountryCode: 'PH' }));
+    // Emptied, it's cleared
+    form[0] = { ...form[0], homeCountryCode: '' };
+    await saveTravellerDetails('m1', homes, form);
+    expect(updateTraveller).toHaveBeenCalledWith('m1', 't1', expect.objectContaining({ homeCountryCode: null }));
+  });
+
+  it('never sends a home from a form without one (Settings), so never clears it', async () => {
+    updateTraveller.mockImplementation(async (_m, id, body) => ({ traveller: { id, ...body } }));
+    const homes = before.map((t) => ({ ...t, homeCountryCode: 'GB' }));
+    const form = before.map(asForm);
+    form[0] = { ...form[0], lastName: 'Reid' };
+    await saveTravellerDetails('m1', homes, form);
+    expect(updateTraveller.mock.calls[0][2]).not.toHaveProperty('homeCountryCode');
+  });
 });

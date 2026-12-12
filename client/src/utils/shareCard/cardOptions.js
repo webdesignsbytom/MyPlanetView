@@ -8,6 +8,7 @@ import { oneShotCounts } from '@/utils/oneShots/oneShotRules';
 import { formatDay } from '@/utils/functions/dates';
 import { iconShape } from './iconShape';
 import { medalsWords, placeWords } from '@/utils/vs/vsWords';
+import { bucketShareText } from '@/utils/bucketList/bucketWords';
 
 const word = (n, one, many) => (n === 1 ? one : many);
 
@@ -128,6 +129,38 @@ export function oneShotsCardOptions(map, ticks = []) {
     fileName: 'my-planet-view-one-shots.png',
     shareText: `Life’s One Shots so far: ${counts.WILDLIFE} ${word(counts.WILDLIFE, 'animal', 'animals')}, ${counts.WONDERS} ${word(counts.WONDERS, 'wonder', 'wonders')} and ${counts.JOURNEYS} ${word(counts.JOURNEYS, 'journey', 'journeys')}.`,
     dialogTitle: 'Share Life’s One Shots',
+  };
+}
+
+/**
+ * The card of a bucket list item ticked off (10 Dec 2026, the user's wish: "a special share
+ * option for i completed a item"): "Ticked off my bucket list" over the item, its first photo
+ * as a print (the tick's display copy; its place close up when it has none, or the photo
+ * can't be fetched), the place named under it, and how far the list is. `item` is a bucket
+ * list item with its `moment`; `progress` the list's `{ items, done }`.
+ */
+export function bucketCardOptions(item, progress = null, map = null) {
+  const moment = item.moment || {};
+  const photo = (moment.photos || []).find((p) => p.kind !== 'VIDEO' && (p.displayUrl || p.thumbUrl)) || null;
+  const code = moment.countryCode || item.countryCode || null;
+  const stats = progress?.items
+    ? [
+        { value: progress.done, label: 'done' },
+        { value: progress.items, label: 'on my list' },
+      ]
+    : [];
+  return {
+    kicker: 'Ticked off my bucket list',
+    title: item.title,
+    highlight: code ? [code] : [],
+    stats,
+    splitUk: Boolean(map?.splitUk),
+    colours: null,
+    mapView: 'fit',
+    photo: photo ? photo.displayUrl || photo.thumbUrl : null,
+    fileName: 'my-planet-view-bucket-list.png',
+    shareText: bucketShareText(item, progress || {}),
+    dialogTitle: 'Share what you ticked off',
   };
 }
 

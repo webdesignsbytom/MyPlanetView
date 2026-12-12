@@ -1,17 +1,18 @@
 import React from 'react';
 // Components
 import Button from '@/components/common/Button';
+import CreatorLinks from './CreatorLinks';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
-import { promoOfferWords, promoSignUpLink } from '@/utils/plans/promoCodes';
+import { promoOfferWords } from '@/utils/plans/promoCodes';
 import { promoState } from '@/utils/plans/promoCodeForm';
 
 const STATE_TONES = { on: 'tone-good', off: 'tone-danger', ended: 'tone-warn', used: 'tone-warn' };
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 
 // One code on the admin page, as a slip of paper in the card: the code and its label, where
-// it stands (on, off, ended, used up), the offer, its limits and link, what it brought, and its
-// actions (change it; turn it off or on).
+// it stands (on, off, ended, used up), the offer, its limits, the creator's links (one per
+// platform, CreatorLinks), what it brought, and its actions (change it; turn it off or on).
 function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
   const headingId = `promo-${promo.id}-heading`;
   const state = promoState(promo);
@@ -39,9 +40,17 @@ function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
         <dd>{promo.maxUses == null ? 'No limit' : `Up to ${count(promo.maxUses)} sign-ups`}</dd>
         <dt className='font-semibold text-colour9'>Last day</dt>
         <dd>{promo.endsAt ? formatDay(promo.endsAt) : 'No end date'}</dd>
-        <dt className='font-semibold text-colour9'>Link</dt>
-        <dd className='break-all'>{promoSignUpLink(promo.code)}</dd>
+        {promo.freePlan ? null : (
+          <>
+            <dt className='font-semibold text-colour9'>Creator</dt>
+            <dd className='break-words' data-promo-creator>
+              {promo.creator ? `${promo.creator.name} (${promo.creator.email})` : 'No account linked'}
+            </dd>
+          </>
+        )}
       </dl>
+
+      <CreatorLinks code={promo.code} />
 
       <dl className='grid grid-cols-2 gap-2 border-t-2 border-dashed border-poster-brown/40 pt-3 text-center sm:grid-cols-4'>
         {[

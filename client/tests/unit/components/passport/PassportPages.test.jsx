@@ -88,8 +88,8 @@ describe('PassportPhotoPage', () => {
     expect(within(charlie).getByText('United Kingdom')).toBeTruthy();
     expect(within(charlie).getByText('Japan')).toBeTruthy();
     expect(within(alex).getByText('A')).toBeTruthy();
-    // No last name, nationality, birthplace or favourite country
-    expect(within(alex).getAllByText('Not given').length).toBe(4);
+    // No last name, nationality, birthplace, home (each their own, 11 Dec 2026) or favourite country
+    expect(within(alex).getAllByText('Not given').length).toBe(5);
   });
 
   // 27 Nov 2026, the user's wish: "Passport needs first name last name"
@@ -143,6 +143,10 @@ describe('PassportPhotoPage', () => {
     expect(line.getAttribute('aria-hidden')).toBe('true');
     expect(line.textContent).toBe('P<MPV<<CHARLIE<REID<<ALEX'.padEnd(44, '<'));
     expect(line.textContent.length).toBe(44);
+    // On one line, cut off at the page's edge (11 Dec 2026, the user's report: its last "<<"
+    // wrapped onto a line of their own)
+    expect(line.className).toContain('whitespace-nowrap');
+    expect(line.className).toContain('overflow-hidden');
   });
 
   // 25 Nov 2026, the user's wish: "improve passport page for user avatars and info"
@@ -152,6 +156,7 @@ describe('PassportPhotoPage', () => {
       name: 'Charlie Reid',
       birthCountryCode: 'GB',
       favouriteCountryCode: 'JP',
+      homeCountryCode: 'GB',
       birthDate: '1990-01-14',
       issuedOn: '2026-08-27',
       travellingSince: '2014-05-01',
@@ -162,7 +167,7 @@ describe('PassportPhotoPage', () => {
     const detail = (root, label) => [...root.querySelectorAll('dt')].find((dt) => dt.textContent === label)?.nextElementSibling?.textContent;
 
     it('shows the photo cropped, every detail, and the signature drawn', () => {
-      const { container } = render(<PassportPhotoPage travellers={[CHARLIE]} home='GB' pageNumber={2} headingId='travellers' />);
+      const { container } = render(<PassportPhotoPage travellers={[CHARLIE]} pageNumber={2} headingId='travellers' />);
       const img = card(container).querySelector('[data-passport-photo="MAP"] img');
       expect(img.getAttribute('src')).toBe('/me.jpg');
       expect(img.style.objectPosition).toBe('25% 40%');
@@ -181,7 +186,8 @@ describe('PassportPhotoPage', () => {
       const plain = { id: 'trav-alex', name: 'Alex', birthCountryCode: null, favouriteCountryCode: null, photo: { source: 'ACCOUNT', url: '/alex.webp', focusX: 0.5, focusY: 0.5, zoom: 1 }, signature: null };
       const { container } = render(<PassportPhotoPage travellers={[plain]} pageNumber={2} headingId='travellers' />);
       const li = container.querySelector('li');
-      expect([...li.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual(['Surname', 'Given names', 'Nationality', 'Born in', 'Favourite country', 'Passport no.']);
+      expect([...li.querySelectorAll('dt')].map((dt) => dt.textContent)).toEqual(['Surname', 'Given names', 'Nationality', 'Born in', 'Home', 'Favourite country', 'Passport no.']);
+      expect(detail(li, 'Home')).toBe('Not given');
       expect(li.querySelector('[data-passport-photo="ACCOUNT"] img').getAttribute('src')).toBe('/alex.webp');
       expect(li.querySelector('[data-signature="name"]').textContent).toBe('Alex');
       expect(li.querySelector('[data-signature="name"]').className).toContain('font-signature');
@@ -191,26 +197,93 @@ describe('PassportPhotoPage', () => {
       const onEditPhoto = vi.fn();
       const onEditSignature = vi.fn();
       const { rerender } = render(
-        <PassportPhotoPage travellers={[CHARLIE, travellers[1]]} pageNumber={2} headingId='travellers' onEditPhoto={onEditPhoto} onEditSignature={onEditSignature} />,
+        <PassportPhotoPage travellers={[travellers[1]]} pageNumber={2} headingId='travellers' onEditPhoto={onEditPhoto} onEditSignature={onEditSignature} />,
       );
-      fireEvent.click(screen.getByText('Change the photo').closest('button'));
-      expect(onEditPhoto).toHaveBeenCalledWith(CHARLIE);
-      fireEvent.click(screen.getByText('Sign again').closest('button'));
-      expect(onEditSignature).toHaveBeenCalledWith(CHARLIE);
       // Alex has neither yet; each button names who it's for
+      fireEvent.click(screen.getByText('Choose a photo').closest('button'));
+      expect(onEditPhoto).toHaveBeenCalledWith(travellers[1]);
+      fireEvent.click(screen.getByText('Sign').closest('button'));
+      expect(onEditSignature).toHaveBeenCalledWith(travellers[1]);
       expect(screen.getByText('Choose a photo').closest('button').textContent).toBe('Choose a photo of Alex');
       expect(screen.getByText('Sign').closest('button').textContent).toBe('Sign as Alex');
+      // A little camera button on the photo opens the same dialog (11 Dec 2026, the user's wish)
+      fireEvent.click(screen.getByLabelText('Add Alex’s passport photo'));
+      expect(onEditPhoto).toHaveBeenLastCalledWith(travellers[1]);
       rerender(
-        <PassportPhotoPage travellers={[CHARLIE]} pageNumber={2} headingId='travellers' onEditPhoto={onEditPhoto} onEditSignature={onEditSignature} locked />,
+        <PassportPhotoPage travellers={[travellers[1]]} pageNumber={2} headingId='travellers' onEditPhoto={onEditPhoto} onEditSignature={onEditSignature} locked />,
       );
-      expect(screen.getByText('Change the photo').closest('button').disabled).toBe(true);
+      expect(screen.getByText('Choose a photo').closest('button').disabled).toBe(true);
+      expect(screen.getByLabelText('Add Alex’s passport photo').disabled).toBe(true);
       expect(screen.getByText('Verify your email address to add photos and signatures.')).toBeTruthy();
+    });
+
+    // 11 Dec 2026, the user's wish: "once i have uploaded a photo and signed the buttons should be
+    // hidden forever, so the passport looks like a real passport. same with the photo icon"
+    it('takes each button away once it’s done: the photo’s and its camera, then the signature’s', () => {
+      const props = { pageNumber: 2, headingId: 'travellers', onEditPhoto: vi.fn(), onEditSignature: vi.fn(), locked: true };
+      const signedOnly = { ...travellers[1], signature: 'M1 1L9 9' };
+      const photoOnly = { ...travellers[1], id: 'trav-p', photo: CHARLIE.photo };
+      const { container, rerender } = render(<PassportPhotoPage travellers={[signedOnly, photoOnly]} {...props} />);
+      const [signedCard, photoCard] = container.querySelectorAll('li');
+      expect(signedCard.querySelector('[data-passport-actions]').textContent).toBe('Choose a photo of Alex');
+      expect(signedCard.querySelector('[data-portrait-camera]')).toBeTruthy();
+      expect(photoCard.querySelector('[data-passport-actions]').textContent).toBe('Sign as Alex');
+      expect(photoCard.querySelector('[data-portrait-camera]')).toBeNull();
+      // Both done: nothing to press, nothing to say about verifying
+      rerender(<PassportPhotoPage travellers={[CHARLIE]} {...props} />);
+      expect(container.querySelector('[data-passport-actions]')).toBeNull();
+      expect(container.querySelector('[data-portrait-camera]')).toBeNull();
+      expect(screen.queryByText('Verify your email address to add photos and signatures.')).toBeNull();
+      // An account's picture isn't a passport photo of their own: still to add
+      rerender(<PassportPhotoPage travellers={[{ ...CHARLIE, photo: { source: 'ACCOUNT', url: '/a.webp' } }]} {...props} />);
+      expect(container.querySelector('[data-passport-actions]').textContent).toBe('Choose a photo of Charlie Reid');
+    });
+
+    // 11 Dec 2026, the user's wish: the buttons at the foot of each box, level on a spread
+    it('keeps the buttons in the box’s last row, which takes what’s spare, at its foot', () => {
+      const { container } = render(
+        <PassportPhotoPage travellers={[{ ...travellers[1], signature: 'M1 1L9 9' }, travellers[1]]} pageNumber={2} headingId='travellers' onEditPhoto={vi.fn()} onEditSignature={vi.fn()} />,
+      );
+      for (const card of container.querySelectorAll('li')) {
+        expect(card.className).toContain('grid-rows-[auto_auto_auto_1fr]');
+        expect(card.querySelector('[data-passport-actions]').className).toContain('self-end');
+      }
+    });
+
+    it('gives a box with nothing to press no empty last row (a viewer, or both done)', () => {
+      const { container } = render(<PassportPhotoPage travellers={[CHARLIE]} pageNumber={2} headingId='travellers' onEditPhoto={vi.fn()} onEditSignature={vi.fn()} />);
+      const card = container.querySelector('li');
+      expect(card.className).toContain('content-start');
+      expect(card.className).not.toContain('grid-rows-');
     });
 
     it('offers nothing to change without the editors’ handlers (viewers, share links)', () => {
       render(<PassportPhotoPage travellers={[CHARLIE]} pageNumber={2} headingId='travellers' />);
       expect(screen.queryByText('Change the photo')).toBeNull();
       expect(screen.queryByText('Sign again')).toBeNull();
+      expect(document.querySelector('[data-portrait-camera]')).toBeNull();
+    });
+
+    // 11 Dec 2026, the user's report: Home was the map's, else the owner's birthplace, the same for everyone
+    it('gives each traveller their own home, never their birthplace', () => {
+      const gigie = { id: 'trav-g', name: 'Gigie', birthCountryCode: 'PH', homeCountryCode: 'AU', photo: null, signature: null };
+      const tom = { id: 'trav-t', name: 'Tom', birthCountryCode: 'AF', homeCountryCode: null, photo: null, signature: null };
+      const { container } = render(<PassportPhotoPage travellers={[tom, gigie]} pageNumber={2} headingId='travellers' />);
+      const [tomCard, gigieCard] = container.querySelectorAll('li');
+      expect(detail(tomCard, 'Born in')).toBe('Afghanistan');
+      expect(detail(tomCard, 'Home')).toBe('Not given');
+      expect(detail(gigieCard, 'Home')).toBe('Australia');
+    });
+
+    // 11 Dec 2026, the user's wish: "i should also be allowed to upload one"
+    it('shows a photo uploaded for it as a map photo is, cropped, with nothing to press', () => {
+      const uploaded = { ...CHARLIE, photo: { source: 'UPLOAD', photoId: null, url: 'blob:me', focusX: 0.6, focusY: 0.5, zoom: 1.5 } };
+      render(<PassportPhotoPage travellers={[uploaded]} pageNumber={2} headingId='travellers' onEditPhoto={vi.fn()} />);
+      const img = document.querySelector('[data-passport-photo="UPLOAD"] img');
+      expect(img.getAttribute('src')).toBe('blob:me');
+      expect(img.style.transform).toBe('scale(1.5)');
+      expect(screen.queryByText('Choose a photo')).toBeNull();
+      expect(document.querySelector('[data-portrait-camera]')).toBeNull();
     });
   });
 

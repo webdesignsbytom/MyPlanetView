@@ -8,7 +8,8 @@ import { useAuth } from '@/auth/AuthContext';
 import useCountableMaps from '@/hooks/useCountableMaps';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
-import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, SIGN_UP_PAGE_URL, challengePath } from '@/utils/constants/routes';
+import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, challengePath } from '@/utils/constants/routes';
+import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -20,6 +21,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { CHALLENGE_MEASURES, STATUS_WORDS, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
 // A friends challenge's join link (docs/API.md, "Friends challenges"): what it counts, the
 // dates and who started it, for anyone with the link. Signed in, you pick the map that
@@ -60,6 +62,8 @@ function ChallengeJoinPage() {
     setJoinError(null);
     try {
       const { challenge } = await joinChallenge(code, chosen);
+      // Sent from the challenge's page: this one has its code in the address
+      trackGroupJoined('challenge');
       navigate(challengePath(challenge.id), { replace: true });
     } catch (err) {
       setJoinError(err.friendlyMessage || 'You couldn’t join. Try again.');
@@ -124,7 +128,7 @@ function ChallengeJoinPage() {
                     <Link to={LOGIN_PAGE_URL} state={back} className='btn-poster'>
                       Sign in to join
                     </Link>
-                    <Link to={SIGN_UP_PAGE_URL} state={back} className='btn-paper'>
+                    <Link to={signUpInvitePath({ kind: 'challenge' })} state={back} className='btn-paper'>
                       Create an account
                     </Link>
                   </div>

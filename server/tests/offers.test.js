@@ -106,7 +106,7 @@ describe('the example offers file', () => {
 
   it('only uses pictures that exist in the media folder', () => {
     for (const offer of file.offers.filter((o) => o.imageKey)) {
-      expect(fs.existsSync(path.join(here, '../../media', offer.imageKey)), offer.imageKey).toBe(true);
+      expect(fs.existsSync(path.join(here, '../../assets/media', offer.imageKey)), offer.imageKey).toBe(true);
     }
   });
 });

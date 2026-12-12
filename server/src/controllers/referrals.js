@@ -3,7 +3,7 @@
 import { DOMAINS, sendDataResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createBillingEvent } from '../event/travelUtils.js';
-import { PROMO_TRIAL_DAYS } from '../utils/promoCodes.js';
+import { FRIEND_TRIAL_DAYS } from '../utils/promoCodes.js';
 import { REFERRAL_REWARDS_PER_YEAR, referralTotals } from '../utils/referrals.js';
 import { countReferralSignUps, findReferralCode, findReferralRewards } from '../domain/referrals.js';
 import { ensureReferralCode } from '../services/billing/referrals.js';
@@ -20,7 +20,7 @@ async function referralView(userId, code) {
   const rewards = await findReferralRewards(userId);
   return {
     code: code?.code ?? null,
-    friendDays: PROMO_TRIAL_DAYS,
+    friendDays: FRIEND_TRIAL_DAYS,
     perYear: REFERRAL_REWARDS_PER_YEAR,
     friendsJoined: code ? await countReferralSignUps(code.id) : 0,
     friendsPaid: rewards.length,

@@ -1,6 +1,7 @@
 // What the plan screens need to say about an account's billing (GET /api/billing,
 // docs/API.md "Plans and billing"), and the new map waiting for an extra-map payment.
 import { formatPence, planOf } from '@/utils/constants/plans';
+import { foundingPrice, hasFoundingPrice } from '@/utils/plans/foundingPlaces';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 
 // A subscription that hasn't ended is changed (change-plan, extra-maps), never bought again
@@ -20,6 +21,18 @@ export const priceText = (pence, interval) => `${formatPence(pence)} ${INTERVAL_
 
 /** A plan's price, from the server's prices when it sent them, else the constants. */
 export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.[planId]?.[interval] ?? planOf(planId).price[interval];
+
+/**
+ * The price the account's next plan is at (a Checkout, a trial, a change of plan): the founding
+ * members' price while GET /billing's `founding.applies` (docs/API.md "Founding members'
+ * price"), else the usual one.
+ */
+export const choicePrice = (billing, planId, interval) =>
+  (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval)) || planPrice(billing, planId, interval);
+
+/** The price the account pays for its plan now: a founding member's (or a founding trial's), else the usual one. */
+export const currentPrice = (billing, interval = billing?.interval || 'MONTH') =>
+  (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval)) || planPrice(billing, billing?.plan, interval);
 
 /** What one extra map costs on the account's plan. */
 export const extraMapPrice = (billing, interval) =>

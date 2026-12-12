@@ -44,7 +44,7 @@ function PromoCodeEditDialog({ promo, onSaved, onClose }) {
     <Modal title={`Change ${promo.code}`} onClose={onClose}>
       <form className='grid gap-3' onSubmit={submit} noValidate>
         <p className='text-sm'>People who already signed up with it keep their free month.</p>
-        <PromoCodeFields idPrefix='edit-promo' form={form} errors={errors} onChange={change} />
+        <PromoCodeFields idPrefix='edit-promo' form={form} errors={errors} onChange={change} creatorField={!promo.freePlan} />
         <InlineAlert>{error}</InlineAlert>
         <div className='grid grid-row justify-end gap-2'>
           <Button quiet onClick={onClose}>

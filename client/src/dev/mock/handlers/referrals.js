@@ -4,8 +4,8 @@
 // when a friend pays; the mock has no Stripe, so its counts are the store's rewards
 // (`db.referralRewards`, none to start with) and the friends who signed up with the code.
 import { ok, route } from '../mockAdapter';
-import { getDb, me, newId } from '../store';
-import { PROMO_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { getDb, me, newId, saveStore } from '../store';
+import { FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 
 const PER_YEAR = 12;
 const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -25,7 +25,39 @@ function referralCodeFor(name) {
   return `${first.length >= 2 ? first : 'FRIEND'}${tail}`;
 }
 
-const ownCode = () => (getDb().promoCodes || []).find((p) => p.ownerId === me().id) || null;
+const codeOf = (userId) => (getDb().promoCodes || []).find((p) => p.ownerId === userId) || null;
+const ownCode = () => codeOf(me().id);
+
+/** A member's own invite code, made the first time it's needed (the server's ensureReferralCode). */
+function ensureReferralCode(user) {
+  const had = codeOf(user.id);
+  if (had) return { promo: had, made: false };
+  const db = getDb();
+  db.promoCodes = db.promoCodes || [];
+  let code = referralCodeFor(user.name);
+  while (db.promoCodes.some((p) => p.code === code)) code = referralCodeFor(user.name);
+  const promo = { id: newId(), code, label: 'A member’s invite code', active: true, maxUses: null, endsAt: null, freePlan: null, ownerId: user.id, createdById: null, createdAt: new Date().toISOString() };
+  db.promoCodes.push(promo);
+  return { promo, made: true };
+}
+
+/**
+ * The invite a share link of `ownerId`'s map or trip carries for someone signed out (the
+ * server's services/billing/referrals.js shareLinkInvite; docs/API.md "Where sign-ups come
+ * from"): the owner's first name, and their own code while they offer a free month (verified,
+ * active, their `offerFreeMonth` not off: only the test user has settings here). -> `{ from,
+ * code }`, or null. A code made here is saved at once, though the request is a read.
+ */
+export function shareLinkInvite(ownerId) {
+  const owner = getDb().users.find((u) => u.id === ownerId);
+  if (!owner) return null;
+  const from = String(owner.name ?? '').trim().split(/\s+/)[0] || null;
+  const settings = owner.id === me().id ? getDb().mapSettings : null;
+  if (owner.emailVerified === false || owner.isActive === false || settings?.offerFreeMonth === false) return { from, code: null };
+  const { promo, made } = ensureReferralCode(owner);
+  if (made) saveStore();
+  return { from, code: promo.active === false ? null : promo.code };
+}
 
 function referralView(code) {
   const db = getDb();
@@ -34,7 +66,7 @@ function referralView(code) {
   const thisYear = given.filter((r) => Date.now() - new Date(r.createdAt).getTime() < YEAR_MS).length;
   return {
     code: code?.code ?? null,
-    friendDays: PROMO_TRIAL_DAYS,
+    friendDays: FRIEND_TRIAL_DAYS,
     perYear: PER_YEAR,
     friendsJoined: code ? db.users.filter((u) => u.promoCodeId === code.id && u.emailVerified !== false).length : 0,
     friendsPaid: rewards.length,
@@ -47,14 +79,7 @@ export function registerReferralRoutes() {
   route('GET', '/api/users/referral', () => ok({ referral: referralView(ownCode()) }));
 
   route('POST', '/api/users/referral', () => {
-    const had = ownCode();
-    if (had) return ok({ referral: referralView(had) });
-    const db = getDb();
-    db.promoCodes = db.promoCodes || [];
-    let code = referralCodeFor(me().name);
-    while (db.promoCodes.some((p) => p.code === code)) code = referralCodeFor(me().name);
-    const promo = { id: newId(), code, label: 'A member’s invite code', active: true, maxUses: null, endsAt: null, freePlan: null, ownerId: me().id, createdById: null, createdAt: new Date().toISOString() };
-    db.promoCodes.push(promo);
-    return ok({ referral: referralView(promo) }, 201);
+    const { promo, made } = ensureReferralCode(me());
+    return ok({ referral: referralView(promo) }, made ? 201 : 200);
   });
 }

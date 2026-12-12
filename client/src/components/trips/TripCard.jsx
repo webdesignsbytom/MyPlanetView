@@ -6,9 +6,9 @@ import { FaUsers } from 'react-icons/fa';
 import { tripPath } from '@/utils/constants/routes';
 // Utils
 import { TRIP_STATUS_LABELS } from '@/utils/trips/tripStatus';
-import { formatDayRange } from '@/utils/functions/dates';
 import { plural } from '@/utils/functions/plural';
 import { countryName } from '@/utils/map/countries';
+import { tripDatesOf } from '@/utils/trips/tripDates';
 
 const CARD = 'grid grid-cols-reg gap-3 border-2 border-dashed border-poster-brown/60 p-2';
 
@@ -33,8 +33,8 @@ function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false }
   const limited = trip.linked && trip.canOpen === false;
   const opens = !noLink && trip.canOpen !== false;
   const details = limited
-    ? [TRIP_STATUS_LABELS[trip.status], formatDayRange(trip.startDate, trip.endDate), (trip.countryCodes || []).map(countryName).join(', ')]
-    : [TRIP_STATUS_LABELS[trip.status], formatDayRange(trip.startDate, trip.endDate), plural(trip.stopCount ?? 0, 'stop'), plural(trip.photoCount ?? 0, 'photo')];
+    ? [TRIP_STATUS_LABELS[trip.status], tripDatesOf(trip), (trip.countryCodes || []).map(countryName).join(', ')]
+    : [TRIP_STATUS_LABELS[trip.status], tripDatesOf(trip), plural(trip.stopCount ?? 0, 'stop'), plural(trip.photoCount ?? 0, 'photo')];
 
   const body = (
     <>

@@ -17,7 +17,7 @@ export const todayDay = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 // The words over the name (a country's are in its heading: countryCelebrationTitle)
-export const CELEBRATION_KICKERS = { landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!' };
+export const CELEBRATION_KICKERS = { landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!' };
 
 const STAMP_WORDS = { LIVED: 'residence stamp', VISITED: 'entry stamp' };
 const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);

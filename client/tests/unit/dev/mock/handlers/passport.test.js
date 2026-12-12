@@ -34,6 +34,25 @@ describe('the passport', () => {
   });
 });
 
+// 10 Dec 2026, job 8: the passport video reads it as a viewer sees it, as the server does
+describe('?as=viewer', () => {
+  it('gives the owner the passport a viewer sees: no stamp from a hidden photo, nothing to edit', async () => {
+    const own = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
+    const asViewer = (await get(`/api/maps/${HOME_MAP}/passport`, { as: 'viewer' })).data.passport;
+    expect(own.map.canEdit).toBe(true);
+    expect(asViewer.map.canEdit).toBe(false);
+    // Belém's only photo is hidden
+    const belem = (passport) => stamps(passport).filter((s) => s.landmarkId.includes('belem'));
+    expect(belem(own)).toHaveLength(1);
+    expect(belem(asViewer)).toHaveLength(0);
+    expect(asViewer.totals.landmarks).toBe(own.totals.landmarks - 1);
+  });
+
+  it('still answers 404 to someone with no role', async () => {
+    expect((await get(`/api/maps/${TOM_MAP}/passport`, { as: 'viewer' })).status).toBe(404);
+  });
+});
+
 describe('a stamp’s photo', () => {
   it('lets an editor pick one of the landmark’s confirmed photos on the map, and go back to the first', async () => {
     const url = `/api/maps/${HOME_MAP}/passport/stamps/lm-paris-banks-of-the-seine/photo`;

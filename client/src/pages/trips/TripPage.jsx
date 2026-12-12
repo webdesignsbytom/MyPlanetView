@@ -9,6 +9,7 @@ import { useAuth } from '@/auth/AuthContext';
 // Hooks
 import useMapSettings from '@/hooks/useMapSettings';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
+import { onPlanChanged } from '@/utils/plans/planEvents';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
@@ -48,6 +49,18 @@ function TripPage() {
       cancelled = true;
     };
   }, [tripId]);
+
+  // The account's plan changed in this tab (a free trial started at a limit): the trip's
+  // upload limits are read again, quietly (7 Dec 2026)
+  useEffect(
+    () =>
+      onPlanChanged(() => {
+        getTrip(tripId)
+          .then(({ trip: loaded }) => setTrip((prev) => (prev && loaded && prev.id === loaded.id ? { ...prev, uploadRules: loaded.uploadRules } : prev)))
+          .catch(() => {});
+      }),
+    [tripId],
+  );
 
   return (
     <>

@@ -6,20 +6,33 @@ import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
 // Utils
 import { PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
-import { INTERVAL_NAMES, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
-import { promoTrialText } from '@/utils/plans/promoCodes';
+import { INTERVAL_NAMES, choicePrice, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
+import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { formatPence } from '@/utils/constants/plans';
+import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
-// other interval too); without one, each plan is a Stripe Checkout, whose first month is
-// free when the account signed up with a promo code (`billing.promoTrial`). Stopping is in
-// Stripe's billing page. `onChoose(planId)` runs the change.
-function PlanChoices({ billing, interval, busy, onChoose }) {
+// other interval too); without one, each plan is a Stripe Checkout, whose first days are
+// free when the account signed up with a promo code (`billing.promoTrial`: a creator's 60, a
+// member's 30). Stopping is in Stripe's billing page. `onChoose(planId)` runs the change.
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026): each plan the account may try
+// (`billing.trials`) has "Try … free", `onTry(planId, interval)`: 30 days with a card, then the
+// plan at `interval` unless cancelled. A trial running is the subscription's own plan, so its
+// choices are a paying member's. A code's free days take the trial's place (9 Dec 2026: a
+// creator's are longer, and its Checkout uses the trial up), so with one there's no "Try".
+// The founding members' price (docs/API.md "Founding members' price"): while GET /billing's
+// `founding.applies`, every plan is at it (the usual one struck through): a founding member's on
+// any plan, anyone else's while places are left (with how many).
+function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const current = planOf(billing.plan);
   // A subscription's own plan is only known when it's the one in force
   const paying = hasSubscription(billing) && billing.source === 'STRIPE';
+  // A promo code's free days: only for a Checkout (no subscription yet)
+  const trial = !paying && !hasSubscription(billing) ? billing.promoTrial : null;
+  const tries = onTry && !trial ? billing.trials || [] : [];
 
   const choices = PAID_PLAN_IDS.map(planOf).filter((plan) =>
     paying ? plan.id !== current.id || interval !== billing.interval : plan.rank > current.rank,
@@ -29,16 +42,25 @@ function PlanChoices({ billing, interval, busy, onChoose }) {
     return <p className='text-sm'>You’re on our top plan, so there’s nothing to upgrade to.</p>;
   }
 
-  // A promo code's free month: only for a Checkout (no subscription yet)
-  const trial = !paying && !hasSubscription(billing) ? billing.promoTrial : null;
   // The invite offer (19 Nov 2026): half price for 3 months, likewise only for a Checkout
   const offer = !trial && !hasSubscription(billing) ? billing.inviteOffer : null;
+  const founding = billing.founding?.applies ? billing.founding : null;
+  const foundingMember = founding && hasFoundingPrice(founding);
 
   return (
     <div className='grid gap-3'>
       {trial ? (
         <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-testid='promo-trial'>
           {promoTrialText(trial)}
+        </p>
+      ) : null}
+      {foundingMember ? (
+        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-founding-offer='member'>
+          As a founding member, you keep the founding members’ price on any plan for as long as you keep paying.
+        </p>
+      ) : founding && foundingOffered(founding) ? (
+        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-founding-offer={founding.left}>
+          <strong>Founding members’ price: {placesLeftText(founding)}.</strong> {FOUNDING_PROMISE}
         </p>
       ) : null}
       {offer ? (
@@ -48,11 +70,13 @@ function PlanChoices({ billing, interval, busy, onChoose }) {
       ) : null}
       <ul className='grid gap-2 sm:grid-cols-2'>
         {choices.map((plan) => {
+          const price = choicePrice(billing, plan.id, interval);
+          const usual = planPrice(billing, plan.id, interval);
           const label =
             plan.id === current.id
               ? `Pay ${INTERVAL_NAMES[interval]} instead`
               : trial
-                ? `Start a free month of ${plan.name}`
+                ? `Start ${freeTimeWords(trial.days)} of ${plan.name}`
                 : plan.rank > current.rank
                   ? `Upgrade to ${plan.name}`
                   : `Change to ${plan.name}`;
@@ -64,21 +88,40 @@ function PlanChoices({ billing, interval, busy, onChoose }) {
                   {trial ? `Free for ${trial.days} days, then ` : ''}
                   {offerCovers(offer, plan.id)
                     ? interval === 'YEAR'
-                      ? `${formatPence(planPrice(billing, plan.id, 'YEAR') - yearlyInviteSaving(plan.id))} for your first year, then `
-                      : `${formatPence(offerMonthlyPrice(plan.id))} a month for 3 months, then `
+                      ? `${formatPence(price - yearlyInviteSaving(plan.id))} for your first year, then `
+                      : `${formatPence(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
                     : ''}
-                  {priceText(planPrice(billing, plan.id, interval), interval)}.{' '}
+                  {price < usual ? (
+                    <span data-founding-price={plan.id}>
+                      <s className='opacity-70' aria-hidden='true'>
+                        {formatPence(usual)}
+                      </s>{' '}
+                      {priceText(price, interval)}
+                      <span className='sr-only'> (usually {formatPence(usual)})</span>, the founding members’ price
+                    </span>
+                  ) : (
+                    priceText(price, interval)
+                  )}
+                  .{' '}
                   {plan.limits.photosPerCountry.toLocaleString('en-GB')} photos of each country, originals kept
                   {plan.limits.videos ? ', videos' : ''}.
                 </span>
               </span>
-              <Button busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
-                {label}
-              </Button>
+              <span className='grid gap-2'>
+                {tries.includes(plan.id) ? (
+                  <Button busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
+                    {tryLabel(plan.id)}
+                  </Button>
+                ) : null}
+                <Button quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
+                  {label}
+                </Button>
+              </span>
             </li>
           );
         })}
       </ul>
+      {tries.length ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
       <p className='text-xs opacity-80'>
         {paying
           ? 'Stripe adjusts your next payment for the time left on this one.'

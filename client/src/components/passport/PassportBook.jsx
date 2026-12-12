@@ -94,16 +94,47 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const bookRef = useRef(null);
   const barRef = useRef(null);
 
-  // Wide screens: the book a little taller than fits between its top and its page bar under it (bookFitHeight),
-  // measured again when the window or anything above it changes size. Phones keep a page's
-  // shape, as wide as the screen.
+  // Wide screens: what the travellers' pages need to show without scrolling (11 Dec 2026, the
+  // user's wish), the tallest of them: each drawn once, hidden, at its natural height, in a
+  // layout pass before the screen paints (`measuring`), then gone; drawn again when the
+  // passport changes or the window's width does. Rounds are numbered: a request arriving as a
+  // measurement ends (on the first load, the passport's) is never lost.
+  const [need, setNeed] = useState(0);
+  const [round, setRound] = useState(0);
+  const [measuredRound, setMeasuredRound] = useState(-1);
+  const measuring = measuredRound !== round;
+  const measureRef = useRef(null);
+  useEffect(() => setRound((n) => n + 1), [passport, wide]);
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      setRound((n) => n + 1);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  useLayoutEffect(() => {
+    if (!measuring) return;
+    const copies = measureRef.current ? [...measureRef.current.children] : [];
+    const book = bookRef.current;
+    // The book's own edges (its leather's border) round the leaf
+    const edges = book ? book.offsetHeight - book.clientHeight : 0;
+    setNeed(copies.length ? Math.ceil(Math.max(...copies.map((copy) => copy.offsetHeight))) + edges : 0);
+    setMeasuredRound(round);
+  }, [measuring, round]);
+
+  // Wide screens: the book a little taller than fits between its top and its page bar under it,
+  // and as tall as its travellers' pages need (bookFitHeight), measured again when the window
+  // or anything above it changes size. Phones keep a page's shape, as wide as the screen.
   const [fitHeight, setFitHeight] = useState(null);
   useLayoutEffect(() => {
     const book = bookRef.current;
     const bar = barRef.current;
     if (!book || !bar) return undefined;
     const measure = () =>
-      setFitHeight(bookFitHeight({ viewport: window.innerHeight, top: book.getBoundingClientRect().top + window.scrollY, bar: bar.offsetHeight }));
+      setFitHeight(bookFitHeight({ viewport: window.innerHeight, top: book.getBoundingClientRect().top + window.scrollY, bar: bar.offsetHeight, need }));
     measure();
     window.addEventListener('resize', measure);
     const watcher = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -113,7 +144,7 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       window.removeEventListener('resize', measure);
       watcher?.disconnect();
     };
-  }, []);
+  }, [need]);
 
   const go = useCallback(
     (to) => {
@@ -217,7 +248,8 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   }, [turn]);
 
   const headingFor = (leaf) => `${bookId}-${leaf.key}`;
-  const renderLeaf = (i) => {
+  // `headingId`: a measuring copy's own, so no id is on the page twice
+  const renderLeaf = (i, headingId = null) => {
     const leaf = leaves[i];
     if (!leaf) return null;
     const pageNumber = i + 1;
@@ -229,9 +261,8 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
         return (
           <PassportPhotoPage
             travellers={leaf.travellers}
-            home={passport.map.homeCountryCode ?? null}
             pageNumber={pageNumber}
-            headingId={headingFor(leaf)}
+            headingId={headingId || headingFor(leaf)}
             // The map's editors change each traveller's photo and signature here (25 Nov 2026)
             {...(travellerEdit || {})}
           />
@@ -277,12 +308,14 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   return (
     <section aria-label='Passport book' className='grid gap-4'>
       {/* The book in its own look, the poster's, on a page in the atlas look (poster-look: 3 Dec
-          2026, the user's wish: the passport keeps its look), its page bar in the page's */}
+          2026, the user's wish: the passport keeps its look), its page bar in the page's. The
+          pointing hand over the closed cover and the open pages (11 Dec 2026, the user's wish),
+          as a double-click turns them; never the empty space beside the closed cover */}
       <div
         ref={bookRef}
         data-book-height={fitHeight ?? undefined}
         style={{ ...coverBoard(passport.map.passportColour, passport.map.passportLettering), ...(fitHeight ? { '--book-h': `${fitHeight}px` } : {}) }}
-        className={`poster-look relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] md:aspect-auto md:h-[var(--book-h,40rem)] ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
+        className={`poster-look relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] [&_.passport-board]:cursor-pointer [&_[data-cover]]:cursor-pointer md:aspect-auto md:h-[var(--book-h,40rem)] ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
         }}
@@ -298,6 +331,18 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
           swipeRef.current = null;
         }}
       >
+        {/* The travellers' pages at their natural height, hidden, for one layout pass (`need`) */}
+        {measuring && wide ? (
+          <div ref={measureRef} aria-hidden='true' inert className='invisible absolute inset-x-0 top-0 grid content-start' data-measuring-leaves=''>
+            {leaves.map((leaf, i) =>
+              leaf.kind === 'travellers' ? (
+                <div key={leaf.key} className={`grid ${leafFrame(i)}`}>
+                  {renderLeaf(i, `${bookId}-measure-${leaf.key}`)}
+                </div>
+              ) : null,
+            )}
+          </div>
+        ) : null}
         {sliding !== null ? (
           <div ref={slidingRef} aria-hidden='true' inert className={`absolute inset-0 grid ${leafFrame(sliding)}`}>
             {renderLeaf(sliding)}
@@ -357,7 +402,8 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
             value={String(at)}
             onChange={(e) => go(Number(e.target.value))}
             options={leaves.map((leaf, i) => ({ value: String(i), label: `${i + 1}. ${leaf.label}` }))}
-            className='w-full max-w-xs'
+            // Its words centred, in the box and the open list (11 Dec 2026, the user's wish)
+            className='app-select-centred w-full max-w-xs'
           />
           {/* Announces each turn; the list above already shows the page, so it isn't drawn
               (drawn, it pushed the list above the buttons) */}

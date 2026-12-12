@@ -17,6 +17,7 @@ import MapActionButton from './MapActionButton';
 import VisitStatusSelect from './VisitStatusSelect';
 import FirstVisitDateField from './FirstVisitDateField';
 import CountryLandmarks from './CountryLandmarks';
+import CountryCapitals from '@/components/capitals/CountryCapitals';
 import OneShotsHere from '@/components/oneShots/OneShotsHere';
 import { ExpeditionStampIcon, PlaceBadgeIcon } from './StarBadge';
 import VerifyFirstNote from './VerifyFirstNote';
@@ -40,11 +41,17 @@ import { countryMapCodeFor, countryMapInfo } from '@/utils/map/countryMapGeo';
 import { getSubdivisions } from '@/api/travelApi';
 import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { firstVisitFor } from '@/utils/map/firstVisit';
+import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
 
 const NO_TRIPS = [];
+
+// "Open country" in the close stamp's look, its neighbour in the header (utils/layout/stampLook.js;
+// 8 Dec 2026, the user's wish), as tall as the stamp: 28px on phones and tablets and 40px from
+// lg; on phones the icon alone, a circle
+const OPEN_COUNTRY_CLASS = `${STAMP_PILL} ${STAMP_INK} h-7 border-[3px] px-2.5 text-xs lg:h-10 lg:border-4 lg:px-3.5 lg:text-sm phone:aspect-square phone:px-0 phone:text-sm`;
 
 // The Moments section folded away (23 Nov 2026, the user's wish: an arrow to close and open
 // it): every ticket opens it the same way for the rest of the visit
@@ -295,7 +302,8 @@ function CountryPanel({
             type='button'
             onClick={() => onOpenCountryMap(mapCode)}
             aria-label={mapCode === code ? `Open ${country.name} on its own map` : `Open the map of ${COUNTRY_BY_CODE[mapCode]?.name ?? mapCode}`}
-            className='btn-paper grid-flow-col gap-2 [--btn-leading:1.25rem] [--btn-pad-x:0.625rem] [--btn-pad-y:0.3125rem] [--btn-size:0.875rem] lg:[--btn-leading:1.75rem] lg:[--btn-pad-x:0.75rem] lg:[--btn-pad-y:0.375rem] lg:[--btn-size:0.9375rem]'
+            className={OPEN_COUNTRY_CLASS}
+            data-open-country=''
           >
             <FaMapMarkedAlt aria-hidden='true' className='self-center' />
             <span className='phone:sr-only'>Open country</span>
@@ -484,6 +492,8 @@ function CountryPanel({
         />
       </div>
 
+      {/* Its capital, to tick "been here" (job 19, 10 Dec 2026): above the landmarks */}
+      <CountryCapitals code={code} />
       {/* A region's: its country's landmarks inside it (useLandmarks) */}
       <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} />
       {/* Life's One Shots seen here, and still to see (24 Nov 2026) */}

@@ -4,12 +4,14 @@ import { COVER_COLOURS, COVER_LETTERINGS } from '@/utils/passport/passportBook';
 import { countryListPages } from '../countryLists';
 import { getDb, me, newId, newShareCode, session } from '../store';
 import { declaredSizeProblem, mockUpload, presignMockUpload } from '../uploads';
-import { countryAtPosition } from '../countryLookup';
+import { countryAtPosition } from '@/utils/map/countryLookup';
 import { firstPosition, setShotAt } from '../photoOrder';
 import {
   LOCKED_MAP_MESSAGE,
+  countryCapDetails,
   countryCapProblem,
   graceForNewOwner,
+  limitDetails,
   isMapLocked,
   mapPlanId,
   mapSlots,
@@ -18,16 +20,17 @@ import {
   effectivePlan,
   VIDEO_MESSAGES,
 } from '../plans';
+import { FREE_ECONOMY_MAPS } from '@/utils/constants/plans';
 import { isPole, isSpecialPlace } from '@/utils/map/specialPlaces';
 import { UK, isUkNation, placeOnMap } from '@/utils/map/ukNations';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
 import { SEASON_STYLE_IDS, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { DESIGN_MESSAGES, parseVisitedLook } from '../mapDesigns';
-import { ukNationAt } from '../ukNationLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 import { setMapSplitUk } from '../ukNationSplit';
 import { adsFor } from '../offers';
-import { newTripDatesProblem } from '../tripDates';
-import { parseRecapYear, yearRecap } from '../recaps';
+import { newTripDatesProblem, tripDay } from '../tripDates';
+import { parseRecapRange, parseRecapYear, rangeRecap, yearRecap } from '../recaps';
 import {
   LANDMARK_ROWS,
   atLeast,
@@ -46,6 +49,7 @@ import {
   tripView,
 } from '../views';
 import { sanitizeText } from '../moments';
+import { parseQuickFill, quickFillPlaces } from '../quickFill';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -94,7 +98,8 @@ const signedOut = () => fail(401, 'No valid session. Please sign in.');
 // As the server's EVENT_MESSAGES.poleNotATravellerCountry: Antarctica can be a birth or
 // favourite place, a pole can't
 const POLE_NOT_A_HOME = 'Choose a country or Antarctica, not a pole.';
-const TRAVELLER_COUNTRY_FIELDS = ['birthCountryCode', 'favouriteCountryCode'];
+// Where they live (11 Dec 2026, the passport's Home, each traveller's own), as a birthplace
+const TRAVELLER_COUNTRY_FIELDS = ['birthCountryCode', 'favouriteCountryCode', 'homeCountryCode'];
 const hasPole = (traveller) => TRAVELLER_COUNTRY_FIELDS.some((field) => isPole(cleanCountry(traveller?.[field])));
 
 const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
@@ -180,6 +185,7 @@ export function createMapRecord({ name, groupType, isDefault = false, travellers
       userId: i === 0 ? owner.id : null,
       birthCountryCode: travellerCountry(t.birthCountryCode ?? null).value ?? null,
       favouriteCountryCode: travellerCountry(t.favouriteCountryCode ?? null).value ?? null,
+      homeCountryCode: travellerCountry(t.homeCountryCode ?? null).value ?? null,
       birthDate: birthDateOf(t.birthDate ?? null).value ?? null,
     });
   });
@@ -249,7 +255,10 @@ export function registerMapRoutes() {
     }
     if (travellers.some(hasPole)) return fail(400, POLE_NOT_A_HOME);
     // The body first, then a free map slot (402 with the extra map's price on the plan)
-    if (!mapSlots(me().id).canCreate) return fail(402, mapSlotsMessage(effectivePlan(me().id).plan));
+    const slots = mapSlots(me().id);
+    if (!slots.canCreate) {
+      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
+    }
     const map = createMapRecord({ name, groupType: body.groupType, travellers });
     // Born there is been there, as the server's markBirthplaces: the place as each traveller
     // was saved ("de" is DE, a UK nation the UK), never the code as sent
@@ -436,6 +445,16 @@ export function registerMapRoutes() {
     if (!year) return fail(400, 'Choose a year from 1900 to next year.');
     return ok({ recap: yearRecap(map, role, year) });
   });
+  // ...or between two days (the year since a birthday; 8 Dec 2026)
+  route('GET', '/api/maps/:mapId/recap', ({ params, query }) => {
+    const map = findMap(params.mapId);
+    const role = mapRole(map);
+    const denied = deny(role, 'VIEWER', NOT_FOUND);
+    if (denied) return denied;
+    const range = parseRecapRange(query);
+    if (!range) return fail(400, 'Choose two days, the first before the second, no more than a year apart.');
+    return ok({ recap: rangeRecap(map, role, range) });
+  });
 
   // Travellers
   route('POST', '/api/maps/:mapId/travellers', ({ params, body }) => {
@@ -449,7 +468,7 @@ export function registerMapRoutes() {
     if (db.travellers.filter((t) => t.mapId === map.id).length >= MAX_TRAVELLERS) return fail(400, TOO_MANY_TRAVELLERS);
     if (db.travellers.filter((t) => t.mapId === map.id).length >= GROUP_MAX_TRAVELLERS[map.groupType]) return fail(409, groupFull(map.groupType));
     const position = fields.position ?? db.travellers.filter((t) => t.mapId === map.id).length;
-    const traveller = { id: newId(), mapId: map.id, userId: null, lastName: null, nationalityCode: null, birthCountryCode: null, favouriteCountryCode: null, birthDate: null, ...fields, position };
+    const traveller = { id: newId(), mapId: map.id, userId: null, lastName: null, nationalityCode: null, birthCountryCode: null, favouriteCountryCode: null, homeCountryCode: null, birthDate: null, ...fields, position };
     db.travellers.push(traveller);
     // Born there is been there, as the server's markBirthplaces
     markVisited(map.id, traveller.birthCountryCode, 'MANUAL');
@@ -503,19 +522,28 @@ export function registerMapRoutes() {
   // Visits
   // Ticking several countries at once (the map's "Where have you been?"), as the server's
   // quickFillVisitsHandler: the owner or a co-owner, no verified email needed, 1 to 300 known
-  // places, each marked visited where it isn't already
+  // places, each marked visited where it isn't already; with the photo scan's `firstVisits`,
+  // each place's first visit set where it has none or a later one (../quickFill.js)
   route('POST', '/api/maps/:mapId/visits/quick-fill', ({ params, body }) => {
     const map = findMap(params.mapId);
     const denied = deny(mapRole(map), 'CO_OWNER', NOT_FOUND);
     if (denied) return denied;
-    const codes = body?.countryCodes;
-    const invalid = 'Choose between 1 and 300 countries, each one on the map.';
-    if (!Array.isArray(codes) || !codes.length || codes.length > 300 || !codes.every((code) => typeof code === 'string' && countryExists(code))) {
-      return fail(400, invalid);
+    const parsed = parseQuickFill(body);
+    if (parsed.error || !parsed.codes.every((code) => countryExists(code))) {
+      return fail(400, 'Choose between 1 and 300 countries, each one on the map.');
     }
+    const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
     let added = 0;
-    for (const code of new Set(codes)) added += markVisited(map.id, code, 'MANUAL').length;
-    return ok({ added });
+    for (const code of places) added += markVisited(map.id, code, 'MANUAL').length;
+    let dated = 0;
+    for (const [code, day] of firstVisits) {
+      const visit = getDb().visits.find((v) => v.mapId === map.id && v.countryCode === code);
+      if (visit && (!visit.firstVisitedOn || visit.firstVisitedOn > day)) {
+        visit.firstVisitedOn = day;
+        dated += 1;
+      }
+    }
+    return ok({ added, dated });
   });
 
   route('PUT', '/api/maps/:mapId/visits/:countryCode', ({ params, body }) => {
@@ -589,8 +617,8 @@ export function registerMapRoutes() {
       title,
       description: cleanText(body.description, 2000),
       status,
-      startDate: body.startDate,
-      endDate: body.endDate,
+      startDate: tripDay(body.startDate ?? null),
+      endDate: tripDay(body.endDate ?? null),
       coverPhotoId: null,
       linkAccess: 'RESTRICTED',
       shareCode: newShareCode(),
@@ -658,7 +686,7 @@ export function registerMapRoutes() {
       const hint = cleanCountry(body.countryCode);
       if (!hint) return fail(400, 'Unknown country.');
       const full = countryCapProblem(map, placeOnMap(hint, map.splitUk), kind);
-      if (full) return fail(409, full);
+      if (full) return fail(409, full, countryCapDetails(map, placeOnMap(hint, map.splitUk), kind));
     }
     // As the server (429): too many files presigned in the last day and never saved
     const since = Date.now() - 86400000;
@@ -718,15 +746,16 @@ export function registerMapRoutes() {
     }
     const hasGps = Number.isFinite(body.latitude) && Number.isFinite(body.longitude);
     // The chosen country stands in when there's no GPS, or the GPS finds no country (at sea)
-    // (point-in-polygon on the map's shapes, as the server: ../countryLookup.js)
+    // (point-in-polygon on the map's shapes, as the server: utils/map/countryLookup.js)
     // On a map that splits the UK, a position in the UK is in its nation; a chosen country is
     // kept as the map keeps places (as the server)
     const gpsCountry = hasGps ? await countryAtPosition(body.latitude, body.longitude) : null;
     const gpsPlace = gpsCountry === UK && map.splitUk ? (ukNationAt(body.latitude, body.longitude) ?? UK) : gpsCountry;
     const chosen = cleanCountry(body.countryCode);
     const countryCode = gpsPlace ?? (chosen ? placeOnMap(chosen, map.splitUk) : null);
-    // An import's key (docs/API.md "Importing from Polarsteps"): one photo per key on a map
-    if (body.importedFrom !== undefined && !/^polarsteps:photo:[A-Za-z0-9._/-]{1,200}$/.test(String(body.importedFrom))) {
+    // An import's key (docs/API.md "Importing from Polarsteps", "The photo scan"): one photo per
+    // key on a map
+    if (body.importedFrom !== undefined && !/^(polarsteps|scan):photo:[A-Za-z0-9._/-]{1,200}$/.test(String(body.importedFrom))) {
       return fail(400, 'That import key isn’t valid.');
     }
     if (body.importedFrom && db.photos.some((p) => p.mapId === map.id && p.importedFrom === body.importedFrom)) {
@@ -739,7 +768,7 @@ export function registerMapRoutes() {
     if (full) {
       dropUpload();
       session.presigned.delete(body.photoId);
-      return fail(409, full);
+      return fail(409, full, countryCapDetails(map, countryCode, kind));
     }
     const photo = {
       id: body.photoId,

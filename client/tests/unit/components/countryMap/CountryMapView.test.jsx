@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import LU from '@/utils/map/countryMaps/LU.js';
 
 // A country's own map (components/countryMap/CountryMapView.jsx) on a phone (23 Nov 2026, the
@@ -57,17 +57,33 @@ vi.mock('@/hooks/useCountryMapData', () => ({
   default: () => ({ geo: LU, statuses: new Map([['LU-D', 'VISITED']]), pins: [], error: null, setStatus: () => {} }),
 }));
 
+// A model's card, which loads its facts and photos, as its name alone
+vi.mock('@/components/countryMap/LandmarkModelCard', () => ({ default: ({ model }) => <div data-model-card={model.id} /> }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackModelCardOpened: vi.fn() }));
+
 const { default: CountryMapView } = await import('@/components/countryMap/CountryMapView');
+const { trackModelCardOpened } = await import('@/utils/analytics/siteActions');
 
 const draw = () => render(<CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
 
 beforeEach(() => {
   zoomStore.reset();
   viewRenders.count = 0;
+  vi.clearAllMocks();
 });
 afterEach(() => zoomStore.reset());
 
 describe('CountryMapView', () => {
+  it('counts a model’s card opened for analytics, once, never which model', () => {
+    const { container } = draw();
+    expect(trackModelCardOpened).not.toHaveBeenCalled();
+    fireEvent.click(container.querySelector('button[aria-label^="List the "]'));
+    fireEvent.click(container.querySelector('[data-list-model="bock-casemates"]'));
+    expect(container.querySelector('[data-model-card="bock-casemates"]')).not.toBeNull();
+    expect(trackModelCardOpened).toHaveBeenCalledTimes(1);
+    expect(trackModelCardOpened).toHaveBeenCalledWith();
+  });
+
   it('keeps a finger’s drag and pinch for the map, as the world map does', () => {
     const { container } = draw();
     const svg = container.querySelector('svg[role="application"]');
@@ -124,11 +140,28 @@ describe('CountryMapView', () => {
     const buttons = [...header.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual(['World map', 'Add a pin', 'World map', 'Add a pin']);
     for (const button of buttons) {
-      // Shorter on phones…
-      expect(classes(button)).toEqual(expect.arrayContaining(['phone:[--btn-pad-y:0.125rem]', 'phone:[--btn-leading:1.25rem]']));
-      // …with the same words and sides everywhere, so the header keeps its width
-      expect(classes(button)).toEqual(expect.arrayContaining(['[--btn-pad-x:0.75rem]', '[--btn-size:0.875rem]']));
-      expect(classes(button).some((name) => /^phone:\[--btn-(pad-x|size)/.test(name))).toBe(false);
+      // 40px, and on phones 28px with a thinner ring, its words a size smaller and on one line
+      expect(classes(button)).toEqual(expect.arrayContaining(['h-10', 'border-4', 'text-sm', 'whitespace-nowrap', 'phone:h-7', 'phone:border-[3px]', 'phone:text-xs']));
     }
+  });
+
+  // 8 Dec 2026, the user's wish: the header's buttons in the close stamp's look, as the country
+  // ticket's "Open country"
+  it('draws its buttons as the map’s stamps, “Add a pin” pressed in while it waits', () => {
+    const { container } = draw();
+    const header = container.querySelector('[data-country-map-header]');
+    const look = ['rounded-full', 'border-double', 'border-poster-red', 'shadow-paper'];
+    for (const button of header.querySelectorAll('button')) {
+      expect([...button.classList]).toEqual(expect.arrayContaining([...look, 'bg-poster-paper', 'text-poster-red']));
+      expect(button.classList.contains('btn-paper')).toBe(false);
+    }
+    const addPin = [...header.querySelectorAll('button')].find((button) => button.textContent === 'Add a pin');
+    fireEvent.click(addPin);
+    for (const button of header.querySelectorAll('button[aria-pressed="true"]')) {
+      expect(button.textContent).toBe('Cancel');
+      expect([...button.classList]).toEqual(expect.arrayContaining([...look, 'bg-poster-red', 'text-(--poster-red-ink)']));
+      expect(button.classList.contains('bg-poster-paper')).toBe(false);
+    }
+    expect(header.querySelectorAll('button[aria-pressed="true"]').length).toBe(2);
   });
 });

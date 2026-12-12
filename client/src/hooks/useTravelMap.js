@@ -10,9 +10,11 @@ import {
   getMapTrips,
   putVisit,
   removeTripFromMap,
+  tickCapital,
   tickLandmark,
   tieAutoMapStrings,
   tieMapString,
+  untickCapital,
   untickLandmark,
   untieAllMapStrings,
   untieMapString,
@@ -23,9 +25,12 @@ import {
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { impliedVisits } from '@/utils/map/specialPlaces';
 import { stringKindOf } from '@/utils/map/mapStrings';
-import { trackCountriesMarked } from '@/utils/analytics/siteActions';
+import { trackCapitalMarked, trackCountriesMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
+import { onPlanChanged } from '@/utils/plans/planEvents';
+import { mapErrorReason } from '@/utils/map/mapErrorReason';
 
-const EMPTY = { map: null, trips: [], loading: true, error: null };
+// `errorReason`: why it couldn't be loaded, for the map page's screen (utils/map/mapErrorReason.js)
+const EMPTY = { map: null, trips: [], loading: true, error: null, errorReason: null };
 
 // Visits put in place of the ones with the same country (or added)
 const withVisits = (visits, changed) => {
@@ -64,14 +69,20 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     if (!mapId) return;
     const run = ++loadRef.current;
     refreshRef.current += 1;
-    setState((prev) => ({ ...prev, loading: true, error: null }));
+    setState((prev) => ({ ...prev, loading: true, error: null, errorReason: null }));
     try {
       const [{ map }, { trips }] = await Promise.all([getMap(mapId), getMapTrips(mapId)]);
       if (run !== loadRef.current) return;
-      setState({ map, trips: trips || [], loading: false, error: null });
+      setState({ map, trips: trips || [], loading: false, error: null, errorReason: null });
     } catch (err) {
       if (run !== loadRef.current) return;
-      setState({ map: null, trips: [], loading: false, error: err.friendlyMessage || 'This map could not be loaded.' });
+      setState({
+        map: null,
+        trips: [],
+        loading: false,
+        error: err.friendlyMessage || 'This map could not be loaded.',
+        errorReason: mapErrorReason(err),
+      });
     }
   }, [mapId]);
 
@@ -115,6 +126,10 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     };
     await ask();
   }, [mapId]);
+
+  // The account's plan changed in this tab (a free trial started at a limit): the map's
+  // limits and counts are read again, so a full country takes photos at once (7 Dec 2026)
+  useEffect(() => onPlanChanged(() => refresh()), [refresh]);
 
   const refreshStats = useCallback(async () => {
     try {
@@ -287,7 +302,38 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
       try {
         // The server's answer: `countryCode`, the place a tick marked visited
         const answer = been ? await tickLandmark(mapId, landmarkId) : await untickLandmark(mapId, landmarkId);
-        if (been) refresh();
+        if (been) {
+          trackLandmarkMarked('tick');
+          refresh();
+        }
+        return answer;
+      } catch (err) {
+        apply(!been);
+        throw err;
+      }
+    },
+    [mapId, refresh],
+  );
+
+  // A capital city ticked "been here", or not (docs/API.md "Capital cities"): shown at once, undone
+  // if it fails, as a landmark's tick. A tick can mark its place visited, so the map is read again
+  // quietly after one. `method`: `tick`, or `photos` from the checklist's suggestions.
+  const setCapitalBeen = useCallback(
+    async (capitalKey, been, { method = 'tick' } = {}) => {
+      const apply = (on) =>
+        setState((prev) => {
+          if (!onMap(prev, mapId)) return prev;
+          const keys = (prev.map.tickedCapitalKeys || []).filter((key) => key !== capitalKey);
+          return { ...prev, map: { ...prev.map, tickedCapitalKeys: on ? [...keys, capitalKey] : keys } };
+        });
+      apply(been);
+      try {
+        // The server's answer: `countryCode`, the place a tick marked visited
+        const answer = been ? await tickCapital(mapId, capitalKey) : await untickCapital(mapId, capitalKey);
+        if (been) {
+          trackCapitalMarked(method);
+          refresh();
+        }
         return answer;
       } catch (err) {
         apply(!been);
@@ -424,6 +470,7 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     setChristmasSwapped,
     setVisitedLook,
     setLandmarkBeen,
+    setCapitalBeen,
     tieString,
     tieAutoStrings,
     untieString,

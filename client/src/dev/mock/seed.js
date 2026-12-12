@@ -3,7 +3,7 @@
 // 20 places in a clear order with every kind of trip; homeHistory below), a map someone shared with them, a trip shared on
 // its own, a group trip from Tom's map that Alex added to the test user's map, moments,
 // the test user's plan (Business with one extra map), and the admin lists. The test user's map has real photos (the repo's
-// seed-photos/, from Wikimedia Commons); the other maps use posters as stand-ins, but for
+// assets/seed-photos/, from Wikimedia Commons); the other maps use posters as stand-ins, but for
 // Alex's family map "The Morgans" (travel copies, docs/API.md: the test user is on it as a
 // viewer and as its traveller Charlie, not linked to the account), which reuses three of them.
 import { seedPhotoBySlug } from './data/seedPhotos';
@@ -13,6 +13,7 @@ import {
   DEMO_LANDMARK_TICKS,
   DEMO_MOMENTS,
   DEMO_ONE_SHOTS,
+  DEMO_BUCKET_LIST,
   DEMO_STATES,
   DEMO_STRINGS,
   DEMO_TRAVELLERS,
@@ -31,6 +32,64 @@ export const MOCK_PASSWORD = '12345678';
 
 const daysFromNow = (days) => new Date(Date.now() + days * 86400000).toISOString();
 const daysAgo = (days) => daysFromNow(-days);
+
+// SAMTRAVELS's bounties (creatorBounties above), each a row as the server keeps it
+export function exampleCreatorBounties() {
+  const row = (id, followerName, plan, fields) => ({
+    id: `bounty-${id}`,
+    promoCodeId: 'promo-samtravels',
+    followerId: null,
+    followerName,
+    plan,
+    monthlyPayments: 0,
+    yearlyPayments: 0,
+    cardFingerprint: `fp_mock_${id}`,
+    lastPaymentAt: null,
+    earnedAt: null,
+    payableAt: null,
+    amountCents: null,
+    currency: 'usd',
+    heldAt: null,
+    holdReason: null,
+    paidAt: null,
+    paidNote: null,
+    paidById: null,
+    cancelledAt: null,
+    cancelReason: null,
+    createdAt: daysAgo(30),
+    ...fields,
+  });
+  const earned = (daysSince, plan) => ({
+    lastPaymentAt: daysAgo(daysSince),
+    earnedAt: daysAgo(daysSince),
+    payableAt: daysFromNow(14 - daysSince),
+    amountCents: plan === 'PREMIUM' ? 1000 : 500,
+  });
+  return [
+    row('riley', 'Riley Shaw', 'PREMIUM', { yearlyPayments: 1, ...earned(20, 'PREMIUM'), createdAt: daysAgo(21) }),
+    row('noor', 'Noor Haddad', 'REGULAR', { monthlyPayments: 2, ...earned(16, 'REGULAR'), createdAt: daysAgo(47) }),
+    row('kim', 'Kim Lee', 'REGULAR', { monthlyPayments: 2, ...earned(3, 'REGULAR'), createdAt: daysAgo(34) }),
+    row('ola', 'Ola Berg', 'REGULAR', { monthlyPayments: 1, lastPaymentAt: daysAgo(5), createdAt: daysAgo(6) }),
+    row('ana', 'Ana Silva', 'REGULAR', {
+      yearlyPayments: 1,
+      cardFingerprint: 'fp_mock_silva',
+      ...earned(45, 'REGULAR'),
+      paidAt: daysAgo(25),
+      paidNote: 'PayPal 5HT81920LK',
+      paidById: 'mock-admin',
+      createdAt: daysAgo(46),
+    }),
+    row('ben', 'Ben Silva', 'REGULAR', {
+      yearlyPayments: 1,
+      cardFingerprint: 'fp_mock_silva',
+      ...earned(8, 'REGULAR'),
+      heldAt: daysAgo(8),
+      holdReason: 'SAME_CARD',
+      createdAt: daysAgo(9),
+    }),
+    row('lee', 'Lee Park', 'PREMIUM', { yearlyPayments: 1, ...earned(10, 'PREMIUM'), cancelledAt: daysAgo(7), cancelReason: 'REFUNDED', createdAt: daysAgo(11) }),
+  ];
+}
 
 // The example offers as the server stores them: every field, ids fixed by place in the file
 export const exampleOfferId = (index) => `0ffe0000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
@@ -94,7 +153,7 @@ const MORE_SEED_PHOTOS = [
 // The photos' ids: the five demo photos keep the ids they had before the test photos came
 const PHOTO_IDS = { 'eiffel-tower': 'photo-eiffel', colosseum: 'photo-colosseum', alhambra: 'photo-alhambra', 'amsterdam-canal': 'photo-dam', 'belem-tower': 'photo-hidden' };
 const photoIdOf = (slug) => PHOTO_IDS[slug] ?? `photo-${slug}`;
-// A test photo's date and trip (seed-photos/photos.json, the server seed's too)
+// A test photo's date and trip (assets/seed-photos/photos.json, the server seed's too)
 const photoTrip = (slug) => (seedPhotoBySlug(slug).trip ? `trip-${seedPhotoBySlug(slug).trip}` : null);
 const photoTaken = (slug) => seedPhotoBySlug(slug).takenAt;
 
@@ -177,6 +236,46 @@ const travellerIdsOf = (who) => who.map((t) => HOME_TRAVELLERS[t]);
 const madeBy = (who) => (who.length === 1 && who[0] === 'partner' ? ALEX_ID : USER_ID);
 // The Italian summer's flights keep their ids
 const FLIGHT_IDS = { 'italy:LHR': 'flight-rome-out', 'italy:PSA': 'flight-pisa-home' };
+
+// The demo couple's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): the server seed's own
+// (data/demoTravels.js DEMO_BUCKET_LIST), eight things, two ticked off (2 of 8: the first badge
+// earned, three more for "Half way"). Ids are its keys (`bucket-eiffel`); each tick is a moment of
+// kind BUCKET_LIST with the item's id and title (`moment-bucket-eiffel`): the kiss on the Paris
+// trip with its photo, the gondola on the Venice trip with a pin (not shared).
+const homeBucketItems = DEMO_BUCKET_LIST.map((item, position) => ({
+  id: `bucket-${item.key}`,
+  mapId: 'map-home',
+  title: item.title,
+  notes: item.notes ?? null,
+  countryCode: item.countryCode ?? null,
+  landmarkId: landmarkIdOf(item.landmark),
+  position,
+  createdById: USER_ID,
+  createdAt: daysAgo(60 - position),
+  updatedAt: daysAgo(60 - position),
+}));
+// Ticked 20 and 10 days ago
+const homeBucketTicks = DEMO_BUCKET_LIST.filter((item) => item.done).map(({ key, title, countryCode, landmark, done }, i) =>
+  moment(`moment-bucket-${key}`, {
+    mapId: 'map-home',
+    createdById: HOME_USERS[done.by ?? 'owner'],
+    kind: 'BUCKET_LIST',
+    bucketItemId: `bucket-${key}`,
+    title,
+    happenedOn: done.happenedOn,
+    datePrecision: done.datePrecision,
+    countryCode: done.countryCode ?? countryCode,
+    landmarkId: landmarkIdOf(landmark),
+    latitude: done.spot?.latitude ?? null,
+    longitude: done.spot?.longitude ?? null,
+    spotShared: done.spot?.shared ?? false,
+    tripId: done.trip ? `trip-${done.trip}` : null,
+    travellerIds: travellerIdsOf(done.travellers),
+    photoIds: (done.photos ?? []).map(photoIdOf),
+    createdAt: daysAgo(20 - i * 10),
+    updatedAt: daysAgo(20 - i * 10),
+  }),
+);
 
 function homeHistory(mapId) {
   const trips = DEMO_TRIPS.map((trip) => ({
@@ -292,14 +391,16 @@ function buildBaseSeed() {
   return {
     version: 1,
     users: [
-      user(USER_ID, 'Charlie Reid', 'test@myplanetview.local'),
-      user(ALEX_ID, 'Alex Morgan', 'alex@example.test'),
-      user(SAM_ID, 'Sam Rivers', 'sam@example.test'),
+      // Each with where they came from (`signupSource`, docs/API.md "Where sign-ups come from"):
+      // the admin's sign-ups by source count them; the admin's own predates it
+      user(USER_ID, 'Charlie Reid', 'test@myplanetview.local', { signupSource: 'google' }),
+      user(ALEX_ID, 'Alex Morgan', 'alex@example.test', { signupSource: 'invite' }),
+      user(SAM_ID, 'Sam Rivers', 'sam@example.test', { signupSource: 'shared-map' }),
       // Both signed up with the podcast's code (promoCodes below)
-      user(JO_ID, 'Jo Patel', 'jo@example.test', { promoCodeId: 'promo-traveltalk' }),
-      user(TOM_ID, 'Tom Baker', 'tom@example.test', { promoCodeId: 'promo-traveltalk' }),
+      user(JO_ID, 'Jo Patel', 'jo@example.test', { promoCodeId: 'promo-traveltalk', signupSource: 'creator' }),
+      user(TOM_ID, 'Tom Baker', 'tom@example.test', { promoCodeId: 'promo-traveltalk', signupSource: 'creator' }),
       user('mock-admin', 'Ada Lawson', 'admin@example.test', { role: 'ADMIN' }),
-      user('mock-paused', 'Pat Quinn', 'paused@example.test', { isActive: false }),
+      user('mock-paused', 'Pat Quinn', 'paused@example.test', { isActive: false, signupSource: 'tiktok' }),
     ],
     maps: [
       { id: homeMap, name: "Charlie & Alex's travels", groupType: 'COUPLE', isDefault: true, ownerId: USER_ID, linkAccess: 'RESTRICTED', shareCode: 'K7QXM2PA9RTW', createdAt: daysAgo(90) },
@@ -376,6 +477,8 @@ function buildBaseSeed() {
       moment('moment-passport', { mapId: samMap, createdById: SAM_ID, kind: 'SAW_OR_DID', title: 'Lost my passport in Bangkok', happenedOn: '2024-01-15', datePrecision: 'DAY', countryCode: 'TH', hidden: true, tripId: samTrip, travellerIds: ['trav-sam'], photoIds: ['photo-bangkok'] }),
       moment('moment-nata', { mapId: joMap, createdById: JO_ID, kind: 'SAW_OR_DID', title: 'Pastéis de nata at Belém', happenedOn: '2026-10-04', datePrecision: 'DAY', countryCode: 'PT', landmarkId: 'lm-tower-of-belem', tripId: lisbonTrip, travellerIds: ['trav-jo', 'trav-jo-kid'], photoIds: ['photo-lisbon'] }),
       moment('moment-mia', { mapId: joMap, createdById: JO_ID, kind: 'BORN', title: 'Mia was born', happenedOn: '2018-03-01', datePrecision: 'MONTH', countryCode: 'GB', travellerIds: ['trav-jo-kid'] }),
+      // The bucket list's two ticks (docs/API.md "Bucket list"): each a moment of its item
+      ...homeBucketTicks,
       moment('moment-morgans-churros', { mapId: morgansMap, createdById: ALEX_ID, kind: 'SAW_OR_DID', title: 'Charlie’s first churros', happenedOn: '2010-04-03', datePrecision: 'DAY', countryCode: 'ES', placeName: 'Barcelona', tripId: morgansTrip, travellerIds: ['trav-morgan-charlie'], photoIds: ['photo-morgans-sagrada'] }),
     ],
     // Personal goals (docs/API.md "Badges and goals"). The test user's map: twenty-five
@@ -390,7 +493,7 @@ function buildBaseSeed() {
       goal('goal-isles', { mapId: homeMap, createdById: USER_ID, kind: 'REGION', region: 'british-isles', achievedAt: daysAgo(80), createdAt: daysAgo(85) }),
       goal('goal-sam-asia', { mapId: samMap, createdById: SAM_ID, kind: 'REGION', title: 'All of Southeast Asia', region: 'southeast-asia', createdAt: daysAgo(150) }),
     ],
-    // image.kind 'seed' = one of the real test photos in the repo's seed-photos/ (served
+    // image.kind 'seed' = one of the real test photos in the repo's assets/seed-photos/ (served
     // at /seed-photos in development; data/seedPhotos.js); 'asset' = one of the site's
     // posters, named as in posterData.js, standing in on the other people's maps
     photos: [
@@ -400,7 +503,7 @@ function buildBaseSeed() {
       { id: 'photo-dam', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('amsterdam-canal'), countryCode: 'NL', caption: 'Canals at dusk', takenAt: photoTaken('amsterdam-canal'), latitude: 52.3731, longitude: 4.8926, ...seedImage('amsterdam-canal'), hidden: false, createdAt: daysAgo(30) },
       { id: 'photo-hidden', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('belem-tower'), countryCode: 'PT', caption: 'Hidden from viewers (editors only)', takenAt: photoTaken('belem-tower'), latitude: 38.6916, longitude: -9.2159, ...seedImage('belem-tower'), hidden: true, createdAt: daysAgo(20) },
       // The rest of the test photos, on the same map: several per country, each on the trip
-      // it was taken on (seed-photos/photos.json)
+      // it was taken on (assets/seed-photos/photos.json)
       ...MORE_SEED_PHOTOS.map((slug, index) => seedPhoto(slug, {
         mapId: homeMap,
         uploaderId: seedPhotoBySlug(slug).uploader === 'partner' ? ALEX_ID : USER_ID,
@@ -448,6 +551,15 @@ function buildBaseSeed() {
     landmarkCovers: [],
     // World Heritage Sites and other landmarks ticked "been here" (they stamp the passport too)
     landmarkVisits: home.landmarkVisits,
+    // Capital cities ticked "been here" (docs/API.md "Capital cities"; job 19), only in places the
+    // demo map has visited: London, Dublin and Lisbon of the UN's 193, and Cape Town, South
+    // Africa's other capital, one more. Paris is left to tick (capitals.spec.js)
+    capitalVisits: [
+      ['Q84', '2019-05-04'],
+      ['Q1761', '2019-05-05'],
+      ['Q597', '2021-04-10'],
+      ['Q5465', '2024-01-20'],
+    ].map(([capitalKey, on]) => ({ mapId: homeMap, capitalKey, createdById: USER_ID, createdAt: `${on}T12:00:00.000Z` })),
     // Strings between places: every place tied to the one visited before it
     mapStrings: home.mapStrings,
     // "Guess where I was" (docs/API.md): a game of the test user's photos, played once by Sam
@@ -513,6 +625,8 @@ function buildBaseSeed() {
     ],
     // Life's One Shots (24 Nov 2026): a puffin off Ireland, and the safari's
     oneShots: home.oneShots,
+    // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026): the test user's map's eight
+    bucketItems: homeBucketItems,
     // The flight log (docs/API.md "Flights"): every trip's flights
     flights: home.flights,
     guessPlays: [
@@ -526,13 +640,27 @@ function buildBaseSeed() {
       { userId: USER_ID, plan: 'REGULAR', interval: 'MONTH', status: 'active', currentPeriodEnd: daysFromNow(18), cancelAtPeriodEnd: false, extraMaps: 1, stripeCustomerId: 'cus_mock_test' },
     ],
     planGrants: [],
-    // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups)
-    // and a podcast's (Jo and Tom used it). Each gives the same offer: the follower's first
-    // month free on a paid plan, as a trial on their first paid Checkout
+    planTrials: [],
+    // The founding members' price (docs/API.md "Founding members' price"): 137 of the 500 places
+    // taken by other people, none by the store's accounts (dev/mock/foundingPlaces.js)
+    foundingPlaces: [],
+    foundingTaken: 137,
+    // The community counts (docs/API.md "Community counts"): countries coloured in on other
+    // people's maps, the store's added to them (dev/mock/community.js), so the home and Pricing
+    // pages show the line
+    othersColouredIn: 48173,
+    // Influencer codes (docs/API.md, "Promo codes"): a creator's code (up to 500 sign-ups),
+    // Sam's own account linked to it, and a podcast's (Jo and Tom used it). Each gives the same
+    // offer: the follower's first months free on a paid plan, as a trial on their first paid Checkout
     promoCodes: [
-      { id: 'promo-samtravels', code: 'SAMTRAVELS', label: 'Sam’s Travels on YouTube, spring 2027', active: true, maxUses: 500, endsAt: daysFromNow(120), createdById: 'mock-admin', createdAt: daysAgo(20) },
+      { id: 'promo-samtravels', code: 'SAMTRAVELS', label: 'Sam’s Travels on YouTube, spring 2027', active: true, maxUses: 500, endsAt: daysFromNow(120), creatorId: SAM_ID, createdById: 'mock-admin', createdAt: daysAgo(20) },
       { id: 'promo-traveltalk', code: 'TRAVELTALK', label: 'Travel Talk podcast', active: true, maxUses: null, endsAt: null, createdById: 'mock-admin', createdAt: daysAgo(45) },
     ],
+    // Creator payouts (docs/API.md "Creator payouts"): what SAMTRAVELS has earned, as the server
+    // keeps it. The followers are stand-ins (a name, no account in the store), as no payment
+    // earns one in the mock: $15 payable (Riley and Noor), one waiting, one earning, one paid,
+    // one held (the same card as the paid one's) and one cancelled by a refund
+    creatorBounties: exampleCreatorBounties(),
     // Travel offers (docs/API.md, "Travel offers"): the server's example file, as an import
     // leaves them (fixed ids by place in the file), and a few days of click tallies
     offers: exampleOffers(),

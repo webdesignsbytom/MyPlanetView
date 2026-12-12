@@ -107,6 +107,36 @@ describe('WhereNextPanel', () => {
     expect(empty.container.querySelector('[data-passport-link]').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKMN/passport');
   });
 
+  // 9 Dec 2026, the user's wish: the trips' way in, their toolbar stamp gone
+  it('has "Plan a trip" beside "Open passport", opening the trips', () => {
+    const onOpenTrips = vi.fn();
+    const { container } = open({ visits: visits(['JP']), passportHref: '/maps/m1/passport', canEdit: true, onOpenTrips });
+    const row = container.querySelector('[data-where-next-actions]');
+    expect(row.className).toContain('grid-cols-2');
+    expect([...row.children].map((el) => el.textContent)).toEqual(['Open passport', 'Plan a trip']);
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
+    expect(onOpenTrips).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers someone who can’t edit "See the trips" instead', () => {
+    const onOpenTrips = vi.fn();
+    open({ visits: visits(['JP']), onOpenTrips });
+    expect(screen.queryByRole('button', { name: 'Plan a trip' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'See the trips' }));
+    expect(onOpenTrips).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the button on top of the empty page, alone without a passport', () => {
+    useCountryGuides.mockReturnValue([]);
+    const { container } = open({ visits: [], canEdit: true, onOpenTrips: vi.fn() });
+    const row = container.querySelector('[data-where-next-actions]');
+    expect(row.className).not.toContain('grid-cols-2');
+    expect(row.textContent).toBe('Plan a trip');
+    const page = screen.getByText('Where will you go?').closest('section');
+    expect(page.parentElement.className).toContain('grid-rows-[auto_minmax(0,1fr)]');
+    expect(page.parentElement.firstElementChild).toBe(row);
+  });
+
   it('has no passport link without one to go to', () => {
     const { container } = open({ visits: visits(['JP']) });
     expect(container.querySelector('[data-passport-link]')).toBeNull();

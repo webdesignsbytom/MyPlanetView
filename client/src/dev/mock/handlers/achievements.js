@@ -9,7 +9,7 @@ import { atLeast, higherRole, mapRole } from '../views';
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
 import { GOAL_MESSAGES, changesWhatsAsked, mapBadges, mapGoals, oneGoalView, parseGoalInput } from '../achievements';
 import { MOMENT_MESSAGES } from '../moments';
-import { mapBadgeStory } from '../badgeStories';
+import { mapBadgeStories, mapBadgeStory } from '../badgeStories';
 
 const SHARE_NOT_FOUND = 'This link has expired or was never shared with you.';
 
@@ -67,6 +67,13 @@ export function registerAchievementRoutes() {
     const map = findMap(params.mapId);
     const role = mapRole(map);
     return deny(role, 'VIEWER', MOMENT_MESSAGES.mapNotFound) || storyFor(map, role, params.badgeKey, query);
+  });
+
+  // Every earned badge's story at once (8 Dec 2026): never awards
+  route('GET', '/api/maps/:mapId/badge-stories', ({ params }) => {
+    const map = findMap(params.mapId);
+    const role = mapRole(map);
+    return deny(role, 'VIEWER', MOMENT_MESSAGES.mapNotFound) || ok(mapBadgeStories(map.id, { includeHidden: atLeast(role, 'EDITOR') }));
   });
 
   route('GET', '/api/maps/:mapId/goals', ({ params }) => {
@@ -132,6 +139,11 @@ export function registerAchievementRoutes() {
   route('GET', '/api/shared/:code/badges/:badgeKey', ({ params, query }) => {
     const shared = sharedMap(params.code);
     return shared ? storyFor(shared.map, shared.role, params.badgeKey, query) : fail(404, SHARE_NOT_FOUND);
+  });
+
+  route('GET', '/api/shared/:code/badge-stories', ({ params }) => {
+    const shared = sharedMap(params.code);
+    return shared ? ok(mapBadgeStories(shared.map.id, { includeHidden: atLeast(shared.role, 'EDITOR') })) : fail(404, SHARE_NOT_FOUND);
   });
 
   route('GET', '/api/shared/:code/goals', ({ params }) => {

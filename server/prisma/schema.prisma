@@ -43,6 +43,7 @@ model User {
   travellerOf       Traveller[]
   addedTripLinks    TripMap[]
   createdMoments    Moment[]
+  bucketItemsAdded  BucketItem[]           @relation("BucketItemCreator")
   createdPins       MapPin[]
   createdGoals      Goal[]
   // Photos this user entered in a monthly theme
@@ -71,6 +72,11 @@ model User {
   referralCode    PromoCode?       @relation("ReferralCodeOwner")
   referralRewards ReferralReward[] @relation("ReferralRewardReferrer")
   referredBy      ReferralReward?  @relation("ReferralRewardFriend")
+  // Creator payouts (docs/API.md "Creator payouts"): the codes this account is the creator of,
+  // the bounty its sign-up earns its creator, and the bounties this admin marked paid
+  creatorOfCodes  PromoCode[]      @relation("PromoCodeCreator")
+  creatorBounty   CreatorBounty?   @relation("CreatorBountyFollower")
+  bountiesPaid    CreatorBounty[]  @relation("CreatorBountyPaidBy")
 
   // App events
   actedAppEvents    AppEvent[] @relation("AppEventActor")
@@ -81,11 +87,16 @@ model User {
   subscription Subscription?
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
+  planTrials   PlanTrial[]
+  // A founding member's place (docs/API.md "Founding members' price")
+  foundingPlace FoundingPlace?
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
   giftsBought   GiftCode[] @relation("GiftBuyer")
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
   // Landmarks ticked "been here" on maps (docs/API.md "Collecting")
   landmarkTicks LandmarkVisit[]
+  // Capitals ticked "been here" on maps (docs/API.md "Capital cities")
+  capitalTicks  CapitalVisit[]
   // Strings tied on maps (docs/API.md "Strings")
   stringsTied   MapString[]
   // Feedback sent from the map, and the reports an admin last changed (docs/API.md "Feedback")
@@ -93,6 +104,8 @@ model User {
   feedbackHandled FeedbackReport[] @relation("FeedbackUpdater")
   // Postcards they sent by a link (docs/API.md "Postcards")
   postcardsSent   Postcard[]       @relation("PostcardSender")
+  // Things ordered from the print shop (docs/API.md "The print shop")
+  shopOrders      ShopOrder[]      @relation("ShopOrders")
 
   @@unique([email])
   @@map("user")
@@ -194,6 +207,12 @@ model Profile {
   inviteOfferEndsAt DateTime?
   inviteOfferUsedAt DateTime?
 
+  // How this account found us (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3):
+  // the kind of page its first visit started on (a shared map, a slideshow, a postcard…),
+  // else the link's campaign tag, else the referring site, else "direct". Never a code or an
+  // id (utils/signupSources.js). Null for accounts made before it was kept.
+  signupSource String? @db.VarChar(40)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -248,6 +267,7 @@ model Country {
   photos       Photo[]
   homeProfiles Profile[]
   moments      Moment[]
+  bucketItems  BucketItem[]
   oneShots     OneShot[]
   offers       AffiliateOffer[]
   subdivisionVisits SubdivisionVisit[]
@@ -257,6 +277,7 @@ model Country {
   birthTravellers     Traveller[] @relation("TravellerBirthCountry")
   favouriteTravellers Traveller[] @relation("TravellerFavouriteCountry")
   nationalTravellers  Traveller[] @relation("TravellerNationality")
+  homeTravellers      Traveller[] @relation("TravellerHomeCountry")
   // Strings tied between places on maps (docs/API.md "Strings")
   stringsFrom MapString[] @relation("MapStringFrom")
   stringsTo   MapString[] @relation("MapStringTo")
@@ -297,6 +318,7 @@ model Landmark {
   photoMatches PhotoLandmark[]
   tripStops    TripStop[]
   moments      Moment[]
+  bucketItems  BucketItem[]
   covers       LandmarkCover[]
   // Maps that ticked it "been here" (docs/API.md "Collecting")
   visits       LandmarkVisit[]
@@ -420,6 +442,8 @@ model TravelMap {
   // Group trips from other people's maps shown on this one ("Add to my map")
   tripLinks  TripMap[]
   moments    Moment[]
+  // Its bucket list (docs/API.md "Bucket list")
+  bucketItems BucketItem[]
   // Its country maps' states visited, and its pins (docs/API.md "Country maps")
   subdivisionVisits SubdivisionVisit[]
   pins              MapPin[]
@@ -429,6 +453,8 @@ model TravelMap {
   landmarkCovers   LandmarkCover[]
   // Landmarks ticked "been here", photo or not (docs/API.md "Collecting")
   landmarkVisits   LandmarkVisit[]
+  // Capital cities ticked "been here" (docs/API.md "Capital cities")
+  capitalVisits    CapitalVisit[]
   // Strings tied between its places, like thread between pins (docs/API.md "Strings")
   strings          MapString[]
   badges           BadgeAward[]
@@ -533,6 +559,11 @@ model Traveller {
   // nationality"): a country, never a special place; the passport's Nationality. Marks no visit
   nationalityCode      String?  @db.Char(2)
   nationality          Country? @relation("TravellerNationality", fields: [nationalityCode], references: [code], onDelete: SetNull)
+  // Where they live, optional (11 Dec 2026, the user's report: the passport's Home was the map's,
+  // else the owner's birthplace, the same for everyone): the passport's Home, each traveller's
+  // own. A country or Antarctica, never a pole, as a birthplace. Marks no visit
+  homeCountryCode      String?  @db.Char(2)
+  homeCountry          Country? @relation("TravellerHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull)
   // Optional date of birth (23 Nov 2026, the user's wish: asked when people are added to a
   // map, never at sign-up): the share of a life spent away. Seen by the map's editors only.
   // CHECK traveller_birth_date: from 1900; not in the future is checked in code
@@ -546,6 +577,12 @@ model Traveller {
   // photo clears it
   portraitPhotoId String?
   portraitPhoto   Photo?  @relation("TravellerPortrait", fields: [portraitPhotoId], references: [id], onDelete: SetNull)
+  // Or a picture uploaded for it alone (11 Dec 2026, the user's wish: "i should also be allowed to
+  // upload one"): private bucket, resource "portrait", never one of the map's photos, so never in
+  // its album, galleries or slideshows. One or the other, with the crop: CHECK
+  // traveller_portrait_picture. Replacing or taking it off deletes its file
+  portraitPictureId String?    @unique
+  portraitPicture   MediaItem? @relation("TravellerPortraitPicture", fields: [portraitPictureId], references: [id], onDelete: SetNull)
   portraitFocusX  Float?
   portraitFocusY  Float?
   portraitZoom    Float?
@@ -1040,6 +1077,12 @@ model Moment {
   // per map, so an import run again adds nothing twice
   importedFrom String?
 
+  // A bucket list item's tick (docs/API.md "Bucket list"; 10 Dec 2026): the moment is the item
+  // done, its kind BUCKET_LIST (CHECK moment_bucket_kind: that kind exactly when it has an item).
+  // Deleting the item deletes its tick; deleting the moment takes the tick off.
+  bucketItemId String?     @unique
+  bucketItem   BucketItem? @relation(fields: [bucketItemId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1053,6 +1096,47 @@ model Moment {
   @@index([landmarkId])
   @@index([createdById])
   @@map("moment")
+}
+
+// A bucket list item (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: for solo, couple
+// and family maps alike): something the map's people want to do, in their own words, with a
+// place or none ("swim with dolphins" can be done in many places). Written on its own page;
+// ticked off on the map, which makes its moment (Moment.bucketItemId): when, where, the pin,
+// who and the photos. Up to 500 a map, counted with the map's row locked.
+model BucketItem {
+  id    String    @id @default(uuid())
+  mapId String
+  map   TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  title String
+  notes String?
+
+  // Optional: where it's to be done, as the map places it (utils/ukNations.js placeOnMap); a
+  // landmark in that place
+  countryCode String?   @db.Char(2)
+  country     Country?  @relation(fields: [countryCode], references: [code], onDelete: Restrict)
+  landmarkId  String?
+  landmark    Landmark? @relation(fields: [landmarkId], references: [id], onDelete: SetNull)
+
+  // The list's order, smallest first (a reorder rewrites them all)
+  position Int
+
+  createdById String?
+  createdBy   User?   @relation("BucketItemCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  // Its tick, once done
+  moment Moment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // The list in its order
+  @@index([mapId, position])
+  // Foreign keys: a country's (RESTRICT), a landmark's (SET NULL), an account's (SET NULL)
+  @@index([countryCode])
+  @@index([landmarkId])
+  @@index([createdById])
+  @@map("bucket_item")
 }
 
 // Taking your travels with you (docs/API.md "Travel copies"; FEATURE-PLAN.md, 19 Nov 2026):
@@ -1271,6 +1355,10 @@ model MediaItem {
   usedAsFeedbackScreenshot FeedbackReport?
   // A postcard's own photo (docs/API.md "Postcards")
   usedAsPostcardPicture    Postcard?
+  // A print shop order's print file (docs/API.md "The print shop")
+  usedAsShopPrintFile      ShopOrder?
+  // A traveller's passport photo, uploaded for it (docs/API.md "Passport")
+  usedAsPortrait           Traveller? @relation("TravellerPortraitPicture")
 
   createdAt DateTime @default(now())
 
@@ -1608,8 +1696,8 @@ model PromoCode {
 
   // A code that gives a paid plan for life (REGULAR or PREMIUM, CHECK promo_code_free_plan;
   // the user's own codes, 17 Nov 2026): signing up with it gives the account a complimentary
-  // membership that never ends (utils/promoCodes.js). Null: the usual offer, the first month
-  // free. Set when the code is made, never changed.
+  // membership that never ends (utils/promoCodes.js). Null: the usual offer, the first two
+  // months free (a member's invite code: the first month). Set when the code is made, never changed.
   freePlan Plan?
 
   createdById String?
@@ -1624,12 +1712,76 @@ model PromoCode {
 
   profiles Profile[]
 
+  // The creator's own account (docs/API.md "Creator payouts"; 9 Dec 2026, the user's choice):
+  // set by an admin by its email address, so it never earns a bounty on its own code. SET NULL
+  // with the account. Only on an admin's code without `freePlan`.
+  creatorId String?
+  creator   User?   @relation("PromoCodeCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+
+  bounties CreatorBounty[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Foreign key: SET NULL when the admin's account is deleted
+  // Foreign keys: SET NULL when the admin's or the creator's account is deleted
   @@index([createdById])
+  @@index([creatorId])
   @@map("promo_code")
+}
+
+// What a creator earns for a follower who pays (docs/API.md "Creator payouts"; job 6, 9 Dec
+// 2026, the user's decision: $5 for Business, $10 for First Class, paid once we've earned it
+// back). One row per follower, ever, made by the first payment counted (the webhook's
+// `invoice.paid`): it's earned at two monthly payments or one yearly, and payable 14 days after
+// the last of them (the refund window). A refund of a counted payment before it's paid cancels
+// it; a follower paying with the same card as another follower of the code holds it for an
+// admin (Pay it or Cancel it). Rules in utils/creatorBounties.js; CHECK creator_bounty_shape.
+model CreatorBounty {
+  id          String    @id @default(uuid())
+  promoCodeId String
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  // Unique: one bounty per follower, ever. SET NULL if their account goes (an earned bounty is still owed)
+  followerId  String?   @unique
+  follower    User?     @relation("CreatorBountyFollower", fields: [followerId], references: [id], onDelete: SetNull)
+
+  // The plan of the latest payment counted (REGULAR or PREMIUM), and the payments counted:
+  // their invoices (each counted once) and payment intents (for a refund)
+  plan             Plan
+  monthlyPayments  Int       @default(0)
+  yearlyPayments   Int       @default(0)
+  invoiceIds       String[]  @default([])
+  paymentIntentIds String[]  @default([])
+  // The card of the first payment counted (Stripe's fingerprint), for the same-card hold
+  cardFingerprint  String?
+  lastPaymentAt    DateTime?
+
+  // Earned: when, its amount (US cents) and when it can be paid (the refund window past)
+  earnedAt    DateTime?
+  payableAt   DateTime?
+  amountCents Int?
+  currency    String    @default("usd")
+
+  // Held for an admin while `heldAt` is set (`holdReason`: SAME_CARD); kept as said once released
+  heldAt     DateTime?
+  holdReason String?
+
+  // Paid by hand (PayPal or Wise), with its reference
+  paidAt   DateTime?
+  paidNote String?
+  paidById String?
+  paidBy   User?     @relation("CreatorBountyPaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+
+  // Never paid: REFUNDED (a counted payment refunded) or ADMIN (a held one cancelled)
+  cancelledAt  DateTime?
+  cancelReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // A code's bounties (the payouts page), and the foreign key SET NULL follows
+  @@index([promoCodeId, createdAt])
+  @@index([paidById])
+  @@map("creator_bounty")
 }
 
 // ── Travel offers: ad cards and the Travel Desk ────────────────────────────────
@@ -1790,6 +1942,55 @@ model PlanGrant {
   @@map("plan_grant")
 }
 
+// A free trial of a paid plan (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes: "Try
+// Business" and "Try First Class" for Economy, "Try First Class" for Business; a card taken):
+// 30 days of the plan as a Stripe subscription in its trial, charged when it ends unless
+// cancelled. The row records that the plan was tried, written by the subscription's webhook
+// events (`endsAt` kept as Stripe's `trial_end`). One per plan per account (the unique key),
+// kept after the trial ends, so it's never given twice. The two reminders before its first
+// payment are claimed before they're sent (`weekNoticeAt`, `dayNoticeAt`).
+// CHECKs in the migration: a paid plan only, and an end after the start.
+model PlanTrial {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan
+
+  startedAt DateTime @default(now())
+  endsAt    DateTime
+
+  weekNoticeAt DateTime?
+  dayNoticeAt  DateTime?
+
+  @@unique([userId, plan])
+  // The daily reminders: trials ending in the next week
+  @@index([endsAt])
+  @@map("plan_trial")
+}
+
+// A founding member's place (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
+// user): the first 500 paying members get Business or First Class about a fifth off, for as
+// long as they keep paying. One per account. A place counts once paid for (`paidAt`), or while
+// it's held (`holdUntil`: a Checkout's hour, or an unpaid trial's days); claims are counted under
+// a lock (domain/foundingPlaces.js). A hold that lapses unpaid gives the place back. Not tied to
+// Stripe: `subscriptionRef` is the payment provider's subscription id. When a paid place's
+// subscription ends, `endedAt`: still counted, the price gone for good. The account's deletion
+// leaves it (SET NULL), so the 500 stay 500 who paid. CHECK in the migration: only a paid place
+// ends.
+model FoundingPlace {
+  id     String  @id @default(uuid())
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  subscriptionRef String?
+  claimedAt       DateTime  @default(now())
+  holdUntil       DateTime?
+  paidAt          DateTime?
+  endedAt         DateTime?
+
+  @@map("founding_place")
+}
+
 // A landmark ticked "been here" on a map (docs/API.md "Collecting"; 21 Nov 2026, the user's wish,
 // from the business review: "23 of 1,273 World Heritage Sites", a checklist per country): for
 // places with no photo to stamp the passport. A photo's confirmed match still makes the stamp;
@@ -1809,6 +2010,26 @@ model LandmarkVisit {
   @@index([landmarkId])
   @@index([createdById])
   @@map("landmark_visit")
+}
+
+// A capital city ticked "been here" on a map (docs/API.md "Capital cities"; 10 Dec 2026, the
+// user's idea, docs/JOBS.md job 19): the key is the capital's Wikidata item, checked in code
+// against the list (src/utils/capitals.js, written by images/src/tools/capitals.mjs), so a new
+// capital needs no migration. Ticking one marks its place visited.
+model CapitalVisit {
+  mapId      String
+  map        TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  // A Wikidata item (CHECK capital_visit_key)
+  capitalKey String
+
+  createdById String?
+  createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@id([mapId, capitalKey])
+  // Foreign key: a user deleted (SET NULL)
+  @@index([createdById])
+  @@map("capital_visit")
 }
 
 // A string tied between two places on a map, like thread between pins on a corkboard
@@ -1879,6 +2100,83 @@ model GiftCode {
   // Foreign key: SET NULL when the redeemer's account is deleted
   @@index([redeemedById])
   @@map("gift_code")
+}
+
+// The print shop (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the user's wish):
+// a thing printed with the customer's own picture and posted by Printful, paid for with a
+// one-off Stripe Checkout. Made when Checkout starts (DRAFT, its price and Printful's cost as
+// quoted then), PAID by the webhook, SENT once Printful has the order (confirmed, never a
+// draft), SHIPPED by Printful's webhook with its tracking; FAILED or CANCELLED at Printful;
+// REFUNDED. The buyer's: kept (with no buyer) when their account goes, as a record of a sale.
+// The delivery address and gift note are cleared, and the print file deleted, 60 days after
+// the order ends (the claims window); unpaid ones go after two days. One product an order.
+enum ShopOrderStatus {
+  DRAFT
+  PAID
+  SENT
+  SHIPPED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model ShopOrder {
+  id     String          @id @default(uuid())
+  userId String?
+  user   User?           @relation("ShopOrders", fields: [userId], references: [id], onDelete: SetNull)
+  status ShopOrderStatus @default(DRAFT)
+
+  // utils/constants/shopProducts.js: our product, and Printful's catalogue variant
+  productKey String
+  variantId  Int
+  // CHECK shop_order_amounts: 1 to 50, and the total is the items and the postage
+  quantity   Int
+  // A mug's layout ('wrap' or 'twice'), else null
+  layout     String?
+
+  // The picture as Printful prints it (the private bucket; deleted after the claims window)
+  printFileId String?    @unique
+  printFile   MediaItem? @relation(fields: [printFileId], references: [id], onDelete: SetNull)
+
+  // Who it goes to (utils/shop.js parseRecipient), cleared after the claims window
+  recipient Json?
+  giftNote  String?
+
+  // What the buyer paid, in pence (utils/shop.js quoteFromCosts), and Printful's cost as quoted
+  currency     String @default("gbp")
+  unitPence    Int
+  itemsPence   Int
+  postagePence Int
+  totalPence   Int
+  costPence    Int
+
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String? @unique
+  printfulOrderId       String? @unique
+  // Printful's own word for where it is (pending, onhold, inprocess, fulfilled…), and why if held
+  printfulStatus        String?
+  trackingNumber        String?
+  trackingUrl           String?
+  carrier               String?
+  // Tries at sending it to Printful, and the last error (the admins' page; never a customer's words)
+  sendAttempts          Int     @default(0)
+  lastError             String?
+  // Held while one request sends it to Printful (the Stripe webhook, the daily retry, an admin)
+  sendLockedUntil       DateTime?
+
+  paidAt      DateTime?
+  sentAt      DateTime?
+  shippedAt   DateTime?
+  endedAt     DateTime?
+  refundedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // The buyer's list, newest first (it also serves the buyer's foreign key)
+  @@index([userId, createdAt])
+  // The admins' list by status, the daily resend and clean-ups
+  @@index([status, createdAt])
+  @@map("shop_order")
 }
 
 // Webhook idempotency: Stripe retries, so each event id is applied once. The

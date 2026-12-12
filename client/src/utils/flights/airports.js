@@ -1,15 +1,22 @@
 // The airports a flight can name (utils/flights/airportData.js, generated from OurAirports by
 // images/src/tools/airports.mjs), loaded once, only by the flight log (about 115 KB compressed).
 let loading = null;
+let loaded = null;
 
 /** Every airport: IATA code -> [name, city, place, latitude, longitude, UK nation or null]. */
 export const loadAirports = () =>
   (loading ??= import('./airportData')
-    .then((module) => module.AIRPORT_DATA)
+    .then((module) => {
+      loaded = module.AIRPORT_DATA;
+      return loaded;
+    })
     .catch((err) => {
       loading = null;
       throw err;
     }));
+
+/** The airports once loaded (the flight log opens with them at once), else null. */
+export const loadedAirports = () => loaded;
 
 /** One airport from the data: `{ code, name, city, place, latitude, longitude, nation }`, or null. */
 export function airportFrom(data, code) {

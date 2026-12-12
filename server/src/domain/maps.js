@@ -149,7 +149,7 @@ export const findMapDetail = async (mapId) => {
     prisma.profile.findFirst({ where: { user: { ownedMaps: { some: { id: mapId } } } }, select: { mapSettings: true } }),
     prisma.traveller.findMany({
       where: { mapId },
-      select: { id: true, name: true, lastName: true, position: true, userId: true, nationalityCode: true, birthCountryCode: true, favouriteCountryCode: true, birthDate: true },
+      select: { id: true, name: true, lastName: true, position: true, userId: true, nationalityCode: true, birthCountryCode: true, favouriteCountryCode: true, homeCountryCode: true, birthDate: true },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     }),
     prisma.countryVisit.findMany({
@@ -181,6 +181,7 @@ export const createMapInDB = ({ ownerId, name, groupType, isDefault = false, sha
           userId: t.userId ?? null,
           birthCountryCode: t.birthCountryCode ?? null,
           favouriteCountryCode: t.favouriteCountryCode ?? null,
+          homeCountryCode: t.homeCountryCode ?? null,
           birthDate: t.birthDate ?? null,
         })),
       },
@@ -226,7 +227,7 @@ export const findMapTravellers = (mapId) =>
     where: { mapId },
     // The account and birth country find the map's home when it has none set (utils/travelStats.js
     // homeOf); the date of birth, each traveller's share of a life away (editors' stats)
-    select: { id: true, name: true, userId: true, birthCountryCode: true, birthDate: true },
+    select: { id: true, name: true, userId: true, birthCountryCode: true, homeCountryCode: true, birthDate: true },
     orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
   });
 
@@ -245,6 +246,7 @@ const TRAVELLER_SELECT = {
   userId: true,
   birthCountryCode: true,
   favouriteCountryCode: true,
+  homeCountryCode: true,
   birthDate: true,
 };
 
@@ -362,6 +364,36 @@ export const createMissingVisits = async (mapId, places, source, db = prisma) =>
   });
   return { count: upgraded.count + created.count };
 };
+
+/**
+ * Each place's first visit becomes its date where the visit has none or a later one, in one
+ * statement (the photo scan sends up to 300; job 17). `firstVisits` is a Map of place -> Date
+ * (a UTC midnight). -> how many visits took their date
+ */
+export const setFirstVisitsIfEarlierInDB = (mapId, firstVisits, db = prisma) => {
+  if (!firstVisits.size) return 0;
+  const codes = [...firstVisits.keys()];
+  const days = [...firstVisits.values()].map((day) => day.toISOString().slice(0, 10));
+  // updatedAt as Prisma writes it: UTC, without a zone
+  return db.$executeRaw`
+    UPDATE "country_visit" AS v
+    SET "firstVisitedOn" = d."day", "updatedAt" = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+    FROM unnest(${codes}::text[], ${days}::date[]) AS d("code", "day")
+    WHERE v."mapId" = ${mapId} AND v."countryCode" = d."code"
+      AND (v."firstVisitedOn" IS NULL OR v."firstVisitedOn" > d."day")`;
+};
+
+/**
+ * Ticking several places at once (the quick fill): each marked visited where it isn't
+ * already (createMissingVisits), then given its first visit when that's earlier, in one
+ * transaction. -> `{ added, dated }`
+ */
+export const quickFillVisitsInDB = (mapId, places, firstVisits) =>
+  prisma.$transaction(async (tx) => {
+    const { count } = await createMissingVisits(mapId, places, 'MANUAL', tx);
+    const dated = await setFirstVisitsIfEarlierInDB(mapId, firstVisits, tx);
+    return { added: count, dated };
+  });
 
 // Stats inputs
 

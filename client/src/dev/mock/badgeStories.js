@@ -8,9 +8,12 @@ import { isSpecialPlace, withParentPlaces } from '@/utils/map/specialPlaces';
 import { countedCountryCodes, landmarkPlace } from '@/utils/map/ukNations';
 import { BIG_FIVE, ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
-import { BADGES, collectionTiers, landmarkTotals, parseCollectionKey } from './achievements';
+import { BADGES, bucketCounts, collectionTiers, landmarkTotals, parseCollectionKey, travellersWithBadges } from './achievements';
+import { bucketAllNeed, bucketHalfNeed, tickYear } from '@/utils/bucketList/bucketRules';
+import { parseBucketYearKey } from '@/utils/achievements/badges';
 import { mapStamps } from './passport';
 import { getDb } from './store';
+import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
 import { photoThumbUrl } from './views';
 
 const CONTINENT_BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
@@ -33,6 +36,11 @@ export const STORY_KINDS = Object.freeze({
   oneShotsWonders: 'oneShots',
   oneShotsJourneys: 'oneShots',
   bigFive: 'oneShots',
+  capitals: 'capitals',
+  bucketDone: 'bucket',
+  bucketHalf: 'bucket',
+  bucketAll: 'bucket',
+  bucketYear: 'bucket',
   photos: 'photos',
   themes: 'themes',
 });
@@ -44,16 +52,22 @@ const tripDay = (trip) => trip.endDate ?? trip.startDate ?? null;
 // The server's everyCountryOn and badgeNeed (utils/badges.js)
 const everyCountryOn = (continentByCode, splitUk) =>
   new Set(countedCountryCodes([...continentByCode.keys()].filter((code) => !isSpecialPlace(code)), splitUk));
-function badgeNeed(badge, { splitUk, everyCountry }) {
+function badgeNeed(badge, { splitUk, everyCountry, bucketItems: listSize = 0 }) {
+  if (badge.measure === 'bucketHalf') return bucketHalfNeed(listSize);
+  if (badge.measure === 'bucketAll') return bucketAllNeed(listSize);
   if (badge.measure === 'region') return regionCodesOnMap(badge.region, splitUk).length;
   if (badge.measure === 'allCountries') return Math.max(everyCountry.size, 1);
   return badge.need;
 }
 
-/** The badge a key names (a country collection's tier too), or null; with `traveller`, travel badges only. */
+/** The badge a key names (a country collection's tier and a bucket list year's too), or null; with `traveller`, travel badges only. */
 export function storyBadge(key, { traveller = false } = {}) {
   const collection = parseCollectionKey(key);
-  const badge = BADGE_BY_KEY.get(key) ?? (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null);
+  const year = parseBucketYearKey(key);
+  const badge =
+    BADGE_BY_KEY.get(key) ??
+    (collection ? { key, group: 'collections', measure: 'collection', ...collection } : null) ??
+    (year ? { key, group: 'bucket', measure: 'bucketYear', year, need: 1 } : null);
   if (!badge) return null;
   return traveller && !TRAVELLER_BADGE_GROUPS.includes(badge.group) ? null : badge;
 }
@@ -121,8 +135,13 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
   }
 }
 
-function otherItems(badge, { stamps, oneShots, themes }) {
+function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) {
+  // A year's badge: the things ticked off that year
+  if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
+  if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
   switch (badge.measure) {
+    case 'capitals':
+      return capitals;
     case 'landmarks':
       return stamps;
     case 'unesco':
@@ -141,7 +160,20 @@ function otherItems(badge, { stamps, oneShots, themes }) {
 /** A badge's story from the facts given (the server's badgeStory), or null. */
 export function badgeStory(
   key,
-  { places = [], stamps = [], oneShots = [], themes = [], photos = 0, photo = null, splitUk = false, continentByCode = new Map(), landmarkTotals: totals = new Map() } = {},
+  {
+    places = [],
+    stamps = [],
+    oneShots = [],
+    capitals = [],
+    bucket = [],
+    bucketListSize = 0,
+    themes = [],
+    photos = 0,
+    photo = null,
+    splitUk = false,
+    continentByCode = new Map(),
+    landmarkTotals: totals = new Map(),
+  } = {},
 ) {
   const badge = storyBadge(key);
   if (!badge) return null;
@@ -149,10 +181,11 @@ export function badgeStory(
   const need =
     badge.measure === 'collection'
       ? collectionTiers(totals.get(badge.place) ?? 0).find((t) => t.tier === badge.tier)?.need
-      : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk) });
+      : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk), bucketItems: bucketListSize });
   if (!need) return null;
-  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, themes });
-  const items = all.slice(0, need);
+  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, themes, bucket });
+  // A year's badge lists everything ticked off that year
+  const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {
     key,
     group: badge.group,
@@ -168,6 +201,7 @@ export function badgeStory(
   if (badge.region) story.region = badge.region;
   if (badge.measure === 'place') story.code = badge.code;
   if (badge.measure === 'collection') Object.assign(story, { place: badge.place, tier: badge.tier });
+  if (badge.measure === 'bucketYear') story.year = badge.year;
   return story;
 }
 
@@ -196,6 +230,47 @@ function storeOneShots(mapId) {
     .filter((t) => t.mapId === mapId)
     .sort((a, b) => timeOf(a.seenOn ?? a.createdAt) - timeOf(b.seenOn ?? b.createdAt) || timeOf(a.createdAt) - timeOf(b.createdAt))
     .map((t) => ({ itemKey: t.itemKey, code: t.countryCode ?? null, on: dateOnly(t.seenOn), datePrecision: t.datePrecision ?? null }));
+}
+
+/** The server's capitalItems: the capitals ticked, in the order ticked, each in its place on the map. */
+export const capitalItems = (ticks, splitUk = false) =>
+  ticks.flatMap((t) => {
+    const capital = capitalByKey(t.capitalKey);
+    return capital ? [{ key: capital.key, code: capitalPlace(capital, splitUk), on: dateOnly(t.createdAt) }] : [];
+  });
+
+function storeCapitals(mapId, splitUk) {
+  const ticks = (getDb().capitalVisits || [])
+    .filter((v) => v.mapId === mapId)
+    .sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt) || a.capitalKey.localeCompare(b.capitalKey));
+  return capitalItems(ticks, splitUk);
+}
+
+/**
+ * The server's bucketItems: the bucket list's ticks in the order done (by the day done, else the
+ * day ticked; then as ticked). Without `includeHidden` a hidden tick keeps only its title (its
+ * `year` too is null, so no year's badge lists it).
+ */
+export const bucketItems = (ticks, { includeHidden = true } = {}) =>
+  ticks
+    .map((t) =>
+      t.hidden && !includeHidden ? { ...t, countryCode: null, happenedOn: null, datePrecision: null, year: null } : { ...t, year: tickYear(t) },
+    )
+    .sort((a, b) => timeOf(a.happenedOn ?? a.createdAt) - timeOf(b.happenedOn ?? b.createdAt) || timeOf(a.createdAt) - timeOf(b.createdAt))
+    .map((t) => ({
+      itemId: t.bucketItemId,
+      title: t.title,
+      code: t.countryCode ?? null,
+      on: dateOnly(t.happenedOn),
+      datePrecision: t.datePrecision ?? null,
+      year: t.year,
+    }));
+
+function storeBucket(mapId, includeHidden) {
+  const ticks = getDb()
+    .moments.filter((m) => m.mapId === mapId && m.bucketItemId)
+    .sort((a, b) => timeOf(a.createdAt) - timeOf(b.createdAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return bucketItems(ticks, { includeHidden });
 }
 
 function storeThemes(mapId, shown) {
@@ -273,6 +348,9 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
       return item;
     }),
     oneShots: kind === 'oneShots' ? storeOneShots(mapId) : [],
+    capitals: kind === 'capitals' ? storeCapitals(mapId, splitUk) : [],
+    bucket: kind === 'bucket' ? storeBucket(mapId, includeHidden) : [],
+    bucketListSize: kind === 'bucket' ? bucketCounts(mapId).items : 0,
     themes: kind === 'themes' ? storeThemes(mapId, new Set(photos.map((p) => p.id))) : [],
     photos: photos.length,
     photo,
@@ -288,4 +366,27 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
     earned.thumbUrl = made ? photoThumbUrl(made) || null : null;
   }
   return { story };
+}
+
+/**
+ * Every earned badge's story at once (the server's mapBadgeStories; 8 Dec 2026): each badge awarded
+ * on the map, and each traveller's travel badges earned on their trips.
+ * -> `{ stories: { [badgeKey]: story }, travellers: { [travellerId]: { [badgeKey]: story } } }`
+ */
+export function mapBadgeStories(mapId, { includeHidden }) {
+  const stories = {};
+  for (const { badgeKey } of getDb().badgeAwards.filter((a) => a.mapId === mapId)) {
+    const { story } = mapBadgeStory(mapId, badgeKey, { includeHidden });
+    if (story) stories[badgeKey] = story;
+  }
+  const travellers = {};
+  for (const person of travellersWithBadges(mapId)) {
+    const theirs = {};
+    for (const badge of person.badges.filter((b) => b.earned)) {
+      const { story } = mapBadgeStory(mapId, badge.key, { includeHidden, travellerId: person.id });
+      if (story) theirs[badge.key] = story;
+    }
+    if (Object.keys(theirs).length) travellers[person.id] = theirs;
+  }
+  return { stories, travellers };
 }

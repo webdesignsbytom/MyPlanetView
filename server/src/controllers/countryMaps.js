@@ -21,6 +21,7 @@ import {
   deleteSubdivisionVisitInDB,
   findPinAccess,
   findPinDetail,
+  findPinDetails,
   findPinVisit,
   findPins,
   findPlaceVisits,
@@ -143,6 +144,22 @@ export async function pinDetail(pinId, role, { mapId } = {}) {
   if (!pin || (mapId && pin.mapId !== mapId) || !canView(role) || !canSeeMoment(role, pin)) return null;
   return pinView(pin, { role });
 }
+
+/**
+ * Every pin on a map as `role` sees it (hidden ones for editors only), each as its own route
+ * gives it: `{ pins: [pinView] }` (8 Dec 2026, the user's wish: loaded behind the map's loading
+ * screen, so a pin opens at once).
+ */
+export async function pinDetails(mapId, role) {
+  const pins = await findPinDetails(mapId, { includeHidden: canEdit(role) });
+  return Promise.all(pins.map((pin) => pinView(pin, { role })));
+}
+
+export const getPinDetailsHandler = handler(D, 'Get pin details', async (req, res) => {
+  const { map, role } = await loadMap(req, req.params.mapId);
+  if (!canView(role)) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
+  return sendDataResponse(res, 200, { pins: await pinDetails(map.id, role) });
+});
 
 const PIN_ERRORS = { name: 'invalidPinName', notes: 'invalidPinNotes', position: 'invalidPinPosition', hidden: 'invalidPinHidden' };
 const VISIT_ERRORS = { date: 'invalidPinVisitDate', notes: 'invalidPinNotes', photos: 'pinVisitPhotosInvalid' };

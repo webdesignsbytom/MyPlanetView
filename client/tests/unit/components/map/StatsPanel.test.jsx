@@ -119,10 +119,11 @@ describe('StatsPanel', () => {
   });
 
   it('offers each way on that it is given', () => {
-    const calls = { onShareCard: vi.fn(), onPoster: vi.fn(), onYearRecap: vi.fn(), onShowBadges: vi.fn(), onShowUnplaced: vi.fn() };
+    const calls = { onShareCard: vi.fn(), onPoster: vi.fn(), onMakeVideo: vi.fn(), onYearRecap: vi.fn(), onShowBadges: vi.fn(), onShowUnplaced: vi.fn() };
     const { container } = open({ ...calls, unplacedCount: 3, compareHref: '/compare?a=m1', vsHref: '/vs', passportHref: '/maps/m1/passport' });
     fireEvent.click(screen.getByText('Share a picture of my map'));
     fireEvent.click(screen.getByText('A poster of my map'));
+    fireEvent.click(screen.getByText('Make a video'));
     fireEvent.click(screen.getByText('Your year in travel'));
     fireEvent.click(screen.getByText('Badges and goals'));
     fireEvent.click(screen.getByText('Unplaced photos (3)'));

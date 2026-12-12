@@ -110,6 +110,27 @@ export const MEDIA_CFG = {
     maxBytes: 0,
     generic: false,
   },
+  // A traveller's passport photo uploaded for it alone (docs/API.md "Passport"; 11 Dec 2026):
+  // private bucket, only through the passport routes (the map's editors upload; whoever can
+  // open the passport sees it, signed)
+  portrait: {
+    prefix: `${BucketNamespace}/portraits/`,
+    visibility: 'private',
+    requiresAuth: true,
+    allowedTypes: [],
+    maxBytes: 0,
+    generic: false,
+  },
+  // A print shop order's print file (docs/API.md "The print shop"): private bucket, only
+  // through the shop's routes (the buyer uploads; Printful fetches it by a signed link)
+  shopPrint: {
+    prefix: `${BucketNamespace}/shop/`,
+    visibility: 'private',
+    requiresAuth: true,
+    allowedTypes: [],
+    maxBytes: 0,
+    generic: false,
+  },
 };
 
 /** An error the generic media handlers answer with as it is (4xx). */
@@ -658,6 +679,49 @@ export async function presignPostcardPicture({ key, contentType, bytes, userId, 
   await assertUnconfirmedUploadsUnder({ userId, resources: ['postcard'], limit });
   return presignPrivateUpload({ key, resource: 'postcard', contentType, bytes, userId });
 }
+
+// ── A traveller's uploaded passport photo (docs/API.md "Passport") ──────────
+
+export const PORTRAIT_PREFIX = MEDIA_CFG.portrait.prefix;
+
+/** `<namespace>/portraits/<mapId>/face-<random>.<ext>`: a new name for every picture (browsers cache them). */
+export const buildPortraitPictureKey = ({ mapId, contentType }) =>
+  `${PORTRAIT_PREFIX}${mapId}/face-${randomBase32(12)}.${PHOTO_EXTENSIONS[contentType] || 'bin'}`;
+
+/** The folder a map's uploaded passport photos sit in (used to check a saved key). */
+export const portraitPictureFolder = (mapId) => `${PORTRAIT_PREFIX}${mapId}/`;
+
+/**
+ * Presign an uploaded passport photo, after refusing (429) one that would leave the user more
+ * than `limit` unsaved ones. -> `{ url, expiresIn }`
+ */
+export async function presignPortraitPicture({ key, contentType, bytes, userId, limit }) {
+  await assertUnconfirmedUploadsUnder({ userId, resources: ['portrait'], limit });
+  return presignPrivateUpload({ key, resource: 'portrait', contentType, bytes, userId });
+}
+
+// ── A print shop order's print file (docs/API.md "The print shop") ──────────
+
+export const SHOP_PRINT_PREFIX = MEDIA_CFG.shopPrint.prefix;
+
+/** `<namespace>/shop/<userId>/print-<random>.<ext>`: a new name for every print file. */
+export const buildShopPrintKey = ({ userId, contentType }) =>
+  `${SHOP_PRINT_PREFIX}${userId}/print-${randomBase32(12)}.${PHOTO_EXTENSIONS[contentType] || 'bin'}`;
+
+/** The folder a person's print files sit in (used to check a sent key). */
+export const shopPrintFolder = (userId) => `${SHOP_PRINT_PREFIX}${userId}/`;
+
+/**
+ * Presign a print file's upload, after refusing (429) one that would leave the buyer more than
+ * `limit` not ordered. -> `{ url, expiresIn }`
+ */
+export async function presignShopPrintFile({ key, contentType, bytes, userId, limit }) {
+  await assertUnconfirmedUploadsUnder({ userId, resources: ['shopPrint'], limit });
+  return presignPrivateUpload({ key, resource: 'shopPrint', contentType, bytes, userId });
+}
+
+/** The print file's link for Printful: signed now, valid for a week (S3's longest). */
+export const signShopPrintUrl = (key) => signPhotoExportUrl(key, { days: 7 });
 
 /** Refuse (429) a photo presign that would leave the user more than the cap of unconfirmed photo files. */
 export const assertPhotoUploadsUnderCap = (userId, adding) =>

@@ -7,9 +7,16 @@ import TravellerPhotoDialog from '@/components/passport/TravellerPhotoDialog';
 import TravellerSignatureDialog from '@/components/passport/TravellerSignatureDialog';
 import { updateTravellerPassport } from '@/api/travelApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import { preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 
 vi.mock('@/api/travelApi', () => ({ updateTravellerPassport: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// The browser's drawing and the bucket aren't in jsdom: the upload's own test is uploadPortrait.test.js
+vi.mock('@/utils/passport/uploadPortrait', () => ({
+  NOT_A_PICTURE: 'Please choose a photo: a JPEG, PNG or WebP picture.',
+  preparePortrait: vi.fn(),
+  uploadPortrait: vi.fn(),
+}));
 
 const PHOTOS = [
   { id: 'p-rome', caption: 'First morning in Rome', thumbUrl: '/rome-t.jpg', displayUrl: '/rome-d.jpg' },
@@ -35,6 +42,9 @@ beforeEach(() => {
   more = vi.fn();
   usePhotoPage.mockReturnValue({ photos: PHOTOS, loading: false, error: null, nextCursor: 'c', loadMore: more });
   updateTravellerPassport.mockResolvedValue({ traveller: SAVED });
+  preparePortrait.mockResolvedValue({ blob: new Blob(['x'], { type: 'image/webp' }), contentType: 'image/webp', url: 'blob:picked' });
+  uploadPortrait.mockResolvedValue('myplanetview/portraits/map-1/face-abc.webp');
+  vi.stubGlobal('URL', Object.assign(URL, { revokeObjectURL: vi.fn() }));
 });
 
 const button = (text) => screen.getByText(text).closest('button');
@@ -82,20 +92,96 @@ describe('TravellerPhotoDialog', () => {
     expect(cropper.querySelector('img').style.objectPosition).toBe('30% 50%');
   });
 
-  it('opens on the photo chosen before, which can be taken off', async () => {
+  it('opens on the choice, with the photo it has, which can be taken off', async () => {
     const { onSaved } = open(SAVED);
-    expect(document.querySelector('[data-portrait-cropper]')).toBeTruthy();
+    expect(document.querySelector('[data-portrait-cropper]')).toBeNull();
+    expect(document.querySelector('[data-portrait-current="MAP"] img').getAttribute('src')).toBe('/rome-d.jpg');
     fireEvent.click(button('Take the photo off'));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(updateTravellerPassport).toHaveBeenCalledWith('map-1', 'trav-test', { photo: null });
   });
 
+  it('moves or zooms the photo it has, keeping it (`current`)', async () => {
+    const uploaded = { ...CHARLIE, photo: { source: 'UPLOAD', photoId: null, url: 'blob:old', focusX: 0.3, focusY: 0.6, zoom: 2 } };
+    const { onSaved } = open(uploaded);
+    fireEvent.click(button('Move or zoom this photo'));
+    const cropper = document.querySelector('[data-portrait-cropper]');
+    // It starts where it was
+    expect(cropper.querySelector('img').getAttribute('src')).toBe('blob:old');
+    expect(cropper.querySelector('img').style.objectPosition).toBe('30% 60%');
+    fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '3' } });
+    fireEvent.click(button('Save the photo'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(updateTravellerPassport).toHaveBeenCalledWith('map-1', 'trav-test', { photo: { current: true, focusX: 0.3, focusY: 0.6, zoom: 3 } });
+    expect(uploadPortrait).not.toHaveBeenCalled();
+  });
+
   it('says why it couldn’t be saved, and stays open', async () => {
     updateTravellerPassport.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Verify your email first.' }));
     const { onClose } = open(SAVED);
+    fireEvent.click(button('Move or zoom this photo'));
     fireEvent.click(button('Save the photo'));
     expect(await screen.findByText('Verify your email first.')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  // 11 Dec 2026, the user's wish: "i should also be allowed to upload one"
+  describe('a photo uploaded from the device', () => {
+    const pick = (file = new File(['x'], 'me.jpg', { type: 'image/jpeg' })) =>
+      fireEvent.change(document.querySelector('[data-portrait-file]'), { target: { files: [file] } });
+
+    it('is offered first, for the passport alone, and placed in the box before anything is sent', async () => {
+      const { onSaved, onClose } = open();
+      expect(screen.getByLabelText('Upload a photo of Charlie')).toBeTruthy();
+      expect(document.querySelector('[data-portrait-file]').getAttribute('accept')).toBe('image/jpeg,image/png,image/webp');
+      expect(screen.getByText('It’s kept for the passport alone, never added to the map’s photos.')).toBeTruthy();
+      pick();
+      const cropper = await waitFor(() => {
+        const found = document.querySelector('[data-portrait-cropper]');
+        expect(found).toBeTruthy();
+        return found;
+      });
+      expect(cropper.querySelector('img').getAttribute('src')).toBe('blob:picked');
+      // Nothing is sent until it's saved
+      expect(uploadPortrait).not.toHaveBeenCalled();
+      fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '1.5' } });
+      fireEvent.click(button('Save the photo'));
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED));
+      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'trav-test', expect.objectContaining({ kind: 'file', contentType: 'image/webp' }));
+      expect(updateTravellerPassport).toHaveBeenCalledWith('map-1', 'trav-test', {
+        photo: { key: 'myplanetview/portraits/map-1/face-abc.webp', focusX: 0.5, focusY: 0.5, zoom: 1.5 },
+      });
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('says why a file can’t be used, and stays on the choice', async () => {
+      preparePortrait.mockRejectedValue(new Error('That photo is in Apple’s HEIC format, which browsers can’t read. Please save it as a JPEG first.'));
+      open();
+      pick(new File(['x'], 'me.heic', { type: 'image/heic' }));
+      expect(await screen.findByText(/HEIC format/)).toBeTruthy();
+      expect(document.querySelector('[data-portrait-cropper]')).toBeNull();
+      expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
+    });
+
+    it('says when the upload fails, sending no save', async () => {
+      uploadPortrait.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'That photo is too big. Please choose a smaller one.' }));
+      const { onClose } = open();
+      pick();
+      await waitFor(() => expect(document.querySelector('[data-portrait-cropper]')).toBeTruthy());
+      fireEvent.click(button('Save the photo'));
+      expect(await screen.findByText('That photo is too big. Please choose a smaller one.')).toBeTruthy();
+      expect(updateTravellerPassport).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('lets another photo be chosen instead, letting go of the one read', async () => {
+      open();
+      pick();
+      await waitFor(() => expect(document.querySelector('[data-portrait-cropper]')).toBeTruthy());
+      fireEvent.click(button('Choose another photo'));
+      expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
+      await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:picked'));
+    });
   });
 });
 

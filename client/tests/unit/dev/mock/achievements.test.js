@@ -4,6 +4,7 @@ import {
   GOAL_MESSAGES,
   awardQuietly,
   badgeProgress,
+  bucketYearProgress,
   changesWhatsAsked,
   collectionProgress,
   collectionTiers,
@@ -84,6 +85,37 @@ describe('the country collections', () => {
     // Taken off: the bronze stays
     db().landmarkVisits = db().landmarkVisits.filter((v) => v.landmarkId !== malta[0].id);
     expect(mapBadges(HOME_MAP, { award: true }).badges.find((b) => b.key === 'collect-MT-bronze')).toMatchObject({ have: 1, earnedAt: expect.any(String) });
+  });
+});
+
+// A badge for each year with something on the bucket list ticked off (10 Dec 2026)
+describe('the bucket list’s years', () => {
+  it('are counted as the server counts them', () => {
+    for (const facts of [{ years: [2019, 2026] }, { years: [2024], keep: [2019, 2024] }, {}]) {
+      expect(bucketYearProgress(facts)).toEqual(serverBadges.bucketYearProgress(facts));
+    }
+    const bucket = { items: 8, done: 2, years: [2019, 2026] };
+    expect(badgeProgress({ bucket, keepYears: [2001] })).toEqual(serverBadges.badgeProgress({ bucket, keepYears: [2001], continentByCode }));
+  });
+
+  it('give the demo couple a badge for each year they ticked something off, with its year', () => {
+    const { badges } = mapBadges(HOME_MAP, { award: true });
+    const years = badges.filter((b) => b.key.startsWith('bucket-year-'));
+    expect(years.map((b) => [b.key, b.group, b.year])).toEqual([
+      ['bucket-year-2019', 'bucket', 2019],
+      ['bucket-year-2026', 'bucket', 2026],
+    ]);
+    expect(years.every((b) => b.earnedAt)).toBe(true);
+  });
+
+  it('a new year’s tick earns its badge; a hidden one’s only counts for editors, but an award stays', () => {
+    const tick = db().moments.find((m) => m.mapId === HOME_MAP && m.bucketItemId === 'bucket-gondola');
+    tick.happenedOn = '2025-05-01';
+    expect(mapBadges(HOME_MAP, { award: true }).newlyEarned).toEqual(['bucket-year-2025']);
+    tick.hidden = true;
+    tick.happenedOn = '2023-05-01';
+    expect(mapBadges(HOME_MAP, { award: false }).badges.some((b) => b.key === 'bucket-year-2023')).toBe(false);
+    expect(mapBadges(HOME_MAP, { award: false }).badges.find((b) => b.key === 'bucket-year-2025')).toMatchObject({ earnedAt: expect.any(String) });
   });
 });
 

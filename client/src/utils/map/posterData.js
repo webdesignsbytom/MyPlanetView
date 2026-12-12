@@ -1,5 +1,5 @@
 // Travel posters per country, from my_planet's posters. The files are in the public
-// bucket (copied in the repo's media/ folder) as visitCountryPosters/<name>-800.avif and
+// bucket (copied in the repo's assets/media/ folder) as visitCountryPosters/<name>-800.avif and
 // <name>-800.webp. The first is the main one; ratio is width/height. Countries not listed
 // have no poster yet and get a placeholder.
 import { mediaUrlFrom } from '@/utils/media/mediaUrl';

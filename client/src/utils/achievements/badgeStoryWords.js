@@ -4,6 +4,7 @@
 import { REGIONS } from '@/utils/constants/regions';
 import { CONTINENT_LABELS, countryName } from '@/utils/map/countries';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
+import { capitalByKey } from '@/utils/map/capitalRules';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { monthLabel } from '@/utils/themes/themeWords';
 import { formatDay } from '@/utils/functions/dates';
@@ -22,12 +23,13 @@ export function ordinal(n) {
 // "The Nordic countries" -> "the Nordic countries", in a sentence
 const regionName = (key) => (REGIONS[key]?.name || key).replace(/^The /, 'the ');
 
-/** What an item is called: a place's name, a landmark's, a One Shot's, a theme's title. */
+/** What an item is called: a place's name, a landmark's, a One Shot's, a capital's, a theme's or a bucket list item's title. */
 export function storyItemName(story, item) {
   if (!item) return '';
   if (story.kind === 'stamps') return item.name;
   if (story.kind === 'oneShots') return ONE_SHOT_BY_KEY.get(item.itemKey)?.name || item.itemKey;
-  if (story.kind === 'themes') return item.title;
+  if (story.kind === 'capitals') return capitalByKey(item.key)?.name || item.key;
+  if (story.kind === 'themes' || story.kind === 'bucket') return item.title;
   return countryName(item.code);
 }
 
@@ -40,12 +42,14 @@ export function storyItemWhen(story, item) {
   if (!item) return '';
   if (story.kind === 'themes') return monthLabel(item.month);
   if (story.kind === 'oneShots') return formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' });
+  // A bucket list item's tick: its day, month or year, or none (10 Dec 2026)
+  if (story.kind === 'bucket') return item.on ? formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' }) : '';
   const day = formatDay(item.on);
   if (item.trip) return day ? `On ${item.trip.title}, ${day}` : `On ${item.trip.title}`;
   return day;
 }
 
-/** Where it was, when that isn't the item itself: a stamp's or a One Shot's place. */
+/** Where it was, when that isn't the item itself: a stamp's, a One Shot's or a capital's place. */
 export function storyItemWhere(story, item) {
   if (!item?.code || story.kind === 'places') return '';
   return countryName(item.code);
@@ -85,8 +89,20 @@ export function storyLabel(story, { name = null } = {}) {
       return `Won ${countryName(story.place)}’s ${COLLECTION_TIER_LABELS[story.tier]?.toLowerCase() || story.tier}`;
     case 'bigFive':
       return 'The last of the Big Five';
+    case 'capitals':
+      return `${your} ${nth} capital city`;
     case 'themes':
       return `${your} ${nth} monthly theme`;
+    // The bucket list (10 Dec 2026): the thing that reached the count, half and the whole list
+    case 'bucketDone':
+      return story.need === 1 ? 'The first thing ticked off' : `${your} ${nth} thing ticked off`;
+    case 'bucketHalf':
+      return 'The one that made it half way';
+    case 'bucketAll':
+      return 'The last on the list';
+    // A year's badge (10 Dec 2026): the first thing done that year
+    case 'bucketYear':
+      return `The first thing ticked off in ${story.year}`;
     default:
       return ONE_SHOT_UNITS[story.measure] ? `${your} ${nth} ${ONE_SHOT_UNITS[story.measure]}` : null;
   }
@@ -116,12 +132,15 @@ const LIST_HEADINGS = {
   places: 'In the order you went',
   stamps: 'In the order stamped',
   oneShots: 'In the order seen',
+  capitals: 'In the order ticked',
   themes: 'In the order entered',
+  bucket: 'In the order done',
 };
 
 /** The list's heading ("In the order you went"), or null when there's no list to show (one thing). */
 export function storyListHeading(story) {
   if (story.items.length < 2) return null;
   if (story.measure === 'oneShotsJourneys') return 'In the order done';
+  if (story.measure === 'bucketYear') return `Everything ticked off in ${story.year}`;
   return LIST_HEADINGS[story.kind] || null;
 }

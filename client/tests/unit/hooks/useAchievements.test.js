@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useAchievements from '@/hooks/useAchievements';
 import { createGoal, deleteGoal, getBadges, getGoals, updateGoal } from '@/api/travelApi';
+import { trackBadgeEarned } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   getBadges: vi.fn(),
@@ -10,6 +11,8 @@ vi.mock('@/api/travelApi', () => ({
   updateGoal: vi.fn(),
   deleteGoal: vi.fn(),
 }));
+
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackBadgeEarned: vi.fn() }));
 
 const goal = (id, extra = {}) => ({ id, kind: 'COUNTRY_COUNT', target: 10, ...extra });
 
@@ -55,6 +58,15 @@ describe('useAchievements', () => {
     ]);
     act(() => result.current.dismissNews());
     expect(result.current.news).toEqual([]);
+    // Each new badge counted for analytics once; goals aren't events
+    expect(trackBadgeEarned).toHaveBeenCalledTimes(1);
+    expect(trackBadgeEarned).toHaveBeenCalledWith('ten-countries');
+  });
+
+  it('counts nothing when nothing is new', async () => {
+    const { result } = renderHook(() => useAchievements({ mapId: 'm1' }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(trackBadgeEarned).not.toHaveBeenCalled();
   });
 
   it('says why the lists couldn’t be loaded', async () => {

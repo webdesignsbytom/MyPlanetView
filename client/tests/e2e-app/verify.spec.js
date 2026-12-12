@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openTrips, openUploader, pressTool } from './fixtures.js';
 
 const banner = (page) => page.getByRole('region', { name: 'Verify your email' });
 
@@ -41,7 +41,7 @@ test.describe('An unverified email address', () => {
     const upload = await openUploader(page);
     await expect(upload.getByText('Verify your email address to add photos.')).toBeVisible();
     await expect(upload.getByLabel(/choose photos/i)).toHaveCount(0);
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     await expect(trips.getByText('Verify your email address to plan a trip.')).toBeVisible();
     await expect(trips.getByRole('button', { name: 'Plan a new trip' })).toHaveCount(0);
     const switcher = await openSwitcher(page);
@@ -51,7 +51,7 @@ test.describe('An unverified email address', () => {
 
     // Sharing: the link can still be copied; nothing else changes
     await pressTool(page, 'Share this map');
-    const share = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(share.getByText(/need a verified email address/)).toBeVisible();
     await expect(share.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
     await expect(share.getByRole('combobox', { name: 'General access' })).toBeDisabled();

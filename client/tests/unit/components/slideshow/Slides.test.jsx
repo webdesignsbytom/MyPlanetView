@@ -11,6 +11,8 @@ import SlideshowOffer from '@/components/slideshow/SlideshowOffer';
 import useVideoSource from '@/hooks/useVideoSource';
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
+import { AuthContext } from '@/auth/AuthContext';
+import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 vi.mock('@/hooks/useVideoSource', () => ({ default: vi.fn(), isHlsUrl: () => true }));
 vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
@@ -211,6 +213,24 @@ describe('SlideshowOffer', () => {
       country: 'IT',
       plannedTrip: { countryCode: 'IT' },
     });
+  });
+
+  // 9 Dec 2026: "No ads with Business" under it closes the show, then opens the upgrade dialog
+  it('says “No ads with Business” under it, closing the show first', () => {
+    useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ offer: { title: 'Hotels in Rome' }, href: '/go/1' }) });
+    usePlannedTripPlace.mockReturnValue(null);
+    const order = [];
+    const show = vi.fn(() => order.push('dialog'));
+    render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={show}>
+          <SlideshowOffer every={12} slotKey='k' photos={[{ id: 'a' }]} onLeave={() => order.push('close')} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'No ads with Business' }));
+    expect(order).toEqual(['close', 'dialog']);
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'ads', account: true }));
   });
 
   it('shows nothing without a card', () => {

@@ -1,18 +1,26 @@
 // Mock mode only: influencer codes (docs/API.md, "Promo codes"). The public check before
 // signing up, and the admin's list, new code and changes (ADMIN or DEVELOPER; switch roles
 // from the mock badge, or open a page with ?mockRole=ADMIN). The sign-up itself is in
-// handlers/account.js; the free month is a trial on the first paid Checkout (handlers/billing.js).
+// handlers/account.js; the free days are a trial on the first paid Checkout (handlers/billing.js).
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { PROMO_MESSAGES, parsePromoCodeInput, promoCodeView, usablePromoCode } from '../promoCodes';
-import { PROMO_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { codeTrialDays } from '@/utils/plans/promoCodes';
 
 const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
 const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
+// As the server's withCreator: the creator's address as their account's id
+function withCreator({ creatorEmail, ...data }) {
+  if (creatorEmail === undefined) return { data };
+  if (creatorEmail === null) return { data: { ...data, creatorId: null } };
+  const user = getDb().users.find((u) => String(u.email).toLowerCase() === creatorEmail);
+  return user ? { data: { ...data, creatorId: user.id } } : { unknown: true };
+}
+
 const newestFirst = (a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || String(b.id).localeCompare(String(a.id));
 
 export function registerPromoCodeRoutes() {
-  // Anyone: a usable code and its offer, the same for every code (no label), else 404
+  // Anyone: a usable code and its offer (no label), else 404
   route('GET', '/api/promo-codes/:code', ({ params }) => {
     const promo = usablePromoCode(params.code);
     if (!promo) return fail(404, PROMO_MESSAGES.invalid);
@@ -22,7 +30,7 @@ export function registerPromoCodeRoutes() {
       promoCode: {
         code: promo.code,
         freePlan: promo.freePlan ?? null,
-        trialDays: promo.freePlan ? 0 : PROMO_TRIAL_DAYS,
+        trialDays: codeTrialDays(promo),
         fromFriend: owner ? String(owner.name || '').trim().split(/\s+/)[0] || null : null,
       },
     });
@@ -42,12 +50,14 @@ export function registerPromoCodeRoutes() {
     const db = getDb();
     db.promoCodes = db.promoCodes || [];
     if (db.promoCodes.some((p) => p.code === parsed.data.code)) return fail(409, PROMO_MESSAGES.taken);
+    const resolved = withCreator(parsed.data);
+    if (resolved.unknown) return fail(400, PROMO_MESSAGES.creatorUnknown);
     const promo = {
       id: newId(),
       active: true,
       maxUses: null,
       endsAt: null,
-      ...parsed.data,
+      ...resolved.data,
       createdById: me().id,
       createdAt: new Date().toISOString(),
     };
@@ -62,7 +72,9 @@ export function registerPromoCodeRoutes() {
     if (!promo) return fail(404, PROMO_MESSAGES.notFound);
     const parsed = parsePromoCodeInput(body, { existing: promo });
     if (!parsed.ok) return fail(400, PROMO_MESSAGES[parsed.message]);
-    Object.assign(promo, parsed.data);
+    const resolved = withCreator(parsed.data);
+    if (resolved.unknown) return fail(400, PROMO_MESSAGES.creatorUnknown);
+    Object.assign(promo, resolved.data);
     // As the server, the reply carries no counts
     const { signUps: _s, verified: _v, trials: _t, paying: _p, ...view } = promoCodeView(promo);
     return ok({ promoCode: view });

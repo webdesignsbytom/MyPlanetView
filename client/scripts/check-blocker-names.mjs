@@ -7,7 +7,7 @@
 //   - every file the dev server serves at its own path: src/, public/, index.html and the
 //     packages Vite has bundled (node_modules/.vite/deps);
 //   - every API route (the server's mounts and routes) and the offer links (/go/...);
-//   - every file of the media bucket (../media);
+//   - every file of the media bucket (../assets/media);
 //   - with `--dist <folder>`, every file of a build instead (its names are neutral: vite.config.js).
 // Exits 1, naming each address and the rule that blocks it.
 //   --refresh         download the lists again, however new the cached copies
@@ -90,7 +90,8 @@ function addresses() {
   for (const [, page] of routes.matchAll(/['`](\/[a-z][^'`#]*)/g)) {
     list.push({ url: `${SITE}${page.replace(/\$\{[^}]*\}/g, 'abc123')}`, type: 'document' });
   }
-  filesIn(path.join(ROOT, 'media')).forEach((file) => serve(file, MEDIA, path.join(ROOT, 'media')));
+  const media = path.join(ROOT, 'assets/media');
+  filesIn(media).forEach((file) => serve(file, MEDIA, media));
   return list;
 }
 

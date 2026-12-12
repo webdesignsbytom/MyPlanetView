@@ -6,6 +6,7 @@ import {
   ABOUT_PAGE_URL,
   CONTACT_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   SIGN_UP_PAGE_URL,
   LOGIN_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
@@ -21,6 +22,8 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
+  ADMIN_CREATORS_PAGE_URL,
+  ADMIN_SHOP_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   TERMS_AND_CONDITIONS_PAGE_URL,
   PRIVACY_POLICIES_PAGE_URL,
@@ -29,6 +32,9 @@ import {
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_MAP_ERROR_SESSION_PAGE_URL,
+  DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
+  DEV_MAP_ERROR_OFFLINE_PAGE_URL,
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
@@ -47,11 +53,18 @@ import {
   GIFTS_PAGE_URL,
   COMPARE_PAGE_URL,
   GIFT_PAGE_URL,
+  SHOP_PAGE_URL,
+  SHOP_PRODUCT_PAGE_URL,
+  SHOP_ORDERS_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
 } from '../constants/routes.js';
 
 export const helmetData = {
@@ -79,6 +92,13 @@ export const helmetData = {
     pageName: 'Pricing',
     title: `Pricing: Economy, Business and First Class | ${CompanyName}`,
     desc: `${CompanyName} pricing: Economy is free, Business is ${formatPence(PLANS.REGULAR.price.MONTH)} a month and First Class ${formatPence(PLANS.PREMIUM.price.MONTH)}. Every plan has private sharing and your travel map.`,
+    indexing: 'index,follow',
+  },
+
+  [DAILY_LANDMARK_PAGE_URL]: {
+    pageName: 'Daily Landmark',
+    title: `The Daily Landmark: Guess the Country | ${CompanyName}`,
+    desc: 'A new landmark every day, drawn as a little 3D model. Guess its country in six tries with distance and direction clues, then share your squares.',
     indexing: 'index,follow',
   },
 
@@ -246,6 +266,26 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  // The print shop (docs/API.md "The print shop"): browser-only for now
+  [SHOP_PAGE_URL]: {
+    pageName: 'Print Shop',
+    desc: 'Your own travel photos printed as posters, framed posters, canvases, mugs and postcards, and posted anywhere in the world.',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_PRODUCT_PAGE_URL]: {
+    pageName: 'Print Shop',
+    desc: 'Try your own travel photo on a poster, a frame, a canvas, a mug or a postcard, and have it posted.',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_ORDERS_PAGE_URL]: {
+    pageName: 'Your Orders',
+    indexing: 'noindex,nofollow',
+  },
+  [SHOP_ORDER_PAGE_URL]: {
+    pageName: 'Your Order',
+    indexing: 'noindex,nofollow',
+  },
+
   [UNSUBSCRIBE_PAGE_URL]: {
     pageName: 'Stop emails',
     desc: `Stop ${CompanyName}'s "On this day" emails.`,
@@ -254,6 +294,11 @@ export const helmetData = {
   [IMPORT_PAGE_URL]: {
     pageName: 'Bring your travels from Polarsteps',
     desc: `Bring your Polarsteps trips, photos and stories to your ${CompanyName} map, read on your own device.`,
+    indexing: 'noindex,nofollow',
+  },
+  [SCAN_PAGE_URL]: {
+    pageName: 'Scan your photos',
+    desc: `Colour in your ${CompanyName} map from a folder of your photos: where and when each was taken, read on your own device.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -268,6 +313,19 @@ export const helmetData = {
   [PASSPORT_PAGE_URL]: {
     pageName: 'Passport',
     desc: `Your ${CompanyName} passport: a page per country, a stamp per landmark photographed.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  // A map's bucket list (10 Dec 2026): its own address, and your own map's
+  [MAP_BUCKET_LIST_PAGE_URL]: {
+    pageName: 'Bucket List',
+    desc: `A ${CompanyName} map's bucket list: the things to do in a lifetime, ticked off on the map as they're done.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  [BUCKET_LIST_PAGE_URL]: {
+    pageName: 'Bucket List',
+    desc: `Your ${CompanyName} bucket list: the things to do in a lifetime, ticked off on your map as you do them.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -337,6 +395,18 @@ export const helmetData = {
     structuredData: [],
     indexing: 'noindex,nofollow',
   },
+  [ADMIN_CREATORS_PAGE_URL]: {
+    pageName: 'Creator Payouts',
+    additionalMeta: [],
+    structuredData: [],
+    indexing: 'noindex,nofollow',
+  },
+  [ADMIN_SHOP_PAGE_URL]: {
+    pageName: 'Print Shop Orders',
+    additionalMeta: [],
+    structuredData: [],
+    indexing: 'noindex,nofollow',
+  },
 
   // Legal
   [LEGAL_AGREEMENTS_PAGE_URL]: {
@@ -384,5 +454,20 @@ export const helmetData = {
     pageName: 'Home Page Pictures (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The home page with other pictures to try behind its hero.',
+  },
+  [DEV_MAP_ERROR_SESSION_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: Session Ended (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen when the session has ended, to try new looks on.',
+  },
+  [DEV_MAP_ERROR_NOT_FOUND_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: Not Found (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen for a map not shared with you, deleted or an old link, to try new looks on.',
+  },
+  [DEV_MAP_ERROR_OFFLINE_PAGE_URL]: {
+    pageName: 'Map Can’t Be Opened: No Response (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The map page’s “This map can’t be opened” screen when the server doesn’t answer, to try new looks on.',
   },
 };

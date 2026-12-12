@@ -5,6 +5,7 @@ import { FaCheck, FaLock } from 'react-icons/fa';
 // Hooks
 import useLandmarkPhotos from '@/hooks/useLandmarkPhotos';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Components
 import Button from '@/components/common/Button';
 // Constants
@@ -166,6 +167,10 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
   };
   const [tab, setTab] = useState(openFirst);
   const locked = (group) => !paidCards && !isFreePhotoGroup(group);
+  // Landmarks and your own photo on a postcard's front come with a paid plan, the sender's own:
+  // a locked tab, pressed, says so in the upgrade dialog (7 Dec 2026)
+  const upgrade = useUpgradeDialog();
+  const openUpgrade = () => upgrade.open('postcardFront', { account: true });
   const pick = (item) => onChoose({ kind: isFreePhotoGroup(item.group) ? 'COUNTRY' : 'LANDMARK', landmarkId: item.landmark.id, landmark: item.landmark });
 
   return (
@@ -182,7 +187,10 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
               key={t.value}
               type='button'
               aria-pressed={tab === t.value}
-              onClick={() => setTab(t.value)}
+              onClick={() => {
+                setTab(t.value);
+                if (isLocked && upgrade.available) openUpgrade();
+              }}
               data-postcard-tab={t.value}
               className={`grid grid-flow-col items-center justify-center gap-1.5 border-2 px-2 py-1.5 text-sm font-semibold ${
                 tab === t.value ? 'paper-aged border-poster-red text-poster-ink' : 'border-dashed border-poster-brown/60'
@@ -234,9 +242,15 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
       {!paidCards && (tab === 'l' || tab === 'own') ? (
         <p className='text-sm' data-postcard-locked=''>
           Postcards of landmarks and of your own photos come with Business and First Class.{' '}
-          <Link to={PRICING_PAGE_URL} target='_blank' rel='noopener noreferrer' className='font-semibold text-poster-red-deep underline underline-offset-2'>
-            See the plans
-          </Link>
+          {upgrade.available ? (
+            <button type='button' onClick={openUpgrade} className='font-semibold text-poster-red-deep underline underline-offset-2'>
+              See how to send them
+            </button>
+          ) : (
+            <Link to={PRICING_PAGE_URL} target='_blank' rel='noopener noreferrer' className='font-semibold text-poster-red-deep underline underline-offset-2'>
+              See the plans
+            </Link>
+          )}
         </p>
       ) : null}
     </div>

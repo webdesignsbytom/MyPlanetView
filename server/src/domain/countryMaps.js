@@ -110,26 +110,36 @@ export const findPins = async (mapId, { countryCode, includeHidden = false } = {
 };
 
 /** One pin with its visits (newest first, undated last) and their photos, or null. */
-export const findPinDetail = (pinId) =>
-  prisma.mapPin.findUnique({
-    where: { id: pinId },
+// A pin with its visits, newest first, and each visit's photos in order (pinView's shape)
+const PIN_DETAIL_SELECT = {
+  ...PIN_SELECT,
+  visits: {
     select: {
-      ...PIN_SELECT,
-      visits: {
-        select: {
-          id: true,
-          visitedOn: true,
-          datePrecision: true,
-          notes: true,
-          createdAt: true,
-          photos: {
-            select: { photo: { select: { id: true, tripId: true, hidden: true, kind: true, videoState: true, countryCode: true, variants: thumbOf } } },
-            orderBy: [{ position: 'asc' }, { photoId: 'asc' }],
-          },
-        },
-        orderBy: [{ visitedOn: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+      id: true,
+      visitedOn: true,
+      datePrecision: true,
+      notes: true,
+      createdAt: true,
+      photos: {
+        select: { photo: { select: { id: true, tripId: true, hidden: true, kind: true, videoState: true, countryCode: true, variants: thumbOf } } },
+        orderBy: [{ position: 'asc' }, { photoId: 'asc' }],
       },
     },
+    orderBy: [{ visitedOn: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+  },
+};
+
+export const findPinDetail = (pinId) => prisma.mapPin.findUnique({ where: { id: pinId }, select: PIN_DETAIL_SELECT });
+
+/**
+ * Every pin on a map with its visits (8 Dec 2026, the user's wish: a pin opens with no wait, all
+ * of them loaded behind the map's loading screen); hidden ones only with `includeHidden`.
+ */
+export const findPinDetails = (mapId, { includeHidden = false } = {}) =>
+  prisma.mapPin.findMany({
+    where: { mapId, ...(includeHidden ? {} : { hidden: false }) },
+    select: PIN_DETAIL_SELECT,
+    orderBy: [{ name: 'asc' }, { id: 'asc' }],
   });
 
 /**

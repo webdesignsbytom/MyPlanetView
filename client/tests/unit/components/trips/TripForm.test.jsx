@@ -16,7 +16,7 @@ describe('TripForm', () => {
     const onSubmit = vi.fn().mockResolvedValue();
     render(<TripForm travellers={TRAVELLERS} onSubmit={onSubmit} />);
     expect(screen.getByLabelText('Status').value).toBe('PLANNED');
-    expect(screen.getByText('Charlie').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Charlie').closest('button').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('Create trip')).toBeTruthy();
     type(/^Title/, '  Japan in spring  ');
     type(/^From/, '2027-04-01');
@@ -54,18 +54,41 @@ describe('TripForm', () => {
     });
   });
 
-  it('asks for the day it starts and the day it ends (the "Welcome home" email goes the day after)', () => {
-    const onSubmit = vi.fn();
-    render(<TripForm onSubmit={onSubmit} />);
-    expect(screen.getByLabelText(/^From/).required).toBe(true);
-    expect(screen.getByLabelText(/^To/).required).toBe(true);
-    type(/^Title/, 'Someday');
+  it('takes either day, both or neither (9 Dec 2026: a planned trip may know only one)', async () => {
+    const days = async (start, end) => {
+      const onSubmit = vi.fn().mockResolvedValue();
+      const { unmount } = render(<TripForm onSubmit={onSubmit} />);
+      expect(screen.getByLabelText(/^From/).required).toBe(false);
+      expect(screen.getByLabelText(/^To/).required).toBe(false);
+      type(/^Title/, 'Someday');
+      if (start) type(/^From/, start);
+      if (end) type(/^To/, end);
+      submit();
+      await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+      const sent = onSubmit.mock.calls[0][0];
+      unmount();
+      return [sent.startDate, sent.endDate];
+    };
+    expect(await days(null, null)).toEqual([null, null]);
+    expect(await days('2027-05-01', null)).toEqual(['2027-05-01', null]);
+    expect(await days(null, '2027-05-09')).toEqual([null, '2027-05-09']);
+    expect(await days('2027-05-01', '2027-05-09')).toEqual(['2027-05-01', '2027-05-09']);
+  });
+
+  it('says what each day is, and that it can be left out', () => {
+    render(<TripForm onSubmit={vi.fn()} />);
+    expect(screen.getByText('The day you leave, if you know it.')).toBeTruthy();
+    expect(screen.getByText('The day you’re back, if you know it.')).toBeTruthy();
+    expect(screen.getByLabelText(/^To/).getAttribute('aria-describedby')).toContain('hint');
+  });
+
+  it('takes a day off an edited trip when it is cleared', async () => {
+    const onSubmit = vi.fn().mockResolvedValue();
+    render(<TripForm initial={{ title: 'Porto', startDate: '2026-01-01', endDate: '2026-01-05' }} submitLabel='Save trip' onSubmit={onSubmit} />);
+    type(/^To/, '');
     submit();
-    expect(screen.getByRole('alert').textContent).toBe('Give the trip the day it starts and the day it ends.');
-    type(/^From/, '2027-05-01');
-    submit();
-    expect(screen.getByRole('alert').textContent).toBe('Give the trip the day it starts and the day it ends.');
-    expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ startDate: '2026-01-01', endDate: null });
   });
 
   it('asks for a title first', () => {
@@ -136,7 +159,7 @@ describe('TripForm', () => {
   it('keeps the travellers already on the trip when editing', async () => {
     const onSubmit = vi.fn().mockResolvedValue();
     render(<TripForm initial={{ title: 'T', startDate: '2026-01-01', endDate: '2026-01-02', travellerIds: ['b'] }} travellers={TRAVELLERS} onSubmit={onSubmit} />);
-    expect(screen.getByText('Charlie').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Charlie').closest('button').getAttribute('aria-pressed')).toBe('false');
     submit();
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0].travellerIds).toEqual(['b']);

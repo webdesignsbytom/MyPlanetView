@@ -9,7 +9,7 @@
 // 480 px wide, under a licence that asks only for credit (the rules of landmark-photos.mjs),
 // not a map, logo or poster, and not in REJECT. OVERRIDES picks one by hand.
 //
-// It writes media/festivalPhotos/<key>-<width>.avif and .webp (640 px wide at most, 480
+// It writes assets/media/festivalPhotos/<key>-<width>.avif and .webp (640 px wide at most, 480
 // tall: the copy of the public bucket's festivalPhotos/ folder; `npm run media:upload` in
 // server/ sends them), client/src/content/countries/festivalPhotos.generated.js (the
 // credits: key -> width, height, author, licence, Commons file) and contact sheets in the
@@ -25,7 +25,7 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const contentDir = resolve(root, 'client/src/content/countries');
-const outDir = resolve(root, 'media/festivalPhotos');
+const outDir = resolve(root, 'assets/media/festivalPhotos');
 const manifestPath = resolve(contentDir, 'festivalPhotos.generated.js');
 
 const args = process.argv.slice(2);
@@ -513,7 +513,7 @@ async function main() {
 // these picks and fills the gaps (OVERRIDES and REJECT in the script change one).
 //
 // A photo per festival in the country guides, from Wikimedia Commons, credited as its
-// licence asks. The files are in the public bucket (copied in the repo's media/ folder) as
+// licence asks. The files are in the public bucket (copied in the repo's assets/media/ folder) as
 // festivalPhotos/<key>-<width>.avif and .webp, <key> being "<country code>-<festival slug>".
 // ${rows.length} of ${festivals.length} festivals have one.
 

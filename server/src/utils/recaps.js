@@ -2,7 +2,7 @@
 // business review: a recap each December, made to share, as Polarsteps' Unpacked is): what a
 // map holds for one calendar year (UTC), counted from what the caller may see. Pure, so tested
 // on its own (tests/recaps.test.js); domain/recaps.js loads the rows.
-import { COUNTED_VISIT_STATUSES } from './travelValidation.js';
+import { COUNTED_VISIT_STATUSES, parseDateOnly, toDateOnly } from './travelValidation.js';
 import { isSpecialPlace } from './specialPlaces.js';
 import { isRegion } from './regionPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
@@ -22,6 +22,28 @@ export function parseRecapYear(value, now = new Date()) {
 /** The year as a time range, UTC: `{ from, to }` (to not included). */
 export const yearRange = (year) => ({ from: new Date(Date.UTC(year, 0, 1)), to: new Date(Date.UTC(year + 1, 0, 1)) });
 
+// A range's longest: a year with a 29 February in it (8 Dec 2026, the user's wish: the year
+// since a birthday, as the New Year's is the calendar year)
+export const RECAP_RANGE_MAX_DAYS = 366;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A day as `YYYY-MM-DD` (UTC midnight), a real date, else null
+const dayOf = (value) => (typeof value === 'string' && value ? parseDateOnly(value).value ?? null : null);
+
+/**
+ * A range from a request, `from` and `to` as days (`to` not included: the year since a
+ * birthday runs up to the day before the next), from 1 day to RECAP_RANGE_MAX_DAYS long, from
+ * 1900 up to next year as parseRecapYear's. -> `{ from, to }` (UTC midnights), else null.
+ */
+export function parseRecapRange({ from, to } = {}, now = new Date()) {
+  const start = dayOf(from);
+  const end = dayOf(to);
+  if (!start || !end || end <= start) return null;
+  if ((end - start) / DAY_MS > RECAP_RANGE_MAX_DAYS) return null;
+  if (start.getUTCFullYear() < RECAP_FIRST_YEAR || end > Date.UTC(now.getUTCFullYear() + 2, 0, 1)) return null;
+  return { from: start, to: end };
+}
+
 const inRange = (date, { from, to }) => Boolean(date) && new Date(date) >= from && new Date(date) < to;
 
 /**
@@ -29,8 +51,10 @@ const inRange = (date, { from, to }) => Boolean(date) && new Date(date) >= from 
  * end in it, or running through it). -> each with `codes`, the countries of its stops in the
  * year (a stop with no date counts with its trip).
  */
-export function tripsInYear(trips, year) {
-  const range = yearRange(year);
+export const tripsInYear = (trips, year) => tripsInRange(trips, yearRange(year));
+
+/** tripsInYear's, for any range (`{ from, to }`, to not included). */
+export function tripsInRange(trips, range) {
   return trips
     .filter((trip) => trip.status === 'COMPLETED' || trip.status === 'ACTIVE')
     .filter((trip) => {
@@ -54,9 +78,20 @@ export function tripsInYear(trips, year) {
  * - continents: of the countries and special places (a region's country gives its own).
  * `photoGroups`: `[{ countryCode, kind, count }]`; `visits`: `[{ countryCode, status,
  * firstVisitedOn }]`; `trips`: tripsInYear's; `moments`: `[{ countryCode }]`.
+ * A calendar `year`, or any `range` (`{ from, to }`: the year since a birthday), whose reply has
+ * `year` null; either way `from` and `to` (days, `to` not included).
  */
-export function buildRecap({ year, splitUk = false, photoGroups = [], visits = [], trips = [], moments = [], continentByCode = new Map() }) {
-  const range = yearRange(year);
+export function buildRecap({
+  year = null,
+  range: given = null,
+  splitUk = false,
+  photoGroups = [],
+  visits = [],
+  trips = [],
+  moments = [],
+  continentByCode = new Map(),
+}) {
+  const range = given ?? yearRange(year);
   const firstVisits = visits
     .filter((visit) => COUNTED_VISIT_STATUSES.includes(visit.status) && inRange(visit.firstVisitedOn, range))
     .map((visit) => visit.countryCode);
@@ -86,7 +121,9 @@ export function buildRecap({ year, splitUk = false, photoGroups = [], visits = [
     .sort((a, b) => b.photos - a.photos || a.countryCode.localeCompare(b.countryCode));
 
   return {
-    year,
+    year: given ? null : year,
+    from: toDateOnly(range.from),
+    to: toDateOnly(range.to),
     places: list,
     countries: countries.length,
     newCountries,

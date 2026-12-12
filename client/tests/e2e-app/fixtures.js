@@ -7,6 +7,7 @@ import { test as base, expect } from '@playwright/test';
 import { COOKIE_POLICY_NAME } from '../../src/utils/constants/constants.js';
 import { TIPS_SHOWN_KEY } from '../../src/utils/map/mapTips.js';
 import { QUICK_FILL_SHOWN_KEY } from '../../src/utils/map/quickFill.js';
+import { LOOK_BACK_SHOWN_KEY } from '../../src/utils/recap/lookBacks.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 import { REGION_CODES } from '../../src/utils/map/regionPlaces.js';
 
@@ -38,8 +39,24 @@ export const test = base.extend({
   // December, so tests start as if this December's had shown (the viewer's setting
   // `christmasAsked`, this browser's copy); christmas.spec.js turns this on to see it
   christmasInvite: [false, { option: true }],
+  // The looks back at a year (YearRecapDialog's pop-ups: last year's in January, the year since
+  // a birthday on it; the test user's is 14 January) open over the map once a visit, so tests
+  // start as if this visit's had shown; lookBacks.spec.js turns this on to see them
+  lookBacks: [false, { option: true }],
+  // The founding members' price (docs/API.md "Founding members' price"): how many of the 500
+  // places other people have taken. Tests start with all 500 gone, so every page shows the
+  // usual prices; founding.spec.js leaves one
+  foundingTaken: [500, { option: true }],
+  // The community counts (docs/API.md "Community counts"): countries coloured in on other
+  // people's maps. Null leaves the seed's 48,173, so the home and Pricing pages show the line;
+  // membersSay.spec.js sets a number
+  colouredIn: [null, { option: true }],
+  // The test site's sample quotes, reviews and count (src/dev/memberSamples.js) show in
+  // development while utils/data/membersSayData.js is empty: tests start with them off, so the
+  // pages are as they are; membersSay.spec.js turns them on
+  memberSamples: [false, { option: true }],
 
-  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite }, provide) => {
+  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -95,6 +112,49 @@ export const test = base.extend({
         }
       }, QUICK_FILL_SHOWN_KEY);
     }
+    // The mock's MOCK_FOUNDING_TAKEN_KEY (src/dev/mock/foundingPlaces.js, not importable here)
+    await page.addInitScript(
+      ([key, taken]) => {
+        try {
+          localStorage.setItem(key, String(taken));
+        } catch {
+          // Storage blocked: the seed's 137 taken stand
+        }
+      },
+      ['mpv:mockFoundingTaken', foundingTaken],
+    );
+    // The mock's MOCK_COLOURED_IN_KEY (src/dev/mock/community.js)
+    if (colouredIn !== null) {
+      await page.addInitScript(
+        ([key, count]) => {
+          try {
+            localStorage.setItem(key, String(count));
+          } catch {
+            // Storage blocked: the seed's number stands
+          }
+        },
+        ['mpv:mockColouredIn', colouredIn],
+      );
+    }
+    // MEMBER_SAMPLES_KEY (src/dev/memberSamples.js)
+    if (!memberSamples) {
+      await page.addInitScript((key) => {
+        try {
+          localStorage.setItem(key, 'off');
+        } catch {
+          // Storage blocked: no samples either (memberSamplesOn)
+        }
+      }, 'mpv:memberSamples');
+    }
+    if (!lookBacks) {
+      await page.addInitScript((key) => {
+        try {
+          sessionStorage.setItem(key, '1');
+        } catch {
+          // Storage blocked: a look back may show in January or on a birthday
+        }
+      }, LOOK_BACK_SHOWN_KEY);
+    }
 
     // An uncaught error, or a mock handler that threw or is missing, fails the test
     const problems = [];
@@ -120,10 +180,34 @@ export async function openMap(page, path = '/map') {
 /**
  * The map is up and usable: drawn, and its loading screen gone (it stays over the map, the
  * map inert, until every panel's data is in: MapExperience, 17 Nov 2026).
+ *
+ * Each waits up to 20 s, the loading screen's own cap (MapExperience's LOADING_CAP_MS), not the
+ * suite's 10: a map drawn in about 5 s on a laptop took over 10 on CI's runners, still on the
+ * page's loading screen with every file downloaded (12 Dec 2026: seven tests in two runs).
  */
+const MAP_READY_MS = 20_000;
+
 export async function mapReady(page) {
-  await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible();
-  await expect(page.locator('[data-map-loading]')).toHaveCount(0);
+  await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible({ timeout: MAP_READY_MS });
+  await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: MAP_READY_MS });
+}
+
+/**
+ * Watches the page for `words` ever being added to it (a loading message, which the map's loading
+ * screen should have made unneeded: 8 Dec 2026, the user's wish). -> `seen()`, true once they were.
+ */
+export async function watchForWords(page, words) {
+  const name = `__seen${Math.random().toString(36).slice(2)}`;
+  await page.evaluate(
+    ([flag, text]) => {
+      window[flag] = false;
+      new MutationObserver((records) => {
+        if (records.some((record) => [...record.addedNodes].some((node) => (node.textContent || '').includes(text)))) window[flag] = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    },
+    [name, words],
+  );
+  return () => page.evaluate((flag) => window[flag], name);
 }
 
 export const toolbar = (page) => page.getByRole('navigation', { name: 'Map tools' });
@@ -198,6 +282,18 @@ export async function openTool(page, label, panelTitle) {
   return panel;
 }
 
+/**
+ * The Trips panel, from Where to go next's "Plan a trip" ("See the trips" for someone who
+ * can't edit; the toolbar's own "Trips" stamp until 9 Dec 2026, the user's wish).
+ */
+export async function openTrips(page) {
+  const next = await openTool(page, 'Where to go next', 'Where to go next');
+  await next.getByRole('button', { name: /^(Plan a trip|See the trips)$/ }).click();
+  const panel = page.getByRole('dialog', { name: 'Trips', exact: true });
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
 /** The Strings panel, from the country list (its own stamp until 24 Nov 2026, the user's wish: a shorter bar). */
 export async function openStringsPanel(page) {
   const list = await openTool(page, 'Country list', 'Countries');
@@ -268,10 +364,11 @@ export async function pressCountry(page, code, { touch = false } = {}) {
 // Photos
 
 /**
- * A small JPEG made by the browser's canvas, optionally with a GPS position written into
- * its EXIF (as a phone would), for the upload tests. Returns setInputFiles' file payload.
+ * A small JPEG made by the browser's canvas, optionally with a GPS position and the time it
+ * was taken (`takenAt`, "YYYY-MM-DDTHH:mm:ss") written into its EXIF (as a phone would), for
+ * the upload tests and the photo scan. Returns setInputFiles' file payload.
  */
-export async function makeJpeg(page, { name = 'photo.jpg', gps = null } = {}) {
+export async function makeJpeg(page, { name = 'photo.jpg', gps = null, takenAt = null } = {}) {
   const base64 = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 320;
@@ -284,54 +381,80 @@ export async function makeJpeg(page, { name = 'photo.jpg', gps = null } = {}) {
     return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
   });
   let buffer = Buffer.from(base64, 'base64');
-  if (gps) buffer = Buffer.concat([buffer.subarray(0, 2), gpsExifSegment(gps.latitude, gps.longitude), buffer.subarray(2)]);
+  if (gps || takenAt) buffer = Buffer.concat([buffer.subarray(0, 2), exifSegment({ gps, takenAt }), buffer.subarray(2)]);
   return { name, mimeType: 'image/jpeg', buffer };
 }
 
-// An APP1 Exif segment holding only a GPS position: a big-endian TIFF header, IFD0 with
-// one entry (the GPS IFD's offset), then the GPS IFD (latitude and longitude, each a
-// reference letter and three rationals: degrees, minutes, seconds).
-function gpsExifSegment(latitude, longitude) {
-  const tiff = Buffer.alloc(128);
+// An APP1 Exif segment holding a GPS position, a date taken, or both: a big-endian TIFF
+// header, IFD0 with an entry for each (the Exif IFD's offset, then the GPS IFD's: tags in
+// order), the Exif IFD (DateTimeOriginal, "YYYY:MM:DD HH:MM:SS" as a camera writes it, no time
+// zone), then the GPS IFD (latitude and longitude, each a reference letter and three
+// rationals: degrees, minutes, seconds). `takenAt` is "YYYY-MM-DDTHH:mm:ss".
+function exifSegment({ gps = null, takenAt = null }) {
+  const tiff = Buffer.alloc(256);
   tiff.write('MM', 0, 'ascii');
   tiff.writeUInt16BE(42, 2);
   tiff.writeUInt32BE(8, 4); // IFD0 at 8
-  tiff.writeUInt16BE(1, 8); // one entry
-  tiff.writeUInt16BE(0x8825, 10); // GPSInfo, LONG, 1, at 26
-  tiff.writeUInt16BE(4, 12);
-  tiff.writeUInt32BE(1, 14);
-  tiff.writeUInt32BE(26, 18);
-  tiff.writeUInt32BE(0, 22); // no next IFD
-  tiff.writeUInt16BE(4, 26); // the GPS IFD: four entries
-  let at = 28;
-  const entry = (tag, type, count, write) => {
+  const entry = (at, tag, type, count, write) => {
     tiff.writeUInt16BE(tag, at);
     tiff.writeUInt16BE(type, at + 2);
     tiff.writeUInt32BE(count, at + 4);
     write(at + 8);
+  };
+  const pointers = (takenAt ? 1 : 0) + (gps ? 1 : 0);
+  let next = 8 + 2 + pointers * 12 + 4;
+  const exifAt = takenAt ? next : null;
+  if (takenAt) next += 2 + 12 + 4;
+  const gpsAt = gps ? next : null;
+  if (gps) next += 2 + 4 * 12 + 4;
+  const latitudeAt = next;
+  const longitudeAt = next + 24;
+  if (gps) next += 48;
+  const dateAt = next;
+
+  tiff.writeUInt16BE(pointers, 8);
+  let at = 10;
+  if (takenAt) {
+    entry(at, 0x8769, 4, 1, (o) => tiff.writeUInt32BE(exifAt, o)); // ExifIFD, LONG
     at += 12;
-  };
-  entry(1, 2, 2, (o) => tiff.write(latitude >= 0 ? 'N' : 'S', o, 'ascii'));
-  entry(2, 5, 3, (o) => tiff.writeUInt32BE(80, o));
-  entry(3, 2, 2, (o) => tiff.write(longitude >= 0 ? 'E' : 'W', o, 'ascii'));
-  entry(4, 5, 3, (o) => tiff.writeUInt32BE(104, o));
+  }
+  if (gps) {
+    entry(at, 0x8825, 4, 1, (o) => tiff.writeUInt32BE(gpsAt, o)); // GPSInfo, LONG
+    at += 12;
+  }
   tiff.writeUInt32BE(0, at); // no next IFD
-  const rationals = (value, offset) => {
-    const abs = Math.abs(value);
-    const degrees = Math.floor(abs);
-    const minutes = Math.floor((abs - degrees) * 60);
-    const milliSeconds = Math.round(((abs - degrees) * 60 - minutes) * 60 * 1000);
-    [
-      [degrees, 1],
-      [minutes, 1],
-      [milliSeconds, 1000],
-    ].forEach(([num, den], i) => {
-      tiff.writeUInt32BE(num, offset + i * 8);
-      tiff.writeUInt32BE(den, offset + i * 8 + 4);
-    });
-  };
-  rationals(latitude, 80);
-  rationals(longitude, 104);
+
+  if (takenAt) {
+    tiff.writeUInt16BE(1, exifAt);
+    entry(exifAt + 2, 0x9003, 2, 20, (o) => tiff.writeUInt32BE(dateAt, o)); // DateTimeOriginal, ASCII
+    tiff.writeUInt32BE(0, exifAt + 14);
+    tiff.write(`${takenAt.slice(0, 10).replaceAll('-', ':')} ${takenAt.slice(11, 19)}\0`, dateAt, 'ascii');
+  }
+  if (gps) {
+    const { latitude, longitude } = gps;
+    tiff.writeUInt16BE(4, gpsAt); // four entries
+    entry(gpsAt + 2, 1, 2, 2, (o) => tiff.write(latitude >= 0 ? 'N' : 'S', o, 'ascii'));
+    entry(gpsAt + 14, 2, 5, 3, (o) => tiff.writeUInt32BE(latitudeAt, o));
+    entry(gpsAt + 26, 3, 2, 2, (o) => tiff.write(longitude >= 0 ? 'E' : 'W', o, 'ascii'));
+    entry(gpsAt + 38, 4, 5, 3, (o) => tiff.writeUInt32BE(longitudeAt, o));
+    tiff.writeUInt32BE(0, gpsAt + 50); // no next IFD
+    const rationals = (value, offset) => {
+      const abs = Math.abs(value);
+      const degrees = Math.floor(abs);
+      const minutes = Math.floor((abs - degrees) * 60);
+      const milliSeconds = Math.round(((abs - degrees) * 60 - minutes) * 60 * 1000);
+      [
+        [degrees, 1],
+        [minutes, 1],
+        [milliSeconds, 1000],
+      ].forEach(([num, den], i) => {
+        tiff.writeUInt32BE(num, offset + i * 8);
+        tiff.writeUInt32BE(den, offset + i * 8 + 4);
+      });
+    };
+    rationals(latitude, latitudeAt);
+    rationals(longitude, longitudeAt);
+  }
   const body = Buffer.concat([Buffer.from('Exif\0\0', 'binary'), tiff]);
   const marker = Buffer.alloc(4);
   marker.writeUInt16BE(0xffe1, 0);

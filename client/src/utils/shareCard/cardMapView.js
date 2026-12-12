@@ -59,6 +59,15 @@ export function cardMapView(highlight = []) {
     if (code) return { kind: 'country', code };
   }
 
+  return cropAround(codes);
+}
+
+/**
+ * The world cropped round these places (their land's boxes, with room round them), `{ kind:
+ * 'crop', view }`, or WORLD_VIEW when they're spread wider than a close-up shows or none has a
+ * box. A map reveal (job 8) crops one country this way too, its neighbours round it.
+ */
+export function cropAround(codes) {
   let bounds = null;
   for (const code of codes) {
     const box = placeBox(code);

@@ -17,6 +17,7 @@ import contactRouter from './routes/contact.js';
 import mediaRouter from './routes/mediaGeneric.js';
 // Travel
 import placesRouter from './routes/places.js';
+import communityRouter from './routes/community.js';
 import mapRouter from './routes/maps.js';
 import tripRouter from './routes/trips.js';
 import photoRouter from './routes/photos.js';
@@ -36,6 +37,7 @@ import vsRouter from './routes/vs.js';
 import flightRouter from './routes/flights.js';
 import feedbackRouter from './routes/feedback.js';
 import { postcardRouter, postcardsRouter } from './routes/postcards.js';
+import { shopRouter } from './routes/shop.js';
 import previewRouter from './routes/previews.js';
 import sharedRouter from './routes/shared.js';
 import inviteRouter from './routes/invites.js';
@@ -145,6 +147,7 @@ app.use('/api/media-services', mediaRouter);
 
 // Travel (contract: docs/API.md)
 app.use('/api', placesRouter); // /api/countries, /api/landmarks
+app.use('/api/community', communityRouter); // what members have done, for the public pages
 app.use('/api/maps', mapRouter);
 app.use('/api/trips', tripRouter);
 app.use('/api/photos', photoRouter);
@@ -177,6 +180,8 @@ app.use('/api/feedback', feedbackRouter);
 // Postcards: the sender's own, and one by its link's code (anyone; docs/API.md "Postcards")
 app.use('/api/postcards', postcardsRouter);
 app.use('/api/postcard', postcardRouter);
+// The print shop: products, a price, Checkout, the buyer's orders, Printful's webhook (docs/API.md)
+app.use('/api/shop', shopRouter);
 // An offer card's link (docs/API.md, "Travel offers"): counts the click and redirects
 app.use('/go', offerClickRouter);
 app.use('/api/shared', sharedRouter);

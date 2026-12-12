@@ -7,7 +7,7 @@ import { createMomentEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
 import { canEdit, canSeeMoment, canView, momentPhotoScope } from '../utils/access.js';
 import { isSubsetOf, isUuid } from '../utils/travelValidation.js';
-import { isMomentKind } from '../utils/constants/momentKinds.js';
+import { BUCKET_MOMENT_KIND, isMomentKind } from '../utils/constants/momentKinds.js';
 import {
   MOMENT_PAGE_DEFAULT,
   MOMENT_PAGE_MAX,
@@ -22,6 +22,7 @@ import {
 import { findTravellerIds } from '../domain/maps.js';
 import { anniversaryDay } from '../utils/onThisDay.js';
 import { findLandmarkById } from '../domain/places.js';
+import { findBucketItemForTick } from '../domain/bucketList.js';
 import {
   createMomentInDB,
   deleteMomentInDB,
@@ -229,11 +230,24 @@ async function loadMomentTarget(req, mapId, tripId) {
 }
 
 export const createMomentHandler = handler(D, 'Create moment', async (req, res) => {
-  const body = req.body || {};
+  let body = req.body || {};
   const tripId = body.tripId || null;
   if (tripId && !isUuid(tripId)) return notFound(req, res, D, EVENT_MESSAGES.tripNotFound);
+  // Ticking off a bucket list item (docs/API.md "Bucket list"): the moment is its tick
+  const bucketItemId = body.bucketItemId ?? null;
+  if (bucketItemId === null && body.kind === BUCKET_MOMENT_KIND) return badRequest(req, res, D, EVENT_MESSAGES.invalidMomentKind);
+  if (bucketItemId !== null && !isUuid(bucketItemId)) return notFound(req, res, D, EVENT_MESSAGES.bucketItemNotFound);
   const { map, mapRole, role } = await loadMomentTarget(req, req.params.mapId, tripId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
+  if (bucketItemId) {
+    // The list is the map's: ticking it needs an editor of the map (a trip-only editor can't)
+    if (!canEdit(mapRole)) return forbidden(req, res, D);
+    const item = await findBucketItemForTick(bucketItemId);
+    if (!item || item.mapId !== map.id) return notFound(req, res, D, EVENT_MESSAGES.bucketItemNotFound);
+    if (item.moment) return conflict(req, res, D, EVENT_MESSAGES.bucketItemDone);
+    // Its kind and title are the item's, whatever was sent
+    body = { ...body, kind: BUCKET_MOMENT_KIND, title: item.title };
+  }
 
   const parsed = await parseMoment(body, { mapId: map.id, photoScope: momentPhotoScope(mapRole, tripId), splitUk: map.splitUk });
   if (parsed.error) return badRequest(req, res, D, parsed.error);
@@ -252,10 +266,13 @@ export const createMomentHandler = handler(D, 'Create moment', async (req, res) 
       tripId,
       createdById: req.user.id,
       ...(imported.value ? { importedFrom: imported.value } : {}),
+      ...(bucketItemId ? { bucketItemId } : {}),
       travellerIds,
       photoIds,
     });
   } catch (err) {
+    // Ticked at the same moment by someone else: the item's tick is unique
+    if (err?.code === 'P2002' && bucketItemId) return conflict(req, res, D, EVENT_MESSAGES.bucketItemDone);
     if (err?.code !== 'P2002' || !imported.value) throw err;
     return conflict(req, res, D, EVENT_MESSAGES.momentAlreadyImported);
   }
@@ -269,6 +286,17 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
   const body = req.body || {};
+
+  // A bucket list tick keeps its kind and its item's title (renamed on the list); no other
+  // moment becomes one (docs/API.md "Bucket list")
+  if (moment.bucketItemId) {
+    const sentTitle = body.title === undefined ? undefined : sanitizeText(String(body.title), { maxLength: MOMENT_TITLE_MAX });
+    if ((body.kind !== undefined && body.kind !== BUCKET_MOMENT_KIND) || (sentTitle !== undefined && sentTitle !== moment.title)) {
+      return badRequest(req, res, D, EVENT_MESSAGES.bucketMomentFixed);
+    }
+  } else if (body.kind === BUCKET_MOMENT_KIND) {
+    return badRequest(req, res, D, EVENT_MESSAGES.invalidMomentKind);
+  }
 
   // Moving it to another trip, or off its trip, needs the map (as for photos): a
   // trip-only editor would lose it

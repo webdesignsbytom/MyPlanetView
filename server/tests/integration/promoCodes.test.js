@@ -1,5 +1,5 @@
 // Influencer codes (docs/API.md, "Promo codes"): made by admins, checked before sign-up,
-// and recorded on the new account, whose free month waits for its first paid Checkout
+// and recorded on the new account, whose free days (a creator's code: 60) wait for its first paid Checkout
 // (that part is in billing.test.js, which has the fake Stripe).
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PASSWORD, anon, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
@@ -39,7 +39,7 @@ describe('promo codes', () => {
     expect(made.status).toBe(201);
     code = data(made).promoCode;
     promoIds.push(code.id);
-    expect(code).toMatchObject({ code: body.code.toUpperCase().replace(/-/g, ''), trialDays: 30, signUps: 0, trials: 0 });
+    expect(code).toMatchObject({ code: body.code.toUpperCase().replace(/-/g, ''), trialDays: 60, signUps: 0, trials: 0 });
     expect(code).not.toHaveProperty('offerPlan');
     expect((await admin.agent.post('/api/users/admin/promo-codes').send(body)).status).toBe(409);
     expect((await admin.agent.post('/api/users/admin/promo-codes').send({ ...body, code: 'x' })).status).toBe(400);
@@ -49,7 +49,7 @@ describe('promo codes', () => {
   it('can be checked before signing up, without the label', async () => {
     const res = await anon().get(`/api/promo-codes/${code.code.toLowerCase()}`);
     expect(res.status).toBe(200);
-    expect(data(res).promoCode).toEqual({ code: code.code, freePlan: null, trialDays: 30, fromFriend: null });
+    expect(data(res).promoCode).toEqual({ code: code.code, freePlan: null, trialDays: 60, fromFriend: null });
     expect((await anon().get('/api/promo-codes/NOSUCHCODE')).status).toBe(404);
   });
 
@@ -71,7 +71,7 @@ describe('promo codes', () => {
 
     // Verifying gives no membership: the month is a trial on the first paid Checkout
     expect(await prisma.planGrant.count({ where: { userId: user.id } })).toBe(0);
-    expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'FREE', promoTrial: { code: code.code, days: 30 } });
+    expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'FREE', promoTrial: { code: code.code, days: 60 } });
   });
 
   it('of your own can give a plan for life: First Class from sign-up, with no end and no free month', async () => {

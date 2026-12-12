@@ -3,7 +3,7 @@
 // these picks and fills the gaps (OVERRIDES and REJECT in the script change one).
 //
 // A photo per item of Life's One Shots from Wikimedia Commons, credited as its licence asks.
-// The files are in the public bucket (copied in the repo's media/ folder) as
+// The files are in the public bucket (copied in the repo's assets/media/ folder) as
 // oneShotPhotos/<key>-<width>.avif and .webp.
 // 155 of 155 items have one.
 

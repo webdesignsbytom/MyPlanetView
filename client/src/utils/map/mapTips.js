@@ -14,7 +14,7 @@ export const TIPS_SHOWN_KEY = 'mpv:mapTipsShown';
  * can put the page full screen (the phone menu's "Full screen"; an iPhone's Safari can't);
  * `standalone`: the installed app, with no browser bars to hide; `posters`: the hover
  * postcard is switched on; `appName`: the name under the home-screen icon. `install`: how
- * this phone installs the site as an app (18 Nov 2026, the user's wish: say it can): 'prompt'
+ * this phone adds the site to its home screen (18 Nov 2026, the user's wish: say it can): 'prompt'
  * (the browser has offered: the tip has an Install button, `action: 'install'`), 'ios'
  * (Share, Add to Home Screen) or 'menu' (the browser's own menu). `share`: this viewer can
  * share the map (its owner or a co-owner, never through a share link): the last tip says a
@@ -26,14 +26,15 @@ export function mapTips({ phone, touch, fullscreen, standalone, posters, appName
   const tips = [];
   if (phone && !standalone) {
     const how = {
-      prompt: 'Install it, and it opens from its own icon on your home screen, full screen, with no browser bars.',
+      prompt: 'Add it, and it opens from its own icon on your home screen, full screen, with no browser bars.',
       ios: 'Tap Share, then Add to Home Screen, and it opens from its own icon, full screen, with no browser bars.',
       menu: 'Open your browser’s menu and choose Install app or Add to Home screen, and it opens from its own icon, full screen, with no browser bars.',
     }[install];
     tips.push({
       id: 'install',
-      title: 'Install the app',
-      text: `${appName} works as an app on your phone, with no app store needed. ${how}`,
+      // A website, never called an app (7 Dec 2026, the user's wish)
+      title: 'Add it to your home screen',
+      text: `${appName} is a website, so there’s nothing to download from an app store. ${how}`,
       ...(install === 'prompt' ? { action: 'install' } : {}),
     });
     // An iPhone's Safari can't go full screen: installing is the way (the tip above)

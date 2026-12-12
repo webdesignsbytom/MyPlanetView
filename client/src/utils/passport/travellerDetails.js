@@ -90,19 +90,45 @@ export function strokesToPath(strokes) {
 
 // The server's rules (server/src/utils/travellerPassport.js), for the mock
 
+// A passport photo uploaded for the traveller alone (11 Dec 2026): what the server takes
+export const PORTRAIT_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/webp', 'image/png']);
+export const PORTRAIT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
+const KEY_MAX_LENGTH = 512;
+
 /**
- * The passport photo from a request -> `{ value }` (null, or the crop to thousandths), or
- * `{ error: true }`. `isId` checks the photo's id: a UUID, as the server's (the mock's seed
- * photos have names for ids, so it passes its own).
+ * The passport photo from a request: null, or one of `{ photoId }`, `{ key }` (uploaded for it:
+ * 11 Dec 2026) or `{ current: true }`, with its crop -> `{ value }` (null, or the choice with the
+ * crop to thousandths), or `{ error: true }`. `isId` checks a photo's id: a UUID, as the
+ * server's (the mock's seed photos have names for ids, so it passes its own).
  */
 export function parsePortrait(input, { isId = (id) => UUID.test(id) } = {}) {
   if (input === null) return { value: null };
   if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: true };
-  const { photoId, focusX = 0.5, focusY = 0.5, zoom = PORTRAIT_ZOOM_MIN } = input;
-  if (typeof photoId !== 'string' || !isId(photoId)) return { error: true };
+  const { photoId, key, current, focusX = 0.5, focusY = 0.5, zoom = PORTRAIT_ZOOM_MIN } = input;
+  const given = [photoId !== undefined, key !== undefined, current !== undefined].filter(Boolean).length;
+  if (given !== 1) return { error: true };
+  let choice;
+  if (photoId !== undefined) {
+    if (typeof photoId !== 'string' || !isId(photoId)) return { error: true };
+    choice = { photoId };
+  } else if (key !== undefined) {
+    if (typeof key !== 'string' || !key || key.length > KEY_MAX_LENGTH) return { error: true };
+    choice = { key };
+  } else {
+    if (current !== true) return { error: true };
+    choice = { current: true };
+  }
   if (![focusX, focusY, zoom].every(isNumber)) return { error: true };
   if (focusX < 0 || focusX > 1 || focusY < 0 || focusY > 1 || zoom < PORTRAIT_ZOOM_MIN || zoom > PORTRAIT_ZOOM_MAX) return { error: true };
-  return { value: { photoId, focusX: round(focusX, 3), focusY: round(focusY, 3), zoom: round(zoom, 3) } };
+  return { value: { ...choice, focusX: round(focusX, 3), focusY: round(focusY, 3), zoom: round(zoom, 3) } };
+}
+
+/** An uploaded passport photo's presign -> null, or the problem (the server's words' names). */
+export function checkPortraitPicture({ contentType, bytes }) {
+  if (!PORTRAIT_PICTURE_TYPES.includes(contentType)) return 'portraitPictureType';
+  if (!Number.isSafeInteger(bytes) || bytes <= 0) return 'portraitPictureInvalid';
+  if (bytes > PORTRAIT_PICTURE_MAX_BYTES) return 'portraitPictureTooLarge';
+  return null;
 }
 
 const COMMAND = /^([ML])\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\s*$/;

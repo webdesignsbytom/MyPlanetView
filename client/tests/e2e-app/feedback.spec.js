@@ -22,6 +22,10 @@ test('someone sends a problem with a screenshot from the map, and is given its r
   await panel.locator('[data-feedback-screenshot-input]').setInputFiles(await makeJpeg(page, { name: 'screen.jpg' }));
   await expect(panel.locator('[data-feedback-preview]')).toBeVisible();
   await expect(panel.getByText('the page you’re on, your browser and the size of your screen')).toBeVisible();
+  // The instructions at the form's own size, on a phone too (9 Dec 2026, the user's wish: 12px was small)
+  for (const note of ['[data-feedback-tip]', '[data-feedback-also]']) {
+    await expect(panel.locator(note)).toHaveCSS('font-size', '14px');
+  }
   await panel.getByRole('button', { name: 'Send' }).click();
 
   await expect(panel.getByText('Thank you!')).toBeVisible();

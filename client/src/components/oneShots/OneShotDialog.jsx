@@ -56,6 +56,8 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
   const travellerNames = (tick?.travellerIds || []).map((id) => travellers.find((t) => t.id === id)?.name).filter(Boolean);
   const when = tick ? seenWords(tick) : '';
   const own = tick?.photos?.length ? tick.photos : tick?.photo ? [tick.photo] : [];
+  // Not ticked, the Travel Desk offers trips to where it's usually seen
+  const desk = !tick && item.countries.length ? item.countries.slice(0, 3) : null;
   return createPortal(
     <Modal title={item.name} onClose={onClose}>
       {own.length ? (
@@ -99,11 +101,22 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
       )}
 
       {canEdit && !locked ? (
-        <OneShotForm item={item} tick={tick} start={start} travellers={travellers} photoSource={photoSource} uploader={uploader} onSave={onSave} onRemove={tick ? onRemove : null} />
+        <OneShotForm
+          item={item}
+          tick={tick}
+          start={start}
+          travellers={travellers}
+          photoSource={photoSource}
+          uploader={uploader}
+          onSave={onSave}
+          onRemove={tick ? onRemove : null}
+          // Beside "Tick it", two to a row (9 Dec 2026, the user's wish)
+          besideSave={desk ? <TravelDesk countryCodes={desk} fill /> : null}
+        />
       ) : null}
       {canEdit && locked ? <VerifyFirstNote action='tick Life’s One Shots' /> : null}
 
-      {!tick && item.countries.length ? <TravelDesk countryCodes={item.countries.slice(0, 3)} /> : null}
+      {desk && !(canEdit && !locked) ? <TravelDesk countryCodes={desk} /> : null}
     </Modal>,
     document.body,
   );

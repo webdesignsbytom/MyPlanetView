@@ -29,7 +29,8 @@ test.describe('The map switcher', () => {
   test('a map you have no role on can’t be opened, and offers your own', async ({ page }) => {
     // Jo's map: the invite to it hasn't been accepted
     await page.goto('/maps/map-jo');
-    await expect(page.getByRole('heading', { level: 1, name: 'This map can’t be opened' })).toBeVisible();
+    // The lost luggage tag (a look for each reason; mapErrorDraft.spec.js)
+    await expect(page.getByRole('heading', { level: 1, name: 'Lost luggage' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to your own map' }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expectMapOpen(page, HOME_MAP);

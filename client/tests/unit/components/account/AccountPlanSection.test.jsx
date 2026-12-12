@@ -4,11 +4,12 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import AccountPlanSection from '@/components/account/AccountPlanSection';
 import { AuthContext } from '@/auth/AuthContext';
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { goToUrl, readPendingMap, savePendingMap } from '@/utils/plans/billing';
 import { mapPath } from '@/utils/constants/routes';
+import { onPlanChanged } from '@/utils/plans/planEvents';
 
 vi.mock('@/api/plansApi', () => ({
   changePlan: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock('@/api/plansApi', () => ({
   openBillingPortal: vi.fn(),
   setExtraMaps: vi.fn(),
   startCheckout: vi.fn(),
+  startTrial: vi.fn(),
 }));
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn(), myMaps: { load: vi.fn() } }));
@@ -23,10 +25,15 @@ vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOr
 // The cards it holds have their own tests: stand-ins that hand back their choices
 vi.mock('@/components/account/PlanSummary', () => ({ default: ({ billing }) => <p data-plan-summary>{billing.plan}</p> }));
 vi.mock('@/components/account/PlanChoices', () => ({
-  default: ({ onChoose, interval, busy }) => (
-    <button type='button' data-choose-plan={interval} disabled={busy} onClick={() => onChoose('PREMIUM')}>
-      Choose First Class
-    </button>
+  default: ({ onChoose, onTry, interval, busy }) => (
+    <>
+      <button type='button' data-choose-plan={interval} disabled={busy} onClick={() => onChoose('PREMIUM')}>
+        Choose First Class
+      </button>
+      <button type='button' disabled={busy} onClick={() => onTry('REGULAR')}>
+        Try Business free
+      </button>
+    </>
   ),
 }));
 vi.mock('@/components/account/ExtraMapsSummary', () => ({
@@ -67,7 +74,7 @@ const flush = () =>
   });
 
 beforeEach(() => {
-  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, createMap, forgetMapLists, myMaps.load, goToUrl]) fn.mockReset();
+  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, createMap, forgetMapLists, myMaps.load, goToUrl]) fn.mockReset();
   myMaps.load.mockResolvedValue([]);
 });
 
@@ -105,6 +112,23 @@ describe('AccountPlanSection', () => {
     expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.test/s1');
     // still busy while the browser leaves
     expect(document.querySelector('[data-choose-plan]').disabled).toBe(true);
+    // The checkout kept for its purchase event: the usual price, in pounds
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 9900 });
+  });
+
+  it('counts a founding member’s Checkout at the founding price, in the prices’ currency', async () => {
+    sessionStorage.removeItem('mpv:checkoutStarted');
+    getBilling.mockResolvedValue({
+      ...BASE,
+      prices: { currency: 'gbp', plans: { REGULAR: { MONTH: 499, YEAR: 4900 }, PREMIUM: { MONTH: 999, YEAR: 9900 } } },
+      founding: { places: 500, left: 12, standing: null, applies: true, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } },
+    });
+    startCheckout.mockResolvedValue({ url: 'https://checkout.stripe.test/s2' });
+    open();
+    await screen.findByText('Choose First Class');
+    await act(async () => fireEvent.click(screen.getByText('Choose First Class')));
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'MONTH', pence: 799, currency: 'gbp' });
+    sessionStorage.removeItem('mpv:checkoutStarted');
   });
 
   it('with a subscription, changes the plan in place and says so', async () => {
@@ -118,6 +142,37 @@ describe('AccountPlanSection', () => {
     expect(screen.getByText('Done: you’re on First Class, paid monthly.')).toBeTruthy();
     expect(document.querySelector('[data-plan-summary]').textContent).toBe('PREMIUM');
     expect(forgetMapLists).toHaveBeenCalled();
+  });
+
+  // A trial takes a card (7 Dec 2026): Stripe's Checkout, as a plan's
+  it('a free trial goes to Stripe’s Checkout, on the interval chosen', async () => {
+    getBilling.mockResolvedValue(BASE);
+    startTrial.mockResolvedValue({ url: 'https://checkout.stripe.com/c/trial' });
+    open();
+    const tryIt = await screen.findByText('Try Business free');
+    await act(async () => fireEvent.click(tryIt));
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
+    expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.com/c/trial');
+    expect(tryIt.closest('button').disabled).toBe(true);
+    // Counted as started once back with the card given
+    expect(JSON.parse(sessionStorage.getItem('mpv:trialCheckout'))).toEqual({ plan: 'REGULAR', method: 'account' });
+  });
+
+  it('a Business member’s trial starts at once: says so, and tells the page its plan changed', async () => {
+    const heard = vi.fn();
+    const stop = onPlanChanged(heard);
+    getBilling.mockResolvedValue(BASE);
+    startTrial.mockResolvedValue({
+      billing: { ...BASE, plan: 'PREMIUM', trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30, interval: 'MONTH' } },
+    });
+    open();
+    const tryIt = await screen.findByText('Try Business free');
+    await act(async () => fireEvent.click(tryIt));
+    expect(goToUrl).not.toHaveBeenCalled();
+    expect(screen.getByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(document.querySelector('[data-plan-summary]').textContent).toBe('PREMIUM');
+    expect(heard).toHaveBeenCalledTimes(1);
+    stop();
   });
 
   it('opens on the subscription’s own interval', async () => {
@@ -241,6 +296,19 @@ describe('AccountPlanSection', () => {
     createMap.mockResolvedValue({ map: { id: 'm9', name: 'Japan 2027' } });
     await act(async () => fireEvent.click(screen.getByText('Make “Japan 2027” now')));
     expect(screen.getByText(/is ready/)).toBeTruthy();
+  });
+
+  it('back from a trial’s Checkout: says it started, counts it, reads the plan again, and leaves a waiting map be', async () => {
+    getBilling.mockResolvedValue(BASE);
+    sessionStorage.setItem('mpv:trialCheckout', JSON.stringify({ plan: 'REGULAR', method: 'pricing' }));
+    savePendingMap('u1', { name: 'Japan 2027' });
+    open('?billing=trial');
+    expect(await screen.findByText(/Your free trial has started: nothing is charged until it ends, and we email you a week before\./)).toBeTruthy();
+    expect(screen.queryByText(/checkout went through/)).toBeNull();
+    expect(sessionStorage.getItem('mpv:trialCheckout')).toBeNull();
+    await waitFor(() => expect(getBilling).toHaveBeenCalledTimes(2), { timeout: 4500 });
+    expect(createMap).not.toHaveBeenCalled();
+    expect(readPendingMap('u1')).toEqual({ name: 'Japan 2027' });
   });
 
   it('says why a waiting map couldn’t be made', async () => {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
 // Api
-import { addPinVisit, createPin, deletePin, deletePinVisit, getPin, updatePin, updatePinVisit } from '@/api/travelApi';
+import { addPinVisit, createPin, deletePin, deletePinVisit, updatePin, updatePinVisit } from '@/api/travelApi';
 // Components
 import MapPanel from '@/components/map/MapPanel';
 import MapActionButton from '@/components/map/MapActionButton';
@@ -14,6 +14,7 @@ import PinVisitForm from './PinVisitForm';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { formatMomentDate } from '@/utils/moments/momentDates';
+import { fetchPin, forgetPin, keptPin, loadPin, rememberPin } from '@/utils/map/pinDetailCache';
 
 const NAME_MAX = 80;
 const NOTES_MAX = 2000;
@@ -145,9 +146,12 @@ function PinVisit({ visit, index, total, canEdit, editing, onEdit, onDelete, onO
  * `pinId` opens one; `draft` ({ latitude, longitude, countryCode }) makes a new one there,
  * with its first visit, then `onCreated(pin)`. `onChanged` after any change (the map's pins
  * reload); `uploader`: the upload settings for a visit's new photos (MapExperience).
+ * Every pin is loaded behind the map's loading screen and kept (utils/map/pinDetailCache.js; 8
+ * Dec 2026, the user's wish), so one opens at once, asked for again quietly; every change keeps
+ * the pin it answers with.
  */
 function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, locked = false, uploader = null, onOpenPhoto, onCreated, onChanged, onDeleted, onClose }) {
-  const [pin, setPin] = useState(null);
+  const [pin, setPin] = useState(() => (pinId ? keptPin(source, pinId) : null));
   const [error, setError] = useState(null);
   const [mode, setMode] = useState(null); // null | 'details' | 'newVisit' | visit id
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -158,9 +162,11 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
     if (!pinId) return undefined;
     let live = true;
     setError(null);
-    getPin(source, pinId)
-      .then(({ pin: loaded }) => live && setPin(loaded))
-      .catch((err) => live && setError(err.friendlyMessage || 'This pin could not be loaded.'));
+    // A kept pin is shown at once and asked for again quietly: a failure then isn't worth saying
+    const shown = keptPin(source, pinId);
+    (shown ? fetchPin(source, pinId) : loadPin(source, pinId))
+      .then((loaded) => live && setPin(loaded))
+      .catch((err) => live && !shown && setError(err.friendlyMessage || 'This pin could not be loaded.'));
     return () => {
       live = false;
     };
@@ -172,6 +178,7 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
       setSaving(true);
       try {
         const { pin: next } = await request;
+        rememberPin(source, next);
         setPin(next);
         setMode(null);
         onChanged?.();
@@ -179,7 +186,7 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
         setSaving(false);
       }
     },
-    [onChanged],
+    [onChanged, source],
   );
 
   // A new pin: where it is, its name and notes, and its first visit
@@ -225,6 +232,7 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
                         type='button'
                         onClick={async () => {
                           await deletePin(pin.id);
+                          forgetPin(source, pin.id);
                           onDeleted?.();
                         }}
                         className='font-medium text-poster-red-deep underline underline-offset-2'
@@ -336,6 +344,8 @@ function NewPin({ draft, mapId, source, uploader, onCreated }) {
           setSaving(true);
           try {
             const { pin } = await createPin(mapId, { ...details, latitude: draft.latitude, longitude: draft.longitude, countryCode: draft.countryCode, visit });
+            // Kept, so it opens at once as the panel turns to it
+            rememberPin(source, pin);
             onCreated?.(pin);
           } finally {
             setSaving(false);

@@ -114,7 +114,7 @@ describe('buildPassport', () => {
     const france = passport.pages.find((p) => p.countryCode === 'FR');
     const seine = france.stamps.find((s) => s.landmarkId === 'lm-paris-banks-of-the-seine');
     expect(seine).toMatchObject({ photo: { id: 'photo-louvre' }, photoChosen: true, photoCount: 2 });
-    expect(france.stamps.find((s) => s.landmarkId === 'lm-eiffel-tower').moments.map((m) => m.id)).toEqual(['moment-engaged']);
+    expect(france.stamps.find((s) => s.landmarkId === 'lm-eiffel-tower').moments.map((m) => m.id)).toEqual(['moment-engaged', 'moment-bucket-eiffel']);
     expect(france.toStamp.some((l) => l.id === 'lm-eiffel-tower')).toBe(false);
     expect(france.toStamp.length).toBeGreaterThan(10);
   });

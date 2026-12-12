@@ -335,6 +335,19 @@ describe('CountryPanel', () => {
     expect(onOpenCountryMap).toHaveBeenCalledWith('FR');
   });
 
+  it('draws “Open country” in the look of the close stamp beside it', () => {
+    open({ onOpenCountryMap: vi.fn() });
+    const button = screen.getByLabelText('Open France on its own map');
+    const stamp = screen.getByLabelText('Close France');
+    expect(button.hasAttribute('data-open-country')).toBe(true);
+    for (const look of ['rounded-full', 'border-double', 'border-poster-red', 'bg-poster-paper', 'text-poster-red', 'shadow-paper']) {
+      expect(stamp.classList.contains(look)).toBe(true);
+      expect(button.classList.contains(look)).toBe(true);
+    }
+    // No longer the plain gold-edged button
+    expect(button.classList.contains('btn-paper')).toBe(false);
+  });
+
   it('gives a region its own visit, and its country’s photos and moments', async () => {
     const onOpenPlace = vi.fn();
     const onOpenCountryMap = vi.fn();

@@ -4,6 +4,8 @@ export const ABOUT_PAGE_URL = '/about';
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';
+// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser
+export const DAILY_LANDMARK_PAGE_URL = '/daily';
 
 // Country guides (public, pre-rendered). Not in PUBLIC_STATIC_ROUTES: they're built from
 // the checked files in src/content/countries/ (scripts/country-pages.mjs), and with none
@@ -68,6 +70,11 @@ export const SHARED_PASSPORT_PAGE_URL = '/shared/:code/passport';
 // Your own map's passport, as /map is your own map (the site bar's "Passport", signed in)
 export const PASSPORT_PAGE_URL = '/passport';
 export const mapPassportPath = (mapId) => `${mapPath(mapId)}/passport`;
+// The map's bucket list (10 Dec 2026, the user's wish: "a page not on the map for editing and
+// creating it"): a map's, and your own map's (found as /map finds it)
+export const MAP_BUCKET_LIST_PAGE_URL = '/maps/:mapId/bucket-list';
+export const BUCKET_LIST_PAGE_URL = '/bucket-list';
+export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
@@ -85,8 +92,19 @@ export const vsJoinPath = (code) => `/vs/join/${encodeURIComponent(code)}`;
 // Gifts of a year of a plan (docs/API.md "Gifts"): buying and yours (signed in), and a
 // gift's own page (anyone with its code)
 export const GIFTS_PAGE_URL = '/gifts';
+// The print shop (JOBS.md job 20; docs/API.md "The print shop"): the products and each one's
+// maker (anyone; ordering signed in), your orders and one order (signed in)
+export const SHOP_PAGE_URL = '/shop';
+export const SHOP_PRODUCT_PAGE_URL = '/shop/:productKey';
+export const SHOP_ORDERS_PAGE_URL = '/shop/orders';
+export const SHOP_ORDER_PAGE_URL = '/shop/orders/:orderId';
+export const shopProductPath = (productKey) => `/shop/${encodeURIComponent(productKey)}`;
+export const shopOrderPath = (orderId) => `/shop/orders/${encodeURIComponent(orderId)}`;
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps"; signed in)
 export const IMPORT_PAGE_URL = '/import';
+// The photo scan from a folder (job 17; docs/API.md "The photo scan"; signed in): ?map=<id>
+export const SCAN_PAGE_URL = '/scan';
+export const scanPath = (mapId) => (mapId ? `${SCAN_PAGE_URL}?map=${encodeURIComponent(mapId)}` : SCAN_PAGE_URL);
 // Comparing two maps (22 Nov 2026; signed in): ?a=&b= are map ids
 export const COMPARE_PAGE_URL = '/compare';
 export const comparePath = (mapId) => `${COMPARE_PAGE_URL}?a=${encodeURIComponent(mapId)}`;
@@ -110,11 +128,19 @@ export const ADMIN_THEMES_PAGE_URL = `${ADMIN_PAGE_URL}/themes`;
 export const ADMIN_FEEDBACK_PAGE_URL = `${ADMIN_PAGE_URL}/feedback`;
 // Gift codes and referral rewards (docs/API.md "Admin")
 export const ADMIN_GIFTS_PAGE_URL = `${ADMIN_PAGE_URL}/gifts`;
+// What each creator's code has earned, and marking it paid (docs/API.md "Creator payouts")
+export const ADMIN_CREATORS_PAGE_URL = `${ADMIN_PAGE_URL}/creators`;
+// The print shop's orders: sending one to the printer again, refunding (docs/API.md "The print shop")
+export const ADMIN_SHOP_PAGE_URL = `${ADMIN_PAGE_URL}/shop`;
 
 // Dev server only (not routed in production builds)
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
-// A draft of a new home page, to design with (the user's design in the repo's main-home/)
+// A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
+// The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
+export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
+export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
+export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
 
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
@@ -122,6 +148,7 @@ export const PUBLIC_STATIC_ROUTES = [
   ABOUT_PAGE_URL,
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   CONTACT_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
 ];
@@ -140,6 +167,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   MAP_PAGE_URL,
   MAP_BY_ID_PAGE_URL.split('/:')[0],
   PASSPORT_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
   TRIP_PAGE_URL.split('/:')[0],
   WELCOME_PAGE_URL,
   SHARED_PAGE_URL.split('/:')[0],
@@ -152,7 +180,10 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
   GIFT_PAGE_URL.split('/:')[0],
+  // The print shop, browser-only for now (its product list could be pre-rendered later)
+  SHOP_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   COMPARE_PAGE_URL,
 ];
@@ -191,7 +222,9 @@ export const ANALYTICS_REDACTED_ROUTES = [
   VS_GROUP_PAGE_URL,
   GIFT_PAGE_URL,
   CHALLENGE_PAGE_URL,
+  SHOP_ORDER_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
+  MAP_BUCKET_LIST_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,

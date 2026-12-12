@@ -229,8 +229,9 @@ describe('what the map views carry', () => {
   });
 
   it('gives the upload rules of the map’s own plan', () => {
-    expect(uploadRules(map(HOME_MAP))).toMatchObject({ keepsOriginals: true, photosPerCountry: 200, videos: null, locked: false });
-    expect(uploadRules(map(SAM_MAP))).toMatchObject({ keepsOriginals: false, photosPerCountry: 30, videos: null });
+    // With the plan they come from and the map's tier, for the upgrade dialog (7 Dec 2026)
+    expect(uploadRules(map(HOME_MAP))).toMatchObject({ keepsOriginals: true, photosPerCountry: 200, videos: null, locked: false, plan: 'REGULAR', tier: 'PLAN' });
+    expect(uploadRules(map(SAM_MAP))).toMatchObject({ keepsOriginals: false, photosPerCountry: 30, videos: null, plan: 'FREE' });
     expect(uploadRules(map(FRAN_MAP)).videos).toMatchObject({ perCountry: 20, maxSeconds: 180, contentTypes: ['video/mp4', 'video/quicktime'] });
   });
 

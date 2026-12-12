@@ -42,6 +42,10 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // The celebration screen for a landmark's first stamp or a country's first visit (24 Nov
   // 2026; on unless turned off)
   'showCelebrations',
+  // The looks back at a year of travel (8 Dec 2026, the user's wish; both on unless turned
+  // off): last year's, as the New Year starts, and the year since a birthday, on it
+  'showNewYearReview',
+  'showBirthdayReview',
   // Whether the map has offered "Where have you been?" (ticking countries; 22 Nov 2026): once
   // per account, the first time a map of theirs with few countries opens
   'countriesAsked',
@@ -52,7 +56,14 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // The owner's own: the supporter badge on the banner of every map they own, for everyone
   // who opens them (docs/API.md "The supporter badge"; 24 Nov 2026; on unless turned off)
   'showSupporterBadge',
+  // The owner's own too: a free month from them, through their invite code, for anyone signed
+  // out who opens one of their share links (docs/API.md "Where sign-ups come from"; 10 Dec
+  // 2026, job 3; on unless turned off)
+  'offerFreeMonth',
 ]);
+
+// The year each look back last showed (whole numbers from 2026, as christmasAsked)
+export const SHOWN_YEAR_KEYS = Object.freeze(['newYearReviewShown', 'birthdayReviewShown']);
 
 /**
  * The style a map is shown in to everyone who opens it, share links too (docs/API.md "Map
@@ -98,6 +109,13 @@ export function cleanMapSettings(input) {
   if (input.christmasAsked !== undefined) {
     if (!isAskedYear(input.christmasAsked)) return { ok: false };
     value.christmasAsked = input.christmasAsked;
+  }
+  // The years the looks back last showed (8 Dec 2026): the New Year's, and the birthday's
+  // (the birthday's own year), each once a year per account
+  for (const key of SHOWN_YEAR_KEYS) {
+    if (input[key] === undefined) continue;
+    if (!isAskedYear(input[key])) return { ok: false };
+    value[key] = input[key];
   }
   for (const flag of MAP_SETTING_FLAGS) {
     if (input[flag] === undefined) continue;

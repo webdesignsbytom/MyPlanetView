@@ -42,6 +42,12 @@ const PLAN_PRICE_ENV = {
   REGULAR: { MONTH: 'STRIPE_PRICE_REGULAR_MONTH', YEAR: 'STRIPE_PRICE_REGULAR_YEAR' },
   PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_YEAR' },
 };
+// The founding members' price (docs/API.md "Founding members' price"): prices of their own,
+// £3.99 / £39 and £7.99 / £79 (PLANS[...].foundingPrice), plan lines like the usual ones
+const FOUNDING_PRICE_ENV = {
+  REGULAR: { MONTH: 'STRIPE_PRICE_REGULAR_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_REGULAR_FOUNDING_YEAR' },
+  PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_FOUNDING_YEAR' },
+};
 const EXTRA_MAP_PRICE_ENV = {
   standard: { MONTH: 'STRIPE_PRICE_EXTRA_MAP_MONTH', YEAR: 'STRIPE_PRICE_EXTRA_MAP_YEAR' },
   premium: { MONTH: 'STRIPE_PRICE_PREMIUM_EXTRA_MAP_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_EXTRA_MAP_YEAR' },
@@ -49,22 +55,32 @@ const EXTRA_MAP_PRICE_ENV = {
 
 const envValue = (name) => (name && process.env[name]) || null;
 
-/** The price id of a plan's line (null for FREE, or when it isn't set). */
-export const planPriceId = (plan, interval) => envValue(PLAN_PRICE_ENV[plan]?.[interval]);
+/**
+ * The price id of a plan's line (null for FREE, or when it isn't set): the founding one when
+ * `founding`.
+ */
+export const planPriceId = (plan, interval, { founding = false } = {}) =>
+  envValue((founding ? FOUNDING_PRICE_ENV : PLAN_PRICE_ENV)[plan]?.[interval]);
+
+/** Is the founding offer set up: all four founding prices given (and payments on)? */
+export const foundingPricesSet = () =>
+  paymentsEnabled() && Object.values(FOUNDING_PRICE_ENV).every((byInterval) => Object.values(byInterval).every((name) => envValue(name)));
 
 /** The price id of the extra-map line on a plan (First Class has its own price). */
 export const extraMapPriceId = (plan, interval) =>
   envValue(EXTRA_MAP_PRICE_ENV[plan === 'PREMIUM' ? 'premium' : 'standard'][interval]);
 
 /**
- * What a price id is: `{ kind: 'plan', plan, interval }`, `{ kind: 'extraMap', interval }`,
- * or null for a price this site doesn't sell.
+ * What a price id is: `{ kind: 'plan', plan, interval, founding }` (`founding`: the founding
+ * members' price), `{ kind: 'extraMap', interval }`, or null for a price this site doesn't sell.
  */
 export function priceKind(priceId) {
   if (!priceId) return null;
-  for (const [plan, byInterval] of Object.entries(PLAN_PRICE_ENV)) {
-    for (const [interval, name] of Object.entries(byInterval)) {
-      if (envValue(name) === priceId) return { kind: 'plan', plan, interval };
+  for (const [founding, table] of [[false, PLAN_PRICE_ENV], [true, FOUNDING_PRICE_ENV]]) {
+    for (const [plan, byInterval] of Object.entries(table)) {
+      for (const [interval, name] of Object.entries(byInterval)) {
+        if (envValue(name) === priceId) return { kind: 'plan', plan, interval, founding };
+      }
     }
   }
   for (const byInterval of Object.values(EXTRA_MAP_PRICE_ENV)) {

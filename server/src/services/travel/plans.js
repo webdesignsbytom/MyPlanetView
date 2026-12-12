@@ -9,9 +9,9 @@ import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../../utils/constants/medi
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * `{ plan, source, grant, subscription, extraMapsPaid, extraMapsGiven, maps, slots }` from the
- * inputs domain/billing.js reads. Extra maps paid for (the subscription's) and given free (the
- * memberships') each put one more map on the plan.
+ * `{ plan, source, grant, subscription, grants, extraMapsPaid, extraMapsGiven, maps, slots }`
+ * from the inputs domain/billing.js reads (`grants`: the memberships in force). Extra maps paid
+ * for (the subscription's) and given free (the memberships') each put one more map on the plan.
  */
 export function planStateFrom({ subscription, grants, maps }, now = new Date()) {
   const paid = extraMapsPaid(subscription);
@@ -19,6 +19,7 @@ export function planStateFrom({ subscription, grants, maps }, now = new Date()) 
   return {
     ...effectivePlan({ subscription, grants, now }),
     subscription,
+    grants,
     extraMapsPaid: paid,
     extraMapsGiven: given,
     maps,
@@ -73,6 +74,10 @@ export const uploadRulesFrom = (mapPlan) =>
         }
       : null,
     locked: mapPlan.locked,
+    // Which plan they come from, and whether the map is on its owner's (PLAN) or one of the
+    // free maps on Economy (ECONOMY): the upgrade dialog says what would lift a limit (7 Dec 2026)
+    plan: mapPlan.plan,
+    tier: mapPlan.tier,
   };
 
 export const loadUploadRules = async (mapId, now = new Date()) => uploadRulesFrom(await loadMapPlan(mapId, now));

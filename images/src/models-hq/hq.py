@@ -15,7 +15,8 @@ from bpy_extras.object_utils import world_to_camera_view
 __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bmesh', 'math', 'random', 'Vector', 'Matrix', 'M', 'G', 'PLINTH_R', 'setup', 'lin', 'material', 'finish',
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
            'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
-           'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced']
+           'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
+           'sst', 'cavity', 'ashlar']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -1131,3 +1132,111 @@ def stand_sourced(ob, cut=0.0, turn=0.0, height=1.0, z=None, mat=None, report=Tr
             poly.material_index = 0
             poly.use_smooth = True
     return ob
+
+
+
+# ------------------------------------------------------------------ helpers the later models share
+def sst(a, b, x):
+    """A smooth step from 0 at a to 1 at b."""
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def cavity(mat, distance, low):
+    """Darkens a material in its hollows (window reveals, between columns) by ambient occlusion, so a
+    pale stone keeps its detail."""
+    nt = mat.node_tree
+    n, l = nt.nodes, nt.links
+    bsdf = n['Principled BSDF']
+    ao = n.new('ShaderNodeAmbientOcclusion')
+    ao.samples = 8
+    ao.inputs['Distance'].default_value = distance
+    ramp = n.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (low, low, low, 1.0)
+    ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    l.new(ao.outputs['AO'], ramp.inputs['Fac'])
+    mix = n.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.blend_type = 'MULTIPLY'
+    mix.inputs['Factor'].default_value = 1.0
+    base = bsdf.inputs['Base Color']
+    if base.links:
+        l.new(base.links[0].from_socket, mix.inputs[6])
+    else:
+        mix.inputs[6].default_value = base.default_value
+    l.new(ramp.outputs['Color'], mix.inputs[7])
+    l.new(mix.outputs[2], base)
+    return mat
+
+
+def ashlar(name, base, mortar, vary, w, h, unit, rough=0.82):
+    """Coursed ashlar on every face: blocks w x h metres (`unit`: metres to the tile's units), laid on x and z on the faces turned to y, on
+    y and z on those turned to x, and as paving on the tops."""
+    mat = material(name, base, rough, vary=vary, vary_scale=12)
+    n, l = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = n['Principled BSDF']
+    coord = [x for x in n if x.bl_idname == 'ShaderNodeTexCoord'][0]
+    sep = n.new('ShaderNodeSeparateXYZ')
+    l.new(coord.outputs['Object'], sep.inputs['Vector'])
+    cols, facs = [], []
+    for a, b in (('X', 'Z'), ('Y', 'Z'), ('X', 'Y')):
+        comb = n.new('ShaderNodeCombineXYZ')
+        l.new(sep.outputs[a], comb.inputs['X'])
+        l.new(sep.outputs[b], comb.inputs['Y'])
+        br = n.new('ShaderNodeTexBrick')
+        br.inputs['Color1'].default_value = (1, 1, 1, 1)
+        br.inputs['Color2'].default_value = (0.86, 0.85, 0.83, 1)
+        br.inputs['Mortar'].default_value = lin(mortar)
+        br.inputs['Scale'].default_value = 1.0
+        br.inputs['Mortar Size'].default_value = 0.07 * unit
+        br.inputs['Brick Width'].default_value = w * unit
+        br.inputs['Row Height'].default_value = h * unit
+        l.new(comb.outputs['Vector'], br.inputs['Vector'])
+        cols.append(br.outputs['Color'])
+        facs.append(br.outputs['Fac'])
+    nsep = n.new('ShaderNodeSeparateXYZ')
+    l.new(coord.outputs['Normal'], nsep.inputs['Vector'])           # the object's own normal, as the blocks are laid in its space
+    pick = []
+    for axis in ('X', 'Z'):
+        ab = n.new('ShaderNodeMath')
+        ab.operation = 'ABSOLUTE'
+        l.new(nsep.outputs[axis], ab.inputs[0])
+        gt = n.new('ShaderNodeMath')
+        gt.operation = 'GREATER_THAN'
+        gt.inputs[1].default_value = 0.5
+        l.new(ab.outputs[0], gt.inputs[0])
+        pick.append(gt.outputs[0])
+
+    def choose(kind, outs):
+        m1 = n.new('ShaderNodeMix')
+        m1.data_type = kind
+        l.new(pick[0], m1.inputs['Factor'])
+        key = 'A' if kind == 'RGBA' else 2
+        sa, sb = (m1.inputs['A'], m1.inputs['B']) if kind == 'RGBA' else (m1.inputs[2], m1.inputs[3])
+        l.new(outs[0], sa)
+        l.new(outs[1], sb)
+        m2 = n.new('ShaderNodeMix')
+        m2.data_type = kind
+        l.new(pick[1], m2.inputs['Factor'])
+        ta, tb = (m2.inputs['A'], m2.inputs['B']) if kind == 'RGBA' else (m2.inputs[2], m2.inputs[3])
+        l.new(m1.outputs['Result'] if kind == 'RGBA' else m1.outputs[0], ta)
+        l.new(outs[2], tb)
+        return m2.outputs['Result'] if kind == 'RGBA' else m2.outputs[0]
+
+    colour = choose('RGBA', cols)
+    fac = choose('FLOAT', facs)
+    mul = n.new('ShaderNodeMix')
+    mul.data_type = 'RGBA'
+    mul.blend_type = 'MULTIPLY'
+    mul.inputs['Factor'].default_value = 1.0
+    src = bsdf.inputs['Base Color'].links[0].from_socket
+    l.new(src, mul.inputs['A'])
+    l.new(colour, mul.inputs['B'])
+    l.new(mul.outputs['Result'], bsdf.inputs['Base Color'])
+    bump = n.new('ShaderNodeBump')
+    bump.invert = True
+    bump.inputs['Strength'].default_value = 0.55
+    bump.inputs['Distance'].default_value = 0.0015
+    l.new(fac, bump.inputs['Height'])
+    l.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
+    return mat

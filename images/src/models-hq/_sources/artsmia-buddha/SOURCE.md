@@ -7,5 +7,6 @@
 - Downloaded 26 Nov 2026 as glb (artsmia-buddha.glb), unchanged.
 - Used in ../../leshan-buddha/: cut from its base, in the cliff's red sandstone, standing in for the
   Leshan Giant Buddha (which sits with its feet down and hands on its knees; no open scan of it
-  was found: the one model on Sketchfab named for it is a wooded hillside with no figure). No credit
+  was found: the one model on Sketchfab named for it is a wooded hillside with no figure); and
+  ../../sukhothai/: both seated Buddhas of Wat Mahathat, in weathered stucco. No credit
   is required; it's kept here all the same.

@@ -12,7 +12,7 @@ from hq import *
 
 setup()
 rng = random.Random(1914)
-M['concrete'] = material('lockConcrete', '#aaa69d', 0.85, vary='#9e9a91', vary_scale=40, bump=0.15, bump_scale=200)
+M['concrete'] = cavity(ashlar('lockConcrete', '#aca89f', '#8a867e', '#b6b2a9', 15.0, 4.4, 0.0095, rough=0.85), 0.02, 0.5)
 M['concreteDark'] = material('lockConcreteDark', '#7f7b74', 0.85, vary='#75716a', vary_scale=40)
 M['canalWater'] = material('canalWater', '#3f6f6a', 0.1, vary='#4a7b75', vary_scale=8, bump=0.05, bump_scale=30)
 M['hillsP'] = material('panamaHills', '#4f8a3a', 0.85, vary='#5c9745', vary_scale=12, bump=0.3, bump_scale=120)
@@ -25,10 +25,12 @@ M['gate'] = material('mitreGate', '#5d6a6f', 0.6, metallic=0.4)
 M['roofRed'] = material('controlRoof', '#b04a32', 0.7)
 BOXES = [material(f'container{k}', c, 0.6) for k, c in enumerate(('#c0392b', '#2e6fb3', '#2f8a4a', '#e6862e', '#8a8f94', '#e9e4da', '#7a4a8c'))]
 
-S = 0.011               # metres to the tile's units
-Z0 = G + 0.004
+S = 0.0095              # metres to the tile's units
 TOPW = 26.0             # the walls' top
 UP, LOW = 16.0, 7.5     # the upper and lower steps' water
+Z0 = G + 0.006 - LOW * S        # the locks' floor level: the lower water just over the turf, so the canal runs off the base
+RM = PLINTH_R * 0.995 / S       # the ground's edge (metres)
+bpy.data.objects['turf'].data.materials[0] = M['hillsP']
 
 
 def smooth(t):
@@ -37,20 +39,42 @@ def smooth(t):
 
 
 def ground(x, y):
-    """The land round the locks (metres): level with the walls' top beside them, hills rising behind."""
+    """The land round the locks (metres over the locks' floor): level with the walls' top beside them, hills
+    rising behind, falling at the base's edge to just over the canal's water there: the lake's level at the
+    upstream end, the sea channel's downstream, the canal itself running on off the base both ways."""
     d = abs(y)
-    if d < 64.0 and abs(x) < 112.0:
-        return -2.5                     # under the locks
     hills = 30.0 * smooth((y - 80.0) / 60.0) + 12.0 * smooth((-y - 90.0) / 50.0)
-    return TOPW - 1.0 + hills * smooth((d - 62.0) / 10.0)
+    high = TOPW - 1.0 + hills
+    w = smooth((-x - 60.0) / 40.0) * smooth((100.0 - d) / 30.0)          # by the lake's channel
+    edge = LOW + 1.5 + (UP - LOW) * w + 3.0 * smooth((d - 64.0) / 30.0)
+    t = smooth((RM - math.hypot(x, y)) / 40.0)
+    land = edge + (high - edge) * t
+    beside = -2.5 if d < 64.0 else land                                   # beside the locks: up to the walls
+    floor = (UP if x < 0 else LOW) - 4.0                                  # the channels beyond: banks sloping into the water
+    sloped = floor + (land - floor) * smooth((d - 58.0) / 22.0)
+    b = smooth((abs(x) - 96.0) / 14.0)
+    return beside + (sloped - beside) * b
 
 
 def H(x, y):
-    rim = smooth((1.48 - math.hypot(x, y)) / 0.1)
-    return ground(x / S, y / S) * S * rim
+    return ground(x / S, y / S) * S + (Z0 - G)
 
 
 land = terrain('banks', H, [M['hillsP']], lambda z, nz, x, y: 0, rings=160, segs=400)
+for poly in land.data.polygons:          # the slopes at the edge shade smoothly, not in facets
+    poly.use_smooth = True
+# where the land stands over the turf at the base's edge, a face down to it (the cut through the landscape)
+bm = bmesh.new()
+RR = PLINTH_R * 0.995
+rim = [(RR * math.cos(2 * math.pi * k / 400), RR * math.sin(2 * math.pi * k / 400)) for k in range(400)]
+hs = [H(x, y) for x, y in rim]
+low = [bm.verts.new((x, y, G - 0.004)) for x, y in rim]          # shared, so the face shades smoothly
+high = [bm.verts.new((x, y, G + max(h, 0.0))) for (x, y), h in zip(rim, hs)]
+for k in range(400):
+    j = (k + 1) % 400
+    if max(hs[k], hs[j]) > 0.0005:
+        bm.faces.new([low[k], low[j], high[j], high[k]])
+edge = finish('banksEdge', bm, M['hillsP'], smooth_all=True)
 BEFORE = set(bpy.data.objects)
 
 
@@ -63,8 +87,8 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 
 # ------------------------------------------------------------------ the lock walls and floors, the water on its two steps, the mitre gates
-X0, X1 = -110.0, 110.0
-GX = 30.0               # the mitre gates between the steps
+X0, X1 = -95.0, 95.0
+GX = 25.0               # the mitre gates between the steps
 CH = ((10.0, 43.5), (-43.5, -10.0))        # the two chambers (y)
 block('centreWall', M['concrete'], X0, X1, -10.0, 10.0, -2.0, TOPW)
 for side in (-1, 1):
@@ -81,11 +105,25 @@ for j, (y0, y1) in enumerate(CH):
         box(f'gate{j}{leaf}', M['gate'], P(GX - 3.0, yc, (TOPW - 2.0) / 2), (2.0 * S, (w / math.cos(math.radians(18.0)) + 0.6) * S, (TOPW - 2.0) * S), rot_z=-leaf * math.radians(18.0), bevel=0)
     block(f'gateWalk{j}', M['iron'], GX - 6.0, GX, y0, y1, TOPW - 1.0, TOPW - 0.6, bevel=0)
 block('stepSill', M['concreteDark'], GX - 1.4, GX + 1.4, -43.5, 43.5, -2.0, LOW - 1.0, bevel=0)
+# the canal on beyond the locks: Miraflores Lake's channel upstream, the channel to the Pacific downstream, both off the base
+slab('lakeChannel', M['canalWater'], [(-200.0 * S, -78.0 * S), (X0 * S, -78.0 * S), (X0 * S, 78.0 * S), (-200.0 * S, 78.0 * S)], G - 0.004, Z0 + UP * S, margin=PLINTH_R * 0.005)
+slab('seaChannel', M['canalWater'], [(X1 * S, -78.0 * S), (200.0 * S, -78.0 * S), (200.0 * S, 78.0 * S), (X1 * S, 78.0 * S)], G - 0.004, Z0 + LOW * S, margin=PLINTH_R * 0.005)
+# the locks' end gates, shut, and the approach walls' rounded noses
+for j, (y0, y1) in enumerate(CH):
+    w = (y1 - y0) / 2
+    for gx, lev, k in ((X0 + 4.0, UP, 'Up'), (X1 - 4.0, LOW, 'Low')):
+        for leaf in (-1, 1):
+            yc = (y0 + y1) / 2 + leaf * w / 2
+            box(f'gate{k}{j}{leaf}', M['gate'], P(gx, yc, (TOPW - 2.0) / 2), (2.0 * S, (w / math.cos(math.radians(18.0)) + 0.6) * S, (TOPW - 2.0) * S), rot_z=-leaf * math.radians(18.0), bevel=0)
+        block(f'gateWalk{k}{j}', M['iron'], gx - 3.0, gx + 3.0, y0, y1, TOPW - 1.0, TOPW - 0.6, bevel=0)
+for xe in (X0, X1):
+    for yc, r in ((0.0, 10.0), (53.75, 10.25), (-53.75, 10.25)):
+        cylinder(f'nose{xe:+.0f}{yc:+.0f}', M['concrete'], r * S, (TOPW + 2.3) * S, P(xe, yc, -2.0), segs=32)
 
 # ------------------------------------------------------------------ the container ship in the upper step, its boxes, bridge and the mules' cables
 SY = sum(CH[0]) / 2
-L, B = 126.0, 30.0
-SX0 = -108.0
+L, B = 112.0, 30.0
+SX0 = -93.0
 hull = [(SX0, -B / 2), (SX0 + L - 22.0, -B / 2), (SX0 + L, 0.0), (SX0 + L - 22.0, B / 2), (SX0, B / 2)]
 bm = bmesh.new()
 add_prism(bm, [bm.verts.new(P(x, SY + y, UP - 4.0)) for x, y in hull], [bm.verts.new(P(x, SY + y, UP + 8.0)) for x, y in hull])
@@ -158,6 +196,6 @@ for k, (x, y) in enumerate(((50.0, -56.0), (58.0, -57.0), (66.0, -55.0), (-30.0,
     person(f'p{k}', c.x, c.y, rng.random() * 6, ('red', 'blue', 'yellow', 'green')[k % 4], z=c.z, scale=0.8)
 
 R = Matrix.Rotation(math.radians(-32.0 + 22.0), 4, 'Z')
-for ob in [land] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land, edge] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('panama-canal')

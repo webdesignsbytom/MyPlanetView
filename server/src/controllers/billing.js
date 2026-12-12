@@ -9,6 +9,7 @@ import { FrontendUrl } from '../utils/constants/siteConstants.js';
 import {
   FREE_ECONOMY_MAPS, INCLUDED_MAPS,
   MAX_EXTRA_MAPS,
+  PAID_PLAN_IDS,
   isBillingInterval,
   isPlanId,
   planOf,
@@ -17,7 +18,6 @@ import {
 import { hasLiveSubscription } from '../utils/stripeState.js';
 import { findSubscription, forgetStripeEvent, recordStripeEvent } from '../domain/billing.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
-import { loadUserPlan } from '../services/travel/plans.js';
 import {
   extraMapPriceId,
   paymentsEnabled,
@@ -27,10 +27,16 @@ import {
   verifyWebhookEvent,
 } from '../services/billing/stripe.js';
 import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
+import { accountFoundingView, claimFoundingPrice, hasFoundingPrice, publicFoundingView } from '../services/billing/founding.js';
+import { checkoutExpiresAt } from '../utils/foundingPlaces.js';
 import { promoTrialFor } from '../services/billing/promo.js';
+import { loadTrials } from '../services/billing/trials.js';
+import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
+import { handleShopCheckout, handleShopRefund } from '../services/shop/orders.js';
+import { cancelBountiesForRefund, countCreatorPayment } from '../services/billing/creatorBounties.js';
 
 const D = DOMAINS.billing;
 
@@ -42,20 +48,48 @@ const paymentsOff = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 50
 
 const isQuantity = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
 
-/** What GET /billing answers (also the reply to a plan or extra-map change). */
+/**
+ * A running trial as replies show it: `{ plan, planName, endsAt, daysLeft, interval,
+ * cancelling, founding }` (the first payment is on `endsAt`, at the plan's price for `interval`,
+ * the founding members' price when `founding`, unless `cancelling`), or null.
+ */
+const trialView = (running, founding = false) =>
+  running && {
+    plan: running.plan,
+    planName: planOf(running.plan).name,
+    endsAt: running.endsAt,
+    daysLeft: running.daysLeft,
+    interval: running.interval,
+    cancelling: running.cancelling,
+    founding: Boolean(founding),
+  };
+
+/** What GET /billing answers (also the reply to a plan or extra-map change, or a trial). */
 async function billingView(userId) {
-  const state = await loadUserPlan(userId);
+  const [{ state, trials }, founding] = await Promise.all([loadTrials(userId), accountFoundingView(userId)]);
   const sub = state.subscription;
+  const foundingPrice = ['MEMBER', 'HELD'].includes(founding?.standing);
   return {
     plan: state.plan,
     planName: planOf(state.plan).name,
     source: state.source,
+    // Free trials (docs/API.md "Free trials"): the plans it may try now (none with payments off:
+    // a trial takes a card), and the one running
+    trials: paymentsEnabled() ? trials.choices : [],
+    trial: trialView(trials.running, foundingPrice),
+    // The founding members' price (docs/API.md "Founding members' price"): `{ places, left,
+    // standing, since, applies, prices }`, or null while the offer's off. `prices.plans` below
+    // stay the usual prices; a member pays `founding.prices`, and so does the next plan chosen
+    // while `applies`
+    founding,
+    // The subscription row's own plan, whatever's in force (FREE for extra maps alone)
+    subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,
     renewsAt: sub?.currentPeriodEnd ?? null,
     cancelAtPeriodEnd: sub?.cancelAtPeriodEnd ?? false,
     grant: state.grant ? { plan: state.grant.plan, endsAt: state.grant.endsAt } : null,
-    // A promo code's free month not yet used, `{ code, days }`: the next paid Checkout gets it
+    // A promo code's free days not yet used, `{ code, days }`: the next paid Checkout gets them
     promoTrial: hasLiveSubscription(sub) ? null : await promoTrialFor(userId),
     // The invite offer, `{ plan, endsAt }`: half price for 3 months on that plan or a lower paid one
     inviteOffer: await inviteOfferFor(userId, { hasSubscription: hasLiveSubscription(sub) }),
@@ -76,12 +110,18 @@ async function billingView(userId) {
 
 /**
  * A Checkout session for a new subscription: the plan line (none on FREE) and the
- * extra-map line. `trial` (`{ code, days }`, a promo code's free month) makes the first
- * days free: Stripe still takes a card, and charges when they end unless cancelled; the
- * code goes in the subscription's metadata, so the webhook records the month as used.
+ * extra-map line. `trial` (`{ days, code, isTrial }`: a free trial, or a promo code's free
+ * month) makes the first days free: Stripe still takes a card, and charges when they end unless
+ * cancelled; a promo `code` goes in the subscription's metadata, so the webhook records the
+ * month as used. A free trial's Checkout comes back to `?billing=trial`, a paid one's to
+ * `?billing=success`.
  * One Stripe customer per account (made at the first Checkout and kept on its row), and one
  * open Checkout at a time: any other still open is expired first, so two tabs or a double
  * click can't pay for two subscriptions (17 Nov 2026, the audit).
+ * A plan's line is at the founding members' price while the account has a place or one is left
+ * for it (docs/API.md "Founding members' price"): claimed here and held while the Checkout is
+ * open, which then expires after an hour instead of Stripe's usual day, so a Checkout never
+ * finished gives its place back soon. Extra maps are always their usual price.
  * -> `{ url }`, or null when a price id isn't configured
  */
 async function createCheckout(user, { plan, interval, extraMaps, customerId, trial = null, inviteOffer = null }) {
@@ -89,6 +129,9 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, tri
   if (plan !== 'FREE') lineItems.push({ price: planPriceId(plan, interval), quantity: 1 });
   if (extraMaps > 0) lineItems.push({ price: extraMapPriceId(plan, interval), quantity: extraMaps });
   if (lineItems.some((item) => !item.price)) return null;
+  const now = new Date();
+  const founding = plan !== 'FREE' && (await claimFoundingPrice(user.id, { now }));
+  if (founding) lineItems[0].price = planPriceId(plan, interval, { founding: true });
   const stripe = await stripeClient();
   // Shared with a double click's Checkout, whose open session goes below
   const customer = await ensureStripeCustomer(stripe, user, customerId);
@@ -103,12 +146,18 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, tri
     metadata: { userId: user.id },
     ...(coupon ? { discounts: [{ coupon }] } : {}),
     subscription_data: {
-      metadata: { userId: user.id, ...(trial ? { promoCode: trial.code } : {}), ...(coupon ? { inviteOffer: inviteOffer.plan } : {}) },
+      metadata: {
+        userId: user.id,
+        ...(trial?.code ? { promoCode: trial.code } : {}),
+        ...(coupon ? { inviteOffer: inviteOffer.plan } : {}),
+        ...(founding ? { founding: '1' } : {}),
+      },
       ...(trial ? { trial_period_days: trial.days } : {}),
     },
     ...(trial ? { payment_method_collection: 'always' } : {}),
+    ...(founding ? { expires_at: Math.floor(checkoutExpiresAt(now).getTime() / 1000) } : {}),
     customer,
-    success_url: accountUrl('?billing=success'),
+    success_url: accountUrl(trial?.isTrial ? '?billing=trial' : '?billing=success'),
     cancel_url: accountUrl('?billing=cancelled'),
   });
   return { url: session.url };
@@ -137,6 +186,77 @@ export const getBillingHandler = handler(D, 'Get billing', async (req, res) =>
   sendDataResponse(res, 200, await billingView(req.user.id))
 );
 
+// GET /billing/trial -> `{ trial }`: the account's running trial, or null (the map's note of
+// the days left reads this alone, not the whole of GET /billing)
+export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
+  const { trials } = await loadTrials(req.user.id);
+  const founding = trials.running ? await hasFoundingPrice(req.user.id) : false;
+  return sendDataResponse(res, 200, { trial: trialView(trials.running, founding) });
+});
+
+// GET /billing/founding (anyone, no sign-in; docs/API.md "Founding members' price"): the offer
+// as the Pricing page shows it, `{ founding: { places, left, prices } | null }`. The count is
+// kept an hour, so the answer is too (the same for everyone, so a CDN may keep it).
+export const getFoundingHandler = handler(D, 'Get founding offer', async (req, res) => {
+  const founding = await publicFoundingView();
+  // Only once counted: a failure is never kept
+  res.set('Cache-Control', 'public, max-age=3600');
+  return sendDataResponse(res, 200, { founding });
+});
+
+// POST /billing/trials `{ plan, interval }` (docs/API.md "Free trials"; 7 Dec 2026, the user:
+// a trial takes a card): 30 days of Business or First Class, then the plan's price at
+// `interval` (MONTH unless given) unless cancelled. With no live subscription, a Checkout with
+// the trial -> 200 `{ url }`: Stripe takes the card, and the webhook records the trial. A
+// Business member's subscription moves to First Class at once, in a trial of its own, its
+// unused Business days credited to the first payment -> 200 `{ billing }`. 409 when the account
+// may not try it now: it has the plan or a better one, or has tried it.
+export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
+  if (!paymentsEnabled()) return paymentsOff(req, res);
+  const plan = req.body?.plan;
+  const interval = req.body?.interval ?? 'MONTH';
+  if (!PAID_PLAN_IDS.includes(plan)) return badRequest(req, res, D, EVENT_MESSAGES.invalidTrialPlan);
+  if (!isBillingInterval(interval)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPlan);
+  const { trials } = await loadTrials(req.user.id);
+  if (!trials.choices.includes(plan)) return conflict(req, res, D, EVENT_MESSAGES.trialNotAvailable);
+
+  const sub = await findSubscription(req.user.id);
+  if (hasLiveSubscription(sub)) {
+    // Paid on the subscription's own interval, as its other lines are
+    const paidEvery = sub.interval ?? interval;
+    if (!planPriceId(plan, paidEvery)) return paymentsOff(req, res);
+    // A trial started while places are left ends in the founding members' price, and a founding
+    // member's keeps theirs (docs/API.md "Founding members' price")
+    const founding = await claimFoundingPrice(req.user.id);
+    const price = planPriceId(plan, paidEvery, { founding });
+    const stripe = await stripeClient();
+    const { planItem, extraItem } = await remoteLines(stripe, sub.stripeSubscriptionId);
+    const items = [planItem ? { id: planItem.id, price, quantity: 1 } : { price, quantity: 1 }];
+    if (extraItem) {
+      const extraPrice = extraMapPriceId(plan, paidEvery);
+      if (!extraPrice) return paymentsOff(req, res);
+      items.push({ id: extraItem.id, price: extraPrice, quantity: extraItem.quantity });
+    }
+    await updateSubscription(stripe, sub, items, { trial_end: Math.floor(trialEndsAt().getTime() / 1000) });
+    logEvent(createBillingEvent({ user: req.user, action: 'Trial Started', detail: `plan=${plan} interval=${paidEvery} subscription` }));
+    return sendDataResponse(res, 200, { billing: await billingView(req.user.id) });
+  }
+
+  // A promo code's free days not yet used are this trial, marked used with it: a creator's code
+  // gives 60, longer than the trial's 30 (9 Dec 2026, the user's decision), a member's 30
+  const promo = await promoTrialFor(req.user.id, plan);
+  const checkout = await createCheckout(req.user, {
+    plan,
+    interval,
+    extraMaps: 0,
+    customerId: sub?.stripeCustomerId,
+    trial: { days: Math.max(TRIAL_DAYS, promo?.days ?? 0), code: promo?.code ?? null, isTrial: true },
+  });
+  if (!checkout) return paymentsOff(req, res);
+  logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval}` }));
+  return sendDataResponse(res, 200, checkout);
+});
+
 // `{ plan, interval, extraMaps }`: FREE means extra maps only. 409 when the account
 // already has a subscription (change-plan and extra-maps change it).
 export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
@@ -150,9 +270,9 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
   const sub = await findSubscription(req.user.id);
   if (hasLiveSubscription(sub)) return conflict(req, res, D, EVENT_MESSAGES.subscriptionExists);
 
-  // A promo code's free month, on a paid plan (docs/API.md, "Promo codes"). Not with extra
-  // maps in the same Checkout: a trial covers every line, so they'd be free too; the month
-  // stays for a later Checkout of the plan alone.
+  // A promo code's free days (a creator's 60, a member's 30), on a paid plan (docs/API.md,
+  // "Promo codes"). Not with extra maps in the same Checkout: a trial covers every line, so
+  // they'd be free too; the days stay for a later Checkout of the plan alone.
   const trial = extraMaps > 0 ? null : await promoTrialFor(req.user.id, body.plan);
   // The invite offer, on its plan or a lower paid one, likewise not with extra maps (a coupon
   // would halve them too) and never with a free month (utils/inviteOffer.js)
@@ -189,8 +309,11 @@ export const changePlanHandler = handler(D, 'Change plan', async (req, res) => {
   if (plan === 'FREE') {
     if (planItem) items.push({ id: planItem.id, deleted: true });
   } else {
-    const price = planPriceId(plan, interval);
-    if (!price) return paymentsOff(req, res);
+    if (!planPriceId(plan, interval)) return paymentsOff(req, res);
+    // A founding member keeps the founding price on any change of plan while the subscription
+    // lives; anyone else gets it while places are left (docs/API.md "Founding members' price")
+    const founding = await claimFoundingPrice(req.user.id);
+    const price = planPriceId(plan, interval, { founding });
     items.push(planItem ? { id: planItem.id, price, quantity: 1 } : { price, quantity: 1 });
   }
   if (extraItem) {
@@ -273,6 +396,8 @@ async function handleStripeEvent(event) {
   if (event.type === 'checkout.session.completed') {
     // A gift's one-off payment (docs/API.md "Gifts"): its own handling, nothing to link
     if (await handleGiftCheckout(object)) return;
+    // A print shop order (docs/API.md "The print shop"): paid, then sent to Printful
+    if (await handleShopCheckout(object)) return;
     const userId = await linkCheckoutSession(object);
     if (userId) logEvent(createBillingEvent({ user: { id: userId }, action: 'Checkout Completed', detail: `event=${event.id}` }));
     return;
@@ -291,16 +416,39 @@ async function handleStripeEvent(event) {
     }
     if (applied) {
       const s = applied.subscription;
+      const place = applied.founding?.action ? ` founding=${applied.founding.action}` : '';
       logEvent(createBillingEvent({
         user: { id: applied.userId },
         action: 'Subscription Updated',
-        detail: `${event.type} plan=${s.plan} extraMaps=${s.extraMaps} status=${s.status}`,
+        detail: `${event.type} plan=${s.plan} extraMaps=${s.extraMaps} status=${s.status}${place}`,
       }));
+      // A founding price paid or held with every place already taken (a hold that lapsed while
+      // its payment went through): honoured, and said, as it makes one more than the 500
+      if (applied.founding?.overflow) {
+        logEvent(createBillingEvent({ user: { id: applied.userId }, action: 'Founding Place Over The Limit', detail: `${event.type} subscription=${current?.id}` }));
+      }
     }
   }
-  // A refund: a gift not yet redeemed stops working (subscriptions' refunds change nothing here)
+  // A payment: counted towards the bounty of the creator whose code the payer signed up with
+  // (docs/API.md "Creator payouts"; add `invoice.paid` to the webhook's events in Stripe)
+  if (event.type === 'invoice.paid') {
+    const counted = await countCreatorPayment(object);
+    if (counted?.changed) {
+      const { bounty } = counted;
+      const action = bounty.heldAt ? 'Creator Bounty Held' : bounty.earnedAt ? 'Creator Bounty Earned' : 'Creator Bounty Payment Counted';
+      logEvent(createBillingEvent({ user: { id: bounty.followerId }, action, id: bounty.id, detail: `code=${bounty.promoCodeId} plan=${bounty.plan}` }));
+    }
+    return;
+  }
+  // A refund: a gift not yet redeemed stops working, a print shop order refunded in full is
+  // over, and a creator's bounty for one of the payments it counted is cancelled
+  // (subscriptions' refunds change nothing else here)
   if (event.type === 'charge.refunded') {
     await handleGiftRefund(object);
+    await handleShopRefund(object);
+    for (const bounty of await cancelBountiesForRefund(object)) {
+      logEvent(createBillingEvent({ user: null, action: 'Creator Bounty Refunded', id: bounty.id, detail: `code=${bounty.promoCodeId}` }));
+    }
     return;
   }
   // Anything else is recorded (so a retry is skipped) and ignored

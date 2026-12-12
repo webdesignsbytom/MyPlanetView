@@ -44,6 +44,14 @@ describe('seenWords', () => {
     expect(seenWords({})).toBe('');
     expect(seenWords(null)).toBe('');
   });
+
+  // 9 Dec 2026, the user's wish: a card says only the year
+  it('gives only the year when asked, whatever the date’s precision', () => {
+    expect(seenWords({ seenOn: '2026-12-16', datePrecision: 'DAY', countryCode: 'ZM' }, { yearOnly: true })).toBe('2026, in Zambia');
+    expect(seenWords({ seenOn: '2024-03-01', datePrecision: 'MONTH' }, { yearOnly: true })).toBe('2024');
+    expect(seenWords({ seenOn: '2019', datePrecision: 'YEAR', countryCode: 'UG' }, { yearOnly: true })).toBe('2019, in Uganda');
+    expect(seenWords({ seenOn: null, countryCode: 'KE' }, { yearOnly: true })).toBe('In Kenya');
+  });
 });
 
 describe('oneShotsInPlace', () => {

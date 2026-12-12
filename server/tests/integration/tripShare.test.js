@@ -1,6 +1,6 @@
 // "Welcome home" emails (docs/API.md "Emails"; 23 Nov 2026): the day after a trip ends, its
-// map's owner is asked to share it, once per trip, unless they switched these emails off; and
-// every new trip has its days.
+// map's owner is asked to share it, once per trip, unless they switched these emails off; and a
+// trip's days, either, both or neither (9 Dec 2026), a trip with no end day getting no email.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp } from './helpers.js';
 
@@ -23,28 +23,49 @@ describe('trips have their days', () => {
     map = await defaultMapOf(owner.agent);
   });
 
-  it('a new trip needs the day it starts and the day it ends', async () => {
-    const none = await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Someday' });
-    expect(none.status).toBe(400);
-    expect(none.body.message).toBe('Give the trip the day it starts and the day it ends.');
-    expect((await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Half', startDate: '2031-01-01' })).status).toBe(400);
-    expect((await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Half', endDate: '2031-01-05' })).status).toBe(400);
-    expect((await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Blank', startDate: '', endDate: '' })).status).toBe(400);
-    const made = await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Lisbon', startDate: '2031-01-01', endDate: '2031-01-05' });
-    expect(made.status).toBe(201);
-    expect(data(made).trip).toMatchObject({ startDate: '2031-01-01', endDate: '2031-01-05' });
+  // 9 Dec 2026, the user's wish: no days, the day it leaves, the day it's back, or both
+  it('a new trip takes either day, both or neither', async () => {
+    const make = async (body) => owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Someday', ...body });
+    const none = await make({});
+    expect(none.status).toBe(201);
+    expect(data(none).trip).toMatchObject({ startDate: null, endDate: null });
+    expect(data(await make({ startDate: '', endDate: '' })).trip).toMatchObject({ startDate: null, endDate: null });
+    expect(data(await make({ startDate: '2031-01-01' })).trip).toMatchObject({ startDate: '2031-01-01', endDate: null });
+    expect(data(await make({ endDate: '2031-01-05' })).trip).toMatchObject({ startDate: null, endDate: '2031-01-05' });
+    expect(data(await make({ startDate: '2031-01-01', endDate: '2031-01-05' })).trip).toMatchObject({
+      startDate: '2031-01-01',
+      endDate: '2031-01-05',
+    });
+    // Both given, the end can't come first; a day must be a real one
+    expect((await make({ startDate: '2031-01-05', endDate: '2031-01-01' })).status).toBe(400);
+    expect((await make({ endDate: '2031-02-30' })).status).toBe(400);
   });
 
-  it('a trip’s days can be changed, never taken away', async () => {
+  it('a trip’s days can be changed or taken away', async () => {
     const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Porto', startDate: '2031-02-01', endDate: '2031-02-03' })).trip;
-    expect((await owner.agent.patch(`/api/trips/${trip.id}`).send({ endDate: null })).status).toBe(400);
-    expect((await owner.agent.patch(`/api/trips/${trip.id}`).send({ startDate: '' })).status).toBe(400);
     // Other changes leave them be
     expect(data(await owner.agent.patch(`/api/trips/${trip.id}`).send({ title: 'Porto and Braga' })).trip).toMatchObject({
       startDate: '2031-02-01',
       endDate: '2031-02-03',
     });
-    expect(data(await owner.agent.patch(`/api/trips/${trip.id}`).send({ endDate: '2031-02-04' })).trip.endDate).toBe('2031-02-04');
+    expect(data(await owner.agent.patch(`/api/trips/${trip.id}`).send({ endDate: null })).trip).toMatchObject({ startDate: '2031-02-01', endDate: null });
+    expect(data(await owner.agent.patch(`/api/trips/${trip.id}`).send({ startDate: '' })).trip).toMatchObject({ startDate: null, endDate: null });
+    expect(data(await owner.agent.patch(`/api/trips/${trip.id}`).send({ endDate: '2031-02-04' })).trip).toMatchObject({ startDate: null, endDate: '2031-02-04' });
+    // A new start after the end it keeps is refused
+    expect((await owner.agent.patch(`/api/trips/${trip.id}`).send({ startDate: '2031-02-09' })).status).toBe(400);
+  });
+
+  it('a trip with only its start day gets no "Welcome home" email; one with only its end day does', async () => {
+    const make = async (body) => data(await owner.agent.post(`/api/maps/${map.id}/trips`).send(body)).trip;
+    const open = await make({ title: 'Open-ended', startDate: '2031-06-01' });
+    const back = await make({ title: 'Seville', endDate: '2031-06-09' });
+    await sendTripShareEmails({ now: NOW });
+    const emails = welcomesTo(owner.email);
+    expect(emails).toHaveLength(1);
+    expect(emails[0]).toMatchObject({ subject: 'Welcome home from Seville', context: { caption: '', dates: '9 June 2031' } });
+    const sent = async (id) => (await prisma.trip.findUnique({ where: { id }, select: { shareReminderSentAt: true } })).shareReminderSentAt;
+    expect(await sent(back.id)).not.toBeNull();
+    expect(await sent(open.id)).toBeNull();
   });
 });
 

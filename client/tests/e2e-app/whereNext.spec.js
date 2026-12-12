@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, openMap, openTool } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, openMap, openTool, showTools, toolbar } from './fixtures.js';
 
 // Where to go next (22 Nov 2026, the user's wish): the map's "want to go" countries by the
 // best time for each, from the country guides. The seeded map wants Japan, Peru and Iceland;
@@ -34,14 +34,35 @@ test('opens the passport from Where to go next and from the country list', async
 
   await openMap(page);
   const list = await openTool(page, 'Country list', 'Countries');
-  // Beside "Tick several countries", the same height
+  // One of the list's buttons, two to a row since the photo scan and the capitals joined them:
+  // in the same column as "Tick several countries", the same size
   const passport = list.getByRole('link', { name: 'Open passport' });
   const tick = list.getByRole('button', { name: 'Tick several countries' });
   const [a, b] = [await passport.boundingBox(), await tick.boundingBox()];
-  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.x - b.x)).toBeLessThan(1);
+  expect(Math.abs(a.width - b.width)).toBeLessThan(1);
   expect(Math.abs(a.height - b.height)).toBeLessThan(1);
   await passport.click();
   await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);
+});
+
+// 9 Dec 2026, the user's wish: the trips open from here, and the toolbar has no Trips stamp
+test('"Plan a trip" beside "Open passport" opens the trips, and the tools have no Trips', async ({ page }) => {
+  await openMap(page);
+  await showTools(page);
+  await expect(toolbar(page).getByRole('button', { name: 'Where to go next', exact: true })).toBeVisible();
+  await expect(toolbar(page).getByRole('button', { name: 'Trips', exact: true })).toHaveCount(0);
+  const next = await openTool(page, 'Where to go next', 'Where to go next');
+  const plan = next.getByRole('button', { name: 'Plan a trip' });
+  // Level with the passport link, the same height
+  const [a, b] = [await next.getByRole('link', { name: 'Open passport' }).boundingBox(), await plan.boundingBox()];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.height - b.height)).toBeLessThan(1);
+  await plan.click();
+  const trips = page.getByRole('dialog', { name: 'Trips', exact: true });
+  await expect(trips).toBeVisible();
+  await expect(trips.getByRole('button', { name: 'Plan a new trip' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Where to go next', exact: true })).toHaveCount(0);
 });
 
 // 27 Nov 2026, the user's wish: with nothing marked "want to go", a page in the middle of the

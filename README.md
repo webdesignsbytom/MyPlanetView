@@ -1,10 +1,14 @@
 # My Planet View
 
+stripe listen --forward-to localhost:4000/api/billing/webhook
+
 A private travel map of the world. People mark the countries they've been to, add photos from their trips (matched to landmarks from each photo's location), plan new trips, and share a map or a single trip with friends, Google Docs style. A map can be for a solo traveller, a couple or a family.
 
 - **client/**: React 19 + Vite + Tailwind 4. The public pages (home, about, FAQ, contact, legal) are pre-rendered at build; the map app runs in the browser. Hosted on InMotion (cPanel).
 - **server/**: Express 5 API with Prisma 7 (Postgres), better-auth accounts, Cloudflare R2 storage (a public and a private bucket) and email through Resend. Hosted on Vercel.
-- **docs/** (repository root): `SITE-DESIGN.md` (decisions and reasons) and `API.md` (the travel API contract).
+- **docs/**: every document. `SITE-DESIGN.md` (decisions and reasons) and `API.md` (the travel API contract) at its top; `docs/README.md` lists the rest.
+- **assets/**: files, not code: `media/` (the copy of the public bucket), `seed-photos/` and `seed-videos/` (the demo data's photos and videos).
+- **images/**: the image toolchain.
 
 ## Set up
 
@@ -85,13 +89,14 @@ A private travel map of the world. People mark the countries they've been to, ad
 - **Client → InMotion (cPanel).**
   - Run `npm run build` locally, then upload everything in `client/dist/`, including `.htaccess`, `404.html` and `app-shell.html`.
   - Before the first build, put the real API and storage hosts in the CSP in `client/public/.htaccess`.
-- **After deploying:** run `npm run check:seo -- --live https://<domain>`, and work through `LAUNCH-CHECKLIST.md`.
+- **After deploying:** run `npm run check:seo -- --live https://<domain>`, and work through `docs/launch/LAUNCH-CHECKLIST.md`.
 
 ## More
 
 - `CLAUDE.md`: how the code is put together.
-- `FEATURES.md`: what each feature touches.
-- `LAUNCH-CHECKLIST.md`: before the site goes live.
-- `docs/SITE-DESIGN.md` and `docs/API.md` at the repository root.
-- `documents/SEO-PLAYBOOK.md`: the SEO rules.
+- `docs/README.md`: every document, by kind.
+- `docs/reference/FEATURES.md`: what each feature touches.
+- `docs/launch/LAUNCH-CHECKLIST.md`: before the site goes live.
+- `docs/SITE-DESIGN.md` and `docs/API.md`.
+- `docs/seo/SEO-PLAYBOOK.md`: the SEO rules.
 - `server/README.md`: uploads and bucket CORS.

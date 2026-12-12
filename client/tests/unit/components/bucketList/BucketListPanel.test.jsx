@@ -1,0 +1,173 @@
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import BucketListPanel from '@/components/bucketList/BucketListPanel';
+import { createMoment, deleteMoment, getBucketList } from '@/api/travelApi';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { withProviders } from '../map/helpers';
+
+vi.mock('@/api/travelApi', () => ({
+  getBucketList: vi.fn(),
+  addBucketItem: vi.fn(),
+  updateBucketItem: vi.fn(),
+  deleteBucketItem: vi.fn(),
+  reorderBucketList: vi.fn(),
+  createMoment: vi.fn(),
+  deleteMoment: vi.fn(),
+}));
+// The moment form has its own tests: here it names the item, offers to mark Mexico, and saves
+vi.mock('@/components/moments/MomentForm', () => ({
+  default: ({ bucketItem, moment, create, onMarkVisit, onSaved, submitLabel }) => (
+    <div data-stub-form={bucketItem?.id || moment?.id}>
+      <button
+        type='button'
+        onClick={async () => {
+          onMarkVisit?.('VISITED', 'MX');
+          const answer = await create({ countryCode: 'MX', happenedOn: '2024-12-01', datePrecision: 'DAY' });
+          onSaved(answer.moment, answer);
+        }}
+      >
+        {submitLabel || 'Save the stub'}
+      </button>
+    </div>
+  ),
+}));
+
+const MAP = { id: 'm1', name: 'Our map', splitUk: false, canEdit: true };
+const TRAVELLERS = [
+  { id: 'trav-test', name: 'Charlie' },
+  { id: 'trav-alex', name: 'Alex' },
+];
+const KISS = {
+  id: 'bucket-eiffel',
+  title: 'Kiss at the top of the Eiffel Tower',
+  notes: null,
+  countryCode: 'FR',
+  landmark: { id: 'lm-eiffel-tower', name: 'Eiffel Tower' },
+  done: true,
+  moment: {
+    id: 'mo-kiss',
+    happenedOn: '2019-04-14',
+    datePrecision: 'DAY',
+    countryCode: 'FR',
+    landmark: { id: 'lm-eiffel-tower', name: 'Eiffel Tower' },
+    travellerIds: ['trav-test', 'trav-alex'],
+    text: 'At sunset',
+    photos: [{ id: 'p1', thumbUrl: '/thumb.webp', displayUrl: '/display.webp' }],
+  },
+};
+const DOLPHINS = { id: 'bucket-dolphins', title: 'Swim with dolphins', notes: null, countryCode: null, landmark: null, done: false, moment: null };
+const KILI = { id: 'bucket-kili', title: 'Climb Kilimanjaro', notes: null, countryCode: 'TZ', landmark: { id: 'lm-kili', name: 'Mount Kilimanjaro' }, done: false, moment: null };
+const reply = (items) => ({ map: MAP, items, progress: { items: items.length, done: items.filter((it) => it.done).length } });
+
+const open = (props = {}) => {
+  const handlers = { onTicked: vi.fn(), onChanged: vi.fn(), onShare: vi.fn(), onClose: vi.fn() };
+  const view = render(
+    withProviders(<BucketListPanel mapId='m1' canEdit travellers={TRAVELLERS} listHref='/maps/m1/bucket-list' visitStatusOf={() => null} {...handlers} {...props} />),
+  );
+  return { ...view, ...handlers };
+};
+const row = (container, id) => container.querySelector(`[data-bucket-item="${id}"]`);
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  clearPanelCache();
+  getBucketList.mockResolvedValue(reply([KISS, DOLPHINS, KILI]));
+});
+
+describe('BucketListPanel', () => {
+  it('says it’s opening, then shows how far the list is and the things still to do', async () => {
+    const { container } = open();
+    expect(screen.getByText('Opening the bucket list…')).toBeTruthy();
+    await waitFor(() => expect(container.querySelector('[data-bucket-panel]')).toBeTruthy());
+    expect(container.querySelector('[data-bucket-progress]').textContent).toContain('1 of 3 done');
+    expect(row(container, 'bucket-kili').textContent).toContain('Mount Kilimanjaro, Tanzania');
+    expect(row(container, 'bucket-dolphins').getAttribute('data-bucket-done')).toBe('false');
+    expect(row(container, 'bucket-eiffel').getAttribute('data-bucket-done')).toBe('true');
+    expect(row(container, 'bucket-eiffel').textContent).toContain('14 Apr 2019 · Eiffel Tower, France');
+    expect(container.querySelector('[data-bucket-edit-link]').getAttribute('href')).toBe('/maps/m1/bucket-list');
+    expect(container.querySelector('[data-bucket-edit-link]').textContent).toBe('Add to the list or change it');
+  });
+
+  it('asks an editor with no list yet to write one, on its own page', async () => {
+    getBucketList.mockResolvedValue(reply([]));
+    const { container } = open();
+    await waitFor(() => expect(container.querySelector('[data-bucket-write]')).toBeTruthy());
+    expect(screen.getByText('Write your bucket list')).toBeTruthy();
+    expect(container.querySelector('[data-bucket-write]').getAttribute('href')).toBe('/maps/m1/bucket-list');
+  });
+
+  it('shows a viewer the list with nothing to tick, and no list as none yet', async () => {
+    const { container } = open({ canEdit: false });
+    await waitFor(() => expect(container.querySelector('[data-bucket-panel]')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+    expect(container.querySelector('[data-bucket-edit-link]').textContent).toBe('See the whole list');
+
+    clearPanelCache();
+    getBucketList.mockResolvedValue(reply([]));
+    const second = render(withProviders(<BucketListPanel mapId='m2' canEdit={false} onClose={() => {}} />));
+    await within(second.container).findByText('No bucket list yet');
+    expect(second.container.querySelector('[data-bucket-write]')).toBeNull();
+  });
+
+  it('tells an editor whose email isn’t verified why they can’t tick things off', async () => {
+    open({ locked: true });
+    await screen.findByText(/tick things off the bucket list/);
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+  });
+
+  it('ticks a thing off, then hands the map the answer and the country to mark', async () => {
+    const { onTicked } = open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Tick off Swim with dolphins' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Tick it off' });
+    createMoment.mockResolvedValue({ moment: { id: 'mo-dolphins', bucketItemId: 'bucket-dolphins' } });
+    getBucketList.mockResolvedValue(reply([KISS, { ...DOLPHINS, done: true, moment: { id: 'mo-dolphins', photos: [] } }, KILI]));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tick it off' }));
+    await waitFor(() => expect(onTicked).toHaveBeenCalled());
+    expect(createMoment).toHaveBeenCalledWith('m1', { countryCode: 'MX', happenedOn: '2024-12-01', datePrecision: 'DAY', bucketItemId: 'bucket-dolphins' });
+    const [answer, mark] = onTicked.mock.calls[0];
+    expect(answer).toMatchObject({ moment: { id: 'mo-dolphins' }, item: { id: 'bucket-dolphins', done: true }, progress: { items: 3, done: 2 } });
+    expect(mark).toEqual({ status: 'VISITED', code: 'MX' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
+  });
+
+  it('opens a thing done: its photos, when, who and the story, then shares it', async () => {
+    const { container, onShare } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
+    expect(card.textContent).toContain('Done: 14 Apr 2019 · Eiffel Tower, France');
+    expect(card.textContent).toContain('Charlie, Alex');
+    expect(card.textContent).toContain('At sunset');
+    expect(card.querySelector('[data-bucket-photos] img').getAttribute('src')).toBe('/display.webp');
+    fireEvent.click(within(card).getByRole('button', { name: 'Share a picture' }));
+    expect(onShare).toHaveBeenCalledWith(KISS, { items: 3, done: 1 });
+  });
+
+  it('takes a tick off after asking; its photos stay', async () => {
+    const { container, onChanged } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
+    fireEvent.click(within(card).getByRole('button', { name: 'Take it off' }));
+    const ask = within(card).getByRole('group', { name: 'Take it off the list of things done?' });
+    expect(ask.textContent).toContain('Its photos stay on the map');
+    deleteMoment.mockResolvedValue({});
+    getBucketList.mockResolvedValue(reply([{ ...KISS, done: false, moment: null }, DOLPHINS, KILI]));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Take it off' }));
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(deleteMoment).toHaveBeenCalledWith('mo-kiss');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' })).toBeNull());
+    await waitFor(() => expect(row(container, 'bucket-eiffel').getAttribute('data-bucket-done')).toBe('false'));
+  });
+
+  it('gives a viewer the card with no changes, and no share without the map’s own people', async () => {
+    const { container } = open({ canEdit: false, onShare: null });
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
+    expect(within(card).queryByRole('button', { name: 'Share a picture' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Change' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Take it off' })).toBeNull();
+  });
+});

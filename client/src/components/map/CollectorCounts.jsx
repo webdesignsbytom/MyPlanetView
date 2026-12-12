@@ -1,6 +1,10 @@
 import React, { useId, useMemo, useState } from 'react';
 // Utils
 import { unCountsFrom } from '@/utils/map/unMembers';
+import { capitalCounts, capitalPlace, unCapitalsToGo } from '@/utils/map/capitalRules';
+import { countryName } from '@/utils/map/countries';
+// Hooks
+import useSplitUk from '@/hooks/useSplitUk';
 
 const HEADING = 'font-travel text-lg uppercase leading-tight tracking-wide text-colour9';
 const LINK = 'justify-self-start text-left text-sm font-semibold text-colour6 underline underline-offset-2';
@@ -12,14 +16,23 @@ const LINK = 'justify-self-start text-left text-sm font-semibold text-colour6 un
  * how many of them the map's visited and lived-in places count for (`count`, the server's
  * `stats.unCountries`, else worked out here), and the ones still to go, A–Z, folded away until
  * asked for; each opens its country's ticket (`onOpenCountry`) where there is one.
+ * Then the capital cities ticked (`capitalKeys`, the map's `tickedCapitalKeys`; job 19, 10 Dec
+ * 2026): the UN members' main capitals of 193, "and N more" for the rest, the ones to go folded
+ * away (each opening its place: London England's on a split map), and the checklist
+ * (`onOpenCapitals`). Without `capitalKeys`, no capitals line.
  */
-function CollectorCounts({ count = null, visits = [], onOpenCountry = null }) {
+function CollectorCounts({ count = null, visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null }) {
   const headingId = useId();
   const listId = useId();
+  const capitalListId = useId();
+  const splitUk = useSplitUk();
   const [showToGo, setShowToGo] = useState(false);
+  const [showCapitalsToGo, setShowCapitalsToGo] = useState(false);
   const { visited, toGo, total } = useMemo(() => unCountsFrom(visits), [visits]);
   const been = count ?? visited.length;
   const share = Math.round((been / total) * 100);
+  const capitals = useMemo(() => (capitalKeys ? capitalCounts(capitalKeys) : null), [capitalKeys]);
+  const capitalsToGo = useMemo(() => (capitalKeys ? unCapitalsToGo(capitalKeys) : []), [capitalKeys]);
 
   return (
     <section className='grid gap-2' aria-labelledby={headingId} data-collector-counts>
@@ -63,6 +76,59 @@ function CollectorCounts({ count = null, visits = [], onOpenCountry = null }) {
       ) : (
         <p className='text-sm font-semibold'>Every one of them!</p>
       )}
+      {capitals ? (
+        <div className='grid gap-1 pt-2' data-capital-count={capitals.un}>
+          <p className='grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm'>
+            <span>Capital cities</span>
+            <span className='font-semibold'>
+              {capitals.un} of {capitals.unTotal}
+            </span>
+          </p>
+          <span aria-hidden='true' className='grid h-1.5 overflow-hidden rounded-full bg-poster-brown/15'>
+            <span className='block h-full rounded-full bg-poster-red/80' style={{ width: `${Math.round((capitals.un / capitals.unTotal) * 100)}%` }} />
+          </span>
+          <p className='text-xs' data-capitals-more={capitals.more}>
+            The UN members’ capitals
+            {capitals.more ? `, and ${capitals.more} more: territories’ capitals, the UK nations’ and countries’ other capitals` : ''}.
+          </p>
+          {onOpenCapitals ? (
+            <button type='button' onClick={onOpenCapitals} className={LINK} data-open-capitals>
+              Open the capitals checklist
+            </button>
+          ) : null}
+          {capitalsToGo.length ? (
+            <>
+              <button
+                type='button'
+                aria-expanded={showCapitalsToGo}
+                aria-controls={capitalListId}
+                onClick={() => setShowCapitalsToGo((now) => !now)}
+                className={LINK}
+              >
+                {showCapitalsToGo ? 'Hide the capitals to go' : `Show the ${capitalsToGo.length} capitals to go`}
+              </button>
+              <ul id={capitalListId} hidden={!showCapitalsToGo} aria-label='Capitals to go' className='grid grid-cols-2 gap-x-3 gap-y-1 text-sm'>
+                {capitalsToGo.map((capital) => (
+                  <li key={capital.key} data-capital-to-go={capital.key}>
+                    {onOpenCountry ? (
+                      <button
+                        type='button'
+                        onClick={() => onOpenCountry(capitalPlace(capital, splitUk))}
+                        className='text-left underline-offset-2 hover:underline'
+                      >
+                        {capital.name}
+                        <span className='sr-only'>, {countryName(capitalPlace(capital, splitUk))}</span>
+                      </button>
+                    ) : (
+                      capital.name
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

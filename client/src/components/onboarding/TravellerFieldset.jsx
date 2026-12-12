@@ -21,7 +21,11 @@ const NATIONALITY_CHOICES = [{ value: '', label: 'Not set' }, ...NATIONALITY_OPT
 // wish: "Passport also needs nationality"), for the passport.
 // `legend`: the fieldset's title ("Traveller 2" when none: the passport's details card gives the
 // person's name, 27 Nov 2026).
-function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, askBirthDate = false, legend = null }) {
+// `askHome` (11 Dec 2026, the user's report: the passport's Home was the map's, else the owner's
+// birthplace, the same for everyone): where they live, beside their nationality; the passport's
+// details card only, so Settings never sends it. `photo`: something first in the fieldset (the
+// passport's details card puts each traveller's passport photo there).
+function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, askBirthDate = false, askHome = false, legend = null, photo = null }) {
   const prefix = `traveller-${index}`;
   const set = (key) => (e) => onChange({ ...traveller, [key]: e.target.value });
   // Read once: the form is only ever drawn in the browser (Settings, never pre-rendered)
@@ -30,6 +34,7 @@ function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, as
   return (
     <fieldset className='grid gap-3 border-2 border-dashed border-poster-brown/60 px-4 py-3'>
       <legend className='px-1 font-travel text-base uppercase tracking-wide text-colour9'>{legend || `Traveller ${index + 1}`}</legend>
+      {photo}
       <div className='grid gap-3 sm:grid-cols-2'>
         <FormField id={`${prefix}-name`} label='First name' required>
           <TextInput value={traveller.name} onChange={set('name')} maxLength={60} autoComplete='off' required />
@@ -50,10 +55,19 @@ function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, as
           />
         </FormField>
       </div>
-      {askBirthDate ? (
-        <FormField id={`${prefix}-nationality`} label='Nationality (optional)' hint='For their passport page.'>
-          <PlainOptionSelect value={traveller.nationalityCode || ''} onChange={set('nationalityCode')} options={NATIONALITY_CHOICES} />
-        </FormField>
+      {askBirthDate || askHome ? (
+        <div className={`grid gap-3 ${askBirthDate && askHome ? 'sm:grid-cols-2' : ''}`}>
+          {askHome ? (
+            <FormField id={`${prefix}-home`} label='Home (optional)' hint='Where they live now.'>
+              <PlainOptionSelect value={traveller.homeCountryCode || ''} onChange={set('homeCountryCode')} options={COUNTRY_CHOICES} />
+            </FormField>
+          ) : null}
+          {askBirthDate ? (
+            <FormField id={`${prefix}-nationality`} label='Nationality (optional)' hint='For their passport page.'>
+              <PlainOptionSelect value={traveller.nationalityCode || ''} onChange={set('nationalityCode')} options={NATIONALITY_CHOICES} />
+            </FormField>
+          ) : null}
+        </div>
       ) : null}
       {askBirthDate ? (
         <FormField

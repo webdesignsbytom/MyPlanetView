@@ -44,15 +44,22 @@ export const getMapStats = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}
 // A landmark ticked "been here", or not (docs/API.md "Collecting")
 export const tickLandmark = (mapId, landmarkId) => data(client.put(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`, {}));
 export const untickLandmark = (mapId, landmarkId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`));
+// A capital city ticked "been here", or not, and the capitals the map's photos say it's been to
+// (editors; docs/API.md "Capital cities")
+export const tickCapital = (mapId, capitalKey) => data(client.put(`${MAPS_API}/${enc(mapId)}/capitals/${enc(capitalKey)}/been`, {}));
+export const untickCapital = (mapId, capitalKey) => data(client.delete(`${MAPS_API}/${enc(mapId)}/capitals/${enc(capitalKey)}/been`));
+export const getCapitalSuggestions = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}/capitals/suggestions`));
 // Strings between places (docs/API.md "Strings"): tie one -> { string }; the automatic ones
 // -> { strings, added, full }; untie one -> { removed: id }; untie them all -> { removed: count }.
 // Each of a `kind`, VISITED or PLANNED (25 Nov 2026)
 export const tieMapString = (mapId, from, to, kind = 'VISITED') => data(client.post(`${MAPS_API}/${enc(mapId)}/strings`, { from, to, kind }));
 export const tieAutoMapStrings = (mapId, kind = 'VISITED') => data(client.post(`${MAPS_API}/${enc(mapId)}/strings/auto`, { kind }));
 export const untieMapString = (mapId, stringId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings/${enc(stringId)}`));
-export const untieAllMapStrings = (mapId, kind = 'VISITED') => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings`, { params: { kind } }));
+export const untieAllMapStrings = (mapId, kind = 'VISITED') => data(client.delete(`${MAPS_API}/${enc(mapId)}/strings`, true, { params: { kind } }));
 // One year of a map (docs/API.md "Year in travel") -> { recap }
 export const getYearRecap = (mapId, year) => data(client.get(`${MAPS_API}/${enc(mapId)}/recap/${enc(year)}`));
+// ...or between two days, `to` not included (the year since a birthday; 8 Dec 2026) -> { recap }
+export const getRangeRecap = (mapId, { from, to }) => data(client.get(`${MAPS_API}/${enc(mapId)}/recap${query({ from, to })}`));
 // A map's own design for a map style (docs/API.md "Map designs"):
 // { style, shown?, countries?, names?, grid?, hover? } -> { design }
 export const updateMapDesign = (mapId, body) => data(client.patch(`${MAPS_API}/${enc(mapId)}/design`, body));
@@ -148,6 +155,8 @@ export const getPins = (source, country) => data(client.get(`${countryMapBase(so
 // -> { pin } with its visits, newest first
 export const getPin = (source, pinId) =>
   data(client.get(source.shareCode ? `${SHARED_API}/${enc(source.shareCode)}/pins/${enc(pinId)}` : `${PINS_API}/${enc(pinId)}`));
+// -> { pins: [pin] }: every pin on the map with its visits, each as getPin gives it (8 Dec 2026)
+export const getPinDetails = (source) => data(client.get(`${countryMapBase(source)}/pin-details`));
 export const createPin = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/pins`, body));
 export const updatePin = (pinId, body) => data(client.patch(`${PINS_API}/${enc(pinId)}`, body));
 export const deletePin = (pinId) => data(client.delete(`${PINS_API}/${enc(pinId)}`));
@@ -161,9 +170,12 @@ export const deletePinVisit = (pinId, visitId) => data(client.delete(`${PINS_API
 // passes `best` (editors only, never a share link; docs/API.md "Downloads"): each photo
 // carries its best copy's link, type and size. `landmark` lists only the photos confirmed
 // as that landmark, in any country (the passport's stamp photo picker).
-export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best }) => {
+export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best, shotFrom, shotTo }) => {
   const filters = query({
     country,
+    // Shot between two days, `shotTo` not included (a year's slideshow; 8 Dec 2026)
+    shotFrom,
+    shotTo,
     unplaced: unplaced ? 1 : undefined,
     landmark,
     cursor,
@@ -226,14 +238,25 @@ export const openShareCode = (code) => data(client.get(`${SHARED_API}/${enc(code
 // `shareCode`, through the map's share link (read only).
 const mapOrShared = ({ mapId, shareCode }, what) =>
   shareCode ? `${SHARED_API}/${enc(shareCode)}/${what}` : `${MAPS_API}/${enc(mapId)}/${what}`;
-// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026) -> { added }
-export const quickFillVisits = (mapId, countryCodes) => data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, { countryCodes }));
+// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026), and the
+// photo scan's countries with their first visits (`firstVisits`: code -> YYYY-MM-DD; job 17)
+// -> { added, dated }
+export const quickFillVisits = (mapId, countryCodes, firstVisits) =>
+  data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, firstVisits ? { countryCodes, firstVisits } : { countryCodes }));
 // One per map, everyone on it in the one book (29 Nov 2026)
-export const getPassport = (where) => data(client.get(mapOrShared(where, 'passport')));
+// `asViewer` (job 8: the passport video): as a viewer sees it, hidden photos neither stamping nor counting
+export const getPassport = (where, { asViewer = false } = {}) =>
+  asViewer && !where.shareCode
+    ? data(client.get(mapOrShared(where, 'passport'), true, { params: { as: 'viewer' } }))
+    : data(client.get(mapOrShared(where, 'passport')));
 // A traveller's passport photo and signature (25 Nov 2026; docs/API.md "Passport"): any of
 // `{ photo: { photoId, focusX, focusY, zoom } | null, signature: path | null }` -> `{ traveller }`
 export const updateTravellerPassport = (mapId, travellerId, body) =>
   data(client.patch(`${MAPS_API}/${enc(mapId)}/travellers/${enc(travellerId)}/passport`, body));
+// A passport photo uploaded for the traveller alone (11 Dec 2026): { contentType, bytes } -> { key, upload };
+// then saved with updateTravellerPassport's `photo: { key, focusX, focusY, zoom }`
+export const presignTravellerPortrait = (mapId, travellerId, body) =>
+  data(client.post(`${MAPS_API}/${enc(mapId)}/travellers/${enc(travellerId)}/passport/photo/presign`, body));
 // A stamp's photo isn't chosen in the passport any more (24 Nov 2026, the user's wish): the
 // server's PUT|DELETE …/passport/stamps/:landmarkId/photo stay, unused by the site
 // -> { badges, newlyEarned } (the owner and editors award as they load)
@@ -242,11 +265,21 @@ export const getBadges = (where) => data(client.get(mapOrShared(where, 'badges')
 // earned it; `travellerId`: one traveller's travel badge, from their trips
 export const getBadgeStory = (where, key, { travellerId = null } = {}) =>
   data(client.get(`${mapOrShared(where, `badges/${enc(key)}`)}${query({ traveller: travellerId || undefined })}`));
+// Every earned badge's story at once (8 Dec 2026): `{ stories: { key: story }, travellers: { id: { key: story } } }`
+export const getBadgeStories = (where) => data(client.get(mapOrShared(where, 'badge-stories')));
 // Life's One Shots (docs/API.md "Life's One Shots"): the ticks (and, for editors, what the
 // flights suggest), one ticked or changed (`{ oneShot, created, countryCode }`), one taken off
 export const getOneShots = (where) => data(client.get(mapOrShared(where, 'one-shots')));
 export const saveOneShot = (mapId, itemKey, body) => data(client.put(`${MAPS_API}/${enc(mapId)}/one-shots/${enc(itemKey)}`, body));
 export const deleteOneShot = (mapId, itemKey) => data(client.delete(`${MAPS_API}/${enc(mapId)}/one-shots/${enc(itemKey)}`));
+// The bucket list (docs/API.md "Bucket list"): -> { items, progress }; an item ticked off by a
+// moment (createMoment with `bucketItemId`), the tick taken off by deleting it
+const bucketListUrl = (mapId, rest = '') => `${MAPS_API}/${enc(mapId)}/bucket-list${rest}`;
+export const getBucketList = (mapId) => data(client.get(bucketListUrl(mapId)));
+export const addBucketItem = (mapId, body) => data(client.post(bucketListUrl(mapId), body));
+export const updateBucketItem = (mapId, itemId, body) => data(client.patch(bucketListUrl(mapId, `/${enc(itemId)}`), body));
+export const deleteBucketItem = (mapId, itemId) => data(client.delete(bucketListUrl(mapId, `/${enc(itemId)}`)));
+export const reorderBucketList = (mapId, itemIds) => data(client.put(bucketListUrl(mapId, '/order'), { itemIds }));
 // -> { goals, newlyAchieved }
 export const getGoals = (where) => data(client.get(mapOrShared(where, 'goals')));
 export const createGoal = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/goals`, body));

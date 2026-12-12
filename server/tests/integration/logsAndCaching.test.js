@@ -1,4 +1,4 @@
-// What the logs keep (docs/AUDIT.md D5) and how reference data is cached (B9).
+// What the logs keep (docs/audits/AUDIT.md D5) and how reference data is cached (B9).
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { ORIGIN, anon, prisma } from './helpers.js';

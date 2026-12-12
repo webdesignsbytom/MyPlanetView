@@ -1,7 +1,9 @@
 // "Your year in travel" (docs/API.md "Year in travel"; 21 Nov 2026, the user's wish, from the
 // business review: a December recap made to share, as Polarsteps' Unpacked is): which year
-// to show, which slides a recap gets, its share card, and the session's recaps.
-import { getYearRecap } from '@/api/travelApi';
+// to show, which slides a recap gets, its share card, and the session's recaps. A recap is a
+// calendar year's, or the year since a birthday's (8 Dec 2026: `year` null, its days `from` and
+// `to`; utils/recap/lookBacks.js).
+import { getRangeRecap, getYearRecap } from '@/api/travelApi';
 
 /** The year to show: last year in January, this year otherwise. */
 export const recapYearFor = (now = new Date()) => (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
@@ -31,35 +33,37 @@ export function recapSlides(recap) {
  * The year's share card (drawShareCard's options): its places coloured in (in `design`'s
  * colours: the design the map is shown in, or null), three numbers. `closeUp` (24 Nov 2026,
  * the user's wish: "offer both on the year card"): the places close up instead of the whole
- * world (a one-country year on that country's own map, neighbours cropped round them).
+ * world (a one-country year on that country's own map, neighbours cropped round them). The year
+ * since a birthday is the year at `age` (8 Dec 2026: "My year at 34").
  */
-export function recapCardOptions(recap, map, design = null, { closeUp = false } = {}) {
+export function recapCardOptions(recap, map, design = null, { closeUp = false, age = null } = {}) {
   const stats = [{ value: recap.countries, label: word(recap.countries, 'country', 'countries') }];
   if (recap.newCountries.length) stats.push({ value: recap.newCountries.length, label: word(recap.newCountries.length, 'new country', 'new countries') });
   if (recap.photos) stats.push({ value: recap.photos, label: word(recap.photos, 'photo', 'photos') });
   if (stats.length < 3 && recap.stamps?.count) stats.push({ value: recap.stamps.count, label: word(recap.stamps.count, 'landmark', 'landmarks') });
   if (stats.length < 3 && recap.trips.length) stats.push({ value: recap.trips.length, label: word(recap.trips.length, 'trip', 'trips') });
+  const countries = `${recap.countries} ${word(recap.countries, 'country', 'countries')}`;
+  const ofYear = recap.year !== null && recap.year !== undefined;
   return {
     kicker: map.name,
-    title: `${recap.year} in travel`,
+    title: ofYear ? `${recap.year} in travel` : `My year at ${age}`,
     highlight: recap.places,
     stats: stats.slice(0, 3),
     splitUk: Boolean(map.splitUk),
     colours: design?.countries ?? null,
     mapView: closeUp ? 'fit' : 'world',
-    fileName: `my-planet-view-${recap.year}.png`,
-    shareText: `My ${recap.year} in travel: ${recap.countries} ${word(recap.countries, 'country', 'countries')}.`,
+    fileName: `my-planet-view-${ofYear ? recap.year : `at-${age}`}.png`,
+    shareText: ofYear ? `My ${recap.year} in travel: ${countries}.` : `My year of travel at ${age}: ${countries}.`,
   };
 }
 
-// The session's recaps, one request each (the tag and the dialog share them)
+// The session's recaps, one request each (the tag, the dialog and the pop-ups share them)
 const recaps = new Map();
-export function loadYearRecap(mapId, year) {
-  const key = `${mapId}:${year}`;
+function remembered(key, load) {
   if (!recaps.has(key)) {
     recaps.set(
       key,
-      getYearRecap(mapId, year).then(
+      load().then(
         ({ recap }) => recap,
         (err) => {
           recaps.delete(key);
@@ -70,3 +74,7 @@ export function loadYearRecap(mapId, year) {
   }
   return recaps.get(key);
 }
+export const loadYearRecap = (mapId, year) => remembered(`${mapId}:${year}`, () => getYearRecap(mapId, year));
+
+/** The recap between two days (`to` not included: the year since a birthday). */
+export const loadRangeRecap = (mapId, from, to) => remembered(`${mapId}:${from}:${to}`, () => getRangeRecap(mapId, { from, to }));

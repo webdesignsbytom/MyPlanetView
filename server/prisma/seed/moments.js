@@ -1,6 +1,6 @@
 // The demo couple's timeline (data/demoTravels.js DEMO_MOMENTS; 24 Nov 2026, the user's wish):
 // both births, the move, the first trip, engaged, married, an anniversary and the trips' days,
-// on the USER's map. After photos.js, so a moment can hold the photos it names (seed-photos/
+// on the USER's map. After photos.js, so a moment can hold the photos it names (assets/seed-photos/
 // slugs; skipped when the photos were) and each trip gets its cover photo.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,8 +9,8 @@ import { DEMO_MOMENTS, DEMO_TRIPS } from './data/demoTravels.js';
 import { day, demoLandmarkIds, findDemoMap, named } from './travel.js';
 import { SEED_PHOTOS_DIR } from './photos.js';
 
-/** The demo map's photos by their seed-photos/ slug (found by caption): `Map(slug → id)`. */
-async function demoPhotoIds(mapId, dir) {
+/** The demo map's photos by their assets/seed-photos/ slug (found by caption): `Map(slug → id)`. */
+export async function demoPhotoIds(mapId, dir) {
   const manifest = JSON.parse(await fs.readFile(path.join(dir, 'photos.json'), 'utf8'));
   const photos = await prisma.photo.findMany({ where: { mapId }, select: { id: true, caption: true } });
   const byCaption = new Map(photos.map((p) => [p.caption, p.id]));

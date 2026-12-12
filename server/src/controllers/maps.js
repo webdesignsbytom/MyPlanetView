@@ -1,5 +1,6 @@
 // Maps, their travellers and countries visited
 import { isPole, isSpecialPlace } from '../utils/specialPlaces.js';
+import { limitDetails } from '../utils/planLimits.js';
 import { isUkNation, placeOnMap } from '../utils/ukNations.js';
 import { setMapSplitUk } from '../services/travel/ukNations.js';
 import { adsFor } from '../services/offers.js';
@@ -12,6 +13,7 @@ import { isPassportColour, isPassportLettering } from '../utils/passportCovers.j
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { supporterBadge } from '../utils/supporterBadge.js';
+import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
 import { canEdit, canManage, canView, isOwner } from '../utils/access.js';
 import {
   GROUP_TYPES,
@@ -38,6 +40,7 @@ import {
   findOwnedMaps,
   findTraveller,
   makeDefaultMapInDB,
+  quickFillVisitsInDB,
   updateMapInDB,
   updateTravellerInDB,
   upsertVisitInDB,
@@ -46,6 +49,9 @@ import {
 import { findGrantsInForce, findSubscription } from '../domain/billing.js';
 import { countPhotosByCountry } from '../domain/photos.js';
 import { countMomentsByCountry, findMomentSpots } from '../domain/moments.js';
+import { findTickedCapitalKeys } from '../domain/capitalVisits.js';
+import { findTravellerPortraitKey } from '../domain/passport.js';
+import { deleteStoredObjects } from '../services/s3/mediaService.js';
 import { findUserForTransfer } from '../domain/users.js';
 import { deleteMapWithFiles, ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
 import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/plans.js';
@@ -78,10 +84,12 @@ async function parseTraveller(body, { partial = false } = {}) {
     if (body.lastName !== null && typeof body.lastName !== 'string') return { error: EVENT_MESSAGES.invalidName };
     out.lastName = body.lastName === null ? null : cleanName(body.lastName) || null;
   }
-  for (const field of ['birthCountryCode', 'favouriteCountryCode']) {
+  // Where they live (11 Dec 2026, the passport's Home, each traveller's own) as a birthplace;
+  // only a new birthplace marks a visit (markBirthplaces)
+  for (const field of ['birthCountryCode', 'favouriteCountryCode', 'homeCountryCode']) {
     const parsed = await parseOptionalCountry(body[field]);
     if (!parsed.ok) return { error: EVENT_MESSAGES.countryNotFound };
-    // Antarctica can be a birth or favourite place; a pole can't
+    // Antarctica can be a birth, favourite or home place; a pole can't
     if (isPole(parsed.value)) return { error: EVENT_MESSAGES.poleNotATravellerCountry };
     // A traveller's places are countries: a UK nation (a birth moment in Scotland) is the UK
     if (parsed.value !== undefined) out[field] = parsed.value ? placeOnMap(parsed.value, false) : parsed.value;
@@ -166,7 +174,7 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
   const editor = canEdit(role);
   // The owner's plan, read once: the plan fields' and the supporter badge's
   const mapPlanLoad = loadMapPlan(mapId);
-  const [detail, counts, mapPlan, planFields, momentCountsByCountry, momentSpots, designs, strings] = await Promise.all([
+  const [detail, counts, mapPlan, planFields, momentCountsByCountry, momentSpots, designs, strings, tickedCapitalKeys] = await Promise.all([
     findMapDetail(mapId),
     loadStatsCounts(mapId, role),
     mapPlanLoad,
@@ -179,6 +187,8 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     mapDesignsView(mapId),
     // The strings tied between its places, for everyone who opens it (docs/API.md "Strings")
     mapStringsView(mapId),
+    // The capitals ticked "been here", for everyone who opens it (docs/API.md "Capital cities")
+    findTickedCapitalKeys(mapId),
   ]);
   if (!detail) return null;
   const stats = statsFrom(detail, counts, { role });
@@ -215,6 +225,7 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
       nationalityCode: t.nationalityCode ?? null,
       birthCountryCode: t.birthCountryCode,
       favouriteCountryCode: t.favouriteCountryCode,
+      homeCountryCode: t.homeCountryCode ?? null,
       // The account it's linked to, and the date of birth (23 Nov 2026), for editors only
       ...(editor ? { userId: t.userId, birthDate: toDateOnly(t.birthDate) } : {}),
     })),
@@ -226,6 +237,8 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     // ticked "been here" (docs/API.md "Collecting"), which stamp it too: both pins are marked
     stampedLandmarkIds: counts.stampedLandmarkIds,
     tickedLandmarkIds: counts.tickedLandmarkIds,
+    // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
+    tickedCapitalKeys,
     strings,
     designs,
     ...planFields,
@@ -279,7 +292,9 @@ export const createMapHandler = handler(D, 'Create map', async (req, res) => {
   const owner = await loadUserPlan(req.user.id);
   if (!owner.slots.canCreate) {
     const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan)}`;
-    return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'));
+    // The maps in use against the ones there's room for (the map switcher's own dialog opens)
+    const details = limitDetails('extraMap', { used: owner.slots.activeIds.length, max: owner.slots.slots + owner.slots.freeEconomyMaps });
+    return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'), details);
   }
 
   const created = await createMapInDB({
@@ -516,42 +531,43 @@ export const deleteTravellerHandler = handler(D, 'Delete traveller', async (req,
   if (!(await findTraveller(map.id, req.params.travellerId))) {
     return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
   }
+  // Their uploaded passport photo's file goes with them (read first; a failure leaves it for the
+  // daily clean-up, as the row no longer uses it)
+  const portraitKey = await findTravellerPortraitKey(req.params.travellerId);
   const removed = await deleteTravellerInDB(map.id, req.params.travellerId);
   if (removed.last) return conflict(req, res, D, EVENT_MESSAGES.lastTraveller);
   if (removed.coOwner) return conflict(req, res, D, EVENT_MESSAGES.travellerIsCoOwner);
   if (removed.coOwnerRoom) return conflict(req, res, D, EVENT_MESSAGES.coOwnersNeedTravellers);
   if (!removed.deleted) return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
+  if (portraitKey) await deleteStoredObjects([portraitKey]);
   logEvent(createMapEvent({ user: req.user, action: 'Traveller Delete Success', id: map.id, detail: `traveller=${req.params.travellerId}` }));
   return sendDataResponse(res, 200, { message: 'Traveller removed.' });
 });
 
 // Countries visited
 
-// At most this many countries ticked at once (more than the world has)
-export const QUICK_FILL_MAX = 300;
-
 /**
  * Ticking the countries you've been to, several at once (22 Nov 2026, the user's wish: the
  * map offers it the first time it loads, and the country list any time after). The owner or a
  * co-owner; like setting the map up (and its birthplaces), it needs no verified email, as a new
- * account opens its map before verifying, and it only adds to their own map. `{ countryCodes }`:
- * each place is marked visited (MANUAL) where it isn't marked visited or lived already (a "want
- * to go" becomes visited), as the map keeps places (placeOnMap). Nothing is ever taken off.
- * -> `{ added }`
+ * account opens its map before verifying, and it only adds to their own map. `{ countryCodes,
+ * firstVisits? }`: each place is marked visited (MANUAL) where it isn't marked visited or lived
+ * already (a "want to go" becomes visited), as the map keeps places (placeOnMap). The photo
+ * scan from a folder (job 17, 10 Dec 2026) sends `firstVisits` too (code -> `YYYY-MM-DD`, its
+ * earliest photo's day): a visit takes it when it has no first visit or a later one. Nothing is
+ * ever taken off. -> `{ added, dated }` (utils/quickFill.js)
  */
 export const quickFillVisitsHandler = handler(D, 'Quick fill visits', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return undefined;
-  const codes = req.body?.countryCodes;
-  if (!Array.isArray(codes) || !codes.length || codes.length > QUICK_FILL_MAX || !codes.every((code) => typeof code === 'string')) {
-    return badRequest(req, res, D, EVENT_MESSAGES.quickFillInvalid);
-  }
-  const known = await Promise.all(codes.map((code) => isKnownCountry(code)));
+  const parsed = parseQuickFill(req.body);
+  if (parsed.error) return badRequest(req, res, D, EVENT_MESSAGES[parsed.error]);
+  const known = await Promise.all(parsed.codes.map((code) => isKnownCountry(code)));
   if (known.includes(false)) return badRequest(req, res, D, EVENT_MESSAGES.quickFillInvalid);
-  const places = [...new Set(codes.map((code) => placeOnMap(code, Boolean(map.splitUk))))];
-  const { count } = await createMissingVisits(map.id, places, 'MANUAL');
-  logEvent(createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${count}` }));
-  return sendDataResponse(res, 200, { added: count });
+  const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
+  const { added, dated } = await quickFillVisitsInDB(map.id, places, firstVisits);
+  logEvent(createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${added},dated=${dated}` }));
+  return sendDataResponse(res, 200, { added, dated });
 });
 
 export const putVisitHandler = handler(D, 'Save visit', async (req, res) => {

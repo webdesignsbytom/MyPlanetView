@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import PlanChoices from '@/components/account/PlanChoices';
 
@@ -42,15 +42,20 @@ describe('PlanChoices', () => {
     expect(screen.getByText('You’re on our top plan, so there’s nothing to upgrade to.')).toBeTruthy();
   });
 
-  it('turns a promo code into a free month on either plan', () => {
-    const { cards, container } = open({ ...FREE, promoTrial: { code: 'SAMTRAVELS', days: 30 } });
+  it('turns a creator’s promo code into two free months on either plan', () => {
+    const { cards, container } = open({ ...FREE, promoTrial: { code: 'SAMTRAVELS', days: 60 } });
     const note = container.querySelector('[data-testid="promo-trial"]');
     expect(note.textContent).toBe(
-      'Your code SAMTRAVELS makes your first month free on Business or First Class. Checkout asks for a card; nothing is charged for 30 days, and if you cancel before then you pay nothing.',
+      'Your code SAMTRAVELS makes your first two months free on Business or First Class. Checkout asks for a card; nothing is charged for 60 days, and if you cancel before then you pay nothing.',
     );
+    expect(screen.getByText('Start two free months of Business')).toBeTruthy();
+    expect(screen.getByText('Start two free months of First Class')).toBeTruthy();
+    expect(cards()[0]).toContain('Free for 60 days, then £4.99 a month.');
+  });
+
+  it('turns a member’s invite code into a free month', () => {
+    open({ ...FREE, promoTrial: { code: 'SAMX7KQ2', days: 30 } });
     expect(screen.getByText('Start a free month of Business')).toBeTruthy();
-    expect(screen.getByText('Start a free month of First Class')).toBeTruthy();
-    expect(cards()[0]).toContain('Free for 30 days, then £4.99 a month.');
   });
 
   it('shows the invite offer’s half price on the plans it covers', () => {
@@ -72,7 +77,7 @@ describe('PlanChoices', () => {
   });
 
   it('prefers the promo code’s free month to the invite offer', () => {
-    const { container } = open({ ...FREE, promoTrial: { code: 'SAMTRAVELS', days: 30 }, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } });
+    const { container } = open({ ...FREE, promoTrial: { code: 'SAMTRAVELS', days: 60 }, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } });
     expect(container.querySelector('[data-testid="promo-trial"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="invite-offer"]')).toBeNull();
   });
@@ -112,5 +117,91 @@ describe('PlanChoices', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('Upgrade to Business').getAttribute('aria-busy')).toBe('true');
+  });
+});
+
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a card)
+describe('PlanChoices: free trials', () => {
+  it('Economy may try both: "Try … free" beside each, on the interval chosen above', () => {
+    const onTry = vi.fn();
+    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'] }, { onTry, interval: 'YEAR' });
+    expect(screen.getByText('Try Business free').closest('button').disabled).toBe(false);
+    expect(screen.getByText(/charged to your card when they end unless you cancel first/)).toBeTruthy();
+    expect(screen.queryByText(/no card/i)).toBeNull();
+    fireEvent.click(screen.getByText('Try First Class free'));
+    expect(onTry).toHaveBeenCalledWith('PREMIUM', 'YEAR');
+  });
+
+  it('no trial button works without payments set up', () => {
+    open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], paymentsEnabled: false }, { onTry: vi.fn() });
+    expect(screen.getByText('Try Business free').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
+  });
+
+  it('a Business member sees only "Try First Class"', () => {
+    open({ ...PAYING, trials: ['PREMIUM'] }, { onTry: vi.fn() });
+    expect(screen.getByText('Try First Class free')).toBeTruthy();
+    expect(screen.queryByText('Try Business free')).toBeNull();
+  });
+
+  it('none once tried, and none without onTry', () => {
+    open({ ...FREE, trials: [] }, { onTry: vi.fn() });
+    expect(screen.queryByText(/^Try /)).toBeNull();
+    expect(screen.queryByText(/charged to your card/)).toBeNull();
+    cleanup();
+    open({ ...FREE, trials: ['REGULAR'] });
+    expect(screen.queryByText(/^Try /)).toBeNull();
+  });
+
+  // 9 Dec 2026: a creator's code gives longer than a trial, and its Checkout uses the trial up
+  it('a promo code’s free days take the place of the trials', () => {
+    const { container } = open({ ...FREE, trials: ['REGULAR', 'PREMIUM'], promoTrial: { code: 'SAMTRAVELS', days: 60 } }, { onTry: vi.fn() });
+    expect(container.querySelector('[data-testid="promo-trial"]')).toBeTruthy();
+    expect(screen.queryByText(/^Try /)).toBeNull();
+    expect(screen.getByText('Start two free months of Business')).toBeTruthy();
+  });
+
+  it('in a trial the subscription is the plan’s: the choices are a paying member’s', () => {
+    const { cards } = open(
+      { ...PAYING, plan: 'PREMIUM', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', daysLeft: 12, interval: 'MONTH' } },
+      { onTry: vi.fn() },
+    );
+    expect(cards()).toHaveLength(1);
+    expect(screen.getByText('Change to Business')).toBeTruthy();
+    expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
+  });
+
+  // The founding members' price (docs/API.md "Founding members' price")
+  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+
+  it('offers the founding price while places are left, the usual one struck through', () => {
+    const { cards, container } = open({ ...FREE, founding: { ...OFFER, left: 12, standing: null, since: null, applies: true } });
+    expect(container.querySelector('[data-founding-offer]').textContent).toBe(
+      'Founding members’ price: 12 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+    );
+    expect(cards()[0]).toContain('£4.99 £3.99 a month (usually £4.99), the founding members’ price.');
+    expect(cards()[1]).toContain('£9.99 £7.99 a month (usually £9.99), the founding members’ price.');
+    expect(container.querySelector('[data-founding-price="REGULAR"] s').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps a founding member’s price on any plan, with none left', () => {
+    const { cards, container } = open(
+      { ...PAYING, founding: { ...OFFER, left: 0, standing: 'MEMBER', since: '2026-12-09T10:00:00.000Z', applies: true } },
+      { interval: 'YEAR' },
+    );
+    expect(container.querySelector('[data-founding-offer="member"]').textContent).toBe(
+      'As a founding member, you keep the founding members’ price on any plan for as long as you keep paying.',
+    );
+    expect(cards().find((c) => c.startsWith('First Class'))).toContain('£79 a year');
+  });
+
+  it('shows the usual prices once the places are gone, or the price was lost', () => {
+    for (const founding of [{ ...OFFER, left: 0, standing: null, applies: false }, { ...OFFER, left: 30, standing: 'LOST', applies: false }]) {
+      const { cards, container } = open({ ...FREE, founding });
+      expect(container.querySelector('[data-founding-offer]')).toBeNull();
+      expect(container.querySelector('[data-founding-price]')).toBeNull();
+      expect(cards()[0]).toContain('£4.99 a month.');
+      cleanup();
+    }
   });
 });

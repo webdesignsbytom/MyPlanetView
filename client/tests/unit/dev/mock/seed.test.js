@@ -6,7 +6,7 @@ import { EXAMPLE_OFFERS } from '@/dev/mock/data/offers';
 import { SEED_PHOTOS, seedPhotoBySlug } from '@/dev/mock/data/seedPhotos';
 import { SEED_VIDEOS } from '@/dev/mock/data/seedVideos';
 import SUBDIVISIONS from '@/dev/mock/data/subdivisions';
-import { UK_NATION_OUTLINES } from '@/dev/mock/data/ukNations';
+import { UK_NATION_OUTLINES } from '@/utils/map/ukNationOutlines';
 import { LANDMARK_ROWS } from '@/dev/mock/views';
 import { countryExists } from '@/dev/mock/views';
 import { HOME_MAP, MORGANS_MAP, USER } from './mockApi';
@@ -108,7 +108,13 @@ describe('the test user’s map', () => {
     ]);
     expect(seed.travellers.every((t) => t.birthDate)).toBe(true);
     const moments = home(seed.moments);
-    expect(moments).toHaveLength(22);
+    // The demo couple's 22 and the bucket list's two ticks
+    expect(moments).toHaveLength(24);
+    expect(moments.filter((m) => m.bucketItemId).map((m) => [m.bucketItemId, m.kind])).toEqual([
+      ['bucket-eiffel', 'BUCKET_LIST'],
+      ['bucket-gondola', 'BUCKET_LIST'],
+    ]);
+    expect(seed.bucketItems.filter((item) => item.mapId === HOME_MAP)).toHaveLength(8);
     expect(moments.filter((m) => m.kind === 'BORN').map((m) => m.happenedOn)).toEqual(['1990-01-14', '1991-06-03']);
     expect(moments.filter((m) => m.tripId === 'trip-world').map((m) => m.kind)).toEqual(['MEAL', 'TOUR', 'SAFARI', 'HIKE', 'SAW_OR_DID', 'DIVE', 'BEACH', 'SAW_OR_DID', 'SHOW']);
     expect(seed.moments.filter((m) => m.hidden)).toHaveLength(2);

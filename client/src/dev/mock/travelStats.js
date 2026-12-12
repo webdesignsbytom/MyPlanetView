@@ -207,13 +207,21 @@ export function untrippedKm({ completedTrips = [], visitedCodes = [], positions 
 }
 
 /**
- * The map's home: its own setting (`homeCountryCode`), else the birth country of the owner's
- * own traveller, else of the first traveller with one. -> a code, or null
+ * The map's home, as the server's: its own setting (`homeCountryCode`), else the owner's own
+ * traveller's home (11 Dec 2026), else their birth country, else the first traveller's home,
+ * else the first traveller's birth country. -> a code, or null
  */
 export function homeOf({ homeCountryCode = null, ownerId = null, travellers = [] }) {
   if (homeCountryCode) return homeCountryCode;
-  const own = travellers.find((t) => ownerId && t.userId === ownerId && t.birthCountryCode);
-  return own?.birthCountryCode ?? travellers.find((t) => t.birthCountryCode)?.birthCountryCode ?? null;
+  // The owner's own traveller's home (11 Dec 2026), else their birth country, else anyone's
+  const own = ownerId ? travellers.find((t) => t.userId === ownerId) : null;
+  return (
+    own?.homeCountryCode ??
+    own?.birthCountryCode ??
+    travellers.find((t) => t.homeCountryCode)?.homeCountryCode ??
+    travellers.find((t) => t.birthCountryCode)?.birthCountryCode ??
+    null
+  );
 }
 
 /**

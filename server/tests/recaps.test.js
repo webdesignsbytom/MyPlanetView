@@ -1,6 +1,6 @@
 // "Your year in travel": the counting (src/utils/recaps.js), pure.
 import { describe, expect, it } from 'vitest';
-import { buildRecap, parseRecapYear, recapHasAnything, stampsOf, tripsInYear, yearRange } from '../src/utils/recaps.js';
+import { buildRecap, parseRecapRange, parseRecapYear, recapHasAnything, stampsOf, tripsInRange, tripsInYear, yearRange } from '../src/utils/recaps.js';
 
 const NOW = new Date('2026-11-21T12:00:00Z');
 const continents = new Map([
@@ -27,6 +27,36 @@ describe('parseRecapYear', () => {
   });
   it('makes a UTC range', () => {
     expect(yearRange(2026)).toEqual({ from: new Date('2026-01-01T00:00:00Z'), to: new Date('2027-01-01T00:00:00Z') });
+  });
+});
+
+// 8 Dec 2026, the user's wish: the year since a birthday
+describe('parseRecapRange', () => {
+  it('takes two days, the first before the second, up to a year with a 29 February apart', () => {
+    expect(parseRecapRange({ from: '2025-12-08', to: '2026-12-08' }, NOW)).toEqual({
+      from: new Date('2025-12-08T00:00:00Z'),
+      to: new Date('2026-12-08T00:00:00Z'),
+    });
+    expect(parseRecapRange({ from: '2023-03-01', to: '2024-03-01' }, NOW)).not.toBeNull();
+    expect(parseRecapRange({ from: '2026-12-07', to: '2026-12-08' }, NOW)).not.toBeNull();
+    expect(parseRecapRange({ from: '1900-01-01', to: '1900-06-01' }, NOW)).not.toBeNull();
+  });
+
+  it('refuses anything else', () => {
+    for (const query of [
+      {},
+      { from: '2026-01-01' },
+      { from: '2026-12-08', to: '2026-12-08' },
+      { from: '2026-12-08', to: '2025-12-08' },
+      { from: '2024-01-01', to: '2025-01-03' },
+      { from: '2026-02-30', to: '2026-12-01' },
+      { from: '1899-12-31', to: '1900-06-01' },
+      { from: '2027-06-01', to: '2028-01-02' },
+      { from: '8 Dec 2025', to: '2026-12-08' },
+      { from: ['2025-12-08'], to: '2026-12-08' },
+    ]) {
+      expect(parseRecapRange(query, NOW)).toBeNull();
+    }
   });
 });
 
@@ -58,6 +88,18 @@ describe('tripsInYear', () => {
 
   it('counts a stop with no date with its trip', () => {
     expect(tripsInYear([trip('t', 'ACTIVE', '2026-06-01', null, stops(['FR']))], 2026)[0].codes).toEqual(['FR']);
+  });
+
+  it('takes any range, as the year since a birthday', () => {
+    const trips = [
+      trip('before', 'COMPLETED', '2025-11-01', '2025-11-20', stops(['ID', '2025-11-02'])),
+      trip('across', 'COMPLETED', '2025-12-01', '2025-12-14', stops(['FR', '2025-12-02'], ['JP', '2025-12-10'])),
+      trip('in', 'COMPLETED', '2026-04-01', '2026-04-14', stops(['JP', '2026-04-02'])),
+      trip('birthday', 'COMPLETED', '2026-12-08', '2026-12-10', stops(['PE', '2026-12-08'])),
+    ];
+    const got = tripsInRange(trips, { from: new Date('2025-12-08T00:00:00Z'), to: new Date('2026-12-08T00:00:00Z') });
+    expect(got.map((t) => t.id)).toEqual(['across', 'in']);
+    expect(got.find((t) => t.id === 'across').codes).toEqual(['JP']);
   });
 });
 
@@ -112,6 +154,14 @@ describe('buildRecap', () => {
     const recap = buildRecap({ year: 2001, visits });
     expect(recap.places).toEqual([]);
     expect(recapHasAnything(recap)).toBe(false);
+  });
+
+  it('says which days it covers: a calendar year, or any range with no year', () => {
+    expect(buildRecap({ year: 2026 })).toMatchObject({ year: 2026, from: '2026-01-01', to: '2027-01-01' });
+    // The first visits are the range's own: Japan in April, Antarctica in January
+    const range = { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2027-03-01T00:00:00Z') };
+    const recap = buildRecap({ range, visits, continentByCode: continents });
+    expect(recap).toMatchObject({ year: null, from: '2026-03-01', to: '2027-03-01', newCountries: ['JP'], places: ['JP'] });
   });
 });
 

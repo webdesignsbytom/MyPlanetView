@@ -14,8 +14,22 @@ test.describe('Public pages', () => {
     const story = page.getByRole('region', { name: 'Our story' });
     for (const heading of ['Why it exists', 'Made for how people really travel', 'Private by default', 'Who runs it']) {
       await expect(story.getByRole('heading', { name: heading })).toBeVisible();
+      // Each with its icon beside it (8 Dec 2026, the user's wish), hidden from screen readers
+      const icon = story.getByRole('heading', { name: heading }).locator('[data-section-icon]');
+      await expect(icon.locator('svg')).toBeVisible();
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
     }
     await expect(page.locator('#how-it-works')).toBeVisible();
+    // The features' icons in navy on the gold circle (8 Dec 2026, the user's report: cream on
+    // gold barely showed)
+    const featureIcons = page.locator('#how-it-works [data-feature-icon]');
+    expect(await featureIcons.count()).toBeGreaterThan(0);
+    for (const icon of await featureIcons.all()) {
+      await expect(icon).toHaveCSS('background-color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
+      await expect(icon).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
+    }
+    // A button's label that wraps stays centred (8 Dec 2026, the user's report)
+    await expect(page.getByRole('link', { name: 'Read more about privacy and sharing' })).toHaveCSS('text-align', 'center');
 
     // Signed in, the call to action opens the map
     const open = page.locator('#how-it-works').getByRole('link', { name: /your My Planet View map/ });

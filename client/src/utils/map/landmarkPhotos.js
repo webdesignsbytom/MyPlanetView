@@ -3,7 +3,7 @@
 // picks and fills the gaps (OVERRIDES in the script changes one).
 //
 // A photo per landmark from Wikimedia Commons, credited as its licence asks. The files are
-// in the public bucket (copied in the repo's media/ folder) as
+// in the public bucket (copied in the repo's assets/media/ folder) as
 // landmarkPhotos/<slug>-<width>.avif and .webp.
 // 1366 of 1366 landmarks have one.
 

@@ -64,7 +64,11 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
 
   return (
     <MapPanel title={ONE_SHOTS_NAME} onClose={onClose} wide>
-      <p className='text-sm'>Things seen or done once in a lifetime: wildlife, nature’s wonders and great journeys. {canEdit ? 'Tick the ones you’ve had.' : ''}</p>
+      {/* For an editor, "Tick the ones you’ve had" on a line of its own under the first (9 Dec 2026, the user's wish) */}
+      <div className='grid text-sm' data-one-shots-intro>
+        <p>Things seen or done once in a lifetime: wildlife, nature’s wonders and great journeys.</p>
+        {canEdit ? <p>Tick the ones you’ve had.</p> : null}
+      </div>
 
       {oneShots.loading ? (
         <div className='grid place-items-center py-6' role='status'>

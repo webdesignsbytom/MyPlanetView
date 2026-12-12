@@ -11,6 +11,7 @@ import {
   PHOTO_SIZES,
   isPixelSize,
   isUuid,
+  parseDateOnly,
   parseDateTime,
   parsePosition,
 } from '../utils/travelValidation.js';
@@ -28,7 +29,7 @@ import {
 } from '../services/s3/mediaService.js';
 import { findLandmarkById, findLandmarksInBox } from '../domain/places.js';
 import { loadMapPlan } from '../services/travel/plans.js';
-import { LOCKED_MAP_MESSAGE, VIDEO_MESSAGES, checkCountryCap, checkPhotoSizesForPlan } from '../utils/planLimits.js';
+import { LOCKED_MAP_MESSAGE, VIDEO_MESSAGES, checkCountryCap, checkPhotoSizesForPlan, countryCapDetails } from '../utils/planLimits.js';
 import {
   confirmPhotoLandmarkInDB,
   countPhotosInCountry,
@@ -64,6 +65,7 @@ import {
 } from './helpers/travel.js';
 import { countryNameOf, isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
 import { photoDetailView, photoListItem, visiblePhotos } from './helpers/views.js';
+import { findBucketItemsOfPhoto } from '../domain/bucketList.js';
 
 const D = DOMAINS.photos;
 const REQUIRED_SIZES = ['THUMB', 'DISPLAY'];
@@ -139,11 +141,9 @@ export const presignPhotoHandler = handler(D, 'Presign photo', async (req, res) 
   if (hint.value) {
     // As the map keeps it: a UK nation is the UK on a map that doesn't split it
     const place = placeOnMap(hint.value, map.splitUk);
-    const full = checkCountryCap({
-      count: await countPhotosInCountry(map.id, place, undefined, kind),
-      ...(await photoLimits(mapPlan.plan, place, kind)),
-    });
-    if (full) return conflict(req, res, D, full);
+    const count = await countPhotosInCountry(map.id, place, undefined, kind);
+    const full = checkCountryCap({ count, ...(await photoLimits(mapPlan.plan, place, kind)) });
+    if (full) return conflict(req, res, D, full, countryCapDetails({ count, planId: mapPlan.plan, kind }));
   }
 
   // At most UNCONFIRMED_UPLOAD_LIMIT.photo files presigned and never saved, per user (429)
@@ -336,7 +336,7 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
   }
   if (saved.refused) {
     await discardUpload();
-    return conflict(req, res, D, saved.refused);
+    return conflict(req, res, D, saved.refused, saved.limit);
   }
   logEvent(createPhotoEvent({ user: req.user, action: 'Create Success', id: photoId, detail: `map=${map.id} kind=${kind}`, statusCode: 201 }));
   return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(photoId), role) });
@@ -355,7 +355,9 @@ const isFlag = (value) => value === undefined || isTrue(value) || value === '0' 
  * Shared by the map list and the share-code list. `unplaced=1` lists only the photos
  * with no country (it can't be combined with `country`); `landmark=<id>` only those
  * confirmed as that landmark, in any country (the passport's stamp photo picker).
- * `order` and `display=1` are for the slideshows (docs/API.md, "Slideshows"). `best=1`
+ * `order` and `display=1` are for the slideshows (docs/API.md, "Slideshows"), and so are
+ * `shotFrom` and `shotTo` (days, `shotTo` not included: the photos shot between them, by their
+ * `shotAt`; 8 Dec 2026, the New Year's and the birthday's looks back). `best=1`
  * (editors only: `{ forbidden }` below) adds each photo's best copy for "Print or
  * download" (docs/API.md, "Downloads").
  */
@@ -386,8 +388,20 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   // The download list has no use for the DISPLAY copy
   const withDisplay = isTrue(query.display) && !withBest;
   const mark = (p) => (withBest ? { ...p, withBest: true } : withDisplay ? { ...p, withDisplay: true } : p);
+  const shotFrom = parseDateOnly(query.shotFrom);
+  const shotTo = parseDateOnly(query.shotTo);
+  if (!shotFrom.ok || !shotTo.ok) return { error: EVENT_MESSAGES.invalidDate };
 
-  const filters = { mapId, tripId: filterTrip, countryCode: country, unplaced, landmarkId, includeHidden: canEdit(role) };
+  const filters = {
+    mapId,
+    tripId: filterTrip,
+    countryCode: country,
+    unplaced,
+    landmarkId,
+    shotFrom: shotFrom.value ?? null,
+    shotTo: shotTo.value ?? null,
+    includeHidden: canEdit(role),
+  };
   let page;
   let nextCursor;
   if (order === 'shuffle') {
@@ -440,12 +454,25 @@ export const getTripPhotosHandler = handler(D, 'Get trip photos', async (req, re
 
 // One photo
 
+/**
+ * The bucket list items a photo is a photo of (docs/API.md "Bucket list"), for anyone on the map
+ * (`mapRole`; a share link of the map's gives VIEWER): the list is the map's, so never a trip-only
+ * member's or a trip link's (null); a hidden tick's for editors only. -> `[{ id, title }]`, list order
+ */
+export async function photoBucketItems(photoId, mapRole) {
+  if (!canView(mapRole)) return [];
+  return (await findBucketItemsOfPhoto(photoId)).filter((item) => !item.hidden || canEdit(mapRole)).map((item) => ({ id: item.id, title: item.title }));
+}
+
 export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
-  const { photo, role } = await loadPhoto(req, req.params.photoId);
+  const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   // A video still converting (only editors see one): ask Stream, in case its notice is late
   if (photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING') await refreshVideoState(photo);
-  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role) });
+  const view = await photoDetailView(await findPhotoDetail(photo.id), role);
+  // The bucket list items it's a photo of
+  view.bucketItems = await photoBucketItems(photo.id, mapRole);
+  return sendDataResponse(res, 200, { photo: view });
 });
 
 export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) => {
@@ -494,7 +521,7 @@ export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) =>
       limits = await photoLimits(mapPlan?.plan ?? 'FREE', data.countryCode, photo.kind ?? 'PHOTO');
     }
     const updated = await updatePhotoInDB(photo.id, data, { limits });
-    if (updated?.refused) return conflict(req, res, D, updated.refused);
+    if (updated?.refused) return conflict(req, res, D, updated.refused, updated.limit);
     logEvent(createPhotoEvent({ user: req.user, action: 'Update Success', id: photo.id, detail: Object.keys(data).join(',') }));
   }
   return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), role) });

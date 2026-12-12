@@ -68,10 +68,32 @@ export function loadStore() {
   // Stores saved before the plans (16 Nov 2026): the seed's subscription, no memberships
   if (!Array.isArray(db.subscriptions)) db.subscriptions = buildSeed().subscriptions;
   if (!Array.isArray(db.planGrants)) db.planGrants = [];
+  // Free trials (7 Dec 2026; docs/API.md "Free trials"): once per plan per account
+  if (!Array.isArray(db.planTrials)) db.planTrials = [];
+  // The founding members' price (docs/API.md "Founding members' price"): the accounts' places,
+  // and how many other people have taken
+  if (!Array.isArray(db.foundingPlaces)) db.foundingPlaces = [];
+  if (!Number.isInteger(db.foundingTaken)) db.foundingTaken = buildSeed().foundingTaken;
+  // The community counts (docs/API.md "Community counts"): other people's countries coloured in
+  if (!Number.isInteger(db.othersColouredIn)) db.othersColouredIn = buildSeed().othersColouredIn;
   // Landmarks ticked "been here" (docs/API.md "Collecting"): { mapId, landmarkId, createdAt }
   if (!Array.isArray(db.landmarkVisits)) db.landmarkVisits = [];
+  // Capital cities ticked "been here" (docs/API.md "Capital cities"): a store from before them
+  // gets the seed's
+  if (!Array.isArray(db.capitalVisits)) db.capitalVisits = buildSeed().capitalVisits;
   // Life's One Shots (24 Nov 2026): a store from before them gets the seed's
   if (!Array.isArray(db.oneShots)) db.oneShots = buildSeed().oneShots;
+  // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026): a store from before it gets the
+  // seed's items and their ticks (moments), on maps it still has
+  if (!Array.isArray(db.bucketItems)) {
+    const seed = buildSeed();
+    const maps = new Set((db.maps || []).map((m) => m.id));
+    db.moments ||= [];
+    db.bucketItems = seed.bucketItems.filter((item) => maps.has(item.mapId));
+    const items = new Set(db.bucketItems.map((item) => item.id));
+    const known = new Set(db.moments.map((m) => m.id));
+    db.moments.push(...seed.moments.filter((m) => items.has(m.bucketItemId) && !known.has(m.id)));
+  }
   // Strings between places (docs/API.md "Strings"): { id, mapId, from, to, createdAt }
   if (!Array.isArray(db.mapStrings)) db.mapStrings = [];
   // "Guess where I was" (docs/API.md): the seed's game in a store saved before it, and its plays
@@ -97,6 +119,12 @@ export function loadStore() {
       delete user.promoOfferGrantedAt;
     }
   });
+  // ...and before creator payouts (9 Dec 2026): the seed's bounties, and Sam linked to SAMTRAVELS
+  if (!Array.isArray(db.creatorBounties)) {
+    db.creatorBounties = buildSeed().creatorBounties;
+    const sam = db.promoCodes.find((promo) => promo.id === 'promo-samtravels');
+    if (sam && sam.creatorId === undefined) sam.creatorId = 'mock-sam';
+  }
   // ...and before travel offers (16 Nov 2026): the example offers and their tallies
   if (!Array.isArray(db.offers)) db.offers = buildSeed().offers;
   if (!Array.isArray(db.offerClicks)) db.offerClicks = buildSeed().offerClicks;

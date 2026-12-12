@@ -42,6 +42,19 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ showCelebrations: 'off' }).ok).toBe(false);
   });
 
+  // The looks back at a year of travel (8 Dec 2026, the user's wish): each a switch, and the
+  // year each last showed, a whole number from 2026
+  it('keeps the New Year’s and birthday’s switches and the years they last showed', () => {
+    const input = { showNewYearReview: false, showBirthdayReview: true, newYearReviewShown: 2027, birthdayReviewShown: 2026 };
+    expect(cleanMapSettings(input)).toEqual({ ok: true, value: input });
+    expect(cleanMapSettings({ showNewYearReview: 'off' }).ok).toBe(false);
+    expect(cleanMapSettings({ showBirthdayReview: 1 }).ok).toBe(false);
+    for (const year of ['2027', 2025, 2026.5, true, null]) {
+      expect(cleanMapSettings({ newYearReviewShown: year }).ok).toBe(false);
+      expect(cleanMapSettings({ birthdayReviewShown: year }).ok).toBe(false);
+    }
+  });
+
   // The next trip's countdown and the map key (25 Nov 2026, the user's wish): true or false
   it('keeps the countdown and map key switches, refusing a value that isn’t true or false', () => {
     expect(cleanMapSettings({ showTripCountdown: false, showMapKey: false })).toEqual({

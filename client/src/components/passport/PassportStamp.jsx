@@ -20,13 +20,13 @@ function PassportStamp({ stamp, onOpenPhoto }) {
           onClick={() => onOpenPhoto(stamp.photo.id)}
           aria-describedby={descriptionId}
           title={stamp.name}
-          className='grid w-full max-w-44 rounded-full p-1 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-colour6 motion-reduce:transition-none'
+          className='grid w-full max-w-32 md:max-w-44 rounded-full p-1 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-colour6 motion-reduce:transition-none'
         >
           <span className='sr-only'>Open the photo of {stamp.name}</span>
           <LandmarkStamp stamp={stamp} />
         </button>
       ) : (
-        <div className='grid w-full max-w-44 p-1' title={stamp.name} aria-describedby={descriptionId} role='img' aria-label={`Stamp: ${stamp.name}`}>
+        <div className='grid w-full max-w-32 md:max-w-44 p-1' title={stamp.name} aria-describedby={descriptionId} role='img' aria-label={`Stamp: ${stamp.name}`}>
           <LandmarkStamp stamp={stamp} />
         </div>
       )}

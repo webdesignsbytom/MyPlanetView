@@ -1,0 +1,345 @@
+// Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes): 30 days of Business
+// or First Class with a card, charged when they end unless cancelled; once per plan per
+// account; a Business member's subscription moves to First Class in a trial of its own; the
+// reminders a week and a day before the first payment. Against a fake Stripe client, the
+// webhook with real signatures (the SDK's own signing code), as billing.test.js does.
+import request from 'supertest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// A fake Stripe: records each call and keeps subscriptions in memory
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), next: 1 }));
+
+vi.mock('stripe', async (importOriginal) => {
+  const actual = await importOriginal();
+  const record = (name, fn) => async (...args) => {
+    fake.calls.push({ name, args });
+    return fn(...args);
+  };
+  // Stripe's update: lines with an id change, the rest are added; a `trial_end` puts the
+  // subscription in a trial until then
+  const update = (id, params) => {
+    const sub = fake.subscriptions.get(id);
+    let items = [...sub.items.data];
+    for (const change of params.items ?? []) {
+      if (change.id) items = items.map((item) => (item.id === change.id ? { ...item, price: { id: change.price }, quantity: change.quantity ?? item.quantity } : item));
+      else items.push({ id: `si_fake_${fake.next++}`, price: { id: change.price }, quantity: change.quantity ?? 1 });
+    }
+    const trial = Number.isFinite(params.trial_end)
+      ? { status: 'trialing', trial_start: Math.floor(Date.now() / 1000), trial_end: params.trial_end, current_period_end: params.trial_end }
+      : {};
+    const updated = { ...sub, ...trial, items: { data: items.map((item) => ({ ...item, current_period_end: trial.trial_end ?? item.current_period_end })) } };
+    fake.subscriptions.set(id, updated);
+    return updated;
+  };
+  class FakeStripe {
+    constructor() {
+      this.customers = { create: record('customers.create', (params) => ({ id: `cus_fake_${fake.next++}`, ...params })) };
+      this.checkout = {
+        sessions: {
+          create: record('checkout.sessions.create', () => ({ id: `cs_fake_${fake.next++}`, url: 'https://checkout.stripe.test/c/pay/cs_trial' })),
+          list: record('checkout.sessions.list', () => ({ data: [] })),
+          expire: record('checkout.sessions.expire', (id) => ({ id, status: 'expired' })),
+        },
+      };
+      this.subscriptions = {
+        retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        update: record('subscriptions.update', update),
+      };
+    }
+  }
+  FakeStripe.webhooks = actual.default.webhooks;
+  return { default: FakeStripe };
+});
+
+const WEBHOOK_SECRET = 'whsec_trials_placeholder';
+// Placeholders only (test mode shape), read by the billing service when used
+Object.assign(process.env, {
+  STRIPE_PRICE_REGULAR_MONTH: 'price_tr_regular_month',
+  STRIPE_PRICE_REGULAR_YEAR: 'price_tr_regular_year',
+  STRIPE_PRICE_PREMIUM_MONTH: 'price_tr_premium_month',
+  STRIPE_PRICE_PREMIUM_YEAR: 'price_tr_premium_year',
+  STRIPE_PRICE_EXTRA_MAP_MONTH: 'price_tr_extra_month',
+  STRIPE_PRICE_EXTRA_MAP_YEAR: 'price_tr_extra_year',
+  STRIPE_PRICE_PREMIUM_EXTRA_MAP_MONTH: 'price_tr_premium_extra_month',
+  STRIPE_PRICE_PREMIUM_EXTRA_MAP_YEAR: 'price_tr_premium_extra_year',
+  STRIPE_SECRET_KEY: 'sk_test_trials_placeholder',
+  STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+});
+
+const { default: Stripe } = await import('stripe');
+const { default: app } = await import('../../src/server.js');
+const { anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmails, signUp } = await import('./helpers.js');
+
+const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const DAY = 24 * 60 * 60 * 1000;
+const CRON = 'trials-cron-secret';
+const eventIds = [];
+let eventCounter = 0;
+
+const promoIds = [];
+afterAll(async () => {
+  await prisma.stripeEvent.deleteMany({ where: { id: { in: eventIds } } });
+  await cleanUp();
+  await prisma.promoCode.deleteMany({ where: { id: { in: promoIds } } });
+});
+
+beforeEach(() => {
+  fake.calls.length = 0;
+});
+
+const callsTo = (name) => fake.calls.filter((c) => c.name === name);
+const billingOf = async (agent) => data(await agent.get('/api/billing'));
+const capOf = async (agent, mapId) => data(await agent.get(`/api/maps/${mapId}`)).map.uploadRules.photosPerCountry;
+const seconds = (ms) => Math.floor(ms / 1000);
+
+/** A Stripe event, signed as Stripe signs it. */
+async function sendEvent(type, object) {
+  const id = `evt_tr_${RUN}_${++eventCounter}`;
+  eventIds.push(id);
+  const payload = JSON.stringify({ id, object: 'event', type, data: { object } });
+  const signature = Stripe.webhooks.generateTestHeaderString({ payload, secret: WEBHOOK_SECRET });
+  return request(app).post('/api/billing/webhook').set('Stripe-Signature', signature).set('Content-Type', 'application/json').send(payload);
+}
+
+/** A Stripe subscription, kept in the fake, with its lines as [priceId, quantity]. */
+function subscription({ id, customer, userId, status = 'active', lines, trialDays = null }) {
+  const now = Date.now();
+  const end = seconds(now + (trialDays ?? 30) * DAY);
+  const sub = {
+    id,
+    object: 'subscription',
+    customer,
+    status,
+    cancel_at_period_end: false,
+    cancel_at: null,
+    metadata: { userId },
+    ...(trialDays == null ? {} : { trial_start: seconds(now), trial_end: end }),
+    items: { data: lines.map(([price, quantity], i) => ({ id: `si_${id}_${i}`, price: { id: price }, quantity, current_period_end: end })) },
+  };
+  fake.subscriptions.set(id, sub);
+  return sub;
+}
+
+const runEmails = () => anon().get('/api/emails/on-this-day/cron').set('Authorization', `Bearer ${CRON}`);
+const trialEmailsTo = (email) => sentEmails().filter((e) => e.kind === 'billing' && e.to === email);
+
+describe('starting a free trial', () => {
+  it('Economy tries Business: Stripe’s Checkout takes a card, and the trial counts once Stripe starts it', async () => {
+    const { agent, user } = await signUp('Trial economy');
+    const map = await defaultMapOf(agent);
+    expect(await billingOf(agent)).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'], trial: null, subscriptionPlan: null });
+
+    const started = await agent.post('/api/billing/trials').send({ plan: 'REGULAR', interval: 'YEAR' });
+    expect(started.status).toBe(200);
+    expect(data(started)).toEqual({ url: 'https://checkout.stripe.test/c/pay/cs_trial' });
+    const [params] = callsTo('checkout.sessions.create').at(-1).args;
+    expect(params).toMatchObject({
+      mode: 'subscription',
+      line_items: [{ price: 'price_tr_regular_year', quantity: 1 }],
+      payment_method_collection: 'always',
+      client_reference_id: user.id,
+      subscription_data: { metadata: { userId: user.id }, trial_period_days: 30 },
+    });
+    // Back to the account page, which says the trial has started
+    expect(params.success_url).toMatch(/\/account\?billing=trial$/);
+    expect(params.cancel_url).toMatch(/\/account\?billing=cancelled$/);
+    // Nothing yet: a Checkout left unfinished keeps the trial for later
+    expect(await billingOf(agent)).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'] });
+
+    // Stripe makes the subscription in its trial
+    const sub = subscription({
+      id: `sub_tr_${RUN}_economy`,
+      customer: `cus_tr_${RUN}_economy`,
+      userId: user.id,
+      status: 'trialing',
+      lines: [['price_tr_regular_year', 1]],
+      trialDays: 30,
+    });
+    expect((await sendEvent('customer.subscription.created', sub)).status).toBe(200);
+    const billing = await billingOf(agent);
+    // Nothing more to try while it runs: free days never follow free days
+    expect(billing).toMatchObject({ plan: 'REGULAR', source: 'STRIPE', status: 'trialing', trials: [] });
+    expect(billing.trial).toMatchObject({ plan: 'REGULAR', planName: 'Business', daysLeft: 30, interval: 'YEAR', cancelling: false });
+    expect(data(await agent.get('/api/billing/trial')).trial).toMatchObject({ plan: 'REGULAR', daysLeft: 30 });
+    expect(await capOf(agent, map.id)).toBe(200);
+    expect(await prisma.planTrial.findUnique({ where: { userId_plan: { userId: user.id, plan: 'REGULAR' } } })).toMatchObject({
+      endsAt: new Date(sub.trial_end * 1000),
+    });
+
+    // Not twice, nor First Class on top, and never a plan that isn't paid or an interval that isn't one
+    expect((await agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(409);
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
+    expect((await agent.post('/api/billing/trials').send({ plan: 'FREE' })).status).toBe(400);
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM', interval: 'WEEK' })).status).toBe(400);
+
+    // Cancelled during the trial: it runs to its end, and nothing will be charged
+    // (the webhook reads the subscription as Stripe has it now)
+    const cancelled = { ...sub, cancel_at_period_end: true };
+    fake.subscriptions.set(sub.id, cancelled);
+    await sendEvent('customer.subscription.updated', cancelled);
+    expect((await billingOf(agent)).trial).toMatchObject({ plan: 'REGULAR', cancelling: true });
+
+    // Not cancelled, the 30 days end and Stripe charges: a paying member, no trial left to show
+    const paid = { ...sub, status: 'active', cancel_at_period_end: false };
+    fake.subscriptions.set(sub.id, paid);
+    await sendEvent('customer.subscription.updated', paid);
+    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', status: 'active', trial: null, trials: ['PREMIUM'] });
+    expect(await prisma.planTrial.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  // 9 Dec 2026, the user's decision: a creator's code gives 60 days, a member's invite code 30;
+  // the trial a code-holder starts is the code's free days, marked used with it
+  it('with a creator’s code, the trial is the code’s 60 days; with a member’s invite code, 30', async () => {
+    const creator = await prisma.promoCode.create({ data: { code: `TRC${RUN}`.toUpperCase().slice(0, 24), label: 'A creator' } });
+    promoIds.push(creator.id);
+    const { agent, user } = await signUp('Trial creator code');
+    await prisma.profile.upsert({ where: { userId: user.id }, update: { promoCodeId: creator.id }, create: { userId: user.id, promoCodeId: creator.id } });
+    expect(await billingOf(agent)).toMatchObject({ trials: ['REGULAR', 'PREMIUM'], promoTrial: { code: creator.code, days: 60 } });
+
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({
+      payment_method_collection: 'always',
+      subscription_data: { metadata: { userId: user.id, promoCode: creator.code }, trial_period_days: 60 },
+    });
+
+    const sub = subscription({
+      id: `sub_tr_${RUN}_creator`,
+      customer: `cus_tr_${RUN}_creator`,
+      userId: user.id,
+      status: 'trialing',
+      lines: [['price_tr_premium_month', 1]],
+      trialDays: 60,
+    });
+    sub.metadata.promoCode = creator.code;
+    expect((await sendEvent('customer.subscription.created', sub)).status).toBe(200);
+    const billing = await billingOf(agent);
+    expect(billing).toMatchObject({ plan: 'PREMIUM', status: 'trialing', promoTrial: null, trials: [] });
+    expect(billing.trial).toMatchObject({ plan: 'PREMIUM', daysLeft: 60 });
+    expect((await prisma.profile.findUnique({ where: { userId: user.id } })).promoTrialUsedAt).toBeInstanceOf(Date);
+
+    // A member's invite code: the trial stays 30 days
+    const member = await signUp('Trial code owner');
+    const friendCode = await prisma.promoCode.create({ data: { code: `TRF${RUN}`.toUpperCase().slice(0, 24), label: 'Invite', ownerId: member.user.id } });
+    promoIds.push(friendCode.id);
+    const friend = await signUp('Trial friend code');
+    await prisma.profile.upsert({ where: { userId: friend.user.id }, update: { promoCodeId: friendCode.id }, create: { userId: friend.user.id, promoCodeId: friendCode.id } });
+    expect((await billingOf(friend.agent)).promoTrial).toEqual({ code: friendCode.code, days: 30 });
+    expect((await friend.agent.post('/api/billing/trials').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0].subscription_data).toMatchObject({ metadata: { promoCode: friendCode.code }, trial_period_days: 30 });
+  });
+
+  it('a Business member tries First Class: the subscription moves to it in a trial, paid when it ends', async () => {
+    const { agent, user } = await signUp('Trial business');
+    const map = await defaultMapOf(agent);
+    await givePlan(user.id, { plan: 'REGULAR' });
+    subscription({
+      id: `sub_it_${user.id}`,
+      customer: `cus_it_${user.id}`,
+      userId: user.id,
+      lines: [['price_tr_regular_month', 1], ['price_tr_extra_month', 2]],
+    });
+    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', trials: ['PREMIUM'], subscriptionPlan: 'REGULAR' });
+    expect((await agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(409);
+
+    const before = Date.now();
+    const res = await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' });
+    expect(res.status).toBe(200);
+    expect(callsTo('checkout.sessions.create')).toHaveLength(0);
+    const [id, params] = callsTo('subscriptions.update').at(-1).args;
+    expect(id).toBe(`sub_it_${user.id}`);
+    // First Class's lines on the subscription's own interval; unused Business days credited
+    expect(params).toMatchObject({
+      items: [
+        { id: `si_sub_it_${user.id}_0`, price: 'price_tr_premium_month', quantity: 1 },
+        { id: `si_sub_it_${user.id}_1`, price: 'price_tr_premium_extra_month', quantity: 2 },
+      ],
+      proration_behavior: 'create_prorations',
+    });
+    expect(params.trial_end * 1000).toBeGreaterThanOrEqual(before + 30 * DAY - 2000);
+    expect(params.trial_end * 1000).toBeLessThanOrEqual(Date.now() + 30 * DAY);
+
+    const { billing } = data(res);
+    expect(billing).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trials: [] });
+    expect(billing.trial).toMatchObject({ plan: 'PREMIUM', planName: 'First Class', daysLeft: 30, interval: 'MONTH' });
+    expect(await capOf(agent, map.id)).toBe(1000);
+    expect(await prisma.planTrial.count({ where: { userId: user.id, plan: 'PREMIUM' } })).toBe(1);
+  });
+
+  it('none for First Class, for a plan once paid for, with payments off, or without a verified address', async () => {
+    const top = await signUp('Trial first');
+    await givePlan(top.user.id, { plan: 'PREMIUM' });
+    expect((await billingOf(top.agent)).trials).toEqual([]);
+    expect((await top.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
+
+    // Paid for Business once, cancelled since: First Class only
+    const lapsed = await signUp('Trial lapsed');
+    await givePlan(lapsed.user.id, { plan: 'REGULAR', status: 'canceled' });
+    expect(await billingOf(lapsed.agent)).toMatchObject({ plan: 'FREE', trials: ['PREMIUM'] });
+
+    // A trial takes a card: with payments off there's none to offer
+    const key = process.env.STRIPE_SECRET_KEY;
+    delete process.env.STRIPE_SECRET_KEY;
+    try {
+      expect((await billingOf(lapsed.agent)).trials).toEqual([]);
+      expect((await lapsed.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(503);
+    } finally {
+      process.env.STRIPE_SECRET_KEY = key;
+    }
+
+    const unverified = await signUp('Trial unverified', { verified: false });
+    expect((await unverified.agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(403);
+    expect((await anon().post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(401);
+  });
+});
+
+describe('the reminders before the first payment', () => {
+  /** An account in a trial of `plan` whose first payment is `days` from now. */
+  async function inTrial(name, plan, days, subscription = {}) {
+    const account = await signUp(name);
+    const endsAt = new Date(Date.now() + days * DAY);
+    await givePlan(account.user.id, { plan, status: 'trialing' });
+    await prisma.subscription.update({ where: { userId: account.user.id }, data: { currentPeriodEnd: endsAt, ...subscription } });
+    await prisma.planTrial.create({ data: { userId: account.user.id, plan, startedAt: new Date(endsAt.getTime() - 30 * DAY), endsAt } });
+    return account;
+  }
+
+  /** Move the trial (and its first payment) to `days` from now. */
+  async function moveTo(userId, plan, days) {
+    const endsAt = new Date(Date.now() + days * DAY);
+    await prisma.planTrial.update({ where: { userId_plan: { userId, plan } }, data: { endsAt } });
+    await prisma.subscription.update({ where: { userId }, data: { currentPeriodEnd: endsAt } });
+  }
+
+  it('a week before and the day before, once each, saying what will be charged', async () => {
+    process.env.CRON_SECRET = CRON;
+    const { user } = await inTrial('Trial reminders', 'PREMIUM', 20);
+    expect((await runEmails()).status).toBe(200);
+    expect(trialEmailsTo(user.email)).toHaveLength(0);
+
+    await moveTo(user.id, 'PREMIUM', 6.9);
+    const run = await runEmails();
+    expect(data(run).trials).toMatchObject({ quotaReached: false });
+    const [week] = trialEmailsTo(user.email);
+    expect(week).toMatchObject({ subject: 'Your First Class trial ends in 7 days', template: 'trialEndingEmail' });
+    expect(week.context.charge).toMatch(/^From \w+ \d+ \w+, First Class is £9\.99 a month, paid with the card you gave\.$/);
+    expect(week.context.manageUrl).toMatch(/\/account#account-plan-heading$/);
+    await runEmails();
+    expect(trialEmailsTo(user.email)).toHaveLength(1);
+
+    await moveTo(user.id, 'PREMIUM', 0.5);
+    await runEmails();
+    await runEmails();
+    expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your First Class trial ends in 7 days', 'Your First Class trial ends tomorrow']);
+  });
+
+  it('none once cancelled (nothing will be charged), or once paying', async () => {
+    process.env.CRON_SECRET = CRON;
+    const cancelled = await inTrial('Trial cancelled', 'REGULAR', 3, { cancelAtPeriodEnd: true });
+    const paying = await inTrial('Trial paying', 'REGULAR', 3, { status: 'active' });
+    await runEmails();
+    expect(trialEmailsTo(cancelled.user.email)).toHaveLength(0);
+    expect(trialEmailsTo(paying.user.email)).toHaveLength(0);
+    // The paying member has no trial to show either
+    expect(data(await paying.agent.get('/api/billing/trial')).trial).toBeNull();
+  });
+});

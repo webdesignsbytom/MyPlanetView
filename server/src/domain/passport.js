@@ -97,6 +97,8 @@ const PASSPORT_TRAVELLER_SELECT = {
   nationalityCode: true,
   birthCountryCode: true,
   favouriteCountryCode: true,
+  // Their own home (11 Dec 2026), the passport's Home
+  homeCountryCode: true,
   birthDate: true,
   userId: true,
   createdAt: true,
@@ -114,6 +116,8 @@ const PASSPORT_TRAVELLER_SELECT = {
       variants: { where: { size: 'DISPLAY' }, select: { media: { select: { key: true } } } },
     },
   },
+  // A picture uploaded for it alone (11 Dec 2026)
+  portraitPicture: { select: { key: true } },
   user: { select: { image: true } },
 };
 
@@ -143,8 +147,44 @@ export const findTravellerTrips = (mapId) =>
 export const findPortraitCandidate = (mapId, photoId) =>
   prisma.photo.findFirst({ where: { id: photoId, mapId }, select: { id: true, kind: true, hidden: true } });
 
-/** A traveller's passport photo and signature changed (only what `data` has). */
-export const updateTravellerPassportInDB = (travellerId, data) => prisma.traveller.update({ where: { id: travellerId }, data, select: { id: true } });
+/**
+ * A traveller's passport photo and signature changed (only what `data` has), in one
+ * transaction. `picture` (`{ mediaId, bytes, contentType }`): an uploaded picture checked in the
+ * bucket, its row's size and type set as it's used. -> `{ oldKey }`: the uploaded picture it
+ * no longer uses, for the caller to delete (null when none, or the same)
+ */
+export const updateTravellerPassportInDB = (travellerId, data, { picture = null } = {}) =>
+  prisma.$transaction(async (tx) => {
+    const before = await tx.traveller.findUnique({ where: { id: travellerId }, select: { portraitPicture: { select: { id: true, key: true } } } });
+    if (picture) await tx.mediaItem.update({ where: { id: picture.mediaId }, data: { bytes: picture.bytes, contentType: picture.contentType } });
+    const after = await tx.traveller.update({ where: { id: travellerId }, data, select: { portraitPictureId: true } });
+    const old = before?.portraitPicture;
+    return { oldKey: old && old.id !== after.portraitPictureId ? old.key : null };
+  });
+
+/** An upload of a passport photo, by its key (checked by the caller), and whether a traveller already uses it. */
+export const findPortraitUpload = (key) =>
+  prisma.mediaItem.findUnique({
+    where: { key },
+    select: { id: true, key: true, resource: true, ownerId: true, createdAt: true, usedAsPortrait: { select: { id: true } } },
+  });
+
+/** Whether a traveller has a passport photo to place again: `{ portraitPhotoId, portraitPictureId }`. */
+export const findTravellerPortrait = (travellerId) =>
+  prisma.traveller.findUnique({ where: { id: travellerId }, select: { portraitPhotoId: true, portraitPictureId: true } });
+
+/** The uploaded passport photos' files of a map's travellers, or of several maps' (read before deleting them). */
+export const findMapPortraitPictureKeys = async (mapIds) =>
+  (
+    await prisma.mediaItem.findMany({
+      where: { usedAsPortrait: { mapId: Array.isArray(mapIds) ? { in: mapIds } : mapIds } },
+      select: { key: true },
+    })
+  ).map((item) => item.key);
+
+/** One traveller's uploaded passport photo's file, or null (read before deleting the traveller). */
+export const findTravellerPortraitKey = async (travellerId) =>
+  (await prisma.traveller.findUnique({ where: { id: travellerId }, select: { portraitPicture: { select: { key: true } } } }))?.portraitPicture?.key ?? null;
 
 /** A confirmed match of this photo to this landmark, on this map (a cover must be one). */
 export const findConfirmedMatch = (mapId, photoId, landmarkId) =>

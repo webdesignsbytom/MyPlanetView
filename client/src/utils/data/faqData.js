@@ -37,7 +37,7 @@ export const faqGroups = [
         id: 'faq-app',
         question: 'Is there an app?',
         answer:
-          'Not in the app stores yet, but the site installs as an app on your phone, tablet or computer, with its own icon on your home screen. On an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen. On Android or a computer, choose Install in your browser’s menu (on some phones it says Add to Home screen). Your map needs an internet connection; once installed, the rest of the site opens offline too.',
+          `There’s no app to download: ${CompanyName} is a website, and it works in any browser. Add it to your phone, tablet or computer and it opens from its own icon on your home screen, full screen. On an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen. On Android or a computer, choose Install or Add to Home screen in your browser’s menu. Your map needs an internet connection; once it’s on your home screen, the rest of the site opens offline too.`,
       },
     ],
   },

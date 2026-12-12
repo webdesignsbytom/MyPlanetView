@@ -1,8 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 // Icons
-import { FaStar } from 'react-icons/fa';
-// Api
-import { getBadgeStory } from '@/api/travelApi';
+import { FaShareAlt, FaStar } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useOneShotPhotos from '@/hooks/useOneShotPhotos';
@@ -31,6 +29,7 @@ import {
 } from '@/utils/achievements/badgeStoryWords';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { formatDay } from '@/utils/functions/dates';
+import { keptBadgeStory, loadBadgeStory } from '@/utils/achievements/badgeStoryCache';
 
 // A long list shows its first few, then all of them on asking
 const LIST_FIRST = 10;
@@ -75,24 +74,34 @@ function EarnedPicture({ story, item, oneShotPhotos }) {
  * the map. `where`: `{ mapId }` or `{ shareCode }`; `traveller`: `{ id, name }` for one person's
  * travel badge (their trips). Portalled by the panel, over everything; closes with its stamp,
  * "Carry on", Escape or a press outside it.
+ * The story is the one kept for the visit (8 Dec 2026, the user's wish: opened again, it loaded
+ * again): the map page loads every earned badge's behind its loading screen
+ * (utils/achievements/badgeStoryCache.js), so it shows at once; only one not kept is asked for.
+ * `onShare(badge)` (9 Dec 2026, the user's wish) puts "Share a picture" beside "Carry on": the
+ * badge's sticker, or the medal, as the award pop-up shares it (the map's own people, never a
+ * share link or one traveller's badges; BadgesGoalsPanel closes the card as it opens).
  */
-function BadgeStoryDialog({ badge, where, traveller = null, onClose }) {
+function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onClose }) {
   const titleId = useId();
   const textId = useId();
   const howId = useId();
   const dialogRef = useModalA11y(onClose);
-  const [state, setState] = useState({ story: null, error: null, loading: true });
+  const travellerId = traveller?.id ?? null;
+  const { mapId = null, shareCode = null } = where || {};
+  // Kept from the map page's loading: shown in the first render, no spinner
+  const [state, setState] = useState(() => {
+    const kept = keptBadgeStory({ mapId, shareCode }, badge.key, travellerId);
+    return kept ? { story: kept, error: null, loading: false } : { story: null, error: null, loading: true };
+  });
   const [wholeList, setWholeList] = useState(false);
   const collection = parseCollectionKey(badge.key);
   const words = collection ? collectionWords(badge.key) : badgeWords(badge.key);
-  const travellerId = traveller?.id ?? null;
-  const { mapId = null, shareCode = null } = where || {};
 
   useEffect(() => {
     let live = true;
     (async () => {
       try {
-        const { story } = await getBadgeStory({ mapId, shareCode }, badge.key, { travellerId });
+        const story = await loadBadgeStory({ mapId, shareCode }, badge.key, travellerId);
         if (live) setState({ story, error: null, loading: false });
       } catch (err) {
         if (live) setState({ story: null, error: err.friendlyMessage || 'What earned this badge could not be loaded.', loading: false });
@@ -164,7 +173,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onClose }) {
                 How you earned it
               </h3>
               {state.loading ? (
-                <div className='grid place-items-center py-4' role='status'>
+                <div className='grid place-items-center py-4' role='status' data-badge-story-loading=''>
                   <LoadingSpinner md />
                   <span className='sr-only'>Finding what earned it…</span>
                 </div>
@@ -244,7 +253,18 @@ function BadgeStoryDialog({ badge, where, traveller = null, onClose }) {
               ) : null}
             </section>
 
-            <Button onClick={onClose}>Carry on</Button>
+            {onShare ? (
+              // Side by side where they fit, one under the other on a narrow phone
+              <div className='grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2' data-badge-story-actions=''>
+                <Button quiet onClick={() => onShare(badge)}>
+                  <FaShareAlt aria-hidden='true' />
+                  <span>Share a picture</span>
+                </Button>
+                <Button onClick={onClose}>Carry on</Button>
+              </div>
+            ) : (
+              <Button onClick={onClose}>Carry on</Button>
+            )}
           </div>
         </div>
       </div>

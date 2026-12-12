@@ -18,6 +18,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { giftTitle } from '@/utils/gifts/giftWords';
 import { formatDay } from '@/utils/functions/dates';
+import { trackGiftRedeemed } from '@/utils/analytics/siteActions';
 
 // A gift's own page (docs/API.md "Gifts"; anyone with its code): what it is, who it's from and
 // for, and their message, as a ticket. Signed in (and verified), it's redeemed here for a year
@@ -48,6 +49,8 @@ function GiftPage() {
     try {
       const answer = await redeemGift(code);
       setGrant(answer.grant);
+      // Sent from the next page: this one has the gift's code in its address
+      trackGiftRedeemed(answer.grant?.plan);
     } catch (err) {
       setRedeemError(err.friendlyMessage || 'The gift couldn’t be redeemed. Please try again.');
     } finally {

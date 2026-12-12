@@ -170,6 +170,7 @@ describe('bookFitHeight', () => {
   });
 
   it('stays 40rem where there’s room', () => {
+    expect(BOOK_MAX_PX).toBe(640);
     expect(bookFitHeight({ viewport: 1080, top: 265, bar: 72 })).toBe(BOOK_MAX_PX);
     expect(bookFitHeight({ viewport: 2000, top: 0, bar: 72 })).toBe(BOOK_MAX_PX);
   });
@@ -179,8 +180,41 @@ describe('bookFitHeight', () => {
     expect(BOOK_MIN_PX + 72 + 16 + 8).toBeLessThanOrEqual(720);
   });
 
-  it('on a very short screen, as tall as fits with the bar, and never under 240 pixels', () => {
-    expect(bookFitHeight({ viewport: 500, top: 265, bar: 72 })).toBe(396);
-    expect(bookFitHeight({ viewport: 200, top: 100, bar: 72 })).toBe(240);
+  // 8 Dec 2026, the user's report: on a phone held sideways the book was squeezed to fit, and
+  // its closed cover ran down over the page bar and the cards under it
+  it('on a screen too short for both (a phone held sideways), keeps 28rem and lets the page scroll to the bar', () => {
+    expect(bookFitHeight({ viewport: 500, top: 265, bar: 72 })).toBe(BOOK_MIN_PX);
+    expect(bookFitHeight({ viewport: 412, top: 324, bar: 76 })).toBe(BOOK_MIN_PX);
+    expect(bookFitHeight({ viewport: 200, top: 100, bar: 72 })).toBe(BOOK_MIN_PX);
+  });
+
+  // 11 Dec 2026, the user's wishes: "make the passport a little taller so the person pages dont
+  // need to scroll", then "its too tall now with loads of blank space" at a fixed 42rem
+  describe('as tall as its travellers’ pages need', () => {
+    // A laptop's window: the title card puts the book's top 340 pixels down, the bar 68 tall
+    const laptop = { viewport: 909, top: 340, bar: 68 };
+
+    it('grows to the travellers’ pages’ height, and no taller', () => {
+      expect(bookFitHeight(laptop)).toBe(525);
+      // Few details (no date of birth or home), then every one
+      expect(bookFitHeight({ ...laptop, need: 600 })).toBe(600);
+      expect(bookFitHeight({ ...laptop, need: 648 })).toBe(648);
+    });
+
+    it('past 40rem where the screen has room for it and its bar', () => {
+      expect(bookFitHeight({ viewport: 1080, top: 340, bar: 68, need: 700 })).toBe(700);
+    });
+
+    it('never smaller than it would be: a page needing less leaves the usual height', () => {
+      expect(bookFitHeight({ ...laptop, need: 400 })).toBe(525);
+      expect(bookFitHeight({ viewport: 1080, top: 265, bar: 72, need: 600 })).toBe(BOOK_MAX_PX);
+    });
+
+    it('only as far as book and bar still fit once scrolled to', () => {
+      // 720 less the bar (68), the gap (16), 8 over the book and 8 under the bar
+      expect(bookFitHeight({ viewport: 720, top: 340, bar: 68, need: 648 })).toBe(620);
+      // A phone held sideways keeps 28rem
+      expect(bookFitHeight({ viewport: 412, top: 324, bar: 76, need: 648 })).toBe(BOOK_MIN_PX);
+    });
   });
 });

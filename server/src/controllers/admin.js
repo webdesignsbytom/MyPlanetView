@@ -1,7 +1,8 @@
 // The admin pages' own reads (the audit, 26 Nov 2026; docs/API.md "Admin"): the overview of the
-// site, gifts by code, and referral rewards. Admins and developers only (routes/users.js).
+// site, where sign-ups come from, gifts by code, and referral rewards. Admins and developers only (routes/users.js).
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
-import { findGiftsForAdmin, findLastCronRuns, findOverviewCounts, findReferralRewardsForAdmin } from '../domain/admin.js';
+import { findGiftsForAdmin, findLastCronRuns, findOverviewCounts, findReferralRewardsForAdmin, findSignupFunnel } from '../domain/admin.js';
+import { signupSourcesView } from '../utils/signupSources.js';
 import { giftAdminView, overviewView, referralAdminView } from '../utils/adminViews.js';
 import { normaliseShareCode } from '../utils/shareCodes.js';
 import { badRequest, handler } from './helpers/travel.js';
@@ -14,6 +15,14 @@ export const getAdminOverviewHandler = handler(D, 'Admin overview', async (req, 
   const now = new Date();
   const [counts, lastRuns] = await Promise.all([findOverviewCounts(now), findLastCronRuns()]);
   return sendDataResponse(res, 200, { overview: overviewView(counts, lastRuns, now) });
+});
+
+// GET /api/users/admin/sign-up-sources -> { signupSources: { sources, totals } }: every account
+// by how it found us, the last 30 days and all time, each with how far it got (docs/API.md
+// "Where sign-ups come from"; utils/signupSources.js)
+export const getAdminSignupSourcesHandler = handler(D, 'Admin sign-up sources', async (req, res) => {
+  const rows = await findSignupFunnel(new Date());
+  return sendDataResponse(res, 200, { signupSources: signupSourcesView(rows) });
 });
 
 // GET /api/users/admin/gifts?code= -> { gifts }: the gift with that code (none: an empty list),

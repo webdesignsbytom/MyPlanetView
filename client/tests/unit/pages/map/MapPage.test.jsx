@@ -45,7 +45,8 @@ describe('MapPage', { timeout: 20000 }, () => {
     const { count, id } = onlyMain();
     expect(count).toBe(1);
     expect(id).toBe('main-content');
-    expect(document.querySelector('main [role="status"]').textContent).toContain('Loading…');
+    expect(document.querySelector('main [role="status"]').textContent).toBe('Loading');
+    expect(document.querySelector('main [role="progressbar"]')).not.toBeNull();
     // The page always has its h1: a hidden one while loading, the map's name once it opens
     expect(headings()).toEqual(['Opening your map']);
     expect(document.querySelector('h1').className).toContain('sr-only');
@@ -118,5 +119,43 @@ describe('MapPage', { timeout: 20000 }, () => {
   it('an unverified user’s visit changes wait for the server', () => {
     renderPage(<MapPage />, { path: MAP_BY_ID_PAGE_URL, at: '/maps/map-7', auth: signedIn({ emailVerified: false }) });
     expect(useTravelMap).toHaveBeenCalledWith('map-7', { optimistic: false });
+  });
+});
+
+// A look for each reason the map can't be opened (9 Dec 2026, the user's wish; MapCantOpen.test.jsx
+// tests the looks): the page passes the reason that goes with the error it shows
+describe('MapPage: why the map can’t be opened', () => {
+  it('a map not found or not shared is the lost luggage tag, with the way to your own map', async () => {
+    useTravelMap.mockReturnValue(state({ error: 'That map doesn’t exist, or it hasn’t been shared with you.', errorReason: 'notFound' }));
+    openById();
+    expect(await screen.findByText('Lost luggage')).toBeTruthy();
+    expect(document.querySelector('[data-cant-open]').getAttribute('data-cant-open')).toBe('notFound');
+    expect(screen.getByText('Go to your own map').getAttribute('href')).toBe('/map');
+    expect(onlyMain().count).toBe(1);
+  });
+
+  it('a session that ended is the expired boarding pass', async () => {
+    useTravelMap.mockReturnValue(state({ error: 'No valid session found.', errorReason: 'session' }));
+    openById();
+    expect(await screen.findByText('Pass expired')).toBeTruthy();
+    expect(screen.getByText('Sign in again')).toBeTruthy();
+  });
+
+  it('a map list that got no answer is the departures board, the reason from the list', async () => {
+    myMaps.load.mockRejectedValue(
+      Object.assign(new Error('Network Error'), { request: {}, friendlyMessage: 'No response from the server. Please try again.' }),
+    );
+    openDefault();
+    expect(await screen.findByText('Flight delayed')).toBeTruthy();
+    expect(headings()).toEqual(['Flight delayed']);
+    // Already on your own map's address: no link to it
+    expect(screen.queryByText('Go to your own map')).toBeNull();
+  });
+
+  it('anything else keeps the plain card', async () => {
+    useTravelMap.mockReturnValue(state({ error: 'An unexpected server error occurred.', errorReason: null }));
+    openById();
+    expect(await screen.findByText('An unexpected server error occurred.')).toBeTruthy();
+    expect(headings()).toEqual(['This map can’t be opened']);
   });
 });

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 // Api
-import { approveTravelCopy, continueTravelCopy, declineTravelCopy, getTravelCopy } from '@/api/travelCopiesApi';
+import { approveTravelCopy, continueTravelCopy, declineTravelCopy } from '@/api/travelCopiesApi';
 // Components
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
 import { copyContents, copyPlaceName, copyStatusText } from '@/utils/travelCopies/travelCopyWords';
+import { fetchTravelCopy, keptTravelCopy, loadTravelCopy, rememberTravelCopy } from '@/utils/travelCopies/travelCopyCache';
 
 const HEADING = 'font-travel text-base uppercase tracking-wide text-poster-brown';
 const IDLE_WAIT_MS = 2000;
@@ -19,18 +20,23 @@ const IDLE_WAIT_MS = 2000;
  * moments and photos per country). Approve starts the copy and carries it on while the dialog
  * is open (the person who asked, or the daily cron, finishes it otherwise); Decline says no.
  * `onChanged(request)` after either.
+ * A request waiting on an answer is loaded behind the map's loading screen and kept
+ * (utils/travelCopies/travelCopyCache.js; 8 Dec 2026), so it opens at once, asked for again quietly.
  */
 function TravelCopyReviewDialog({ requestId, onClose, onChanged }) {
-  const [request, setRequest] = useState(null);
+  const [request, setRequest] = useState(() => keptTravelCopy(requestId));
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
   const alive = useRef(true);
 
   useEffect(() => {
     alive.current = true;
-    getTravelCopy(requestId)
-      .then(({ request: loaded }) => alive.current && setRequest(loaded))
-      .catch((err) => alive.current && setError(err.friendlyMessage || 'The request couldn’t be loaded.'));
+    // A kept request is shown at once and asked for again quietly: a failure then isn't worth
+    // saying (approving or declining says it)
+    const shown = keptTravelCopy(requestId);
+    (shown ? fetchTravelCopy(requestId) : loadTravelCopy(requestId))
+      .then((loaded) => alive.current && setRequest(loaded))
+      .catch((err) => alive.current && !shown && setError(err.friendlyMessage || 'The request couldn’t be loaded.'));
     return () => {
       alive.current = false;
     };
@@ -38,6 +44,7 @@ function TravelCopyReviewDialog({ requestId, onClose, onChanged }) {
 
   const update = (changed) => {
     setRequest((current) => ({ ...current, ...changed }));
+    rememberTravelCopy(changed);
     onChanged?.(changed);
   };
 

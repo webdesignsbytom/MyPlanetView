@@ -26,6 +26,9 @@ export const MOMENT_KINDS = Object.freeze([
   'MEAL',
   'SHOW',
   'BEACH',
+  // 10 Dec 2026 (the user's wish, docs/API.md "Bucket list"): a bucket list item ticked off.
+  // Only ever made by ticking an item, never chosen from the list (BUCKET_MOMENT_KIND)
+  'BUCKET_LIST',
 ]);
 
 export const MOMENT_KIND_LABELS = Object.freeze({
@@ -47,12 +50,17 @@ export const MOMENT_KIND_LABELS = Object.freeze({
   MEAL: 'A meal to remember',
   SHOW: 'Show, concert or festival',
   BEACH: 'Beach day',
+  BUCKET_LIST: 'Bucket list',
 });
+
+// A bucket list tick's kind: its moment keeps it and its item's title (the form shows neither)
+export const BUCKET_MOMENT_KIND = 'BUCKET_LIST';
 
 // The kinds for a day on a trip (23 Nov 2026): a trip's moment form lists them first
 export const TRIP_DAY_KINDS = Object.freeze(['SAFARI', 'HIKE', 'DIVE', 'TOUR', 'MEAL', 'SHOW', 'BEACH', 'SAW_OR_DID']);
 
-export const MOMENT_KIND_OPTIONS = MOMENT_KINDS.map((kind) => ({ value: kind, label: MOMENT_KIND_LABELS[kind] }));
+// The kinds to choose from: every one but a bucket list tick's
+export const MOMENT_KIND_OPTIONS = MOMENT_KINDS.filter((kind) => kind !== BUCKET_MOMENT_KIND).map((kind) => ({ value: kind, label: MOMENT_KIND_LABELS[kind] }));
 
 // A trip's moment form: the day's kinds first, then the rest (GroupedOptionSelect's groups)
 export const TRIP_MOMENT_KIND_GROUPS = Object.freeze([

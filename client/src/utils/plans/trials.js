@@ -1,0 +1,117 @@
+// Free trials of the paid plans (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes: an
+// Economy account sees "Try Business" and "Try First Class", a Business one only "Try First
+// Class"; and a trial takes a card). 30 days, once per plan per account: Stripe's Checkout takes
+// the card and charges the plan's price when they end, unless cancelled; a Business member's
+// subscription moves to First Class in a trial of its own. The rules are a copy of the server's
+// (server/src/utils/trials.js; the mock answers with them), compared by a test; the words are
+// the site's.
+import { PAID_PLAN_IDS, formatPence, planOf, planPricePence } from '@/utils/constants/plans';
+import { formatDay } from '@/utils/functions/dates';
+
+export const TRIAL_DAYS = 30;
+export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
+
+/** When a trial started at `now` ends: 30 days on, to the second. */
+export const trialEndsAt = (now = new Date()) => new Date(time(now) + TRIAL_DAYS * DAY_MS);
+
+/**
+ * The plans an account may try now, cheapest first: every paid plan above the plan in force,
+ * never one it has tried, and never the plan of its subscription row or one below it, whatever
+ * the row's status.
+ */
+export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null } = {}) {
+  const floor = Math.max(planOf(plan).rank, subscriptionPlan ? planOf(subscriptionPlan).rank : 0);
+  return PAID_PLAN_IDS.filter((id) => planOf(id).rank > floor && !triedPlans.includes(id));
+}
+
+/** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
+export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));
+
+/**
+ * The account's trial, from its subscription: a paid plan in Stripe's trial, until the first
+ * payment. -> `{ plan, endsAt, interval, cancelling }`, or null
+ */
+export function runningTrial(subscription, now = new Date()) {
+  const sub = subscription;
+  if (sub?.status !== 'trialing' || !PAID_PLAN_IDS.includes(sub.plan) || !sub.currentPeriodEnd) return null;
+  if (time(sub.currentPeriodEnd) <= time(now)) return null;
+  return {
+    plan: sub.plan,
+    endsAt: new Date(time(sub.currentPeriodEnd)),
+    interval: sub.interval ?? 'MONTH',
+    cancelling: Boolean(sub.cancelAtPeriodEnd),
+  };
+}
+
+/** The reminder a trial is due at `now`: 'week', 'day' or null (the server's daily emails). */
+export function trialNoticeDue(trial, now = new Date()) {
+  const left = trialDaysLeft(trial.endsAt, now);
+  if (left === 0 || trial.dayNoticeAt) return null;
+  if (left <= TRIAL_NOTICE_DAYS.day) return 'day';
+  if (left <= TRIAL_NOTICE_DAYS.week && !trial.weekNoticeAt) return 'week';
+  return null;
+}
+
+/**
+ * A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year"; the founding
+ * members' price when `founding` (a trial started while places were left: "£7.99 a month").
+ */
+export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
+  const amount = PAID_PLAN_IDS.includes(plan) ? planPricePence(plan, interval, { founding }) : planOf(plan).price?.[interval];
+  return amount == null ? null : `${formatPence(amount)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
+};
+
+// The site's words
+
+/** A trial's button: "Try Business free". */
+export const tryLabel = (planId) => `Try ${planOf(planId).name} free`;
+
+/** "12 days left", "1 day left", or "ends today" (a trial's `daysLeft`). */
+export const daysLeftWords = (daysLeft) => (daysLeft > 1 ? `${daysLeft} days left` : daysLeft === 1 ? '1 day left' : 'ends today');
+
+/** The map's note and the account page's line: "First Class trial: 12 days left". */
+export const trialNoteText = (trial) => `${planOf(trial.plan).name} trial: ${daysLeftWords(trial.daysLeft)}`;
+
+/**
+ * What happens when a running trial ends: "Then £9.99 a month from 6 January 2027." (a founding
+ * trial adds ", your founding member’s price"), or once cancelled, "It ends on 6 January 2027,
+ * and nothing will be charged."
+ */
+export const trialThenText = (trial) => {
+  const day = trial.endsAt ? formatDay(trial.endsAt) : null;
+  if (trial.cancelling) return `It ends${day ? ` on ${day}` : ''}, and nothing will be charged.`;
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding);
+  const kept = trial.founding && price ? ', your founding member’s price' : '';
+  return `Then ${price ?? 'its usual price'}${day ? ` from ${day}` : ''}${kept}.`;
+};
+
+/**
+ * Said once a trial starts on the site (a Business member's move to First Class; any other
+ * starts in Stripe's Checkout): "First Class is yours free until 6 January 2027. Then £9.99 a
+ * month, unless you change plan or cancel before then."
+ */
+export const trialStartedText = (trial) => {
+  const name = planOf(trial.plan).name;
+  const until = trial.endsAt ? ` until ${formatDay(trial.endsAt)}` : ` for ${TRIAL_DAYS} days`;
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding);
+  return `${name} is yours free${until}. Then ${price ?? 'its usual price'}, unless you change plan or cancel before then.`;
+};
+
+/** A plan's trial, said where it's offered: "30 days free, then £4.99 a month. Cancel any time before then." */
+export const trialPromise = (planId, interval = 'MONTH') =>
+  `${TRIAL_DAYS} days free, then ${trialPriceText(planId, interval) ?? 'its usual price'}. Cancel any time before then.`;
+
+/**
+ * The free days a trial started now gives: a promo code's not yet used (GET /billing's
+ * `promoTrial`) when longer, as a creator's 60 (the server's startTrialHandler), else 30.
+ */
+export const trialDaysFor = (billing) => Math.max(TRIAL_DAYS, billing?.promoTrial?.days ?? 0);
+
+/** What a trial of `days` asks and promises, said wherever one is offered. */
+export const trialPromiseText = (days = TRIAL_DAYS) =>
+  `${days} days free, then the plan’s price, charged to your card when they end unless you cancel first. We email you a week before. Nothing you’ve added is ever deleted.`;
+
+export const TRIAL_PROMISE = trialPromiseText();

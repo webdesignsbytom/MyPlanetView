@@ -221,7 +221,9 @@ async function copyMoments(request, ctx, trips) {
     try {
       await createMomentInDB({
         mapId: ctx.toMapId,
-        kind: m.kind,
+        // A bucket list tick comes without its item (that list is the family map's): a plain
+        // "something we saw or did" on the new map
+        kind: m.kind === 'BUCKET_LIST' ? 'SAW_OR_DID' : m.kind,
         title: m.title,
         text: m.text,
         happenedOn: m.happenedOn,

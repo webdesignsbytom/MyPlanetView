@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
@@ -20,8 +20,10 @@ import ExtraMapsSummary from './ExtraMapsSummary';
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
-import { INTERVAL_NAMES, billingFrom, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
-import { trackCheckoutPaid, trackCheckoutStarted } from '@/utils/analytics/siteActions';
+import { INTERVAL_NAMES, billingFrom, choicePrice, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
+import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
+import { trialStartedText } from '@/utils/plans/trials';
+import { announcePlanChanged } from '@/utils/plans/planEvents';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // After Stripe's checkout the plan arrives with its webhook: read it again a little later
@@ -73,11 +75,12 @@ function AccountPlanSection() {
   // Back from a paid Checkout: the purchase, counted once (utils/analytics/siteActions.js)
   useEffect(() => {
     if (billingReturn === 'success') trackCheckoutPaid('plan');
+    if (billingReturn === 'trial') trackTrialReturned();
   }, [billingReturn]);
 
   // Back from a paid Checkout: Stripe's webhook may land a moment after the person does
   useEffect(() => {
-    if (billingReturn !== 'success') return undefined;
+    if (billingReturn !== 'success' && billingReturn !== 'trial') return undefined;
     const timers = REREAD_AFTER_MS.map((ms) => setTimeout(() => reread().catch(() => {}), ms));
     return () => timers.forEach(clearTimeout);
   }, [billingReturn, reread]);
@@ -108,7 +111,8 @@ function AccountPlanSection() {
 
   // The new map that was waiting for this payment
   useEffect(() => {
-    if (!userId || !billingReturn) return;
+    // A trial's Checkout is never the payment a new map waits on
+    if (!userId || !billingReturn || billingReturn === 'trial') return;
     const body = readPendingMap(userId);
     if (!body) return;
     if (billingReturn === 'success') makePendingMap(body);
@@ -164,10 +168,29 @@ function AccountPlanSection() {
       async () => {
         if (subscribed) return changePlan({ plan: planId, interval });
         const answer = await startCheckout({ plan: planId, interval });
-        if (answer?.url) trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: planOf(planId).price[interval] });
+        // What Checkout asks: a founding member's price where it applies, in the prices' currency
+        if (answer?.url) {
+          trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: choicePrice(billing, planId, interval), currency: billing?.prices?.currency });
+        }
         return answer;
       },
       `Done: you’re on ${planOf(planId).name}, paid ${INTERVAL_NAMES[interval]}.`,
+    );
+
+  // A free trial: 30 days of the plan with a card, then `trialInterval`'s price unless cancelled
+  // (docs/API.md "Free trials"): Stripe's Checkout, or at once for a Business member
+  const tryPlan = (planId, trialInterval = interval) =>
+    act(
+      async () => {
+        const answer = await startTrial(planId, trialInterval);
+        if (answer?.url) trackTrialCheckout(planId, 'account');
+        else {
+          trackTrialStarted(planId, 'account');
+          announcePlanChanged();
+        }
+        return answer;
+      },
+      (next) => trialStartedText(next?.trial || { plan: planId }),
     );
 
   const addExtraMap = () =>
@@ -190,6 +213,12 @@ function AccountPlanSection() {
         <InlineAlert tone='good'>
           Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few
           seconds.
+        </InlineAlert>
+      ) : null}
+      {billingReturn === 'trial' ? (
+        <InlineAlert tone='good'>
+          Your free trial has started: nothing is charged until it ends, and we email you a week before. It shows here as
+          soon as Stripe confirms it, usually within a few seconds.
         </InlineAlert>
       ) : null}
       {billingReturn === 'cancelled' ? <InlineAlert tone='info'>Checkout was cancelled, so nothing was charged.</InlineAlert> : null}
@@ -243,7 +272,7 @@ function AccountPlanSection() {
             ) : (
               <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
             )}
-            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} />
+            <PlanChoices billing={billing} interval={interval} busy={busy} onChoose={choosePlan} onTry={tryPlan} />
           </section>
 
           <ExtraMapsSummary

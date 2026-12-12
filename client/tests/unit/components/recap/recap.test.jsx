@@ -4,11 +4,26 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import RecapSlide from '@/components/recap/RecapSlide';
 import RecapTag from '@/components/recap/RecapTag';
 import YearRecapDialog from '@/components/recap/YearRecapDialog';
-import { loadYearRecap } from '@/utils/recap/recap';
+import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { drawShareCard } from '@/utils/shareCard/drawShareCard';
+import { drawRecapStories } from '@/utils/recap/recapStories';
 
-vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn() }));
+vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
+vi.mock('@/utils/recap/recapStories', () => ({ drawRecapStories: vi.fn() }));
+// The slideshow stands in as what it was given: its days, its title and a way out
+vi.mock('@/components/map/lazyMapPanels', async () => {
+  const { createElement } = await import('react');
+  return {
+    Slideshow: ({ source, title, intro, titleCards, onClose }) =>
+      createElement(
+        'div',
+        { 'data-fake-slideshow': JSON.stringify({ source, intro, titleCards }) },
+        title,
+        createElement('button', { type: 'button', onClick: onClose }, 'Leave the show'),
+      ),
+  };
+});
 
 const MAP = { id: 'map-1', name: 'Charlie & Alex’s travels', splitUk: false };
 
@@ -84,6 +99,41 @@ describe('RecapSlide', () => {
     expect(container.querySelector('h3').textContent).toBe('Share your 2025');
     expect(screen.getByText('Making your picture…')).toBeTruthy();
   });
+
+  // The looks back (8 Dec 2026, the user's wish): the New Year's and a birthday's
+  it('the New Year’s cover greets it', () => {
+    const { container } = render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} occasion={{ kind: 'newYear' }} headingRef={{ current: null }} />);
+    expect(container.querySelector('h3').textContent).toBe('2025');
+    expect(container.textContent).toContain('Happy New Year!');
+    expect(container.textContent).toContain('Here’s your 2025 in travel on “Charlie & Alex’s travels”');
+  });
+
+  it('a birthday’s cover greets it, and its share slide is the year’s', () => {
+    const since = recap({ year: null, from: '2025-01-14', to: '2026-01-14' });
+    const occasion = { kind: 'birthday', age: 36, name: 'Charlie' };
+    const cover = render(<RecapSlide kind='cover' recap={since} map={MAP} card={null} occasion={occasion} headingRef={{ current: null }} />);
+    expect(cover.container.querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
+    expect(cover.container.textContent).toContain('You’re 36! Here’s your year since your last birthday on “Charlie & Alex’s travels”');
+    cover.unmount();
+    const unnamed = render(<RecapSlide kind='cover' recap={since} map={MAP} card={null} occasion={{ ...occasion, name: null }} headingRef={{ current: null }} />);
+    expect(unnamed.container.querySelector('h3').textContent).toBe('Happy birthday!');
+    unnamed.unmount();
+    const share = render(<RecapSlide kind='share' recap={since} map={MAP} card={{ title: 'x', fileName: 'x.png' }} headingRef={{ current: null }} />);
+    expect(share.container.querySelector('h3').textContent).toBe('Share your year');
+  });
+
+  it('the cover and the photos offer the slideshow, when there are photos to play', () => {
+    const onPlay = vi.fn();
+    const cover = render(<RecapSlide kind='cover' recap={recap()} map={MAP} card={null} onPlay={onPlay} headingRef={{ current: null }} />);
+    fireEvent.click(screen.getByText('Play the slideshow'));
+    expect(onPlay).toHaveBeenCalledTimes(1);
+    cover.unmount();
+    const photos = render(<RecapSlide kind='photos' recap={recap()} map={MAP} card={null} onPlay={onPlay} headingRef={{ current: null }} />);
+    expect(screen.getByText('Play the slideshow')).toBeTruthy();
+    photos.unmount();
+    slide('cover');
+    expect(screen.queryByText('Play the slideshow')).toBeNull();
+  });
 });
 
 describe('YearRecapDialog', () => {
@@ -145,6 +195,28 @@ describe('YearRecapDialog', () => {
     expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ mapView: 'world' }));
   });
 
+  // 10 Dec 2026, job 7: the year as stories, from its share slide
+  it('offers the year as stories on its share slide, close up when the card is', async () => {
+    drawRecapStories.mockReturnValue(new Promise(() => {}));
+    loadYearRecap.mockResolvedValue(recap());
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(document.querySelector('[data-recap-stories]')).toBeNull();
+    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    expect(document.querySelector('[data-recap-stories]').getAttribute('data-recap-stories')).toBe('idle');
+    fireEvent.click(screen.getByText('Make my stories'));
+    await waitFor(() => expect(drawRecapStories).toHaveBeenCalledTimes(1));
+    expect(drawRecapStories).toHaveBeenLastCalledWith(
+      expect.objectContaining({ recap: expect.objectContaining({ year: 2025 }), map: MAP, design: null, occasion: null, closeUp: false }),
+    );
+    // Another choice of map starts them again
+    fireEvent.click(screen.getByLabelText('Close up'));
+    expect(document.querySelector('[data-recap-stories]').getAttribute('data-recap-stories')).toBe('idle');
+    fireEvent.click(screen.getByText('Make my stories'));
+    await waitFor(() => expect(drawRecapStories).toHaveBeenCalledTimes(2));
+    expect(drawRecapStories).toHaveBeenLastCalledWith(expect.objectContaining({ closeUp: true }));
+  });
+
   it('offers no close-up when it would show the whole world anyway', async () => {
     loadYearRecap.mockResolvedValue(recap({ places: ['US', 'JP'] }));
     open();
@@ -190,6 +262,68 @@ describe('YearRecapDialog', () => {
     loadYearRecap.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Recaps are resting.' }));
     open();
     expect((await screen.findByText('Recaps are resting.')).getAttribute('role')).toBe('alert');
+  });
+
+  // The looks back (8 Dec 2026, the user's wish)
+  it('the New Year’s opens on last year and greets it there alone', async () => {
+    loadYearRecap.mockImplementation((mapId, year) => Promise.resolve(recap({ year })));
+    open({ year: undefined, lookBack: { kind: 'newYear', year: 2025 } });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(loadYearRecap).toHaveBeenCalledWith('map-1', 2025);
+    expect(stage().textContent).toContain('Happy New Year!');
+    expect(document.querySelector('[data-look-back]').getAttribute('data-look-back')).toBe('newYear');
+    fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2024' } });
+    await waitFor(() => expect(stage()?.querySelector('h3').textContent).toBe('2024'));
+    expect(stage().textContent).not.toContain('Happy New Year!');
+  });
+
+  it('a birthday’s is the year since the last one, with no year to choose', async () => {
+    loadRangeRecap.mockResolvedValue(recap({ year: null, years: undefined, from: '2025-01-14', to: '2026-01-14' }));
+    open({ year: undefined, lookBack: { kind: 'birthday', from: '2025-01-14', to: '2026-01-14', age: 36, name: 'Charlie' } });
+    expect(screen.getByText('Gathering your year…')).toBeTruthy();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(loadRangeRecap).toHaveBeenCalledWith('map-1', '2025-01-14', '2026-01-14');
+    expect(loadYearRecap).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('Year')).toBeNull();
+    expect(screen.getByText('Since your last birthday')).toBeTruthy();
+    expect(stage().querySelector('h3').textContent).toBe('Happy birthday, Charlie!');
+    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByText('Next'));
+    expect(stage().querySelector('h3').textContent).toBe('Share your year');
+    expect(drawShareCard).toHaveBeenLastCalledWith(expect.objectContaining({ title: 'My year at 35', fileName: 'my-planet-view-at-35.png' }));
+  });
+
+  it('says when nothing happened since the last birthday', async () => {
+    loadRangeRecap.mockResolvedValue(recap({ year: null, places: [], photos: 0, videos: 0, trips: [], moments: 0 }));
+    open({ year: undefined, lookBack: { kind: 'birthday', from: '2025-01-14', to: '2026-01-14', age: 36, name: 'Charlie' } });
+    expect(await screen.findByText(/Nothing on “Charlie & Alex’s travels” since your last birthday yet\./)).toBeTruthy();
+  });
+
+  it('plays the slideshow of the recap’s days over the slides, and comes back to them', async () => {
+    loadYearRecap.mockResolvedValue(recap({ from: '2025-01-01', to: '2026-01-01' }));
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    fireEvent.click(screen.getByText('Play the slideshow'));
+    const show = await waitFor(() => {
+      const found = document.querySelector('[data-fake-slideshow]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    expect(JSON.parse(show.getAttribute('data-fake-slideshow'))).toEqual({
+      source: { mapId: 'map-1', shotFrom: '2025-01-01', shotTo: '2026-01-01' },
+      intro: '2025 in travel',
+      titleCards: true,
+    });
+    expect(show.textContent).toContain('Slideshow: 2025 in travel');
+    fireEvent.click(screen.getByText('Leave the show'));
+    expect(document.querySelector('[data-fake-slideshow]')).toBeNull();
+    expect(stage().querySelector('h3').textContent).toBe('2025');
+  });
+
+  it('offers no slideshow for a year with no photos', async () => {
+    loadYearRecap.mockResolvedValue(recap({ photos: 0, videos: 0, highlights: [] }));
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.queryByText('Play the slideshow')).toBeNull();
   });
 });
 

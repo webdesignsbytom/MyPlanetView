@@ -53,6 +53,38 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
   await expect(recap).toBeHidden();
 });
 
+// 10 Dec 2026, job 7: the year as stories, a tall picture for each slide
+test('the share slide makes the year as stories, one 1080 × 1920 picture a slide, and saves them', async ({ page }) => {
+  await openMap(page);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await stats.getByRole('button', { name: 'Your year in travel' }).click();
+  const recap = dialog(page);
+  await recap.getByRole('combobox', { name: 'Year' }).selectOption('2025');
+  await expect(recap.getByText('1 of 6')).toBeVisible();
+  for (let i = 0; i < 5; i += 1) await recap.getByRole('button', { name: 'Next' }).click();
+  await expect(recap.getByRole('heading', { name: 'Share your 2025' })).toBeVisible();
+
+  const stories = recap.locator('[data-recap-stories]');
+  await expect(stories).toHaveAttribute('data-recap-stories', 'idle');
+  await recap.getByRole('button', { name: 'Make my stories' }).click();
+  await expect(stories).toHaveAttribute('data-recap-stories', 'ready', { timeout: 30_000 });
+  const pictures = recap.getByRole('list', { name: 'Your stories' }).locator('img[data-recap-story]');
+  await expect(pictures).toHaveCount(6);
+  await expect(pictures.first()).toHaveAttribute('alt', 'Story 1 of 6: the cover');
+  expect(await pictures.evaluateAll((imgs) => imgs.map((img) => img.dataset.recapStory))).toEqual(['cover', 'places', 'photos', 'stamps', 'trips', 'share']);
+  await expect
+    .poll(() => pictures.evaluateAll((imgs) => imgs.map((img) => (img.complete ? `${img.naturalWidth}×${img.naturalHeight}` : '')).join(' ')))
+    .toBe(Array(6).fill('1080×1920').join(' '));
+
+  // Saved one after another
+  const names = [];
+  page.on('download', (download) => names.push(download.suggestedFilename()));
+  await recap.getByRole('button', { name: 'Save them' }).click();
+  await expect(recap.getByText('Saved 6 pictures to your downloads.')).toBeVisible();
+  await expect.poll(() => names.length).toBe(6);
+  expect(names).toEqual([1, 2, 3, 4, 5, 6].map((n) => `my-planet-view-2025-story-${n}.png`));
+});
+
 test('a year with nothing says so, and offers the years that have something', async ({ page }) => {
   // In June 2020 the recap opens on 2020, which the seeded map has nothing in (the demo couple
   // stayed home between Paris in 2019 and Lisbon in 2021)

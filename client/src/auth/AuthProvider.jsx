@@ -29,7 +29,8 @@ import { AuthContext } from './AuthContext';
 import { IS_LOGGED_IN_KEY, takeSessionRequest } from './bootSession';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import { clearPanelCache } from '@/utils/data/panelCache';
-import { trackSignUp } from '@/utils/analytics/siteActions';
+import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
+import { rememberedVisitSource } from '@/utils/account/visitSource';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -100,7 +101,10 @@ export function AuthProvider({ children }) {
   async function login(email, password, rememberMe = true) {
     try {
       await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
-      return await refresh();
+      const result = await refresh();
+      // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
+      if (result?.ok) trackLogin();
+      return result;
     } catch (e) {
       clearUser();
       setLoading(false);
@@ -111,6 +115,7 @@ export function AuthProvider({ children }) {
   // Sign-up signs the user in and sends a verification email. `promoCode` is optional (a
   // creator's code; an unusable one is a 400 and no account is made: docs/API.md, "Promo codes")
   async function register(registerFormData) {
+    const signupSource = rememberedVisitSource();
     try {
       await client.post(
         REGISTER_API,
@@ -121,6 +126,8 @@ export function AuthProvider({ children }) {
           ...(registerFormData.promoCode ? { promoCode: registerFormData.promoCode } : {}),
           // From an invite's link: the server makes the account verified and accepts the invite
           ...(registerFormData.inviteToken ? { inviteToken: registerFormData.inviteToken } : {}),
+          // Where the visit started, kept on the account (docs/API.md "Where sign-ups come from")
+          ...(signupSource ? { signupSource } : {}),
         },
         true,
       );

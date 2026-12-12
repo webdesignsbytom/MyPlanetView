@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useId, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 // Icons
@@ -18,9 +18,19 @@ import GoalForm from './GoalForm';
 import ThemeSection from '@/components/themes/ThemeSection';
 // Utils
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
+import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
-// A badge's own card, loaded when one is first opened
-const BadgeStoryDialog = lazy(() => import('./BadgeStoryDialog'));
+// A badge's own card: its code fetched as the panel opens (8 Dec 2026), so a card opens at once;
+// one download however often it's asked for, tried again after a failure
+let badgeStoryCode = null;
+const loadBadgeStoryDialog = () => {
+  badgeStoryCode ||= import('./BadgeStoryDialog').catch((err) => {
+    badgeStoryCode = null;
+    throw err;
+  });
+  return badgeStoryCode;
+};
+const BadgeStoryDialog = lazy(loadBadgeStoryDialog);
 
 const NO_ONE = [];
 
@@ -41,6 +51,8 @@ const NO_ONE = [];
  * never a share link); only on the map's own badges, not one traveller's.
  * An earned badge opens its own card (BadgeStoryDialog; 27 Nov 2026, the user's wish): the badge
  * and what earned it, one traveller's from their trips while their badges show.
+ * `onShareBadge(badge)`: its "Share a picture" (9 Dec 2026, the user's wish), the badge's sticker
+ * or the medal as a share card; like `onShareCollection`, only on the map's own badges.
  */
 function BadgesGoalsPanel({
   achievements,
@@ -51,6 +63,7 @@ function BadgesGoalsPanel({
   shareCode = null,
   perPerson = false,
   onShareCollection = null,
+  onShareBadge = null,
   onClose,
 }) {
   const goalsId = useId();
@@ -68,6 +81,14 @@ function BadgesGoalsPanel({
     [person, badges],
   );
   const full = (goals?.length || 0) >= GOALS_PER_MAP;
+  // The badges' cards ready to open at once (8 Dec 2026, the user's wish): their code, and their
+  // stories, which the map page loaded behind its loading screen, fetched again only when those
+  // are more than 20 minutes old (utils/achievements/badgeStoryCache.js)
+  useEffect(() => {
+    if (!mapId && !shareCode) return;
+    loadBadgeStoryDialog().catch(() => {});
+    preloadBadgeStories(shareCode ? { shareCode } : { mapId });
+  }, [mapId, shareCode]);
   const passport = shareCode ? sharedPassportPath(shareCode) : mapId ? mapPassportPath(mapId) : null;
 
   const footer = passport ? (
@@ -165,6 +186,15 @@ function BadgesGoalsPanel({
                 badge={openBadge}
                 where={shareCode ? { shareCode } : { mapId }}
                 traveller={person ? { id: person.id, name: person.name } : null}
+                // The card closes as the picture's dialog opens, which would sit under it
+                onShare={
+                  onShareBadge && !person
+                    ? (badge) => {
+                        setOpenBadge(null);
+                        onShareBadge(badge);
+                      }
+                    : null
+                }
                 onClose={() => setOpenBadge(null)}
               />
             </Suspense>,

@@ -4,6 +4,7 @@
 // A country's card is free; a landmark's or one from your own photo needs a paid plan, the
 // sender's own account's (a card isn't a map's). Events hold ids, kinds and places, never words.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
+import { limitDetails } from '../utils/planLimits.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createPostcardEvent } from '../event/travelUtils.js';
 import { isUuid } from '../utils/travelValidation.js';
@@ -49,6 +50,9 @@ const D = DOMAINS.postcards;
 const log = (req, action, id, extra = {}) => logEvent(createPostcardEvent({ user: req.user, action, id, ...extra }));
 
 // Does the caller's plan (their account's, a card being theirs) give landmark and photo cards?
+// A paid plan's postcard fronts refused: the upgrade dialog's limit (docs/API.md "Map limits")
+const POSTCARD_LIMIT = limitDetails('postcardFront');
+
 const paidCardsFor = async (userId) => canSendPostcardKind((await loadUserPlan(userId)).plan, 'PHOTO');
 
 // The picture's signed link (an hour or two, as a photo's), or null when it has none
@@ -73,7 +77,7 @@ export const getMyPostcardsHandler = handler(D, 'Get postcards', async (req, res
 // into the private bucket, signing both. The browser makes the picture again first (no camera
 // details or location travel).
 export const presignPostcardPictureHandler = handler(D, 'Presign postcard picture', async (req, res) => {
-  if (!(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan);
+  if (!(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan, POSTCARD_LIMIT);
   const { contentType, bytes } = req.body || {};
   const problem = checkPostcardPicture({ contentType, bytes });
   if (problem === 'postcardPictureTooLarge') return sendMessageResponse(res, 413, EVENT_MESSAGES[problem]);
@@ -117,7 +121,7 @@ export const sendPostcardHandler = handler(D, 'Send postcard', async (req, res) 
   if (!parsed.ok) return badRequest(req, res, D, EVENT_MESSAGES[parsed.error]);
   const { pictureKey, ...card } = parsed.value;
   if (!(await findCountryByCode(card.countryCode))) return badRequest(req, res, D, EVENT_MESSAGES.countryNotFound);
-  if (card.kind !== 'COUNTRY' && !(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan);
+  if (card.kind !== 'COUNTRY' && !(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan, POSTCARD_LIMIT);
 
   if (card.landmarkId) {
     const landmark = await findLandmarkById(card.landmarkId);
@@ -128,7 +132,7 @@ export const sendPostcardHandler = handler(D, 'Send postcard', async (req, res) 
     // a paid plan's; a landmark with no postcard photo, none
     if (card.kind === 'COUNTRY' && !isFreePostcardPhoto(landmark.wikidataId)) {
       if (postcardPhotoGroup(landmark.wikidataId) !== 'l') return badRequest(req, res, D, EVENT_MESSAGES.postcardLandmarkInvalid);
-      if (!(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan);
+      if (!(await paidCardsFor(req.user.id))) return forbidden(req, res, D, EVENT_MESSAGES.postcardNeedsPlan, POSTCARD_LIMIT);
     }
   }
   let picture = null;

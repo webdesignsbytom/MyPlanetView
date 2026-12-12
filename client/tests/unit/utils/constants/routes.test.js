@@ -11,8 +11,8 @@ const {
 const startsUnder = (path, prefix) => path === prefix || path.startsWith(`${prefix}/`);
 
 describe('PUBLIC_STATIC_ROUTES', () => {
-  it('is the six indexed pages', () => {
-    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/contact', '/user-agreements']);
+  it('is the seven indexed pages', () => {
+    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/daily', '/contact', '/user-agreements']);
   });
 
   it('has no page that is browser-only', () => {
@@ -28,7 +28,8 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
         '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
-        '/gift', '/import', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
+        '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
+        '/bucket-list', '/shop',
       ].sort(),
     );
   });
@@ -60,7 +61,9 @@ describe('the analytics lists', () => {
   });
 
   it('redacts every route with an id or a secret in its address', () => {
-    const withParams = Object.values(routes).filter((value) => typeof value === 'string' && value.includes('/:'));
+    // A print shop product's key is one of a fixed few words (poster, canvas, mug…), never an id
+    const publicWords = new Set([routes.SHOP_PRODUCT_PAGE_URL]);
+    const withParams = Object.values(routes).filter((value) => typeof value === 'string' && value.includes('/:') && !publicWords.has(value));
     expect([...ANALYTICS_REDACTED_ROUTES].sort()).toEqual([...new Set(withParams)].sort());
   });
 
@@ -98,6 +101,11 @@ describe('the path helpers', () => {
   it('opens the importer with a map, or without one', () => {
     expect(routes.importPath('m 1')).toBe('/import?map=m%201');
     expect(routes.importPath()).toBe('/import');
+  });
+
+  it('opens the photo scan with a map, or without one', () => {
+    expect(routes.scanPath('m 1')).toBe('/scan?map=m%201');
+    expect(routes.scanPath()).toBe('/scan');
   });
 
   it('points the legal links at the sections of one page', () => {

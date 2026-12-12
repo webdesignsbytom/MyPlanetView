@@ -51,6 +51,8 @@ function suggestName(groupType, travellers) {
  * `typeBehindButton`: who the map is for shows as a line saying so, the choices behind "Change
  * map type" (Settings, where it's set already; 27 Nov 2026, the user's wish), until the form
  * starts afresh after a save.
+ * `beforeSubmit`: anything more over the button (the welcome page's "Then scan a folder of
+ * my photos", job 17).
  */
 function MapSetupForm({
   initial,
@@ -63,6 +65,7 @@ function MapSetupForm({
   typeBehindButton = false,
   saved: savedProp,
   onSavedChange,
+  beforeSubmit = null,
 }) {
   const [typeOpen, setTypeOpen] = useState(!typeBehindButton);
   const [form, setForm] = useState(() => ({
@@ -211,6 +214,7 @@ function MapSetupForm({
         </div>
       ) : null}
 
+      {beforeSubmit}
       <InlineAlert>{error}</InlineAlert>
       {saved ? <SavedStamp /> : null}
       {/* `wideSubmit`: across the form (Settings' Save map, 17 Nov 2026, the user's wish) */}

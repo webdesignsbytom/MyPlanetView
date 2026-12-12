@@ -7,11 +7,13 @@ import VsGroupPage from '@/pages/vs/VsGroupPage';
 import VsJoinPage from '@/pages/vs/VsJoinPage';
 import { joinVsGroup, previewVsGroup } from '@/api/vsApi';
 import { getMyMaps } from '@/api/travelApi';
+import { trackGroupJoined } from '@/utils/analytics/siteActions';
 import { LOGIN_PAGE_URL, SIGN_UP_PAGE_URL, VS_GROUP_PAGE_URL, VS_JOIN_PAGE_URL, VS_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/vsApi', () => ({ previewVsGroup: vi.fn(), joinVsGroup: vi.fn() }));
 vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGroupJoined: vi.fn() }));
 // The cards load and save through the API on their own (tests/unit/components/vs)
 vi.mock('@/components/vs/VsListCard', () => ({ default: () => <section data-card='list' /> }));
 vi.mock('@/components/vs/VsCreateCard', () => ({ default: ({ locked }) => <section data-card='create' data-locked={String(locked)} /> }));
@@ -88,7 +90,8 @@ describe('VsJoinPage', () => {
     expect(screen.getByText('Sign in to join').getAttribute('href')).toBe(LOGIN_PAGE_URL);
     expect(getMyMaps).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Create an account'));
-    expect(elsewhere().getAttribute('data-elsewhere')).toBe(SIGN_UP_PAGE_URL);
+    // Tagged as the shared things' sign-up links are (docs/API.md "Where sign-ups come from")
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe(`${SIGN_UP_PAGE_URL}?utm_source=shared&utm_medium=vs`);
     expect(elsewhere().getAttribute('data-from')).toBe(AT);
   });
 
@@ -123,9 +126,13 @@ describe('VsJoinPage', () => {
     fireEvent.change(select, { target: { value: 'm-edit' } });
     fireEvent.click(screen.getByText('Join the comparison'));
     await waitFor(() => expect(main().querySelector('[role="alert"]').textContent).toBe('That comparison already has 8 people.'));
+    expect(trackGroupJoined).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Join the comparison'));
     await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs/vs-1'));
     expect(joinVsGroup).toHaveBeenLastCalledWith(CODE, 'm-edit');
+    // Counted once, the join that worked
+    expect(trackGroupJoined).toHaveBeenCalledTimes(1);
+    expect(trackGroupJoined).toHaveBeenCalledWith('vs');
   });
 
   it('with no map to count, says you need one', async () => {

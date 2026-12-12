@@ -5,7 +5,8 @@
 # cliffs, the red ledges of the Supai, the deep red Hermit shale, the pale Coconino cliff and the cream
 # Kaibab limestone on top, with its forest of pinyon and juniper. Each band drawn at the heights it
 # has here; heights drawn at 1.25 times their real height, the cliff-forming rocks steeper and the
-# platforms flatter than the open data has them, as the canyon's stair is.
+# platforms flatter than the open data has them, as the canyon's stair is. The base's rim is the dark
+# schist of the canyon's floor, not grass.
 # Run: blender -b --factory-startup -P grand-canyon.py -- grand-canyon-1024.png 1024 grand-canyon.blend [samples]
 import os, sys
 sys.dont_write_bytecode = True
@@ -25,6 +26,7 @@ M['coconino'] = material('coconino', '#e3d1a6', 0.8, vary='#eadbb5', vary_scale=
 M['kaibab'] = material('kaibab', '#ddd0b0', 0.85, vary='#e7dcc0', vary_scale=40, bump=0.3, bump_scale=200)
 M['pinyon'] = material('pinyonJuniper', '#4c6a37', 0.85, vary='#587a40', vary_scale=14, bump=0.3, bump_scale=90)
 M['scrub'] = material('canyonScrub', '#77804e', 0.9, vary='#848d58', vary_scale=14, bump=0.3, bump_scale=90)
+bpy.data.objects['turf'].data.materials[0] = M['vishnu']      # the base's rim in the canyon's own dark schist, never grass
 
 LAT0, LON0 = 36.087, -112.112      # the disc's middle: the river below Grand Canyon Village, the South Rim behind
 RADIUS_M = 4300.0

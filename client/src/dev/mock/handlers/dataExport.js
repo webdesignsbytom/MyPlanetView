@@ -5,10 +5,12 @@
 import { fail, ok, route } from '../mockAdapter';
 import { feedbackExportItem } from '../feedback';
 import { postcardExportItem } from './postcards';
+import { shopOrderExportItem, shopOrdersOf } from './shop';
 import { getDb, me } from '../store';
 import { landmarkById, photoDetail, userName } from '../views';
 import { effectivePlan, grantsOf, subscriptionOf } from '../plans';
 import { designsOf } from '../mapDesigns';
+import { capitalByKey } from '@/utils/map/capitalRules';
 import { tickPhotoIds } from './oneShots';
 import { PLANS } from '@/utils/constants/plans';
 
@@ -122,6 +124,7 @@ function mapView(map) {
         linkedToAnAccount: Boolean(t.userId),
         birthCountryCode: t.birthCountryCode ?? null,
         favouriteCountryCode: t.favouriteCountryCode ?? null,
+        homeCountryCode: t.homeCountryCode ?? null,
         birthDate: t.birthDate ?? null,
         addedAt: iso(t.createdAt),
       })),
@@ -171,6 +174,8 @@ function mapView(map) {
         spot: m.latitude == null ? null : { latitude: m.latitude, longitude: m.longitude, shared: Boolean(m.spotShared) },
         tripId: m.tripId ?? null,
         hidden: Boolean(m.hidden),
+        // The bucket list item it ticks off, if it does
+        bucketItemId: m.bucketItemId ?? null,
         travellerIds: m.travellerIds || [],
         photoIds: m.photoIds || [],
         createdAt: iso(m.createdAt),
@@ -227,6 +232,11 @@ function mapView(map) {
     landmarksBeenTo: (db.landmarkVisits || [])
       .filter((v) => v.mapId === map.id)
       .map((v) => ({ landmarkId: v.landmarkId, name: landmarkById(v.landmarkId)?.name ?? null, countryCode: landmarkById(v.landmarkId)?.countryCode ?? null, since: iso(v.createdAt) })),
+    // Capital cities ticked "been here" (as the server's utils/dataExport.js)
+    capitalsBeenTo: (db.capitalVisits || [])
+      .filter((v) => v.mapId === map.id)
+      .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+      .map((v) => ({ key: v.capitalKey, name: capitalByKey(v.capitalKey)?.name ?? null, countryCode: capitalByKey(v.capitalKey)?.countryCode ?? null, since: iso(v.createdAt) })),
     strings: (db.mapStrings || []).filter((s) => s.mapId === map.id).map((s) => ({ kind: s.kind === 'PLANNED' ? 'PLANNED' : 'VISITED', from: s.from, to: s.to, since: iso(s.createdAt) })),
     // Life's One Shots ticked (as the server's utils/dataExport.js)
     oneShots: (db.oneShots || [])
@@ -242,6 +252,23 @@ function mapView(map) {
         travellerIds: [...(o.travellerIds || [])],
         ticked: iso(o.createdAt),
       })),
+    // The bucket list in its order (as the server's): a thing done is ticked off by its moment
+    bucketList: (db.bucketItems || [])
+      .filter((b) => b.mapId === map.id)
+      .sort((a, b) => a.position - b.position)
+      .map((b) => {
+        const tick = db.moments.find((m) => m.bucketItemId === b.id);
+        return {
+          id: b.id,
+          title: b.title,
+          notes: b.notes ?? null,
+          countryCode: b.countryCode ?? null,
+          landmark: landmarkById(b.landmarkId)?.name ?? null,
+          done: Boolean(tick),
+          momentId: tick?.id ?? null,
+          added: iso(b.createdAt),
+        };
+      }),
     photoCount: db.photos.filter((p) => p.mapId === map.id).length,
   };
 }
@@ -312,6 +339,8 @@ export function registerDataExportRoutes() {
       feedback: (db.feedback || []).filter((f) => f.userId === user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map(feedbackExportItem),
       // The postcards they sent (docs/API.md "Postcards"), newest first
       postcards: (db.postcards || []).filter((c) => c.senderId === user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map(postcardExportItem),
+      // What they ordered from the print shop (docs/API.md "The print shop"), newest first
+      shopOrders: shopOrdersOf(user.id).map(shopOrderExportItem),
     });
   });
 

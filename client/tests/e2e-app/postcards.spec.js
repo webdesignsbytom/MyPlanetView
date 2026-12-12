@@ -185,11 +185,19 @@ test.describe('Postcards', () => {
     const maker = await openMaker(page, 'France');
     const note = maker.getByText('Postcards of landmarks and of your own photos come with Business and First Class.');
     await expect(note).toHaveCount(0);
+    // A locked tab opens the upgrade dialog (7 Dec 2026), as the sender's own plan's limit
+    const upgrade = page.getByRole('dialog', { name: 'Landmark and photo fronts are part of Business' });
     await photoTab(maker, 'l');
+    await expect(upgrade.locator('[data-upgrade-plan]')).toHaveCount(2);
+    await expect(upgrade.getByRole('button', { name: 'Try Business free' })).toBeVisible();
+    await upgrade.getByRole('button', { name: 'Not now' }).click();
+    await expect(upgrade).toBeHidden();
     await expect(maker.locator('[data-postcard-pick="eiffel-tower"]')).toBeDisabled();
     await expect(note).toBeVisible();
-    await expect(maker.getByRole('link', { name: 'See the plans' })).toBeVisible();
+    await expect(maker.getByRole('button', { name: 'See how to send them' })).toBeVisible();
     await photoTab(maker, 'own');
+    await upgrade.getByRole('button', { name: 'Not now' }).click();
+    await expect(upgrade).toBeHidden();
     await expect(maker.locator('[data-postcard-file]')).toHaveCount(0);
     await expect(note).toBeVisible();
     // A city's and the wilderness's photos are still free

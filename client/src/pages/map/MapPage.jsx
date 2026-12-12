@@ -13,6 +13,7 @@ import { preloadLandmarks } from '@/hooks/useLandmarks';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import MapStatusScreen from '@/components/map/MapStatusScreen';
+import MapCantOpen from '@/components/map/MapCantOpen';
 // Utils
 import { UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 
@@ -36,6 +37,7 @@ function MapPage() {
     mapId: defaultMapId,
     confirmed: defaultConfirmed,
     error: lookupError,
+    errorReason: lookupReason,
     noMap,
   } = useDefaultMap(!routeMapId);
 
@@ -69,19 +71,17 @@ function MapPage() {
   }
 
   // A remembered map that fails is only an error once the list has confirmed it; a list
-  // that fails doesn't matter once the remembered map is on screen
-  const error = (lookupError && !travelMap.map ? lookupError : null) || (routeMapId || defaultConfirmed ? travelMap.error : null);
+  // that fails doesn't matter once the remembered map is on screen. The reason goes with the
+  // error shown (utils/map/mapErrorReason.js), for its look.
+  const listError = lookupError && !travelMap.map ? lookupError : null;
+  const mapError = routeMapId || defaultConfirmed ? travelMap.error : null;
+  const error = listError || mapError;
+  const errorReason = listError ? lookupReason : mapError ? travelMap.errorReason : null;
   if (error) {
     return (
       <>
         <AppPageHead route={MAP_PAGE_URL} />
-        <MapStatusScreen styleId={settings.style} title='This map can’t be opened' message={error}>
-          {routeMapId ? (
-            <Link to={MAP_PAGE_URL} className='btn-poster'>
-              Go to your own map
-            </Link>
-          ) : null}
-        </MapStatusScreen>
+        <MapCantOpen styleId={settings.style} message={error} reason={errorReason} ownMapLink={Boolean(routeMapId)} />
       </>
     );
   }

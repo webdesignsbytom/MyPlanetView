@@ -18,7 +18,7 @@ import {
   updateTravellerHandler,
 } from '../controllers/maps.js';
 import { createTripHandler, getMapTripsHandler } from '../controllers/trips.js';
-import { getYearRecapHandler } from '../controllers/recaps.js';
+import { getRangeRecapHandler, getYearRecapHandler } from '../controllers/recaps.js';
 import {
   deleteDesignPictureHandler,
   presignDesignPictureHandler,
@@ -30,6 +30,7 @@ import { createMomentHandler, getMapMomentsHandler } from '../controllers/moment
 import {
   createPinHandler,
   deleteSubdivisionHandler,
+  getPinDetailsHandler,
   getPinsHandler,
   getSubdivisionsHandler,
   putSubdivisionHandler,
@@ -40,10 +41,12 @@ import {
   createGoalHandler,
   getBadgesHandler,
   getBadgeStoryHandler,
+  getBadgeStoriesHandler,
   getGoalsHandler,
   getPassportHandler,
   setStampPhotoHandler,
   updateTravellerPassportHandler,
+  presignTravellerPortraitHandler,
 } from '../controllers/passport.js';
 import { sharingHandlers } from '../controllers/sharing.js';
 import {
@@ -65,13 +68,21 @@ import {
   PHOTO_PRESIGN_RATE_LIMIT,
   TRAVEL_COPY_DAILY_USER_LIMIT,
 } from '../utils/constants/rateLimitConstants.js';
-import { getImportsHandler, importTripsHandler } from '../controllers/imports.js';
+import { getImportsHandler, getScannedPhotosHandler, importTripsHandler } from '../controllers/imports.js';
 import { tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
+import { capitalSuggestionsHandler, tickCapitalHandler, untickCapitalHandler } from '../controllers/capitalVisits.js';
 import { addAutoStringsHandler, addMapStringHandler, deleteAllMapStringsHandler, deleteMapStringHandler } from '../controllers/mapStrings.js';
 import { createGuessGameHandler, getMapGuessGamesHandler } from '../controllers/guessGames.js';
 import { createPhotoShowHandler, getMapPhotoShowsHandler } from '../controllers/photoShows.js';
 import { addFlightsHandler, getMapFlightsHandler } from '../controllers/flights.js';
 import { deleteOneShotHandler, getOneShotsHandler, saveOneShotHandler } from '../controllers/oneShots.js';
+import {
+  createBucketItemHandler,
+  deleteBucketItemHandler,
+  getBucketListHandler,
+  reorderBucketListHandler,
+  updateBucketItemHandler,
+} from '../controllers/bucketList.js';
 
 // Mounted at /api/maps. Everything needs a signed-in user; roles are checked per map.
 // `verified`: adding or changing content needs a verified email address. Setting up the
@@ -106,10 +117,24 @@ router.get('/:mapId/stats', getMapStatsHandler);
 // and the trips (photos and stories come through the routes below, with their keys)
 router.get('/:mapId/imports/polarsteps', getImportsHandler);
 router.post('/:mapId/imports/polarsteps', verified, importTripsLimiter, importTripsHandler);
+// The photo scan from a folder (job 17): the photos it has uploaded, by their keys
+router.get('/:mapId/imports/scan', getScannedPhotosHandler);
 
 // Collecting (docs/API.md "Collecting"): a landmark ticked "been here", or not
 router.put('/:mapId/landmarks/:landmarkId/been', verified, tickLandmarkHandler);
 router.delete('/:mapId/landmarks/:landmarkId/been', verified, untickLandmarkHandler);
+// The capital cities checklist (docs/API.md "Capital cities"): a capital ticked "been here", or
+// not, and the capitals the map's photos say it's been to (editors)
+router.put('/:mapId/capitals/:capitalKey/been', verified, tickCapitalHandler);
+router.delete('/:mapId/capitals/:capitalKey/been', verified, untickCapitalHandler);
+router.get('/:mapId/capitals/suggestions', capitalSuggestionsHandler);
+// The bucket list (docs/API.md "Bucket list"): the list, an item added, changed or deleted, a new
+// order. An item is ticked off by a moment (POST /:mapId/moments with bucketItemId)
+router.get('/:mapId/bucket-list', getBucketListHandler);
+router.post('/:mapId/bucket-list', verified, createBucketItemHandler);
+router.put('/:mapId/bucket-list/order', verified, reorderBucketListHandler);
+router.patch('/:mapId/bucket-list/:itemId', verified, updateBucketItemHandler);
+router.delete('/:mapId/bucket-list/:itemId', verified, deleteBucketItemHandler);
 // Life's One Shots (docs/API.md "Life's One Shots"): the ticks (and what the flights suggest),
 // one ticked or changed, one taken off
 router.get('/:mapId/one-shots', getOneShotsHandler);
@@ -121,6 +146,7 @@ router.post('/:mapId/strings/auto', verified, addAutoStringsHandler);
 router.delete('/:mapId/strings/:stringId', verified, deleteMapStringHandler);
 router.delete('/:mapId/strings', verified, deleteAllMapStringsHandler);
 // Its year in travel (docs/API.md "Year in travel"): anyone on the map
+router.get('/:mapId/recap', getRangeRecapHandler);
 router.get('/:mapId/recap/:year', getYearRecapHandler);
 // "Guess where I was" games made from its photos (docs/API.md "Guess where I was"): editors
 router.get('/:mapId/guess-games', getMapGuessGamesHandler);
@@ -184,6 +210,8 @@ router.put('/:mapId/subdivisions/:code', verified, putSubdivisionHandler);
 router.delete('/:mapId/subdivisions/:code', verified, deleteSubdivisionHandler);
 router.get('/:mapId/pins', getPinsHandler);
 router.post('/:mapId/pins', verified, createPinHandler);
+// Every pin with its visits at once (8 Dec 2026), for the map page to load behind its loading screen
+router.get('/:mapId/pin-details', getPinDetailsHandler);
 
 // The passport, badges and goals (badges and goals are awarded as the owner or an editor
 // loads them; docs/API.md, "Badges and goals")
@@ -192,9 +220,13 @@ router.put('/:mapId/passport/stamps/:landmarkId/photo', verified, setStampPhotoH
 router.delete('/:mapId/passport/stamps/:landmarkId/photo', verified, clearStampPhotoHandler);
 // A traveller's passport photo and signature (docs/API.md "Passport"): editors, verified
 router.patch('/:mapId/travellers/:travellerId/passport', verified, updateTravellerPassportHandler);
+// One uploaded for it alone (11 Dec 2026): presigned, then saved with the PATCH above
+router.post('/:mapId/travellers/:travellerId/passport/photo/presign', verified, presignTravellerPortraitHandler);
 router.get('/:mapId/badges', getBadgesHandler);
 // What earned a badge (27 Nov 2026): never awards
 router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);
+// Every earned badge's story at once (8 Dec 2026), for the map page to load behind its loading screen
+router.get('/:mapId/badge-stories', getBadgeStoriesHandler);
 router.get('/:mapId/goals', getGoalsHandler);
 router.post('/:mapId/goals', verified, createGoalHandler);
 

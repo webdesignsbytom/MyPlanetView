@@ -8,10 +8,12 @@ import { useAuth } from '@/auth/AuthContext';
 import { startSessionRequest } from '@/auth/bootSession';
 import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
 import { clearPanelCache } from '@/utils/data/panelCache';
+import { trackLogin } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/utils/media/uploadViaMediaService', () => ({ presignAndUpload: vi.fn() }));
 vi.mock('@/utils/data/panelCache', () => ({ clearPanelCache: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackLogin: vi.fn(), trackSignUp: vi.fn() }));
 
 const SESSION = '/api/users/user/get-logged-in-user';
 const sam = { id: 'u1', email: 'sam@example.com', name: 'Sam', emailVerified: true };
@@ -333,6 +335,20 @@ describe('AuthProvider: account actions', () => {
     expect(await run(() => auth.login('sam@example.com', 'wrong'))).toEqual({ ok: false, error: 'Invalid email or password' });
     expect(auth.user).toBeNull();
     expect(auth.loading).toBe(false);
+    expect(trackLogin).not.toHaveBeenCalled();
+  });
+
+  // Job 4 (9 Dec 2026): a sign-in counted once, only when the session came with it
+  it('counts a sign-in once, and not one whose session didn’t follow', async () => {
+    await renderAuth();
+    client.post.mockResolvedValueOnce({});
+    client.get.mockResolvedValueOnce(session(sam));
+    await run(() => auth.login('sam@example.com', 'secret12'));
+    expect(trackLogin).toHaveBeenCalledTimes(1);
+    client.post.mockResolvedValueOnce({});
+    client.get.mockResolvedValueOnce(session(null));
+    await run(() => auth.login('sam@example.com', 'secret12'));
+    expect(trackLogin).toHaveBeenCalledTimes(1);
   });
 
   it('signs up with the name, and a promo code or invite token only when given', async () => {
@@ -344,6 +360,20 @@ describe('AuthProvider: account actions', () => {
     expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam' }, true]);
     expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
     expect(auth.user).toEqual(sam);
+  });
+
+  // Job 3 (10 Dec 2026): where the visit started, kept on the account
+  it('sends where the visit started, when it was noted', async () => {
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    sessionStorage.setItem('mpv:signupSource', 'shared-map');
+    try {
+      await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam' }));
+    } finally {
+      sessionStorage.removeItem('mpv:signupSource');
+    }
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', signupSource: 'shared-map' });
   });
 
   it('says why signing up failed', async () => {

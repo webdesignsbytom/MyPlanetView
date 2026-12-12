@@ -5,6 +5,7 @@ import {
   linkRoleFor,
   higherRole,
   canView,
+  roleAsAsked,
   canEdit,
   canManage,
   isOwner,
@@ -198,5 +199,18 @@ describe('moments', () => {
       expect(canSeeMomentPhoto(onTrip, { mapRole: null, trip: { id: 'trip-1', role: null } })).toBe(false);
       expect(canSeeMomentPhoto(null, { mapRole: 'OWNER' })).toBe(false);
     });
+  });
+});
+
+describe('roleAsAsked (?as=viewer: the passport video, job 8)', () => {
+  it('answers an owner, co-owner or editor as a viewer when asked', () => {
+    expect(['OWNER', 'CO_OWNER', 'EDITOR', 'VIEWER'].map((role) => roleAsAsked(role, 'viewer'))).toEqual(['VIEWER', 'VIEWER', 'VIEWER', 'VIEWER']);
+  });
+
+  it('never gives a role to someone with none, and keeps the caller’s own otherwise', () => {
+    expect(roleAsAsked(null, 'viewer')).toBeNull();
+    expect(roleAsAsked('EDITOR', undefined)).toBe('EDITOR');
+    expect(roleAsAsked('OWNER', 'owner')).toBe('OWNER');
+    expect(roleAsAsked('OWNER', ['viewer'])).toBe('OWNER');
   });
 });

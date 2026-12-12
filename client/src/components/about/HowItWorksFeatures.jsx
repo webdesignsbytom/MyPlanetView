@@ -40,9 +40,12 @@ function HowItWorksFeatures() {
                 data-feature={id}
                 className='paper-aged grid content-start gap-y-3 rounded-lg border-2 border-poster-brown p-6 text-poster-ink shadow-paper sm:last:odd:col-span-2 xl:last:odd:col-span-1'
               >
+                {/* The icon in the poster red's own ink: navy on the atlas look's gold (8 Dec 2026,
+                    the user's report: cream on gold barely showed) */}
                 <span
-                  className='grid place-items-center size-12 rounded-full border-2 border-poster-brown bg-poster-red text-poster-ink text-2xl'
+                  className='grid place-items-center size-12 rounded-full border-2 border-poster-brown bg-poster-red text-(--poster-red-ink) text-2xl'
                   aria-hidden='true'
+                  data-feature-icon=''
                 >
                   <Icon />
                 </span>

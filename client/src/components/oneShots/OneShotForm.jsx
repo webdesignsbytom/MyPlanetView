@@ -25,9 +25,11 @@ import { ONE_SHOT_PHOTO_LEGENDS, ONE_SHOT_WHO_LEGENDS } from '@/utils/oneShots/o
  * note. `uploader` (the map page's upload settings, for editors who may add photos; null hides
  * it) uploads new ones here, each chosen as it's saved. `onSave(body)` sends it (the caller
  * says what went wrong by throwing); `onRemove` takes the tick off. `start` fills a new tick
- * in (a flight's day, from a suggestion).
+ * in (a flight's day, from a suggestion). Two to a row from `sm` (9 Dec 2026, the user's wish):
+ * "When" and "Where", "Choose photos" and "Upload new photos", and the save button with
+ * "Take it off" or `besideSave` (the Travel Desk, OneShotDialog's, on an item not ticked).
  */
-function OneShotForm({ item, tick = null, start = null, travellers = [], photoSource = null, uploader = null, onSave, onRemove = null }) {
+function OneShotForm({ item, tick = null, start = null, travellers = [], photoSource = null, uploader = null, onSave, onRemove = null, besideSave = null }) {
   const uid = useId();
   const splitUk = useSplitUk();
   const from = tick || start || {};
@@ -96,10 +98,12 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
 
   return (
     <form className='grid gap-4' onSubmit={save} aria-label={tick ? `Change ${item.name}` : `Tick ${item.name}`} data-one-shot-form=''>
-      <MomentDateFields idPrefix={`${uid}-date`} value={form.date} onChange={(date) => setForm((prev) => ({ ...prev, date }))} />
-      <FormField id={`${uid}-country`} label='Where' align='start'>
-        <GroupedOptionSelect value={form.countryCode} onChange={set('countryCode')} groups={groups} placeholder='Not saying' />
-      </FormField>
+      <div className='grid gap-4 sm:grid-cols-2' data-one-shot-when-where>
+        <MomentDateFields inline idPrefix={`${uid}-date`} value={form.date} onChange={(date) => setForm((prev) => ({ ...prev, date }))} />
+        <FormField id={`${uid}-country`} label='Where' align='start'>
+          <GroupedOptionSelect value={form.countryCode} onChange={set('countryCode')} groups={groups} placeholder='Not saying' />
+        </FormField>
+      </div>
       <TripTravellerChips
         legend={ONE_SHOT_WHO_LEGENDS[item.list]}
         travellers={travellers}
@@ -118,18 +122,22 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
             coverLabel='On the card'
             legend={ONE_SHOT_PHOTO_LEGENDS[item.list]}
             fullText={`That’s the most: ${ONE_SHOT_PHOTOS_MAX}. Untick one to choose another.`}
+            besideChoose={
+              uploader ? (
+                <button
+                  type='button'
+                  aria-expanded={uploading}
+                  onClick={() => setUploading((on) => !on)}
+                  className='justify-self-start text-sm font-medium underline underline-offset-2'
+                >
+                  {uploading ? 'Done uploading' : 'Upload new photos'}
+                </button>
+              ) : null
+            }
           />
           {form.photos.length > 1 ? <p className='text-xs opacity-80'>The first is on its card: press another to put it there.</p> : null}
           {uploader ? (
             <>
-              <button
-                type='button'
-                aria-expanded={uploading}
-                onClick={() => setUploading((on) => !on)}
-                className='justify-self-start text-sm font-medium underline underline-offset-2'
-              >
-                {uploading ? 'Done uploading' : 'Upload new photos'}
-              </button>
               {uploading ? (
                 <PhotoUploader
                   {...uploader}
@@ -163,7 +171,9 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
           <Button quiet busy={busy === 'remove'} onClick={remove}>
             Take it off
           </Button>
-        ) : null}
+        ) : (
+          besideSave
+        )}
       </div>
     </form>
   );

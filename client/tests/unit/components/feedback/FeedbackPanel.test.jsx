@@ -50,6 +50,17 @@ describe('FeedbackPanel', () => {
     expect(screen.queryByText('How much does it get in your way?')).toBeNull();
   });
 
+  // 9 Dec 2026, the user's wish: the instructions were 12px, small to read on a phone
+  it('sets how to take a screenshot and what else is sent at the form’s own size, never the smallest', () => {
+    const { q, choose } = open();
+    choose('Something’s not working');
+    for (const note of [q('[data-feedback-tip]'), q('[data-feedback-also]')]) {
+      expect(note.classList.contains('text-sm')).toBe(true);
+      expect(note.classList.contains('text-xs')).toBe(false);
+    }
+    expect(q('[data-feedback-tip]').textContent).toContain('power and volume up buttons');
+  });
+
   it('says what’s missing instead of sending', async () => {
     const { choose, send } = open();
     choose('An idea');

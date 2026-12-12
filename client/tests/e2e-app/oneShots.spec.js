@@ -18,10 +18,16 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await openMap(page);
   const panel = await oneShots(page);
   await expect(panel.getByRole('tab', { name: /Wildlife/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(card(panel, 'puffin')).toContainText('Seen: June 2013, in Ireland');
+  // Only the year under the photo (9 Dec 2026, the user's wish)
+  await expect(card(panel, 'puffin')).toContainText('Seen: 2013, in Ireland');
   // The demo couple's safari (data/demoTravels.js)
-  await expect(card(panel, 'lion')).toContainText('Seen: 15 Oct 2023, in Tanzania');
+  await expect(card(panel, 'lion')).toContainText('Seen: 2023, in Tanzania');
   await expect(card(panel, 'leopard')).toContainText('Not yet');
+  // A ticked one's seal: the "Tick it" button's burgundy, its tick gold (9 Dec 2026, the user's reports)
+  const seal = card(panel, 'puffin').locator('[data-one-shot-seal]');
+  await expect(seal).toHaveCSS('background-color', 'rgb(76, 11, 9)'); // --atlas-red
+  await expect(seal).toHaveCSS('color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
+  await expect(card(panel, 'leopard').locator('[data-one-shot-seal]')).toHaveCount(0);
 
   // Nature's wonders: a volcano erupting, in Italy
   await panel.getByRole('tab', { name: /Nature’s wonders/ }).click();
@@ -30,6 +36,20 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await card(panel, 'erupting-volcano').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'A volcano erupting' });
   await expect(dialog).toContainText('Nature’s wonders · Volcanoes');
+  // Two to a row where the screen has room (9 Dec 2026, the user's wish): "When" beside
+  // "Where", "Choose photos" beside "Upload new photos", "Tick it" beside the Travel Desk
+  const side = async (a, b) => {
+    const [x, y] = [await a.boundingBox(), await b.boundingBox()];
+    return Math.abs(x.y - y.y) < 2 && y.x > x.x + x.width - 1;
+  };
+  const wide = page.viewportSize().width >= 640;
+  const pairs = [
+    [dialog.getByRole('combobox', { name: 'When' }), dialog.getByRole('combobox', { name: 'Where' })],
+    [dialog.getByRole('button', { name: 'Choose photos' }), dialog.getByRole('button', { name: 'Upload new photos' })],
+    [dialog.getByRole('button', { name: 'Tick it' }), dialog.getByRole('button', { name: 'Travel Desk' })],
+  ];
+  // The photo actions share a row on every screen; the fields and buttons from sm up
+  for (const [i, [a, b]] of pairs.entries()) expect(await side(a, b)).toBe(i === 1 || wide);
   await dialog.getByRole('combobox', { name: 'Where' }).selectOption('IT');
   await dialog.getByRole('button', { name: 'Charlie', exact: true }).click();
   await dialog.getByRole('button', { name: 'Tick it' }).click();
@@ -120,7 +140,7 @@ test('a flight across the equator offers to tick it, with the flight’s day', a
   // The seed's world trip still offers the date line
   await expect(suggested).not.toContainText('Across the equator');
   await panel.getByRole('tab', { name: /Journeys and feats/ }).click();
-  await expect(card(panel, 'equator')).toContainText('Done: 2 Mar 2019');
+  await expect(card(panel, 'equator')).toContainText('Done: 2019');
 });
 
 test.describe('with the celebration on', () => {

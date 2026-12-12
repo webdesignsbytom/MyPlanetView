@@ -48,6 +48,10 @@ describe('map slots', () => {
     expect(refused.body).toEqual({
       status: 'fail',
       message: "You have your 3 free maps, and every extra map you've paid for is in use. An extra map costs £3.99 a month or £39 a year.",
+      // Which limit, for the site's dialog (7 Dec 2026): 3 maps in use of the 3 there's room for
+      limit: 'extraMap',
+      used: 3,
+      max: 3,
     });
     // The body is checked before the slot
     expect((await agent.post('/api/maps').send({ ...NEW_MAP, travellers: [] })).status).toBe(400);
@@ -232,13 +236,14 @@ describe('photos per country', () => {
     const full = '30 of 30 photos of France on this map. Upgrade to add more.';
     const early = await presign(editor.agent, map.id, ['THUMB', 'DISPLAY', 'PRINT'], { countryCode: 'FR' });
     expect(early.status).toBe(409);
-    expect(early.body).toEqual({ status: 'fail', message: full });
+    expect(early.body).toEqual({ status: 'fail', message: full, limit: 'photosPerCountry', used: 30, max: 30 });
     expect((await presign(editor.agent, map.id, ['THUMB', 'DISPLAY', 'PRINT'], { countryCode: 'ZZ' })).status).toBe(400);
 
     // No hint: refused at confirm, and the upload's files are deleted
     const late = await uploadPhoto(editor.agent, map.id, { countryCode: 'FR' });
     expect(late.status).toBe(409);
     expect(late.body.message).toBe(full);
+    expect(late.body).toMatchObject({ limit: 'photosPerCountry', used: 30, max: 30 });
     expect(late.uploadedKeys.some(inBucket)).toBe(false);
     expect(await prisma.mediaItem.count({ where: { key: { in: late.uploadedKeys } } })).toBe(0);
 
@@ -252,6 +257,7 @@ describe('photos per country', () => {
     const move = await owner.agent.patch(`/api/photos/${spanish.id}`).send({ countryCode: 'FR' });
     expect(move.status).toBe(409);
     expect(move.body.message).toBe(full);
+    expect(move.body).toMatchObject({ limit: 'photosPerCountry', used: 30, max: 30 });
     expect(await prisma.photo.findUnique({ where: { id: spanish.id } })).toMatchObject({ countryCode: 'ES' });
     // Other changes, and photos with no country, are fine
     expect((await owner.agent.patch(`/api/photos/${spanish.id}`).send({ caption: 'Madrid' })).status).toBe(200);
@@ -299,6 +305,8 @@ describe('photos per country', () => {
     const res = await uploadPhoto(owner.agent, map.id, { countryCode: 'PT', sizes: ORIGINAL_SIZES });
     expect(res.status).toBe(409);
     expect(res.body.message).toBe('This map has used its 50 GB of photo storage. Delete some photos to add more.');
+    expect(res.body).toMatchObject({ limit: 'storage', max: 50 * 1000 ** 3 });
+    expect(res.body.used).toBeGreaterThan(49 * 1000 ** 3);
     expect(res.uploadedKeys.some(inBucket)).toBe(false);
     // First Class has 200 GB
     await givePlan(owner.user.id, { plan: 'PREMIUM' });
@@ -349,7 +357,7 @@ describe('plan fields on maps and trips', () => {
     const tripViewer = await signUp('TripOnlyViewer');
     const map = await defaultMapOf(owner.agent);
     const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ startDate: '2019-04-10', endDate: '2019-04-12', title: 'Stag do' })).trip;
-    expect(trip.uploadRules).toEqual({ keepsOriginals: false, photosPerCountry: 30, videos: null, locked: false });
+    expect(trip.uploadRules).toEqual({ keepsOriginals: false, photosPerCountry: 30, videos: null, locked: false, plan: 'FREE', tier: 'PLAN' });
     await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: tripEditor.email, role: 'EDITOR' });
     await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: tripViewer.email, role: 'VIEWER' });
 
@@ -358,6 +366,8 @@ describe('plan fields on maps and trips', () => {
       photosPerCountry: 30,
       videos: null,
       locked: false,
+      plan: 'FREE',
+      tier: 'PLAN',
     });
     // Changing the trip answers with the same shape
     const patched = data(await tripEditor.agent.patch(`/api/trips/${trip.id}`).send({ title: 'Stag do 2026' })).trip;

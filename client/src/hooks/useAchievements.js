@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Api
 import { createGoal, deleteGoal, getBadges, getGoals, updateGoal } from '@/api/travelApi';
+// Utils
+import { trackBadgeEarned } from '@/utils/analytics/siteActions';
 
 // After a change that might earn something (a visit, a batch of uploads, a landmark
 // confirmed), wait this long for more before asking: one check for a burst, never one
@@ -36,6 +38,8 @@ export default function useAchievements({ mapId = null, shareCode = null, enable
           .map((goal) => ({ type: 'goal', goal })),
       ];
       if (fresh.length) setNews((prev) => [...prev, ...fresh]);
+      // Each badge counted once, as the server says it's new once (utils/analytics/siteActions.js)
+      (badges.newlyEarned || []).forEach((key) => trackBadgeEarned(key));
       if (generation !== generationRef.current) return;
       setState({ badges: badges.badges || [], goals: goals.goals || [], travellers: badges.travellers || [], loading: false, error: null });
     } catch (err) {

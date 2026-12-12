@@ -15,6 +15,7 @@ import {
   CUSTOM_SIZE,
   POSTER_LOOKS,
   POSTER_SIZES,
+  WALLPAPER_SIZES,
   drawMapPoster,
   parseCustomSize,
   posterFilePart,
@@ -22,19 +23,30 @@ import {
   posterPng,
   posterSize,
   printablePixels,
+  sizeShape,
 } from '@/utils/poster/drawMapPoster';
 import { posterColoursFor } from '@/utils/poster/posterOptions';
 import { downloadImage } from '@/utils/shareCard/shareImage';
+import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 
 // The preview's longer side in pixels (the poster's shape, drawn small)
 const PREVIEW_WIDTH = 1200;
 const PREVIEW_DELAY_MS = 350;
-const SIZE_OPTIONS = [...POSTER_SIZES.map((s) => ({ value: s.id, label: s.label })), { value: CUSTOM_SIZE, label: 'Custom size' }];
+const SIZE_OPTIONS = [
+  ...POSTER_SIZES.map((s) => ({ value: s.id, label: s.label })),
+  { value: CUSTOM_SIZE, label: 'Custom size' },
+  ...WALLPAPER_SIZES.map((s) => ({ value: s.id, label: s.label })),
+];
+// What a wallpaper is for, under the sizes
+const WALLPAPER_NOTES = {
+  phone: 'Sized for a phone’s screen, the words kept clear of the clock and the buttons: set it as your lock screen or home screen in your phone’s settings.',
+  desktop: 'Sized for a computer’s screen (4K, which smaller screens scale down from): set it as your desktop background in your computer’s settings.',
+};
 const LOOK_OPTIONS = POSTER_LOOKS.map((l) => ({ value: l.id, label: l.label }));
 // A side in the custom size's boxes: "42", "29.7"
 const cmText = (mm) => String(Math.round(mm) / 10);
 
-/** The preview's pixels for a paper's shape: its longer side PREVIEW_WIDTH. */
+/** The preview's pixels for a size's shape: its longer side PREVIEW_WIDTH. */
 function previewPixels([w, h]) {
   if (w >= h) return { width: PREVIEW_WIDTH, height: Math.round((PREVIEW_WIDTH * h) / w) };
   return { width: Math.round((PREVIEW_WIDTH * w) / h), height: PREVIEW_WIDTH };
@@ -45,8 +57,9 @@ function previewPixels([w, h]) {
  * paper size (or a custom one, either way round: 27 Nov 2026, the user's wish), the look (every
  * map style, starting in the map's own, and "Old paper": the same day), the title and whether
  * the places' names go under the map, then the print-ready PNG (300 dpi, saying so in the file)
- * to take to any print shop, and the print partners' offers. From the statistics panel; never
- * on share links. Portalled. `poster` is mapPosterOptions(map, design, styleId).
+ * to take to any print shop, and the print partners' offers. Or a wallpaper, a phone's or a
+ * computer's (10 Dec 2026, job 7), at a screen's pixels with no print partners. From the
+ * statistics panel; never on share links. Portalled. `poster` is mapPosterOptions(map, design, styleId).
  */
 function MapPosterDialog({ poster, onClose }) {
   const uid = useId();
@@ -59,16 +72,18 @@ function MapPosterDialog({ poster, onClose }) {
   const [making, setMaking] = useState(false);
   const [status, setStatus] = useState({ text: '', error: false });
 
-  // The paper: a listed size, or the custom one typed in (null while it isn't a size)
+  // The paper: a listed size, the custom one typed in (null while it isn't a size), or a wallpaper
   const customChoice = sizeId === CUSTOM_SIZE ? parseCustomSize(custom.width, custom.height) : null;
   const size = customChoice ? (customChoice.size ?? null) : posterSize(sizeId);
-  const sizeKey = size ? size.mm.join('x') : '';
+  const sizeKey = size ? sizeShape(size).join('x') : '';
+  const wallpaper = size?.wallpaper ?? null;
   const colours = posterColoursFor(poster, look);
 
   const chooseSize = (next) => {
     // A custom size starts as the size chosen before it
+    // (a paper's; after a wallpaper, A3)
     if (next === CUSTOM_SIZE && sizeId !== CUSTOM_SIZE && !custom.width && !custom.height) {
-      const [w, h] = posterSize(sizeId).mm;
+      const [w, h] = posterSize(sizeId).mm ?? posterSize('A3').mm;
       setCustom({ width: cmText(w), height: cmText(h) });
     }
     setSizeId(next);
@@ -81,7 +96,7 @@ function MapPosterDialog({ poster, onClose }) {
     let url = '';
     const timer = window.setTimeout(async () => {
       try {
-        const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, ...previewPixels(sizeKey.split('x').map(Number)) });
+        const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, wallpaper, ...previewPixels(sizeKey.split('x').map(Number)) });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         if (cancelled || !blob) return;
         url = URL.createObjectURL(blob);
@@ -95,24 +110,33 @@ function MapPosterDialog({ poster, onClose }) {
       window.clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [poster, colours, sizeKey, look, title, showNames]);
+  }, [poster, colours, sizeKey, wallpaper, look, title, showNames]);
 
   const download = async () => {
     if (!size) return;
     setMaking(true);
-    setStatus({ text: 'Drawing your poster at print size… a big file, so this takes a few seconds.', error: false });
+    setStatus({
+      text: wallpaper ? 'Drawing your wallpaper at full size… this takes a moment.' : 'Drawing your poster at print size… a big file, so this takes a few seconds.',
+      error: false,
+    });
     // Let the message show before the browser gets busy
     await new Promise((resolve) => window.setTimeout(resolve, 50));
     try {
       const pixels = printablePixels(size);
-      if (!pixels) throw new Error('This browser can’t draw a poster that big: try a smaller size, or a computer.');
-      const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, width: pixels.width, height: pixels.height });
+      if (!pixels) throw new Error(`This browser can’t draw a ${wallpaper ? 'wallpaper' : 'poster'} that big: try a smaller size, or a computer.`);
+      const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, wallpaper, width: pixels.width, height: pixels.height });
       const blob = await posterPng(canvas, pixels.dpi);
       canvas.width = 0;
       canvas.height = 0;
-      downloadImage(blob, `${poster.fileBase}-poster-${posterFilePart(size)}.png`);
-      const quality = pixels.dpi < 300 ? `${pixels.dpi} dpi (the most this browser can draw)` : '300 dpi';
-      setStatus({ text: `Saved: ${pixels.width.toLocaleString('en-GB')} × ${pixels.height.toLocaleString('en-GB')} pixels, ${size.label} at ${quality}.`, error: false });
+      downloadImage(blob, `${poster.fileBase}-${wallpaper ? '' : 'poster-'}${posterFilePart(size)}.png`);
+      trackKeepsakeMade('poster');
+      const measured = `${pixels.width.toLocaleString('en-GB')} × ${pixels.height.toLocaleString('en-GB')} pixels`;
+      if (wallpaper) {
+        setStatus({ text: `Saved: ${measured}, for a ${wallpaper === 'phone' ? 'phone’s' : 'computer’s'} screen.`, error: false });
+      } else {
+        const quality = pixels.dpi < 300 ? `${pixels.dpi} dpi (the most this browser can draw)` : '300 dpi';
+        setStatus({ text: `Saved: ${measured}, ${size.label} at ${quality}.`, error: false });
+      }
     } catch (err) {
       setStatus({ text: err?.message || 'The poster couldn’t be made. Please try again.', error: true });
     } finally {
@@ -124,7 +148,8 @@ function MapPosterDialog({ poster, onClose }) {
     <Modal title='A poster of your map' onClose={onClose}>
       <div className='grid gap-4'>
         <p className='text-sm'>
-          Your map at print size, ready for any print shop or photo printer: your countries coloured in, your map’s name and its numbers.
+          Your map at print size, ready for any print shop or photo printer, or as a wallpaper for your phone or computer: your countries
+          coloured in, your map’s name and its numbers.
         </p>
         {preview.url ? (
           // As wide as the dialog, a tall custom size no taller than most of the screen
@@ -145,7 +170,7 @@ function MapPosterDialog({ poster, onClose }) {
         )}
 
         <div className='grid gap-3 sm:grid-cols-2'>
-          <FormField id={`${uid}-size`} label='Paper size' align='start'>
+          <FormField id={`${uid}-size`} label='Size' align='start'>
             <PlainOptionSelect value={sizeId} onChange={(e) => chooseSize(e.target.value)} options={SIZE_OPTIONS} />
           </FormField>
           <FormField id={`${uid}-look`} label='Look' align='start'>
@@ -180,6 +205,11 @@ function MapPosterDialog({ poster, onClose }) {
             </p>
           </fieldset>
         ) : null}
+        {wallpaper ? (
+          <p className='text-sm' data-poster-wallpaper-note={wallpaper}>
+            {WALLPAPER_NOTES[wallpaper]}
+          </p>
+        ) : null}
         <FormField id={`${uid}-title`} label='Title' align='start'>
           <TextInput value={title} onChange={(e) => setTitle(e.target.value.slice(0, 80))} maxLength={80} autoComplete='off' />
         </FormField>
@@ -191,17 +221,19 @@ function MapPosterDialog({ poster, onClose }) {
         />
 
         <Button busy={making} disabled={!size} onClick={download}>
-          Download the poster
+          {wallpaper ? 'Download the wallpaper' : 'Download the poster'}
         </Button>
         <p aria-live='polite' className={`text-sm ${status.error ? 'font-medium text-status-critical' : ''}`} data-poster-status>
           {status.text}
         </p>
 
-        <PrintPartnerOffers
-          title='Have it printed'
-          lead='Upload the poster on the printer’s site, choose the same paper size, and order there.'
-          fallback='Any print shop or photo printer’s website takes this file: upload it and choose the same paper size.'
-        />
+        {wallpaper ? null : (
+          <PrintPartnerOffers
+            title='Have it printed'
+            lead='Upload the poster on the printer’s site, choose the same paper size, and order there.'
+            fallback='Any print shop or photo printer’s website takes this file: upload it and choose the same paper size.'
+          />
+        )}
       </div>
     </Modal>,
     document.body,

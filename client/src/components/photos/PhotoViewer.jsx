@@ -320,6 +320,13 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
             {/* The monthly themes it's in, and entering this month's (editors; docs/API.md
                 "Photo themes"): from the photo's own reply */}
             {editing || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={canEdit && !locked && !shareCode} onChanged={applyChange} />}
+            {/* The bucket list items it was ticked off with (10 Dec 2026, the user's wish: photos
+                "tagged as a bucket list item"): from the photo's own reply */}
+            {editing || !photo.bucketItems?.length ? null : (
+              <p className='text-sm' data-photo-bucket=''>
+                <span className='font-semibold'>Bucket list:</span> {photo.bucketItems.map((item) => item.title).join(', ')}
+              </p>
+            )}
 
             <InlineAlert>{actionError}</InlineAlert>
             {canEdit && locked ? <VerifyFirstNote action='change or delete photos' /> : null}

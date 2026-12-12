@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // Constants
-import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapPassportPath, mapPath, sharedPassportPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportPath, mapPath, scanPath, sharedPassportPath } from '@/utils/constants/routes';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -14,6 +14,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import useSignUpInvite from '@/hooks/useSignUpInvite';
 import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 // Components
 import WorldMap from './WorldMap';
@@ -26,6 +27,8 @@ import SlideAway from './chrome/SlideAway';
 import MenusTab from './chrome/MenusTab';
 import MapZoomControls from './MapZoomControls';
 import StringModeTag from './StringModeTag';
+import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
+import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 import CountryMapLoading from '@/components/countryMap/CountryMapLoading';
 import MapLegend from './MapLegend';
 import MapHoverLayer from './MapHoverLayer';
@@ -51,6 +54,7 @@ import {
   ExtraMapDialog,
   ShareCardDialog,
   MapPosterDialog,
+  VideoMakerDialog,
   GuessGameDialog,
   FlightLogDialog,
   QuickFillDialog,
@@ -72,6 +76,8 @@ import {
   UnplacedPhotosPanel,
   MapPhotosPanel,
   OneShotsPanel,
+  CapitalsPanel,
+  BucketListPanel,
   PinPanel,
   preloadTool,
   preloadWhenIdle,
@@ -82,30 +88,41 @@ import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { shownSupporter } from '@/utils/plans/supporterBadge';
-import { firstVisitFor } from '@/utils/map/firstVisit';
+import { firstVisitFor, firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
+import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
+import { preloadMapThemes } from '@/hooks/useMapThemes';
+import { preloadBucketList } from '@/hooks/useBucketList';
+import { preloadPinDetails } from '@/utils/map/pinDetailCache';
+import { preloadFlightLog } from '@/utils/flights/flightLogCache';
+import { preloadTravelCopies } from '@/utils/travelCopies/travelCopyCache';
 import { createValueStore } from '@/utils/map/valueStore';
+import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
 import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
-import { collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
+import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
-import { recapYearFor } from '@/utils/recap/recap';
+import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
+import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
 import RecapTag from '@/components/recap/RecapTag';
 import AnniversaryTag from '@/components/moments/AnniversaryTag';
 import TripCountdownTag from '@/components/trips/TripCountdownTag';
 import TripHomeTag from '@/components/trips/TripHomeTag';
 import MapTagStack from './MapTagStack';
+import TrialTag from '@/components/plans/TrialTag';
 import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
+import { CapitalMarksContext } from '@/hooks/useCapitalMarks';
+import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
@@ -206,10 +223,11 @@ function uiReducer(state, action) {
 
 /**
  * The full-screen map with its toolbar and overlays: the signed-in map page, and the
- * read-only view a share link opens (`shareCode`, no `actions`).
+ * read-only view a share link opens (`shareCode`, no `actions`; `invite`, the share reply's
+ * owner's name and invite code for someone signed out: docs/API.md "Where sign-ups come from").
  * `actions` comes from useTravelMap; `settings` from useMapSettings.
  */
-function MapExperience({ map, trips, role, actions = null, shareCode = null, currentUser = null, settings, onChangeSetting }) {
+function MapExperience({ map, trips, role, actions = null, shareCode = null, invite = null, currentUser = null, settings, onChangeSetting }) {
   const navigate = useNavigate();
   const { showAntarctica } = settings;
   // The map reaches further down with Antarctica; the viewport re-fits when it's toggled
@@ -254,6 +272,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // Feedback is for anyone signed in, on a share link too (FeedbackPanel)
   const signedIn = Boolean(currentUser);
   const photoSource = useMemo(() => (shareCode ? { shareCode } : { mapId: map.id }), [shareCode, map.id]);
+  // The map the upgrade dialog is about at a limit: its plan and tier, its owner (7 Dec 2026)
+  const upgradeMap = useMemo(
+    () => upgradeMapOf({ plan: map.plan, tier: map.tier, ownerName: map.ownerName, uploadRules: map.uploadRules }, { isOwner }),
+    [map.plan, map.tier, map.ownerName, map.uploadRules, isOwner],
+  );
   // The map's plan (the owner and editors get it; docs/API.md, "Map limits"): a locked map
   // (an extra map that isn't paid for) takes no photos, and says so on a tag under the
   // title; a map handed to its owner without a free slot is in a grace period
@@ -268,6 +291,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const [awardShare, setAwardShare] = useState(null);
   // The poster dialog's options (mapPosterOptions), while it's open
   const [poster, setPoster] = useState(null);
+  // The video maker (job 8): never on a share link
+  const [videoMakerOpen, setVideoMakerOpen] = useState(false);
   // "Guess where I was": the map's games for friends (23 Nov 2026)
   const [guessGameOpen, setGuessGameOpen] = useState(false);
   // The flight log (23 Nov 2026): flights from boarding passes, airports collected
@@ -293,6 +318,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         'timeline',
         'badges',
         'oneShots',
+        ...(shareCode ? [] : ['bucket']),
         'settings',
         'play',
         'photos',
@@ -300,14 +326,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         ...(canShare ? ['share', 'switcher'] : []),
         ...(signedIn ? ['feedback'] : []),
       ]),
-    [canEdit, canShare, signedIn],
+    [canEdit, canShare, signedIn, shareCode],
   );
 
   // Every panel's data, fetched behind the loading screen before the map shows (17 Nov 2026,
   // the user's wish: the loading screen covers all of the person's travel data, so nothing
   // inside the map loads afterwards): the share settings (the owner's), the photo album's
   // and the timeline's first pages, every landmark (the country tickets' lists and the
-  // pins), your map lists, and every country ticket's photos and moments
+  // pins), your map lists, every earned badge's story and the monthly photo themes (8 Dec 2026,
+  // the user's wish: a badge's card, and the badges panel's theme, loaded every time they
+  // opened; utils/achievements/badgeStoryCache.js, hooks/useMapThemes.js), every pin on a
+  // country's own map with its visits, the flight log (with the airports when it has flights)
+  // and the requests to copy travels with each one waiting on an answer (8 Dec 2026, the user's
+  // choice; utils/map/pinDetailCache.js, utils/flights/flightLogCache.js,
+  // utils/travelCopies/travelCopyCache.js), and every country ticket's photos and moments
   // (preloadCountryLists: fetched where the map says there are some, kept empty elsewhere;
   // viewers' and share links' photo lists, which have no counts, when a country is hovered),
   // all into the panel cache (utils/data/panelCache.js); the badges and goals come with
@@ -321,6 +353,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     mapNowRef.current = map;
   }, [map]);
   const [loadedMapId, setLoadedMapId] = useState(null);
+  // How many of the jobs below are in, and the badges and One Shots (their hooks, below): the
+  // loading screen's bar fills with them (8 Dec 2026, the user's wish), and only the bar follows it
+  const [loadingProgress] = useState(createLoadingProgress);
   useEffect(() => {
     let left = false;
     const jobs = [
@@ -328,10 +363,26 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       preloadPhotoPage({ ...photoSource, ...MAP_PHOTOS }),
       preloadMomentPage({ ...photoSource, limit: 30 }),
       preloadLandmarks(),
+      preloadBadgeStories(photoSource),
+      preloadMapThemes(photoSource),
+      // The bucket list (10 Dec 2026): never through a share link
+      shareCode ? null : preloadBucketList(map.id),
+      // A country map's pins, the flight log, and the requests to copy travels (8 Dec 2026)
+      preloadPinDetails(photoSource),
+      userId && !shareCode ? preloadFlightLog(map.id) : null,
+      canManage ? preloadTravelCopies(map.id) : null,
       userId && !shareCode ? myMaps.load(userId).catch(() => {}) : null,
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
     ];
+    const waiting = jobs.filter(Boolean);
+    loadingProgress.start(map.id, [...waiting.keys(), 'badges', 'oneShots']);
+    waiting.forEach((job, key) => {
+      const counted = () => {
+        if (!left) loadingProgress.done(key);
+      };
+      Promise.resolve(job).then(counted, counted);
+    });
     let cap = 0;
     const capped = new Promise((resolve) => {
       cap = window.setTimeout(resolve, LOADING_CAP_MS);
@@ -343,7 +394,16 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, photoSource, userId, shareCode]);
+  }, [map.id, canManage, photoSource, userId, shareCode, loadingProgress]);
+
+  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026):
+  // its panel opens once the loading screen lifts, once
+  const askedPanelRef = useRef(useLocation().state?.openPanel === 'bucket' && !shareCode ? 'bucket' : null);
+  useEffect(() => {
+    if (!askedPanelRef.current || loadedMapId !== map.id) return;
+    dispatch({ type: 'open', panel: askedPanelRef.current });
+    askedPanelRef.current = null;
+  }, [loadedMapId, map.id]);
 
   // A country the pointer rests on: its ticket's photos and moments start loading, so it
   // opens with them (phones open a ticket at the first press, so it loads then). Never a
@@ -424,8 +484,31 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   // Whether phones show the goal flag at the top left (GoalTag: an unmet goal, the tag not switched off)
   const phoneFlag = settings.showGoalTag !== false && Boolean(achievements.goals && achievements.badges && nearestGoal(achievements.goals));
   const { check: checkAchievements, dismissNews } = achievements;
+  // The badges' stories kept in step with the badges (badgeStoryCache.js): on their first read,
+  // any earned badge the stories fetched with the map lack (awarded by that very read) fetched
+  // again; on every later read (a visit, uploads, a photo changed), all of them afresh, as what
+  // earned a badge can change with the map. Per map: `reads` counts the badge reads of `source`.
+  const badgeReadsRef = useRef({ source: null, reads: 0 });
+  useEffect(() => {
+    if (!achievements.badges) return;
+    const seen = badgeReadsRef.current;
+    if (seen.source !== photoSource) badgeReadsRef.current = { source: photoSource, reads: 0 };
+    badgeReadsRef.current.reads += 1;
+    if (badgeReadsRef.current.reads === 1) ensureBadgeStories(photoSource, earnedBadgeKeys(achievements));
+    else refreshBadgeStories(photoSource);
+    // Only a new read of the badges, not the goals changing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [achievements.badges, photoSource]);
   // The loading screen lifts once the panels' data and the badges and goals are in
   const dataReady = loadedMapId === map.id && !achievements.loading && !oneShots.loading;
+  // The badges and the One Shots counted in the loading bar as they come in (after the jobs'
+  // effect above, which starts the count for each map)
+  useEffect(() => {
+    if (!achievements.loading) loadingProgress.done('badges');
+  }, [achievements.loading, map.id, loadingProgress]);
+  useEffect(() => {
+    if (!oneShots.loading) loadingProgress.done('oneShots');
+  }, [oneShots.loading, map.id, loadingProgress]);
   // Focus to the page once it lifts (nothing on it could take focus while it was up)
   useEffect(() => {
     if (dataReady && (document.activeElement === document.body || !document.activeElement)) {
@@ -521,6 +604,75 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
       () => {},
     );
   }, [askChristmas, tipsSettled, tipsOpen, quickFill, christmasInvite, christmasYear, onChangeSetting]);
+
+  // The looks back at a year of travel (YearRecapDialog; 8 Dec 2026, the user's wish: "New year
+  // pop up. Review of your last years travel and stats. With a optional slide show. Same thing
+  // for users birthdays.... and both will need a toggle for on and off"): in January last year's,
+  // and on your birthday (your own traveller's on the map) and the six days after it the year
+  // since the last one (utils/recap/lookBacks.js), while its switch is on (Settings, "Looking
+  // back"), once a year each (the settings `newYearReviewShown` and `birthdayReviewShown`, set as
+  // it opens) and one a visit, for anyone signed in on the map (never a share link), only when
+  // the map has something in those days, after the cookie pop-up, "Where have you been?", the
+  // tips and the Christmas pop-up
+  const ownBirthDate = ownTraveller(map, userId)?.birthDate ?? null;
+  const ownName = ownTraveller(map, userId)?.name ?? null;
+  const lookBack = useMemo(
+    () =>
+      signedIn && !shareCode
+        ? lookBackDue({
+            day: localDay(),
+            settings: {
+              showNewYearReview: settings.showNewYearReview,
+              newYearReviewShown: settings.newYearReviewShown,
+              showBirthdayReview: settings.showBirthdayReview,
+              birthdayReviewShown: settings.birthdayReviewShown,
+            },
+            traveller: ownBirthDate ? { birthDate: ownBirthDate, name: ownName } : null,
+          })
+        : null,
+    [
+      signedIn,
+      shareCode,
+      settings.showNewYearReview,
+      settings.newYearReviewShown,
+      settings.showBirthdayReview,
+      settings.birthdayReviewShown,
+      ownBirthDate,
+      ownName,
+    ],
+  );
+  const [lookBackOpen, setLookBackOpen] = useState(null);
+  const [lookBackChecked, setLookBackChecked] = useState(false);
+  const leftMapRef = useRef(false);
+  useEffect(() => {
+    leftMapRef.current = false;
+    return () => {
+      leftMapRef.current = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!lookBack || lookBackChecked || !tipsSettled || tipsOpen || quickFill || askChristmas || christmasInvite) return;
+    setLookBackChecked(true);
+    try {
+      if (sessionStorage.getItem(LOOK_BACK_SHOWN_KEY) === '1') return;
+    } catch {
+      // Storage blocked: the settings alone keep each to once a year
+    }
+    const recap = lookBack.kind === 'newYear' ? loadYearRecap(map.id, lookBack.year) : loadRangeRecap(map.id, lookBack.from, lookBack.to);
+    Promise.all([recap, YearRecapDialog.preload()]).then(
+      ([found]) => {
+        if (leftMapRef.current || !recapHasAnything(found)) return;
+        try {
+          sessionStorage.setItem(LOOK_BACK_SHOWN_KEY, '1');
+        } catch {
+          // Storage blocked: once a year all the same
+        }
+        setLookBackOpen(lookBack);
+        onChangeSetting(shownSettingFor(lookBack), lookBack.shownYear);
+      },
+      () => {},
+    );
+  }, [lookBack, lookBackChecked, tipsSettled, tipsOpen, quickFill, askChristmas, christmasInvite, map.id, onChangeSetting]);
   const wantToGo = useMemo(() => map.visits.filter((v) => v.status === 'WANT_TO_GO').map((v) => v.countryCode), [map.visits]);
   const openBadges = useCallback(() => {
     dismissNews();
@@ -598,6 +750,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const [celebrations, setCelebrations] = useState([]);
   const celebrationCount = useRef(0);
   const celebration = celebrations[0]?.value ?? null;
+
+  // "Make your own map" for someone signed out on a share link (docs/API.md "Where sign-ups
+  // come from"; 10 Dec 2026, job 3): a tag in the notes column, and a card from the foot once
+  // they've opened three countries, spent a minute on the map, or seen a slideshow's end
+  const inviteVisitor = Boolean(shareCode) && !currentUser;
+  const {
+    due: inviteDue,
+    countryOpened: inviteCountryOpened,
+    slideshowEnded: inviteSlideshowEnded,
+    close: closeInvite,
+  } = useSignUpInvite({ enabled: inviteVisitor, ready: dataReady });
+  useEffect(() => {
+    if (ui.panel === 'country' && ui.selectedCode) inviteCountryOpened(ui.selectedCode);
+  }, [ui.panel, ui.selectedCode, inviteCountryOpened]);
   const celebrate = useCallback(
     (...next) => {
       if (!celebrationsWanted) return;
@@ -698,6 +864,30 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
     }),
     [photoStamped, tickedLandmarks, toggleLandmark, canChange, photoStampedLandmark],
   );
+
+  // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, job 19): a tick
+  // marks its place visited, so a new place is dated today, tied to the place before it and
+  // celebrated, as a landmark's tick does; the badges are asked again
+  const setCapitalBeen = canChange ? actions?.setCapitalBeen : null;
+  const toggleCapital = useMemo(
+    () =>
+      setCapitalBeen
+        ? async (capitalKey, been, options) => {
+            const visitsBefore = visitsRef.current || {};
+            const answer = await setCapitalBeen(capitalKey, been, options);
+            checkAchievements();
+            const place = been ? answer?.countryCode : null;
+            if (place && !countsAsVisited(visitsBefore[place])) {
+              const firstVisitedOn = await newPlaceMarkedRef.current(place);
+              celebrate({ kind: 'country', code: place, status: 'VISITED', firstVisitedOn });
+            }
+            return answer;
+          }
+        : null,
+    [setCapitalBeen, checkAchievements, celebrate],
+  );
+  const tickedCapitalKeys = map.tickedCapitalKeys;
+  const capitalMarks = useMemo(() => ({ ticked: new Set(tickedCapitalKeys || []), onToggle: toggleCapital }), [tickedCapitalKeys, toggleCapital]);
 
   // Photos with no country: no country panel shows them, so they get their own list
   const unplacedFilters = useMemo(() => ({ ...photoSource, ...UNPLACED_PHOTOS }), [photoSource]);
@@ -837,9 +1027,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
   const setVisitFromList = useMemo(
     () =>
       setVisit
-        ? async (code, status) => {
+        ? async (code, status, dated) => {
             const visit = visitRowsRef.current.find((v) => v.countryCode === code) || null;
-            const firstVisitedOn = status ? firstVisitFor(visit, status) : undefined;
+            // `dated`: a bucket list tick's day (firstVisitOfTick), for a place with no date yet
+            const firstVisitedOn = !status ? undefined : dated !== undefined && !visit?.firstVisitedOn ? dated : firstVisitFor(visit, status);
             const answer = await setVisit(code, status, status ? { firstVisitedOn } : undefined);
             visitMarked(code, visit?.status ?? null, status, firstVisitedOn);
             return answer;
@@ -847,6 +1038,37 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         : undefined,
     [setVisit, visitMarked],
   );
+  // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): a tick is
+  // celebrated (its photo, how far the list is, and "Share a picture"), then the country it was
+  // in is marked if its form said so (dated by the tick's day, else as from the country list;
+  // tied and celebrated as from it), the map read again (its moment pins and counts) and the badges asked again
+  const bucketTicked = useCallback(
+    async (answer, mark) => {
+      const item = answer?.item;
+      if (item) {
+        const photo = (item.moment?.photos || []).find((p) => p.kind !== 'VIDEO') || null;
+        celebrate({
+          kind: 'bucket',
+          itemId: item.id,
+          title: item.title,
+          countryCode: item.moment?.countryCode || item.countryCode || null,
+          photoUrl: photo?.displayUrl || photo?.thumbUrl || null,
+          progress: answer.progress,
+          item,
+        });
+      }
+      if (mark && setVisitFromList) await setVisitFromList(mark.code, mark.status, firstVisitOfTick(answer?.moment)).catch(() => {});
+      refreshMap?.();
+      checkAchievements();
+    },
+    [celebrate, setVisitFromList, refreshMap, checkAchievements],
+  );
+  const bucketChanged = useCallback(() => {
+    refreshMap?.();
+    checkAchievements();
+  }, [refreshMap, checkAchievements]);
+  // "I ticked something off my bucket list" as a picture to post (the user's wish)
+  const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
   // A state's change on a country's map moved the map's visits: the world map and the badges
   // catch up (19 Nov 2026, the audit: badges were never checked after one). Each place it brought
   // that's newly visited or lived in (the country, and first a region: Hawaii) is dated today, as
@@ -970,6 +1192,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             // on a map that splits it, where the UK has none of its own)
             visits={map.visits}
             onOpenCountry={(code) => showCountry(code === 'GB' && map.splitUk ? 'XE' : code)}
+            // The capital cities ticked, and their checklist (job 19)
+            capitalKeys={map.tickedCapitalKeys || []}
+            onOpenCapitals={() => handleToggle('capitals')}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
             onShowUnplaced={showUnplaced}
@@ -977,6 +1202,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
             onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map, design, styleId))}
+            // A video of the map, its photos or its passport (job 8): never through a share link
+            onMakeVideo={shareCode ? undefined : () => setVideoMakerOpen(true)}
             onGuessGame={canEdit ? () => setGuessGameOpen(true) : undefined}
             onFlightLog={shareCode || !currentUser ? undefined : () => setFlightLogOpen(true)}
             compareHref={shareCode ? null : comparePath(map.id)}
@@ -1022,6 +1249,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             perPerson={map.groupType === 'FAMILY'}
             // A country's medal as a picture to post: the map's own people, never a share link
             onShareCollection={canEdit && !shareCode ? (collection) => setShareCard(collectionCardOptions(collection)) : null}
+            // An earned badge's card shares its sticker, or the medal, as the award pop-up does
+            onShareBadge={
+              canEdit && !shareCode
+                ? (badge) => setShareCard(awardCardOptions({ type: 'badge', key: badge.key }, { badges: achievements.badges || [], map, design }))
+                : null
+            }
             onClose={close}
           />
         );
@@ -1035,12 +1268,56 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             onShowCountry={showCountry}
             // Ticking several at once: the owner and co-owners (as the first-load offer)
             onQuickFill={canManage ? () => setQuickFill('later') : null}
+            // The photo scan from a folder (job 17): its own page, the owner and co-owners
+            scanHref={canManage ? scanPath(map.id) : null}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
             onShowUnplaced={showUnplaced}
             passportHref={passportHref}
             // The Strings panel, an editor's (its toolbar stamp until 24 Nov 2026, the user's wish)
             onOpenStrings={canEdit ? () => handleToggle('strings') : null}
+            // The capital cities checklist (job 19), for everyone who can see the map
+            onOpenCapitals={() => handleToggle('capitals')}
+            onClose={close}
+          />
+        );
+      case 'bucket':
+        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share link
+        return shareCode ? null : (
+          <BucketListPanel
+            mapId={map.id}
+            canEdit={canEdit}
+            locked={locked}
+            travellers={map.travellers}
+            trips={ownTrips}
+            photoSource={photoSource}
+            // A tick's new photos, uploaded from its form (editors who may add photos)
+            uploader={
+              canChange && !mapLocked
+                ? { mapId: map.id, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                : null
+            }
+            listHref={mapBucketListPath(map.id)}
+            // A place only wished for is offered as visited too: doing the thing means you went
+            visitStatusOf={(code) => {
+              const status = visitFor(code)?.status ?? null;
+              return status === 'WANT_TO_GO' ? null : status;
+            }}
+            onTicked={bucketTicked}
+            onChanged={bucketChanged}
+            onShare={canEdit ? shareBucket : null}
+            onClose={close}
+          />
+        );
+      case 'capitals':
+        // The capital cities checklist (docs/API.md "Capital cities"; job 19): an editor ticks
+        // (CapitalMarksContext), and gets what the photos suggest
+        return (
+          <CapitalsPanel
+            tickedKeys={map.tickedCapitalKeys || []}
+            mapId={shareCode ? null : map.id}
+            locked={locked}
+            onShowCountry={showCountry}
             onClose={close}
           />
         );
@@ -1148,6 +1425,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             passportHref={passportHref}
             canEdit={canEdit}
             onOpenCountries={() => handleToggle('countries')}
+            // The trips panel's way in (its toolbar stamp went on 9 Dec 2026, the user's wish)
+            onOpenTrips={() => handleToggle('trips')}
             onClose={close}
           />
         );
@@ -1223,8 +1502,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         miles for a map whose home is in the United States (24 Nov 2026, the user's wish) */}
     <DistanceUnitProvider value={distanceUnitFor(settings.distanceUnit, map.stats?.homeCountryCode)}>
     <LandmarkMarksContext.Provider value={landmarkMarks}>
+    <CapitalMarksContext.Provider value={capitalMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
     <MapChromeContext.Provider value={mapChrome}>
+    <UpgradeMapContext.Provider value={upgradeMap}>
     <SiteLookContext.Provider value='atlas'>
     <div
       data-map-style={styleId}
@@ -1317,6 +1598,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-3' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
+          {/* "Make your own travel map, free", for someone signed out on a share link */}
+          {inviteVisitor && !ui.countryMap ? <MakeYourOwnTag kind='map' code={invite?.code} /> : null}
           {planBanner ? (
             <MapPlanBanner
               locked={mapLocked}
@@ -1336,6 +1619,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
               beside a long name, Bosnia and Herzegovina's) */}
           {shareCode ? null : (
             <MapTagStack hidden={Boolean(ui.countryMap)}>
+              {/* A free trial running, on the maps the viewer owns: days left, and keeping it
+                  (docs/API.md "Free trials"; 7 Dec 2026) */}
+              {isOwner && signedIn ? <TrialTag key='trial' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}
@@ -1393,6 +1679,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             stats={map.stats}
             // "View passport" in the phone's menu (27 Nov 2026, the user's wish)
             passportHref={passportHref}
+            // The bucket list (10 Dec 2026): on a map, never a share link
+            showBucket={!shareCode}
           />
           </div>
         </SlideAway>
@@ -1406,6 +1694,19 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             </div>
           </SlideAway>
         )}
+
+        {/* "Like Charlie's map? Make your own": never over a panel, the photo viewer, a
+            slideshow or another pop-up, nor before the cookie pop-up is answered (it sits at
+            the foot too); on phones above the zoom stamps, and above the map's keyboard hint
+            while that shows (MapKeyboardHint: the map focused from the keyboard, as it is once
+            a ticket shut with Escape gives it back) */}
+        {inviteDue && !panel && !ui.photoId && !ui.slideshow && !ui.sharing && !tipsOpen && !quickFill && !celebration && !stringMode && cookiesAnswered ? (
+          <div
+            className='pointer-events-none absolute inset-x-3 bottom-20 z-20 grid justify-items-center nophone:bottom-3 [[data-map-page]:has(svg.peer:focus-visible:not([data-pointer-focus]))_&]:bottom-36'
+          >
+            <SignUpInviteCard kind='map' from={invite?.from} code={invite?.code} onClose={closeInvite} />
+          </div>
+        ) : null}
 
         {/* String mode's tag at the foot of the map, clear of the zoom stamps */}
         {stringMode && !ui.countryMap ? (
@@ -1426,7 +1727,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           <SlideAway className='pointer-events-none absolute bottom-3 left-3 hidden nophone:grid'>
             <MapLegend
               showMoments={settings.showMoments}
-              showSpots={Boolean(map.momentSpots?.length)}
+              showSpots={Boolean(map.momentSpots?.some((spot) => !spot.bucketItemId))}
+              showBucketSpots={Boolean(map.momentSpots?.some((spot) => spot.bucketItemId))}
               showStamps={stampedLandmarks.size > 0}
               showPlanned={plannedCodes.size > 0}
               // How the map shows the places been to (25 Nov 2026): badges, a colour or both
@@ -1554,6 +1856,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
           </MapOverlayBoundary>
         ) : null}
 
+        {/* The New Year's or a birthday's look back (utils/recap/lookBacks.js) */}
+        {lookBackOpen ? (
+          <MapOverlayBoundary onClose={() => setLookBackOpen(null)}>
+            <YearRecapDialog map={map} design={design} lookBack={lookBackOpen} onClose={() => setLookBackOpen(null)} />
+          </MapOverlayBoundary>
+        ) : null}
+
         {awardShare ? (
           <MapOverlayBoundary onClose={() => setAwardShare(null)}>
             <AwardShareDialog news={awardShare} badges={achievements.badges || []} map={map} design={design} onClose={() => setAwardShare(null)} />
@@ -1569,6 +1878,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
         {poster ? (
           <MapOverlayBoundary onClose={() => setPoster(null)}>
             <MapPosterDialog poster={poster} onClose={() => setPoster(null)} />
+          </MapOverlayBoundary>
+        ) : null}
+
+        {videoMakerOpen && !shareCode ? (
+          <MapOverlayBoundary onClose={() => setVideoMakerOpen(false)}>
+            <VideoMakerDialog
+              map={map}
+              design={design}
+              showStrings={settings.showStrings !== false}
+              hasPhotos={(map.stats?.photos ?? 0) > 0}
+              onClose={() => setVideoMakerOpen(false)}
+            />
           </MapOverlayBoundary>
         ) : null}
 
@@ -1635,6 +1956,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             key={celebrations[0].id}
             celebration={celebration}
             passportHref={mapPassportPath(map.id)}
+            // A bucket list item ticked off: "Share a picture" (the map's own people)
+            onShare={
+              celebration.kind === 'bucket' && celebration.item && canEdit
+                ? () => {
+                    closeCelebration();
+                    shareBucket(celebration.item, celebration.progress);
+                  }
+                : null
+            }
             onClose={closeCelebration}
           />
         </MapOverlayBoundary>
@@ -1648,16 +1978,19 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, cur
             titleCards={!ui.slideshow.country}
             {...offerProps}
             title={`Slideshow: ${ui.slideshow.country ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country : map.name}`}
+            onEnd={inviteVisitor ? inviteSlideshowEnded : undefined}
             onClose={() => dispatch({ type: 'stopPlaying' })}
           />
         </MapOverlayBoundary>
       ) : null}
 
-      {dataReady ? null : <MapStatusScreen loading overlay />}
+      {dataReady ? null : <MapStatusScreen loading overlay progress={loadingProgress} />}
     </div>
     </SiteLookContext.Provider>
+    </UpgradeMapContext.Provider>
     </MapChromeContext.Provider>
     </OneShotsContext.Provider>
+    </CapitalMarksContext.Provider>
     </LandmarkMarksContext.Provider>
     </DistanceUnitProvider>
     </SplitUkProvider>

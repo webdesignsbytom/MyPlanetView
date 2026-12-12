@@ -1,4 +1,7 @@
 import { deleteUnpaidGiftsInDB } from '../domain/gifts.js';
+import { deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } from '../domain/shop.js';
+import { resendPaidShopOrders } from '../services/shop/orders.js';
+import { SHOP_CLAIMS_DAYS, SHOP_DRAFT_DAYS } from '../utils/shop.js';
 import { GIFT_UNPAID_DAYS } from '../utils/gifts.js';
 import crypto from 'node:crypto';
 import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
@@ -17,6 +20,7 @@ import { deleteExpiredSessions, deleteExpiredVerifications } from '../domain/use
 import { deleteOldStripeEvents } from '../domain/billing.js';
 import { deleteUnnamedGuessPlays } from '../domain/guessGames.js';
 import { UNNAMED_PLAY_DAYS } from '../utils/guessGames.js';
+import { deleteLapsedFoundingHoldsInDB } from '../domain/foundingPlaces.js';
 import { cleanupProblems } from '../utils/cronRuns.js';
 import { recordCronRun } from '../services/system/cronRuns.js';
 import { sendDueReminders } from '../services/system/reminders.js';
@@ -71,14 +75,18 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
 
   // The cheap purges run first, together and each on its own, so a slow orphan
   // clean-up can't skip them: finished rate-limit windows, events older than 90 days
-  // (docs/AUDIT.md B3), expired sessions and verifications, invites accepted or
+  // (docs/audits/AUDIT.md B3), expired sessions and verifications, invites accepted or
   // expired over 30 days ago, Stripe webhook event ids over 90 days old (Stripe
   // retries for 3 days at most), and Cloudflare Stream videos no row points at (an upload
   // never saved, a video deleted with its map or account; services/stream/videos.js). Also
   // approved travel copies nobody's browser finished (docs/API.md "Travel copies"), and gifts
   // whose Checkout was never finished (docs/API.md "Gifts"), and "Guess where I was" plays never
-  // put on a leaderboard (docs/API.md "Guess where I was")
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays] =
+  // put on a leaderboard (docs/API.md "Guess where I was"), and founding members' places held by
+  // a Checkout never finished or a trial that ended unpaid, a day after their hold ran out (they
+  // stopped counting then; docs/API.md "Founding members' price"). The print shop's too
+  // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
+  // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -90,6 +98,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('travel-copy', () => continueApprovedCopies({ budgetMs: 15000 })),
       purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * 24 * 60 * 60 * 1000))),
       purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * 24 * 60 * 60 * 1000))),
+      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - 24 * 60 * 60 * 1000))),
+      purge('shop-draft', () => deleteOldShopDraftsInDB({ olderThanDays: SHOP_DRAFT_DAYS })),
+      purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
+      purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -102,6 +114,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     travelCopiesFinished,
     unpaidGifts,
     unnamedGuessPlays,
+    lapsedFoundingHolds,
+    unpaidShopOrders,
+    finishedShopOrders,
+    shopOrdersResent,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

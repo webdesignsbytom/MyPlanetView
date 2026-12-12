@@ -1,5 +1,6 @@
 import React, { useId, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { FaClipboardCheck } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -24,6 +25,8 @@ import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebra
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOTS_NAME, oneShotProgress, progressWords } from '@/utils/oneShots/oneShotWords';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
+import { bucketProgressWords, bucketRewardWords } from '@/utils/bucketList/bucketWords';
+import { nextBucketReward } from '@/utils/bucketList/bucketRules';
 
 /**
  * The celebration (24 Nov 2026, the user's wish): stars bursting out, the place's little 3D
@@ -38,7 +41,11 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
  *     region, a UK nation) marked visited or lived in from its ticket: its page in the passport;
  *   - `{ kind: 'oneShot', itemKey, seenOn, datePrecision, countryCode, photoUrl }`: an item of
  *     Life's One Shots ticked for the first time (24 Nov 2026): its photo, and how far along its
- *     list is; no stamp and no passport button (the user: nothing in the passport yet).
+ *     list is; no stamp and no passport button (the user: nothing in the passport yet);
+ *   - `{ kind: 'bucket', itemId, title, countryCode, photoUrl, progress }`: a bucket list item
+ *     ticked off (10 Dec 2026, the user's wish): its photo (else its country's outline), how far
+ *     the list is and its next reward, and "Share a picture" (`onShare`: "I ticked something off
+ *     my bucket list"); no stamp and no passport button.
  * The picture is the landmark's model, else the map's own photo, else its photo from Wikimedia
  * Commons; a country's is its outline above its models. A country's heading says it: "You
  * visited France!", and its words name it (24 Nov 2026, the user's wishes). The stamp is the
@@ -46,9 +53,10 @@ import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
  * closes with its stamp, "Carry on", Escape or a press outside it. It has no box to turn it off
  * (24 Nov 2026, the user's wish): Settings, Help, has the switch (`showCelebrations`). On a
  * wide screen the picture and its stars stand beside the ticket, never behind it, the pair in
- * the middle of the screen (4 Dec 2026, the user's wish); on phones and tablets, above it.
+ * the middle of the screen (4 Dec 2026, the user's wish), and on a phone held sideways (8 Dec
+ * 2026, the user's wish); on phones held upright and tablets, above it.
  */
-function CelebrationDialog({ celebration, passportHref, onClose }) {
+function CelebrationDialog({ celebration, passportHref, onShare = null, onClose }) {
   const titleId = useId();
   const textId = useId();
   const dialogRef = useModalA11y(onClose);
@@ -57,6 +65,10 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
   const isLandmark = celebration.kind === 'landmark';
   // Life's One Shots (24 Nov 2026): an item ticked for the first time
   const isOneShot = celebration.kind === 'oneShot';
+  // A bucket list item ticked off (10 Dec 2026)
+  const isBucket = celebration.kind === 'bucket';
+  // Neither is in the passport: no stamp and no passport button
+  const noStamp = isOneShot || isBucket;
   const shot = isOneShot ? ONE_SHOT_BY_KEY.get(celebration.itemKey) : null;
   const shotPhotos = useOneShotPhotos({ enabled: isOneShot });
   const shotPhoto = shot ? oneShotPhotoInfo(shotPhotos, shot.key) : null;
@@ -67,7 +79,7 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
   const { landmarks } = useLandmarks(null, { enabled: isLandmark });
   const landmark = isLandmark ? landmarks.find((l) => l.id === celebration.landmarkId) || null : null;
   // Where it is: a UK landmark's nation on a map that splits the UK
-  const place = isOneShot ? null : isLandmark ? (landmark ? (splitUk && landmark.nation) || landmark.countryCode : null) : celebration.code;
+  const place = noStamp ? null : isLandmark ? (landmark ? (splitUk && landmark.nation) || landmark.countryCode : null) : celebration.code;
   const { landmarks: placeLandmarks } = useLandmarks(place, { enabled: Boolean(place) });
   // How many of the place's landmarks the map has been to now (this one included, before the
   // map's own reply catches up)
@@ -77,21 +89,26 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
     return placeLandmarks.filter((l) => been.has(l.id)).length;
   }, [marks, placeLandmarks, isLandmark, celebration.landmarkId]);
 
-  const name = isOneShot ? shot?.name || '' : isLandmark ? landmark?.name || '' : countryName(celebration.code);
+  const name = isBucket ? celebration.title || '' : isOneShot ? shot?.name || '' : isLandmark ? landmark?.name || '' : countryName(celebration.code);
   // A country's heading says it all ("You visited France!"): no words over it
-  const kicker = isOneShot ? CELEBRATION_KICKERS[shot?.list === 'JOURNEYS' ? 'done' : 'seen'] : isLandmark ? CELEBRATION_KICKERS.landmark : '';
-  const heading = isOneShot || isLandmark ? name : countryCelebrationTitle(name, celebration.status);
+  const kicker = isBucket ? CELEBRATION_KICKERS.bucket : isOneShot ? CELEBRATION_KICKERS[shot?.list === 'JOURNEYS' ? 'done' : 'seen'] : isLandmark ? CELEBRATION_KICKERS.landmark : '';
+  const heading = noStamp || isLandmark ? name : countryCelebrationTitle(name, celebration.status);
   // Life's One Shots: how far along its list is (this one included)
   const shotProgress = shot ? oneShotProgress(ticks.some((t) => t.itemKey === shot.key) ? ticks : [...ticks, { itemKey: shot.key }])[shot.list] : null;
   // The model whose card the tick was on (a country's own map), else the landmark's own
   const model = isLandmark ? modelById(celebration.modelId) || modelForLandmark(landmark) : null;
-  const countryModels = useMemo(() => (isLandmark ? [] : modelsForPlace(celebration.code)), [isLandmark, celebration.code]);
+  const bucketCode = isBucket ? celebration.countryCode : null;
+  const countryModels = useMemo(
+    () => (isLandmark ? [] : modelsForPlace(isBucket ? bucketCode : celebration.code)),
+    [isLandmark, isBucket, bucketCode, celebration.code],
+  );
+  const bucketReward = isBucket && celebration.progress ? bucketRewardWords(nextBucketReward(celebration.progress)) : '';
   const placeName = place ? countryName(place) : '';
   const total = placeLandmarks.length;
 
   return (
     <div
-      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6'
+      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6 sideways:py-3'
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -105,22 +122,40 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
         aria-labelledby={titleId}
         aria-describedby={textId}
         data-celebration={celebration.kind}
-        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2]'
+        className='grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2] sideways:w-auto sideways:max-w-full sideways:grid-cols-[minmax(0,20rem)_minmax(0,24rem)] sideways:grid-rows-[minmax(0,1fr)] sideways:items-center sideways:gap-x-4'
       >
         {/* The picture on the dimmed page, the stars bursting out round it. On a wide screen
             (4 Dec 2026, the user's wish) it stands beside the ticket, the pair in the middle of
             the screen: its column (30rem) holds the whole burst, the stars reaching 15rem from
             its middle at most (burstStars), so none of it passes behind the ticket. Both 20%
             bigger (the user's wish, the same day) once the screen has room for the pair at that
-            size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide */}
+            size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide.
+            A phone held sideways has them side by side too (8 Dec 2026, the user's wish: stacked,
+            the ticket's buttons ran past the screen's foot), the picture's column 20rem */}
         {/* One cell as tall as the box (not its content), so the picture fits it */}
         <div
           aria-hidden='true'
-          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-28 nophone:h-52 lg:nophone:h-72'
+          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >
-          <CelebrationStars seed={isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : celebration.code} />
-          {isOneShot ? (
+          <CelebrationStars seed={isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : celebration.code} />
+          {isBucket && (celebration.photoUrl || !bucketCode) ? (
+            <div className='relative grid h-full place-items-center'>
+              {celebration.photoUrl ? (
+                <span className='grid w-60 max-w-full rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72'>
+                  <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
+                </span>
+              ) : (
+                <span className='grid size-32 place-items-center rounded-full border-4 border-double border-poster-cream bg-poster-red-strong text-poster-cream shadow-paper motion-safe:animate-model-pop'>
+                  <FaClipboardCheck className='size-14' />
+                </span>
+              )}
+            </div>
+          ) : isBucket ? (
+            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:nophone:max-w-80'>
+              <CountryCelebrationPicture code={bucketCode} name={countryName(bucketCode)} models={countryModels} />
+            </div>
+          ) : isOneShot ? (
             <div className='relative grid h-full place-items-center'>
               <span className='grid w-60 max-w-full -rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72'>
                 {/* The map's own photo of it, when the tick has one; else its photo from Commons */}
@@ -159,14 +194,16 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
                 stamp under it (25 Nov 2026, the user's wish: a country's has no kicker, and its close
                 stamp stood on a row of its own). A One Shot has no passport stamp (24 Nov 2026, the
                 user: nothing in the passport yet) */}
-            <div className={`grid items-start gap-3 ${isOneShot ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}>
+            <div className={`grid items-start gap-3 ${noStamp ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}>
               <div className='grid content-start gap-2'>
                 {kicker ? <p className='font-travel text-lg uppercase tracking-wide text-poster-red-deep'>{kicker}</p> : null}
                 <h2 id={titleId} className='font-travel text-2xl leading-tight text-colour6 [overflow-wrap:anywhere]'>
                   {heading}
                 </h2>
                 <p id={textId} className='text-sm'>
-                  {isOneShot ? (
+                  {isBucket ? (
+                    <>Ticked off your bucket list.</>
+                  ) : isOneShot ? (
                     <>Ticked in {ONE_SHOTS_NAME}.</>
                   ) : isLandmark ? (
                     <>
@@ -183,7 +220,7 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
                 {/* The stamp as the passport has it, pressed down onto the ticket. Room above it
                     (pt-3): tilted up to 10°, a 7.5rem stamp's top corner rises about 10px (24 Nov
                     2026, the user's report: Mongolia's was cut off) */}
-                {isOneShot ? null : (
+                {noStamp ? null : (
                 <div aria-hidden='true' className='grid justify-self-stretch pt-3 motion-safe:animate-stamp-slam' data-celebration-stamp=''>
                   {isLandmark ? (
                     landmark ? (
@@ -206,6 +243,11 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
               </div>
             </div>
 
+            {isBucket && celebration.progress ? (
+              <p className='text-sm font-medium' data-celebration-progress={celebration.progress.done}>
+                {bucketProgressWords(celebration.progress)}.{bucketReward ? ` ${bucketReward}.` : ''}
+              </p>
+            ) : null}
             {shotProgress ? (
               <p className='text-sm font-medium' data-celebration-progress={shotProgress.have}>
                 {progressWords(shot.list, shotProgress)} ticked.
@@ -222,10 +264,17 @@ function CelebrationDialog({ celebration, passportHref, onClose }) {
             ) : null}
 
             {/* A One Shot isn't in the passport (yet): "Carry on" alone */}
-            <div className={`grid gap-2 ${isOneShot ? '' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
+            {/* A bucket list item: "Share a picture" (the user's wish: "a special share option for
+                i completed a item") beside "Carry on" */}
+            <div className={`grid gap-2 ${isOneShot || (isBucket && !onShare) ? '' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
+              {isBucket && onShare ? (
+                <Button quiet onClick={onShare}>
+                  Share a picture
+                </Button>
+              ) : null}
               {/* To the place's own page: the passport opens from its cover straight to it
                   (24 Nov 2026, the user's wish), a landmark's the page its stamp is on */}
-              {isOneShot ? null : (
+              {noStamp ? null : (
                 <Link
                   to={passportHref}
                   state={place ? { openAt: place } : undefined}

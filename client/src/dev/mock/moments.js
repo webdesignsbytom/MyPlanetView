@@ -67,6 +67,8 @@ export function momentView(moment, { role, photoAccess }) {
     placeName: moment.placeName,
     spot: spotView(moment, { canEdit: atLeast(role, 'EDITOR') }),
     tripId: moment.tripId,
+    // A bucket list item's tick (10 Dec 2026), else null
+    bucketItemId: moment.bucketItemId ?? null,
     travellerIds: [...moment.travellerIds].sort((a, b) => position(a) - position(b)),
     photos: moment.photoIds
       .map((id) => db.photos.find((p) => p.id === id))

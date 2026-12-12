@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import client from '@/api/client';
-import { getImports, importTrips } from '@/api/importsApi';
+import { getImports, getScannedPhotos, importTrips } from '@/api/importsApi';
 
 vi.mock('@/api/client', async () => {
   const { makeFakeClient } = await import('./fakeClient.js');
@@ -21,6 +21,12 @@ describe('importsApi', () => {
     client.answerWith({ trips: [{ key: 'polarsteps:trip:1', tripId: 't1', created: true }] });
     await expect(importTrips('m1', trips)).resolves.toEqual({ trips: [{ key: 'polarsteps:trip:1', tripId: 't1', created: true }] });
     expect(client.post).toHaveBeenCalledWith('/api/maps/m1/imports/polarsteps', { trips });
+  });
+
+  it('asks which of the photo scan’s photos a map has (job 17)', async () => {
+    client.answerWith({ photos: ['scan:photo:ab'] });
+    await expect(getScannedPhotos('m 1')).resolves.toEqual({ photos: ['scan:photo:ab'] });
+    expect(client.get).toHaveBeenCalledWith('/api/maps/m%201/imports/scan');
   });
 
   it('keeps axios’s response on a failure', async () => {

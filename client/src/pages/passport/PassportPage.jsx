@@ -161,7 +161,8 @@ function PassportPage() {
           subtitle='A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.'
           stamp={['Passport', 'Control']}
         >
-          <Link to={backTo} className='justify-self-start text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
+          {/* Centred under the centred words above it (8 Dec 2026, the user's wish) */}
+          <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
             Back to the map
           </Link>
         </PageTitleCard>
@@ -188,7 +189,15 @@ function PassportPage() {
           <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
         ) : null}
         {passport && canEditTravellers ? (
-          <PassportDetailsCard key={passport.map.id} mapId={passport.map.id} travellers={passport.travellers} locked={mustVerifyEmail} onSaved={detailsSaved} />
+          <PassportDetailsCard
+            key={passport.map.id}
+            mapId={passport.map.id}
+            travellers={passport.travellers}
+            locked={mustVerifyEmail}
+            onSaved={detailsSaved}
+            onEditPhoto={travellerEdit?.onEditPhoto ?? null}
+            onEditSignature={travellerEdit?.onEditSignature ?? null}
+          />
         ) : null}
         {passport?.map.canChooseCover && !shareCode ? (
           <PaperCard>

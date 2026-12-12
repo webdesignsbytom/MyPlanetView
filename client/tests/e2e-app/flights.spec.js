@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, openMap, openTool, openTrips, watchForWords } from './fixtures.js';
 
 // The flight log (23 Nov 2026, the user's wish: scan a boarding pass and the trip and its countries
 // fill in; flights, airports and distance flown to collect, like the passport's stamps). The seed
@@ -43,7 +43,11 @@ async function qrPicture(page, text) {
 
 test('the flight log shows the flights, the distance and the airports collected', async ({ page }) => {
   await openMap(page);
+  // The log and the airports came with the map, behind its loading screen, so it never says it's
+  // loading (8 Dec 2026, the user's choice)
+  const logLoading = await watchForWords(page, 'Loading your flights…');
   const dialog = await openFlightLog(page);
+  expect(await logLoading()).toBe(false);
   await expect(dialog.locator('[data-flight-totals]')).toContainText('56,654 miles (91,175 km)');
   // What that's like (24 Nov 2026)
   await expect(dialog.locator('[data-flight-totals]')).toContainText('About two and a half times round the world');
@@ -110,7 +114,7 @@ test('a pasted boarding pass makes the trip, logs the flight and marks the count
   await page.keyboard.press('Escape');
 
   // The trip is there, done, with New York as its stop; the US is on the map
-  const trips = await openTool(page, 'Trips', 'Trips');
+  const trips = await openTrips(page);
   await expect(trips.getByRole('link', { name: /Trip to New York/ })).toBeVisible();
   await trips.getByRole('button', { name: /^Close/ }).first().click();
   const list = await openTool(page, 'Country list', 'Countries');
@@ -153,7 +157,7 @@ test('a typed flight needs real airports and a day', async ({ page }) => {
 // 24 Nov 2026, the user's wish: the trips panel's two buttons half the panel's gap apart
 test('the trips panel keeps its two buttons close together', async ({ page }) => {
   await openMap(page);
-  const trips = await openTool(page, 'Trips', 'Trips');
+  const trips = await openTrips(page);
   const plan = await trips.getByRole('button', { name: 'Plan a new trip' }).boundingBox();
   const scan = await trips.getByRole('button', { name: 'Scan a boarding pass' }).boundingBox();
   const firstTrip = await trips.getByRole('listitem').first().boundingBox();

@@ -24,6 +24,11 @@ const CURRENT_CHOICE = {
 // The buttons a size down from the default, both the same
 const BUTTON_SIZE = 'w-full [--btn-size:1.125rem] [--btn-leading:1.5rem] [--btn-pad-y:0.375rem] [--btn-pad-x:1rem]';
 
+// Gelasio's descent is tall, so its capitals sit 0.075em above the middle of their line: moved
+// down by that, "COOKIES" is in the middle of its strip (8 Dec 2026, the user's report: it sat
+// high). Moved, not padded, so the strip keeps its height and the close stamp its place.
+const TITLE_CLASS = 'relative top-[0.075em] font-travel text-xl uppercase leading-tight tracking-wide text-poster-red-deep';
+
 export default function CookieConsentBanner({ onChoice, current = null, fromSettings = false, onClose }) {
   const askAnalytics = COOKIE_CONSENT_STYLE !== 'notice';
   const firstButtonRef = useRef(null);
@@ -55,7 +60,7 @@ export default function CookieConsentBanner({ onChoice, current = null, fromSett
       className='ticket-edge paper-aged fixed inset-x-3 bottom-3 z-110 rounded-lg mx-auto grid max-h-[calc(100svh-1.5rem)] max-w-3xl overflow-y-auto text-poster-ink'
     >
       <header className='grid grid-cols-rev items-center gap-3 border-b-2 border-dashed border-poster-brown py-2 pl-5 pr-4'>
-        <h2 className='font-travel text-xl uppercase leading-tight tracking-wide text-poster-red-deep'>Cookies</h2>
+        <h2 className={TITLE_CLASS}>Cookies</h2>
         {fromSettings && onClose ? <CloseStamp small label='Close, keeping your choice' onClick={onClose} /> : null}
       </header>
 

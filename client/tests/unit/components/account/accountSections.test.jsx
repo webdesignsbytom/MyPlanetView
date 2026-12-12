@@ -11,7 +11,7 @@ import { AuthContext } from '@/auth/AuthContext';
 import { getLeavingOptions, putLeavingPlan } from '@/api/plansApi';
 import { createReferral, getReferral } from '@/api/referralsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
-import { IMPORT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+import { IMPORT_PAGE_URL, SCAN_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 
 vi.mock('@/api/plansApi', () => ({ getLeavingOptions: vi.fn(), putLeavingPlan: vi.fn() }));
 vi.mock('@/api/referralsApi', () => ({ getReferral: vi.fn(), createReferral: vi.fn() }));
@@ -300,6 +300,19 @@ describe('AccountImportSection, AccountPageHeader and the page’s cards', () =>
       </MemoryRouter>,
     );
     expect(screen.getByText('Bring your travels from Polarsteps').getAttribute('href')).toBe(IMPORT_PAGE_URL);
+  });
+
+  // The photo scan from a folder (job 17)
+  it('links to the photo scan first, saying nothing is uploaded unless chosen', () => {
+    render(
+      <MemoryRouter>
+        <AccountImportSection />
+      </MemoryRouter>,
+    );
+    const link = screen.getByText('Scan a folder of photos');
+    expect(link.getAttribute('href')).toBe(SCAN_PAGE_URL);
+    expect(link.hasAttribute('data-scan-link')).toBe(true);
+    expect(screen.getByText(/nothing is uploaded unless you choose/)).toBeTruthy();
   });
 
   it('heads the page with the signed-in address', () => {

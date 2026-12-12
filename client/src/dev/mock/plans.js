@@ -19,6 +19,8 @@ import {
 import { countryName } from '@/utils/map/countries';
 import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
+import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
+import { accountFoundingView, dropPlace } from './foundingPlaces';
 
 const DAY_MS = 86400000;
 const time = (value) => new Date(value).getTime();
@@ -140,6 +142,9 @@ export function uploadRules(map) {
       ? { perCountry: limits.videosPerCountry, maxSeconds: VIDEO_MAX_SECONDS, maxBytes: VIDEO_MAX_BYTES, contentTypes: VIDEO_CONTENT_TYPES }
       : null,
     locked: isMapLocked(map),
+    // The plan they come from and the map's tier, for the upgrade dialog (the server's, 7 Dec 2026)
+    plan: mapPlanId(map),
+    tier: mapTier(map),
   };
 }
 
@@ -187,6 +192,17 @@ export function countryCapProblem(map, countryCode, kind = 'PHOTO') {
   return `${number(Math.min(count, cap))} of ${number(cap)} photos ${ofPlace(countryCode)} on this map.${isTopPlan(planId) ? '' : ' Upgrade to add more.'}`;
 }
 
+// What a refusal at a plan's limit carries besides its message (server utils/planLimits.js
+// limitDetails, countryCapDetails; 7 Dec 2026): the upgrade dialog opens from it
+export const limitDetails = (limit, { used = null, max = null } = {}) => ({ limit, used, max });
+
+/** A full country's `{ limit, used, max }`: its photos (or videos) against the map's cap. */
+export function countryCapDetails(map, countryCode, kind = 'PHOTO') {
+  const limit = kind === 'VIDEO' ? 'videosPerCountry' : 'photosPerCountry';
+  const max = planOf(mapPlanId(map)).limits[limit];
+  return limitDetails(limit, { used: Math.min(countIn(map.id, countryCode, kind), max), max });
+}
+
 // Videos (server utils/planLimits.js VIDEO_MESSAGES, checkVideoAllowed, checkVideoCap)
 export const VIDEO_MESSAGES = {
   notOnPlan: 'Videos are part of First Class. Upgrade this map’s owner to add them.',
@@ -232,6 +248,9 @@ export function setMockPlan(userId, choice, extraMaps) {
   const sub = subscriptionOf(userId);
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
   db.planGrants = db.planGrants.filter((g) => g.userId !== userId);
+  // A fresh start: the free trials can be tried again, and the founding members' price had again
+  db.planTrials = (db.planTrials || []).filter((t) => t.userId !== userId);
+  dropPlace(userId);
   const paidPlan = choice === 'REGULAR' || choice === 'PREMIUM' ? choice : null;
   if (paidPlan || extraMaps > 0) {
     db.subscriptions.push({
@@ -281,15 +300,48 @@ export function recordInviteOffer(user, mapPlan) {
   user.inviteOfferUsedAt = null;
 }
 
+// Free trials (the server's services/billing/trials.js trialsFrom): a trial is the
+// subscription in its 30-day trial; `db.planTrials` records each plan tried
+
+export const trialsOf = (userId) => (getDb().planTrials || []).filter((t) => t.userId === userId);
+
+/** `{ choices, running }`, as the server's trialsFrom: none to try while a trial runs. */
+export function trialsFor(userId, now = new Date()) {
+  const sub = subscriptionOf(userId);
+  const running = runningTrial(sub, now);
+  return {
+    choices: running ? [] : trialChoices({ plan: effectivePlan(userId, now.getTime()).plan, triedPlans: trialsOf(userId).map((t) => t.plan), subscriptionPlan: sub?.plan ?? null }),
+    running: running && { ...running, daysLeft: trialDaysLeft(running.endsAt, now) },
+  };
+}
+
+/** A running trial as the replies show it, or null (the server's trialView). */
+export const trialView = (running, founding = false) =>
+  running && {
+    plan: running.plan,
+    planName: planOf(running.plan).name,
+    endsAt: new Date(running.endsAt).toISOString(),
+    daysLeft: running.daysLeft,
+    interval: running.interval,
+    cancelling: running.cancelling,
+    founding: Boolean(founding),
+  };
+
 // GET /billing
 
 export function billingView(userId) {
   const sub = subscriptionOf(userId);
   const { plan, source, grant } = effectivePlan(userId);
+  const trials = trialsFor(userId);
+  // The founding members' price (docs/API.md "Founding members' price"): `./foundingPlaces.js`
+  const founding = accountFoundingView(userId);
   return {
     plan,
     planName: planOf(plan).name,
     source,
+    trials: trials.choices,
+    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing)),
+    subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,
     renewsAt: sub?.currentPeriodEnd ?? null,
@@ -305,6 +357,7 @@ export function billingView(userId) {
     economyMapIds: mapSlots(userId).economyIds,
     lockedMapIds: mapSlots(userId).lockedIds,
     prices: pricesView(),
+    founding,
     paymentsEnabled: true,
   };
 }

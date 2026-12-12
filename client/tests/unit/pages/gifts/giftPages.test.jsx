@@ -5,12 +5,14 @@ import GiftPage from '@/pages/gifts/GiftPage';
 import GiftsPage from '@/pages/gifts/GiftsPage';
 import { getGift, getMyGifts, redeemGift } from '@/api/giftsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { trackGiftRedeemed } from '@/utils/analytics/siteActions';
 import { GIFT_PAGE_URL, GIFTS_PAGE_URL } from '@/utils/constants/routes';
 import { PLANS } from '@/utils/constants/plans';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/giftsApi', () => ({ getGift: vi.fn(), getMyGifts: vi.fn(), redeemGift: vi.fn(), startGiftCheckout: vi.fn() }));
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGiftRedeemed: vi.fn() }));
 
 const CODE = 'AAAA-BBBB-CCCC';
 const AT = `/gift/${CODE}`;
@@ -79,11 +81,14 @@ describe('GiftPage', () => {
 
   it('redeems it, then links to the map and the plan', async () => {
     getGift.mockResolvedValue({ gift: gift() });
-    redeemGift.mockResolvedValue({ grant: { planName: PLANS.PREMIUM.name, endsAt: '2027-11-22T00:00:00Z' } });
+    redeemGift.mockResolvedValue({ grant: { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, endsAt: '2027-11-22T00:00:00Z' } });
     open();
     fireEvent.click(await screen.findByText('Redeem the gift'));
     expect(await screen.findByText(new RegExp(`It’s yours: ${PLANS.PREMIUM.name} until .*2027`))).toBeTruthy();
     expect(redeemGift).toHaveBeenCalledWith(CODE);
+    // Counted once, with the plan alone: never the code
+    expect(trackGiftRedeemed).toHaveBeenCalledTimes(1);
+    expect(trackGiftRedeemed).toHaveBeenCalledWith('PREMIUM');
     expect(screen.getByText('Open your map').getAttribute('href')).toBe('/map');
     expect(screen.getByText('See your plan').getAttribute('href')).toBe('/account');
   });
@@ -94,6 +99,7 @@ describe('GiftPage', () => {
     open();
     fireEvent.click(await screen.findByText('Redeem the gift'));
     expect(await screen.findByText('You already pay for First Class.')).toBeTruthy();
+    expect(trackGiftRedeemed).not.toHaveBeenCalled();
   });
 
   it('a redeemed or refunded gift can’t be redeemed', async () => {

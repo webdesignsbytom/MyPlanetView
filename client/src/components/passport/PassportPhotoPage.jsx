@@ -1,4 +1,5 @@
 import React from 'react';
+import { FaCamera } from 'react-icons/fa';
 // Components
 import PassportLeaf from './PassportLeaf';
 import PassportPortrait from './PassportPortrait';
@@ -24,26 +25,39 @@ function Detail({ label, children, grouped = false }) {
 }
 
 const placeName = (code) => (code ? countryName(code) : 'Not given');
+// A photo of their own to change (uploaded or the map's), not an account's picture or initials
+const hasOwnPhoto = (traveller) => ['MAP', 'UPLOAD'].includes(traveller.photo?.source);
 
 /**
  * A travellers' page of the passport (one passport per map, everyone in it, a page each: the
  * book gives this page one traveller on a phone, two on a wide screen's spread; 29 Nov 2026):
  * each traveller laid out as a passport's holder (25 Nov
  * 2026, the user's wish: "improve passport page for user avatars and info"): their photo
- * (PassportPortrait: one of the map's photos cropped to the box, else their account's picture,
- * else their initials) with their surname and given names (27 Nov 2026, the user's wish:
+ * (PassportPortrait: one uploaded for it or one of the map's photos, cropped to the box, else
+ * their account's picture, else their initials; for an editor a small camera button on it opens
+ * the photo dialog, 11 Dec 2026, the user's wish) with their surname and given names (27 Nov 2026, the user's wish:
  * "Passport needs first name last name"; "Not given" with no last name), nationality (27 Nov
  * 2026, the user's wish), date of birth (the map's editors only: the passport reply has it for
- * no one else) and where they were born beside it; under them, in two columns, home (`home`, the
- * map's), their favourite country, when they started travelling (the year of their first trip),
+ * no one else) and where they were born beside it; under them, in two columns, their own home
+ * (11 Dec 2026, the user's report: it was the map's, else the owner's birthplace, the same for
+ * everyone), their favourite country, when they started travelling (the year of their first trip),
  * the date of issue (when they were added to the map) and a made-up passport number; then their
  * signature (drawn, else their whole name in a handwriting face). The photo keeps a passport
  * photo's shape: with every detail beside it, it stretched into a thin strip. An editor
- * (`onEditPhoto`, `onEditSignature`) changes the photo and the signature here; `locked` (an
- * unverified address) says why they can't yet.
+ * (`onEditPhoto`, `onEditSignature`) adds the photo and the signature here, each only until it's
+ * there (11 Dec 2026, the user's wish: "once i have uploaded a photo and signed the buttons
+ * should be hidden forever, so the passport looks like a real passport. same with the photo
+ * icon"): from then on they're changed under the book, in "Travellers’ details". The buttons sit
+ * at the foot of each traveller's box, level on a spread whatever the signatures' heights;
+ * `locked` (an unverified address) says why they can't yet.
  */
-function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onEditPhoto = null, onEditSignature = null, locked = false }) {
-  const editable = Boolean(onEditPhoto || onEditSignature);
+function PassportPhotoPage({ travellers, pageNumber, headingId, onEditPhoto = null, onEditSignature = null, locked = false }) {
+  // What's still to add, per traveller: a photo of their own, a drawn signature
+  const toAdd = (traveller) => ({
+    photo: Boolean(onEditPhoto) && !hasOwnPhoto(traveller),
+    signature: Boolean(onEditSignature) && !traveller.signature,
+  });
+  const anyToAdd = travellers.some((traveller) => toAdd(traveller).photo || toAdd(traveller).signature);
   return (
     <PassportLeaf pageNumber={pageNumber} labelledBy={headingId}>
       {/* Wide screens: the travellers two by two, a page each, clear of the fold; the
@@ -53,11 +67,17 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
         <h2 id={headingId} className='sr-only'>
           Travellers
         </h2>
-        {editable && locked ? <p className='text-sm'>Verify your email address to add photos and signatures.</p> : null}
+        {anyToAdd && locked ? <p className='text-sm'>Verify your email address to add photos and signatures.</p> : null}
         {travellers.length ? (
           <ul className='grid gap-4 md:grid-cols-2 md:gap-x-16'>
             {travellers.map((traveller) => (
-              <li key={traveller.id} className='grid content-start gap-3 border-2 border-colour9/50 p-3' data-passport-traveller={traveller.id}>
+              // With buttons, its last row takes what's spare, so they sit at the foot of the box;
+              // without (a viewer, or both done), no empty row and its gap
+              <li
+                key={traveller.id}
+                className={`grid gap-3 border-2 border-colour9/50 p-3 ${toAdd(traveller).photo || toAdd(traveller).signature ? 'grid-rows-[auto_auto_auto_1fr]' : 'content-start'}`}
+                data-passport-traveller={traveller.id}
+              >
                 {/* The photo box as tall as the details beside it, to their last line (24 Nov 2026,
                     the user's wish: a 3:4 box stopped a line short), and never shorter than 3:4
                     (place-self-stretch: a grid item with a ratio is otherwise placed at the start, at
@@ -65,7 +85,24 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
                     right but kept 7rem, so "United Kingdom" stays on one line (27 Nov 2026, the
                     user's wish: it was a 6rem strip) */}
                 <div className='grid grid-cols-[minmax(0,10rem)_minmax(7rem,1fr)] gap-4'>
-                  <PassportPortrait name={fullName(traveller)} photo={traveller.photo} className='aspect-[3/4] place-self-stretch' />
+                  <PassportPortrait name={fullName(traveller)} photo={traveller.photo} className='col-start-1 row-start-1 aspect-[3/4] place-self-stretch' />
+                  {/* The photo dialog from the photo itself (11 Dec 2026, the user's wish: "a little
+                      upload photo button"), over the box's corner in the same cell; raised over the
+                      box, which is positioned (relative) and would otherwise take the press. Gone
+                      once they have a photo of their own */}
+                  {toAdd(traveller).photo ? (
+                    <button
+                      type='button'
+                      disabled={locked}
+                      onClick={() => onEditPhoto(traveller)}
+                      aria-label={`Add ${traveller.name}’s passport photo`}
+                      title='Upload or choose a photo'
+                      className='relative z-10 col-start-1 row-start-1 m-1.5 grid size-9 place-items-center self-end justify-self-end rounded-full border-2 border-colour9 bg-paper-cream text-colour9 shadow-paper hover:bg-colour8 disabled:opacity-50'
+                      data-portrait-camera=''
+                    >
+                      <FaCamera aria-hidden='true' />
+                    </button>
+                  ) : null}
                   <dl className='grid min-w-0 content-start gap-1 text-sm' data-beside-photo=''>
                     <dt className={LABEL}>Surname</dt>
                     <dd className='break-words font-semibold' data-passport-surname=''>
@@ -85,11 +122,9 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
                   </dl>
                 </div>
                 <dl className='grid grid-cols-2 gap-x-4 gap-y-2 text-sm'>
-                  {home ? (
-                    <Detail grouped label='Home'>
-                      {countryName(home)}
-                    </Detail>
-                  ) : null}
+                  <Detail grouped label='Home'>
+                    {placeName(traveller.homeCountryCode)}
+                  </Detail>
                   <Detail grouped label='Favourite country'>
                     {placeName(traveller.favouriteCountryCode)}
                   </Detail>
@@ -111,17 +146,17 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
                   <p className={LABEL}>Signature</p>
                   <PassportSignature name={fullName(traveller)} signature={traveller.signature} />
                 </div>
-                {editable ? (
-                  <div className='grid grid-row justify-start gap-4 text-sm'>
-                    {onEditPhoto ? (
+                {toAdd(traveller).photo || toAdd(traveller).signature ? (
+                  <div className='grid grid-row justify-start gap-4 self-end text-sm' data-passport-actions=''>
+                    {toAdd(traveller).photo ? (
                       <button type='button' disabled={locked} onClick={() => onEditPhoto(traveller)} className={ACTION}>
-                        {traveller.photo?.source === 'MAP' ? 'Change the photo' : 'Choose a photo'}
+                        Choose a photo
                         <span className='sr-only'> of {traveller.name}</span>
                       </button>
                     ) : null}
-                    {onEditSignature ? (
+                    {toAdd(traveller).signature ? (
                       <button type='button' disabled={locked} onClick={() => onEditSignature(traveller)} className={ACTION}>
-                        {traveller.signature ? 'Sign again' : 'Sign'}
+                        Sign
                         <span className='sr-only'> as {traveller.name}</span>
                       </button>
                     ) : null}
@@ -133,8 +168,10 @@ function PassportPhotoPage({ travellers, home = null, pageNumber, headingId, onE
         ) : (
           <p className='text-sm'>No travellers on this map yet.</p>
         )}
+        {/* One line, cut off at the page's edge as a real one runs to it (11 Dec 2026, the
+            user's report: its last "<<" wrapped onto a line of their own) */}
         {travellers.length ? (
-          <p aria-hidden='true' className='overflow-hidden font-mono text-xs tracking-widest text-colour9 md:w-[calc(50%-2rem)]'>
+          <p aria-hidden='true' className='overflow-hidden whitespace-nowrap font-mono text-xs tracking-widest text-colour9 md:w-[calc(50%-2rem)]'>
             {machineLine(travellers)}
           </p>
         ) : null}

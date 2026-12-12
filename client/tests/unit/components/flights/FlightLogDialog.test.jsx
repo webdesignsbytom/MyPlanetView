@@ -5,17 +5,21 @@ import FlightLogDialog from '@/components/flights/FlightLogDialog';
 import { addFlights, deleteFlight, getMapFlights } from '@/api/flightsApi';
 import { createStop, createTrip } from '@/api/travelApi';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { loadedAirports } from '@/utils/flights/airports';
+import { keptFlightLog, preloadFlightLog } from '@/utils/flights/flightLogCache';
 
 vi.mock('@/api/flightsApi', () => ({ getMapFlights: vi.fn(), addFlights: vi.fn(), deleteFlight: vi.fn() }));
 vi.mock('@/api/travelApi', () => ({ createTrip: vi.fn(), createStop: vi.fn() }));
+const AIRPORTS = vi.hoisted(() => ({
+  LHR: ['London Heathrow Airport', 'London', 'GB', 51.4707, -0.4599, 'XE'],
+  JFK: ['John F. Kennedy International Airport', 'New York', 'US', 40.6394, -73.7793, null],
+  FCO: ['Rome Fiumicino', 'Rome', 'IT', 41.8, 12.25, null],
+}));
 vi.mock('@/utils/flights/airports', async (importOriginal) => ({
   ...(await importOriginal()),
-  loadAirports: () =>
-    Promise.resolve({
-      LHR: ['London Heathrow Airport', 'London', 'GB', 51.4707, -0.4599, 'XE'],
-      JFK: ['John F. Kennedy International Airport', 'New York', 'US', 40.6394, -73.7793, null],
-      FCO: ['Rome Fiumicino', 'Rome', 'IT', 41.8, 12.25, null],
-    }),
+  loadAirports: () => Promise.resolve(AIRPORTS),
+  loadedAirports: vi.fn(() => null),
 }));
 
 const LOG = {
@@ -27,7 +31,34 @@ const IATA_PASS = 'M1DESMARAIS/LUC       EABC123 LHRJFKBA 0117 152J001A0025 100'
 describe('FlightLogDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearPanelCache();
     getMapFlights.mockResolvedValue(LOG);
+    loadedAirports.mockReturnValue(null);
+  });
+
+  // 8 Dec 2026, the user's choice: the log, and the airports when it has flights, load behind the
+  // map's loading screen
+  it('opens with the log and the airports the map’s loading kept, nothing to wait for, and asks again quietly', async () => {
+    await preloadFlightLog('m1');
+    loadedAirports.mockReturnValue(AIRPORTS);
+    getMapFlights.mockRejectedValue(new Error('offline'));
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
+    expect(screen.queryByText('Loading your flights…')).toBeNull();
+    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(document.querySelectorAll('[data-airport-stamps] li')).toHaveLength(2);
+    expect(screen.getByText('Scan a boarding pass').closest('button').disabled).toBe(false);
+    await waitFor(() => expect(getMapFlights).toHaveBeenCalledTimes(2));
+    // Asking again quietly failed: the kept log stays, and nothing is said
+    await Promise.resolve();
+    expect(screen.queryByText('Your flight log couldn’t be loaded.')).toBeNull();
+    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+  });
+
+  it('says why the log couldn’t be loaded when none was kept', async () => {
+    getMapFlights.mockRejectedValue(new Error('offline'));
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    expect(screen.getByText('Loading your flights…')).toBeTruthy();
+    expect(await screen.findByText('Your flight log couldn’t be loaded.')).toBeTruthy();
   });
 
   it('shows the log’s numbers, the airports as stamps, and each flight', async () => {
@@ -159,7 +190,10 @@ describe('FlightLogDialog', () => {
     expect(document.querySelector('[data-flight-leg]').textContent).toMatch(/^1 Jun 2026 · London/);
     fireEvent.click(screen.getByText('Start again'));
     fireEvent.click(screen.getByText('Cancel'));
+    getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
     fireEvent.click(screen.getByText('Delete'));
     await waitFor(() => expect(deleteFlight).toHaveBeenCalledWith('f1'));
+    // The log as it now is, kept for next time
+    await waitFor(() => expect(keptFlightLog('m1').flights).toEqual([]));
   });
 });

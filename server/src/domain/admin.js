@@ -12,6 +12,46 @@ import { CRON_JOB_IDS, cronAction } from '../utils/cronRuns.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
 
+/**
+ * Where sign-ups come from (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3): every
+ * account by its source and whether it was made in the last 30 days, with how far each got:
+ * verified; a country marked on a map it owns (not a traveller's birthplace, which setting the
+ * map up marks); a photo uploaded; something shared (a map's or trip's link turned on, someone
+ * added to a map, or an invite sent); a free trial; paying (a subscription active or past due).
+ * One query over every account: from the database, so every account counts, cookies or not.
+ * -> rows for utils/signupSources.js signupSourcesView.
+ */
+export function findSignupFunnel(now = new Date()) {
+  const recentFrom = new Date(now.getTime() - 30 * DAY_MS);
+  return prisma.$queryRaw`
+    SELECT
+      COALESCE(p."signupSource", '') AS "source",
+      u."createdAt" >= ${recentFrom} AS "recent",
+      count(*)::int AS "signedUp",
+      count(*) FILTER (WHERE u."emailVerified")::int AS "verified",
+      count(*) FILTER (WHERE EXISTS (
+        SELECT 1 FROM "country_visit" v JOIN "travel_map" m ON m."id" = v."mapId"
+        WHERE m."ownerId" = u."id" AND v."status" IN ('VISITED', 'LIVED')
+          AND NOT EXISTS (SELECT 1 FROM "traveller" t WHERE t."mapId" = m."id" AND t."birthCountryCode" = v."countryCode")
+      ))::int AS "markedCountry",
+      count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "photo" ph WHERE ph."uploaderId" = u."id"))::int AS "addedPhoto",
+      count(*) FILTER (WHERE
+        EXISTS (SELECT 1 FROM "travel_map" m WHERE m."ownerId" = u."id" AND (
+          m."linkAccess" = 'ANYONE_WITH_LINK'
+          OR EXISTS (SELECT 1 FROM "map_member" mm WHERE mm."mapId" = m."id")
+          OR EXISTS (SELECT 1 FROM "trip" tr WHERE tr."mapId" = m."id" AND tr."linkAccess" = 'ANYONE_WITH_LINK')
+        ))
+        OR EXISTS (SELECT 1 FROM "share_invite" si WHERE si."invitedById" = u."id")
+      )::int AS "shared",
+      count(*) FILTER (WHERE EXISTS (SELECT 1 FROM "plan_trial" pt WHERE pt."userId" = u."id"))::int AS "trial",
+      count(*) FILTER (WHERE EXISTS (
+        SELECT 1 FROM "subscription" s WHERE s."userId" = u."id" AND s."status" IN ('active', 'past_due')
+      ))::int AS "paying"
+    FROM "user" u
+    LEFT JOIN "profile" p ON p."userId" = u."id"
+    GROUP BY 1, 2`;
+}
+
 /** The overview's raw counts at `now` (utils/adminViews.js overviewView shapes them). */
 export async function findOverviewCounts(now = new Date()) {
   const [

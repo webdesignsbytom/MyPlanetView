@@ -89,6 +89,15 @@ test.describe('Badges and goals', () => {
   test('an earned badge opens its own card: what earned it, in order, the one that did marked', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    // No card ever shows a spinner (8 Dec 2026, the user's wish: opened again, it loaded again):
+    // every earned badge's story came with the map, behind its loading screen
+    await page.evaluate(() => {
+      window.__storySpinner = false;
+      const isSpinner = (node) => node.nodeType === 1 && (node.matches('[data-badge-story-loading]') || node.querySelector('[data-badge-story-loading]'));
+      new MutationObserver((records) => {
+        if (records.some((record) => [...record.addedNodes].some(isSpinner))) window.__storySpinner = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
     // Only earned badges open: the demo couple has ten countries, not 25
     await expect(panel.locator('[data-badge-open="countries-25"]')).toHaveCount(0);
     await panel.locator('[data-badge-open="countries-10"]').click();
@@ -118,6 +127,53 @@ test.describe('Badges and goals', () => {
     await expect(medal.locator('[data-badge-earned-with]')).toContainText('Cliffs of Moher');
     await medal.getByRole('button', { name: 'Carry on' }).click();
     await expect(medal).toBeHidden();
+
+    // Opened again, at once, from what's kept
+    await panel.locator('[data-badge-open="countries-10"]').click();
+    await expect(card.locator('[data-badge-earned-with]')).toContainText('Morocco');
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => window.__storySpinner)).toBe(false);
+  });
+
+  // 9 Dec 2026, the user's wish: a Share button on an earned badge's own card
+  test('an earned badge’s card shares it as a picture, a medal’s too', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.locator('[data-badge-open="countries-10"]').click();
+    const card = page.getByRole('dialog', { name: 'Ten countries' });
+    await card.getByRole('button', { name: 'Share a picture' }).click();
+    // The card makes way for the picture, the panel stays under it
+    await expect(card).toBeHidden();
+
+    const share = page.getByRole('dialog', { name: 'Share your badge' });
+    const post = share.getByRole('region', { name: 'Preview of your post' });
+    const picture = post.locator('img[data-share-card]');
+    await expect(picture).toHaveAccessibleName(/^Your share card: Ten countries, \d+ countries, \d+ continents/);
+    await expect.poll(() => picture.evaluate((img) => [img.naturalWidth, img.naturalHeight].join('×'))).toBe('1080×1350');
+    await expect(post.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^New badge on my travel map: Ten countries! \d+ countries so far\.$/);
+    const download = page.waitForEvent('download');
+    await share.getByRole('button', { name: 'Save the picture' }).click();
+    expect((await download).suggestedFilename()).toBe('my-planet-view-badge-countries-10.png');
+    await share.getByRole('button', { name: 'Close' }).click();
+    await expect(share).toBeHidden();
+    await expect(panel).toBeVisible();
+
+    // A country collection's medal shares the medal opened: Ireland's bronze
+    await panel.locator('[data-badge-open="collect-IE-bronze"]').click();
+    await page.getByRole('dialog', { name: 'Bronze for Ireland' }).getByRole('button', { name: 'Share a picture' }).click();
+    const medal = page.getByRole('dialog', { name: 'Share your medal' });
+    await expect(medal.locator('[data-share-card]')).toHaveAccessibleName(/^Your share card: Ireland, \d+ landmarks? stamped, \d+ landmarks in Ireland$/);
+    await expect(medal.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^Bronze for Ireland: \d+ of its \d+ landmarks stamped in my travel passport\.$/);
+  });
+
+  test('a viewer’s badge card has nothing to share: the picture is for the map’s own people', async ({ page }) => {
+    await openMap(page, '/maps/map-sam');
+    await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
+    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.locator('[data-badge-open]').first().click();
+    const card = page.locator('[data-badge-story]');
+    await expect(card.getByRole('button', { name: 'Carry on' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Share a picture' })).toHaveCount(0);
   });
 
   // 25 Nov 2026, the user's wish: "when you earn a badge have the popup modal have a share
@@ -166,8 +222,9 @@ test.describe('Badges and goals', () => {
     const list = await openTool(page, 'Country list', 'Countries');
     await list.getByRole('button', { name: 'Malta', exact: true }).click();
     const malta = page.getByRole('dialog', { name: 'Malta' });
-    // Malta has three landmarks: bronze at one, silver at two, gold at three
-    const boxes = malta.getByRole('checkbox', { name: /^Been to / });
+    // Malta has three landmarks: bronze at one, silver at two, gold at three (its capital,
+    // Valletta, has a box of its own above them: job 19)
+    const boxes = malta.getByRole('region', { name: /^Landmarks/ }).getByRole('checkbox', { name: /^Been to / });
     await expect(boxes).toHaveCount(3);
     await boxes.nth(0).check();
     await expect(page.getByRole('status').filter({ hasText: 'Bronze for Malta' })).toBeVisible();

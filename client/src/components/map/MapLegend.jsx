@@ -18,7 +18,7 @@ import { PLANNED_OUTLINE } from '@/utils/map/visitStatus';
 // `christmas`: the Christmas map's paper (MapExperience's data-christmas, 3 Dec 2026): 'visited'
 // wraps the places visited in red and lived in in green, 'unvisited' the places not been to;
 // the paper takes the visited look's place.
-function MapLegend({ showMoments = true, showSpots = false, showStamps = false, showPlanned = false, visitedLook = 'BADGE', christmas = null }) {
+function MapLegend({ showMoments = true, showSpots = false, showBucketSpots = false, showStamps = false, showPlanned = false, visitedLook = 'BADGE', christmas = null }) {
   return (
     <LuggageTag className='text-xs'>
       <ul aria-label='Map key' className='grid gap-1'>
@@ -67,6 +67,12 @@ function MapLegend({ showMoments = true, showSpots = false, showStamps = false, 
           <li className='grid grid-cols-reg items-center gap-2'>
             <MomentSpotIcon />
             A moment’s spot
+          </li>
+        ) : null}
+        {showMoments && showBucketSpots ? (
+          <li className='grid grid-cols-reg items-center gap-2'>
+            <MomentSpotIcon bucket />
+            Bucket list, done here
           </li>
         ) : null}
         {showStamps ? (

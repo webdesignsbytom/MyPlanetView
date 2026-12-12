@@ -1,10 +1,13 @@
 // The icon on each badge's sticker (BadgeSticker) and on its share card (cardOptions.js
 // badgeCardOptions): a continent's globe, a snowflake for Antarctica, a temple for World
-// Heritage, a paw for wildlife, else its group's.
+// Heritage, a paw for wildlife, a ticked calendar for a year of the bucket list, else its group's.
 import {
   FaBinoculars,
   FaCalendarAlt,
+  FaCalendarCheck,
   FaCamera,
+  FaCity,
+  FaClipboardCheck,
   FaCompass,
   FaGlobe,
   FaGlobeAfrica,
@@ -34,6 +37,8 @@ const GROUP_ICONS = {
   regions: FaMapSigns,
   landmarks: FaLandmark,
   oneShots: FaBinoculars,
+  capitals: FaCity,
+  bucket: FaClipboardCheck,
   photos: FaCamera,
   themes: FaCalendarAlt,
 };
@@ -44,5 +49,6 @@ export function badgeIcon({ key, group }) {
   if (key === 'antarctica') return FaSnowflake;
   if (String(key).startsWith('unesco-')) return FaUniversity;
   if (key === 'big-five' || String(key).startsWith('oneshots-wildlife-')) return FaPaw;
+  if (String(key).startsWith('bucket-year-')) return FaCalendarCheck;
   return GROUP_ICONS[group] || FaGlobe;
 }

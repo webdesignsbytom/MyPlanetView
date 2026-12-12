@@ -1,4 +1,4 @@
-// The home page's destinations (the user's design, first drawn in the repo's main-home/ folder;
+// The home page's destinations (the user's design, first drawn as a Next.js mock-up;
 // the home page since 29 Nov 2026): the places the turning globe shows on its cards. Each is a
 // country by its ISO 3166 numeric code (world-atlas's ids), a place there, a line about it, its
 // [longitude, latitude], its photo and the photo's credit (each asks for its author's name and

@@ -29,7 +29,7 @@ test('the day after a trip, the map welcomes them home: a picture of the trip an
 
   // The map's link: the sharing dialog
   await tag.getByRole('button', { name: 'Send my map’s link' }).click();
-  const share = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+  const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await expect(share.getByRole('textbox', { name: 'Share link' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(share).toBeHidden();

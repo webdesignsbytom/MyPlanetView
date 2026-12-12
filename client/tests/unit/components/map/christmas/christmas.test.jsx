@@ -1,7 +1,9 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import ChristmasDefs, { CHRISTMAS_GREEN_PAPER_ID, CHRISTMAS_RED_PAPER_ID } from '@/components/map/ChristmasDefs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import ChristmasDefs, { CHRISTMAS_GREEN_PAPER_ID, CHRISTMAS_PAPER_RULES, CHRISTMAS_RED_PAPER_ID } from '@/components/map/ChristmasDefs';
 import FallingFlakes from '@/components/map/christmas/FallingFlakes';
 import SnowBanks from '@/components/map/christmas/SnowBanks';
 import { snowBankOpacity } from '@/utils/map/snowBanks';
@@ -15,7 +17,7 @@ import { MAP_BOTTOM, MAP_TOP, MAP_WIDTH, REFERENCE_PX_PER_UNIT } from '@/utils/m
 describe('ChristmasDefs', () => {
   const draw = (zoom) => render(<svg>{<ChristmasDefs zoom={zoom} />}</svg>).container;
 
-  it('defines the red and green papers by the ids index.css names', () => {
+  it('defines the red and green papers by the ids its rules name', () => {
     const svg = draw(1);
     expect([CHRISTMAS_RED_PAPER_ID, CHRISTMAS_GREEN_PAPER_ID]).toEqual(['mpv-xmas-red', 'mpv-xmas-green']);
     const red = svg.querySelector('pattern#mpv-xmas-red');
@@ -36,6 +38,28 @@ describe('ChristmasDefs', () => {
     expect(scaleOf(near)).toBeCloseTo(1 / (8 * REFERENCE_PX_PER_UNIT));
     expect(scaleOf(far)).toBeCloseTo(1 / REFERENCE_PX_PER_UNIT);
     expect(near.querySelector('pattern#mpv-xmas-red').getAttribute('patternTransform')).toContain('rotate(45)');
+  });
+
+  // 8 Dec 2026, the user's report: on Samsung Internet every place wrapped was flat red
+  it('draws the rules that wrap the places with the patterns, each fill a plain url() and colour', () => {
+    const svg = draw(1);
+    const rules = svg.querySelector('defs > style').textContent;
+    expect(rules).toBe(CHRISTMAS_PAPER_RULES);
+    // Visited (or, switched round, the places not been to) red; lived in green; never the hover
+    expect(rules).toContain("[data-christmas='visited'] svg [data-status='VISITED']:not(:hover)");
+    expect(rules).toContain("[data-christmas='unvisited'] svg [data-status]:not([data-status='VISITED'], [data-status='LIVED']):not(:hover)");
+    expect(rules).toContain("[data-christmas='visited'] svg [data-status='LIVED']:not(:hover)");
+    const fills = [...rules.matchAll(/fill:([^;]+);/g)].map((m) => m[1].trim());
+    expect(fills).toEqual(['url(#mpv-xmas-red) currentColor', 'url(#mpv-xmas-green) currentColor']);
+    expect([...rules.matchAll(/color:\s*(var\([^)]+\))/g)].map((m) => m[1])).toEqual(['var(--xmas-red)', 'var(--xmas-green)']);
+  });
+
+  it('leaves the paper out of the site’s stylesheet', () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../../../../../src/styles/index.css'), 'utf8');
+    expect(css).not.toMatch(/url\(#mpv-xmas/);
+    // Its colours are still the style's tokens there
+    expect(css).toMatch(/--xmas-red:/);
+    expect(css).toMatch(/--xmas-stripe:/);
   });
 });
 

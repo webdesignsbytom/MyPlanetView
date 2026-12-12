@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, SAM_MAP, expectMapOpen, expectStats, goInApp, openMap, openStats, openSwitcher, openTool, pressTool, showTools, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, SAM_MAP, expectMapOpen, expectStats, goInApp, openMap, openStats, openSwitcher, openTrips, pressTool, showTools, toolbar } from './fixtures.js';
 
 // The statistics' Trips tile (the map's own trips and the group trips added to it)
 const tripsCount = (page) => {
@@ -41,7 +41,7 @@ test.describe('Group trips', () => {
     // On the map: Thailand, Vietnam and Cambodia, and the trip, from Sam's map, which opens
     await openMap(page);
     await expectStats(page, '23 countries, 5 continents, 16 photos');
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     const link = trips.getByRole('link', { name: /South-East Asia loop/ });
     await expect(link).toContainText('Group trip');
     await expect(link).toContainText(`From ${SAM_MAP}`);
@@ -55,7 +55,7 @@ test.describe('Group trips', () => {
     await expect(myMapsCard(page).getByRole('list', { name: 'Your maps showing this trip' })).toHaveCount(0);
     await openMap(page);
     await expectStats(page, '23 countries, 5 continents, 16 photos');
-    const after = await openTool(page, 'Trips', 'Trips');
+    const after = await openTrips(page);
     await expect(after.getByText('South-East Asia loop')).toHaveCount(0);
   });
 
@@ -88,7 +88,7 @@ test.describe('Group trips', () => {
 
     await page.goto(roadTrips);
     await expectStats(page, '1 country, 1 continent, 0 photos');
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     await expect(trips.getByRole('link', { name: /Japan in spring/ })).toContainText(`From ${HOME_MAP}`);
     await openMap(page);
     await expectStats(page, '21 countries, 5 continents, 16 photos');
@@ -100,7 +100,7 @@ test.describe('Group trips', () => {
     // Trips: the map's own 14 (the demo couple's) and the group trip
     await expect(tripsCount(page)).toHaveText('15');
 
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     const stag = trips.getByRole('listitem').filter({ hasText: 'Stag do in Prague' });
     await expect(stag).toContainText('Group trip');
     await expect(stag).toContainText("From Tom's map");
@@ -125,7 +125,7 @@ test.describe('Group trips', () => {
     await addToMyMap(page, HOME_MAP);
     await openMap(page);
     await pressTool(page, 'Share this map');
-    const dialog = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
     await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
     await dialog.getByRole('button', { name: 'Done' }).click();
@@ -139,7 +139,7 @@ test.describe('Group trips', () => {
     await showTools(page);
     await expect(toolbar(page).getByRole('button', { name: 'Share this map', exact: true })).toHaveCount(0);
     await expect(page.getByRole('application', { name: `${HOME_MAP}: world map` })).toBeVisible();
-    const trips = await openTool(page, 'Trips', 'Trips');
+    const trips = await openTrips(page);
     await expect(trips.getByRole('link')).toHaveCount(0);
     const asia = trips.getByRole('listitem').filter({ hasText: 'South-East Asia loop' });
     await expect(asia).toContainText(`From ${SAM_MAP}`);

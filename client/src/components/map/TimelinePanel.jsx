@@ -19,7 +19,7 @@ import { MOMENT_KIND_LABELS } from '@/utils/moments/momentKinds';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { countryName } from '@/utils/map/countries';
 import { TRIP_STATUS_LABELS } from '@/utils/trips/tripStatus';
-import { formatDayRange } from '@/utils/functions/dates';
+import { tripDatesOf } from '@/utils/trips/tripDates';
 
 const ROW = 'grid w-full grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-2 text-left';
 const ROW_LINK = `${ROW} transition hover:border-solid hover:border-poster-brown hover:bg-poster-paper/30`;
@@ -104,7 +104,7 @@ function TimelinePanel({ momentSource, trips = [], travellers = [], shareCode = 
         <span className='grid min-w-0 gap-0.5'>
           <span className='break-words font-travel text-base uppercase leading-tight tracking-wide'>{t.title}</span>
           <span className='text-xs opacity-80'>
-            {[t.linked ? `Group trip from ${t.organiserMapName}` : 'Trip', formatDayRange(t.startDate, t.endDate), TRIP_STATUS_LABELS[t.status]]
+            {[t.linked ? `Group trip from ${t.organiserMapName}` : 'Trip', tripDatesOf(t), TRIP_STATUS_LABELS[t.status]]
               .filter(Boolean)
               .join(' · ')}
           </span>

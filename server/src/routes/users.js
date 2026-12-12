@@ -28,9 +28,10 @@ import {
   listGrantsHandler,
 } from '../controllers/planAdmin.js';
 import { createPromoCodeHandler, listPromoCodesHandler, updatePromoCodeHandler } from '../controllers/promoCodes.js';
+import { cancelBountyHandler, listCreatorPayoutsHandler, markBountiesPaidHandler, releaseBountyHandler } from '../controllers/creatorPayouts.js';
 import { createThemeHandler, deleteThemeHandler, fillSuggestedThemesHandler, listThemesHandler, updateThemeHandler } from '../controllers/themes.js';
 import { deleteFeedbackHandler, getFeedbackHandler, listFeedbackHandler, updateFeedbackHandler } from '../controllers/feedback.js';
-import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler } from '../controllers/admin.js';
+import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler, getAdminSignupSourcesHandler } from '../controllers/admin.js';
 import {
   createOfferHandler,
   deleteOfferHandler,
@@ -46,6 +47,7 @@ import {
 } from '../middleware/auth.js';
 import { createDbRateLimiter, keyByUserId } from '../middleware/dbRateLimit.js';
 import { DATA_EXPORT_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
+import { getAdminShopOrdersHandler, refundAdminShopOrderHandler, sendAdminShopOrderHandler } from '../controllers/shop.js';
 
 const router = Router();
 
@@ -143,6 +145,12 @@ router.get('/admin/promo-codes', validateAuthentication, validateAdminRole, list
 router.post('/admin/promo-codes', validateAuthentication, validateAdminRole, createPromoCodeHandler);
 router.patch('/admin/promo-codes/:promoCodeId', validateAuthentication, validateAdminRole, updatePromoCodeHandler);
 
+// Creator payouts (docs/API.md "Creator payouts"): what each creator's code has earned, marked paid by hand
+router.get('/admin/creator-payouts', validateAuthentication, validateAdminRole, listCreatorPayoutsHandler);
+router.post('/admin/creator-bounties/paid', validateAuthentication, validateAdminRole, markBountiesPaidHandler);
+router.post('/admin/creator-bounties/:bountyId/release', validateAuthentication, validateAdminRole, releaseBountyHandler);
+router.post('/admin/creator-bounties/:bountyId/cancel', validateAuthentication, validateAdminRole, cancelBountyHandler);
+
 // Travel offers (docs/API.md, "Travel offers"): the ad cards and the Travel Desk
 router.get('/admin/offers', validateAuthentication, validateAdminRole, listAdminOffersHandler);
 router.post('/admin/offers', validateAuthentication, validateAdminRole, createOfferHandler);
@@ -163,8 +171,15 @@ router.get('/admin/feedback/:feedbackId', validateAuthentication, validateAdminR
 router.patch('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, updateFeedbackHandler);
 router.delete('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, deleteFeedbackHandler);
 
+// The print shop's orders (docs/API.md "The print shop"): the list, send one to Printful now, refund one
+router.get('/admin/shop-orders', validateAuthentication, validateAdminRole, getAdminShopOrdersHandler);
+router.post('/admin/shop-orders/:orderId/send', validateAuthentication, validateAdminRole, sendAdminShopOrderHandler);
+router.post('/admin/shop-orders/:orderId/refund', validateAuthentication, validateAdminRole, refundAdminShopOrderHandler);
+
 // The overview, gifts by code and referral rewards (docs/API.md "Admin"; the audit, 26 Nov 2026)
 router.get('/admin/overview', validateAuthentication, validateAdminRole, getAdminOverviewHandler);
+// Where sign-ups come from, and how far each got (docs/API.md "Where sign-ups come from")
+router.get('/admin/sign-up-sources', validateAuthentication, validateAdminRole, getAdminSignupSourcesHandler);
 router.get('/admin/gifts', validateAuthentication, validateAdminRole, getAdminGiftsHandler);
 router.get('/admin/referrals', validateAuthentication, validateAdminRole, getAdminReferralsHandler);
 

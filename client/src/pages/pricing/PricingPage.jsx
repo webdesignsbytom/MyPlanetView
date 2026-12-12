@@ -9,6 +9,7 @@ import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import PricingPageHeader from '@/components/pricing/PricingPageHeader';
 import PricingPlans from '@/components/pricing/PricingPlans';
+import PricingMembersSay from '@/components/pricing/PricingMembersSay';
 import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingEveryPlan from '@/components/pricing/PricingEveryPlan';
@@ -35,6 +36,7 @@ function PricingPage() {
       <PublicPageLayout mainProps={{ 'aria-labelledby': 'pricing-title', 'aria-describedby': 'pricing-subtitle' }}>
         <PricingPageHeader />
         <PricingPlans />
+        <PricingMembersSay />
         <PricingExtraMaps />
         <PricingGifts />
         <PricingEveryPlan />

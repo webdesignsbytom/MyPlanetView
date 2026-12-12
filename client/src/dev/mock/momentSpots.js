@@ -5,8 +5,8 @@
 import { isValidLatLng } from '@/utils/map/projection';
 import { PARENT_PLACE } from '@/utils/map/specialPlaces';
 import { UK, isUkNation } from '@/utils/map/ukNations';
-import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from './countryLookup';
-import { ukNationAt } from './ukNationLookup';
+import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from '@/utils/map/countryLookup';
+import { ukNationAt } from '@/utils/map/ukNationLookup';
 
 const rounded = (n) => Math.round(n * 1e6) / 1e6;
 

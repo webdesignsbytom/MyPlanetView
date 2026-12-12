@@ -32,7 +32,7 @@ describe('ticking several countries at once', () => {
     const res = await fill(owner, ['FR', 'JP', 'IE', 'XC', 'FR']);
     expect(res.status).toBe(200);
     // France and Scotland (the UK, as this map doesn't split it) added, Japan turned visited
-    expect(data(res)).toEqual({ added: 3 });
+    expect(data(res)).toEqual({ added: 3, dated: 0 });
     expect(await statusOf('FR')).toBe('VISITED');
     expect(await statusOf('GB')).toBe('VISITED');
     expect(await statusOf('JP')).toBe('VISITED');

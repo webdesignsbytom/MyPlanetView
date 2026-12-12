@@ -1,6 +1,6 @@
-// Uploads the repo's media/ folder (the country posters, the landmark photos, the
+// Uploads the repo's assets/media/ folder (the country posters, the landmark photos, the
 // country guides' festival photos and Life's One Shots' photos) to the public bucket, keeping its paths:
-// media/visitCountryPosters/ru-800.avif becomes
+// assets/media/visitCountryPosters/ru-800.avif becomes
 // visitCountryPosters/ru-800.avif, where the client's posterUrl() and landmarkPhotoInfo
 // look for it. Only files the bucket lacks, or holds at another size, are sent, so a
 // re-run after adding posters or landmark photos sends just those. The user runs it (it
@@ -10,14 +10,14 @@
 //   npm run media:upload -- --only landmarkPhotos one folder
 //   npm run media:upload -- --force               send every file again
 //   npm run media:upload -- --prune               also delete what the bucket has in these
-//                                                 folders that media/ no longer does (a
+//                                                 folders that assets/media/ no longer does (a
 //                                                 replaced poster, a re-picked photo);
 //                                                 with --dry-run it only lists them
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const MEDIA_DIR = fileURLToPath(new URL('../../media/', import.meta.url));
+const MEDIA_DIR = fileURLToPath(new URL('../../assets/media/', import.meta.url));
 
 // Each folder and how long browsers may keep its files. A replaced poster gets a new
 // name, so posters never change at a URL; a landmark photo redone with the tool's
@@ -64,7 +64,7 @@ export async function localFiles(folder, mediaDir = MEDIA_DIR) {
 export const filesToSend = (files, remote, { force = false } = {}) =>
   force ? files : files.filter((f) => remote.get(f.key) !== f.bytes);
 
-// What to delete with --prune: every key the bucket has under a folder that media/ lacks
+// What to delete with --prune: every key the bucket has under a folder that assets/media/ lacks
 export const keysToPrune = (files, remote) => {
   const local = new Set(files.map((f) => f.key));
   return [...remote.keys()].filter((key) => !local.has(key)).sort();
@@ -90,9 +90,9 @@ export function parseArgs(argv) {
 const megabytes = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /**
- * Sends media/ to the public bucket as the options say (`parseArgs`'s). `s3` and `bucket` are
+ * Sends assets/media/ to the public bucket as the options say (`parseArgs`'s). `s3` and `bucket` are
  * the public bucket's client and name, s3public.js's unless given (the tests give a fake);
- * `mediaDir` the folder (the repo's media/). Also run by `npm run seed:live`
+ * `mediaDir` the folder (the repo's assets/media/). Also run by `npm run seed:live`
  * (scripts/seed-live.mjs). -> `{ sent, failed, deleted, notDeleted }`, counts of files
  */
 export async function uploadPublicMedia(opts = {}, { s3, bucket, mediaDir = MEDIA_DIR } = {}) {
@@ -130,7 +130,7 @@ export async function uploadPublicMedia(opts = {}, { s3, bucket, mediaDir = MEDI
     stale.push(...toPrune);
   }
 
-  // --prune: the bucket's files that media/ no longer has, one DeleteObjects per 1,000
+  // --prune: the bucket's files that assets/media/ no longer has, one DeleteObjects per 1,000
   let deleted = 0;
   let notDeleted = 0;
   if (stale.length && dryRun) {
@@ -147,7 +147,7 @@ export async function uploadPublicMedia(opts = {}, { s3, bucket, mediaDir = MEDI
       notDeleted += errors.length;
       for (const e of errors.slice(0, 20)) console.error(`  not deleted: ${e.Key}: ${e.Code}`);
     }
-    console.log(`Deleted ${deleted} of ${stale.length} files media/ no longer has.`);
+    console.log(`Deleted ${deleted} of ${stale.length} files assets/media/ no longer has.`);
   }
 
   if (dryRun || !queue.length) {

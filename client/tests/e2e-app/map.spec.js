@@ -26,7 +26,7 @@ test.describe('The map page', () => {
       'Your maps',
       'Travel statistics',
       'Country list',
-      'Trips',
+      'Where to go next',
       'Timeline',
       'Badges and goals',
       'Photo album',

@@ -15,6 +15,9 @@ const PROMO_SELECT = {
   createdById: true,
   // A member's own invite code (docs/API.md "Give a month, get a month"); null for an admin's
   ownerId: true,
+  // The creator's own account (docs/API.md "Creator payouts"), shown to admins by name and address
+  creatorId: true,
+  creator: { select: { name: true, email: true } },
   createdAt: true,
 };
 
@@ -88,7 +91,7 @@ export const findOwnerName = async (userId) => (await prisma.user.findUnique({ w
 export const findProfilePromo = (userId) =>
   prisma.profile.findUnique({
     where: { userId },
-    select: { promoTrialUsedAt: true, promoCode: { select: { id: true, code: true, freePlan: true, maxUses: true, createdById: true } } },
+    select: { promoTrialUsedAt: true, promoCode: { select: { id: true, code: true, freePlan: true, ownerId: true, maxUses: true, createdById: true } } },
   });
 
 /**

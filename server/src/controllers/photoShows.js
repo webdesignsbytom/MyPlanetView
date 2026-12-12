@@ -5,6 +5,7 @@
 // link's viewer sees them (never a hidden one, a video still converting, a position or an
 // original), and nothing else of the map: not its name, its places or its other photos.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
+import { limitDetails } from '../utils/planLimits.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createPhotoShowEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
@@ -105,7 +106,9 @@ export const createPhotoShowHandler = handler(D, 'Create photo show', async (req
   const plan = await mapPlanId(map.id);
   const cap = showsAllowed(plan);
   const made = await createPhotoShowInDB({ mapId: map.id, title, photoIds, seconds, createdById: req.user.id, cap });
-  if (made.tooMany) return conflict(req, res, D, showsFullMessage({ count: made.count, cap, planId: plan }));
+  if (made.tooMany) {
+    return conflict(req, res, D, showsFullMessage({ count: made.count, cap, planId: plan }), limitDetails('photoShows', { used: made.count, max: cap }));
+  }
   logEvent(createPhotoShowEvent({ user: req.user, action: 'Create Success', id: made.show.id, statusCode: 201 }));
   return sendDataResponse(res, 201, { show: showView(made.show) });
 });

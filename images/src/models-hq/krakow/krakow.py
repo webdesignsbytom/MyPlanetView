@@ -13,10 +13,11 @@ from hq import *
 
 setup(top='paving')
 rng = random.Random(1257)
-M['rynek'] = masonry('rynekPaving', '#cfc6b6', '#aea595', scale=200, rough=0.8, vary='#c5bcab')
-M['clothWall'] = material('clothHallWall', '#efe3c4', 0.75, vary='#e6d8b6', vary_scale=24, bump=0.06, bump_scale=200)
-M['clothStone'] = masonry('clothStone', '#d8c8a3', '#b3a27f', scale=200, rough=0.8, vary='#cfbf98')
-M['brickK'] = masonry('krakowBrick', '#a84a32', '#c99a7e', scale=380, rough=0.85, vary='#9a4430')
+M['rynek'] = cavity(masonry('rynekPaving', '#8d8982', '#77736d', scale=150, rough=0.85, vary='#85817a'), 0.02, 0.6)
+M['clothWall'] = cavity(material('clothHallWall', '#efe3c4', 0.75, vary='#e6d8b6', vary_scale=24, bump=0.06, bump_scale=200), 0.015, 0.45)
+M['clothStone'] = cavity(masonry('clothStone', '#d8c8a3', '#b3a27f', scale=200, rough=0.8, vary='#cfbf98'), 0.015, 0.45)
+M['brickK'] = cavity(masonry('krakowBrick', '#a84a32', '#7c3524', scale=150, rough=0.85, vary='#9a4430'), 0.02, 0.45)
+M['adalbert'] = cavity(masonry('adalbertStone', '#cbbf9f', '#a99c7c', scale=120, rough=0.85, vary='#c1b493'), 0.02, 0.5)
 M['roofK'] = banded(material('krakowRoof', '#b65a3a', 0.7, vary='#a5503a', vary_scale=14, bump=0.12, bump_scale=200), 'Z', 380.0, strength=0.25)
 M['slateK'] = banded(material('stMarysRoof', '#4b4f52', 0.55, vary='#43474a', vary_scale=14, metallic=0.2), 'Z', 380.0, strength=0.2)
 M['helmet'] = material('helmetCopper', '#3f5f55', 0.5, vary='#476a5e', vary_scale=24, metallic=0.4)
@@ -40,6 +41,7 @@ def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0004):
 
 
 slab('square', M['rynek'], [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)], G - 0.003, Z0, margin=0.02)
+bpy.data.objects['turf'].data.materials[0] = M['rynek']
 BEFORE = set(bpy.data.objects)
 WIN, DOORS = [], []
 PIN = bmesh.new()
@@ -183,8 +185,95 @@ cylinder('townHallLantern', M['helmet'], 1.1 * S, 3.0 * S, P(RX, RY, 53.8), segs
 lathe('townHallCap', M['helmet'], [(1.5 * S, 0.0), (1.2 * S, 1.2 * S), (0.4 * S, 2.2 * S), (0.3 * S, 2.4 * S)], P(RX, RY, 56.8), segs=12, smooth=True)
 lathe('townHallSpire', M['helmet'], [(0.4 * S, 0.0), (0.0, 7.0 * S)], P(RX, RY, 59.1), segs=8)
 lathe('townHallOrb', M['gold'], [(0.0, 0.0), (0.35 * S, 0.3 * S), (0.0, 0.9 * S)], P(RX, RY, 65.6), segs=8, smooth=True)
+# ------------------------------------------------------------------ St Mary's buttresses, the towers' corner buttresses
+BUT = bmesh.new()
+
+
+def bblk(bm, x0, x1, y0, y1, z0, z1):
+    x0, x1 = sorted((x0, x1))
+    y0, y1 = sorted((y0, y1))
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)) @ Matrix.Diagonal(((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S, 1)))
+
+
+for sx, xw in ((-1, 34.0), (1, 72.0)):
+    for k in range(5):
+        y = NY0 + 6.5 + 7.0 * k
+        bblk(BUT, xw, xw + sx * 1.6, y - 0.7, y + 0.7, -0.3, 14.0)
+        bblk(BUT, xw, xw + sx * 1.0, y - 0.55, y + 0.55, 14.0, 17.6)
+        bblk(BUT, NX0 if sx < 0 else NX1, (NX0 if sx < 0 else NX1) + sx * 1.0, y - 0.55, y + 0.55, 17.0, 27.0)
+for cx, cy, hw, top in ((TX, TY, TH, 30.0), (UX, UY, UH, 28.0), (RX, RY, RH, 20.0)):
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bblk(BUT, cx + sx * hw, cx + sx * (hw + 1.4), cy + sy * (hw - 1.6), cy + sy * (hw + 0.2), -0.3, top)
+            bblk(BUT, cx + sx * (hw - 1.6), cx + sx * (hw + 0.2), cy + sy * hw, cy + sy * (hw + 1.4), -0.3, top)
+finish('buttresses', BUT, M['brickK'], smooth_sides=False)
+TRACERY = []                                          # the stone mullions of the tall pointed windows
+for x, y, z, w, h, f, shape in WIN:
+    if shape == 'pointed' and h > 4.0 * S:
+        tx, ty = -f[1], f[0]
+        for u in ((-0.25, 0.0, 0.25) if w > 3.0 * S else (0.0,)):
+            TRACERY.append((x + tx * u * w, y + ty * u * w, z, w * 0.08, h * 0.86, f, 'rect'))
+
+# ------------------------------------------------------------------ the Church of St Adalbert on the square, its baroque dome
+AX, AY = 64.0, -30.0
+block('adalbert', M['adalbert'], AX - 5.0, AX + 5.0, AY - 7.0, AY + 5.0, -0.3, 9.0)
+block('adalbertCornice', M['clothStone'], AX - 5.4, AX + 5.4, AY - 7.4, AY + 5.4, 8.6, 9.3, bevel=0)
+cylinder('adalbertDrum', M['adalbert'], 3.4 * S, 3.0 * S, P(AX, AY - 1.0, 9.3), segs=16)
+lathe('adalbertDome', M['helmet'], [(3.8 * S, 0.0), (3.6 * S, 1.0 * S), (2.6 * S, 2.8 * S), (1.0 * S, 3.8 * S), (0.7 * S, 3.9 * S)], P(AX, AY - 1.0, 12.3), segs=16, smooth=True)
+cylinder('adalbertLantern', M['helmet'], 0.8 * S, 1.6 * S, P(AX, AY - 1.0, 16.1), segs=8)
+lathe('adalbertCap', M['helmet'], [(1.0 * S, 0.0), (0.0, 2.0 * S)], P(AX, AY - 1.0, 17.7), segs=8)
+lathe('adalbertOrb', M['gold'], [(0.0, 0.0), (0.3 * S, 0.3 * S), (0.0, 0.7 * S)], P(AX, AY - 1.0, 19.6), segs=8, smooth=True)
+for nx, ny, xx, yy in ((0, -1, AX, AY - 7.0), (-1, 0, AX - 5.0, AY - 1.0)):
+    c = P(xx + nx * 0.05, yy + ny * 0.05, 0)
+    WIN.append((c.x, c.y, Z0 + 3.4 * S, 1.6 * S, 3.6 * S, (nx, ny), 'round'))
+c = P(AX + 2.6, AY - 7.05, 0)
+DOORS.append((c.x, c.y, Z0 - 0.3 * S, 1.8 * S, 3.4 * S, (0, -1), 'round'))
+
+# ------------------------------------------------------------------ the tenement houses round the square
+HOUSE_COLOURS = ('#e8c98f', '#efe2c8', '#d9a08a', '#c9d3b0', '#b9c8d6', '#e6b9a6', '#f0d9a6', '#d6c3a8')
+HC = {}
+for k, hexc in enumerate(HOUSE_COLOURS):
+    HC[k] = cavity(material(f'house{k}', hexc, 0.8, vary=hexc, vary_scale=30, bump=0.05, bump_scale=200), 0.015, 0.5)
+HOUSE_WIN = []
+HROOF = bmesh.new()
+a = math.radians(68.0)
+k = 0
+while a < math.radians(204.0):
+    w = rng.uniform(8.0, 11.0)
+    rr = 1.33
+    d, h = 9.0, rng.uniform(13.0, 18.0)
+    ca, sa = math.cos(a), math.sin(a)
+    cx, cy = rr * ca, rr * sa
+    n = Vector((-ca, -sa, 0.0))
+    t = Vector((-sa, ca, 0.0))
+    c = Vector((cx, cy, Z0 + h * S / 2))
+    box(f'house{k}', HC[k % len(HOUSE_COLOURS)], c, (w * S, d * S, h * S), rot_z=a + math.pi / 2, bevel=0.0003)
+    box(f'houseCornice{k}', M['clothStone'], c + Vector((0, 0, h * S / 2)), ((w + 0.2) * S, (d + 0.4) * S, 0.5 * S), rot_z=a + math.pi / 2, bevel=0)
+    tri = [(-d / 2 - 0.3, h + 0.25), (d / 2 + 0.3, h + 0.25), (0.0, h + 0.25 + rng.uniform(4.0, 6.0))]
+    base = Vector((cx, cy, Z0))
+    f = [HROOF.verts.new(base + t * (-w / 2 + 0.1) * S + n * (u * S) + Vector((0, 0, z * S))) for u, z in tri]
+    g = [HROOF.verts.new(base + t * (w / 2 - 0.1) * S + n * (u * S) + Vector((0, 0, z * S))) for u, z in tri]
+    add_prism(HROOF, f, g)
+    face = base + n * (d / 2 * S)
+    cols = 3 if w < 9.5 else 4
+    for row in range(int((h - 5.0) / 3.4)):
+        for j in range(cols):
+            u = (-0.5 + (j + 0.5) / cols) * w * 0.8
+            q = face + t * (u * S)
+            HOUSE_WIN.append((q.x, q.y, Z0 + (5.2 + 3.4 * row) * S, 1.2 * S, 2.1 * S, (n.x, n.y), 'rect'))
+            q2 = base - n * (d / 2 * S) + t * (u * S)
+            HOUSE_WIN.append((q2.x, q2.y, Z0 + (5.2 + 3.4 * row) * S, 1.2 * S, 2.1 * S, (-n.x, -n.y), 'rect'))
+    q = face
+    DOORS.append((q.x, q.y, Z0 - 0.3 * S, 2.4 * S, 3.6 * S, (n.x, n.y), 'round'))
+    k += 1
+    a += (w + 0.4) * S / rr
+bmesh.ops.recalc_face_normals(HROOF, faces=HROOF.faces)
+finish('houseRoofs', HROOF, M['roofK'], smooth_sides=False)
+glazed('houseWindows', HOUSE_WIN, M['white'], depth=0.3 * S)
+
 finish('pinnacles', PIN, M['clothStone'], smooth_sides=False)
 glazed('windows', WIN, M['clothStone'], depth=0.3 * S)
+windows('tracery', M['clothStone'], TRACERY, depth=0.3 * S + 0.006)
 glazed('doors', DOORS, M['clothStone'], glass=M['door'], depth=0.3 * S)
 
 # ------------------------------------------------------------------ the flower stalls under their umbrellas, and people
@@ -193,6 +282,18 @@ for k, (x, y) in enumerate(((-64.0, 6.0), (-60.0, 14.0), (-66.0, 20.0), (-56.0, 
     block(f'stallFlowers{k}', M['flowers'], x - 1.5, x + 1.5, y - 0.9, y + 0.9, 1.0, 1.6)
     cylinder(f'umbrellaPole{k}', M['iron'], 0.07 * S, 3.0 * S, P(x, y, 1.0), segs=6)
     lathe(f'umbrella{k}', M['white'], [(2.4 * S, 0.0), (1.5 * S, 0.5 * S), (0.0, 0.9 * S)], P(x, y, 3.0), segs=8)
+k = 100
+for t_ in range(3000):
+    x, y = rng.uniform(-80.0, 80.0), rng.uniform(-70.0, 60.0)
+    q = P(x, y, 0)
+    if math.hypot(q.x, q.y) > 1.2 or (CL0 - 6.0 < x < CL1 + 6.0 and -CW - 6.0 < y < CW + 6.0) or (28.0 < x < 76.0 and y > 28.0):
+        continue
+    if abs(x - RX) < RH + 3.0 and abs(y - RY) < RH + 3.0 or abs(x - AX) < 8.0 and abs(y - AY) < 10.0 or x < -54.0 and 2.0 < y < 28.0:
+        continue
+    person(f'p{k}', q.x, q.y, rng.random() * 6, rng.choice(('red', 'blue', 'yellow', 'green', 'white', 'denim')), z=Z0, scale=0.6)
+    k += 1
+    if k >= 132:
+        break
 for k, (x, y, shirt) in enumerate(((-30.0, -20.0, 'red'), (-12.0, -26.0, 'blue'), (8.0, -18.0, 'yellow'), (26.0, -24.0, 'green'), (40.0, 24.0, 'red'), (30.0, 32.0, 'blue'),
                                    (-40.0, 26.0, 'yellow'), (-52.0, -12.0, 'green'), (60.0, 20.0, 'red'), (-20.0, 30.0, 'blue'))):
     c = P(x, y, 0)

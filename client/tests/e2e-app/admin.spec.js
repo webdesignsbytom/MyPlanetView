@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from './fixtures.js';
 import { MAGNETIC_POLES_YEAR } from '../../src/utils/map/specialPlaces.js';
 
@@ -22,6 +23,8 @@ test.describe('Admin pages', () => {
       /^Contact Forms/,
       /^Users/,
       /^Promo Codes/,
+      /^Creator Payouts/,
+      /^Print Shop Orders/,
       /^Travel Offers/,
       /^Photo Themes/,
       /^Feedback/,
@@ -31,7 +34,7 @@ test.describe('Admin pages', () => {
     await expect(page.getByRole('region', { name: 'Contact Forms' }).getByRole('article')).toHaveCount(2);
 
     await openAs(page, '/admin', 'DEVELOPER', 'Admin Dashboard');
-    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(8);
+    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(10);
     await page.getByRole('region', { name: 'Manage' }).getByRole('link', { name: /^Audit Log/ }).click();
     await expect(page).toHaveURL(/\/admin\/events$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeVisible();
@@ -94,6 +97,62 @@ test.describe('Admin pages', () => {
     await find.getByLabel(/^Gift code/).fill('2222-3333-4444');
     await find.getByRole('button', { name: 'Find' }).click();
     await expect(page.getByRole('region', { name: 'The gift found' })).toHaveText('No gift has that code.');
+  });
+
+  // Creator payouts (docs/API.md "Creator payouts"): the seed's SAMTRAVELS has $15 payable (Riley
+  // and Noor), one held for the same card as a paid follower's (Ben), and Sam's account linked
+  test('creator payouts: what’s due is downloaded, marked paid with its reference, and a held one paid', async ({ page }) => {
+    await openAs(page, '/admin/creators', 'ADMIN', 'Creator Payouts');
+    await expect(page.locator('[data-creators-due]')).toHaveText('$15 payable now, to one creator.');
+    const sam = page.getByRole('article', { name: 'SAMTRAVELS' });
+    await expect(sam.locator('[data-creator-account]')).toHaveText('Sam Rivers (sam@example.test)');
+    await expect(sam.locator('[data-bounty-status]')).toHaveCount(7);
+    await expect(sam.locator('[data-bounty-status]').first()).toContainText('Ben Silva');
+    await expect(sam.locator('[data-bounty-status="PAYABLE"]')).toHaveCount(2);
+
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download what’s due (.csv)' }).click()]);
+    expect(download.suggestedFilename()).toMatch(/^creator-payouts-due-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csv = fs.readFileSync(await download.path(), 'utf8');
+    expect(csv).toContain('SAMTRAVELS');
+    expect(csv).toContain(',2,15.00,USD');
+
+    await sam.getByRole('button', { name: 'Mark $15 paid to SAMTRAVELS' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Mark $15 paid to SAMTRAVELS' });
+    await dialog.getByRole('button', { name: 'Mark paid' }).click();
+    await expect(dialog.getByText('Add the payment’s reference, so it can be found later.')).toBeVisible();
+    await dialog.getByLabel(/payment’s reference/).fill('PayPal 7XK2');
+    await dialog.getByRole('button', { name: 'Mark paid' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('status').filter({ hasText: '$15 marked paid to SAMTRAVELS.' })).toBeVisible();
+    await expect(page.locator('[data-creators-due]')).toHaveText('Nothing is payable now.');
+    await expect(sam.locator('[data-creator-total="Paid so far"]')).toHaveText('$20');
+    await expect(sam.locator('[data-bounty-status="PAID"]').filter({ hasText: 'PayPal 7XK2' })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Download what’s due (.csv)' })).toBeDisabled();
+
+    await sam.getByRole('button', { name: 'Pay SAMTRAVELS for Ben Silva' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'The bounty for Ben Silva will be paid as any other.' })).toBeVisible();
+    await expect(sam.locator('[data-bounty-status="HELD"]')).toHaveCount(0);
+    await expect(sam.locator('[data-bounty-status="WAITING"]').filter({ hasText: 'Ben Silva' })).toBeVisible();
+
+    // Kept: a reload shows them paid
+    await page.reload();
+    await expect(page.locator('[data-creators-due]')).toHaveText('Nothing is payable now.');
+    await expect(page.getByRole('article', { name: 'SAMTRAVELS' }).locator('[data-creator-total="Paid so far"]')).toHaveText('$20');
+  });
+
+  test('a creator’s own account is linked on their code by its address', async ({ page }) => {
+    await openAs(page, '/admin/promo-codes', 'ADMIN', 'Promo Codes');
+    const talk = page.getByRole('article', { name: 'TRAVELTALK' });
+    await expect(talk.locator('[data-promo-creator]')).toHaveText('No account linked');
+    await talk.getByRole('button', { name: 'Change TRAVELTALK' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Change TRAVELTALK' });
+    await dialog.getByLabel(/Creator’s account/).fill('nobody@example.test');
+    await dialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(dialog.getByText('No account has that email address. Ask the creator to sign up first.')).toBeVisible();
+    await dialog.getByLabel(/Creator’s account/).fill('JO@example.test');
+    await dialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(talk.locator('[data-promo-creator]')).toHaveText('Jo Patel (jo@example.test)');
   });
 
   test('users: search, filters, a role saved, and an account deactivated and back', async ({ page }) => {

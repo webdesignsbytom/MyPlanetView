@@ -57,6 +57,7 @@ export const GOALS_API = '/api/goals'; // /:goalId (PATCH, DELETE)
 export const SHARED_API = '/api/shared'; // /:code, /:code/photos, /:code/photos/:photoId, /:code/moments|passport|badges|goals
 export const PROMO_CODES_API = '/api/promo-codes'; // GET /:code (before signing up)
 export const OFFERS_API = '/api/offers'; // GET: every live travel offer (docs/API.md, "Travel offers")
+export const COMMUNITY_API = '/api/community'; // GET: the countries coloured in, for the public pages (docs/API.md, "Community counts")
 export const THEMES_API = '/api/themes'; // GET: this month's photo theme and the recent ones (docs/API.md, "Photo themes")
 export const ADMIN_THEMES_API = '/api/users/admin/themes'; // GET, POST, POST /suggested, PATCH|DELETE /:themeId
 export const FEEDBACK_API = '/api/feedback'; // POST a report; POST /screenshot/presign (docs/API.md, "Feedback")
@@ -65,6 +66,11 @@ export const ADMIN_FEEDBACK_API = '/api/users/admin/feedback'; // GET ?status=&k
 export const ADMIN_OVERVIEW_API = '/api/users/admin/overview'; // GET
 export const ADMIN_GIFTS_API = '/api/users/admin/gifts'; // GET ?code=
 export const ADMIN_REFERRALS_API = '/api/users/admin/referrals'; // GET
+// Sign-ups by source and the funnel (docs/API.md "Where sign-ups come from")
+export const ADMIN_SIGNUP_SOURCES_API = '/api/users/admin/sign-up-sources'; // GET
+// Creator payouts (docs/API.md "Creator payouts")
+export const ADMIN_CREATOR_PAYOUTS_API = '/api/users/admin/creator-payouts'; // GET
+export const ADMIN_CREATOR_BOUNTIES_API = '/api/users/admin/creator-bounties'; // POST /paid, /:bountyId/release, /:bountyId/cancel
 export const CHALLENGES_API = '/api/challenges'; // GET, POST, /:challengeId (GET, PATCH, DELETE), /reset-link, /me, /join/:code (docs/API.md, "Friends challenges")
 // "Guess where I was" (docs/API.md): a game by its link's code (anyone): /:code, /:code/plays, /:code/plays/:playId (PATCH), /:code/plays/:playId/guesses.
 // A map's games are MAPS_API/:mapId/guess-games; deleting one GUESS_GAMES_API/:gameId
@@ -89,8 +95,11 @@ export const inviteApi = (token) => `/api/invites/${encodeURIComponent(token)}`;
 export const MAP_SETTINGS_API = '/api/users/map-settings'; // GET, PUT { mapSettings }
 
 // Plans and billing (docs/API.md, "Plans and billing"). Paths below it are built in src/api/plansApi.js.
-export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout
+export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout, /trials; GET /trial, /founding
 export const GIFTS_API = '/api/gifts'; // GET (yours); GET /:code; POST /redeem
+// The print shop (docs/API.md, "The print shop")
+export const SHOP_API = '/api/shop'; // GET /products; POST /print-file/presign, /quote, /checkout; GET /orders, /orders/:orderId
+export const ADMIN_SHOP_ORDERS_API = '/api/users/admin/shop-orders'; // GET ?status=; POST /:orderId/send, /:orderId/refund
 // Leaving (docs/API.md, "Leaving")
 export const LEAVING_OPTIONS_API = '/api/users/leaving-options'; // GET
 export const LEAVING_PLAN_API = '/api/users/leaving-plan'; // PUT { maps, leavePhotos }

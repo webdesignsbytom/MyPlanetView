@@ -1,10 +1,11 @@
 // Promo codes (docs/API.md, "Promo codes"). The code is checked before better-auth makes
 // the account (auth.js beforeHook) and recorded on the new account's profile once it
-// exists. Its offer, the follower's first month free on the paid plan they choose, is a
-// Stripe trial on the account's first paid Checkout (controllers/billing.js): a card is
-// needed and the address must be verified (Checkout's own rules), so throwaway sign-ups
-// get nothing. The webhook records when the free month started (subscriptions.js).
-import { normalisePromoCode, promoCodeUsable, promoTrialDays, PROMO_TRIAL_DAYS } from '../../utils/promoCodes.js';
+// exists. Its offer, the follower's first two months free on the paid plan they choose (a
+// member's invite code: the first month), is a Stripe trial on the account's first paid
+// Checkout (controllers/billing.js): a card is needed and the address must be verified
+// (Checkout's own rules), so throwaway sign-ups get nothing. The webhook records when the free
+// days started (subscriptions.js).
+import { normalisePromoCode, promoCodeUsable, promoTrialDays } from '../../utils/promoCodes.js';
 import { claimPromoCodeInDB, countPromoUses, findProfilePromo, findPromoCodeByCode, giveLifetimePlanInDB } from '../../domain/promoCodes.js';
 import { FOR_LIFE_ENDS_AT } from '../../utils/promoCodes.js';
 
@@ -53,10 +54,12 @@ export async function giveLifetimePlan(userId) {
 }
 
 /**
- * The account's free month, if it still has one: `{ code, days }`, else null. `plan`
- * (optional) is the plan about to be bought: extra maps alone (FREE) get no free month.
+ * The account's free days, if it still has them: `{ code, days }` (60 for a creator's code, 30
+ * for a member's invite code), else null. `plan` (optional) is the plan about to be bought:
+ * extra maps alone (FREE) get none.
  */
 export async function promoTrialFor(userId, plan = 'REGULAR') {
   const profile = await findProfilePromo(userId);
-  return promoTrialDays(profile, plan) ? { code: profile.promoCode.code, days: PROMO_TRIAL_DAYS } : null;
+  const days = promoTrialDays(profile, plan);
+  return days ? { code: profile.promoCode.code, days } : null;
 }

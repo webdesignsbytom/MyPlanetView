@@ -36,6 +36,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.sessionStorage.clear();
   delete navigator.canShare;
   delete navigator.share;
   delete URL.createObjectURL;
@@ -51,7 +52,7 @@ describe('ShareCardPreview', () => {
       if (!found) throw new Error('not yet');
       return found;
     });
-    expect(drawShareCard).toHaveBeenCalledWith(CARD);
+    expect(drawShareCard).toHaveBeenCalledWith({ ...CARD, format: 'post' });
     expect(img.getAttribute('src')).toBe('blob:share-card');
     expect(img.getAttribute('alt')).toBe('Your share card: 2026 in travel, 12 countries, 340 photos');
   });
@@ -164,6 +165,62 @@ describe('ShareCardPreview', () => {
     await waitFor(() => expect(document.querySelector('[data-share-card]')).toBeTruthy());
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:share-card');
+  });
+});
+
+// 10 Dec 2026, job 7: a post's shape or a story's
+describe('ShareCardPreview’s shape', () => {
+  const shownCard = () =>
+    waitFor(() => {
+      const found = document.querySelector('[data-share-card]');
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+
+  it('offers a post and a story, a post to start with', async () => {
+    render(<ShareCardPreview card={CARD} />);
+    const choice = document.querySelector('[data-card-format-choice]');
+    expect(choice.querySelector('legend').textContent).toBe('Shape');
+    const post = screen.getByLabelText(/^Post/);
+    const story = screen.getByLabelText(/^Story/);
+    expect(post.checked).toBe(true);
+    expect(story.checked).toBe(false);
+    expect(choice.textContent).toContain('Stories, Reels, TikTok and WhatsApp status');
+    expect((await shownCard()).getAttribute('data-card-format')).toBe('post');
+  });
+
+  it('draws a story when chosen, saves it under its own name, and keeps the choice for the visit', async () => {
+    const { unmount } = render(<ShareCardPreview card={CARD} />);
+    await shownCard();
+    fireEvent.click(screen.getByLabelText(/^Story/));
+    // The post's picture goes at once: nothing to save until the story is drawn
+    expect(document.querySelector('[data-share-card]')).toBeNull();
+    expect(screen.getByText('Save the picture').closest('button').disabled).toBe(true);
+    const img = await shownCard();
+    expect(img.getAttribute('data-card-format')).toBe('story');
+    expect(drawShareCard).toHaveBeenLastCalledWith({ ...CARD, format: 'story' });
+    fireEvent.click(screen.getByText('Save the picture'));
+    expect(saved.at(-1)).toEqual({ href: 'blob:share-card', download: 'my-planet-view-2026-story.png' });
+    expect(window.sessionStorage.getItem('mpv:shareCardFormat')).toBe('story');
+    unmount();
+    // The next picture opens as a story
+    render(<ShareCardPreview card={CARD} />);
+    expect(screen.getByLabelText(/^Story/).checked).toBe(true);
+    await waitFor(() => expect(drawShareCard).toHaveBeenLastCalledWith({ ...CARD, format: 'story' }));
+  });
+
+  it('shares a story as a file of its own name, and choosing the same shape again draws nothing new', async () => {
+    setNavigator('canShare', vi.fn(() => true));
+    setNavigator('share', vi.fn().mockResolvedValue());
+    render(<ShareCardPreview card={CARD} />);
+    await shownCard();
+    fireEvent.click(screen.getByLabelText(/^Post/));
+    expect(drawShareCard).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText(/^Story/));
+    await waitFor(() => expect(document.querySelector('[data-card-format="story"]')).toBeTruthy());
+    fireEvent.click(screen.getByText('Share'));
+    await waitFor(() => expect(navigator.share).toHaveBeenCalled());
+    expect(navigator.share.mock.calls[0][0].files[0].name).toBe('my-planet-view-2026-story.png');
   });
 });
 

@@ -24,7 +24,7 @@ function shutDialog(node) {
 
 /**
  * The home page (29 Nov 2026, the user's wish: the draft at /dev/home, with its background
- * picture 19, made the real one), from the user's design in the repo's main-home/: its own bar
+ * picture 19, made the real one), from the user's design (a Next.js mock-up, deleted 7 Dec 2026): its own bar
  * with the site's real links, then the hero, the user's travel collage behind the title and
  * features on the left, the Earth turning on the right with three destination cards, each
  * opening its photo (with its credit); the button signs up (or opens your map). Under the hero,

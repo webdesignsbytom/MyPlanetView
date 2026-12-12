@@ -146,13 +146,23 @@ export const BOOK_TALLER = 1.1;
  * BOOK_TALLER times as tall as would fit between the book's top (`top`, from the page's top)
  * and the screen's foot with its page bar (`bar` tall, under the book) on the first view,
  * between BOOK_MIN_PX and BOOK_MAX_PX; and never so tall that, scrolled to, the book and its
- * bar don't both fit on a `viewport`-tall screen.
+ * bar don't both fit on a `viewport`-tall screen. A screen too short for both at BOOK_MIN_PX (a
+ * phone held sideways) keeps the book at BOOK_MIN_PX, the page scrolling on to its bar (8 Dec
+ * 2026, the user's report: squeezed to fit, the closed cover ran down over the bar and the
+ * cards under it, its words needing about 425 pixels).
+ * Taller where the travellers' pages need it (`need`, the tallest of them, measured), as far
+ * as book and bar still fit once scrolled to, past BOOK_MAX_PX too (11 Dec 2026, the user's
+ * wish: "make the passport a little taller so the person pages dont need to scroll", then
+ * "its too tall now with loads of blank space" at a fixed 42rem: the pages need what their
+ * travellers' details take, about 600 pixels with no date of birth or home, 648 with both).
  */
-export function bookFitHeight({ viewport, top, bar }) {
+export function bookFitHeight({ viewport, top, bar, need = 0 }) {
   const room = viewport - bar - BOOK_GAP_PX - BAR_MARGIN_PX;
-  const most = Math.min(BOOK_MAX_PX, room - BAR_MARGIN_PX);
+  const fits = room - BAR_MARGIN_PX;
+  const most = Math.max(BOOK_MIN_PX, Math.min(BOOK_MAX_PX, fits));
   const firstView = (room - top) * BOOK_TALLER;
-  return Math.max(240, Math.round(Math.max(Math.min(BOOK_MIN_PX, most), Math.min(most, firstView))));
+  const usual = Math.max(BOOK_MIN_PX, Math.min(most, firstView));
+  return Math.round(Math.max(usual, Math.min(need, fits)));
 }
 
 /** "1 photo", "3 photos". */

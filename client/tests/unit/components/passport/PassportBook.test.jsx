@@ -82,6 +82,9 @@ describe('PassportBook', () => {
     const book = container.querySelector('[data-book-height]');
     expect(book.className).toContain('passport-business');
     expect(book.className).toContain('poster-look');
+    // The pointing hand over the closed cover and the open pages (11 Dec 2026, the user's wish)
+    expect(book.className).toContain('[&_[data-cover]]:cursor-pointer');
+    expect(book.className).toContain('[&_.passport-board]:cursor-pointer');
     expect(container.querySelector('nav[aria-label="Passport pages"]').closest('.poster-look')).toBeNull();
     expect(previous().disabled).toBe(true);
     expect(next().disabled).toBe(false);
@@ -98,6 +101,64 @@ describe('PassportBook', () => {
     // 27 Nov 2026, the user's wish: it floated over the book's foot on wide screens
     expect(bar.className).not.toContain('sticky');
     expect(bar.compareDocumentPosition(leaves) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  // 11 Dec 2026, the user's wishes: "make the passport a little taller so the person pages dont
+  // need to scroll", then "its too tall now with loads of blank space" at a fixed 42rem
+  describe('as tall as its travellers’ pages need', () => {
+    // jsdom lays nothing out: each hidden measuring copy says it's 700 pixels tall
+    beforeEach(() => {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          return this.parentElement?.hasAttribute('data-measuring-leaves') ? 700 : 0;
+        },
+      });
+    });
+    afterEach(() => {
+      delete HTMLElement.prototype.offsetHeight;
+    });
+
+    it('measures them on a hidden copy, then takes the copy away', () => {
+      const { container } = open();
+      // A 768-pixel window has room for 736 with the bar: the pages' 700, past 40rem
+      expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('700');
+      expect(container.querySelector('[data-measuring-leaves]')).toBeNull();
+      // Nothing on the page twice
+      const ids = [...container.querySelectorAll('[id]')].map((el) => el.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(screen.getAllByText('Previous page')).toHaveLength(1);
+    });
+
+    it('measures again when the window gets wider or narrower', async () => {
+      const { container } = open();
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          return this.parentElement?.hasAttribute('data-measuring-leaves') ? 690 : 0;
+        },
+      });
+      const width = window.innerWidth;
+      window.innerWidth = width + 100;
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+      window.innerWidth = width;
+      await waitFor(() => expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('690'));
+      expect(container.querySelector('[data-measuring-leaves]')).toBeNull();
+    });
+
+    it('not on a phone, where a page keeps its shape', () => {
+      media.wide = false;
+      const { container } = open();
+      expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('640');
+    });
+  });
+
+  // 11 Dec 2026, the user's wish: the page list's words centred
+  it('centres the page list’s words', () => {
+    open();
+    expect(pageList().className).toContain('app-select-centred');
   });
 
   it('lists every page: the cover, the travellers, a visa page per country and the totals', () => {

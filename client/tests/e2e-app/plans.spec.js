@@ -249,7 +249,13 @@ test.describe('Plans', () => {
     const upload = page.getByRole('dialog', { name: 'Add photos: France' });
     await expect(upload.getByText('30 of 30 photos of France on this map.')).toBeVisible();
     await expect(upload.getByLabel(/choose photos/i)).toBeDisabled();
-    await expect(upload.getByRole('link', { name: 'Upgrade your plan' })).toBeVisible();
+    // The upgrade dialog (7 Dec 2026): what the plans keep of each country
+    await upload.getByRole('button', { name: 'Make room for more' }).click();
+    const upgrade = page.getByRole('dialog', { name: 'France is full' });
+    await expect(upgrade.getByText('30 of 30 photos of France on this map.')).toBeVisible();
+    await expect(upgrade.locator('[data-upgrade-plan]')).toHaveCount(2);
+    await upgrade.getByRole('button', { name: 'Not now' }).click();
+    await expect(upgrade).toBeHidden();
     await upload.getByRole('button', { name: 'Close Add photos: France' }).click();
 
     // Moving a Dutch photo to France is refused with the cap's message
@@ -267,7 +273,7 @@ test.describe('Plans', () => {
   test('the owner makes an editor the owner and stays on as an editor', async ({ page }) => {
     await openMap(page);
     await pressTool(page, 'Share this map');
-    const share = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(share.getByRole('region', { name: 'People with access' })).toBeVisible();
 
     // Escape closes the question only
@@ -300,7 +306,7 @@ test.describe('Plans', () => {
       }
     });
     await pressTool(page, 'Share this map');
-    const share = page.getByRole('dialog', { name: `Share “${HOME_MAP}”` });
+    const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await share.getByRole('combobox', { name: 'Role for Sam Rivers' }).selectOption('Editor');
     await expect(share.getByRole('alert')).toHaveText('A map can have up to 5 editors.');
     await expect(share.getByRole('combobox', { name: 'Role for Sam Rivers' })).toHaveValue('VIEWER');

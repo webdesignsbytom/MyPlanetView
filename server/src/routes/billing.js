@@ -4,7 +4,10 @@ import {
   checkoutHandler,
   extraMapsHandler,
   getBillingHandler,
+  getFoundingHandler,
+  getTrialHandler,
   portalHandler,
+  startTrialHandler,
 } from '../controllers/billing.js';
 import { giftCheckoutHandler } from '../controllers/gifts.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
@@ -18,9 +21,16 @@ import { BILLING_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
 const router = Router();
 const billingLimiter = createDbRateLimiter({ ...BILLING_RATE_LIMIT, keyFor: keyByUserId });
 
+// The founding members' price as the Pricing page shows it (docs/API.md "Founding members'
+// price"): for anyone, signed in or not, so it comes before the sign-in check
+router.get('/founding', getFoundingHandler);
+
 router.use(validateAuthentication);
 
 router.get('/', getBillingHandler);
+// Free trials (docs/API.md "Free trials"): the running one, and starting one (with a card, through Stripe)
+router.get('/trial', getTrialHandler);
+router.post('/trials', verified, billingLimiter, startTrialHandler);
 router.post('/checkout', verified, billingLimiter, checkoutHandler);
 router.post('/change-plan', verified, billingLimiter, changePlanHandler);
 router.post('/extra-maps', verified, billingLimiter, extraMapsHandler);

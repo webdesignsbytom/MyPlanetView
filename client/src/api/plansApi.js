@@ -26,6 +26,15 @@ export const setExtraMaps = ({ quantity, interval }) =>
   data(client.post(`${BILLING_API}/extra-maps`, { quantity, ...(interval ? { interval } : {}) }));
 // Stripe's customer portal -> { url }
 export const openBillingPortal = () => data(client.post(`${BILLING_API}/portal`, {}));
+// A free trial of a paid plan, 30 days with a card (docs/API.md "Free trials"): `{ url }`,
+// Stripe's Checkout to go to, or `{ billing }` when a Business subscription moved to it at once
+export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILLING_API}/trials`, { plan, interval }));
+// The account's running trial -> { trial }: `{ plan, planName, endsAt, daysLeft, interval,
+// cancelling, founding }` or null
+export const getTrial = () => data(client.get(`${BILLING_API}/trial`));
+// The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
+// members' price") -> { founding }: `{ places, left, prices }`, or null while it's off
+export const getFoundingOffer = () => data(client.get(`${BILLING_API}/founding`));
 
 // Leaving: the maps you own (with everyone on them) and the photos you added elsewhere
 export const getLeavingOptions = () => data(client.get(LEAVING_OPTIONS_API));

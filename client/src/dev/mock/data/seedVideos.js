@@ -1,5 +1,5 @@
-// Mock mode only: the repo's seed-videos/videos.json (NASA's space station time-lapses;
-// credits in seed-videos/README.md), for the First Class demo map (../seedFirstClass.js).
+// Mock mode only: the repo's assets/seed-videos/videos.json (NASA's space station time-lapses;
+// credits in assets/seed-videos/README.md), for the First Class demo map (../seedFirstClass.js).
 // The video files aren't in git: once downloaded as the README says, the dev server serves
 // them at /seed-videos (vite.config.js); a missing one shows the viewer's "can't play"
 // fallback. Copy videos.json again when it changes. Never imported outside src/dev/mock.

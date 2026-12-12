@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import useTravelMap from '@/hooks/useTravelMap';
 import * as api from '@/api/travelApi';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { trackCapitalMarked, trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   getMap: vi.fn(),
@@ -13,6 +14,8 @@ vi.mock('@/api/travelApi', () => ({
   updateMap: vi.fn(),
   tickLandmark: vi.fn(),
   untickLandmark: vi.fn(),
+  tickCapital: vi.fn(),
+  untickCapital: vi.fn(),
   createTraveller: vi.fn(),
   updateTraveller: vi.fn(),
   deleteTraveller: vi.fn(),
@@ -20,6 +23,11 @@ vi.mock('@/api/travelApi', () => ({
   removeTripFromMap: vi.fn(),
 }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
+  ...(await importOriginal()),
+  trackLandmarkMarked: vi.fn(),
+  trackCapitalMarked: vi.fn(),
+}));
 
 const visit = (countryCode, status = 'VISITED') => ({ countryCode, status, source: 'MANUAL', firstVisitedOn: null, notes: null });
 const mapOf = (id = 'm1', extra = {}) => ({
@@ -74,6 +82,29 @@ describe('useTravelMap: loading', () => {
     const { result } = await open();
     expect(result.current.error).toBe('Resource not found.');
     expect(result.current.map).toBeNull();
+    // No status on that error: no reason, so the plain card
+    expect(result.current.errorReason).toBeNull();
+  });
+
+  it('says why too, for the map page’s look for each reason', async () => {
+    const cases = [
+      [{ response: { status: 404, data: {} }, request: {} }, 'notFound'],
+      [{ response: { status: 401, data: {} }, request: {} }, 'session'],
+      [{ request: {} }, 'offline'],
+      [{ response: { status: 500, data: {} }, request: {} }, null],
+    ];
+    for (const [failure, reason] of cases) {
+      api.getMap.mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'Nope.' }, failure));
+      const { result, unmount } = await open();
+      expect(result.current.error).toBe('Nope.');
+      expect(result.current.errorReason).toBe(reason);
+      unmount();
+    }
+  });
+
+  it('has no reason while it loads or once loaded', async () => {
+    const { result } = await open();
+    expect(result.current.errorReason).toBeNull();
   });
 
   it('never lets a slower answer for the last map replace the one that’s open', async () => {
@@ -317,6 +348,8 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     });
     expect(result.current.map.tickedLandmarkIds).toEqual(['l1']);
     expect(api.tickLandmark).toHaveBeenCalledWith('m1', 'l1');
+    // Counted only once the server has it
+    expect(trackLandmarkMarked).not.toHaveBeenCalled();
     // A tick can mark its country visited: the map is read again
     api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedLandmarkIds: ['l1'], visits: [visit('FR'), visit('IT')] }) });
     let answer;
@@ -326,6 +359,8 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     });
     // The server's answer comes back: the place it marked (the celebration's "on your map now")
     expect(answer).toEqual({ landmarkId: 'l1', been: true, countryCode: 'IT' });
+    expect(trackLandmarkMarked).toHaveBeenCalledTimes(1);
+    expect(trackLandmarkMarked).toHaveBeenCalledWith('tick');
     await waitFor(() => expect(api.getMap.mock.calls.length).toBe(reads + 1));
     await waitFor(() => expect(codes(result).IT).toBe('VISITED'));
   });
@@ -336,6 +371,45 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     api.untickLandmark.mockRejectedValue(new Error('Forbidden'));
     await act(async () => expect(result.current.setLandmarkBeen('l1', false)).rejects.toThrow('Forbidden'));
     expect(result.current.map.tickedLandmarkIds).toEqual(['l1']);
+    // Taking a tick off, or a refused one, is never counted
+    api.untickLandmark.mockResolvedValue({ landmarkId: 'l1', been: false });
+    await act(async () => result.current.setLandmarkBeen('l1', false));
+    api.tickLandmark.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setLandmarkBeen('l2', true)).rejects.toThrow('Forbidden'));
+    expect(trackLandmarkMarked).not.toHaveBeenCalled();
+  });
+
+  // The capital cities checklist (job 19): a tick as a landmark's, counted by how it was made
+  it('ticks a capital at once, counts it once saved, and reads the map again', async () => {
+    const { result } = await open();
+    const reads = api.getMap.mock.calls.length;
+    api.tickCapital.mockResolvedValue({ capitalKey: 'Q220', been: true, countryCode: 'IT' });
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedCapitalKeys: ['Q220'], visits: [visit('FR'), visit('IT')] }) });
+    let answer;
+    await act(async () => {
+      answer = await result.current.setCapitalBeen('Q220', true, { method: 'photos' });
+    });
+    expect(answer).toEqual({ capitalKey: 'Q220', been: true, countryCode: 'IT' });
+    expect(api.tickCapital).toHaveBeenCalledWith('m1', 'Q220');
+    expect(trackCapitalMarked).toHaveBeenCalledWith('photos');
+    await waitFor(() => expect(api.getMap.mock.calls.length).toBe(reads + 1));
+    await waitFor(() => expect(codes(result).IT).toBe('VISITED'));
+    expect(result.current.map.tickedCapitalKeys).toEqual(['Q220']);
+  });
+
+  it('unticks a capital, and puts a tick back when the server refuses', async () => {
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedCapitalKeys: ['Q90'] }) });
+    const { result } = await open();
+    api.untickCapital.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setCapitalBeen('Q90', false)).rejects.toThrow('Forbidden'));
+    expect(result.current.map.tickedCapitalKeys).toEqual(['Q90']);
+    api.untickCapital.mockResolvedValue({ capitalKey: 'Q90', been: false });
+    await act(async () => result.current.setCapitalBeen('Q90', false));
+    expect(result.current.map.tickedCapitalKeys).toEqual([]);
+    api.tickCapital.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setCapitalBeen('Q84', true)).rejects.toThrow('Forbidden'));
+    expect(result.current.map.tickedCapitalKeys).toEqual([]);
+    expect(trackCapitalMarked).not.toHaveBeenCalled();
   });
 
   it('adds, changes and removes travellers', async () => {

@@ -53,7 +53,8 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
 /**
  * A slideshow of a map's photos (worldwide), one country's, or one trip's (docs/FEATURE-
  * PLAN.md, "Slideshows"), full screen over the page. `source` is `{ mapId }`, `{ tripId }`
- * or `{ shareCode }`; `country` keeps one country's. The worldwide show (`titleCards`)
+ * or `{ shareCode }`, with `shotFrom` and `shotTo` (days, `shotTo` not included) for a year's
+ * look back's (8 Dec 2026); `country` keeps one country's. The worldwide show (`titleCards`)
  * puts the country's poster up whenever the country changes.
  *
  * - **Order:** oldest taken first; "Shuffle" starts it again in a new random order (a new
@@ -76,6 +77,8 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
  *   2026): its own photos in its own order, no moments, opening on a card with its title
  *   (`intro`, and `photoCount`), each photo up for `startSpeed` seconds unless this browser
  *   has a speed of its own; `endNote` goes on the end card (the page's "Make your own map").
+ * - `onEnd` is called each time the show reaches its end card (a shared map's "Make your own
+ *   map" card comes after it: docs/API.md "Where sign-ups come from").
  */
 function Slideshow({
   source,
@@ -90,6 +93,7 @@ function Slideshow({
   photoCount = null,
   startSpeed = DEFAULT_SLIDE_SPEED,
   endNote = null,
+  onEnd,
   onClose,
 }) {
   const titleId = useId();
@@ -117,6 +121,8 @@ function Slideshow({
     tripId: source.tripId,
     shareCode: source.shareCode,
     showCode: source.showCode,
+    shotFrom: source.shotFrom,
+    shotTo: source.shotTo,
     country: country || undefined,
     order: shuffle ? 'shuffle' : 'taken',
     seed,
@@ -147,6 +153,11 @@ function Slideshow({
   const next = useCallback(() => setIndex((i) => (i < lastIndex ? i + 1 : i)), [lastIndex]);
   const previous = useCallback(() => setIndex((i) => (i > 0 ? i - 1 : i)), []);
   const atEnd = slide?.type === 'end';
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+  useEffect(() => {
+    if (atEnd) onEndRef.current?.();
+  }, [atEnd]);
   const togglePlay = useCallback(() => {
     // Playing again from the end card starts the show over
     if (!playing && atEnd) restart(shuffle);
@@ -378,6 +389,7 @@ function Slideshow({
                   photos={list.photos}
                   nextTrip={nextTrip}
                   canFetchTrips={canFetchTrips}
+                  onLeave={onClose}
                 />
               ) : null}
             </div>

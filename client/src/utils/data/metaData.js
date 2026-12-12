@@ -5,6 +5,7 @@ import { PageMediaHelper } from '@/utils/constants/constants';
 import {
   ABOUT_PAGE_URL,
   CONTACT_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   FAQ_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   PRICING_PAGE_URL,
@@ -43,6 +44,10 @@ export const contactPageAdditionalMeta = pageImage('contactPreview');
 // A plain WebPage: no Offer markup until the prices are final (M4: markup must match the page)
 export const pricingPageStructuredData = pageSchema(PRICING_PAGE_URL, { publisher: businessRef });
 export const pricingPageAdditionalMeta = pageImage('pricingPreview');
+
+// The daily landmark game
+export const dailyLandmarkPageStructuredData = pageSchema(DAILY_LANDMARK_PAGE_URL, { publisher: businessRef });
+export const dailyLandmarkPageAdditionalMeta = pageImage('dailyPreview');
 
 export const termsAndPoliciesStructuredData = pageSchema(LEGAL_AGREEMENTS_PAGE_URL, { publisher: businessRef });
 export const termsAndPoliciesAdditionalMeta = pageImage('termsPreview');

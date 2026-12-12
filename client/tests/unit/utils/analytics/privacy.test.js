@@ -51,6 +51,13 @@ describe('redactUrl', () => {
     expect(redact(`${SITE}/challenges`)).toBe(`${SITE}/challenges`);
   });
 
+  it('hides a print shop order’s id, and keeps which product was looked at', () => {
+    expect(redact(`${SITE}/shop/orders/0f9c-77`)).toBe(`${SITE}/shop/orders/:orderId`);
+    expect(redact(`${SITE}/shop/orders`)).toBe(`${SITE}/shop/orders`);
+    expect(redact(`${SITE}/shop/canvas`)).toBe(`${SITE}/shop/canvas`);
+    expect(redact(`${SITE}/shop`)).toBe(`${SITE}/shop`);
+  });
+
   it('covers anything deeper under a pattern without a tail', () => {
     expect(redact(`${SITE}/shared/K7QX/photos/p1`)).toBe(`${SITE}/shared/:code`);
     expect(redact(`${SITE}/maps/0f9c/recap/2026`)).toBe(`${SITE}/maps/:mapId`);

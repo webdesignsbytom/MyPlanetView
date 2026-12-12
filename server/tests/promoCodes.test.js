@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
+  CREATOR_TRIAL_DAYS,
   FOR_LIFE_ENDS_AT,
-  PROMO_TRIAL_DAYS,
+  FRIEND_TRIAL_DAYS,
+  codeTrialDays,
   isForLife,
   normalisePromoCode,
   parsePromoCodeInput,
@@ -26,11 +28,11 @@ describe('promo codes', () => {
     expect(promoCodeUsable(null, { uses: 0, now })).toBe(false);
   });
 
-  it('give a free month on the first paid Checkout, once', () => {
-    const fresh = { promoCode: { code: 'SAMTRAVELS' }, promoTrialUsedAt: null };
-    expect(PROMO_TRIAL_DAYS).toBe(30);
-    expect(promoTrialDays(fresh, 'REGULAR')).toBe(30);
-    expect(promoTrialDays(fresh, 'PREMIUM')).toBe(30);
+  it('give a creator’s followers two free months on the first paid Checkout, once', () => {
+    const fresh = { promoCode: { code: 'SAMTRAVELS', ownerId: null }, promoTrialUsedAt: null };
+    expect(CREATOR_TRIAL_DAYS).toBe(60);
+    expect(promoTrialDays(fresh, 'REGULAR')).toBe(60);
+    expect(promoTrialDays(fresh, 'PREMIUM')).toBe(60);
     // Extra maps alone, a used month, or no code: nothing
     expect(promoTrialDays(fresh, 'FREE')).toBe(0);
     expect(promoTrialDays({ ...fresh, promoTrialUsedAt: new Date() }, 'REGULAR')).toBe(0);
@@ -38,6 +40,22 @@ describe('promo codes', () => {
     expect(promoTrialDays(null, 'REGULAR')).toBe(0);
     // A code that gives a plan for life gives no free month on top
     expect(promoTrialDays({ promoCode: { code: 'FRIENDS', freePlan: 'PREMIUM' }, promoTrialUsedAt: null }, 'PREMIUM')).toBe(0);
+  });
+
+  // 9 Dec 2026, the user's decision: a creator's code 60 days, a member's invite code still 30
+  it('give a member’s invite code’s friend the first month free', () => {
+    expect(FRIEND_TRIAL_DAYS).toBe(30);
+    const friend = { promoCode: { code: 'SAMX7KQ2', ownerId: 'member-1' }, promoTrialUsedAt: null };
+    expect(promoTrialDays(friend, 'REGULAR')).toBe(30);
+    expect(promoTrialDays({ ...friend, promoTrialUsedAt: new Date() }, 'REGULAR')).toBe(0);
+  });
+
+  it('say what each code gives on its own', () => {
+    expect(codeTrialDays({ code: 'SAMTRAVELS', ownerId: null, freePlan: null })).toBe(60);
+    expect(codeTrialDays({ code: 'SAMTRAVELS' })).toBe(60);
+    expect(codeTrialDays({ code: 'SAMX7KQ2', ownerId: 'member-1' })).toBe(30);
+    expect(codeTrialDays({ code: 'FRIENDS', freePlan: 'PREMIUM' })).toBe(0);
+    expect(codeTrialDays(null)).toBe(0);
   });
 
   it('can give a paid plan for life, chosen when the code is made and never changed', () => {
@@ -76,5 +94,23 @@ describe('promo codes', () => {
       ok: true,
       data: { active: false, maxUses: null },
     });
+  });
+
+  it('take the creator’s own account by its address, or clear it, never on a code for life', () => {
+    expect(parsePromoCodeInput({ code: 'samtravels', label: 'Sam', creatorEmail: ' Sam@Example.COM ' }).data.creatorEmail).toBe('sam@example.com');
+    expect(parsePromoCodeInput({ creatorEmail: 'sam@example.com' }, { existing: { code: 'SAMTRAVELS', freePlan: null } })).toEqual({
+      ok: true,
+      data: { creatorEmail: 'sam@example.com' },
+    });
+    // Cleared with null or an empty field
+    for (const empty of [null, '']) {
+      expect(parsePromoCodeInput({ creatorEmail: empty }, { existing: { code: 'SAMTRAVELS', freePlan: null } }).data).toEqual({ creatorEmail: null });
+    }
+    // Not an address
+    expect(parsePromoCodeInput({ creatorEmail: 'sam' }, { existing: { code: 'SAMTRAVELS' } })).toEqual({ ok: false, message: 'promoCodeCreatorEmail' });
+    expect(parsePromoCodeInput({ creatorEmail: 42 }, { existing: { code: 'SAMTRAVELS' } }).ok).toBe(false);
+    // A code for life earns no bounties, so it has no creator
+    expect(parsePromoCodeInput({ code: 'FAMILY', label: 'Family', freePlan: 'PREMIUM', creatorEmail: 'a@b.co' }).ok).toBe(false);
+    expect(parsePromoCodeInput({ creatorEmail: 'a@b.co' }, { existing: { code: 'FAMILY', freePlan: 'PREMIUM' } }).ok).toBe(false);
   });
 });

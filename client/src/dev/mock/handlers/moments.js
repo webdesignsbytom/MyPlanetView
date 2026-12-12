@@ -5,7 +5,9 @@
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { atLeast, mapRole, tripRole } from '../views';
-import { MOMENT_MESSAGES as M, canSeeMoment, momentPage, momentPhotoScope, momentView, parseMoment, parseMomentSpotFor } from '../moments';
+import { MOMENT_MESSAGES as M, canSeeMoment, momentPage, momentPhotoScope, momentView, parseMoment, parseMomentSpotFor, sanitizeText } from '../moments';
+import { BUCKET_MOMENT_KIND, MOMENT_TITLE_MAX } from '@/utils/moments/momentKinds';
+import { BUCKET_MESSAGES, tickOf } from './bucketList';
 
 const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
 const findTrip = (id) => getDb().trips.find((t) => t.id === id) || null;
@@ -50,7 +52,8 @@ export function registerMomentRoutes() {
   });
 
   // A map editor anywhere on the map; a trip's editor only on that trip (`tripId`)
-  route('POST', '/api/maps/:mapId/moments', async ({ params, body }) => {
+  route('POST', '/api/maps/:mapId/moments', async ({ params, body: sent }) => {
+    let body = sent;
     const tripId = body.tripId || null;
     const map = findMap(params.mapId);
     const onMap = mapRole(map);
@@ -61,6 +64,18 @@ export function registerMomentRoutes() {
     }
     const denied = denyUnlessEditor(map ? role : null, M.mapNotFound);
     if (denied) return denied;
+
+    // Ticking off a bucket list item (docs/API.md "Bucket list"): a map editor's; the moment
+    // takes the item's title and the kind BUCKET_LIST, once an item
+    const bucketItemId = body.bucketItemId ?? null;
+    if (bucketItemId === null && body.kind === BUCKET_MOMENT_KIND) return fail(400, M.kind);
+    if (bucketItemId) {
+      if (!atLeast(onMap, 'EDITOR')) return fail(403, 'You do not have permission to do that.');
+      const item = (getDb().bucketItems || []).find((it) => it.id === bucketItemId && it.mapId === map.id);
+      if (!item) return fail(404, BUCKET_MESSAGES.notFound);
+      if (tickOf(item.id)) return fail(409, BUCKET_MESSAGES.done);
+      body = { ...body, kind: BUCKET_MOMENT_KIND, title: item.title };
+    }
 
     const parsed = parseMoment(body, { mapId: map.id, photoScope: momentPhotoScope(onMap, tripId) });
     if (parsed.error) return fail(400, parsed.error);
@@ -90,6 +105,7 @@ export function registerMomentRoutes() {
       createdById: session.signedIn ? me().id : null,
       travellerIds,
       photoIds,
+      bucketItemId,
       ...(body.importedFrom ? { importedFrom: body.importedFrom } : {}),
       createdAt: now,
       updatedAt: now,
@@ -103,6 +119,16 @@ export function registerMomentRoutes() {
     const { moment, mapRole: onMap, role } = loadMoment(params.momentId);
     if (!moment || !canSeeMoment(role, moment)) return fail(404, M.notFound);
     if (!atLeast(role, 'EDITOR')) return fail(403, 'You do not have permission to do that.');
+
+    // A bucket list tick keeps its kind and its item's title (renamed on the list); no other
+    // moment becomes one
+    if (moment.bucketItemId) {
+      const kindChanged = body.kind !== undefined && body.kind !== BUCKET_MOMENT_KIND;
+      const titleChanged = body.title !== undefined && sanitizeText(body.title, MOMENT_TITLE_MAX) !== moment.title;
+      if (kindChanged || titleChanged) return fail(400, BUCKET_MESSAGES.fixed);
+    } else if (body.kind === BUCKET_MOMENT_KIND) {
+      return fail(400, M.kind);
+    }
 
     // Moving it to another trip, or off its trip, needs the map (a trip-only editor would lose it)
     const tripChange = {};

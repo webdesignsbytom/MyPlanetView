@@ -30,6 +30,14 @@ describe('TripCard', () => {
     expect(screen.getByText('Done · 0 stops · 0 photos')).toBeTruthy();
   });
 
+  it('says which day it is when the trip has only one (9 Dec 2026)', () => {
+    const { unmount } = show({ trip: { ...TRIP, endDate: null } });
+    expect(screen.getByText('Planning · From 1 Jun 2027 · 2 stops · 1 photo')).toBeTruthy();
+    unmount();
+    show({ trip: { ...TRIP, startDate: null } });
+    expect(screen.getByText('Planning · Until 10 Jun 2027 · 2 stops · 1 photo')).toBeTruthy();
+  });
+
   it('is not a link for a share-link visitor', () => {
     const { container } = show({ noLink: true });
     expect(container.querySelector('a')).toBeNull();

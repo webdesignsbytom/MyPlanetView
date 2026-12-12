@@ -9,11 +9,16 @@ import {
   ADMIN_THEMES_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
+  ADMIN_CREATORS_PAGE_URL,
+  ADMIN_SHOP_PAGE_URL,
+  SHOP_PAGE_URL,
+  SHOP_ORDERS_PAGE_URL,
   CHALLENGES_PAGE_URL,
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
   COMPARE_PAGE_URL,
   IMPORT_PAGE_URL,
+  SCAN_PAGE_URL,
   ADMIN_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
@@ -21,14 +26,19 @@ import {
   COUNTRIES_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
+  DEV_MAP_ERROR_SESSION_PAGE_URL,
+  DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
+  DEV_MAP_ERROR_OFFLINE_PAGE_URL,
   FORGOT_PASS_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   LOGIN_PAGE_URL,
   MAINTENANCE_PAGE_URL,
   PRICING_PAGE_URL,
+  DAILY_LANDMARK_PAGE_URL,
   SIGN_UP_PAGE_URL,
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
   WELCOME_PAGE_URL,
   countryPagePath,
   monthPagePath,
@@ -50,6 +60,7 @@ const lazyPage = (load) => {
 export const AboutPage = lazyPage(() => import('@/pages/about/AboutPage'));
 export const ContactPage = lazyPage(() => import('@/pages/contact/ContactPage'));
 export const PricingPage = lazyPage(() => import('@/pages/pricing/PricingPage'));
+export const DailyLandmarkPage = lazyPage(() => import('@/pages/daily/DailyLandmarkPage'));
 export const TermAndPoliciesPage = lazyPage(() => import('@/pages/policies/TermAndPoliciesPage'));
 export const MaintenancePage = lazyPage(() => import('@/pages/maintenance/MaintenancePage'));
 export const Error404 = lazyPage(() => import('@/pages/error/Error404'));
@@ -63,6 +74,8 @@ export const AdminOffersPage = lazyPage(() => import('@/pages/admin/AdminOffersP
 export const AdminThemesPage = lazyPage(() => import('@/pages/admin/AdminThemesPage'));
 export const AdminFeedbackPage = lazyPage(() => import('@/pages/admin/AdminFeedbackPage'));
 export const AdminGiftsPage = lazyPage(() => import('@/pages/admin/AdminGiftsPage'));
+export const AdminCreatorsPage = lazyPage(() => import('@/pages/admin/AdminCreatorsPage'));
+export const AdminShopPage = lazyPage(() => import('@/pages/admin/AdminShopPage'));
 // Users
 export const AccountPage = lazyPage(() => import('@/pages/account/AccountPage'));
 export const LoginPage = lazyPage(() => import('@/users/login/LoginPage'));
@@ -92,15 +105,24 @@ export const VsJoinPage = lazyPage(() => import('@/pages/vs/VsJoinPage'));
 export const GiftsPage = lazyPage(() => import('@/pages/gifts/GiftsPage'));
 export const ComparePage = lazyPage(() => import('@/pages/compare/ComparePage'));
 export const GiftPage = lazyPage(() => import('@/pages/gifts/GiftPage'));
+// The print shop (docs/API.md "The print shop")
+export const ShopPage = lazyPage(() => import('@/pages/shop/ShopPage'));
+export const ShopProductPage = lazyPage(() => import('@/pages/shop/ShopProductPage'));
+export const ShopOrdersPage = lazyPage(() => import('@/pages/shop/ShopOrdersPage'));
+export const ShopOrderPage = lazyPage(() => import('@/pages/shop/ShopOrderPage'));
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps")
 export const ImportPage = lazyPage(() => import('@/pages/import/ImportPage'));
+export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
 // An email's unsubscribe link (docs/API.md "Emails")
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
 // A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
+// A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
+export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
+export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 
 // Country guides (src/content/countries/): a page's code and its content load together, so
 // its first render is complete, as the pre-render needs. One page per guide, from the
@@ -138,6 +160,7 @@ const PAGES_BY_PATH = {
   [ABOUT_PAGE_URL]: AboutPage,
   [CONTACT_PAGE_URL]: ContactPage,
   [PRICING_PAGE_URL]: PricingPage,
+  [DAILY_LANDMARK_PAGE_URL]: DailyLandmarkPage,
   [LEGAL_AGREEMENTS_PAGE_URL]: TermAndPoliciesPage,
   [MAINTENANCE_PAGE_URL]: MaintenancePage,
   [ADMIN_PAGE_URL]: AdminDashboardPage,
@@ -149,20 +172,33 @@ const PAGES_BY_PATH = {
   [ADMIN_THEMES_PAGE_URL]: AdminThemesPage,
   [ADMIN_FEEDBACK_PAGE_URL]: AdminFeedbackPage,
   [ADMIN_GIFTS_PAGE_URL]: AdminGiftsPage,
+  [ADMIN_CREATORS_PAGE_URL]: AdminCreatorsPage,
+  [ADMIN_SHOP_PAGE_URL]: AdminShopPage,
   [CHALLENGES_PAGE_URL]: ChallengesPage,
   [VS_PAGE_URL]: VsPage,
   [GIFTS_PAGE_URL]: GiftsPage,
+  [SHOP_PAGE_URL]: ShopPage,
+  [SHOP_ORDERS_PAGE_URL]: ShopOrdersPage,
   [COMPARE_PAGE_URL]: ComparePage,
   [IMPORT_PAGE_URL]: ImportPage,
+  [SCAN_PAGE_URL]: ScanPage,
   [ACCOUNT_PAGE_URL]: AccountPage,
   [LOGIN_PAGE_URL]: LoginPage,
   [SIGN_UP_PAGE_URL]: RegisterPage,
   [FORGOT_PASS_PAGE_URL]: ForgettenPasswordPage,
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
+  [BUCKET_LIST_PAGE_URL]: BucketListPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
+  ...(MapErrorDraftPage
+    ? {
+        [DEV_MAP_ERROR_SESSION_PAGE_URL]: MapErrorDraftPage,
+        [DEV_MAP_ERROR_NOT_FOUND_PAGE_URL]: MapErrorDraftPage,
+        [DEV_MAP_ERROR_OFFLINE_PAGE_URL]: MapErrorDraftPage,
+      }
+    : {}),
   ...(CountriesIndexPage ? { [COUNTRIES_PAGE_URL]: CountriesIndexPage } : {}),
   ...Object.fromEntries(COUNTRY_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),
   ...Object.fromEntries(MONTH_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),

@@ -17,16 +17,18 @@ import { findTripAccess } from '../../domain/trips.js';
 import { findPhotoAccess } from '../../domain/photos.js';
 import { findMomentAccess } from '../../domain/moments.js';
 
-export const reply = (res, errorEvent) => {
+// `extra`: more fields for the reply beside the message (a plan limit's `limitDetails`)
+export const reply = (res, errorEvent, extra = undefined) => {
   logEvent(createGenericErrorEvent(errorEvent));
-  return sendMessageResponse(res, errorEvent.code, errorEvent.message);
+  return sendMessageResponse(res, errorEvent.code, errorEvent.message, extra);
 };
 
 export const badRequest = (req, res, domain, message) => reply(res, new BadRequestEvent(req.user, domain, message));
 // No role is answered as "not found", so ids and codes can't be probed
 export const notFound = (req, res, domain, message) => reply(res, new NotFoundEvent(req.user, domain, message));
-export const conflict = (req, res, domain, message) => reply(res, new ConflictEvent(req.user, domain, message));
-export const forbidden = (req, res, domain, message) => reply(res, new NoPermissionEvent(req.user, domain, message));
+export const conflict = (req, res, domain, message, extra = undefined) => reply(res, new ConflictEvent(req.user, domain, message), extra);
+export const forbidden = (req, res, domain, message, extra = undefined) =>
+  reply(res, new NoPermissionEvent(req.user, domain, message), extra);
 
 /**
  * Answer and return true unless `check(role)` passes: no role at all is a 404

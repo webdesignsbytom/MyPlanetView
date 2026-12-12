@@ -109,6 +109,7 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
     sendUserChangeEmailConfirmation: record('change-email'),
     sendContactEmail: record('contact'),
     sendMemoryEmail: record('memory'),
+    sendBillingEmail: record('billing'),
     sendAlertEmail: record('alert'),
   };
 });
@@ -152,5 +153,79 @@ vi.mock('../../src/services/stream/streamApi.js', () => {
     listVideos: async ({ before }) =>
       [...store().values()].filter((v) => new Date(v.created) < before).sort((a, b) => b.created.localeCompare(a.created)),
     uploadFile: async ({ buffer, name }) => structuredClone(make({ size: buffer.length, uploadLength: buffer.length, meta: { name }, status: { state: 'queued' } })),
+  };
+});
+
+// Printful (the print shop, docs/API.md "The print shop"): an in-memory store. `__fakePrintful`
+// holds its orders by our id (`external_id`), every call made (`calls`), and switches a test
+// flips: `refuseAddress` (a quote's 400 with Printful's words), `keepDraft` (an order left a
+// draft, as when the wallet can't pay), `failCreate` (the order call fails), `inProduction`
+// (cancelling refused). `__fakePrintfulReset()` empties it.
+vi.hoisted(() => {
+  globalThis.__fakePrintfulReset = () => {
+    // Printful's order ids never repeat, as the real ones don't (ours are unique)
+    const next = globalThis.__fakePrintful?.next ?? 5000 + Math.floor(Math.random() * 1e6) * 100;
+    globalThis.__fakePrintful = { orders: new Map(), calls: [], next, refuseAddress: null, keepDraft: false, failCreate: null, inProduction: false };
+  };
+  if (!globalThis.__fakePrintful) globalThis.__fakePrintfulReset();
+});
+
+vi.mock('../../src/services/shop/printfulApi.js', () => {
+  const pf = () => globalThis.__fakePrintful;
+  class PrintfulError extends Error {
+    constructor(message, status) {
+      super(message);
+      this.name = 'PrintfulError';
+      this.status = status;
+    }
+  }
+  const call = (name, args) => pf().calls.push({ name, args: structuredClone(args) });
+  return {
+    PrintfulError,
+    getVariantCosts: async (productId) => {
+      call('getVariantCosts', { productId });
+      return new Map(productId === 268 ? [[8948, 900], [8947, 650]] : []);
+    },
+    getPrintFiles: async (productId) => {
+      call('getPrintFiles', { productId });
+      return new Map(productId === 268 ? [[8948, { width: 3543, height: 4724, dpi: 300 }]] : []);
+    },
+    // £9.00 an item, £4.50 postage, 20% VAT on both
+    estimateOrderCosts: async (body) => {
+      call('estimateOrderCosts', body);
+      if (pf().refuseAddress) throw new PrintfulError(pf().refuseAddress, 400);
+      const quantity = body.items[0].quantity;
+      const subtotal = 9 * quantity;
+      const vat = (subtotal + 4.5) * 0.2;
+      return { currency: 'GBP', subtotal: subtotal.toFixed(2), discount: '0.00', shipping: '4.50', digitization: '0.00', additional_fee: '0.00', fulfillment_fee: '0.00', retail_delivery_fee: '0.00', tax: '0.00', vat: vat.toFixed(2), total: (subtotal + 4.5 + vat).toFixed(2) };
+    },
+    findOrder: async (externalId) => {
+      call('findOrder', { externalId });
+      const order = pf().orders.get(externalId);
+      return order ? { id: order.id, status: order.status } : null;
+    },
+    createOrder: async (body, { confirm = true } = {}) => {
+      call('createOrder', body);
+      if (pf().failCreate) throw new PrintfulError(pf().failCreate, 400);
+      if (pf().orders.has(body.external_id)) throw new PrintfulError('External ID already exists', 400);
+      const order = { id: String(pf().next++), status: !confirm || pf().keepDraft ? 'draft' : 'pending', confirmed: confirm, body };
+      pf().orders.set(body.external_id, order);
+      if (confirm && order.status === 'draft') throw new PrintfulError(`Printful kept order ${order.id} as a draft`, 402);
+      return { id: order.id, status: order.status };
+    },
+    confirmOrder: async (printfulOrderId) => {
+      call('confirmOrder', { printfulOrderId });
+      const order = [...pf().orders.values()].find((o) => o.id === printfulOrderId);
+      if (pf().keepDraft) throw new PrintfulError(`Printful kept order ${printfulOrderId} as a draft`, 402);
+      order.status = 'pending';
+      return { id: order.id, status: order.status };
+    },
+    cancelOrder: async (printfulOrderId) => {
+      call('cancelOrder', { printfulOrderId });
+      if (pf().inProduction) throw new PrintfulError('This order can not be cancelled', 400);
+      const order = [...pf().orders.values()].find((o) => o.id === printfulOrderId);
+      if (order) order.status = 'canceled';
+      return { id: printfulOrderId, status: 'canceled' };
+    },
   };
 });

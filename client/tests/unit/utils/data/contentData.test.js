@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
-import { LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
+import { ANALYTICS_EVENT_WORDS, LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
+import { ANALYTICS_EVENTS } from '@/utils/analytics/siteActions';
 import { faqCta, faqGroups, faqSchemaItems, faqsArray } from '@/utils/data/faqData';
 import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
 import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
@@ -13,6 +14,7 @@ import { COMMON_COUNTRIES, COUNTRIES } from '@/utils/data/countryData';
 import * as icons from '@/utils/data/svgIcons';
 import { socialMediaLinks } from '@/utils/data/socialMediaData';
 import { CompanyName } from '@/utils/constants/constants';
+import { TRIAL_DAYS } from '@/utils/plans/trials';
 import * as links from '@/utils/constants/links';
 import { EDITORS_PER_MAP, FREE_MAPS, INCLUDED_MAPS, PLANS, PLAN_IDS, TRANSFER_GRACE_DAYS, formatPence } from '@/utils/constants/plans';
 import * as routes from '@/utils/constants/routes';
@@ -20,7 +22,7 @@ import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { MAP_STYLES } from '@/utils/map/mapStyles';
 import { REFUND_DAYS } from '@/utils/plans/billing';
 import { INVITE_OFFER_DAYS, INVITE_OFFER_MONTHS, INVITE_OFFER_PERCENT_OFF } from '@/utils/plans/inviteOffer';
-import { PROMO_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, metaTitle } from '@/utils/seo/metaText';
 import getCanonical from '@/utils/seo/getCanonical';
 
@@ -192,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.5.1');
+    expect(LEGAL_VERSION.version).toBe('1.14.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -201,20 +203,45 @@ describe('termsData', () => {
   // signatures, imports, games, slideshows, comparisons; and what analytics counts
   it('says what the newer features keep, and what analytics counts', () => {
     const stored = text('data-we-collect');
+    // 11 Dec 2026: a passport photo uploaded for it alone, and each traveller's home
+    expect(stored).toContain('one you upload for the passport or one you choose from your map’s photos');
+    expect(stored).toContain('never added to your map’s photos');
+    expect(stored).toContain('a birth country, home, favourite country');
     expect(stored).toContain('never the pass itself or the name on it');
     expect(stored).toContain('a signature drawn with a finger or mouse');
     expect(stored).toContain('Polarsteps');
     expect(stored).toContain('plays never given a name are deleted after 7 days');
     expect(stored).toContain('never your map, photos or places');
+    // The print shop (11 Dec 2026): what an order keeps, who gets it and for how long
+    expect(stored).toContain('Printful receives the address, phone number, gift note and print file to make and post it.');
+    expect(stored).toContain('deleted 60 days after the order is posted, refunded or cancelled');
+    expect(text('data-sharing')).toContain('Printful (making and posting print shop orders)');
     // Postcards (26 Nov 2026)
     expect(stored).toContain('Postcards you send');
     expect(stored).toContain('a copy someone downloaded stays theirs');
     const others = text('data-sharing');
     // Sharing says how (29 Nov 2026: the share dialog's ways to send), never what was shared
     expect(others).toContain(
-      'creating an account, marking countries, uploading photos, sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), and starting and completing a payment',
+      'so we can see where people get stuck: creating an account, signing in, setting up a map (whether it’s for one person, a couple or a family), marking countries,',
     );
+    expect(others).toContain('sharing a map, a trip or another link (and how: copied, by email, or the app chosen, such as WhatsApp), ');
+    // Job 4 (9 Dec 2026): what people make, join and collect, never which or where
+    expect(others).toContain('earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)');
+    // Job 8 (10 Dec 2026): a travel video is one kind more
+    expect(others).toContain('making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)');
+    // The print shop (11 Dec 2026): a print's payment too, never what was printed
+    expect(others).toContain('starting and completing a payment (the plan, or that it was a print from the print shop, its price and currency), and redeeming a gift (the plan).');
+    expect(others).toContain('such as a creator’s link on TikTok, that place');
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
+  });
+
+  // Job 4 (9 Dec 2026): every event the site sends is in the policy's words, once, so a new one
+  // can't be left out of it
+  it('names every analytics event in the privacy policy, once', () => {
+    const named = ANALYTICS_EVENT_WORDS.flatMap((item) => item.events);
+    expect(new Set(named).size).toBe(named.length);
+    expect([...named].sort()).toEqual(Object.values(ANALYTICS_EVENTS).sort());
+    for (const item of ANALYTICS_EVENT_WORDS) expect(text('data-sharing')).toContain(item.words);
   });
 
   // Feedback from the map (25 Nov 2026): what it keeps, and who sees it
@@ -234,11 +261,36 @@ describe('termsData', () => {
 
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
-    expect(text('free-memberships-and-promo-codes')).toContain(`within the ${PROMO_TRIAL_DAYS} days`);
+    // A creator's code (9 Dec 2026): two months, in place of the trial; a friend's invite: a month
+    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account, in place of the ${TRIAL_DAYS}-day trial`);
+    expect(text('free-memberships-and-promo-codes')).toContain(`within the ${CREATOR_TRIAL_DAYS} days`);
+    expect(text('invite-a-friend')).toContain(`their first month of Business and First Class free (${FRIEND_TRIAL_DAYS} days, with a card at checkout`);
+    // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled
+    expect(text('free-memberships-and-promo-codes')).toContain(`free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout.`);
+    expect(text('free-memberships-and-promo-codes')).toContain('charged the plan’s price when the trial ends');
+    expect(text('free-memberships-and-promo-codes')).toContain('We email you 7 days and again 1 day before the first payment.');
+    expect(text('free-memberships-and-promo-codes')).not.toMatch(/no card/);
+    expect(text('refunds')).toContain('After a free trial or a promo code’s free months');
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
     expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);
     expect(text('changing-plans')).toContain(`for ${TRANSFER_GRACE_DAYS} days`);
+  });
+
+  // The founding members' price (job 14, 9 Dec 2026): what it is, who gets it, when it's lost
+  it('says what the founding members’ price is, who gets it and when it’s lost', () => {
+    const founding = text('founding-members');
+    expect(founding).toContain(
+      'The first 500 members to pay for Business and First Class get a lower price, the founding members’ price: Business for £3.99 a month or £39 a year, and First Class for £7.99 a month or £79 a year, instead of £4.99 a month or £49 a year and £9.99 a month or £99 a year.',
+    );
+    expect(founding).toContain('A free trial started while places are left ends in the founding members’ price.');
+    expect(founding).toContain('a free trial you cancel gives it back when the trial ends');
+    expect(founding).toContain('You keep the price for as long as your subscription carries on without a break');
+    expect(founding).toContain('If your subscription ends, for any reason, the founding members’ price ends with it');
+    expect(founding).toContain('If you pay for a plan again later, it is at the usual price.');
+    // Just after the plans and their prices
+    const ids = TermsSectionsArray.map((section) => section.id);
+    expect(ids.indexOf('founding-members')).toBe(ids.indexOf('plans-and-prices') + 1);
   });
 });
 
@@ -354,7 +406,8 @@ describe('navData', () => {
 
   it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    expect(paths(items).slice(0, 4)).toEqual(['/', '/map', '/challenges', '/about']);
+    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
   });

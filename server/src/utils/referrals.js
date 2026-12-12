@@ -1,7 +1,7 @@
 // Give a month, get a month (docs/API.md "Give a month, get a month"; 21 Nov 2026, the user's
 // wish: invite a friend and both get a free month). A member's own code is a promo code with
-// an owner: the friend who signs up with it gets every code's offer, the first month free
-// (utils/promoCodes.js). Once the friend pays (their subscription first active, after that
+// an owner: the friend who signs up with it gets the first month free (FRIEND_TRIAL_DAYS in
+// utils/promoCodes.js; a creator's code gives two). Once the friend pays (their subscription first active, after that
 // month), the member gets a month too. Pure, so tested on its own (tests/referrals.test.js).
 import crypto from 'node:crypto';
 import { PAID_PLAN_IDS, PLANS, COUNTING_SUBSCRIPTION_STATUSES, planOf } from './constants/plans.js';
@@ -70,3 +70,16 @@ export function referralTotals(rewards, now = new Date()) {
 
 /** The first word of a name, for "From Sam: your first month free" (null when there's none). */
 export const firstNameOf = (name) => String(name ?? '').trim().split(/\s+/)[0] || null;
+
+/**
+ * Whether a map's owner offers the people who open their share links a free month through
+ * their own invite code (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3, the user's
+ * decision: on by default): a verified, active account whose own map setting `offerFreeMonth`
+ * isn't turned off (it covers every map they own). `owner`: `{ emailVerified, isActive,
+ * mapSettings }`, or null.
+ */
+export function offersFreeMonth(owner) {
+  if (!owner?.emailVerified || owner.isActive === false) return false;
+  const settings = owner.mapSettings && typeof owner.mapSettings === 'object' ? owner.mapSettings : {};
+  return settings.offerFreeMonth !== false;
+}

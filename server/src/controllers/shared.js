@@ -11,16 +11,17 @@ import { badRequest, forbidden, handler, notFound } from './helpers/travel.js';
 import { photoDetailView } from './helpers/views.js';
 import { mapDetailView } from './maps.js';
 import { mapTripsView, tripView } from './trips.js';
-import { photoPage } from './photos.js';
+import { photoBucketItems, photoPage } from './photos.js';
 import { momentPage } from './moments.js';
 import { countryListPages } from './countryLists.js';
 import { adsFor } from '../services/offers.js';
+import { shareLinkInvite } from '../services/billing/referrals.js';
 import { buildPassport } from '../services/travel/passport.js';
-import { sendBadgeStory } from './passport.js';
+import { sendBadgeStories, sendBadgeStory } from './passport.js';
 import { mapBadges, mapGoals } from '../services/travel/achievements.js';
 import { mapOneShots } from '../services/travel/oneShots.js';
 import { mapThemesView, themeAlbumPage } from './themes.js';
-import { countryMapOf, pinDetail, pinList, subdivisionStatuses } from './countryMaps.js';
+import { countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from './countryMaps.js';
 
 const D = DOMAINS.sharing;
 
@@ -48,6 +49,17 @@ async function resolveCode(req) {
   return null;
 }
 
+/**
+ * The owner's first name and free month for someone signed out who opens their link
+ * (docs/API.md "Where sign-ups come from"): `{ from, code }` or null. Never for a signed-in
+ * caller, and a failure only leaves it out: the link still opens.
+ */
+const inviteFor = (req, ownerId) =>
+  req.user ? null : shareLinkInvite(ownerId).catch((err) => {
+    console.error('[SHARED] invite code not made:', err.message);
+    return null;
+  });
+
 export const getSharedHandler = handler(D, 'Open share link', async (req, res) => {
   const shared = await resolveCode(req);
   if (!shared) return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
@@ -55,18 +67,20 @@ export const getSharedHandler = handler(D, 'Open share link', async (req, res) =
   if (shared.kind === 'map') {
     // Group trips added to the map are listed with their limited fields only: a share
     // link never opens another map's trip
-    const [map, trips, ads] = await Promise.all([
+    const [map, trips, ads, invite] = await Promise.all([
       mapDetailView(shared.map.id, shared.role),
       mapTripsView(shared.map.id, shared.role, req.user?.id ?? null, { viaShareLink: true }),
       adsFor({ mapId: shared.map.id, viewerId: req.user?.id ?? null }),
+      inviteFor(req, shared.map.ownerId),
     ]);
-    return sendDataResponse(res, 200, { resource: 'map', id: shared.map.id, role: shared.role, map: { ...map, ads }, trips });
+    return sendDataResponse(res, 200, { resource: 'map', id: shared.map.id, role: shared.role, map: { ...map, ads }, trips, invite });
   }
-  const [trip, ads] = await Promise.all([
+  const [trip, ads, invite] = await Promise.all([
     tripView(shared.trip.id, shared.role),
     adsFor({ mapId: shared.trip.mapId, viewerId: req.user?.id ?? null }),
+    inviteFor(req, shared.trip.map.ownerId),
   ]);
-  return sendDataResponse(res, 200, { resource: 'trip', id: shared.trip.id, role: shared.role, trip: { ...trip, ads } });
+  return sendDataResponse(res, 200, { resource: 'trip', id: shared.trip.id, role: shared.role, trip: { ...trip, ads }, invite });
 });
 
 export const getSharedPhotosHandler = handler(D, 'Open share link photos', async (req, res) => {
@@ -127,7 +141,11 @@ export const getSharedPhotoHandler = handler(D, 'Open share link photo', async (
   if (!inScope || !canView(shared.role) || !canSeePhoto(shared.role, photo)) {
     return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   }
-  return sendDataResponse(res, 200, { photo: await photoDetailView(await findPhotoDetail(photo.id), shared.role) });
+  const view = await photoDetailView(await findPhotoDetail(photo.id), shared.role);
+  // The bucket list items it's a photo of, through a map's link as on the map (a trip's link has
+  // none: the list is the map's)
+  view.bucketItems = await photoBucketItems(photo.id, shared.kind === 'map' ? shared.role : null);
+  return sendDataResponse(res, 200, { photo: view });
 });
 
 // A map's passport, badges and goals through its link (a trip link has none: 404). Viewers
@@ -174,6 +192,14 @@ export const getSharedPinHandler = handler(D, 'Open share link pin', async (req,
   return sendDataResponse(res, 200, { pin });
 });
 
+// Every pin a viewer may see, with its visits (8 Dec 2026): what the map page loads behind its
+// loading screen through a share link
+export const getSharedPinDetailsHandler = handler(D, 'Open share link pin details', async (req, res) => {
+  const shared = await sharedMap(req, res);
+  if (!shared) return undefined;
+  return sendDataResponse(res, 200, { pins: await pinDetails(shared.map.id, shared.role) });
+});
+
 export const getSharedPassportHandler = handler(D, 'Open share link passport', async (req, res) => {
   const shared = await sharedMap(req, res);
   if (!shared) return undefined;
@@ -202,6 +228,13 @@ export const getSharedBadgeStoryHandler = handler(D, 'Open share link badge stor
   const shared = await sharedMap(req, res);
   if (!shared) return undefined;
   return sendBadgeStory(req, res, D, shared.map.id, shared.role);
+});
+
+// Every earned badge's story at once, through the map's link (as the link's role sees the map)
+export const getSharedBadgeStoriesHandler = handler(D, 'Open share link badge stories', async (req, res) => {
+  const shared = await sharedMap(req, res);
+  if (!shared) return undefined;
+  return sendBadgeStories(res, shared.map.id, shared.role);
 });
 
 // A map's theme albums through its link (docs/API.md, "Photo themes"): as its viewers see

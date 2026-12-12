@@ -63,6 +63,7 @@ describe('the travel features’ events', () => {
       createFlightEvent: 'flights',
       createFeedbackEvent: 'feedback',
       createPostcardEvent: 'postcards',
+      createShopEvent: 'shop',
     };
     expect(builders.map(([name]) => name).sort()).toEqual(Object.keys(domains).sort());
     for (const [name, build] of builders) {

@@ -11,6 +11,7 @@ const STATUS_MESSAGES = {
   413: `fail`,
   429: `fail`,
   500: `error`,
+  502: `error`,
   503: `error`,
 };
 
@@ -51,6 +52,10 @@ export const DOMAINS = {
   postcards: 'postcards',
   // The two daily jobs' runs (utils/cronRuns.js)
   cron: 'cron',
+  // What members have done, for the public pages (docs/API.md "Community counts")
+  community: 'community',
+  // The print shop (docs/API.md "The print shop")
+  shop: 'shop',
 };
 
 export const EVENT_MESSAGES = {
@@ -118,6 +123,8 @@ export const EVENT_MESSAGES = {
   // A traveller's optional date of birth (23 Nov 2026)
   invalidBirthDate: 'Give a date of birth from 1 January 1900 up to today, or leave it empty.',
   landmarkNotFound: `That landmark doesn't exist.`,
+  // The capital cities checklist (docs/API.md "Capital cities")
+  capitalNotFound: `That isn't one of the capital cities.`,
   // Strings between places (docs/API.md "Strings")
   stringInvalid: `Choose two places on the map to tie a string between.`,
   stringSamePlace: `A string needs two different places.`,
@@ -140,6 +147,12 @@ export const EVENT_MESSAGES = {
   travellerNotFound: `That traveller isn't on this map.`,
   // A traveller's passport page (docs/API.md "Passport")
   passportPhotoInvalid: `Choose one of this map's photos (not a video or a hidden one), cropped inside the photo.`,
+  // An uploaded passport photo (11 Dec 2026)
+  portraitPictureType: `The photo must be a JPEG, PNG or WebP image.`,
+  portraitPictureInvalid: `That photo upload isn't valid. Please choose the photo again.`,
+  portraitPictureTooLarge: `That photo is too big. Please choose a smaller one.`,
+  portraitPictureExpired: `That upload took too long. Please choose the photo again.`,
+  noPortraitToPlace: `This traveller has no passport photo to move. Choose one first.`,
   signatureInvalid: `That signature couldn't be saved. Please draw it again.`,
   lastTraveller: `A map needs at least one traveller.`,
   travellerIsCoOwner: `This traveller is a co-owner, or invited as one. Take that away in Share first.`,
@@ -159,7 +172,6 @@ export const EVENT_MESSAGES = {
   invalidTripStatus: `Status must be PLANNED, ACTIVE or COMPLETED.`,
   invalidTitle: `Give the trip a title of 1 to 120 characters.`,
   datesOutOfOrder: `The end date can't be before the start date.`,
-  tripDatesRequired: `Give the trip the day it starts and the day it ends.`,
   // "Guess where I was" (docs/API.md "Guess where I was")
   guessGameNotFound: `That game doesn't exist any more.`,
   guessPhotosInvalid: `Choose 3 to 10 of this map's photos, each one placed in a country and not hidden.`,
@@ -188,6 +200,13 @@ export const EVENT_MESSAGES = {
   oneShotNotFound: `That isn't one of Life's One Shots.`,
   oneShotInvalid: `Check the tick: a real date, a country on the map, a note of up to 500 characters and the map's own travellers.`,
   oneShotPhotoInvalid: `Choose up to 5 of this map's own photos (not videos).`,
+  // The bucket list (docs/API.md "Bucket list")
+  bucketItemNotFound: `That isn't on this map's bucket list.`,
+  bucketItemInvalid: `Give it a title of up to 120 characters, a note of up to 1,000 and, if you like, a place on the map.`,
+  bucketListFull: `This bucket list has 500 things on it, the most a list can have.`,
+  bucketOrderInvalid: `Send every item on the list exactly once.`,
+  bucketItemDone: `That's ticked off already.`,
+  bucketMomentFixed: `A bucket list tick keeps its kind and its item's title: rename the item on the list instead.`,
   travellersNotOnMap: `Every traveller must be one of this map's travellers.`,
   stopNotFound: `That stop isn't on this trip.`,
   invalidStopOrder: `Send every stop of the trip exactly once.`,
@@ -211,6 +230,14 @@ export const EVENT_MESSAGES = {
   promoCodeFormat: `A code is 3 to 24 letters and numbers.`,
   promoCodeTaken: `That code is already in use.`,
   promoCodeNotFound: `That code doesn't exist.`,
+  promoCodeCreatorEmail: `Enter the creator's email address, or leave it empty.`,
+  promoCodeCreatorUnknown: `No account has that email address. Ask the creator to sign up first.`,
+  // Creator payouts
+  bountyNotFound: `That bounty doesn't exist.`,
+  bountiesInvalid: `Choose the bounties to mark paid.`,
+  bountyNoteMissing: `Add the payment's reference (PayPal or Wise), up to 200 characters.`,
+  bountiesNotPayable: `Some of these aren't payable any more. Reload the page and try again.`,
+  bountyNotHeld: `That bounty isn't held any more. Reload the page.`,
   // Monthly photo themes
   themeNotFound: `That theme doesn't exist.`,
   themeInvalid: `Check the theme: a month (YYYY-MM), a title of 1 to 60 characters and a blurb of up to 300.`,
@@ -306,9 +333,12 @@ export const EVENT_MESSAGES = {
   invalidExtraMaps: `Extra maps must be a whole number from 0 to 1000.`,
   nothingToBuy: `Choose a plan, or at least one extra map.`,
   subscriptionExists: `You already have a subscription. Change its plan or extra maps instead.`,
+  // Free trials (docs/API.md "Free trials")
+  invalidTrialPlan: `A trial is of REGULAR (Business) or PREMIUM (First Class).`,
+  trialNotAvailable: `You can't try that plan: you have it or a better one already, or you've tried it before.`,
   noSubscription: `You don't have a subscription to change yet. Choose a plan to start one.`,
   cancelInPortal: `To stop paying altogether, cancel from the billing portal.`,
-  extraMapsAfterFreeMonth: `Extra maps can be added once your free month ends.`,
+  extraMapsAfterFreeMonth: `Extra maps can be added once your free trial ends.`,
   subscriptionNotCancelled: `We couldn't cancel your subscription just now, so your account hasn't been deleted. Please try again in a few minutes.`,
   noBillingAccount: `There's no billing account yet. Choose a plan first.`,
   invalidGrant: `Give a plan of REGULAR or PREMIUM, a number of months from 1 to 36 or for life, and 0 or more extra maps.`,
@@ -345,7 +375,7 @@ export const EVENT_MESSAGES = {
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,
-  // Map designs (docs/API.md "Map designs")
+  invalidRecapRange: `Choose two days, the first before the second, no more than a year apart.`,  // Map designs (docs/API.md "Map designs")
   invalidDesign: `That design can't be saved.`,
   invalidDesignColour: `Colours must be six-digit colour codes, as a colour picker gives them (the strings' may add two for their opacity).`,
   invalidDesignPlace: `That place isn't on the map, so it can't take a colour.`,
@@ -380,6 +410,25 @@ export const EVENT_MESSAGES = {
   postcardPictureExpired: `That photo took too long to send. Please add it again.`,
   postcardTooMany: `You have 1,000 postcards, the most at once. Delete some to send more.`,
   postcardNotFound: `That postcard isn't there any more. Ask whoever sent it for a new link.`,
+  // The print shop (docs/API.md "The print shop")
+  shopNotOpen: `The shop isn't open yet.`,
+  shopProductInvalid: `Choose one of the shop's products.`,
+  shopVariantInvalid: `Choose one of this product's sizes.`,
+  shopQuantityInvalid: `Choose between 1 and 50 of it.`,
+  shopLayoutInvalid: `Choose how the picture goes on the mug.`,
+  shopAddressInvalid: `Please check the delivery address.`,
+  shopGiftNoteTooLong: `A gift note is 200 characters at most.`,
+  shopPrintFileType: `The picture must be a JPEG or PNG.`,
+  shopPrintFileInvalid: `That picture upload isn't valid. Please make it again.`,
+  shopPrintFileTooLarge: `That picture is too big to print from. Please choose a smaller one.`,
+  shopPrintFileExpired: `That picture was made a while ago. Please make it again.`,
+  shopQuoteFailed: `The printer couldn't price that just now. Please try again in a minute.`,
+  shopCurrency: `The shop's prices aren't set up right yet.`,
+  shopPrinterRefused: `The printer couldn't take that order. Please check the address.`,
+  shopOrderNotFound: `That order couldn't be found.`,
+  shopOrderNotPaid: `That order hasn't been paid for.`,
+  shopOrderRefunded: `That order has been refunded already.`,
+  shopOrderSentAlready: `The printer has that order already.`,
   // Verification
   verificationTag: `Verification database.`,
   verificationNotFound: `Failed to find verification.`,
@@ -411,9 +460,12 @@ export function sendDataResponse(res, statusCode, payload) {
 }
 
 // Error responses
-export function sendMessageResponse(res, statusCode, message) {
+// `extra`: more fields beside the message, as a plan limit's `limit`, `used` and `max`
+// (docs/API.md "Map limits")
+export function sendMessageResponse(res, statusCode, message, extra = undefined) {
   return res.status(statusCode).json({
     status: STATUS_MESSAGES[statusCode],
     message,
+    ...(extra || {}),
   });
 }

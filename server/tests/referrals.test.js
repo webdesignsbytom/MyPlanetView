@@ -1,7 +1,7 @@
 // Give a month, get a month (src/utils/referrals.js), pure.
 import { describe, expect, it } from 'vitest';
 import { PROMO_CODE_PATTERN, FOR_LIFE_ENDS_AT } from '../src/utils/promoCodes.js';
-import { REFERRAL_REWARDS_PER_YEAR, firstNameOf, paysByCard, referralCodeFor, referralRewardFor, referralTotals } from '../src/utils/referrals.js';
+import { REFERRAL_REWARDS_PER_YEAR, firstNameOf, offersFreeMonth, paysByCard, referralCodeFor, referralRewardFor, referralTotals } from '../src/utils/referrals.js';
 
 const NOW = new Date('2026-11-21T12:00:00Z');
 
@@ -53,5 +53,20 @@ describe('referralTotals', () => {
     expect(firstNameOf('Sam Carter')).toBe('Sam');
     expect(firstNameOf('  ')).toBeNull();
     expect(firstNameOf(null)).toBeNull();
+  });
+});
+
+describe('offersFreeMonth', () => {
+  const owner = { emailVerified: true, isActive: true, mapSettings: {} };
+  it('is on for a verified, active owner unless they turned it off', () => {
+    expect(offersFreeMonth(owner)).toBe(true);
+    expect(offersFreeMonth({ ...owner, mapSettings: null })).toBe(true);
+    expect(offersFreeMonth({ ...owner, mapSettings: { offerFreeMonth: true } })).toBe(true);
+    expect(offersFreeMonth({ ...owner, mapSettings: { offerFreeMonth: false } })).toBe(false);
+  });
+  it('is off for an unverified or deactivated owner, or none', () => {
+    expect(offersFreeMonth({ ...owner, emailVerified: false })).toBe(false);
+    expect(offersFreeMonth({ ...owner, isActive: false })).toBe(false);
+    expect(offersFreeMonth(null)).toBe(false);
   });
 });

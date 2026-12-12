@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import { MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import HomeFeatures from './HomeFeatures';
+import HomeMembersSay from './HomeMembersSay';
 
 /**
  * The home page's left-hand side: the title, the tagline, the features and the button to start,
- * which signs up, or opens your map once you're signed in.
+ * which signs up, or opens your map once you're signed in; then, once there are any, a member's
+ * quote and how many countries members have coloured in.
  */
 export default function HomeIntro() {
   const { user } = useAuth();
@@ -23,6 +25,7 @@ export default function HomeIntro() {
       <Link to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL} className='cta'>
         {user ? 'Open Your Travel Map' : 'Start Your Travel Map'} <span aria-hidden='true'>→</span>
       </Link>
+      <HomeMembersSay />
     </section>
   );
 }

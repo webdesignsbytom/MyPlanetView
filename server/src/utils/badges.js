@@ -6,6 +6,8 @@ import { INHABITED_CONTINENTS, REGIONS, regionCodesOnMap } from './constants/reg
 import { isSpecialPlace, withParentPlaces } from './specialPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
 import { oneShotCounts } from './oneShots.js';
+import { capitalCounts } from './capitals.js';
+import { bucketAllNeed, bucketHalfNeed } from './bucketList.js';
 
 const continentKey = (continent) => continent.toLowerCase().replace(/_/g, '-');
 
@@ -45,9 +47,19 @@ export const BADGES = Object.freeze([
   ...[1, 5, 15].map((need) => ({ key: `oneshots-wonders-${need}`, group: 'oneShots', measure: 'oneShotsWonders', need })),
   ...[1, 5, 15].map((need) => ({ key: `oneshots-journeys-${need}`, group: 'oneShots', measure: 'oneShotsJourneys', need })),
   { key: 'big-five', group: 'oneShots', measure: 'bigFive', need: 5 },
+  // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities"): every one
+  // ticked, a country's other capitals and territories' too
+  ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
   // Monthly photo themes entered (docs/API.md, "Photo themes"): months with a photo in
   ...[3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })),
+  // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: "1st item done, half
+  // way, and completed", and a reward every now and then, as the list keeps changing): things
+  // ticked off, then half and all of a list of at least 10 (their `need` follows the list:
+  // badgeNeed). Listed only once the map has a list (services/travel/achievements.js mapBadges)
+  ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
+  { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
+  { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
 ]);
 
 export const BADGE_KEYS = Object.freeze(BADGES.map((badge) => badge.key));
@@ -112,6 +124,32 @@ export function collectionProgress({ stamps = [], totals = new Map(), keep = [] 
   });
 }
 
+// A badge for each year with something on the bucket list ticked off (10 Dec 2026, the user's
+// wish, from the bucket list's maybe ideas): a tick's year is its day's, else the year it was
+// ticked (utils/bucketList.js tickYear). Not in BADGES: only the years a map has (or one
+// awarded, so it's still listed after its tick comes off). Keys are `bucket-year-<year>`; never
+// rename one.
+export const bucketYearKey = (year) => `bucket-year-${year}`;
+
+const BUCKET_YEAR_KEY = /^bucket-year-(\d{4})$/;
+
+/** The year in a year's badge key (`bucket-year-2019` -> 2019), or null for any other key. */
+export function parseBucketYearKey(key) {
+  const match = BUCKET_YEAR_KEY.exec(String(key));
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * Each year's badge, oldest first: the years with a tick (`years`, utils/bucketList.js bucketYears)
+ * and those in `keep` (awarded already). -> `[{ key, group: 'bucket', year, have, need, earned }]`
+ */
+export function bucketYearProgress({ years = [], keep = [] }) {
+  const ticked = new Set(years);
+  return [...new Set([...years, ...keep])]
+    .sort((a, b) => a - b)
+    .map((year) => ({ key: bucketYearKey(year), group: 'bucket', year, have: ticked.has(year) ? 1 : 0, need: 1, earned: ticked.has(year) }));
+}
+
 /** Every country a map shows (the UK's nations instead of the UK on one that splits it). */
 export const everyCountryOn = (continentByCode, splitUk) =>
   new Set(
@@ -125,7 +163,10 @@ export const everyCountryOn = (continentByCode, splitUk) =>
  * A badge's `need` on a map: a region's is its places on this map, "every country"'s the
  * map's own count (`everyCountry`, from everyCountryOn); the rest their fixed number.
  */
-export function badgeNeed(badge, { splitUk = false, everyCountry = new Set() } = {}) {
+export function badgeNeed(badge, { splitUk = false, everyCountry = new Set(), bucketItems = 0 } = {}) {
+  // Half and all of the bucket list: of its items now, on a list of at least BUCKET_LIST_MIN
+  if (badge.measure === 'bucketHalf') return bucketHalfNeed(bucketItems);
+  if (badge.measure === 'bucketAll') return bucketAllNeed(bucketItems);
   if (badge.measure === 'region') return regionCodesOnMap(badge.region, splitUk).length;
   // Never 0 (no country table to hand): nothing is earned for an empty list
   if (badge.measure === 'allCountries') return Math.max(everyCountry.size, 1);
@@ -145,7 +186,11 @@ export function badgeNeed(badge, { splitUk = false, everyCountry = new Set() } =
  * @param {Map<string, number>} facts.landmarkTotals place -> its landmarks (the collections)
  * @param {string[]} facts.keepPlaces places with a collection tier awarded already
  * @param {string[]} facts.oneShots the Life's One Shots items ticked (their keys)
- * @returns {{ key: string, group: string, have: number, need: number, earned: boolean, place?: string, tier?: string }[]}
+ * @param {string[]} facts.capitals the capital cities ticked (their keys)
+ * @param {{ items: number, done: number, years?: number[] }} facts.bucket the bucket list: its items, those
+ *   ticked off, and the years with a tick (a badge each)
+ * @param {number[]} facts.keepYears years with their badge awarded already
+ * @returns {{ key: string, group: string, have: number, need: number, earned: boolean, place?: string, tier?: string, year?: number }[]}
  */
 export function badgeProgress({
   visited = new Set(),
@@ -157,6 +202,9 @@ export function badgeProgress({
   landmarkTotals = new Map(),
   keepPlaces = [],
   oneShots = [],
+  capitals = [],
+  bucket = { items: 0, done: 0 },
+  keepYears = [],
 }) {
   const countries = countedCountryCodes(
     [...visited].filter((code) => !isSpecialPlace(code)),
@@ -172,6 +220,10 @@ export function badgeProgress({
     oneShotsWonders: ticked.WONDERS,
     oneShotsJourneys: ticked.JOURNEYS,
     bigFive: ticked.bigFive,
+    capitals: capitalCounts(capitals).capitals,
+    bucketDone: bucket.done,
+    bucketHalf: bucket.done,
+    bucketAll: bucket.done,
     countries: countries.length,
     inhabitedContinents: INHABITED_CONTINENTS.filter((c) => continents.has(c)).length,
     landmarks: stamps.length,
@@ -189,10 +241,11 @@ export function badgeProgress({
   return [
     ...BADGES.map((badge) => {
       const have = haveFor(badge);
-      const need = badgeNeed(badge, { splitUk, everyCountry });
+      const need = badgeNeed(badge, { splitUk, everyCountry, bucketItems: bucket.items });
       return { key: badge.key, group: badge.group, have: Math.min(have, need), need, earned: have >= need };
     }),
-    // The country collections, after the fixed list
+    // A badge for each year with something ticked off, then the country collections, after the fixed list
+    ...bucketYearProgress({ years: bucket.years ?? [], keep: keepYears }),
     ...collectionProgress({ stamps, totals: landmarkTotals, keep: keepPlaces }),
   ];
 }

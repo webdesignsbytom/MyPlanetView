@@ -10,3 +10,7 @@ const path = (mapId) => `${MAPS_API}/${encodeURIComponent(mapId)}/imports/polars
 export const getImports = (mapId) => data(client.get(path(mapId)));
 /** `[{ key, title, status, startDate, endDate, stops }]` -> `{ trips: [{ key, tripId, created }] }` */
 export const importTrips = (mapId, trips) => data(client.post(path(mapId), { trips }));
+
+// The photo scan from a folder (job 17): the keys of the photos it has put on the map already
+/** -> `{ photos: [key] }` */
+export const getScannedPhotos = (mapId) => data(client.get(`${MAPS_API}/${encodeURIComponent(mapId)}/imports/scan`));

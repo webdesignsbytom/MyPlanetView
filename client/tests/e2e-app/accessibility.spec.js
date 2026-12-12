@@ -21,6 +21,11 @@ const PAGES = [
   ['a month', '/where-to-go/january', 'h1'],
   ['challenges', '/challenges', 'h1'],
   ['gifts', '/gifts', 'h1'],
+  // The bucket list's own page (10 Dec 2026): the list, its progress and the form
+  ['bucket list', '/bucket-list', '[data-bucket-row]'],
+  // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
+  ['print shop', '/shop', '[data-shop-from]'],
+  ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
 ];
 
 /** Every WCAG A and AA problem axe finds on the page, one line each. */
@@ -45,8 +50,58 @@ test.describe('Accessibility', () => {
     });
   }
 
+  // The daily landmark (9 Dec 2026), while it's played and once it's won (landmark #1 is in
+  // Finland); its models' list takes a while on the dev server
+  test('the daily landmark has no WCAG AA problems, playing or finished', { tag: '@phone' }, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-09T12:00:00Z'));
+    await page.goto('/daily');
+    await expect(page.locator('[data-daily-guess-form]')).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    await page.getByRole('combobox', { name: 'Which country is it in?' }).fill('Finland');
+    await page.getByRole('button', { name: 'Guess', exact: true }).click();
+    await expect(page.locator('[data-daily-about] [data-daily-mark]')).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
   // the atlas look, cream and gold on green)
+  // The bucket list with a thing being changed and another asked about before it's deleted
+  test('the bucket list has no WCAG AA problems while a thing is changed or deleted', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Change Swim with dolphins' }).click();
+    await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
+    await expect(page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' })).toBeVisible();
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // A print shop product with a photo chosen, its sizes judged, and the printer's price shown
+  test('a print shop product has no WCAG AA problems with a photo and a price', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/shop/poster');
+    await expect(page.locator('[data-shop-photo="none"]')).toBeVisible();
+    const photo = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 3000;
+      canvas.height = 2000;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'rgb(40, 110, 170)';
+      ctx.fillRect(0, 0, 3000, 2000);
+      return canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+    });
+    await page.locator('[data-shop-photo-input]').setInputFiles({ name: 'sea.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(photo, 'base64') });
+    await expect(page.locator('[data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', { timeout: 45_000 });
+    const order = page.locator('[data-shop-order]');
+    await order.locator('input[autocomplete="shipping name"]').fill('Gran');
+    await order.locator('input[autocomplete="shipping address-line1"]').fill('12 Harbour Row');
+    await order.locator('input[autocomplete="shipping address-level2"]').fill('Whitby');
+    await order.getByLabel(/^Country/).selectOption('GB');
+    await order.getByRole('button', { name: 'See the price' }).click();
+    await expect(order.locator('[data-shop-quote]')).toBeVisible();
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
   test('the login page has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
     await signOut(page);
     await goInApp(page, '/login');
