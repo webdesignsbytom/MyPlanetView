@@ -311,9 +311,11 @@ def setup(top='grass', base=True):
 
     if base:
         cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
-        rings = [(RING_IN - RIM_STEP * k, TURF) for k in range(round((RING_IN - RIM_REACH) / RIM_STEP) + 1)]
+        # the turf's top lies a hair under G, so ground laid at G never shares its plane (coplanar faces render black)
+        top_z = TURF - 0.001
+        rings = [(RING_IN - RIM_STEP * k, top_z) for k in range(round((RING_IN - RIM_REACH) / RIM_STEP) + 1)]
         lathe('turf', M[top], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001)]
-              + rings + [(0.0, TURF)], (0, 0, G - TURF), segs=360)
+              + rings + [(0.0, top_z)], (0, 0, G - TURF), segs=360)
     return scene
 
 
