@@ -16,7 +16,7 @@ __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bme
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
            'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
-           'sst', 'cavity', 'ashlar']
+           'sst', 'cavity', 'ashlar', 'as_ground']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -26,7 +26,12 @@ M = {}
 G = 0.018          # the turf's top
 TURF = 0.085       # the turf's depth, and the wood's under it
 PLINTH_R = 1.5
+RING_IN = 1.45     # the turf's top from here out is its rim, coloured as the ground that meets it
+RIM_STEP = 0.01    # the turf's top has a ring every RIM_STEP in from RING_IN, down to RIM_REACH,
+RIM_REACH = 1.34   # so ground cut a margin inside the edge (a slab, a sea) takes the turf out from it
 COL = None
+GROUND = []        # the names of the scene's ground (terrain, slabs on the turf, water): the rim takes its colour
+TERRAINS = []      # the terrains among them, whose edge brought down onto the turf is painted as the rim
 rng = random.Random(1173)
 
 
@@ -245,6 +250,8 @@ def setup(top='grass', base=True):
     """An empty scene with the set's render settings, materials, and the plinth (its turf `top`)."""
     global COL
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    GROUND.clear()
+    TERRAINS.clear()
     scene = bpy.context.scene
     COL = scene.collection
     build_materials()
@@ -304,8 +311,9 @@ def setup(top='grass', base=True):
 
     if base:
         cylinder('plinth', M['wood'], PLINTH_R, TURF, (0, 0, G - 2 * TURF), segs=128, bevel=0.01)
-        lathe('turf', M[top], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-              (0, 0, G - TURF), segs=160)
+        rings = [(RING_IN - RIM_STEP * k, TURF) for k in range(round((RING_IN - RIM_REACH) / RIM_STEP) + 1)]
+        lathe('turf', M[top], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001)]
+              + rings + [(0.0, TURF)], (0, 0, G - TURF), segs=360)
     return scene
 
 
@@ -347,6 +355,9 @@ def render(name='model'):
         ev.to_mesh_clear()
     for name, r in sorted(over.items()):
         print(f'OUT OF BOUNDS: {name} reaches {r:.3f} (the base is {PLINTH_R})')
+    match_rim(scene, dg)
+    if out == 'check':
+        return
     w, h = max(xs) - min(xs), max(ys) - min(ys)
     cam_data.ortho_scale = max(w, h) * 1.03
     cam_data.shift_x = (max(xs) + min(xs)) / 2 / cam_data.ortho_scale
@@ -361,6 +372,120 @@ def render(name='model'):
     spot = world_to_camera_view(scene, cam, Vector((0, 0, G)))
     with open(bpy.path.abspath(out).rsplit('.', 1)[0] + '.json', 'w') as f:
         json.dump({'anchor': [round(spot.x, 5), round(1 - spot.y, 5)], 'unitsPerPixel': round(cam_data.ortho_scale / SIZE, 7)}, f)
+
+
+def as_ground(*obs):
+    """Marks objects as the scene's ground, so the base's rim takes their colour where they meet it
+    (terrain(), slabs on the turf and water discs are marked already)."""
+    GROUND.extend(ob.name for ob in obs)
+
+
+def hit_material(ob, index, dg):
+    """The material of face `index` of an object a ray hit."""
+    ev = ob.evaluated_get(dg)
+    if ev.type != 'MESH' or not ev.material_slots:
+        return ev.active_material.original
+    return ev.material_slots[ev.data.polygons[index].material_index].material.original
+
+
+def edge_ground(scene, dg, names, x, y):
+    """The ground at (x, y) by the base's edge, as (its height, its material): the topmost ground
+    under a ray from above; where the ground stands up at the edge, its cut face's material (what a
+    level ray from outside meets first); None where no ground is there, or it lies under the turf."""
+    origin, down = Vector((x, y, 20.0)), Vector((0, 0, -1))
+    for _ in range(64):
+        hit = scene.ray_cast(dg, origin, down)
+        if not hit[0]:
+            return None
+        loc, index, ob = hit[1], hit[3], hit[4]
+        if ob.name in names:
+            break
+        origin = loc + down * 1e-4
+    else:
+        return None
+    if loc.z < G - 0.001:
+        return None
+    if loc.z - G > 0.006:
+        r = math.hypot(x, y)
+        inward = Vector((-x / r, -y / r, 0))
+        side = scene.ray_cast(dg, Vector((x, y, (G + loc.z) / 2)) - inward * 0.5, inward)
+        if side[0] and math.hypot(side[1].x, side[1].y) > RING_IN - 0.05:
+            return loc.z, hit_material(side[4], side[3], dg)
+    return loc.z, hit_material(ob, index, dg)
+
+
+def rim_ground(scene, dg, names, a):
+    """The ground meeting the base's edge along the bearing a: (the radius from which the turf takes
+    its colour, its material), or None. Of the ground found a little way in from the edge the highest
+    counts (a sea stopping just short of the edge over a shore brought down to the turf is still the
+    sea); failing that, the nearest ground further in, down to RIM_REACH (a square or a sea cut a
+    margin inside the edge), and the turf out from it takes its colour."""
+    c, s = math.cos(a), math.sin(a)
+    hits = [edge_ground(scene, dg, names, r * c, r * s) for r in (PLINTH_R * 0.99, PLINTH_R * 0.98, PLINTH_R * 0.97)]
+    hits = [h for h in hits if h is not None]
+    if hits:
+        return RING_IN, max(hits, key=lambda h: h[0])[1]
+    for k in range(1, round((RING_IN - RIM_REACH) / RIM_STEP) + 1):
+        r = RING_IN - RIM_STEP * k
+        hit = edge_ground(scene, dg, names, r * c, r * s)
+        if hit is not None:
+            return r, hit[1]
+    return None
+
+
+def paint_face(me, poly, mat):
+    """Gives a face the material (adding it to the mesh); True if that changed it."""
+    if mat.name not in me.materials:
+        me.materials.append(mat)
+    index = list(me.materials).index(mat)
+    if poly.material_index == index:
+        return False
+    poly.material_index = index
+    return True
+
+
+def paint_rim(ob, by_degree, flat_only):
+    """Paints an object's faces out at the rim as the ground found there (by_degree, from rim_ground):
+    the turf's faces (from RIM_REACH out) beyond where the ground ends, or (flat_only) a terrain's faces
+    lying on the turf from RING_IN out, where a sea stopping short of the edge would leave the seabed showing as a line.
+    Returns how many faces changed."""
+    if ob is None:
+        return 0
+    me = ob.data
+    changed = 0
+    for poly in me.polygons:
+        corners = [ob.matrix_world @ me.vertices[v].co for v in poly.vertices]
+        if min(math.hypot(v.x, v.y) for v in corners) < (RING_IN if flat_only else RIM_REACH) - 1e-4:
+            continue
+        if flat_only and max(v.z for v in corners) > G + 0.004:
+            continue
+        c = ob.matrix_world @ poly.center
+        found = by_degree[int(math.degrees(math.atan2(c.y, c.x)) % 360)]
+        if found is None or max(math.hypot(v.x, v.y) for v in corners) < found[0] + 1e-4:
+            continue
+        if paint_face(me, poly, found[1]):
+            changed += 1
+    return changed
+
+
+def match_rim(scene, dg):
+    """Colours the base's rim (the turf's side, and its top out from where the ground ends) as the
+    ground meeting the edge, a degree at a time: water where the sea reaches it, paving where a
+    square does, the model's own grass; the turf keeps its colour where no ground comes near the
+    edge (rim_ground). A terrain's flat edge on the turf is painted the same."""
+    turf = bpy.data.objects.get('turf')
+    if turf is None or not GROUND:
+        return
+    names = set(GROUND)
+    by_degree = [rim_ground(scene, dg, names, math.radians(k + 0.5)) for k in range(360)]
+    changed = paint_rim(turf, by_degree, False)
+    for name in TERRAINS:
+        changed += paint_rim(bpy.data.objects.get(name), by_degree, True)
+    counts = {}
+    for found in by_degree:
+        key = found[1].name if found else '(turf)'
+        counts[key] = counts.get(key, 0) + 1
+    print('RIM', changed, 'faces changed;', ', '.join(f'{n} {c}' for n, c in sorted(counts.items(), key=lambda kv: -kv[1])))
 
 
 # ------------------------------------------------------------------ geometry
@@ -629,7 +754,9 @@ def pyramid(name, mat, cx, cy, z0, base, height, rot=0.0, segs=4):
 
 
 def water_disc(name, r, depth=0.012, mat='water', center=(0, 0)):
-    return cylinder(name, M[mat], r, depth, (center[0], center[1], G - depth + 0.004), segs=96)
+    ob = cylinder(name, M[mat], r, depth, (center[0], center[1], G - depth + 0.004), segs=96)
+    GROUND.append(ob.name)
+    return ob
 
 
 def paving_strip(name, x0, y0, x1, y1, width, tile=0.075, gap=0.008):
@@ -806,7 +933,10 @@ def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04):
         return None
     bm = bmesh.new()
     add_prism(bm, [bm.verts.new((x, y, z0)) for x, y in pts], [bm.verts.new((x, y, z1)) for x, y in pts])
-    return finish(name, bm, mat, bevel=bevel, smooth_sides=False)
+    ob = finish(name, bm, mat, bevel=bevel, smooth_sides=False)
+    if z0 <= G + 0.02:
+        GROUND.append(ob.name)
+    return ob
 
 
 def rect(cx, cy, w, h, rot=0.0):
@@ -865,7 +995,10 @@ def terrain(name, height, mats, pick, rings=60, segs=192, r_max=None):
         f.normal_update()
         c = f.calc_center_median()
         f.material_index = pick(c.z - G, abs(f.normal.z), c.x, c.y)
-    return multi(name, bm, mats)
+    ob = multi(name, bm, mats)
+    GROUND.append(ob.name)
+    TERRAINS.append(ob.name)
+    return ob
 
 
 def elevation(prefix, zoom):

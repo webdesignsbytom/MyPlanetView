@@ -16,4 +16,6 @@
   ../../place-stanislas/ (gilded, Fame on top of the Arc Héré), ../../lviv/ (in grey stone, Diana and
   Amphitrite on the square's corner fountains), ../../vilnius/ (in white stone, among the saints on the
   cathedral's roof and in its niches) and ../../merida-theatre/ (in white marble, among the statues
-  between the scaenae frons's columns), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.
+  between the scaenae frons's columns), ../../palermo/ (in white stone, the saints on the cathedral
+  piazza's balustrade, and Santa Rosalia on her pedestal) and ../../cesky-krumlov/ (in stone, the Virgin
+  on top of the Marian plague column and the saints round it and on the castle's moat bridge), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.

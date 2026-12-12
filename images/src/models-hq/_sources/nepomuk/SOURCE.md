@@ -10,4 +10,7 @@
   in lead the figures of the Neptune and Amphitrite fountains), ../../lviv/ (in grey stone, Neptune and
   Adonis on the square's corner fountains), ../../vilnius/ (in white stone, St Helena with her gilded
   cross and others among the cathedral's saints) and ../../merida-theatre/ (in white marble, among the
-  statues between the scaenae frons's columns and in the garden's shrine). No credit is required; it's kept here all the same.
+  statues between the scaenae frons's columns and in the garden's shrine), ../../palermo/ (in white
+  stone, the saints on the posts of the cathedral piazza's balustrade) and ../../cesky-krumlov/ (in
+  stone, St John of Nepomuk on the Lazebnický bridge, the saints on the Cloak Bridge and the castle's
+  moat bridge, and round the Marian plague column). No credit is required; it's kept here all the same.
