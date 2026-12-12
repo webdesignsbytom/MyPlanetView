@@ -180,10 +180,16 @@ export async function openMap(page, path = '/map') {
 /**
  * The map is up and usable: drawn, and its loading screen gone (it stays over the map, the
  * map inert, until every panel's data is in: MapExperience, 17 Nov 2026).
+ *
+ * Each waits up to 20 s, the loading screen's own cap (MapExperience's LOADING_CAP_MS), not the
+ * suite's 10: a map drawn in about 5 s on a laptop took over 10 on CI's runners, still on the
+ * page's loading screen with every file downloaded (12 Dec 2026: seven tests in two runs).
  */
+const MAP_READY_MS = 20_000;
+
 export async function mapReady(page) {
-  await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible();
-  await expect(page.locator('[data-map-loading]')).toHaveCount(0);
+  await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible({ timeout: MAP_READY_MS });
+  await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: MAP_READY_MS });
 }
 
 /**
