@@ -147,10 +147,11 @@ test('the models remade in the high-quality look are drawn as dioramas, each bas
   const map = await openCountryMap(page, 'United Kingdom');
   const bigBen = await expectModelOn(map, 'big-ben', 'GB-WSM');
   const castle = await expectModelOn(map, 'edinburgh-castle', 'GB-EDH');
-  const caernarfon = await expectModelOn(map, 'caernarfon-castle', 'GB-GWN');
+  // A model not remade yet (Caernarfon Castle was)
+  const lakes = await expectModelOn(map, 'lake-district', 'GB-CMA');
   await expect(bigBen).toHaveAttribute('data-landmark-model-hq', '');
   await expect(castle).toHaveAttribute('data-landmark-model-hq', '');
-  await expect(caernarfon).not.toHaveAttribute('data-landmark-model-hq');
+  await expect(lakes).not.toHaveAttribute('data-landmark-model-hq');
   const [tower, fortress] = await Promise.all([bigBen.locator('image').boundingBox(), castle.locator('image').boundingBox()]);
   expect(Math.abs(tower.width - fortress.width) / fortress.width).toBeLessThan(0.05);
   // Big Ben's clock tower stands taller than the castle on its rock

@@ -223,6 +223,14 @@
       padding-inline-start: 1.3em;
     }
 
+    /* The arrow 0.8em wide on every system: the page's fonts have no ▾, so it comes from a
+       fallback font, wider on Linux than on Windows (2.4 pixels off centre in CI, 12 Dec 2026) */
+    .app-select-centred::picker-icon {
+      display: inline-block;
+      inline-size: 0.8em;
+      text-align: center;
+    }
+
     .app-select-centred option {
       justify-content: center;
       text-align: center;
