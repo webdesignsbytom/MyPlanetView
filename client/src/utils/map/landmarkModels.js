@@ -5251,14 +5251,15 @@ export const LANDMARK_MODELS = [
   },
   {
     id: 'geghard',
+    hq: true,
     name: 'Geghard Monastery',
     latitude: 40.14047,
     longitude: 44.81859,
     maps: ['AM'],
     landmark: 'Q499285',
-    aspect: 1.4912,
-    size: 0.7,
-    anchor: [0.5, 0.4874],
+    aspect: 1.6314,
+    size: 0.669,
+    anchor: [0.5, 0.5297],
     images: { 160: geghard160, 320: geghard320 },
   },
   {

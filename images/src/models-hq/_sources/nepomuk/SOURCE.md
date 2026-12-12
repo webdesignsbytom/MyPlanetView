@@ -5,5 +5,9 @@
 - Licence: CC0 1.0 (public domain), https://creativecommons.org/publicdomain/zero/1.0/
 - Downloaded 26 Nov 2026 as glb (nepomuk.glb), unchanged.
 - Used in ../../charles-bridge/ (the saint on the bridge's parapets, cut from its plinth, thinned and
-  given the diorama's blackened sandstone) and ../../angel-of-independence/ (in white marble, standing
-  in for the heroes round Hidalgo). No credit is required; it's kept here all the same.
+  given the diorama's blackened sandstone), ../../angel-of-independence/ (in white marble, standing
+  in for the heroes round Hidalgo), ../../place-stanislas/ (in bronze, Stanislas on his pedestal, and
+  in lead the figures of the Neptune and Amphitrite fountains), ../../lviv/ (in grey stone, Neptune and
+  Adonis on the square's corner fountains), ../../vilnius/ (in white stone, St Helena with her gilded
+  cross and others among the cathedral's saints) and ../../merida-theatre/ (in white marble, among the
+  statues between the scaenae frons's columns and in the garden's shrine). No credit is required; it's kept here all the same.

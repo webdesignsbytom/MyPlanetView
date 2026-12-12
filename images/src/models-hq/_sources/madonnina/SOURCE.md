@@ -12,4 +12,8 @@
   Giraldillo on the top, in bronze), ../../ephesus/ (the four Virtues in the library's niches),
   ../../bellas-artes/ (the group over the great arch, and in bronze the four figures round the eagle
   on the dome), ../../angel-of-independence/ (in bronze, the four allegories on the pedestal's
-  corners) and ../../vittoriano/ (in marble, the statue of Roma at the Altar of the Fatherland), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.
+  corners), ../../vittoriano/ (in marble, the statue of Roma at the Altar of the Fatherland),
+  ../../place-stanislas/ (gilded, Fame on top of the Arc Héré), ../../lviv/ (in grey stone, Diana and
+  Amphitrite on the square's corner fountains), ../../vilnius/ (in white stone, among the saints on the
+  cathedral's roof and in its niches) and ../../merida-theatre/ (in white marble, among the statues
+  between the scaenae frons's columns), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.

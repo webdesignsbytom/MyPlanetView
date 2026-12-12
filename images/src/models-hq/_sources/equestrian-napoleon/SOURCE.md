@@ -7,4 +7,5 @@
 - Used in ../../sacre-coeur/: the two bronze riders over the porch (Joan of Arc and St Louis there),
   given the diorama's bronze; ../../vittoriano/: the equestrian statue of Victor Emmanuel II on
   its pedestal, in bronze; and ../../reims/: standing in for Joan of Arc's equestrian statue on the
-  cathedral's parvis, in bronze. Credit it wherever the model's picture is shown.
+  cathedral's parvis, in bronze; and ../../batalha/: standing in for Nuno Álvares Pereira's equestrian
+  statue in the square before the monastery, in bronze. Credit it wherever the model's picture is shown.

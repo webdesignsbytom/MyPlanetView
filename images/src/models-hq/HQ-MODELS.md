@@ -283,3 +283,22 @@ Saint-Michel tumulus is brought close. The Mogao Caves' cliff is far shorter tha
 Ohrid is a handful of houses by its beach. Coimbra's hill is lower and the Paço das Escolas smaller,
 the Joanina's portal faces the terrace from the west wing's south end, and the town's houses are
 generic.
+
+## The next 10 (picked 12 Dec 2026: the most famous still in the toon look, buildings and structures)
+
+38. [x] sukhothai, [x] albi, [x] batalha, [x] place-stanislas, [x] lviv, [x] visby, [x] vilnius, [x] merida-theatre, [x] svaneti-towers, [x] geghard
+
+Sukhothai's Wat Mahathat stands in a far smaller enclosure than its own, its halls and chedis close
+together, and both Buddhas are the scanned Burmese Buddha. At Albi the Pont Vieux runs off the base
+after a few arches, and the town's houses are generic. Batalha's square is smaller, the town's houses
+are generic, and Nuno Álvares Pereira is the scanned Napoleon on horseback. At Place Stanislas the Arc
+Héré is drawn nearer, and Stanislas, Fame and the fountains' figures are the scanned St John of
+Nepomuk and Madonnina. Lviv's old town round the square is generic, and its four gods are the same two
+scans. Visby's ground is lower than the real one, and the cathedral, the ruins and the wall stand
+nearer together. Vilnius's Gediminas Hill is lower (30 metres, not 48) and nearer, the Neris is
+brought close, and the saints are the two scans. Mérida's theatre faces the way OpenStreetMap's
+outline of the ruins has it; its summa cavea is simplified, the slope it is set into is gentle, and
+the two scans stand in for Ceres, Pluto and Proserpina. Shkhara stands far nearer Ushguli and far
+lower than it is, and the village is one cluster of towers and houses. At Geghard the Goght is drawn
+20 metres nearer, its gorge is shallower and the hill behind lower, and the cells' range is cut by
+the base's edge; the cross-stones are plain slabs with their crosses, not their carving.
