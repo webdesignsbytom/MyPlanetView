@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, pressTool, goInApp, HOME_MAP, HOME_SHARE_CODE } from './fixtures.js';
+import { test, expect, openMap, mapReady, openTool, pressTool, goInApp, toolbar, HOME_MAP, HOME_SHARE_CODE } from './fixtures.js';
 
 // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/JOBS.md job 19):
 // a place's capital on its ticket with a "Been here" tick, the statistics' count of the UN's 193,
@@ -83,6 +83,10 @@ test('a share link sees the capitals ticked, with nothing to change', async ({ p
   await dialog.getByRole('button', { name: 'Done' }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
+  // The map's own page stays on screen while the share page loads: wait for the share page (no
+  // sharing from a share link), or Ireland's ticket opened on the old page, then went with it
+  await expect(toolbar(page).getByRole('button', { name: 'Share this map', exact: true })).toHaveCount(0);
+  await mapReady(page);
 
   const ireland = await openCountry(page, 'Ireland');
   const dublin = ireland.locator(`[data-capital="${DUBLIN}"]`);
