@@ -260,7 +260,20 @@ export async function showTools(page) {
   // On a phone an open panel covers the Menu stamp (17 Nov 2026): shut it first, as a person would
   const panels = page.locator('[data-map-panels]');
   if (await panels.count()) await panels.getByRole('button', { name: /^Close/ }).first().click();
-  await menu.click();
+  // A new badge's pop-up sits over the Menu stamp on a phone (27 Nov 2026, the user's wish) and
+  // stays while a pointer rests on it, so a person closes it first, and so does the test (14 Dec
+  // 2026: a first One Shot's badge was announced just as the stamp was pressed, and the click
+  // waited on the pop-up for the test's whole minute)
+  const award = page.locator('[role="status"]').getByRole('button', { name: 'Dismiss', exact: true }).first();
+  for (let attempt = 1; ; attempt += 1) {
+    if (await award.isVisible()) await award.click();
+    try {
+      await menu.click({ timeout: 5000 });
+      return;
+    } catch (err) {
+      if (attempt === 3) throw err;
+    }
+  }
 }
 
 /** One of the map's tools, by name: a stamp on wide screens, an item of the phone's menu (opened). */
