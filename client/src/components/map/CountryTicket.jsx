@@ -36,8 +36,11 @@ const HEADER_AREAS =
  * gold capitals over a gold rule.
  */
 // `action`: a button in the header's row, before the close stamp ("Open country": CountryPanel);
-// `subtitle`: a line under the title ("2 of 51 states visited")
-function CountryTicket({ title, kicker, subtitle = null, stub = null, action = null, onClose, children }) {
+// `subtitle`: a line under the title ("2 of 51 states visited");
+// `titleLang`: the title's language when it isn't the page's (a country's own name, 日本: the
+// viewer's setting `ownCountryNames`, 13 Dec 2026), with `closeName`, the English one, for the
+// close stamp's label ("Close Japan")
+function CountryTicket({ title, titleLang = null, closeName = null, kicker, subtitle = null, stub = null, action = null, onClose, children }) {
   const { titleId, headingRef, panelProps } = useMapPanel(onClose);
   const atlas = useAtlasLook();
   const punch = `${PUNCH} ${atlas ? PUNCH_LOOK.atlas : PUNCH_LOOK.poster}`;
@@ -80,6 +83,7 @@ function CountryTicket({ title, kicker, subtitle = null, stub = null, action = n
             id={titleId}
             ref={headingRef}
             tabIndex={-1}
+            lang={titleLang || undefined}
             className={`break-words pt-1 text-2xl uppercase leading-none [grid-area:title] focus:outline-none md:text-3xl lg:text-4xl sideways:pt-0 sideways:text-xl ${
               atlas
                 ? 'font-bold tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)]'
@@ -92,7 +96,7 @@ function CountryTicket({ title, kicker, subtitle = null, stub = null, action = n
           {/* The action and the close stamp in one row, lined up on each other's middles */}
           <div className='grid grid-flow-col items-center gap-3 [grid-area:actions]' data-ticket-actions=''>
             {action}
-            <CloseStamp label={`Close ${title}`} onClick={onClose} smallUntilLg />
+            <CloseStamp label={`Close ${closeName || title}`} onClick={onClose} smallUntilLg />
           </div>
         </header>
         {atlas ? <span aria-hidden='true' className='atlas-rule mx-5 h-px' /> : null}

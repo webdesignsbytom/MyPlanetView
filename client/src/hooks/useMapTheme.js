@@ -12,12 +12,20 @@ import { isMonoStyle } from '@/utils/map/mapStyles';
  * undefined. The other styles change only the map's drawing: the containers over the map are
  * the site's atlas look in every style (4 Dec 2026, the user's wish: "all the containers need
  * to match the rest of the site"; they followed the style from 19 Nov 2026).
+ * Counted: the map's one loading screen (MapLoading) can stay up over a map that wants it too,
+ * and the attribute goes only when the last one asking for it does.
  */
+let monoUsers = 0;
+
 export default function useMapTheme(styleId) {
   const mono = styleId !== undefined && isMonoStyle(styleId);
   useEffect(() => {
     if (!mono) return undefined;
+    monoUsers += 1;
     document.documentElement.setAttribute('data-mono', '');
-    return () => document.documentElement.removeAttribute('data-mono');
+    return () => {
+      monoUsers -= 1;
+      if (monoUsers === 0) document.documentElement.removeAttribute('data-mono');
+    };
   }, [mono]);
 }

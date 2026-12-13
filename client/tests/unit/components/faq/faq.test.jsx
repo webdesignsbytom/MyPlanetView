@@ -59,6 +59,17 @@ describe('FaqItem', () => {
   it('has no list of links when it has none', () => {
     const { container } = showItem();
     expect(container.querySelector('[data-faq-links]')).toBeNull();
+    expect(container.querySelector('[data-shortcuts-table]')).toBeNull();
+  });
+
+  // 13 Dec 2026, the user's wish: the map's keyboard shortcuts as a table on a page
+  it('puts the keyboard shortcuts’ table under the answer, outside its words, with room for it open', () => {
+    const { container } = showItem({ shortcuts: true, isOpen: true });
+    expect(container.querySelector('[data-faq-answer]').textContent).toBe('Only you.');
+    const table = container.querySelector('#faq-who-answer table[data-shortcuts-table]');
+    expect(table.querySelector('caption').textContent).toBe('Keyboard shortcuts on the map');
+    expect(table.querySelector('[data-shortcut="photos"] kbd').textContent).toBe('G');
+    expect(container.querySelector('#faq-who-answer').className).toContain('max-h-[90rem]');
   });
 });
 

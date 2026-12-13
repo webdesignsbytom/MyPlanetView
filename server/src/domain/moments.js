@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { LIVE_MAP } from './maps.js';
 
 // Moments: life events and notes on a map, with their travellers and photos
 // (docs/API.md "Moments")
@@ -30,7 +31,7 @@ export const findMomentAccess = async (momentId, userId) => {
         bucketItemId: true,
       },
     }),
-    prisma.travelMap.findFirst({ where: ofMoment, select: { ownerId: true, splitUk: true } }),
+    prisma.travelMap.findFirst({ where: { ...ofMoment, ...LIVE_MAP }, select: { ownerId: true, splitUk: true } }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: ofMoment }, select: { role: true } }) : null,
     userId ? prisma.tripMember.findFirst({ where: { userId, trip: ofMoment }, select: { role: true } }) : null,
   ]);

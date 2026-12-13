@@ -7,10 +7,13 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 import { ROLE_LABELS } from '@/utils/sharing/shareRoles';
 import { plural } from '@/utils/functions/plural';
 import { DELETE_MAP } from '@/utils/plans/leaving';
+import { MAP_BIN_DAYS, coOwnersOf, namesWords } from '@/utils/map/mapBin';
 
 // Before an account is deleted (GET /users/leaving-options, docs/API.md "Leaving"): for
 // each map it owns, give it to someone on it or delete it, and whether the photos added to
 // other people's maps stay there (ticked by default). `choices` is { mapId: userId | 'DELETE' }.
+// A map with a co-owner is theirs too: deleted, it goes to them in the bin for 30 days instead,
+// and they're emailed (14 Dec 2026, the bin; services/travel/accounts.js), which a note says.
 function LeavingChoices({ options, choices, onChoose, leavePhotos, onLeavePhotosChange, disabled = false }) {
   return (
     <div className='grid gap-4'>
@@ -19,19 +22,27 @@ function LeavingChoices({ options, choices, onChoose, leavePhotos, onLeavePhotos
           <legend className='text-sm font-medium'>Your maps</legend>
           {options.maps.map((map) =>
             map.members.length ? (
-              <FormField key={map.id} id={`leaving-map-${map.id}`} label={`“${map.name}”`}>
-                <PlainOptionSelect
-                  value={choices[map.id] || DELETE_MAP}
-                  onChange={(e) => onChoose(map.id, e.target.value)}
-                  options={[
-                    ...map.members.map((m) => ({
-                      value: m.userId,
-                      label: `Give to ${m.name || 'someone on it'} (${(ROLE_LABELS[m.role] || m.role).toLowerCase()})`,
-                    })),
-                    { value: DELETE_MAP, label: 'Delete it' },
-                  ]}
-                />
-              </FormField>
+              <div key={map.id} className='grid gap-1'>
+                <FormField id={`leaving-map-${map.id}`} label={`“${map.name}”`}>
+                  <PlainOptionSelect
+                    value={choices[map.id] || DELETE_MAP}
+                    onChange={(e) => onChoose(map.id, e.target.value)}
+                    options={[
+                      ...map.members.map((m) => ({
+                        value: m.userId,
+                        label: `Give to ${m.name || 'someone on it'} (${(ROLE_LABELS[m.role] || m.role).toLowerCase()})`,
+                      })),
+                      { value: DELETE_MAP, label: 'Delete it' },
+                    ]}
+                  />
+                </FormField>
+                {(choices[map.id] || DELETE_MAP) === DELETE_MAP && coOwnersOf(map).length ? (
+                  <p className='text-xs' data-leaving-bin-note>
+                    {namesWords(coOwnersOf(map).map((m) => m.name || 'Your co-owner'))} co-owns it, so it goes to them in the bin for{' '}
+                    {MAP_BIN_DAYS} days instead, and we email them to restore it.
+                  </p>
+                ) : null}
+              </div>
             ) : (
               <p key={map.id} className='text-sm'>
                 “{map.name}” will be deleted with your account, as nobody else is on it.

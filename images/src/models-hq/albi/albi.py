@@ -11,7 +11,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup()
 rng = random.Random(1282)
@@ -117,15 +116,7 @@ def pick(z, nz, x, y):
 
 
 land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['lawn'], M['tarn'], M['bankRock'], M['gravel'], M['street']], pick, rings=320, segs=1400)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['lawn'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-             (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['tarn'])
-for poly in turf.data.polygons:
-    pts = [turf.data.vertices[i].co for i in poly.vertices]
-    rim = [q for q in pts if math.hypot(q.x, q.y) > PLINTH_R - 0.02] or pts
-    mx, my = sum(q.x for q in rim) / len(rim), sum(q.y for q in rim) / len(rim)
-    poly.material_index = 1 if my / S < bank(mx / S) else 0
+bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 BEFORE = set(bpy.data.objects)
 
 WIN, DARK, HWIN = [], [], []
@@ -360,6 +351,6 @@ for k, (x, y, z, shirt) in enumerate(((BRIDGE_X - 1.5, -80.0, DECK + 0.15, 'red'
     person(f'p{k}', x * S, y * S, rng.random() * 6.28, shirt, scale=PS, z=P(x, y, z).z)
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, turf] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('albi')

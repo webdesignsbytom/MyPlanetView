@@ -21,3 +21,8 @@ EU-DEM layers".
 - `matterhorn_13_*`: the Matterhorn (zoom 13, x 4269–4271, y 2914–2916).
 - `canyon_13_*`: the Grand Canyon at Grand Canyon Village (zoom 13, x 1543–1546, y 3212–3215).
 - `kilimanjaro_11_*`: Kilimanjaro, Kibo and Mawenzi (zoom 11, x 1235–1238, y 1040–1042).
+- `lijiang_15_*`: Lion Hill and the old town of Lijiang, under Wangu Tower and the Mu Mansion (zoom 15, x 25506–25507, y 13842–13843; SRTM).
+- `banaue_15_*`: the amphitheatre of Batad's rice terraces (zoom 15, x 27409–27410, y 14819–14820; SRTM).
+- `athos_13_*`: the southern end of Mount Athos, from Agiou Pavlou round the cape to Kafsokalyvia (zoom 13, x 4648–4650, y 3095–3098; SRTM).
+- `gto_15_*`: the old town of Guanajuato in its valley, from the Basilica and the University to the hill of El Pípila (zoom 15, x 7167, y 14426; SRTM).
+- `mys_15_*`: the hill of Mystras, from the lower town by the Metropolis up to the castle (zoom 15, x 18419–18420, y 12745–12746; SRTM).

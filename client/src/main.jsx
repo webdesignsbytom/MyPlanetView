@@ -14,7 +14,7 @@ import AppErrorScreen from './components/utils/AppErrorScreen.jsx';
 import { CLIENT_ONLY_ROUTE_PREFIXES, PUBLIC_STATIC_ROUTES } from './utils/constants/routes.js';
 import { COUNTRY_ROUTES } from './utils/countries/countryPages.js';
 // Pages
-import { MONTH_GUIDE_PAGES, preloadPage } from './utils/navigation/lazyPages.js';
+import { MONTH_GUIDE_PAGES, isMapPagePath, preloadPage } from './utils/navigation/lazyPages.js';
 import { registerServiceWorker } from './utils/pwa/registerServiceWorker.js';
 import { listenForInstallOffer } from './utils/pwa/installPrompt.js';
 // Styles
@@ -77,7 +77,11 @@ mockReady
     // The session request goes out now, alongside the first page's code (in mock mode,
     // once the mock answers requests)
     startSessionRequest();
-    return preloadPage(firstPage);
+    const pageCode = preloadPage(firstPage);
+    // A map's address draws its own loading screen (the stamps) at once, the map page's code
+    // arriving behind it (App's MapRoute): nothing on screen before the stamps (13 Dec 2026, the
+    // user's wish). Any other page waits for its code, so it's drawn whole.
+    return isMapPagePath(path) ? undefined : pageCode;
   })
   .finally(() => {
     if (hydrate) hydrateRoot(container, app());

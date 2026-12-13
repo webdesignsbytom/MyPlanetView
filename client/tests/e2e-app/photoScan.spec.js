@@ -38,8 +38,8 @@ async function editStore(page, edit) {
   await page.reload();
 }
 
-// Leaving the map for the scan: on the dev server the next page's code queues behind the
-// map's idle preloads (about 1,770 landmark-model picture modules), as vs.spec.js says
+// Leaving the map for the scan: room for the map's idle preloads on a slow machine, as
+// vs.spec.js says
 const AFTER_THE_MAP = { timeout: 30_000 };
 
 const scanned = (page) => page.locator('[data-scan-found]');

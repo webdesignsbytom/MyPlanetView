@@ -105,6 +105,45 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     expect(document.activeElement.textContent).toBe('Special places');
   });
 
+  // 13 Dec 2026, the user's wish: an alphabet at the top to jump to a letter's countries
+  it('has an alphabet under the search that jumps to a letter and puts focus on its heading', () => {
+    const { panel, names } = open();
+    const jump = panel.querySelector('nav[data-letter-jump]');
+    expect(jump.getAttribute('aria-label')).toBe('Jump to a letter');
+    // Under the search and the filter, before the list
+    expect(jump.previousElementSibling.querySelector('#country-search')).not.toBeNull();
+    const letters = [...jump.querySelectorAll('button')];
+    expect(letters.map((b) => b.textContent).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    // No country starts with X
+    expect(letters.filter((b) => b.disabled).map((b) => b.textContent)).toEqual(['X']);
+    // Not a list: the rows stay the panel's only list items
+    expect(names()).not.toContain('A');
+    const scroller = panel.querySelector('.overflow-y-auto');
+    scroller.style.overflowY = 'auto';
+    scroller.scrollBy = vi.fn();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    fireEvent.click(jump.querySelector('[data-letter="P"]'));
+    expect(scroller.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    expect(document.activeElement.tagName).toBe('H3');
+    expect(document.activeElement.textContent).toBe('P');
+    expect(document.activeElement.parentElement.textContent).toContain('Peru');
+  });
+
+  it('turns off the letters a search or a filter leaves with no country', () => {
+    const { panel } = open({ visitsByCode: { FR: 'VISITED', JP: 'WANT_TO_GO' } });
+    const on = () => [...panel.querySelectorAll('[data-letter-jump] button:not(:disabled)')].map((b) => b.textContent);
+    fireEvent.change(panel.querySelector('#country-search'), { target: { value: 'land' } });
+    expect(on()).toContain('F');
+    expect(on()).not.toContain('A');
+    fireEvent.change(panel.querySelector('#country-search'), { target: { value: 'zzzz' } });
+    expect(on()).toEqual([]);
+    // Still there, every letter off, so the panel doesn't jump about as you type
+    expect(panel.querySelectorAll('[data-letter-jump] button')).toHaveLength(26);
+    fireEvent.change(panel.querySelector('#country-search'), { target: { value: '' } });
+    fireEvent.change(panel.querySelector('#country-filter'), { target: { value: 'VISITED' } });
+    expect(on()).toEqual(['F']);
+  });
+
   it('offers the unplaced photos, ticking several countries, and says when it’s locked', () => {
     const onShowUnplaced = vi.fn();
     const onQuickFill = vi.fn();

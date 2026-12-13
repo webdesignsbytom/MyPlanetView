@@ -6,6 +6,7 @@ import { prisma } from '../prisma.js';
 import { generateShareCode } from '../utils/shareCodes.js';
 import { isSpecialPlace } from '../utils/specialPlaces.js';
 import { countedCountryCodes, isUkNation } from '../utils/ukNations.js';
+import { LIVE_MAP } from './maps.js';
 
 const CHALLENGE_SELECT = {
   id: true,
@@ -127,8 +128,8 @@ export async function mapsStillTheirs(pairs) {
   const mapIds = [...new Set(wanted.map((p) => p.mapId))];
   const userIds = [...new Set(wanted.map((p) => p.userId))];
   const [maps, editors] = await Promise.all([
-    prisma.travelMap.findMany({ where: { id: { in: mapIds } }, select: { id: true, ownerId: true } }),
-    prisma.mapMember.findMany({ where: { mapId: { in: mapIds }, userId: { in: userIds }, role: { in: ['EDITOR', 'CO_OWNER'] } }, select: { mapId: true, userId: true } }),
+    prisma.travelMap.findMany({ where: { id: { in: mapIds }, ...LIVE_MAP }, select: { id: true, ownerId: true } }),
+    prisma.mapMember.findMany({ where: { mapId: { in: mapIds }, userId: { in: userIds }, role: { in: ['EDITOR', 'CO_OWNER'] }, map: LIVE_MAP }, select: { mapId: true, userId: true } }),
   ]);
   const ok = new Set([...maps.map((m) => `${m.ownerId}:${m.id}`), ...editors.map((e) => `${e.userId}:${e.mapId}`)]);
   return new Set(wanted.map((p) => `${p.userId}:${p.mapId}`).filter((key) => ok.has(key)));
@@ -137,7 +138,7 @@ export async function mapsStillTheirs(pairs) {
 /** Can `userId` count `mapId` (they own it, or edit it)? */
 export const canCountMap = async (userId, mapId) => (await mapsStillTheirs([{ userId, mapId }])).size === 1;
 
-export const findMapName = async (mapId) => (await prisma.travelMap.findUnique({ where: { id: mapId }, select: { name: true } }))?.name ?? null;
+export const findMapName = async (mapId) => (await prisma.travelMap.findUnique({ where: { id: mapId, ...LIVE_MAP }, select: { name: true } }))?.name ?? null;
 
 // Counting: the dates each counted item counted, from the map's own data (hidden photos too)
 

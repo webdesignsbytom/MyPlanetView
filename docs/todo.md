@@ -10,7 +10,7 @@ The details stay where they were written:
 - the launch steps: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
 - the launch plan: [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
-Last updated: 11 Dec 2026.
+Last updated: 14 Dec 2026.
 
 ## 1. Build next
 
@@ -34,6 +34,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
+- **Netlify's HUD script** (`/.netlify/scripts/hud`): it makes the live site's only console error (the CSP blocks its frame). Turn it off in Netlify's settings.
 - **"On this day" and "Welcome home" as marketing:** UK law (PECR) may count them as marketing emails. Check with whoever reviews the terms; an opt-out at sign-up would settle it. Job 13's emails depend on the answer too.
 
 ## 3. Your proofreading
@@ -61,6 +62,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **[block]** The ICO Children's Code self-assessment.
 - Real profile links in `links.js`, or leave it empty.
 - Every claim on the home, About, FAQ and Pricing pages matches what the site does.
+- **When the pages other than the map are written properly,** say it (your line, 13 Dec 2026): "No creepy AI learning about you from your photos and making playlists." True today: a photo is read only for its date and place, in the browser. Keep it true: the ideas list's "Write my trip's story" works from stops, dates and moments, and must never look inside the photos.
 - Each indexable page's description says what the page answers.
 - Each January: move the magnetic poles' pins to that year's positions (the admin overview reminds you).
 

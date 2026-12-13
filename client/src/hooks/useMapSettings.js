@@ -2,18 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import { getMapSettings, putMapSettings } from '@/api/travelApi';
 // Utils
-import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
-import { MAP_SETTINGS_STORAGE_KEY, cleanMapSettings } from '@/utils/map/mapSettings';
+import { setStoredItem } from '@/utils/functions/safeStorage';
+import { MAP_SETTINGS_STORAGE_KEY, cleanMapSettings, keptMapSettings } from '@/utils/map/mapSettings';
 
 const SAVE_DELAY_MS = 800;
-
-function readStored() {
-  try {
-    return cleanMapSettings(JSON.parse(getStoredItem(MAP_SETTINGS_STORAGE_KEY) || 'null'));
-  } catch {
-    return cleanMapSettings(null);
-  }
-}
 
 // Save what's waiting in `pendingRef` to the profile, once
 function savePending(pendingRef) {
@@ -31,7 +23,7 @@ function savePending(pendingRef) {
  * this browser) and saved to it, a moment after the last change.
  */
 export default function useMapSettings({ remote = false } = {}) {
-  const [settings, setSettings] = useState(readStored);
+  const [settings, setSettings] = useState(keptMapSettings);
   const changedRef = useRef(false);
 
   // Signed in: the profile's settings win over this browser's. The page draws with this

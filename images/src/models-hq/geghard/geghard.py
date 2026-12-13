@@ -13,7 +13,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup()
 rng = random.Random(1215)
@@ -137,13 +136,7 @@ def offset(line, d):
 near = [p for p in GOGHT if math.hypot(p[0] - OX, p[1] - OY) < RC + 30.0]
 water = offset(near, RIVER + 0.6) + list(reversed(offset(near, -(RIVER + 0.6))))
 goght = slab('goght', M['goght'], [P(x, y, 0.0).xy[:] for x, y in water], G - 0.002, G + 0.35 * S, margin=0.006)
-# the turf again, the stream's colour where it meets the rim
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['lawn'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)], (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['goght'])
-for poly in turf.data.polygons:
-    c = sum((turf.data.vertices[i].co for i in poly.vertices), Vector()) / len(poly.vertices)
-    poly.material_index = 1 if nearest(c.x / S + OX, c.y / S + OY, GOGHT)[0] < RIVER and c.z > G - TURF + 0.001 else 0
+bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 # the cut down the base's rim where the ground stands above it
 RIM = PLINTH_R * 0.995
 bm = bmesh.new()
@@ -380,6 +373,6 @@ while k < 22:
         k += 1
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, turf, goght, rim_cut] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land, goght, rim_cut] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('geghard')

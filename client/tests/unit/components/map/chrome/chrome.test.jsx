@@ -102,4 +102,15 @@ describe('MenusTab', () => {
     rerender(<MenusTab hidden onToggle={onToggle} />);
     expect(screen.getByLabelText('Show the menus').getAttribute('aria-pressed')).toBe('true');
   });
+
+  // The map's keyboard shortcuts (13 Dec 2026): H, in its tooltip while they're on
+  it('names its keyboard shortcut in its tooltip, while there is one', () => {
+    const { rerender } = render(<MenusTab hidden={false} onToggle={() => {}} shortcut='H' />);
+    const tab = screen.getByLabelText('Hide the menus');
+    expect(tab.getAttribute('title')).toBe('Hide the menus (H)');
+    expect(tab.getAttribute('aria-keyshortcuts')).toBe('H');
+    rerender(<MenusTab hidden={false} onToggle={() => {}} />);
+    expect(tab.getAttribute('title')).toBe('Hide the menus');
+    expect(tab.hasAttribute('aria-keyshortcuts')).toBe(false);
+  });
 });

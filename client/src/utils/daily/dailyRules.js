@@ -6,6 +6,7 @@ import { COUNTRY_BY_CODE, PLAIN_COUNTRIES } from '@/utils/map/countries';
 import { positionFromMap } from '@/utils/map/projection';
 import { distanceKm } from '@/utils/guess/guessScoring';
 import { UK, isUkNation } from '@/utils/map/ukNations';
+import { COUNTRY_ALIASES, plainWords } from '@/utils/map/placeSearch';
 
 /** Landmark #1's day (UTC). Move it to launch day to start the numbers there. */
 export const DAILY_FIRST_DAY = '2026-12-09';
@@ -31,41 +32,8 @@ export const DAILY_COUNTRIES = Object.freeze([...PLAIN_COUNTRIES].sort((a, b) =>
 const GUESSABLE = new Set(DAILY_COUNTRIES.map((country) => country.code));
 export const isGuessable = (code) => GUESSABLE.has(code);
 
-/** Words as the search compares them: no accents or capitals, other marks as spaces. */
-export const plainWords = (text) =>
-  String(text ?? '')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-/** Other names people type for a country (the UK's nations are the UK). */
-export const COUNTRY_ALIASES = Object.freeze({
-  uk: 'GB',
-  britain: 'GB',
-  'great britain': 'GB',
-  england: 'GB',
-  scotland: 'GB',
-  wales: 'GB',
-  'northern ireland': 'GB',
-  us: 'US',
-  usa: 'US',
-  america: 'US',
-  'united states of america': 'US',
-  uae: 'AE',
-  'czech republic': 'CZ',
-  holland: 'NL',
-  burma: 'MM',
-  'ivory coast': 'CI',
-  'east timor': 'TL',
-  swaziland: 'SZ',
-  macedonia: 'MK',
-  turkiye: 'TR',
-  vatican: 'VA',
-  'cabo verde': 'CV',
-  drc: 'CD',
-});
+// The search's words and other names, shared with the map's "Go to a country" (13 Dec 2026)
+export { COUNTRY_ALIASES, plainWords };
 
 const SEARCH = DAILY_COUNTRIES.map((country) => ({ country, words: plainWords(country.name) }));
 

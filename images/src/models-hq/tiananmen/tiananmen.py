@@ -22,6 +22,7 @@ M['gilt'] = material('tGilt', '#b48632', 0.4, metallic=0.5)
 M['dougong'] = striped('tDougong', ['#1e6f90', '#2f8a58', '#e2b33d', '#1e6f90', '#3a5fa8', '#2f8a58'], 'Z', 140.0, rough=0.45)
 M['yellowTile'] = banded(material('tYellowTile', '#e0a821', 0.25, vary='#d29a1a', vary_scale=10, coat=0.6), 'Z', 140.0, strength=0.45)
 M['square'] = masonry('tSquare', '#b9b4ab', '#9a958c', scale=70, rough=0.85, vary='#aea89e')
+bpy.data.objects['turf'].data.materials[0] = M['square']
 M['avenue'] = material('changAn', '#55585c', 0.8, vary='#4c4f53', vary_scale=40)
 M['canal'] = material('goldenWater', '#3e7f86', 0.06, coat=0.8)
 M['passage'] = material('tPassage', '#4a2b24', 0.9)

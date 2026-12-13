@@ -11,7 +11,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup(top='grass')
 rng = random.Random(1395)
@@ -149,15 +148,7 @@ def pick(z, nz, x, y):
 
 
 terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['grass'], M['gravel'], M['cobbles'], M['bank']], pick, rings=200, segs=640)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['grass'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-             (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['gravel'])
-for poly in turf.data.polygons:
-    pts = [turf.data.vertices[i].co for i in poly.vertices]
-    rim = [q for q in pts if math.hypot(q.x, q.y) > PLINTH_R - 0.02] or pts
-    mx, my = sum(q.x for q in rim) / len(rim), sum(q.y for q in rim) / len(rim)
-    poly.material_index = 1 if on_path(mx / S, my / S) else 0
+bpy.data.objects['turf'].data.materials[0] = M['grass']   # hq.py paints the rim as the ground meeting it
 
 # the pond's water, below the lawns, its edge running into the banks; water lilies and reeds
 bm = bmesh.new()

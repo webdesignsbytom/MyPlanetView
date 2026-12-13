@@ -12,7 +12,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup()
 rng = random.Random(4117)
@@ -71,15 +70,7 @@ def on_path(X, Y):
 
 land = terrain('park', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['lawn'], M['walk']],
                lambda z, nz, x, y: 1 if on_path(x / S, y / S) else 0, rings=220, segs=900)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['lawn'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-             (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['walk'])
-for poly in turf.data.polygons:
-    pts = [turf.data.vertices[i].co for i in poly.vertices]
-    rim = [q for q in pts if math.hypot(q.x, q.y) > PLINTH_R - 0.02] or pts
-    mx, my = sum(q.x for q in rim) / len(rim), sum(q.y for q in rim) / len(rim)
-    poly.material_index = 1 if on_path(mx / S, my / S) else 0
+bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 BEFORE = set(bpy.data.objects)
 
 slab('pond', M['pondWater'], [((PC[0] + 0.95 * PA * math.cos(t)) * S, (PC[1] + 0.95 * PB * math.sin(t)) * S) for t in (2 * math.pi * k / 72 for k in range(72))], G, P(0, 0, WATER).z, margin=0.02)
@@ -292,6 +283,6 @@ for k, (x, y, z, shirt) in enumerate(((1.2, -46.0, 0.08, 'saffron'), (-0.6, -42.
     person(f'p{k}', x * S, y * S, rng.random() * 6.28, shirt, scale=PS, z=P(x, y, z).z)
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, turf] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('sukhothai')

@@ -39,7 +39,8 @@ describe('SharedPage', { timeout: 20000 }, () => {
     open();
     expect(openShareCode).toHaveBeenCalledWith(CODE);
     expect(onlyMain().count).toBe(1);
-    expect(document.querySelector('main [role="status"]')).toBeTruthy();
+    // "Loading" on the map's one loading screen, over the page's main (MapLoading)
+    expect(document.querySelectorAll('[data-map-loading] [role="status"]').length).toBe(1);
     // Before it knows whether the link is a map or a trip
     expect(headings()).toEqual(['Opening the shared link']);
   });

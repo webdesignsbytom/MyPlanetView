@@ -2,10 +2,10 @@
 // The map list and the trips shared with you, kept for the session per user
 // (src/utils/map/mapListCache.js). The API is mocked.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetMapLists, myMaps, sharedTrips } from '@/utils/map/mapListCache';
-import { getMyMaps, getTripsSharedWithMe } from '@/api/travelApi';
+import { binnedMaps, forgetMapLists, myMaps, sharedTrips } from '@/utils/map/mapListCache';
+import { getDeletedMaps, getMyMaps, getTripsSharedWithMe } from '@/api/travelApi';
 
-vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn(), getTripsSharedWithMe: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ getDeletedMaps: vi.fn(), getMyMaps: vi.fn(), getTripsSharedWithMe: vi.fn() }));
 
 // A promise settled by hand
 const deferred = () => {
@@ -22,6 +22,7 @@ beforeEach(() => {
   forgetMapLists();
   vi.mocked(getMyMaps).mockReset();
   vi.mocked(getTripsSharedWithMe).mockReset();
+  vi.mocked(getDeletedMaps).mockReset();
 });
 
 describe('myMaps', () => {
@@ -90,14 +91,26 @@ describe('sharedTrips', () => {
   });
 });
 
+// The bin's maps you own or co-own (14 Dec 2026, GET /maps/deleted)
+describe('binnedMaps', () => {
+  it('keeps the maps in the bin, an empty list for none', async () => {
+    getDeletedMaps.mockResolvedValueOnce({ maps: [{ id: 'b1' }], days: 30 }).mockResolvedValueOnce({});
+    await expect(binnedMaps.load('u1')).resolves.toEqual([{ id: 'b1' }]);
+    expect(binnedMaps.peek('u1')).toEqual([{ id: 'b1' }]);
+    await expect(binnedMaps.load('u1')).resolves.toEqual([]);
+  });
+});
+
 describe('forgetMapLists', () => {
-  it('forgets both lists', async () => {
+  it('forgets every list', async () => {
     getMyMaps.mockResolvedValue({ maps: [{ id: 'm1' }] });
     getTripsSharedWithMe.mockResolvedValue({ trips: [{ id: 't1' }] });
-    await Promise.all([myMaps.load('u1'), sharedTrips.load('u1')]);
+    getDeletedMaps.mockResolvedValue({ maps: [{ id: 'b1' }] });
+    await Promise.all([myMaps.load('u1'), sharedTrips.load('u1'), binnedMaps.load('u1')]);
     forgetMapLists();
     expect(myMaps.peek('u1')).toBeNull();
     expect(sharedTrips.peek('u1')).toBeNull();
+    expect(binnedMaps.peek('u1')).toBeNull();
   });
 
   it('drops a load still on its way, whose answer may be out of date', async () => {

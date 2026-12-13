@@ -15,7 +15,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup()
 rng = random.Random(1361)
@@ -99,13 +98,7 @@ def pick(z, nz, x, y):
 
 land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['lawn'], M['cliff'], M['cobbles'], M['quay']], pick, rings=300, segs=1200)
 sea = slab('sea', M['baltic'], [(x * S, y * S) for x, y in [(shore(yy) + 1.0, yy) for yy in range(-150, 151, 5)] + [(-150.0, 150.0), (-150.0, -150.0)]], G - 0.002, G + 0.25 * S, margin=0.006)
-# the turf again, the sea's colour where the sea meets the rim
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['lawn'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)], (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['baltic'])
-for poly in turf.data.polygons:
-    c = sum((turf.data.vertices[i].co for i in poly.vertices), Vector()) / len(poly.vertices)
-    poly.material_index = 1 if c.x / S < shore(c.y / S) else 0
+bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 # the cut down the base's rim where the land stands above it, through Gotland's limestone
 RIM = PLINTH_R * 0.995
 bm = bmesh.new()
@@ -370,6 +363,6 @@ for k, (x, y) in enumerate(((-40.0, -14.0), (-30.0, -8.0), (-22.0, -16.0), (-14.
     person(f'p{k}', x * S, y * S, rng.random() * 6.28, SHIRTS[k % 5], scale=PS, z=P(x, y, ground(x, y)).z + 0.0006)
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, turf, rim_cut, sea] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land, rim_cut, sea] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('visby')

@@ -11,7 +11,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup(top='paving')
 rng = random.Random(1873)
@@ -116,16 +115,7 @@ def pick(z, nz, x, y):
 
 GROUND = terrain('ground', H, [M['setts'], M['jungle'], M['earth']], pick, rings=240, segs=720)
 slab('bay', M['bay'], [(-2.0, -2.0), (2.0, -2.0), (2.0, YQ * S), (-2.0, YQ * S)], G - 0.002, G + WL * S, margin=0.008)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['setts'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-             (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['bay'])
-turf.data.materials.append(M['jungle'])
-for poly in turf.data.polygons:
-    pts = [turf.data.vertices[i].co for i in poly.vertices]
-    rim = [q for q in pts if math.hypot(q.x, q.y) > PLINTH_R - 0.02] or pts
-    mx, my = sum(q.x for q in rim) / len(rim), sum(q.y for q in rim) / len(rim)
-    poly.material_index = 1 if my < YQ * S else (2 if my / S > yf(mx / S) + 3 else 0)
+bpy.data.objects['turf'].data.materials[0] = M['setts']   # hq.py paints the rim as the ground meeting it
 RC = PLINTH_R - 0.012
 
 

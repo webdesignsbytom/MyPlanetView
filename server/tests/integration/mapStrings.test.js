@@ -2,7 +2,7 @@
 // or add the ones the map's trips and first visits suggest; everyone who can see the map,
 // a share link too, sees them.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, prisma, signUp } from './helpers.js';
+import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, prisma, signUp } from './helpers.js';
 
 afterAll(cleanUp);
 
@@ -191,7 +191,7 @@ describe('strings between places', () => {
     const other = data(await owner.agent.post('/api/maps').send({ name: 'Strings to go', groupType: 'SOLO', travellers: [{ name: 'Me' }] })).map;
     await owner.agent.post(`/api/maps/${other.id}/strings`).send({ from: 'FR', to: 'JP' });
     expect(await prisma.mapString.count({ where: { mapId: other.id } })).toBe(1);
-    expect((await owner.agent.delete(`/api/maps/${other.id}`)).status).toBe(200);
+    expect((await deleteMapForGood(owner.agent, other.id)).status).toBe(200);
     expect(await prisma.mapString.count({ where: { mapId: other.id } })).toBe(0);
   });
 });

@@ -13,6 +13,7 @@ import { preloadLandmarks } from '@/hooks/useLandmarks';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import MapStatusScreen from '@/components/map/MapStatusScreen';
+import MapLoadingStep from '@/components/map/MapLoadingStep';
 import MapCantOpen from '@/components/map/MapCantOpen';
 // Utils
 import { UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
@@ -86,11 +87,13 @@ function MapPage() {
     );
   }
 
+  // Steps on the map's one loading screen (MapLoading, round App's map routes): the map's
+  // details, then the map's own code
   if (!travelMap.map) {
     return (
       <>
         <AppPageHead route={MAP_PAGE_URL} />
-        <MapStatusScreen loading styleId={settings.style} heading='Opening your map' />
+        <MapLoadingStep page styleId={settings.style} heading='Opening your map' />
       </>
     );
   }
@@ -98,7 +101,7 @@ function MapPage() {
   return (
     <>
       <AppPageHead route={MAP_PAGE_URL} title={travelMap.map.name} />
-      <Suspense fallback={<MapStatusScreen loading styleId={settings.style} heading='Opening your map' />}>
+      <Suspense fallback={<MapLoadingStep page styleId={settings.style} heading='Opening your map' />}>
         <MapExperience
           key={travelMap.map.id}
           map={travelMap.map}

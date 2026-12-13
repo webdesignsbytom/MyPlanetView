@@ -22,12 +22,13 @@ function GuardSpinner() {
   );
 }
 
-// Normal auth guard (login returns you here)
-export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL }) {
+// Normal auth guard (login returns you here). `waiting`: what shows while the session is read, a
+// spinner unless the page has a loading screen of its own (the map's stamps: App's map routes)
+export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL, waiting = <GuardSpinner /> }) {
   const { user, loading, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  if (loading) return <GuardSpinner />;
+  if (loading) return waiting;
 
   if (!isAuthenticated || !user) {
     return <Navigate to={redirectPath} replace state={{ from: returnPath(location) }} />;

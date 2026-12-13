@@ -174,7 +174,7 @@ model Profile {
   homeCountry     Country? @relation(fields: [homeCountryCode], references: [code], onDelete: SetNull)
 
   // How this user likes to view maps: style (animated, old map), grid lines,
-  // sea animation, sun and moon, country names...
+  // sea animation, country names...
   // Was localStorage-only before.
   mapSettings Json?
 
@@ -387,6 +387,13 @@ model TravelMap {
   // oldest first (utils/mapSlots.js). Null: never chosen, or the choice taken back.
   upgradedAt DateTime?
 
+  // In the bin (docs/API.md "Deleting a map"; 14 Dec 2026, the user's wish: a deleted map can be
+  // restored within 30 days): when its owner deleted it, null for a map in use. Kept MAP_BIN_DAYS
+  // (utils/mapBin.js) for the owner to restore or a co-owner to keep, then deleted for good by the
+  // daily clean-up. Every read that gives access, lists maps or counts across them leaves binned
+  // maps out (domain/maps.js LIVE_MAP). Never the default map (CHECK travel_map_bin_not_default)
+  deletedAt DateTime?
+
   // The UK as its four nations (England, Scotland, Wales, Northern Ireland) instead of
   // one country, for everyone on the map (docs/API.md "The UK's nations"). On by default
   // for new maps (18 Nov 2026, the user's wish); changing it moves the map's UK visits,
@@ -484,6 +491,8 @@ model TravelMap {
   updatedAt DateTime @updatedAt
 
   @@index([ownerId])
+  // The daily clean-up's maps past their days in the bin
+  @@index([deletedAt])
   @@map("travel_map")
 }
 

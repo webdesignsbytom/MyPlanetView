@@ -130,7 +130,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
     'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
-    'FeedbackPanel', 'ChristmasInviteDialog',
+    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
 });
@@ -486,7 +486,7 @@ describe('MapExperience', () => {
       open();
       const ids = preloadWhenIdle.mock.calls.at(-1)[0];
       expect(ids[0]).toBe('countries');
-      for (const id of ['stats', 'trips', 'next', 'strings', 'timeline', 'badges', 'oneShots', 'settings', 'play', 'photos', 'upload', 'share', 'switcher', 'feedback']) {
+      for (const id of ['stats', 'trips', 'next', 'strings', 'timeline', 'badges', 'oneShots', 'settings', 'play', 'photos', 'upload', 'share', 'switcher', 'feedback', 'goTo', 'shortcuts']) {
         expect(ids).toContain(id);
       }
     });
@@ -497,6 +497,32 @@ describe('MapExperience', () => {
       const ids = preloadWhenIdle.mock.calls.at(-1)[0];
       expect(ids).toContain('oneShots');
       for (const id of ['strings', 'upload', 'share', 'switcher', 'feedback']) expect(ids).not.toContain(id);
+    });
+
+    // 13 Dec 2026, the user's wish: the sea stands still while a menu from the menu bar is open,
+    // "not little things like popups or badge achieved modals or progress menus"
+    it('holds the sea still while a menu from the menu bar is open, not under a country’s ticket', () => {
+      const { q, panel, click } = open();
+      const paused = () => q('[data-sea]').hasAttribute('data-sea-paused');
+      expect(q('[data-sea]').getAttribute('data-sea')).toBe('animated');
+      expect(paused()).toBe(false);
+      for (const tool of ['stats', 'countries', 'oneShots', 'photos', 'feedback', 'settings']) {
+        click(`tool ${tool}`);
+        expect(paused()).toBe(true);
+        click(`tool ${tool}`);
+        expect(paused()).toBe(false);
+      }
+      click('tool share');
+      expect(panel('ShareDialog')).not.toBeNull();
+      expect(paused()).toBe(true);
+      click('close ShareDialog');
+      expect(paused()).toBe(false);
+      click('pick France');
+      expect(panel('CountryPanel')).not.toBeNull();
+      expect(paused()).toBe(false);
+      // A menu opened over the ticket's place stands it still again
+      click('tool stats');
+      expect(paused()).toBe(true);
     });
 
     it('opens a tool’s panel over the dimmed map, and a press on the map closes it', async () => {
@@ -754,6 +780,122 @@ describe('MapExperience', () => {
       const { q } = open();
       fireEvent.pointerDown(q('main'));
       expect(CountryPanel.preload).toHaveBeenCalled();
+    });
+  });
+
+  // 13 Dec 2026, the user's idea: single keys for the map's tools (utils/map/mapShortcuts.js)
+  describe('the keyboard shortcuts', () => {
+    beforeEach(() => seenDialogs());
+    const key = (k, more = {}) => fireEvent.keyDown(document.body, { key: k, ...more });
+    const ready = async (props) => {
+      const page = open(props);
+      await waitFor(() => expect(page.q('[data-map-loading]')).toBeNull());
+      return page;
+    };
+
+    it('opens a tool with its key, and shuts it with the key again', async () => {
+      const { panel, q } = await ready();
+      key('g');
+      expect(panel('MapPhotosPanel')).not.toBeNull();
+      expect(q('nav').getAttribute('data-open-panel')).toBe('photos');
+      // Another tool's key replaces it, as its stamp does
+      key('l');
+      expect(panel('MapPhotosPanel')).toBeNull();
+      expect(panel('CountryListPanel')).not.toBeNull();
+      key('L');
+      expect(panel('CountryListPanel')).toBeNull();
+      for (const [k, name] of [['s', 'StatsPanel'], ['t', 'TimelinePanel'], ['b', 'BadgesGoalsPanel'], ['w', 'WhereNextPanel'], ['o', 'OneShotsPanel'], ['m', 'MapSwitcher']]) {
+        key(k);
+        expect(panel(name), k).not.toBeNull();
+        key(k);
+      }
+    });
+
+    it('opens “Go to a country” with /, whose choice opens its ticket with the map moved to it', async () => {
+      const { panel } = await ready();
+      key('/');
+      expect(panel('GoToCountryDialog')).not.toBeNull();
+      expect(panelProps.GoToCountryDialog.splitUk).toBe(false);
+      act(() => panelProps.GoToCountryDialog.onGo('FR'));
+      expect(panel('GoToCountryDialog')).toBeNull();
+      expect(panel('CountryPanel').getAttribute('data-code')).toBe('FR');
+      expect(viewport.focusOn).toHaveBeenCalled();
+    });
+
+    it('lists the shortcuts with ?, and from Settings’ Help, leaving out what this viewer can’t use', async () => {
+      const { panel, click } = await ready();
+      key('?', { shiftKey: true });
+      expect(panel('ShortcutsDialog')).not.toBeNull();
+      // No full screen in this browser (jsdom)
+      expect(panelProps.ShortcutsDialog.hidden).toEqual(['fullscreen']);
+      click('close ShortcutsDialog');
+      expect(panel('ShortcutsDialog')).toBeNull();
+      key('?');
+      click('close ShortcutsDialog');
+      click('tool settings');
+      act(() => panelProps.SettingsPanel.onShowShortcuts());
+      // Over Settings, which stays
+      expect(panel('ShortcutsDialog')).not.toBeNull();
+      expect(panel('SettingsPanel')).not.toBeNull();
+    });
+
+    it('names the keys on the toolbar and the menus’ tab', async () => {
+      const { q } = await ready();
+      expect(toolbar.props.shortcuts).toBe(true);
+      expect(q('[data-menus-tab]').getAttribute('title')).toBe('Hide the menus (H)');
+    });
+
+    it('leaves out “Your maps” on a share link, where M does nothing', async () => {
+      const { panel } = await ready({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
+      key('m');
+      expect(panel('MapSwitcher')).toBeNull();
+      key('g');
+      expect(panel('MapPhotosPanel')).not.toBeNull();
+      key('g');
+      key('?');
+      expect(panelProps.ShortcutsDialog.hidden).toEqual(['switcher', 'fullscreen']);
+    });
+
+    it('does nothing while the loading screen is up, or when the viewer turned them off', async () => {
+      let finish;
+      preloadCountryLists.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      const loading = open();
+      key('g');
+      expect(loading.panel('MapPhotosPanel')).toBeNull();
+      await act(async () => finish());
+      loading.unmount();
+      const { panel, q } = await ready({ settings: { ...DEFAULT_MAP_SETTINGS, keyboardShortcuts: false } });
+      key('g');
+      key('/');
+      expect(panel('MapPhotosPanel')).toBeNull();
+      expect(panel('GoToCountryDialog')).toBeNull();
+      expect(toolbar.props.shortcuts).toBe(false);
+      expect(q('[data-menus-tab]').getAttribute('title')).toBe('Hide the menus');
+    });
+
+    it('never takes a key typed with Ctrl', async () => {
+      const { panel } = await ready();
+      key('h', { ctrlKey: true });
+      key('g', { ctrlKey: true });
+      expect(panel('MapPhotosPanel')).toBeNull();
+    });
+
+    // The stubs here aren't modal: the shortcuts stop because / or ? was pressed, as a key typed
+    // while the dialog's code still loads would otherwise be one ("fra": F went full screen)
+    it('takes no keys from the moment / or ? is pressed until its dialog closes', async () => {
+      const { panel, click } = await ready();
+      key('/');
+      key('t');
+      key('l');
+      expect(panel('TimelinePanel')).toBeNull();
+      expect(panel('CountryListPanel')).toBeNull();
+      click('close GoToCountryDialog');
+      key('?');
+      key('g');
+      expect(panel('MapPhotosPanel')).toBeNull();
+      click('close ShortcutsDialog');
+      key('g');
+      expect(panel('MapPhotosPanel')).not.toBeNull();
     });
   });
 

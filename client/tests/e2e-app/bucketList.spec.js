@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, mapReady, openMap, openTool, signOut } from './fixtures.js';
 
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
 // on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
@@ -55,10 +55,12 @@ test.describe('The bucket list', () => {
     await expect(rows(page)).toHaveCount(8);
     await expect(rows(page).last()).toContainText('See the pyramids at Giza');
 
-    // Back to the map: it opens with the bucket list's panel
+    // Back to the map: it opens with the bucket list's panel, once the map has loaded and the
+    // panel's code has come, which took over 10 s on a busy laptop (14 Dec 2026), so the map's own wait
     await page.locator('[data-bucket-map-link]').click();
+    await mapReady(page);
     const panel = page.getByRole('dialog', { name: 'Bucket list', exact: true });
-    await expect(panel).toBeVisible();
+    await expect(panel).toBeVisible({ timeout: 20_000 });
     await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
     await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
   });

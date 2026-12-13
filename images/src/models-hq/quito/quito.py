@@ -10,7 +10,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup(top='paving')
 rng = random.Random(1892)
@@ -107,16 +106,7 @@ def pick(z, nz, x, y):
 
 
 GROUND = terrain('ground', H, [M['setts'], M['hillGrass'], M['paramo'], M['earthQ']], pick, rings=200, segs=600)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['setts'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-             (0, 0, G - TURF), segs=600)
-turf.data.materials.append(M['paramo'])
-turf.data.materials.append(M['hillGrass'])
-for poly in turf.data.polygons:
-    pts = [turf.data.vertices[i].co for i in poly.vertices]
-    rim_pts = [q for q in pts if math.hypot(q.x, q.y) > PLINTH_R - 0.02] or pts
-    mx, my = sum(q.x for q in rim_pts) / len(rim_pts) / S, sum(q.y for q in rim_pts) / len(rim_pts) / S
-    poly.material_index = 1 if mountain(mx, my) > 2.0 else (2 if panecillo(mx, my) > 1.0 else 0)
+bpy.data.objects['turf'].data.materials[0] = M['setts']   # hq.py paints the rim as the ground meeting it
 stone, shade, spires, roof, dark = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
 WIN, OPEN, DOOR, FIN, CROCK = [], [], [], [], []
 

@@ -28,6 +28,67 @@ const watchTheBar = () =>
 
 const seenBar = (page) => page.evaluate(() => window.__loadingBar);
 
+// From the moment it runs until the map is drawn: what was first drawn in place of what was on
+// screen (the empty app shell, or the page before), whether a spinner page ever showed (the app's
+// "The content is loading" screen, or the sign-in guard's spinner) and whether the map's own
+// loading screen did
+const watchTheWayIn = () => {
+  const seen = { first: null, spinner: false, stamps: false };
+  window.__wayIn = seen;
+  const root = document.getElementById('root');
+  const before = document.querySelector('main');
+  const look = () => {
+    const replaced = before ? !before.isConnected : root.childElementCount > 0;
+    if (seen.first === null && replaced) seen.first = root.querySelector('[data-loading-bar]') ? 'stamps' : 'something else';
+    if (document.querySelector('#loading-screen, .animate-spin')) seen.spinner = true;
+    if (document.querySelector('[data-loading-bar]')) seen.stamps = true;
+    if (document.querySelector('svg[role="application"]')) observer.disconnect();
+  };
+  const observer = new MutationObserver(look);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  look();
+};
+
+const STRAIGHT_IN = { first: 'stamps', spinner: false, stamps: true };
+
+const seenWayIn = (page) => page.evaluate(() => window.__wayIn);
+
+// The map page's code, held back a moment, so what shows while it downloads is seen
+const slowMapPageCode = (page) =>
+  page.route('**/src/pages/map/MapPage.jsx*', async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+
+// 13 Dec 2026, the user's wish: straight into the map's own loading screen, its code ready to go,
+// never a page before it (App's MapRoute, AuthenticateUser's `waiting`, MapLoadingScreen, main.jsx)
+test('a page load of the map draws its own loading screen first, with nothing before it', async ({ page }) => {
+  await page.addInitScript(`window.addEventListener('DOMContentLoaded', ${watchTheWayIn.toString()})`);
+  await slowMapPageCode(page);
+  await page.goto('/map');
+  await mapReady(page);
+  expect(await seenWayIn(page)).toEqual(STRAIGHT_IN);
+});
+
+test('a map opened by its id draws its own loading screen first too', async ({ page }) => {
+  await page.addInitScript(`window.addEventListener('DOMContentLoaded', ${watchTheWayIn.toString()})`);
+  await slowMapPageCode(page);
+  await page.goto('/maps/map-home');
+  await mapReady(page);
+  expect(await seenWayIn(page)).toEqual(STRAIGHT_IN);
+});
+
+test('going to the map from another page goes straight into its own loading screen', async ({ page }) => {
+  await slowMapPageCode(page);
+  await page.goto('/');
+  const link = page.locator('#site-nav').getByRole('link', { name: 'My map', exact: true });
+  await expect(link).toBeVisible();
+  await page.evaluate(watchTheWayIn);
+  await link.click();
+  await mapReady(page);
+  expect(await seenWayIn(page)).toEqual(STRAIGHT_IN);
+});
+
 test('the loading screen says "Loading" over a bar that fills, a plane, a train and a bus along it', async ({ page }) => {
   await page.addInitScript(watchTheBar);
   await page.goto('/map');

@@ -10,1777 +10,8 @@
 // a more famous one's picture would overlap it (utils/map/landmarkModelSize.js modelsOnMap).
 // `hq: true` (only written then) marks a model remade in the high-quality look (a diorama on a
 // round base, images/src/models-hq/): the dioramas have one scale of their own, every base the
-// same width on the map.
-import aachenCathedral160 from '@/assets/map/landmarkModels/aachen-cathedral-160.webp';
-import aachenCathedral320 from '@/assets/map/landmarkModels/aachen-cathedral-320.webp';
-import aapravasiGhat160 from '@/assets/map/landmarkModels/aapravasi-ghat-160.webp';
-import aapravasiGhat320 from '@/assets/map/landmarkModels/aapravasi-ghat-320.webp';
-import abomey160 from '@/assets/map/landmarkModels/abomey-160.webp';
-import abomey320 from '@/assets/map/landmarkModels/abomey-320.webp';
-import abuSimbel160 from '@/assets/map/landmarkModels/abu-simbel-160.webp';
-import abuSimbel320 from '@/assets/map/landmarkModels/abu-simbel-320.webp';
-import acre160 from '@/assets/map/landmarkModels/acre-160.webp';
-import acre320 from '@/assets/map/landmarkModels/acre-320.webp';
-import agadez160 from '@/assets/map/landmarkModels/agadez-160.webp';
-import agadez320 from '@/assets/map/landmarkModels/agadez-320.webp';
-import agraFort160 from '@/assets/map/landmarkModels/agra-fort-160.webp';
-import agraFort320 from '@/assets/map/landmarkModels/agra-fort-320.webp';
-import agrigento160 from '@/assets/map/landmarkModels/agrigento-160.webp';
-import agrigento320 from '@/assets/map/landmarkModels/agrigento-320.webp';
-import aitBenhaddou160 from '@/assets/map/landmarkModels/ait-benhaddou-160.webp';
-import aitBenhaddou320 from '@/assets/map/landmarkModels/ait-benhaddou-320.webp';
-import ajanta160 from '@/assets/map/landmarkModels/ajanta-160.webp';
-import ajanta320 from '@/assets/map/landmarkModels/ajanta-320.webp';
-import aksum160 from '@/assets/map/landmarkModels/aksum-160.webp';
-import aksum320 from '@/assets/map/landmarkModels/aksum-320.webp';
-import alZubarah160 from '@/assets/map/landmarkModels/al-zubarah-160.webp';
-import alZubarah320 from '@/assets/map/landmarkModels/al-zubarah-320.webp';
-import alaArcha160 from '@/assets/map/landmarkModels/ala-archa-160.webp';
-import alaArcha320 from '@/assets/map/landmarkModels/ala-archa-320.webp';
-import alamo160 from '@/assets/map/landmarkModels/alamo-160.webp';
-import alamo320 from '@/assets/map/landmarkModels/alamo-320.webp';
-import alamut160 from '@/assets/map/landmarkModels/alamut-160.webp';
-import alamut320 from '@/assets/map/landmarkModels/alamut-320.webp';
-import albi160 from '@/assets/map/landmarkModels/albi-160.webp';
-import albi320 from '@/assets/map/landmarkModels/albi-320.webp';
-import alcobaca160 from '@/assets/map/landmarkModels/alcobaca-160.webp';
-import alcobaca320 from '@/assets/map/landmarkModels/alcobaca-320.webp';
-import aleppoCitadel160 from '@/assets/map/landmarkModels/aleppo-citadel-160.webp';
-import aleppoCitadel320 from '@/assets/map/landmarkModels/aleppo-citadel-320.webp';
-import alhambra160 from '@/assets/map/landmarkModels/alhambra-160.webp';
-import alhambra320 from '@/assets/map/landmarkModels/alhambra-320.webp';
-import aljaferia160 from '@/assets/map/landmarkModels/aljaferia-160.webp';
-import aljaferia320 from '@/assets/map/landmarkModels/aljaferia-320.webp';
-import amalfiCoast160 from '@/assets/map/landmarkModels/amalfi-coast-160.webp';
-import amalfiCoast320 from '@/assets/map/landmarkModels/amalfi-coast-320.webp';
-import amberFort160 from '@/assets/map/landmarkModels/amber-fort-160.webp';
-import amberFort320 from '@/assets/map/landmarkModels/amber-fort-320.webp';
-import ambohimanga160 from '@/assets/map/landmarkModels/ambohimanga-160.webp';
-import ambohimanga320 from '@/assets/map/landmarkModels/ambohimanga-320.webp';
-import amiensCathedral160 from '@/assets/map/landmarkModels/amiens-cathedral-160.webp';
-import amiensCathedral320 from '@/assets/map/landmarkModels/amiens-cathedral-320.webp';
-import amsterdamCanals160 from '@/assets/map/landmarkModels/amsterdam-canals-160.webp';
-import amsterdamCanals320 from '@/assets/map/landmarkModels/amsterdam-canals-320.webp';
-import angelFalls160 from '@/assets/map/landmarkModels/angel-falls-160.webp';
-import angelFalls320 from '@/assets/map/landmarkModels/angel-falls-320.webp';
-import angelOfIndependence160 from '@/assets/map/landmarkModels/angel-of-independence-160.webp';
-import angelOfIndependence320 from '@/assets/map/landmarkModels/angel-of-independence-320.webp';
-import angkorWat160 from '@/assets/map/landmarkModels/angkor-wat-160.webp';
-import angkorWat320 from '@/assets/map/landmarkModels/angkor-wat-320.webp';
-import ani160 from '@/assets/map/landmarkModels/ani-160.webp';
-import ani320 from '@/assets/map/landmarkModels/ani-320.webp';
-import anjar160 from '@/assets/map/landmarkModels/anjar-160.webp';
-import anjar320 from '@/assets/map/landmarkModels/anjar-320.webp';
-import antequeraDolmens160 from '@/assets/map/landmarkModels/antequera-dolmens-160.webp';
-import antequeraDolmens320 from '@/assets/map/landmarkModels/antequera-dolmens-320.webp';
-import antiguaGuatemala160 from '@/assets/map/landmarkModels/antigua-guatemala-160.webp';
-import antiguaGuatemala320 from '@/assets/map/landmarkModels/antigua-guatemala-320.webp';
-import anuradhapura160 from '@/assets/map/landmarkModels/anuradhapura-160.webp';
-import anuradhapura320 from '@/assets/map/landmarkModels/anuradhapura-320.webp';
-import aphrodisias160 from '@/assets/map/landmarkModels/aphrodisias-160.webp';
-import aphrodisias320 from '@/assets/map/landmarkModels/aphrodisias-320.webp';
-import appianWay160 from '@/assets/map/landmarkModels/appian-way-160.webp';
-import appianWay320 from '@/assets/map/landmarkModels/appian-way-320.webp';
-import arcDeTriomphe160 from '@/assets/map/landmarkModels/arc-de-triomphe-160.webp';
-import arcDeTriomphe320 from '@/assets/map/landmarkModels/arc-de-triomphe-320.webp';
-import arequipa160 from '@/assets/map/landmarkModels/arequipa-160.webp';
-import arequipa320 from '@/assets/map/landmarkModels/arequipa-320.webp';
-import arlesArena160 from '@/assets/map/landmarkModels/arles-arena-160.webp';
-import arlesArena320 from '@/assets/map/landmarkModels/arles-arena-320.webp';
-import asSalt160 from '@/assets/map/landmarkModels/as-salt-160.webp';
-import asSalt320 from '@/assets/map/landmarkModels/as-salt-320.webp';
-import asanteShrine160 from '@/assets/map/landmarkModels/asante-shrine-160.webp';
-import asanteShrine320 from '@/assets/map/landmarkModels/asante-shrine-320.webp';
-import ashur160 from '@/assets/map/landmarkModels/ashur-160.webp';
-import ashur320 from '@/assets/map/landmarkModels/ashur-320.webp';
-import assisi160 from '@/assets/map/landmarkModels/assisi-160.webp';
-import assisi320 from '@/assets/map/landmarkModels/assisi-320.webp';
-import astronomicalClock160 from '@/assets/map/landmarkModels/astronomical-clock-160.webp';
-import astronomicalClock320 from '@/assets/map/landmarkModels/astronomical-clock-320.webp';
-import avdat160 from '@/assets/map/landmarkModels/avdat-160.webp';
-import avdat320 from '@/assets/map/landmarkModels/avdat-320.webp';
-import avignon160 from '@/assets/map/landmarkModels/avignon-160.webp';
-import avignon320 from '@/assets/map/landmarkModels/avignon-320.webp';
-import avila160 from '@/assets/map/landmarkModels/avila-160.webp';
-import avila320 from '@/assets/map/landmarkModels/avila-320.webp';
-import ayutthaya160 from '@/assets/map/landmarkModels/ayutthaya-160.webp';
-import ayutthaya320 from '@/assets/map/landmarkModels/ayutthaya-320.webp';
-import baalbek160 from '@/assets/map/landmarkModels/baalbek-160.webp';
-import baalbek320 from '@/assets/map/landmarkModels/baalbek-320.webp';
-import babMansour160 from '@/assets/map/landmarkModels/bab-mansour-160.webp';
-import babMansour320 from '@/assets/map/landmarkModels/bab-mansour-320.webp';
-import babylon160 from '@/assets/map/landmarkModels/babylon-160.webp';
-import babylon320 from '@/assets/map/landmarkModels/babylon-320.webp';
-import bagan160 from '@/assets/map/landmarkModels/bagan-160.webp';
-import bagan320 from '@/assets/map/landmarkModels/bagan-320.webp';
-import bagerhat160 from '@/assets/map/landmarkModels/bagerhat-160.webp';
-import bagerhat320 from '@/assets/map/landmarkModels/bagerhat-320.webp';
-import bahaiGardens160 from '@/assets/map/landmarkModels/bahai-gardens-160.webp';
-import bahaiGardens320 from '@/assets/map/landmarkModels/bahai-gardens-320.webp';
-import bahlaFort160 from '@/assets/map/landmarkModels/bahla-fort-160.webp';
-import bahlaFort320 from '@/assets/map/landmarkModels/bahla-fort-320.webp';
-import baliSubak160 from '@/assets/map/landmarkModels/bali-subak-160.webp';
-import baliSubak320 from '@/assets/map/landmarkModels/bali-subak-320.webp';
-import bamCitadel160 from '@/assets/map/landmarkModels/bam-citadel-160.webp';
-import bamCitadel320 from '@/assets/map/landmarkModels/bam-citadel-320.webp';
-import bamberg160 from '@/assets/map/landmarkModels/bamberg-160.webp';
-import bamberg320 from '@/assets/map/landmarkModels/bamberg-320.webp';
-import bamiyan160 from '@/assets/map/landmarkModels/bamiyan-160.webp';
-import bamiyan320 from '@/assets/map/landmarkModels/bamiyan-320.webp';
-import banaue160 from '@/assets/map/landmarkModels/banaue-160.webp';
-import banaue320 from '@/assets/map/landmarkModels/banaue-320.webp';
-import barumini160 from '@/assets/map/landmarkModels/barumini-160.webp';
-import barumini320 from '@/assets/map/landmarkModels/barumini-320.webp';
-import bassae160 from '@/assets/map/landmarkModels/bassae-160.webp';
-import bassae320 from '@/assets/map/landmarkModels/bassae-320.webp';
-import batTombs160 from '@/assets/map/landmarkModels/bat-tombs-160.webp';
-import batTombs320 from '@/assets/map/landmarkModels/bat-tombs-320.webp';
-import batalha160 from '@/assets/map/landmarkModels/batalha-160.webp';
-import batalha320 from '@/assets/map/landmarkModels/batalha-320.webp';
-import bath160 from '@/assets/map/landmarkModels/bath-160.webp';
-import bath320 from '@/assets/map/landmarkModels/bath-320.webp';
-import bauhaus160 from '@/assets/map/landmarkModels/bauhaus-160.webp';
-import bauhaus320 from '@/assets/map/landmarkModels/bauhaus-320.webp';
-import bayreuthOpera160 from '@/assets/map/landmarkModels/bayreuth-opera-160.webp';
-import bayreuthOpera320 from '@/assets/map/landmarkModels/bayreuth-opera-320.webp';
-import beaufortCastle160 from '@/assets/map/landmarkModels/beaufort-castle-160.webp';
-import beaufortCastle320 from '@/assets/map/landmarkModels/beaufort-castle-320.webp';
-import belemTower160 from '@/assets/map/landmarkModels/belem-tower-160.webp';
-import belemTower320 from '@/assets/map/landmarkModels/belem-tower-320.webp';
-import bellasArtes160 from '@/assets/map/landmarkModels/bellas-artes-160.webp';
-import bellasArtes320 from '@/assets/map/landmarkModels/bellas-artes-320.webp';
-import bellinzona160 from '@/assets/map/landmarkModels/bellinzona-160.webp';
-import bellinzona320 from '@/assets/map/landmarkModels/bellinzona-320.webp';
-import beniHammad160 from '@/assets/map/landmarkModels/beni-hammad-160.webp';
-import beniHammad320 from '@/assets/map/landmarkModels/beni-hammad-320.webp';
-import besancon160 from '@/assets/map/landmarkModels/besancon-160.webp';
-import besancon320 from '@/assets/map/landmarkModels/besancon-320.webp';
-import biertan160 from '@/assets/map/landmarkModels/biertan-160.webp';
-import biertan320 from '@/assets/map/landmarkModels/biertan-320.webp';
-import bigBen160 from '@/assets/map/landmarkModels/big-ben-160.webp';
-import bigBen320 from '@/assets/map/landmarkModels/big-ben-320.webp';
-import bijagos160 from '@/assets/map/landmarkModels/bijagos-160.webp';
-import bijagos320 from '@/assets/map/landmarkModels/bijagos-320.webp';
-import bikiniAtoll160 from '@/assets/map/landmarkModels/bikini-atoll-160.webp';
-import bikiniAtoll320 from '@/assets/map/landmarkModels/bikini-atoll-320.webp';
-import blenheim160 from '@/assets/map/landmarkModels/blenheim-160.webp';
-import blenheim320 from '@/assets/map/landmarkModels/blenheim-320.webp';
-import blueMosque160 from '@/assets/map/landmarkModels/blue-mosque-160.webp';
-import blueMosque320 from '@/assets/map/landmarkModels/blue-mosque-320.webp';
-import blueMountains160 from '@/assets/map/landmarkModels/blue-mountains-160.webp';
-import blueMountains320 from '@/assets/map/landmarkModels/blue-mountains-320.webp';
-import boatLifts160 from '@/assets/map/landmarkModels/boat-lifts-160.webp';
-import boatLifts320 from '@/assets/map/landmarkModels/boat-lifts-320.webp';
-import boboli160 from '@/assets/map/landmarkModels/boboli-160.webp';
-import boboli320 from '@/assets/map/landmarkModels/boboli-320.webp';
-import bockCasemates160 from '@/assets/map/landmarkModels/bock-casemates-160.webp';
-import bockCasemates320 from '@/assets/map/landmarkModels/bock-casemates-320.webp';
-import bolognaTowers160 from '@/assets/map/landmarkModels/bologna-towers-160.webp';
-import bolognaTowers320 from '@/assets/map/landmarkModels/bologna-towers-320.webp';
-import bomJesusBraga160 from '@/assets/map/landmarkModels/bom-jesus-braga-160.webp';
-import bomJesusBraga320 from '@/assets/map/landmarkModels/bom-jesus-braga-320.webp';
-import bomJesusGoa160 from '@/assets/map/landmarkModels/bom-jesus-goa-160.webp';
-import bomJesusGoa320 from '@/assets/map/landmarkModels/bom-jesus-goa-320.webp';
-import boma160 from '@/assets/map/landmarkModels/boma-160.webp';
-import boma320 from '@/assets/map/landmarkModels/boma-320.webp';
-import bonaireSaltPans160 from '@/assets/map/landmarkModels/bonaire-salt-pans-160.webp';
-import bonaireSaltPans320 from '@/assets/map/landmarkModels/bonaire-salt-pans-320.webp';
-import bordeaux160 from '@/assets/map/landmarkModels/bordeaux-160.webp';
-import bordeaux320 from '@/assets/map/landmarkModels/bordeaux-320.webp';
-import borobudur160 from '@/assets/map/landmarkModels/borobudur-160.webp';
-import borobudur320 from '@/assets/map/landmarkModels/borobudur-320.webp';
-import bosra160 from '@/assets/map/landmarkModels/bosra-160.webp';
-import bosra320 from '@/assets/map/landmarkModels/bosra-320.webp';
-import botanicGardens160 from '@/assets/map/landmarkModels/botanic-gardens-160.webp';
-import botanicGardens320 from '@/assets/map/landmarkModels/botanic-gardens-320.webp';
-import boudhanath160 from '@/assets/map/landmarkModels/boudhanath-160.webp';
-import boudhanath320 from '@/assets/map/landmarkModels/boudhanath-320.webp';
-import bourgesCathedral160 from '@/assets/map/landmarkModels/bourges-cathedral-160.webp';
-import bourgesCathedral320 from '@/assets/map/landmarkModels/bourges-cathedral-320.webp';
-import boyana160 from '@/assets/map/landmarkModels/boyana-160.webp';
-import boyana320 from '@/assets/map/landmarkModels/boyana-320.webp';
-import branCastle160 from '@/assets/map/landmarkModels/bran-castle-160.webp';
-import branCastle320 from '@/assets/map/landmarkModels/bran-castle-320.webp';
-import brandenburgGate160 from '@/assets/map/landmarkModels/brandenburg-gate-160.webp';
-import brandenburgGate320 from '@/assets/map/landmarkModels/brandenburg-gate-320.webp';
-import brasilia160 from '@/assets/map/landmarkModels/brasilia-160.webp';
-import brasilia320 from '@/assets/map/landmarkModels/brasilia-320.webp';
-import bremenRoland160 from '@/assets/map/landmarkModels/bremen-roland-160.webp';
-import bremenRoland320 from '@/assets/map/landmarkModels/bremen-roland-320.webp';
-import bridgetown160 from '@/assets/map/landmarkModels/bridgetown-160.webp';
-import bridgetown320 from '@/assets/map/landmarkModels/bridgetown-320.webp';
-import brihadeeswarar160 from '@/assets/map/landmarkModels/brihadeeswarar-160.webp';
-import brihadeeswarar320 from '@/assets/map/landmarkModels/brihadeeswarar-320.webp';
-import brimstoneHill160 from '@/assets/map/landmarkModels/brimstone-hill-160.webp';
-import brimstoneHill320 from '@/assets/map/landmarkModels/brimstone-hill-320.webp';
-import bruges160 from '@/assets/map/landmarkModels/bruges-160.webp';
-import bruges320 from '@/assets/map/landmarkModels/bruges-320.webp';
-import bruhl160 from '@/assets/map/landmarkModels/bruhl-160.webp';
-import bruhl320 from '@/assets/map/landmarkModels/bruhl-320.webp';
-import bryggen160 from '@/assets/map/landmarkModels/bryggen-160.webp';
-import bryggen320 from '@/assets/map/landmarkModels/bryggen-320.webp';
-import buckinghamPalace160 from '@/assets/map/landmarkModels/buckingham-palace-160.webp';
-import buckinghamPalace320 from '@/assets/map/landmarkModels/buckingham-palace-320.webp';
-import budaCastle160 from '@/assets/map/landmarkModels/buda-castle-160.webp';
-import budaCastle320 from '@/assets/map/landmarkModels/buda-castle-320.webp';
-import bukhara160 from '@/assets/map/landmarkModels/bukhara-160.webp';
-import bukhara320 from '@/assets/map/landmarkModels/bukhara-320.webp';
-import bulguksa160 from '@/assets/map/landmarkModels/bulguksa-160.webp';
-import bulguksa320 from '@/assets/map/landmarkModels/bulguksa-320.webp';
-import bunceIsland160 from '@/assets/map/landmarkModels/bunce-island-160.webp';
-import bunceIsland320 from '@/assets/map/landmarkModels/bunce-island-320.webp';
-import burgosCathedral160 from '@/assets/map/landmarkModels/burgos-cathedral-160.webp';
-import burgosCathedral320 from '@/assets/map/landmarkModels/burgos-cathedral-320.webp';
-import burjKhalifa160 from '@/assets/map/landmarkModels/burj-khalifa-160.webp';
-import burjKhalifa320 from '@/assets/map/landmarkModels/burj-khalifa-320.webp';
-import bursa160 from '@/assets/map/landmarkModels/bursa-160.webp';
-import bursa320 from '@/assets/map/landmarkModels/bursa-320.webp';
-import butrint160 from '@/assets/map/landmarkModels/butrint-160.webp';
-import butrint320 from '@/assets/map/landmarkModels/butrint-320.webp';
-import byblos160 from '@/assets/map/landmarkModels/byblos-160.webp';
-import byblos320 from '@/assets/map/landmarkModels/byblos-320.webp';
-import caernarfonCastle160 from '@/assets/map/landmarkModels/caernarfon-castle-160.webp';
-import caernarfonCastle320 from '@/assets/map/landmarkModels/caernarfon-castle-320.webp';
-import cahokia160 from '@/assets/map/landmarkModels/cahokia-160.webp';
-import cahokia320 from '@/assets/map/landmarkModels/cahokia-320.webp';
-import californiaLighthouse160 from '@/assets/map/landmarkModels/california-lighthouse-160.webp';
-import californiaLighthouse320 from '@/assets/map/landmarkModels/california-lighthouse-320.webp';
-import canterburyCathedral160 from '@/assets/map/landmarkModels/canterbury-cathedral-160.webp';
-import canterburyCathedral320 from '@/assets/map/landmarkModels/canterbury-cathedral-320.webp';
-import capeCoastCastle160 from '@/assets/map/landmarkModels/cape-coast-castle-160.webp';
-import capeCoastCastle320 from '@/assets/map/landmarkModels/cape-coast-castle-320.webp';
-import cappadocia160 from '@/assets/map/landmarkModels/cappadocia-160.webp';
-import cappadocia320 from '@/assets/map/landmarkModels/cappadocia-320.webp';
-import caracasUniversity160 from '@/assets/map/landmarkModels/caracas-university-160.webp';
-import caracasUniversity320 from '@/assets/map/landmarkModels/caracas-university-320.webp';
-import caral160 from '@/assets/map/landmarkModels/caral-160.webp';
-import caral320 from '@/assets/map/landmarkModels/caral-320.webp';
-import carbetFalls160 from '@/assets/map/landmarkModels/carbet-falls-160.webp';
-import carbetFalls320 from '@/assets/map/landmarkModels/carbet-falls-320.webp';
-import carcassonne160 from '@/assets/map/landmarkModels/carcassonne-160.webp';
-import carcassonne320 from '@/assets/map/landmarkModels/carcassonne-320.webp';
-import carnac160 from '@/assets/map/landmarkModels/carnac-160.webp';
-import carnac320 from '@/assets/map/landmarkModels/carnac-320.webp';
-import cartagena160 from '@/assets/map/landmarkModels/cartagena-160.webp';
-import cartagena320 from '@/assets/map/landmarkModels/cartagena-320.webp';
-import carthage160 from '@/assets/map/landmarkModels/carthage-160.webp';
-import carthage320 from '@/assets/map/landmarkModels/carthage-320.webp';
-import casaBatllo160 from '@/assets/map/landmarkModels/casa-batllo-160.webp';
-import casaBatllo320 from '@/assets/map/landmarkModels/casa-batllo-320.webp';
-import cascoViejo160 from '@/assets/map/landmarkModels/casco-viejo-160.webp';
-import cascoViejo320 from '@/assets/map/landmarkModels/casco-viejo-320.webp';
-import caserta160 from '@/assets/map/landmarkModels/caserta-160.webp';
-import caserta320 from '@/assets/map/landmarkModels/caserta-320.webp';
-import castelDelMonte160 from '@/assets/map/landmarkModels/castel-del-monte-160.webp';
-import castelDelMonte320 from '@/assets/map/landmarkModels/castel-del-monte-320.webp';
-import castelNuovo160 from '@/assets/map/landmarkModels/castel-nuovo-160.webp';
-import castelNuovo320 from '@/assets/map/landmarkModels/castel-nuovo-320.webp';
-import castelSantAngelo160 from '@/assets/map/landmarkModels/castel-sant-angelo-160.webp';
-import castelSantAngelo320 from '@/assets/map/landmarkModels/castel-sant-angelo-320.webp';
-import catalhoyuk160 from '@/assets/map/landmarkModels/catalhoyuk-160.webp';
-import catalhoyuk320 from '@/assets/map/landmarkModels/catalhoyuk-320.webp';
-import cedarsOfGod160 from '@/assets/map/landmarkModels/cedars-of-god-160.webp';
-import cedarsOfGod320 from '@/assets/map/landmarkModels/cedars-of-god-320.webp';
-import centennialHall160 from '@/assets/map/landmarkModels/centennial-hall-160.webp';
-import centennialHall320 from '@/assets/map/landmarkModels/centennial-hall-320.webp';
-import ceskyKrumlov160 from '@/assets/map/landmarkModels/cesky-krumlov-160.webp';
-import ceskyKrumlov320 from '@/assets/map/landmarkModels/cesky-krumlov-320.webp';
-import chaco160 from '@/assets/map/landmarkModels/chaco-160.webp';
-import chaco320 from '@/assets/map/landmarkModels/chaco-320.webp';
-import chainBridge160 from '@/assets/map/landmarkModels/chain-bridge-160.webp';
-import chainBridge320 from '@/assets/map/landmarkModels/chain-bridge-320.webp';
-import chambord160 from '@/assets/map/landmarkModels/chambord-160.webp';
-import chambord320 from '@/assets/map/landmarkModels/chambord-320.webp';
-import champaner160 from '@/assets/map/landmarkModels/champaner-160.webp';
-import champaner320 from '@/assets/map/landmarkModels/champaner-320.webp';
-import chanChan160 from '@/assets/map/landmarkModels/chan-chan-160.webp';
-import chanChan320 from '@/assets/map/landmarkModels/chan-chan-320.webp';
-import changdeokgung160 from '@/assets/map/landmarkModels/changdeokgung-160.webp';
-import changdeokgung320 from '@/assets/map/landmarkModels/changdeokgung-320.webp';
-import charlesBridge160 from '@/assets/map/landmarkModels/charles-bridge-160.webp';
-import charlesBridge320 from '@/assets/map/landmarkModels/charles-bridge-320.webp';
-import chartres160 from '@/assets/map/landmarkModels/chartres-160.webp';
-import chartres320 from '@/assets/map/landmarkModels/chartres-320.webp';
-import chateauFrontenac160 from '@/assets/map/landmarkModels/chateau-frontenac-160.webp';
-import chateauFrontenac320 from '@/assets/map/landmarkModels/chateau-frontenac-320.webp';
-import chavin160 from '@/assets/map/landmarkModels/chavin-160.webp';
-import chavin320 from '@/assets/map/landmarkModels/chavin-320.webp';
-import chengde160 from '@/assets/map/landmarkModels/chengde-160.webp';
-import chengde320 from '@/assets/map/landmarkModels/chengde-320.webp';
-import cheomseongdae160 from '@/assets/map/landmarkModels/cheomseongdae-160.webp';
-import cheomseongdae320 from '@/assets/map/landmarkModels/cheomseongdae-320.webp';
-import chernivtsi160 from '@/assets/map/landmarkModels/chernivtsi-160.webp';
-import chernivtsi320 from '@/assets/map/landmarkModels/chernivtsi-320.webp';
-import chichenItza160 from '@/assets/map/landmarkModels/chichen-itza-160.webp';
-import chichenItza320 from '@/assets/map/landmarkModels/chichen-itza-320.webp';
-import chillon160 from '@/assets/map/landmarkModels/chillon-160.webp';
-import chillon320 from '@/assets/map/landmarkModels/chillon-320.webp';
-import chiloeChurches160 from '@/assets/map/landmarkModels/chiloe-churches-160.webp';
-import chiloeChurches320 from '@/assets/map/landmarkModels/chiloe-churches-320.webp';
-import chinguetti160 from '@/assets/map/landmarkModels/chinguetti-160.webp';
-import chinguetti320 from '@/assets/map/landmarkModels/chinguetti-320.webp';
-import choghaZanbil160 from '@/assets/map/landmarkModels/chogha-zanbil-160.webp';
-import choghaZanbil320 from '@/assets/map/landmarkModels/chogha-zanbil-320.webp';
-import choirokoitia160 from '@/assets/map/landmarkModels/choirokoitia-160.webp';
-import choirokoitia320 from '@/assets/map/landmarkModels/choirokoitia-320.webp';
-import christTheRedeemer160 from '@/assets/map/landmarkModels/christ-the-redeemer-160.webp';
-import christTheRedeemer320 from '@/assets/map/landmarkModels/christ-the-redeemer-320.webp';
-import churchOfTheNativity160 from '@/assets/map/landmarkModels/church-of-the-nativity-160.webp';
-import churchOfTheNativity320 from '@/assets/map/landmarkModels/church-of-the-nativity-320.webp';
-import churchesOfPeace160 from '@/assets/map/landmarkModels/churches-of-peace-160.webp';
-import churchesOfPeace320 from '@/assets/map/landmarkModels/churches-of-peace-320.webp';
-import chusonji160 from '@/assets/map/landmarkModels/chusonji-160.webp';
-import chusonji320 from '@/assets/map/landmarkModels/chusonji-320.webp';
-import cibeles160 from '@/assets/map/landmarkModels/cibeles-160.webp';
-import cibeles320 from '@/assets/map/landmarkModels/cibeles-320.webp';
-import cidadeVelha160 from '@/assets/map/landmarkModels/cidade-velha-160.webp';
-import cidadeVelha320 from '@/assets/map/landmarkModels/cidade-velha-320.webp';
-import cinqueTerre160 from '@/assets/map/landmarkModels/cinque-terre-160.webp';
-import cinqueTerre320 from '@/assets/map/landmarkModels/cinque-terre-320.webp';
-import citadelle160 from '@/assets/map/landmarkModels/citadelle-160.webp';
-import citadelle320 from '@/assets/map/landmarkModels/citadelle-320.webp';
-import ciudadPerdida160 from '@/assets/map/landmarkModels/ciudad-perdida-160.webp';
-import ciudadPerdida320 from '@/assets/map/landmarkModels/ciudad-perdida-320.webp';
-import cliffsOfMoher160 from '@/assets/map/landmarkModels/cliffs-of-moher-160.webp';
-import cliffsOfMoher320 from '@/assets/map/landmarkModels/cliffs-of-moher-320.webp';
-import cnTower160 from '@/assets/map/landmarkModels/cn-tower-160.webp';
-import cnTower320 from '@/assets/map/landmarkModels/cn-tower-320.webp';
-import coimbra160 from '@/assets/map/landmarkModels/coimbra-160.webp';
-import coimbra320 from '@/assets/map/landmarkModels/coimbra-320.webp';
-import cologneCathedral160 from '@/assets/map/landmarkModels/cologne-cathedral-160.webp';
-import cologneCathedral320 from '@/assets/map/landmarkModels/cologne-cathedral-320.webp';
-import colonia160 from '@/assets/map/landmarkModels/colonia-160.webp';
-import colonia320 from '@/assets/map/landmarkModels/colonia-320.webp';
-import colosseum160 from '@/assets/map/landmarkModels/colosseum-160.webp';
-import colosseum320 from '@/assets/map/landmarkModels/colosseum-320.webp';
-import colossiOfMemnon160 from '@/assets/map/landmarkModels/colossi-of-memnon-160.webp';
-import colossiOfMemnon320 from '@/assets/map/landmarkModels/colossi-of-memnon-320.webp';
-import commandRidge160 from '@/assets/map/landmarkModels/command-ridge-160.webp';
-import commandRidge320 from '@/assets/map/landmarkModels/command-ridge-320.webp';
-import congonhas160 from '@/assets/map/landmarkModels/congonhas-160.webp';
-import congonhas320 from '@/assets/map/landmarkModels/congonhas-320.webp';
-import copan160 from '@/assets/map/landmarkModels/copan-160.webp';
-import copan320 from '@/assets/map/landmarkModels/copan-320.webp';
-import cordobaMezquita160 from '@/assets/map/landmarkModels/cordoba-mezquita-160.webp';
-import cordobaMezquita320 from '@/assets/map/landmarkModels/cordoba-mezquita-320.webp';
-import cordouan160 from '@/assets/map/landmarkModels/cordouan-160.webp';
-import cordouan320 from '@/assets/map/landmarkModels/cordouan-320.webp';
-import corfu160 from '@/assets/map/landmarkModels/corfu-160.webp';
-import corfu320 from '@/assets/map/landmarkModels/corfu-320.webp';
-import cornwallMines160 from '@/assets/map/landmarkModels/cornwall-mines-160.webp';
-import cornwallMines320 from '@/assets/map/landmarkModels/cornwall-mines-320.webp';
-import corvey160 from '@/assets/map/landmarkModels/corvey-160.webp';
-import corvey320 from '@/assets/map/landmarkModels/corvey-320.webp';
-import crespiDadda160 from '@/assets/map/landmarkModels/crespi-dadda-160.webp';
-import crespiDadda320 from '@/assets/map/landmarkModels/crespi-dadda-320.webp';
-import cristoReiDili160 from '@/assets/map/landmarkModels/cristo-rei-dili-160.webp';
-import cristoReiDili320 from '@/assets/map/landmarkModels/cristo-rei-dili-320.webp';
-import cromford160 from '@/assets/map/landmarkModels/cromford-160.webp';
-import cromford320 from '@/assets/map/landmarkModels/cromford-320.webp';
-import crystalPalaceRetiro160 from '@/assets/map/landmarkModels/crystal-palace-retiro-160.webp';
-import crystalPalaceRetiro320 from '@/assets/map/landmarkModels/crystal-palace-retiro-320.webp';
-import cstMumbai160 from '@/assets/map/landmarkModels/cst-mumbai-160.webp';
-import cstMumbai320 from '@/assets/map/landmarkModels/cst-mumbai-320.webp';
-import cuencaHangingHouses160 from '@/assets/map/landmarkModels/cuenca-hanging-houses-160.webp';
-import cuencaHangingHouses320 from '@/assets/map/landmarkModels/cuenca-hanging-houses-320.webp';
-import cusco160 from '@/assets/map/landmarkModels/cusco-160.webp';
-import cusco320 from '@/assets/map/landmarkModels/cusco-320.webp';
-import cyrene160 from '@/assets/map/landmarkModels/cyrene-160.webp';
-import cyrene320 from '@/assets/map/landmarkModels/cyrene-320.webp';
-import dakhla160 from '@/assets/map/landmarkModels/dakhla-160.webp';
-import dakhla320 from '@/assets/map/landmarkModels/dakhla-320.webp';
-import dambulla160 from '@/assets/map/landmarkModels/dambulla-160.webp';
-import dambulla320 from '@/assets/map/landmarkModels/dambulla-320.webp';
-import dancingHouse160 from '@/assets/map/landmarkModels/dancing-house-160.webp';
-import dancingHouse320 from '@/assets/map/landmarkModels/dancing-house-320.webp';
-import darjeelingRailway160 from '@/assets/map/landmarkModels/darjeeling-railway-160.webp';
-import darjeelingRailway320 from '@/assets/map/landmarkModels/darjeeling-railway-320.webp';
-import darmstadt160 from '@/assets/map/landmarkModels/darmstadt-160.webp';
-import darmstadt320 from '@/assets/map/landmarkModels/darmstadt-320.webp';
-import darvaza160 from '@/assets/map/landmarkModels/darvaza-160.webp';
-import darvaza320 from '@/assets/map/landmarkModels/darvaza-320.webp';
-import dazu160 from '@/assets/map/landmarkModels/dazu-160.webp';
-import dazu320 from '@/assets/map/landmarkModels/dazu-320.webp';
-import deadvlei160 from '@/assets/map/landmarkModels/deadvlei-160.webp';
-import deadvlei320 from '@/assets/map/landmarkModels/deadvlei-320.webp';
-import delos160 from '@/assets/map/landmarkModels/delos-160.webp';
-import delos320 from '@/assets/map/landmarkModels/delos-320.webp';
-import delphi160 from '@/assets/map/landmarkModels/delphi-160.webp';
-import delphi320 from '@/assets/map/landmarkModels/delphi-320.webp';
-import derbent160 from '@/assets/map/landmarkModels/derbent-160.webp';
-import derbent320 from '@/assets/map/landmarkModels/derbent-320.webp';
-import deyrEGachin160 from '@/assets/map/landmarkModels/deyr-e-gachin-160.webp';
-import deyrEGachin320 from '@/assets/map/landmarkModels/deyr-e-gachin-320.webp';
-import dholavira160 from '@/assets/map/landmarkModels/dholavira-160.webp';
-import dholavira320 from '@/assets/map/landmarkModels/dholavira-320.webp';
-import diocletiansPalace160 from '@/assets/map/landmarkModels/diocletians-palace-160.webp';
-import diocletiansPalace320 from '@/assets/map/landmarkModels/diocletians-palace-320.webp';
-import diriyah160 from '@/assets/map/landmarkModels/diriyah-160.webp';
-import diriyah320 from '@/assets/map/landmarkModels/diriyah-320.webp';
-import divrigi160 from '@/assets/map/landmarkModels/divrigi-160.webp';
-import divrigi320 from '@/assets/map/landmarkModels/divrigi-320.webp';
-import dja160 from '@/assets/map/landmarkModels/dja-160.webp';
-import dja320 from '@/assets/map/landmarkModels/dja-320.webp';
-import djemila160 from '@/assets/map/landmarkModels/djemila-160.webp';
-import djemila320 from '@/assets/map/landmarkModels/djemila-320.webp';
-import djenne160 from '@/assets/map/landmarkModels/djenne-160.webp';
-import djenne320 from '@/assets/map/landmarkModels/djenne-320.webp';
-import dolomites160 from '@/assets/map/landmarkModels/dolomites-160.webp';
-import dolomites320 from '@/assets/map/landmarkModels/dolomites-320.webp';
-import domeOfTheRock160 from '@/assets/map/landmarkModels/dome-of-the-rock-160.webp';
-import domeOfTheRock320 from '@/assets/map/landmarkModels/dome-of-the-rock-320.webp';
-import dougga160 from '@/assets/map/landmarkModels/dougga-160.webp';
-import dougga320 from '@/assets/map/landmarkModels/dougga-320.webp';
-import drakensberg160 from '@/assets/map/landmarkModels/drakensberg-160.webp';
-import drakensberg320 from '@/assets/map/landmarkModels/drakensberg-320.webp';
-import drottningholm160 from '@/assets/map/landmarkModels/drottningholm-160.webp';
-import drottningholm320 from '@/assets/map/landmarkModels/drottningholm-320.webp';
-import dubrovnik160 from '@/assets/map/landmarkModels/dubrovnik-160.webp';
-import dubrovnik320 from '@/assets/map/landmarkModels/dubrovnik-320.webp';
-import durham160 from '@/assets/map/landmarkModels/durham-160.webp';
-import durham320 from '@/assets/map/landmarkModels/durham-320.webp';
-import eastRennell160 from '@/assets/map/landmarkModels/east-rennell-160.webp';
-import eastRennell320 from '@/assets/map/landmarkModels/east-rennell-320.webp';
-import echmiatsin160 from '@/assets/map/landmarkModels/echmiatsin-160.webp';
-import echmiatsin320 from '@/assets/map/landmarkModels/echmiatsin-320.webp';
-import edinburghCastle160 from '@/assets/map/landmarkModels/edinburgh-castle-160.webp';
-import edinburghCastle320 from '@/assets/map/landmarkModels/edinburgh-castle-320.webp';
-import eggenberg160 from '@/assets/map/landmarkModels/eggenberg-160.webp';
-import eggenberg320 from '@/assets/map/landmarkModels/eggenberg-320.webp';
-import eiffelTower160 from '@/assets/map/landmarkModels/eiffel-tower-160.webp';
-import eiffelTower320 from '@/assets/map/landmarkModels/eiffel-tower-320.webp';
-import eisinga160 from '@/assets/map/landmarkModels/eisinga-160.webp';
-import eisinga320 from '@/assets/map/landmarkModels/eisinga-320.webp';
-import elEscorial160 from '@/assets/map/landmarkModels/el-escorial-160.webp';
-import elEscorial320 from '@/assets/map/landmarkModels/el-escorial-320.webp';
-import elJem160 from '@/assets/map/landmarkModels/el-jem-160.webp';
-import elJem320 from '@/assets/map/landmarkModels/el-jem-320.webp';
-import elMorro160 from '@/assets/map/landmarkModels/el-morro-160.webp';
-import elMorro320 from '@/assets/map/landmarkModels/el-morro-320.webp';
-import elTajin160 from '@/assets/map/landmarkModels/el-tajin-160.webp';
-import elTajin320 from '@/assets/map/landmarkModels/el-tajin-320.webp';
-import elephanta160 from '@/assets/map/landmarkModels/elephanta-160.webp';
-import elephanta320 from '@/assets/map/landmarkModels/elephanta-320.webp';
-import ellora160 from '@/assets/map/landmarkModels/ellora-160.webp';
-import ellora320 from '@/assets/map/landmarkModels/ellora-320.webp';
-import elvas160 from '@/assets/map/landmarkModels/elvas-160.webp';
-import elvas320 from '@/assets/map/landmarkModels/elvas-320.webp';
-import endlessColumn160 from '@/assets/map/landmarkModels/endless-column-160.webp';
-import endlessColumn320 from '@/assets/map/landmarkModels/endless-column-320.webp';
-import engelsberg160 from '@/assets/map/landmarkModels/engelsberg-160.webp';
-import engelsberg320 from '@/assets/map/landmarkModels/engelsberg-320.webp';
-import ennedi160 from '@/assets/map/landmarkModels/ennedi-160.webp';
-import ennedi320 from '@/assets/map/landmarkModels/ennedi-320.webp';
-import ephesus160 from '@/assets/map/landmarkModels/ephesus-160.webp';
-import ephesus320 from '@/assets/map/landmarkModels/ephesus-320.webp';
-import epidaurus160 from '@/assets/map/landmarkModels/epidaurus-160.webp';
-import epidaurus320 from '@/assets/map/landmarkModels/epidaurus-320.webp';
-import eramGarden160 from '@/assets/map/landmarkModels/eram-garden-160.webp';
-import eramGarden320 from '@/assets/map/landmarkModels/eram-garden-320.webp';
-import erbilCitadel160 from '@/assets/map/landmarkModels/erbil-citadel-160.webp';
-import erbilCitadel320 from '@/assets/map/landmarkModels/erbil-citadel-320.webp';
-import eremitage160 from '@/assets/map/landmarkModels/eremitage-160.webp';
-import eremitage320 from '@/assets/map/landmarkModels/eremitage-320.webp';
-import essaouira160 from '@/assets/map/landmarkModels/essaouira-160.webp';
-import essaouira320 from '@/assets/map/landmarkModels/essaouira-320.webp';
-import etosha160 from '@/assets/map/landmarkModels/etosha-160.webp';
-import etosha320 from '@/assets/map/landmarkModels/etosha-320.webp';
-import euphrasian160 from '@/assets/map/landmarkModels/euphrasian-160.webp';
-import euphrasian320 from '@/assets/map/landmarkModels/euphrasian-320.webp';
-import everest160 from '@/assets/map/landmarkModels/everest-160.webp';
-import everest320 from '@/assets/map/landmarkModels/everest-320.webp';
-import everglades160 from '@/assets/map/landmarkModels/everglades-160.webp';
-import everglades320 from '@/assets/map/landmarkModels/everglades-320.webp';
-import evora160 from '@/assets/map/landmarkModels/evora-160.webp';
-import evora320 from '@/assets/map/landmarkModels/evora-320.webp';
-import fagusFactory160 from '@/assets/map/landmarkModels/fagus-factory-160.webp';
-import fagusFactory320 from '@/assets/map/landmarkModels/fagus-factory-320.webp';
-import fallingwater160 from '@/assets/map/landmarkModels/fallingwater-160.webp';
-import fallingwater320 from '@/assets/map/landmarkModels/fallingwater-320.webp';
-import falun160 from '@/assets/map/landmarkModels/falun-160.webp';
-import falun320 from '@/assets/map/landmarkModels/falun-320.webp';
-import fatehpurSikri160 from '@/assets/map/landmarkModels/fatehpur-sikri-160.webp';
-import fatehpurSikri320 from '@/assets/map/landmarkModels/fatehpur-sikri-320.webp';
-import ferapontov160 from '@/assets/map/landmarkModels/ferapontov-160.webp';
-import ferapontov320 from '@/assets/map/landmarkModels/ferapontov-320.webp';
-import ferrara160 from '@/assets/map/landmarkModels/ferrara-160.webp';
-import ferrara320 from '@/assets/map/landmarkModels/ferrara-320.webp';
-import fezTanneries160 from '@/assets/map/landmarkModels/fez-tanneries-160.webp';
-import fezTanneries320 from '@/assets/map/landmarkModels/fez-tanneries-320.webp';
-import fiatTagliero160 from '@/assets/map/landmarkModels/fiat-tagliero-160.webp';
-import fiatTagliero320 from '@/assets/map/landmarkModels/fiat-tagliero-320.webp';
-import finlandiaHall160 from '@/assets/map/landmarkModels/finlandia-hall-160.webp';
-import finlandiaHall320 from '@/assets/map/landmarkModels/finlandia-hall-320.webp';
-import fishermansBastion160 from '@/assets/map/landmarkModels/fishermans-bastion-160.webp';
-import fishermansBastion320 from '@/assets/map/landmarkModels/fishermans-bastion-320.webp';
-import florenceDuomo160 from '@/assets/map/landmarkModels/florence-duomo-160.webp';
-import florenceDuomo320 from '@/assets/map/landmarkModels/florence-duomo-320.webp';
-import fontainebleau160 from '@/assets/map/landmarkModels/fontainebleau-160.webp';
-import fontainebleau320 from '@/assets/map/landmarkModels/fontainebleau-320.webp';
-import fontenay160 from '@/assets/map/landmarkModels/fontenay-160.webp';
-import fontenay320 from '@/assets/map/landmarkModels/fontenay-320.webp';
-import forbiddenCity160 from '@/assets/map/landmarkModels/forbidden-city-160.webp';
-import forbiddenCity320 from '@/assets/map/landmarkModels/forbidden-city-320.webp';
-import fortGeorge160 from '@/assets/map/landmarkModels/fort-george-160.webp';
-import fortGeorge320 from '@/assets/map/landmarkModels/fort-george-320.webp';
-import fortJesus160 from '@/assets/map/landmarkModels/fort-jesus-160.webp';
-import fortJesus320 from '@/assets/map/landmarkModels/fort-jesus-320.webp';
-import fortLouis160 from '@/assets/map/landmarkModels/fort-louis-160.webp';
-import fortLouis320 from '@/assets/map/landmarkModels/fort-louis-320.webp';
-import forthBridge160 from '@/assets/map/landmarkModels/forth-bridge-160.webp';
-import forthBridge320 from '@/assets/map/landmarkModels/forth-bridge-320.webp';
-import fountainsAbbey160 from '@/assets/map/landmarkModels/fountains-abbey-160.webp';
-import fountainsAbbey320 from '@/assets/map/landmarkModels/fountains-abbey-320.webp';
-import fourviere160 from '@/assets/map/landmarkModels/fourviere-160.webp';
-import fourviere320 from '@/assets/map/landmarkModels/fourviere-320.webp';
-import foutaDjallon160 from '@/assets/map/landmarkModels/fouta-djallon-160.webp';
-import foutaDjallon320 from '@/assets/map/landmarkModels/fouta-djallon-320.webp';
-import fujianTulou160 from '@/assets/map/landmarkModels/fujian-tulou-160.webp';
-import fujianTulou320 from '@/assets/map/landmarkModels/fujian-tulou-320.webp';
-import funafuti160 from '@/assets/map/landmarkModels/funafuti-160.webp';
-import funafuti320 from '@/assets/map/landmarkModels/funafuti-320.webp';
-import fushimiInari160 from '@/assets/map/landmarkModels/fushimi-inari-160.webp';
-import fushimiInari320 from '@/assets/map/landmarkModels/fushimi-inari-320.webp';
-import galapagos160 from '@/assets/map/landmarkModels/galapagos-160.webp';
-import galapagos320 from '@/assets/map/landmarkModels/galapagos-320.webp';
-import galataTower160 from '@/assets/map/landmarkModels/galata-tower-160.webp';
-import galataTower320 from '@/assets/map/landmarkModels/galata-tower-320.webp';
-import galleFort160 from '@/assets/map/landmarkModels/galle-fort-160.webp';
-import galleFort320 from '@/assets/map/landmarkModels/galle-fort-320.webp';
-import gammelstad160 from '@/assets/map/landmarkModels/gammelstad-160.webp';
-import gammelstad320 from '@/assets/map/landmarkModels/gammelstad-320.webp';
-import gamzigrad160 from '@/assets/map/landmarkModels/gamzigrad-160.webp';
-import gamzigrad320 from '@/assets/map/landmarkModels/gamzigrad-320.webp';
-import gatewayOfIndia160 from '@/assets/map/landmarkModels/gateway-of-india-160.webp';
-import gatewayOfIndia320 from '@/assets/map/landmarkModels/gateway-of-india-320.webp';
-import gebelBarkal160 from '@/assets/map/landmarkModels/gebel-barkal-160.webp';
-import gebelBarkal320 from '@/assets/map/landmarkModels/gebel-barkal-320.webp';
-import geghard160 from '@/assets/map/landmarkModels/geghard-160.webp';
-import geghard320 from '@/assets/map/landmarkModels/geghard-320.webp';
-import geirangerfjord160 from '@/assets/map/landmarkModels/geirangerfjord-160.webp';
-import geirangerfjord320 from '@/assets/map/landmarkModels/geirangerfjord-320.webp';
-import gelati160 from '@/assets/map/landmarkModels/gelati-160.webp';
-import gelati320 from '@/assets/map/landmarkModels/gelati-320.webp';
-import ggantija160 from '@/assets/map/landmarkModels/ggantija-160.webp';
-import ggantija320 from '@/assets/map/landmarkModels/ggantija-320.webp';
-import ghadames160 from '@/assets/map/landmarkModels/ghadames-160.webp';
-import ghadames320 from '@/assets/map/landmarkModels/ghadames-320.webp';
-import giantsCauseway160 from '@/assets/map/landmarkModels/giants-causeway-160.webp';
-import giantsCauseway320 from '@/assets/map/landmarkModels/giants-causeway-320.webp';
-import gobekliTepe160 from '@/assets/map/landmarkModels/gobekli-tepe-160.webp';
-import gobekliTepe320 from '@/assets/map/landmarkModels/gobekli-tepe-320.webp';
-import gobustan160 from '@/assets/map/landmarkModels/gobustan-160.webp';
-import gobustan320 from '@/assets/map/landmarkModels/gobustan-320.webp';
-import goldenGateBridge160 from '@/assets/map/landmarkModels/golden-gate-bridge-160.webp';
-import goldenGateBridge320 from '@/assets/map/landmarkModels/golden-gate-bridge-320.webp';
-import goldenTemple160 from '@/assets/map/landmarkModels/golden-temple-160.webp';
-import goldenTemple320 from '@/assets/map/landmarkModels/golden-temple-320.webp';
-import golestan160 from '@/assets/map/landmarkModels/golestan-160.webp';
-import golestan320 from '@/assets/map/landmarkModels/golestan-320.webp';
-import gonbadEQabus160 from '@/assets/map/landmarkModels/gonbad-e-qabus-160.webp';
-import gonbadEQabus320 from '@/assets/map/landmarkModels/gonbad-e-qabus-320.webp';
-import gondar160 from '@/assets/map/landmarkModels/gondar-160.webp';
-import gondar320 from '@/assets/map/landmarkModels/gondar-320.webp';
-import gordion160 from '@/assets/map/landmarkModels/gordion-160.webp';
-import gordion320 from '@/assets/map/landmarkModels/gordion-320.webp';
-import goree160 from '@/assets/map/landmarkModels/goree-160.webp';
-import goree320 from '@/assets/map/landmarkModels/goree-320.webp';
-import gracanica160 from '@/assets/map/landmarkModels/gracanica-160.webp';
-import gracanica320 from '@/assets/map/landmarkModels/gracanica-320.webp';
-import graceBay160 from '@/assets/map/landmarkModels/grace-bay-160.webp';
-import graceBay320 from '@/assets/map/landmarkModels/grace-bay-320.webp';
-import grandBassam160 from '@/assets/map/landmarkModels/grand-bassam-160.webp';
-import grandBassam320 from '@/assets/map/landmarkModels/grand-bassam-320.webp';
-import grandCanyon160 from '@/assets/map/landmarkModels/grand-canyon-160.webp';
-import grandCanyon320 from '@/assets/map/landmarkModels/grand-canyon-320.webp';
-import grandPalaceBangkok160 from '@/assets/map/landmarkModels/grand-palace-bangkok-160.webp';
-import grandPalaceBangkok320 from '@/assets/map/landmarkModels/grand-palace-bangkok-320.webp';
-import grandPlace160 from '@/assets/map/landmarkModels/grand-place-160.webp';
-import grandPlace320 from '@/assets/map/landmarkModels/grand-place-320.webp';
-import grazClockTower160 from '@/assets/map/landmarkModels/graz-clock-tower-160.webp';
-import grazClockTower320 from '@/assets/map/landmarkModels/graz-clock-tower-320.webp';
-import greatBarrierReef160 from '@/assets/map/landmarkModels/great-barrier-reef-160.webp';
-import greatBarrierReef320 from '@/assets/map/landmarkModels/great-barrier-reef-320.webp';
-import greatBlueHole160 from '@/assets/map/landmarkModels/great-blue-hole-160.webp';
-import greatBlueHole320 from '@/assets/map/landmarkModels/great-blue-hole-320.webp';
-import greatSmokyMountains160 from '@/assets/map/landmarkModels/great-smoky-mountains-160.webp';
-import greatSmokyMountains320 from '@/assets/map/landmarkModels/great-smoky-mountains-320.webp';
-import greatWall160 from '@/assets/map/landmarkModels/great-wall-160.webp';
-import greatWall320 from '@/assets/map/landmarkModels/great-wall-320.webp';
-import greatZimbabwe160 from '@/assets/map/landmarkModels/great-zimbabwe-160.webp';
-import greatZimbabwe320 from '@/assets/map/landmarkModels/great-zimbabwe-320.webp';
-import greenwich160 from '@/assets/map/landmarkModels/greenwich-160.webp';
-import greenwich320 from '@/assets/map/landmarkModels/greenwich-320.webp';
-import grimeton160 from '@/assets/map/landmarkModels/grimeton-160.webp';
-import grimeton320 from '@/assets/map/landmarkModels/grimeton-320.webp';
-import guadalupe160 from '@/assets/map/landmarkModels/guadalupe-160.webp';
-import guadalupe320 from '@/assets/map/landmarkModels/guadalupe-320.webp';
-import guaitaTower160 from '@/assets/map/landmarkModels/guaita-tower-160.webp';
-import guaitaTower320 from '@/assets/map/landmarkModels/guaita-tower-320.webp';
-import guanajuato160 from '@/assets/map/landmarkModels/guanajuato-160.webp';
-import guanajuato320 from '@/assets/map/landmarkModels/guanajuato-320.webp';
-import guilin160 from '@/assets/map/landmarkModels/guilin-160.webp';
-import guilin320 from '@/assets/map/landmarkModels/guilin-320.webp';
-import gustavia160 from '@/assets/map/landmarkModels/gustavia-160.webp';
-import gustavia320 from '@/assets/map/landmarkModels/gustavia-320.webp';
-import gyeongbokgung160 from '@/assets/map/landmarkModels/gyeongbokgung-160.webp';
-import gyeongbokgung320 from '@/assets/map/landmarkModels/gyeongbokgung-320.webp';
-import haLongBay160 from '@/assets/map/landmarkModels/ha-long-bay-160.webp';
-import haLongBay320 from '@/assets/map/landmarkModels/ha-long-bay-320.webp';
-import haamonga160 from '@/assets/map/landmarkModels/haamonga-160.webp';
-import haamonga320 from '@/assets/map/landmarkModels/haamonga-320.webp';
-import hadriansVilla160 from '@/assets/map/landmarkModels/hadrians-villa-160.webp';
-import hadriansVilla320 from '@/assets/map/landmarkModels/hadrians-villa-320.webp';
-import hadriansWall160 from '@/assets/map/landmarkModels/hadrians-wall-160.webp';
-import hadriansWall320 from '@/assets/map/landmarkModels/hadrians-wall-320.webp';
-import haeinsa160 from '@/assets/map/landmarkModels/haeinsa-160.webp';
-import haeinsa320 from '@/assets/map/landmarkModels/haeinsa-320.webp';
-import haghpat160 from '@/assets/map/landmarkModels/haghpat-160.webp';
-import haghpat320 from '@/assets/map/landmarkModels/haghpat-320.webp';
-import hagiaSophia160 from '@/assets/map/landmarkModels/hagia-sophia-160.webp';
-import hagiaSophia320 from '@/assets/map/landmarkModels/hagia-sophia-320.webp';
-import hahoe160 from '@/assets/map/landmarkModels/hahoe-160.webp';
-import hahoe320 from '@/assets/map/landmarkModels/hahoe-320.webp';
-import halfDome160 from '@/assets/map/landmarkModels/half-dome-160.webp';
-import halfDome320 from '@/assets/map/landmarkModels/half-dome-320.webp';
-import hallstatt160 from '@/assets/map/landmarkModels/hallstatt-160.webp';
-import hallstatt320 from '@/assets/map/landmarkModels/hallstatt-320.webp';
-import halsingland160 from '@/assets/map/landmarkModels/halsingland-160.webp';
-import halsingland320 from '@/assets/map/landmarkModels/halsingland-320.webp';
-import hampi160 from '@/assets/map/landmarkModels/hampi-160.webp';
-import hampi320 from '@/assets/map/landmarkModels/hampi-320.webp';
-import hashima160 from '@/assets/map/landmarkModels/hashima-160.webp';
-import hashima320 from '@/assets/map/landmarkModels/hashima-320.webp';
-import hassanTower160 from '@/assets/map/landmarkModels/hassan-tower-160.webp';
-import hassanTower320 from '@/assets/map/landmarkModels/hassan-tower-320.webp';
-import hatra160 from '@/assets/map/landmarkModels/hatra-160.webp';
-import hatra320 from '@/assets/map/landmarkModels/hatra-320.webp';
-import hattusa160 from '@/assets/map/landmarkModels/hattusa-160.webp';
-import hattusa320 from '@/assets/map/landmarkModels/hattusa-320.webp';
-import hawaMahal160 from '@/assets/map/landmarkModels/hawa-mahal-160.webp';
-import hawaMahal320 from '@/assets/map/landmarkModels/hawa-mahal-320.webp';
-import hawaiiVolcanoes160 from '@/assets/map/landmarkModels/hawaii-volcanoes-160.webp';
-import hawaiiVolcanoes320 from '@/assets/map/landmarkModels/hawaii-volcanoes-320.webp';
-import hegra160 from '@/assets/map/landmarkModels/hegra-160.webp';
-import hegra320 from '@/assets/map/landmarkModels/hegra-320.webp';
-import herculesKassel160 from '@/assets/map/landmarkModels/hercules-kassel-160.webp';
-import herculesKassel320 from '@/assets/map/landmarkModels/hercules-kassel-320.webp';
-import himejiCastle160 from '@/assets/map/landmarkModels/himeji-castle-160.webp';
-import himejiCastle320 from '@/assets/map/landmarkModels/himeji-castle-320.webp';
-import hiroshimaPeaceMemorial160 from '@/assets/map/landmarkModels/hiroshima-peace-memorial-160.webp';
-import hiroshimaPeaceMemorial320 from '@/assets/map/landmarkModels/hiroshima-peace-memorial-320.webp';
-import historicCairo160 from '@/assets/map/landmarkModels/historic-cairo-160.webp';
-import historicCairo320 from '@/assets/map/landmarkModels/historic-cairo-320.webp';
-import historicJeddah160 from '@/assets/map/landmarkModels/historic-jeddah-160.webp';
-import historicJeddah320 from '@/assets/map/landmarkModels/historic-jeddah-320.webp';
-import hoiAn160 from '@/assets/map/landmarkModels/hoi-an-160.webp';
-import hoiAn320 from '@/assets/map/landmarkModels/hoi-an-320.webp';
-import holasovice160 from '@/assets/map/landmarkModels/holasovice-160.webp';
-import holasovice320 from '@/assets/map/landmarkModels/holasovice-320.webp';
-import holloko160 from '@/assets/map/landmarkModels/holloko-160.webp';
-import holloko320 from '@/assets/map/landmarkModels/holloko-320.webp';
-import holstentor160 from '@/assets/map/landmarkModels/holstentor-160.webp';
-import holstentor320 from '@/assets/map/landmarkModels/holstentor-320.webp';
-import holySepulchre160 from '@/assets/map/landmarkModels/holy-sepulchre-160.webp';
-import holySepulchre320 from '@/assets/map/landmarkModels/holy-sepulchre-320.webp';
-import holyTrinityColumn160 from '@/assets/map/landmarkModels/holy-trinity-column-160.webp';
-import holyTrinityColumn320 from '@/assets/map/landmarkModels/holy-trinity-column-320.webp';
-import horezu160 from '@/assets/map/landmarkModels/horezu-160.webp';
-import horezu320 from '@/assets/map/landmarkModels/horezu-320.webp';
-import horyuJi160 from '@/assets/map/landmarkModels/horyu-ji-160.webp';
-import horyuJi320 from '@/assets/map/landmarkModels/horyu-ji-320.webp';
-import hosiosLoukas160 from '@/assets/map/landmarkModels/hosios-loukas-160.webp';
-import hosiosLoukas320 from '@/assets/map/landmarkModels/hosios-loukas-320.webp';
-import hospicioCabanas160 from '@/assets/map/landmarkModels/hospicio-cabanas-160.webp';
-import hospicioCabanas320 from '@/assets/map/landmarkModels/hospicio-cabanas-320.webp';
-import huangshan160 from '@/assets/map/landmarkModels/huangshan-160.webp';
-import huangshan320 from '@/assets/map/landmarkModels/huangshan-320.webp';
-import hue160 from '@/assets/map/landmarkModels/hue-160.webp';
-import hue320 from '@/assets/map/landmarkModels/hue-320.webp';
-import humahuaca160 from '@/assets/map/landmarkModels/humahuaca-160.webp';
-import humahuaca320 from '@/assets/map/landmarkModels/humahuaca-320.webp';
-import humayunsTomb160 from '@/assets/map/landmarkModels/humayuns-tomb-160.webp';
-import humayunsTomb320 from '@/assets/map/landmarkModels/humayuns-tomb-320.webp';
-import humberstone160 from '@/assets/map/landmarkModels/humberstone-160.webp';
-import humberstone320 from '@/assets/map/landmarkModels/humberstone-320.webp';
-import hungarianParliament160 from '@/assets/map/landmarkModels/hungarian-parliament-160.webp';
-import hungarianParliament320 from '@/assets/map/landmarkModels/hungarian-parliament-320.webp';
-import hvalsey160 from '@/assets/map/landmarkModels/hvalsey-160.webp';
-import hvalsey320 from '@/assets/map/landmarkModels/hvalsey-320.webp';
-import hwaseong160 from '@/assets/map/landmarkModels/hwaseong-160.webp';
-import hwaseong320 from '@/assets/map/landmarkModels/hwaseong-320.webp';
-import iguazuFalls160 from '@/assets/map/landmarkModels/iguazu-falls-160.webp';
-import iguazuFalls320 from '@/assets/map/landmarkModels/iguazu-falls-320.webp';
-import ilulissat160 from '@/assets/map/landmarkModels/ilulissat-160.webp';
-import ilulissat320 from '@/assets/map/landmarkModels/ilulissat-320.webp';
-import independenceHall160 from '@/assets/map/landmarkModels/independence-hall-160.webp';
-import independenceHall320 from '@/assets/map/landmarkModels/independence-hall-320.webp';
-import ironbridge160 from '@/assets/map/landmarkModels/ironbridge-160.webp';
-import ironbridge320 from '@/assets/map/landmarkModels/ironbridge-320.webp';
-import itsukushima160 from '@/assets/map/landmarkModels/itsukushima-160.webp';
-import itsukushima320 from '@/assets/map/landmarkModels/itsukushima-320.webp';
-import ivanovo160 from '@/assets/map/landmarkModels/ivanovo-160.webp';
-import ivanovo320 from '@/assets/map/landmarkModels/ivanovo-320.webp';
-import jamehIsfahan160 from '@/assets/map/landmarkModels/jameh-isfahan-160.webp';
-import jamehIsfahan320 from '@/assets/map/landmarkModels/jameh-isfahan-320.webp';
-import jantarMantar160 from '@/assets/map/landmarkModels/jantar-mantar-160.webp';
-import jantarMantar320 from '@/assets/map/landmarkModels/jantar-mantar-320.webp';
-import jelling160 from '@/assets/map/landmarkModels/jelling-160.webp';
-import jelling320 from '@/assets/map/landmarkModels/jelling-320.webp';
-import jeronimos160 from '@/assets/map/landmarkModels/jeronimos-160.webp';
-import jeronimos320 from '@/assets/map/landmarkModels/jeronimos-320.webp';
-import jiangjunTomb160 from '@/assets/map/landmarkModels/jiangjun-tomb-160.webp';
-import jiangjunTomb320 from '@/assets/map/landmarkModels/jiangjun-tomb-320.webp';
-import jiuzhaigou160 from '@/assets/map/landmarkModels/jiuzhaigou-160.webp';
-import jiuzhaigou320 from '@/assets/map/landmarkModels/jiuzhaigou-320.webp';
-import jodrellBank160 from '@/assets/map/landmarkModels/jodrell-bank-160.webp';
-import jodrellBank320 from '@/assets/map/landmarkModels/jodrell-bank-320.webp';
-import jongmyo160 from '@/assets/map/landmarkModels/jongmyo-160.webp';
-import jongmyo320 from '@/assets/map/landmarkModels/jongmyo-320.webp';
-import joyaDeCeren160 from '@/assets/map/landmarkModels/joya-de-ceren-160.webp';
-import joyaDeCeren320 from '@/assets/map/landmarkModels/joya-de-ceren-320.webp';
-import jungfrau160 from '@/assets/map/landmarkModels/jungfrau-160.webp';
-import jungfrau320 from '@/assets/map/landmarkModels/jungfrau-320.webp';
-import kaesong160 from '@/assets/map/landmarkModels/kaesong-160.webp';
-import kaesong320 from '@/assets/map/landmarkModels/kaesong-320.webp';
-import kaieteur160 from '@/assets/map/landmarkModels/kaieteur-160.webp';
-import kaieteur320 from '@/assets/map/landmarkModels/kaieteur-320.webp';
-import kaipingDiaolou160 from '@/assets/map/landmarkModels/kaiping-diaolou-160.webp';
-import kaipingDiaolou320 from '@/assets/map/landmarkModels/kaiping-diaolou-320.webp';
-import kairouan160 from '@/assets/map/landmarkModels/kairouan-160.webp';
-import kairouan320 from '@/assets/map/landmarkModels/kairouan-320.webp';
-import kamchatka160 from '@/assets/map/landmarkModels/kamchatka-160.webp';
-import kamchatka320 from '@/assets/map/landmarkModels/kamchatka-320.webp';
-import karakul160 from '@/assets/map/landmarkModels/karakul-160.webp';
-import karakul320 from '@/assets/map/landmarkModels/karakul-320.webp';
-import karnak160 from '@/assets/map/landmarkModels/karnak-160.webp';
-import karnak320 from '@/assets/map/landmarkModels/karnak-320.webp';
-import karthala160 from '@/assets/map/landmarkModels/karthala-160.webp';
-import karthala320 from '@/assets/map/landmarkModels/karthala-320.webp';
-import kasbahOfAlgiers160 from '@/assets/map/landmarkModels/kasbah-of-algiers-160.webp';
-import kasbahOfAlgiers320 from '@/assets/map/landmarkModels/kasbah-of-algiers-320.webp';
-import kasubiTombs160 from '@/assets/map/landmarkModels/kasubi-tombs-160.webp';
-import kasubiTombs320 from '@/assets/map/landmarkModels/kasubi-tombs-320.webp';
-import kathmanduDurbar160 from '@/assets/map/landmarkModels/kathmandu-durbar-160.webp';
-import kathmanduDurbar320 from '@/assets/map/landmarkModels/kathmandu-durbar-320.webp';
-import kazanKremlin160 from '@/assets/map/landmarkModels/kazan-kremlin-160.webp';
-import kazanKremlin320 from '@/assets/map/landmarkModels/kazan-kremlin-320.webp';
-import kazanlak160 from '@/assets/map/landmarkModels/kazanlak-160.webp';
-import kazanlak320 from '@/assets/map/landmarkModels/kazanlak-320.webp';
-import kewGardens160 from '@/assets/map/landmarkModels/kew-gardens-160.webp';
-import kewGardens320 from '@/assets/map/landmarkModels/kew-gardens-320.webp';
-import khajuraho160 from '@/assets/map/landmarkModels/khajuraho-160.webp';
-import khajuraho320 from '@/assets/map/landmarkModels/khajuraho-320.webp';
-import khami160 from '@/assets/map/landmarkModels/khami-160.webp';
-import khami320 from '@/assets/map/landmarkModels/khami-320.webp';
-import khiva160 from '@/assets/map/landmarkModels/khiva-160.webp';
-import khiva320 from '@/assets/map/landmarkModels/khiva-320.webp';
-import kibira160 from '@/assets/map/landmarkModels/kibira-160.webp';
-import kibira320 from '@/assets/map/landmarkModels/kibira-320.webp';
-import kilimanjaro160 from '@/assets/map/landmarkModels/kilimanjaro-160.webp';
-import kilimanjaro320 from '@/assets/map/landmarkModels/kilimanjaro-320.webp';
-import kinabalu160 from '@/assets/map/landmarkModels/kinabalu-160.webp';
-import kinabalu320 from '@/assets/map/landmarkModels/kinabalu-320.webp';
-import kinderdijk160 from '@/assets/map/landmarkModels/kinderdijk-160.webp';
-import kinderdijk320 from '@/assets/map/landmarkModels/kinderdijk-320.webp';
-import kinkakuji160 from '@/assets/map/landmarkModels/kinkakuji-160.webp';
-import kinkakuji320 from '@/assets/map/landmarkModels/kinkakuji-320.webp';
-import kissama160 from '@/assets/map/landmarkModels/kissama-160.webp';
-import kissama320 from '@/assets/map/landmarkModels/kissama-320.webp';
-import kiyomizuDera160 from '@/assets/map/landmarkModels/kiyomizu-dera-160.webp';
-import kiyomizuDera320 from '@/assets/map/landmarkModels/kiyomizu-dera-320.webp';
-import kizhi160 from '@/assets/map/landmarkModels/kizhi-160.webp';
-import kizhi320 from '@/assets/map/landmarkModels/kizhi-320.webp';
-import knossos160 from '@/assets/map/landmarkModels/knossos-160.webp';
-import knossos320 from '@/assets/map/landmarkModels/knossos-320.webp';
-import kohKer160 from '@/assets/map/landmarkModels/koh-ker-160.webp';
-import kohKer320 from '@/assets/map/landmarkModels/koh-ker-320.webp';
-import kokodaTrack160 from '@/assets/map/landmarkModels/kokoda-track-160.webp';
-import kokodaTrack320 from '@/assets/map/landmarkModels/kokoda-track-320.webp';
-import kolomenskoye160 from '@/assets/map/landmarkModels/kolomenskoye-160.webp';
-import kolomenskoye320 from '@/assets/map/landmarkModels/kolomenskoye-320.webp';
-import komodo160 from '@/assets/map/landmarkModels/komodo-160.webp';
-import komodo320 from '@/assets/map/landmarkModels/komodo-320.webp';
-import konark160 from '@/assets/map/landmarkModels/konark-160.webp';
-import konark320 from '@/assets/map/landmarkModels/konark-320.webp';
-import kotor160 from '@/assets/map/landmarkModels/kotor-160.webp';
-import kotor320 from '@/assets/map/landmarkModels/kotor-320.webp';
-import kourouSpaceCentre160 from '@/assets/map/landmarkModels/kourou-space-centre-160.webp';
-import kourouSpaceCentre320 from '@/assets/map/landmarkModels/kourou-space-centre-320.webp';
-import koutammakou160 from '@/assets/map/landmarkModels/koutammakou-160.webp';
-import koutammakou320 from '@/assets/map/landmarkModels/koutammakou-320.webp';
-import krakDesChevaliers160 from '@/assets/map/landmarkModels/krak-des-chevaliers-160.webp';
-import krakDesChevaliers320 from '@/assets/map/landmarkModels/krak-des-chevaliers-320.webp';
-import krakow160 from '@/assets/map/landmarkModels/krakow-160.webp';
-import krakow320 from '@/assets/map/landmarkModels/krakow-320.webp';
-import kronborg160 from '@/assets/map/landmarkModels/kronborg-160.webp';
-import kronborg320 from '@/assets/map/landmarkModels/kronborg-320.webp';
-import kuntaKintehIsland160 from '@/assets/map/landmarkModels/kunta-kinteh-island-160.webp';
-import kuntaKintehIsland320 from '@/assets/map/landmarkModels/kunta-kinteh-island-320.webp';
-import kunyaUrgench160 from '@/assets/map/landmarkModels/kunya-urgench-160.webp';
-import kunyaUrgench320 from '@/assets/map/landmarkModels/kunya-urgench-320.webp';
-import kutnaHora160 from '@/assets/map/landmarkModels/kutna-hora-160.webp';
-import kutnaHora320 from '@/assets/map/landmarkModels/kutna-hora-320.webp';
-import kuwaitTowers160 from '@/assets/map/landmarkModels/kuwait-towers-160.webp';
-import kuwaitTowers320 from '@/assets/map/landmarkModels/kuwait-towers-320.webp';
-import laSoufriereSvg160 from '@/assets/map/landmarkModels/la-soufriere-svg-160.webp';
-import laSoufriereSvg320 from '@/assets/map/landmarkModels/la-soufriere-svg-320.webp';
-import laasGeel160 from '@/assets/map/landmarkModels/laas-geel-160.webp';
-import laasGeel320 from '@/assets/map/landmarkModels/laas-geel-320.webp';
-import lahoreFort160 from '@/assets/map/landmarkModels/lahore-fort-160.webp';
-import lahoreFort320 from '@/assets/map/landmarkModels/lahore-fort-320.webp';
-import lakeAssal160 from '@/assets/map/landmarkModels/lake-assal-160.webp';
-import lakeAssal320 from '@/assets/map/landmarkModels/lake-assal-320.webp';
-import lakeBaikal160 from '@/assets/map/landmarkModels/lake-baikal-160.webp';
-import lakeBaikal320 from '@/assets/map/landmarkModels/lake-baikal-320.webp';
-import lakeBled160 from '@/assets/map/landmarkModels/lake-bled-160.webp';
-import lakeBled320 from '@/assets/map/landmarkModels/lake-bled-320.webp';
-import lakeDistrict160 from '@/assets/map/landmarkModels/lake-district-160.webp';
-import lakeDistrict320 from '@/assets/map/landmarkModels/lake-district-320.webp';
-import lakeMalawi160 from '@/assets/map/landmarkModels/lake-malawi-160.webp';
-import lakeMalawi320 from '@/assets/map/landmarkModels/lake-malawi-320.webp';
-import lalibela160 from '@/assets/map/landmarkModels/lalibela-160.webp';
-import lalibela320 from '@/assets/map/landmarkModels/lalibela-320.webp';
-import lamu160 from '@/assets/map/landmarkModels/lamu-160.webp';
-import lamu320 from '@/assets/map/landmarkModels/lamu-320.webp';
-import landwasserViaduct160 from '@/assets/map/landmarkModels/landwasser-viaduct-160.webp';
-import landwasserViaduct320 from '@/assets/map/landmarkModels/landwasser-viaduct-320.webp';
-import lanseAuxMeadows160 from '@/assets/map/landmarkModels/lanse-aux-meadows-160.webp';
-import lanseAuxMeadows320 from '@/assets/map/landmarkModels/lanse-aux-meadows-320.webp';
-import lastSupper160 from '@/assets/map/landmarkModels/last-supper-160.webp';
-import lastSupper320 from '@/assets/map/landmarkModels/last-supper-320.webp';
-import leHavre160 from '@/assets/map/landmarkModels/le-havre-160.webp';
-import leHavre320 from '@/assets/map/landmarkModels/le-havre-320.webp';
-import leMorne160 from '@/assets/map/landmarkModels/le-morne-160.webp';
-import leMorne320 from '@/assets/map/landmarkModels/le-morne-320.webp';
-import leaningTower160 from '@/assets/map/landmarkModels/leaning-tower-160.webp';
-import leaningTower320 from '@/assets/map/landmarkModels/leaning-tower-320.webp';
-import lednice160 from '@/assets/map/landmarkModels/lednice-160.webp';
-import lednice320 from '@/assets/map/landmarkModels/lednice-320.webp';
-import lencoisMaranhenses160 from '@/assets/map/landmarkModels/lencois-maranhenses-160.webp';
-import lencoisMaranhenses320 from '@/assets/map/landmarkModels/lencois-maranhenses-320.webp';
-import leonCathedral160 from '@/assets/map/landmarkModels/leon-cathedral-160.webp';
-import leonCathedral320 from '@/assets/map/landmarkModels/leon-cathedral-320.webp';
-import leptisMagna160 from '@/assets/map/landmarkModels/leptis-magna-160.webp';
-import leptisMagna320 from '@/assets/map/landmarkModels/leptis-magna-320.webp';
-import leshanBuddha160 from '@/assets/map/landmarkModels/leshan-buddha-160.webp';
-import leshanBuddha320 from '@/assets/map/landmarkModels/leshan-buddha-320.webp';
-import libertyBell160 from '@/assets/map/landmarkModels/liberty-bell-160.webp';
-import libertyBell320 from '@/assets/map/landmarkModels/liberty-bell-320.webp';
-import lijiang160 from '@/assets/map/landmarkModels/lijiang-160.webp';
-import lijiang320 from '@/assets/map/landmarkModels/lijiang-320.webp';
-import lima160 from '@/assets/map/landmarkModels/lima-160.webp';
-import lima320 from '@/assets/map/landmarkModels/lima-320.webp';
-import litomysl160 from '@/assets/map/landmarkModels/litomysl-160.webp';
-import litomysl320 from '@/assets/map/landmarkModels/litomysl-320.webp';
-import littleMermaid160 from '@/assets/map/landmarkModels/little-mermaid-160.webp';
-import littleMermaid320 from '@/assets/map/landmarkModels/little-mermaid-320.webp';
-import loango160 from '@/assets/map/landmarkModels/loango-160.webp';
-import loango320 from '@/assets/map/landmarkModels/loango-320.webp';
-import londonEye160 from '@/assets/map/landmarkModels/london-eye-160.webp';
-import londonEye320 from '@/assets/map/landmarkModels/london-eye-320.webp';
-import longmen160 from '@/assets/map/landmarkModels/longmen-160.webp';
-import longmen320 from '@/assets/map/landmarkModels/longmen-320.webp';
-import lonjaValencia160 from '@/assets/map/landmarkModels/lonja-valencia-160.webp';
-import lonjaValencia320 from '@/assets/map/landmarkModels/lonja-valencia-320.webp';
-import loropeni160 from '@/assets/map/landmarkModels/loropeni-160.webp';
-import loropeni320 from '@/assets/map/landmarkModels/loropeni-320.webp';
-import lorsch160 from '@/assets/map/landmarkModels/lorsch-160.webp';
-import lorsch320 from '@/assets/map/landmarkModels/lorsch-320.webp';
-import louvre160 from '@/assets/map/landmarkModels/louvre-160.webp';
-import louvre320 from '@/assets/map/landmarkModels/louvre-320.webp';
-import luangPrabang160 from '@/assets/map/landmarkModels/luang-prabang-160.webp';
-import luangPrabang320 from '@/assets/map/landmarkModels/luang-prabang-320.webp';
-import lugoWalls160 from '@/assets/map/landmarkModels/lugo-walls-160.webp';
-import lugoWalls320 from '@/assets/map/landmarkModels/lugo-walls-320.webp';
-import lumbini160 from '@/assets/map/landmarkModels/lumbini-160.webp';
-import lumbini320 from '@/assets/map/landmarkModels/lumbini-320.webp';
-import lunenburg160 from '@/assets/map/landmarkModels/lunenburg-160.webp';
-import lunenburg320 from '@/assets/map/landmarkModels/lunenburg-320.webp';
-import lviv160 from '@/assets/map/landmarkModels/lviv-160.webp';
-import lviv320 from '@/assets/map/landmarkModels/lviv-320.webp';
-import maasaiMara160 from '@/assets/map/landmarkModels/maasai-mara-160.webp';
-import maasaiMara320 from '@/assets/map/landmarkModels/maasai-mara-320.webp';
-import macao160 from '@/assets/map/landmarkModels/macao-160.webp';
-import macao320 from '@/assets/map/landmarkModels/macao-320.webp';
-import machuPicchu160 from '@/assets/map/landmarkModels/machu-picchu-160.webp';
-import machuPicchu320 from '@/assets/map/landmarkModels/machu-picchu-320.webp';
-import madaraRider160 from '@/assets/map/landmarkModels/madara-rider-160.webp';
-import madaraRider320 from '@/assets/map/landmarkModels/madara-rider-320.webp';
-import madriuValley160 from '@/assets/map/landmarkModels/madriu-valley-160.webp';
-import madriuValley320 from '@/assets/map/landmarkModels/madriu-valley-320.webp';
-import mafra160 from '@/assets/map/landmarkModels/mafra-160.webp';
-import mafra320 from '@/assets/map/landmarkModels/mafra-320.webp';
-import mahabodhi160 from '@/assets/map/landmarkModels/mahabodhi-160.webp';
-import mahabodhi320 from '@/assets/map/landmarkModels/mahabodhi-320.webp';
-import mahoBeach160 from '@/assets/map/landmarkModels/maho-beach-160.webp';
-import mahoBeach320 from '@/assets/map/landmarkModels/maho-beach-320.webp';
-import maidenTower160 from '@/assets/map/landmarkModels/maiden-tower-160.webp';
-import maidenTower320 from '@/assets/map/landmarkModels/maiden-tower-320.webp';
-import maisonCarree160 from '@/assets/map/landmarkModels/maison-carree-160.webp';
-import maisonCarree320 from '@/assets/map/landmarkModels/maison-carree-320.webp';
-import malaboCathedral160 from '@/assets/map/landmarkModels/malabo-cathedral-160.webp';
-import malaboCathedral320 from '@/assets/map/landmarkModels/malabo-cathedral-320.webp';
-import malbork160 from '@/assets/map/landmarkModels/malbork-160.webp';
-import malbork320 from '@/assets/map/landmarkModels/malbork-320.webp';
-import managaha160 from '@/assets/map/landmarkModels/managaha-160.webp';
-import managaha320 from '@/assets/map/landmarkModels/managaha-320.webp';
-import manovoGounda160 from '@/assets/map/landmarkModels/manovo-gounda-160.webp';
-import manovoGounda320 from '@/assets/map/landmarkModels/manovo-gounda-320.webp';
-import maramures160 from '@/assets/map/landmarkModels/maramures-160.webp';
-import maramures320 from '@/assets/map/landmarkModels/maramures-320.webp';
-import marinaBaySands160 from '@/assets/map/landmarkModels/marina-bay-sands-160.webp';
-import marinaBaySands320 from '@/assets/map/landmarkModels/marina-bay-sands-320.webp';
-import marrakesh160 from '@/assets/map/landmarkModels/marrakesh-160.webp';
-import marrakesh320 from '@/assets/map/landmarkModels/marrakesh-320.webp';
-import masada160 from '@/assets/map/landmarkModels/masada-160.webp';
-import masada320 from '@/assets/map/landmarkModels/masada-320.webp';
-import matera160 from '@/assets/map/landmarkModels/matera-160.webp';
-import matera320 from '@/assets/map/landmarkModels/matera-320.webp';
-import matoboHills160 from '@/assets/map/landmarkModels/matobo-hills-160.webp';
-import matoboHills320 from '@/assets/map/landmarkModels/matobo-hills-320.webp';
-import matterhorn160 from '@/assets/map/landmarkModels/matterhorn-160.webp';
-import matterhorn320 from '@/assets/map/landmarkModels/matterhorn-320.webp';
-import maulbronn160 from '@/assets/map/landmarkModels/maulbronn-160.webp';
-import maulbronn320 from '@/assets/map/landmarkModels/maulbronn-320.webp';
-import mazagan160 from '@/assets/map/landmarkModels/mazagan-160.webp';
-import mazagan320 from '@/assets/map/landmarkModels/mazagan-320.webp';
-import mbanzaKongo160 from '@/assets/map/landmarkModels/mbanza-kongo-160.webp';
-import mbanzaKongo320 from '@/assets/map/landmarkModels/mbanza-kongo-320.webp';
-import medinaAzahara160 from '@/assets/map/landmarkModels/medina-azahara-160.webp';
-import medinaAzahara320 from '@/assets/map/landmarkModels/medina-azahara-320.webp';
-import megiddo160 from '@/assets/map/landmarkModels/megiddo-160.webp';
-import megiddo320 from '@/assets/map/landmarkModels/megiddo-320.webp';
-import melaka160 from '@/assets/map/landmarkModels/melaka-160.webp';
-import melaka320 from '@/assets/map/landmarkModels/melaka-320.webp';
-import meninGate160 from '@/assets/map/landmarkModels/menin-gate-160.webp';
-import meninGate320 from '@/assets/map/landmarkModels/menin-gate-320.webp';
-import meridaTheatre160 from '@/assets/map/landmarkModels/merida-theatre-160.webp';
-import meridaTheatre320 from '@/assets/map/landmarkModels/merida-theatre-320.webp';
-import meroe160 from '@/assets/map/landmarkModels/meroe-160.webp';
-import meroe320 from '@/assets/map/landmarkModels/meroe-320.webp';
-import merv160 from '@/assets/map/landmarkModels/merv-160.webp';
-import merv320 from '@/assets/map/landmarkModels/merv-320.webp';
-import mesaVerde160 from '@/assets/map/landmarkModels/mesa-verde-160.webp';
-import mesaVerde320 from '@/assets/map/landmarkModels/mesa-verde-320.webp';
-import meteora160 from '@/assets/map/landmarkModels/meteora-160.webp';
-import meteora320 from '@/assets/map/landmarkModels/meteora-320.webp';
-import milanCathedral160 from '@/assets/map/landmarkModels/milan-cathedral-160.webp';
-import milanCathedral320 from '@/assets/map/landmarkModels/milan-cathedral-320.webp';
-import milfordSound160 from '@/assets/map/landmarkModels/milford-sound-160.webp';
-import milfordSound320 from '@/assets/map/landmarkModels/milford-sound-320.webp';
-import minaretOfJam160 from '@/assets/map/landmarkModels/minaret-of-jam-160.webp';
-import minaretOfJam320 from '@/assets/map/landmarkModels/minaret-of-jam-320.webp';
-import mingTombs160 from '@/assets/map/landmarkModels/ming-tombs-160.webp';
-import mingTombs320 from '@/assets/map/landmarkModels/ming-tombs-320.webp';
-import mirCastle160 from '@/assets/map/landmarkModels/mir-castle-160.webp';
-import mirCastle320 from '@/assets/map/landmarkModels/mir-castle-320.webp';
-import mireuksa160 from '@/assets/map/landmarkModels/mireuksa-160.webp';
-import mireuksa320 from '@/assets/map/landmarkModels/mireuksa-320.webp';
-import mlilwane160 from '@/assets/map/landmarkModels/mlilwane-160.webp';
-import mlilwane320 from '@/assets/map/landmarkModels/mlilwane-320.webp';
-import moai160 from '@/assets/map/landmarkModels/moai-160.webp';
-import moai320 from '@/assets/map/landmarkModels/moai-320.webp';
-import modena160 from '@/assets/map/landmarkModels/modena-160.webp';
-import modena320 from '@/assets/map/landmarkModels/modena-320.webp';
-import mogaoCaves160 from '@/assets/map/landmarkModels/mogao-caves-160.webp';
-import mogaoCaves320 from '@/assets/map/landmarkModels/mogao-caves-320.webp';
-import mohenjoDaro160 from '@/assets/map/landmarkModels/mohenjo-daro-160.webp';
-import mohenjoDaro320 from '@/assets/map/landmarkModels/mohenjo-daro-320.webp';
-import monacoPalace160 from '@/assets/map/landmarkModels/monaco-palace-160.webp';
-import monacoPalace320 from '@/assets/map/landmarkModels/monaco-palace-320.webp';
-import montChoungui160 from '@/assets/map/landmarkModels/mont-choungui-160.webp';
-import montChoungui320 from '@/assets/map/landmarkModels/mont-choungui-320.webp';
-import montSaintMichel160 from '@/assets/map/landmarkModels/mont-saint-michel-160.webp';
-import montSaintMichel320 from '@/assets/map/landmarkModels/mont-saint-michel-320.webp';
-import monteAlban160 from '@/assets/map/landmarkModels/monte-alban-160.webp';
-import monteAlban320 from '@/assets/map/landmarkModels/monte-alban-320.webp';
-import monticello160 from '@/assets/map/landmarkModels/monticello-160.webp';
-import monticello320 from '@/assets/map/landmarkModels/monticello-320.webp';
-import moraineLake160 from '@/assets/map/landmarkModels/moraine-lake-160.webp';
-import moraineLake320 from '@/assets/map/landmarkModels/moraine-lake-320.webp';
-import morelia160 from '@/assets/map/landmarkModels/morelia-160.webp';
-import morelia320 from '@/assets/map/landmarkModels/morelia-320.webp';
-import morneTroisPitons160 from '@/assets/map/landmarkModels/morne-trois-pitons-160.webp';
-import morneTroisPitons320 from '@/assets/map/landmarkModels/morne-trois-pitons-320.webp';
-import mostar160 from '@/assets/map/landmarkModels/mostar-160.webp';
-import mostar320 from '@/assets/map/landmarkModels/mostar-320.webp';
-import mountAthos160 from '@/assets/map/landmarkModels/mount-athos-160.webp';
-import mountAthos320 from '@/assets/map/landmarkModels/mount-athos-320.webp';
-import mountFuji160 from '@/assets/map/landmarkModels/mount-fuji-160.webp';
-import mountFuji320 from '@/assets/map/landmarkModels/mount-fuji-320.webp';
-import mountNemrut160 from '@/assets/map/landmarkModels/mount-nemrut-160.webp';
-import mountNemrut320 from '@/assets/map/landmarkModels/mount-nemrut-320.webp';
-import mountPelee160 from '@/assets/map/landmarkModels/mount-pelee-160.webp';
-import mountPelee320 from '@/assets/map/landmarkModels/mount-pelee-320.webp';
-import mountRushmore160 from '@/assets/map/landmarkModels/mount-rushmore-160.webp';
-import mountRushmore320 from '@/assets/map/landmarkModels/mount-rushmore-320.webp';
-import mozambiqueIsland160 from '@/assets/map/landmarkModels/mozambique-island-160.webp';
-import mozambiqueIsland320 from '@/assets/map/landmarkModels/mozambique-island-320.webp';
-import mtskheta160 from '@/assets/map/landmarkModels/mtskheta-160.webp';
-import mtskheta320 from '@/assets/map/landmarkModels/mtskheta-320.webp';
-import muhammadAliMosque160 from '@/assets/map/landmarkModels/muhammad-ali-mosque-160.webp';
-import muhammadAliMosque320 from '@/assets/map/landmarkModels/muhammad-ali-mosque-320.webp';
-import mulafossur160 from '@/assets/map/landmarkModels/mulafossur-160.webp';
-import mulafossur320 from '@/assets/map/landmarkModels/mulafossur-320.webp';
-import muliaagePalace160 from '@/assets/map/landmarkModels/muliaage-palace-160.webp';
-import muliaagePalace320 from '@/assets/map/landmarkModels/muliaage-palace-320.webp';
-import museumIsland160 from '@/assets/map/landmarkModels/museum-island-160.webp';
-import museumIsland320 from '@/assets/map/landmarkModels/museum-island-320.webp';
-import muskau160 from '@/assets/map/landmarkModels/muskau-160.webp';
-import muskau320 from '@/assets/map/landmarkModels/muskau-320.webp';
-import mustair160 from '@/assets/map/landmarkModels/mustair-160.webp';
-import mustair320 from '@/assets/map/landmarkModels/mustair-320.webp';
-import mySon160 from '@/assets/map/landmarkModels/my-son-160.webp';
-import mySon320 from '@/assets/map/landmarkModels/my-son-320.webp';
-import mycenae160 from '@/assets/map/landmarkModels/mycenae-160.webp';
-import mycenae320 from '@/assets/map/landmarkModels/mycenae-320.webp';
-import mystras160 from '@/assets/map/landmarkModels/mystras-160.webp';
-import mystras320 from '@/assets/map/landmarkModels/mystras-320.webp';
-import mzabValley160 from '@/assets/map/landmarkModels/mzab-valley-160.webp';
-import mzabValley320 from '@/assets/map/landmarkModels/mzab-valley-320.webp';
-import nachi160 from '@/assets/map/landmarkModels/nachi-160.webp';
-import nachi320 from '@/assets/map/landmarkModels/nachi-320.webp';
-import nakhonSiThammarat160 from '@/assets/map/landmarkModels/nakhon-si-thammarat-160.webp';
-import nakhonSiThammarat320 from '@/assets/map/landmarkModels/nakhon-si-thammarat-320.webp';
-import nalanda160 from '@/assets/map/landmarkModels/nalanda-160.webp';
-import nalanda320 from '@/assets/map/landmarkModels/nalanda-320.webp';
-import namhansanseong160 from '@/assets/map/landmarkModels/namhansanseong-160.webp';
-import namhansanseong320 from '@/assets/map/landmarkModels/namhansanseong-320.webp';
-import nanMadol160 from '@/assets/map/landmarkModels/nan-madol-160.webp';
-import nanMadol320 from '@/assets/map/landmarkModels/nan-madol-320.webp';
-import naqshEJahan160 from '@/assets/map/landmarkModels/naqsh-e-jahan-160.webp';
-import naqshEJahan320 from '@/assets/map/landmarkModels/naqsh-e-jahan-320.webp';
-import nara160 from '@/assets/map/landmarkModels/nara-160.webp';
-import nara320 from '@/assets/map/landmarkModels/nara-320.webp';
-import naumburg160 from '@/assets/map/landmarkModels/naumburg-160.webp';
-import naumburg320 from '@/assets/map/landmarkModels/naumburg-320.webp';
-import nazcaLines160 from '@/assets/map/landmarkModels/nazca-lines-160.webp';
-import nazcaLines320 from '@/assets/map/landmarkModels/nazca-lines-320.webp';
-import nelsonsDockyard160 from '@/assets/map/landmarkModels/nelsons-dockyard-160.webp';
-import nelsonsDockyard320 from '@/assets/map/landmarkModels/nelsons-dockyard-320.webp';
-import nerlChurch160 from '@/assets/map/landmarkModels/nerl-church-160.webp';
-import nerlChurch320 from '@/assets/map/landmarkModels/nerl-church-320.webp';
-import nessebar160 from '@/assets/map/landmarkModels/nessebar-160.webp';
-import nessebar320 from '@/assets/map/landmarkModels/nessebar-320.webp';
-import nesvizhCastle160 from '@/assets/map/landmarkModels/nesvizh-castle-160.webp';
-import nesvizhCastle320 from '@/assets/map/landmarkModels/nesvizh-castle-320.webp';
-import neuschwanstein160 from '@/assets/map/landmarkModels/neuschwanstein-160.webp';
-import neuschwanstein320 from '@/assets/map/landmarkModels/neuschwanstein-320.webp';
-import newLanark160 from '@/assets/map/landmarkModels/new-lanark-160.webp';
-import newLanark320 from '@/assets/map/landmarkModels/new-lanark-320.webp';
-import newgrange160 from '@/assets/map/landmarkModels/newgrange-160.webp';
-import newgrange320 from '@/assets/map/landmarkModels/newgrange-320.webp';
-import ngorongoro160 from '@/assets/map/landmarkModels/ngorongoro-160.webp';
-import ngorongoro320 from '@/assets/map/landmarkModels/ngorongoro-320.webp';
-import nice160 from '@/assets/map/landmarkModels/nice-160.webp';
-import nice320 from '@/assets/map/landmarkModels/nice-320.webp';
-import nikko160 from '@/assets/map/landmarkModels/nikko-160.webp';
-import nikko320 from '@/assets/map/landmarkModels/nikko-320.webp';
-import noto160 from '@/assets/map/landmarkModels/noto-160.webp';
-import noto320 from '@/assets/map/landmarkModels/noto-320.webp';
-import notreDame160 from '@/assets/map/landmarkModels/notre-dame-160.webp';
-import notreDame320 from '@/assets/map/landmarkModels/notre-dame-320.webp';
-import novgorod160 from '@/assets/map/landmarkModels/novgorod-160.webp';
-import novgorod320 from '@/assets/map/landmarkModels/novgorod-320.webp';
-import novodevichy160 from '@/assets/map/landmarkModels/novodevichy-160.webp';
-import novodevichy320 from '@/assets/map/landmarkModels/novodevichy-320.webp';
-import odesa160 from '@/assets/map/landmarkModels/odesa-160.webp';
-import odesa320 from '@/assets/map/landmarkModels/odesa-320.webp';
-import odzala160 from '@/assets/map/landmarkModels/odzala-160.webp';
-import odzala320 from '@/assets/map/landmarkModels/odzala-320.webp';
-import ohrid160 from '@/assets/map/landmarkModels/ohrid-160.webp';
-import ohrid320 from '@/assets/map/landmarkModels/ohrid-320.webp';
-import okavangoDelta160 from '@/assets/map/landmarkModels/okavango-delta-160.webp';
-import okavangoDelta320 from '@/assets/map/landmarkModels/okavango-delta-320.webp';
-import oldFaithful160 from '@/assets/map/landmarkModels/old-faithful-160.webp';
-import oldFaithful320 from '@/assets/map/landmarkModels/old-faithful-320.webp';
-import oldHavana160 from '@/assets/map/landmarkModels/old-havana-160.webp';
-import oldHavana320 from '@/assets/map/landmarkModels/old-havana-320.webp';
-import oldRauma160 from '@/assets/map/landmarkModels/old-rauma-160.webp';
-import oldRauma320 from '@/assets/map/landmarkModels/old-rauma-320.webp';
-import olympia160 from '@/assets/map/landmarkModels/olympia-160.webp';
-import olympia320 from '@/assets/map/landmarkModels/olympia-320.webp';
-import omarAliSaifuddienMosque160 from '@/assets/map/landmarkModels/omar-ali-saifuddien-mosque-160.webp';
-import omarAliSaifuddienMosque320 from '@/assets/map/landmarkModels/omar-ali-saifuddien-mosque-320.webp';
-import orangeTheatre160 from '@/assets/map/landmarkModels/orange-theatre-160.webp';
-import orangeTheatre320 from '@/assets/map/landmarkModels/orange-theatre-320.webp';
-import orheiulVechi160 from '@/assets/map/landmarkModels/orheiul-vechi-160.webp';
-import orheiulVechi320 from '@/assets/map/landmarkModels/orheiul-vechi-320.webp';
-import orkhonValley160 from '@/assets/map/landmarkModels/orkhon-valley-160.webp';
-import orkhonValley320 from '@/assets/map/landmarkModels/orkhon-valley-320.webp';
-import ouraChurch160 from '@/assets/map/landmarkModels/oura-church-160.webp';
-import ouraChurch320 from '@/assets/map/landmarkModels/oura-church-320.webp';
-import ouroPreto160 from '@/assets/map/landmarkModels/ouro-preto-160.webp';
-import ouroPreto320 from '@/assets/map/landmarkModels/ouro-preto-320.webp';
-import padreTembleque160 from '@/assets/map/landmarkModels/padre-tembleque-160.webp';
-import padreTembleque320 from '@/assets/map/landmarkModels/padre-tembleque-320.webp';
-import paharpur160 from '@/assets/map/landmarkModels/paharpur-160.webp';
-import paharpur320 from '@/assets/map/landmarkModels/paharpur-320.webp';
-import palauDeLaMusica160 from '@/assets/map/landmarkModels/palau-de-la-musica-160.webp';
-import palauDeLaMusica320 from '@/assets/map/landmarkModels/palau-de-la-musica-320.webp';
-import palenque160 from '@/assets/map/landmarkModels/palenque-160.webp';
-import palenque320 from '@/assets/map/landmarkModels/palenque-320.webp';
-import palermo160 from '@/assets/map/landmarkModels/palermo-160.webp';
-import palermo320 from '@/assets/map/landmarkModels/palermo-320.webp';
-import palmyra160 from '@/assets/map/landmarkModels/palmyra-160.webp';
-import palmyra320 from '@/assets/map/landmarkModels/palmyra-320.webp';
-import pampulha160 from '@/assets/map/landmarkModels/pampulha-160.webp';
-import pampulha320 from '@/assets/map/landmarkModels/pampulha-320.webp';
-import pamukkale160 from '@/assets/map/landmarkModels/pamukkale-160.webp';
-import pamukkale320 from '@/assets/map/landmarkModels/pamukkale-320.webp';
-import panamaCanal160 from '@/assets/map/landmarkModels/panama-canal-160.webp';
-import panamaCanal320 from '@/assets/map/landmarkModels/panama-canal-320.webp';
-import pannonhalma160 from '@/assets/map/landmarkModels/pannonhalma-160.webp';
-import pannonhalma320 from '@/assets/map/landmarkModels/pannonhalma-320.webp';
-import pantheon160 from '@/assets/map/landmarkModels/pantheon-160.webp';
-import pantheon320 from '@/assets/map/landmarkModels/pantheon-320.webp';
-import paoayChurch160 from '@/assets/map/landmarkModels/paoay-church-160.webp';
-import paoayChurch320 from '@/assets/map/landmarkModels/paoay-church-320.webp';
-import papaseea160 from '@/assets/map/landmarkModels/papaseea-160.webp';
-import papaseea320 from '@/assets/map/landmarkModels/papaseea-320.webp';
-import paphos160 from '@/assets/map/landmarkModels/paphos-160.webp';
-import paphos320 from '@/assets/map/landmarkModels/paphos-320.webp';
-import paquime160 from '@/assets/map/landmarkModels/paquime-160.webp';
-import paquime320 from '@/assets/map/landmarkModels/paquime-320.webp';
-import paramaribo160 from '@/assets/map/landmarkModels/paramaribo-160.webp';
-import paramaribo320 from '@/assets/map/landmarkModels/paramaribo-320.webp';
-import paraty160 from '@/assets/map/landmarkModels/paraty-160.webp';
-import paraty320 from '@/assets/map/landmarkModels/paraty-320.webp';
-import parkGuell160 from '@/assets/map/landmarkModels/park-guell-160.webp';
-import parkGuell320 from '@/assets/map/landmarkModels/park-guell-320.webp';
-import parthenon160 from '@/assets/map/landmarkModels/parthenon-160.webp';
-import parthenon320 from '@/assets/map/landmarkModels/parthenon-320.webp';
-import pasargadae160 from '@/assets/map/landmarkModels/pasargadae-160.webp';
-import pasargadae320 from '@/assets/map/landmarkModels/pasargadae-320.webp';
-import patmos160 from '@/assets/map/landmarkModels/patmos-160.webp';
-import patmos320 from '@/assets/map/landmarkModels/patmos-320.webp';
-import pattadakal160 from '@/assets/map/landmarkModels/pattadakal-160.webp';
-import pattadakal320 from '@/assets/map/landmarkModels/pattadakal-320.webp';
-import pelesCastle160 from '@/assets/map/landmarkModels/peles-castle-160.webp';
-import pelesCastle320 from '@/assets/map/landmarkModels/peles-castle-320.webp';
-import penaPalace160 from '@/assets/map/landmarkModels/pena-palace-160.webp';
-import penaPalace320 from '@/assets/map/landmarkModels/pena-palace-320.webp';
-import pergamon160 from '@/assets/map/landmarkModels/pergamon-160.webp';
-import pergamon320 from '@/assets/map/landmarkModels/pergamon-320.webp';
-import peritoMoreno160 from '@/assets/map/landmarkModels/perito-moreno-160.webp';
-import peritoMoreno320 from '@/assets/map/landmarkModels/perito-moreno-320.webp';
-import persepolis160 from '@/assets/map/landmarkModels/persepolis-160.webp';
-import persepolis320 from '@/assets/map/landmarkModels/persepolis-320.webp';
-import petajavesi160 from '@/assets/map/landmarkModels/petajavesi-160.webp';
-import petajavesi320 from '@/assets/map/landmarkModels/petajavesi-320.webp';
-import petra160 from '@/assets/map/landmarkModels/petra-160.webp';
-import petra320 from '@/assets/map/landmarkModels/petra-320.webp';
-import petronasTowers160 from '@/assets/map/landmarkModels/petronas-towers-160.webp';
-import petronasTowers320 from '@/assets/map/landmarkModels/petronas-towers-320.webp';
-import pfalzgrafenstein160 from '@/assets/map/landmarkModels/pfalzgrafenstein-160.webp';
-import pfalzgrafenstein320 from '@/assets/map/landmarkModels/pfalzgrafenstein-320.webp';
-import philae160 from '@/assets/map/landmarkModels/philae-160.webp';
-import philae320 from '@/assets/map/landmarkModels/philae-320.webp';
-import philippi160 from '@/assets/map/landmarkModels/philippi-160.webp';
-import philippi320 from '@/assets/map/landmarkModels/philippi-320.webp';
-import phoenixIslands160 from '@/assets/map/landmarkModels/phoenix-islands-160.webp';
-import phoenixIslands320 from '@/assets/map/landmarkModels/phoenix-islands-320.webp';
-import picoCaoGrande160 from '@/assets/map/landmarkModels/pico-cao-grande-160.webp';
-import picoCaoGrande320 from '@/assets/map/landmarkModels/pico-cao-grande-320.webp';
-import pigBeach160 from '@/assets/map/landmarkModels/pig-beach-160.webp';
-import pigBeach320 from '@/assets/map/landmarkModels/pig-beach-320.webp';
-import pileDwellings160 from '@/assets/map/landmarkModels/pile-dwellings-160.webp';
-import pileDwellings320 from '@/assets/map/landmarkModels/pile-dwellings-320.webp';
-import pingyao160 from '@/assets/map/landmarkModels/pingyao-160.webp';
-import pingyao320 from '@/assets/map/landmarkModels/pingyao-320.webp';
-import pitchLake160 from '@/assets/map/landmarkModels/pitch-lake-160.webp';
-import pitchLake320 from '@/assets/map/landmarkModels/pitch-lake-320.webp';
-import pitonDeLaFournaise160 from '@/assets/map/landmarkModels/piton-de-la-fournaise-160.webp';
-import pitonDeLaFournaise320 from '@/assets/map/landmarkModels/piton-de-la-fournaise-320.webp';
-import pitons160 from '@/assets/map/landmarkModels/pitons-160.webp';
-import pitons320 from '@/assets/map/landmarkModels/pitons-320.webp';
-import placeStanislas160 from '@/assets/map/landmarkModels/place-stanislas-160.webp';
-import placeStanislas320 from '@/assets/map/landmarkModels/place-stanislas-320.webp';
-import plantinMoretus160 from '@/assets/map/landmarkModels/plantin-moretus-160.webp';
-import plantinMoretus320 from '@/assets/map/landmarkModels/plantin-moretus-320.webp';
-import plazaDeEspana160 from '@/assets/map/landmarkModels/plaza-de-espana-160.webp';
-import plazaDeEspana320 from '@/assets/map/landmarkModels/plaza-de-espana-320.webp';
-import plitvice160 from '@/assets/map/landmarkModels/plitvice-160.webp';
-import plitvice320 from '@/assets/map/landmarkModels/plitvice-320.webp';
-import poblet160 from '@/assets/map/landmarkModels/poblet-160.webp';
-import poblet320 from '@/assets/map/landmarkModels/poblet-320.webp';
-import polaIsland160 from '@/assets/map/landmarkModels/pola-island-160.webp';
-import polaIsland320 from '@/assets/map/landmarkModels/pola-island-320.webp';
-import polonnaruwa160 from '@/assets/map/landmarkModels/polonnaruwa-160.webp';
-import polonnaruwa320 from '@/assets/map/landmarkModels/polonnaruwa-320.webp';
-import pompeii160 from '@/assets/map/landmarkModels/pompeii-160.webp';
-import pompeii320 from '@/assets/map/landmarkModels/pompeii-320.webp';
-import pontDuGard160 from '@/assets/map/landmarkModels/pont-du-gard-160.webp';
-import pontDuGard320 from '@/assets/map/landmarkModels/pont-du-gard-320.webp';
-import pontcysyllte160 from '@/assets/map/landmarkModels/pontcysyllte-160.webp';
-import pontcysyllte320 from '@/assets/map/landmarkModels/pontcysyllte-320.webp';
-import ponteVecchio160 from '@/assets/map/landmarkModels/ponte-vecchio-160.webp';
-import ponteVecchio320 from '@/assets/map/landmarkModels/ponte-vecchio-320.webp';
-import portArthur160 from '@/assets/map/landmarkModels/port-arthur-160.webp';
-import portArthur320 from '@/assets/map/landmarkModels/port-arthur-320.webp';
-import portRoyal160 from '@/assets/map/landmarkModels/port-royal-160.webp';
-import portRoyal320 from '@/assets/map/landmarkModels/port-royal-320.webp';
-import portaNigra160 from '@/assets/map/landmarkModels/porta-nigra-160.webp';
-import portaNigra320 from '@/assets/map/landmarkModels/porta-nigra-320.webp';
-import porto160 from '@/assets/map/landmarkModels/porto-160.webp';
-import porto320 from '@/assets/map/landmarkModels/porto-320.webp';
-import potalaPalace160 from '@/assets/map/landmarkModels/potala-palace-160.webp';
-import potalaPalace320 from '@/assets/map/landmarkModels/potala-palace-320.webp';
-import potosi160 from '@/assets/map/landmarkModels/potosi-160.webp';
-import potosi320 from '@/assets/map/landmarkModels/potosi-320.webp';
-import pragueCastle160 from '@/assets/map/landmarkModels/prague-castle-160.webp';
-import pragueCastle320 from '@/assets/map/landmarkModels/prague-castle-320.webp';
-import prambanan160 from '@/assets/map/landmarkModels/prambanan-160.webp';
-import prambanan320 from '@/assets/map/landmarkModels/prambanan-320.webp';
-import preahVihear160 from '@/assets/map/landmarkModels/preah-vihear-160.webp';
-import preahVihear320 from '@/assets/map/landmarkModels/preah-vihear-320.webp';
-import providenceIsland160 from '@/assets/map/landmarkModels/providence-island-160.webp';
-import providenceIsland320 from '@/assets/map/landmarkModels/providence-island-320.webp';
-import puebla160 from '@/assets/map/landmarkModels/puebla-160.webp';
-import puebla320 from '@/assets/map/landmarkModels/puebla-320.webp';
-import pyramidsOfGiza160 from '@/assets/map/landmarkModels/pyramids-of-giza-160.webp';
-import pyramidsOfGiza320 from '@/assets/map/landmarkModels/pyramids-of-giza-320.webp';
-import qalatAlBahrain160 from '@/assets/map/landmarkModels/qalat-al-bahrain-160.webp';
-import qalatAlBahrain320 from '@/assets/map/landmarkModels/qalat-al-bahrain-320.webp';
-import qalhat160 from '@/assets/map/landmarkModels/qalhat-160.webp';
-import qalhat320 from '@/assets/map/landmarkModels/qalhat-320.webp';
-import quedlinburg160 from '@/assets/map/landmarkModels/quedlinburg-160.webp';
-import quedlinburg320 from '@/assets/map/landmarkModels/quedlinburg-320.webp';
-import quirigua160 from '@/assets/map/landmarkModels/quirigua-160.webp';
-import quirigua320 from '@/assets/map/landmarkModels/quirigua-320.webp';
-import quito160 from '@/assets/map/landmarkModels/quito-160.webp';
-import quito320 from '@/assets/map/landmarkModels/quito-320.webp';
-import quseirAmra160 from '@/assets/map/landmarkModels/quseir-amra-160.webp';
-import quseirAmra320 from '@/assets/map/landmarkModels/quseir-amra-320.webp';
-import qutbMinar160 from '@/assets/map/landmarkModels/qutb-minar-160.webp';
-import qutbMinar320 from '@/assets/map/landmarkModels/qutb-minar-320.webp';
-import ramappa160 from '@/assets/map/landmarkModels/ramappa-160.webp';
-import ramappa320 from '@/assets/map/landmarkModels/ramappa-320.webp';
-import raniKiVav160 from '@/assets/map/landmarkModels/rani-ki-vav-160.webp';
-import raniKiVav320 from '@/assets/map/landmarkModels/rani-ki-vav-320.webp';
-import ravenna160 from '@/assets/map/landmarkModels/ravenna-160.webp';
-import ravenna320 from '@/assets/map/landmarkModels/ravenna-320.webp';
-import redFort160 from '@/assets/map/landmarkModels/red-fort-160.webp';
-import redFort320 from '@/assets/map/landmarkModels/red-fort-320.webp';
-import regensburg160 from '@/assets/map/landmarkModels/regensburg-160.webp';
-import regensburg320 from '@/assets/map/landmarkModels/regensburg-320.webp';
-import registan160 from '@/assets/map/landmarkModels/registan-160.webp';
-import registan320 from '@/assets/map/landmarkModels/registan-320.webp';
-import reims160 from '@/assets/map/landmarkModels/reims-160.webp';
-import reims320 from '@/assets/map/landmarkModels/reims-320.webp';
-import rhodes160 from '@/assets/map/landmarkModels/rhodes-160.webp';
-import rhodes320 from '@/assets/map/landmarkModels/rhodes-320.webp';
-import rialtoBridge160 from '@/assets/map/landmarkModels/rialto-bridge-160.webp';
-import rialtoBridge320 from '@/assets/map/landmarkModels/rialto-bridge-320.webp';
-import rideauCanal160 from '@/assets/map/landmarkModels/rideau-canal-160.webp';
-import rideauCanal320 from '@/assets/map/landmarkModels/rideau-canal-320.webp';
-import riesenrad160 from '@/assets/map/landmarkModels/riesenrad-160.webp';
-import riesenrad320 from '@/assets/map/landmarkModels/riesenrad-320.webp';
-import rietveldSchroder160 from '@/assets/map/landmarkModels/rietveld-schroder-160.webp';
-import rietveldSchroder320 from '@/assets/map/landmarkModels/rietveld-schroder-320.webp';
-import riga160 from '@/assets/map/landmarkModels/riga-160.webp';
-import riga320 from '@/assets/map/landmarkModels/riga-320.webp';
-import rijksmuseum160 from '@/assets/map/landmarkModels/rijksmuseum-160.webp';
-import rijksmuseum320 from '@/assets/map/landmarkModels/rijksmuseum-320.webp';
-import rila160 from '@/assets/map/landmarkModels/rila-160.webp';
-import rila320 from '@/assets/map/landmarkModels/rila-320.webp';
-import ringOfBrodgar160 from '@/assets/map/landmarkModels/ring-of-brodgar-160.webp';
-import ringOfBrodgar320 from '@/assets/map/landmarkModels/ring-of-brodgar-320.webp';
-import rjukan160 from '@/assets/map/landmarkModels/rjukan-160.webp';
-import rjukan320 from '@/assets/map/landmarkModels/rjukan-320.webp';
-import robbenIsland160 from '@/assets/map/landmarkModels/robben-island-160.webp';
-import robbenIsland320 from '@/assets/map/landmarkModels/robben-island-320.webp';
-import rockIslands160 from '@/assets/map/landmarkModels/rock-islands-160.webp';
-import rockIslands320 from '@/assets/map/landmarkModels/rock-islands-320.webp';
-import rockOfGibraltar160 from '@/assets/map/landmarkModels/rock-of-gibraltar-160.webp';
-import rockOfGibraltar320 from '@/assets/map/landmarkModels/rock-of-gibraltar-320.webp';
-import rohtas160 from '@/assets/map/landmarkModels/rohtas-160.webp';
-import rohtas320 from '@/assets/map/landmarkModels/rohtas-320.webp';
-import roiMata160 from '@/assets/map/landmarkModels/roi-mata-160.webp';
-import roiMata320 from '@/assets/map/landmarkModels/roi-mata-320.webp';
-import roros160 from '@/assets/map/landmarkModels/roros-160.webp';
-import roros320 from '@/assets/map/landmarkModels/roros-320.webp';
-import roskilde160 from '@/assets/map/landmarkModels/roskilde-160.webp';
-import roskilde320 from '@/assets/map/landmarkModels/roskilde-320.webp';
-import royalExhibitionBuilding160 from '@/assets/map/landmarkModels/royal-exhibition-building-160.webp';
-import royalExhibitionBuilding320 from '@/assets/map/landmarkModels/royal-exhibition-building-320.webp';
-import sabratha160 from '@/assets/map/landmarkModels/sabratha-160.webp';
-import sabratha320 from '@/assets/map/landmarkModels/sabratha-320.webp';
-import sacreCoeur160 from '@/assets/map/landmarkModels/sacre-coeur-160.webp';
-import sacreCoeur320 from '@/assets/map/landmarkModels/sacre-coeur-320.webp';
-import safranbolu160 from '@/assets/map/landmarkModels/safranbolu-160.webp';
-import safranbolu320 from '@/assets/map/landmarkModels/safranbolu-320.webp';
-import sagradaFamilia160 from '@/assets/map/landmarkModels/sagrada-familia-160.webp';
-import sagradaFamilia320 from '@/assets/map/landmarkModels/sagrada-familia-320.webp';
-import saintBasils160 from '@/assets/map/landmarkModels/saint-basils-160.webp';
-import saintBasils320 from '@/assets/map/landmarkModels/saint-basils-320.webp';
-import saintEmilion160 from '@/assets/map/landmarkModels/saint-emilion-160.webp';
-import saintEmilion320 from '@/assets/map/landmarkModels/saint-emilion-320.webp';
-import saintJacquesTower160 from '@/assets/map/landmarkModels/saint-jacques-tower-160.webp';
-import saintJacquesTower320 from '@/assets/map/landmarkModels/saint-jacques-tower-320.webp';
-import saintLouis160 from '@/assets/map/landmarkModels/saint-louis-160.webp';
-import saintLouis320 from '@/assets/map/landmarkModels/saint-louis-320.webp';
-import saintPetersburg160 from '@/assets/map/landmarkModels/saint-petersburg-160.webp';
-import saintPetersburg320 from '@/assets/map/landmarkModels/saint-petersburg-320.webp';
-import saintSavin160 from '@/assets/map/landmarkModels/saint-savin-160.webp';
-import saintSavin320 from '@/assets/map/landmarkModels/saint-savin-320.webp';
-import saintSimeon160 from '@/assets/map/landmarkModels/saint-simeon-160.webp';
-import saintSimeon320 from '@/assets/map/landmarkModels/saint-simeon-320.webp';
-import saintSophia160 from '@/assets/map/landmarkModels/saint-sophia-160.webp';
-import saintSophia320 from '@/assets/map/landmarkModels/saint-sophia-320.webp';
-import salamanca160 from '@/assets/map/landmarkModels/salamanca-160.webp';
-import salamanca320 from '@/assets/map/landmarkModels/salamanca-320.webp';
-import salarDeUyuni160 from '@/assets/map/landmarkModels/salar-de-uyuni-160.webp';
-import salarDeUyuni320 from '@/assets/map/landmarkModels/salar-de-uyuni-320.webp';
-import saltaire160 from '@/assets/map/landmarkModels/saltaire-160.webp';
-import saltaire320 from '@/assets/map/landmarkModels/saltaire-320.webp';
-import salvador160 from '@/assets/map/landmarkModels/salvador-160.webp';
-import salvador320 from '@/assets/map/landmarkModels/salvador-320.webp';
-import salzburg160 from '@/assets/map/landmarkModels/salzburg-160.webp';
-import salzburg320 from '@/assets/map/landmarkModels/salzburg-320.webp';
-import samaipata160 from '@/assets/map/landmarkModels/samaipata-160.webp';
-import samaipata320 from '@/assets/map/landmarkModels/samaipata-320.webp';
-import samarra160 from '@/assets/map/landmarkModels/samarra-160.webp';
-import samarra320 from '@/assets/map/landmarkModels/samarra-320.webp';
-import samborPreiKuk160 from '@/assets/map/landmarkModels/sambor-prei-kuk-160.webp';
-import samborPreiKuk320 from '@/assets/map/landmarkModels/sambor-prei-kuk-320.webp';
-import sanAgustin160 from '@/assets/map/landmarkModels/san-agustin-160.webp';
-import sanAgustin320 from '@/assets/map/landmarkModels/san-agustin-320.webp';
-import sanCristobalDeLaLaguna160 from '@/assets/map/landmarkModels/san-cristobal-de-la-laguna-160.webp';
-import sanCristobalDeLaLaguna320 from '@/assets/map/landmarkModels/san-cristobal-de-la-laguna-320.webp';
-import sanGimignano160 from '@/assets/map/landmarkModels/san-gimignano-160.webp';
-import sanGimignano320 from '@/assets/map/landmarkModels/san-gimignano-320.webp';
-import sanIgnacioMini160 from '@/assets/map/landmarkModels/san-ignacio-mini-160.webp';
-import sanIgnacioMini320 from '@/assets/map/landmarkModels/san-ignacio-mini-320.webp';
-import sanMiguelDeAllende160 from '@/assets/map/landmarkModels/san-miguel-de-allende-160.webp';
-import sanMiguelDeAllende320 from '@/assets/map/landmarkModels/san-miguel-de-allende-320.webp';
-import sanPedroDeLaRoca160 from '@/assets/map/landmarkModels/san-pedro-de-la-roca-160.webp';
-import sanPedroDeLaRoca320 from '@/assets/map/landmarkModels/san-pedro-de-la-roca-320.webp';
-import sanaa160 from '@/assets/map/landmarkModels/sanaa-160.webp';
-import sanaa320 from '@/assets/map/landmarkModels/sanaa-320.webp';
-import sanchi160 from '@/assets/map/landmarkModels/sanchi-160.webp';
-import sanchi320 from '@/assets/map/landmarkModels/sanchi-320.webp';
-import sanssouci160 from '@/assets/map/landmarkModels/sanssouci-160.webp';
-import sanssouci320 from '@/assets/map/landmarkModels/sanssouci-320.webp';
-import santiagoCathedral160 from '@/assets/map/landmarkModels/santiago-cathedral-160.webp';
-import santiagoCathedral320 from '@/assets/map/landmarkModels/santiago-cathedral-320.webp';
-import santiniketan160 from '@/assets/map/landmarkModels/santiniketan-160.webp';
-import santiniketan320 from '@/assets/map/landmarkModels/santiniketan-320.webp';
-import santoDomingo160 from '@/assets/map/landmarkModels/santo-domingo-160.webp';
-import santoDomingo320 from '@/assets/map/landmarkModels/santo-domingo-320.webp';
-import santorini160 from '@/assets/map/landmarkModels/santorini-160.webp';
-import santorini320 from '@/assets/map/landmarkModels/santorini-320.webp';
-import sarmizegetusa160 from '@/assets/map/landmarkModels/sarmizegetusa-160.webp';
-import sarmizegetusa320 from '@/assets/map/landmarkModels/sarmizegetusa-320.webp';
-import sarnath160 from '@/assets/map/landmarkModels/sarnath-160.webp';
-import sarnath320 from '@/assets/map/landmarkModels/sarnath-320.webp';
-import schokland160 from '@/assets/map/landmarkModels/schokland-160.webp';
-import schokland320 from '@/assets/map/landmarkModels/schokland-320.webp';
-import schonbrunn160 from '@/assets/map/landmarkModels/schonbrunn-160.webp';
-import schonbrunn320 from '@/assets/map/landmarkModels/schonbrunn-320.webp';
-import schwerinCastle160 from '@/assets/map/landmarkModels/schwerin-castle-160.webp';
-import schwerinCastle320 from '@/assets/map/landmarkModels/schwerin-castle-320.webp';
-import scottMonument160 from '@/assets/map/landmarkModels/scott-monument-160.webp';
-import scottMonument320 from '@/assets/map/landmarkModels/scott-monument-320.webp';
-import segoviaAqueduct160 from '@/assets/map/landmarkModels/segovia-aqueduct-160.webp';
-import segoviaAqueduct320 from '@/assets/map/landmarkModels/segovia-aqueduct-320.webp';
-import selimiye160 from '@/assets/map/landmarkModels/selimiye-160.webp';
-import selimiye320 from '@/assets/map/landmarkModels/selimiye-320.webp';
-import semmering160 from '@/assets/map/landmarkModels/semmering-160.webp';
-import semmering320 from '@/assets/map/landmarkModels/semmering-320.webp';
-import seongsan160 from '@/assets/map/landmarkModels/seongsan-160.webp';
-import seongsan320 from '@/assets/map/landmarkModels/seongsan-320.webp';
-import serengeti160 from '@/assets/map/landmarkModels/serengeti-160.webp';
-import serengeti320 from '@/assets/map/landmarkModels/serengeti-320.webp';
-import sergievPosad160 from '@/assets/map/landmarkModels/sergiev-posad-160.webp';
-import sergievPosad320 from '@/assets/map/landmarkModels/sergiev-posad-320.webp';
-import sevilleGiralda160 from '@/assets/map/landmarkModels/seville-giralda-160.webp';
-import sevilleGiralda320 from '@/assets/map/landmarkModels/seville-giralda-320.webp';
-import sewell160 from '@/assets/map/landmarkModels/sewell-160.webp';
-import sewell320 from '@/assets/map/landmarkModels/sewell-320.webp';
-import sgangGwaay160 from '@/assets/map/landmarkModels/sgang-gwaay-160.webp';
-import sgangGwaay320 from '@/assets/map/landmarkModels/sgang-gwaay-320.webp';
-import shakhrisyabz160 from '@/assets/map/landmarkModels/shakhrisyabz-160.webp';
-import shakhrisyabz320 from '@/assets/map/landmarkModels/shakhrisyabz-320.webp';
-import shaolin160 from '@/assets/map/landmarkModels/shaolin-160.webp';
-import shaolin320 from '@/assets/map/landmarkModels/shaolin-320.webp';
-import sheikhSafi160 from '@/assets/map/landmarkModels/sheikh-safi-160.webp';
-import sheikhSafi320 from '@/assets/map/landmarkModels/sheikh-safi-320.webp';
-import sheikhZayedMosque160 from '@/assets/map/landmarkModels/sheikh-zayed-mosque-160.webp';
-import sheikhZayedMosque320 from '@/assets/map/landmarkModels/sheikh-zayed-mosque-320.webp';
-import sheki160 from '@/assets/map/landmarkModels/sheki-160.webp';
-import sheki320 from '@/assets/map/landmarkModels/sheki-320.webp';
-import shibam160 from '@/assets/map/landmarkModels/shibam-160.webp';
-import shibam320 from '@/assets/map/landmarkModels/shibam-320.webp';
-import shirakawaGo160 from '@/assets/map/landmarkModels/shirakawa-go-160.webp';
-import shirakawaGo320 from '@/assets/map/landmarkModels/shirakawa-go-320.webp';
-import shoreTemple160 from '@/assets/map/landmarkModels/shore-temple-160.webp';
-import shoreTemple320 from '@/assets/map/landmarkModels/shore-temple-320.webp';
-import shuriCastle160 from '@/assets/map/landmarkModels/shuri-castle-160.webp';
-import shuriCastle320 from '@/assets/map/landmarkModels/shuri-castle-320.webp';
-import shushtar160 from '@/assets/map/landmarkModels/shushtar-160.webp';
-import shushtar320 from '@/assets/map/landmarkModels/shushtar-320.webp';
-import sibenik160 from '@/assets/map/landmarkModels/sibenik-160.webp';
-import sibenik320 from '@/assets/map/landmarkModels/sibenik-320.webp';
-import sidiBouSaid160 from '@/assets/map/landmarkModels/sidi-bou-said-160.webp';
-import sidiBouSaid320 from '@/assets/map/landmarkModels/sidi-bou-said-320.webp';
-import siena160 from '@/assets/map/landmarkModels/siena-160.webp';
-import siena320 from '@/assets/map/landmarkModels/siena-320.webp';
-import sigatokaDunes160 from '@/assets/map/landmarkModels/sigatoka-dunes-160.webp';
-import sigatokaDunes320 from '@/assets/map/landmarkModels/sigatoka-dunes-320.webp';
-import sighisoara160 from '@/assets/map/landmarkModels/sighisoara-160.webp';
-import sighisoara320 from '@/assets/map/landmarkModels/sighisoara-320.webp';
-import sigiriya160 from '@/assets/map/landmarkModels/sigiriya-160.webp';
-import sigiriya320 from '@/assets/map/landmarkModels/sigiriya-320.webp';
-import simienMountains160 from '@/assets/map/landmarkModels/simien-mountains-160.webp';
-import simienMountains320 from '@/assets/map/landmarkModels/simien-mountains-320.webp';
-import skaraBrae160 from '@/assets/map/landmarkModels/skara-brae-160.webp';
-import skaraBrae320 from '@/assets/map/landmarkModels/skara-brae-320.webp';
-import skelligMichael160 from '@/assets/map/landmarkModels/skellig-michael-160.webp';
-import skelligMichael320 from '@/assets/map/landmarkModels/skellig-michael-320.webp';
-import skogskyrkogarden160 from '@/assets/map/landmarkModels/skogskyrkogarden-160.webp';
-import skogskyrkogarden320 from '@/assets/map/landmarkModels/skogskyrkogarden-320.webp';
-import socotra160 from '@/assets/map/landmarkModels/socotra-160.webp';
-import socotra320 from '@/assets/map/landmarkModels/socotra-320.webp';
-import soltaniyeh160 from '@/assets/map/landmarkModels/soltaniyeh-160.webp';
-import soltaniyeh320 from '@/assets/map/landmarkModels/soltaniyeh-320.webp';
-import soufriereHills160 from '@/assets/map/landmarkModels/soufriere-hills-160.webp';
-import soufriereHills320 from '@/assets/map/landmarkModels/soufriere-hills-320.webp';
-import sousse160 from '@/assets/map/landmarkModels/sousse-160.webp';
-import sousse320 from '@/assets/map/landmarkModels/sousse-320.webp';
-import spa160 from '@/assets/map/landmarkModels/spa-160.webp';
-import spa320 from '@/assets/map/landmarkModels/spa-320.webp';
-import spasskayaTower160 from '@/assets/map/landmarkModels/spasskaya-tower-160.webp';
-import spasskayaTower320 from '@/assets/map/landmarkModels/spasskaya-tower-320.webp';
-import speicherstadt160 from '@/assets/map/landmarkModels/speicherstadt-160.webp';
-import speicherstadt320 from '@/assets/map/landmarkModels/speicherstadt-320.webp';
-import speyerCathedral160 from '@/assets/map/landmarkModels/speyer-cathedral-160.webp';
-import speyerCathedral320 from '@/assets/map/landmarkModels/speyer-cathedral-320.webp';
-import spisCastle160 from '@/assets/map/landmarkModels/spis-castle-160.webp';
-import spisCastle320 from '@/assets/map/landmarkModels/spis-castle-320.webp';
-import stCatherines160 from '@/assets/map/landmarkModels/st-catherines-160.webp';
-import stCatherines320 from '@/assets/map/landmarkModels/st-catherines-320.webp';
-import stGall160 from '@/assets/map/landmarkModels/st-gall-160.webp';
-import stGall320 from '@/assets/map/landmarkModels/st-gall-320.webp';
-import stGeorgeBermuda160 from '@/assets/map/landmarkModels/st-george-bermuda-160.webp';
-import stGeorgeBermuda320 from '@/assets/map/landmarkModels/st-george-bermuda-320.webp';
-import stPeters160 from '@/assets/map/landmarkModels/st-peters-160.webp';
-import stPeters320 from '@/assets/map/landmarkModels/st-peters-320.webp';
-import stStephens160 from '@/assets/map/landmarkModels/st-stephens-160.webp';
-import stStephens320 from '@/assets/map/landmarkModels/st-stephens-320.webp';
-import stThaddeus160 from '@/assets/map/landmarkModels/st-thaddeus-160.webp';
-import stThaddeus320 from '@/assets/map/landmarkModels/st-thaddeus-320.webp';
-import statueOfLiberty160 from '@/assets/map/landmarkModels/statue-of-liberty-160.webp';
-import statueOfLiberty320 from '@/assets/map/landmarkModels/statue-of-liberty-320.webp';
-import stingrayCity160 from '@/assets/map/landmarkModels/stingray-city-160.webp';
-import stingrayCity320 from '@/assets/map/landmarkModels/stingray-city-320.webp';
-import stocletHouse160 from '@/assets/map/landmarkModels/stoclet-house-160.webp';
-import stocletHouse320 from '@/assets/map/landmarkModels/stoclet-house-320.webp';
-import stoneSpheres160 from '@/assets/map/landmarkModels/stone-spheres-160.webp';
-import stoneSpheres320 from '@/assets/map/landmarkModels/stone-spheres-320.webp';
-import stoneTown160 from '@/assets/map/landmarkModels/stone-town-160.webp';
-import stoneTown320 from '@/assets/map/landmarkModels/stone-town-320.webp';
-import stonehenge160 from '@/assets/map/landmarkModels/stonehenge-160.webp';
-import stonehenge320 from '@/assets/map/landmarkModels/stonehenge-320.webp';
-import stralsund160 from '@/assets/map/landmarkModels/stralsund-160.webp';
-import stralsund320 from '@/assets/map/landmarkModels/stralsund-320.webp';
-import strasbourg160 from '@/assets/map/landmarkModels/strasbourg-160.webp';
-import strasbourg320 from '@/assets/map/landmarkModels/strasbourg-320.webp';
-import stromboli160 from '@/assets/map/landmarkModels/stromboli-160.webp';
-import stromboli320 from '@/assets/map/landmarkModels/stromboli-320.webp';
-import studenica160 from '@/assets/map/landmarkModels/studenica-160.webp';
-import studenica320 from '@/assets/map/landmarkModels/studenica-320.webp';
-import stupinigi160 from '@/assets/map/landmarkModels/stupinigi-160.webp';
-import stupinigi320 from '@/assets/map/landmarkModels/stupinigi-320.webp';
-import sukhothai160 from '@/assets/map/landmarkModels/sukhothai-160.webp';
-import sukhothai320 from '@/assets/map/landmarkModels/sukhothai-320.webp';
-import sukur160 from '@/assets/map/landmarkModels/sukur-160.webp';
-import sukur320 from '@/assets/map/landmarkModels/sukur-320.webp';
-import summerPalace160 from '@/assets/map/landmarkModels/summer-palace-160.webp';
-import summerPalace320 from '@/assets/map/landmarkModels/summer-palace-320.webp';
-import sundarbans160 from '@/assets/map/landmarkModels/sundarbans-160.webp';
-import sundarbans320 from '@/assets/map/landmarkModels/sundarbans-320.webp';
-import suomenlinna160 from '@/assets/map/landmarkModels/suomenlinna-160.webp';
-import suomenlinna320 from '@/assets/map/landmarkModels/suomenlinna-320.webp';
-import susa160 from '@/assets/map/landmarkModels/susa-160.webp';
-import susa320 from '@/assets/map/landmarkModels/susa-320.webp';
-import suzhouGardens160 from '@/assets/map/landmarkModels/suzhou-gardens-160.webp';
-import suzhouGardens320 from '@/assets/map/landmarkModels/suzhou-gardens-320.webp';
-import svanetiTowers160 from '@/assets/map/landmarkModels/svaneti-towers-160.webp';
-import svanetiTowers320 from '@/assets/map/landmarkModels/svaneti-towers-320.webp';
-import sydneyHarbourBridge160 from '@/assets/map/landmarkModels/sydney-harbour-bridge-160.webp';
-import sydneyHarbourBridge320 from '@/assets/map/landmarkModels/sydney-harbour-bridge-320.webp';
-import sydneyOperaHouse160 from '@/assets/map/landmarkModels/sydney-opera-house-160.webp';
-import sydneyOperaHouse320 from '@/assets/map/landmarkModels/sydney-opera-house-320.webp';
-import syracuse160 from '@/assets/map/landmarkModels/syracuse-160.webp';
-import syracuse320 from '@/assets/map/landmarkModels/syracuse-320.webp';
-import tableMountain160 from '@/assets/map/landmarkModels/table-mountain-160.webp';
-import tableMountain320 from '@/assets/map/landmarkModels/table-mountain-320.webp';
-import tabrizBazaar160 from '@/assets/map/landmarkModels/tabriz-bazaar-160.webp';
-import tabrizBazaar320 from '@/assets/map/landmarkModels/tabriz-bazaar-320.webp';
-import tajMahal160 from '@/assets/map/landmarkModels/taj-mahal-160.webp';
-import tajMahal320 from '@/assets/map/landmarkModels/taj-mahal-320.webp';
-import takhtESoleyman160 from '@/assets/map/landmarkModels/takht-e-soleyman-160.webp';
-import takhtESoleyman320 from '@/assets/map/landmarkModels/takht-e-soleyman-320.webp';
-import takhtIBahi160 from '@/assets/map/landmarkModels/takht-i-bahi-160.webp';
-import takhtIBahi320 from '@/assets/map/landmarkModels/takht-i-bahi-320.webp';
-import talayoticMenorca160 from '@/assets/map/landmarkModels/talayotic-menorca-160.webp';
-import talayoticMenorca320 from '@/assets/map/landmarkModels/talayotic-menorca-320.webp';
-import tallinn160 from '@/assets/map/landmarkModels/tallinn-160.webp';
-import tallinn320 from '@/assets/map/landmarkModels/tallinn-320.webp';
-import taosPueblo160 from '@/assets/map/landmarkModels/taos-pueblo-160.webp';
-import taosPueblo320 from '@/assets/map/landmarkModels/taos-pueblo-320.webp';
-import taputapuatea160 from '@/assets/map/landmarkModels/taputapuatea-160.webp';
-import taputapuatea320 from '@/assets/map/landmarkModels/taputapuatea-320.webp';
-import taroko160 from '@/assets/map/landmarkModels/taroko-160.webp';
-import taroko320 from '@/assets/map/landmarkModels/taroko-320.webp';
-import tarraco160 from '@/assets/map/landmarkModels/tarraco-160.webp';
-import tarraco320 from '@/assets/map/landmarkModels/tarraco-320.webp';
-import taxila160 from '@/assets/map/landmarkModels/taxila-160.webp';
-import taxila320 from '@/assets/map/landmarkModels/taxila-320.webp';
-import teatroAmazonas160 from '@/assets/map/landmarkModels/teatro-amazonas-160.webp';
-import teatroAmazonas320 from '@/assets/map/landmarkModels/teatro-amazonas-320.webp';
-import teide160 from '@/assets/map/landmarkModels/teide-160.webp';
-import teide320 from '@/assets/map/landmarkModels/teide-320.webp';
-import telc160 from '@/assets/map/landmarkModels/telc-160.webp';
-import telc320 from '@/assets/map/landmarkModels/telc-320.webp';
-import templeOfConfucius160 from '@/assets/map/landmarkModels/temple-of-confucius-160.webp';
-import templeOfConfucius320 from '@/assets/map/landmarkModels/temple-of-confucius-320.webp';
-import templeOfHeaven160 from '@/assets/map/landmarkModels/temple-of-heaven-160.webp';
-import templeOfHeaven320 from '@/assets/map/landmarkModels/temple-of-heaven-320.webp';
-import templeOfTheTooth160 from '@/assets/map/landmarkModels/temple-of-the-tooth-160.webp';
-import templeOfTheTooth320 from '@/assets/map/landmarkModels/temple-of-the-tooth-320.webp';
-import teotihuacan160 from '@/assets/map/landmarkModels/teotihuacan-160.webp';
-import teotihuacan320 from '@/assets/map/landmarkModels/teotihuacan-320.webp';
-import terracottaArmy160 from '@/assets/map/landmarkModels/terracotta-army-160.webp';
-import terracottaArmy320 from '@/assets/map/landmarkModels/terracotta-army-320.webp';
-import thabaBosiu160 from '@/assets/map/landmarkModels/thaba-bosiu-160.webp';
-import thabaBosiu320 from '@/assets/map/landmarkModels/thaba-bosiu-320.webp';
-import thangLong160 from '@/assets/map/landmarkModels/thang-long-160.webp';
-import thangLong320 from '@/assets/map/landmarkModels/thang-long-320.webp';
-import theBaths160 from '@/assets/map/landmarkModels/the-baths-160.webp';
-import theBaths320 from '@/assets/map/landmarkModels/the-baths-320.webp';
-import thimlichOhinga160 from '@/assets/map/landmarkModels/thimlich-ohinga-160.webp';
-import thimlichOhinga320 from '@/assets/map/landmarkModels/thimlich-ohinga-320.webp';
-import thingvellir160 from '@/assets/map/landmarkModels/thingvellir-160.webp';
-import thingvellir320 from '@/assets/map/landmarkModels/thingvellir-320.webp';
-import tiananmen160 from '@/assets/map/landmarkModels/tiananmen-160.webp';
-import tiananmen320 from '@/assets/map/landmarkModels/tiananmen-320.webp';
-import tigersNest160 from '@/assets/map/landmarkModels/tigers-nest-160.webp';
-import tigersNest320 from '@/assets/map/landmarkModels/tigers-nest-320.webp';
-import tikal160 from '@/assets/map/landmarkModels/tikal-160.webp';
-import tikal320 from '@/assets/map/landmarkModels/tikal-320.webp';
-import timbuktu160 from '@/assets/map/landmarkModels/timbuktu-160.webp';
-import timbuktu320 from '@/assets/map/landmarkModels/timbuktu-320.webp';
-import timgad160 from '@/assets/map/landmarkModels/timgad-160.webp';
-import timgad320 from '@/assets/map/landmarkModels/timgad-320.webp';
-import tivoli160 from '@/assets/map/landmarkModels/tivoli-160.webp';
-import tivoli320 from '@/assets/map/landmarkModels/tivoli-320.webp';
-import tiwanaku160 from '@/assets/map/landmarkModels/tiwanaku-160.webp';
-import tiwanaku320 from '@/assets/map/landmarkModels/tiwanaku-320.webp';
-import tlacotalpan160 from '@/assets/map/landmarkModels/tlacotalpan-160.webp';
-import tlacotalpan320 from '@/assets/map/landmarkModels/tlacotalpan-320.webp';
-import toledo160 from '@/assets/map/landmarkModels/toledo-160.webp';
-import toledo320 from '@/assets/map/landmarkModels/toledo-320.webp';
-import tomar160 from '@/assets/map/landmarkModels/tomar-160.webp';
-import tomar320 from '@/assets/map/landmarkModels/tomar-320.webp';
-import tombOfAskia160 from '@/assets/map/landmarkModels/tomb-of-askia-160.webp';
-import tombOfAskia320 from '@/assets/map/landmarkModels/tomb-of-askia-320.webp';
-import tongariro160 from '@/assets/map/landmarkModels/tongariro-160.webp';
-import tongariro320 from '@/assets/map/landmarkModels/tongariro-320.webp';
-import torresDelPaine160 from '@/assets/map/landmarkModels/torres-del-paine-160.webp';
-import torresDelPaine320 from '@/assets/map/landmarkModels/torres-del-paine-320.webp';
-import torun160 from '@/assets/map/landmarkModels/torun-160.webp';
-import torun320 from '@/assets/map/landmarkModels/torun-320.webp';
-import tournai160 from '@/assets/map/landmarkModels/tournai-160.webp';
-import tournai320 from '@/assets/map/landmarkModels/tournai-320.webp';
-import towerBridge160 from '@/assets/map/landmarkModels/tower-bridge-160.webp';
-import towerBridge320 from '@/assets/map/landmarkModels/tower-bridge-320.webp';
-import towerOfHercules160 from '@/assets/map/landmarkModels/tower-of-hercules-160.webp';
-import towerOfHercules320 from '@/assets/map/landmarkModels/tower-of-hercules-320.webp';
-import towerOfLondon160 from '@/assets/map/landmarkModels/tower-of-london-160.webp';
-import towerOfLondon320 from '@/assets/map/landmarkModels/tower-of-london-320.webp';
-import trakai160 from '@/assets/map/landmarkModels/trakai-160.webp';
-import trakai320 from '@/assets/map/landmarkModels/trakai-320.webp';
-import trangAn160 from '@/assets/map/landmarkModels/trang-an-160.webp';
-import trangAn320 from '@/assets/map/landmarkModels/trang-an-320.webp';
-import treviFountain160 from '@/assets/map/landmarkModels/trevi-fountain-160.webp';
-import treviFountain320 from '@/assets/map/landmarkModels/trevi-fountain-320.webp';
-import trinidadCuba160 from '@/assets/map/landmarkModels/trinidad-cuba-160.webp';
-import trinidadCuba320 from '@/assets/map/landmarkModels/trinidad-cuba-320.webp';
-import trinidadMission160 from '@/assets/map/landmarkModels/trinidad-mission-160.webp';
-import trinidadMission320 from '@/assets/map/landmarkModels/trinidad-mission-320.webp';
-import tripleBridge160 from '@/assets/map/landmarkModels/triple-bridge-160.webp';
-import tripleBridge320 from '@/assets/map/landmarkModels/triple-bridge-320.webp';
-import troodos160 from '@/assets/map/landmarkModels/troodos-160.webp';
-import troodos320 from '@/assets/map/landmarkModels/troodos-320.webp';
-import troy160 from '@/assets/map/landmarkModels/troy-160.webp';
-import troy320 from '@/assets/map/landmarkModels/troy-320.webp';
-import trulli160 from '@/assets/map/landmarkModels/trulli-160.webp';
-import trulli320 from '@/assets/map/landmarkModels/trulli-320.webp';
-import trunkBay160 from '@/assets/map/landmarkModels/trunk-bay-160.webp';
-import trunkBay320 from '@/assets/map/landmarkModels/trunk-bay-320.webp';
-import tsingy160 from '@/assets/map/landmarkModels/tsingy-160.webp';
-import tsingy320 from '@/assets/map/landmarkModels/tsingy-320.webp';
-import twoLoversPoint160 from '@/assets/map/landmarkModels/two-lovers-point-160.webp';
-import twoLoversPoint320 from '@/assets/map/landmarkModels/two-lovers-point-320.webp';
-import tyre160 from '@/assets/map/landmarkModels/tyre-160.webp';
-import tyre320 from '@/assets/map/landmarkModels/tyre-320.webp';
-import uluru160 from '@/assets/map/landmarkModels/uluru-160.webp';
-import uluru320 from '@/assets/map/landmarkModels/uluru-320.webp';
-import umayyadMosque160 from '@/assets/map/landmarkModels/umayyad-mosque-160.webp';
-import umayyadMosque320 from '@/assets/map/landmarkModels/umayyad-mosque-320.webp';
-import ummErRasas160 from '@/assets/map/landmarkModels/umm-er-rasas-160.webp';
-import ummErRasas320 from '@/assets/map/landmarkModels/umm-er-rasas-320.webp';
-import unam160 from '@/assets/map/landmarkModels/unam-160.webp';
-import unam320 from '@/assets/map/landmarkModels/unam-320.webp';
-import undergroundRiver160 from '@/assets/map/landmarkModels/underground-river-160.webp';
-import undergroundRiver320 from '@/assets/map/landmarkModels/underground-river-320.webp';
-import urbino160 from '@/assets/map/landmarkModels/urbino-160.webp';
-import urbino320 from '@/assets/map/landmarkModels/urbino-320.webp';
-import urnesStaveChurch160 from '@/assets/map/landmarkModels/urnes-stave-church-160.webp';
-import urnesStaveChurch320 from '@/assets/map/landmarkModels/urnes-stave-church-320.webp';
-import uxmal160 from '@/assets/map/landmarkModels/uxmal-160.webp';
-import uxmal320 from '@/assets/map/landmarkModels/uxmal-320.webp';
-import vaduzCastle160 from '@/assets/map/landmarkModels/vaduz-castle-160.webp';
-import vaduzCastle320 from '@/assets/map/landmarkModels/vaduz-castle-320.webp';
-import vallDeBoi160 from '@/assets/map/landmarkModels/vall-de-boi-160.webp';
-import vallDeBoi320 from '@/assets/map/landmarkModels/vall-de-boi-320.webp';
-import valleeDeMai160 from '@/assets/map/landmarkModels/vallee-de-mai-160.webp';
-import valleeDeMai320 from '@/assets/map/landmarkModels/vallee-de-mai-320.webp';
-import valletta160 from '@/assets/map/landmarkModels/valletta-160.webp';
-import valletta320 from '@/assets/map/landmarkModels/valletta-320.webp';
-import valparaiso160 from '@/assets/map/landmarkModels/valparaiso-160.webp';
-import valparaiso320 from '@/assets/map/landmarkModels/valparaiso-320.webp';
-import vanNelle160 from '@/assets/map/landmarkModels/van-nelle-160.webp';
-import vanNelle320 from '@/assets/map/landmarkModels/van-nelle-320.webp';
-import vatnajokull160 from '@/assets/map/landmarkModels/vatnajokull-160.webp';
-import vatnajokull320 from '@/assets/map/landmarkModels/vatnajokull-320.webp';
-import venice160 from '@/assets/map/landmarkModels/venice-160.webp';
-import venice320 from '@/assets/map/landmarkModels/venice-320.webp';
-import vereskBridge160 from '@/assets/map/landmarkModels/veresk-bridge-160.webp';
-import vereskBridge320 from '@/assets/map/landmarkModels/veresk-bridge-320.webp';
-import verla160 from '@/assets/map/landmarkModels/verla-160.webp';
-import verla320 from '@/assets/map/landmarkModels/verla-320.webp';
-import veronaArena160 from '@/assets/map/landmarkModels/verona-arena-160.webp';
-import veronaArena320 from '@/assets/map/landmarkModels/verona-arena-320.webp';
-import versailles160 from '@/assets/map/landmarkModels/versailles-160.webp';
-import versailles320 from '@/assets/map/landmarkModels/versailles-320.webp';
-import vezelay160 from '@/assets/map/landmarkModels/vezelay-160.webp';
-import vezelay320 from '@/assets/map/landmarkModels/vezelay-320.webp';
-import victoriaFalls160 from '@/assets/map/landmarkModels/victoria-falls-160.webp';
-import victoriaFalls320 from '@/assets/map/landmarkModels/victoria-falls-320.webp';
-import vigan160 from '@/assets/map/landmarkModels/vigan-160.webp';
-import vigan320 from '@/assets/map/landmarkModels/vigan-320.webp';
-import villaDeste160 from '@/assets/map/landmarkModels/villa-deste-160.webp';
-import villaDeste320 from '@/assets/map/landmarkModels/villa-deste-320.webp';
-import villaRomanaDelCasale160 from '@/assets/map/landmarkModels/villa-romana-del-casale-160.webp';
-import villaRomanaDelCasale320 from '@/assets/map/landmarkModels/villa-romana-del-casale-320.webp';
-import villaRotonda160 from '@/assets/map/landmarkModels/villa-rotonda-160.webp';
-import villaRotonda320 from '@/assets/map/landmarkModels/villa-rotonda-320.webp';
-import villaSavoye160 from '@/assets/map/landmarkModels/villa-savoye-160.webp';
-import villaSavoye320 from '@/assets/map/landmarkModels/villa-savoye-320.webp';
-import villaTugendhat160 from '@/assets/map/landmarkModels/villa-tugendhat-160.webp';
-import villaTugendhat320 from '@/assets/map/landmarkModels/villa-tugendhat-320.webp';
-import vilnius160 from '@/assets/map/landmarkModels/vilnius-160.webp';
-import vilnius320 from '@/assets/map/landmarkModels/vilnius-320.webp';
-import vinales160 from '@/assets/map/landmarkModels/vinales-160.webp';
-import vinales320 from '@/assets/map/landmarkModels/vinales-320.webp';
-import virunga160 from '@/assets/map/landmarkModels/virunga-160.webp';
-import virunga320 from '@/assets/map/landmarkModels/virunga-320.webp';
-import visby160 from '@/assets/map/landmarkModels/visby-160.webp';
-import visby320 from '@/assets/map/landmarkModels/visby-320.webp';
-import visegradBridge160 from '@/assets/map/landmarkModels/visegrad-bridge-160.webp';
-import visegradBridge320 from '@/assets/map/landmarkModels/visegrad-bridge-320.webp';
-import vittoriano160 from '@/assets/map/landmarkModels/vittoriano-160.webp';
-import vittoriano320 from '@/assets/map/landmarkModels/vittoriano-320.webp';
-import vizcayaBridge160 from '@/assets/map/landmarkModels/vizcaya-bridge-160.webp';
-import vizcayaBridge320 from '@/assets/map/landmarkModels/vizcaya-bridge-320.webp';
-import vlkolinec160 from '@/assets/map/landmarkModels/vlkolinec-160.webp';
-import vlkolinec320 from '@/assets/map/landmarkModels/vlkolinec-320.webp';
-import volcanoesNp160 from '@/assets/map/landmarkModels/volcanoes-np-160.webp';
-import volcanoesNp320 from '@/assets/map/landmarkModels/volcanoes-np-320.webp';
-import volklingen160 from '@/assets/map/landmarkModels/volklingen-160.webp';
-import volklingen320 from '@/assets/map/landmarkModels/volklingen-320.webp';
-import volubilis160 from '@/assets/map/landmarkModels/volubilis-160.webp';
-import volubilis320 from '@/assets/map/landmarkModels/volubilis-320.webp';
-import volunteerPoint160 from '@/assets/map/landmarkModels/volunteer-point-160.webp';
-import volunteerPoint320 from '@/assets/map/landmarkModels/volunteer-point-320.webp';
-import voronet160 from '@/assets/map/landmarkModels/voronet-160.webp';
-import voronet320 from '@/assets/map/landmarkModels/voronet-320.webp';
-import wachau160 from '@/assets/map/landmarkModels/wachau-160.webp';
-import wachau320 from '@/assets/map/landmarkModels/wachau-320.webp';
-import wadiRum160 from '@/assets/map/landmarkModels/wadi-rum-160.webp';
-import wadiRum320 from '@/assets/map/landmarkModels/wadi-rum-320.webp';
-import wallblakeHouse160 from '@/assets/map/landmarkModels/wallblake-house-160.webp';
-import wallblakeHouse320 from '@/assets/map/landmarkModels/wallblake-house-320.webp';
-import warsaw160 from '@/assets/map/landmarkModels/warsaw-160.webp';
-import warsaw320 from '@/assets/map/landmarkModels/warsaw-320.webp';
-import wartburg160 from '@/assets/map/landmarkModels/wartburg-160.webp';
-import wartburg320 from '@/assets/map/landmarkModels/wartburg-320.webp';
-import watArun160 from '@/assets/map/landmarkModels/wat-arun-160.webp';
-import watArun320 from '@/assets/map/landmarkModels/wat-arun-320.webp';
-import watPhou160 from '@/assets/map/landmarkModels/wat-phou-160.webp';
-import watPhou320 from '@/assets/map/landmarkModels/wat-phou-320.webp';
-import weimar160 from '@/assets/map/landmarkModels/weimar-160.webp';
-import weimar320 from '@/assets/map/landmarkModels/weimar-320.webp';
-import westLake160 from '@/assets/map/landmarkModels/west-lake-160.webp';
-import westLake320 from '@/assets/map/landmarkModels/west-lake-320.webp';
-import westernWall160 from '@/assets/map/landmarkModels/western-wall-160.webp';
-import westernWall320 from '@/assets/map/landmarkModels/western-wall-320.webp';
-import westminsterAbbey160 from '@/assets/map/landmarkModels/westminster-abbey-160.webp';
-import westminsterAbbey320 from '@/assets/map/landmarkModels/westminster-abbey-320.webp';
-import whiteCity160 from '@/assets/map/landmarkModels/white-city-160.webp';
-import whiteCity320 from '@/assets/map/landmarkModels/white-city-320.webp';
-import whiteTower160 from '@/assets/map/landmarkModels/white-tower-160.webp';
-import whiteTower320 from '@/assets/map/landmarkModels/white-tower-320.webp';
-import wieliczka160 from '@/assets/map/landmarkModels/wieliczka-160.webp';
-import wieliczka320 from '@/assets/map/landmarkModels/wieliczka-320.webp';
-import wieskirche160 from '@/assets/map/landmarkModels/wieskirche-160.webp';
-import wieskirche320 from '@/assets/map/landmarkModels/wieskirche-320.webp';
-import wildGoosePagoda160 from '@/assets/map/landmarkModels/wild-goose-pagoda-160.webp';
-import wildGoosePagoda320 from '@/assets/map/landmarkModels/wild-goose-pagoda-320.webp';
-import willemstad160 from '@/assets/map/landmarkModels/willemstad-160.webp';
-import willemstad320 from '@/assets/map/landmarkModels/willemstad-320.webp';
-import wittenberg160 from '@/assets/map/landmarkModels/wittenberg-160.webp';
-import wittenberg320 from '@/assets/map/landmarkModels/wittenberg-320.webp';
-import worlitz160 from '@/assets/map/landmarkModels/worlitz-160.webp';
-import worlitz320 from '@/assets/map/landmarkModels/worlitz-320.webp';
-import wouda160 from '@/assets/map/landmarkModels/wouda-160.webp';
-import wouda320 from '@/assets/map/landmarkModels/wouda-320.webp';
-import wurzburg160 from '@/assets/map/landmarkModels/wurzburg-160.webp';
-import wurzburg320 from '@/assets/map/landmarkModels/wurzburg-320.webp';
-import xanthos160 from '@/assets/map/landmarkModels/xanthos-160.webp';
-import xanthos320 from '@/assets/map/landmarkModels/xanthos-320.webp';
-import xixiaTombs160 from '@/assets/map/landmarkModels/xixia-tombs-160.webp';
-import xixiaTombs320 from '@/assets/map/landmarkModels/xixia-tombs-320.webp';
-import xochicalco160 from '@/assets/map/landmarkModels/xochicalco-160.webp';
-import xochicalco320 from '@/assets/map/landmarkModels/xochicalco-320.webp';
-import xochimilco160 from '@/assets/map/landmarkModels/xochimilco-160.webp';
-import xochimilco320 from '@/assets/map/landmarkModels/xochimilco-320.webp';
-import yasawi160 from '@/assets/map/landmarkModels/yasawi-160.webp';
-import yasawi320 from '@/assets/map/landmarkModels/yasawi-320.webp';
-import yazd160 from '@/assets/map/landmarkModels/yazd-160.webp';
-import yazd320 from '@/assets/map/landmarkModels/yazd-320.webp';
-import yogyakarta160 from '@/assets/map/landmarkModels/yogyakarta-160.webp';
-import yogyakarta320 from '@/assets/map/landmarkModels/yogyakarta-320.webp';
-import yungang160 from '@/assets/map/landmarkModels/yungang-160.webp';
-import yungang320 from '@/assets/map/landmarkModels/yungang-320.webp';
-import zabid160 from '@/assets/map/landmarkModels/zabid-160.webp';
-import zabid320 from '@/assets/map/landmarkModels/zabid-320.webp';
-import zamosc160 from '@/assets/map/landmarkModels/zamosc-160.webp';
-import zamosc320 from '@/assets/map/landmarkModels/zamosc-320.webp';
-import zelenaHora160 from '@/assets/map/landmarkModels/zelena-hora-160.webp';
-import zelenaHora320 from '@/assets/map/landmarkModels/zelena-hora-320.webp';
-import zhangjiajie160 from '@/assets/map/landmarkModels/zhangjiajie-160.webp';
-import zhangjiajie320 from '@/assets/map/landmarkModels/zhangjiajie-320.webp';
-import zigguratOfUr160 from '@/assets/map/landmarkModels/ziggurat-of-ur-160.webp';
-import zigguratOfUr320 from '@/assets/map/landmarkModels/ziggurat-of-ur-320.webp';
-import zollverein160 from '@/assets/map/landmarkModels/zollverein-160.webp';
-import zollverein320 from '@/assets/map/landmarkModels/zollverein-320.webp';
-import zytglogge160 from '@/assets/map/landmarkModels/zytglogge-160.webp';
-import zytglogge320 from '@/assets/map/landmarkModels/zytglogge-320.webp';
+// same width on the map. The pictures are addresses (new URL), never imports: on the dev server
+// each import is a request of its own, and loading the list asked for every picture at once.
 
 export const LANDMARK_MODEL_HEIGHTS = [160, 320];
 
@@ -1796,7 +27,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1436,
     size: 0.954,
     anchor: [0.5, 0.6709],
-    images: { 160: aachenCathedral160, 320: aachenCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aachen-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aachen-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'aapravasi-ghat',
@@ -1808,7 +42,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4189],
-    images: { 160: aapravasiGhat160, 320: aapravasiGhat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aapravasi-ghat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aapravasi-ghat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'abomey',
@@ -1820,7 +57,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3484],
-    images: { 160: abomey160, 320: abomey320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/abomey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/abomey-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'abu-simbel',
@@ -1833,7 +73,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3866,
     size: 0.787,
     anchor: [0.5, 0.6012],
-    images: { 160: abuSimbel160, 320: abuSimbel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/abu-simbel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/abu-simbel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'acre',
@@ -1845,7 +88,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8673,
     size: 0.7,
     anchor: [0.5, 0.3568],
-    images: { 160: acre160, 320: acre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/acre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/acre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'agadez',
@@ -1857,7 +103,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7342,
     size: 0.7,
     anchor: [0.5, 0.4026],
-    images: { 160: agadez160, 320: agadez320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/agadez-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/agadez-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'agra-fort',
@@ -1871,7 +120,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9358,
     size: 0.564,
     anchor: [0.5, 0.4423],
-    images: { 160: agraFort160, 320: agraFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/agra-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/agra-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'agrigento',
@@ -1884,7 +136,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.606,
     anchor: [0.5, 0.4824],
-    images: { 160: agrigento160, 320: agrigento320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/agrigento-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/agrigento-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ait-benhaddou',
@@ -1897,7 +152,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6993,
     size: 0.642,
     anchor: [0.5, 0.5109],
-    images: { 160: aitBenhaddou160, 320: aitBenhaddou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ait-benhaddou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ait-benhaddou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ajanta',
@@ -1910,7 +168,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.751,
     size: 0.7,
     anchor: [0.5, 0.3977],
-    images: { 160: ajanta160, 320: ajanta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ajanta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ajanta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'aksum',
@@ -1923,7 +184,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.604,
     anchor: [0.5, 0.4807],
-    images: { 160: aksum160, 320: aksum320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aksum-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aksum-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'al-zubarah',
@@ -1935,7 +199,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3376],
-    images: { 160: alZubarah160, 320: alZubarah320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/al-zubarah-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/al-zubarah-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ala-archa',
@@ -1947,7 +214,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5054,
     size: 0.7,
     anchor: [0.5, 0.4819],
-    images: { 160: alaArcha160, 320: alaArcha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ala-archa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ala-archa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'alamo',
@@ -1960,7 +230,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0653,
     size: 0.528,
     anchor: [0.5, 0.4056],
-    images: { 160: alamo160, 320: alamo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/alamo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/alamo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'alamut',
@@ -1972,7 +245,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.386],
-    images: { 160: alamut160, 320: alamut320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/alamut-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/alamut-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'albi',
@@ -1985,7 +261,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8428,
     size: 0.592,
     anchor: [0.5, 0.4696],
-    images: { 160: albi160, 320: albi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/albi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/albi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'alcobaca',
@@ -1998,7 +277,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.7,
     anchor: [0.5, 0.3677],
-    images: { 160: alcobaca160, 320: alcobaca320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/alcobaca-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/alcobaca-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'aleppo-citadel',
@@ -2011,7 +293,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.561,
     anchor: [0.5, 0.4408],
-    images: { 160: aleppoCitadel160, 320: aleppoCitadel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aleppo-citadel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aleppo-citadel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'alhambra',
@@ -2024,7 +309,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.591,
     anchor: [0.5, 0.4682],
-    images: { 160: alhambra160, 320: alhambra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/alhambra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/alhambra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'aljaferia',
@@ -2036,7 +324,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3492],
-    images: { 160: aljaferia160, 320: aljaferia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aljaferia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aljaferia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'amalfi-coast',
@@ -2049,7 +340,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5383,
     size: 0.7,
     anchor: [0.5, 0.4709],
-    images: { 160: amalfiCoast160, 320: amalfiCoast320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/amalfi-coast-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/amalfi-coast-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'amber-fort',
@@ -2063,7 +357,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6484,
     size: 0.662,
     anchor: [0.5, 0.5249],
-    images: { 160: amberFort160, 320: amberFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/amber-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/amber-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ambohimanga',
@@ -2075,7 +372,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9299,
     size: 0.7,
     anchor: [0.5, 0.3353],
-    images: { 160: ambohimanga160, 320: ambohimanga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ambohimanga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ambohimanga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'amiens-cathedral',
@@ -2088,7 +388,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2801,
     size: 0.853,
     anchor: [0.5, 0.6319],
-    images: { 160: amiensCathedral160, 320: amiensCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/amiens-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/amiens-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'amsterdam-canals',
@@ -2101,7 +404,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0822,
     size: 0.524,
     anchor: [0.5, 0.4],
-    images: { 160: amsterdamCanals160, 320: amsterdamCanals320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/amsterdam-canals-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/amsterdam-canals-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'angel-falls',
@@ -2113,7 +419,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1755,
     size: 0.7,
     anchor: [0.5, 0.5955],
-    images: { 160: angelFalls160, 320: angelFalls320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/angel-falls-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/angel-falls-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'angel-of-independence',
@@ -2127,7 +436,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9881,
     size: 1.105,
     anchor: [0.5, 0.7151],
-    images: { 160: angelOfIndependence160, 320: angelOfIndependence320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/angel-of-independence-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/angel-of-independence-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'angkor-wat',
@@ -2140,7 +452,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4772,
     size: 0.739,
     anchor: [0.5, 0.575],
-    images: { 160: angkorWat160, 320: angkorWat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/angkor-wat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/angkor-wat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ani',
@@ -2152,7 +467,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.3591],
-    images: { 160: ani160, 320: ani320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ani-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ani-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'anjar',
@@ -2164,7 +482,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.7,
     anchor: [0.5, 0.379],
-    images: { 160: anjar160, 320: anjar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/anjar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/anjar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'antequera-dolmens',
@@ -2176,7 +497,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.7,
     anchor: [0.5, 0.3842],
-    images: { 160: antequeraDolmens160, 320: antequeraDolmens320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/antequera-dolmens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/antequera-dolmens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'antigua-guatemala',
@@ -2189,7 +513,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7039,
     size: 0.641,
     anchor: [0.5, 0.5097],
-    images: { 160: antiguaGuatemala160, 320: antiguaGuatemala320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/antigua-guatemala-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/antigua-guatemala-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'anuradhapura',
@@ -2201,7 +528,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.3851],
-    images: { 160: anuradhapura160, 320: anuradhapura320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/anuradhapura-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/anuradhapura-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'aphrodisias',
@@ -2214,7 +544,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3377],
-    images: { 160: aphrodisias160, 320: aphrodisias320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/aphrodisias-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/aphrodisias-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'appian-way',
@@ -2227,7 +560,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.7,
     anchor: [0.5, 0.3739],
-    images: { 160: appianWay160, 320: appianWay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/appian-way-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/appian-way-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'arc-de-triomphe',
@@ -2241,7 +577,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.627,
     anchor: [0.5, 0.4986],
-    images: { 160: arcDeTriomphe160, 320: arcDeTriomphe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/arc-de-triomphe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/arc-de-triomphe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'arequipa',
@@ -2253,7 +592,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.7,
     anchor: [0.5, 0.4424],
-    images: { 160: arequipa160, 320: arequipa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/arequipa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/arequipa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'arles-arena',
@@ -2267,7 +609,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9628,
     size: 0.556,
     anchor: [0.5, 0.4346],
-    images: { 160: arlesArena160, 320: arlesArena320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/arles-arena-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/arles-arena-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'as-salt',
@@ -2279,7 +624,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.7,
     anchor: [0.5, 0.3836],
-    images: { 160: asSalt160, 320: asSalt320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/as-salt-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/as-salt-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'asante-shrine',
@@ -2291,7 +639,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.924,
     size: 0.7,
     anchor: [0.5, 0.3373],
-    images: { 160: asanteShrine160, 320: asanteShrine320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/asante-shrine-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/asante-shrine-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ashur',
@@ -2304,7 +655,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: ashur160, 320: ashur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ashur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ashur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'assisi',
@@ -2317,7 +671,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5496,
     size: 0.704,
     anchor: [0.5, 0.5542],
-    images: { 160: assisi160, 320: assisi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/assisi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/assisi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'astronomical-clock',
@@ -2331,7 +688,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1722,
     size: 0.931,
     anchor: [0.5, 0.6622],
-    images: { 160: astronomicalClock160, 320: astronomicalClock320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/astronomical-clock-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/astronomical-clock-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'avdat',
@@ -2343,7 +703,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: avdat160, 320: avdat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/avdat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/avdat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'avignon',
@@ -2357,7 +720,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.561,
     anchor: [0.5, 0.4402],
-    images: { 160: avignon160, 320: avignon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/avignon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/avignon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'avila',
@@ -2371,7 +737,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1277,
     size: 0.513,
     anchor: [0.5002, 0.3884],
-    images: { 160: avila160, 320: avila320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/avila-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/avila-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ayutthaya',
@@ -2385,7 +754,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.566,
     anchor: [0.5, 0.4457],
-    images: { 160: ayutthaya160, 320: ayutthaya320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ayutthaya-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ayutthaya-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'baalbek',
@@ -2398,7 +770,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.072,
     size: 0.527,
     anchor: [0.5, 0.4038],
-    images: { 160: baalbek160, 320: baalbek320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/baalbek-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/baalbek-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bab-mansour',
@@ -2411,7 +786,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: babMansour160, 320: babMansour320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bab-mansour-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bab-mansour-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'babylon',
@@ -2424,7 +802,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5905,
     size: 0.686,
     anchor: [0.5, 0.5417],
-    images: { 160: babylon160, 320: babylon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/babylon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/babylon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bagan',
@@ -2437,7 +818,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5018,
     size: 0.727,
     anchor: [0.5, 0.5676],
-    images: { 160: bagan160, 320: bagan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bagan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bagan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bagerhat',
@@ -2449,7 +833,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: bagerhat160, 320: bagerhat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bagerhat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bagerhat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bahai-gardens',
@@ -2462,7 +849,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5786,
     size: 0.691,
     anchor: [0.5, 0.545],
-    images: { 160: bahaiGardens160, 320: bahaiGardens320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bahai-gardens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bahai-gardens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bahla-fort',
@@ -2474,7 +864,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.7,
     anchor: [0.5, 0.4545],
-    images: { 160: bahlaFort160, 320: bahlaFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bahla-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bahla-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bali-subak',
@@ -2486,7 +879,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.7,
     anchor: [0.5, 0.448],
-    images: { 160: baliSubak160, 320: baliSubak320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bali-subak-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bali-subak-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bam-citadel',
@@ -2499,7 +895,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8536,
     size: 0.589,
     anchor: [0.5, 0.4665],
-    images: { 160: bamCitadel160, 320: bamCitadel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bam-citadel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bam-citadel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bamberg',
@@ -2512,7 +911,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8086,
     size: 0.604,
     anchor: [0.5, 0.4793],
-    images: { 160: bamberg160, 320: bamberg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bamberg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bamberg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bamiyan',
@@ -2524,19 +926,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.5965,
     size: 0.7,
     anchor: [0.5, 0.4509],
-    images: { 160: bamiyan160, 320: bamiyan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bamiyan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bamiyan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'banaue',
+    hq: true,
     name: 'Banaue Rice Terraces',
     latitude: 16.93472,
     longitude: 121.13472,
     maps: ['PH'],
     landmark: 'Q826551',
-    aspect: 1.5496,
-    size: 0.7,
-    anchor: [0.5, 0.4667],
-    images: { 160: banaue160, 320: banaue320 },
+    aspect: 1.4337,
+    size: 0.761,
+    anchor: [0.5, 0.5878],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/banaue-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/banaue-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'barumini',
@@ -2548,7 +957,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: barumini160, 320: barumini320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/barumini-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/barumini-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bassae',
@@ -2561,7 +973,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.751,
     size: 0.7,
     anchor: [0.5, 0.3975],
-    images: { 160: bassae160, 320: bassae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bassae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bassae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bat-tombs',
@@ -2573,7 +988,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6592,
     size: 0.7,
     anchor: [0.5, 0.4297],
-    images: { 160: batTombs160, 320: batTombs320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bat-tombs-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bat-tombs-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'batalha',
@@ -2586,7 +1004,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0452,
     size: 0.534,
     anchor: [0.5, 0.4115],
-    images: { 160: batalha160, 320: batalha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/batalha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/batalha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bath',
@@ -2600,7 +1021,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8242,
     size: 0.598,
     anchor: [0.5, 0.4757],
-    images: { 160: bath160, 320: bath320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bath-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bath-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bauhaus',
@@ -2613,7 +1037,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.577,
     anchor: [0.5, 0.4553],
-    images: { 160: bauhaus160, 320: bauhaus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bauhaus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bauhaus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bayreuth-opera',
@@ -2626,7 +1053,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3433],
-    images: { 160: bayreuthOpera160, 320: bayreuthOpera320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bayreuth-opera-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bayreuth-opera-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'beaufort-castle',
@@ -2638,7 +1068,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.3853],
-    images: { 160: beaufortCastle160, 320: beaufortCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/beaufort-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/beaufort-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'belem-tower',
@@ -2651,7 +1084,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4177,
     size: 0.77,
     anchor: [0.5, 0.5925],
-    images: { 160: belemTower160, 320: belemTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/belem-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/belem-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bellas-artes',
@@ -2665,7 +1101,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5786,
     size: 0.691,
     anchor: [0.5, 0.5452],
-    images: { 160: bellasArtes160, 320: bellasArtes320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bellas-artes-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bellas-artes-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bellinzona',
@@ -2677,7 +1116,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7085,
     size: 0.7,
     anchor: [0.5, 0.4127],
-    images: { 160: bellinzona160, 320: bellinzona320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bellinzona-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bellinzona-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'beni-hammad',
@@ -2690,7 +1132,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3817],
-    images: { 160: beniHammad160, 320: beniHammad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/beni-hammad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/beni-hammad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'besancon',
@@ -2702,7 +1147,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3764],
-    images: { 160: besancon160, 320: besancon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/besancon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/besancon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'biertan',
@@ -2715,7 +1163,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.7,
     anchor: [0.5, 0.3955],
-    images: { 160: biertan160, 320: biertan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/biertan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/biertan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'big-ben',
@@ -2728,7 +1179,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9346,
     size: 1.17,
     anchor: [0.5, 0.7312],
-    images: { 160: bigBen160, 320: bigBen320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/big-ben-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/big-ben-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bijagos',
@@ -2740,7 +1194,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: bijagos160, 320: bijagos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bijagos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bijagos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bikini-atoll',
@@ -2752,7 +1209,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: bikiniAtoll160, 320: bikiniAtoll320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bikini-atoll-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bikini-atoll-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'blenheim',
@@ -2765,7 +1225,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9598,
     size: 0.557,
     anchor: [0.5, 0.4365],
-    images: { 160: blenheim160, 320: blenheim320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/blenheim-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/blenheim-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'blue-mosque',
@@ -2779,7 +1242,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6086,
     size: 0.679,
     anchor: [0.5, 0.5374],
-    images: { 160: blueMosque160, 320: blueMosque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/blue-mosque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/blue-mosque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'blue-mountains',
@@ -2791,7 +1257,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.7,
     anchor: [0.5, 0.448],
-    images: { 160: blueMountains160, 320: blueMountains320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/blue-mountains-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/blue-mountains-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'boat-lifts',
@@ -2803,7 +1272,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.7,
     anchor: [0.5, 0.3739],
-    images: { 160: boatLifts160, 320: boatLifts320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/boat-lifts-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/boat-lifts-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'boboli',
@@ -2816,7 +1288,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: boboli160, 320: boboli320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/boboli-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/boboli-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bock-casemates',
@@ -2828,7 +1303,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5965,
     size: 0.7,
     anchor: [0.5, 0.4506],
-    images: { 160: bockCasemates160, 320: bockCasemates320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bock-casemates-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bock-casemates-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bologna-towers',
@@ -2841,7 +1319,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.902,
     size: 1.212,
     anchor: [0.5, 0.7401],
-    images: { 160: bolognaTowers160, 320: bolognaTowers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bologna-towers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bologna-towers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bom-jesus-braga',
@@ -2854,7 +1335,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5825,
     size: 0.69,
     anchor: [0.5, 0.544],
-    images: { 160: bomJesusBraga160, 320: bomJesusBraga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bom-jesus-braga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bom-jesus-braga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bom-jesus-goa',
@@ -2867,7 +1351,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7983,
     size: 0.607,
     anchor: [0.5, 0.4823],
-    images: { 160: bomJesusGoa160, 320: bomJesusGoa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bom-jesus-goa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bom-jesus-goa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'boma',
@@ -2879,7 +1366,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.3922],
-    images: { 160: boma160, 320: boma320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/boma-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/boma-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bonaire-salt-pans',
@@ -2891,7 +1381,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.7,
     anchor: [0.5, 0.3554],
-    images: { 160: bonaireSaltPans160, 320: bonaireSaltPans320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bonaire-salt-pans-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bonaire-salt-pans-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bordeaux',
@@ -2904,7 +1397,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: bordeaux160, 320: bordeaux320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bordeaux-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bordeaux-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'borobudur',
@@ -2917,7 +1413,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0822,
     size: 0.524,
     anchor: [0.5, 0.4],
-    images: { 160: borobudur160, 320: borobudur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/borobudur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/borobudur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bosra',
@@ -2929,7 +1428,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: bosra160, 320: bosra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bosra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bosra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'botanic-gardens',
@@ -2941,7 +1443,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7462,
     size: 0.7,
     anchor: [0.5, 0.3997],
-    images: { 160: botanicGardens160, 320: botanicGardens320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/botanic-gardens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/botanic-gardens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'boudhanath',
@@ -2954,7 +1459,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.622,
     anchor: [0.5, 0.4953],
-    images: { 160: boudhanath160, 320: boudhanath320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/boudhanath-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/boudhanath-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bourges-cathedral',
@@ -2967,7 +1475,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7756,
     size: 0.7,
     anchor: [0.5, 0.3891],
-    images: { 160: bourgesCathedral160, 320: bourgesCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bourges-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bourges-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'boyana',
@@ -2979,7 +1490,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3946],
-    images: { 160: boyana160, 320: boyana320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/boyana-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/boyana-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bran-castle',
@@ -2992,7 +1506,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6835,
     size: 0.648,
     anchor: [0.5, 0.5149],
-    images: { 160: branCastle160, 320: branCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bran-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bran-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'brandenburg-gate',
@@ -3005,7 +1522,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.688,
     size: 0.647,
     anchor: [0.5, 0.5141],
-    images: { 160: brandenburgGate160, 320: brandenburgGate320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/brandenburg-gate-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/brandenburg-gate-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'brasilia',
@@ -3018,7 +1538,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4469,
     size: 0.754,
     anchor: [0.5, 0.5834],
-    images: { 160: brasilia160, 320: brasilia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/brasilia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/brasilia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bremen-roland',
@@ -3030,7 +1553,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5766,
     size: 0.7,
     anchor: [0.5, 0.4572],
-    images: { 160: bremenRoland160, 320: bremenRoland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bremen-roland-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bremen-roland-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bridgetown',
@@ -3042,7 +1568,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9124,
     size: 0.7,
     anchor: [0.5, 0.3418],
-    images: { 160: bridgetown160, 320: bridgetown320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bridgetown-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bridgetown-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'brihadeeswarar',
@@ -3056,7 +1585,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4051,
     size: 0.777,
     anchor: [0.5, 0.5959],
-    images: { 160: brihadeeswarar160, 320: brihadeeswarar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/brihadeeswarar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/brihadeeswarar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'brimstone-hill',
@@ -3068,7 +1600,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.7,
     anchor: [0.5, 0.4587],
-    images: { 160: brimstoneHill160, 320: brimstoneHill320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/brimstone-hill-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/brimstone-hill-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bruges',
@@ -3081,7 +1616,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5534,
     size: 0.703,
     anchor: [0.5, 0.5529],
-    images: { 160: bruges160, 320: bruges320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bruges-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bruges-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bruhl',
@@ -3094,7 +1632,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.7,
     anchor: [0.5, 0.3522],
-    images: { 160: bruhl160, 320: bruhl320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bruhl-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bruhl-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bryggen',
@@ -3107,7 +1648,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.575,
     anchor: [0.5, 0.4535],
-    images: { 160: bryggen160, 320: bryggen320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bryggen-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bryggen-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'buckingham-palace',
@@ -3121,7 +1665,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0127,
     size: 0.542,
     anchor: [0.5, 0.4211],
-    images: { 160: buckinghamPalace160, 320: buckinghamPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/buckingham-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/buckingham-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'buda-castle',
@@ -3135,7 +1682,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6527,
     size: 0.66,
     anchor: [0.5, 0.5248],
-    images: { 160: budaCastle160, 320: budaCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/buda-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/buda-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bukhara',
@@ -3148,7 +1698,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.57,
     anchor: [0.5, 0.4481],
-    images: { 160: bukhara160, 320: bukhara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bukhara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bukhara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bulguksa',
@@ -3161,7 +1714,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7632,
     size: 0.619,
     anchor: [0.5, 0.492],
-    images: { 160: bulguksa160, 320: bulguksa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bulguksa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bulguksa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bunce-island',
@@ -3173,7 +1729,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3287],
-    images: { 160: bunceIsland160, 320: bunceIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bunce-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bunce-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'burgos-cathedral',
@@ -3186,7 +1745,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.542,
     size: 0.708,
     anchor: [0.5, 0.556],
-    images: { 160: burgosCathedral160, 320: burgosCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/burgos-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/burgos-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'burj-khalifa',
@@ -3199,7 +1761,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9798,
     size: 1.115,
     anchor: [0.5, 0.7177],
-    images: { 160: burjKhalifa160, 320: burjKhalifa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/burj-khalifa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/burj-khalifa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'bursa',
@@ -3211,7 +1776,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.7,
     anchor: [0.5, 0.3786],
-    images: { 160: bursa160, 320: bursa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/bursa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/bursa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'butrint',
@@ -3223,7 +1791,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.7,
     anchor: [0.5, 0.4422],
-    images: { 160: butrint160, 320: butrint320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/butrint-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/butrint-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'byblos',
@@ -3235,7 +1806,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9038,
     size: 0.7,
     anchor: [0.5, 0.3446],
-    images: { 160: byblos160, 320: byblos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/byblos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/byblos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'caernarfon-castle',
@@ -3248,7 +1822,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0891,
     size: 0.522,
     anchor: [0.5, 0.3979],
-    images: { 160: caernarfonCastle160, 320: caernarfonCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/caernarfon-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/caernarfon-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cahokia',
@@ -3260,7 +1837,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: cahokia160, 320: cahokia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cahokia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cahokia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'california-lighthouse',
@@ -3272,7 +1852,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3819],
-    images: { 160: californiaLighthouse160, 320: californiaLighthouse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/california-lighthouse-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/california-lighthouse-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'canterbury-cathedral',
@@ -3285,7 +1868,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.673,
     anchor: [0.5, 0.5341],
-    images: { 160: canterburyCathedral160, 320: canterburyCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/canterbury-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/canterbury-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cape-coast-castle',
@@ -3298,7 +1884,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1715,
     size: 0.503,
     anchor: [0.5, 0.3761],
-    images: { 160: capeCoastCastle160, 320: capeCoastCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cape-coast-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cape-coast-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cappadocia',
@@ -3311,7 +1900,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2932,
     size: 0.844,
     anchor: [0.5, 0.6276],
-    images: { 160: cappadocia160, 320: cappadocia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cappadocia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cappadocia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'caracas-university',
@@ -3323,7 +1915,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: caracasUniversity160, 320: caracasUniversity320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/caracas-university-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/caracas-university-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'caral',
@@ -3335,7 +1930,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3513],
-    images: { 160: caral160, 320: caral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/caral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/caral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'carbet-falls',
@@ -3347,7 +1945,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3776,
     size: 0.7,
     anchor: [0.5, 0.5255],
-    images: { 160: carbetFalls160, 320: carbetFalls320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/carbet-falls-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/carbet-falls-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'carcassonne',
@@ -3360,7 +1961,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.096,
     size: 0.521,
     anchor: [0.5, 0.396],
-    images: { 160: carcassonne160, 320: carcassonne320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/carcassonne-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/carcassonne-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'carnac',
@@ -3373,7 +1977,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8242,
     size: 0.598,
     anchor: [0.5, 0.4747],
-    images: { 160: carnac160, 320: carnac320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/carnac-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/carnac-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cartagena',
@@ -3386,7 +1993,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.62,
     anchor: [0.5, 0.4937],
-    images: { 160: cartagena160, 320: cartagena320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cartagena-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cartagena-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'carthage',
@@ -3399,7 +2009,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1277,
     size: 0.513,
     anchor: [0.5, 0.3877],
-    images: { 160: carthage160, 320: carthage320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/carthage-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/carthage-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'casa-batllo',
@@ -3413,7 +2026,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4619,
     size: 0.747,
     anchor: [0.5, 0.5788],
-    images: { 160: casaBatllo160, 320: casaBatllo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/casa-batllo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/casa-batllo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'casco-viejo',
@@ -3426,7 +2042,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5805,
     size: 0.7,
     anchor: [0.5, 0.4559],
-    images: { 160: cascoViejo160, 320: cascoViejo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/casco-viejo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/casco-viejo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'caserta',
@@ -3440,7 +2059,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.575,
     anchor: [0.5, 0.4535],
-    images: { 160: caserta160, 320: caserta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/caserta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/caserta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'castel-del-monte',
@@ -3453,7 +2075,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4636,
     size: 0.746,
     anchor: [0.5, 0.5785],
-    images: { 160: castelDelMonte160, 320: castelDelMonte320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/castel-del-monte-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/castel-del-monte-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'castel-nuovo',
@@ -3466,7 +2091,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.357],
-    images: { 160: castelNuovo160, 320: castelNuovo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/castel-nuovo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/castel-nuovo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'castel-sant-angelo',
@@ -3477,10 +2105,13 @@ export const LANDMARK_MODELS = [
     maps: ['IT'],
     landmark: 'Q18448486',
     onMap: false,
-    aspect: 1.7414,
-    size: 0.627,
-    anchor: [0.5, 0.4981],
-    images: { 160: castelSantAngelo160, 320: castelSantAngelo320 },
+    aspect: 1.9937,
+    size: 0.547,
+    anchor: [0.5, 0.4267],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/castel-sant-angelo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/castel-sant-angelo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'catalhoyuk',
@@ -3492,7 +2123,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: catalhoyuk160, 320: catalhoyuk320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/catalhoyuk-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/catalhoyuk-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cedars-of-god',
@@ -3504,7 +2138,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7085,
     size: 0.7,
     anchor: [0.5, 0.4121],
-    images: { 160: cedarsOfGod160, 320: cedarsOfGod320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cedars-of-god-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cedars-of-god-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'centennial-hall',
@@ -3516,7 +2153,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9182,
     size: 0.7,
     anchor: [0.5, 0.3393],
-    images: { 160: centennialHall160, 320: centennialHall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/centennial-hall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/centennial-hall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cesky-krumlov',
@@ -3526,10 +2166,13 @@ export const LANDMARK_MODELS = [
     longitude: 14.31667,
     maps: ['CZ'],
     landmark: 'Q64636277',
-    aspect: 1.6724,
-    size: 0.653,
-    anchor: [0.5, 0.5181],
-    images: { 160: ceskyKrumlov160, 320: ceskyKrumlov320 },
+    aspect: 1.9658,
+    size: 0.555,
+    anchor: [0.5, 0.434],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cesky-krumlov-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cesky-krumlov-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chaco',
@@ -3542,7 +2185,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3635],
-    images: { 160: chaco160, 320: chaco320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chaco-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chaco-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chain-bridge',
@@ -3556,7 +2202,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.11,
     size: 0.517,
     anchor: [0.5, 0.3924],
-    images: { 160: chainBridge160, 320: chainBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chain-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chain-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chambord',
@@ -3569,7 +2218,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0191,
     size: 0.541,
     anchor: [0.5, 0.4192],
-    images: { 160: chambord160, 320: chambord320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chambord-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chambord-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'champaner',
@@ -3582,7 +2234,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.7,
     anchor: [0.5, 0.4258],
-    images: { 160: champaner160, 320: champaner320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/champaner-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/champaner-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chan-chan',
@@ -3594,7 +2249,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: chanChan160, 320: chanChan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chan-chan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chan-chan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'changdeokgung',
@@ -3607,7 +2265,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.3562],
-    images: { 160: changdeokgung160, 320: changdeokgung320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/changdeokgung-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/changdeokgung-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'charles-bridge',
@@ -3621,7 +2282,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6169,
     size: 0.675,
     anchor: [0.5, 0.5351],
-    images: { 160: charlesBridge160, 320: charlesBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/charles-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/charles-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chartres',
@@ -3634,7 +2298,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4568,
     size: 0.749,
     anchor: [0.5, 0.5806],
-    images: { 160: chartres160, 320: chartres320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chartres-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chartres-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chateau-frontenac',
@@ -3647,7 +2314,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4305,
     size: 0.763,
     anchor: [0.5, 0.5879],
-    images: { 160: chateauFrontenac160, 320: chateauFrontenac320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chateau-frontenac-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chateau-frontenac-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chavin',
@@ -3659,7 +2329,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.3872],
-    images: { 160: chavin160, 320: chavin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chavin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chavin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chengde',
@@ -3672,7 +2345,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6835,
     size: 0.7,
     anchor: [0.5, 0.4201],
-    images: { 160: chengde160, 320: chengde320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chengde-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chengde-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cheomseongdae',
@@ -3685,7 +2361,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4181],
-    images: { 160: cheomseongdae160, 320: cheomseongdae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cheomseongdae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cheomseongdae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chernivtsi',
@@ -3697,7 +2376,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: chernivtsi160, 320: chernivtsi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chernivtsi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chernivtsi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chichen-itza',
@@ -3710,7 +2392,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.61,
     anchor: [0.5, 0.4843],
-    images: { 160: chichenItza160, 320: chichenItza320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chichen-itza-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chichen-itza-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chillon',
@@ -3723,7 +2408,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8509,
     size: 0.59,
     anchor: [0.5, 0.4667],
-    images: { 160: chillon160, 320: chillon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chillon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chillon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chiloe-churches',
@@ -3735,7 +2423,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7039,
     size: 0.7,
     anchor: [0.5, 0.4142],
-    images: { 160: chiloeChurches160, 320: chiloeChurches320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chiloe-churches-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chiloe-churches-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chinguetti',
@@ -3747,7 +2438,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3424],
-    images: { 160: chinguetti160, 320: chinguetti320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chinguetti-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chinguetti-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chogha-zanbil',
@@ -3760,7 +2454,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9628,
     size: 0.556,
     anchor: [0.5, 0.4352],
-    images: { 160: choghaZanbil160, 320: choghaZanbil320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chogha-zanbil-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chogha-zanbil-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'choirokoitia',
@@ -3772,7 +2469,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: choirokoitia160, 320: choirokoitia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/choirokoitia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/choirokoitia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'christ-the-redeemer',
@@ -3785,7 +2485,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1284,
     size: 0.967,
     anchor: [0.5, 0.6748],
-    images: { 160: christTheRedeemer160, 320: christTheRedeemer320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/christ-the-redeemer-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/christ-the-redeemer-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'church-of-the-nativity',
@@ -3798,7 +2501,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.975,
     size: 0.553,
     anchor: [0.5, 0.4313],
-    images: { 160: churchOfTheNativity160, 320: churchOfTheNativity320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/church-of-the-nativity-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/church-of-the-nativity-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'churches-of-peace',
@@ -3810,7 +2516,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3431],
-    images: { 160: churchesOfPeace160, 320: churchesOfPeace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/churches-of-peace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/churches-of-peace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'chusonji',
@@ -3822,7 +2531,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4015],
-    images: { 160: chusonji160, 320: chusonji320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/chusonji-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/chusonji-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cibeles',
@@ -3835,7 +2547,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.4031],
-    images: { 160: cibeles160, 320: cibeles320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cibeles-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cibeles-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cidade-velha',
@@ -3847,7 +2562,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6702,
     size: 0.7,
     anchor: [0.5, 0.4246],
-    images: { 160: cidadeVelha160, 320: cidadeVelha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cidade-velha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cidade-velha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cinque-terre',
@@ -3861,7 +2579,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.467,
     size: 0.744,
     anchor: [0.5, 0.5773],
-    images: { 160: cinqueTerre160, 320: cinqueTerre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cinque-terre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cinque-terre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'citadelle',
@@ -3874,7 +2595,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.632,
     anchor: [0.5, 0.5031],
-    images: { 160: citadelle160, 320: citadelle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/citadelle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/citadelle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ciudad-perdida',
@@ -3886,7 +2610,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.7,
     anchor: [0.5, 0.4678],
-    images: { 160: ciudadPerdida160, 320: ciudadPerdida320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ciudad-perdida-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ciudad-perdida-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cliffs-of-moher',
@@ -3899,7 +2626,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5198,
     size: 0.718,
     anchor: [0.5, 0.5622],
-    images: { 160: cliffsOfMoher160, 320: cliffsOfMoher320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cliffs-of-moher-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cliffs-of-moher-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cn-tower',
@@ -3912,7 +2642,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9936,
     size: 1.101,
     anchor: [0.5, 0.7144],
-    images: { 160: cnTower160, 320: cnTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cn-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cn-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'coimbra',
@@ -3925,7 +2658,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5345,
     size: 0.711,
     anchor: [0.5, 0.5587],
-    images: { 160: coimbra160, 320: coimbra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/coimbra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/coimbra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cologne-cathedral',
@@ -3938,7 +2674,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3065,
     size: 0.835,
     anchor: [0.5, 0.6238],
-    images: { 160: cologneCathedral160, 320: cologneCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cologne-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cologne-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'colonia',
@@ -3950,7 +2689,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7756,
     size: 0.7,
     anchor: [0.5, 0.3892],
-    images: { 160: colonia160, 320: colonia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/colonia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/colonia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'colosseum',
@@ -3963,7 +2705,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7319,
     size: 0.63,
     anchor: [0.5, 0.5017],
-    images: { 160: colosseum160, 320: colosseum320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/colosseum-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/colosseum-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'colossi-of-memnon',
@@ -3976,7 +2721,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3472],
-    images: { 160: colossiOfMemnon160, 320: colossiOfMemnon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/colossi-of-memnon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/colossi-of-memnon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'command-ridge',
@@ -3988,7 +2736,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.7,
     anchor: [0.5, 0.3311],
-    images: { 160: commandRidge160, 320: commandRidge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/command-ridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/command-ridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'congonhas',
@@ -4001,7 +2752,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4186],
-    images: { 160: congonhas160, 320: congonhas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/congonhas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/congonhas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'copan',
@@ -4013,7 +2767,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6768,
     size: 0.7,
     anchor: [0.5, 0.4236],
-    images: { 160: copan160, 320: copan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/copan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/copan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cordoba-mezquita',
@@ -4026,7 +2783,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0653,
     size: 0.528,
     anchor: [0.5, 0.4061],
-    images: { 160: cordobaMezquita160, 320: cordobaMezquita320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cordoba-mezquita-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cordoba-mezquita-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cordouan',
@@ -4039,7 +2799,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5,
     size: 0.728,
     anchor: [0.5, 0.5683],
-    images: { 160: cordouan160, 320: cordouan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cordouan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cordouan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'corfu',
@@ -4051,7 +2814,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.7,
     anchor: [0.5, 0.3534],
-    images: { 160: corfu160, 320: corfu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/corfu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/corfu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cornwall-mines',
@@ -4063,7 +2829,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5345,
     size: 0.7,
     anchor: [0.5, 0.4725],
-    images: { 160: cornwallMines160, 320: cornwallMines320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cornwall-mines-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cornwall-mines-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'corvey',
@@ -4076,7 +2845,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.7,
     anchor: [0.5, 0.3306],
-    images: { 160: corvey160, 320: corvey320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/corvey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/corvey-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'crespi-dadda',
@@ -4089,7 +2861,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.4031],
-    images: { 160: crespiDadda160, 320: crespiDadda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/crespi-dadda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/crespi-dadda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cristo-rei-dili',
@@ -4101,7 +2876,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.7,
     anchor: [0.5, 0.4543],
-    images: { 160: cristoReiDili160, 320: cristoReiDili320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cristo-rei-dili-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cristo-rei-dili-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cromford',
@@ -4114,7 +2892,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.7,
     anchor: [0.5, 0.3407],
-    images: { 160: cromford160, 320: cromford320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cromford-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cromford-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'crystal-palace-retiro',
@@ -4127,7 +2908,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3513],
-    images: { 160: crystalPalaceRetiro160, 320: crystalPalaceRetiro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/crystal-palace-retiro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/crystal-palace-retiro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cst-mumbai',
@@ -4140,7 +2924,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7062,
     size: 0.64,
     anchor: [0.5, 0.5092],
-    images: { 160: cstMumbai160, 320: cstMumbai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cst-mumbai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cst-mumbai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cuenca-hanging-houses',
@@ -4153,7 +2940,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5688,
     size: 0.696,
     anchor: [0.5, 0.5483],
-    images: { 160: cuencaHangingHouses160, 320: cuencaHangingHouses320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cuenca-hanging-houses-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cuenca-hanging-houses-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cusco',
@@ -4167,7 +2957,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7983,
     size: 0.607,
     anchor: [0.5, 0.4817],
-    images: { 160: cusco160, 320: cusco320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cusco-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cusco-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'cyrene',
@@ -4179,7 +2972,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7319,
     size: 0.7,
     anchor: [0.5, 0.4043],
-    images: { 160: cyrene160, 320: cyrene320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/cyrene-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/cyrene-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dakhla',
@@ -4191,7 +2987,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3489],
-    images: { 160: dakhla160, 320: dakhla320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dakhla-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dakhla-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dambulla',
@@ -4204,7 +3003,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.7,
     anchor: [0.5, 0.4105],
-    images: { 160: dambulla160, 320: dambulla320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dambulla-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dambulla-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dancing-house',
@@ -4218,7 +3020,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6252,
     size: 0.672,
     anchor: [0.5, 0.5327],
-    images: { 160: dancingHouse160, 320: dancingHouse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dancing-house-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dancing-house-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'darjeeling-railway',
@@ -4230,7 +3035,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.642,
     size: 0.7,
     anchor: [0.5, 0.4353],
-    images: { 160: darjeelingRailway160, 320: darjeelingRailway320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/darjeeling-railway-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/darjeeling-railway-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'darmstadt',
@@ -4242,7 +3050,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6948,
     size: 0.7,
     anchor: [0.5, 0.4174],
-    images: { 160: darmstadt160, 320: darmstadt320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/darmstadt-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/darmstadt-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'darvaza',
@@ -4254,7 +3065,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: darvaza160, 320: darvaza320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/darvaza-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/darvaza-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dazu',
@@ -4267,7 +3081,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7085,
     size: 0.7,
     anchor: [0.5, 0.4116],
-    images: { 160: dazu160, 320: dazu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dazu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dazu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'deadvlei',
@@ -4279,7 +3096,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.642,
     size: 0.7,
     anchor: [0.5048, 0.44],
-    images: { 160: deadvlei160, 320: deadvlei320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/deadvlei-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/deadvlei-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'delos',
@@ -4291,7 +3111,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: delos160, 320: delos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/delos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/delos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'delphi',
@@ -4304,7 +3127,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3598,
     size: 0.803,
     anchor: [0.5, 0.6089],
-    images: { 160: delphi160, 320: delphi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/delphi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/delphi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'derbent',
@@ -4316,7 +3142,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.3924],
-    images: { 160: derbent160, 320: derbent320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/derbent-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/derbent-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'deyr-e-gachin',
@@ -4329,7 +3158,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: deyrEGachin160, 320: deyrEGachin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/deyr-e-gachin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/deyr-e-gachin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dholavira',
@@ -4342,7 +3174,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: dholavira160, 320: dholavira320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dholavira-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dholavira-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'diocletians-palace',
@@ -4355,7 +3190,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.618,
     anchor: [0.5, 0.4922],
-    images: { 160: diocletiansPalace160, 320: diocletiansPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/diocletians-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/diocletians-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'diriyah',
@@ -4367,7 +3205,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: diriyah160, 320: diriyah320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/diriyah-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/diriyah-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'divrigi',
@@ -4379,7 +3220,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3293],
-    images: { 160: divrigi160, 320: divrigi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/divrigi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/divrigi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dja',
@@ -4391,7 +3235,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: dja160, 320: dja320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dja-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dja-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'djemila',
@@ -4403,7 +3250,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3469],
-    images: { 160: djemila160, 320: djemila320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/djemila-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/djemila-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'djenne',
@@ -4416,7 +3266,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1604,
     size: 0.505,
     anchor: [0.5, 0.3773],
-    images: { 160: djenne160, 320: djenne320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/djenne-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/djenne-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dolomites',
@@ -4428,7 +3281,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5885,
     size: 0.7,
     anchor: [0.5, 0.4531],
-    images: { 160: dolomites160, 320: dolomites320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dolomites-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dolomites-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dome-of-the-rock',
@@ -4442,7 +3298,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7062,
     size: 0.64,
     anchor: [0.5, 0.5092],
-    images: { 160: domeOfTheRock160, 320: domeOfTheRock320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dome-of-the-rock-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dome-of-the-rock-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dougga',
@@ -4454,7 +3313,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9038,
     size: 0.7,
     anchor: [0.5, 0.3453],
-    images: { 160: dougga160, 320: dougga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dougga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dougga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'drakensberg',
@@ -4466,7 +3328,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.7,
     anchor: [0.5, 0.426],
-    images: { 160: drakensberg160, 320: drakensberg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/drakensberg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/drakensberg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'drottningholm',
@@ -4479,7 +3344,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1421,
     size: 0.51,
     anchor: [0.5, 0.3838],
-    images: { 160: drottningholm160, 320: drottningholm320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/drottningholm-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/drottningholm-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'dubrovnik',
@@ -4492,7 +3360,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0321,
     size: 0.537,
     anchor: [0.5, 0.4159],
-    images: { 160: dubrovnik160, 320: dubrovnik320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/dubrovnik-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/dubrovnik-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'durham',
@@ -4506,7 +3377,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5985,
     size: 0.683,
     anchor: [0.5, 0.5393],
-    images: { 160: durham160, 320: durham320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/durham-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/durham-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'east-rennell',
@@ -4518,7 +3392,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: eastRennell160, 320: eastRennell320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/east-rennell-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/east-rennell-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'echmiatsin',
@@ -4531,7 +3408,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.627,
     anchor: [0.5, 0.4986],
-    images: { 160: echmiatsin160, 320: echmiatsin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/echmiatsin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/echmiatsin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'edinburgh-castle',
@@ -4544,7 +3424,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9628,
     size: 0.556,
     anchor: [0.5, 0.4348],
-    images: { 160: edinburghCastle160, 320: edinburghCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/edinburgh-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/edinburgh-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'eggenberg',
@@ -4557,7 +3440,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.7,
     anchor: [0.5, 0.3541],
-    images: { 160: eggenberg160, 320: eggenberg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/eggenberg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/eggenberg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'eiffel-tower',
@@ -4570,7 +3456,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.0265,
     size: 1.064,
     anchor: [0.5, 0.7043],
-    images: { 160: eiffelTower160, 320: eiffelTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/eiffel-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/eiffel-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'eisinga',
@@ -4582,7 +3471,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: eisinga160, 320: eisinga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/eisinga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/eisinga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'el-escorial',
@@ -4596,7 +3488,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.594,
     anchor: [0.5, 0.4716],
-    images: { 160: elEscorial160, 320: elEscorial320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/el-escorial-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/el-escorial-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'el-jem',
@@ -4609,7 +3504,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0191,
     size: 0.541,
     anchor: [0.5, 0.4192],
-    images: { 160: elJem160, 320: elJem320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/el-jem-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/el-jem-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'el-morro',
@@ -4622,7 +3520,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6835,
     size: 0.648,
     anchor: [0.5, 0.5153],
-    images: { 160: elMorro160, 320: elMorro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/el-morro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/el-morro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'el-tajin',
@@ -4635,7 +3536,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.572,
     anchor: [0.5, 0.4505],
-    images: { 160: elTajin160, 320: elTajin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/el-tajin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/el-tajin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'elephanta',
@@ -4648,7 +3552,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3472],
-    images: { 160: elephanta160, 320: elephanta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/elephanta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/elephanta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ellora',
@@ -4661,7 +3568,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5649,
     size: 0.697,
     anchor: [0.5, 0.5496],
-    images: { 160: ellora160, 320: ellora320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ellora-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ellora-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'elvas',
@@ -4673,7 +3583,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: elvas160, 320: elvas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/elvas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/elvas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'endless-column',
@@ -4685,7 +3598,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.7,
     anchor: [0.5, 0.4321],
-    images: { 160: endlessColumn160, 320: endlessColumn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/endless-column-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/endless-column-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'engelsberg',
@@ -4698,7 +3614,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.7,
     anchor: [0.5, 0.3348],
-    images: { 160: engelsberg160, 320: engelsberg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/engelsberg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/engelsberg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ennedi',
@@ -4710,7 +3629,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.7,
     anchor: [0.5, 0.378],
-    images: { 160: ennedi160, 320: ennedi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ennedi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ennedi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ephesus',
@@ -4723,7 +3645,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.585,
     anchor: [0.5, 0.4633],
-    images: { 160: ephesus160, 320: ephesus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ephesus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ephesus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'epidaurus',
@@ -4736,7 +3661,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8164,
     size: 0.601,
     anchor: [0.5, 0.477],
-    images: { 160: epidaurus160, 320: epidaurus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/epidaurus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/epidaurus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'eram-garden',
@@ -4749,7 +3677,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: eramGarden160, 320: eramGarden320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/eram-garden-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/eram-garden-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'erbil-citadel',
@@ -4761,7 +3692,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: erbilCitadel160, 320: erbilCitadel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/erbil-citadel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/erbil-citadel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'eremitage',
@@ -4774,7 +3708,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3646],
-    images: { 160: eremitage160, 320: eremitage320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/eremitage-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/eremitage-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'essaouira',
@@ -4786,7 +3723,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: essaouira160, 320: essaouira320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/essaouira-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/essaouira-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'etosha',
@@ -4798,7 +3738,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8321,
     size: 0.7,
     anchor: [0.5, 0.3691],
-    images: { 160: etosha160, 320: etosha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/etosha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/etosha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'euphrasian',
@@ -4810,7 +3753,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: euphrasian160, 320: euphrasian320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/euphrasian-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/euphrasian-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'everest',
@@ -4822,7 +3768,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4568,
     size: 0.7,
     anchor: [0.5, 0.4993],
-    images: { 160: everest160, 320: everest320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/everest-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/everest-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'everglades',
@@ -4834,7 +3783,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: everglades160, 320: everglades320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/everglades-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/everglades-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'evora',
@@ -4846,7 +3798,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: evora160, 320: evora320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/evora-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/evora-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fagus-factory',
@@ -4858,7 +3813,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5965,
     size: 0.7,
     anchor: [0.5, 0.4513],
-    images: { 160: fagusFactory160, 320: fagusFactory320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fagus-factory-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fagus-factory-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fallingwater',
@@ -4871,7 +3829,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4535,
     size: 0.751,
     anchor: [0.5, 0.5819],
-    images: { 160: fallingwater160, 320: fallingwater320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fallingwater-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fallingwater-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'falun',
@@ -4883,7 +3844,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.387],
-    images: { 160: falun160, 320: falun320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/falun-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/falun-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fatehpur-sikri',
@@ -4897,7 +3861,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9537,
     size: 0.559,
     anchor: [0.5, 0.4375],
-    images: { 160: fatehpurSikri160, 320: fatehpurSikri320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fatehpur-sikri-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fatehpur-sikri-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ferapontov',
@@ -4910,7 +3877,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3462],
-    images: { 160: ferapontov160, 320: ferapontov320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ferapontov-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ferapontov-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ferrara',
@@ -4923,7 +3893,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: ferrara160, 320: ferrara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ferrara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ferrara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fez-tanneries',
@@ -4936,7 +3909,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7201,
     size: 0.635,
     anchor: [0.5, 0.5045],
-    images: { 160: fezTanneries160, 320: fezTanneries320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fez-tanneries-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fez-tanneries-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fiat-tagliero',
@@ -4948,7 +3924,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.3928],
-    images: { 160: fiatTagliero160, 320: fiatTagliero320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fiat-tagliero-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fiat-tagliero-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'finlandia-hall',
@@ -4961,7 +3940,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: finlandiaHall160, 320: finlandiaHall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/finlandia-hall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/finlandia-hall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fishermans-bastion',
@@ -4975,7 +3957,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1955,
     size: 0.913,
     anchor: [0.5, 0.6562],
-    images: { 160: fishermansBastion160, 320: fishermansBastion320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fishermans-bastion-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fishermans-bastion-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'florence-duomo',
@@ -4989,7 +3974,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2958,
     size: 0.842,
     anchor: [0.5, 0.6275],
-    images: { 160: florenceDuomo160, 320: florenceDuomo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/florence-duomo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/florence-duomo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fontainebleau',
@@ -5003,7 +3991,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.56,
     anchor: [0.5, 0.4386],
-    images: { 160: fontainebleau160, 320: fontainebleau320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fontainebleau-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fontainebleau-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fontenay',
@@ -5016,7 +4007,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9038,
     size: 0.7,
     anchor: [0.5, 0.3455],
-    images: { 160: fontenay160, 320: fontenay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fontenay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fontenay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'forbidden-city',
@@ -5030,7 +4024,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.611,
     anchor: [0.5, 0.4861],
-    images: { 160: forbiddenCity160, 320: forbiddenCity320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/forbidden-city-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/forbidden-city-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fort-george',
@@ -5042,7 +4039,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4012],
-    images: { 160: fortGeorge160, 320: fortGeorge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fort-george-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fort-george-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fort-jesus',
@@ -5055,7 +4055,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.584,
     anchor: [0.5, 0.4618],
-    images: { 160: fortJesus160, 320: fortJesus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fort-jesus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fort-jesus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fort-louis',
@@ -5067,7 +4070,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.3805],
-    images: { 160: fortLouis160, 320: fortLouis320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fort-louis-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fort-louis-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'forth-bridge',
@@ -5081,7 +4087,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.56,
     anchor: [0.5, 0.438],
-    images: { 160: forthBridge160, 320: forthBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/forth-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/forth-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fountains-abbey',
@@ -5094,7 +4103,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7535,
     size: 0.622,
     anchor: [0.5, 0.4956],
-    images: { 160: fountainsAbbey160, 320: fountainsAbbey320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fountains-abbey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fountains-abbey-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fourviere',
@@ -5107,7 +4119,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5271,
     size: 0.715,
     anchor: [0.5, 0.5603],
-    images: { 160: fourviere160, 320: fourviere320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fourviere-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fourviere-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fouta-djallon',
@@ -5119,7 +4134,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.7,
     anchor: [0.5, 0.3954],
-    images: { 160: foutaDjallon160, 320: foutaDjallon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fouta-djallon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fouta-djallon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fujian-tulou',
@@ -5132,7 +4150,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.599,
     anchor: [0.5, 0.4755],
-    images: { 160: fujianTulou160, 320: fujianTulou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fujian-tulou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fujian-tulou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'funafuti',
@@ -5144,7 +4165,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: funafuti160, 320: funafuti320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/funafuti-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/funafuti-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'fushimi-inari',
@@ -5158,7 +4182,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4469,
     size: 0.754,
     anchor: [0.5, 0.5834],
-    images: { 160: fushimiInari160, 320: fushimiInari320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/fushimi-inari-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/fushimi-inari-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'galapagos',
@@ -5170,7 +4197,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6127,
     size: 0.7,
     anchor: [0.5, 0.4452],
-    images: { 160: galapagos160, 320: galapagos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/galapagos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/galapagos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'galata-tower',
@@ -5184,7 +4214,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1755,
     size: 0.929,
     anchor: [0.5, 0.6613],
-    images: { 160: galataTower160, 320: galataTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/galata-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/galata-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'galle-fort',
@@ -5197,7 +4230,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.561,
     size: 0.699,
     anchor: [0.5, 0.5504],
-    images: { 160: galleFort160, 320: galleFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/galle-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/galle-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gammelstad',
@@ -5209,7 +4245,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3432],
-    images: { 160: gammelstad160, 320: gammelstad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gammelstad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gammelstad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gamzigrad',
@@ -5221,7 +4260,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3503],
-    images: { 160: gamzigrad160, 320: gamzigrad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gamzigrad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gamzigrad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gateway-of-india',
@@ -5235,7 +4277,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4241,
     size: 0.766,
     anchor: [0.5, 0.5904],
-    images: { 160: gatewayOfIndia160, 320: gatewayOfIndia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gateway-of-india-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gateway-of-india-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gebel-barkal',
@@ -5247,7 +4292,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.7,
     anchor: [0.5, 0.3959],
-    images: { 160: gebelBarkal160, 320: gebelBarkal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gebel-barkal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gebel-barkal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'geghard',
@@ -5260,7 +4308,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6314,
     size: 0.669,
     anchor: [0.5, 0.5297],
-    images: { 160: geghard160, 320: geghard320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/geghard-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/geghard-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'geirangerfjord',
@@ -5272,7 +4323,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.7,
     anchor: [0.5, 0.4589],
-    images: { 160: geirangerfjord160, 320: geirangerfjord320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/geirangerfjord-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/geirangerfjord-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gelati',
@@ -5284,7 +4338,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6378,
     size: 0.7,
     anchor: [0.5, 0.4367],
-    images: { 160: gelati160, 320: gelati320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gelati-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gelati-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ggantija',
@@ -5296,7 +4353,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: ggantija160, 320: ggantija320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ggantija-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ggantija-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ghadames',
@@ -5308,7 +4368,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3334],
-    images: { 160: ghadames160, 320: ghadames320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ghadames-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ghadames-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'giants-causeway',
@@ -5321,7 +4384,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.706,
     anchor: [0.5, 0.5557],
-    images: { 160: giantsCauseway160, 320: giantsCauseway320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/giants-causeway-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/giants-causeway-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gobekli-tepe',
@@ -5334,7 +4400,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9689,
     size: 0.554,
     anchor: [0.5, 0.4341],
-    images: { 160: gobekliTepe160, 320: gobekliTepe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gobekli-tepe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gobekli-tepe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gobustan',
@@ -5346,7 +4415,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: gobustan160, 320: gobustan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gobustan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gobustan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'golden-gate-bridge',
@@ -5359,7 +4431,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.637,
     anchor: [0.5, 0.5076],
-    images: { 160: goldenGateBridge160, 320: goldenGateBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/golden-gate-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/golden-gate-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'golden-temple',
@@ -5372,7 +4447,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0619,
     size: 0.529,
     anchor: [0.5, 0.4066],
-    images: { 160: goldenTemple160, 320: goldenTemple320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/golden-temple-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/golden-temple-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'golestan',
@@ -5385,7 +4463,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4755,
     size: 0.74,
     anchor: [0.5, 0.5752],
-    images: { 160: golestan160, 320: golestan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/golestan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/golestan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gonbad-e-qabus',
@@ -5397,7 +4478,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6463,
     size: 0.7,
     anchor: [0.5, 0.4333],
-    images: { 160: gonbadEQabus160, 320: gonbadEQabus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gonbad-e-qabus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gonbad-e-qabus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gondar',
@@ -5409,7 +4493,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: gondar160, 320: gondar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gondar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gondar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gordion',
@@ -5421,7 +4508,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: gordion160, 320: gordion320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gordion-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gordion-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'goree',
@@ -5433,7 +4523,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: goree160, 320: goree320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/goree-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/goree-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gracanica',
@@ -5445,7 +4538,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.3581],
-    images: { 160: gracanica160, 320: gracanica320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gracanica-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gracanica-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grace-bay',
@@ -5457,7 +4553,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3514],
-    images: { 160: graceBay160, 320: graceBay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grace-bay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grace-bay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grand-bassam',
@@ -5469,7 +4568,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9038,
     size: 0.7,
     anchor: [0.5, 0.3446],
-    images: { 160: grandBassam160, 320: grandBassam320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grand-bassam-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grand-bassam-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grand-canyon',
@@ -5482,7 +4584,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6658,
     size: 0.655,
     anchor: [0.5, 0.5198],
-    images: { 160: grandCanyon160, 320: grandCanyon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grand-canyon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grand-canyon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grand-palace-bangkok',
@@ -5495,7 +4600,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.518,
     size: 0.719,
     anchor: [0.5, 0.5636],
-    images: { 160: grandPalaceBangkok160, 320: grandPalaceBangkok320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grand-palace-bangkok-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grand-palace-bangkok-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grand-place',
@@ -5508,7 +4616,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2279,
     size: 0.889,
     anchor: [0.5, 0.6461],
-    images: { 160: grandPlace160, 320: grandPlace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grand-place-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grand-place-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'graz-clock-tower',
@@ -5521,7 +4632,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2905,
     size: 0.846,
     anchor: [0.5, 0.6284],
-    images: { 160: grazClockTower160, 320: grazClockTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/graz-clock-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/graz-clock-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'great-barrier-reef',
@@ -5533,7 +4647,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: greatBarrierReef160, 320: greatBarrierReef320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/great-barrier-reef-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/great-barrier-reef-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'great-blue-hole',
@@ -5545,7 +4662,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3436],
-    images: { 160: greatBlueHole160, 320: greatBlueHole320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/great-blue-hole-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/great-blue-hole-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'great-smoky-mountains',
@@ -5557,7 +4677,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6993,
     size: 0.7,
     anchor: [0.502, 0.4174],
-    images: { 160: greatSmokyMountains160, 320: greatSmokyMountains320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/great-smoky-mountains-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/great-smoky-mountains-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'great-wall',
@@ -5570,7 +4693,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.689,
     anchor: [0.5, 0.544],
-    images: { 160: greatWall160, 320: greatWall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/great-wall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/great-wall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'great-zimbabwe',
@@ -5583,7 +4709,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0857,
     size: 0.523,
     anchor: [0.5, 0.3997],
-    images: { 160: greatZimbabwe160, 320: greatZimbabwe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/great-zimbabwe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/great-zimbabwe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'greenwich',
@@ -5597,7 +4726,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5515,
     size: 0.704,
     anchor: [0.5, 0.5532],
-    images: { 160: greenwich160, 320: greenwich320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/greenwich-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/greenwich-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'grimeton',
@@ -5609,7 +4741,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7706,
     size: 0.7,
     anchor: [0.5, 0.3914],
-    images: { 160: grimeton160, 320: grimeton320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/grimeton-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/grimeton-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'guadalupe',
@@ -5621,7 +4756,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6614,
     size: 0.7,
     anchor: [0.5, 0.4277],
-    images: { 160: guadalupe160, 320: guadalupe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/guadalupe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/guadalupe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'guaita-tower',
@@ -5634,19 +4772,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.2971,
     size: 0.841,
     anchor: [0.5, 0.6267],
-    images: { 160: guaitaTower160, 320: guaitaTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/guaita-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/guaita-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'guanajuato',
+    hq: true,
     name: 'Guanajuato',
     latitude: 21.01778,
     longitude: -101.25667,
     maps: ['MX'],
     landmark: 'Q61306',
-    aspect: 1.9211,
-    size: 0.7,
-    anchor: [0.5, 0.3387],
-    images: { 160: guanajuato160, 320: guanajuato320 },
+    aspect: 2.0063,
+    size: 0.544,
+    anchor: [0.5, 0.4232],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/guanajuato-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/guanajuato-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'guilin',
@@ -5658,7 +4803,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6086,
     size: 0.7,
     anchor: [0.5, 0.4463],
-    images: { 160: guilin160, 320: guilin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/guilin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/guilin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gustavia',
@@ -5670,7 +4818,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.3807],
-    images: { 160: gustavia160, 320: gustavia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gustavia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gustavia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'gyeongbokgung',
@@ -5683,7 +4834,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7085,
     size: 0.639,
     anchor: [0.5, 0.5082],
-    images: { 160: gyeongbokgung160, 320: gyeongbokgung320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/gyeongbokgung-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/gyeongbokgung-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ha-long-bay',
@@ -5696,7 +4850,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9567,
     size: 0.558,
     anchor: [0.5, 0.4369],
-    images: { 160: haLongBay160, 320: haLongBay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ha-long-bay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ha-long-bay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'haamonga',
@@ -5708,7 +4865,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.3802],
-    images: { 160: haamonga160, 320: haamonga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/haamonga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/haamonga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hadrians-villa',
@@ -5722,7 +4882,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8952,
     size: 0.576,
     anchor: [0.5, 0.454],
-    images: { 160: hadriansVilla160, 320: hadriansVilla320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hadrians-villa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hadrians-villa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hadrians-wall',
@@ -5735,7 +4898,10 @@ export const LANDMARK_MODELS = [
     aspect: 2,
     size: 0.546,
     anchor: [0.5, 0.4237],
-    images: { 160: hadriansWall160, 320: hadriansWall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hadrians-wall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hadrians-wall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'haeinsa',
@@ -5747,7 +4913,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7224,
     size: 0.7,
     anchor: [0.5, 0.4079],
-    images: { 160: haeinsa160, 320: haeinsa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/haeinsa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/haeinsa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'haghpat',
@@ -5759,7 +4928,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.7,
     anchor: [0.5, 0.4057],
-    images: { 160: haghpat160, 320: haghpat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/haghpat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/haghpat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hagia-sophia',
@@ -5772,7 +4944,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5235,
     size: 0.716,
     anchor: [0.5, 0.5615],
-    images: { 160: hagiaSophia160, 320: hagiaSophia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hagia-sophia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hagia-sophia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hahoe',
@@ -5784,7 +4959,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.7,
     anchor: [0.5, 0.4058],
-    images: { 160: hahoe160, 320: hahoe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hahoe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hahoe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'half-dome',
@@ -5796,7 +4974,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.7,
     anchor: [0.5, 0.4552],
-    images: { 160: halfDome160, 320: halfDome320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/half-dome-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/half-dome-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hallstatt',
@@ -5809,7 +4990,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3974,
     size: 0.781,
     anchor: [0.5, 0.5971],
-    images: { 160: hallstatt160, 320: hallstatt320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hallstatt-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hallstatt-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'halsingland',
@@ -5821,7 +5005,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: halsingland160, 320: halsingland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/halsingland-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/halsingland-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hampi',
@@ -5834,7 +5021,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0032,
     size: 0.545,
     anchor: [0.5, 0.4229],
-    images: { 160: hampi160, 320: hampi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hampi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hampi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hashima',
@@ -5847,7 +5037,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.2328,
     size: 0.489,
     anchor: [0.5, 0.357],
-    images: { 160: hashima160, 320: hashima320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hashima-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hashima-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hassan-tower',
@@ -5860,7 +5053,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5107,
     size: 0.722,
     anchor: [0.5, 0.5648],
-    images: { 160: hassanTower160, 320: hassanTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hassan-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hassan-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hatra',
@@ -5872,7 +5068,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3427],
-    images: { 160: hatra160, 320: hatra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hatra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hatra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hattusa',
@@ -5884,7 +5083,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3336],
-    images: { 160: hattusa160, 320: hattusa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hattusa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hattusa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hawa-mahal',
@@ -5897,7 +5099,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5825,
     size: 0.69,
     anchor: [0.5, 0.5445],
-    images: { 160: hawaMahal160, 320: hawaMahal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hawa-mahal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hawa-mahal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hawaii-volcanoes',
@@ -5909,7 +5114,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3822],
-    images: { 160: hawaiiVolcanoes160, 320: hawaiiVolcanoes320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hawaii-volcanoes-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hawaii-volcanoes-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hegra',
@@ -5922,7 +5130,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5235,
     size: 0.716,
     anchor: [0.5, 0.562],
-    images: { 160: hegra160, 320: hegra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hegra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hegra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hercules-kassel',
@@ -5934,7 +5145,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5383,
     size: 0.7,
     anchor: [0.5, 0.4706],
-    images: { 160: herculesKassel160, 320: herculesKassel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hercules-kassel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hercules-kassel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'himeji-castle',
@@ -5947,7 +5161,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1418,
     size: 0.957,
     anchor: [0.5, 0.6716],
-    images: { 160: himejiCastle160, 320: himejiCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/himeji-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/himeji-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hiroshima-peace-memorial',
@@ -5961,7 +5178,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.568,
     anchor: [0.5, 0.4479],
-    images: { 160: hiroshimaPeaceMemorial160, 320: hiroshimaPeaceMemorial320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hiroshima-peace-memorial-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hiroshima-peace-memorial-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'historic-cairo',
@@ -5975,7 +5195,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3686,
     size: 0.797,
     anchor: [0.5, 0.6059],
-    images: { 160: historicCairo160, 320: historicCairo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-cairo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-cairo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'historic-jeddah',
@@ -5987,7 +5210,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.356],
-    images: { 160: historicJeddah160, 320: historicJeddah320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/historic-jeddah-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/historic-jeddah-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hoi-an',
@@ -6000,7 +5226,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.565,
     anchor: [0.5, 0.4435],
-    images: { 160: hoiAn160, 320: hoiAn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hoi-an-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hoi-an-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'holasovice',
@@ -6012,7 +5241,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: holasovice160, 320: holasovice320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/holasovice-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/holasovice-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'holloko',
@@ -6024,7 +5256,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.3921],
-    images: { 160: holloko160, 320: holloko320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/holloko-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/holloko-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'holstentor',
@@ -6037,7 +5272,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5688,
     size: 0.696,
     anchor: [0.5, 0.5486],
-    images: { 160: holstentor160, 320: holstentor320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/holstentor-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/holstentor-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'holy-sepulchre',
@@ -6051,7 +5289,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7682,
     size: 0.617,
     anchor: [0.5, 0.4903],
-    images: { 160: holySepulchre160, 320: holySepulchre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/holy-sepulchre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/holy-sepulchre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'holy-trinity-column',
@@ -6063,7 +5304,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6378,
     size: 0.7,
     anchor: [0.5, 0.4368],
-    images: { 160: holyTrinityColumn160, 320: holyTrinityColumn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/holy-trinity-column-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/holy-trinity-column-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'horezu',
@@ -6075,7 +5319,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9038,
     size: 0.7,
     anchor: [0.5, 0.3448],
-    images: { 160: horezu160, 320: horezu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/horezu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/horezu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'horyu-ji',
@@ -6089,7 +5336,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.975,
     size: 0.553,
     anchor: [0.5, 0.4321],
-    images: { 160: horyuJi160, 320: horyuJi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/horyu-ji-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/horyu-ji-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hosios-loukas',
@@ -6102,7 +5352,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.359],
-    images: { 160: hosiosLoukas160, 320: hosiosLoukas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hosios-loukas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hosios-loukas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hospicio-cabanas',
@@ -6114,7 +5367,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.3602],
-    images: { 160: hospicioCabanas160, 320: hospicioCabanas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hospicio-cabanas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hospicio-cabanas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'huangshan',
@@ -6126,7 +5382,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.7,
     anchor: [0.5, 0.4485],
-    images: { 160: huangshan160, 320: huangshan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/huangshan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/huangshan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hue',
@@ -6140,7 +5399,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.096,
     size: 0.521,
     anchor: [0.5, 0.3962],
-    images: { 160: hue160, 320: hue320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hue-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hue-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'humahuaca',
@@ -6152,7 +5414,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.642,
     size: 0.7,
     anchor: [0.5, 0.4349],
-    images: { 160: humahuaca160, 320: humahuaca320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/humahuaca-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/humahuaca-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'humayuns-tomb',
@@ -6166,7 +5431,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.62,
     anchor: [0.5, 0.4927],
-    images: { 160: humayunsTomb160, 320: humayunsTomb320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/humayuns-tomb-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/humayuns-tomb-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'humberstone',
@@ -6178,7 +5446,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.361],
-    images: { 160: humberstone160, 320: humberstone320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/humberstone-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/humberstone-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hungarian-parliament',
@@ -6191,7 +5462,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9537,
     size: 0.559,
     anchor: [0.5, 0.4373],
-    images: { 160: hungarianParliament160, 320: hungarianParliament320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hungarian-parliament-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hungarian-parliament-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hvalsey',
@@ -6203,7 +5477,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6169,
     size: 0.7,
     anchor: [0.5, 0.444],
-    images: { 160: hvalsey160, 320: hvalsey320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hvalsey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hvalsey-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'hwaseong',
@@ -6216,7 +5493,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9477,
     size: 0.7,
     anchor: [0.5, 0.3293],
-    images: { 160: hwaseong160, 320: hwaseong320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/hwaseong-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/hwaseong-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'iguazu-falls',
@@ -6229,7 +5509,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.637,
     anchor: [0.5, 0.5067],
-    images: { 160: iguazuFalls160, 320: iguazuFalls320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/iguazu-falls-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/iguazu-falls-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ilulissat',
@@ -6241,7 +5524,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.7,
     anchor: [0.5, 0.368],
-    images: { 160: ilulissat160, 320: ilulissat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ilulissat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ilulissat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'independence-hall',
@@ -6255,7 +5541,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6148,
     size: 0.676,
     anchor: [0.5, 0.5349],
-    images: { 160: independenceHall160, 320: independenceHall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/independence-hall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/independence-hall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ironbridge',
@@ -6269,7 +5558,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5905,
     size: 0.686,
     anchor: [0.5, 0.5418],
-    images: { 160: ironbridge160, 320: ironbridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ironbridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ironbridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'itsukushima',
@@ -6282,7 +5574,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.656,
     anchor: [0.5, 0.5211],
-    images: { 160: itsukushima160, 320: itsukushima320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/itsukushima-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/itsukushima-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ivanovo',
@@ -6294,7 +5589,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.561,
     size: 0.7,
     anchor: [0.5, 0.4633],
-    images: { 160: ivanovo160, 320: ivanovo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ivanovo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ivanovo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jameh-isfahan',
@@ -6308,7 +5606,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6463,
     size: 0.663,
     anchor: [0.5, 0.526],
-    images: { 160: jamehIsfahan160, 320: jamehIsfahan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jameh-isfahan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jameh-isfahan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jantar-mantar',
@@ -6322,7 +5623,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7224,
     size: 0.634,
     anchor: [0.5, 0.5047],
-    images: { 160: jantarMantar160, 320: jantarMantar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jantar-mantar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jantar-mantar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jelling',
@@ -6334,7 +5638,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3375],
-    images: { 160: jelling160, 320: jelling320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jelling-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jelling-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jeronimos',
@@ -6348,7 +5655,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0386,
     size: 0.535,
     anchor: [0.5, 0.4133],
-    images: { 160: jeronimos160, 320: jeronimos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jeronimos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jeronimos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jiangjun-tomb',
@@ -6360,7 +5670,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3935],
-    images: { 160: jiangjunTomb160, 320: jiangjunTomb320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jiangjun-tomb-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jiangjun-tomb-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jiuzhaigou',
@@ -6372,7 +5685,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5089,
     size: 0.7,
     anchor: [0.5, 0.4804],
-    images: { 160: jiuzhaigou160, 320: jiuzhaigou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jiuzhaigou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jiuzhaigou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jodrell-bank',
@@ -6385,7 +5701,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5885,
     size: 0.687,
     anchor: [0.5, 0.5426],
-    images: { 160: jodrellBank160, 320: jodrellBank320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jodrell-bank-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jodrell-bank-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jongmyo',
@@ -6398,7 +5717,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.7,
     anchor: [0.5, 0.335],
-    images: { 160: jongmyo160, 320: jongmyo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jongmyo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jongmyo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'joya-de-ceren',
@@ -6410,7 +5732,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3944],
-    images: { 160: joyaDeCeren160, 320: joyaDeCeren320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/joya-de-ceren-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/joya-de-ceren-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'jungfrau',
@@ -6422,7 +5747,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5925,
     size: 0.7,
     anchor: [0.5, 0.4519],
-    images: { 160: jungfrau160, 320: jungfrau320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/jungfrau-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/jungfrau-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kaesong',
@@ -6434,7 +5762,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4002],
-    images: { 160: kaesong160, 320: kaesong320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kaesong-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kaesong-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kaieteur',
@@ -6446,7 +5777,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4568,
     size: 0.7,
     anchor: [0.5, 0.4982],
-    images: { 160: kaieteur160, 320: kaieteur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kaieteur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kaieteur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kaiping-diaolou',
@@ -6459,7 +5793,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6768,
     size: 0.7,
     anchor: [0.5, 0.4236],
-    images: { 160: kaipingDiaolou160, 320: kaipingDiaolou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kaiping-diaolou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kaiping-diaolou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kairouan',
@@ -6472,7 +5809,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0419,
     size: 0.535,
     anchor: [0.5, 0.4124],
-    images: { 160: kairouan160, 320: kairouan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kairouan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kairouan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kamchatka',
@@ -6484,7 +5824,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5054,
     size: 0.7,
     anchor: [0.5, 0.4817],
-    images: { 160: kamchatka160, 320: kamchatka320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kamchatka-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kamchatka-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'karakul',
@@ -6496,7 +5839,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3284,
     size: 0.7,
     anchor: [0.5, 0.5433],
-    images: { 160: karakul160, 320: karakul320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/karakul-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/karakul-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'karnak',
@@ -6509,7 +5855,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7438,
     size: 0.626,
     anchor: [0.5, 0.4975],
-    images: { 160: karnak160, 320: karnak320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/karnak-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/karnak-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'karthala',
@@ -6521,7 +5870,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7462,
     size: 0.7,
     anchor: [0.5, 0.3987],
-    images: { 160: karthala160, 320: karthala320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/karthala-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/karthala-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kasbah-of-algiers',
@@ -6533,7 +5885,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.7,
     anchor: [0.5, 0.3739],
-    images: { 160: kasbahOfAlgiers160, 320: kasbahOfAlgiers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kasbah-of-algiers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kasbah-of-algiers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kasubi-tombs',
@@ -6545,7 +5900,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3494],
-    images: { 160: kasubiTombs160, 320: kasubiTombs320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kasubi-tombs-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kasubi-tombs-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kathmandu-durbar',
@@ -6559,7 +5917,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5216,
     size: 0.717,
     anchor: [0.5, 0.5625],
-    images: { 160: kathmanduDurbar160, 320: kathmanduDurbar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kathmandu-durbar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kathmandu-durbar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kazan-kremlin',
@@ -6572,7 +5933,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3511,
     size: 0.808,
     anchor: [0.5, 0.611],
-    images: { 160: kazanKremlin160, 320: kazanKremlin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kazan-kremlin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kazan-kremlin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kazanlak',
@@ -6584,7 +5948,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.7,
     anchor: [0.5, 0.3386],
-    images: { 160: kazanlak160, 320: kazanlak320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kazanlak-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kazanlak-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kew-gardens',
@@ -6598,7 +5965,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9658,
     size: 0.555,
     anchor: [0.5, 0.4336],
-    images: { 160: kewGardens160, 320: kewGardens320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kew-gardens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kew-gardens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'khajuraho',
@@ -6611,7 +5981,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4257,
     size: 0.766,
     anchor: [0.5, 0.5893],
-    images: { 160: khajuraho160, 320: khajuraho320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/khajuraho-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/khajuraho-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'khami',
@@ -6623,7 +5996,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.7,
     anchor: [0.5, 0.3523],
-    images: { 160: khami160, 320: khami320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/khami-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/khami-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'khiva',
@@ -6636,7 +6012,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6813,
     size: 0.649,
     anchor: [0.5, 0.5164],
-    images: { 160: khiva160, 320: khiva320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/khiva-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/khiva-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kibira',
@@ -6648,7 +6027,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.7,
     anchor: [0.5, 0.379],
-    images: { 160: kibira160, 320: kibira320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kibira-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kibira-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kilimanjaro',
@@ -6661,7 +6043,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.654,
     anchor: [0.5, 0.5196],
-    images: { 160: kilimanjaro160, 320: kilimanjaro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kilimanjaro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kilimanjaro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kinabalu',
@@ -6673,7 +6058,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6335,
     size: 0.7,
     anchor: [0.5, 0.4385],
-    images: { 160: kinabalu160, 320: kinabalu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kinabalu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kinabalu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kinderdijk',
@@ -6686,7 +6074,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.61,
     anchor: [0.5, 0.4847],
-    images: { 160: kinderdijk160, 320: kinderdijk320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kinderdijk-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kinderdijk-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kinkakuji',
@@ -6700,7 +6091,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.642,
     size: 0.665,
     anchor: [0.5, 0.5273],
-    images: { 160: kinkakuji160, 320: kinkakuji320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kinkakuji-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kinkakuji-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kissama',
@@ -6712,7 +6106,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.7,
     anchor: [0.5, 0.3953],
-    images: { 160: kissama160, 320: kissama320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kissama-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kissama-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kiyomizu-dera',
@@ -6726,7 +6123,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5144,
     size: 0.721,
     anchor: [0.5, 0.5636],
-    images: { 160: kiyomizuDera160, 320: kiyomizuDera320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kiyomizu-dera-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kiyomizu-dera-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kizhi',
@@ -6739,7 +6139,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.654,
     anchor: [0.5, 0.5197],
-    images: { 160: kizhi160, 320: kizhi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kizhi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kizhi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'knossos',
@@ -6752,7 +6155,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0063,
     size: 0.544,
     anchor: [0.5, 0.4232],
-    images: { 160: knossos160, 320: knossos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/knossos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/knossos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'koh-ker',
@@ -6764,7 +6170,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3474],
-    images: { 160: kohKer160, 320: kohKer320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/koh-ker-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/koh-ker-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kokoda-track',
@@ -6776,7 +6185,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6293,
     size: 0.7,
     anchor: [0.5, 0.4393],
-    images: { 160: kokodaTrack160, 320: kokodaTrack320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kokoda-track-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kokoda-track-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kolomenskoye',
@@ -6789,7 +6201,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6005,
     size: 0.7,
     anchor: [0.5, 0.4494],
-    images: { 160: kolomenskoye160, 320: kolomenskoye320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kolomenskoye-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kolomenskoye-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'komodo',
@@ -6801,7 +6216,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.7,
     anchor: [0.5, 0.3734],
-    images: { 160: komodo160, 320: komodo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/komodo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/komodo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'konark',
@@ -6814,7 +6232,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5271,
     size: 0.715,
     anchor: [0.5, 0.561],
-    images: { 160: konark160, 320: konark320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/konark-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/konark-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kotor',
@@ -6827,7 +6248,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5572,
     size: 0.701,
     anchor: [0.5, 0.5524],
-    images: { 160: kotor160, 320: kotor320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kotor-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kotor-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kourou-space-centre',
@@ -6839,7 +6263,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6571,
     size: 0.7,
     anchor: [0.5, 0.4292],
-    images: { 160: kourouSpaceCentre160, 320: kourouSpaceCentre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kourou-space-centre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kourou-space-centre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'koutammakou',
@@ -6851,7 +6278,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7224,
     size: 0.7,
     anchor: [0.5, 0.4075],
-    images: { 160: koutammakou160, 320: koutammakou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/koutammakou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/koutammakou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'krak-des-chevaliers',
@@ -6864,7 +6294,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6768,
     size: 0.651,
     anchor: [0.5, 0.518],
-    images: { 160: krakDesChevaliers160, 320: krakDesChevaliers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/krak-des-chevaliers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/krak-des-chevaliers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'krakow',
@@ -6877,7 +6310,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5162,
     size: 0.72,
     anchor: [0.5, 0.5637],
-    images: { 160: krakow160, 320: krakow320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/krakow-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/krakow-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kronborg',
@@ -6890,7 +6326,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6549,
     size: 0.66,
     anchor: [0.5, 0.5241],
-    images: { 160: kronborg160, 320: kronborg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kronborg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kronborg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kunta-kinteh-island',
@@ -6902,7 +6341,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3511],
-    images: { 160: kuntaKintehIsland160, 320: kuntaKintehIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kunta-kinteh-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kunta-kinteh-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kunya-urgench',
@@ -6914,7 +6356,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6993,
     size: 0.7,
     anchor: [0.5, 0.4148],
-    images: { 160: kunyaUrgench160, 320: kunyaUrgench320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kunya-urgench-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kunya-urgench-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kutna-hora',
@@ -6927,7 +6372,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5364,
     size: 0.71,
     anchor: [0.5, 0.5575],
-    images: { 160: kutnaHora160, 320: kutnaHora320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kutna-hora-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kutna-hora-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'kuwait-towers',
@@ -6940,7 +6388,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9963,
     size: 1.095,
     anchor: [0.5, 0.7127],
-    images: { 160: kuwaitTowers160, 320: kuwaitTowers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/kuwait-towers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/kuwait-towers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'la-soufriere-svg',
@@ -6952,7 +6403,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4004],
-    images: { 160: laSoufriereSvg160, 320: laSoufriereSvg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/la-soufriere-svg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/la-soufriere-svg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'laas-geel',
@@ -6964,7 +6418,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8321,
     size: 0.7,
     anchor: [0.5, 0.3695],
-    images: { 160: laasGeel160, 320: laasGeel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/laas-geel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/laas-geel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lahore-fort',
@@ -6977,7 +6434,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.819,
     size: 0.6,
     anchor: [0.5, 0.4771],
-    images: { 160: lahoreFort160, 320: lahoreFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lahore-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lahore-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lake-assal',
@@ -6989,7 +6449,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4187],
-    images: { 160: lakeAssal160, 320: lakeAssal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lake-assal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lake-assal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lake-baikal',
@@ -7001,7 +6464,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.3579],
-    images: { 160: lakeBaikal160, 320: lakeBaikal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lake-baikal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lake-baikal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lake-bled',
@@ -7014,7 +6480,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6948,
     size: 0.644,
     anchor: [0.5, 0.5122],
-    images: { 160: lakeBled160, 320: lakeBled320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lake-bled-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lake-bled-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lake-district',
@@ -7026,7 +6495,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6993,
     size: 0.7,
     anchor: [0.5, 0.4154],
-    images: { 160: lakeDistrict160, 320: lakeDistrict320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lake-district-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lake-district-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lake-malawi',
@@ -7038,7 +6510,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3634],
-    images: { 160: lakeMalawi160, 320: lakeMalawi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lake-malawi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lake-malawi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lalibela',
@@ -7051,7 +6526,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5162,
     size: 0.72,
     anchor: [0.5, 0.5634],
-    images: { 160: lalibela160, 320: lalibela320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lalibela-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lalibela-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lamu',
@@ -7063,7 +6541,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lamu160, 320: lamu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lamu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lamu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'landwasser-viaduct',
@@ -7076,7 +6557,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2918,
     size: 0.845,
     anchor: [0.5, 0.6285],
-    images: { 160: landwasserViaduct160, 320: landwasserViaduct320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/landwasser-viaduct-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/landwasser-viaduct-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lanse-aux-meadows',
@@ -7088,7 +6572,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lanseAuxMeadows160, 320: lanseAuxMeadows320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lanse-aux-meadows-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lanse-aux-meadows-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'last-supper',
@@ -7101,7 +6588,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5235,
     size: 0.716,
     anchor: [0.5, 0.5621],
-    images: { 160: lastSupper160, 320: lastSupper320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/last-supper-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/last-supper-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'le-havre',
@@ -7113,7 +6603,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4687,
     size: 0.7,
     anchor: [0.5, 0.4943],
-    images: { 160: leHavre160, 320: leHavre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/le-havre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/le-havre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'le-morne',
@@ -7125,7 +6618,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4877,
     size: 0.7,
     anchor: [0.5, 0.4876],
-    images: { 160: leMorne160, 320: leMorne320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/le-morne-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/le-morne-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'leaning-tower',
@@ -7138,7 +6634,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2473,
     size: 0.875,
     anchor: [0.5, 0.6408],
-    images: { 160: leaningTower160, 320: leaningTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/leaning-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/leaning-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lednice',
@@ -7150,7 +6649,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3639],
-    images: { 160: lednice160, 320: lednice320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lednice-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lednice-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lencois-maranhenses',
@@ -7162,7 +6664,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lencoisMaranhenses160, 320: lencoisMaranhenses320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lencois-maranhenses-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lencois-maranhenses-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'leon-cathedral',
@@ -7175,7 +6680,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.599,
     anchor: [0.5, 0.4756],
-    images: { 160: leonCathedral160, 320: leonCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/leon-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/leon-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'leptis-magna',
@@ -7188,7 +6696,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6768,
     size: 0.651,
     anchor: [0.5, 0.5174],
-    images: { 160: leptisMagna160, 320: leptisMagna320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/leptis-magna-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/leptis-magna-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'leshan-buddha',
@@ -7201,7 +6712,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9881,
     size: 1.105,
     anchor: [0.5, 0.7152],
-    images: { 160: leshanBuddha160, 320: leshanBuddha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/leshan-buddha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/leshan-buddha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'liberty-bell',
@@ -7215,19 +6729,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.6768,
     size: 0.651,
     anchor: [0.5, 0.518],
-    images: { 160: libertyBell160, 320: libertyBell320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/liberty-bell-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/liberty-bell-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lijiang',
+    hq: true,
     name: 'Old Town of Lijiang',
     latitude: 26.8667,
     longitude: 100.2333,
     maps: ['CN'],
     landmark: 'Q65964838',
-    aspect: 1.7559,
-    size: 0.7,
-    anchor: [0.5, 0.3958],
-    images: { 160: lijiang160, 320: lijiang320 },
+    aspect: 1.5885,
+    size: 0.687,
+    anchor: [0.5, 0.5431],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lijiang-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lijiang-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lima',
@@ -7240,7 +6761,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.68,
     anchor: [0.5, 0.5385],
-    images: { 160: lima160, 320: lima320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lima-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lima-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'litomysl',
@@ -7252,7 +6776,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3329],
-    images: { 160: litomysl160, 320: litomysl320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/litomysl-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/litomysl-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'little-mermaid',
@@ -7265,7 +6792,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.377],
-    images: { 160: littleMermaid160, 320: littleMermaid320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/little-mermaid-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/little-mermaid-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'loango',
@@ -7277,7 +6807,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7039,
     size: 0.7,
     anchor: [0.5, 0.4137],
-    images: { 160: loango160, 320: loango320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/loango-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/loango-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'london-eye',
@@ -7291,7 +6824,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2,
     size: 0.91,
     anchor: [0.5, 0.6547],
-    images: { 160: londonEye160, 320: londonEye320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/london-eye-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/london-eye-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'longmen',
@@ -7303,7 +6839,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.561,
     size: 0.7,
     anchor: [0.5, 0.4627],
-    images: { 160: longmen160, 320: longmen320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/longmen-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/longmen-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lonja-valencia',
@@ -7315,7 +6854,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lonjaValencia160, 320: lonjaValencia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lonja-valencia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lonja-valencia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'loropeni',
@@ -7327,7 +6869,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.7,
     anchor: [0.5, 0.3836],
-    images: { 160: loropeni160, 320: loropeni320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/loropeni-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/loropeni-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lorsch',
@@ -7340,7 +6885,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7983,
     size: 0.7,
     anchor: [0.5, 0.3805],
-    images: { 160: lorsch160, 320: lorsch320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lorsch-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lorsch-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'louvre',
@@ -7354,7 +6902,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9689,
     size: 0.554,
     anchor: [0.5, 0.4335],
-    images: { 160: louvre160, 320: louvre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/louvre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/louvre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'luang-prabang',
@@ -7367,7 +6918,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0256,
     size: 0.539,
     anchor: [0.5, 0.4168],
-    images: { 160: luangPrabang160, 320: luangPrabang320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/luang-prabang-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/luang-prabang-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lugo-walls',
@@ -7379,7 +6933,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lugoWalls160, 320: lugoWalls320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lugo-walls-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lugo-walls-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lumbini',
@@ -7391,7 +6948,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: lumbini160, 320: lumbini320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lumbini-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lumbini-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lunenburg',
@@ -7403,7 +6963,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3508],
-    images: { 160: lunenburg160, 320: lunenburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lunenburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lunenburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'lviv',
@@ -7416,7 +6979,10 @@ export const LANDMARK_MODELS = [
     aspect: 2,
     size: 0.546,
     anchor: [0.5, 0.4243],
-    images: { 160: lviv160, 320: lviv320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/lviv-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/lviv-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maasai-mara',
@@ -7428,7 +6994,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2801,
     size: 0.7,
     anchor: [0.5, 0.5597],
-    images: { 160: maasaiMara160, 320: maasaiMara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maasai-mara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maasai-mara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'macao',
@@ -7441,7 +7010,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.706,
     anchor: [0.5, 0.5555],
-    images: { 160: macao160, 320: macao320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/macao-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/macao-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'machu-picchu',
@@ -7454,7 +7026,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4145,
     size: 0.772,
     anchor: [0.5, 0.5925],
-    images: { 160: machuPicchu160, 320: machuPicchu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/machu-picchu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/machu-picchu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'madara-rider',
@@ -7466,7 +7041,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4877,
     size: 0.7,
     anchor: [0.5, 0.4877],
-    images: { 160: madaraRider160, 320: madaraRider320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/madara-rider-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/madara-rider-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'madriu-valley',
@@ -7478,7 +7056,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.7,
     anchor: [0.5, 0.4256],
-    images: { 160: madriuValley160, 320: madriuValley320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/madriu-valley-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/madriu-valley-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mafra',
@@ -7490,7 +7071,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7756,
     size: 0.7,
     anchor: [0.5, 0.3888],
-    images: { 160: mafra160, 320: mafra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mafra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mafra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mahabodhi',
@@ -7503,7 +7087,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4721,
     size: 0.741,
     anchor: [0.5, 0.576],
-    images: { 160: mahabodhi160, 320: mahabodhi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mahabodhi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mahabodhi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maho-beach',
@@ -7515,7 +7102,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: mahoBeach160, 320: mahoBeach320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maho-beach-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maho-beach-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maiden-tower',
@@ -7528,7 +7118,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8321,
     size: 0.596,
     anchor: [0.5, 0.4727],
-    images: { 160: maidenTower160, 320: maidenTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maiden-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maiden-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maison-carree',
@@ -7542,7 +7135,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4568,
     size: 0.749,
     anchor: [0.5, 0.581],
-    images: { 160: maisonCarree160, 320: maisonCarree320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maison-carree-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maison-carree-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'malabo-cathedral',
@@ -7554,7 +7150,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5125,
     size: 0.7,
     anchor: [0.5, 0.4799],
-    images: { 160: malaboCathedral160, 320: malaboCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/malabo-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/malabo-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'malbork',
@@ -7567,7 +7166,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0256,
     size: 0.539,
     anchor: [0.5, 0.417],
-    images: { 160: malbork160, 320: malbork320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/malbork-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/malbork-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'managaha',
@@ -7579,7 +7181,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: managaha160, 320: managaha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/managaha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/managaha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'manovo-gounda',
@@ -7591,7 +7196,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.7,
     anchor: [0.5, 0.3836],
-    images: { 160: manovoGounda160, 320: manovoGounda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/manovo-gounda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/manovo-gounda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maramures',
@@ -7603,7 +7211,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3866,
     size: 0.7,
     anchor: [0.5, 0.5233],
-    images: { 160: maramures160, 320: maramures320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maramures-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maramures-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'marina-bay-sands',
@@ -7616,7 +7227,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5018,
     size: 0.727,
     anchor: [0.5, 0.568],
-    images: { 160: marinaBaySands160, 320: marinaBaySands320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/marina-bay-sands-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/marina-bay-sands-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'marrakesh',
@@ -7629,7 +7243,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4982,
     size: 0.729,
     anchor: [0.5, 0.5691],
-    images: { 160: marrakesh160, 320: marrakesh320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/marrakesh-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/marrakesh-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'masada',
@@ -7642,7 +7259,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.575,
     anchor: [0.5, 0.4535],
-    images: { 160: masada160, 320: masada320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/masada-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/masada-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'matera',
@@ -7656,7 +7276,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3761,
     size: 0.793,
     anchor: [0.5, 0.6039],
-    images: { 160: matera160, 320: matera320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/matera-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/matera-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'matobo-hills',
@@ -7668,7 +7291,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.3581],
-    images: { 160: matoboHills160, 320: matoboHills320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/matobo-hills-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/matobo-hills-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'matterhorn',
@@ -7681,7 +7307,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3397,
     size: 0.815,
     anchor: [0.5, 0.6146],
-    images: { 160: matterhorn160, 320: matterhorn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/matterhorn-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/matterhorn-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'maulbronn',
@@ -7694,7 +7323,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8164,
     size: 0.7,
     anchor: [0.5, 0.3751],
-    images: { 160: maulbronn160, 320: maulbronn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/maulbronn-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/maulbronn-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mazagan',
@@ -7706,7 +7338,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3366],
-    images: { 160: mazagan160, 320: mazagan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mazagan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mazagan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mbanza-kongo',
@@ -7718,7 +7353,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: mbanzaKongo160, 320: mbanzaKongo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mbanza-kongo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mbanza-kongo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'medina-azahara',
@@ -7731,7 +7369,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3484],
-    images: { 160: medinaAzahara160, 320: medinaAzahara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/medina-azahara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/medina-azahara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'megiddo',
@@ -7744,7 +7385,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: megiddo160, 320: megiddo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/megiddo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/megiddo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'melaka',
@@ -7757,7 +7401,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6724,
     size: 0.653,
     anchor: [0.5, 0.5191],
-    images: { 160: melaka160, 320: melaka320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/melaka-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/melaka-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'menin-gate',
@@ -7770,7 +7417,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8509,
     size: 0.59,
     anchor: [0.5, 0.4666],
-    images: { 160: meninGate160, 320: meninGate320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/menin-gate-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/menin-gate-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'merida-theatre',
@@ -7783,7 +7433,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.975,
     size: 0.553,
     anchor: [0.5, 0.4322],
-    images: { 160: meridaTheatre160, 320: meridaTheatre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/merida-theatre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/merida-theatre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'meroe',
@@ -7796,7 +7449,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8783,
     size: 0.581,
     anchor: [0.5, 0.4595],
-    images: { 160: meroe160, 320: meroe320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/meroe-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/meroe-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'merv',
@@ -7808,7 +7464,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3488],
-    images: { 160: merv160, 320: merv320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/merv-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/merv-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mesa-verde',
@@ -7821,7 +7480,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.354,
     size: 0.806,
     anchor: [0.5, 0.6106],
-    images: { 160: mesaVerde160, 320: mesaVerde320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mesa-verde-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mesa-verde-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'meteora',
@@ -7834,7 +7496,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6442,
     size: 0.664,
     anchor: [0.5, 0.5264],
-    images: { 160: meteora160, 320: meteora320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/meteora-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/meteora-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'milan-cathedral',
@@ -7848,7 +7513,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4485,
     size: 0.754,
     anchor: [0.5, 0.5825],
-    images: { 160: milanCathedral160, 320: milanCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/milan-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/milan-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'milford-sound',
@@ -7860,7 +7528,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2749,
     size: 0.7,
     anchor: [0.5, 0.5609],
-    images: { 160: milfordSound160, 320: milfordSound320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/milford-sound-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/milford-sound-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'minaret-of-jam',
@@ -7873,7 +7544,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2958,
     size: 0.842,
     anchor: [0.5, 0.6268],
-    images: { 160: minaretOfJam160, 320: minaretOfJam320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/minaret-of-jam-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/minaret-of-jam-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ming-tombs',
@@ -7886,7 +7560,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.7,
     anchor: [0.5, 0.3387],
-    images: { 160: mingTombs160, 320: mingTombs320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ming-tombs-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ming-tombs-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mir-castle',
@@ -7899,7 +7576,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.542,
     size: 0.708,
     anchor: [0.5, 0.5562],
-    images: { 160: mirCastle160, 320: mirCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mir-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mir-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mireuksa',
@@ -7911,7 +7591,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5885,
     size: 0.7,
     anchor: [0.5, 0.4538],
-    images: { 160: mireuksa160, 320: mireuksa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mireuksa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mireuksa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mlilwane',
@@ -7923,7 +7606,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.751,
     size: 0.7,
     anchor: [0.5, 0.3981],
-    images: { 160: mlilwane160, 320: mlilwane320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mlilwane-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mlilwane-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'moai',
@@ -7936,7 +7622,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0452,
     size: 0.534,
     anchor: [0.5, 0.4118],
-    images: { 160: moai160, 320: moai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/moai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/moai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'modena',
@@ -7949,7 +7638,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4877,
     size: 0.7,
     anchor: [0.5, 0.4878],
-    images: { 160: modena160, 320: modena320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/modena-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/modena-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mogao-caves',
@@ -7962,7 +7654,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6127,
     size: 0.677,
     anchor: [0.5, 0.536],
-    images: { 160: mogaoCaves160, 320: mogaoCaves320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mogao-caves-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mogao-caves-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mohenjo-daro',
@@ -7975,7 +7670,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0995,
     size: 0.52,
     anchor: [0.5, 0.3965],
-    images: { 160: mohenjoDaro160, 320: mohenjoDaro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mohenjo-daro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mohenjo-daro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'monaco-palace',
@@ -7988,7 +7686,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9812,
     size: 0.551,
     anchor: [0.5, 0.4297],
-    images: { 160: monacoPalace160, 320: monacoPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/monaco-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/monaco-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mont-choungui',
@@ -8000,7 +7701,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.7,
     anchor: [0.5, 0.4685],
-    images: { 160: montChoungui160, 320: montChoungui320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mont-choungui-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mont-choungui-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mont-saint-michel',
@@ -8013,7 +7717,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5107,
     size: 0.722,
     anchor: [0.5, 0.5654],
-    images: { 160: montSaintMichel160, 320: montSaintMichel320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mont-saint-michel-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mont-saint-michel-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'monte-alban',
@@ -8026,7 +7733,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0419,
     size: 0.535,
     anchor: [0.5, 0.4116],
-    images: { 160: monteAlban160, 320: monteAlban320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/monte-alban-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/monte-alban-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'monticello',
@@ -8039,7 +7749,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.585,
     anchor: [0.5, 0.4639],
-    images: { 160: monticello160, 320: monticello320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/monticello-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/monticello-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'moraine-lake',
@@ -8051,7 +7764,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4947,
     size: 0.7,
     anchor: [0.5, 0.4861],
-    images: { 160: moraineLake160, 320: moraineLake320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/moraine-lake-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/moraine-lake-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'morelia',
@@ -8064,7 +7780,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4189],
-    images: { 160: morelia160, 320: morelia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/morelia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/morelia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'morne-trois-pitons',
@@ -8076,7 +7795,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5885,
     size: 0.7,
     anchor: [0.5, 0.4537],
-    images: { 160: morneTroisPitons160, 320: morneTroisPitons320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/morne-trois-pitons-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/morne-trois-pitons-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mostar',
@@ -8089,19 +7811,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.5688,
     size: 0.696,
     anchor: [0.5, 0.549],
-    images: { 160: mostar160, 320: mostar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mostar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mostar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mount-athos',
+    hq: true,
     name: 'Mount Athos',
     latitude: 40.15833,
     longitude: 24.32722,
     maps: ['GR'],
     landmark: 'Q136100444',
-    aspect: 1.6252,
-    size: 0.7,
-    anchor: [0.5, 0.4411],
-    images: { 160: mountAthos160, 320: mountAthos320 },
+    aspect: 1.6858,
+    size: 0.647,
+    anchor: [0.5, 0.5151],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-athos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-athos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mount-fuji',
@@ -8114,7 +7843,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5865,
     size: 0.688,
     anchor: [0.5, 0.5427],
-    images: { 160: mountFuji160, 320: mountFuji320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-fuji-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-fuji-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mount-nemrut',
@@ -8126,7 +7858,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8428,
     size: 0.7,
     anchor: [0.5, 0.3655],
-    images: { 160: mountNemrut160, 320: mountNemrut320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-nemrut-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-nemrut-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mount-pelee',
@@ -8138,7 +7873,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6252,
     size: 0.7,
     anchor: [0.5, 0.4403],
-    images: { 160: mountPelee160, 320: mountPelee320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-pelee-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-pelee-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mount-rushmore',
@@ -8151,7 +7889,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4568,
     size: 0.749,
     anchor: [0.5, 0.5804],
-    images: { 160: mountRushmore160, 320: mountRushmore320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mount-rushmore-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mount-rushmore-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mozambique-island',
@@ -8163,7 +7904,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: mozambiqueIsland160, 320: mozambiqueIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mozambique-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mozambique-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mtskheta',
@@ -8175,7 +7919,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3293],
-    images: { 160: mtskheta160, 320: mtskheta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mtskheta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mtskheta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'muhammad-ali-mosque',
@@ -8189,7 +7936,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2945,
     size: 0.843,
     anchor: [0.5, 0.6273],
-    images: { 160: muhammadAliMosque160, 320: muhammadAliMosque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/muhammad-ali-mosque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/muhammad-ali-mosque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mulafossur',
@@ -8201,7 +7951,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4947,
     size: 0.7,
     anchor: [0.5, 0.4852],
-    images: { 160: mulafossur160, 320: mulafossur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mulafossur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mulafossur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'muliaage-palace',
@@ -8213,7 +7966,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: muliaagePalace160, 320: muliaagePalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/muliaage-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/muliaage-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'museum-island',
@@ -8227,7 +7983,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.599,
     anchor: [0.5, 0.4763],
-    images: { 160: museumIsland160, 320: museumIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/museum-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/museum-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'muskau',
@@ -8239,7 +7998,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3508],
-    images: { 160: muskau160, 320: muskau320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/muskau-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/muskau-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mustair',
@@ -8251,7 +8013,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.642,
     size: 0.7,
     anchor: [0.5, 0.4353],
-    images: { 160: mustair160, 320: mustair320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mustair-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mustair-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'my-son',
@@ -8264,7 +8029,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3765],
-    images: { 160: mySon160, 320: mySon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/my-son-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/my-son-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mycenae',
@@ -8278,19 +8046,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.9628,
     size: 0.556,
     anchor: [0.5, 0.4351],
-    images: { 160: mycenae160, 320: mycenae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mycenae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mycenae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mystras',
+    hq: true,
     name: 'Mystras',
     latitude: 37.074,
     longitude: 22.3673,
     maps: ['GR'],
     landmark: 'Q19053',
-    aspect: 1.7608,
-    size: 0.7,
-    anchor: [0.5, 0.3945],
-    images: { 160: mystras160, 320: mystras320 },
+    aspect: 1.2958,
+    size: 0.842,
+    anchor: [0.5, 0.6272],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mystras-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mystras-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'mzab-valley',
@@ -8302,7 +8077,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.392],
-    images: { 160: mzabValley160, 320: mzabValley320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/mzab-valley-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/mzab-valley-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nachi',
@@ -8315,7 +8093,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.7,
     anchor: [0.5, 0.4593],
-    images: { 160: nachi160, 320: nachi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nachi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nachi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nakhon-si-thammarat',
@@ -8327,7 +8108,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3762],
-    images: { 160: nakhonSiThammarat160, 320: nakhonSiThammarat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nakhon-si-thammarat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nakhon-si-thammarat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nalanda',
@@ -8340,7 +8124,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: nalanda160, 320: nalanda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nalanda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nalanda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'namhansanseong',
@@ -8353,7 +8140,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: namhansanseong160, 320: namhansanseong320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/namhansanseong-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/namhansanseong-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nan-madol',
@@ -8365,7 +8155,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3424],
-    images: { 160: nanMadol160, 320: nanMadol320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nan-madol-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nan-madol-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'naqsh-e-jahan',
@@ -8378,7 +8171,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5327,
     size: 0.712,
     anchor: [0.5, 0.5592],
-    images: { 160: naqshEJahan160, 320: naqshEJahan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/naqsh-e-jahan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/naqsh-e-jahan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nara',
@@ -8392,7 +8188,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.637,
     anchor: [0.5, 0.5071],
-    images: { 160: nara160, 320: nara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'naumburg',
@@ -8405,7 +8204,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.7,
     anchor: [0.5, 0.4101],
-    images: { 160: naumburg160, 320: naumburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/naumburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/naumburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nazca-lines',
@@ -8417,7 +8219,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: nazcaLines160, 320: nazcaLines320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nazca-lines-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nazca-lines-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nelsons-dockyard',
@@ -8429,7 +8234,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.3852],
-    images: { 160: nelsonsDockyard160, 320: nelsonsDockyard320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nelsons-dockyard-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nelsons-dockyard-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nerl-church',
@@ -8442,7 +8250,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4145,
     size: 0.7,
     anchor: [0.5, 0.5138],
-    images: { 160: nerlChurch160, 320: nerlChurch320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nerl-church-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nerl-church-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nessebar',
@@ -8454,7 +8265,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: nessebar160, 320: nessebar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nessebar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nessebar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nesvizh-castle',
@@ -8467,7 +8281,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3486],
-    images: { 160: nesvizhCastle160, 320: nesvizhCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nesvizh-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nesvizh-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'neuschwanstein',
@@ -8480,7 +8297,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1832,
     size: 0.922,
     anchor: [0.5, 0.6599],
-    images: { 160: neuschwanstein160, 320: neuschwanstein320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/neuschwanstein-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/neuschwanstein-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'new-lanark',
@@ -8493,7 +8313,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3817],
-    images: { 160: newLanark160, 320: newLanark320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/new-lanark-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/new-lanark-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'newgrange',
@@ -8506,7 +8329,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1641,
     size: 0.504,
     anchor: [0.5, 0.3767],
-    images: { 160: newgrange160, 320: newgrange320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/newgrange-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/newgrange-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ngorongoro',
@@ -8518,7 +8344,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.387],
-    images: { 160: ngorongoro160, 320: ngorongoro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ngorongoro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ngorongoro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nice',
@@ -8530,7 +8359,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8896,
     size: 0.7,
     anchor: [0.5, 0.3491],
-    images: { 160: nice160, 320: nice320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nice-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nice-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'nikko',
@@ -8543,7 +8375,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5925,
     size: 0.685,
     anchor: [0.5, 0.5421],
-    images: { 160: nikko160, 320: nikko320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/nikko-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/nikko-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'noto',
@@ -8555,7 +8390,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.3609],
-    images: { 160: noto160, 320: noto320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/noto-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/noto-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'notre-dame',
@@ -8569,7 +8407,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8839,
     size: 0.579,
     anchor: [0.5, 0.4578],
-    images: { 160: notreDame160, 320: notreDame320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/notre-dame-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/notre-dame-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'novgorod',
@@ -8582,7 +8423,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8896,
     size: 0.7,
     anchor: [0.5, 0.3492],
-    images: { 160: novgorod160, 320: novgorod320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/novgorod-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/novgorod-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'novodevichy',
@@ -8596,7 +8440,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.819,
     size: 0.6,
     anchor: [0.5, 0.4759],
-    images: { 160: novodevichy160, 320: novodevichy320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/novodevichy-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/novodevichy-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'odesa',
@@ -8608,7 +8455,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.393],
-    images: { 160: odesa160, 320: odesa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/odesa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/odesa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'odzala',
@@ -8620,7 +8470,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.7,
     anchor: [0.5, 0.4255],
-    images: { 160: odzala160, 320: odzala320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/odzala-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/odzala-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ohrid',
@@ -8633,7 +8486,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5271,
     size: 0.715,
     anchor: [0.5, 0.5606],
-    images: { 160: ohrid160, 320: ohrid320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ohrid-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ohrid-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'okavango-delta',
@@ -8645,7 +8501,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: okavangoDelta160, 320: okavangoDelta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/okavango-delta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/okavango-delta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'old-faithful',
@@ -8657,7 +8516,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.7,
     anchor: [0.5, 0.4424],
-    images: { 160: oldFaithful160, 320: oldFaithful320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/old-faithful-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/old-faithful-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'old-havana',
@@ -8670,7 +8532,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8563,
     size: 0.588,
     anchor: [0.5, 0.4653],
-    images: { 160: oldHavana160, 320: oldHavana320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/old-havana-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/old-havana-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'old-rauma',
@@ -8682,7 +8547,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3376],
-    images: { 160: oldRauma160, 320: oldRauma320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/old-rauma-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/old-rauma-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'olympia',
@@ -8695,7 +8563,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.575,
     anchor: [0.5, 0.4533],
-    images: { 160: olympia160, 320: olympia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/olympia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/olympia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'omar-ali-saifuddien-mosque',
@@ -8708,7 +8579,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6571,
     size: 0.659,
     anchor: [0.5, 0.5236],
-    images: { 160: omarAliSaifuddienMosque160, 320: omarAliSaifuddienMosque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/omar-ali-saifuddien-mosque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/omar-ali-saifuddien-mosque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'orange-theatre',
@@ -8721,7 +8595,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.7,
     anchor: [0.5, 0.3427],
-    images: { 160: orangeTheatre160, 320: orangeTheatre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/orange-theatre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/orange-theatre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'orheiul-vechi',
@@ -8733,7 +8610,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.4029],
-    images: { 160: orheiulVechi160, 320: orheiulVechi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/orheiul-vechi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/orheiul-vechi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'orkhon-valley',
@@ -8745,7 +8625,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.7,
     anchor: [0.5, 0.3679],
-    images: { 160: orkhonValley160, 320: orkhonValley320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/orkhon-valley-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/orkhon-valley-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'oura-church',
@@ -8758,7 +8641,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5125,
     size: 0.7,
     anchor: [0.5, 0.4801],
-    images: { 160: ouraChurch160, 320: ouraChurch320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/oura-church-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/oura-church-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ouro-preto',
@@ -8770,7 +8656,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.3807],
-    images: { 160: ouroPreto160, 320: ouroPreto320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ouro-preto-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ouro-preto-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'padre-tembleque',
@@ -8783,7 +8672,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.7,
     anchor: [0.5, 0.3388],
-    images: { 160: padreTembleque160, 320: padreTembleque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/padre-tembleque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/padre-tembleque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paharpur',
@@ -8795,7 +8687,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: paharpur160, 320: paharpur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paharpur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paharpur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'palau-de-la-musica',
@@ -8809,7 +8704,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5144,
     size: 0.721,
     anchor: [0.5, 0.5637],
-    images: { 160: palauDeLaMusica160, 320: palauDeLaMusica320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/palau-de-la-musica-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/palau-de-la-musica-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'palenque',
@@ -8822,19 +8720,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.68,
     anchor: [0.5, 0.5384],
-    images: { 160: palenque160, 320: palenque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/palenque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/palenque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'palermo',
+    hq: true,
     name: 'Palermo Cathedral',
     latitude: 38.11083,
     longitude: 13.35306,
     maps: ['IT'],
     landmark: 'Q20963672',
-    aspect: 1.9269,
-    size: 0.7,
-    anchor: [0.5, 0.3365],
-    images: { 160: palermo160, 320: palermo320 },
+    aspect: 1.7039,
+    size: 0.641,
+    anchor: [0.5, 0.5094],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/palermo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/palermo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'palmyra',
@@ -8847,7 +8752,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9477,
     size: 0.56,
     anchor: [0.5, 0.4384],
-    images: { 160: palmyra160, 320: palmyra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/palmyra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/palmyra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pampulha',
@@ -8860,7 +8768,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: pampulha160, 320: pampulha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pampulha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pampulha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pamukkale',
@@ -8873,7 +8784,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.673,
     anchor: [0.5, 0.5338],
-    images: { 160: pamukkale160, 320: pamukkale320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pamukkale-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pamukkale-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'panama-canal',
@@ -8886,7 +8800,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.57,
     anchor: [0.5, 0.4484],
-    images: { 160: panamaCanal160, 320: panamaCanal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/panama-canal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/panama-canal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pannonhalma',
@@ -8898,7 +8815,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6463,
     size: 0.7,
     anchor: [0.5, 0.4332],
-    images: { 160: pannonhalma160, 320: pannonhalma320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pannonhalma-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pannonhalma-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pantheon',
@@ -8912,7 +8832,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4469,
     size: 0.754,
     anchor: [0.5, 0.5839],
-    images: { 160: pantheon160, 320: pantheon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pantheon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pantheon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paoay-church',
@@ -8924,7 +8847,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3323],
-    images: { 160: paoayChurch160, 320: paoayChurch320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paoay-church-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paoay-church-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'papaseea',
@@ -8936,7 +8862,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5345,
     size: 0.7,
     anchor: [0.5, 0.472],
-    images: { 160: papaseea160, 320: papaseea320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/papaseea-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/papaseea-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paphos',
@@ -8948,7 +8877,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: paphos160, 320: paphos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paphos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paphos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paquime',
@@ -8960,7 +8892,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.3868],
-    images: { 160: paquime160, 320: paquime320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paquime-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paquime-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paramaribo',
@@ -8972,7 +8907,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3512],
-    images: { 160: paramaribo160, 320: paramaribo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paramaribo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paramaribo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'paraty',
@@ -8985,7 +8923,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7657,
     size: 0.7,
     anchor: [0.5, 0.3922],
-    images: { 160: paraty160, 320: paraty320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/paraty-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/paraty-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'park-guell',
@@ -8999,7 +8940,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4982,
     size: 0.729,
     anchor: [0.5, 0.5686],
-    images: { 160: parkGuell160, 320: parkGuell320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/park-guell-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/park-guell-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'parthenon',
@@ -9012,7 +8956,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.61,
     anchor: [0.5, 0.485],
-    images: { 160: parthenon160, 320: parthenon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/parthenon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/parthenon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pasargadae',
@@ -9025,7 +8972,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.7,
     anchor: [0.5, 0.3311],
-    images: { 160: pasargadae160, 320: pasargadae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pasargadae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pasargadae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'patmos',
@@ -9037,7 +8987,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: patmos160, 320: patmos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/patmos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/patmos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pattadakal',
@@ -9049,7 +9002,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3325],
-    images: { 160: pattadakal160, 320: pattadakal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pattadakal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pattadakal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'peles-castle',
@@ -9062,7 +9018,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8034,
     size: 0.605,
     anchor: [0.5, 0.4812],
-    images: { 160: pelesCastle160, 320: pelesCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/peles-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/peles-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pena-palace',
@@ -9076,7 +9035,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.529,
     size: 0.714,
     anchor: [0.5, 0.5593],
-    images: { 160: penaPalace160, 320: penaPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pena-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pena-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pergamon',
@@ -9089,7 +9051,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.661,
     anchor: [0.5, 0.5247],
-    images: { 160: pergamon160, 320: pergamon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pergamon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pergamon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'perito-moreno',
@@ -9101,7 +9066,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5054,
     size: 0.7,
     anchor: [0.5, 0.4816],
-    images: { 160: peritoMoreno160, 320: peritoMoreno320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/perito-moreno-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/perito-moreno-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'persepolis',
@@ -9114,7 +9082,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.613,
     anchor: [0.5, 0.4882],
-    images: { 160: persepolis160, 320: persepolis320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/persepolis-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/persepolis-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'petajavesi',
@@ -9126,7 +9097,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.401],
-    images: { 160: petajavesi160, 320: petajavesi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/petajavesi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/petajavesi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'petra',
@@ -9139,7 +9113,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3065,
     size: 0.835,
     anchor: [0.5, 0.6238],
-    images: { 160: petra160, 320: petra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/petra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/petra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'petronas-towers',
@@ -9152,7 +9129,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.0357,
     size: 1.056,
     anchor: [0.5, 0.7025],
-    images: { 160: petronasTowers160, 320: petronasTowers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/petronas-towers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/petronas-towers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pfalzgrafenstein',
@@ -9165,7 +9145,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.584,
     anchor: [0.5, 0.4616],
-    images: { 160: pfalzgrafenstein160, 320: pfalzgrafenstein320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pfalzgrafenstein-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pfalzgrafenstein-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'philae',
@@ -9179,7 +9162,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0926,
     size: 0.522,
     anchor: [0.5, 0.3977],
-    images: { 160: philae160, 320: philae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/philae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/philae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'philippi',
@@ -9191,7 +9177,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: philippi160, 320: philippi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/philippi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/philippi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'phoenix-islands',
@@ -9203,7 +9192,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8164,
     size: 0.7,
     anchor: [0.5, 0.3755],
-    images: { 160: phoenixIslands160, 320: phoenixIslands320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/phoenix-islands-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/phoenix-islands-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pico-cao-grande',
@@ -9215,7 +9207,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6169,
     size: 0.7,
     anchor: [0.5, 0.4432],
-    images: { 160: picoCaoGrande160, 320: picoCaoGrande320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pico-cao-grande-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pico-cao-grande-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pig-beach',
@@ -9227,7 +9222,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8536,
     size: 0.7,
     anchor: [0.5, 0.3627],
-    images: { 160: pigBeach160, 320: pigBeach320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pig-beach-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pig-beach-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pile-dwellings',
@@ -9239,7 +9237,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.7,
     anchor: [0.5, 0.3672],
-    images: { 160: pileDwellings160, 320: pileDwellings320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pile-dwellings-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pile-dwellings-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pingyao',
@@ -9252,7 +9253,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.706,
     anchor: [0.5, 0.5546],
-    images: { 160: pingyao160, 320: pingyao320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pingyao-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pingyao-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pitch-lake',
@@ -9264,7 +9268,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9066,
     size: 0.7,
     anchor: [0.5, 0.3434],
-    images: { 160: pitchLake160, 320: pitchLake320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pitch-lake-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pitch-lake-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'piton-de-la-fournaise',
@@ -9276,7 +9283,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.402],
-    images: { 160: pitonDeLaFournaise160, 320: pitonDeLaFournaise320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/piton-de-la-fournaise-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/piton-de-la-fournaise-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pitons',
@@ -9288,7 +9298,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3482,
     size: 0.7,
     anchor: [0.5, 0.5364],
-    images: { 160: pitons160, 320: pitons320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pitons-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pitons-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'place-stanislas',
@@ -9301,7 +9314,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0452,
     size: 0.534,
     anchor: [0.5, 0.4112],
-    images: { 160: placeStanislas160, 320: placeStanislas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/place-stanislas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/place-stanislas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'plantin-moretus',
@@ -9313,7 +9329,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: plantinMoretus160, 320: plantinMoretus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/plantin-moretus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/plantin-moretus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'plaza-de-espana',
@@ -9327,7 +9346,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0032,
     size: 0.545,
     anchor: [0.5, 0.4232],
-    images: { 160: plazaDeEspana160, 320: plazaDeEspana320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/plaza-de-espana-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/plaza-de-espana-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'plitvice',
@@ -9339,7 +9361,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.7,
     anchor: [0.5, 0.4273],
-    images: { 160: plitvice160, 320: plitvice320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/plitvice-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/plitvice-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'poblet',
@@ -9351,7 +9376,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.3586],
-    images: { 160: poblet160, 320: poblet320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/poblet-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/poblet-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pola-island',
@@ -9363,7 +9391,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6858,
     size: 0.7,
     anchor: [0.5, 0.4204],
-    images: { 160: polaIsland160, 320: polaIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pola-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pola-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'polonnaruwa',
@@ -9376,7 +9407,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8428,
     size: 0.7,
     anchor: [0.5, 0.3666],
-    images: { 160: polonnaruwa160, 320: polonnaruwa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/polonnaruwa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/polonnaruwa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pompeii',
@@ -9389,7 +9423,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8268,
     size: 0.597,
     anchor: [0.5, 0.4749],
-    images: { 160: pompeii160, 320: pompeii320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pompeii-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pompeii-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pont-du-gard',
@@ -9402,7 +9439,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8455,
     size: 0.591,
     anchor: [0.5, 0.4681],
-    images: { 160: pontDuGard160, 320: pontDuGard320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pont-du-gard-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pont-du-gard-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pontcysyllte',
@@ -9415,7 +9455,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.7,
     anchor: [0.5, 0.3524],
-    images: { 160: pontcysyllte160, 320: pontcysyllte320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pontcysyllte-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pontcysyllte-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ponte-vecchio',
@@ -9429,7 +9472,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8268,
     size: 0.597,
     anchor: [0.5, 0.4742],
-    images: { 160: ponteVecchio160, 320: ponteVecchio320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ponte-vecchio-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ponte-vecchio-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'port-arthur',
@@ -9441,7 +9487,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: portArthur160, 320: portArthur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/port-arthur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/port-arthur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'port-royal',
@@ -9453,7 +9502,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: portRoyal160, 320: portRoyal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/port-royal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/port-royal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'porta-nigra',
@@ -9466,7 +9518,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3776,
     size: 0.792,
     anchor: [0.5, 0.6039],
-    images: { 160: portaNigra160, 320: portaNigra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/porta-nigra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/porta-nigra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'porto',
@@ -9479,7 +9534,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5089,
     size: 0.723,
     anchor: [0.5, 0.5658],
-    images: { 160: porto160, 320: porto320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/porto-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/porto-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'potala-palace',
@@ -9492,7 +9550,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6484,
     size: 0.662,
     anchor: [0.5, 0.5252],
-    images: { 160: potalaPalace160, 320: potalaPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/potala-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/potala-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'potosi',
@@ -9504,7 +9565,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.7,
     anchor: [0.5, 0.4182],
-    images: { 160: potosi160, 320: potosi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/potosi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/potosi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'prague-castle',
@@ -9517,7 +9581,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5162,
     size: 0.72,
     anchor: [0.5, 0.5641],
-    images: { 160: pragueCastle160, 320: pragueCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/prague-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/prague-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'prambanan',
@@ -9531,7 +9598,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7535,
     size: 0.622,
     anchor: [0.5, 0.4958],
-    images: { 160: prambanan160, 320: prambanan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/prambanan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/prambanan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'preah-vihear',
@@ -9543,7 +9613,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.751,
     size: 0.7,
     anchor: [0.5, 0.3979],
-    images: { 160: preahVihear160, 320: preahVihear320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/preah-vihear-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/preah-vihear-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'providence-island',
@@ -9555,7 +9628,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.7,
     anchor: [0.5, 0.3406],
-    images: { 160: providenceIsland160, 320: providenceIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/providence-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/providence-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'puebla',
@@ -9568,7 +9644,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7983,
     size: 0.7,
     anchor: [0.5, 0.3805],
-    images: { 160: puebla160, 320: puebla320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/puebla-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/puebla-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'pyramids-of-giza',
@@ -9581,7 +9660,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9906,
     size: 0.548,
     anchor: [0.5, 0.4269],
-    images: { 160: pyramidsOfGiza160, 320: pyramidsOfGiza320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/pyramids-of-giza-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/pyramids-of-giza-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'qalat-al-bahrain',
@@ -9593,7 +9675,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: qalatAlBahrain160, 320: qalatAlBahrain320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/qalat-al-bahrain-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/qalat-al-bahrain-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'qalhat',
@@ -9605,7 +9690,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.7,
     anchor: [0.5, 0.4278],
-    images: { 160: qalhat160, 320: qalhat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/qalhat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/qalhat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'quedlinburg',
@@ -9617,7 +9705,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4013],
-    images: { 160: quedlinburg160, 320: quedlinburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/quedlinburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/quedlinburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'quirigua',
@@ -9629,7 +9720,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3819],
-    images: { 160: quirigua160, 320: quirigua320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/quirigua-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/quirigua-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'quito',
@@ -9642,7 +9736,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6903,
     size: 0.646,
     anchor: [0.5, 0.5138],
-    images: { 160: quito160, 320: quito320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/quito-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/quito-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'quseir-amra',
@@ -9654,7 +9751,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: quseirAmra160, 320: quseirAmra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/quseir-amra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/quseir-amra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'qutb-minar',
@@ -9668,7 +9768,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.0301,
     size: 1.06,
     anchor: [0.5, 0.7035],
-    images: { 160: qutbMinar160, 320: qutbMinar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/qutb-minar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/qutb-minar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ramappa',
@@ -9680,7 +9783,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8645,
     size: 0.7,
     anchor: [0.5, 0.359],
-    images: { 160: ramappa160, 320: ramappa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ramappa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ramappa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rani-ki-vav',
@@ -9693,7 +9799,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6813,
     size: 0.649,
     anchor: [0.5, 0.5166],
-    images: { 160: raniKiVav160, 320: raniKiVav320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rani-ki-vav-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rani-ki-vav-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ravenna',
@@ -9707,7 +9816,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.806,
     size: 0.604,
     anchor: [0.5, 0.4799],
-    images: { 160: ravenna160, 320: ravenna320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ravenna-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ravenna-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'red-fort',
@@ -9720,7 +9832,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.568,
     anchor: [0.5, 0.4477],
-    images: { 160: redFort160, 320: redFort320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/red-fort-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/red-fort-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'regensburg',
@@ -9733,7 +9848,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.668,
     size: 0.655,
     anchor: [0.5, 0.5205],
-    images: { 160: regensburg160, 320: regensburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/regensburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/regensburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'registan',
@@ -9746,7 +9864,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.582,
     anchor: [0.5, 0.4604],
-    images: { 160: registan160, 320: registan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/registan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/registan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'reims',
@@ -9759,7 +9880,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.673,
     anchor: [0.5, 0.5339],
-    images: { 160: reims160, 320: reims320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/reims-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/reims-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rhodes',
@@ -9772,7 +9896,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0224,
     size: 0.54,
     anchor: [0.5, 0.4173],
-    images: { 160: rhodes160, 320: rhodes320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rhodes-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rhodes-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rialto-bridge',
@@ -9786,7 +9913,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8536,
     size: 0.589,
     anchor: [0.5, 0.467],
-    images: { 160: rialtoBridge160, 320: rialtoBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rialto-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rialto-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rideau-canal',
@@ -9798,7 +9928,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7062,
     size: 0.7,
     anchor: [0.5, 0.4123],
-    images: { 160: rideauCanal160, 320: rideauCanal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rideau-canal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rideau-canal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'riesenrad',
@@ -9812,7 +9945,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4129,
     size: 0.772,
     anchor: [0.5, 0.5928],
-    images: { 160: riesenrad160, 320: riesenrad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/riesenrad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/riesenrad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rietveld-schroder',
@@ -9824,7 +9960,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: rietveldSchroder160, 320: rietveldSchroder320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rietveld-schroder-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rietveld-schroder-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'riga',
@@ -9837,7 +9976,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.251,
     size: 0.872,
     anchor: [0.5, 0.6398],
-    images: { 160: riga160, 320: riga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/riga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/riga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rijksmuseum',
@@ -9851,7 +9993,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5496,
     size: 0.704,
     anchor: [0.5, 0.5537],
-    images: { 160: rijksmuseum160, 320: rijksmuseum320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rijksmuseum-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rijksmuseum-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rila',
@@ -9864,7 +10009,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6086,
     size: 0.679,
     anchor: [0.5, 0.5376],
-    images: { 160: rila160, 320: rila320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rila-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rila-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ring-of-brodgar',
@@ -9877,7 +10025,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.3798],
-    images: { 160: ringOfBrodgar160, 320: ringOfBrodgar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ring-of-brodgar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ring-of-brodgar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rjukan',
@@ -9889,7 +10040,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4585,
     size: 0.7,
     anchor: [0.5, 0.4977],
-    images: { 160: rjukan160, 320: rjukan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rjukan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rjukan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'robben-island',
@@ -9902,7 +10056,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3944],
-    images: { 160: robbenIsland160, 320: robbenIsland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/robben-island-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/robben-island-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rock-islands',
@@ -9914,7 +10071,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5965,
     size: 0.7,
     anchor: [0.5, 0.451],
-    images: { 160: rockIslands160, 320: rockIslands320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rock-islands-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rock-islands-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rock-of-gibraltar',
@@ -9926,7 +10086,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3506],
-    images: { 160: rockOfGibraltar160, 320: rockOfGibraltar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rock-of-gibraltar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rock-of-gibraltar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'rohtas',
@@ -9938,7 +10101,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: rohtas160, 320: rohtas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/rohtas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/rohtas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'roi-mata',
@@ -9950,7 +10116,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.7,
     anchor: [0.5, 0.3353],
-    images: { 160: roiMata160, 320: roiMata320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/roi-mata-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/roi-mata-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'roros',
@@ -9962,7 +10131,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3936],
-    images: { 160: roros160, 320: roros320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/roros-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/roros-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'roskilde',
@@ -9974,7 +10146,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8164,
     size: 0.7,
     anchor: [0.5, 0.3752],
-    images: { 160: roskilde160, 320: roskilde320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/roskilde-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/roskilde-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'royal-exhibition-building',
@@ -9987,7 +10162,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4772,
     size: 0.739,
     anchor: [0.5, 0.5753],
-    images: { 160: royalExhibitionBuilding160, 320: royalExhibitionBuilding320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/royal-exhibition-building-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/royal-exhibition-building-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sabratha',
@@ -9999,7 +10177,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3467],
-    images: { 160: sabratha160, 320: sabratha320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sabratha-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sabratha-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sacre-coeur',
@@ -10013,7 +10194,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3229,
     size: 0.825,
     anchor: [0.5, 0.6194],
-    images: { 160: sacreCoeur160, 320: sacreCoeur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sacre-coeur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sacre-coeur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'safranbolu',
@@ -10025,7 +10209,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8268,
     size: 0.7,
     anchor: [0.5, 0.3719],
-    images: { 160: safranbolu160, 320: safranbolu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/safranbolu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/safranbolu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sagrada-familia',
@@ -10038,7 +10225,10 @@ export const LANDMARK_MODELS = [
     aspect: 0.9586,
     size: 1.139,
     anchor: [0.5005, 0.7235],
-    images: { 160: sagradaFamilia160, 320: sagradaFamilia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sagrada-familia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sagrada-familia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-basils',
@@ -10051,7 +10241,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2971,
     size: 0.841,
     anchor: [0.5, 0.6263],
-    images: { 160: saintBasils160, 320: saintBasils320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-basils-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-basils-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-emilion',
@@ -10063,7 +10256,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3771],
-    images: { 160: saintEmilion160, 320: saintEmilion320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-emilion-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-emilion-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-jacques-tower',
@@ -10076,7 +10272,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.7,
     anchor: [0.5, 0.4421],
-    images: { 160: saintJacquesTower160, 320: saintJacquesTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-jacques-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-jacques-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-louis',
@@ -10088,7 +10287,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.3605],
-    images: { 160: saintLouis160, 320: saintLouis320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-louis-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-louis-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-petersburg',
@@ -10101,7 +10303,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5125,
     size: 0.722,
     anchor: [0.5, 0.5645],
-    images: { 160: saintPetersburg160, 320: saintPetersburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-petersburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-petersburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-savin',
@@ -10113,7 +10318,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3766],
-    images: { 160: saintSavin160, 320: saintSavin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-savin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-savin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-simeon',
@@ -10125,7 +10333,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: saintSimeon160, 320: saintSimeon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-simeon-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-simeon-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saint-sophia',
@@ -10138,7 +10349,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0585,
     size: 0.53,
     anchor: [0.5, 0.4078],
-    images: { 160: saintSophia160, 320: saintSophia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saint-sophia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saint-sophia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'salamanca',
@@ -10151,7 +10365,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6971,
     size: 0.643,
     anchor: [0.5, 0.5116],
-    images: { 160: salamanca160, 320: salamanca320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/salamanca-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/salamanca-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'salar-de-uyuni',
@@ -10163,7 +10380,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3936],
-    images: { 160: salarDeUyuni160, 320: salarDeUyuni320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/salar-de-uyuni-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/salar-de-uyuni-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'saltaire',
@@ -10176,7 +10396,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7414,
     size: 0.7,
     anchor: [0.5, 0.4003],
-    images: { 160: saltaire160, 320: saltaire320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/saltaire-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/saltaire-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'salvador',
@@ -10189,7 +10412,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5766,
     size: 0.692,
     anchor: [0.5, 0.5463],
-    images: { 160: salvador160, 320: salvador320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/salvador-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/salvador-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'salzburg',
@@ -10202,7 +10428,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4403,
     size: 0.758,
     anchor: [0.5, 0.5857],
-    images: { 160: salzburg160, 320: salzburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/salzburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/salzburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'samaipata',
@@ -10214,7 +10443,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3374],
-    images: { 160: samaipata160, 320: samaipata320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/samaipata-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/samaipata-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'samarra',
@@ -10227,7 +10459,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4738,
     size: 0.741,
     anchor: [0.5, 0.5763],
-    images: { 160: samarra160, 320: samarra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/samarra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/samarra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sambor-prei-kuk',
@@ -10239,7 +10474,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3827],
-    images: { 160: samborPreiKuk160, 320: samborPreiKuk320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sambor-prei-kuk-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sambor-prei-kuk-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-agustin',
@@ -10251,7 +10489,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.7,
     anchor: [0.5, 0.355],
-    images: { 160: sanAgustin160, 320: sanAgustin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-agustin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-agustin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-cristobal-de-la-laguna',
@@ -10263,7 +10504,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8321,
     size: 0.7,
     anchor: [0.5, 0.3691],
-    images: { 160: sanCristobalDeLaLaguna160, 320: sanCristobalDeLaLaguna320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-cristobal-de-la-laguna-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-cristobal-de-la-laguna-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-gimignano',
@@ -10277,7 +10521,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.467,
     size: 0.744,
     anchor: [0.5, 0.5778],
-    images: { 160: sanGimignano160, 320: sanGimignano320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-gimignano-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-gimignano-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-ignacio-mini',
@@ -10290,7 +10537,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9387,
     size: 0.7,
     anchor: [0.5, 0.3328],
-    images: { 160: sanIgnacioMini160, 320: sanIgnacioMini320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-ignacio-mini-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-ignacio-mini-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-miguel-de-allende',
@@ -10303,7 +10553,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6357,
     size: 0.7,
     anchor: [0.5, 0.4368],
-    images: { 160: sanMiguelDeAllende160, 320: sanMiguelDeAllende320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-miguel-de-allende-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-miguel-de-allende-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'san-pedro-de-la-roca',
@@ -10315,7 +10568,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3645],
-    images: { 160: sanPedroDeLaRoca160, 320: sanPedroDeLaRoca320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/san-pedro-de-la-roca-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/san-pedro-de-la-roca-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sanaa',
@@ -10328,7 +10584,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.632,
     anchor: [0.5, 0.5033],
-    images: { 160: sanaa160, 320: sanaa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sanaa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sanaa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sanchi',
@@ -10341,7 +10600,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.565,
     anchor: [0.5, 0.4432],
-    images: { 160: sanchi160, 320: sanchi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sanchi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sanchi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sanssouci',
@@ -10355,7 +10617,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.599,
     anchor: [0.5, 0.4762],
-    images: { 160: sanssouci160, 320: sanssouci320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sanssouci-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sanssouci-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'santiago-cathedral',
@@ -10368,7 +10633,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5364,
     size: 0.71,
     anchor: [0.5, 0.5576],
-    images: { 160: santiagoCathedral160, 320: santiagoCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/santiago-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/santiago-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'santiniketan',
@@ -10380,7 +10648,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: santiniketan160, 320: santiniketan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/santiniketan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/santiniketan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'santo-domingo',
@@ -10392,7 +10663,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8482,
     size: 0.7,
     anchor: [0.5, 0.3641],
-    images: { 160: santoDomingo160, 320: santoDomingo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/santo-domingo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/santo-domingo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'santorini',
@@ -10405,7 +10679,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9537,
     size: 0.559,
     anchor: [0.5, 0.4372],
-    images: { 160: santorini160, 320: santorini320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/santorini-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/santorini-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sarmizegetusa',
@@ -10417,7 +10694,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.7,
     anchor: [0.5, 0.3678],
-    images: { 160: sarmizegetusa160, 320: sarmizegetusa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sarmizegetusa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sarmizegetusa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sarnath',
@@ -10429,7 +10709,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.7,
     anchor: [0.5, 0.3395],
-    images: { 160: sarnath160, 320: sarnath320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sarnath-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sarnath-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'schokland',
@@ -10442,7 +10725,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: schokland160, 320: schokland320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/schokland-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/schokland-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'schonbrunn',
@@ -10455,7 +10741,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.58,
     anchor: [0.5, 0.4589],
-    images: { 160: schonbrunn160, 320: schonbrunn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/schonbrunn-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/schonbrunn-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'schwerin-castle',
@@ -10469,7 +10758,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9009,
     size: 0.574,
     anchor: [0.5, 0.4525],
-    images: { 160: schwerinCastle160, 320: schwerinCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/schwerin-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/schwerin-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'scott-monument',
@@ -10483,7 +10775,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3257,
     size: 0.823,
     anchor: [0.5, 0.6184],
-    images: { 160: scottMonument160, 320: scottMonument320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/scott-monument-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/scott-monument-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'segovia-aqueduct',
@@ -10496,7 +10791,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.629,
     anchor: [0.5, 0.5],
-    images: { 160: segoviaAqueduct160, 320: segoviaAqueduct320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/segovia-aqueduct-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/segovia-aqueduct-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'selimiye',
@@ -10509,7 +10807,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1043,
     size: 0.988,
     anchor: [0.5, 0.682],
-    images: { 160: selimiye160, 320: selimiye320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/selimiye-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/selimiye-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'semmering',
@@ -10521,7 +10822,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5965,
     size: 0.7,
     anchor: [0.5, 0.4512],
-    images: { 160: semmering160, 320: semmering320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/semmering-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/semmering-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'seongsan',
@@ -10533,7 +10837,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8009,
     size: 0.7,
     anchor: [0.5, 0.38],
-    images: { 160: seongsan160, 320: seongsan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/seongsan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/seongsan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'serengeti',
@@ -10545,7 +10852,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.4031],
-    images: { 160: serengeti160, 320: serengeti320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/serengeti-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/serengeti-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sergiev-posad',
@@ -10559,7 +10869,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8673,
     size: 0.585,
     anchor: [0.5, 0.4619],
-    images: { 160: sergievPosad160, 320: sergievPosad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sergiev-posad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sergiev-posad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'seville-giralda',
@@ -10572,7 +10885,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.542,
     size: 0.708,
     anchor: [0.5, 0.5556],
-    images: { 160: sevilleGiralda160, 320: sevilleGiralda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/seville-giralda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/seville-giralda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sewell',
@@ -10585,7 +10901,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7224,
     size: 0.7,
     anchor: [0.5, 0.4069],
-    images: { 160: sewell160, 320: sewell320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sewell-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sewell-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sgang-gwaay',
@@ -10597,7 +10916,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.7,
     anchor: [0.5, 0.4106],
-    images: { 160: sgangGwaay160, 320: sgangGwaay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sgang-gwaay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sgang-gwaay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shakhrisyabz',
@@ -10610,7 +10932,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.3876],
-    images: { 160: shakhrisyabz160, 320: shakhrisyabz320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shakhrisyabz-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shakhrisyabz-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shaolin',
@@ -10624,7 +10949,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.57,
     anchor: [0.5, 0.4484],
-    images: { 160: shaolin160, 320: shaolin320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shaolin-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shaolin-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sheikh-safi',
@@ -10636,7 +10964,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: sheikhSafi160, 320: sheikhSafi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sheikh-safi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sheikh-safi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sheikh-zayed-mosque',
@@ -10649,7 +10980,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5805,
     size: 0.691,
     anchor: [0.5, 0.5451],
-    images: { 160: sheikhZayedMosque160, 320: sheikhZayedMosque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sheikh-zayed-mosque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sheikh-zayed-mosque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sheki',
@@ -10661,7 +10995,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: sheki160, 320: sheki320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sheki-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sheki-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shibam',
@@ -10674,7 +11011,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6378,
     size: 0.666,
     anchor: [0.5, 0.5281],
-    images: { 160: shibam160, 320: shibam320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shibam-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shibam-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shirakawa-go',
@@ -10687,7 +11027,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5786,
     size: 0.691,
     anchor: [0.5, 0.5452],
-    images: { 160: shirakawaGo160, 320: shirakawaGo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shirakawa-go-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shirakawa-go-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shore-temple',
@@ -10700,7 +11043,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6005,
     size: 0.682,
     anchor: [0.5, 0.54],
-    images: { 160: shoreTemple160, 320: shoreTemple320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shore-temple-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shore-temple-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shuri-castle',
@@ -10713,7 +11059,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.565,
     anchor: [0.5, 0.4431],
-    images: { 160: shuriCastle160, 320: shuriCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shuri-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shuri-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'shushtar',
@@ -10726,7 +11075,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7462,
     size: 0.7,
     anchor: [0.5, 0.3992],
-    images: { 160: shushtar160, 320: shushtar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/shushtar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/shushtar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sibenik',
@@ -10738,7 +11090,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.751,
     size: 0.7,
     anchor: [0.5, 0.3973],
-    images: { 160: sibenik160, 320: sibenik320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sibenik-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sibenik-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sidi-bou-said',
@@ -10751,7 +11106,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6005,
     size: 0.7,
     anchor: [0.5, 0.4492],
-    images: { 160: sidiBouSaid160, 320: sidiBouSaid320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sidi-bou-said-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sidi-bou-said-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'siena',
@@ -10765,7 +11123,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3806,
     size: 0.791,
     anchor: [0.5, 0.6028],
-    images: { 160: siena160, 320: siena320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/siena-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/siena-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sigatoka-dunes',
@@ -10777,7 +11138,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.3607],
-    images: { 160: sigatokaDunes160, 320: sigatokaDunes320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sigatoka-dunes-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sigatoka-dunes-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sighisoara',
@@ -10790,7 +11154,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.467,
     size: 0.744,
     anchor: [0.5002, 0.5782],
-    images: { 160: sighisoara160, 320: sighisoara320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sighisoara-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sighisoara-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sigiriya',
@@ -10803,7 +11170,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4051,
     size: 0.777,
     anchor: [0.5, 0.5956],
-    images: { 160: sigiriya160, 320: sigiriya320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sigiriya-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sigiriya-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'simien-mountains',
@@ -10815,7 +11185,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.7,
     anchor: [0.5, 0.4552],
-    images: { 160: simienMountains160, 320: simienMountains320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/simien-mountains-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/simien-mountains-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'skara-brae',
@@ -10827,7 +11200,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: skaraBrae160, 320: skaraBrae320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/skara-brae-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/skara-brae-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'skellig-michael',
@@ -10840,7 +11216,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4161,
     size: 0.771,
     anchor: [0.5, 0.5923],
-    images: { 160: skelligMichael160, 320: skelligMichael320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/skellig-michael-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/skellig-michael-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'skogskyrkogarden',
@@ -10853,7 +11232,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6086,
     size: 0.7,
     anchor: [0.5, 0.4461],
-    images: { 160: skogskyrkogarden160, 320: skogskyrkogarden320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/skogskyrkogarden-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/skogskyrkogarden-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'socotra',
@@ -10865,7 +11247,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6724,
     size: 0.7,
     anchor: [0.5, 0.425],
-    images: { 160: socotra160, 320: socotra320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/socotra-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/socotra-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'soltaniyeh',
@@ -10877,7 +11262,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7756,
     size: 0.7,
     anchor: [0.5, 0.3888],
-    images: { 160: soltaniyeh160, 320: soltaniyeh320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/soltaniyeh-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/soltaniyeh-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'soufriere-hills',
@@ -10889,7 +11277,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4209,
     size: 0.7,
     anchor: [0.5, 0.5109],
-    images: { 160: soufriereHills160, 320: soufriereHills320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/soufriere-hills-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/soufriere-hills-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sousse',
@@ -10901,7 +11292,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9066,
     size: 0.7,
     anchor: [0.5, 0.3434],
-    images: { 160: sousse160, 320: sousse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sousse-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sousse-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'spa',
@@ -10913,7 +11307,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.329],
-    images: { 160: spa160, 320: spa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/spa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/spa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'spasskaya-tower',
@@ -10927,7 +11324,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4145,
     size: 0.772,
     anchor: [0.5, 0.5931],
-    images: { 160: spasskayaTower160, 320: spasskayaTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/spasskaya-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/spasskaya-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'speicherstadt',
@@ -10940,7 +11340,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6702,
     size: 0.654,
     anchor: [0.5, 0.5188],
-    images: { 160: speicherstadt160, 320: speicherstadt320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/speicherstadt-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/speicherstadt-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'speyer-cathedral',
@@ -10953,7 +11356,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7039,
     size: 0.641,
     anchor: [0.5, 0.5101],
-    images: { 160: speyerCathedral160, 320: speyerCathedral320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/speyer-cathedral-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/speyer-cathedral-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'spis-castle',
@@ -10966,7 +11372,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.582,
     anchor: [0.5, 0.4602],
-    images: { 160: spisCastle160, 320: spisCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/spis-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/spis-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-catherines',
@@ -10979,7 +11388,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4894,
     size: 0.733,
     anchor: [0.5, 0.571],
-    images: { 160: stCatherines160, 320: stCatherines320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-catherines-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-catherines-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-gall',
@@ -10991,7 +11403,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6335,
     size: 0.7,
     anchor: [0.5, 0.4377],
-    images: { 160: stGall160, 320: stGall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-gall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-gall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-george-bermuda',
@@ -11003,7 +11418,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: stGeorgeBermuda160, 320: stGeorgeBermuda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-george-bermuda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-george-bermuda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-peters',
@@ -11016,7 +11434,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5885,
     size: 0.687,
     anchor: [0.5, 0.5424],
-    images: { 160: stPeters160, 320: stPeters320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-peters-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-peters-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-stephens',
@@ -11030,7 +11451,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.0656,
     size: 1.025,
     anchor: [0.5, 0.6931],
-    images: { 160: stStephens160, 320: stStephens320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-stephens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-stephens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'st-thaddeus',
@@ -11042,7 +11466,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8981,
     size: 0.7,
     anchor: [0.5, 0.3469],
-    images: { 160: stThaddeus160, 320: stThaddeus320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/st-thaddeus-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/st-thaddeus-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'statue-of-liberty',
@@ -11055,7 +11482,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2673,
     size: 0.861,
     anchor: [0.5, 0.6355],
-    images: { 160: statueOfLiberty160, 320: statueOfLiberty320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/statue-of-liberty-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/statue-of-liberty-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stingray-city',
@@ -11067,7 +11497,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.3868],
-    images: { 160: stingrayCity160, 320: stingrayCity320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stingray-city-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stingray-city-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stoclet-house',
@@ -11080,7 +11513,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.3564],
-    images: { 160: stocletHouse160, 320: stocletHouse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stoclet-house-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stoclet-house-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stone-spheres',
@@ -11092,7 +11528,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.7,
     anchor: [0.5, 0.4112],
-    images: { 160: stoneSpheres160, 320: stoneSpheres320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stone-spheres-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stone-spheres-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stone-town',
@@ -11105,7 +11544,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8428,
     size: 0.592,
     anchor: [0.5, 0.4692],
-    images: { 160: stoneTown160, 320: stoneTown320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stone-town-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stone-town-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stonehenge',
@@ -11118,7 +11560,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0386,
     size: 0.535,
     anchor: [0.5, 0.4131],
-    images: { 160: stonehenge160, 320: stonehenge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stonehenge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stonehenge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stralsund',
@@ -11130,7 +11575,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6463,
     size: 0.7,
     anchor: [0.5, 0.4331],
-    images: { 160: stralsund160, 320: stralsund320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stralsund-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stralsund-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'strasbourg',
@@ -11143,7 +11591,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2522,
     size: 0.872,
     anchor: [0.5, 0.6394],
-    images: { 160: strasbourg160, 320: strasbourg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/strasbourg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/strasbourg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stromboli',
@@ -11155,7 +11606,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4051,
     size: 0.7,
     anchor: [0.5, 0.5165],
-    images: { 160: stromboli160, 320: stromboli320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stromboli-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stromboli-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'studenica',
@@ -11167,7 +11621,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7319,
     size: 0.7,
     anchor: [0.5, 0.4047],
-    images: { 160: studenica160, 320: studenica320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/studenica-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/studenica-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'stupinigi',
@@ -11179,7 +11636,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7178,
     size: 0.7,
     anchor: [0.5, 0.4092],
-    images: { 160: stupinigi160, 320: stupinigi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/stupinigi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/stupinigi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sukhothai',
@@ -11192,7 +11652,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6813,
     size: 0.649,
     anchor: [0.5, 0.516],
-    images: { 160: sukhothai160, 320: sukhothai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sukhothai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sukhothai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sukur',
@@ -11204,7 +11667,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3377],
-    images: { 160: sukur160, 320: sukur320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sukur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sukur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'summer-palace',
@@ -11218,7 +11684,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4129,
     size: 0.772,
     anchor: [0.5, 0.5935],
-    images: { 160: summerPalace160, 320: summerPalace320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/summer-palace-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/summer-palace-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sundarbans',
@@ -11230,7 +11699,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.621,
     size: 0.7,
     anchor: [0.5, 0.4416],
-    images: { 160: sundarbans160, 320: sundarbans320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sundarbans-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sundarbans-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'suomenlinna',
@@ -11243,7 +11715,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1828,
     size: 0.5,
     anchor: [0.5, 0.3709],
-    images: { 160: suomenlinna160, 320: suomenlinna320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/suomenlinna-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/suomenlinna-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'susa',
@@ -11256,19 +11731,26 @@ export const LANDMARK_MODELS = [
     aspect: 1.859,
     size: 0.7,
     anchor: [0.5, 0.36],
-    images: { 160: susa160, 320: susa320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/susa-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/susa-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'suzhou-gardens',
+    hq: true,
     name: 'Classical Gardens of Suzhou',
     latitude: 31.32667,
     longitude: 120.62556,
     maps: ['CN'],
     landmark: 'Q1144337',
-    aspect: 1.9507,
-    size: 0.7,
-    anchor: [0.5, 0.3284],
-    images: { 160: suzhouGardens160, 320: suzhouGardens320 },
+    aspect: 2.0224,
+    size: 0.54,
+    anchor: [0.5, 0.4179],
+    images: {
+      160: new URL('../../assets/map/landmarkModels/suzhou-gardens-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/suzhou-gardens-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'svaneti-towers',
@@ -11281,7 +11763,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4403,
     size: 0.758,
     anchor: [0.5, 0.5854],
-    images: { 160: svanetiTowers160, 320: svanetiTowers320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/svaneti-towers-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/svaneti-towers-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sydney-harbour-bridge',
@@ -11295,7 +11780,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.179,
     size: 0.501,
     anchor: [0.5, 0.3733],
-    images: { 160: sydneyHarbourBridge160, 320: sydneyHarbourBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sydney-harbour-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sydney-harbour-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'sydney-opera-house',
@@ -11308,7 +11796,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.578,
     anchor: [0.5, 0.4565],
-    images: { 160: sydneyOperaHouse160, 320: sydneyOperaHouse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/sydney-opera-house-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/sydney-opera-house-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'syracuse',
@@ -11321,7 +11812,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7907,
     size: 0.7,
     anchor: [0.5, 0.3845],
-    images: { 160: syracuse160, 320: syracuse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/syracuse-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/syracuse-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'table-mountain',
@@ -11334,7 +11828,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6378,
     size: 0.666,
     anchor: [0.5, 0.5282],
-    images: { 160: tableMountain160, 320: tableMountain320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/table-mountain-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/table-mountain-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tabriz-bazaar',
@@ -11346,7 +11843,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: tabrizBazaar160, 320: tabrizBazaar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tabriz-bazaar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tabriz-bazaar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'taj-mahal',
@@ -11359,7 +11859,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6442,
     size: 0.664,
     anchor: [0.5, 0.5271],
-    images: { 160: tajMahal160, 320: tajMahal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/taj-mahal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/taj-mahal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'takht-e-soleyman',
@@ -11371,7 +11874,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: takhtESoleyman160, 320: takhtESoleyman320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/takht-e-soleyman-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/takht-e-soleyman-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'takht-i-bahi',
@@ -11383,7 +11889,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: takhtIBahi160, 320: takhtIBahi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/takht-i-bahi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/takht-i-bahi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'talayotic-menorca',
@@ -11395,7 +11904,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: talayoticMenorca160, 320: talayoticMenorca320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/talayotic-menorca-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/talayotic-menorca-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tallinn',
@@ -11408,7 +11920,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5766,
     size: 0.692,
     anchor: [0.5, 0.5463],
-    images: { 160: tallinn160, 320: tallinn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tallinn-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tallinn-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'taos-pueblo',
@@ -11421,7 +11936,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6925,
     size: 0.645,
     anchor: [0.5, 0.5123],
-    images: { 160: taosPueblo160, 320: taosPueblo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/taos-pueblo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/taos-pueblo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'taputapuatea',
@@ -11433,7 +11951,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7806,
     size: 0.7,
     anchor: [0.5, 0.3867],
-    images: { 160: taputapuatea160, 320: taputapuatea320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/taputapuatea-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/taputapuatea-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'taroko',
@@ -11445,7 +11966,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.7,
     anchor: [0.5, 0.4591],
-    images: { 160: taroko160, 320: taroko320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/taroko-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/taroko-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tarraco',
@@ -11457,7 +11981,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: tarraco160, 320: tarraco320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tarraco-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tarraco-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'taxila',
@@ -11470,7 +11997,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.7,
     anchor: [0.5, 0.3767],
-    images: { 160: taxila160, 320: taxila320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/taxila-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/taxila-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'teatro-amazonas',
@@ -11483,7 +12013,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6231,
     size: 0.672,
     anchor: [0.5, 0.5329],
-    images: { 160: teatroAmazonas160, 320: teatroAmazonas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/teatro-amazonas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/teatro-amazonas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'teide',
@@ -11495,7 +12028,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6127,
     size: 0.7,
     anchor: [0.5, 0.4456],
-    images: { 160: teide160, 320: teide320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/teide-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/teide-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'telc',
@@ -11507,7 +12043,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5649,
     size: 0.7,
     anchor: [0.5, 0.4615],
-    images: { 160: telc160, 320: telc320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/telc-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/telc-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'temple-of-confucius',
@@ -11519,7 +12058,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.3559],
-    images: { 160: templeOfConfucius160, 320: templeOfConfucius320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/temple-of-confucius-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/temple-of-confucius-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'temple-of-heaven',
@@ -11533,7 +12075,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6724,
     size: 0.653,
     anchor: [0.5, 0.5184],
-    images: { 160: templeOfHeaven160, 320: templeOfHeaven320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/temple-of-heaven-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/temple-of-heaven-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'temple-of-the-tooth',
@@ -11546,7 +12091,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7583,
     size: 0.621,
     anchor: [0.5, 0.4933],
-    images: { 160: templeOfTheTooth160, 320: templeOfTheTooth320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/temple-of-the-tooth-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/temple-of-the-tooth-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'teotihuacan',
@@ -11559,7 +12107,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1941,
     size: 0.497,
     anchor: [0.5, 0.3692],
-    images: { 160: teotihuacan160, 320: teotihuacan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/teotihuacan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/teotihuacan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'terracotta-army',
@@ -11572,7 +12123,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.629,
     anchor: [0.5, 0.4997],
-    images: { 160: terracottaArmy160, 320: terracottaArmy320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/terracotta-army-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/terracotta-army-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'thaba-bosiu',
@@ -11584,7 +12138,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.7,
     anchor: [0.5, 0.432],
-    images: { 160: thabaBosiu160, 320: thabaBosiu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/thaba-bosiu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/thaba-bosiu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'thang-long',
@@ -11596,7 +12153,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6335,
     size: 0.7,
     anchor: [0.5, 0.4385],
-    images: { 160: thangLong160, 320: thangLong320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/thang-long-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/thang-long-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'the-baths',
@@ -11608,7 +12168,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8536,
     size: 0.7,
     anchor: [0.5, 0.3621],
-    images: { 160: theBaths160, 320: theBaths320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/the-baths-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/the-baths-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'thimlich-ohinga',
@@ -11620,7 +12183,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.351],
-    images: { 160: thimlichOhinga160, 320: thimlichOhinga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/thimlich-ohinga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/thimlich-ohinga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'thingvellir',
@@ -11632,7 +12198,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.7,
     anchor: [0.5, 0.4056],
-    images: { 160: thingvellir160, 320: thingvellir320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/thingvellir-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/thingvellir-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tiananmen',
@@ -11646,7 +12215,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.611,
     anchor: [0.5, 0.4855],
-    images: { 160: tiananmen160, 320: tiananmen320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tiananmen-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tiananmen-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tigers-nest',
@@ -11659,7 +12231,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1392,
     size: 0.957,
     anchor: [0.5, 0.6714],
-    images: { 160: tigersNest160, 320: tigersNest320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tigers-nest-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tigers-nest-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tikal',
@@ -11672,7 +12247,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7756,
     size: 0.615,
     anchor: [0.5, 0.4897],
-    images: { 160: tikal160, 320: tikal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tikal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tikal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'timbuktu',
@@ -11685,7 +12263,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0552,
     size: 0.531,
     anchor: [0.5, 0.4079],
-    images: { 160: timbuktu160, 320: timbuktu320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/timbuktu-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/timbuktu-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'timgad',
@@ -11697,7 +12278,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3365],
-    images: { 160: timgad160, 320: timgad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/timgad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/timgad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tivoli',
@@ -11710,7 +12294,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4337,
     size: 0.761,
     anchor: [0.5, 0.5875],
-    images: { 160: tivoli160, 320: tivoli320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tivoli-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tivoli-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tiwanaku',
@@ -11722,7 +12309,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7319,
     size: 0.7,
     anchor: [0.5, 0.4043],
-    images: { 160: tiwanaku160, 320: tiwanaku320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tiwanaku-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tiwanaku-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tlacotalpan',
@@ -11734,7 +12324,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: tlacotalpan160, 320: tlacotalpan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tlacotalpan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tlacotalpan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'toledo',
@@ -11747,7 +12340,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4842,
     size: 0.735,
     anchor: [0.5, 0.5725],
-    images: { 160: toledo160, 320: toledo320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/toledo-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/toledo-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tomar',
@@ -11760,7 +12356,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: tomar160, 320: tomar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tomar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tomar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tomb-of-askia',
@@ -11772,7 +12371,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: tombOfAskia160, 320: tombOfAskia320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tomb-of-askia-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tomb-of-askia-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tongariro',
@@ -11784,7 +12386,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.7,
     anchor: [0.5, 0.4281],
-    images: { 160: tongariro160, 320: tongariro320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tongariro-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tongariro-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'torres-del-paine',
@@ -11796,7 +12401,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3716,
     size: 0.7,
     anchor: [0.5, 0.5283],
-    images: { 160: torresDelPaine160, 320: torresDelPaine320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/torres-del-paine-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/torres-del-paine-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'torun',
@@ -11808,7 +12416,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8924,
     size: 0.7,
     anchor: [0.5, 0.3485],
-    images: { 160: torun160, 320: torun320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/torun-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/torun-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tournai',
@@ -11820,7 +12431,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6066,
     size: 0.7,
     anchor: [0.5, 0.4466],
-    images: { 160: tournai160, 320: tournai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tournai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tournai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tower-bridge',
@@ -11834,7 +12448,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.656,
     anchor: [0.5, 0.5205],
-    images: { 160: towerBridge160, 320: towerBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tower-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tower-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tower-of-hercules',
@@ -11848,7 +12465,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5515,
     size: 0.704,
     anchor: [0.5, 0.553],
-    images: { 160: towerOfHercules160, 320: towerOfHercules320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tower-of-hercules-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tower-of-hercules-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tower-of-london',
@@ -11862,7 +12482,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0063,
     size: 0.544,
     anchor: [0.5, 0.422],
-    images: { 160: towerOfLondon160, 320: towerOfLondon320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tower-of-london-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tower-of-london-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trakai',
@@ -11875,7 +12498,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.972,
     size: 0.553,
     anchor: [0.5, 0.4317],
-    images: { 160: trakai160, 320: trakai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trakai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trakai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trang-an',
@@ -11887,7 +12513,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.7,
     anchor: [0.5, 0.4323],
-    images: { 160: trangAn160, 320: trangAn320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trang-an-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trang-an-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trevi-fountain',
@@ -11899,9 +12528,12 @@ export const LANDMARK_MODELS = [
     landmark: 'Q18448486',
     onMap: false,
     aspect: 1.4129,
-    size: 0.772,
+    size: 0.773,
     anchor: [0.5, 0.5928],
-    images: { 160: treviFountain160, 320: treviFountain320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trevi-fountain-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trevi-fountain-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trinidad-cuba',
@@ -11913,7 +12545,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.382],
-    images: { 160: trinidadCuba160, 320: trinidadCuba320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trinidad-cuba-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trinidad-cuba-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trinidad-mission',
@@ -11925,7 +12560,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7559,
     size: 0.7,
     anchor: [0.5, 0.3954],
-    images: { 160: trinidadMission160, 320: trinidadMission320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trinidad-mission-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trinidad-mission-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'triple-bridge',
@@ -11937,7 +12575,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.3857],
-    images: { 160: tripleBridge160, 320: tripleBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/triple-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/triple-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'troodos',
@@ -11949,7 +12590,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6592,
     size: 0.7,
     anchor: [0.5, 0.4287],
-    images: { 160: troodos160, 320: troodos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/troodos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/troodos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'troy',
@@ -11962,7 +12606,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0095,
     size: 0.543,
     anchor: [0.5, 0.4211],
-    images: { 160: troy160, 320: troy320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/troy-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/troy-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trulli',
@@ -11975,7 +12622,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6527,
     size: 0.66,
     anchor: [0.5, 0.524],
-    images: { 160: trulli160, 320: trulli320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trulli-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trulli-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'trunk-bay',
@@ -11987,7 +12637,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7583,
     size: 0.7,
     anchor: [0.5, 0.3957],
-    images: { 160: trunkBay160, 320: trunkBay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/trunk-bay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/trunk-bay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tsingy',
@@ -11999,7 +12652,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6046,
     size: 0.7,
     anchor: [0.5, 0.4485],
-    images: { 160: tsingy160, 320: tsingy320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tsingy-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tsingy-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'two-lovers-point',
@@ -12011,7 +12667,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7366,
     size: 0.7,
     anchor: [0.5, 0.403],
-    images: { 160: twoLoversPoint160, 320: twoLoversPoint320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/two-lovers-point-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/two-lovers-point-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'tyre',
@@ -12023,7 +12682,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3511],
-    images: { 160: tyre160, 320: tyre320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/tyre-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/tyre-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'uluru',
@@ -12036,7 +12698,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.2328,
     size: 0.489,
     anchor: [0.5, 0.357],
-    images: { 160: uluru160, 320: uluru320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/uluru-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/uluru-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'umayyad-mosque',
@@ -12049,7 +12714,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3821,
     size: 0.79,
     anchor: [0.5, 0.6024],
-    images: { 160: umayyadMosque160, 320: umayyadMosque320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/umayyad-mosque-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/umayyad-mosque-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'umm-er-rasas',
@@ -12061,7 +12729,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9447,
     size: 0.7,
     anchor: [0.5, 0.3305],
-    images: { 160: ummErRasas160, 320: ummErRasas320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/umm-er-rasas-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/umm-er-rasas-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'unam',
@@ -12074,7 +12745,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8756,
     size: 0.7,
     anchor: [0.5, 0.3544],
-    images: { 160: unam160, 320: unam320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/unam-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/unam-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'underground-river',
@@ -12086,7 +12760,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5649,
     size: 0.7,
     anchor: [0.5, 0.4616],
-    images: { 160: undergroundRiver160, 320: undergroundRiver320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/underground-river-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/underground-river-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'urbino',
@@ -12099,7 +12776,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7856,
     size: 0.7,
     anchor: [0.5, 0.3854],
-    images: { 160: urbino160, 320: urbino320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/urbino-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/urbino-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'urnes-stave-church',
@@ -12113,7 +12793,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.694,
     anchor: [0.5, 0.5479],
-    images: { 160: urnesStaveChurch160, 320: urnesStaveChurch320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/urnes-stave-church-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/urnes-stave-church-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'uxmal',
@@ -12127,7 +12810,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0822,
     size: 0.524,
     anchor: [0.5, 0.4001],
-    images: { 160: uxmal160, 320: uxmal320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/uxmal-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/uxmal-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vaduz-castle',
@@ -12140,7 +12826,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.256,
     size: 0.869,
     anchor: [0.5, 0.6381],
-    images: { 160: vaduzCastle160, 320: vaduzCastle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vaduz-castle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vaduz-castle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vall-de-boi',
@@ -12152,7 +12841,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6005,
     size: 0.7,
     anchor: [0.5, 0.4494],
-    images: { 160: vallDeBoi160, 320: vallDeBoi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vall-de-boi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vall-de-boi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vallee-de-mai',
@@ -12164,7 +12856,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.2905,
     size: 0.7,
     anchor: [0.5, 0.5555],
-    images: { 160: valleeDeMai160, 320: valleeDeMai320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vallee-de-mai-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vallee-de-mai-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'valletta',
@@ -12177,7 +12872,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.3791,
     size: 0.791,
     anchor: [0.5, 0.6034],
-    images: { 160: valletta160, 320: valletta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/valletta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/valletta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'valparaiso',
@@ -12190,7 +12888,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4305,
     size: 0.763,
     anchor: [0.5, 0.5882],
-    images: { 160: valparaiso160, 320: valparaiso320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/valparaiso-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/valparaiso-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'van-nelle',
@@ -12203,7 +12904,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8811,
     size: 0.7,
     anchor: [0.5, 0.3527],
-    images: { 160: vanNelle160, 320: vanNelle320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/van-nelle-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/van-nelle-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vatnajokull',
@@ -12215,7 +12919,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6335,
     size: 0.7,
     anchor: [0.5, 0.4374],
-    images: { 160: vatnajokull160, 320: vatnajokull320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vatnajokull-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vatnajokull-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'venice',
@@ -12228,7 +12935,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5089,
     size: 0.723,
     anchor: [0.5, 0.5657],
-    images: { 160: venice160, 320: venice320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/venice-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/venice-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'veresk-bridge',
@@ -12241,7 +12951,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.7,
     anchor: [0.5, 0.4324],
-    images: { 160: vereskBridge160, 320: vereskBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/veresk-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/veresk-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'verla',
@@ -12253,7 +12966,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.87,
     size: 0.7,
     anchor: [0.5, 0.3572],
-    images: { 160: verla160, 320: verla320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/verla-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/verla-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'verona-arena',
@@ -12266,7 +12982,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8216,
     size: 0.599,
     anchor: [0.5, 0.4755],
-    images: { 160: veronaArena160, 320: veronaArena320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/verona-arena-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/verona-arena-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'versailles',
@@ -12280,7 +12999,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.1135,
     size: 0.516,
     anchor: [0.5, 0.392],
-    images: { 160: versailles160, 320: versailles320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/versailles-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/versailles-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vezelay',
@@ -12292,7 +13014,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5805,
     size: 0.7,
     anchor: [0.5, 0.4567],
-    images: { 160: vezelay160, 320: vezelay320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vezelay-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vezelay-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'victoria-falls',
@@ -12305,7 +13030,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8374,
     size: 0.594,
     anchor: [0.5, 0.4708],
-    images: { 160: victoriaFalls160, 320: victoriaFalls320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/victoria-falls-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/victoria-falls-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vigan',
@@ -12317,7 +13045,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: vigan160, 320: vigan320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vigan-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vigan-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'villa-deste',
@@ -12331,7 +13062,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.637,
     anchor: [0.5, 0.5072],
-    images: { 160: villaDeste160, 320: villaDeste320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/villa-deste-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/villa-deste-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'villa-romana-del-casale',
@@ -12344,7 +13078,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9153,
     size: 0.7,
     anchor: [0.5, 0.3411],
-    images: { 160: villaRomanaDelCasale160, 320: villaRomanaDelCasale320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/villa-romana-del-casale-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/villa-romana-del-casale-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'villa-rotonda',
@@ -12358,7 +13095,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6636,
     size: 0.656,
     anchor: [0.5, 0.5219],
-    images: { 160: villaRotonda160, 320: villaRotonda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/villa-rotonda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/villa-rotonda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'villa-savoye',
@@ -12372,7 +13112,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7983,
     size: 0.607,
     anchor: [0.5, 0.4817],
-    images: { 160: villaSavoye160, 320: villaSavoye320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/villa-savoye-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/villa-savoye-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'villa-tugendhat',
@@ -12384,7 +13127,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: villaTugendhat160, 320: villaTugendhat320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/villa-tugendhat-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/villa-tugendhat-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vilnius',
@@ -12397,7 +13143,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8112,
     size: 0.603,
     anchor: [0.5, 0.4794],
-    images: { 160: vilnius160, 320: vilnius320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vilnius-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vilnius-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vinales',
@@ -12409,7 +13158,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.7,
     anchor: [0.5, 0.4058],
-    images: { 160: vinales160, 320: vinales320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vinales-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vinales-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'virunga',
@@ -12421,7 +13173,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4772,
     size: 0.7,
     anchor: [0.5, 0.4919],
-    images: { 160: virunga160, 320: virunga320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/virunga-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/virunga-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'visby',
@@ -12434,7 +13189,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7062,
     size: 0.64,
     anchor: [0.5, 0.5086],
-    images: { 160: visby160, 320: visby320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/visby-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/visby-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'visegrad-bridge',
@@ -12447,7 +13205,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0686,
     size: 0.528,
     anchor: [0.5, 0.4042],
-    images: { 160: visegradBridge160, 320: visegradBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/visegrad-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/visegrad-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vittoriano',
@@ -12461,7 +13222,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5162,
     size: 0.72,
     anchor: [0.5, 0.564],
-    images: { 160: vittoriano160, 320: vittoriano320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vittoriano-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vittoriano-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vizcaya-bridge',
@@ -12474,7 +13238,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.565,
     anchor: [0.5, 0.4445],
-    images: { 160: vizcayaBridge160, 320: vizcayaBridge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vizcaya-bridge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vizcaya-bridge-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'vlkolinec',
@@ -12486,7 +13253,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8428,
     size: 0.7,
     anchor: [0.5, 0.3655],
-    images: { 160: vlkolinec160, 320: vlkolinec320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/vlkolinec-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/vlkolinec-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'volcanoes-np',
@@ -12498,7 +13268,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4051,
     size: 0.7,
     anchor: [0.5, 0.5161],
-    images: { 160: volcanoesNp160, 320: volcanoesNp320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/volcanoes-np-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/volcanoes-np-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'volklingen',
@@ -12511,7 +13284,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.561,
     size: 0.7,
     anchor: [0.5, 0.4631],
-    images: { 160: volklingen160, 320: volklingen320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/volklingen-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/volklingen-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'volubilis',
@@ -12524,7 +13300,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: volubilis160, 320: volubilis320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/volubilis-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/volubilis-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'volunteer-point',
@@ -12536,7 +13315,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: volunteerPoint160, 320: volunteerPoint320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/volunteer-point-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/volunteer-point-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'voronet',
@@ -12548,7 +13330,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.7,
     anchor: [0.5, 0.411],
-    images: { 160: voronet160, 320: voronet320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/voronet-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/voronet-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wachau',
@@ -12561,7 +13346,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4469,
     size: 0.754,
     anchor: [0.5, 0.5838],
-    images: { 160: wachau160, 320: wachau320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wachau-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wachau-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wadi-rum',
@@ -12573,7 +13361,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5845,
     size: 0.7,
     anchor: [0.5, 0.4548],
-    images: { 160: wadiRum160, 320: wadiRum320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wadi-rum-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wadi-rum-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wallblake-house',
@@ -12585,7 +13376,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: wallblakeHouse160, 320: wallblakeHouse320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wallblake-house-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wallblake-house-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'warsaw',
@@ -12598,7 +13392,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4738,
     size: 0.741,
     anchor: [0.5, 0.5756],
-    images: { 160: warsaw160, 320: warsaw320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/warsaw-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/warsaw-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wartburg',
@@ -12611,7 +13408,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8034,
     size: 0.605,
     anchor: [0.5, 0.4806],
-    images: { 160: wartburg160, 320: wartburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wartburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wartburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wat-arun',
@@ -12625,7 +13425,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.1374,
     size: 0.96,
     anchor: [0.5, 0.6732],
-    images: { 160: watArun160, 320: watArun320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wat-arun-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wat-arun-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wat-phou',
@@ -12637,7 +13440,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4051,
     size: 0.7,
     anchor: [0.5, 0.5169],
-    images: { 160: watPhou160, 320: watPhou320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wat-phou-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wat-phou-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'weimar',
@@ -12649,7 +13455,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7608,
     size: 0.7,
     anchor: [0.5, 0.3943],
-    images: { 160: weimar160, 320: weimar320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/weimar-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/weimar-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'west-lake',
@@ -12662,7 +13471,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5458,
     size: 0.7,
     anchor: [0.5, 0.4678],
-    images: { 160: westLake160, 320: westLake320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/west-lake-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/west-lake-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'western-wall',
@@ -12675,7 +13487,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7178,
     size: 0.635,
     anchor: [0.5, 0.5053],
-    images: { 160: westernWall160, 320: westernWall320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/western-wall-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/western-wall-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'westminster-abbey',
@@ -12689,7 +13504,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8896,
     size: 0.578,
     anchor: [0.5, 0.4559],
-    images: { 160: westminsterAbbey160, 320: westminsterAbbey320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/westminster-abbey-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/westminster-abbey-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'white-city',
@@ -12701,7 +13519,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: whiteCity160, 320: whiteCity320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/white-city-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/white-city-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'white-tower',
@@ -12714,7 +13535,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5383,
     size: 0.71,
     anchor: [0.5, 0.5572],
-    images: { 160: whiteTower160, 320: whiteTower320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/white-tower-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/white-tower-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wieliczka',
@@ -12727,7 +13551,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5727,
     size: 0.7,
     anchor: [0.5, 0.4592],
-    images: { 160: wieliczka160, 320: wieliczka320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wieliczka-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wieliczka-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wieskirche',
@@ -12740,7 +13567,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6724,
     size: 0.7,
     anchor: [0.5, 0.424],
-    images: { 160: wieskirche160, 320: wieskirche320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wieskirche-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wieskirche-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wild-goose-pagoda',
@@ -12754,7 +13584,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.529,
     size: 0.714,
     anchor: [0.5, 0.5596],
-    images: { 160: wildGoosePagoda160, 320: wildGoosePagoda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wild-goose-pagoda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wild-goose-pagoda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'willemstad',
@@ -12767,7 +13600,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8563,
     size: 0.588,
     anchor: [0.5, 0.4653],
-    images: { 160: willemstad160, 320: willemstad320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/willemstad-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/willemstad-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wittenberg',
@@ -12780,7 +13616,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7248,
     size: 0.7,
     anchor: [0.5, 0.4061],
-    images: { 160: wittenberg160, 320: wittenberg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wittenberg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wittenberg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'worlitz',
@@ -12793,7 +13632,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9328,
     size: 0.7,
     anchor: [0.5, 0.3355],
-    images: { 160: worlitz160, 320: worlitz320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/worlitz-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/worlitz-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wouda',
@@ -12805,7 +13647,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7957,
     size: 0.7,
     anchor: [0.5, 0.3818],
-    images: { 160: wouda160, 320: wouda320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wouda-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wouda-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'wurzburg',
@@ -12818,7 +13663,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9095,
     size: 0.572,
     anchor: [0.5, 0.4507],
-    images: { 160: wurzburg160, 320: wurzburg320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/wurzburg-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/wurzburg-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'xanthos',
@@ -12830,7 +13678,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9269,
     size: 0.7,
     anchor: [0.5, 0.3373],
-    images: { 160: xanthos160, 320: xanthos320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/xanthos-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/xanthos-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'xixia-tombs',
@@ -12842,7 +13693,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7462,
     size: 0.7,
     anchor: [0.5, 0.3993],
-    images: { 160: xixiaTombs160, 320: xixiaTombs320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/xixia-tombs-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/xixia-tombs-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'xochicalco',
@@ -12855,7 +13709,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8867,
     size: 0.7,
     anchor: [0.5, 0.3502],
-    images: { 160: xochicalco160, 320: xochicalco320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/xochicalco-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/xochicalco-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'xochimilco',
@@ -12868,7 +13725,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9507,
     size: 0.7,
     anchor: [0.5, 0.3284],
-    images: { 160: xochimilco160, 320: xochimilco320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/xochimilco-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/xochimilco-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'yasawi',
@@ -12880,7 +13740,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6066,
     size: 0.7,
     anchor: [0.5, 0.4467],
-    images: { 160: yasawi160, 320: yasawi320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/yasawi-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/yasawi-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'yazd',
@@ -12893,7 +13756,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7131,
     size: 0.637,
     anchor: [0.5, 0.5066],
-    images: { 160: yazd160, 320: yazd320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/yazd-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/yazd-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'yogyakarta',
@@ -12906,7 +13772,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6506,
     size: 0.7,
     anchor: [0.5, 0.4321],
-    images: { 160: yogyakarta160, 320: yogyakarta320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/yogyakarta-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/yogyakarta-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'yungang',
@@ -12919,7 +13788,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.6948,
     size: 0.7,
     anchor: [0.5, 0.4163],
-    images: { 160: yungang160, 320: yungang320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/yungang-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/yungang-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zabid',
@@ -12931,7 +13803,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.9211,
     size: 0.7,
     anchor: [0.5, 0.3387],
-    images: { 160: zabid160, 320: zabid320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zabid-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zabid-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zamosc',
@@ -12943,7 +13818,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.7271,
     size: 0.7,
     anchor: [0.5, 0.4062],
-    images: { 160: zamosc160, 320: zamosc320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zamosc-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zamosc-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zelena-hora',
@@ -12955,7 +13833,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.8348,
     size: 0.7,
     anchor: [0.5, 0.3681],
-    images: { 160: zelenaHora160, 320: zelenaHora320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zelena-hora-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zelena-hora-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zhangjiajie',
@@ -12967,7 +13848,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.4982,
     size: 0.7,
     anchor: [0.5, 0.4842],
-    images: { 160: zhangjiajie160, 320: zhangjiajie320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zhangjiajie-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zhangjiajie-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'ziggurat-of-ur',
@@ -12980,7 +13864,10 @@ export const LANDMARK_MODELS = [
     aspect: 2.0224,
     size: 0.54,
     anchor: [0.5, 0.4175],
-    images: { 160: zigguratOfUr160, 320: zigguratOfUr320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/ziggurat-of-ur-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/ziggurat-of-ur-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zollverein',
@@ -12992,7 +13879,10 @@ export const LANDMARK_MODELS = [
     aspect: 1.5534,
     size: 0.7,
     anchor: [0.5, 0.4659],
-    images: { 160: zollverein160, 320: zollverein320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zollverein-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zollverein-320.webp', import.meta.url).href,
+    },
   },
   {
     id: 'zytglogge',
@@ -13005,6 +13895,9 @@ export const LANDMARK_MODELS = [
     aspect: 1.2387,
     size: 0.881,
     anchor: [0.5, 0.6434],
-    images: { 160: zytglogge160, 320: zytglogge320 },
+    images: {
+      160: new URL('../../assets/map/landmarkModels/zytglogge-160.webp', import.meta.url).href,
+      320: new URL('../../assets/map/landmarkModels/zytglogge-320.webp', import.meta.url).href,
+    },
   },
 ];

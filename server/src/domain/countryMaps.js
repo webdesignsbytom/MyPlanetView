@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
-import { createMissingVisits } from './maps.js';
+import { LIVE_MAP, createMissingVisits } from './maps.js';
 import { withParentPlaces } from '../utils/specialPlaces.js';
 
 // Country maps (docs/API.md "Country maps"): the states a map has been to, and its pins with
@@ -60,7 +60,7 @@ export const findPinAccess = async (pinId, userId) => {
       where: { id: pinId },
       select: { id: true, mapId: true, countryCode: true, latitude: true, longitude: true, hidden: true },
     }),
-    prisma.travelMap.findFirst({ where: ofPin, select: { ownerId: true, splitUk: true } }),
+    prisma.travelMap.findFirst({ where: { ...ofPin, ...LIVE_MAP }, select: { ownerId: true, splitUk: true } }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: ofPin }, select: { role: true } }) : null,
   ]);
   if (!pin || !map) return null;

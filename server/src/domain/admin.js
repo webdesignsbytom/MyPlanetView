@@ -8,6 +8,7 @@ import { ROLES } from '../utils/constants/userConstants.js';
 import { FOR_LIFE_ENDS_AT } from '../utils/promoCodes.js';
 import { DOMAINS } from '../utils/responses/responses.js';
 import { CRON_JOB_IDS, cronAction } from '../utils/cronRuns.js';
+import { LIVE_MAP } from './maps.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
@@ -81,7 +82,7 @@ export async function findOverviewCounts(now = new Date()) {
     prisma.user.count({ where: { createdAt: since(now, 1) } }),
     prisma.user.count({ where: { createdAt: since(now, 7) } }),
     prisma.user.count({ where: { createdAt: since(now, 30) } }),
-    prisma.travelMap.count(),
+    prisma.travelMap.count({ where: LIVE_MAP }),
     prisma.trip.count(),
     prisma.photo.groupBy({ by: ['kind'], _count: { _all: true } }),
     prisma.mediaItem.aggregate({ _sum: { bytes: true } }),

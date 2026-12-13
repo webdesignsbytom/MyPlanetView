@@ -1,15 +1,17 @@
 import React from 'react';
 // Components
 import AppLink from '@/components/common/AppLink';
+import ShortcutsTable from '@/components/shortcuts/ShortcutsTable';
 
 /**
  * One question as a piece of travel paperwork: the question on an aged-parchment strip
  * (the accordion button, inside the heading), a stamp-style + / − mark, and the answer
  * on cream paper below a dashed perforation. Closed answers stay in the HTML, so
  * crawlers and the FAQ structured data still see them. `id` is the card's own (a link to
- * `#<id>` opens it: FaqComponent); `links` go under the answer, outside its words.
+ * `#<id>` opens it: FaqComponent); `links` go under the answer, outside its words, and so does
+ * the map's keyboard shortcuts' table (`shortcuts`; 13 Dec 2026, the user's wish).
  */
-function FaqItem({ id, question, answer, links = [], isOpen, onToggle }) {
+function FaqItem({ id, question, answer, links = [], shortcuts = false, isOpen, onToggle }) {
   const questionId = `${id}-question`;
   const answerId = `${id}-answer`;
 
@@ -40,12 +42,14 @@ function FaqItem({ id, question, answer, links = [], isOpen, onToggle }) {
         id={answerId}
         role='region'
         aria-labelledby={questionId}
+        // Room for the shortcuts' table when it has one: the open answer's height is a limit, as it slides
         className={`grid overflow-hidden transition-all duration-300 ${
-          isOpen ? 'max-h-[40rem] border-t-2 border-dashed border-poster-brown' : 'max-h-0'
+          isOpen ? `${shortcuts ? 'max-h-[90rem]' : 'max-h-[40rem]'} border-t-2 border-dashed border-poster-brown` : 'max-h-0'
         }`}
       >
         <div className='grid max-w-prose gap-3 px-6 py-5 leading-relaxed sm:px-8'>
           <p data-faq-answer=''>{answer}</p>
+          {shortcuts ? <ShortcutsTable caption='Keyboard shortcuts on the map' /> : null}
           {links.length ? (
             <ul className='grid gap-2 sm:grid-flow-col sm:justify-start sm:gap-6' data-faq-links=''>
               {links.map((link) => (

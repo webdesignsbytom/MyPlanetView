@@ -3,7 +3,7 @@
 // with the link watches those, in their order, as a share link's viewer would, and nothing
 // else of the map; the link can be made new, and the show renamed, changed or deleted.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ORIGINAL_SIZES, anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp, uploadPhoto, uploadVideo } from './helpers.js';
+import { ORIGINAL_SIZES, anon, cleanUp, data, deleteMapForGood, defaultMapOf, givePlan, prisma, signUp, uploadPhoto, uploadVideo } from './helpers.js';
 
 afterAll(cleanUp);
 
@@ -188,7 +188,7 @@ describe('Photo slideshows', () => {
     // (A second map is on Economy, which keeps a print copy instead of the original)
     const sparePhoto = data(await uploadPhoto(owner.agent, spare.id, { countryCode: 'GR' })).photo;
     const spareShow = data(await owner.agent.post(`/api/maps/${spare.id}/photo-shows`).send({ photoIds: [sparePhoto.id] })).show;
-    expect((await owner.agent.delete(`/api/maps/${spare.id}`)).status).toBe(200);
+    expect((await deleteMapForGood(owner.agent, spare.id)).status).toBe(200);
     expect(await prisma.photoShow.findUnique({ where: { id: spareShow.id } })).toBeNull();
   });
 

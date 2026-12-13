@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { generateShareCode } from '../utils/shareCodes.js';
+import { LIVE_MAP } from './maps.js';
 
 const SHOW_SELECT = { id: true, mapId: true, code: true, title: true, photoIds: true, seconds: true, createdById: true, createdAt: true, updatedAt: true };
 
@@ -53,7 +54,7 @@ export const createPhotoShowInDB = ({ mapId, title, photoIds, seconds, createdBy
 
 export const findPhotoShowById = (id) => prisma.photoShow.findUnique({ where: { id }, select: SHOW_SELECT });
 
-export const findPhotoShowByCode = (code) => prisma.photoShow.findUnique({ where: { code }, select: SHOW_SELECT });
+export const findPhotoShowByCode = (code) => prisma.photoShow.findUnique({ where: { code, map: LIVE_MAP }, select: SHOW_SELECT });
 
 /** A map's shows, newest first. */
 export const findPhotoShowsForMap = (mapId) =>

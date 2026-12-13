@@ -3,7 +3,7 @@
 // share link's visitors too. One design per map style (22 Nov 2026), each with one picture:
 // a new one deletes the old.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, inBucket, prisma, signUp } from './helpers.js';
+import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, inBucket, prisma, signUp } from './helpers.js';
 
 const { deleteOrphanUploads } = await import('../../src/services/s3/mediaService.js');
 
@@ -283,7 +283,7 @@ describe('map designs', () => {
       expect((await owner.agent.put(`/api/maps/${other.id}/design/picture`).send({ key: presign.key, style })).status).toBe(200);
       saved.push(presign.key);
     }
-    expect((await owner.agent.delete(`/api/maps/${other.id}`)).status).toBe(200);
+    expect((await deleteMapForGood(owner.agent, other.id)).status).toBe(200);
     for (const key of saved) {
       expect(inBucket(key)).toBe(false);
       expect(await prisma.mediaItem.findUnique({ where: { key } })).toBeNull();

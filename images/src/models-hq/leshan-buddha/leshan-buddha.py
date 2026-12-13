@@ -75,7 +75,8 @@ if src is not None:
     src.data.transform(Matrix.Diagonal((1.0, 0.75, 1.0, 1.0)))
     src.data.polygons.foreach_set('use_smooth', [True] * len(src.data.polygons))
     src.matrix_world = Matrix.Translation(P(0.0, face(0.0) + 12.0, 2.0))
-box('nicheFloor', M['sandstoneL'], P(0.0, face(0.0) + ND / 2 - 5.0, 1.0), (2.0 * NW * S, (ND + 10.0) * S, 2.0 * S), bevel=0)
+# its top 0.2 m over the terrain's niche floor (at 2 m), so the two never share a plane (coplanar faces render black)
+box('nicheFloor', M['sandstoneL'], P(0.0, face(0.0) + ND / 2 - 5.0, 1.1), (2.0 * NW * S, (ND + 10.0) * S, 2.2 * S), bevel=0)
 
 # ------------------------------------------------------------------ the plank stairway zigzagging down the face beside him
 x0, flights = NW + 4.0, 7

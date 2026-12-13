@@ -10,9 +10,12 @@ vi.mock('@/pages/contact/ContactPage', () => {
 vi.mock('@/pages/countries/CountryPage', () => ({ default: ({ page }) => createElement('p', null, `Guide to ${page.code}`) }));
 vi.mock('@/pages/countries/CountriesIndexPage', () => ({ default: ({ pages }) => createElement('p', null, `${pages.length} guides`) }));
 vi.mock('@/pages/months/MonthPage', () => ({ default: ({ page }) => createElement('p', null, `Month ${page.slug}`) }));
+vi.mock('@/pages/map/MapPage', () => ({ default: () => createElement('p', null, 'Map page') }));
 
 import {
   AboutPage,
+  MapPage,
+  isMapPagePath,
   COUNTRY_GUIDE_PAGES,
   CountriesIndexPage,
   MONTH_GUIDE_PAGES,
@@ -39,6 +42,24 @@ describe('lazyPages', () => {
     });
     expect(screen.getByText('About page')).toBeTruthy();
     expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  it('loads the map page’s code for a map opened by its id, which has no static path', async () => {
+    await expect(preloadPage('/maps/map-1')).resolves.toBeUndefined();
+    await act(async () => {
+      render(inSuspense(MapPage));
+    });
+    expect(screen.getByText('Map page')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
+  // 13 Dec 2026: on a map's own address the first render draws the map's loading screen at once
+  // (main.jsx), never waiting for the map page's code
+  it('knows a map’s own address from its passport’s, its bucket list’s and other pages', () => {
+    for (const path of ['/map', '/map/', '/Map', '/maps/map-1', '/maps/map-1/']) expect(isMapPagePath(path)).toBe(true);
+    for (const path of ['/', '/maps', '/maps/map-1/passport', '/maps/map-1/bucket-list', '/mapping', '/shared/ABCD', '/passport']) {
+      expect(isMapPagePath(path)).toBe(false);
+    }
   });
 
   it('never fails a preload, even when the code can’t be downloaded', async () => {

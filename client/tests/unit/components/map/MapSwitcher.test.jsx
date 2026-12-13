@@ -15,6 +15,13 @@ vi.mock('@/utils/map/mapListCache', () => ({
   myMaps: { peek: vi.fn(), load: vi.fn() },
   sharedTrips: { peek: vi.fn(), load: vi.fn() },
 }));
+vi.mock('@/components/map/MapBinSection', () => ({
+  default: ({ userId, locked, onOpened }) => (
+    <button type='button' data-map-bin={userId} data-locked={String(locked)} onClick={onOpened}>
+      Bin
+    </button>
+  ),
+}));
 vi.mock('@/components/trips/TripCard', () => ({ default: ({ trip, subtitle }) => <li data-trip-card={trip.id}>{`${trip.title} (${subtitle})`}</li> }));
 vi.mock('@/components/plans/ExtraMapDialog', () => ({
   default: ({ reason, pendingMap, onPaid, onClose }) => (
@@ -167,5 +174,20 @@ describe('MapSwitcher', () => {
     open({ locked: true });
     expect(await screen.findByText(/to make another map/)).toBeTruthy();
     expect(screen.queryByText('New map')).toBeNull();
+  });
+
+  // The bin (14 Dec 2026): "Recently deleted" once the maps are in, and it closes the panel on opening one
+  it('ends with the maps deleted lately', async () => {
+    const { container, onClose } = open({ locked: true });
+    expect(container.querySelector('[data-map-bin]')).toBeNull();
+    const bin = await waitFor(() => {
+      const found = container.querySelector('[data-map-bin]');
+      expect(found).not.toBeNull();
+      return found;
+    });
+    expect(bin.getAttribute('data-map-bin')).toBe('u1');
+    expect(bin.getAttribute('data-locked')).toBe('true');
+    fireEvent.click(bin);
+    expect(onClose).toHaveBeenCalled();
   });
 });

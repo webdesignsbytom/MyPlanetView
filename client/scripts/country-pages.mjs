@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Content
 import { COUNTRY_BY_CODE, CONTINENT_LABELS } from '../src/utils/map/countries.js';
+import { ownNameBeside } from '../src/utils/map/countryLocalNames.js';
 import { isCheckedContent } from '../src/utils/countries/countryContent.js';
 import { countryContentProblems } from '../src/utils/countries/countryContentChecks.js';
 import { countryRoutesFor } from '../src/utils/countries/countryRoutes.js';
@@ -170,7 +171,11 @@ const pageData = (content) => {
     const photo = photoOf(FESTIVAL_PHOTOS[key], FESTIVAL_LICENCES);
     return { ...festival, key, ...(photo ? { photo } : {}) };
   });
-  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, landmarks };
+  // The country's own name for the title after the English one ("Germany – Deutschland"; 13 Dec
+  // 2026, the user's wish), null where it's spelt the same: carried here, so the page's code
+  // never holds every country's
+  const ownName = ownNameBeside(content.code, country.name);
+  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, landmarks };
 };
 
 const indexRow = (content) => {

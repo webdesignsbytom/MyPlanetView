@@ -194,7 +194,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.14.0');
+    expect(LEGAL_VERSION.version).toBe('1.15.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -327,6 +327,16 @@ describe('the page copy', () => {
     }
     // The markup has the answers' words alone
     for (const item of faqSchemaItems) expect(Object.keys(item)).toEqual(['q', 'a']);
+  });
+
+  // 13 Dec 2026, the user's wish: the map's keyboard shortcuts, with their table, under "Your map"
+  it('answers the keyboard shortcuts question under “Your map”, its table under the answer, naming its keys', () => {
+    const yourMap = faqGroups.find((group) => group.id === 'faq-your-map');
+    const faq = yourMap.faqs.find((one) => one.id === 'faq-keyboard-shortcuts');
+    expect(faq.question).toBe('Are there keyboard shortcuts?');
+    expect(faqsArray.filter((one) => one.shortcuts).map((one) => one.id)).toEqual(['faq-keyboard-shortcuts']);
+    for (const key of ['G opens your photo album', '/ takes you to a country', '? shows this list', 'under Help']) expect(faq.answer).toContain(key);
+    expect(faqSchemaItems.find((item) => item.q === faq.question).a).toBe(faq.answer);
   });
 
   it('answers the newer questions with the plans’ own names and numbers', () => {

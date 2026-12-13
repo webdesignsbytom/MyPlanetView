@@ -51,6 +51,19 @@ describe('CountryPage', { timeout: 20000 }, () => {
     expect(main.querySelector('ol[aria-label*="month by month"]').querySelectorAll('li').length).toBe(12);
   });
 
+  // 13 Dec 2026, the user's wish: "Germany - Deutschland". The build gives each guide its own
+  // name (scripts/country-pages.mjs), only where it's spelt otherwise
+  it('titles the guide in English and the country’s own name, from the page data', async () => {
+    const germany = await loadCountryPage('germany');
+    expect(germany.ownName).toEqual({ lang: 'de', name: 'Deutschland' });
+    renderPage(<CountryPage page={germany} />, { path: '/countries/germany' });
+    expect(document.getElementById('country-title').textContent).toBe('Germany – Deutschland');
+    const japan = await loadCountryPage('japan');
+    expect(japan.ownName).toEqual({ lang: 'ja', name: '日本' });
+    const france = await loadCountryPage('france');
+    expect(france.ownName).toBeNull();
+  });
+
   it('beside the overview, the first landmark with a photo, credited', async () => {
     const page = await loadCountryPage('france');
     const featured = page.landmarks.find((landmark) => landmark.photo);

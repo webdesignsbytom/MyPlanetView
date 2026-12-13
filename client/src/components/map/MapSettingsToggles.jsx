@@ -11,8 +11,9 @@ import { MAP_SETTING_GROUPS, MAP_SETTING_TOGGLES } from '@/utils/map/mapSettings
 // switches are locked on there, with a note saying why. The banner only fits on wide
 // screens, so its switch only shows there too; phones have no map key, so no switch for it
 // either. Help ends with "Show the tips" (`onShowTips`;
-// the toolbar's own "Tips" stamp until 24 Nov 2026, the user's wish: a shorter bar).
-function MapSettingsToggles({ settings, onChange, onShowTips = null }) {
+// the toolbar's own "Tips" stamp until 24 Nov 2026, the user's wish: a shorter bar), then
+// "Keyboard shortcuts", their list (`onShowShortcuts`; 13 Dec 2026).
+function MapSettingsToggles({ settings, onChange, onShowTips = null, onShowShortcuts = null }) {
   const detailedNoteId = useId();
   const detailed = settings.mapType === 'detailed';
 
@@ -47,11 +48,21 @@ function MapSettingsToggles({ settings, onChange, onShowTips = null }) {
                 />
               );
             })}
-            {group.id === 'help' && onShowTips ? (
-              <div className='grid justify-items-start'>
-                <Button small quiet onClick={onShowTips}>
-                  Show the tips
-                </Button>
+            {group.id === 'help' && (onShowTips || onShowShortcuts) ? (
+              <div className='grid grid-flow-col justify-start gap-2'>
+                {onShowTips ? (
+                  <Button small quiet onClick={onShowTips}>
+                    Show the tips
+                  </Button>
+                ) : null}
+                {/* The keyboard shortcuts' list, while they're on; phones have no keyboard */}
+                {onShowShortcuts && settings.keyboardShortcuts !== false ? (
+                  <span className='grid phone:hidden'>
+                    <Button small quiet onClick={onShowShortcuts}>
+                      Keyboard shortcuts
+                    </Button>
+                  </span>
+                ) : null}
               </div>
             ) : null}
           </fieldset>

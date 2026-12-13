@@ -18,4 +18,6 @@ export const UserResetPasswordUrl = `${FrontendUrl}/reset-password`;
 export const SharedPageUrl = `${FrontendUrl}/shared`; // + /<share code>
 export const InviteAcceptUrl = `${FrontendUrl}/invite`; // + /<token>
 export const MapPageUrl = `${FrontendUrl}/maps`; // + /<mapId>
+// Your maps on the map page, opened at once: the bin's email (docs/API.md "Deleting a map")
+export const MapBinUrl = `${FrontendUrl}/map?open=maps`;
 export const TripPageUrl = `${FrontendUrl}/trips`; // + /<tripId>

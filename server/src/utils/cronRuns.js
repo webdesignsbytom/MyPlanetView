@@ -34,6 +34,7 @@ const PURGE_LABELS = Object.freeze({
   unpaidShopOrders: 'Print shop orders never paid',
   finishedShopOrders: 'Finished print shop orders’ addresses and pictures',
   shopOrdersResent: 'Paid print shop orders sent to Printful again',
+  binnedMapsDeleted: 'Maps deleted over 30 days ago',
 });
 
 /** The clean-up's problems: each purge that failed (its count is null), and the unused uploads if they did. */

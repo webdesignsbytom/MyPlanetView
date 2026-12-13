@@ -11,7 +11,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup(top='sand')
 rng = random.Random(1190)
@@ -179,9 +178,7 @@ def pick(z, nz, x, y):
 
 
 land = terrain('ground', lambda x, y: ground(x / S, y / S) * S + 0.0006, [M['valley'], M['gravelJ'], M['rockJ'], M['scree'], M['track'], M['wheat'], M['ripe'], M['rockJ2']], pick, rings=230, segs=700)
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-lathe('turf', M['valley'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)],
-      (0, 0, G - TURF), segs=720)
+bpy.data.objects['turf'].data.materials[0] = M['valley']   # hq.py paints the rim as the ground meeting it
 
 # the rivers' water: a sheet over the polar grid where the rivers run, its edges dropped to the turf, so
 # no gap shows where the banks slope down to it at the base's edge
@@ -201,7 +198,7 @@ for e in [e for e in bm.edges if len(e.link_faces) == 1]:
     v0, v1 = e.verts
     lo = [bm.verts.new((v.co.x, v.co.y, G + 0.0004)) for v in (v0, v1)]
     bm.faces.new((v1, v0, lo[0], lo[1]))
-finish('rivers', bm, M['river'], smooth_sides=False)
+as_ground(finish('rivers', bm, M['river'], smooth_sides=False))
 
 BEFORE = set(bpy.data.objects)
 NICHES, OPENINGS = [], []                             # dark niches and openings, as windows() takes them

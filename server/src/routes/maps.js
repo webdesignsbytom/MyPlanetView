@@ -4,6 +4,9 @@ import {
   createTravellerHandler,
   deleteMapHandler,
   deleteTravellerHandler,
+  getBinnedMapsHandler,
+  keepMapHandler,
+  restoreMapHandler,
   deleteVisitHandler,
   getMapHandler,
   getMapStatsHandler,
@@ -107,10 +110,14 @@ router.use(validateAuthentication);
 
 // Maps
 router.get('/', getMyMapsHandler);
+// The bin (docs/API.md "Deleting a map"): before /:mapId, which would take the word for an id
+router.get('/deleted', getBinnedMapsHandler);
 router.post('/', verified, mapCreateDailyLimiter, createMapHandler);
 router.get('/:mapId', getMapHandler);
 router.patch('/:mapId', updateMapHandler);
 router.delete('/:mapId', verified, deleteMapHandler);
+router.post('/:mapId/restore', verified, restoreMapHandler);
+router.post('/:mapId/keep', verified, keepMapHandler);
 router.get('/:mapId/stats', getMapStatsHandler);
 
 // Importing from Polarsteps (docs/API.md "Importing from Polarsteps"): what's been imported,

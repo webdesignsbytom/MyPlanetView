@@ -10,23 +10,6 @@ const STEP_MS = 380; // between one stamp and the next
 // and no stamp is ever on screen twice
 const MOST = LOADING_STAMPS.length;
 
-// The stamps pressed so far, kept across screens: the map page's own loading screen hands
-// over to the one over the map while its data loads (MapExperience), and the stamps carry
-// on where they were instead of starting again. A new run starts after a pause, with the
-// stamps in a new order.
-let pressed = [];
-let order = [];
-let pressedInRun = 0;
-let lastShownAt = 0;
-let nextKey = 0;
-const CARRY_ON_MS = 1500;
-// Whether the screen before closed a moment ago. A clock that went back (a time change, a
-// device's clock set right) starts a fresh run rather than carrying on for ever
-const carriesOn = () => {
-  const since = Date.now() - lastShownAt;
-  return since >= 0 && since <= CARRY_ON_MS;
-};
-
 const between = (low, high) => low + Math.random() * (high - low);
 
 // Every stamp once, in a random order
@@ -39,19 +22,6 @@ function shuffledStamps() {
   return list;
 }
 
-function startRun() {
-  pressed = [];
-  order = shuffledStamps();
-  pressedInRun = 0;
-}
-
-// One more stamp: the next in this run's order, anywhere on the screen (kept clear of the
-// very edges), at its own tilt and size
-function pressOne() {
-  const design = order[pressedInRun++ % order.length];
-  return { key: nextKey++, design, left: between(10, 90), top: between(5, 95), rotate: between(-28, 28), scale: between(0.75, 1.15) };
-}
-
 /**
  * The map's loading picture (17 Nov 2026, the user's wish, instead of a card with a spinner):
  * passport stamps, pressed one after another at random all over the screen (18 Nov 2026, the
@@ -61,31 +31,32 @@ function pressOne() {
  * (animate-stamp-in); with reduced motion they just appear. One design prints in green here
  * (its `loadingInk`), among the cream and deep red. It fills the positioned box it's in.
  * Decorative: the screen's "Loading" is the status.
+ * Drawn once for a whole load: the map has one loading screen (MapLoading; 14 Dec 2026, the
+ * user's wish), so the stamps never start again part way.
  */
 function StampLoading() {
   const id = useId();
-  // Carried on from the screen before, unless that was a while ago
-  const [stamps, setStamps] = useState(() => (carriesOn() ? pressed : []));
+  const [stamps, setStamps] = useState([]);
 
   useEffect(() => {
-    if (!carriesOn()) startRun();
+    const order = shuffledStamps();
+    let pressed = 0;
+    // One more stamp: the next in this run's order, anywhere on the screen (kept clear of the
+    // very edges), at its own tilt and size
     const press = () => {
-      pressed = [...pressed, pressOne()].slice(-MOST);
-      lastShownAt = Date.now();
-      setStamps(pressed);
+      const stamp = { key: pressed, design: order[pressed % order.length], left: between(10, 90), top: between(5, 95), rotate: between(-28, 28), scale: between(0.75, 1.15) };
+      pressed += 1;
+      setStamps((before) => [...before, stamp].slice(-MOST));
     };
     // The first at once
-    if (!pressed.length) press();
+    press();
     const timer = window.setInterval(press, STEP_MS);
-    return () => {
-      lastShownAt = Date.now();
-      window.clearInterval(timer);
-    };
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
     // The stamps keep their own inks over the atlas paperwork (poster-look)
-    <div aria-hidden='true' className='poster-look pointer-events-none absolute inset-0 overflow-hidden'>
+    <div aria-hidden='true' data-loading-stamps='' className='poster-look pointer-events-none absolute inset-0 overflow-hidden'>
       {stamps.map((stamp) => (
         <PressedStamp key={stamp.key} stamp={stamp} arcId={`${id}-arc-${stamp.key}`} />
       ))}

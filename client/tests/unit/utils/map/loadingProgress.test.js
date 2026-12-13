@@ -38,18 +38,20 @@ describe('createLoadingProgress', () => {
     const progress = createLoadingProgress();
     const heard = vi.fn();
     progress.subscribe(heard);
-    expect(progress.get()).toBe(0);
+    // Nothing counted until a set starts: the bar creeps on by the clock meanwhile
+    expect(progress.get()).toBeNull();
     progress.start('map-1', [0, 1, 'badges', 'oneShots']);
+    expect(progress.get()).toBe(0);
     progress.done(0);
     expect(progress.get()).toBe(0.25);
     progress.done('badges');
     expect(progress.get()).toBe(0.5);
-    expect(heard).toHaveBeenCalledTimes(2);
+    expect(heard).toHaveBeenCalledTimes(3);
     // One already in, or one not in the set, changes nothing
     progress.done(0);
     progress.done('elsewhere');
     expect(progress.get()).toBe(0.5);
-    expect(heard).toHaveBeenCalledTimes(2);
+    expect(heard).toHaveBeenCalledTimes(3);
     progress.done(1);
     progress.done('oneShots');
     expect(progress.get()).toBe(1);
@@ -66,6 +68,20 @@ describe('createLoadingProgress', () => {
     expect(progress.get()).toBe(0);
     // Nothing to wait on is nothing in yet
     progress.start('map-3', []);
+    expect(progress.get()).toBe(0);
+  });
+
+  // The map's one loading screen gone, the next load (another map) counts afresh, the same
+  // map's included
+  it('counts nothing again once reset', () => {
+    const progress = createLoadingProgress();
+    progress.start('map-1', [0, 'badges']);
+    progress.done(0);
+    progress.done('badges');
+    expect(progress.get()).toBe(1);
+    progress.reset();
+    expect(progress.get()).toBeNull();
+    progress.start('map-1', [0, 'badges']);
     expect(progress.get()).toBe(0);
   });
 });

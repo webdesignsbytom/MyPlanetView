@@ -243,16 +243,87 @@ describe('PATCH /api/maps/:mapId', () => {
   });
 });
 
-describe('DELETE /api/maps/:mapId', () => {
-  it('keeps the default map, and deletes another with everything on it', async () => {
+// The bin (docs/API.md "Deleting a map"; 14 Dec 2026, as the server)
+describe('DELETE /api/maps/:mapId and the bin', () => {
+  const binned = (id) => (db().binnedMaps || []).find((m) => m.id === id);
+  const spare = async () =>
+    (await post('/api/maps', { name: 'Spare', groupType: 'SOLO', travellers: [{ name: 'Me', birthCountryCode: 'FR' }] })).data.map.id;
+
+  it('keeps the default map, and puts another in the bin for 30 days, out of every list', async () => {
     expect((await del(`/api/maps/${HOME_MAP}`)).status).toBe(409);
     expect((await del(`/api/maps/${SAM_MAP}`)).status).toBe(403);
-    const { data } = await post('/api/maps', { name: 'Spare', groupType: 'SOLO', travellers: [{ name: 'Me', birthCountryCode: 'FR' }] });
-    const id = data.map.id;
+    const id = await spare();
+    const res = await del(`/api/maps/${id}`);
+    expect(res.status).toBe(200);
+    expect(res.data.message).toBe('Map deleted. You can restore it from Your maps for 30 days.');
+    expect(new Date(res.data.purgeAt) - new Date(res.data.deletedAt)).toBe(30 * 86400000);
+    expect(map(id)).toBeUndefined();
+    expect(binned(id)).toMatchObject({ name: 'Spare' });
+    expect((await get(`/api/maps/${id}`)).status).toBe(404);
+    expect((await get('/api/maps')).data.maps.map((m) => m.id)).not.toContain(id);
+    // Its rows stay, to come back
+    expect(db().visits.some((v) => v.mapId === id)).toBe(true);
+    const bin = await get('/api/maps/deleted');
+    expect(bin.data).toEqual({
+      days: 30,
+      maps: [expect.objectContaining({ id, name: 'Spare', daysLeft: 30, ownerName: null, canRestore: true, canKeep: false })],
+    });
+  });
+
+  it('restores a map for its owner, with a free map slot (402 without one)', async () => {
+    const id = await spare();
+    await del(`/api/maps/${id}`);
+    // The test user's main map and one paid extra map, then the two free Economy maps: all in use
+    for (const name of ['b', 'c', 'd']) expect((await post('/api/maps', { name, groupType: 'SOLO' })).status).toBe(201);
+    const refused = await post(`/api/maps/${id}/restore`);
+    expect(refused.status).toBe(402);
+    expect(refused.body.limit).toBe('extraMap');
+    expect(binned(id)).toBeTruthy();
+    db().maps = db().maps.filter((m) => m.name !== 'd');
+    const res = await post(`/api/maps/${id}/restore`);
+    expect(res.status).toBe(200);
+    expect(res.data.map).toMatchObject({ id, name: 'Spare' });
+    expect(binned(id)).toBeUndefined();
+    expect(map(id).deletedAt).toBeUndefined();
+    expect((await get(`/api/maps/${id}`)).status).toBe(200);
+    expect((await post(`/api/maps/${id}/restore`)).status).toBe(404);
+  });
+
+  it('lets a co-owner keep a map its owner deleted, and only them', async () => {
+    const sams = map(SAM_MAP);
+    makeMember(SAM_MAP, 'CO_OWNER');
+    db().maps = db().maps.filter((m) => m.id !== SAM_MAP);
+    db().binnedMaps = [{ ...sams, isDefault: false, deletedAt: new Date(Date.now() - 3 * 86400000).toISOString() }];
+    expect((await get(`/api/maps/${SAM_MAP}`)).status).toBe(404);
+    const bin = await get('/api/maps/deleted');
+    expect(bin.data.maps).toEqual([expect.objectContaining({ id: SAM_MAP, ownerName: 'Sam Rivers', daysLeft: 27, canRestore: false, canKeep: true })]);
+    expect((await post(`/api/maps/${SAM_MAP}/restore`)).status).toBe(403);
+    const kept = await post(`/api/maps/${SAM_MAP}/keep`);
+    expect(kept.status).toBe(200);
+    expect(map(SAM_MAP)).toMatchObject({ ownerId: USER, isDefault: false });
+    expect(db().mapMembers.some((m) => m.mapId === SAM_MAP && m.userId === USER)).toBe(false);
+    expect((await get('/api/maps/deleted')).data.maps).toEqual([]);
+  });
+
+  it('answers 404 to anyone with no role on a binned map, 403 to a viewer', async () => {
+    const id = await spare();
+    await del(`/api/maps/${id}`);
+    binned(id).ownerId = SAM;
+    expect((await post(`/api/maps/${id}/restore`)).status).toBe(404);
+    expect((await post(`/api/maps/${id}/keep`)).status).toBe(404);
+    makeMember(id, 'VIEWER');
+    expect((await post(`/api/maps/${id}/keep`)).status).toBe(403);
+    expect((await get('/api/maps/deleted')).data.maps).toEqual([]);
+  });
+
+  it('deletes a map for good after its 30 days, with everything on it', async () => {
+    const id = await spare();
     db().challengeEntries[1].mapId = id;
     db().vsMembers[0].mapId = id;
-    expect((await del(`/api/maps/${id}`)).status).toBe(200);
-    expect(db().maps.some((m) => m.id === id)).toBe(false);
+    await del(`/api/maps/${id}`);
+    binned(id).deletedAt = new Date(Date.now() - 31 * 86400000).toISOString();
+    expect((await get('/api/maps/deleted')).data.maps).toEqual([]);
+    expect(binned(id)).toBeUndefined();
     expect(db().visits.some((v) => v.mapId === id)).toBe(false);
     expect(db().travellers.some((t) => t.mapId === id)).toBe(false);
     expect(db().challengeEntries[1].mapId).toBeNull();

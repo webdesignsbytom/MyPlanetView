@@ -5,6 +5,7 @@ import HoverPreview from '@/components/map/HoverPreview';
 import MapHoverLayer from '@/components/map/MapHoverLayer';
 import { setHoverPoint } from '@/utils/map/hoverPoint';
 import { createValueStore } from '@/utils/map/valueStore';
+import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import { stubPointerEvents } from './helpers';
 
 vi.mock('@/components/map/lazyMapPanels', () => {
@@ -104,6 +105,27 @@ describe('HoverPreview', () => {
     render(<HoverPreview code='XB' showPoster={false} />);
     expect(card().textContent).toContain('Region');
     expect(card().textContent).toContain('of Indonesia');
+  });
+
+  // 13 Dec 2026, the user's wish: names in their own language and script, the viewer's setting
+  it('names the place in its own language and script when the viewer chose that, tagged with it', () => {
+    setHoverPoint({ x: 300, y: 400 });
+    render(
+      <OwnCountryNamesProvider value>
+        <HoverPreview code='JP' showPoster={false} />
+      </OwnCountryNamesProvider>,
+    );
+    const name = [...card().querySelectorAll('p')].find((p) => p.textContent === '日本');
+    expect(name.getAttribute('lang')).toBe('ja');
+    expect(card().textContent).not.toContain('Japan');
+  });
+
+  it('keeps the English name, in the page’s language, otherwise', () => {
+    setHoverPoint({ x: 300, y: 400 });
+    render(<HoverPreview code='JP' showPoster={false} />);
+    const name = [...card().querySelectorAll('p')].find((p) => p.textContent === 'Japan');
+    expect(name.hasAttribute('lang')).toBe(false);
+    expect(card().textContent).not.toContain('日本');
   });
 
   it('fetches the poster only once the pointer has rested a moment', () => {

@@ -12,8 +12,17 @@ describe('the landmark models', () => {
   it('have unique ids, and the pictures at every height', () => {
     expect(new Set(LANDMARK_MODELS.map((m) => m.id)).size).toBe(LANDMARK_MODELS.length);
     for (const model of LANDMARK_MODELS) {
-      for (const height of LANDMARK_MODEL_HEIGHTS) expect(model.images[height], `${model.id} ${height}`).toBeTruthy();
+      for (const height of LANDMARK_MODEL_HEIGHTS) expect(model.images[height], `${model.id} ${height}`).toMatch(new RegExp(`/landmarkModels/${model.id}-${height}\\.webp$`));
     }
+  });
+
+  // 14 Dec 2026: imported, each picture was a request of its own on the dev server, so loading
+  // the list (a country's map, the celebration, the daily landmark) asked for about 1,770 at once
+  // and the page's other code queued behind them: panels took over 10 s to open in the e2e tests
+  it('name their pictures by address, never importing them', () => {
+    const file = fs.readFileSync(path.resolve(process.cwd(), 'src/utils/map/landmarkModels.js'), 'utf8');
+    expect(file).not.toMatch(/^import /m);
+    expect(file.match(/new URL\('\.\.\/\.\.\/assets\/map\/landmarkModels\/[a-z0-9-]+\.webp', import\.meta\.url\)\.href/g)).toHaveLength(LANDMARK_MODELS.length * LANDMARK_MODEL_HEIGHTS.length);
   });
 
   it('are well formed: a name, a Wikidata item, a size no smaller than its look’s floor, an anchor in the picture', () => {

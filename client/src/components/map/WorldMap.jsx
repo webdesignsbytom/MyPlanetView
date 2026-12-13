@@ -3,6 +3,7 @@ import React, { memo, useId } from 'react';
 import { useViewportZoom } from '@/hooks/useMapViewport';
 import useDetailedShapes from '@/hooks/useDetailedShapes';
 import useSplitUk from '@/hooks/useSplitUk';
+import useOwnCountryNames from '@/hooks/useOwnCountryNames';
 // Components
 import CountryLayer from './CountryLayer';
 import MapGridLines from './MapGridLines';
@@ -14,7 +15,6 @@ import VisitBadges from './VisitBadges';
 import MomentMarks from './MomentMarks';
 import MomentSpotPins from './MomentSpotPins';
 import MapStrings from './MapStrings';
-import SkyBodies from './SkyBodies';
 import PoleNameLabels from './PoleNameLabels';
 import { StarBadgeSymbols } from './StarBadge';
 import { PoleMarkerSymbols } from './PoleMarker';
@@ -59,7 +59,6 @@ const GRAB_CURSORS = 'touch-none cursor-grab data-grabbing:cursor-grabbing [&[da
  * `stampedLandmarks` (a Set of the map's stampedLandmarkIds) turns those pins gold.
  * `plannedCodes` (a Set: utils/trips/plannedTrips.js plannedOutlineCodes) outlines the places
  * a planned trip goes to.
- * `showSky`: the sun and the moon over where each is overhead now (SkyBodies).
  * `momentSpots` (the map's momentSpots) puts a pin on each moment's spot, while
  * `showMoments` is on; a pin opens its country with `onSelectCountry`.
  * The UK is drawn as its four nations when the map being shown splits it (useSplitUk: the
@@ -80,7 +79,6 @@ function WorldMap({
   plannedCodes = NO_PLANS,
   momentCounts = NO_MOMENTS,
   momentSpots = NO_SPOTS,
-  showSky = false,
   showMoments = true,
   selectedCode = null,
   onSelectCountry,
@@ -115,6 +113,8 @@ function WorldMap({
   // Zoomed in, the places in view are drawn from their detailed outlines
   const detail = useDetailedShapes(viewport, panZoom);
   const splitUk = useSplitUk();
+  // The places' names in their own languages (the viewer's setting, the map page's provider)
+  const ownNames = useOwnCountryNames();
   // Clicks wait for afterTap only when the map can be dragged and double-tapped
   const afterTap = panZoom ? viewport.afterTap : undefined;
 
@@ -174,9 +174,8 @@ function WorldMap({
           detail={detail}
         />
         {christmas ? <SnowBanks zoom={labelZoom(zoom)} /> : null}
-        {showSky ? <SkyBodies zoom={zoom} /> : null}
         {showCountryNames ? (
-          <CountryNameLabels zoom={labelZoom(zoom)} visitsByCode={visitsByCode} showAntarctica={showAntarctica} splitUk={splitUk} />
+          <CountryNameLabels zoom={labelZoom(zoom)} visitsByCode={visitsByCode} showAntarctica={showAntarctica} splitUk={splitUk} ownNames={ownNames} />
         ) : null}
         <VisitBadges visitsByCode={visitsByCode} zoom={zoom} faded={!showVisited} showAntarctica={showAntarctica} splitUk={splitUk} />
         {showMoments ? <MomentMarks counts={momentCounts} zoom={zoom} showAntarctica={showAntarctica} /> : null}

@@ -14,6 +14,8 @@ import { refineVisitSource } from '@/utils/account/visitSource';
 import AppPageHead from '@/components/utils/AppPageHead';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import MapStatusScreen from '@/components/map/MapStatusScreen';
+import MapLoading from '@/components/map/MapLoading';
+import MapLoadingStep from '@/components/map/MapLoadingStep';
 
 // The map's code (about 320 KB gzip) starts loading as this page's code runs, alongside the
 // link's own request, behind the loading stamps (19 Nov 2026, the audit: it had to arrive
@@ -25,7 +27,17 @@ const TripView = lazy(() => import('@/components/trips/TripView'));
 
 // What a share link opens: a map or a trip, to view. No sign-in needed; a signed-in
 // member still sees it with their own role (editing happens on the map or trip page).
+// One loading screen while it opens (MapLoading; 14 Dec 2026, the user's wish): the link, then
+// the map's or trip's code, then the map's jobs, each a step on it, never a screen of its own.
 function SharedPage() {
+  return (
+    <MapLoading>
+      <SharedLink />
+    </MapLoading>
+  );
+}
+
+function SharedLink() {
   const { code } = useParams();
   const { user, isAuthenticated } = useAuth();
   const { settings, updateSetting } = useMapSettings({ remote: isAuthenticated });
@@ -74,7 +86,7 @@ function SharedPage() {
     return (
       <>
         <AppPageHead route={SHARED_PAGE_URL} />
-        <MapStatusScreen loading styleId={settings.style} heading='Opening the shared link' />
+        <MapLoadingStep page styleId={settings.style} heading='Opening the shared link' />
       </>
     );
   }
@@ -83,7 +95,7 @@ function SharedPage() {
     return (
       <>
         <AppPageHead route={SHARED_PAGE_URL} title={shared.trip.title} />
-        <Suspense fallback={<MapStatusScreen loading styleId={settings.style} heading='Opening the shared trip' />}>
+        <Suspense fallback={<MapLoadingStep page styleId={settings.style} heading='Opening the shared trip' />}>
           <PublicPageLayout>
             <TripView
               trip={{ ...shared.trip, role: shared.role }}
@@ -104,7 +116,7 @@ function SharedPage() {
   return (
     <>
       <AppPageHead route={SHARED_PAGE_URL} title={shared.map.name} />
-      <Suspense fallback={<MapStatusScreen loading styleId={settings.style} heading='Opening the shared map' />}>
+      <Suspense fallback={<MapLoadingStep page styleId={settings.style} heading='Opening the shared map' />}>
         <MapExperience
           map={shared.map}
           trips={shared.trips || []}

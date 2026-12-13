@@ -6,6 +6,7 @@ import { GIFT_UNPAID_DAYS } from '../utils/gifts.js';
 import crypto from 'node:crypto';
 import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
 import { continueApprovedCopies } from '../services/travel/travelCopies.js';
+import { purgeExpiredMapBin } from '../services/travel/mapBin.js';
 import {
   mintUploadUrl,
   signDownloadUrl,
@@ -85,8 +86,9 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // a Checkout never finished or a trial that ended unpaid, a day after their hold ran out (they
   // stopped counting then; docs/API.md "Founding members' price"). The print shop's too
   // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
-  // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent] =
+  // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again.
+  // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map")
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -102,6 +104,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('shop-draft', () => deleteOldShopDraftsInDB({ olderThanDays: SHOP_DRAFT_DAYS })),
       purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
       purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
+      purge('map-bin', () => purgeExpiredMapBin({ budgetMs: 15000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -118,6 +121,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     unpaidShopOrders,
     finishedShopOrders,
     shopOrdersResent,
+    binnedMapsDeleted,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

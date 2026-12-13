@@ -16,7 +16,6 @@ import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
-from hq import TURF
 
 setup()
 rng = random.Random(1387)
@@ -125,13 +124,7 @@ half = RIVER + 0.6
 water = [(river[0][0] + ty * half, river[0][1] - tx * half), (river[1][0] + ty * half, river[1][1] - tx * half),
          (river[1][0] - ty * half, river[1][1] + tx * half), (river[0][0] - ty * half, river[0][1] + tx * half)]
 neris = slab('neris', M['river'], [(x * S, y * S) for x, y in water], G - 0.002, G + 0.3 * S, margin=0.006)
-# the turf again, the river's colour where it meets the rim
-bpy.data.objects.remove(bpy.data.objects['turf'], do_unlink=True)
-turf = lathe('turf', M['lawn'], [(PLINTH_R, 0), (PLINTH_R, TURF - 0.012), (PLINTH_R - 0.003, TURF - 0.005), (PLINTH_R - 0.01, TURF - 0.001), (0.0, TURF)], (0, 0, G - TURF), segs=720)
-turf.data.materials.append(M['river'])
-for poly in turf.data.polygons:
-    c = sum((turf.data.vertices[i].co for i in poly.vertices), Vector()) / len(poly.vertices)
-    poly.material_index = 1 if across(c.x / S, c.y / S) < RIVER and c.z > G - TURF + 0.001 else 0
+bpy.data.objects['turf'].data.materials[0] = M['lawn']   # hq.py paints the rim as the ground meeting it
 # the cut down the base's rim where the hill stands above it
 RIM = PLINTH_R * 0.995
 bm = bmesh.new()
@@ -522,6 +515,6 @@ while k < 40:
     k += 1
 
 R = Matrix.Rotation(math.radians(TURN), 4, 'Z')
-for ob in [land, turf, rim_cut, neris] + list(set(bpy.data.objects) - BEFORE):
+for ob in [land, rim_cut, neris] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = R @ ob.matrix_world
 render('vilnius')

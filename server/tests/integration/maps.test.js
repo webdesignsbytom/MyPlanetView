@@ -327,6 +327,14 @@ describe('map settings', () => {
     expect((await anon().get('/api/users/map-settings')).status).toBe(401);
   });
 
+  // The sun and moon went on 14 Dec 2026 (the user's wish): a browser still sending their switch saves
+  it('drops the sun and moon’s old switch and saves the rest', async () => {
+    const { agent } = await signUp('Sky');
+    const saved = await agent.put('/api/users/map-settings').send({ mapSettings: { animatedSea: false, sunAndMoon: true } });
+    expect(saved.status).toBe(200);
+    expect(data(saved).mapSettings).toEqual({ animatedSea: false });
+  });
+
   // 25 Nov 2026, the user's wish: Settings turns off the next trip's countdown and the map key
   it('keeps the countdown and map key switches', async () => {
     const { agent } = await signUp('Switches');
@@ -335,6 +343,26 @@ describe('map settings', () => {
     expect(data(saved).mapSettings).toMatchObject({ showTripCountdown: false, showMapKey: false });
     expect((await agent.put('/api/users/map-settings').send({ mapSettings: { showMapKey: 'no' } })).status).toBe(400);
     expect(data(await agent.get('/api/users/map-settings')).mapSettings).toMatchObject({ showTripCountdown: false, showMapKey: false });
+  });
+
+  // 13 Dec 2026, the user's wish: each viewer may see the places' names in their own language
+  it('keeps the own names switch', async () => {
+    const { agent } = await signUp('Own names');
+    const saved = await agent.put('/api/users/map-settings').send({ mapSettings: { ownCountryNames: true } });
+    expect(saved.status).toBe(200);
+    expect(data(saved).mapSettings).toMatchObject({ ownCountryNames: true });
+    expect((await agent.put('/api/users/map-settings').send({ mapSettings: { ownCountryNames: 'ja' } })).status).toBe(400);
+    expect(data(await agent.get('/api/users/map-settings')).mapSettings).toMatchObject({ ownCountryNames: true });
+  });
+
+  // 13 Dec 2026, the user's idea: the map's keyboard shortcuts, which each viewer can turn off
+  it('keeps the keyboard shortcuts’ switch, refusing anything but true or false', async () => {
+    const { agent } = await signUp('Keys');
+    const saved = await agent.put('/api/users/map-settings').send({ mapSettings: { keyboardShortcuts: false } });
+    expect(saved.status).toBe(200);
+    expect(data(saved).mapSettings).toMatchObject({ keyboardShortcuts: false });
+    expect((await agent.put('/api/users/map-settings').send({ mapSettings: { keyboardShortcuts: 'off' } })).status).toBe(400);
+    expect(data(await agent.get('/api/users/map-settings')).mapSettings).toMatchObject({ keyboardShortcuts: false });
   });
 
   // 24 Nov 2026, the user's wish: "Americans in miles always", and a choice

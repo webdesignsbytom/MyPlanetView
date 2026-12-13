@@ -14,7 +14,9 @@ import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { supporterBadge } from '../utils/supporterBadge.js';
 import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
-import { canEdit, canManage, canView, isOwner } from '../utils/access.js';
+import { canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
+import { MAP_BIN_DAYS, binnedMapView, binPurgeAt } from '../utils/mapBin.js';
+import { runAfterResponse } from '../utils/background.js';
 import {
   GROUP_TYPES,
   MAX_TRAVELLERS,
@@ -23,6 +25,7 @@ import {
   NOTES_MAX,
   VISIT_STATUSES,
   isOneOf,
+  isUuid,
   parseBirthDate,
   parseDateOnly,
   toDateOnly,
@@ -53,7 +56,9 @@ import { findTickedCapitalKeys } from '../domain/capitalVisits.js';
 import { findTravellerPortraitKey } from '../domain/passport.js';
 import { deleteStoredObjects } from '../services/s3/mediaService.js';
 import { findUserForTransfer } from '../domain/users.js';
-import { deleteMapWithFiles, ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
+import { ensureDefaultMap, newUniqueShareCode, transferMap } from '../services/travel/maps.js';
+import { binMapInDB, findBinnedMapAccess, findBinnedMapsForUser, restoreMapInDB } from '../domain/mapBin.js';
+import { emailCoOwnersOfBinnedMap } from '../services/travel/mapBin.js';
 import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/plans.js';
 import { extraMapsGiven, extraMapsPaid } from '../utils/plans.js';
 import { mapSlots } from '../utils/mapSlots.js';
@@ -289,13 +294,9 @@ export const createMapHandler = handler(D, 'Create map', async (req, res) => {
     travellers.push(parsed.value);
   }
 
+  // The maps in use against the ones there's room for (the map switcher's own dialog opens)
   const owner = await loadUserPlan(req.user.id);
-  if (!owner.slots.canCreate) {
-    const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan)}`;
-    // The maps in use against the ones there's room for (the map switcher's own dialog opens)
-    const details = limitDetails('extraMap', { used: owner.slots.activeIds.length, max: owner.slots.slots + owner.slots.freeEconomyMaps });
-    return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'), details);
-  }
+  if (!owner.slots.canCreate) return noFreeSlot(req, res, owner);
 
   const created = await createMapInDB({
     ownerId: req.user.id,
@@ -384,15 +385,72 @@ export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
 });
 
 // Deleting, choosing the main map and handing a map over are the owner's alone, never a
-// co-owner's (they're about the owner's account and what it pays for)
+// co-owner's (they're about the owner's account and what it pays for).
+// Deleting puts the map in the bin for MAP_BIN_DAYS (docs/API.md "Deleting a map"; 14 Dec 2026,
+// the user's wish): gone from every list, link and count at once, its files kept, for the owner to
+// restore or a co-owner to keep; each co-owner is emailed. The daily clean-up deletes it for good.
 export const deleteMapHandler = handler(D, 'Delete map', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, isOwner, EVENT_MESSAGES.mapNotFound)) return undefined;
   if (map.isDefault) return conflict(req, res, D, EVENT_MESSAGES.defaultMapDelete);
 
-  await deleteMapWithFiles(map.id);
-  logEvent(createMapEvent({ user: req.user, action: 'Delete Success', id: map.id }));
-  return sendDataResponse(res, 200, { message: 'Map deleted.' });
+  const deletedAt = new Date();
+  if (!(await binMapInDB(map.id, deletedAt))) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
+  runAfterResponse(emailCoOwnersOfBinnedMap({ mapId: map.id, mapName: map.name, ownerName: req.user.name, deletedAt }));
+  logEvent(createMapEvent({ user: req.user, action: 'Delete Success', id: map.id, detail: 'bin' }));
+  return sendDataResponse(res, 200, {
+    message: `Map deleted. You can restore it from Your maps for ${MAP_BIN_DAYS} days.`,
+    deletedAt: deletedAt.toISOString(),
+    purgeAt: binPurgeAt(deletedAt).toISOString(),
+  });
+});
+
+// The bin (docs/API.md "Deleting a map"): the maps you own or co-own that were deleted, each with
+// its days left; the owner restores one, a co-owner keeps it
+export const getBinnedMapsHandler = handler(D, 'Get deleted maps', async (req, res) => {
+  const now = new Date();
+  const maps = await findBinnedMapsForUser(req.user.id);
+  return sendDataResponse(res, 200, { maps: maps.map((map) => binnedMapView(map, req.user.id, now)), days: MAP_BIN_DAYS });
+});
+
+// A binned map and the caller's role on it (its own routes: every other read leaves binned maps out)
+async function loadBinnedMap(req) {
+  const mapId = req.params.mapId;
+  const map = isUuid(mapId) ? await findBinnedMapAccess(mapId, req.user.id) : null;
+  return { map, role: mapRoleFor(map, req.user.id, map?.members?.[0]) };
+}
+
+// Every map slot in use (402, as a new map): the map switcher offers an extra map
+function noFreeSlot(req, res, owner) {
+  const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan)}`;
+  const details = limitDetails('extraMap', { used: owner.slots.activeIds.length, max: owner.slots.slots + owner.slots.freeEconomyMaps });
+  return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'), details);
+}
+
+// The owner takes a map out of the bin. It needs a free map slot, as a new map does (one made
+// meanwhile may have taken the slot it left), unless it's in a transfer's grace: a map handed over
+// in the bin when its owner left the site
+export const restoreMapHandler = handler(D, 'Restore map', async (req, res) => {
+  const { map, role } = await loadBinnedMap(req);
+  if (denyUnless(req, res, D, role, isOwner, EVENT_MESSAGES.mapNotFound)) return undefined;
+  const owner = await loadUserPlan(req.user.id);
+  const inGrace = Boolean(map.graceUntil) && new Date(map.graceUntil) > new Date();
+  if (!owner.slots.canCreate && !inGrace) return noFreeSlot(req, res, owner);
+  if (!(await restoreMapInDB(map.id))) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
+  logEvent(createMapEvent({ user: req.user, action: 'Restore Success', id: map.id }));
+  return sendDataResponse(res, 200, { map: await mapDetailView(map.id, ROLES.OWNER, WITH_PLAN) });
+});
+
+// A co-owner keeps a map its owner deleted: it becomes theirs (the transfer, with its grace when
+// they have no free map slot), the old owner off it, and out of the bin
+export const keepMapHandler = handler(D, 'Keep map', async (req, res) => {
+  const { map, role } = await loadBinnedMap(req);
+  if (denyUnless(req, res, D, role, (r) => r === ROLES.CO_OWNER, EVENT_MESSAGES.mapNotFound)) return undefined;
+  const result = await transferMap({ mapId: map.id, toUserId: req.user.id, keepOldOwnerAsEditor: false });
+  if (!result) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
+  await restoreMapInDB(map.id);
+  logEvent(createMapEvent({ user: req.user, action: 'Keep Success', id: map.id, targetId: result.fromUserId, detail: `grace=${Boolean(result.graceUntil)}` }));
+  return sendDataResponse(res, 200, { map: await mapDetailView(map.id, ROLES.OWNER, WITH_PLAN) });
 });
 
 // The owner picks which map is their main (included) one: the old default becomes an

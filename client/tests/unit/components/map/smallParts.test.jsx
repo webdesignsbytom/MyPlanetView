@@ -379,5 +379,7 @@ describe('PressedStamp', () => {
     expect(container.querySelector('path#arc-1')).not.toBeNull();
     expect(container.querySelector('g[transform="scale(0.9)"]')).not.toBeNull();
     expect(LOADING_STAMPS.length).toBeGreaterThan(0);
+    // Its key, for the e2e tests to follow it through a load
+    expect(svg.getAttribute('data-loading-stamp')).toBe('1');
   });
 });

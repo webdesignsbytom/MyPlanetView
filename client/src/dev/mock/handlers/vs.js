@@ -56,7 +56,8 @@ function detail(group, userId) {
     title: group.title,
     joinCode: formatShareCode(group.joinCode),
     youStartedIt: group.createdById === userId,
-    myMap: mine?.mapId ? { id: mine.mapId, name: myMap?.name ?? null } : null,
+    // A map in the bin (db.binnedMaps) is none, as the server's
+    myMap: myMap ? { id: myMap.id, name: myMap.name } : null,
     categories: VS_CATEGORIES,
     members: comparison(group, userId),
     memberLimit: VS_LIMITS.members,

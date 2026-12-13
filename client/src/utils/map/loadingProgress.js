@@ -24,13 +24,16 @@ export function barShare(elapsedMs, done = null, before = 0) {
 
 /**
  * The jobs a loading screen waits on, each in or not, as a value store of the share in (0 to 1)
- * that only the loading bar follows, so a job coming in re-renders nothing else.
+ * that only the loading bar follows, so a job coming in re-renders nothing else. Null until a
+ * set starts: the map's one loading screen (MapLoading) is up before the map page has any jobs
+ * to count, and its bar creeps on by the clock meanwhile.
  * `start(run, keys)` begins the set for `run` (a map's id): for a new run none is in; started
  * again for the same run (its jobs asked for again), the keys already in stay in.
  * `done(key)` marks one in (a key not in the set, or one already in, changes nothing).
+ * `reset()`: nothing counted again, for the next load (another map from the switcher).
  */
 export function createLoadingProgress() {
-  const store = createValueStore(0);
+  const store = createValueStore(null);
   let current;
   let jobs = new Map();
   const publish = () => {
@@ -50,6 +53,11 @@ export function createLoadingProgress() {
       if (jobs.get(key) !== false) return;
       jobs.set(key, true);
       publish();
+    },
+    reset() {
+      current = undefined;
+      jobs = new Map();
+      store.set(null);
     },
   };
 }

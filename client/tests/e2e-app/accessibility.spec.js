@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { test, expect, goInApp, signOut } from './fixtures.js';
+import { test, expect, goInApp, openMap, signOut } from './fixtures.js';
 
 // The pages' accessibility, checked by axe-core against WCAG 2.2 AA (26 Nov 2026, the
 // audit: cream lettering on the poster red, gold on the deep red, red words on paper, links
@@ -28,14 +28,14 @@ const PAGES = [
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
 ];
 
-/** Every WCAG A and AA problem axe finds on the page, one line each. */
-async function problems(page) {
+/** Every WCAG A and AA problem axe finds on the page (or in the element `within` selects), one line each. */
+async function problems(page, within = null) {
   if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ path: AXE_SCRIPT });
-  return page.evaluate(async () => {
+  return page.evaluate(async (selector) => {
     // eslint-disable-next-line no-undef
-    const result = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
+    const result = await axe.run(selector ? document.querySelector(selector) : document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
     return result.violations.flatMap((v) => v.nodes.map((node) => `${v.id}: ${node.target.join(' ')} (${node.failureSummary?.split('\n')[1]?.trim() ?? ''})`));
-  });
+  }, within);
 }
 
 test.describe('Accessibility', () => {
@@ -108,6 +108,24 @@ test.describe('Accessibility', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // The map's keyboard shortcuts (13 Dec 2026): their list and "Go to a country", each dialog on
+  // its own (the map page itself isn't checked here); wide screens, as phones have no keyboard
+  test('the keyboard shortcuts’ list and Go to a country have no WCAG AA problems', async ({ page }) => {
+    await openMap(page);
+    const dialog = '[role="dialog"][aria-modal="true"]';
+    await page.keyboard.press('?');
+    await expect(page.locator('[data-shortcuts-table]')).toBeVisible();
+    await expect.poll(() => problems(page, dialog), { timeout: 15_000 }).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-shortcuts-table]')).toHaveCount(0);
+    await page.keyboard.press('/');
+    await expect(page.getByRole('combobox', { name: 'Country or its code' })).toBeFocused();
+    await page.keyboard.type('ital');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[data-go-to-option="IT"]')).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => problems(page, dialog), { timeout: 15_000 }).toEqual([]);
   });
 
   test('the links inside sentences are underlined, not told apart by colour alone', async ({ page }) => {

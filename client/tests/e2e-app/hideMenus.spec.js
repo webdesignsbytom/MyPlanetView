@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, pressCountry, toolbar } from './fixtures.js';
+import { test, expect, mapReady, openMap, openTool, pressCountry, toolbar } from './fixtures.js';
 
 // The tab on the toolbar's left edge (25 Nov 2026, the user's wish): it hides every menu on the
 // map page, each sliding off by its closest side, leaving the tab on the screen's right edge to
@@ -64,7 +64,7 @@ test('a country pressed while they’re hidden brings them back with its ticket;
   await tab(page).click();
   await expect(toolbar(page)).not.toBeInViewport();
   await page.reload();
-  await expect(page.locator('[data-map-loading]')).toHaveCount(0);
+  await mapReady(page);
   await expect(toolbar(page)).toBeInViewport();
   await expect(tab(page)).toHaveAttribute('aria-label', 'Hide the menus');
 });

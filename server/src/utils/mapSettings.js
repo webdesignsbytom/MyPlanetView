@@ -20,8 +20,10 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   'showGrid',
   'showGridLabels',
   'animatedSea',
-  'sunAndMoon',
   'showCountryNames',
+  // Each country's name in its own language and script on the map, its hover card and its
+  // ticket's title (13 Dec 2026, the user's wish; off unless turned on). Only the view changes
+  'ownCountryNames',
   'hoverPreview',
   // From my_planet: the visited / not-visited filters and the map's banner
   'showVisited',
@@ -42,6 +44,9 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // The celebration screen for a landmark's first stamp or a country's first visit (24 Nov
   // 2026; on unless turned off)
   'showCelebrations',
+  // The map's keyboard shortcuts (13 Dec 2026, the user's idea; on unless turned off): single
+  // keys, so each viewer can turn them off (WCAG 2.1.4)
+  'keyboardShortcuts',
   // The looks back at a year of travel (8 Dec 2026, the user's wish; both on unless turned
   // off): last year's, as the New Year starts, and the year since a birthday, on it
   'showNewYearReview',

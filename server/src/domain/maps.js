@@ -8,6 +8,13 @@ import { countPerParent, countPhotosPer } from './counts.js';
 
 // Maps, travellers, visits, map members
 
+/**
+ * A map in use, not in the bin (docs/API.md "Deleting a map"; domain/mapBin.js): every read that
+ * gives access, lists maps or counts across them filters on it, so a binned map is gone from them
+ * all at once ("not found", as a deleted map was)
+ */
+export const LIVE_MAP = Object.freeze({ deletedAt: null });
+
 // Enough to decide the caller's role
 const MAP_ACCESS_SELECT = {
   id: true,
@@ -28,9 +35,10 @@ const MAP_ACCESS_SELECT = {
  * member's role. -> `{ ...map, members: [] | [{ role }] }`, or null
  */
 async function findMapWithMembership(mapWhere, userId) {
+  const live = { ...mapWhere, ...LIVE_MAP };
   const [map, member] = await Promise.all([
-    prisma.travelMap.findUnique({ where: mapWhere, select: MAP_ACCESS_SELECT }),
-    userId ? prisma.mapMember.findFirst({ where: { userId, map: mapWhere }, select: { role: true } }) : null,
+    prisma.travelMap.findUnique({ where: live, select: MAP_ACCESS_SELECT }),
+    userId ? prisma.mapMember.findFirst({ where: { userId, map: live }, select: { role: true } }) : null,
   ]);
   return map && { ...map, members: member ? [member] : [] };
 }
@@ -99,7 +107,7 @@ async function withMapCounts(maps, includeHidden) {
 /** The user's own maps with their counts (hidden photos included: they own them). */
 export const findOwnedMaps = async (userId) => {
   const maps = await prisma.travelMap.findMany({
-    where: { ownerId: userId },
+    where: { ownerId: userId, ...LIVE_MAP },
     select: mapSummarySelect,
     orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
   });
@@ -109,7 +117,7 @@ export const findOwnedMaps = async (userId) => {
 /** Maps shared with the user, with counts; hidden photos count only where they're an editor. */
 export const findMemberMaps = async (userId) => {
   const memberships = await prisma.mapMember.findMany({
-    where: { userId },
+    where: { userId, map: LIVE_MAP },
     select: { role: true, map: { select: mapSummarySelect } },
     orderBy: { createdAt: 'asc' },
   });
@@ -434,11 +442,11 @@ export const findMapStampedLandmarkIds = async (mapId, { includeHidden }) =>
     })
   ).map((row) => row.landmarkId);
 
-/** The map's own trips plus the group trips added to it ("Add to my map"). */
+/** The map's own trips plus the group trips added to it ("Add to my map"), not those whose map is in the bin. */
 export const countMapTrips = async (mapId) => {
   const [own, linked] = await Promise.all([
     prisma.trip.count({ where: { mapId } }),
-    prisma.tripMap.count({ where: { mapId } }),
+    prisma.tripMap.count({ where: { mapId, trip: { map: LIVE_MAP } } }),
   ]);
   return own + linked;
 };
@@ -525,15 +533,18 @@ export const deleteMapMember = async (mapId, userId) => {
 /**
  * A user's maps with everyone added to them, longest-standing first: to choose who
  * takes each one when they leave (GET /users/leaving-options, and the heir on account
- * deletion). -> `[{ id, name, isDefault, members: [{ userId, role, user: { name, isActive } }] }]`
+ * deletion). With `binned`, their maps in the bin instead (account deletion passes them to a
+ * co-owner or deletes them).
+ * -> `[{ id, name, isDefault, deletedAt, members: [{ userId, role, user: { name, isActive } }] }]`
  */
-export const findOwnedMapsWithMembers = (userId) =>
+export const findOwnedMapsWithMembers = (userId, { binned = false } = {}) =>
   prisma.travelMap.findMany({
-    where: { ownerId: userId },
+    where: { ownerId: userId, deletedAt: binned ? { not: null } : null },
     select: {
       id: true,
       name: true,
       isDefault: true,
+      deletedAt: true,
       members: {
         orderBy: { createdAt: 'asc' },
         select: { userId: true, role: true, user: { select: { name: true, isActive: true } } },

@@ -1,0 +1,304 @@
+{
+ "startedAt": "2026-12-13T12:40:49.691Z",
+ "env": {
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "viewport": [
+   1904,
+   889
+  ],
+  "style": "animated",
+  "animations": [
+   "ocean-mid",
+   "ocean-deep"
+  ],
+  "domNodes": 2844
+ },
+ "idle": {
+  "fps": 144,
+  "stalledMs": 0,
+  "worstMs": 7
+ },
+ "panels": {},
+ "panelsSeaPaused": {},
+ "tickets": {},
+ "ticketsSeaPaused": {},
+ "traces": [],
+ "pauses": [],
+ "consoleErrors": [
+  "Executing inline script violates the following Content Security Policy directive 'script-src 'self' https://www.googletagmanager.com'. Either the 'unsafe-inline' keyword, a hash ('sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='), or a nonce ('nonce-...') is required to enable inline execution. "
+ ],
+ "drags": {
+  "Russia / thumbDrag": {
+   "fps": 141,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 3,
+   "scrollerAt": 24,
+   "firstScrollAt": 885,
+   "longTasks": [],
+   "loaf": [
+    {
+     "at": 18,
+     "ms": 53,
+     "blocking": 0,
+     "renderMs": 2,
+     "styleLayoutMs": 0,
+     "scripts": [
+      {
+       "file": "c-BvEUCcvU.js",
+       "fn": "lv",
+       "invoker": "DIV#root.onclick",
+       "ms": 40,
+       "forcedLayoutMs": 18
+      }
+     ]
+    }
+   ],
+   "scrollEvents": 62,
+   "pressAt": [
+    856
+   ],
+   "firstScrollAfterPress": 35,
+   "gesture": {
+    "moves": 250,
+    "slowestMoveMs": 27,
+    "movesOver100": 0,
+    "tookMs": 4009
+   },
+   "failedRequests": [],
+   "api": [
+    "/api/maps/:id/subdivisions 845ms"
+   ]
+  },
+  "Russia / holdThenDrag": {
+   "fps": 141,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 4,
+   "scrollerAt": 39,
+   "firstScrollAt": 2302,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 264,
+   "pressAt": [
+    784
+   ],
+   "firstScrollAfterPress": 1522,
+   "gesture": {
+    "moves": 150,
+    "slowestMoveMs": 20,
+    "movesOver100": 0,
+    "tookMs": 2406
+   },
+   "failedRequests": [],
+   "api": [
+    "/api/maps/:id/subdivisions 502ms"
+   ]
+  },
+  "Russia / trackHold": {
+   "fps": 141,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 3,
+   "scrollerAt": 37,
+   "firstScrollAt": 787,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 45,
+   "pressAt": [
+    784
+   ],
+   "firstScrollAfterPress": 4,
+   "gesture": {},
+   "failedRequests": [],
+   "api": [
+    "/api/maps/:id/subdivisions 1450ms"
+   ]
+  },
+  "Russia / wheel": {
+   "fps": 142,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 3,
+   "scrollerAt": 30,
+   "firstScrollAt": 794,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 32,
+   "pressAt": [
+    778
+   ],
+   "firstScrollAfterPress": 17,
+   "gesture": {},
+   "failedRequests": [],
+   "api": [
+    "/api/maps/:id/subdivisions 742ms"
+   ]
+  },
+  "Country list / thumbDrag": {
+   "fps": 139,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 26,
+   "scrollerAt": 26,
+   "firstScrollAt": 811,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 1190,
+   "pressAt": [
+    785
+   ],
+   "firstScrollAfterPress": 26,
+   "gesture": {
+    "moves": 250,
+    "slowestMoveMs": 26,
+    "movesOver100": 0,
+    "tookMs": 4004
+   },
+   "failedRequests": [],
+   "api": []
+  },
+  "Country list / holdThenDrag": {
+   "fps": 139,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 37,
+   "scrollerAt": 37,
+   "firstScrollAt": 2308,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 900,
+   "pressAt": [
+    780
+   ],
+   "firstScrollAfterPress": 1531,
+   "gesture": {
+    "moves": 150,
+    "slowestMoveMs": 59,
+    "movesOver100": 0,
+    "tookMs": 2401
+   },
+   "failedRequests": [],
+   "api": []
+  },
+  "Country list / trackHold": {
+   "fps": 137,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 38,
+   "scrollerAt": 38,
+   "firstScrollAt": 795,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 196,
+   "pressAt": [
+    787
+   ],
+   "firstScrollAfterPress": 9,
+   "gesture": {},
+   "failedRequests": [],
+   "api": []
+  },
+  "Badges and goals / thumbDrag": {
+   "fps": 108,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 32,
+   "scrollerAt": 32,
+   "firstScrollAt": 809,
+   "longTasks": [],
+   "loaf": [
+    {
+     "at": 1486,
+     "ms": 56,
+     "blocking": 0,
+     "renderMs": 0,
+     "styleLayoutMs": 0,
+     "scripts": []
+    }
+   ],
+   "scrollEvents": 1736,
+   "pressAt": [
+    787
+   ],
+   "firstScrollAfterPress": 28,
+   "gesture": {
+    "moves": 250,
+    "slowestMoveMs": 62,
+    "movesOver100": 0,
+    "tookMs": 4009
+   },
+   "failedRequests": [],
+   "api": []
+  },
+  "Life’s One Shots / thumbDrag": {
+   "fps": 95,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 37,
+   "scrollerAt": 37,
+   "firstScrollAt": 815,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 1278,
+   "pressAt": [
+    787
+   ],
+   "firstScrollAfterPress": 28,
+   "gesture": {
+    "moves": 250,
+    "slowestMoveMs": 38,
+    "movesOver100": 0,
+    "tookMs": 4273
+   },
+   "failedRequests": [],
+   "api": []
+  },
+  "China / thumbDrag": {
+   "fps": 138,
+   "stalledMs": 0,
+   "worstMs": 0,
+   "settledAt": 0,
+   "gaps": [],
+   "panelAt": 4,
+   "scrollerAt": 39,
+   "firstScrollAt": 831,
+   "longTasks": [],
+   "loaf": [],
+   "scrollEvents": 620,
+   "pressAt": [
+    800
+   ],
+   "firstScrollAfterPress": 35,
+   "gesture": {
+    "moves": 250,
+    "slowestMoveMs": 19,
+    "movesOver100": 0,
+    "tookMs": 4012
+   },
+   "failedRequests": [],
+   "api": [
+    "/api/maps/:id/subdivisions 1592ms"
+   ]
+  }
+ },
+ "finishedAt": "2026-12-13T12:43:00.989Z"
+}
