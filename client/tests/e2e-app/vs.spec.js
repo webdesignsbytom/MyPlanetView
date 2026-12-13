@@ -9,9 +9,10 @@ import { test, expect, MOCK_STORE_KEY, goInApp, openMap, openStats, signOut } fr
 const SEEDED = 'Who has travelled most?';
 const SAMS_LINK = '/vs/join/SAMC-RW22-VS88';
 const table = (page) => page.getByRole('table', { name: 'The medal table' });
-// Leaving the map: on the dev server the next page's code waits behind the map's idle
-// preloads (each landmark model's picture is a module of its own there, about 1,770), which
-// took 7 to 10 s (26 Nov 2026). A build bundles them, so only the tests wait longer.
+// Leaving the map: on the dev server the next page's code waited behind the map's idle
+// preloads (each landmark model's picture was a module of its own there, about 1,770), which
+// took 7 to 10 s (26 Nov 2026). The list names them by address since 14 Dec 2026; the longer
+// wait stays as room for a slow machine.
 const AFTER_THE_MAP = { timeout: 30_000 };
 
 test.describe('Vs mode', () => {

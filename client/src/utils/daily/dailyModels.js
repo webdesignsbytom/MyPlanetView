@@ -1,5 +1,5 @@
-// The daily landmark's models: utils/map/landmarkModels.js (every model, about 1,800 picture
-// modules on the dev server) loaded when the game first needs it, never with the page's own
+// The daily landmark's models: utils/map/landmarkModels.js (every model and its pictures'
+// addresses) loaded when the game first needs it, never with the page's own
 // code, which the build pre-renders. Asked once a visit; a failed load is asked again next time.
 let loading = null;
 

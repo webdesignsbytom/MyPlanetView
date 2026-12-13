@@ -8,7 +8,7 @@ import { test, expect, goInApp, signOut } from './fixtures.js';
 
 const DAY_ONE = new Date('2026-12-09T12:00:00Z');
 const DAY_TWO = new Date('2026-12-10T12:00:00Z');
-// The models' list is about 1,800 picture modules on the dev server
+// The models' list (885 models) loads with the game; room for a slow machine
 const LOADS = { timeout: 60_000 };
 
 const guess = async (page, name) => {

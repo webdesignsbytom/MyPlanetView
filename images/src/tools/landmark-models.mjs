@@ -68,7 +68,6 @@ const HQ_REFERENCE_UNITS = 3.5;
 const exists = (file) => access(file).then(() => true, () => false);
 const quote = (text) => `'${String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const list = (items) => `[${items.join(', ')}]`;
-const camel = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 async function buildModel(id, makePictures) {
   const dir = join(modelsDir, id);
@@ -170,10 +169,15 @@ for (const entry of await readdir(hqDir, { withFileTypes: true })) {
   }
 }
 
-const imports = models.flatMap((m) => HEIGHTS.map((h) => `import ${camel(m.id)}${h} from '@/assets/map/landmarkModels/${m.files[h]}';`));
+// Each picture's address, never an import of it (14 Dec 2026): on the dev server every imported
+// picture is a request of its own, so loading the list asked for about 1,770 at once and the
+// page's other code queued behind them for seconds (the e2e tests' panels timed out). Vite
+// still emits and names each picture in a build (new URL with a plain string); in development
+// the browser asks for a picture only when one is drawn.
+const pictureUrl = (file) => `new URL('../../assets/map/landmarkModels/${file}', import.meta.url).href`;
 const rows = models.map(
   (m) =>
-    `  {\n    id: '${m.id}',\n${m.hq ? '    hq: true,\n' : ''}    name: ${quote(m.name)},\n    latitude: ${m.latitude},\n    longitude: ${m.longitude},\n    maps: ${list(m.maps.map(quote))},\n    landmark: ${m.landmark ? quote(m.landmark) : 'null'},\n${m.onMap ? '' : '    onMap: false,\n'}    aspect: ${m.aspect},\n    size: ${m.size},\n    anchor: [${m.anchor.join(', ')}],\n    images: { ${HEIGHTS.map((h) => `${h}: ${camel(m.id)}${h}`).join(', ')} },\n  },`,
+    `  {\n    id: '${m.id}',\n${m.hq ? '    hq: true,\n' : ''}    name: ${quote(m.name)},\n    latitude: ${m.latitude},\n    longitude: ${m.longitude},\n    maps: ${list(m.maps.map(quote))},\n    landmark: ${m.landmark ? quote(m.landmark) : 'null'},\n${m.onMap ? '' : '    onMap: false,\n'}    aspect: ${m.aspect},\n    size: ${m.size},\n    anchor: [${m.anchor.join(', ')}],\n    images: {\n${HEIGHTS.map((h) => `      ${h}: ${pictureUrl(m.files[h])},`).join('\n')}\n    },\n  },`,
 );
 await writeFile(
   listFile,
@@ -189,8 +193,8 @@ await writeFile(
 // a more famous one's picture would overlap it (utils/map/landmarkModelSize.js modelsOnMap).
 // \`hq: true\` (only written then) marks a model remade in the high-quality look (a diorama on a
 // round base, images/src/models-hq/): the dioramas have one scale of their own, every base the
-// same width on the map.
-${imports.join('\n')}
+// same width on the map. The pictures are addresses (new URL), never imports: on the dev server
+// each import is a request of its own, and loading the list asked for every picture at once.
 
 export const LANDMARK_MODEL_HEIGHTS = ${list(HEIGHTS)};
 
