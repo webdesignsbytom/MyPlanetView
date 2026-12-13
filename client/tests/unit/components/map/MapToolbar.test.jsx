@@ -313,3 +313,30 @@ describe('the phone’s menu', () => {
     expect(menu().textContent).not.toContain('Home page');
   });
 });
+
+// The map's keyboard shortcuts (13 Dec 2026, the user's idea): each stamp with a key names it in
+// its tooltip and its aria-keyshortcuts, while they're on; its name stays its own
+describe('MapToolbar’s keyboard shortcuts', () => {
+  beforeEach(() => useFullscreen.mockReturnValue({ supported: false, active: false, toggle: vi.fn() }));
+
+  it('names each stamp’s key in its tooltip while the shortcuts are on', () => {
+    const { row } = open({ shortcuts: true });
+    const stamp = (label) => row.querySelector(`button[aria-label="${label}"]`);
+    expect(stamp('Photo album').getAttribute('title')).toBe('Photo album (G)');
+    expect(stamp('Photo album').getAttribute('aria-keyshortcuts')).toBe('G');
+    expect(stamp('Country list').getAttribute('title')).toBe('Country list (L)');
+    expect(stamp('Your maps').getAttribute('title')).toBe('Your maps (M)');
+    // Settings and Home have no key
+    expect(stamp('Map settings').getAttribute('title')).toBe('Map settings');
+    expect(stamp('Map settings').hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(stamp('Home page').getAttribute('title')).toBe('Home page');
+  });
+
+  it('names no keys while they’re off', () => {
+    const { row } = open();
+    for (const button of row.querySelectorAll('button')) {
+      expect(button.getAttribute('title')).toBe(button.getAttribute('aria-label'));
+      expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
+    }
+  });
+});

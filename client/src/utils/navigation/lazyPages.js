@@ -205,5 +205,14 @@ const PAGES_BY_PATH = {
   '*': Error404,
 };
 
-// Load a page's code ahead of time (hover prefetch, first paint of a pre-rendered page)
-export const preloadPage = (path) => PAGES_BY_PATH[path]?.preload().catch(() => {}) ?? Promise.resolve();
+// A map's own address, /map or /maps/:mapId (not its passport's or bucket list's): App draws the
+// map's loading screen there at once, so main.jsx doesn't hold the first render for its code
+const MAP_BY_ID_PATH = /^\/maps\/[^/]+\/?$/i;
+export const isMapPagePath = (path) => /^\/map\/?$/i.test(path) || MAP_BY_ID_PATH.test(path);
+
+// Load a page's code ahead of time (hover prefetch, first paint of a pre-rendered page); a map
+// by its id too, which has no static path
+export const preloadPage = (path) => {
+  const page = PAGES_BY_PATH[path] ?? (MAP_BY_ID_PATH.test(path) ? MapPage : null);
+  return page ? page.preload().then(() => undefined, () => undefined) : Promise.resolve();
+};

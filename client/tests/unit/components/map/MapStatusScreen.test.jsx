@@ -98,8 +98,6 @@ describe('StampLoading', () => {
 
   it('presses one stamp at once and another every 0.38 s, never the same one twice on screen', () => {
     vi.useFakeTimers();
-    // A fresh run, after the last screen's pause
-    vi.setSystemTime(new Date('2026-11-23T10:00:00Z'));
     const { container } = render(<StampLoading />);
     expect(container.firstChild.getAttribute('aria-hidden')).toBe('true');
     expect(designs(container).length).toBe(1);
@@ -114,31 +112,16 @@ describe('StampLoading', () => {
     expect(designs(container).length).toBe(LOADING_STAMPS.length);
   });
 
-  it('carries on where the screen before left off, within a moment', () => {
+  // One loading screen for a whole load (MapLoading): nothing is handed on, and a screen drawn
+  // again later (another map) starts its own stamps
+  it('starts its own stamps each time it is drawn', () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-23T11:00:00Z'));
     const first = render(<StampLoading />);
     act(() => {
       vi.advanceTimersByTime(380 * 3);
     });
+    expect(designs(first.container).length).toBe(4);
     first.unmount();
-    // 0.86 s after the screen before closed (its three stamps took the clock to 11:00:01.14)
-    vi.setSystemTime(new Date('2026-11-23T11:00:02Z'));
-    const { container } = render(<StampLoading />);
-    expect(designs(container).length).toBe(4);
-  });
-
-  // A clock that went back since the screen before (the real clock's clean-up, a time change)
-  // starts afresh: a negative gap counted as "a moment ago" kept the old stamps for ever
-  it('starts afresh when the clock has gone back since the screen before', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-23T12:00:00Z'));
-    const first = render(<StampLoading />);
-    act(() => {
-      vi.advanceTimersByTime(380 * 3);
-    });
-    first.unmount();
-    vi.setSystemTime(new Date('2026-11-23T11:59:00Z'));
     const { container } = render(<StampLoading />);
     expect(designs(container).length).toBe(1);
   });
@@ -155,6 +138,20 @@ describe('MapBackground', () => {
   it('animates the plain sea only when asked', () => {
     expect(render(<MapBackground styleId='animated' animatedSea />).container.firstChild.getAttribute('class')).toContain('animate-ocean');
     expect(render(<MapBackground styleId='mono' animatedSea={false} />).container.firstChild.getAttribute('class')).not.toContain('animate-ocean');
+  });
+
+  // 13 Dec 2026, the user's wish: the sea stands still while a menu from the menu bar is open
+  it('holds the animated sea where it is when paused, and says which sea it is', () => {
+    const moving = render(<MapBackground styleId='animated' animatedSea />).container.firstChild;
+    expect(moving.getAttribute('data-sea')).toBe('animated');
+    expect(moving.hasAttribute('data-sea-paused')).toBe(false);
+    const paused = render(<MapBackground styleId='animated' animatedSea paused />).container.firstChild;
+    expect(paused.hasAttribute('data-sea-paused')).toBe(true);
+    expect(paused.getAttribute('class')).toContain('animate-ocean');
+    // A still sea has nothing to pause
+    const still = render(<MapBackground styleId='animated' animatedSea={false} paused />).container.firstChild;
+    expect(still.getAttribute('data-sea')).toBe('still');
+    expect(still.hasAttribute('data-sea-paused')).toBe(false);
   });
 
   it('draws a style’s artwork as a picture filling the screen', () => {

@@ -29,7 +29,11 @@ function othersColouredIn() {
 }
 
 /** Countries coloured in: other people's and the store's maps'. */
-export const countriesColouredIn = () => othersColouredIn() + (getDb().visits || []).filter(counted).length;
+// The maps in the bin colour nothing in (they're kept in db.binnedMaps, out of db.maps)
+export const countriesColouredIn = () => {
+  const live = new Set(getDb().maps.map((m) => m.id));
+  return othersColouredIn() + (getDb().visits || []).filter((v) => counted(v) && live.has(v.mapId)).length;
+};
 
 /** GET /api/community */
 export const communityView = () => ({ countriesColouredIn: shownCount(countriesColouredIn()) });

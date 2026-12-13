@@ -66,7 +66,8 @@ async function groupDetail(group, userId, member) {
     title: group.title,
     joinCode: formatShareCode(group.joinCode),
     youStartedIt: group.createdById === userId,
-    myMap: member.mapId ? { id: member.mapId, name: myMapName } : null,
+    // A map in the bin (14 Dec 2026) is none: it counts nothing until it's restored
+    myMap: member.mapId && myMapName !== null ? { id: member.mapId, name: myMapName } : null,
     categories: VS_CATEGORIES,
     members: people,
     memberLimit: VS_LIMITS.members,

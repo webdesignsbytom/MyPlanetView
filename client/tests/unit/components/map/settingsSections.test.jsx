@@ -8,18 +8,24 @@ import MapHomeSection from '@/components/map/MapHomeSection';
 import MapDownloadSection from '@/components/map/MapDownloadSection';
 import MapImportSection from '@/components/map/MapImportSection';
 import { mapActionClass } from '@/utils/map/mapActionClass';
-import { cancelMapUpgrade, deleteMap, makeMainMap, updateMap, upgradeMap } from '@/api/travelApi';
+import { cancelMapUpgrade, deleteMap, makeMainMap, transferMap, updateMap, upgradeMap } from '@/api/travelApi';
+import { recall } from '@/utils/data/panelCache';
+import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({
   deleteMap: vi.fn(),
+  transferMap: vi.fn(),
   makeMainMap: vi.fn(),
   upgradeMap: vi.fn(),
   cancelMapUpgrade: vi.fn(),
   updateMap: vi.fn(),
 }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
+// The map's sharing settings, kept by the map page (DeleteMapSection reads its co-owners)
+vi.mock('@/utils/sharing/sharingCache', () => ({ sharingKey: (r, id) => `sharing:${r}:${id}`, preloadSharing: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/data/panelCache', () => ({ recall: vi.fn(() => null) }));
 vi.mock('@/components/photos/PrintDownload', () => ({
   default: (props) => <button type='button' data-print-download={JSON.stringify(props.scope)} data-by-country={String(props.byCountry)}>{props.label}</button>,
 }));
@@ -30,9 +36,39 @@ const fail = (message) => Object.assign(new Error('no'), { friendlyMessage: mess
 beforeEach(() => vi.clearAllMocks());
 
 describe('DeleteMapSection', () => {
+  // The bin (14 Dec 2026, the user's wish: "30 days is fine")
+  it('says the map goes in the bin for 30 days, to restore from Your maps', () => {
+    render(<DeleteMapSection map={MAP} onDeleted={() => {}} />);
+    expect(screen.getByText(/“Our trips” goes in the bin for 30 days/).textContent).toContain('You can restore it from Your maps until then');
+    expect(preloadSharing).toHaveBeenCalledWith('map', 'map-1');
+    expect(screen.queryByText(/instead/)).toBeNull();
+  });
+
+  it('offers to give the map to its co-owner instead, asking first, and says they’re emailed', async () => {
+    recall.mockReturnValue({
+      members: [
+        { userId: 'u-ed', name: 'Jo', role: 'EDITOR' },
+        { userId: 'u-sam', name: 'Sam', role: 'CO_OWNER' },
+      ],
+    });
+    transferMap.mockResolvedValue({ map: { id: 'map-1', role: null } });
+    const onDeleted = vi.fn();
+    render(<DeleteMapSection map={MAP} onDeleted={onDeleted} />);
+    expect(screen.getByText(/We’ll email Sam, and they can keep the map as their own/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Give it to Sam instead'));
+    expect(screen.getByText(/Sam becomes the map’s owner, and you leave it/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Keep it'));
+    expect(transferMap).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Give it to Sam instead'));
+    fireEvent.click(screen.getByText('Yes, give it to Sam'));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(transferMap).toHaveBeenCalledWith('map-1', { userId: 'u-sam', stayAsEditor: false });
+    expect(deleteMap).not.toHaveBeenCalled();
+    recall.mockReturnValue(null);
+  });
+
   it('asks before deleting, and can be kept', () => {
     render(<DeleteMapSection map={MAP} onDeleted={() => {}} />);
-    expect(screen.getByText(/on “Our trips” is deleted for good/)).toBeTruthy();
     fireEvent.click(screen.getByText('Delete map'));
     fireEvent.click(screen.getByText('Keep it'));
     expect(screen.getByText('Delete map')).toBeTruthy();

@@ -1,7 +1,7 @@
 import { prisma } from '../prisma.js';
 import { canEdit, mapRoleFor, tripRoleFor } from '../utils/access.js';
 import { countPerParent, countPhotosPer } from './counts.js';
-import { createMissingVisits } from './maps.js';
+import { LIVE_MAP, createMissingVisits } from './maps.js';
 import { placeOnMap } from '../utils/ukNations.js';
 
 // Trips, stops, trip travellers, trip members
@@ -20,7 +20,8 @@ const TRIP_ACCESS_SELECT = { id: true, mapId: true, title: true, linkAccess: tru
 async function findTripWithMemberships(tripWhere, userId) {
   const [trip, map, mapMember, tripMember] = await Promise.all([
     prisma.trip.findUnique({ where: tripWhere, select: TRIP_ACCESS_SELECT }),
-    prisma.travelMap.findFirst({ where: { trips: { some: tripWhere } }, select: { id: true, ownerId: true, name: true, splitUk: true } }),
+    // Not a trip on a map in the bin (LIVE_MAP): it's gone with its map
+    prisma.travelMap.findFirst({ where: { trips: { some: tripWhere }, ...LIVE_MAP }, select: { id: true, ownerId: true, name: true, splitUk: true } }),
     userId
       ? prisma.mapMember.findFirst({ where: { userId, map: { trips: { some: tripWhere } } }, select: { role: true } })
       : null,
@@ -92,7 +93,7 @@ export const findTripsForMap = async (mapId, { includeHidden = false } = {}) => 
  */
 export const findTripsSharedWithUser = async (userId) => {
   const memberships = await prisma.tripMember.findMany({
-    where: { userId },
+    where: { userId, trip: { map: LIVE_MAP } },
     select: { role: true, trip: { select: { ...TRIP_SUMMARY_SELECT, map: { select: { name: true, ownerId: true } } } } },
     orderBy: { createdAt: 'desc' },
   });
@@ -353,7 +354,7 @@ export const findTripMapLink = (tripId, mapId) =>
 export const deleteTripMapLink = (tripId, mapId) => prisma.tripMap.deleteMany({ where: { tripId, mapId } });
 
 // Maps a user owns or edits (where they may add a trip). `userId` is always set here.
-const mapsUserEdits = (userId) => ({ OR: [{ ownerId: userId }, { members: { some: { userId, role: { in: ['EDITOR', 'CO_OWNER'] } } } }] });
+const mapsUserEdits = (userId) => ({ ...LIVE_MAP, OR: [{ ownerId: userId }, { members: { some: { userId, role: { in: ['EDITOR', 'CO_OWNER'] } } } }] });
 
 /**
  * The maps of `userId` (owned or edited) a trip was added to, first added first:
@@ -382,7 +383,7 @@ export const hasEditableMapOtherThan = async (userId, exceptMapId) =>
  */
 export const findTripsLinkedToMap = async (mapId) => {
   const links = await prisma.tripMap.findMany({
-    where: { mapId },
+    where: { mapId, trip: { map: LIVE_MAP } },
     select: { trip: { select: { ...TRIP_SUMMARY_SELECT, map: { select: { name: true, ownerId: true } } } } },
   });
   const trips = links.map((l) => l.trip);
@@ -444,4 +445,4 @@ export const findMembershipsForTrips = async (trips, userId) => {
 };
 
 /** How many trips from other maps are shown on a map (they count in its stats). */
-export const countLinkedTrips = (mapId) => prisma.tripMap.count({ where: { mapId } });
+export const countLinkedTrips = (mapId) => prisma.tripMap.count({ where: { mapId, trip: { map: LIVE_MAP } } });

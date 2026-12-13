@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
-    "prebuild": "node scripts/check-meta.mjs && node scripts/check-house-rules.mjs && node scripts/generate-mono-tokens.mjs --check && node scripts/check-blocker-names.mjs",
+    "prebuild": "node scripts/check-meta.mjs && node scripts/check-house-rules.mjs && node scripts/generate-mono-tokens.mjs --check && node scripts/generate-sea-steps.mjs --check && node scripts/check-blocker-names.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

@@ -3,7 +3,7 @@
 // everyone; and "i should also be allowed to upload one", not only one of the map's photos).
 // docs/API.md "Passport".
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';
+import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';
 
 const { deleteOrphanUploads } = await import('../../src/services/s3/mediaService.js');
 
@@ -238,7 +238,7 @@ describe('a traveller’s home and uploaded passport photo', () => {
       expect(await prisma.mediaItem.findUnique({ where: { key: kidKey } })).toBeNull();
 
       const mumKey = await save(mum.id);
-      expect((await owner.agent.delete(`/api/maps/${family.id}`)).status).toBe(200);
+      expect((await deleteMapForGood(owner.agent, family.id)).status).toBe(200);
       expect(inBucket(mumKey)).toBe(false);
       expect(await prisma.mediaItem.findUnique({ where: { key: mumKey } })).toBeNull();
     });

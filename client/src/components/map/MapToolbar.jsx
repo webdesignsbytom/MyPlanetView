@@ -13,6 +13,7 @@ import { plural } from '@/utils/functions/plural';
 import { SPECIAL_PLACE_TOTAL } from '@/utils/map/specialPlaces';
 import { REGION_CODES } from '@/utils/map/regionPlaces';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
+import { toolShortcut } from '@/utils/map/mapShortcuts';
 // Components
 import CloseStamp from '@/components/common/CloseStamp';
 import MapRoundButton from './MapRoundButton';
@@ -288,7 +289,9 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
 // user's wish: its full-screen menu has the room; the wide bar keeps its length). "Trips" went
 // on 9 Dec 2026 (the user's wish): Where to go next's "Plan a trip" opens its panel.
 // `showBucket`: the map's bucket list (10 Dec 2026, the user's wish), on a map, never a share link.
-function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null, showBucket = false }) {
+// `shortcuts`: the map's keyboard shortcuts are on (utils/map/mapShortcuts.js; 13 Dec 2026), so each
+// stamp with one names its key in its tooltip ("Photo album (G)").
+function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null, showBucket = false, shortcuts = false }) {
   const navigate = useNavigate();
 
   const tools = [
@@ -361,6 +364,7 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
             onClick={() => onToggle(tool.id)}
             onIntent={onIntent ? () => onIntent(tool.id) : undefined}
             description={tool.description}
+            shortcut={shortcuts ? toolShortcut(tool.id) : null}
           >
             {tool.icon}
           </MapRoundButton>

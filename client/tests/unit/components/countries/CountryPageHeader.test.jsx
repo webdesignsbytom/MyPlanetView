@@ -37,6 +37,47 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('#country-summary').textContent).toBe('Cafés, castles and coast.');
   });
 
+  // 13 Dec 2026, the user's wishes: "Germany - Deutschland", on two rows
+  it('gives the country’s own name on a second row of the h1, in its language; the trail and poster keep the English', () => {
+    const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
+    const h1 = container.querySelector('h1');
+    expect(h1.textContent).toBe('Germany – Deutschland');
+    const [first, own] = h1.children;
+    expect(first.textContent).toBe('Germany – ');
+    expect(first.className).toBe('block');
+    expect(own.tagName).toBe('BDI');
+    expect(own.className).toBe('block');
+    expect(own.getAttribute('lang')).toBe('de');
+    expect(own.textContent).toBe('Deutschland');
+    expect(container.querySelector('nav[aria-label="Breadcrumb"] [aria-current="page"]').textContent).toBe('Germany');
+    expect(screen.getByAltText('Travel poster of Germany')).toBeTruthy();
+  });
+
+  // The user's wish: "dont split any word mid word"
+  it('draws the title at each width small enough for its widest word, English or own, never splitting one', () => {
+    const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
+    const h1 = container.querySelector('h1');
+    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 6.5rem) / 8.25))');
+    expect(h1.style.getPropertyValue('--title-lg')).toBe('min(3.75rem, calc((min(100vw, 72rem) - 38.5rem) / 8.25))');
+    for (const band of ['text-[length:var(--title-xs)]', 'sm:text-[length:var(--title-sm)]', 'md:text-[length:var(--title-md)]', 'lg:text-[length:var(--title-lg)]']) {
+      expect(h1.className.split(' ')).toContain(band);
+    }
+    expect(h1.className).not.toContain('overflow-wrap');
+  });
+
+  it('keeps a right-to-left name apart in its own direction', () => {
+    const { container } = show({ code: 'EG', slug: 'egypt', name: 'Egypt', ownName: { lang: 'ar', name: 'مصر' } });
+    const own = container.querySelector('h1 bdi');
+    expect(own.getAttribute('lang')).toBe('ar');
+    expect(own.textContent).toBe('مصر');
+  });
+
+  it('gives the English name alone where the own one is spelt the same', () => {
+    const { container } = show({ ownName: null });
+    expect(container.querySelector('h1').textContent).toBe('France');
+    expect(container.querySelector('h1 bdi')).toBeNull();
+  });
+
   it('leads back to the countries index in its breadcrumb trail, the country itself not a link', () => {
     const { container } = show();
     const nav = container.querySelector('nav[aria-label="Breadcrumb"]');

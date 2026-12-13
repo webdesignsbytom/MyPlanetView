@@ -3,7 +3,7 @@
 // max"; then "even more landscape", the passport open on both pages with the page round it):
 // three screenshots of mock mode (`npm run dev:mock`, the demo couple's map), each 2:1, the
 // thing itself, never a page shrunk. On the map, every menu is put away
-// with the toolbar's "Hide the menus" tab, and the tab, the sun and moon, the "Mock mode" badge
+// with the toolbar's "Hide the menus" tab, and the tab, the "Mock mode" badge
 // and the map's notes are hidden; the pointer rests on the sea, so no country wears the hover
 // colour. Shot at 1280 × 640, twice the pixels:
 //   world-map.png    Europe and the Mediterranean, zoomed in, its star stickers and strings

@@ -55,6 +55,9 @@ export const ShareDialog = lazyPanel(() => import('@/components/sharing/ShareDia
 export const ExtraMapDialog = lazyPanel(() => import('@/components/plans/ExtraMapDialog'));
 // The tips the map opens with, once a visit (fetched as the loading screen lifts)
 export const MapTipsDialog = lazyPanel(() => import('./MapTipsDialog'));
+// The keyboard shortcuts' list (? or Settings' Help) and "Go to a country" (/) (13 Dec 2026)
+export const ShortcutsDialog = lazyPanel(() => import('./ShortcutsDialog'));
+export const GoToCountryDialog = lazyPanel(() => import('./GoToCountryDialog'));
 // The celebration of a landmark's first stamp or a country's first visit (fetched when one
 // happens: the save it follows takes longer)
 export const CelebrationDialog = lazyPanel(() => import('./celebration/CelebrationDialog'));
@@ -122,6 +125,9 @@ const FOR_TOOL = {
   play: [Slideshow],
   tips: [MapTipsDialog],
   feedback: [FeedbackPanel],
+  // The keyboard's / and ? (13 Dec 2026): a place found opens its ticket
+  goTo: [GoToCountryDialog, CountryPanel],
+  shortcuts: [ShortcutsDialog],
 };
 
 /** Start fetching what a tool opens; errors are left for the real open to show. */

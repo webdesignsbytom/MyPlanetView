@@ -41,6 +41,22 @@ describe('CountryTicket', () => {
     expect(screen.getByText('Been there?')).toBeTruthy();
   });
 
+  // 13 Dec 2026: a country's own name (the viewer's setting), tagged with its language, the
+  // close stamp still saying the English
+  it('tags a title in another language with it, and closes by the English name', () => {
+    ticket({ title: '日本', titleLang: 'ja', closeName: 'Japan' });
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading.textContent).toBe('日本');
+    expect(heading.getAttribute('lang')).toBe('ja');
+    expect(screen.getByRole('button', { name: 'Close Japan' })).toBeTruthy();
+  });
+
+  it('leaves an English title in the page’s language, closing by it', () => {
+    ticket();
+    expect(screen.getByRole('heading', { level: 2 }).hasAttribute('lang')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Close Philippines' })).toBeTruthy();
+  });
+
   it('keeps the action and the close stamp together, the stamp last and small until lg', () => {
     const { container } = ticket();
     const actions = container.querySelector('[data-ticket-actions]');

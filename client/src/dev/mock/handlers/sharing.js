@@ -331,7 +331,8 @@ export function registerSharingRoutes() {
       const role = higherRole(mapRole(map), map.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null);
       return role ? { kind: 'map', item: map, role } : null;
     }
-    const trip = db.trips.find((t) => t.shareCode === normal);
+    // A trip on a map in the bin (db.binnedMaps) finds nothing, as the server's
+    const trip = db.trips.find((t) => t.shareCode === normal && db.maps.some((m) => m.id === t.mapId));
     if (trip) {
       const role = higherRole(tripRole(trip), trip.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null);
       return role ? { kind: 'trip', item: trip, role } : null;

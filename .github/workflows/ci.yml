@@ -65,7 +65,7 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npx eslint .
-      # (generate-mono-tokens.mjs --check is in `npm run build`'s pre-build checks)
+      # (generate-mono-tokens.mjs and generate-sea-steps.mjs --check are in `npm run build`'s pre-build checks)
       - name: Generated files are up to date
         run: |
           node scripts/generate-mock-landmarks.mjs --check

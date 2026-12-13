@@ -78,6 +78,7 @@ function FaqComponent() {
                 question={faq.question}
                 answer={faq.answer}
                 links={faq.links}
+                shortcuts={faq.shortcuts}
                 isOpen={openId === faq.id}
                 onToggle={toggleFaq}
               />

@@ -38,7 +38,8 @@ const showView = (show) => ({
   createdAt: show.createdAt,
   updatedAt: show.updatedAt,
 });
-const showByCode = (code) => getDb().photoShows.find((s) => s.code === normal(code)) || null;
+// A show on a map in the bin finds nothing (as the server's LIVE_MAP filter)
+const showByCode = (code) => getDb().photoShows.find((s) => s.code === normal(code) && getDb().maps.some((m) => m.id === s.mapId)) || null;
 // What it holds when it's made or changed: the map's own photos and videos, none hidden
 const validPhotoIds = (ids, mapId) => {
   const photos = getDb().photos;

@@ -2,7 +2,7 @@
 // A person's map settings (src/utils/map/mapSettings.js): the defaults, the switches as
 // Settings groups them, and cleanMapSettings, which keeps only known keys of the right type.
 // The server keeps the same keys (server/src/utils/mapSettings.js): compared below.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_MAP_SETTINGS,
   LANDMARK_PIN_MODES,
@@ -12,6 +12,7 @@ import {
   MAP_SETTING_TOGGLES,
   SHOWN_YEAR_KEYS,
   cleanMapSettings,
+  keptMapSettings,
 } from '@/utils/map/mapSettings';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
 import { MAP_TYPE_IDS } from '@/utils/map/mapTypes';
@@ -24,11 +25,11 @@ describe('the defaults', () => {
     expect(DEFAULT_MAP_SETTINGS.landmarkPins).toBe('stamped');
   });
 
-  it('switch every feature on but the grid’s labels and the country names, and haven’t asked about countries yet', () => {
+  it('switch every feature on but the grid’s labels, the country names and their own names, and haven’t asked about countries yet', () => {
     const off = Object.entries(DEFAULT_MAP_SETTINGS)
       .filter(([, value]) => value === false)
       .map(([key]) => key);
-    expect(off.sort()).toEqual(['countriesAsked', 'showCountryNames', 'showGridLabels']);
+    expect(off.sort()).toEqual(['countriesAsked', 'ownCountryNames', 'showCountryNames', 'showGridLabels']);
   });
 
   it('keep the browser’s copy under one key', () => {
@@ -53,9 +54,14 @@ describe('the switches', () => {
     expect(new Set(toggles).size).toBe(toggles.length);
   });
 
-  it('put the tips and the celebrations under Help (24 Nov 2026)', () => {
-    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === 'help').map((toggle) => toggle.key)).toEqual(['showTips', 'showCelebrations']);
+  // The keyboard shortcuts' switch too (13 Dec 2026, the user's idea), on to start with
+  it('put the tips, the celebrations and the keyboard shortcuts under Help (24 Nov 2026)', () => {
+    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === 'help').map((toggle) => toggle.key)).toEqual(['showTips', 'showCelebrations', 'keyboardShortcuts']);
     expect(DEFAULT_MAP_SETTINGS.showCelebrations).toBe(true);
+    expect(DEFAULT_MAP_SETTINGS.keyboardShortcuts).toBe(true);
+    expect(MAP_SETTING_TOGGLES.find((toggle) => toggle.key === 'keyboardShortcuts').label).toBe('Keyboard shortcuts');
+    expect(cleanMapSettings({ keyboardShortcuts: false }).keyboardShortcuts).toBe(false);
+    expect(cleanMapSettings({ keyboardShortcuts: 'off' }).keyboardShortcuts).toBe(true);
   });
 
   // The looks back at a year of travel (8 Dec 2026, the user's wish: each with a switch)
@@ -77,8 +83,8 @@ describe('the switches', () => {
     const detailed = MAP_SETTING_TOGGLES.filter((toggle) => toggle.detailed).map((toggle) => toggle.key);
     expect(detailed).toEqual(['showGrid', 'showGridLabels', 'showCountryNames']);
     expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.wideOnly).map((toggle) => toggle.key)).toEqual(['showUserBanner']);
-    // Phones have no map key
-    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.notOnPhones).map((toggle) => toggle.key)).toEqual(['showMapKey']);
+    // Phones have no map key, and no keyboard
+    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.notOnPhones).map((toggle) => toggle.key)).toEqual(['showMapKey', 'keyboardShortcuts']);
   });
 
   // 25 Nov 2026, the user's wish: the next trip's countdown and the map key can be turned off
@@ -88,6 +94,17 @@ describe('the switches', () => {
     expect(byKey.showMapKey).toMatchObject({ label: 'Map key', group: 'map' });
     expect(DEFAULT_MAP_SETTINGS.showTripCountdown).toBe(true);
     expect(DEFAULT_MAP_SETTINGS.showMapKey).toBe(true);
+  });
+
+  // 13 Dec 2026, the user's wish: country names in their own language and script, off to start with
+  it('switch the places’ own names under Map details, after the names, off to start with and never locked', () => {
+    const keys = MAP_SETTING_TOGGLES.map((toggle) => toggle.key);
+    expect(keys.indexOf('ownCountryNames')).toBe(keys.indexOf('showCountryNames') + 1);
+    const toggle = MAP_SETTING_TOGGLES.find((entry) => entry.key === 'ownCountryNames');
+    expect(toggle).toEqual({ key: 'ownCountryNames', label: 'Country names in their own language', group: 'map' });
+    expect(DEFAULT_MAP_SETTINGS.ownCountryNames).toBe(false);
+    expect(cleanMapSettings({ ownCountryNames: true }).ownCountryNames).toBe(true);
+    expect(cleanMapSettings({ ownCountryNames: 'yes' }).ownCountryNames).toBe(false);
   });
 
   it('offer four landmark pin modes', () => {
@@ -129,8 +146,8 @@ describe('cleanMapSettings', () => {
       showGrid: false,
       showGridLabels: true,
       animatedSea: false,
-      sunAndMoon: false,
       showCountryNames: true,
+      ownCountryNames: true,
       hoverPreview: false,
       showVisited: false,
       showUnvisited: false,
@@ -144,6 +161,7 @@ describe('cleanMapSettings', () => {
       showPlannedStrings: false,
       showTips: false,
       showCelebrations: false,
+      keyboardShortcuts: false,
       showNewYearReview: false,
       showBirthdayReview: false,
       countriesAsked: true,
@@ -153,6 +171,15 @@ describe('cleanMapSettings', () => {
       birthdayReviewShown: 2026,
     };
     expect(cleanMapSettings(input)).toEqual(input);
+  });
+
+  // The sun and moon went on 14 Dec 2026 (the user's wish): their switch, saved in this browser or
+  // the profile before then, is dropped, and Settings has none
+  it('drops the sun and moon’s old switch, and has none of its own', () => {
+    expect(cleanMapSettings({ sunAndMoon: true })).not.toHaveProperty('sunAndMoon');
+    expect(DEFAULT_MAP_SETTINGS).not.toHaveProperty('sunAndMoon');
+    expect(MAP_SETTING_TOGGLES.map((toggle) => toggle.key)).not.toContain('sunAndMoon');
+    expect(MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === 'sky').map((toggle) => toggle.key)).toEqual(['animatedSea', 'hoverPreview']);
   });
 
   it('fills in what’s missing from the defaults', () => {
@@ -254,5 +281,30 @@ describe('cleanMapSettings', () => {
       expect(server.cleanMapSettings({ [key]: 2027 })).toMatchObject({ value: { [key]: 2027 } });
     }
     expect(server.cleanMapSettings({ showNewYearReview: false, showBirthdayReview: true })).toMatchObject({ value: { showNewYearReview: false, showBirthdayReview: true } });
+  });
+});
+
+// What this browser kept: the map's first paint, and its loading screen before the map page's
+// code has arrived (MapLoadingScreen; 13 Dec 2026)
+describe('keptMapSettings', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const keep = (stored) => vi.stubGlobal('window', { localStorage: { getItem: (key) => (key === MAP_SETTINGS_STORAGE_KEY ? stored : null) } });
+
+  it('reads this browser’s copy, cleaned', () => {
+    keep(JSON.stringify({ style: 'mono', mapType: 'nonsense' }));
+    expect(keptMapSettings()).toEqual({ ...DEFAULT_MAP_SETTINGS, style: 'mono' });
+  });
+
+  it('gives the defaults with nothing kept, a broken copy, or storage blocked', () => {
+    keep(null);
+    expect(keptMapSettings()).toEqual(DEFAULT_MAP_SETTINGS);
+    keep('{not json');
+    expect(keptMapSettings()).toEqual(DEFAULT_MAP_SETTINGS);
+    vi.stubGlobal('window', {
+      get localStorage() {
+        throw new Error('SecurityError');
+      },
+    });
+    expect(keptMapSettings()).toEqual(DEFAULT_MAP_SETTINGS);
   });
 });

@@ -5,6 +5,7 @@ import { MAP_STYLE_IDS } from './mapStyles.js';
 import { MAP_TYPE_IDS } from './mapTypes.js';
 import { DISTANCE_UNIT_IDS } from './distanceUnits.js';
 import { isAskedYear } from './seasonStyles.js';
+import { getStoredItem } from '../functions/safeStorage.js';
 
 export const MAP_SETTINGS_STORAGE_KEY = 'myPlanetViewMapSettings';
 
@@ -32,8 +33,11 @@ export const DEFAULT_MAP_SETTINGS = {
   showGrid: true,
   showGridLabels: false,
   animatedSea: true,
-  sunAndMoon: true,
   showCountryNames: false,
+  // Each country's name in its own language and script (utils/map/countryLocalNames.js: the
+  // first, main one; 13 Dec 2026, the user's wish) on the map, its hover card and its ticket's
+  // title, instead of the English: 日本, Россия, مصر. Lists and pickers stay in English
+  ownCountryNames: false,
   hoverPreview: true,
   showVisited: true,
   showUnvisited: true,
@@ -63,6 +67,9 @@ export const DEFAULT_MAP_SETTINGS = {
   // The celebration when a landmark is first stamped or a country first marked visited
   // (components/map/celebration/CelebrationDialog.jsx, whose box turns this off; 24 Nov 2026)
   showCelebrations: true,
+  // The map's keyboard shortcuts (utils/map/mapShortcuts.js; 13 Dec 2026, the user's idea): single
+  // keys, so a switch turns them off for anyone who presses letters by accident (WCAG 2.1.4)
+  keyboardShortcuts: true,
   // The looks back at a year of travel (components/recap/YearRecapDialog.jsx; 8 Dec 2026, the
   // user's wish): last year's in January, and the year since your birthday on it
   // (utils/recap/lookBacks.js), each once a year
@@ -97,21 +104,24 @@ export const MAP_SETTING_TOGGLES = [
   { key: 'showGrid', label: 'Latitude and longitude lines', group: 'map', detailed: true },
   { key: 'showGridLabels', label: 'Label the lines', group: 'map', detailed: true },
   { key: 'showCountryNames', label: 'Country names', group: 'map', detailed: true },
+  { key: 'ownCountryNames', label: 'Country names in their own language', group: 'map' },
   { key: 'showMapKey', label: 'Map key', group: 'map', notOnPhones: true },
   { key: 'showUserBanner', label: 'Banner with your names along the top', group: 'map', wideOnly: true },
   { key: 'animatedSea', label: 'Animated sea', group: 'sky' },
-  { key: 'sunAndMoon', label: 'Sun and moon', group: 'sky' },
   { key: 'hoverPreview', label: 'Country posters on hover', group: 'sky' },
   { key: 'showNewYearReview', label: 'Your last year of travel, at New Year', group: 'lookBack' },
   { key: 'showBirthdayReview', label: 'Your year of travel, on your birthday', group: 'lookBack' },
   { key: 'showTips', label: 'Tips when the map opens', group: 'help' },
   { key: 'showCelebrations', label: 'Celebrations for new stamps and countries', group: 'help' },
+  // Phones have no keyboard (a tablet with one still has the switch)
+  { key: 'keyboardShortcuts', label: 'Keyboard shortcuts', group: 'help', notOnPhones: true },
 ];
 
 export const MAP_SETTING_GROUPS = [
   { id: 'countries', legend: 'Show on the map' },
   { id: 'map', legend: 'Map details' },
-  { id: 'sky', legend: 'Sea, sky and hover' },
+  // The sun and moon went on 14 Dec 2026 (the user's wish), and with them the sky
+  { id: 'sky', legend: 'Sea and hover' },
   { id: 'lookBack', legend: 'Looking back' },
   { id: 'help', legend: 'Help' },
 ];
@@ -141,4 +151,14 @@ export function cleanMapSettings(value) {
   if (typeof input.showSupporterBadge === 'boolean') clean.showSupporterBadge = input.showSupporterBadge;
   if (typeof input.offerFreeMonth === 'boolean') clean.offerFreeMonth = input.offerFreeMonth;
   return clean;
+}
+
+/** The settings this browser kept (cleaned), or the defaults: useMapSettings' first paint, and the
+ * map's loading screen before the map page's code has arrived (MapLoadingScreen). */
+export function keptMapSettings() {
+  try {
+    return cleanMapSettings(JSON.parse(getStoredItem(MAP_SETTINGS_STORAGE_KEY) || 'null'));
+  } catch {
+    return cleanMapSettings(null);
+  }
 }

@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FaCity, FaFolderOpen, FaThumbtack } from 'react-icons/fa';
 // Data
@@ -8,6 +8,7 @@ import useSplitUk from '@/hooks/useSplitUk';
 // Components
 import CountryTicket from './CountryTicket';
 import CountryListItem from './CountryListItem';
+import CountryLetterJump from './CountryLetterJump';
 import { ExpeditionStampIcon } from './StarBadge';
 import UnplacedPhotosButton from './UnplacedPhotosButton';
 import MapActionButton from './MapActionButton';
@@ -58,9 +59,9 @@ function scrollerOf(element) {
 // tick off many countries (the old site's "countries visited" list), as a ticket like a
 // country's own (CountryTicket, with no stub) that the map page centres on wide screens.
 // The countries come under A–Z index letters, each status a rubber stamp
-// (CountryListItem), then the special places (Antarctica and the poles) under their own
-// heading, which the stamp beside the counts jumps to, then the regions (Bali, Tasmania:
-// regionPlaces.js) under theirs. Photos with no country have their
+// (CountryListItem), which the alphabet under the search jumps to (CountryLetterJump), then
+// the special places (Antarctica and the poles) under their own heading, which the stamp
+// beside the counts jumps to, then the regions (Bali, Tasmania: regionPlaces.js) under theirs. Photos with no country have their
 // own list, opened from the top. The rows are
 // memoised and get only stable callbacks, so a status change re-renders one row, and the
 // map moving none.
@@ -92,8 +93,6 @@ function CountryListPanel({
   const [filter, setFilter] = useState('ALL');
   const [error, setError] = useState(null);
   const headingId = useId();
-  const specialRef = useRef(null);
-  const specialHeadingRef = useRef(null);
 
   // The map's countries: on a map that splits the UK, its nations, and the UK itself only
   // while it's marked from before the split (its nations not chosen yet: its ticket asks)
@@ -111,6 +110,7 @@ function CountryListPanel({
     return [listed.filter(matches), SPECIAL_PLACES.filter(matches), REGION_PLACES.filter(matches)];
   }, [search, filter, visitsByCode, countries, ukPending]);
   const letters = useMemo(() => byLetter(shownCountries), [shownCountries]);
+  const shownLetters = useMemo(() => new Set(letters.map(({ letter }) => letter)), [letters]);
 
   const changeStatus = useCallback(
     async (code, status) => {
@@ -124,18 +124,23 @@ function CountryListPanel({
     [onChangeStatus],
   );
 
-  // Scroll the list to the special places, and take focus there so Tab carries on from them
-  const showSpecial = () => {
-    const section = specialRef.current;
-    const scroller = section && scrollerOf(section);
-    if (!scroller) return;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    scroller.scrollBy({
-      top: section.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
-      behavior: still ? 'auto' : 'smooth',
-    });
-    specialHeadingRef.current?.focus({ preventScroll: true });
-  };
+  // Scroll the list to a section (a letter's, or 'special' for the special places), and take
+  // focus to its heading so Tab carries on from there
+  const jumpTo = useCallback(
+    (key) => {
+      const heading = document.getElementById(`${headingId}-${key}`);
+      const section = heading?.parentElement;
+      const scroller = section && scrollerOf(section);
+      if (!scroller) return;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scroller.scrollBy({
+        top: section.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
+        behavior: still ? 'auto' : 'smooth',
+      });
+      heading.focus({ preventScroll: true });
+    },
+    [headingId],
+  );
 
   const row = (place) => (
     <CountryListItem
@@ -209,6 +214,7 @@ function CountryListPanel({
           onChange={(e) => setFilter(e.target.value)}
         />
       </div>
+      <CountryLetterJump letters={shownLetters} onJump={jumpTo} />
       {error ? (
         <p role='alert' className='rounded-lg border px-3 py-2 text-sm tone-danger'>
           {error}
@@ -222,7 +228,7 @@ function CountryListPanel({
         {shownSpecial.length ? (
           <button
             type='button'
-            onClick={showSpecial}
+            onClick={() => jumpTo('special')}
             className='grid min-h-8 -rotate-2 grid-cols-reg items-center gap-1.5 border-2 border-double border-colour9 px-2 font-travel text-xs uppercase tracking-wide text-colour9 transition hover:rotate-0 hover:bg-colour9/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-colour6'
           >
             <ExpeditionStampIcon className='h-4 w-4' />
@@ -233,7 +239,7 @@ function CountryListPanel({
       {letters.length || shownSpecial.length || shownRegions.length ? null : <p className='text-sm'>Nowhere matches that. Try another spelling or show all places.</p>}
       {letters.map(({ letter, places }) => (
         <section key={letter} className='grid' aria-labelledby={`${headingId}-${letter}`}>
-          <h3 id={`${headingId}-${letter}`} className={`${INDEX_HEADING} text-2xl`}>
+          <h3 id={`${headingId}-${letter}`} tabIndex={-1} className={`${INDEX_HEADING} text-2xl outline-none`}>
             {letter}
             <span aria-hidden='true' className='border-t-2 border-dashed border-poster-brown/50' />
           </h3>
@@ -241,8 +247,8 @@ function CountryListPanel({
         </section>
       ))}
       {shownSpecial.length ? (
-        <section ref={specialRef} className='grid gap-1' aria-labelledby={`${headingId}-special`}>
-          <h3 ref={specialHeadingRef} id={`${headingId}-special`} tabIndex={-1} className={`${INDEX_HEADING} text-lg outline-none`}>
+        <section className='grid gap-1' aria-labelledby={`${headingId}-special`}>
+          <h3 id={`${headingId}-special`} tabIndex={-1} className={`${INDEX_HEADING} text-lg outline-none`}>
             Special places
             <span aria-hidden='true' className='border-t-2 border-dashed border-poster-brown/50' />
           </h3>

@@ -61,6 +61,8 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/maps/:mapId/upgrade',
   'DELETE /api/maps/:mapId/upgrade',
   'POST /api/maps/:mapId/transfer',
+  'POST /api/maps/:mapId/restore',
+  'POST /api/maps/:mapId/keep',
   'POST /api/billing/checkout',
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',

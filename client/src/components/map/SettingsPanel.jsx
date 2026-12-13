@@ -68,6 +68,8 @@ function SettingsPanel({
   onMapDeleted,
   onUpgradePay,
   onShowTips = null,
+  // The keyboard shortcuts' list, from Help (13 Dec 2026)
+  onShowShortcuts = null,
   seasonalStyles = undefined,
   onChristmasSwap = null,
   onClose,
@@ -172,7 +174,7 @@ function SettingsPanel({
           value={distanceUnitFor(settings.distanceUnit, map?.stats?.homeCountryCode)}
           onChange={(unit) => onChangeSetting('distanceUnit', unit)}
         />
-        <MapSettingsToggles settings={settings} onChange={onChangeSetting} onShowTips={onShowTips} />
+        <MapSettingsToggles settings={settings} onChange={onChangeSetting} onShowTips={onShowTips} onShowShortcuts={onShowShortcuts} />
       </div>
       {showTabs ? (
         <div {...panelProps('map')} hidden={tab !== 'map'} className='grid gap-5'>

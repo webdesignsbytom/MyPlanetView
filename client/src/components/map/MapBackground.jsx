@@ -6,8 +6,10 @@ import { mapStyleById } from '@/utils/map/mapStyles';
 
 // What sits behind the countries: a map design's picture (docs/API.md "Map designs"), the
 // style's artwork, or the (animated) sea. Each stays still while the map pans, filling the
-// screen (cropped to it).
-function MapBackground({ styleId, animatedSea, pictureUrl = null }) {
+// screen (cropped to it). `paused` holds the animated sea where it is (data-sea-paused, the
+// animate-ocean utility in index.css): the map page while a menu from its menu bar is open
+// (utils/map/seaPause.js; 13 Dec 2026, the user's wish).
+function MapBackground({ styleId, animatedSea, paused = false, pictureUrl = null }) {
   const style = mapStyleById(styleId);
   const sets = useMemo(
     () => (style.background ? getImageSets(style.background, { dir: '/src/assets/images/map-styles' }) : null),
@@ -26,6 +28,8 @@ function MapBackground({ styleId, animatedSea, pictureUrl = null }) {
     return (
       <div
         aria-hidden='true'
+        data-sea={animatedSea ? 'animated' : 'still'}
+        data-sea-paused={animatedSea && paused ? '' : undefined}
         className={`absolute inset-0 bg-map-sea ${animatedSea ? 'animate-ocean motion-reduce:animate-none' : ''}`}
       />
     );

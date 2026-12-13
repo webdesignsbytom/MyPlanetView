@@ -21,7 +21,7 @@ export const findOnThisDayCandidates = ({ month, days, before, sentBefore, limit
     LEFT JOIN "country" c ON c."code" = p."countryCode"
     WHERE p."kind" = 'PHOTO' AND p."hidden" = false AND p."takenAt" IS NOT NULL AND p."takenAt" < ${before}
       AND EXTRACT(MONTH FROM p."takenAt") = ${month} AND EXTRACT(DAY FROM p."takenAt") = ANY(${days}::int[])
-      AND u."emailVerified" = true AND u."isActive" = true
+      AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
       AND (pr."id" IS NULL OR (pr."onThisDayEmails" = true AND (pr."lastOnThisDayAt" IS NULL OR pr."lastOnThisDayAt" < ${sentBefore})))
     ORDER BY u."id"
     LIMIT ${limit}`;
@@ -45,7 +45,7 @@ export const findOnThisDayMomentCandidates = ({ month, days, before, sentBefore,
     LEFT JOIN "country" c ON c."code" = mo."countryCode"
     WHERE mo."datePrecision" = 'DAY' AND mo."hidden" = false AND mo."happenedOn" < ${before}
       AND EXTRACT(MONTH FROM mo."happenedOn") = ${month} AND EXTRACT(DAY FROM mo."happenedOn") = ANY(${days}::int[])
-      AND u."emailVerified" = true AND u."isActive" = true
+      AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
       AND (pr."id" IS NULL OR (pr."onThisDayEmails" = true AND (pr."lastOnThisDayAt" IS NULL OR pr."lastOnThisDayAt" < ${sentBefore})))
     ORDER BY u."id"
     LIMIT ${limit}`;

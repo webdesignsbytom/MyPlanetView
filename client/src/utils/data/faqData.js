@@ -2,6 +2,7 @@
 import { CompanyName } from '../constants/constants';
 import { FREE_MAPS, PLANS, formatPence } from '../constants/plans';
 import { ACCOUNT_PAGE_URL, GIFTS_PAGE_URL, IMPORT_PAGE_URL, PRICING_PAGE_URL } from '../constants/routes';
+import { shortcutKey } from '../map/mapShortcuts';
 
 /**
  * The FAQ page's questions, in groups under small headings (3 Dec 2026, the user's wish; each
@@ -38,6 +39,14 @@ export const faqGroups = [
         question: 'Is there an app?',
         answer:
           `There’s no app to download: ${CompanyName} is a website, and it works in any browser. Add it to your phone, tablet or computer and it opens from its own icon on your home screen, full screen. On an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen. On Android or a computer, choose Install or Add to Home screen in your browser’s menu. Your map needs an internet connection; once it’s on your home screen, the rest of the site opens offline too.`,
+      },
+      {
+        // The map's keyboard shortcuts (13 Dec 2026, the user's wish: a table of them on a page);
+        // `shortcuts` puts their table under the answer (ShortcutsTable), outside its words
+        id: 'faq-keyboard-shortcuts',
+        question: 'Are there keyboard shortcuts?',
+        answer: `Yes, on the map, when you have a keyboard. Press a key on its own, without Ctrl, while you’re not typing in a box: ${shortcutKey('photos')} opens your photo album, ${shortcutKey('goTo')} takes you to a country by its name or code, and ${shortcutKey('help')} shows this list on the map. If you would rather not have them, turn them off in the map’s Settings, under Help.`,
+        shortcuts: true,
       },
     ],
   },

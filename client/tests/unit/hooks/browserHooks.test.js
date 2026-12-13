@@ -157,6 +157,17 @@ describe('useMapTheme', () => {
     rerender({ style: 'old-map' });
     expect(root.hasAttribute('data-mono')).toBe(false);
   });
+
+  // The map's one loading screen (MapLoading) can stay up over a map in Black and white: the
+  // greys go only when neither wants them (14 Dec 2026)
+  it('keeps the greys while anything still asks for them', () => {
+    const screen = renderHook(() => useMapTheme('mono'));
+    const map = renderHook(() => useMapTheme('mono'));
+    screen.unmount();
+    expect(root.hasAttribute('data-mono')).toBe(true);
+    map.unmount();
+    expect(root.hasAttribute('data-mono')).toBe(false);
+  });
 });
 
 describe('useWakeLock', () => {

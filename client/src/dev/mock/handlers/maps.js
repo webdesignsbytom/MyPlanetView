@@ -50,6 +50,7 @@ import {
 } from '../views';
 import { sanitizeText } from '../moments';
 import { parseQuickFill, quickFillPlaces } from '../quickFill';
+import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -225,6 +226,59 @@ export function transferMapRecord(map, toUserId, { keepOldOwnerAsEditor = false 
   return { fromUserId, wasDefault, graceUntil };
 }
 
+// The bin (docs/API.md "Deleting a map"; dev/mock/mapBin.js)
+const binOf = (db) => (db.binnedMaps ||= []);
+// The caller's role on a binned map (mapRole sees only db.maps' maps)
+function binnedRole(map) {
+  if (!map || !session.signedIn) return null;
+  if (map.ownerId === me().id) return 'OWNER';
+  return getDb().mapMembers.find((m) => m.mapId === map.id && m.userId === me().id)?.role || null;
+}
+function unbin(db, map) {
+  db.binnedMaps = binOf(db).filter((m) => m.id !== map.id);
+  delete map.deletedAt;
+  db.maps.push(map);
+}
+// Maps past their days in the bin are deleted for good (the server's daily clean-up)
+function purgeExpiredBin(db, now = new Date()) {
+  const cutoff = binCutoff(now).getTime();
+  for (const map of binOf(db).filter((m) => new Date(m.deletedAt).getTime() < cutoff)) deleteMapRecord(map);
+}
+
+/** A map and everything on it, for good (a map past its days in the bin). */
+function deleteMapRecord(map) {
+  const db = getDb();
+  db.binnedMaps = binOf(db).filter((m) => m.id !== map.id);
+  const tripIds = new Set(db.trips.filter((t) => t.mapId === map.id).map((t) => t.id));
+  const photoIds = new Set(db.photos.filter((p) => p.mapId === map.id).map((p) => p.id));
+  db.maps = db.maps.filter((m) => m.id !== map.id);
+  db.travellers = db.travellers.filter((t) => t.mapId !== map.id);
+  db.mapMembers = db.mapMembers.filter((m) => m.mapId !== map.id);
+  db.visits = db.visits.filter((v) => v.mapId !== map.id);
+  db.trips = db.trips.filter((t) => t.mapId !== map.id);
+  db.stops = db.stops.filter((s) => !tripIds.has(s.tripId));
+  db.tripMembers = db.tripMembers.filter((m) => !tripIds.has(m.tripId));
+  // Group trips: the ones added to this map, and this map's trips added elsewhere
+  db.tripMaps = db.tripMaps.filter((l) => l.mapId !== map.id && !tripIds.has(l.tripId));
+  db.moments = db.moments.filter((m) => m.mapId !== map.id);
+  // Its badges and goals go with it
+  db.badgeAwards = db.badgeAwards.filter((a) => a.mapId !== map.id);
+  db.goals = db.goals.filter((g) => g.mapId !== map.id);
+  db.invites = db.invites.filter((i) => i.mapId !== map.id && !tripIds.has(i.tripId));
+  db.photos = db.photos.filter((p) => !photoIds.has(p.id));
+  db.photoLandmarks = db.photoLandmarks.filter((pl) => !photoIds.has(pl.photoId));
+  db.landmarkCovers = db.landmarkCovers.filter((c) => c.mapId !== map.id);
+  db.themeEntries = (db.themeEntries || []).filter((e) => e.mapId !== map.id);
+  // A challenge it counted in counts no map for that person until they pick another
+  (db.challengeEntries || []).forEach((e) => {
+    if (e.mapId === map.id) e.mapId = null;
+  });
+  // ...and so does a Vs mode comparison (26 Nov 2026)
+  (db.vsMembers || []).forEach((m) => {
+    if (m.mapId === map.id) m.mapId = null;
+  });
+}
+
 export function registerMapRoutes() {
   route('GET', '/api/maps', () => {
     if (!session.signedIn) return signedOut();
@@ -264,6 +318,23 @@ export function registerMapRoutes() {
     // was saved ("de" is DE, a UK nation the UK), never the code as sent
     for (const t of db.travellers.filter((row) => row.mapId === map.id)) markVisited(map.id, t.birthCountryCode, 'MANUAL');
     return ok({ map: mapView(map, 'OWNER', WITH_PLAN) }, 201);
+  });
+
+  // The bin's maps the caller owns or co-owns, deleted last first
+  route('GET', '/api/maps/deleted', () => {
+    if (!session.signedIn) return signedOut();
+    const db = getDb();
+    purgeExpiredBin(db);
+    const now = new Date();
+    const mine = binOf(db)
+      .filter((m) => m.ownerId === me().id || binnedRole(m) === 'CO_OWNER')
+      .sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt))
+      .map((m) => {
+        const member = db.mapMembers.find((row) => row.mapId === m.id && row.userId === me().id);
+        const owner = db.users.find((u) => u.id === m.ownerId);
+        return binnedMapView({ ...m, owner: owner ? { name: owner.name } : null, members: member ? [member] : [] }, me().id, now);
+      });
+    return ok({ maps: mine, days: MAP_BIN_DAYS });
   });
 
   route('GET', '/api/maps/:mapId', ({ params }) => {
@@ -392,41 +463,49 @@ export function registerMapRoutes() {
     return ok({ map: mapView(map, role, WITH_PLAN) });
   });
 
+  // Deleting puts the map in the bin for 30 days (docs/API.md "Deleting a map"; 14 Dec 2026): out
+  // of db.maps into db.binnedMaps, so every lookup misses it; no email in mock mode
   route('DELETE', '/api/maps/:mapId', ({ params }) => {
     const db = getDb();
     const map = findMap(params.mapId);
     const denied = deny(mapRole(map), 'OWNER', NOT_FOUND);
     if (denied) return denied;
     if (map.isDefault) return fail(409, 'Your default map cannot be deleted.');
-    const tripIds = new Set(db.trips.filter((t) => t.mapId === map.id).map((t) => t.id));
-    const photoIds = new Set(db.photos.filter((p) => p.mapId === map.id).map((p) => p.id));
+    const deletedAt = new Date();
     db.maps = db.maps.filter((m) => m.id !== map.id);
-    db.travellers = db.travellers.filter((t) => t.mapId !== map.id);
-    db.mapMembers = db.mapMembers.filter((m) => m.mapId !== map.id);
-    db.visits = db.visits.filter((v) => v.mapId !== map.id);
-    db.trips = db.trips.filter((t) => t.mapId !== map.id);
-    db.stops = db.stops.filter((s) => !tripIds.has(s.tripId));
-    db.tripMembers = db.tripMembers.filter((m) => !tripIds.has(m.tripId));
-    // Group trips: the ones added to this map, and this map's trips added elsewhere
-    db.tripMaps = db.tripMaps.filter((l) => l.mapId !== map.id && !tripIds.has(l.tripId));
-    db.moments = db.moments.filter((m) => m.mapId !== map.id);
-    // Its badges and goals go with it
-    db.badgeAwards = db.badgeAwards.filter((a) => a.mapId !== map.id);
-    db.goals = db.goals.filter((g) => g.mapId !== map.id);
-    db.invites = db.invites.filter((i) => i.mapId !== map.id && !tripIds.has(i.tripId));
-    db.photos = db.photos.filter((p) => !photoIds.has(p.id));
-    db.photoLandmarks = db.photoLandmarks.filter((pl) => !photoIds.has(pl.photoId));
-    db.landmarkCovers = db.landmarkCovers.filter((c) => c.mapId !== map.id);
-    db.themeEntries = (db.themeEntries || []).filter((e) => e.mapId !== map.id);
-    // A challenge it counted in counts no map for that person until they pick another
-    (db.challengeEntries || []).forEach((e) => {
-      if (e.mapId === map.id) e.mapId = null;
+    map.deletedAt = deletedAt.toISOString();
+    binOf(db).push(map);
+    return ok({
+      message: `Map deleted. You can restore it from Your maps for ${MAP_BIN_DAYS} days.`,
+      deletedAt: map.deletedAt,
+      purgeAt: binPurgeAt(deletedAt).toISOString(),
     });
-    // ...and so does a Vs mode comparison (26 Nov 2026)
-    (db.vsMembers || []).forEach((m) => {
-      if (m.mapId === map.id) m.mapId = null;
-    });
-    return ok({ message: 'Map deleted.' });
+  });
+
+  // The owner restores a map from the bin (a free map slot needed, as a new map, unless it's in a
+  // transfer's grace); a co-owner keeps it, and it becomes theirs
+  route('POST', '/api/maps/:mapId/restore', ({ params }) => {
+    const db = getDb();
+    const map = binOf(db).find((m) => m.id === params.mapId);
+    const denied = deny(binnedRole(map), 'OWNER', NOT_FOUND);
+    if (denied) return denied;
+    const slots = mapSlots(me().id);
+    const inGrace = Boolean(map.graceUntil) && new Date(map.graceUntil).getTime() > Date.now();
+    if (!slots.canCreate && !inGrace) {
+      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
+    }
+    unbin(db, map);
+    return ok({ map: mapView(map, 'OWNER', WITH_PLAN) });
+  });
+  route('POST', '/api/maps/:mapId/keep', ({ params }) => {
+    const db = getDb();
+    const map = binOf(db).find((m) => m.id === params.mapId);
+    const role = binnedRole(map);
+    if (!role) return fail(404, NOT_FOUND);
+    if (role !== 'CO_OWNER') return fail(403, 'You do not have permission to do that.');
+    unbin(db, map);
+    transferMapRecord(map, me().id, { keepOldOwnerAsEditor: false });
+    return ok({ map: mapView(map, 'OWNER', WITH_PLAN) });
   });
 
   route('GET', '/api/maps/:mapId/stats', ({ params }) => {

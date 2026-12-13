@@ -8,6 +8,7 @@ import useGalleryOffers from '@/hooks/useGalleryOffers';
 import useSplitUk from '@/hooks/useSplitUk';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useOwnCountryNames from '@/hooks/useOwnCountryNames';
 import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
 // Components
 import CountryTicket from './CountryTicket';
@@ -32,6 +33,7 @@ import TravelDesk from '@/components/offers/TravelDesk';
 import FormField from '@/components/ui/FormField';
 // Utils
 import { CONTINENT_LABELS, COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { shownName } from '@/utils/map/countryLocalNames';
 import { VISIT_STATUS_LABELS, countsAsVisited } from '@/utils/map/visitStatus';
 import { formatDay } from '@/utils/functions/dates';
 import { isMagneticPole, isSpecialPlace } from '@/utils/map/specialPlaces';
@@ -130,6 +132,9 @@ function CountryPanel({
   const parent = regionParent(code);
   const parentName = parent ? COUNTRY_BY_CODE[parent]?.name : null;
   const splitUk = useSplitUk();
+  // The ticket's title in the place's own language and script, when the viewer chose that (13
+  // Dec 2026, the user's wish); everything else on it stays in English
+  const title = shownName(code, country?.name, useOwnCountryNames());
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deskOpened, setDeskOpened] = useState(false);
@@ -284,7 +289,9 @@ function CountryPanel({
 
   return (
     <CountryTicket
-      title={country.name}
+      title={title.name}
+      titleLang={title.lang}
+      closeName={country.name}
       kicker={kicker}
       // How many of its states the map has been to, under its name
       subtitle={

@@ -68,50 +68,24 @@ describe('LoadingBar', () => {
     expect(lane.className).toContain('motion-reduce:hidden');
     travellers.forEach((el) => expect(el.className).toMatch(/(^| )motion-safe:animate-/));
     // Each starts its round with the screen
-    travellers.forEach((el) => expect(el.style.animationDelay).toBe('0ms'));
+    travellers.forEach((el) => expect(el.style.animationDelay).toBe(''));
   });
 
-  it('carries on where the screen before left off, within a moment, travellers too', () => {
+  // The map's one loading screen (MapLoading) draws it before the map has any jobs to count
+  it('creeps on by the clock until the jobs start, then fills with them', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2025-12-08T12:00:00Z'));
-    const first = render(<LoadingBar />);
-    wait(3000);
-    const before = filled(first.container);
-    expect(before).toBeGreaterThan(0);
-    first.unmount();
-    vi.setSystemTime(new Date('2025-12-08T12:00:03.500Z'));
-    const { container } = render(<LoadingBar />);
-    expect(filled(container)).toBeGreaterThanOrEqual(before);
-    // 3.5 s into their 7.5 s round: the train's turn
-    expect(container.querySelector('[data-vehicle="train"]').style.animationDelay).toBe('-3500ms');
-  });
-
-  // The page's own screen swapped for the next in one go: the new bar draws before the old one's
-  // clean-up runs, and it went back to empty (the e2e test saw 3% then 0%)
-  it('carries on when the next screen takes this one’s place at once', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2025-12-08T12:30:00Z'));
-    const view = render(<LoadingBar key='page' />);
-    wait(3000);
-    const before = filled(view.container);
-    expect(before).toBeGreaterThan(0);
-    view.rerender(<LoadingBar key='overlay' />);
-    expect(filled(view.container)).toBeGreaterThanOrEqual(before);
-  });
-
-  it('starts afresh a while after the screen before, or with the clock gone back', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2025-12-08T13:00:00Z'));
-    const first = render(<LoadingBar />);
-    wait(4000);
-    first.unmount();
-    vi.setSystemTime(new Date('2025-12-08T13:00:10Z'));
-    const later = render(<LoadingBar />);
-    expect(filled(later.container)).toBe(0);
-    later.unmount();
-    vi.setSystemTime(new Date('2025-12-08T12:59:00Z'));
-    const { container } = render(<LoadingBar />);
+    const progress = createLoadingProgress();
+    const { container } = render(<LoadingBar progress={progress} />);
     expect(filled(container)).toBe(0);
+    wait(1000);
+    const crept = filled(container);
+    expect(crept).toBeGreaterThan(0);
+    expect(crept).toBeLessThan(20);
+    act(() => progress.start('map-1', ['photos', 'badges']));
+    expect(filled(container)).toBe(20);
+    act(() => progress.done('photos'));
+    expect(filled(container)).toBe(60);
   });
 });
 

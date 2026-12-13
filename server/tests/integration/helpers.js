@@ -189,6 +189,27 @@ export async function uploadVideo(
 export const inBucket = (key) => fakeR2().has(key);
 
 /**
+ * A map in the bin past its days (utils/mapBin.js MAP_BIN_DAYS), and the daily clean-up's purge of
+ * the bin run, as the cron runs it. -> the purge's `{ count }`
+ */
+export async function purgeBinnedMap(mapId) {
+  const { MAP_BIN_DAYS } = await import('../../src/utils/mapBin.js');
+  const { purgeExpiredMapBin } = await import('../../src/services/travel/mapBin.js');
+  await prisma.travelMap.update({ where: { id: mapId }, data: { deletedAt: new Date(Date.now() - (MAP_BIN_DAYS + 1) * 24 * 60 * 60 * 1000) } });
+  return purgeExpiredMapBin();
+}
+
+/**
+ * Delete a map for good: DELETE puts it in the bin, then its days run out (purgeBinnedMap).
+ * -> the DELETE's response
+ */
+export async function deleteMapForGood(agent, mapId) {
+  const res = await agent.delete(`/api/maps/${mapId}`);
+  if (res.status === 200) await purgeBinnedMap(mapId);
+  return res;
+}
+
+/**
  * Delete every row the tests made, newest data first, then the users (their
  * maps, trips, members and invites cascade). Nothing else in the database is touched.
  */

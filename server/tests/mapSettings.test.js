@@ -23,7 +23,6 @@ describe('cleanMapSettings', () => {
       showGrid: true,
       showGridLabels: false,
       animatedSea: true,
-      sunAndMoon: false,
       showCountryNames: true,
       hoverPreview: true,
       mapType: 'detailed',
@@ -40,6 +39,14 @@ describe('cleanMapSettings', () => {
   it('keeps the celebrations switch, refusing a value that isn’t true or false', () => {
     expect(cleanMapSettings({ showCelebrations: true })).toEqual({ ok: true, value: { showCelebrations: true } });
     expect(cleanMapSettings({ showCelebrations: 'off' }).ok).toBe(false);
+  });
+
+  // The map's keyboard shortcuts' switch (13 Dec 2026, the user's idea): true or false, nothing else
+  it('keeps the keyboard shortcuts’ switch, refusing a value that isn’t true or false', () => {
+    expect(cleanMapSettings({ keyboardShortcuts: false })).toEqual({ ok: true, value: { keyboardShortcuts: false } });
+    expect(cleanMapSettings({ keyboardShortcuts: true })).toEqual({ ok: true, value: { keyboardShortcuts: true } });
+    expect(cleanMapSettings({ keyboardShortcuts: 'off' }).ok).toBe(false);
+    expect(cleanMapSettings({ keyboardShortcuts: 0 }).ok).toBe(false);
   });
 
   // The looks back at a year of travel (8 Dec 2026, the user's wish): each a switch, and the
@@ -63,6 +70,14 @@ describe('cleanMapSettings', () => {
     });
     expect(cleanMapSettings({ showTripCountdown: 'off' }).ok).toBe(false);
     expect(cleanMapSettings({ showMapKey: 0 }).ok).toBe(false);
+  });
+
+  // The places' names in their own language and script (13 Dec 2026, the user's wish)
+  it('keeps the own names switch, refusing a value that isn’t true or false', () => {
+    expect(cleanMapSettings({ ownCountryNames: true })).toEqual({ ok: true, value: { ownCountryNames: true } });
+    expect(cleanMapSettings({ ownCountryNames: false })).toEqual({ ok: true, value: { ownCountryNames: false } });
+    expect(cleanMapSettings({ ownCountryNames: 'ja' }).ok).toBe(false);
+    expect(cleanMapSettings({ ownCountryNames: 1 }).ok).toBe(false);
   });
 
   // The owner's supporter badge switch (24 Nov 2026): true or false, nothing else
@@ -126,6 +141,13 @@ describe('cleanMapSettings', () => {
       expect(cleanMapSettings({ style })).toEqual({ ok: true, value: { style } });
     }
     expect(cleanMapSettings({ style: 'animated', blackAndWhite: true })).toEqual({ ok: true, value: { style: 'animated' } });
+  });
+
+  // The sun and moon went on 14 Dec 2026 (the user's wish): a switch saved before then is dropped,
+  // whatever its value, never a 400
+  it('drops the sun and moon’s old switch', () => {
+    expect(cleanMapSettings({ animatedSea: true, sunAndMoon: false })).toEqual({ ok: true, value: { animatedSea: true } });
+    expect(cleanMapSettings({ sunAndMoon: 'yes' })).toEqual({ ok: true, value: {} });
   });
 
   it('refuses the styles taken out (Jupiter clouds and Galaxy, 16 Nov 2026)', () => {

@@ -6,8 +6,11 @@ import Postmark from './Postmark';
 import { PlaceBadgeIcon } from './StarBadge';
 // Data
 import { postersFor } from '@/utils/map/posterData';
+// Hooks
+import useOwnCountryNames from '@/hooks/useOwnCountryNames';
 // Utils
 import { countryName } from '@/utils/map/countries';
+import { shownName } from '@/utils/map/countryLocalNames';
 import { regionParent } from '@/utils/map/regionPlaces';
 import { VISIT_STATUS_LABELS, countsAsVisited } from '@/utils/map/visitStatus';
 import { takeHoverPoint } from '@/utils/map/hoverPoint';
@@ -72,6 +75,8 @@ function HoverPreview({ code, status, showPoster }) {
     return at ? { ...at, touch: true } : null;
   });
   const boxRef = useRef(null);
+  // Its name in its own language and script, when the viewer chose that (13 Dec 2026)
+  const ownNames = useOwnCountryNames();
 
   // The card's height depends on what it shows (a poster or not), so its
   // top is set once it's laid out and before it's painted: no frame off the screen
@@ -137,6 +142,8 @@ function HoverPreview({ code, status, showPoster }) {
 
   const [poster] = postersFor(code);
   const name = countryName(code);
+  // The card's own name (the placeholder poster keeps the English, as the posters do)
+  const title = shownName(code, name, ownNames);
   const parent = regionParent(code);
   const starred = countsAsVisited(status);
 
@@ -162,7 +169,9 @@ function HoverPreview({ code, status, showPoster }) {
         </p>
       ) : null}
       <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 ${starred ? 'pr-6' : ''}`}>
-        <p className={`break-words font-travel ${nameSize(name)} uppercase leading-tight tracking-wide text-colour6`}>{name}</p>
+        <p lang={title.lang || undefined} className={`break-words font-travel ${nameSize(title.name)} uppercase leading-tight tracking-wide text-colour6`}>
+          {title.name}
+        </p>
         <Postmark>{status ? VISIT_STATUS_LABELS[status] : 'Not been yet'}</Postmark>
       </div>
       {showPoster && poster ? (

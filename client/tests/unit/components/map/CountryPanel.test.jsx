@@ -6,6 +6,7 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import useMomentPage from '@/hooks/useMomentPage';
 import { getSubdivisions } from '@/api/travelApi';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
+import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import { formatDay } from '@/utils/functions/dates';
 import { todayDay } from '@/utils/map/celebrations';
 import { stubMatchMedia, withProviders } from './helpers';
@@ -44,13 +45,15 @@ vi.mock('@/components/map/CountryLandmarks', () => ({ default: ({ countryCode })
 
 const list = (items = []) => ({ photos: items, moments: items, loading: false, error: null, nextCursor: null, loadMore: vi.fn(), reload: vi.fn(), movePhoto: vi.fn() });
 
-const open = (props = {}, { splitUk = false } = {}) => {
+const open = (props = {}, { splitUk = false, ownNames = false } = {}) => {
   const onSetVisit = vi.fn().mockResolvedValue({});
   const onClose = vi.fn();
   const result = render(
     withProviders(
       <SplitUkProvider value={splitUk}>
-        <CountryPanel code='FR' visit={null} canEdit={false} onSetVisit={onSetVisit} photoSource={{ mapId: 'map-1' }} onOpenPhoto={vi.fn()} onClose={onClose} {...props} />
+        <OwnCountryNamesProvider value={ownNames}>
+          <CountryPanel code='FR' visit={null} canEdit={false} onSetVisit={onSetVisit} photoSource={{ mapId: 'map-1' }} onOpenPhoto={vi.fn()} onClose={onClose} {...props} />
+        </OwnCountryNamesProvider>
       </SplitUkProvider>,
     ),
   );
@@ -76,6 +79,24 @@ describe('CountryPanel', () => {
   it('shows nothing for a place it doesn’t know', () => {
     const { ticket } = open({ code: 'ZZ' });
     expect(ticket).toBeNull();
+  });
+
+  // 13 Dec 2026, the user's wish: names in their own language and script, the viewer's setting
+  it('titles the ticket with the place’s own name when the viewer chose that, the rest in English', () => {
+    const { ticket } = open({ code: 'DE', canEdit: true }, { ownNames: true });
+    const heading = ticket.querySelector('h2');
+    expect(heading.textContent).toBe('Deutschland');
+    expect(heading.getAttribute('lang')).toBe('de');
+    // Closed by its English name, its controls in English
+    expect(ticket.querySelector('button[aria-label="Close Germany"]')).toBeTruthy();
+    expect(ticket.textContent).toContain('Been there?');
+  });
+
+  it('keeps the English title otherwise, and for a place with no own name', () => {
+    const germany = open({ code: 'DE' }).ticket.querySelector('h2');
+    expect(germany.textContent).toBe('Germany');
+    expect(germany.hasAttribute('lang')).toBe(false);
+    expect(open({ code: 'AQ' }, { ownNames: true }).ticket.querySelector('h2').textContent).toBe('Antarctica');
   });
 
   it('is the country’s ticket: its name, continent, poster and guide', () => {

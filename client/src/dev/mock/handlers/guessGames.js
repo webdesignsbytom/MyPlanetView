@@ -44,7 +44,8 @@ const roundsOf = (game) => {
   const photos = getDb().photos;
   return game.photoIds.map((id) => photos.find((p) => p.id === id)).filter((photo) => playable(photo, game.mapId));
 };
-const gameByCode = (code) => getDb().guessGames.find((g) => g.code === normal(code)) || null;
+// A game on a map in the bin finds nothing (as the server's LIVE_MAP filter)
+const gameByCode = (code) => getDb().guessGames.find((g) => g.code === normal(code) && getDb().maps.some((m) => m.id === g.mapId)) || null;
 const positionOf = (code) => {
   const country = COUNTRY_BY_CODE[code];
   return country?.pinX !== undefined && country?.pinY !== undefined ? positionFromMap(country.pinX, country.pinY) : null;

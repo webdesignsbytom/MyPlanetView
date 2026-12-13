@@ -84,7 +84,8 @@ async function challengeDetail(challenge, userId, entry) {
     ...challengeFields(challenge),
     joinCode: formatShareCode(challenge.joinCode),
     youStartedIt: challenge.createdById === userId,
-    myMap: entry.mapId ? { id: entry.mapId, name: myMapName } : null,
+    // A map in the bin (14 Dec 2026) is none: it counts nothing until it's restored
+    myMap: entry.mapId && myMapName !== null ? { id: entry.mapId, name: myMapName } : null,
     members: board,
     memberLimit: CHALLENGE_LIMITS.members,
   };

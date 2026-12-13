@@ -5,6 +5,7 @@ import { CompanyName } from '@/utils/constants/constants';
 import { bestMonthsText, formatDay } from '@/utils/countries/countryContent';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { countryPagePath } from '@/utils/constants/routes';
+import { guideTitleSizes } from '@/utils/countries/guideTitle';
 // Components
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import RubberStamp from '@/components/common/RubberStamp';
@@ -15,6 +16,12 @@ import CountryPagePoster from './CountryPagePoster';
  * index, the country's name as the page's one h1 (poster red, tilted), its summary, the
  * best months and the date the page was last checked, with the travel poster beside it
  * (below the words on phones) and a rubber stamp in the country's own words.
+ *
+ * The h1 gives the country's own name after the English where it's spelt otherwise ("Germany –
+ * Deutschland", `page.ownName` from scripts/country-pages.mjs; 13 Dec 2026, the user's wish), on
+ * a row of its own, in a `bdi` with its language, so the device draws its script and an Arabic
+ * name keeps its direction. No word is ever split mid-word (the user's wish): the title shrinks
+ * at each width until its longest word fits (guideTitle.js). The trail and poster keep the English.
  */
 function CountryPageHeader({ page }) {
   const bestMonths = bestMonthsText(page.whenToGo.months, { short: true });
@@ -29,11 +36,24 @@ function CountryPageHeader({ page }) {
         <div className='grid items-start gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]'>
           <div className='grid min-w-0 gap-2'>
             <p className='font-travel text-sm uppercase tracking-xl text-poster-brown'>{CompanyName} · Country guide</p>
+            {/* At every width, small enough for its longest word to fit the line whole: a word is
+                never split (guideTitle.js) */}
             <h1
               id='country-title'
-              className='-rotate-1 font-travel text-5xl uppercase leading-none text-poster-red text-stroke-poster [overflow-wrap:anywhere] sm:text-6xl'
+              style={guideTitleSizes(page.name, page.ownName?.name)}
+              className='-rotate-1 font-travel text-[length:var(--title-xs)] uppercase leading-none text-poster-red text-stroke-poster sm:text-[length:var(--title-sm)] md:text-[length:var(--title-md)] lg:text-[length:var(--title-lg)]'
             >
-              {page.name}
+              {page.ownName ? (
+                <>
+                  {/* Two rows (the user's wish): the English name, then the own one */}
+                  <span className='block'>{`${page.name} – `}</span>
+                  <bdi lang={page.ownName.lang} className='block'>
+                    {page.ownName.name}
+                  </bdi>
+                </>
+              ) : (
+                page.name
+              )}
             </h1>
           </div>
           <RubberStamp lines={page.stamp} className='hidden md:grid' />

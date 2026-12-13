@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { LIVE_MAP } from './maps.js';
 
 // Plans and payments: the Stripe subscription, complimentary grants, webhook events,
 // and what the plan rules need (utils/plans.js, utils/mapSlots.js).
@@ -34,7 +35,8 @@ export const findPlanInputsForUser = async (userId, now = new Date()) => {
   const [subscription, grants, maps] = await Promise.all([
     prisma.subscription.findUnique({ where: { userId }, select: SUBSCRIPTION_SELECT }),
     prisma.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT }),
-    prisma.travelMap.findMany({ where: { ownerId: userId }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
+    // A map in the bin takes no slot (docs/API.md "Deleting a map")
+    prisma.travelMap.findMany({ where: { ownerId: userId, ...LIVE_MAP }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
   ]);
   return { subscription, grants, maps };
 };
@@ -50,7 +52,7 @@ export const findPlanInputsForMap = async (mapId, now = new Date()) => {
     prisma.travelMap.findUnique({ where: { id: mapId }, select: { ownerId: true } }),
     prisma.subscription.findFirst({ where: { user: ownerOf }, select: SUBSCRIPTION_SELECT }),
     prisma.planGrant.findMany({ where: { user: ownerOf, ...grantsInForce(now) }, select: GRANT_SELECT }),
-    prisma.travelMap.findMany({ where: { owner: ownerOf }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
+    prisma.travelMap.findMany({ where: { owner: ownerOf, ...LIVE_MAP }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
   ]);
   return map && { ownerId: map.ownerId, subscription, grants, maps };
 };

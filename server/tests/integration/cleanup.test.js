@@ -2,7 +2,7 @@
 // (docs/audits/AUDIT.md A9, B8, E). Both buckets are the fake one from setup.js.
 import crypto from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, givePlan, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';
+import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, givePlan, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';
 
 vi.mock('../../src/services/s3/s3public.js', async (importOriginal) => {
   const actual = await importOriginal();
@@ -85,7 +85,7 @@ describe('deleting a map with many photos', () => {
     expect(keys).toHaveLength(15);
 
     const start = calls().length;
-    expect((await owner.agent.delete(`/api/maps/${map.id}`)).status).toBe(200);
+    expect((await deleteMapForGood(owner.agent, map.id)).status).toBe(200);
     // One request for 15 files (it was one per file)
     expect(callsSince(start)).toEqual({ DeleteObjectsCommand: 1 });
     expect(keys.some(inBucket)).toBe(false);
@@ -101,7 +101,7 @@ describe('deleting a map with many photos', () => {
     const keys = await photoKeys([photo.id]);
 
     globalThis.__fakeR2FailDeletes = true;
-    expect((await owner.agent.delete(`/api/maps/${map.id}`)).status).toBe(200);
+    expect((await deleteMapForGood(owner.agent, map.id)).status).toBe(200);
     // Nothing anyone can open points at a missing file: the map and photo are gone...
     expect(await prisma.travelMap.findUnique({ where: { id: map.id } })).toBeNull();
     expect(await prisma.photo.findUnique({ where: { id: photo.id } })).toBeNull();

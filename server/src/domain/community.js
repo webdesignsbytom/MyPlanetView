@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { LIVE_MAP } from './maps.js';
 
 // The counts the public pages show (docs/API.md "Community counts"; utils/communityCounts.js).
 
@@ -10,5 +11,5 @@ import { prisma } from '../prisma.js';
  */
 export const countCountriesColouredIn = () =>
   prisma.countryVisit.count({
-    where: { status: { in: ['VISITED', 'LIVED'] }, country: { kind: { in: ['COUNTRY', 'NATION'] } } },
+    where: { status: { in: ['VISITED', 'LIVED'] }, country: { kind: { in: ['COUNTRY', 'NATION'] } }, map: LIVE_MAP },
   });

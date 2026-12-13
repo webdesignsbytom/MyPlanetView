@@ -7,14 +7,18 @@ import { AuthContext } from '@/auth/AuthContext';
 import { sendPageView, stopGA, trackAddress } from '@/utils/analytics/initGA';
 import { authValue, signedIn } from './pages/renderPage';
 
+// A page's code still downloading: its stub waits on this promise while it's set
+const downloading = vi.hoisted(() => ({ page: null, promise: null }));
+
 // Every page is a stub naming itself and the state.from it was sent with, so the test checks
 // App's route table and guards, not the pages
 vi.mock('@/utils/navigation/lazyPages', async () => {
-  const { createElement } = await import('react');
+  const { createElement, use } = await import('react');
   const { useLocation } = await import('react-router-dom');
   const stub = (name) =>
     function StubPage() {
       const location = useLocation();
+      if (downloading.page === name) use(downloading.promise);
       return createElement('div', { 'data-page': name, 'data-from': location.state?.from ?? '' });
     };
   const names = [
@@ -83,6 +87,8 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
 vi.mock('@/pages/home/HomePage', () => ({ default: () => <div data-page='HomePage' data-from='' /> }));
 vi.mock('@/pages/faq/FaqPage', () => ({ default: () => <div data-page='FaqPage' data-from='' /> }));
 vi.mock('@/components/utils/LoadingScreen', () => ({ default: () => <div data-loading-screen /> }));
+// The map's own loading screen (its stamps), in App's own code, never a chunk to wait for
+vi.mock('@/components/map/MapLoadingScreen', () => ({ default: () => <div data-map-loading-screen /> }));
 vi.mock('@/components/utils/OfflineNotice', () => ({ default: () => null }));
 vi.mock('@/utils/functions/scrollToTop', () => ({ default: () => {} }));
 vi.mock('@/hooks/FocusMainOnRouteChange', () => ({ default: () => {} }));
@@ -224,9 +230,42 @@ describe('App: the route table', () => {
   });
 
   it('shows the guard’s spinner, no page, while the session is being read', () => {
-    visit('/map', authValue({ loading: true }));
+    visit('/account', authValue({ loading: true }));
     expect(shown()).toBeNull();
     expect(document.querySelector('[role="status"]')).toBeTruthy();
+  });
+
+  // 13 Dec 2026, the user's wish: straight into the map's own loading screen, never a spinner page
+  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, no spinner, while the session is being read', (at) => {
+    visit(at, authValue({ loading: true }));
+    expect(shown()).toBeNull();
+    expect(document.querySelector('[data-map-loading-screen]')).toBeTruthy();
+    expect(document.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, not the app’s, while the map page’s code downloads', (at) => {
+    downloading.page = 'MapPage';
+    downloading.promise = new Promise(() => {});
+    try {
+      visit(at, signedIn());
+      expect(shown()).toBeNull();
+      expect(document.querySelector('[data-map-loading-screen]')).toBeTruthy();
+      expect(document.querySelector('[data-loading-screen]')).toBeNull();
+    } finally {
+      downloading.page = null;
+    }
+  });
+
+  it('keeps the app’s loading screen for any other page whose code is downloading', () => {
+    downloading.page = 'AccountPage';
+    downloading.promise = new Promise(() => {});
+    try {
+      visit('/account', signedIn());
+      expect(document.querySelector('[data-loading-screen]')).toBeTruthy();
+      expect(document.querySelector('[data-map-loading-screen]')).toBeNull();
+    } finally {
+      downloading.page = null;
+    }
   });
 });
 

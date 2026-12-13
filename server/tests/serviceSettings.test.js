@@ -130,7 +130,8 @@ describe('shareCodeMatchesNothing', () => {
   it("answers false for a map's code, in any case and spacing, without looking at trips", async () => {
     db.map.mockResolvedValue({ id: 'map-1' });
     expect(await shareCodeMatchesNothing(' k7qx m2pa-9rtw ')).toBe(false);
-    expect(db.map).toHaveBeenCalledWith({ where: { shareCode: 'K7QXM2PA9RTW' }, select: { id: true } });
+    // A map in the bin (deletedAt set) matches nothing (the bin, 14 Dec 2026)
+    expect(db.map).toHaveBeenCalledWith({ where: { shareCode: 'K7QXM2PA9RTW', deletedAt: null }, select: { id: true } });
     expect(db.trip).not.toHaveBeenCalled();
   });
 
@@ -138,7 +139,7 @@ describe('shareCodeMatchesNothing', () => {
     db.map.mockResolvedValue(null);
     db.trip.mockResolvedValueOnce({ id: 'trip-1' });
     expect(await shareCodeMatchesNothing('K7QX-M2PA-9RTW')).toBe(false);
-    expect(db.trip).toHaveBeenCalledWith({ where: { shareCode: 'K7QXM2PA9RTW' }, select: { id: true } });
+    expect(db.trip).toHaveBeenCalledWith({ where: { shareCode: 'K7QXM2PA9RTW', map: { deletedAt: null } }, select: { id: true } });
     db.trip.mockResolvedValueOnce(null);
     expect(await shareCodeMatchesNothing('K7QX-M2PA-9RTW')).toBe(true);
   });

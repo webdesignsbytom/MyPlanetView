@@ -14,6 +14,7 @@ import { REFUND_DAYS } from '../plans/billing.js';
 import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { SHOP_CLAIMS_DAYS } from '../shop/shopRules.js';
+import { MAP_BIN_DAYS } from '../map/mapBin.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
@@ -22,8 +23,8 @@ const pricesOf = (planId, founding) =>
   `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
 
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-11',
-  version: '1.14.0',
+  lastUpdated: '2026-12-14',
+  version: '1.15.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -410,7 +411,8 @@ export const PrivacySectionsArray = [
     group: 'policies',
     content: [
       'We keep your account and content until you delete them or close your account.',
-      'Deleting a photo deletes all its files. Closing your account deletes your maps, trips and uploads, apart from shared maps that are handed to another editor first.',
+      `Deleting a photo deletes all its files. Deleting a map puts it in a bin for ${MAP_BIN_DAYS} days, out of sight of everyone it was shared with, so it can be restored; its co-owners are told by email, and one of them can keep it. After the ${MAP_BIN_DAYS} days the map, its trips and its photos are deleted for good.`,
+      `Closing your account deletes your maps, trips and uploads, apart from shared maps that are handed to another editor first, and maps you share with a co-owner: those go to them, in the bin for ${MAP_BIN_DAYS} days.`,
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
       `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
       'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',

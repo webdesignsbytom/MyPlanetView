@@ -147,10 +147,11 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(draw({ momentSpots: spots, showMoments: false }).svg.querySelector('[data-moment-spots]')).toBeNull();
   });
 
-  it('numbers a trip’s stops, and draws the sun and the moon when asked', () => {
+  // The sun and moon went on 14 Dec 2026 (the user's wish): never drawn, whatever is passed
+  it('numbers a trip’s stops, and draws no sun or moon', () => {
     const { svg } = draw({ stops: [{ countryCode: 'FR' }, { countryCode: 'IT' }], showSky: true });
     expect(svg.querySelector('polyline')).not.toBeNull();
-    expect(svg.querySelector('[data-sky-body="sun"]')).not.toBeNull();
+    expect(svg.querySelector('[data-sky-body]')).toBeNull();
   });
 
   it('leaves Antarctica out while it is hidden', () => {

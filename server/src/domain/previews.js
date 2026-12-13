@@ -1,7 +1,9 @@
 // What a link preview reads (services/previews/linkPreviews.js; docs/API.md "Link previews"): each
 // kind's row by its link's code (the page) or by its id (the picture, whose address is signed),
-// with only the fields a preview shows. A map or trip only while its link is on.
+// with only the fields a preview shows. A map or trip only while its link is on. Nothing of a map
+// in the bin (LIVE_MAP).
 import { prisma } from '../prisma.js';
+import { LIVE_MAP } from './maps.js';
 
 const LINK_ON = 'ANYONE_WITH_LINK';
 const MAP_SELECT = { id: true, name: true, linkAccess: true };
@@ -17,16 +19,16 @@ const linkOn = (row) => (row?.linkAccess === LINK_ON ? row : null);
 /** A share link's map or trip, while its link is on: `{ kind: 'map'|'trip', row }` or null. */
 export async function findSharedForPreview({ code, id, kind }) {
   if (code) {
-    const map = await prisma.travelMap.findUnique({ where: { shareCode: code }, select: MAP_SELECT });
+    const map = await prisma.travelMap.findUnique({ where: { shareCode: code, ...LIVE_MAP }, select: MAP_SELECT });
     if (map) return linkOn(map) ? { kind: 'map', row: map } : null;
-    const trip = await prisma.trip.findUnique({ where: { shareCode: code }, select: TRIP_SELECT });
+    const trip = await prisma.trip.findUnique({ where: { shareCode: code, map: LIVE_MAP }, select: TRIP_SELECT });
     return linkOn(trip) ? { kind: 'trip', row: trip } : null;
   }
   if (kind === 'map') {
-    const map = linkOn(await prisma.travelMap.findUnique({ where: { id }, select: MAP_SELECT }));
+    const map = linkOn(await prisma.travelMap.findUnique({ where: { id, ...LIVE_MAP }, select: MAP_SELECT }));
     return map ? { kind: 'map', row: map } : null;
   }
-  const trip = linkOn(await prisma.trip.findUnique({ where: { id }, select: TRIP_SELECT }));
+  const trip = linkOn(await prisma.trip.findUnique({ where: { id, map: LIVE_MAP }, select: TRIP_SELECT }));
   return trip ? { kind: 'trip', row: trip } : null;
 }
 
@@ -40,9 +42,9 @@ const where = ({ code, id }, codeField) => (code ? { [codeField]: code } : { id 
 
 export const findChallengeForPreview = (lookup) => prisma.friendChallenge.findUnique({ where: where(lookup, 'joinCode'), select: CHALLENGE_SELECT });
 export const findVsGroupForPreview = (lookup) => prisma.vsGroup.findUnique({ where: where(lookup, 'joinCode'), select: GROUP_SELECT });
-export const findShowForPreview = (lookup) => prisma.photoShow.findUnique({ where: where(lookup, 'code'), select: SHOW_SELECT });
+export const findShowForPreview = (lookup) => prisma.photoShow.findUnique({ where: { ...where(lookup, 'code'), map: LIVE_MAP }, select: SHOW_SELECT });
 export const findPostcardForPreview = (lookup) => prisma.postcard.findUnique({ where: where(lookup, 'code'), select: POSTCARD_SELECT });
-export const findGuessGameForPreview = (lookup) => prisma.guessGame.findUnique({ where: where(lookup, 'code'), select: GAME_SELECT });
+export const findGuessGameForPreview = (lookup) => prisma.guessGame.findUnique({ where: { ...where(lookup, 'code'), map: LIVE_MAP }, select: GAME_SELECT });
 
 /** A starter's name and how many are in, for a challenge or a comparison. */
 export async function findEntriesForPreview(kind, groupId, starterId) {

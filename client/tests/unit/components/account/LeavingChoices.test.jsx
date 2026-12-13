@@ -59,6 +59,19 @@ describe('LeavingChoices', () => {
     expect(screen.getByLabelText('“Family”').value).toBe('DELETE');
   });
 
+  // The bin (14 Dec 2026): a co-owned map deleted with the account goes to its co-owner, in the bin
+  it('says a co-owned map chosen to be deleted goes to its co-owner in the bin instead', () => {
+    const { container, rerender } = open({ choices: { m1: 'DELETE' } });
+    expect(container.querySelector('[data-leaving-bin-note]').textContent).toBe(
+      'Your co-owner co-owns it, so it goes to them in the bin for 30 days instead, and we email them to restore it.',
+    );
+    rerender(<LeavingChoices options={OPTIONS} choices={{ m1: 'u2' }} onChoose={() => {}} leavePhotos onLeavePhotosChange={() => {}} />);
+    expect(container.querySelector('[data-leaving-bin-note]')).toBeNull();
+    const named = { maps: [{ id: 'm3', name: 'Ours', members: [{ userId: 'u4', name: 'Sam', role: 'CO_OWNER' }] }], photosOnOtherMaps: 0 };
+    rerender(<LeavingChoices options={named} choices={{}} onChoose={() => {}} leavePhotos onLeavePhotosChange={() => {}} />);
+    expect(container.querySelector('[data-leaving-bin-note]').textContent).toMatch(/^Sam co-owns it, so it goes to them/);
+  });
+
   it('passes the choice up', () => {
     const { onChoose } = open();
     fireEvent.change(screen.getByLabelText('“Family”'), { target: { value: 'DELETE' } });

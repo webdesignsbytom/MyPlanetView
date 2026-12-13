@@ -1,8 +1,8 @@
 import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openUploader, toolbar } from './fixtures.js';
 
 // Map features no other test reaches: the keyboard hint (the map's focus indicator, shown only
-// when Tab brings focus to it), the Black and white style, the country list's A–Z letters
-// and its "Special places" stamp, choosing the main map, and the uploader's way to First Class.
+// when Tab brings focus to it), the Black and white style, the country list's A–Z letters,
+// its alphabet and its "Special places" stamp, choosing the main map, and the uploader's way to First Class.
 
 const worldMap = (page) => page.getByRole('application', { name: /: world map$/ });
 const viewBoxOf = (page) => worldMap(page).evaluate((svg) => svg.getAttribute('viewBox').split(/\s+/).map(Number));
@@ -162,7 +162,24 @@ test('the map key can be switched off in the map settings; phones have neither',
   await expect(key).toBeVisible();
 });
 
-test('the country list runs A to Z under index letters, and its stamp jumps to the special places', { tag: '@phone' }, async ({ page }) => {
+// The sun and moon went on 14 Dec 2026 (the user's wish): none on the World map, even for a
+// browser that saved their switch on, and no switch in Settings
+test('the World map has no sun or moon, nor a switch for them', async ({ page }) => {
+  // This browser's settings (MAP_SETTINGS_STORAGE_KEY) as saved before they went
+  await page.addInitScript(() => {
+    const saved = JSON.parse(localStorage.getItem('myPlanetViewMapSettings') || '{}') || {};
+    localStorage.setItem('myPlanetViewMapSettings', JSON.stringify({ ...saved, style: 'animated', sunAndMoon: true }));
+  });
+  await openMap(page);
+  await expect(worldMap(page).locator('[data-sky-body]')).toHaveCount(0);
+  const settings = await openTool(page, 'Map settings', 'Settings');
+  const group = settings.getByRole('group', { name: 'Sea and hover' });
+  await expect(group.getByRole('switch', { name: 'Animated sea' })).toBeVisible();
+  await expect(group.getByRole('switch', { name: 'Country posters on hover' })).toBeVisible();
+  await expect(settings.getByRole('switch', { name: 'Sun and moon' })).toHaveCount(0);
+});
+
+test('the country list runs A to Z under index letters, its alphabet jumps to a letter, and its stamp jumps to the special places', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const list = await openTool(page, 'Country list', 'Countries');
   const headings = await list.getByRole('heading', { level: 3 }).allTextContents();
@@ -178,6 +195,17 @@ test('the country list runs A to Z under index letters, and its stamp jumps to t
   // Côte d'Ivoire is a C (accents folded)
   await expect(list.getByRole('region', { name: 'C', exact: true })).toContainText("Côte d'Ivoire");
 
+  // The alphabet under the search (13 Dec 2026, the user's wish): a letter jumps to its
+  // countries and puts focus on their heading; no country starts with X
+  const jump = list.getByRole('navigation', { name: 'Jump to a letter' });
+  await expect(jump.getByRole('button')).toHaveCount(26);
+  await expect(jump.getByRole('button', { name: 'X', exact: true })).toBeDisabled();
+  const firstM = list.getByRole('region', { name: 'M', exact: true }).getByRole('listitem').first();
+  await expect(firstM).not.toBeInViewport();
+  await jump.getByRole('button', { name: 'M', exact: true }).click();
+  await expect(list.getByRole('heading', { level: 3, name: 'M', exact: true })).toBeFocused();
+  await expect(firstM).toBeInViewport();
+
   const special = list.getByRole('heading', { level: 3, name: 'Special places' });
   await expect(special).not.toBeInViewport();
   await list.getByRole('button', { name: 'Special places' }).click();
@@ -191,6 +219,9 @@ test('the country list runs A to Z under index letters, and its stamp jumps to t
   await expect(list.getByRole('region', { name: 'A', exact: true })).toHaveCount(0);
   await expect(list.getByRole('region', { name: 'F', exact: true })).toContainText('Finland');
   await expect(list.getByRole('button', { name: 'Special places' })).toHaveCount(0);
+  // and turns off the letters it leaves with no country
+  await expect(jump.getByRole('button', { name: 'A', exact: true })).toBeDisabled();
+  await expect(jump.getByRole('button', { name: 'F', exact: true })).toBeEnabled();
   await list.getByRole('searchbox', { name: 'Search countries' }).fill('');
   await list.getByRole('combobox', { name: 'Show' }).selectOption('Visited');
   await expect(list.getByRole('button', { name: 'Special places' })).toHaveCount(0);

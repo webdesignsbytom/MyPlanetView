@@ -77,12 +77,12 @@ describe('useMapSettings', () => {
     await flush();
     act(() => result.current.updateSetting('showGrid', false));
     await act(async () => vi.advanceTimersByTimeAsync(500));
-    act(() => result.current.updateSetting('sunAndMoon', false));
+    act(() => result.current.updateSetting('hoverPreview', false));
     await act(async () => vi.advanceTimersByTimeAsync(799));
     expect(putMapSettings).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTimeAsync(1));
     expect(putMapSettings).toHaveBeenCalledTimes(1);
-    expect(putMapSettings).toHaveBeenCalledWith(expect.objectContaining({ showGrid: false, sunAndMoon: false }));
+    expect(putMapSettings).toHaveBeenCalledWith(expect.objectContaining({ showGrid: false, hoverPreview: false }));
   });
 
   it('still saves a change waiting when the page is left', async () => {

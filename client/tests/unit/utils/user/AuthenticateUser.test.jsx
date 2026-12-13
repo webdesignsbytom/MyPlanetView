@@ -24,6 +24,20 @@ describe('AuthenticateUser', () => {
     expect(elsewhere()).toBeNull();
   });
 
+  it('shows the page’s own loading screen instead, when given one (the map’s stamps)', () => {
+    guard(AuthenticateUser, { auth: authValue({ loading: true }), props: { waiting: <p data-own-loading>Stamps</p> } });
+    expect(secret()).toBeNull();
+    expect(document.querySelector('[data-own-loading]')).toBeTruthy();
+    expect(document.querySelector('[role="status"]')).toBeNull();
+    expect(elsewhere()).toBeNull();
+  });
+
+  it('shows the page, not its loading screen, once signed in', () => {
+    guard(AuthenticateUser, { auth: signedIn(), props: { waiting: <p data-own-loading>Stamps</p> } });
+    expect(secret()).toBeTruthy();
+    expect(document.querySelector('[data-own-loading]')).toBeNull();
+  });
+
   it('sends a signed-out visitor to sign in, carrying the whole address back', () => {
     guard(AuthenticateUser, { auth: authValue() });
     expect(secret()).toBeNull();

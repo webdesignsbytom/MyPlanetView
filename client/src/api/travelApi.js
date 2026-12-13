@@ -39,7 +39,13 @@ export const getMyMaps = () => data(client.get(MAPS_API));
 export const createMap = (body) => data(client.post(MAPS_API, body));
 export const getMap = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}`));
 export const updateMap = (mapId, body) => data(client.patch(`${MAPS_API}/${enc(mapId)}`, body));
+// Deleting puts the map in the bin for 30 days -> { message, deletedAt, purgeAt } (docs/API.md
+// "Deleting a map"); the bin's maps you own or co-own -> { maps, days }; its owner restores one
+// (402 with no free map slot), a co-owner keeps it (it becomes theirs) -> { map }
 export const deleteMap = (mapId) => data(client.delete(`${MAPS_API}/${enc(mapId)}`));
+export const getDeletedMaps = () => data(client.get(`${MAPS_API}/deleted`));
+export const restoreMap = (mapId) => data(client.post(`${MAPS_API}/${enc(mapId)}/restore`, {}));
+export const keepMap = (mapId) => data(client.post(`${MAPS_API}/${enc(mapId)}/keep`, {}));
 export const getMapStats = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}/stats`));
 // A landmark ticked "been here", or not (docs/API.md "Collecting")
 export const tickLandmark = (mapId, landmarkId) => data(client.put(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`, {}));

@@ -116,7 +116,65 @@ test.describe('Public pages', () => {
 
     await france.click();
     await expect(page).toHaveURL(/\/countries\/france$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
+    // France is France in French too: its title says it once
+    await expect(page.getByRole('heading', { level: 1, name: 'France', exact: true })).toBeVisible();
+  });
+
+  // 13 Dec 2026, the user's wishes: a guide's title gives the country's own name after the
+  // English, on a row of its own
+  test('a country guide’s title gives the English name, then the country’s own on a second row, in its language', async ({ page }) => {
+    await page.goto('/countries/germany');
+    const title = page.getByRole('heading', { level: 1, name: 'Germany – Deutschland', exact: true });
+    await expect(title).toBeVisible();
+    await expect(title.locator('bdi')).toHaveAttribute('lang', 'de');
+    // Two rows, though one would hold both on this wide screen
+    const rows = await title.evaluate((h1) => [...h1.children].map((row) => Math.round(row.getBoundingClientRect().top)));
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toBeGreaterThan(rows[0]);
+    // The trail keeps the English
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]')).toHaveText('Germany');
+
+    await page.goto('/countries/japan');
+    const japan = page.getByRole('heading', { level: 1, name: 'Japan – 日本', exact: true });
+    await expect(japan).toBeVisible();
+    await expect(japan.locator('bdi')).toHaveAttribute('lang', 'ja');
+  });
+
+  // The user's wish: "dont split any word mid word". DEUTSCHLAND was split on a phone, and FRANCE
+  // in a tablet's narrow column: the title is drawn at each width small enough for its widest
+  // word (utils/countries/guideTitle.js)
+  test('no word of a guide’s title is split across lines or sticks out, at any width', async ({ page }) => {
+    const badWords = (title) =>
+      title.evaluate((h1) => {
+        const bad = [];
+        const box = h1.getBoundingClientRect();
+        const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          // Words, cut after a hyphen (where a line may break)
+          const word = /[^\s\-‐]+[-‐]?/gu;
+          for (let found = word.exec(node.data); found; found = word.exec(node.data)) {
+            const range = document.createRange();
+            range.setStart(node, found.index);
+            range.setEnd(node, found.index + found[0].length);
+            const rects = [...range.getClientRects()];
+            if (new Set(rects.map((rect) => Math.round(rect.top / 4))).size > 1) bad.push(`split: ${found[0]}`);
+            if (rects.some((rect) => rect.right > box.right + 1 || rect.left < box.left - 1)) bad.push(`sticks out: ${found[0]}`);
+          }
+        }
+        return bad;
+      });
+    // A small phone to a wide screen, the narrowest column of each layout among them (640 and
+    // 768: the poster, then the stamp, beside the title)
+    for (const width of [320, 412, 640, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const slug of ['germany', 'hungary', 'kyrgyzstan', 'switzerland', 'liechtenstein', 'france']) {
+        await page.goto(`/countries/${slug}`);
+        const title = page.locator('#country-title');
+        await expect(title).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        expect(await badWords(title), `${slug} at ${width}px`).toEqual([]);
+      }
+    }
   });
 
   // 3 Dec 2026, the user's wish: a search, the first letter and when to go (CountryFinder)

@@ -1,5 +1,7 @@
 import React from 'react';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
+// Utils
+import { withShortcut } from '@/utils/map/mapShortcuts';
 
 // The tab's outline, 20 × 64, as a browser's tab turned on its side (25 Nov 2026, the user's
 // wish: "a tab design with rounded edges but symmetrical"): it flares out of the toolbar's edge
@@ -17,16 +19,18 @@ const TAB_PAPER =
  * Menu stamp instead of the column). `hidden`: whether the menus are away; `onToggle()`.
  * Drawn in the toolbar's own paper and edge, so it always matches it (25 Nov 2026, the user's
  * report): the shape is cut with clip-path, never an SVG, as the map's SVGs keep the poster's
- * colours (index.css, the poster-look island) while the toolbar is the atlas's.
+ * colours (index.css, the poster-look island) while the toolbar is the atlas's. `shortcut`: the
+ * map's key for it, H, while the keyboard shortcuts are on (utils/map/mapShortcuts.js).
  */
-function MenusTab({ hidden, onToggle }) {
+function MenusTab({ hidden, onToggle, shortcut = null }) {
   const label = hidden ? 'Show the menus' : 'Hide the menus';
   return (
     <button
       type='button'
       onClick={onToggle}
       aria-label={label}
-      title={label}
+      title={withShortcut(label, shortcut)}
+      aria-keyshortcuts={shortcut || undefined}
       aria-pressed={hidden}
       data-menus-tab={hidden ? 'hidden' : 'shown'}
       // Over the toolbar's edge by a hair, so it reads as part of it

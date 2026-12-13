@@ -30,7 +30,9 @@ import { plural } from '@/utils/functions/plural';
  *   they pay on Stripe so the account page can make it when they come back;
  * - `reason: 'locked'`: the map on screen isn't paid for;
  * - `reason: 'upgrade'`: the map on screen, one of the free maps on Economy, was chosen to go
- *   onto the account's plan (POST /maps/:mapId/upgrade) and waits for an extra map (19 Nov 2026).
+ *   onto the account's plan (POST /maps/:mapId/upgrade) and waits for an extra map (19 Nov 2026);
+ * - `reason: 'restore'`: a map in the bin was to be restored (POST /maps/:mapId/restore, 402),
+ *   and every map slot is in use (14 Dec 2026).
  * With a subscription the extra map is added to it at once (`onPaid(billing)`); without
  * one, it's a Stripe Checkout, monthly or yearly, and the page goes there.
  */
@@ -80,6 +82,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
   // On the page itself, above the map's panels (it opens from the map switcher's panel)
   return createPortal(
     <Modal title={reason === 'locked' ? 'Pay for this map' : reason === 'upgrade' ? 'Upgrade this map' : 'Pay for another map'} onClose={onClose}>
+      {reason === 'restore' ? <p>To restore this map you need a free map slot.</p> : null}
       <InlineAlert>{error}</InlineAlert>
       {!billing && !error ? (
         <div className='grid place-items-center py-6' role='status'>

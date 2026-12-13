@@ -106,7 +106,8 @@ describe('MapSettingsToggles', () => {
     expect([...container.querySelectorAll('legend')].map((l) => l.textContent)).toEqual([
       'Show on the map',
       'Map details',
-      'Sea, sky and hover',
+      // The sun and moon went on 14 Dec 2026, and with them the sky
+      'Sea and hover',
       // The looks back at a year (8 Dec 2026)
       'Looking back',
       'Help',
@@ -128,6 +129,30 @@ describe('MapSettingsToggles', () => {
     unmount();
     render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} />);
     expect(screen.queryByText('Show the tips')).toBeNull();
+  });
+
+  // 13 Dec 2026, the user's idea: the map's keyboard shortcuts, a switch to turn them off (WCAG
+  // 2.1.4) and their list, in Help; phones have no keyboard, so neither shows there
+  it('switches the keyboard shortcuts in Help, with their list beside the tips, never on phones', () => {
+    const onChange = vi.fn();
+    const onShowShortcuts = vi.fn();
+    const ui = (settings) => <MapSettingsToggles settings={settings} onChange={onChange} onShowTips={() => {}} onShowShortcuts={onShowShortcuts} />;
+    const { container, rerender } = render(ui(DEFAULT_MAP_SETTINGS));
+    const help = () => [...container.querySelectorAll('fieldset')].find((f) => f.querySelector('legend').textContent === 'Help');
+    const box = help().querySelector('#setting-keyboardShortcuts');
+    expect(box.checked).toBe(true);
+    expect(box.closest('.phone\\:hidden')).not.toBeNull();
+    const buttons = () => [...help().querySelectorAll('button')];
+    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips', 'Keyboard shortcuts']);
+    expect(buttons()[1].closest('.phone\\:hidden')).not.toBeNull();
+    fireEvent.click(buttons()[1]);
+    expect(onShowShortcuts).toHaveBeenCalled();
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith('keyboardShortcuts', false);
+    // Turned off, there's no list to show
+    rerender(ui({ ...DEFAULT_MAP_SETTINGS, keyboardShortcuts: false }));
+    expect(help().querySelector('#setting-keyboardShortcuts').checked).toBe(false);
+    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips']);
   });
 
   it('says which setting changed and how', () => {
@@ -152,6 +177,25 @@ describe('MapSettingsToggles', () => {
     const note = document.getElementById(names.getAttribute('aria-describedby'));
     expect(note.textContent).toContain('The Detailed map always shows these');
     expect(container.querySelector('#setting-showGrid').checked).toBe(true);
+  });
+
+  // 13 Dec 2026, the user's wish: the places' names in their own language and script. It changes
+  // the hover card and the ticket's title too, so it stays free while the map's names are off,
+  // and the Detailed map, which locks the names on, leaves it to the viewer
+  it('switches the names to their own language under Map details, after the names, never locked', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, mapType: 'detailed', showCountryNames: false }} onChange={onChange} />,
+    );
+    const details = [...container.querySelectorAll('fieldset')].find((f) => f.querySelector('legend').textContent === 'Map details');
+    const boxes = [...details.querySelectorAll('input[type="checkbox"]')].map((box) => box.id);
+    expect(boxes.indexOf('setting-ownCountryNames')).toBe(boxes.indexOf('setting-showCountryNames') + 1);
+    const own = container.querySelector('#setting-ownCountryNames');
+    expect(own.checked).toBe(false);
+    expect(own.disabled).toBe(false);
+    expect(own.getAttribute('aria-label')).toBe('Country names in their own language');
+    fireEvent.click(own);
+    expect(onChange).toHaveBeenCalledWith('ownCountryNames', true);
   });
 
   it('hides the banner’s switch below wide screens', () => {

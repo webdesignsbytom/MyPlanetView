@@ -9,12 +9,15 @@ import { preloadMomentPage } from '@/hooks/useMomentPage';
 import useLandmarks, { preloadLandmarks } from '@/hooks/useLandmarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
+import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
+import useMapShortcuts from '@/hooks/useMapShortcuts';
+import useFullscreen from '@/hooks/useFullscreen';
 import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 // Components
 import WorldMap from './WorldMap';
@@ -36,7 +39,8 @@ import MapPanelFallback from './MapPanelFallback';
 import MapOverlayBoundary from './MapOverlayBoundary';
 import VerifyEmailBanner from './VerifyEmailBanner';
 import JoinedMapNote from './JoinedMapNote';
-import MapStatusScreen from './MapStatusScreen';
+import MapLoadingStep from './MapLoadingStep';
+import { useMapLoadingProgress } from './mapLoadingContext';
 import MapPlanBanner from './MapPlanBanner';
 import TravelCopyBanner from '@/components/travelCopies/TravelCopyBanner';
 import GoalTag from '@/components/achievements/GoalTag';
@@ -62,6 +66,8 @@ import {
   YearRecapDialog,
   MapSwitcher,
   MapTipsDialog,
+  ShortcutsDialog,
+  GoToCountryDialog,
   PhotoUploadPanel,
   PhotoViewer,
   SettingsPanel,
@@ -128,6 +134,8 @@ import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
 import { celebratesStamp, celebratesVisit, todayDay } from '@/utils/map/celebrations';
 import { QUICK_FILL_MAX_VISITS, QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
+import { seaPausedFor } from '@/utils/map/seaPause';
+import { MAP_SHORTCUTS, shortcutKey } from '@/utils/map/mapShortcuts';
 import { nextPlannedTrip, todayString } from '@/utils/offers/offerContext';
 import { plannedOutlineCodes, plannedTripsByPlace, plannedTripsFor } from '@/utils/trips/plannedTrips';
 
@@ -325,6 +333,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         ...(canEdit ? ['upload'] : []),
         ...(canShare ? ['share', 'switcher'] : []),
         ...(signedIn ? ['feedback'] : []),
+        // The keyboard's / and ? (13 Dec 2026)
+        'goTo',
+        'shortcuts',
       ]),
     [canEdit, canShare, signedIn, shareCode],
   );
@@ -354,8 +365,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   }, [map]);
   const [loadedMapId, setLoadedMapId] = useState(null);
   // How many of the jobs below are in, and the badges and One Shots (their hooks, below): the
-  // loading screen's bar fills with them (8 Dec 2026, the user's wish), and only the bar follows it
-  const [loadingProgress] = useState(createLoadingProgress);
+  // loading screen's bar fills with them (8 Dec 2026, the user's wish), and only the bar follows it.
+  // The map's one loading screen's (MapLoading, round the map's route), else one of its own.
+  const [ownLoadingProgress] = useState(createLoadingProgress);
+  const loadingProgress = useMapLoadingProgress() ?? ownLoadingProgress;
   useEffect(() => {
     let left = false;
     const jobs = [
@@ -396,13 +409,26 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     };
   }, [map.id, canManage, photoSource, userId, shareCode, loadingProgress]);
 
-  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026):
-  // its panel opens once the loading screen lifts, once
-  const askedPanelRef = useRef(useLocation().state?.openPanel === 'bucket' && !shareCode ? 'bucket' : null);
+  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026),
+  // and the email about a map deleted opens Your maps (`/map?open=maps`, its "Recently deleted";
+  // 14 Dec 2026): the panel opens once the loading screen lifts, once (the address loses its `?open`)
+  const location = useLocation();
+  const askedPanelRef = useRef(
+    shareCode
+      ? null
+      : location.state?.openPanel === 'bucket'
+        ? 'bucket'
+        : currentUser && new URLSearchParams(location.search).get('open') === 'maps'
+          ? 'switcher'
+          : null,
+  );
   useEffect(() => {
     if (!askedPanelRef.current || loadedMapId !== map.id) return;
     dispatch({ type: 'open', panel: askedPanelRef.current });
+    if (askedPanelRef.current === 'switcher') navigate(location.pathname, { replace: true, state: location.state });
     askedPanelRef.current = null;
+    // Once, as the map is first drawn: later changes to the address aren't asks
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadedMapId, map.id]);
 
   // A country the pointer rests on: its ticket's photos and moments start loading, so it
@@ -1151,6 +1177,49 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // country list, Where to go next and the phone's menu link to it
   const passportHref = shareCode ? sharedPassportPath(shareCode) : mapPassportPath(map.id);
 
+  // The keyboard shortcuts (utils/map/mapShortcuts.js; 13 Dec 2026, the user's idea): single keys,
+  // once the map is drawn, while the viewer's setting has them on. A tool's key opens it as its
+  // stamp does (and shuts it again); / opens "Go to a country", ? their list
+  const shortcutsOn = settings.keyboardShortcuts !== false;
+  const canSwitch = Boolean(currentUser) && !shareCode;
+  const fullscreen = useFullscreen();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [goToOpen, setGoToOpen] = useState(false);
+  const runShortcut = useCallback(
+    (id) => {
+      if (id === 'menus') return toggleMenus();
+      if (id === 'goTo') return setGoToOpen(true);
+      if (id === 'help') return setShortcutsOpen(true);
+      if (id === 'passport') return navigate(passportHref);
+      if (id === 'fullscreen') return fullscreen.supported ? fullscreen.toggle() : undefined;
+      if (id === 'switcher' && !canSwitch) return undefined;
+      const tool = MAP_SHORTCUTS.find((shortcut) => shortcut.id === id)?.tool;
+      return tool ? handleToggle(tool) : undefined;
+    },
+    [toggleMenus, navigate, passportHref, fullscreen, canSwitch, handleToggle],
+  );
+  // The arrows move the map whenever focus is loose and no panel is open (one scrolls with them).
+  // Off from the moment / or ? is pressed, not only once its dialog is there: keys typed while its
+  // code still loads would otherwise be shortcuts ("fra" going full screen)
+  useMapShortcuts({ enabled: shortcutsOn && dataReady && !goToOpen && !shortcutsOpen, canMove: !ui.panel, onShortcut: runShortcut });
+  // What this viewer's list leaves out: "Your maps" on a share link, full screen where there's none
+  const shortcutsHidden = useMemo(
+    () => [...(canSwitch ? [] : ['switcher']), ...(fullscreen.supported ? [] : ['fullscreen'])],
+    [canSwitch, fullscreen.supported],
+  );
+  // A place chosen in "Go to a country": its ticket on the world map, the map moved to it. A
+  // country's own map open goes first, without closeCountryMap's focus on the world map, which
+  // would take it from the ticket's heading
+  const goToPlace = useCallback(
+    (code) => {
+      setGoToOpen(false);
+      setStringMode(null);
+      dispatch({ type: 'closeCountryMap' });
+      showCountry(code);
+    },
+    [showCountry],
+  );
+
   const panel = (() => {
     switch (ui.panel) {
       case 'settings':
@@ -1180,6 +1249,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onUpgradePay={isOwner && !mustVerify ? () => setPayingForMap('upgrade') : null}
             // The tips, any time (the toolbar's own stamp until 24 Nov 2026, the user's wish)
             onShowTips={() => handleToggle('tips')}
+            // The keyboard shortcuts' list, over Settings (13 Dec 2026)
+            onShowShortcuts={() => setShortcutsOpen(true)}
             onClose={close}
           />
         );
@@ -1501,6 +1572,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     {/* Kilometres or miles, for the statistics and the flight log: the viewer's setting, else
         miles for a map whose home is in the United States (24 Nov 2026, the user's wish) */}
     <DistanceUnitProvider value={distanceUnitFor(settings.distanceUnit, map.stats?.homeCountryCode)}>
+    {/* Places named in their own language and script, on the map, its hover card and the
+        country ticket (the viewer's setting; 13 Dec 2026, the user's wish) */}
+    <OwnCountryNamesProvider value={settings.ownCountryNames === true}>
     <LandmarkMarksContext.Provider value={landmarkMarks}>
     <CapitalMarksContext.Provider value={capitalMarks}>
     <OneShotsContext.Provider value={oneShotsHere}>
@@ -1526,7 +1600,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       {/* Out of reach while the loading screen is over it */}
       <div inert={!dataReady} data-mono-map={blackAndWhite ? '' : undefined} className='absolute inset-0'>
         {blackAndWhite ? <MonoPictureFilter /> : null}
-        <MapBackground styleId={styleId} animatedSea={settings.animatedSea} pictureUrl={design?.picture?.url ?? null} />
+        {/* The sea stands still while a menu from the menu bar is open (utils/map/seaPause.js) */}
+        <MapBackground
+          styleId={styleId}
+          animatedSea={settings.animatedSea}
+          paused={seaPausedFor(ui)}
+          pictureUrl={design?.picture?.url ?? null}
+        />
 
         <main id='main-content' tabIndex={-1} role='main' className='absolute inset-0' onPointerDownCapture={warmCountryPanel}>
           <h1 className='sr-only'>{map.name}</h1>
@@ -1556,7 +1636,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             plannedCodes={plannedCodes}
             momentCounts={map.momentCountsByCountry || undefined}
             momentSpots={map.momentSpots || undefined}
-            showSky={styleId === 'animated' && settings.sunAndMoon}
             showMoments={settings.showMoments}
             selectedCode={ui.panel === 'country' ? ui.selectedCode : null}
             onSelectCountry={stringMode ? pickStringEnd : selectCountry}
@@ -1666,7 +1745,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         {/* It leaves to the right by its own width, so the tab on its left (MenusTab) stays on the
             screen's edge to bring the menus back */}
         <SlideAway className='pointer-events-none absolute right-3 top-3 z-20 grid justify-items-end' toward='right' margin={0} interactive data-map-tools=''>
-          <MenusTab hidden={menusHidden} onToggle={toggleMenus} />
+          <MenusTab hidden={menusHidden} onToggle={toggleMenus} shortcut={shortcutsOn ? shortcutKey('menus') : null} />
           <div inert={menusHidden ? true : undefined} className='grid justify-items-end'>
           <MapToolbar
             // Adding photos is part of the Photos stamp's panel
@@ -1674,7 +1753,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onToggle={handleToggle}
             onIntent={preloadTool}
             canShare={canShare}
-            canSwitch={Boolean(currentUser) && !shareCode}
+            canSwitch={canSwitch}
+            // Each stamp's key in its tooltip, while the keyboard shortcuts are on
+            shortcuts={shortcutsOn}
             canFeedback={signedIn}
             stats={map.stats}
             // "View passport" in the phone's menu (27 Nov 2026, the user's wish)
@@ -1844,6 +1925,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           </MapOverlayBoundary>
         ) : null}
 
+        {/* The keyboard shortcuts' list (? or Settings' Help) and "Go to a country" (/) */}
+        {shortcutsOpen ? (
+          <MapOverlayBoundary onClose={() => setShortcutsOpen(false)}>
+            <ShortcutsDialog hidden={shortcutsHidden} onClose={() => setShortcutsOpen(false)} />
+          </MapOverlayBoundary>
+        ) : null}
+        {goToOpen ? (
+          <MapOverlayBoundary onClose={() => setGoToOpen(false)}>
+            <GoToCountryDialog splitUk={Boolean(map.splitUk)} onGo={goToPlace} onClose={() => setGoToOpen(false)} />
+          </MapOverlayBoundary>
+        ) : null}
+
         {christmasInvite ? (
           <MapOverlayBoundary onClose={() => setChristmasInvite(false)}>
             <ChristmasInviteDialog onTry={() => changeMapStyle(CHRISTMAS_STYLE)} onClose={() => setChristmasInvite(false)} />
@@ -1984,7 +2077,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         </MapOverlayBoundary>
       ) : null}
 
-      {dataReady ? null : <MapStatusScreen loading overlay progress={loadingProgress} />}
+      {/* The last thing the map's one loading screen waits on (MapLoading), the map under it */}
+      {dataReady ? null : <MapLoadingStep progress={loadingProgress} />}
     </div>
     </SiteLookContext.Provider>
     </UpgradeMapContext.Provider>
@@ -1992,6 +2086,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     </OneShotsContext.Provider>
     </CapitalMarksContext.Provider>
     </LandmarkMarksContext.Provider>
+    </OwnCountryNamesProvider>
     </DistanceUnitProvider>
     </SplitUkProvider>
   );

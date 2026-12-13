@@ -16,17 +16,18 @@ import LoadingBar from './LoadingBar';
 // sea, animated). Loading, it's the loading bar (LoadingBar) with "Loading" in plain words under it, over passport stamps pressed one after
 // another all over it (StampLoading; 17 Nov 2026, the user's wish: no card); when it can't open, a paper card (the map panels'
 // travel paperwork, in the atlas look). `children` adds a way out (a btn-poster link).
-// `overlay`: over the map page while its panels' data loads (MapExperience), a layer of its
-// own instead of the page's <main>.
+// `overlay`: a layer of its own over the page instead of the page's <main>: the map's one loading
+// screen (MapLoading; 14 Dec 2026, the user's wish), up from the first frame until the map and
+// its panels' data are in, each thing it waits on a step under it (MapLoadingStep).
 // `styleId`: the viewer's map style, from the settings this browser kept (Black and white greys
 // the page from the start; 19 Nov 2026, the user's wish). The overlay takes the map page's. The card and the words are the
 // site's atlas look, as the map page's containers (4 Dec 2026, the user's wish); the stamps keep
 // theirs (StampLoading).
 // `heading`: loading, the page's own screen has a hidden h1 saying what's opening, so the page
 // always has one (23 Nov 2026, the user's wish); the map's name takes its place once it opens.
-// The overlay has none: the map page under it already has its h1.
-// `progress`: the overlay's jobs as they come in, which fill its loading bar (LoadingBar;
-// MapExperience's store); the page's own screen has none, and its bar creeps on by the clock.
+// The overlay has none: the step under it has the page's h1 (MapLoadingStep), then the map.
+// `progress`: the map's jobs as they come in, which fill its loading bar (LoadingBar;
+// utils/map/loadingProgress.js); until they start, and without it, the bar creeps on by the clock.
 // `card`: when it can't open, a card of its own in place of the paper card (MapCantOpen's look
 // for each reason; 9 Dec 2026, the user's wish), on the same navy screen.
 function MapStatusScreen({

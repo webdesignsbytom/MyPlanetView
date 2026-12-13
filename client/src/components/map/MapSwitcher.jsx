@@ -8,6 +8,7 @@ import { mapPath } from '@/utils/constants/routes';
 import MapPanel from './MapPanel';
 import MapActionButton from './MapActionButton';
 import MapSwitcherItem from './MapSwitcherItem';
+import MapBinSection from './MapBinSection';
 import NewMapForm from './NewMapForm';
 import VerifyFirstNote from './VerifyFirstNote';
 import TripCard from '@/components/trips/TripCard';
@@ -17,7 +18,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 
 // Every map you can open (yours, then ones shared with you), group trips (trips you were
-// added to on their own), and a new map. The lists from earlier in the session show at once, and are
+// added to on their own), a new map, and the maps deleted lately (MapBinSection: restore or keep). The lists from earlier in the session show at once, and are
 // asked for again behind them (utils/map/mapListCache.js).
 // A new map needs a free map slot: when every one is used (402), the extra-map dialog
 // offers to pay for another, then makes the map (or, after Stripe's checkout, the
@@ -120,6 +121,8 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
           </ul>
         </section>
       ) : null}
+
+      {maps ? <MapBinSection userId={userId} locked={locked} onOpened={onClose} /> : null}
 
       {paying ? (
         <ExtraMapDialog

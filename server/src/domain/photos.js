@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
-import { createMissingVisits } from './maps.js';
+import { LIVE_MAP, createMissingVisits } from './maps.js';
 import { UK, isUkNation } from '../utils/ukNations.js';
 import { POSITION_FIELD, POSITION_STEP, positionBetween, positionFirst } from '../utils/photoOrder.js';
 import { checkCountryCap, checkStorageCap, checkVideoCap, countryCapDetails, storageCapDetails } from '../utils/planLimits.js';
@@ -231,7 +231,7 @@ export const findPhotoAccess = async (photoId, userId) => {
       where: { id: photoId },
       select: { id: true, mapId: true, tripId: true, countryCode: true, hidden: true, kind: true, streamUid: true, videoState: true },
     }),
-    prisma.travelMap.findFirst({ where: ofPhoto, select: { ownerId: true, splitUk: true } }),
+    prisma.travelMap.findFirst({ where: { ...ofPhoto, ...LIVE_MAP }, select: { ownerId: true, splitUk: true } }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: ofPhoto }, select: { role: true } }) : null,
     userId ? prisma.tripMember.findFirst({ where: { userId, trip: ofPhoto }, select: { role: true } }) : null,
   ]);

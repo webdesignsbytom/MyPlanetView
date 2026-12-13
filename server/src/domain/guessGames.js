@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { generateShareCode } from '../utils/shareCodes.js';
 import { GUESS_LEADERBOARD_SIZE } from '../utils/guessGames.js';
+import { LIVE_MAP } from './maps.js';
 
 const GAME_SELECT = { id: true, mapId: true, code: true, title: true, photoIds: true, createdById: true, createdAt: true };
 
@@ -43,7 +44,7 @@ export const findGuessGameById = (id) => prisma.guessGame.findUnique({ where: { 
 
 /** By its link's code, with its map's name and how it shows the UK. */
 export const findGuessGameByCode = (code) =>
-  prisma.guessGame.findUnique({ where: { code }, select: { ...GAME_SELECT, map: { select: { name: true, splitUk: true } } } });
+  prisma.guessGame.findUnique({ where: { code, map: LIVE_MAP }, select: { ...GAME_SELECT, map: { select: { name: true, splitUk: true } } } });
 
 export const deleteGuessGameInDB = (id) => prisma.guessGame.delete({ where: { id } });
 

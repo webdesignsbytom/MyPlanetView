@@ -1,4 +1,6 @@
 import React, { useId } from 'react';
+// Utils
+import { withShortcut } from '@/utils/map/mapShortcuts';
 
 // A toolbar or zoom button as a round rubber stamp on parchment (like the MENU stamp),
 // the same in every map style. `pressed` marks the open panel: that stamp looks pressed
@@ -11,8 +13,9 @@ import React, { useId } from 'react';
 // Also the trip page's move-up / move-down stamps, which use `disabled` at the list's ends.
 // `onIntent` runs when it's hovered, focused or pressed, before the click: the map
 // toolbar fetches the panel's code then. `description` is read out after the label (the
-// statistics stamp's counts), never drawn.
-function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, children }) {
+// statistics stamp's counts), never drawn. `shortcut`: the map's keyboard shortcut for it ('G';
+// utils/map/mapShortcuts.js), in its tooltip ("Photo album (G)") and its `aria-keyshortcuts`.
+function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, shortcut = null, children }) {
   const descriptionId = useId();
   return (
     <button
@@ -28,7 +31,8 @@ function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, d
       aria-label={label}
       aria-describedby={description ? descriptionId : undefined}
       aria-pressed={pressed === undefined ? undefined : pressed}
-      title={label}
+      aria-keyshortcuts={shortcut || undefined}
+      title={withShortcut(label, shortcut)}
       className={`grid h-10 w-10 place-items-center rounded-full border-4 border-double text-lg transition hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:active:scale-100 pointer-fine:h-8.75 pointer-fine:w-8.75 pointer-fine:border-3 pointer-fine:text-base ${
         pressed
           ? 'translate-y-px border-poster-paper bg-poster-red-deep text-poster-paper'

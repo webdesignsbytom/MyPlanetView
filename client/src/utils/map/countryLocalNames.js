@@ -9,8 +9,11 @@
 // it out (localNamesBeside, below). The special places (Antarctica, the poles) have none.
 //
 // Kept beside countries.js, not in its rows: the server's copy of those rows is written
-// whole into the Country table, and the server never needs these. The passport alone
-// imports this file, so it's in the passport's chunk only.
+// whole into the Country table, and the server never needs these. The passport imports this
+// file, and the map's names (the viewer's setting `ownCountryNames`, 13 Dec 2026: shownName
+// below), so it's in their chunks only, never the site's first code. A country guide's title
+// ("Germany – Deutschland": ownNameBeside) gets its one name from scripts/country-pages.mjs at
+// build, so the guides never load it.
 export const LOCAL_NAMES = {
   AF: [['ps', 'افغانستان']],
   AL: [['sq', 'Shqipëria']],
@@ -402,4 +405,32 @@ const sameName = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'accent'
  */
 export function localNamesBeside(code, englishName) {
   return (LOCAL_NAMES[code] || []).filter(([, name]) => !sameName(name, englishName)).map(([lang, name]) => ({ lang, name }));
+}
+
+/** A place's own name, its first (main) one: `{ lang, name }`, or null where it has none (Antarctica, the poles). */
+export function ownName(code) {
+  const first = LOCAL_NAMES[code]?.[0];
+  return first ? { lang: first[0], name: first[1] } : null;
+}
+
+/**
+ * The own name a country guide's title gives after the English one (13 Dec 2026, the user's wish:
+ * "Germany - Deutschland"): its first (main) own name, `{ lang, name }`, or null where that's spelt
+ * as in English (France, Canada, Brunei), so no title says a name twice. Mexico's México counts.
+ */
+export function ownNameBeside(code, englishName) {
+  const own = ownName(code);
+  return own && !sameName(own.name, englishName) ? own : null;
+}
+
+/**
+ * The name the map shows for a place (13 Dec 2026, the user's wish: an option for "country names
+ * in their own name and character set"): with `own`, its own name in its own script and the
+ * language tag to set on it (日本, `ja`), so the browser picks the right type and a screen reader
+ * the right voice; else, or where it has none, the English one, `lang` null (the page's own).
+ * Several own names (Switzerland's four) show as the first, the main one (the user's choice).
+ */
+export function shownName(code, englishName, own) {
+  const local = own ? ownName(code) : null;
+  return local ? local : { lang: null, name: englishName };
 }

@@ -2,6 +2,8 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 // Components
 import LoadingScreen from './components/utils/LoadingScreen';
+import MapLoadingScreen from './components/map/MapLoadingScreen';
+import MapLoading from './components/map/MapLoading';
 // Hooks
 import useScrollToTopOnRouteChange from './utils/functions/scrollToTop';
 import useFocusMainOnRouteChange from './hooks/FocusMainOnRouteChange';
@@ -161,6 +163,28 @@ const COOKIE_POPUPS = {
   notice: () => import('./components/modals/CookieConsentBanner'),
   modal: () => import('./components/modals/CookieConsentModal'),
 };
+
+// The map's routes go straight into the map's own loading screen (the stamps), never a page
+// before it: while the map page's code downloads (this Suspense, in place of App's
+// LoadingScreen) and while the session is read (the guard's `waiting`; 13 Dec 2026, the user's
+// wish). Its code is here, ready to go, never a chunk to wait for; and on a map's address the
+// first render doesn't wait for the map page's code either (main.jsx), so the stamps are the
+// first thing drawn. One loading screen round it all (MapLoading; 14 Dec 2026, the user's wish:
+// "Just functions lined up on one loading screen"): each wait is a step on it, never a screen of
+// its own, so the stamps and the bar are drawn once and carry on to the map.
+const MAP_WAITING = <MapLoadingScreen />;
+
+function MapRoute() {
+  return (
+    <MapLoading>
+      <Suspense fallback={MAP_WAITING}>
+        <AuthenticateUser waiting={MAP_WAITING}>
+          <MapPage />
+        </AuthenticateUser>
+      </Suspense>
+    </MapLoading>
+  );
+}
 
 function App() {
   const [consent, setConsent] = useState(readConsent);
@@ -364,22 +388,8 @@ function App() {
             />
 
             {/* The travel app */}
-            <Route
-              path={MAP_PAGE_URL}
-              element={
-                <AuthenticateUser>
-                  <MapPage />
-                </AuthenticateUser>
-              }
-            />
-            <Route
-              path={MAP_BY_ID_PAGE_URL}
-              element={
-                <AuthenticateUser>
-                  <MapPage />
-                </AuthenticateUser>
-              }
-            />
+            <Route path={MAP_PAGE_URL} element={<MapRoute />} />
+            <Route path={MAP_BY_ID_PAGE_URL} element={<MapRoute />} />
             <Route
               path={TRIP_PAGE_URL}
               element={
