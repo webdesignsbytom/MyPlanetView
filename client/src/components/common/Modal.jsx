@@ -13,9 +13,12 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // page used to scroll instead, and a press on its scrollbar counted as one outside the
 // dialog, closing it.) `fill` (the photo viewer): on phones it takes the map panels' box,
 // the whole screen but for 0.75rem all round, as a country's ticket does (17 Nov 2026, the
-// user's wish). In the atlas look (every page's since 4 Dec 2026, the map's too) it's the atlas
+// user's wish). `closeOutside` false (a form whose words would be lost: the bucket list's tick)
+// leaves it open when the dimmed page is pressed, so only its close stamp or Escape shuts it
+// (14 Dec 2026, the user's report: reaching for the scrollbar, a press just outside lost the
+// form). In the atlas look (every page's since 4 Dec 2026, the map's too) it's the atlas
 // card, as the map's panels (MapPanel): the gold-edged navy panel and the atlas's form fields.
-function Modal({ title, onClose, children, wide = false, fill = false }) {
+function Modal({ title, onClose, children, wide = false, fill = false, closeOutside = true }) {
   const titleId = useId();
   const dialogRef = useModalA11y(onClose);
   const atlas = useAtlasLook();
@@ -24,7 +27,7 @@ function Modal({ title, onClose, children, wide = false, fill = false }) {
     <div
       className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fill ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (closeOutside && e.target === e.currentTarget) onClose();
       }}
     >
       <div

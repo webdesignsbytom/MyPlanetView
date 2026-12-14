@@ -28,12 +28,23 @@ const reject = (res, errorEvent) => {
 // cookie cache is off (auth.js), and role and isActive are declared there as user
 // fields, so they come with the user and a change applies to the next request.
 // One lookup (session + user) instead of a second read of the user row.
-const readSession = (req) => auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+// "Keep me logged in" slides on: once a day of use (better-auth's updateAge), reading the
+// session moves its end a week on (expiresIn) and sends a new cookie that lasts as long. The
+// site reads the session here, never through better-auth's own /get-session, so that cookie
+// came back to this call and went nowhere: the browser's cookie still ran out a week after
+// signing in, however often the site was used, and the person was signed out (14 Dec 2026,
+// the user's report: "i seem to get logged out a lot"). It goes on our reply now.
+const readSession = async (req, res) => {
+  const { headers, response } = await auth.api.getSession({ headers: fromNodeHeaders(req.headers), returnHeaders: true });
+  const cookies = headers?.getSetCookie?.() ?? [];
+  if (cookies.length && res && !res.headersSent) res.append('Set-Cookie', cookies);
+  return response;
+};
 
 // Optional auth (attach req.user if a session exists, never blocks)
 export const attachUserIfPresent = async (req, res, next) => {
   try {
-    const session = await readSession(req);
+    const session = await readSession(req, res);
     const user = session?.user;
     if (!user?.id) return next();
 
@@ -53,7 +64,7 @@ export const attachUserIfPresent = async (req, res, next) => {
 // Auth (session cookie → better-auth → the user row, with role and isActive)
 export const validateAuthentication = async (req, res, next) => {
   try {
-    const session = await readSession(req);
+    const session = await readSession(req, res);
     const user = session?.user;
 
     // No session, or one whose user is gone (better-auth returns null for both)

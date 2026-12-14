@@ -50,6 +50,8 @@ describe('StringsPanel', () => {
     expect(tabs.map((t) => t.textContent)).toEqual(['Visited', 'Planned']);
     expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false']);
     expect(document.querySelector('[data-strings-tab="PLANNED"]').closest('[role="tabpanel"]').hidden).toBe(true);
+    // Never ringed when a press on its empty space focuses it (Settings' tab panels too)
+    for (const panel of document.querySelectorAll('[role="tabpanel"]')) expect(panel.getAttribute('class')).toBe('outline-none');
     openTab('Planned');
     expect(screen.getByRole('tab', { name: 'Planned' }).getAttribute('aria-selected')).toBe('true');
     expect(document.querySelector('[data-strings-tab="VISITED"]').closest('[role="tabpanel"]').hidden).toBe(true);

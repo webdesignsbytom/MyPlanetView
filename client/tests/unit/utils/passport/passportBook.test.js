@@ -53,7 +53,23 @@ describe('stampLook', () => {
       inks.add(look.ink);
     }
     expect(shapes.size).toBe(STAMP_SHAPES.length);
-    expect(inks.size).toBe(4);
+    expect([...inks].sort()).toEqual(['text-colour6', 'text-colour7', 'text-stamp-purple', 'text-status-good']);
+  });
+
+  // 14 Dec 2026, the user's wishes: no brown stamps, then purple in brown's place, so the
+  // stamps that were brown are purple and the others as they were
+  it('inks purple the stamps that were brown, never brown, and keeps every other stamp’s ink', () => {
+    const oldInks = ['text-colour6', 'text-colour7', 'text-colour9', 'text-status-good'];
+    let purple = 0;
+    for (let i = 0; i < 400; i++) {
+      const id = `stamp-${i}`;
+      const was = oldInks[(hashOf(id) >>> 9) % 4];
+      const { ink } = stampLook(id);
+      expect(ink).not.toBe('text-colour9');
+      expect(ink).toBe(was === 'text-colour9' ? 'text-stamp-purple' : was);
+      if (ink === 'text-stamp-purple') purple += 1;
+    }
+    expect(purple).toBeGreaterThan(50);
   });
 });
 

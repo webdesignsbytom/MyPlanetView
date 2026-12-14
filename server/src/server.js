@@ -30,6 +30,7 @@ import giftRouter from './routes/gifts.js';
 import emailRouter from './routes/emails.js';
 import { offerClickRouter, offersRouter } from './routes/offers.js';
 import themeRouter from './routes/themes.js';
+import { photoThemesOnly } from './middleware/photoThemes.js';
 import challengeRouter from './routes/challenges.js';
 import { guessGameRouter, guessRouter } from './routes/guessGames.js';
 import { photoShowRouter, showRouter } from './routes/photoShows.js';
@@ -162,7 +163,8 @@ app.use('/api/gifts', giftRouter);
 // "On this day" and the links in its emails (docs/API.md "Emails")
 app.use('/api/emails', emailRouter);
 app.use('/api/offers', offersRouter);
-app.use('/api/themes', themeRouter);
+// Monthly photo themes: switched off for now (utils/constants/features.js), so 404
+app.use('/api/themes', photoThemesOnly, themeRouter);
 app.use('/api/challenges', challengeRouter);
 // "Guess where I was": a game by its code (anyone), and deleting one (its map's editors)
 app.use('/api/guess', guessRouter);

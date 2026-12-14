@@ -28,7 +28,7 @@ test('a paying member’s badge is in their banner, for everyone, until Settings
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(badgeIn(banner(page))).toBeVisible();
@@ -57,7 +57,7 @@ test('through a share link, Settings has no badge switch, even for the owner', a
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   // The same map's page stays on screen while the share page's code loads, so Settings could be
@@ -68,4 +68,48 @@ test('through a share link, Settings has no badge switch, even for the owner', a
   await expect(badgeIn(banner(page))).toBeVisible();
   const settings = await openTool(page, 'Map settings', 'Settings');
   await expect(settings.locator('[data-supporter-settings]')).toHaveCount(0);
+});
+
+// 14 Dec 2026, the user's report: "text isnt vertically centered on the first class banner".
+// Capitals alone sat high in the tag (4px above them, 7.75px below): measured from the picture,
+// the rows of lettering between the tag's edges, in the banner and in Settings.
+async function letteringGaps(page, tag) {
+  const png = await tag.screenshot();
+  return page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, img.width, img.height);
+    // The words' columns (the middle of the tag, clear of the stars); a light pixel is foil
+    const from = Math.round(img.width * 0.2);
+    const to = Math.round(img.width * 0.8);
+    const light = (y) => {
+      let n = 0;
+      for (let x = from; x < to; x += 1) {
+        const i = (y * img.width + x) * 4;
+        if (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2] > 120) n += 1;
+      }
+      return n;
+    };
+    const rows = Array.from({ length: img.height }, (_, y) => light(y));
+    // The edge's rows are light all across; the lettering's only in part
+    const edge = rows.map((n, y) => (n > (to - from) * 0.9 ? y : null)).filter((y) => y !== null);
+    const inside = { top: Math.max(...edge.filter((y) => y < img.height / 2)) + 1, bottom: Math.min(...edge.filter((y) => y > img.height / 2)) - 1 };
+    const ink = rows.map((n, y) => (n > 0 && y >= inside.top && y <= inside.bottom ? y : null)).filter((y) => y !== null);
+    return { above: Math.min(...ink) - inside.top, below: inside.bottom - Math.max(...ink) };
+  }, `data:image/png;base64,${png.toString('base64')}`);
+}
+
+test('the badge’s lettering sits in the middle of its tag', async ({ page }) => {
+  await openMap(page);
+  const inBanner = await letteringGaps(page, banner(page).locator('[data-supporter-badge]'));
+  expect(Math.abs(inBanner.above - inBanner.below)).toBeLessThanOrEqual(1.5);
+  const settings = await openTool(page, 'Map settings', 'Settings');
+  const inSettings = await letteringGaps(page, settings.locator('[data-supporter-settings] [data-supporter-badge]'));
+  expect(Math.abs(inSettings.above - inSettings.below)).toBeLessThanOrEqual(1.5);
 });

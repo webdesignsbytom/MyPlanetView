@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useId, useState } from 'react';
+import React, { Suspense, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
 import { FaPlay } from 'react-icons/fa';
@@ -16,6 +16,8 @@ import ShareLinkBox from '@/components/common/ShareLinkBox';
 import { SHOW_TITLE_MAX, photoCountWords, showLink, showsSavedWords } from '@/utils/shows/showRules';
 import { showShare } from '@/utils/sharing/shareLinks';
 import { formatDay } from '@/utils/functions/dates';
+import { inFlight, prefetch } from '@/utils/data/panelCache';
+import { keepPhotoShows, keptPhotoShows, showsKey } from '@/utils/shows/showsCache';
 
 // One show: its title and size, Play, its link, and Rename, New link and Delete (each of the last two asked first)
 function ShowRow({ show, locked, onChanged, onDeleted }) {
@@ -159,22 +161,48 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
  * has one).
  */
 function MapShowsSection({ mapId, locked = false, headed = true }) {
-  const [shows, setShows] = useState(null);
-  const [limit, setLimit] = useState(null);
+  // The map page's copy, fetched behind its loading screen, or the one last seen here, shows at
+  // once (14 Dec 2026, the user's wish: no spinner; utils/shows/showsCache.js)
+  const [list, setList] = useState(() => keptPhotoShows(mapId));
   const [error, setError] = useState('');
 
-  const load = useCallback(() => {
-    getMapPhotoShows(mapId)
-      .then((reply) => {
-        setShows(reply.shows || []);
-        setLimit(Number.isInteger(reply.limit) ? reply.limit : null);
-      })
-      .catch((err) => setError(err?.friendlyMessage || 'The slideshows couldn’t be loaded.'));
+  useEffect(() => {
+    let alive = true;
+    const key = showsKey(mapId);
+    if (keptPhotoShows(mapId)) {
+      // Asked again, quietly, only once it's no longer fresh (a change made here keeps it current)
+      prefetch(key, () => getMapPhotoShows(mapId)).then(() => {
+        const now = keptPhotoShows(mapId);
+        if (alive && now) setList(now);
+      });
+    } else {
+      // The map page's fetch on its way, else one of its own
+      (inFlight(key) || getMapPhotoShows(mapId)).then(
+        (reply) => {
+          keepPhotoShows(mapId, reply);
+          if (alive) setList(reply);
+        },
+        (err) => {
+          if (alive) setError(err?.friendlyMessage || 'The slideshows couldn’t be loaded.');
+        },
+      );
+    }
+    return () => {
+      alive = false;
+    };
   }, [mapId]);
-  useEffect(load, [load]);
 
-  const changed = (show) => setShows((list) => list.map((s) => (s.id === show.id ? show : s)));
-  const deleted = (id) => setShows((list) => list.filter((s) => s.id !== id));
+  const shows = list ? list.shows || [] : null;
+  const limit = list && Number.isInteger(list.limit) ? list.limit : null;
+  // Each change kept for the visit too, so the dialog opened again shows it
+  const change = (edit) =>
+    setList((was) => {
+      const next = { ...was, shows: edit(was.shows || []) };
+      keepPhotoShows(mapId, next);
+      return next;
+    });
+  const changed = (show) => change((all) => all.map((s) => (s.id === show.id ? show : s)));
+  const deleted = (id) => change((all) => all.filter((s) => s.id !== id));
 
   return (
     <section

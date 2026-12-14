@@ -42,7 +42,6 @@ import { regionParent } from '@/utils/map/regionPlaces';
 import { countryMapCodeFor, countryMapInfo } from '@/utils/map/countryMapGeo';
 import { getSubdivisions } from '@/api/travelApi';
 import { NOTES_MAX } from '@/utils/map/visitNotes';
-import { firstVisitFor } from '@/utils/map/firstVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
@@ -272,8 +271,9 @@ function CountryPanel({
           labelled
           countryName={country.name}
           status={status}
-          // Newly visited or lived in: dated today unless it has a date (24 Nov 2026, the user's wish)
-          onChange={(next) => save(next, next ? { firstVisitedOn: firstVisitFor(visit, next) } : undefined)}
+          // Never dated by itself (14 Dec 2026, the user's wish: from 24 Nov it was dated today):
+          // "First went" stays empty until it's filled in, and a date it has stays
+          onChange={(next) => save(next)}
         />
       </FormField>
       {status && status !== 'WANT_TO_GO' ? (

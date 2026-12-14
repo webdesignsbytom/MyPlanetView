@@ -32,6 +32,41 @@ test('the landmark pins show only the passport’s, when zoomed in, always, or n
   await expect(pins(page)).toHaveCount(0);
 });
 
+// 14 Dec 2026, the user's wish: two to a row on large screens, one under another on phones
+test('the landmark pins’ choices are two to a row on a large screen, each on one line', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const settings = await openTool(page, 'Map settings', 'Settings');
+  const choices = settings.locator('[data-landmark-pins-picker] label');
+  await expect(choices).toHaveCount(4);
+  const boxes = await choices.evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().toJSON()));
+  const tops = boxes.map((box) => Math.round(box.top));
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  if (wide) {
+    // When zoomed in | Always, at every zoom; Only the landmarks in your passport | Off
+    expect(tops[0]).toBe(tops[1]);
+    expect(tops[2]).toBe(tops[3]);
+    expect(tops[2]).toBeGreaterThan(tops[0]);
+    // The long one on one line, as tall as the others
+    expect(Math.round(boxes[2].height)).toBe(Math.round(boxes[3].height));
+  } else {
+    expect(new Set(tops).size).toBe(4);
+  }
+});
+
+// 14 Dec 2026, the user's report: a press on Settings' empty space, then a key (a screenshot's),
+// drew a gold box round everything: the tab panel's focus ring
+test('a press on Settings’ text, then a key, rings nothing', async ({ page }) => {
+  await openMap(page);
+  const settings = await openTool(page, 'Map settings', 'Settings');
+  await settings.getByText('Everyone who opens this map sees it in this style', { exact: false }).click();
+  await page.keyboard.press('Shift');
+  const focused = await page.evaluate(() => {
+    const el = document.activeElement;
+    return { role: el.getAttribute('role'), ringed: el.matches(':focus-visible'), outline: getComputedStyle(el).outlineStyle };
+  });
+  expect(focused).toEqual({ role: 'tabpanel', ringed: true, outline: 'none' });
+});
+
 test('a traveller’s two country dropdowns are the same height, even with a long name chosen', async ({ page }) => {
   await openMap(page);
   const settings = await openTool(page, 'Map settings', 'Settings');

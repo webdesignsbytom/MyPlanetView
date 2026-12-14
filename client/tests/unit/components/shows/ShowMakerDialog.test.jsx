@@ -11,6 +11,8 @@ import { createPhotoShow, getMapPhotoShows } from '@/api/photoShowsApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { keepPhotoShows, keptPhotoShows } from '@/utils/shows/showsCache';
 
 vi.mock('@/api/photoShowsApi', () => ({ createPhotoShow: vi.fn(), getMapPhotoShows: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
@@ -31,6 +33,7 @@ const saved = (n, limit = 25, plan = 'REGULAR') => ({ shows: Array.from({ length
 let more;
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   more = vi.fn();
   usePhotoPage.mockReturnValue({ photos: PHOTOS, loading: false, error: null, nextCursor: 'c1', loadMore: more });
   createPhotoShow.mockResolvedValue({ show: SHOW });
@@ -126,6 +129,19 @@ describe('ShowMakerDialog', () => {
     await screen.findByText('Make another');
     fireEvent.click(screen.getByText('Make another'));
     expect(screen.getByText('2 of 25 saved on this map')).toBeTruthy();
+  });
+
+  // 14 Dec 2026: the map page keeps the list (utils/shows/showsCache.js), so the count shows at
+  // once, and a new one joins it, so the share dialog lists it with no spinner
+  it('counts from the list the map page kept at once, and adds the one it saves to it', async () => {
+    keepPhotoShows('map-1', saved(1));
+    getMapPhotoShows.mockReturnValue(new Promise(() => {}));
+    open();
+    expect(screen.getByText('1 of 25 saved on this map')).toBeTruthy();
+    fireEvent.click(tile('p-old'));
+    fireEvent.click(makeButton());
+    await screen.findByText('Make another');
+    expect(keptPhotoShows('map-1').shows.map((show) => show.id)).toEqual(['s1', 's0']);
   });
 
   it('says so before anything is chosen once the map is full, and offers the plans below First Class', async () => {

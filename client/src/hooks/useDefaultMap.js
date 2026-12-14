@@ -11,6 +11,13 @@ import { mapErrorReason } from '@/utils/map/mapErrorReason';
 // the map list confirms it (or picks another)
 const DEFAULT_MAP_KEY = 'mpv:defaultMap';
 
+/** The map that's yours from the map list: your default map, else the first you own, else the first you can open. */
+export const pickDefaultMap = (list) =>
+  list.find((m) => m.isDefault && m.role === 'OWNER') || list.find((m) => m.role === 'OWNER') || list[0] || null;
+
+/** Noted as yours for next time (this user's), so a page about it starts loading it at once. */
+export const rememberDefaultMap = (userId, mapId) => setStoredItem(DEFAULT_MAP_KEY, JSON.stringify({ userId, mapId }));
+
 function rememberedDefault(userId) {
   try {
     const saved = JSON.parse(getStoredItem(DEFAULT_MAP_KEY) || 'null');
@@ -47,11 +54,10 @@ export default function useDefaultMap(enabled) {
       .load(userId)
       .then((list) => {
         if (cancelled) return;
-        const pick =
-          list.find((m) => m.isDefault && m.role === 'OWNER') || list.find((m) => m.role === 'OWNER') || list[0];
+        const pick = pickDefaultMap(list);
         if (pick) {
           setMapId(pick.id);
-          setStoredItem(DEFAULT_MAP_KEY, JSON.stringify({ userId, mapId: pick.id }));
+          rememberDefaultMap(userId, pick.id);
         } else setNoMap(true);
         setConfirmed(true);
       })

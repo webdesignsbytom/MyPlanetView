@@ -601,8 +601,10 @@ export function registerMapRoutes() {
   // Visits
   // Ticking several countries at once (the map's "Where have you been?"), as the server's
   // quickFillVisitsHandler: the owner or a co-owner, no verified email needed, 1 to 300 known
-  // places, each marked visited where it isn't already; with the photo scan's `firstVisits`,
-  // each place's first visit set where it has none or a later one (../quickFill.js)
+  // places, those in `livedCodes` marked lived there (14 Dec 2026) and the rest visited, each
+  // where it isn't visited or lived in already, the places they bring with them visited; with
+  // the photo scan's `firstVisits`, each place's first visit set where it has none or a later
+  // one (../quickFill.js)
   route('POST', '/api/maps/:mapId/visits/quick-fill', ({ params, body }) => {
     const map = findMap(params.mapId);
     const denied = deny(mapRole(map), 'CO_OWNER', NOT_FOUND);
@@ -611,8 +613,20 @@ export function registerMapRoutes() {
     if (parsed.error || !parsed.codes.every((code) => countryExists(code))) {
       return fail(400, 'Choose between 1 and 300 countries, each one on the map.');
     }
-    const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
+    const { places, lived, firstVisits } = quickFillPlaces(parsed, map.splitUk);
     let added = 0;
+    // The lived ones first: markVisited then leaves them as they are, and marks their parents
+    for (const code of lived) {
+      const visit = getDb().visits.find((v) => v.mapId === map.id && v.countryCode === code);
+      const now = new Date().toISOString();
+      if (!visit) {
+        getDb().visits.push({ mapId: map.id, countryCode: code, status: 'LIVED', source: 'MANUAL', firstVisitedOn: null, notes: null, createdAt: now });
+        added += 1;
+      } else if (visit.status === 'WANT_TO_GO') {
+        Object.assign(visit, { status: 'LIVED', source: 'MANUAL', createdAt: now });
+        added += 1;
+      }
+    }
     for (const code of places) added += markVisited(map.id, code, 'MANUAL').length;
     let dated = 0;
     for (const [code, day] of firstVisits) {

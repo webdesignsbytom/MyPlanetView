@@ -29,16 +29,6 @@ export function bucketDoneWords(moment) {
   return [when, where].filter(Boolean).join(' · ');
 }
 
-const REWARD_NAMES = Object.freeze({ 'bucket-half': 'Half way', 'bucket-all': 'All done' });
-
-/** The next reward as words: "2 more for the next badge", "1 more for Half way". */
-export function bucketRewardWords(reward) {
-  if (!reward) return '';
-  const name = REWARD_NAMES[reward.key];
-  const more = `${reward.left} more`;
-  return name ? `${more} for ${name}` : `${more} for the next badge`;
-}
-
 /** The words that go with a ticked item's picture when it's shared. */
 export function bucketShareText(item, { items, done } = {}) {
   const count = items ? ` That’s ${done} of ${items} ${word(items, 'thing', 'things')} on my list.` : '';

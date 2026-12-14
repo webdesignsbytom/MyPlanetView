@@ -1,4 +1,5 @@
 import { test, expect, HOME_SHARE_CODE, openMap, openTool, mapReady } from './fixtures.js';
+import { PHOTO_THEMES_ON } from '../../src/utils/constants/features.js';
 
 // Monthly photo themes (docs/API.md, "Photo themes"). The mock seeds the server's example
 // year from last month on: last month "Doors" (the test user's map has Granada in it), this
@@ -13,7 +14,39 @@ const monthLabel = (offset = 0) => {
 
 const themeSection = (panel) => panel.getByRole('region', { name: 'Monthly theme' });
 
+// 14 Dec 2026, the user's wish: "turn off the monthly theme code completely"
+// (src/utils/constants/features.js). Off, nothing of them shows or loads anywhere.
+test.describe('Monthly photo themes, switched off', () => {
+  test.skip(PHOTO_THEMES_ON, 'the monthly themes are on');
+
+  // (Mock mode answers the API inside the page, so no request shows here; installMock.test.js
+  // checks the mock has no theme route, as the server answers 404)
+  test('the badges panel has no theme', async ({ page }) => {
+    await openMap(page);
+    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await expect(panel.getByRole('heading', { name: 'Badges and goals' })).toBeVisible();
+    await expect(panel.getByText('Earned', { exact: false }).first()).toBeVisible();
+    await expect(themeSection(panel)).toHaveCount(0);
+    await expect(panel.getByText('Monthly theme', { exact: true })).toHaveCount(0);
+  });
+
+  test('no theme page or link for an admin, and no theme photos for a new challenge', async ({ page }) => {
+    await page.goto('/admin?mockRole=ADMIN');
+    await expect(page.getByRole('heading', { level: 1, name: 'Admin Dashboard' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link', { name: /^Photo Themes/ })).toHaveCount(0);
+    await page.goto('/admin/themes');
+    await expect(page.getByRole('heading', { level: 1, name: 'Error 404' })).toBeVisible();
+
+    await page.goto('/challenges');
+    const counts = page.getByRole('region', { name: 'Start a challenge' }).getByRole('combobox', { name: 'What it counts' });
+    await expect(counts.locator('option', { hasText: 'Landmarks stamped' })).toHaveCount(1);
+    await expect(counts.locator('option', { hasText: 'Photos in the monthly themes' })).toHaveCount(0);
+  });
+});
+
 test.describe('Monthly photo themes', () => {
+  test.skip(!PHOTO_THEMES_ON, 'the monthly themes are switched off (src/utils/constants/features.js)');
+
   test('the badges panel shows this month’s theme and its album; a photo comes out from the viewer', async ({ page }) => {
     await openMap(page);
     const panel = await openTool(page, 'Badges and goals', 'Badges and goals');

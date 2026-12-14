@@ -1,7 +1,11 @@
 // Friends challenges (docs/API.md, "Friends challenges"): a measure counted between two
 // dates among friends who join by a link, each counting a map they own or edit. The
 // leaderboard shows names and counts only; anyone not in a challenge gets a 404.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
+// them as they work when on (photoThemesOff.test.js tests them off)
+vi.mock('../../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
 import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 import { CHALLENGE_LIMITS } from '../../src/utils/challenges.js';
 import { monthStart } from '../../src/utils/themes.js';

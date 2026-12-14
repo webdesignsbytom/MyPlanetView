@@ -3,8 +3,13 @@
 // input, and the leaderboard's order. Pure. Days are UTC, both ends included.
 import { sanitizeText } from './sanitize.js';
 import { isUuid, parseDateOnly } from './travelValidation.js';
+import { PHOTO_THEMES_ON } from './constants/features.js';
 
 export const CHALLENGE_MEASURES = Object.freeze(['NEW_COUNTRIES', 'COUNTRIES', 'LANDMARKS', 'THEME_PHOTOS']);
+
+// What a new challenge may count: not the monthly themes' photos while the themes are switched
+// off (utils/constants/features.js); a challenge made before then keeps its measure
+export const NEW_CHALLENGE_MEASURES = Object.freeze(CHALLENGE_MEASURES.filter((measure) => PHOTO_THEMES_ON || measure !== 'THEME_PHOTOS'));
 
 export const CHALLENGE_LIMITS = Object.freeze({
   title: 80,
@@ -80,7 +85,7 @@ export function parseChallengeInput(body, { existing = null } = {}) {
   if (existing) {
     if (body.measure !== undefined && body.measure !== existing.measure) return { ok: false, message: 'challengeMeasureFixed' };
   } else {
-    if (!CHALLENGE_MEASURES.includes(body.measure)) return { ok: false, message: 'challengeInvalid' };
+    if (!NEW_CHALLENGE_MEASURES.includes(body.measure)) return { ok: false, message: 'challengeInvalid' };
     data.measure = body.measure;
   }
   for (const field of ['startsOn', 'endsOn']) {

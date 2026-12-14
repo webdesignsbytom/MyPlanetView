@@ -93,23 +93,3 @@ describe('the year a tick counts for', () => {
     expect(client.bucketYears(ticks, { includeHidden: false })).toEqual([2019, 2024, 2026]);
   });
 });
-
-describe('nextBucketReward', () => {
-  it('starts with the first thing done', () => {
-    expect(client.nextBucketReward({ items: 3, done: 0 })).toEqual({ key: 'bucket-1', need: 1, left: 1 });
-  });
-
-  it('names half way before the count it ties with', () => {
-    expect(client.nextBucketReward({ items: 8, done: 2 })).toEqual({ key: 'bucket-half', need: 5, left: 3 });
-    expect(client.nextBucketReward({ items: 8, done: 6 })).toEqual({ key: 'bucket-all', need: 10, left: 4 });
-  });
-
-  it('follows a long list: half of it, then the counts, then all of it', () => {
-    expect(client.nextBucketReward({ items: 40, done: 12 })).toEqual({ key: 'bucket-half', need: 20, left: 8 });
-    expect(client.nextBucketReward({ items: 40, done: 30 })).toEqual({ key: 'bucket-all', need: 40, left: 10 });
-  });
-
-  it('has nothing left once every count is past and the list is done', () => {
-    expect(client.nextBucketReward({ items: 100, done: 100 })).toBeNull();
-  });
-});

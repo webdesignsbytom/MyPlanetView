@@ -67,6 +67,37 @@ test('an item is ticked with when, where and who, and shows on its country’s t
 });
 
 // 26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it, up to 5, the first on its card
+// 14 Dec 2026, the user's wish: "a up and down arrow for opening and closing the section. So we
+// can spend less time scrolling to get to sections"
+test('each group folds away under its arrow, and stays as it was left for the visit', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  let panel = await oneShots(page);
+  const safari = panel.locator('[data-one-shot-group="WILDLIFE:safari"]');
+  const toggle = safari.getByRole('button', { name: 'On safari' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(card(panel, 'lion')).toBeVisible();
+  // The arrow at the heading's far right
+  const [heading, arrow] = await Promise.all([toggle.boundingBox(), toggle.locator('svg').boundingBox()]);
+  expect(heading.x + heading.width - (arrow.x + arrow.width)).toBeLessThan(2);
+
+  // Closed, the next group comes straight up under it
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(card(panel, 'lion')).toBeHidden();
+  const next = safari.locator('xpath=following-sibling::section[1]');
+  await expect(next.locator('ul')).toBeVisible();
+  const [closedBox, nextBox] = await Promise.all([safari.boundingBox(), next.boundingBox()]);
+  expect(nextBox.y - (closedBox.y + closedBox.height)).toBeLessThan(40);
+
+  // Shut and opened again, still folded; opened with its arrow
+  await panel.getByRole('button', { name: 'Close Life’s One Shots' }).click();
+  await expect(panel).toHaveCount(0);
+  panel = await oneShots(page);
+  await expect(panel.locator('[data-one-shot-group="WILDLIFE:safari"]').getByRole('button', { name: 'On safari' })).toHaveAttribute('aria-expanded', 'false');
+  await panel.locator('[data-one-shot-group="WILDLIFE:safari"]').getByRole('button', { name: 'On safari' }).click();
+  await expect(card(panel, 'lion')).toBeVisible();
+});
+
 test('a tick takes photos of you with it: chosen, one put on the card, one uploaded from its dialog', async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);

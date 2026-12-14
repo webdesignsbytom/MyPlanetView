@@ -3,6 +3,7 @@
 // Heritage Sites stamped, its One Shots, badges and flights. The rules (medals, the table) are
 // the client's copy of the server's, utils/vs/vsRules.js.
 import { getDb } from './store';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { landmarkById, mapStats, stampedLandmarkIds } from './views';
 
 /** -> `{ values: { category: number }, badges: [key] }`, or null for a map that's gone */
@@ -16,7 +17,9 @@ export function vsNumbers(mapId) {
   const badges = (db.badgeAwards || [])
     .filter((a) => a.mapId === mapId)
     .sort((a, b) => (a.earnedAt < b.earnedAt ? -1 : 1))
-    .map((a) => a.badgeKey);
+    .map((a) => a.badgeKey)
+    // A monthly theme's badge isn't counted while the themes are off (the server's isShownBadgeKey)
+    .filter((key) => PHOTO_THEMES_ON || !key.startsWith('themes-'));
   return {
     values: {
       countries: stats.countries ?? 0,

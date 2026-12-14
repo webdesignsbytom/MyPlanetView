@@ -244,11 +244,17 @@ export const openShareCode = (code) => data(client.get(`${SHARED_API}/${enc(code
 // `shareCode`, through the map's share link (read only).
 const mapOrShared = ({ mapId, shareCode }, what) =>
   shareCode ? `${SHARED_API}/${enc(shareCode)}/${what}` : `${MAPS_API}/${enc(mapId)}/${what}`;
-// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026), and the
-// photo scan's countries with their first visits (`firstVisits`: code -> YYYY-MM-DD; job 17)
-// -> { added, dated }
-export const quickFillVisits = (mapId, countryCodes, firstVisits) =>
-  data(client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, firstVisits ? { countryCodes, firstVisits } : { countryCodes }));
+// Ticking several countries at once (the map's "Where have you been?"; 22 Nov 2026), those of
+// them lived in (`livedCodes`, 14 Dec 2026), and the photo scan's countries with their first
+// visits (`firstVisits`: code -> YYYY-MM-DD; job 17) -> { added, dated }
+export const quickFillVisits = (mapId, countryCodes, firstVisits, livedCodes) =>
+  data(
+    client.post(`${MAPS_API}/${enc(mapId)}/visits/quick-fill`, {
+      countryCodes,
+      ...(livedCodes?.length ? { livedCodes } : {}),
+      ...(firstVisits ? { firstVisits } : {}),
+    }),
+  );
 // One per map, everyone on it in the one book (29 Nov 2026)
 // `asViewer` (job 8: the passport video): as a viewer sees it, hidden photos neither stamping nor counting
 export const getPassport = (where, { asViewer = false } = {}) =>

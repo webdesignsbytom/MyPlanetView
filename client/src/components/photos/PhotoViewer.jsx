@@ -14,6 +14,7 @@ import PhotoAlbumViewer from './PhotoAlbumViewer';
 import PhotoEditForm from './PhotoEditForm';
 import PhotoLandmarkList from './PhotoLandmarkList';
 import PhotoThemeLine from '@/components/themes/PhotoThemeLine';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import VideoPlayer from './VideoPlayer';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
@@ -319,7 +320,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
             )}
             {/* The monthly themes it's in, and entering this month's (editors; docs/API.md
                 "Photo themes"): from the photo's own reply */}
-            {editing || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={canEdit && !locked && !shareCode} onChanged={applyChange} />}
+            {!PHOTO_THEMES_ON || editing || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={canEdit && !locked && !shareCode} onChanged={applyChange} />}
             {/* The bucket list items it was ticked off with (10 Dec 2026, the user's wish: photos
                 "tagged as a bucket list item"): from the photo's own reply */}
             {editing || !photo.bucketItems?.length ? null : (

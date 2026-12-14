@@ -47,13 +47,14 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await expect(party.locator('[data-celebration-stamp] [data-stamp-been-here]')).toBeAttached();
   await expect(party.locator('[data-celebration-progress]')).toHaveText('Been to 1 of 13 landmarks in Peru.');
 
-  // Carry on: Peru's own celebration straight after (24 Nov 2026, the user's wish), dated today
+  // Carry on: Peru's own celebration straight after (24 Nov 2026, the user's wish), its stamp
+  // undated (14 Dec 2026, the user's wish: a place is never dated by itself)
   await party.getByRole('button', { name: 'Carry on' }).click();
   await expect(party).toBeHidden();
   const peru = celebrationOf(page, 'You visited Peru!');
   await expect(peru).toBeVisible();
-  await expect(peru).toHaveAccessibleDescription('Peru now has its own page in your passport, with its entry stamp.');
-  await expect(peru.locator('[data-celebration-stamp]')).toContainText(/\d{1,2} [A-Z]{3} \d{4}/);
+  await expect(peru).toHaveAccessibleDescription('Peru now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
+  await expect(peru.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
   // Then back on the ticket, focus where it was, the tick kept
   await peru.getByRole('button', { name: 'Carry on' }).click();
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
@@ -93,15 +94,10 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
   await expect(viewer.getByRole('button', { name: 'Remove Alhambra' })).toBeVisible();
 });
 
-// The day as the site writes it in a date field (YYYY-MM-DD, the browser's own time zone)
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 // 24 Nov 2026, the user's wishes: "You visited Egypt!", the words naming it, its outline above
-// its models, "Open passport", no box, and the day it's marked as its first visit
-test('marking a country visited from its ticket celebrates its page in the passport, dated today', async ({ page }) => {
+// its models, "Open passport", no box; and no first visit given (14 Dec 2026, the user's wish:
+// "Dont auto add date when visted after saying you have been to a country. Or lived in")
+test('marking a country visited from its ticket celebrates its page in the passport, undated', async ({ page }) => {
   await openMap(page);
   const ticket = await openCountry(page, 'Egypt');
   const status = ticket.getByRole('combobox', { name: 'Been there?' });
@@ -109,9 +105,9 @@ test('marking a country visited from its ticket celebrates its page in the passp
 
   const party = celebrationOf(page, 'You visited Egypt!');
   await expect(party).toBeVisible();
-  await expect(party).toHaveAccessibleDescription('Egypt now has its own page in your passport, with its entry stamp.');
+  await expect(party).toHaveAccessibleDescription('Egypt now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
   await expect(party.locator('[data-celebration-stamp]')).toContainText('ADMITTED');
-  await expect(party.locator('[data-celebration-stamp]')).toContainText(/\d{1,2} [A-Z]{3} \d{4}/);
+  await expect(party.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
   await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
   await expect(party.locator('[data-celebration-poster]')).toHaveCount(0);
   await expect(party.locator('[data-celebration-model]')).toHaveCount(3);
@@ -129,8 +125,8 @@ test('marking a country visited from its ticket celebrates its page in the passp
   expect(stamp.y).toBeGreaterThanOrEqual(close.y + close.height - 1);
   await page.keyboard.press('Escape');
   await expect(party).toBeHidden();
-  // The ticket's "First went" has the day it was marked
-  await expect(ticket.getByLabel('First went')).toHaveValue(todayIso());
+  // The ticket's "First went" is empty, to fill in
+  await expect(ticket.getByLabel('First went')).toHaveValue('');
 
   // Lived there, from visited: nothing covers the ticket as it closes
   await status.selectOption('Lived there');
@@ -249,7 +245,7 @@ test('marking a country visited from the country list celebrates it too, and dat
 
   const party = celebrationOf(page, 'You visited Chile!');
   await expect(party).toBeVisible();
-  await expect(party).toHaveAccessibleDescription('Chile now has its own page in your passport, with its entry stamp.');
+  await expect(party).toHaveAccessibleDescription('Chile now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
   await expect(party.locator('[data-celebration-outline="CL"]')).toBeVisible();
   // Chile's stamp is tilted 9° the other way
   await expectStampWhole(party);
@@ -259,9 +255,9 @@ test('marking a country visited from the country list celebrates it too, and dat
   await list.getByRole('heading', { name: 'Countries' }).click();
   await expect(list.getByRole('button', { name: 'Status for Chile: Visited' })).toBeVisible();
 
-  // Its ticket has the day it was marked
+  // Its ticket's "First went" is empty (14 Dec 2026, the user's wish: never dated by itself)
   await list.getByRole('button', { name: 'Chile', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Chile' }).getByLabel('First went')).toHaveValue(todayIso());
+  await expect(page.getByRole('dialog', { name: 'Chile' }).getByLabel('First went')).toHaveValue('');
 });
 
 test('Settings turns the celebrations off and back on; the screen has no box of its own', async ({ page }) => {
@@ -325,7 +321,7 @@ test.describe('with motion', () => {
 // 27 Nov 2026, the user's report: "I clicked visited Iowa and said I had been there, when I had
 // not set USA to visited. The country visited animation did not play." A state marked on a
 // country's own map brings its country, and the country is celebrated as one marked by hand
-test('a state marked on a country’s own map celebrates the country it brought, dated today', async ({ page }) => {
+test('a state marked on a country’s own map celebrates the country it brought, undated', async ({ page }) => {
   await openMap(page);
   const ticket = await openCountry(page, 'Canada');
   await ticket.getByRole('button', { name: 'Open Canada on its own map' }).click();
@@ -337,7 +333,7 @@ test('a state marked on a country’s own map celebrates the country it brought,
 
   const party = celebrationOf(page, 'You visited Canada!');
   await expect(party).toBeVisible();
-  await expect(party.locator('[data-celebration-stamp]')).toContainText(/\d{1,2} [A-Z]{3} \d{4}/);
+  await expect(party.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
   await party.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
   await expect(page.locator('[data-state="CA-SK"]')).toHaveAttribute('data-status', 'VISITED');

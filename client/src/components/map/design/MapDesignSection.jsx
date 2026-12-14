@@ -4,6 +4,7 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 import DesignColourField from './DesignColourField';
 import DesignCountryColours from './DesignCountryColours';
 import DesignPictureField from './DesignPictureField';
+import SavingSpinner from './SavingSpinner';
 // Hooks
 import useMapDesignEditor from '@/hooks/useMapDesignEditor';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
@@ -38,10 +39,15 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
     return () => window.cancelAnimationFrame(frame);
   }, [styleId]);
   const editor = useMapDesignEditor({ mapId: map.id, style: styleId, design: designFor(map, styleId), onDesignChange, preview });
-  const { design, status, picture } = editor;
+  const { design, status, picture, saving } = editor;
 
   return (
-    <section aria-labelledby={`${uid}-heading`} className='grid gap-4 border-b-2 border-dashed border-poster-brown/50 pb-5' data-map-design-editor>
+    <section
+      aria-labelledby={`${uid}-heading`}
+      className='grid gap-4 border-b-2 border-dashed border-poster-brown/50 pb-5'
+      data-map-design-editor
+      data-design-status={status.state}
+    >
       <div className='grid gap-1'>
         <h3 id={`${uid}-heading`} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
           This map’s design
@@ -56,7 +62,12 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
           id={`${uid}-shown`}
           checked={Boolean(design.shown)}
           onChange={(e) => editor.change({ shown: e.target.checked })}
-          label='Show this map in its own design'
+          label={
+            <span className='grid grid-cols-[auto_auto] items-center justify-start gap-2'>
+              Show this map in its own design
+              <SavingSpinner saving={saving.has('shown')} />
+            </span>
+          }
         />
       ) : null}
       <DesignPictureField
@@ -73,6 +84,7 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
         value={design?.names ?? null}
         usual={usual.names}
         onChange={(names) => editor.change({ names })}
+        saving={saving.has('names')}
       />
       <DesignColourField
         id={`${uid}-grid`}
@@ -80,6 +92,7 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
         value={design?.grid ?? null}
         usual={usual.grid}
         onChange={(grid) => editor.change({ grid })}
+        saving={saving.has('grid')}
       />
       <DesignColourField
         id={`${uid}-hover`}
@@ -87,6 +100,7 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
         value={design?.hover ?? null}
         usual={usual.hover}
         onChange={(hover) => editor.change({ hover })}
+        saving={saving.has('hover')}
       />
       {/* How the places been to show is the map's, in every style: VisitedLookSection, above
           (25 Nov 2026, the user's wish) */}
@@ -100,16 +114,18 @@ function MapDesignSection({ map, styleId, onDesignChange, preview }) {
         usual={usual.places}
         onChange={editor.setCountryColour}
         onResetAll={() => editor.change({ countries: {} })}
+        saving={saving.has('countries')}
       />
+      {/* No "Saved." line (14 Dec 2026, the user's wish: it made the panel's text jump): a small
+          spinner by each line's name while it saves, and words for screen readers only */}
+      <p aria-live='polite' className='sr-only'>
+        {status.state === 'saving' ? 'Saving…' : status.state === 'saved' ? 'Saved.' : ''}
+      </p>
       {status.error ? (
         <p role='alert' className='text-sm font-medium text-status-critical'>
           {status.error}
         </p>
-      ) : (
-        <p aria-live='polite' className='text-sm opacity-80'>
-          {status.state === 'saving' ? 'Saving…' : status.state === 'saved' ? 'Saved.' : ''}
-        </p>
-      )}
+      ) : null}
     </section>
   );
 }

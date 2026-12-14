@@ -138,7 +138,83 @@ describe('MapLoading', () => {
   });
 });
 
+// A country's own map opening on the world map's page: its code, then its states and pins (14 Dec
+// 2026, the user's report: two screens of their own in a row, the stamps flashing out and back,
+// on the sea with no bar)
+const countryScreen = (container) => container.querySelector('[data-country-map-loading]');
+
+function CountryOpening({ stage }) {
+  if (stage === 'code') return <MapLoadingStep inMap />;
+  if (stage === 'error') return <p role='alert'>This country’s map could not be loaded.</p>;
+  return <section data-country-map='FR'>{stage === 'data' ? <MapLoadingStep inMap /> : null}</section>;
+}
+
+// As the map page has it: the map's own screen round the page, the country's in the map's place
+const countryOpening = (stage) =>
+  withProviders(
+    <MapLoading>
+      <main id='main-content' tabIndex={-1}>
+        <MapLoading inMap>
+          <CountryOpening stage={stage} />
+        </MapLoading>
+      </main>
+    </MapLoading>,
+  );
+
+describe('MapLoading in the map’s place (a country’s own map)', () => {
+  it('is one screen from its code to its states and pins, the same as the map’s, its stamps never starting again', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(countryOpening('code'));
+    const first = countryScreen(container);
+    expect(first).not.toBeNull();
+    const stampsBox = first.querySelector('[data-loading-stamps]');
+    press(2);
+    rerender(countryOpening('data'));
+    press(2);
+    expect(countryScreen(container)).toBe(first);
+    expect(first.querySelector('[data-loading-stamps]')).toBe(stampsBox);
+    expect(stampsOf(container)).toEqual(['0', '1', '2', '3', '4']);
+    // The map's look: the navy, the bar with its plane, train and bus, "Loading"
+    expect(first.className).toContain('bg-atlas-night');
+    expect(first.querySelector('[data-loading-bar]')).not.toBeNull();
+    expect(first.querySelector('[role="status"]').textContent).toBe('Loading');
+    rerender(countryOpening('ready'));
+    expect(countryScreen(container)).toBeNull();
+  });
+
+  it('fills the map’s place, never the whole page, so the toolbar stays usable', () => {
+    const { container } = render(countryOpening('code'));
+    const inPlace = countryScreen(container);
+    expect(inPlace.className).toContain('absolute inset-0');
+    expect(inPlace.className).not.toContain('fixed');
+    // The map's own screen has nothing to wait on, so it isn't up over the page
+    expect(cover(container)).toBeNull();
+    // The map under it keeps its style: the screen sets none
+    expect(inPlace.hasAttribute('data-map-style')).toBe(false);
+  });
+
+  it('goes at once when the country’s map can’t be loaded', () => {
+    const { container } = render(countryOpening('error'));
+    expect(countryScreen(container)).toBeNull();
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
+  it('creeps on by the clock', () => {
+    vi.useFakeTimers();
+    const { container } = render(countryOpening('code'));
+    press(3);
+    expect(filled(container)).toBeGreaterThan(0);
+  });
+});
+
 describe('MapLoadingStep', () => {
+  it('draws the map’s screen in the map’s place outside MapLoading', () => {
+    const { container } = render(withProviders(<MapLoadingStep inMap />));
+    expect(countryScreen(container).className).toContain('absolute inset-0');
+    expect(cover(container)).toBeNull();
+    expect(container.querySelector('[data-loading-bar]')).not.toBeNull();
+  });
+
   it('draws the loading screen itself outside MapLoading: the page’s, with its main and h1', () => {
     const { container } = render(withProviders(<MapLoadingStep page heading='Opening your map' />));
     const main = container.querySelector('main#main-content');

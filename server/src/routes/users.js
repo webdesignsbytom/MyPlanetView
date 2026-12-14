@@ -30,6 +30,7 @@ import {
 import { createPromoCodeHandler, listPromoCodesHandler, updatePromoCodeHandler } from '../controllers/promoCodes.js';
 import { cancelBountyHandler, listCreatorPayoutsHandler, markBountiesPaidHandler, releaseBountyHandler } from '../controllers/creatorPayouts.js';
 import { createThemeHandler, deleteThemeHandler, fillSuggestedThemesHandler, listThemesHandler, updateThemeHandler } from '../controllers/themes.js';
+import { photoThemesOnly } from '../middleware/photoThemes.js';
 import { deleteFeedbackHandler, getFeedbackHandler, listFeedbackHandler, updateFeedbackHandler } from '../controllers/feedback.js';
 import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler, getAdminSignupSourcesHandler } from '../controllers/admin.js';
 import {
@@ -159,11 +160,11 @@ router.patch('/admin/offers/:offerId', validateAuthentication, validateAdminRole
 router.delete('/admin/offers/:offerId', validateAuthentication, validateAdminRole, deleteOfferHandler);
 
 // Monthly photo themes (docs/API.md, "Photo themes"): one a month, set in advance
-router.get('/admin/themes', validateAuthentication, validateAdminRole, listThemesHandler);
-router.post('/admin/themes', validateAuthentication, validateAdminRole, createThemeHandler);
-router.post('/admin/themes/suggested', validateAuthentication, validateAdminRole, fillSuggestedThemesHandler);
-router.patch('/admin/themes/:themeId', validateAuthentication, validateAdminRole, updateThemeHandler);
-router.delete('/admin/themes/:themeId', validateAuthentication, validateAdminRole, deleteThemeHandler);
+router.get('/admin/themes', validateAuthentication, validateAdminRole, photoThemesOnly, listThemesHandler);
+router.post('/admin/themes', validateAuthentication, validateAdminRole, photoThemesOnly, createThemeHandler);
+router.post('/admin/themes/suggested', validateAuthentication, validateAdminRole, photoThemesOnly, fillSuggestedThemesHandler);
+router.patch('/admin/themes/:themeId', validateAuthentication, validateAdminRole, photoThemesOnly, updateThemeHandler);
+router.delete('/admin/themes/:themeId', validateAuthentication, validateAdminRole, photoThemesOnly, deleteThemeHandler);
 
 // Feedback sent from the map (docs/API.md "Feedback"): read, act on, delete
 router.get('/admin/feedback', validateAuthentication, validateAdminRole, listFeedbackHandler);

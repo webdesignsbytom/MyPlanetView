@@ -1,9 +1,12 @@
 import React, { useId, useMemo, useState } from 'react';
+// Icons
+import { FaUndoAlt } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import DesignCountryRow from './DesignCountryRow';
+import SavingSpinner from './SavingSpinner';
 // Hooks
 import useSplitUk from '@/hooks/useSplitUk';
 // Utils
@@ -15,8 +18,10 @@ const plain = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toL
 // A map design's country colours (docs/API.md "Map designs"): every place the map draws (the
 // UK's nations on a map that splits it, Antarctica, the regions), each with its own colour
 // picker, behind a button so Settings stays short; a search to find one, and a way back to
-// the usual colours for all of them. `usual` holds the map style's colours by token.
-function DesignCountryColours({ countries, usual, onChange, onResetAll }) {
+// the map style's own colours for all of them ("Reset every country", with the reset icon:
+// 14 Dec 2026, the user's wish, "usual" was a bad word). `usual` holds the style's colours by token.
+// `saving`: a colour on its way, a small spinner by "Country colours" (SavingSpinner).
+function DesignCountryColours({ countries, usual, onChange, onResetAll, saving = false }) {
   const splitUk = useSplitUk();
   const uid = useId();
   const [open, setOpen] = useState(false);
@@ -33,9 +38,12 @@ function DesignCountryColours({ countries, usual, onChange, onResetAll }) {
     <div className='grid gap-2'>
       <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2'>
         <p className='text-sm font-medium'>
-          Country colours
+          <span className='grid grid-cols-[auto_auto] items-center justify-start gap-2'>
+            Country colours
+            <SavingSpinner saving={saving} />
+          </span>
           <span className='block text-xs font-normal opacity-80'>
-            {coloured ? `${coloured} of ${places.length} coloured your way` : 'Every country in its usual colour'}
+            {coloured ? `${coloured} of ${places.length} coloured your way` : 'The map style’s own colours'}
           </span>
         </p>
         <Button small quiet ariaExpanded={open} onClick={() => setOpen((was) => !was)}>
@@ -65,7 +73,8 @@ function DesignCountryColours({ countries, usual, onChange, onResetAll }) {
           )}
           {coloured ? (
             <Button small quiet onClick={onResetAll}>
-              Every country in its usual colour
+              <FaUndoAlt aria-hidden='true' />
+              <span>Reset every country</span>
             </Button>
           ) : null}
         </div>

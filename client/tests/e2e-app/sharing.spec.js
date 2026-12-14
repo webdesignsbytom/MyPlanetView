@@ -110,7 +110,7 @@ test.describe('Sharing a map', () => {
     await expect(removeAlex).toHaveCount(0);
 
     // Kept: the dialog opened again shows the same
-    await dialog.getByRole('button', { name: 'Done' }).click();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(dialog).toBeHidden();
     const again = await openShareDialog(page);
     await expect(people(again)).toHaveText([/You\s*Owner/, /Sam Rivers/, /Jo Patel/, /jo@example\.test\s*Invited as viewer/]);

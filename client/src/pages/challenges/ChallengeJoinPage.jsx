@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/AuthContext';
 // Hooks
 import useCountableMaps from '@/hooks/useCountableMaps';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, challengePath } from '@/utils/constants/routes';
 import { signUpInvitePath } from '@/utils/sharing/signUpInvite';
@@ -64,6 +65,7 @@ function ChallengeJoinPage() {
       const { challenge } = await joinChallenge(code, chosen);
       // Sent from the challenge's page: this one has its code in the address
       trackGroupJoined('challenge');
+      challengesChanged();
       navigate(challengePath(challenge.id), { replace: true });
     } catch (err) {
       setJoinError(err.friendlyMessage || 'You couldn’t join. Try again.');

@@ -87,7 +87,7 @@ function BucketListPanel({
               <span className='grid justify-items-start'>
                 <Link to={listHref} className={mapActionClass({ quiet: true })} data-bucket-edit-link=''>
                   <FaPen aria-hidden='true' className='self-center' />
-                  <span>{canEdit ? 'Add to the list or change it' : 'See the whole list'}</span>
+                  <span>{canEdit ? 'Add or edit bucket list' : 'See the whole list'}</span>
                 </Link>
               </span>
             ) : null}

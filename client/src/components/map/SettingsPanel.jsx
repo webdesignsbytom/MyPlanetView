@@ -99,9 +99,13 @@ function SettingsPanel({
     tabsRef.current?.querySelectorAll('[role="tab"]')[next]?.focus();
   };
 
-  // The open panel, labelled by its tab (no tab semantics when there's only one)
+  // The open panel, labelled by its tab (no tab semantics when there's only one). Focusable, as
+  // a tab panel is, but never ringed: a press on its empty space focuses it, and any key after
+  // (a screenshot's) drew a gold box round everything (14 Dec 2026, the user's report: "people
+  // dont need to know they have selected this container"); its controls keep their own rings
   const panelProps = (id) =>
     showTabs ? { role: 'tabpanel', id: panelId(id), 'aria-labelledby': tabId(id), tabIndex: 0 } : {};
+  const PANEL = `grid gap-5${showTabs ? ' outline-none' : ''}`;
 
   return (
     <MapPanel roomy title='Settings' onClose={onClose}>
@@ -135,7 +139,7 @@ function SettingsPanel({
 
       {/* Both panels stay on the page (the closed one hidden), so every tab's
           aria-controls has its panel, and a half-filled map form survives a look at the other tab */}
-      <div {...panelProps('view')} hidden={showTabs && tab !== 'view'} className='grid gap-5'>
+      <div {...panelProps('view')} hidden={showTabs && tab !== 'view'} className={PANEL}>
         {onMapStyleChange ? (
           <MapStylePicker
             value={mapStyle}
@@ -177,7 +181,7 @@ function SettingsPanel({
         <MapSettingsToggles settings={settings} onChange={onChangeSetting} onShowTips={onShowTips} onShowShortcuts={onShowShortcuts} />
       </div>
       {showTabs ? (
-        <div {...panelProps('map')} hidden={tab !== 'map'} className='grid gap-5'>
+        <div {...panelProps('map')} hidden={tab !== 'map'} className={PANEL}>
           <MapSetupForm
             // Fresh after each save, so new travellers carry their ids
             key={`${map.name}|${map.groupType}|${map.travellers.map((t) => `${t.id}:${t.name}`).join(',')}`}

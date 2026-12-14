@@ -263,9 +263,11 @@ describe('ShareDialog', () => {
     expect(screen.getByText('Remove me from this trip')).toBeTruthy();
   });
 
-  it('closes with Done', () => {
+  // No "Done" button (14 Dec 2026, the user's wish): the close stamp closes it
+  it('closes with its close stamp, and has no Done button', () => {
     const { onClose } = open({ role: 'VIEWER' });
-    fireEvent.click(screen.getByText('Done'));
+    expect(screen.queryByText('Done')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Close'));
     expect(onClose).toHaveBeenCalled();
   });
 });

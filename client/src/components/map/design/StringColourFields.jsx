@@ -13,7 +13,7 @@ import { STRING_DESIGNS } from '@/utils/map/mapDesign';
  * strings' colours "all in one place", the visited and the planned each their own; they were in
  * Settings). `design` is the editor's, `usual` the map style's own `{ colour, twist }`, and
  * `onChange(patch)` the editor's `change`. Ticked, the twist starts as the style's usual one;
- * its "Usual" goes back to that, and unticking makes the strings one colour again. The opacity
+ * its reset button goes back to that, and unticking makes the strings one colour again. The opacity
  * slider sits under the colour, and under the second colour once there is one (25 Nov 2026, the
  * user's wish): it's the whole twine's.
  */

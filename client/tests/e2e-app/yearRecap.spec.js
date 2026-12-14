@@ -1,4 +1,5 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, openMap, openTool, toolbar } from './fixtures.js';
+import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 
 // "Your year in travel" (docs/API.md "Year in travel"; 21 Nov 2026, the user's wish): a year
 // of the map as slides, ending on its share card. The seeded map's 2025: France and Italy
@@ -117,4 +118,48 @@ test('in December a tag on the map offers the year, and closes for the visit', a
   await page.reload();
   await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible();
   await expect(page.locator('[data-recap-tag]')).toHaveCount(0);
+});
+
+// 14 Dec 2026, the user's report: on a phone with no goal flag, an empty row as tall as the Menu
+// stamp held the tag down "for no reason". The notes' column now stops short of the Menu stamp
+test.describe('on a phone the tag sits at the top left, level with the Menu stamp', () => {
+  const boxes = async (page) => {
+    const [tag, menu] = await Promise.all([
+      page.locator('[data-recap-tag]').boundingBox(),
+      toolbar(page).getByRole('button', { name: 'Menu', exact: true }).boundingBox(),
+    ]);
+    // Never under the Menu stamp
+    expect(tag.x + tag.width).toBeLessThan(menu.x);
+    return { tag, menu };
+  };
+
+  test('with no goal flag, the tag takes the top row', { tag: '@phone' }, async ({ page }) => {
+    test.skip(page.viewportSize().width > 760, 'phone only');
+    await page.addInitScript((key) => {
+      const saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      localStorage.setItem(key, JSON.stringify({ ...saved, showGoalTag: false }));
+    }, MAP_SETTINGS_STORAGE_KEY);
+    await page.clock.setFixedTime(new Date('2025-12-10T12:00:00'));
+    await openMap(page);
+    await expect(page.locator('[data-recap-tag]')).toContainText('Your 2025 in travel is ready.');
+    await expect(page.getByRole('button', { name: 'Next goal' })).toHaveCount(0);
+    const { tag, menu } = await boxes(page);
+    // The column's top, 0.75rem down, as the Menu stamp's (its tilted ring stands a little proud)
+    expect(Math.abs(tag.y - 12)).toBeLessThan(2);
+    expect(tag.y).toBeLessThan(menu.y + menu.height / 2);
+    expect(Math.abs(tag.x - 12)).toBeLessThan(2);
+  });
+
+  test('with a goal flag, the flag takes the top row and the tag comes under it', { tag: '@phone' }, async ({ page }) => {
+    test.skip(page.viewportSize().width > 760, 'phone only');
+    await page.clock.setFixedTime(new Date('2025-12-10T12:00:00'));
+    await openMap(page);
+    await expect(page.locator('[data-recap-tag]')).toContainText('Your 2025 in travel is ready.');
+    const flag = await page.getByRole('button', { name: 'Next goal' }).boundingBox();
+    expect(Math.abs(flag.y - 12)).toBeLessThan(3);
+    const { tag } = await boxes(page);
+    // The column's gap (0.5rem) under the flag, no more
+    expect(tag.y - (flag.y + flag.height)).toBeGreaterThan(4);
+    expect(tag.y - (flag.y + flag.height)).toBeLessThan(12);
+  });
 });

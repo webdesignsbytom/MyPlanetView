@@ -257,7 +257,7 @@ export const TRAVEL_VIDEO_COLOURS = Object.freeze({
   inks: Object.freeze({
     'text-colour6': '#b91c1c',
     'text-colour7': '#0056b3',
-    'text-colour9': '#97572b',
+    'text-stamp-purple': '#6b2fa0',
     'text-status-good': '#1f6f4d',
   }),
 });

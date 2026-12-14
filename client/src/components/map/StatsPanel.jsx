@@ -196,13 +196,13 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
           />
           <StatsTimeAway daysByYear={stats.daysByYear} daysByPlace={stats.daysByPlace} />
           {travellers.length > 1 && byTraveller.length ? (
-            <section className='grid gap-2' aria-labelledby='stats-by-traveller'>
+            <section className='grid gap-3 pt-3' aria-labelledby='stats-by-traveller'>
               <h3 id='stats-by-traveller' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
                 Each traveller, from completed trips
               </h3>
               <ul className='grid divide-y divide-dashed divide-poster-brown/40 text-sm'>
                 {byTraveller.map((row) => (
-                  <li key={row.travellerId} data-traveller-stats className='grid grid-cols-rev gap-2 py-1.5'>
+                  <li key={row.travellerId} data-traveller-stats className='grid grid-cols-rev gap-2 py-2.5'>
                     <span>{row.name}</span>
                     <span className='font-semibold'>
                       {[

@@ -19,6 +19,7 @@ import {
   getSharedThemesHandler,
 } from '../controllers/shared.js';
 import { attachUserIfPresent } from '../middleware/auth.js';
+import { photoThemesOnly } from '../middleware/photoThemes.js';
 import { createDbRateLimiter } from '../middleware/dbRateLimit.js';
 import { shareCodeMatchesNothing } from '../middleware/shareLookup.js';
 import {
@@ -51,8 +52,8 @@ router.get('/:code/badges/:badgeKey', failedLookupLimiter, shareBrowseLimiter, g
 router.get('/:code/badge-stories', failedLookupLimiter, shareBrowseLimiter, getSharedBadgeStoriesHandler);
 router.get('/:code/one-shots', failedLookupLimiter, shareBrowseLimiter, getSharedOneShotsHandler);
 router.get('/:code/goals', failedLookupLimiter, shareBrowseLimiter, getSharedGoalsHandler);
-router.get('/:code/themes', failedLookupLimiter, shareBrowseLimiter, getSharedThemesHandler);
-router.get('/:code/themes/:themeId/photos', failedLookupLimiter, shareBrowseLimiter, getSharedThemeAlbumHandler);
+router.get('/:code/themes', photoThemesOnly, failedLookupLimiter, shareBrowseLimiter, getSharedThemesHandler);
+router.get('/:code/themes/:themeId/photos', photoThemesOnly, failedLookupLimiter, shareBrowseLimiter, getSharedThemeAlbumHandler);
 // Country maps: one country's states visited and pins (?country=US), and one pin
 router.get('/:code/subdivisions', failedLookupLimiter, shareBrowseLimiter, getSharedSubdivisionsHandler);
 router.get('/:code/pins', failedLookupLimiter, shareBrowseLimiter, getSharedPinsHandler);

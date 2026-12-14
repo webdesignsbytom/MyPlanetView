@@ -8,6 +8,7 @@
 import { CompanyName } from '../constants/constants.js';
 import { EDITORS_PER_MAP, FREE_MAPS, INCLUDED_MAPS, PLANS, formatPence } from '../constants/plans.js';
 import { REFUND_DAYS } from '../plans/billing.js';
+import { PHOTO_THEMES_ON } from '../constants/features.js';
 
 const count = (n) => n.toLocaleString('en-GB');
 const perCountry = (planId) => `${count(PLANS[planId].limits.photosPerCountry)} photos of each country, on each map`;
@@ -98,8 +99,9 @@ export const everyPlanFeatures = [
   { text: 'Postcards from the places on your map, sent by a link for whoever you like to turn over and keep.' },
   { text: 'The Travel Desk: places to stay, tours and flights for a trip or a country, from our travel partners, only when you ask.' },
   { text: 'Badges as your map fills up, and goals of your own: a number of countries, a bucket list, a whole region.' },
-  // Friends challenges, monthly photo themes and the first 20 country guides (checked 16 Nov)
-  { text: 'Challenges with friends, monthly photo themes and country guides.' },
+  // Friends challenges, monthly photo themes (while they're on: utils/constants/features.js)
+  // and the first 20 country guides (checked 16 Nov)
+  { text: PHOTO_THEMES_ON ? 'Challenges with friends, monthly photo themes and country guides.' : 'Challenges with friends and country guides.' },
   // The map poster (22 Nov 2026)
   { text: 'A print-ready poster of your map, up to 70 × 50 cm, for any print shop.' },
   // The importer (docs/API.md "Importing from Polarsteps")

@@ -20,6 +20,7 @@ import { unMembersVisited } from '@/utils/map/unMembers';
 import { mockPlayback } from './stream';
 import { mockUpload } from './uploads';
 import { photoThemes } from './themes';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { designsView } from './mapDesigns';
 import { tickedCapitalKeys } from './capitals';
 import { compareMoments } from '@/utils/moments/momentDates';
@@ -208,10 +209,11 @@ function bestFile(photo) {
 
 export function photoDetail(photo, role) {
   const urls = photoUrls(photo);
-  // A photo's monthly themes (docs/API.md, "Photo themes"), for everyone who sees it
+  // A photo's monthly themes (docs/API.md, "Photo themes"), for everyone who sees it; none while
+  // they're switched off (utils/constants/features.js)
   const detail = {
     ...photoListItem(photo, role),
-    ...(isVideo(photo) ? videoLinks(photo) : { displayUrl: urls.display, themes: photoThemes(getDb(), photo.id) }),
+    ...(isVideo(photo) ? videoLinks(photo) : { displayUrl: urls.display, themes: PHOTO_THEMES_ON ? photoThemes(getDb(), photo.id) : [] }),
   };
   if (atLeast(role, 'EDITOR')) {
     const best = bestCopy(photo);

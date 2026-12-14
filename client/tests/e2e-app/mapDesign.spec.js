@@ -57,7 +57,10 @@ test('the owner colours a country, the names and the grid; the map keeps them', 
   await editor.getByRole('searchbox', { name: 'Find a country' }).fill('fran');
   await editor.getByLabel('Colour of France', { exact: true }).fill('#aa0000');
   await expect(editor.getByText('1 of')).toBeVisible();
-  await expect(editor.getByText('Saved.')).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
+  // Saved: no spinner left by any line, and no "Saved." line on the panel (14 Dec 2026)
+  await expect(editor.locator('[data-saving]')).toHaveCount(0);
+  await expect(editor.locator('p:not(.sr-only)', { hasText: 'Saved.' })).toHaveCount(0);
   await closeSettings(settings);
 
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
@@ -73,13 +76,13 @@ test('the owner colours a country, the names and the grid; the map keeps them', 
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
   const again = await openDesign(page);
   await again.editor.getByRole('button', { name: 'Choose colours' }).click();
-  await again.editor.getByRole('button', { name: 'France: back to the usual colour' }).click();
-  await expect(again.editor.getByText('Every country in its usual colour')).toBeVisible();
+  await again.editor.getByRole('button', { name: 'France: reset to the default colour' }).click();
+  await expect(again.editor.getByText('The map style’s own colours')).toBeVisible();
 
   // Switched off, the map is in the viewer's own style again, the design kept
   await again.editor.getByRole('checkbox', { name: 'Show this map in its own design' }).uncheck();
   await expect(designed(page)).toHaveCount(0);
-  await expect(again.editor.getByText('Saved.')).toBeVisible();
+  await expect(again.editor).toHaveAttribute('data-design-status', 'saved');
   await again.editor.getByRole('checkbox', { name: 'Show this map in its own design' }).check();
   await expect(designed(page)).toHaveCount(1);
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#ffffff');
@@ -99,7 +102,7 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   await input.setInputFiles(await makeJpeg(page, { name: 'mountains.jpg' }));
   await expect.poll(() => seaPicture(page).getAttribute('src')).not.toBe(first);
   await editor.getByLabel('Country names', { exact: true }).fill('#ffffff');
-  await expect(editor.getByText('Saved.')).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
   await closeSettings(settings);
 
   // Everyone who opens the map sees it: here, through its share link
@@ -107,7 +110,7 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(seaPicture(page)).toBeVisible();
@@ -123,7 +126,7 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   const back = await openDesign(page);
   await back.editor.getByRole('button', { name: 'Remove the picture' }).click();
   await expect(seaPicture(page)).toHaveCount(0);
-  await expect(back.editor.getByText('The usual sea.')).toBeVisible();
+  await expect(back.editor.getByText('No picture yet.')).toBeVisible();
 });
 
 test('the owner’s map style is everyone’s, and the design’s colours start from it', async ({ page }) => {
@@ -145,7 +148,7 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   await france.fill('#aa0000');
   await expect(designed(page)).toHaveCount(1);
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
-  await expect(editor.getByText('Saved.')).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
   await closeSettings(settings);
 
@@ -155,7 +158,7 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
@@ -181,7 +184,7 @@ test('each map style keeps its own design, and Black and white shows its colours
 
   await editor.getByLabel('Country names', { exact: true }).fill('#e92525');
   await editor.getByLabel('Grid lines', { exact: true }).fill('#2563eb');
-  await expect(editor.getByText('Saved.')).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#e92525');
   // Shown in colour: the map's drawing takes no greyscale filter (only what's around it, and
   // the pictures in it)
@@ -222,7 +225,7 @@ test('the design sets the colour a country turns under the pointer', async ({ pa
   // It starts from the style's own highlight, the World map's bright green
   await expect(hover).toHaveValue('#66ff66');
   await hover.fill('#ff00aa');
-  await expect(editor.getByText('Saved.')).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
   await expect.poll(() => tokenOnMap(page, '--map-hover')).toBe('#ff00aa');
   await closeSettings(settings);
 
@@ -238,8 +241,8 @@ test('the design sets the colour a country turns under the pointer', async ({ pa
   await page.reload();
   await expect.poll(() => tokenOnMap(page, '--map-hover')).toBe('#ff00aa');
   const again = await openDesign(page);
-  await again.editor.getByRole('button', { name: 'Country highlight when hovered: back to the usual colour' }).click();
-  await expect(again.editor.getByText('Saved.')).toBeVisible();
+  await again.editor.getByRole('button', { name: 'Country highlight when hovered: reset to the default colour' }).click();
+  await expect(again.editor).toHaveAttribute('data-design-status', 'saved');
   await expect(again.editor.getByLabel('Country highlight when hovered', { exact: true })).toHaveValue('#66ff66');
 });
 
@@ -308,6 +311,32 @@ test('the owner shows the places been to in one colour, over their own, in every
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
   await expect.poll(() => placeFill(page, 'NZ')).toBe('rgb(170, 0, 170)');
+});
+
+// 14 Dec 2026, the user's report: "Colours of map dont change when visited country region": on a
+// country's own map the states visited kept their pastel, and with the colour alone lost their
+// star too. The seeded map has New York, Massachusetts and California visited
+test('a country’s own map shows its states visited in the visited colour too', async ({ page }) => {
+  await openMap(page);
+  const { settings, look } = await openVisitedLook(page);
+  await look.getByRole('group', { name: 'Places you’ve been show as' }).getByLabel('A colour', { exact: true }).check();
+  await look.getByLabel('Visited country colour', { exact: true }).fill('#aa00aa');
+  await expect.poll(() => placeFill(page, 'US')).toBe('rgb(170, 0, 170)');
+  await closeSettings(settings);
+
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'United States', exact: true }).click();
+  await page.getByRole('dialog', { name: 'United States' }).getByRole('button', { name: 'Open United States on its own map' }).click();
+  const map = page.locator('[data-country-map]');
+  await expect(map.locator('[data-state]').first()).toBeVisible({ timeout: 15000 });
+  const stateFill = (code) => map.locator(`[data-state="${code}"]`).evaluate((el) => getComputedStyle(el).fill);
+  await expect.poll(() => stateFill('US-NY')).toBe('rgb(170, 0, 170)');
+  await expect.poll(() => stateFill('US-CA')).toBe('rgb(170, 0, 170)');
+  expect(await stateFill('US-TX')).not.toBe('rgb(170, 0, 170)');
+  // The colour alone: the visited states' stars hidden, as the world map's
+  const stars = map.locator('[data-visit-badge="fill"]');
+  await expect(stars).toHaveCount(3);
+  await expect(stars.first()).toBeHidden();
 });
 
 // A metallic finish (25 Nov 2026, the user's wish: "shiny colours like gold and silver", "a few

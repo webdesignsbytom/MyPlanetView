@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 // Api
 import { deleteChallenge, updateChallenge } from '@/api/challengesApi';
+import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Components
@@ -39,6 +40,7 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
     try {
       const { challenge: updated } = await updateChallenge(challenge.id, parsed.body);
       onChanged(updated);
+      challengesChanged();
       setSaved('Saved.');
     } catch (err) {
       setError(err.friendlyMessage || 'The changes couldn’t be saved.');
@@ -52,6 +54,8 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
     setError(null);
     try {
       await deleteChallenge(challenge.id);
+      // Off the challenges page's kept list before it opens
+      challengesChanged(challenge.id);
       navigate(CHALLENGES_PAGE_URL);
     } catch (err) {
       setError(err.friendlyMessage || 'The challenge couldn’t be deleted.');

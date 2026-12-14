@@ -19,6 +19,9 @@ import LoadingBar from './LoadingBar';
 // `overlay`: a layer of its own over the page instead of the page's <main>: the map's one loading
 // screen (MapLoading; 14 Dec 2026, the user's wish), up from the first frame until the map and
 // its panels' data are in, each thing it waits on a step under it (MapLoadingStep).
+// `inMap`: that layer in the map's place on the page instead of over all of it: a country's own
+// map opening (its code, then its states and pins), so the toolbar stays usable (14 Dec 2026, the
+// user's wish: the same screen as the map's, it had the sea and no bar).
 // `styleId`: the viewer's map style, from the settings this browser kept (Black and white greys
 // the page from the start; 19 Nov 2026, the user's wish). The overlay takes the map page's. The card and the words are the
 // site's atlas look, as the map page's containers (4 Dec 2026, the user's wish); the stamps keep
@@ -33,6 +36,7 @@ import LoadingBar from './LoadingBar';
 function MapStatusScreen({
   loading = false,
   overlay = false,
+  inMap = false,
   styleId,
   title,
   message,
@@ -45,14 +49,17 @@ function MapStatusScreen({
   useMapTheme(styleId);
   const Shell = overlay ? 'div' : 'main';
   // data-map-loading: the e2e tests wait for the overlay to go before using the map
-  const shellProps = overlay ? { 'data-map-loading': '' } : { id: 'main-content', tabIndex: -1, role: 'main' };
+  const shellProps = !overlay
+    ? { id: 'main-content', tabIndex: -1, role: 'main' }
+    : inMap
+      ? { 'data-country-map-loading': '' }
+      : { 'data-map-loading': '' };
+  const place = !overlay ? 'relative min-h-dvh' : inMap ? 'absolute inset-0' : 'fixed inset-0 z-[60]';
   return (
     <Shell
       {...shellProps}
       data-map-style={styleId === undefined ? undefined : mapStyleById(styleId).id}
-      className={`grid place-items-center overflow-hidden bg-atlas-night px-4 ${
-        overlay ? 'fixed inset-0 z-[60]' : 'relative min-h-dvh'
-      }`}
+      className={`grid place-items-center overflow-hidden bg-atlas-night px-4 ${place}`}
     >
       {loading ? (
         // The loading bar with its plane, bullet train and bus (8 Dec 2026, the user's wish) and

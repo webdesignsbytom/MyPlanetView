@@ -59,7 +59,7 @@ test.describe('An unverified email address', () => {
     await expect(share.getByRole('button', { name: 'Remove Alex Morgan' })).toBeDisabled();
     await expect(share.getByRole('button', { name: 'Reset link' })).toHaveCount(0);
     await expect(share.getByRole('button', { name: 'Copy link' })).toBeEnabled();
-    await share.getByRole('button', { name: 'Done' }).click();
+    await share.getByRole('button', { name: 'Close', exact: true }).click();
 
     // Settings stay open: how it looks, and the map's set-up
     const settings = await openTool(page, 'Map settings', 'Settings');

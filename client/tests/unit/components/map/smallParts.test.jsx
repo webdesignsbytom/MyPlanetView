@@ -233,6 +233,16 @@ describe('MapBanner', () => {
     expect(badge.textContent).toContain('Business Class member');
     expect(badge.getAttribute('class')).toContain('passport-business');
   });
+
+  // 14 Dec 2026, the user's report: "text isnt vertically centered" (capitals sit high in their line)
+  it('lowers the words an eighth of an em into the middle of the tag, the stars as they are', () => {
+    const { container } = render(<MapBanner map={{ name: 'Our travels' }} supporter={{ plan: 'PREMIUM', name: 'First Class', shown: true }} />);
+    const parts = [...container.querySelectorAll('[data-supporter-badge] > span')];
+    expect(parts.map((part) => part.textContent)).toEqual(['★', 'First Class member', '★']);
+    expect(parts[1].getAttribute('class')).toBe('relative top-[0.125em]');
+    expect(parts[0].getAttribute('class')).not.toContain('top-');
+    expect(parts[2].getAttribute('class')).not.toContain('top-');
+  });
 });
 
 describe('MapActionButton', () => {

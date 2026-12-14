@@ -319,11 +319,12 @@ describe('CountryMapView', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('shows the loading stamps until its data is in, and a failure', () => {
+  it('shows the map’s loading screen until its data is in, and a failure', () => {
     mapData.value = { geo: null, statuses: new Map(), pins: [], error: null, setStatus: vi.fn() };
     const { container, unmount } = draw();
-    expect(container.querySelector('[data-country-map-loading]')).toBeTruthy();
-    expect(screen.getByText('Opening Luxembourg…')).toBeTruthy();
+    const loading = container.querySelector('[data-country-map-loading]');
+    expect(loading.querySelector('[data-loading-bar]')).toBeTruthy();
+    expect(loading.querySelector('[role="status"]').textContent).toBe('Loading');
     unmount();
     mapData.value = { ...mapData.value, error: 'The map couldn’t be loaded.' };
     draw();

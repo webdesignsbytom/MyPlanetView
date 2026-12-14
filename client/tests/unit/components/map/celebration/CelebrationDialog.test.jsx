@@ -218,7 +218,7 @@ describe('CelebrationDialog', () => {
       expect(dialog.textContent).toContain('Ticked off!');
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
       expect(text.textContent).toBe('Ticked off your bucket list.');
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('3 of 8 done. 2 more for Half way.');
+      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('3 of 8 done.');
       // Nothing of the passport's
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
       expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();

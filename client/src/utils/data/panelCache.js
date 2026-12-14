@@ -14,6 +14,12 @@ const SHOW_FOR_MS = 20 * 60 * 1000;
 // panel opened refreshes its own list quietly anyway). It was a minute, so coming back to
 // the map after one fetched every country's lists again (19 Nov 2026, the audit)
 const FRESH_MS = SHOW_FOR_MS;
+// For a page's own list that's asked again quietly every time it opens (your challenges, the
+// bucket list): any copy from this visit beats a spinner (14 Dec 2026, the user's wish: "i
+// dont get a loading spinner every time i open the page, but it should silently check for
+// updates"). The bucket list's photo links outlast an hour; an older copy's are replaced
+// as the fresh one arrives, a moment later
+export const FOR_THE_VISIT = Infinity;
 
 /** Keep `value` under `key` (a list as it stands, a reply). */
 export function remember(key, value) {
@@ -21,10 +27,10 @@ export function remember(key, value) {
   entries.set(key, { value, at: Date.now(), promise: entry?.promise });
 }
 
-/** What's kept under `key`, if it's recent enough to show; else null. */
-export function recall(key) {
+/** What's kept under `key`, if it's recent enough to show (`showForMs`: 20 minutes, or FOR_THE_VISIT); else null. */
+export function recall(key, showForMs = SHOW_FOR_MS) {
   const entry = entries.get(key);
-  return entry && 'value' in entry && Date.now() - entry.at < SHOW_FOR_MS ? entry.value : null;
+  return entry && 'value' in entry && Date.now() - entry.at < showForMs ? entry.value : null;
 }
 
 /** A fetch for `key` already on its way (a prefetch), to wait for instead of asking twice. */
@@ -43,6 +49,40 @@ export function prefetch(key, fetcher, toValue = (reply) => reply) {
   const promise = fetcher();
   track(key, promise, toValue);
   return promise.then(settled, settled);
+}
+
+/**
+ * The newest copy of `key`: the fetch already on its way, else a new one, kept as it arrives
+ * (a page asking quietly behind the copy it shows). Resolves to the kept shape,
+ * `toValue(reply)`; rejects on a failure, leaving the old copy as it was.
+ */
+export function ask(key, fetcher, toValue = (reply) => reply) {
+  let promise = inFlight(key);
+  if (!promise) {
+    promise = start(fetcher);
+    track(key, promise, toValue);
+  }
+  return promise.then(toValue);
+}
+
+/**
+ * Fetch `key` again now, whatever is kept or on its way: after a change of our own, when an
+ * answer on its way may be from before it. Settles (never rejects); the old copy stays
+ * showable meanwhile.
+ */
+export function refetch(key, fetcher, toValue = (reply) => reply) {
+  const promise = start(fetcher);
+  track(key, promise, toValue);
+  return promise.then(settled, settled);
+}
+
+// A fetch begun, always as a promise: one that throws as it starts is a failed fetch
+function start(fetcher) {
+  try {
+    return Promise.resolve(fetcher());
+  } catch (err) {
+    return Promise.reject(err);
+  }
 }
 
 /**

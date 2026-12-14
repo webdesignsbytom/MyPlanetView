@@ -613,7 +613,9 @@ export const deleteTravellerHandler = handler(D, 'Delete traveller', async (req,
  * already (a "want to go" becomes visited), as the map keeps places (placeOnMap). The photo
  * scan from a folder (job 17, 10 Dec 2026) sends `firstVisits` too (code -> `YYYY-MM-DD`, its
  * earliest photo's day): a visit takes it when it has no first visit or a later one. Nothing is
- * ever taken off. -> `{ added, dated }` (utils/quickFill.js)
+ * ever taken off. `livedCodes` (14 Dec 2026, the user's wish: the dialog asks visited or lived
+ * there) are those of the codes lived in: marked lived where they aren't visited or lived in
+ * already. -> `{ added, dated }` (utils/quickFill.js)
  */
 export const quickFillVisitsHandler = handler(D, 'Quick fill visits', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
@@ -622,9 +624,11 @@ export const quickFillVisitsHandler = handler(D, 'Quick fill visits', async (req
   if (parsed.error) return badRequest(req, res, D, EVENT_MESSAGES[parsed.error]);
   const known = await Promise.all(parsed.codes.map((code) => isKnownCountry(code)));
   if (known.includes(false)) return badRequest(req, res, D, EVENT_MESSAGES.quickFillInvalid);
-  const { places, firstVisits } = quickFillPlaces(parsed, map.splitUk);
-  const { added, dated } = await quickFillVisitsInDB(map.id, places, firstVisits);
-  logEvent(createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${added},dated=${dated}` }));
+  const { places, lived, firstVisits } = quickFillPlaces(parsed, map.splitUk);
+  const { added, dated } = await quickFillVisitsInDB(map.id, places, firstVisits, lived);
+  logEvent(
+    createMapEvent({ user: req.user, action: 'Update Success', id: map.id, detail: `quickFill=${added},lived=${lived.length},dated=${dated}` }),
+  );
   return sendDataResponse(res, 200, { added, dated });
 });
 

@@ -101,7 +101,8 @@ function StringsPanel({
         </div>
         {/* Both stay on the page (the closed one hidden), so each tab's aria-controls has its panel */}
         {TABS.map((t) => (
-          <div key={t.id} role='tabpanel' id={panelId(t.id)} aria-labelledby={tabId(t.id)} tabIndex={0} hidden={tab !== t.id}>
+          // Never ringed: a press on its empty space focuses it (Settings' tab panels, SettingsPanel)
+          <div key={t.id} role='tabpanel' id={panelId(t.id)} aria-labelledby={tabId(t.id)} tabIndex={0} hidden={tab !== t.id} className='outline-none'>
             <StringsTab
               kind={t.id}
               strings={byKind[t.id]}

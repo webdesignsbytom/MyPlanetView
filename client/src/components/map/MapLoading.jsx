@@ -21,8 +21,12 @@ import MapStatusScreen from './MapStatusScreen';
  * it finds none waiting (an error, a map not found, nothing to set up: their own screens show).
  * Its style is Black and white's greys while a step before the map says the browser kept it
  * (`styleId`); once the map is drawn under it, the map sets its own (useMapTheme).
+ * `inMap`: the same screen in the map's place, round a country's own map (MapExperience), whose
+ * code and then its states and pins are its two steps (14 Dec 2026, the user's report: two
+ * screens of their own in a row, the stamps flashing out and back, on the sea with no bar). The
+ * map under it already has its style.
  */
-function MapLoading({ children }) {
+function MapLoading({ children, inMap = false }) {
   // The steps waiting: id → { page, styleId }
   const [steps, setSteps] = useState(() => new Map());
   // Whether the steps have had their first say (after the first frame's layout effects)
@@ -60,12 +64,12 @@ function MapLoading({ children }) {
   }, [up, progress]);
 
   const pageStep = [...steps.values()].find((step) => step.page);
-  const styleId = pageStep ? pageStep.styleId : steps.size ? undefined : keptStyle;
+  const styleId = inMap ? undefined : pageStep ? pageStep.styleId : steps.size ? undefined : keptStyle;
 
   return (
     <MapLoadingContext.Provider value={value}>
       {children}
-      {up ? <MapStatusScreen loading overlay styleId={styleId} progress={progress} /> : null}
+      {up ? <MapStatusScreen loading overlay inMap={inMap} styleId={styleId} progress={progress} /> : null}
     </MapLoadingContext.Provider>
   );
 }

@@ -18,6 +18,7 @@ import { tickedCapitalKeys } from './capitals';
 import { sanitizeText } from './moments';
 import { bucketAllNeed, bucketHalfNeed, bucketYears } from '@/utils/bucketList/bucketRules';
 import { parseBucketYearKey } from '@/utils/achievements/badges';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 
 // The server's EVENT_MESSAGES
 export const GOAL_MESSAGES = {
@@ -66,7 +67,8 @@ export const BADGES = Object.freeze([
   // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities")
   ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
-  ...[3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })),
+  // The monthly themes entered, while they're on (utils/constants/features.js)
+  ...(PHOTO_THEMES_ON ? [3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })) : []),
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026): things ticked off, then half and
   // all of a list of at least 10 (their `need` follows the list). Listed only once the map has a list
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),

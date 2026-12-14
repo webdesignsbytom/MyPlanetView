@@ -25,6 +25,10 @@ test('the statistics make a poster of the map, at print size and 300 dpi', async
   const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue("Charlie & Alex's travels");
+  // Its checkbox a little rounded, as the site's fields are (14 Dec 2026, the user's wish)
+  const names = dialog.getByRole('checkbox', { name: 'Name the countries under the map' });
+  await expect(names).toBeChecked();
+  expect(await names.evaluate((box) => getComputedStyle(box).borderTopLeftRadius)).toBe('4px');
 
   await dialog.getByLabel('Size', { exact: true }).selectOption({ label: 'A4 (29.7 × 21 cm)' });
   await dialog.getByLabel('Look').selectOption({ label: 'Old paper' });
@@ -48,7 +52,15 @@ test('a poster in any map style’s look, at a custom size', async ({ page }) =>
   // The demo map is in the World map style
   await expect(look).toHaveValue('animated');
 
+  // A new look: the old preview stays under a spinner until the new one is drawn (14 Dec 2026,
+  // the user's wish)
+  const before = await dialog.locator('[data-poster-preview]').getAttribute('src');
   await look.selectOption({ label: 'Starry night' });
+  await expect(dialog.locator('[data-poster-redrawing]')).toBeVisible();
+  await expect(dialog.locator('[data-poster-preview]')).toHaveAttribute('src', before);
+  await expect(dialog.locator('[data-poster-redrawing]')).toHaveCount(0);
+  await expect(dialog.locator('[data-poster-preview]')).not.toHaveAttribute('src', before);
+
   await dialog.getByLabel('Size', { exact: true }).selectOption({ label: 'Custom size' });
   await expect(dialog.getByLabel('Width (cm)')).toHaveValue('42');
   await expect(dialog.getByLabel('Height (cm)')).toHaveValue('29.7');
@@ -68,6 +80,21 @@ test('a poster in any map style’s look, at a custom size', async ({ page }) =>
   const info = pngInfo(fs.readFileSync(await download.path()));
   expect(info).toEqual({ signature: 'PNG', width: 3543, height: 4724, dpi: 300 });
   await expect(dialog.locator('[data-poster-status]')).toHaveText('Saved: 3,543 × 4,724 pixels, 30 × 40 cm at 300 dpi.');
+});
+
+// 14 Dec 2026, the user's wish: on a phone the poster's dialog is as big as the statistics panel
+// it opens from (it was a little smaller, and scrolls anyway)
+test('on a phone the poster’s dialog fills the statistics panel’s box', { tag: '@phone' }, async ({ page }) => {
+  test.skip(page.viewportSize().width > 760, 'phone only');
+  await openMap(page);
+  await openStats(page);
+  const stats = page.getByRole('dialog', { name: 'Travel statistics' });
+  const panel = await stats.boundingBox();
+  await stats.getByRole('button', { name: 'A poster of my map' }).click();
+  const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
+  await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
+  const box = await dialog.boundingBox();
+  for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(box[side] - panel[side]), side).toBeLessThan(1.5);
 });
 
 // 10 Dec 2026, job 7: the poster as a phone's wallpaper, at a phone's pixels, its words clear

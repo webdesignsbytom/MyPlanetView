@@ -49,7 +49,7 @@ export function coverLook(map) {
 }
 
 /** An ink class of the passport's (stampLook) as the colour the video prints it in. */
-export const inkOf = (inkClass) => V.inks[inkClass] ?? V.inks['text-colour9'];
+export const inkOf = (inkClass) => V.inks[inkClass] ?? V.inks['text-colour6'];
 
 function roundedRect(ctx, x, y, width, height, r) {
   ctx.beginPath();

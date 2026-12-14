@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CountryFlag from '@/components/countryMap/CountryFlag';
 import CountryMapList from '@/components/countryMap/CountryMapList';
-import CountryMapLoading from '@/components/countryMap/CountryMapLoading';
 import StatePopover from '@/components/countryMap/StatePopover';
 
 describe('CountryFlag', () => {
@@ -21,19 +20,6 @@ describe('CountryFlag', () => {
   it('uses the UK nations’ own files', () => {
     render(<CountryFlag code='XC' name='Scotland' />);
     expect(screen.getByAltText('Flag of Scotland').getAttribute('src')).toBe('/flags/xc.svg');
-  });
-});
-
-describe('CountryMapLoading', () => {
-  it('says which country is opening, over the stamps', () => {
-    const { container } = render(<CountryMapLoading name='Italy' />);
-    expect(container.querySelector('[data-country-map-loading]')).toBeTruthy();
-    expect(screen.getByText('Opening Italy…').closest('[role="status"]')).toBeTruthy();
-  });
-
-  it('says “Loading…” without a name', () => {
-    render(<CountryMapLoading />);
-    expect(screen.getByText('Loading…')).toBeTruthy();
   });
 });
 

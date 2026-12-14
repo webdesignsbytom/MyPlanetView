@@ -28,6 +28,13 @@ describe('ChallengesPage', () => {
     expect(document.querySelector('[data-card="create"]').getAttribute('data-locked')).toBe('false');
   });
 
+  it('says what a challenge counts: no theme photos while the monthly themes are off', () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
+    const subtitle = document.querySelector('main').textContent;
+    expect(subtitle).toContain('Race your friends between two dates: new countries, landmarks. They see names and counts, never your map.');
+    expect(subtitle).not.toContain('theme photos');
+  });
+
   it('points to Vs mode, for everything compared at once', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     expect(document.querySelector('main a[href="/vs"]').textContent).toBe('Open Vs mode');

@@ -1,10 +1,10 @@
 import React, { memo } from 'react';
 // Components
-import Button from '@/components/common/Button';
+import ResetColourButton from './ResetColourButton';
 import { COLOUR_INPUT } from './DesignColourField';
 
-// One place in a map design's country colours: its name, its colour (the usual one until
-// one is chosen) and a button back to the usual one. Memoised: a colour picker's every move
+// One place in a map design's country colours: its name, its colour (the style's own until
+// one is chosen) and a reset button back to it. Memoised: a colour picker's every move
 // re-renders only its own row.
 function DesignCountryRow({ code, name, colour, usual, onChange }) {
   return (
@@ -17,9 +17,7 @@ function DesignCountryRow({ code, name, colour, usual, onChange }) {
         onChange={(e) => onChange(code, e.target.value)}
         className={COLOUR_INPUT}
       />
-      <Button small quiet disabled={!colour} onClick={() => onChange(code, null)} ariaLabel={`${name}: back to the usual colour`}>
-        Usual
-      </Button>
+      <ResetColourButton name={name} disabled={!colour} onClick={() => onChange(code, null)} />
     </li>
   );
 }

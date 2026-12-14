@@ -8,7 +8,7 @@ import { MAP_PASSPORT_PAGE_URL, PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } fr
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), updateMap: vi.fn() }));
-// The map list, for /passport (your own map's)
+// The map list, for /passport (your own map's) and "Switch passport"
 vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { load: vi.fn() } }));
 // The book is PassportBook's own test's: a stand-in with its callback, saying what else it got
 vi.mock('@/components/passport/PassportBook', () => ({
@@ -102,7 +102,16 @@ const book = () => document.querySelector('[data-book]');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  // A map's own address reads the list too, for "Switch passport"
+  myMaps.load.mockReturnValue(new Promise(() => {}));
 });
+
+const SOLO = { id: 'map-1', name: 'Tom’s travels', role: 'OWNER', isDefault: true };
+const COUPLE = { id: 'map-2', name: 'Tom & Gigie’s travels', role: 'OWNER' };
+const MORGANS = { id: 'map-3', name: 'The Morgans', role: 'VIEWER', ownerName: 'Alex' };
+const named = (mapId) => ({ passport: passport({ map: { id: mapId, name: { 'map-1': SOLO.name, 'map-2': COUPLE.name, 'map-3': MORGANS.name }[mapId] } }) });
+const picker = () => document.querySelector('[data-passport-map-picker] select');
 
 describe('PassportPage', () => {
   it('has one main labelled by its h1, busy with a loading state while the passport opens', () => {
@@ -170,6 +179,68 @@ describe('PassportPage', () => {
       expect(getPassport).not.toHaveBeenCalled();
     });
 
+    // 14 Dec 2026, the user's wish: "if i have a map selected from the map page, that should be
+    // the passport that shows up first"
+    it('opens the passport of the map last open on the map page first, with a way back to that map', async () => {
+      localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'user-1', mapId: 'map-2' }));
+      myMaps.load.mockResolvedValue([SOLO, COUPLE]);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
+      openMine();
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(COUPLE.name));
+      // Asked for at once, before the list answered, and never your default map's
+      expect(getPassport.mock.calls).toEqual([[{ mapId: 'map-2' }]]);
+      await waitFor(() => expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-2'));
+    });
+
+    it('opens your default map’s passport when the map last open is no longer one you can open', async () => {
+      localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'user-1', mapId: 'gone' }));
+      myMaps.load.mockResolvedValue([SOLO, COUPLE]);
+      getPassport.mockImplementation(({ mapId }) => (mapId === 'gone' ? Promise.reject(status(404)) : Promise.resolve(named(mapId))));
+      openMine();
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(SOLO.name));
+      expect(screen.queryByText('This map doesn’t exist, or it hasn’t been shared with you.')).toBeNull();
+      expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/map');
+    });
+
+    it('never takes another user’s last map', async () => {
+      localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'someone-else', mapId: 'map-2' }));
+      myMaps.load.mockResolvedValue([SOLO, COUPLE]);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
+      openMine();
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(SOLO.name));
+      expect(getPassport).not.toHaveBeenCalledWith({ mapId: 'map-2' });
+    });
+
+    it('switches to another map’s passport in place, and remembers it as the last map', async () => {
+      myMaps.load.mockResolvedValue([SOLO, COUPLE, MORGANS]);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
+      openMine();
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(SOLO.name));
+      expect(picker().value).toBe('map-1');
+      const groups = [...picker().querySelectorAll('optgroup')].map((group) => [group.label, [...group.querySelectorAll('option')].map((o) => o.textContent)]);
+      expect(groups).toEqual([
+        ['Your maps', [SOLO.name, COUPLE.name]],
+        ['Shared with you', ['The Morgans (Alex’s)']],
+      ]);
+      fireEvent.change(picker(), { target: { value: 'map-2' } });
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(COUPLE.name));
+      expect(headings()).toEqual([COUPLE.name]);
+      expect(document.querySelector('[data-here]').getAttribute('data-here')).toBe('/passport');
+      expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-2' });
+      expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-2');
+      // A map shared with you has its passport too
+      fireEvent.change(picker(), { target: { value: 'map-3' } });
+      await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(MORGANS.name));
+    });
+
+    it('offers no switch with only one map', async () => {
+      myMaps.load.mockResolvedValue([SOLO]);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(document.querySelector('[data-passport-map-picker]')).toBeNull();
+    });
+
     it('starts with the map remembered from last time while the list confirms it', async () => {
       localStorage.setItem('mpv:defaultMap', JSON.stringify({ userId: 'user-1', mapId: 'map-1' }));
       myMaps.load.mockReturnValue(new Promise(() => {}));
@@ -196,11 +267,18 @@ describe('PassportPage', () => {
     });
   });
 
-  it('a map’s own address never reads the map list', async () => {
-    getPassport.mockResolvedValue({ passport: passport() });
+  it('a map’s own address opens its own map’s passport, the list only for switching to another’s', async () => {
+    localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'user-1', mapId: 'map-2' }));
+    myMaps.load.mockResolvedValue([SOLO, COUPLE]);
+    getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
     openOwn();
-    await waitFor(() => expect(book()).toBeTruthy());
-    expect(myMaps.load).not.toHaveBeenCalled();
+    await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(SOLO.name));
+    expect(getPassport.mock.calls).toEqual([[{ mapId: 'map-1' }]]);
+    await waitFor(() => expect(picker()?.value).toBe('map-1'));
+    // Another map's passport is its own address
+    fireEvent.change(picker(), { target: { value: 'map-2' } });
+    await waitFor(() => expect(document.querySelector('[data-here]').getAttribute('data-here')).toBe('/maps/map-2/passport'));
+    expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-2' });
   });
 
   it('opens a stamp’s photo in the viewer', async () => {
@@ -208,6 +286,14 @@ describe('PassportPage', () => {
     openOwn();
     fireEvent.click(await screen.findByText('Open a stamp’s photo'));
     await waitFor(() => expect(document.querySelector('[data-photo-viewer="photo-1"]')).toBeTruthy());
+  });
+
+  it('through a share link: no switch, and no map list read', async () => {
+    getPassport.mockResolvedValue({ passport: passport() });
+    openShared();
+    await waitFor(() => expect(book()).toBeTruthy());
+    expect(document.querySelector('[data-passport-map-picker]')).toBeNull();
+    expect(myMaps.load).not.toHaveBeenCalled();
   });
 
   it('through a share link: read only, back to the link', async () => {

@@ -40,9 +40,10 @@ describe('the cover and its inks', () => {
     expect(coverLook(null)).toEqual({ colour: V.covers.BURGUNDY, foil: V.foils.GOLD });
   });
 
-  it('prints a stamp in its own ink, brown for one it doesn’t know', () => {
+  it('prints a stamp in its own ink, red for one it doesn’t know, and never in brown', () => {
     expect(inkOf('text-colour7')).toBe(V.inks['text-colour7']);
-    expect(inkOf('text-nope')).toBe(V.inks['text-colour9']);
+    expect(inkOf('text-nope')).toBe(V.inks['text-colour6']);
+    expect(Object.keys(V.inks).sort()).toEqual(['text-colour6', 'text-colour7', 'text-stamp-purple', 'text-status-good']);
   });
 });
 

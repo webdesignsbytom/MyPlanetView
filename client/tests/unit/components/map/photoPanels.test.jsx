@@ -59,7 +59,6 @@ describe('MapPhotosPanel', () => {
     expect(screen.getByText('France')).toBeTruthy();
     expect(screen.getByText('No country yet')).toBeTruthy();
     expect(container.querySelector('[data-grid]').getAttribute('data-has-more')).toBe('true');
-    expect(container.querySelector('[data-grid]').getAttribute('data-empty')).toBe('No photos on this map yet.');
     expect(document.querySelector('[data-map-panel]').getAttribute('class')).toContain('lg:w-[76vw]');
     expect(screen.queryByText('Add photos')).toBeNull();
   });
@@ -76,6 +75,45 @@ describe('MapPhotosPanel', () => {
     expect(busy.parentElement.className).toContain('grid-rows-[auto_minmax(0,1fr)]');
     expect(busy.parentElement.parentElement.className).toContain('content-stretch');
     expect(screen.getByText('Add photos')).toBeTruthy();
+  });
+
+  // 14 Dec 2026, the user's wish: an empty album as nice as the timeline's empty page
+  it('with no photos, fills the panel with a passport page, "Add photos" on it for an editor', () => {
+    usePhotoPage.mockReturnValue(page({ photos: [], nextCursor: null }));
+    const onAddPhotos = vi.fn();
+    const { container } = render(
+      <MapPhotosPanel photoSource={{ mapId: 'map-1' }} onAddPhotos={onAddPhotos} onPlay={() => {}} showMapId='map-1' onClose={() => {}} />,
+    );
+    expect(container.querySelector('[data-grid]')).toBeNull();
+    expect(container.querySelector('[data-panel-busy]')).toBeNull();
+    const heading = screen.getByText('Your album starts here');
+    expect(heading.tagName).toBe('H3');
+    expect(screen.getByText('A photo taken at a landmark can stamp your passport.')).toBeTruthy();
+    // One "Add photos", on the page, not a row of buttons above it
+    expect(container.querySelector('[data-album-actions]')).toBeNull();
+    expect(screen.getAllByText('Add photos')).toHaveLength(1);
+    fireEvent.click(screen.getByText('Add photos'));
+    expect(onAddPhotos).toHaveBeenCalled();
+    const section = heading.closest('section');
+    expect(section.parentElement.className).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(section.parentElement.parentElement.className).toContain('content-stretch');
+  });
+
+  it('with no photos, tells a viewer what goes here, with nothing to press', () => {
+    usePhotoPage.mockReturnValue(page({ photos: [], nextCursor: null }));
+    const { container } = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlay={() => {}} onClose={() => {}} />);
+    const section = screen.getByText('No photos yet').closest('section');
+    expect(section.textContent).toContain('When photos are added to this map, they show here, newest first.');
+    expect(section.querySelector('ol')).toBeNull();
+    expect(section.querySelector('button')).toBeNull();
+    expect(container.querySelector('[data-album-actions]')).toBeNull();
+  });
+
+  it('shows why the list couldn’t load, not the empty page', () => {
+    usePhotoPage.mockReturnValue(page({ photos: [], nextCursor: null, error: 'No answer from the server.' }));
+    const { container } = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onAddPhotos={() => {}} onClose={() => {}} />);
+    expect(container.querySelector('[data-grid]')).not.toBeNull();
+    expect(screen.queryByText('Your album starts here')).toBeNull();
   });
 
   it('keeps the grid, with its own spinner, while more photos load', () => {

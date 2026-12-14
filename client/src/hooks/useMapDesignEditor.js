@@ -6,6 +6,8 @@
 // (`onDesignChange(style, design)`, useTravelMap's setDesign), as does each saved answer.
 // Changing anything switches the design on. Closing Settings (or choosing another style, which
 // gives that style's design its own editor) keeps what's shown and sends what's waiting.
+// `saving` names the parts changed and not saved yet (`names`, `countries`, `shown`…), so each
+// line can show a small spinner by its name (14 Dec 2026, the user's wish: no "Saved." line).
 import { useCallback, useEffect, useRef, useState } from 'react';
 // API
 import { removeDesignPicture, updateMapDesign } from '@/api/travelApi';
@@ -19,6 +21,8 @@ export default function useMapDesignEditor({ mapId, style, design, onDesignChang
   // The design as changed here and not saved yet; null when it's the map's own
   const [draft, setDraft] = useState(null);
   const [status, setStatus] = useState({ state: 'idle', error: '' });
+  // The parts the person changed that aren't saved yet (a picture has its own progress)
+  const [saving, setSaving] = useState(() => new Set());
   const [picture, setPicture] = useState({ busy: false, progress: 0 });
   const draftRef = useRef(null);
   const waitingRef = useRef({});
@@ -53,6 +57,7 @@ export default function useMapDesignEditor({ mapId, style, design, onDesignChang
       // A newer change is waiting or on its way: its answer settles it
       if (mine !== sentRef.current || Object.keys(waitingRef.current).length) return;
       settle(saved);
+      setSaving(new Set());
       setStatus({ state: 'saved', error: '' });
     } catch (err) {
       if (mine !== sentRef.current) return;
@@ -61,6 +66,7 @@ export default function useMapDesignEditor({ mapId, style, design, onDesignChang
       setDraft(null);
       preview?.set(null);
       onDesignChange?.(style, designRef.current);
+      setSaving(new Set());
       setStatus({ state: 'idle', error: failed(err, 'The design couldn’t be saved. Please try again.') });
     }
   }, [mapId, style, settle, preview, onDesignChange]);
@@ -95,6 +101,8 @@ export default function useMapDesignEditor({ mapId, style, design, onDesignChang
         onDesignChange?.(style, next);
       } else preview?.set(next);
       Object.assign(waitingRef.current, body);
+      // What the person changed, not the `shown` a first colour brings with it
+      setSaving((prev) => new Set([...prev, ...Object.keys(patch)]));
       setStatus({ state: 'idle', error: '' });
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(send, DESIGN_SAVE_DELAY_MS);
@@ -151,5 +159,5 @@ export default function useMapDesignEditor({ mapId, style, design, onDesignChang
     [mapId, style, runPicture],
   );
 
-  return { design: current, change, setCountryColour, choosePicture, removePicture, picture, status };
+  return { design: current, change, setCountryColour, choosePicture, removePicture, picture, status, saving };
 }

@@ -6,6 +6,9 @@ import { deletePhoto, getPhoto } from '@/api/travelApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 
 vi.mock('@/api/travelApi', () => ({ deletePhoto: vi.fn(), getPhoto: vi.fn() }));
+// The monthly themes are switched off (utils/constants/features.js); a test turns them on
+const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
+vi.mock('@/utils/constants/features', () => features);
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 vi.mock('@/components/photos/PhotoEditForm', () => ({
   default: ({ onSaved, onCancel }) => (
@@ -222,10 +225,22 @@ describe('PhotoViewer', () => {
   });
 
   it('shows a theme line only once the photo’s own reply is in, and never lets a share link enter it', async () => {
-    open({ canEdit: true, shareCode: 'ABCD' });
-    expect(document.querySelector('[data-theme-line]')).toBeNull();
+    features.PHOTO_THEMES_ON = true;
+    try {
+      open({ canEdit: true, shareCode: 'ABCD' });
+      expect(document.querySelector('[data-theme-line]')).toBeNull();
+      await screen.findByText('France');
+      expect(document.querySelector('[data-theme-line]').getAttribute('data-theme-line')).toBe('view');
+    } finally {
+      features.PHOTO_THEMES_ON = false;
+    }
+  });
+
+  // 14 Dec 2026, the user's wish: the monthly themes switched off
+  it('has no theme line while the monthly themes are off', async () => {
+    open({ canEdit: true });
     await screen.findByText('France');
-    expect(document.querySelector('[data-theme-line]').getAttribute('data-theme-line')).toBe('view');
+    expect(document.querySelector('[data-theme-line]')).toBeNull();
   });
 
   // 10 Dec 2026, the user's wish: photos "tagged as a bucket list item"

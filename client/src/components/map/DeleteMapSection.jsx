@@ -1,24 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 // Api
 import { deleteMap, transferMap } from '@/api/travelApi';
 // Components
 import MapActionButton from './MapActionButton';
 import VerifyFirstNote from './VerifyFirstNote';
+import FormField from '@/components/ui/FormField';
+import TextInput from '@/components/ui/TextInput';
 // Utils
 import { recall } from '@/utils/data/panelCache';
 import { preloadSharing, sharingKey } from '@/utils/sharing/sharingCache';
-import { coOwnersOf, deleteMapWords } from '@/utils/map/mapBin';
+import { DELETE_MAP_WORDS, coOwnersOf, deleteMapWords, typedDeleteWords } from '@/utils/map/mapBin';
 
 // Deleting a map you own (not your default one): it goes in the bin for 30 days (docs/API.md
 // "Deleting a map"; 14 Dec 2026, the user's wish), out of sight of everyone, for you to restore from
 // Your maps; each co-owner is emailed and can keep it. With a co-owner, "Give it to Sam instead"
 // comes first: the map becomes theirs at once and you leave it (the transfer, not staying on).
 // `locked`: the email address isn't verified yet, so it says that instead.
+// Deleting asks for the words DELETE MAP to be typed first, then "Confirm and delete" (14 Dec
+// 2026, the user's wish: it was a "Yes, delete it" button; typedDeleteWords).
+
 function DeleteMapSection({ map, locked = false, onDeleted }) {
+  const typedId = useId();
   const key = sharingKey('map', map.id);
   const [sharing, setSharing] = useState(() => recall(key));
   // null, 'delete' or 'give'
   const [confirming, setConfirming] = useState(null);
+  const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -69,14 +76,40 @@ function DeleteMapSection({ map, locked = false, onDeleted }) {
       {locked ? (
         <VerifyFirstNote action='delete a map' />
       ) : confirming === 'delete' ? (
-        <div className='grid grid-row gap-2'>
-          <MapActionButton danger busy={busy} onClick={handleDelete}>
-            Yes, delete it
-          </MapActionButton>
-          <MapActionButton quiet disabled={busy} onClick={() => setConfirming(null)}>
-            Keep it
-          </MapActionButton>
-        </div>
+        <form
+          className='grid gap-3'
+          data-delete-map-confirm=''
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (typedDeleteWords(typed) && !busy) handleDelete();
+          }}
+        >
+          <FormField id={typedId} label={`Type ${DELETE_MAP_WORDS} to confirm`} align='start'>
+            <TextInput
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              autoComplete='off'
+              autoCapitalize='characters'
+              spellCheck={false}
+              disabled={busy}
+            />
+          </FormField>
+          <div className='grid grid-row gap-2'>
+            <MapActionButton type='submit' danger busy={busy} disabled={!typedDeleteWords(typed)}>
+              Confirm and delete
+            </MapActionButton>
+            <MapActionButton
+              quiet
+              disabled={busy}
+              onClick={() => {
+                setConfirming(null);
+                setTyped('');
+              }}
+            >
+              Keep it
+            </MapActionButton>
+          </div>
+        </form>
       ) : confirming === 'give' ? (
         <div className='grid gap-2' data-give-map>
           <p className='text-sm'>

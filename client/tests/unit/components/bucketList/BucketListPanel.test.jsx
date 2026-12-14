@@ -86,7 +86,7 @@ describe('BucketListPanel', () => {
     expect(row(container, 'bucket-eiffel').getAttribute('data-bucket-done')).toBe('true');
     expect(row(container, 'bucket-eiffel').textContent).toContain('14 Apr 2019 · Eiffel Tower, France');
     expect(container.querySelector('[data-bucket-edit-link]').getAttribute('href')).toBe('/maps/m1/bucket-list');
-    expect(container.querySelector('[data-bucket-edit-link]').textContent).toBe('Add to the list or change it');
+    expect(container.querySelector('[data-bucket-edit-link]').textContent).toBe('Add or edit bucket list');
   });
 
   it('asks an editor with no list yet to write one, on its own page', async () => {
@@ -128,6 +128,17 @@ describe('BucketListPanel', () => {
     const [answer, mark] = onTicked.mock.calls[0];
     expect(answer).toMatchObject({ moment: { id: 'mo-dolphins' }, item: { id: 'bucket-dolphins', done: true }, progress: { items: 3, done: 2 } });
     expect(mark).toEqual({ status: 'VISITED', code: 'MX' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
+  });
+
+  // 14 Dec 2026, the user's wish: reaching for the scrollbar, a press just outside lost the form
+  it('keeps the tick form open when the dimmed page round it is pressed', async () => {
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Tick off Swim with dolphins' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Tick it off' });
+    fireEvent.mouseDown(dialog.parentElement);
+    expect(screen.getByRole('dialog', { name: 'Tick it off' })).toBeTruthy();
+    fireEvent.click(within(dialog).getByLabelText('Close'));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
   });
 

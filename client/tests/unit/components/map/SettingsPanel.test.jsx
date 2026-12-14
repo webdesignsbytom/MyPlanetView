@@ -73,6 +73,11 @@ describe('SettingsPanel', () => {
     const panel = document.getElementById(tabs[0].getAttribute('aria-controls'));
     expect(panel.getAttribute('role')).toBe('tabpanel');
     expect(panel.getAttribute('aria-labelledby')).toBe(tabs[0].id);
+    // Focusable as a tab panel is, but never ringed (14 Dec 2026, the user's report: a gold
+    // box round everything after a press on its empty space and a key)
+    expect(panel.tabIndex).toBe(0);
+    expect(panel.getAttribute('class').split(' ')).toContain('outline-none');
+    expect(document.getElementById(tabs[1].getAttribute('aria-controls')).getAttribute('class').split(' ')).toContain('outline-none');
     fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(tabs[1]);
@@ -249,6 +254,8 @@ describe('SettingsPanel', () => {
     const { onChangeSetting, unmount } = open({ map: { ...MAP, stats: { homeCountryCode: 'FR' } } });
     expect(screen.getByText('Distances')).toBeTruthy();
     expect([...document.querySelectorAll('input[name="distanceUnit"]')].map((r) => r.value)).toEqual(['km', 'miles']);
+    // Side by side on one row (14 Dec 2026, the user's wish)
+    expect(document.querySelector('[data-distance-units]').className).toContain('grid-cols-[auto_auto]');
     expect(screen.getByLabelText('Kilometres').checked).toBe(true);
     fireEvent.click(screen.getByLabelText('Miles'));
     expect(onChangeSetting).toHaveBeenCalledWith('distanceUnit', 'miles');
@@ -270,7 +277,9 @@ describe('SettingsPanel', () => {
     it('shows a paying owner their badge, on, with its switch', () => {
       const { container, onChangeSetting } = open({ map: PAID });
       const section = container.querySelector('[data-supporter-settings]');
-      expect(section.querySelector('legend').textContent).toBe('Your supporter badge');
+      expect(section.querySelector('legend').textContent).toBe('Travel Class');
+      // A dashed rule under it, as the sections above it (14 Dec 2026, the user's wish)
+      expect(section.className).toContain('border-b-2 border-dashed');
       // The badge as it looks, not a link here
       const badge = section.querySelector('[data-supporter-badge]');
       expect(badge.getAttribute('data-supporter-badge')).toBe('PREMIUM');

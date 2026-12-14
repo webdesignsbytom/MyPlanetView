@@ -21,6 +21,8 @@ import {
 } from '@/api/challengesApi';
 import { getMyMaps } from '@/api/travelApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { preloadMyChallenges } from '@/hooks/useMyChallenges';
+import { FOR_THE_VISIT, clearPanelCache, recall } from '@/utils/data/panelCache';
 import { elsewhere, renderPage } from '../../pages/renderPage';
 
 // The sender's first name goes in the share dialog's message
@@ -67,8 +69,18 @@ const failure = (message) => Object.assign(new Error('no'), { friendlyMessage: m
 const AT = '/challenges/ch-1';
 const inPage = (element) => renderPage(element, { path: AT });
 
+// The challenges page's list, as kept for the visit (hooks/useMyChallenges.js)
+const keptList = () => recall('my-challenges', FOR_THE_VISIT);
+// The list kept as the background load after signing in keeps it
+const keepList = async (challenges) => {
+  getMyChallenges.mockResolvedValueOnce({ challenges });
+  await preloadMyChallenges();
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
+  getMyChallenges.mockResolvedValue({ challenges: [] });
   getMyMaps.mockResolvedValue({ maps: MAPS });
   useMustVerifyEmail.mockReturnValue(false);
 });
@@ -136,6 +148,43 @@ describe('ChallengeListCard', () => {
     inPage(<ChallengeListCard />);
     expect((await screen.findByText('Challenges are resting.')).getAttribute('role')).toBe('alert');
   });
+
+  // 14 Dec 2026, the user's wish: no spinner every time the page opens, but a quiet check
+  it('shows the list kept for the visit at once, with no spinner, then the fresh one quietly', async () => {
+    await keepList([{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }]);
+    let answer;
+    getMyChallenges.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = inPage(<ChallengeListCard />);
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(container.querySelector('li').textContent).toContain('You: 2 new countries · 3 people');
+    // Asked again behind it
+    expect(getMyChallenges).toHaveBeenCalledTimes(2);
+    await act(async () => answer({ challenges: [{ ...challenge(), counting: true, myCount: 3, memberCount: 4 }] }));
+    expect(container.querySelector('li').textContent).toContain('You: 3 new countries · 4 people');
+    expect(keptList()[0].myCount).toBe(3);
+  });
+
+  it('keeps showing the kept list when the quiet check fails', async () => {
+    await keepList([{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }]);
+    getMyChallenges.mockRejectedValue(failure('Challenges are resting.'));
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(getMyChallenges).toHaveBeenCalledTimes(2));
+    await act(async () => {});
+    expect(container.querySelectorAll('li').length).toBe(1);
+    expect(screen.queryByText('Challenges are resting.')).toBeNull();
+  });
+
+  it('waits for the background load on its way instead of asking twice', async () => {
+    let answer;
+    getMyChallenges.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const preloading = preloadMyChallenges();
+    const { container } = inPage(<ChallengeListCard />);
+    expect(container.querySelector('[role="status"]')).not.toBeNull();
+    await act(async () => answer({ challenges: [{ ...challenge(), counting: false, memberCount: 1 }] }));
+    await preloading;
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
+    expect(container.querySelectorAll('li').length).toBe(1);
+  });
 });
 
 describe('ChallengeFields', () => {
@@ -200,6 +249,8 @@ describe('ChallengeCreateCard', () => {
     expect(body).toMatchObject({ title: 'Most new countries', measure: 'NEW_COUNTRIES', target: 5, mapId: 'm-own' });
     expect(body.startsOn).toMatch(/^\d{4}-01-01$/);
     expect(body.endsOn).toMatch(/^\d{4}-12-31$/);
+    // The challenges page's kept list is asked for again, with the new one in it
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
   });
 
   it('says why a start failed and stays', async () => {
@@ -275,6 +326,8 @@ describe('ChallengeMyMapCard', () => {
     fireEvent.click(button);
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(setMyChallengeMap).toHaveBeenCalledWith('ch-1', 'm-edit');
+    // Your count there changes: the challenges page's kept list is asked for again
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
   });
 
   it('says when no map counts', () => {
@@ -290,11 +343,16 @@ describe('ChallengeMyMapCard', () => {
   });
 
   it('leaving goes back to your challenges; the starter has no way to leave', async () => {
+    await keepList([challenge(), challenge({ id: 'ch-2', title: 'Summer of landmarks' })]);
     leaveChallenge.mockResolvedValue({});
+    getMyChallenges.mockReturnValue(new Promise(() => {}));
     const first = inPage(<ChallengeMyMapCard challenge={challenge()} onChanged={() => {}} />);
     fireEvent.click(screen.getByText('Leave the challenge'));
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/challenges'));
     expect(leaveChallenge).toHaveBeenCalledWith('ch-1');
+    // Off the kept list before the challenges page opens, and the list asked for again
+    expect(keptList().map((c) => c.id)).toEqual(['ch-2']);
+    expect(getMyChallenges).toHaveBeenCalledTimes(2);
     first.unmount();
     inPage(<ChallengeMyMapCard challenge={challenge({ youStartedIt: true })} onChanged={() => {}} />);
     expect(screen.queryByText('Leave the challenge')).toBeNull();
@@ -321,6 +379,8 @@ describe('ChallengeSettingsCard', () => {
     expect(await screen.findByText('Saved.')).toBeTruthy();
     expect(updateChallenge).toHaveBeenCalledWith('ch-1', { title: 'New title' });
     expect(onChanged).toHaveBeenCalled();
+    // Its new title for the challenges page's kept list
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
   });
 
   it('shows a problem by its field, and the server’s refusal', async () => {
@@ -336,6 +396,8 @@ describe('ChallengeSettingsCard', () => {
   });
 
   it('deletes it after confirming, then goes to your challenges', async () => {
+    await keepList([challenge(), challenge({ id: 'ch-2', title: 'Summer of landmarks' })]);
+    getMyChallenges.mockReturnValue(new Promise(() => {}));
     deleteChallenge.mockResolvedValue({});
     inPage(<ChallengeSettingsCard challenge={challenge()} onChanged={() => {}} />);
     fireEvent.click(screen.getByText('Delete the challenge'));
@@ -346,6 +408,9 @@ describe('ChallengeSettingsCard', () => {
     fireEvent.click(screen.getByText('Delete it'));
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/challenges'));
     expect(deleteChallenge).toHaveBeenCalledWith('ch-1');
+    // Off the kept list before the challenges page opens, and the list asked for again
+    expect(keptList().map((c) => c.id)).toEqual(['ch-2']);
+    expect(getMyChallenges).toHaveBeenCalledTimes(2);
   });
 });
 

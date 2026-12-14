@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The monthly themes are switched off (utils/constants/features.js); a test turns them on
+const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
+vi.mock('@/utils/constants/features', () => features);
 import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
@@ -437,8 +441,15 @@ describe('navData', () => {
 
   it('gives an admin the admin pages, and only a developer the audit log', () => {
     const adminMenu = (role) => getNavLinkItemsArray({ role }).find((item) => item.label === 'Admin').subpages.map((page) => page.path);
-    expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/themes', '/admin/feedback']);
+    // No Photo Themes while the monthly themes are switched off (14 Dec 2026, the user's wish)
+    expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/feedback']);
     expect(adminMenu('DEVELOPER')).toEqual([...adminMenu('ADMIN'), '/admin/events']);
+    features.PHOTO_THEMES_ON = true;
+    try {
+      expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/themes', '/admin/feedback']);
+    } finally {
+      features.PHOTO_THEMES_ON = false;
+    }
   });
 });
 

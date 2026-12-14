@@ -20,7 +20,7 @@ describe('StringColourFields', () => {
     expect(screen.getByLabelText('String colour').value).toBe('#c0ffee');
     fireEvent.input(screen.getByLabelText('String colour'), { target: { value: '#1d4ed8' } });
     fireEvent.change(screen.getByLabelText('String colour opacity'), { target: { value: '50' } });
-    fireEvent.click(screen.getByLabelText('String colour: back to the usual colour'));
+    fireEvent.click(screen.getByLabelText('String colour: reset to the default colour'));
     expect(onChange.mock.calls).toEqual([[{ string: '#1d4ed8' }], [{ string: '#c0ffee80' }], [{ string: null }]]);
   });
 
@@ -44,8 +44,8 @@ describe('StringColourFields', () => {
     expect(second.value).toBe('#123456');
     fireEvent.input(second, { target: { value: '#00aa00' } });
     expect(onChange).toHaveBeenLastCalledWith({ stringTwist: '#00aa00' });
-    // "Usual" is the style's usual second colour, never one colour again
-    fireEvent.click(screen.getByLabelText('Second string colour: back to the usual colour'));
+    // The reset is the style's own second colour, never one colour again
+    fireEvent.click(screen.getByLabelText('Second string colour: reset to the default colour'));
     expect(onChange).toHaveBeenLastCalledWith({ stringTwist: '#faf6ec' });
     fireEvent.click(screen.getByLabelText('Two tone string'));
     expect(onChange).toHaveBeenLastCalledWith({ stringTwist: null });

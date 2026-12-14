@@ -1,7 +1,9 @@
 import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { Link, generatePath, useLocation, useParams } from 'react-router-dom';
+import { Link, generatePath, useLocation, useNavigate, useParams } from 'react-router-dom';
 // Api
 import { getPassport, updateMap } from '@/api/travelApi';
+// Auth
+import { useAuth } from '@/auth/AuthContext';
 // Hooks
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
@@ -13,8 +15,12 @@ import {
   SHARED_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   WELCOME_PAGE_URL,
+  mapPassportPath,
   mapPath,
 } from '@/utils/constants/routes';
+// Utils
+import { myMaps } from '@/utils/map/mapListCache';
+import { lastMapOf, rememberLastMap } from '@/utils/map/lastMap';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
@@ -25,6 +31,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import PassportBook from '@/components/passport/PassportBook';
 import PassportCoverPicker from '@/components/passport/PassportCoverPicker';
 import PassportDetailsCard from '@/components/passport/PassportDetailsCard';
+import PassportMapPicker from '@/components/passport/PassportMapPicker';
 
 // Opened from a stamp, and only then fetched
 const PhotoViewer = lazy(() => import('@/components/photos/PhotoViewer'));
@@ -52,14 +59,45 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * change each traveller's details under the book (27 Nov 2026, the user's wish: PassportDetailsCard):
  * shown at once, and the passport read again when a birthplace changed (it can bring a page).
  * /passport (3 Dec 2026, the user's wish: the site bar's "Passport" when signed in, in Pricing's
- * place) is your own map's, found as /map finds it (useDefaultMap).
+ * place) is your own map's, found as /map finds it (useDefaultMap); since 14 Dec 2026 (the
+ * user's wish: "if i have a map selected from the map page, that should be the passport that
+ * shows up first") the map you last had open on the map page instead, while it's still one you
+ * can open (utils/map/lastMap.js). "Switch passport" (PassportMapPicker; the same day, the
+ * user's wish: a solo map and a couple's) moves to any map you can open: on /passport in place,
+ * remembered as the last map, on a map's own address to that map's passport. Never through a
+ * share link.
  */
 function PassportPage() {
   const { mapId: routeMapId, code } = useParams();
   const shareCode = code || null;
   const ownMap = !routeMapId && !shareCode;
+  const { user } = useAuth();
+  const userId = user?.id || null;
+  const navigate = useNavigate();
   const defaultMap = useDefaultMap(ownMap);
-  const mapId = routeMapId || defaultMap.mapId;
+  // Every map you can open: for the picker, and to check the last map opened is still yours
+  // (useDefaultMap's list, the one request: myMaps hands both the same answer)
+  const [maps, setMaps] = useState(() => (shareCode || !userId ? null : (myMaps.peek?.(userId) ?? null)));
+  useEffect(() => {
+    if (shareCode || !userId) return undefined;
+    let cancelled = false;
+    myMaps.load(userId).then(
+      (list) => {
+        if (!cancelled) setMaps(list);
+      },
+      () => {}, // the picker isn't shown; /passport says why itself (useDefaultMap)
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [shareCode, userId]);
+  // /passport: the map chosen here, else the one last open on the map page (trusted until the
+  // list says it's gone), else your default map
+  const [chosen, setChosen] = useState(null);
+  const [last] = useState(() => (ownMap ? lastMapOf(userId) : null));
+  const lastStillYours = Boolean(last) && (!maps || maps.some((m) => m.id === last));
+  const ownPick = chosen || (lastStillYours ? last : defaultMap.mapId);
+  const mapId = routeMapId || ownPick;
   const openAt = useLocation().state?.openAt ?? null;
   const headingId = useId();
   const [passport, setPassport] = useState(null);
@@ -143,7 +181,19 @@ function PassportPage() {
     },
     [travellerSaved],
   );
-  const backTo = shareCode ? generatePath(SHARED_PAGE_URL, { code: shareCode }) : routeMapId ? mapPath(routeMapId) : MAP_PAGE_URL;
+  // Another map's passport: remembered as the last map, and on a map's own address its own
+  const chooseMap = useCallback(
+    (id) => {
+      if (id === mapId) return;
+      rememberLastMap(userId, id);
+      if (routeMapId) navigate(mapPassportPath(id));
+      else setChosen(id);
+    },
+    [mapId, userId, routeMapId, navigate],
+  );
+  // Back to the map the passport is of: /map for your default map
+  const ownBack = ownPick && defaultMap.mapId && ownPick !== defaultMap.mapId ? mapPath(ownPick) : MAP_PAGE_URL;
+  const backTo = shareCode ? generatePath(SHARED_PAGE_URL, { code: shareCode }) : routeMapId ? mapPath(routeMapId) : ownBack;
   // /passport: the map list's own trouble, or no map at all; a remembered map that fails is only
   // an error once the list has confirmed it (it may pick another)
   const lookupError = ownMap && !passport ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
@@ -161,6 +211,7 @@ function PassportPage() {
           subtitle='A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.'
           stamp={['Passport', 'Control']}
         >
+          {shareCode ? null : <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} />}
           {/* Centred under the centred words above it (8 Dec 2026, the user's wish) */}
           <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
             Back to the map

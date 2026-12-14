@@ -7,6 +7,8 @@ import MapShowsSection from '@/components/shows/MapShowsSection';
 import SavedShows from '@/components/shows/SavedShows';
 import { deletePhotoShow, getMapPhotoShows, resetPhotoShowLink, updatePhotoShow } from '@/api/photoShowsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { clearPanelCache } from '@/utils/data/panelCache';
+import { keptPhotoShows, preloadPhotoShows } from '@/utils/shows/showsCache';
 
 vi.mock('@/api/photoShowsApi', () => ({
   getMapPhotoShows: vi.fn(),
@@ -32,6 +34,7 @@ const button = (text) => screen.getByText(text).closest('button');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   getMapPhotoShows.mockResolvedValue({ shows: [SHOW], limit: 25, plan: 'REGULAR' });
 });
 
@@ -53,6 +56,43 @@ describe('MapShowsSection', () => {
     fireEvent.click(button('Delete'));
     fireEvent.click(button('Delete it'));
     expect(await screen.findByText('0 of 25 saved on this map')).toBeTruthy();
+  });
+
+  // 14 Dec 2026, the user's wish: the share dialog showed a spinner for them; the map page
+  // fetches them behind its loading screen (utils/shows/showsCache.js)
+  it('shows the list the map page kept at once, with no spinner and no second request', async () => {
+    await preloadPhotoShows('map-1');
+    expect(getMapPhotoShows).toHaveBeenCalledTimes(1);
+    const { container } = render(<MapShowsSection mapId='map-1' />);
+    expect(row()).toBeTruthy();
+    expect(screen.getByText('1 of 25 saved on this map')).toBeTruthy();
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    await Promise.resolve();
+    expect(getMapPhotoShows).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the map page’s request still on its way instead of asking again', async () => {
+    let answer;
+    getMapPhotoShows.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    preloadPhotoShows('map-1');
+    render(<MapShowsSection mapId='map-1' />);
+    answer({ shows: [SHOW], limit: 25, plan: 'REGULAR' });
+    await waitFor(() => expect(row()).toBeTruthy());
+    expect(getMapPhotoShows).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps each change, so the list opened again shows it', async () => {
+    deletePhotoShow.mockResolvedValue({ deleted: true });
+    const { unmount } = render(<MapShowsSection mapId='map-1' />);
+    await waitFor(() => expect(row()).toBeTruthy());
+    fireEvent.click(button('Delete'));
+    fireEvent.click(button('Delete it'));
+    await waitFor(() => expect(row()).toBeNull());
+    expect(keptPhotoShows('map-1').shows).toEqual([]);
+    unmount();
+    render(<MapShowsSection mapId='map-1' />);
+    expect(screen.getByText('0 of 25 saved on this map')).toBeTruthy();
+    expect(row()).toBeNull();
   });
 
   it('plays one over the page, as its link plays it', async () => {
@@ -85,6 +125,8 @@ describe('MapShowsSection', () => {
     expect(screen.getByText(/choose “Make a slideshow” in the photo album/)).toBeTruthy();
     expect(screen.getByText('0 of 2 saved on this map')).toBeTruthy();
     unmount();
+    // With nothing kept (the list above was), a failure says so
+    clearPanelCache();
     getMapPhotoShows.mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
     render(<MapShowsSection mapId='map-1' />);
     expect(await screen.findByText('Offline.')).toBeTruthy();

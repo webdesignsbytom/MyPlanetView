@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
+// them as they work when on (photoThemesOff.test.js tests them off)
+vi.mock('../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
 import {
   BADGES,
   BADGE_KEYS,

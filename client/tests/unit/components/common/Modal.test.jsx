@@ -72,6 +72,15 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
+  it('with `closeOutside` false, a press on the dimmed page leaves it open; Escape and the stamp still close it', () => {
+    const { onClose, backdrop } = open({ closeOutside: false });
+    fireEvent.mouseDown(backdrop);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByLabelText('Close'));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps Tab inside the dialog', () => {
     open();
     const second = screen.getByText('Second');

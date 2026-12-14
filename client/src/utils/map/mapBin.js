@@ -29,3 +29,8 @@ export function deleteMapWords(mapName, coOwnerNames = []) {
   }
   return lines;
 }
+
+// What's typed before a map is deleted (14 Dec 2026, the user's wish): DELETE MAP, in any case,
+// spaces round and between the words tidied, so a phone's capital first letter still counts
+export const DELETE_MAP_WORDS = 'DELETE MAP';
+export const typedDeleteWords = (text) => (text || '').trim().replace(/\s+/g, ' ').toUpperCase() === DELETE_MAP_WORDS;

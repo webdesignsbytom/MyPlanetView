@@ -1,4 +1,4 @@
-import { test, expect, REGION_COUNT, expectStats, makeJpeg, openMap, openStats, openTool, openUploader } from './fixtures.js';
+import { test, expect, REGION_COUNT, expectMapOpen, expectStats, makeJpeg, openMap, openStats, openSwitcher, openTool, openUploader } from './fixtures.js';
 
 // The upload panel's file input (a hidden input behind the "Choose photos" drop zone)
 const fileInput = (panel) => panel.getByLabel(/choose photos/i);
@@ -186,6 +186,35 @@ test.describe('Photos', () => {
 
     await expect(panel.getByText('No photos from Netherlands yet.')).toBeVisible();
     await expectStats(page, '20 countries, 5 continents, 15 photos');
+  });
+
+  // 14 Dec 2026, the user's wish: an empty album as nice as the timeline's empty page
+  test('an empty album is a page saying what goes there, with "Add photos" on it', async ({ page }) => {
+    await openMap(page);
+    const switcher = await openSwitcher(page);
+    await switcher.getByRole('button', { name: 'New map' }).click();
+    await switcher.getByText('Just me', { exact: true }).click();
+    await switcher.getByRole('textbox', { name: 'Map name' }).fill('Road trips');
+    await switcher.getByRole('button', { name: 'Create map' }).click();
+    await expectMapOpen(page, 'Road trips');
+
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.getByRole('heading', { name: 'Your album starts here' })).toBeVisible();
+    await expect(album.getByText('A photo taken at a landmark can stamp your passport.')).toBeVisible();
+    await expect(album.locator('[data-album-actions]')).toHaveCount(0);
+    await expect(album.getByRole('button', { name: 'Play my world' })).toHaveCount(0);
+    await album.getByRole('button', { name: 'Add photos', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Add photos', exact: true });
+    await countryChoice(panel).selectOption({ label: 'Germany' });
+    await fileInput(panel).setInputFiles(await makeJpeg(page, { name: 'first.jpg' }));
+    await expect(panel.getByRole('listitem').filter({ hasText: 'first.jpg' })).toContainText('Added');
+    await panel.getByRole('button', { name: 'Close Add photos' }).click();
+
+    // With a photo, the album is a grid again, its buttons above it
+    const again = await openTool(page, 'Photo album', 'Photo album');
+    await expect(again.getByRole('listitem')).toHaveCount(1);
+    await expect(again.getByRole('heading', { name: 'Your album starts here' })).toHaveCount(0);
+    await expect(again.getByRole('button', { name: 'Play my world' })).toBeVisible();
   });
 
   test('the photo album shows every photo, newest first, each with its country, and adds more', async ({ page }) => {

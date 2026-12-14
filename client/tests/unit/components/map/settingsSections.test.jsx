@@ -75,23 +75,46 @@ describe('DeleteMapSection', () => {
     expect(deleteMap).not.toHaveBeenCalled();
   });
 
-  it('deletes the map once confirmed', async () => {
+  // 14 Dec 2026, the user's wish: DELETE MAP typed first, then "Confirm and delete"
+  it('deletes the map only once DELETE MAP is typed and confirmed', async () => {
     deleteMap.mockResolvedValue({});
     const onDeleted = vi.fn();
     render(<DeleteMapSection map={MAP} onDeleted={onDeleted} />);
     fireEvent.click(screen.getByText('Delete map'));
-    fireEvent.click(screen.getByText('Yes, delete it'));
+    expect(screen.queryByText('Yes, delete it')).toBeNull();
+    const field = screen.getByLabelText('Type DELETE MAP to confirm');
+    const confirm = screen.getByText('Confirm and delete');
+    expect(confirm.disabled).toBe(true);
+    fireEvent.change(field, { target: { value: 'DELETE' } });
+    expect(confirm.disabled).toBe(true);
+    // Enter with the words not typed does nothing
+    fireEvent.submit(field.closest('form'));
+    expect(deleteMap).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: 'Delete map' } });
+    expect(confirm.disabled).toBe(false);
+    fireEvent.click(confirm);
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(deleteMap).toHaveBeenCalledWith('map-1');
+  });
+
+  it('forgets what was typed when kept', () => {
+    render(<DeleteMapSection map={MAP} onDeleted={() => {}} />);
+    fireEvent.click(screen.getByText('Delete map'));
+    fireEvent.change(screen.getByLabelText('Type DELETE MAP to confirm'), { target: { value: 'DELETE MAP' } });
+    fireEvent.click(screen.getByText('Keep it'));
+    fireEvent.click(screen.getByText('Delete map'));
+    expect(screen.getByLabelText('Type DELETE MAP to confirm').value).toBe('');
+    expect(screen.getByText('Confirm and delete').disabled).toBe(true);
   });
 
   it('says why when it can’t delete', async () => {
     deleteMap.mockRejectedValue(fail('Not now.'));
     render(<DeleteMapSection map={MAP} onDeleted={() => {}} />);
     fireEvent.click(screen.getByText('Delete map'));
-    fireEvent.click(screen.getByText('Yes, delete it'));
+    fireEvent.change(screen.getByLabelText('Type DELETE MAP to confirm'), { target: { value: 'DELETE MAP' } });
+    fireEvent.click(screen.getByText('Confirm and delete'));
     expect((await screen.findByRole('alert')).textContent).toBe('Not now.');
-    expect(screen.getByText('Yes, delete it').disabled).toBe(false);
+    expect(screen.getByText('Confirm and delete').disabled).toBe(false);
   });
 
   it('is locked until the email address is verified', () => {

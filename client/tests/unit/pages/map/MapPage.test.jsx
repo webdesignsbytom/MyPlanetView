@@ -108,6 +108,29 @@ describe('MapPage', { timeout: 20000 }, () => {
     expect(document.querySelector('[data-map-experience]').getAttribute('data-role')).toBe('VIEWER');
   });
 
+  // 14 Dec 2026, the user's wish: the site bar's "Passport" opens the map last open here first
+  it('notes the map open, its own address or /map, as the last one this user had open', async () => {
+    localStorage.clear();
+    useTravelMap.mockReturnValue(state({ map: { ...MAP, id: 'map-7' } }));
+    const { unmount } = openById();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-7' }), LAZY);
+    unmount();
+    myMaps.load.mockResolvedValue([{ id: 'map-1', role: 'OWNER', isDefault: true }]);
+    useTravelMap.mockImplementation((mapId) => state(mapId === 'map-1' ? { map: MAP } : {}));
+    openDefault();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' }), LAZY);
+  });
+
+  it('notes nothing while the map is still loading, or when it can’t be opened', async () => {
+    localStorage.clear();
+    const { unmount } = openById();
+    unmount();
+    useTravelMap.mockReturnValue(state({ error: 'This map doesn’t exist, or it hasn’t been shared with you.' }));
+    openById('map-9');
+    await screen.findByText('This map doesn’t exist, or it hasn’t been shared with you.');
+    expect(localStorage.getItem('mpv:lastMap')).toBeNull();
+  });
+
   it('a map that can’t be opened says why and links to your own', async () => {
     useTravelMap.mockReturnValue(state({ error: 'This map doesn’t exist, or it hasn’t been shared with you.' }));
     openById();

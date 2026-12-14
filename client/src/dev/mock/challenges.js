@@ -5,8 +5,12 @@
 // (days "YYYY-MM-DD"), people in them as `{ challengeId, userId, mapId, joinedAt }`.
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { countedCountryCodes, isUkNation } from '@/utils/map/ukNations';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 
 export const CHALLENGE_MEASURES = ['NEW_COUNTRIES', 'COUNTRIES', 'LANDMARKS', 'THEME_PHOTOS'];
+// What a new challenge may count: not the monthly themes' photos while they're switched off
+// (utils/constants/features.js; the server's NEW_CHALLENGE_MEASURES)
+export const NEW_CHALLENGE_MEASURES = CHALLENGE_MEASURES.filter((measure) => PHOTO_THEMES_ON || measure !== 'THEME_PHOTOS');
 export const CHALLENGE_LIMITS = Object.freeze({ title: 80, target: 500, days: 730, members: 50, perUser: 30 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -97,7 +101,7 @@ export function parseChallengeInput(body, { existing = null } = {}) {
   if (existing) {
     if (body.measure !== undefined && body.measure !== existing.measure) return { ok: false, message: 'measureFixed' };
   } else {
-    if (!CHALLENGE_MEASURES.includes(body.measure)) return { ok: false, message: 'invalid' };
+    if (!NEW_CHALLENGE_MEASURES.includes(body.measure)) return { ok: false, message: 'invalid' };
     data.measure = body.measure;
   }
   for (const field of ['startsOn', 'endsOn']) {

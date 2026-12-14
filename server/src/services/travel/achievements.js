@@ -9,6 +9,7 @@ import { createBadgeAwards, findBadgeAwards, findCompletedTripsForTravellers, fi
 import { continentsByCode } from '../../controllers/helpers/countries.js';
 import { landmarkTotals } from '../../controllers/helpers/landmarks.js';
 import { countMapThemesEntered } from '../../domain/themes.js';
+import { PHOTO_THEMES_ON } from '../../utils/constants/features.js';
 import { findOneShotKeys } from '../../domain/oneShots.js';
 import { findTickedCapitalKeys } from '../../domain/capitalVisits.js';
 import { countBucketList, findBucketTicks } from '../../domain/bucketList.js';
@@ -63,7 +64,8 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     countMapPhotos(mapId, { includeHidden }),
     continentsByCode(),
     countriesByContinent(),
-    countMapThemesEntered(mapId, { includeHidden }),
+    // The monthly themes entered (none counted while they're switched off)
+    PHOTO_THEMES_ON ? countMapThemesEntered(mapId, { includeHidden }) : 0,
     findMapSplitUk(mapId),
     findOneShotKeys(mapId),
     findTickedCapitalKeys(mapId),

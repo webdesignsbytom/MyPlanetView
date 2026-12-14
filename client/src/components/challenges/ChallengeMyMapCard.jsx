@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { leaveChallenge, setMyChallengeMap } from '@/api/challengesApi';
 // Hooks
 import useCountableMaps from '@/hooks/useCountableMaps';
+import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Components
@@ -30,6 +31,7 @@ function ChallengeMyMapCard({ challenge, locked = false, onChanged }) {
     try {
       const { challenge: updated } = await setMyChallengeMap(challenge.id, mapId);
       onChanged(updated);
+      challengesChanged();
     } catch (err) {
       setError(err.friendlyMessage || 'That map couldn’t be chosen.');
     } finally {
@@ -42,6 +44,8 @@ function ChallengeMyMapCard({ challenge, locked = false, onChanged }) {
     setError(null);
     try {
       await leaveChallenge(challenge.id);
+      // Off the challenges page's kept list before it opens
+      challengesChanged(challenge.id);
       navigate(CHALLENGES_PAGE_URL);
     } catch (err) {
       setError(err.friendlyMessage || 'You couldn’t leave it. Try again.');

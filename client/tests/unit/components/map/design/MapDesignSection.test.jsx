@@ -14,6 +14,7 @@ const MAP = { id: 'map-1', name: 'Our trips', designs: { starry: DESIGN } };
 const editor = (overrides = {}) => ({
   design: DESIGN,
   status: { state: 'idle', error: '' },
+  saving: new Set(),
   picture: { busy: false, progress: 0 },
   change: vi.fn(),
   setCountryColour: vi.fn(),
@@ -66,7 +67,7 @@ describe('MapDesignSection', () => {
     expect(screen.getByLabelText('Country highlight when hovered').value).toBe('#00ff00');
     fireEvent.input(screen.getByLabelText('Grid lines'), { target: { value: '#222222' } });
     fireEvent.input(screen.getByLabelText('Country highlight when hovered'), { target: { value: '#333333' } });
-    fireEvent.click(screen.getByLabelText('Country names: back to the usual colour'));
+    fireEvent.click(screen.getByLabelText('Country names: reset to the default colour'));
     expect(e.change.mock.calls).toEqual([[{ grid: '#222222' }], [{ hover: '#333333' }], [{ names: null }]]);
   });
 
@@ -95,7 +96,7 @@ describe('MapDesignSection', () => {
     fireEvent.click(screen.getByText('Choose colours'));
     fireEvent.input(container.querySelector('[data-design-place="JP"] input'), { target: { value: '#444444' } });
     expect(e.setCountryColour).toHaveBeenCalledWith('JP', '#444444');
-    fireEvent.click(screen.getByText('Every country in its usual colour', { selector: 'button' }));
+    fireEvent.click(screen.getByText('Reset every country').closest('button'));
     expect(e.change).toHaveBeenCalledWith({ countries: {} });
   });
 
@@ -110,14 +111,24 @@ describe('MapDesignSection', () => {
     expect(e.choosePicture).toHaveBeenCalledWith(file);
   });
 
-  it('says when it is saving, has saved, or failed', () => {
-    useMapDesignEditor.mockReturnValue(editor({ status: { state: 'saving', error: '' } }));
-    const { unmount } = open();
-    expect(screen.getByText('Saving…')).toBeTruthy();
+  // 14 Dec 2026, the user's wish: no "Saved." line making the text jump, a spinner by the line
+  it('shows a spinner by each line saving, and tells only screen readers it saved', () => {
+    useMapDesignEditor.mockReturnValue(editor({ status: { state: 'saving', error: '' }, saving: new Set(['names', 'countries']) }));
+    const { unmount, container } = open();
+    expect(screen.getByText('Saving…').className).toContain('sr-only');
+    const section = container.querySelector('[data-map-design-editor]');
+    expect(section.getAttribute('data-design-status')).toBe('saving');
+    const spinning = [...container.querySelectorAll('[data-saving]')];
+    expect(spinning).toHaveLength(2);
+    expect(spinning[0].parentElement.textContent).toBe('Country names');
+    expect(spinning[1].parentElement.textContent).toBe('Country colours');
+    // The others keep their room, hidden, so nothing moves
+    expect(container.querySelectorAll('[aria-hidden="true"].invisible').length).toBeGreaterThan(0);
     unmount();
     useMapDesignEditor.mockReturnValue(editor({ status: { state: 'saved', error: '' } }));
     const second = open();
-    expect(screen.getByText('Saved.')).toBeTruthy();
+    expect(screen.getByText('Saved.').className).toContain('sr-only');
+    expect(second.container.querySelector('[data-saving]')).toBeNull();
     second.unmount();
     useMapDesignEditor.mockReturnValue(editor({ status: { state: 'idle', error: 'The design could not be saved.' } }));
     open();

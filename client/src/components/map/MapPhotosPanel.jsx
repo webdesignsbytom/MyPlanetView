@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 // Icons
-import { FaCameraRetro, FaPlay } from 'react-icons/fa';
+import { FaCameraRetro, FaCloudUploadAlt, FaPlay, FaStamp } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
@@ -31,6 +31,9 @@ const countryOf = (photo) => (photo.countryCode ? countryName(photo.countryCode)
  * list is fetched again. `showMapId` (the map's editors) adds "Make a slideshow" of photos
  * chosen from the album (ShareShow; 25 Nov 2026), and "Saved slideshows", the map's saved ones
  * to play again or share (SavedShows; 27 Nov 2026, the user's wish).
+ * With no photos yet, a passport page waiting for its first stamp (PanelEmptyState, as the
+ * timeline's; 14 Dec 2026, the user's wish: a line of text in an empty album looked bare) says
+ * what goes here, and an editor's "Add photos" is on it instead of above it.
  */
 function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, onClose }) {
   const photos = usePhotoPage({ ...photoSource, ...MAP_PHOTOS });
@@ -45,14 +48,17 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
   // Something to play: the slideshow of an empty map would show nothing
   const canPlay = Boolean(onPlay) && photos.photos.length > 0;
   const canShareShow = Boolean(showMapId) && photos.photos.length > 0;
-  const hasActions = canPlay || Boolean(onAddPhotos) || canShareShow;
   // The first page on its way: a passport page in the middle of the panel says so (27 Nov 2026,
   // the user's wish: a small spinner at the top looked bad); the grid's own spinner is for more
   const firstLoad = photos.loading && !photos.photos.length && !photos.error;
+  // No photos at all: the empty page fills the panel, with "Add photos" on it
+  const empty = !photos.photos.length && !photos.loading && !photos.error;
+  const hasActions = !empty && (canPlay || Boolean(onAddPhotos) || canShareShow);
+  const filled = firstLoad || empty;
 
   return (
-    <MapPanel wide title='Photo album' onClose={onClose} fill={firstLoad}>
-      <div className={`grid gap-4 ${firstLoad ? (hasActions ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
+    <MapPanel wide title='Photo album' onClose={onClose} fill={filled}>
+      <div className={`grid gap-4 ${filled ? (hasActions ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
       {/* Full width on phones; side by side at the start of the wide panel elsewhere, not long red bars */}
       {hasActions ? (
         <div className='grid gap-2 md:grid-flow-col md:justify-start' data-album-actions=''>
@@ -69,6 +75,26 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
       ) : null}
       {firstLoad ? (
         <PanelEmptyState busy icon={<FaCameraRetro />} title='Opening the album…' />
+      ) : empty ? (
+        <PanelEmptyState
+          icon={<FaCameraRetro />}
+          title={onAddPhotos ? 'Your album starts here' : 'No photos yet'}
+          text={
+            onAddPhotos
+              ? 'Every photo and video on your map lands here, newest first, with the country it was taken in.'
+              : 'When photos are added to this map, they show here, newest first.'
+          }
+          steps={
+            onAddPhotos
+              ? [
+                  { icon: <FaCloudUploadAlt />, text: 'Add photos from your phone or computer. One with its location finds its own country.' },
+                  { icon: <FaStamp />, text: 'A photo taken at a landmark can stamp your passport.' },
+                ]
+              : []
+          }
+        >
+          {onAddPhotos ? <MapActionButton onClick={onAddPhotos}>Add photos</MapActionButton> : null}
+        </PanelEmptyState>
       ) : (
         <PhotoGrid
           wide
@@ -79,7 +105,6 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
           onLoadMore={photos.loadMore}
           onOpen={(photo) => setViewingId(photo.id)}
           caption={countryOf}
-          emptyText='No photos on this map yet.'
         />
       )}
       </div>
