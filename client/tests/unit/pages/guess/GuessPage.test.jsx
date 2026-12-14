@@ -90,7 +90,7 @@ describe('GuessPage', () => {
     // The share dialog, with the score as its message
     fireEvent.click(screen.getByText('Challenge your friends'));
     expect((await screen.findByLabelText('Your message')).value).toBe('I scored 1,000 of 1,000 points guessing where “Our map” has been. Can you beat me?');
-    fireEvent.click(screen.getByText('Copy the message'));
+    fireEvent.click(screen.getByText('Copy message'));
     expect(await screen.findByText('The message and link are copied.')).toBeTruthy();
     expect(writeText.mock.calls[0][0]).toBe(`I scored 1,000 of 1,000 points guessing where “Our map” has been. Can you beat me? ${window.location.origin}/guess/${CODE}`);
   });
