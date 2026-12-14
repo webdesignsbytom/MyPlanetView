@@ -144,6 +144,8 @@ test.describe('Public pages', () => {
   // in a tablet's narrow column: the title is drawn at each width small enough for its widest
   // word (utils/countries/guideTitle.js)
   test('no word of a guide’s title is split across lines or sticks out, at any width', async ({ page }) => {
+    // 36 pages (six guides at six widths): over a minute on CI's runners (14 Dec 2026, both tries)
+    test.slow();
     const badWords = (title) =>
       title.evaluate((h1) => {
         const bad = [];

@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, SAM_MAP, expectMapOpen, mapReady, openMap, openSwitcher, openTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, SAM_MAP, expectMapOpen, mapReady, openMap, openSwitcher, openTool } from './fixtures.js';
 
 // The bin for deleted maps (docs/API.md "Deleting a map"; 14 Dec 2026, the user's wish: "can we do
 // a thing where we could restore a deleted map within x amount of days?", "30 days is fine"), in
@@ -42,6 +42,10 @@ test.describe('The bin for deleted maps', () => {
     await settings.getByRole('textbox', { name: 'Type DELETE MAP to confirm' }).fill('DELETE MAP');
     await settings.getByRole('button', { name: 'Confirm and delete' }).click();
     await expect(page).toHaveURL(/\/map$/);
+    // The main map in its place before Your maps opens: opened while the deleted map was still
+    // drawn, the swap closed it (CI, 14 Dec 2026)
+    await expectMapOpen(page, HOME_MAP);
+    await mapReady(page);
 
     const after = await openSwitcher(page);
     await expect(after.getByRole('link', { name: /^Road trips/ })).toHaveCount(0);
