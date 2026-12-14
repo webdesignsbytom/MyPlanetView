@@ -1,7 +1,11 @@
 // What earned a badge (docs/API.md "Badges and goals"; 27 Nov 2026, the user's wish): the things
 // a badge counts, in the order they happened, and the one that earned it, as the caller may see
 // the map, through its link too, and one traveller's from their trips.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
+// them as they work when on (photoThemesOff.test.js tests them off)
+vi.mock('../../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
 import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 
 afterAll(cleanUp);

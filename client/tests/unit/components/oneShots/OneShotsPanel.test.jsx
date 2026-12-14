@@ -78,6 +78,45 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(within(card(container, 'lion')).getByRole('button').getAttribute('aria-label')).toBe('Lion: not yet');
   });
 
+  // 14 Dec 2026, the user's wish: an arrow on each group to close and open it, less scrolling
+  it('folds each group away under its heading’s arrow, and remembers it for the visit', () => {
+    const { container, unmount } = open();
+    const group = () => container.querySelector('[data-one-shot-group="WILDLIFE:safari"]');
+    const toggle = () => within(group()).getByRole('button', { name: 'On safari' });
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(card(container, 'lion')).not.toBeNull();
+    // The arrow at the heading's far right, pointing up while it's open
+    expect(toggle().querySelector('svg').getAttribute('class')).toContain('rotate-180');
+    const list = group().querySelector('ul');
+    expect(toggle().getAttribute('aria-controls')).toBe(list.id);
+    expect(list.hidden).toBe(false);
+
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(list.hidden).toBe(true);
+    expect(toggle().querySelector('svg').getAttribute('class')).not.toContain('rotate-180');
+    // The other groups stay open
+    expect(container.querySelector('[data-one-shot-group="WILDLIFE:americas"] ul').hidden).toBe(false);
+    expect(JSON.parse(sessionStorage.getItem('mpv:oneShotGroupsClosed'))).toEqual(['WILDLIFE:safari']);
+
+    // Opened again, the panel is as it was left
+    unmount();
+    const again = open();
+    expect(again.container.querySelector('[data-one-shot-group="WILDLIFE:safari"] ul').hidden).toBe(true);
+    fireEvent.click(within(again.container.querySelector('[data-one-shot-group="WILDLIFE:safari"]')).getByRole('button', { name: 'On safari' }));
+    expect(again.container.querySelector('[data-one-shot-group="WILDLIFE:safari"] ul').hidden).toBe(false);
+    expect(sessionStorage.getItem('mpv:oneShotGroupsClosed')).toBeNull();
+  });
+
+  it('keeps each list’s folded groups its own', () => {
+    sessionStorage.setItem('mpv:oneShotGroupsClosed', JSON.stringify(['WILDLIFE:safari']));
+    const { container } = open();
+    fireEvent.click(screen.getByRole('tab', { name: /Nature’s wonders/ }));
+    const groups = [...container.querySelectorAll('[data-one-shot-group]')];
+    expect(groups.length).toBeGreaterThan(1);
+    expect(groups.every((g) => g.querySelector('ul').hidden === false)).toBe(true);
+  });
+
   it('turns to another list with a tab, or the arrow keys', () => {
     open();
     fireEvent.click(screen.getByRole('tab', { name: /Nature’s wonders/ }));

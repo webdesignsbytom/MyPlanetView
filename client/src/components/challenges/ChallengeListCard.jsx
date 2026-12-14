@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-// Api
-import { getMyChallenges } from '@/api/challengesApi';
+// Hooks
+import useMyChallenges from '@/hooks/useMyChallenges';
 // Constants
 import { challengePath } from '@/utils/constants/routes';
 // Components
@@ -12,25 +12,10 @@ import { STATUS_WORDS, countWords, dateRange, measureLabel } from '@/utils/chall
 
 // The challenges you're in, newest joined first: each its title (a link to its page), what
 // it counts, its dates and state, how many are in, and your own count. The ranks are on
-// each challenge's page.
+// each challenge's page. Shown at once from the visit's copy (fetched in the background once
+// signed in), and checked again quietly; a spinner only when there's no copy yet.
 function ChallengeListCard() {
-  const [state, setState] = useState({ challenges: null, error: null });
-
-  useEffect(() => {
-    let cancelled = false;
-    getMyChallenges()
-      .then(({ challenges }) => {
-        if (!cancelled) setState({ challenges: challenges || [], error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) setState({ challenges: [], error: err.friendlyMessage || 'Your challenges couldn’t be loaded.' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const { challenges, error } = state;
+  const { challenges, error } = useMyChallenges();
   return (
     <PaperCard title='Your challenges' titleId='your-challenges-heading'>
       {challenges === null ? (

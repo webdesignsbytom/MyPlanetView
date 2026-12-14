@@ -6,6 +6,7 @@ import { quickFillVisits } from '@/api/travelApi';
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import CheckboxInput from '@/components/ui/CheckboxInput';
+import RadioInput from '@/components/ui/RadioInput';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 // Utils
@@ -30,15 +31,20 @@ function placesByContinent(splitUk) {
  * "Where have you been?" (22 Nov 2026, the user's wish: the map starts full instead of empty):
  * every country by continent with a tick box, to colour in many at once. The map offers it
  * once, the first time it loads with few countries on it (MapExperience), and the country
- * list any time after; it's always optional. Countries already visited or lived in are ticked
- * and fixed (nothing is taken off here); a "want to go" one ticked becomes visited. The owner
- * or a co-owner; it needs no verified email (POST /maps/:mapId/visits/quick-fill). Portalled.
- * `onSaved(added)` after the countries are saved; `first` words it for the first time.
+ * list any time after; it's always optional. "Tick them as" (14 Dec 2026, the user's wish):
+ * Visited or Lived there, each tick keeping the one chosen when it was ticked, so one pass
+ * can do both, a lived one saying so by its name. Countries already visited or lived in are
+ * ticked and fixed (nothing is taken off here); a "want to go" one ticked becomes visited or
+ * lived in. The owner or a co-owner; it needs no verified email (POST
+ * /maps/:mapId/visits/quick-fill, `livedCodes` those lived in). Portalled. `onSaved(added)`
+ * after the countries are saved; `first` words it for the first time.
  */
 function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, onSaved, onClose }) {
   const uid = useId();
   const groups = useMemo(() => placesByContinent(splitUk), [splitUk]);
-  const [chosen, setChosen] = useState(() => new Set());
+  // Each ticked country's status: VISITED or LIVED, as "Tick them as" was when it was ticked
+  const [chosen, setChosen] = useState(() => new Map());
+  const [tickAs, setTickAs] = useState('VISITED');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -47,8 +53,8 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
 
   const toggle = (code, on) =>
     setChosen((was) => {
-      const next = new Set(was);
-      if (on) next.add(code);
+      const next = new Map(was);
+      if (on) next.set(code, tickAs);
       else next.delete(code);
       return next;
     });
@@ -57,8 +63,11 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
     setBusy(true);
     setError('');
     try {
-      const { added } = await quickFillVisits(mapId, [...chosen]);
-      trackCountriesMarked({ status: 'VISITED', count: chosen.size, method: 'quick_fill' });
+      const codes = [...chosen.keys()];
+      const lived = codes.filter((code) => chosen.get(code) === 'LIVED');
+      const { added } = await quickFillVisits(mapId, codes, null, lived);
+      if (codes.length > lived.length) trackCountriesMarked({ status: 'VISITED', count: codes.length - lived.length, method: 'quick_fill' });
+      if (lived.length) trackCountriesMarked({ status: 'LIVED', count: lived.length, method: 'quick_fill' });
       await onSaved?.(added);
       onClose();
     } catch (err) {
@@ -71,11 +80,41 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
   return createPortal(
     <Modal title='Where have you been?' onClose={onClose} wide fill>
       <p className='text-sm'>
-        {first ? 'Your map is ready. ' : ''}Tick the countries you’ve already been to and they’re coloured in on your map.{' '}
+        {first ? 'Your map is ready. ' : ''}Tick the countries you’ve already been to and they’re coloured in on your map. For the places
+        you’ve lived, choose “Lived there” before ticking them.{' '}
         {first ? 'Skip it if you like: you can tick more any time from the country list.' : ''}
       </p>
       {/* The search and the buttons stay put while the list scrolls under them */}
       <div className='sticky -top-5 z-10 -mx-5 grid gap-3 border-b-2 border-dashed border-poster-brown/50 bg-paper-cream px-5 pb-3 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end'>
+        {/* What a tick marks; each tick keeps the one it was made with */}
+        <div
+          role='radiogroup'
+          aria-labelledby={`${uid}-as`}
+          className='grid grid-cols-[auto_auto_auto] items-start justify-start gap-x-4 sm:col-span-2'
+          data-quick-fill-as={tickAs}
+        >
+          <p id={`${uid}-as`} className='font-semibold'>
+            Tick them as
+          </p>
+          <RadioInput
+            id={`${uid}-as-visited`}
+            name={`${uid}-as`}
+            value='VISITED'
+            checked={tickAs === 'VISITED'}
+            disabled={busy}
+            onChange={() => setTickAs('VISITED')}
+            label='Visited'
+          />
+          <RadioInput
+            id={`${uid}-as-lived`}
+            name={`${uid}-as`}
+            value='LIVED'
+            checked={tickAs === 'LIVED'}
+            disabled={busy}
+            onChange={() => setTickAs('LIVED')}
+            label='Lived there'
+          />
+        </div>
         <FormField id={`${uid}-find`} label='Find a country' align='start'>
           <TextInput type='search' value={query} onChange={(e) => setQuery(e.target.value)} autoComplete='off' />
         </FormField>
@@ -103,6 +142,7 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
             <div className='grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3'>
               {shown.map((place) => {
                 const already = onMap(place.code);
+                const lived = !already && chosen.get(place.code) === 'LIVED';
                 return (
                   <CheckboxInput
                     key={place.code}
@@ -110,7 +150,8 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
                     checked={already || chosen.has(place.code)}
                     disabled={already || busy}
                     onChange={(e) => toggle(place.code, e.target.checked)}
-                    label={already ? `${place.name} (on your map)` : place.name}
+                    label={already ? `${place.name} (on your map)` : lived ? `${place.name} (lived there)` : place.name}
+                    wrapperClassName={lived ? 'text-poster-red-deep' : ''}
                   />
                 );
               })}

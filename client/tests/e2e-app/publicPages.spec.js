@@ -394,6 +394,40 @@ test.describe('The atlas look', () => {
     }
   });
 
+  // 14 Dec 2026, the user's pick of six button ideas, "option 2", for every quiet button:
+  // raised navy, where it was a see-through pill with a gold edge ("plain blue buttons")
+  test('a quiet button is raised navy, on a page and on the map, and its edge turns gold under the pointer', async ({ page }) => {
+    const lookOf = (button) =>
+      button.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { fill: style.backgroundColor, image: style.backgroundImage, edge: style.borderTopColor, ink: style.color, radius: style.borderTopLeftRadius };
+      });
+    const expectRaised = (look, where) => {
+      expect(look.fill, where).toBe('rgb(10, 44, 80)'); // --atlas-raised
+      expect(look.image, where).toBe('linear-gradient(rgb(12, 55, 98), rgb(10, 44, 80))'); // --atlas-field to --atlas-raised
+      expect(look.edge, where).toBe('rgb(185, 148, 79)'); // --atlas-gold-muted
+      expect(look.ink, where).toBe('rgb(255, 237, 201)'); // --atlas-cream
+      expect(look.radius, where).toBe('999px');
+    };
+
+    // The FAQ's "Compare the plans", beside its call to action
+    await page.goto('/faq');
+    const compare = page.locator('a.btn-paper', { hasText: 'Compare the plans' });
+    await expect(compare).toBeVisible({ timeout: 30_000 });
+    expectRaised(await lookOf(compare), '/faq');
+
+    // Settings' "Show the tips", on the map
+    await page.goto('/map');
+    await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: 30_000 });
+    await page.getByRole('navigation', { name: 'Map tools' }).getByRole('button', { name: 'Map settings', exact: true }).click();
+    const tips = page.getByRole('button', { name: 'Show the tips', exact: true });
+    await tips.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    expectRaised(await lookOf(tips), '/map');
+    await tips.hover();
+    await expect.poll(async () => (await lookOf(tips)).edge).toBe('rgb(237, 189, 100)'); // --atlas-gold
+  });
+
   // 4 Dec 2026, the user's wish: "the map itself is fine but all the containers need to match
   // the rest of the site". The map page (and a shared map) is in the atlas look, with the map's
   // drawing a poster-look island: its tokens the poster's, the page's the atlas's

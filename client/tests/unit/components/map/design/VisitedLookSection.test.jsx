@@ -47,7 +47,7 @@ describe('VisitedLookSection', () => {
     // Choosing a colour leaves a metallic finish
     fireEvent.input(colour, { target: { value: '#aa00aa' } });
     expect(coloured.change).toHaveBeenLastCalledWith({ visitedColour: '#aa00aa', visitedFinish: null });
-    fireEvent.click(screen.getByLabelText('Visited country colour: back to the usual colour'));
+    fireEvent.click(screen.getByLabelText('Visited country colour: reset to the default colour'));
     expect(coloured.change).toHaveBeenLastCalledWith({ visitedColour: null, visitedFinish: null });
   });
 

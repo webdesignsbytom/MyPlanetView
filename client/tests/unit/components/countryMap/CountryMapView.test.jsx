@@ -63,6 +63,7 @@ vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await 
 
 const { default: CountryMapView } = await import('@/components/countryMap/CountryMapView');
 const { trackModelCardOpened } = await import('@/utils/analytics/siteActions');
+const { visitedCss } = await import('@/utils/map/mapDesign');
 
 const draw = () => render(<CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />);
 
@@ -125,6 +126,33 @@ describe('CountryMapView', () => {
     const { container } = draw();
     expect(container.querySelector('[data-state="LU-D"]').getAttribute('data-status')).toBe('VISITED');
     expect(container.querySelectorAll('[data-state]').length).toBe(LU.areas.filter((area) => area.code).length);
+  });
+
+  // 14 Dec 2026, the user's report: "Colours of map dont change when visited country region": a
+  // visited state kept its pastel whatever the map's visited look, and with "A colour" its star
+  // went too, so it looked never visited. The look's own rules (visitedCss) now reach it
+  it('gives a visited state the map’s visited colour, and hides its star with the colour alone', () => {
+    const { container } = render(
+      <div data-map-page=''>
+        <CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit onClose={() => {}} />
+      </div>,
+    );
+    const css = visitedCss({ visitedLook: 'COLOUR', visitedColour: '#aa0000' });
+    const rule = (part) => css.match(new RegExp(`([^}]*)\\{${part}`))[1].trim();
+    const filled = rule('fill:var\\(--map-visited\\)');
+    const hidden = rule('display:none');
+    const visited = container.querySelector('[data-state="LU-D"]');
+    expect(visited.getAttribute('data-been')).toBe('true');
+    expect(visited.matches(filled)).toBe(true);
+    const other = container.querySelector('[data-state="LU-L"]');
+    expect(other.getAttribute('data-been')).toBe('false');
+    expect(other.matches(filled)).toBe(false);
+    // The visited state's star, and only its, the colour alone hides
+    const stars = container.querySelectorAll('svg[role="application"] use[href^="#"][data-visit-badge]');
+    expect(stars.length).toBe(1);
+    expect(stars[0].matches(hidden)).toBe(true);
+    // As badges (the default), nothing changes their colour
+    expect(visitedCss({ visitedLook: 'BADGE' })).toBe('');
   });
 
   // 27 Nov 2026, the user's wish: on phones the header was too tall; a third less, as wide

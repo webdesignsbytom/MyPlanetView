@@ -1,11 +1,14 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BadgesGoalsPanel from '@/components/achievements/BadgesGoalsPanel';
 import ThemeSection from '@/components/themes/ThemeSection';
 import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
+// The monthly themes are switched off (utils/constants/features.js); a test turns them on
+const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
+vi.mock('@/utils/constants/features', () => features);
 // The theme section has its own tests; here it only records what it's given
 vi.mock('@/components/themes/ThemeSection', () => ({ default: vi.fn(() => <div data-theme-section='' />) }));
 // The stories kept for the visit have their own tests: here, only that the panel asks
@@ -75,7 +78,8 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     const { container } = open();
     expect(screen.getByText('4 of 10 countries')).toBeTruthy();
     expect(screen.getByText(/1 of 2 earned\./)).toBeTruthy();
-    expect(container.querySelector('[data-theme-section]')).toBeTruthy();
+    // The monthly themes are off (14 Dec 2026, the user's wish)
+    expect(container.querySelector('[data-theme-section]')).toBeNull();
   });
 
   it('gives viewers no goal buttons', () => {
@@ -131,18 +135,27 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     expect(shared.container.querySelector('footer a').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKLM/passport');
   });
 
-  it('gives the theme section what it needs, never editing through a share link', () => {
-    const check = vi.fn();
-    open({ canEdit: true, locked: true, mapId: 'map-1', achievements: achievementsWith({ check }) });
-    expect(ThemeSection.mock.lastCall[0]).toMatchObject({ mapId: 'map-1', shareCode: null, canEdit: true, locked: true, onChanged: check });
-    open({ canEdit: true, locked: true, mapId: null, shareCode: 'CODE' });
-    expect(ThemeSection.mock.lastCall[0]).toMatchObject({ shareCode: 'CODE', canEdit: false, locked: false });
-  });
+  describe('with the monthly themes switched on', () => {
+    beforeEach(() => {
+      features.PHOTO_THEMES_ON = true;
+    });
+    afterEach(() => {
+      features.PHOTO_THEMES_ON = false;
+    });
 
-  it('has no theme section without a map or a link', () => {
-    const { container } = open({ mapId: null });
-    expect(container.querySelector('[data-theme-section]')).toBeNull();
-    expect(container.querySelector('footer')).toBeNull();
+    it('gives the theme section what it needs, never editing through a share link', () => {
+      const check = vi.fn();
+      open({ canEdit: true, locked: true, mapId: 'map-1', achievements: achievementsWith({ check }) });
+      expect(ThemeSection.mock.lastCall[0]).toMatchObject({ mapId: 'map-1', shareCode: null, canEdit: true, locked: true, onChanged: check });
+      open({ canEdit: true, locked: true, mapId: null, shareCode: 'CODE' });
+      expect(ThemeSection.mock.lastCall[0]).toMatchObject({ shareCode: 'CODE', canEdit: false, locked: false });
+    });
+
+    it('has no theme section without a map or a link', () => {
+      const { container } = open({ mapId: null });
+      expect(container.querySelector('[data-theme-section]')).toBeNull();
+      expect(container.querySelector('footer')).toBeNull();
+    });
   });
 
   // The country collections (24 Nov 2026): their own group on the suitcase, a medal to share

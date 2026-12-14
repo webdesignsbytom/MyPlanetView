@@ -13,9 +13,10 @@ import MapStatusScreen from './MapStatusScreen';
  * neither, the map under the screen having its own. `styleId`: the map style this browser kept,
  * so Black and white greys the screen from the start.
  * Outside MapLoading (a test, a page with none) it draws the loading screen itself, as each
- * of them did before: `progress` fills that one's bar.
+ * of them did before: `progress` fills that one's bar, `inMap` puts it in the map's place (a
+ * country's own map's steps).
  */
-function MapLoadingStep({ page = false, styleId, heading, progress = null }) {
+function MapLoadingStep({ page = false, inMap = false, styleId, heading, progress = null }) {
   const loading = useContext(MapLoadingContext);
   const id = useId();
 
@@ -26,7 +27,7 @@ function MapLoadingStep({ page = false, styleId, heading, progress = null }) {
     return () => loading.stop(id);
   }, [loading, id, page, styleId]);
 
-  if (!loading) return <MapStatusScreen loading overlay={!page} styleId={styleId} heading={heading} progress={progress} />;
+  if (!loading) return <MapStatusScreen loading overlay={!page} inMap={inMap} styleId={styleId} heading={heading} progress={progress} />;
   if (!page) return null;
   return (
     <main id='main-content' tabIndex={-1} role='main' data-map-loading-step=''>

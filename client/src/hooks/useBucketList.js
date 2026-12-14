@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import { addBucketItem, createMoment, deleteBucketItem, deleteMoment, getBucketList, reorderBucketList, updateBucketItem } from '@/api/travelApi';
 // Utils
-import { inFlight, prefetch, recall, remember } from '@/utils/data/panelCache';
+import { FOR_THE_VISIT, inFlight, prefetch, recall, remember } from '@/utils/data/panelCache';
 import { bucketProgress } from '@/utils/bucketList/bucketRules';
 import { trackBucketTicked } from '@/utils/analytics/siteActions';
 
-// Kept for the visit in the panel cache, as the other panels' data (the map page fetches it
-// behind its loading screen, so the panel opens with it)
+// Kept for the visit in the panel cache, as the other panels' data: the map page fetches it
+// behind its loading screen, so the panel opens with it, and your own map's is fetched in the
+// background once you're signed in (useSignedInPreloads), so the bucket list page opens with
+// it too. Any copy from this visit shows (14 Dec 2026, the user's wish: no spinner every time
+// it opens), and is asked for again quietly
 const bucketKey = (mapId) => `bucket-list:${mapId}`;
 
 /** A map's bucket list fetched and kept (the map page, behind its loading screen). Settles, never rejects. */
@@ -33,7 +36,7 @@ const listOf = (reply) => ({ map: reply?.map ?? null, items: reply?.items ?? [],
  */
 export default function useBucketList(mapId, { enabled = true } = {}) {
   const [state, setState] = useState(() => {
-    const kept = enabled && mapId ? recall(bucketKey(mapId)) : null;
+    const kept = enabled && mapId ? recall(bucketKey(mapId), FOR_THE_VISIT) : null;
     return kept ? { ...listOf(kept), loading: false, error: null } : { ...EMPTY, loading: Boolean(enabled && mapId), error: null };
   });
   // Only the newest request's answer counts
@@ -64,7 +67,7 @@ export default function useBucketList(mapId, { enabled = true } = {}) {
     if (!enabled || !mapId) return undefined;
     const run = ++runRef.current;
     const key = bucketKey(mapId);
-    const kept = recall(key);
+    const kept = recall(key, FOR_THE_VISIT);
     if (kept) {
       setState({ ...listOf(kept), loading: false, error: null });
       // The copy shows at once (no spinner); the answer replaces it, a failure leaves it

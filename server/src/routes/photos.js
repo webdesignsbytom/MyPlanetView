@@ -9,6 +9,7 @@ import {
   updatePhotoHandler,
 } from '../controllers/photos.js';
 import { enterPhotoHandler, leaveThemeHandler } from '../controllers/themes.js';
+import { photoThemesOnly } from '../middleware/photoThemes.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
 
 // Mounted at /api/photos. Uploading and listing live under /api/maps/:mapId/photos.
@@ -29,7 +30,7 @@ router.patch('/:photoId/landmarks/:landmarkId', verified, confirmPhotoLandmarkHa
 router.delete('/:photoId/landmarks/:landmarkId', verified, removePhotoLandmarkHandler);
 
 // The monthly theme (docs/API.md, "Photo themes"): enter it while the theme runs, take it out any time
-router.put('/:photoId/themes/:themeId', verified, enterPhotoHandler);
-router.delete('/:photoId/themes/:themeId', verified, leaveThemeHandler);
+router.put('/:photoId/themes/:themeId', photoThemesOnly, verified, enterPhotoHandler);
+router.delete('/:photoId/themes/:themeId', photoThemesOnly, verified, leaveThemeHandler);
 
 export default router;

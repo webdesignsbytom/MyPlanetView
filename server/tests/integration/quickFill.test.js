@@ -1,6 +1,7 @@
 // "Where have you been?" (docs/API.md "Countries visited"; 22 Nov 2026): ticking several
 // countries at once, by the owner or a co-owner, before the email is verified too (a new
-// account's map offers it first), only ever adding; and the setting that it was asked.
+// account's map offers it first), visited or lived there (14 Dec 2026), only ever adding; and
+// the setting that it was asked.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cleanUp, data, defaultMapOf, prisma, signUp } from './helpers.js';
 
@@ -10,7 +11,7 @@ describe('ticking several countries at once', () => {
   let owner;
   let viewer;
   let map;
-  const fill = (who, countryCodes) => who.agent.post(`/api/maps/${map.id}/visits/quick-fill`).send({ countryCodes });
+  const fill = (who, countryCodes, more = {}) => who.agent.post(`/api/maps/${map.id}/visits/quick-fill`).send({ countryCodes, ...more });
   const statusOf = async (code) => (await prisma.countryVisit.findUnique({ where: { mapId_countryCode: { mapId: map.id, countryCode: code } } }))?.status ?? null;
 
   beforeAll(async () => {
@@ -38,6 +39,27 @@ describe('ticking several countries at once', () => {
     expect(await statusOf('JP')).toBe('VISITED');
     expect(await statusOf('IE')).toBe('LIVED');
     expect(await statusOf('XC')).toBeNull();
+  });
+
+  it('marks those lived in lived there, a wish too, never changing one visited, and their parent place visited', async () => {
+    await prisma.countryVisit.create({ data: { mapId: map.id, countryCode: 'IT', status: 'WANT_TO_GO', source: 'MANUAL' } });
+    const res = await fill(owner, ['DE', 'IT', 'FR', 'XS', 'NZ'], { livedCodes: ['DE', 'IT', 'FR', 'XS'] });
+    expect(res.status).toBe(200);
+    // Germany and the South Pole added lived in, Italy's wish turned lived in, Antarctica (the
+    // South Pole's) and New Zealand visited; France was visited already
+    expect(data(res)).toEqual({ added: 5, dated: 0 });
+    expect(await statusOf('DE')).toBe('LIVED');
+    expect(await statusOf('IT')).toBe('LIVED');
+    expect(await statusOf('XS')).toBe('LIVED');
+    expect(await statusOf('AQ')).toBe('VISITED');
+    expect(await statusOf('NZ')).toBe('VISITED');
+    expect(await statusOf('FR')).toBe('VISITED');
+  });
+
+  it('wants the countries lived in among those ticked', async () => {
+    expect((await fill(owner, ['ES'], { livedCodes: ['PT'] })).status).toBe(400);
+    expect((await fill(owner, ['ES'], { livedCodes: 'ES' })).status).toBe(400);
+    expect(await statusOf('ES')).toBeNull();
   });
 
   it('is the owner’s or a co-owner’s, and wants known countries, 1 to 300', async () => {

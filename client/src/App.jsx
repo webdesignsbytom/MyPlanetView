@@ -11,7 +11,9 @@ import OfflineNotice from './components/utils/OfflineNotice';
 import UpgradeDialogHost from './components/plans/UpgradeDialogHost';
 import useRememberPromoCode from './hooks/useRememberPromoCode';
 import useRememberVisitSource from './hooks/useRememberVisitSource';
+import useSignedInPreloads from './hooks/useSignedInPreloads';
 // Constants
+import { PHOTO_THEMES_ON } from './utils/constants/features';
 import {
   ABOUT_PAGE_URL,
   ACCOUNT_PAGE_URL,
@@ -204,6 +206,9 @@ function App() {
   // A map framed on someone's website (/embed/:code) never shows our cookie pop-up: it's
   // their page, and nothing there sets a cookie or loads analytics
   const embedded = isEmbedPath(location.pathname);
+  // Signed in: your challenges and bucket list fetched in the background, so their pages
+  // open with them (hooks/useSignedInPreloads.js); never in a map framed elsewhere
+  useSignedInPreloads(!embedded);
 
   // Lazy-import the cookie pop-up after the timer, until they've chosen
   useEffect(() => {
@@ -338,14 +343,17 @@ function App() {
                 </AuthenticateAdmin>
               }
             />
-            <Route
-              path={ADMIN_THEMES_PAGE_URL}
-              element={
-                <AuthenticateAdmin>
-                  <AdminThemesPage />
-                </AuthenticateAdmin>
-              }
-            />
+            {/* The monthly photo themes' page, while they're on (utils/constants/features.js) */}
+            {PHOTO_THEMES_ON ? (
+              <Route
+                path={ADMIN_THEMES_PAGE_URL}
+                element={
+                  <AuthenticateAdmin>
+                    <AdminThemesPage />
+                  </AuthenticateAdmin>
+                }
+              />
+            ) : null}
             <Route
               path={ADMIN_FEEDBACK_PAGE_URL}
               element={

@@ -17,7 +17,7 @@ import {
   ordinal,
 } from '@/utils/challenges/challengeWords';
 // The server's rules: the client copies them
-import { CHALLENGE_LIMITS, CHALLENGE_MEASURES as SERVER_MEASURES } from '../../../../../server/src/utils/challenges.js';
+import { CHALLENGE_LIMITS, CHALLENGE_MEASURES as SERVER_MEASURES, NEW_CHALLENGE_MEASURES as SERVER_NEW_MEASURES } from '../../../../../server/src/utils/challenges.js';
 
 const form = (extra = {}) => ({
   title: 'Most new countries',
@@ -31,7 +31,11 @@ const form = (extra = {}) => ({
 
 describe('the challenge rules', () => {
   it('match the server’s', () => {
-    expect(CHALLENGE_MEASURE_ORDER).toEqual([...SERVER_MEASURES]);
+    // What a new challenge may count (no theme photos while the monthly themes are off), and
+    // words for every measure, a challenge made before then included
+    expect(CHALLENGE_MEASURE_ORDER).toEqual([...SERVER_NEW_MEASURES]);
+    expect(CHALLENGE_MEASURE_ORDER).not.toContain('THEME_PHOTOS');
+    expect(Object.keys(CHALLENGE_MEASURES).sort()).toEqual([...SERVER_MEASURES].sort());
     expect(CHALLENGE_TITLE_MAX).toBe(CHALLENGE_LIMITS.title);
     expect(CHALLENGE_TARGET_MAX).toBe(CHALLENGE_LIMITS.target);
     expect(CHALLENGE_MAX_DAYS).toBe(CHALLENGE_LIMITS.days);

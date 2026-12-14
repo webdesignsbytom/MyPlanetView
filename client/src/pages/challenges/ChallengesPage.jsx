@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // Constants
 import { CHALLENGES_PAGE_URL, VS_PAGE_URL } from '@/utils/constants/routes';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 // Hooks
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Components
@@ -24,7 +25,7 @@ function ChallengesPage() {
           page='Friends'
           title='Challenges'
           headingId='challenges-page-heading'
-          subtitle='Race your friends between two dates: new countries, landmarks, theme photos. They see names and counts, never your map.'
+          subtitle={`Race your friends between two dates: new countries, landmarks${PHOTO_THEMES_ON ? ', theme photos' : ''}. They see names and counts, never your map.`}
         />
         <ChallengeListCard />
         <ChallengeCreateCard locked={mustVerify} />

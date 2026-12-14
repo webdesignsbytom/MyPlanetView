@@ -102,6 +102,56 @@ describe('MapPosterDialog', () => {
     );
   });
 
+  // 14 Dec 2026, the user's wish: "we see the old one, a spinner and wait for it to load"
+  it('keeps the old preview, dimmed under a spinner, while a new look draws, then shows the new one', async () => {
+    let made = 0;
+    URL.createObjectURL = vi.fn(() => `blob:poster-${++made}`);
+    open();
+    const first = await waitFor(() => {
+      const found = dialog().querySelector('[data-poster-preview]');
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+    expect(first.getAttribute('src')).toBe('blob:poster-1');
+    expect(dialog().querySelector('[data-poster-redrawing]')).toBeNull();
+
+    let finish;
+    drawMapPoster.mockImplementationOnce(() => new Promise((resolve) => (finish = () => resolve(fakeCanvas()))));
+    fireEvent.change(screen.getByLabelText('Look'), { target: { value: 'paper' } });
+    // At once: the old picture, dimmed, and the spinner over it, said to screen readers
+    const spinner = dialog().querySelector('[data-poster-redrawing]');
+    expect(spinner.getAttribute('role')).toBe('status');
+    expect(spinner.textContent).toContain('Drawing the new preview…');
+    expect(dialog().querySelector('[data-poster-preview-box]').getAttribute('aria-busy')).toBe('true');
+    const old = dialog().querySelector('[data-poster-preview]');
+    expect(old.getAttribute('src')).toBe('blob:poster-1');
+    expect(old.className).toContain('opacity-60');
+    await waitFor(() => expect(drawMapPoster).toHaveBeenLastCalledWith(expect.objectContaining({ look: 'paper' })));
+    // Still drawing: the old one's file is kept
+    expect(dialog().querySelector('[data-poster-redrawing]')).not.toBeNull();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+    finish();
+    await waitFor(() => expect(dialog().querySelector('[data-poster-redrawing]')).toBeNull());
+    const shown = dialog().querySelector('[data-poster-preview]');
+    expect(shown.getAttribute('src')).toBe('blob:poster-2');
+    expect(shown.className).not.toContain('opacity-60');
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:poster-1');
+  });
+
+  it('shows no spinner before the first preview, only its words', () => {
+    open();
+    expect(dialog().textContent).toContain('Drawing the preview…');
+    expect(dialog().querySelector('[data-poster-redrawing]')).toBeNull();
+  });
+
+  // 14 Dec 2026, the user's wish: on a phone as big as the statistics panel it opens from
+  it('takes the map panels’ box on phones', () => {
+    open();
+    expect(dialog().className).toContain('phone:h-full');
+    expect(dialog().parentElement.className).toContain('p-3');
+  });
+
   it('starts in the map’s own style, each look in that style’s design colours', async () => {
     open({ ...POSTER, look: 'starry' });
     expect(screen.getByLabelText('Look').value).toBe('starry');

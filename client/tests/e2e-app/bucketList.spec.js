@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, mapReady, openMap, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut } from './fixtures.js';
 
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
 // on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
@@ -18,7 +18,7 @@ test.describe('The bucket list', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
     await expect(rows(page)).toHaveCount(8);
     await expect(progressOf(page)).toContainText('2 of 8 done');
-    await expect(progressOf(page)).toContainText('3 more for Half way.');
+    await expect(progressOf(page)).not.toContainText('more for');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toHaveAttribute('data-bucket-done', 'true');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
     await expect(row(page, 'Swim with dolphins')).toContainText('Anywhere warm will do.');
@@ -88,7 +88,7 @@ test.describe('The bucket list', () => {
       await expect(party).toBeVisible();
       await expect(party).toHaveAttribute('data-celebration', 'bucket');
       await expect(party.getByText('Ticked off!')).toBeVisible();
-      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done. 2 more for Half way.');
+      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done.');
       await party.getByRole('button', { name: 'Carry on' }).click();
 
       // Then Egypt's own, as marked from the country list, but dated by the tick's day, not today
@@ -103,6 +103,42 @@ test.describe('The bucket list', () => {
       await expect(panel.locator('[data-bucket-item="bucket-dolphins"]')).toContainText('3 Mar 2024 · Egypt');
       // The first thing done in 2024: that year's badge
       await expect(page.getByRole('status').filter({ hasText: 'Done in 2024' })).toBeVisible();
+    });
+
+    // 14 Dec 2026, the user's report: "cant seem to add a photo to the bucket list check off section"
+    test('a photo uploaded while ticking joins the tick, before a country is chosen too', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off Swim with dolphins' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off' });
+      await tick.getByRole('button', { name: 'Upload new photos' }).click();
+      await tick.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'dolphins.jpg' }));
+      await expect(tick.getByRole('listitem').filter({ hasText: 'dolphins.jpg' })).toContainText('Added');
+      await expect(tick.getByText('1 of 20 chosen')).toBeVisible();
+      await tick.getByLabel('Country *').selectOption({ label: 'Egypt' });
+      await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+      const party = celebrationOf(page, 'Swim with dolphins');
+      await expect(party).toBeVisible();
+      await party.getByRole('button', { name: 'Carry on' }).click();
+      await celebrationOf(page, 'You visited Egypt!').getByRole('button', { name: 'Carry on' }).click();
+      // Its card shows the photo
+      await panel.locator('[data-bucket-item="bucket-dolphins"] button').click();
+      const done = page.getByRole('dialog', { name: 'Swim with dolphins' });
+      await expect(done.locator('[data-bucket-photos] img')).toHaveCount(1);
+    });
+
+    // 14 Dec 2026, the user's wish: a press outside (on the way to the scrollbar) lost the form
+    test('the tick form stays open when the dimmed page round it is pressed', async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off Swim with dolphins' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off' });
+      await tick.getByRole('textbox', { name: 'Town or place' }).fill('Hurghada');
+      await page.mouse.click(5, 300);
+      await expect(tick).toBeVisible();
+      await expect(tick.getByRole('textbox', { name: 'Town or place' })).toHaveValue('Hurghada');
+      await tick.getByRole('button', { name: 'Close' }).click();
+      await expect(tick).toBeHidden();
     });
 
     test('a place only wished for is offered as visited, and the tick shares as a picture', async ({ page }) => {
@@ -163,6 +199,44 @@ test.describe('The bucket list', () => {
     await expect(panel.getByRole('button', { name: 'Tick off Ride a gondola in Venice' })).toBeVisible();
     // Its pin went with it
     await expect(page.locator('[data-bucket-spot]')).toHaveCount(0);
+  });
+
+  // 14 Dec 2026, the user's wish: loaded in the background once signed in, remembered for the
+  // visit, no spinner every time the page opens, but a quiet check for changes
+  test('your list loads in the background once signed in, and its page opens with it, no spinner', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Your own map noted, and its list kept for the visit (the page's own panel cache)
+    const kept = () =>
+      page.evaluate(async () => {
+        const mapId = JSON.parse(localStorage.getItem('mpv:defaultMap') || 'null')?.mapId;
+        const list = mapId ? (await import('/src/utils/data/panelCache.js')).recall(`bucket-list:${mapId}`, Infinity) : null;
+        return list ? list.items.length : null;
+      });
+    await expect.poll(kept).toBe(8);
+    await page.evaluate(() => {
+      window.__sawSpinner = false;
+      new MutationObserver(() => {
+        if (document.body.textContent.includes('Opening the bucket list…')) window.__sawSpinner = true;
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await expect(rows(page)).toHaveCount(8);
+    expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
+
+    // Something added is there the next time it opens, still with no spinner
+    const add = page.getByRole('form', { name: 'Add to the bucket list' });
+    await add.getByRole('textbox', { name: 'What is it?' }).fill('Ride the Trans-Siberian');
+    await add.getByRole('button', { name: 'Add it' }).click();
+    await expect(rows(page)).toHaveCount(9);
+    await page.locator('#site-nav').getByRole('link', { name: 'About' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toHaveCount(0);
+    await page.evaluate(() => {
+      window.__sawSpinner = false;
+    });
+    await page.locator('#site-nav').getByRole('link', { name: 'Bucket list' }).click();
+    await expect(rows(page)).toHaveCount(9);
+    expect(await page.evaluate(() => window.__sawSpinner)).toBe(false);
   });
 
   test('the site bar and the footer lead to the list’s page; the bar still fits a developer’s links', async ({ page }) => {

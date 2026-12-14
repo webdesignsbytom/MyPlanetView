@@ -32,6 +32,7 @@ import {
 } from '@/utils/shows/showRules';
 import { showShare } from '@/utils/sharing/shareLinks';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
+import { addKeptPhotoShow, keepPhotoShows, keptPhotoShows } from '@/utils/shows/showsCache';
 
 const ORDER_OPTIONS = [
   { value: 'taken', label: 'When they were taken, oldest first' },
@@ -41,6 +42,10 @@ const SECONDS_OPTIONS = SHOW_SECONDS.map((seconds) => ({ value: String(seconds),
 
 // The note when the map has saved as many as its plan keeps
 const FULL_NOTE = 'rounded-lg border px-3 py-2 text-sm tone-warn';
+
+// How many the map has saved of what it keeps, from its list's reply; null without a limit
+const roomOf = (reply) =>
+  reply && Number.isInteger(reply.limit) ? { count: (reply.shows || []).length, limit: reply.limit, plan: reply.plan } : null;
 
 /**
  * "Make a slideshow" (25 Nov 2026, the user's wish: "share just a slideshow of selected
@@ -63,8 +68,9 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState(null);
-  // { count, limit, plan } once the map's saved shows are read; null until then (the server checks anyway)
-  const [room, setRoom] = useState(null);
+  // { count, limit, plan } once the map's saved shows are read (at once when the map page kept
+  // them: utils/shows/showsCache.js); null until then (the server checks anyway)
+  const [room, setRoom] = useState(() => roomOf(keptPhotoShows(mapId)));
   // Full: the upgrade dialog says what keeps more (7 Dec 2026)
   const upgrade = useUpgradeDialog();
 
@@ -72,7 +78,8 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
     let alive = true;
     getMapPhotoShows(mapId)
       .then((reply) => {
-        if (alive && Number.isInteger(reply.limit)) setRoom({ count: (reply.shows || []).length, limit: reply.limit, plan: reply.plan });
+        keepPhotoShows(mapId, reply);
+        if (alive && roomOf(reply)) setRoom(roomOf(reply));
       })
       .catch(() => {});
     return () => {
@@ -93,6 +100,8 @@ function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
       const { show } = await createPhotoShow(mapId, { title: title.trim() || SHOW_DEFAULT_TITLE, photoIds: showOrder(chosen, order), seconds });
       setMade(show);
       setRoom((was) => was && { ...was, count: was.count + 1 });
+      // The share dialog and "Saved slideshows" list it straight away
+      addKeptPhotoShow(mapId, show);
       trackKeepsakeMade('slideshow');
     } catch (err) {
       upgrade.fromError(err);

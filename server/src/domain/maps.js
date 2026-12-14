@@ -351,27 +351,32 @@ export const upsertVisitInDB = async ({ mapId, countryCode, status, firstVisited
 export const deleteVisitInDB = (mapId, countryCode) =>
   prisma.countryVisit.deleteMany({ where: { mapId, countryCode } });
 
+// The places with no visit, or only a wish, take `status` (VISITED or LIVED); visited and
+// lived ones stay as they are. -> how many places it marked
+const addMissingVisits = async (db, mapId, countryCodes, status, source) => {
+  if (!countryCodes.length) return 0;
+  // A wish become a visit was marked visited now (24 Nov 2026; upsertVisitInDB)
+  const upgraded = await db.countryVisit.updateMany({
+    where: { mapId, countryCode: { in: countryCodes }, status: 'WANT_TO_GO' },
+    data: { status, source, createdAt: new Date() },
+  });
+  const created = await db.countryVisit.createMany({
+    data: countryCodes.map((countryCode) => ({ mapId, countryCode, status, source })),
+    skipDuplicates: true,
+  });
+  return upgraded.count + created.count;
+};
+
 /** Mark countries visited where nothing is recorded yet (photos, completed trips). */
 /**
  * A photo taken there or a completed trip proves a visit: missing countries are
  * added as VISITED, and "want to go" ones become VISITED. VISITED and LIVED
  * (set by hand or earlier) are left as they are.
  */
-export const createMissingVisits = async (mapId, places, source, db = prisma) => {
+export const createMissingVisits = async (mapId, places, source, db = prisma) => ({
   // The South Pole brings Antarctica with it (utils/specialPlaces.js)
-  const countryCodes = withParentPlaces(places);
-  if (!countryCodes.length) return { count: 0 };
-  // A wish become a visit was marked visited now (24 Nov 2026; upsertVisitInDB)
-  const upgraded = await db.countryVisit.updateMany({
-    where: { mapId, countryCode: { in: countryCodes }, status: 'WANT_TO_GO' },
-    data: { status: 'VISITED', source, createdAt: new Date() },
-  });
-  const created = await db.countryVisit.createMany({
-    data: countryCodes.map((countryCode) => ({ mapId, countryCode, status: 'VISITED', source })),
-    skipDuplicates: true,
-  });
-  return { count: upgraded.count + created.count };
-};
+  count: await addMissingVisits(db, mapId, withParentPlaces(places), 'VISITED', source),
+});
 
 /**
  * Each place's first visit becomes its date where the visit has none or a later one, in one
@@ -392,15 +397,19 @@ export const setFirstVisitsIfEarlierInDB = (mapId, firstVisits, db = prisma) => 
 };
 
 /**
- * Ticking several places at once (the quick fill): each marked visited where it isn't
- * already (createMissingVisits), then given its first visit when that's earlier, in one
- * transaction. -> `{ added, dated }`
+ * Ticking several places at once (the quick fill): those of them in `lived` marked lived
+ * there, the rest visited, each where it isn't visited or lived in already (a wish becomes
+ * one), the places they bring with them visited (createMissingVisits: Antarctica with the
+ * South Pole, as a status set by hand), then each given its first visit when that's earlier,
+ * in one transaction. -> `{ added, dated }`
  */
-export const quickFillVisitsInDB = (mapId, places, firstVisits) =>
+export const quickFillVisitsInDB = (mapId, places, firstVisits, lived = []) =>
   prisma.$transaction(async (tx) => {
+    // The lived ones first: visited after them, they're on the map already and stay lived
+    const livedAdded = await addMissingVisits(tx, mapId, lived, 'LIVED', 'MANUAL');
     const { count } = await createMissingVisits(mapId, places, 'MANUAL', tx);
     const dated = await setFirstVisitsIfEarlierInDB(mapId, firstVisits, tx);
-    return { added: count, dated };
+    return { added: livedAdded + count, dated };
   });
 
 // Stats inputs

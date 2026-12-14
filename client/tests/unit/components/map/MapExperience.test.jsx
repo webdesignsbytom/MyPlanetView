@@ -4,6 +4,7 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
+import { preloadPhotoShows } from '@/utils/shows/showsCache';
 import { myMaps } from '@/utils/map/mapListCache';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 import { QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
@@ -78,6 +79,7 @@ vi.mock('@/utils/map/preloadCountryLists', () => ({
   countryMomentFilters: (source, code) => ({ ...source, country: code }),
 }));
 vi.mock('@/utils/sharing/sharingCache', () => ({ preloadSharing: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/utils/shows/showsCache', () => ({ preloadPhotoShows: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/components/map/WorldMap', async () => {
   // It reads the page's One Shots context too, as a country's ticket does
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
@@ -124,7 +126,6 @@ vi.mock('@/components/travelCopies/TravelCopyBanner', () => ({ default: () => nu
 vi.mock('@/components/recap/RecapTag', () => ({ default: () => null }));
 vi.mock('@/components/moments/AnniversaryTag', () => ({ default: () => null }));
 vi.mock('@/components/trips/TripCountdownTag', () => ({ default: () => <p data-countdown-tag /> }));
-vi.mock('@/components/countryMap/CountryMapLoading', () => ({ default: () => null }));
 vi.mock('@/components/map/lazyMapPanels', () => {
   const names = [
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
@@ -207,6 +208,8 @@ describe('MapExperience', () => {
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(q('[inert]')).toBeNull();
       expect(preloadSharing).toHaveBeenCalledWith('maps', 'map-1');
+      // The map's saved slideshows too, so the share dialog has no spinner (14 Dec 2026)
+      expect(preloadPhotoShows).toHaveBeenCalledWith('map-1');
       expect(myMaps.load).toHaveBeenCalledWith('user-1');
     });
 
@@ -225,11 +228,12 @@ describe('MapExperience', () => {
       expect(q('[data-map-loading]')).toBeNull();
     });
 
-    it('fetches no share settings or map lists through a share link', async () => {
+    it('fetches no share settings, slideshows or map lists through a share link', async () => {
       seenDialogs();
       const { q } = open({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadSharing).not.toHaveBeenCalled();
+      expect(preloadPhotoShows).not.toHaveBeenCalled();
       expect(myMaps.load).not.toHaveBeenCalled();
       expect(toolbar.props.canShare).toBe(false);
       expect(toolbar.props.canSwitch).toBe(false);
@@ -537,8 +541,9 @@ describe('MapExperience', () => {
       expect(q('[data-map-scrim]')).toBeNull();
     });
 
-    // 24 Nov 2026, the user's wish: a country newly marked visited is dated the day it's marked
-    it('dates a country the country list marks visited today, keeping one with a date', async () => {
+    // 14 Dec 2026, the user's wish: a country marked from the list is never dated by itself (from
+    // 24 Nov it was dated today); sending no date keeps one it has
+    it('sends no date with a status from the country list', async () => {
       const acts = actions();
       const map = { ...MAP, visits: [...MAP.visits, { countryCode: 'ES', status: 'WANT_TO_GO', firstVisitedOn: '2010-04-01' }] };
       const { click } = open({ actions: acts, map });
@@ -551,9 +556,9 @@ describe('MapExperience', () => {
         await panelProps.CountryListPanel.onChangeStatus('GB', null);
       });
       expect(acts.setVisit.mock.calls).toEqual([
-        ['DE', 'VISITED', { firstVisitedOn: todayDay() }],
-        ['ES', 'VISITED', { firstVisitedOn: '2010-04-01' }],
-        ['JP', 'WANT_TO_GO', { firstVisitedOn: undefined }],
+        ['DE', 'VISITED', undefined],
+        ['ES', 'VISITED', undefined],
+        ['JP', 'WANT_TO_GO', undefined],
         ['GB', null, undefined],
       ]);
     });
@@ -990,7 +995,7 @@ describe('MapExperience', () => {
     });
 
     // 24 Nov 2026, the user's wish: a tick that marks a new country celebrates the landmark, then
-    // the country once that's closed; the country is dated today and tied to the place before it
+    // the country once that's closed; the country is tied to the place before it, never dated (14 Dec 2026)
     it('celebrates a landmark’s first stamp from a tick, then the new country it marked', async () => {
       const setLandmarkBeen = vi.fn().mockResolvedValue({ landmarkId: 'lm-eiffel', been: true, countryCode: 'FR' });
       const acts = { ...actions(), setLandmarkBeen, tieString: vi.fn().mockResolvedValue({ id: 's1' }) };
@@ -1008,13 +1013,13 @@ describe('MapExperience', () => {
         modelId: null,
       });
       expect(panelProps.CelebrationDialog.passportHref).toBe('/maps/map-1/passport');
-      // France, dated today and tied to the place visited before it (the UK, lived in)
-      expect(acts.setVisit).toHaveBeenCalledWith('FR', 'VISITED', { firstVisitedOn: todayDay() });
+      // France, tied to the place visited before it (the UK, lived in), and given no date
+      expect(acts.setVisit).not.toHaveBeenCalled();
       expect(acts.tieString).toHaveBeenCalledWith('GB', 'FR', 'VISITED');
 
       // Closed: France's own celebration, straight after
       act(() => panelProps.CelebrationDialog.onClose());
-      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: todayDay() }));
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'FR', status: 'VISITED', firstVisitedOn: null }));
       act(() => panelProps.CelebrationDialog.onClose());
       expect(panel('CelebrationDialog')).toBeNull();
     });
@@ -1067,8 +1072,8 @@ describe('MapExperience', () => {
 
     // 27 Nov 2026, the user's report: "I clicked visited Iowa ... The country visited animation
     // did not play": a state that brings its country (and a region: Hawaii) celebrates each
-    // newly visited, dated today, the first tied to the place before it; the map read again
-    it('celebrates the country a state brought from its own map, dated today', async () => {
+    // newly visited, the first tied to the place before it, none dated (14 Dec 2026); the map read again
+    it('celebrates the country a state brought from its own map, giving it no date', async () => {
       seenDialogs();
       const acts = { ...actions(), tieString: vi.fn().mockResolvedValue({ id: 's1' }) };
       const { panel, click, q } = open({ actions: acts });
@@ -1084,16 +1089,15 @@ describe('MapExperience', () => {
         ]);
       });
       await waitFor(() => expect(panel('CelebrationDialog')).not.toBeNull());
-      expect(celebration()).toEqual({ kind: 'country', code: 'XH', status: 'VISITED', firstVisitedOn: todayDay() });
-      expect(acts.setVisit).toHaveBeenCalledWith('XH', 'VISITED', { firstVisitedOn: todayDay() });
-      expect(acts.setVisit).toHaveBeenCalledWith('US', 'VISITED', { firstVisitedOn: todayDay() });
+      expect(celebration()).toEqual({ kind: 'country', code: 'XH', status: 'VISITED', firstVisitedOn: null });
+      expect(acts.setVisit).not.toHaveBeenCalled();
       // The first tied to the place visited before it (GB), the country it brought not
       expect(acts.tieString).toHaveBeenCalledTimes(1);
       expect(acts.tieString).toHaveBeenCalledWith('GB', 'XH', 'VISITED');
       expect(acts.refresh).toHaveBeenCalled();
       // Then the US
       act(() => panelProps.CelebrationDialog.onClose());
-      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'US', status: 'VISITED', firstVisitedOn: todayDay() }));
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'US', status: 'VISITED', firstVisitedOn: null }));
     });
 
     it('celebrates nothing for a state whose country was visited already, or a clear', async () => {
@@ -1116,7 +1120,7 @@ describe('MapExperience', () => {
     });
 
     // 24 Nov 2026, the user's wish: the list gives the country its passport page too
-    it('celebrates a country marked visited from the country list, dated today, once saved', async () => {
+    it('celebrates a country marked visited from the country list, undated, once saved', async () => {
       seenDialogs();
       const acts = actions();
       const { panel, click, q } = open({ actions: acts });
@@ -1127,7 +1131,7 @@ describe('MapExperience', () => {
         await panelProps.CountryListPanel.onChangeStatus('DE', 'VISITED');
       });
       await waitFor(() => expect(panel('CelebrationDialog')).not.toBeNull());
-      expect(celebration()).toEqual({ kind: 'country', code: 'DE', status: 'VISITED', firstVisitedOn: todayDay() });
+      expect(celebration()).toEqual({ kind: 'country', code: 'DE', status: 'VISITED', firstVisitedOn: null });
       act(() => panelProps.CelebrationDialog.onClose());
       // Not for a wish, a change between visited and lived in, or a save that failed
       await act(async () => {

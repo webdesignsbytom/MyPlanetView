@@ -53,9 +53,10 @@ test.describe('Sending a link', () => {
     expect(sent.searchParams.get('text')).toBe('Race you!');
     expect(sent.searchParams.get('url')).toBe(link);
 
-    // Or copied, to paste anywhere
-    await dialog.getByRole('button', { name: 'Copy the message' }).click();
-    await expect(dialog.getByText('The message and link are copied.')).toBeVisible();
+    // Or copied, to paste anywhere; the link has its own field and copy button
+    await expect(dialog.getByRole('textbox', { name: 'The link goes after it' })).toHaveValue(link);
+    await dialog.getByRole('button', { name: 'Copy message' }).click();
+    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Race you! ${link}`);
 
     await page.keyboard.press('Escape');

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import * as server from '../../../../../server/src/utils/mapBin.js';
 import * as mock from '@/dev/mock/mapBin';
-import { MAP_BIN_DAYS, binDaysWords, coOwnersOf, deleteMapWords, namesWords } from '@/utils/map/mapBin';
+import { DELETE_MAP_WORDS, MAP_BIN_DAYS, binDaysWords, coOwnersOf, deleteMapWords, namesWords, typedDeleteWords } from '@/utils/map/mapBin';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-12-14T12:00:00Z');
@@ -55,5 +55,18 @@ describe('the words', () => {
     ]);
     expect(deleteMapWords('Our trips', ['Sam'])[1]).toBe('We’ll email Sam, and they can keep the map as their own.');
     expect(deleteMapWords('Our trips', ['Sam', 'Alex'])[1]).toBe('We’ll email Sam and Alex, and any of them can keep the map as their own.');
+  });
+
+  // 14 Dec 2026, the user's wish: DELETE MAP typed before a map is deleted
+  it('take DELETE MAP typed in any case, with stray spaces, and nothing less', () => {
+    expect(DELETE_MAP_WORDS).toBe('DELETE MAP');
+    expect(typedDeleteWords('DELETE MAP')).toBe(true);
+    expect(typedDeleteWords('Delete map')).toBe(true);
+    expect(typedDeleteWords('  delete   MAP ')).toBe(true);
+    expect(typedDeleteWords('DELETE')).toBe(false);
+    expect(typedDeleteWords('DELETEMAP')).toBe(false);
+    expect(typedDeleteWords('DELETE MAPS')).toBe(false);
+    expect(typedDeleteWords('')).toBe(false);
+    expect(typedDeleteWords(undefined)).toBe(false);
   });
 });

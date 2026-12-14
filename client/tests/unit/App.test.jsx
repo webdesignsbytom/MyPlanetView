@@ -6,6 +6,11 @@ import App from '@/App';
 import { AuthContext } from '@/auth/AuthContext';
 import { sendPageView, stopGA, trackAddress } from '@/utils/analytics/initGA';
 import { authValue, signedIn } from './pages/renderPage';
+import useSignedInPreloads from '@/hooks/useSignedInPreloads';
+
+// The monthly themes are switched off (utils/constants/features.js); a test turns them on
+const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
+vi.mock('@/utils/constants/features', () => features);
 
 // A page's code still downloading: its stub waits on this promise while it's set
 const downloading = vi.hoisted(() => ({ page: null, promise: null }));
@@ -94,6 +99,7 @@ vi.mock('@/utils/functions/scrollToTop', () => ({ default: () => {} }));
 vi.mock('@/hooks/FocusMainOnRouteChange', () => ({ default: () => {} }));
 vi.mock('@/hooks/useRememberPromoCode', () => ({ default: () => {} }));
 vi.mock('@/hooks/useRememberVisitSource', () => ({ default: () => {} }));
+vi.mock('@/hooks/useSignedInPreloads', () => ({ default: vi.fn() }));
 vi.mock('@/utils/analytics/initGA', () => ({ initGA: vi.fn(), sendPageView: vi.fn(), stopGA: vi.fn(), trackAddress: vi.fn() }));
 // A "no" from an earlier visit: no cookie pop-up is ever opened
 vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {} }));
@@ -179,7 +185,6 @@ const ADMIN = [
   ['/admin/users', 'AdminUsersPage'],
   ['/admin/promo-codes', 'AdminPromoCodesPage'],
   ['/admin/offers', 'AdminOffersPage'],
-  ['/admin/themes', 'AdminThemesPage'],
   ['/admin/feedback', 'AdminFeedbackPage'],
   ['/admin/gifts', 'AdminGiftsPage'],
   ['/admin/creators', 'AdminCreatorsPage'],
@@ -216,6 +221,32 @@ describe('App: the route table', () => {
     first.unmount();
     visit(at);
     expect(shown()).toEqual({ page: 'LoginPage', from: at });
+  });
+
+  // 14 Dec 2026, the user's wish: the monthly themes switched off, and their admin page with them
+  it('has no photo themes page while the themes are off, and opens it for an admin when on', () => {
+    const off = visit('/admin/themes', signedIn({ role: 'ADMIN' }));
+    expect(shown().page).toBe('Error404');
+    off.unmount();
+    features.PHOTO_THEMES_ON = true;
+    try {
+      const on = visit('/admin/themes', signedIn({ role: 'ADMIN' }));
+      expect(shown().page).toBe('AdminThemesPage');
+      on.unmount();
+      visit('/admin/themes', signedIn({ role: 'USER' }));
+      expect(shown()).toEqual({ page: 'HomePage', from: '' });
+    } finally {
+      features.PHOTO_THEMES_ON = false;
+    }
+  });
+
+  // 14 Dec 2026, the user's wish: your challenges and bucket list fetched once signed in
+  it('loads your challenges and bucket list in the background, never in a map framed elsewhere', () => {
+    const page = visit('/about', signedIn());
+    expect(useSignedInPreloads).toHaveBeenLastCalledWith(true);
+    page.unmount();
+    visit('/embed/ABCD-EFGH-JKMN', signedIn());
+    expect(useSignedInPreloads).toHaveBeenLastCalledWith(false);
   });
 
   it('opens the events page for developers only', () => {

@@ -32,16 +32,27 @@ describe('the quick fill’s rules, as the server’s', () => {
       { countryCodes: ['FR'], firstVisits: { FR: '2010-2-3' } },
       { countryCodes: ['FR'], firstVisits: { FR: '' } },
       { countryCodes: ['FR'], firstVisits: { FR: 20100203 } },
+      { countryCodes: ['FR', 'DE'], livedCodes: ['DE', 'DE'] },
+      { countryCodes: ['FR'], livedCodes: null },
+      { countryCodes: ['FR'], livedCodes: [] },
+      { countryCodes: ['FR'], livedCodes: 'FR' },
+      { countryCodes: ['FR'], livedCodes: [5] },
+      { countryCodes: ['FR'], livedCodes: ['DE'] },
     ];
     for (const body of bodies) expect(asDays(parseQuickFill(body, NOW))).toEqual(asDays(server.parseQuickFill(body, NOW)));
   });
 
-  it('puts the places as the map keeps them, each with its earliest first visit', () => {
-    const body = { countryCodes: ['XE', 'XC', 'GB', 'FR', 'XH'], firstVisits: { XE: '2001-05-05', XC: '1999-09-09', FR: '2010-01-01', XH: '2015-03-03' } };
+  it('puts the places as the map keeps them, those lived in, each with its earliest first visit', () => {
+    const body = {
+      countryCodes: ['XE', 'XC', 'GB', 'FR', 'XH'],
+      livedCodes: ['XC', 'XH'],
+      firstVisits: { XE: '2001-05-05', XC: '1999-09-09', FR: '2010-01-01', XH: '2015-03-03' },
+    };
     for (const splitUk of [false, true]) {
       const mock = quickFillPlaces(parseQuickFill(body, NOW), splitUk);
       const real = server.quickFillPlaces(server.parseQuickFill(body, NOW), splitUk);
       expect(mock.places).toEqual(real.places);
+      expect(mock.lived).toEqual(real.lived);
       expect(asDays(mock).firstVisits).toEqual(asDays(real).firstVisits);
     }
     expect(quickFillPlaces(parseQuickFill(body, NOW), false).firstVisits.get('GB')).toBe('1999-09-09');

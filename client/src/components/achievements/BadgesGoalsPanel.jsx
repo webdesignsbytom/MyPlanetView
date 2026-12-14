@@ -16,6 +16,7 @@ import BadgeOwnerSwitch from './BadgeOwnerSwitch';
 import GoalCard from './GoalCard';
 import GoalForm from './GoalForm';
 import ThemeSection from '@/components/themes/ThemeSection';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 // Utils
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
 import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
@@ -164,7 +165,8 @@ function BadgesGoalsPanel({
         </section>
       ) : null}
 
-      {mapId || shareCode ? (
+      {/* The monthly theme, while the themes are on (utils/constants/features.js) */}
+      {PHOTO_THEMES_ON && (mapId || shareCode) ? (
         <ThemeSection mapId={mapId} shareCode={shareCode} canEdit={canEdit && !shareCode} locked={locked && !shareCode} onChanged={achievements.check} />
       ) : null}
 

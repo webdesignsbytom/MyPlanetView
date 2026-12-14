@@ -10,7 +10,11 @@ test.describe('The map switcher', () => {
   test('lists your maps, maps and trips shared with you, and opens another', async ({ page }) => {
     await openMap(page);
     const switcher = await openSwitcher(page);
-    await expect(switcher.getByRole('link', { name: new RegExp(`^${HOME_MAP}`) })).toHaveAttribute('aria-current', 'page');
+    const home = switcher.getByRole('link', { name: new RegExp(`^${HOME_MAP}`) });
+    await expect(home).toHaveAttribute('aria-current', 'page');
+    // The open map says so in words, and only it (14 Dec 2026, the user's report)
+    await expect(home.locator('[data-open-now]')).toHaveText('Open now');
+    await expect(switcher.locator('[data-open-now]')).toHaveCount(1);
     await expect(switcher.getByRole('heading', { name: 'Shared with you', exact: true })).toBeVisible();
     await expect(switcher.getByRole('link', { name: /Viewer, Sam Rivers’s map/ })).toBeVisible();
     await expect(switcher.getByRole('heading', { name: 'Group trips' })).toBeVisible();
@@ -73,7 +77,9 @@ test.describe('The map switcher', () => {
     await again.getByRole('button', { name: 'Delete map' }).click();
     await again.getByRole('button', { name: 'Keep it' }).click();
     await again.getByRole('button', { name: 'Delete map' }).click();
-    await again.getByRole('button', { name: 'Yes, delete it' }).click();
+    // DELETE MAP typed first (14 Dec 2026, the user's wish)
+    await again.getByRole('textbox', { name: 'Type DELETE MAP to confirm' }).fill('DELETE MAP');
+    await again.getByRole('button', { name: 'Confirm and delete' }).click();
 
     await expect(page).toHaveURL(/\/map$/);
     await expectMapOpen(page, HOME_MAP);

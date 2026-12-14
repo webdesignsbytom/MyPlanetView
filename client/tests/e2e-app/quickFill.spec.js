@@ -53,3 +53,30 @@ test('it can be skipped', async ({ page }) => {
   await expect(dialog(page)).toHaveCount(0);
   await expectStats(page, '0 countries, 0 continents, 0 photos');
 });
+
+// "Tick them as" (14 Dec 2026, the user's wish): visited or lived there, each tick keeping the
+// one chosen when it was ticked
+test('ticks some countries as visited and others as lived there in one go @phone', async ({ page }) => {
+  await newMap(page, 'Lived and visited');
+  const asked = dialog(page);
+  await expect(asked.getByRole('radio', { name: 'Visited' })).toBeChecked();
+  await asked.getByRole('checkbox', { name: 'France', exact: true }).check();
+  await asked.getByRole('radio', { name: 'Lived there' }).check();
+  await asked.getByRole('checkbox', { name: 'Japan', exact: true }).check();
+  await expect(asked.getByRole('checkbox', { name: 'Japan (lived there)' })).toBeChecked();
+  await expect(asked.getByRole('checkbox', { name: 'France', exact: true })).toBeChecked();
+
+  // The choice fits the dialog's width, a phone's too
+  const box = await asked.boundingBox();
+  const choice = await asked.locator('[data-quick-fill-as]').boundingBox();
+  expect(choice.x + choice.width).toBeLessThanOrEqual(box.x + box.width);
+  const lived = await asked.getByText('Lived there', { exact: true }).boundingBox();
+  expect(lived.x + lived.width).toBeLessThanOrEqual(box.x + box.width);
+
+  await asked.getByRole('button', { name: 'Colour in 2 countries' }).click();
+  await expect(asked).toHaveCount(0);
+  await expectStats(page, '2 countries, 2 continents, 0 photos');
+  const list = await openTool(page, 'Country list', 'Countries');
+  await expect(list.getByRole('button', { name: 'Status for Japan: Lived there' })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Status for France: Visited' })).toBeVisible();
+});

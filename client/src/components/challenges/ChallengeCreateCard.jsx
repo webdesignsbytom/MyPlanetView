@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { createChallenge } from '@/api/challengesApi';
 // Hooks
 import useCountableMaps from '@/hooks/useCountableMaps';
+import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { challengePath } from '@/utils/constants/routes';
 // Components
@@ -42,6 +43,7 @@ function ChallengeCreateCard({ locked = false }) {
     setBusy(true);
     try {
       const { challenge } = await createChallenge(parsed.body);
+      challengesChanged();
       navigate(challengePath(challenge.id));
     } catch (err) {
       setError(err.friendlyMessage || 'The challenge couldn’t be started.');

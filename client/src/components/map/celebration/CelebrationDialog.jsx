@@ -25,8 +25,7 @@ import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebra
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOTS_NAME, oneShotProgress, progressWords } from '@/utils/oneShots/oneShotWords';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
-import { bucketProgressWords, bucketRewardWords } from '@/utils/bucketList/bucketWords';
-import { nextBucketReward } from '@/utils/bucketList/bucketRules';
+import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
 /**
  * The celebration (24 Nov 2026, the user's wish): stars bursting out, the place's little 3D
@@ -102,7 +101,6 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
     () => (isLandmark ? [] : modelsForPlace(isBucket ? bucketCode : celebration.code)),
     [isLandmark, isBucket, bucketCode, celebration.code],
   );
-  const bucketReward = isBucket && celebration.progress ? bucketRewardWords(nextBucketReward(celebration.progress)) : '';
   const placeName = place ? countryName(place) : '';
   const total = placeLandmarks.length;
 
@@ -245,7 +243,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
 
             {isBucket && celebration.progress ? (
               <p className='text-sm font-medium' data-celebration-progress={celebration.progress.done}>
-                {bucketProgressWords(celebration.progress)}.{bucketReward ? ` ${bucketReward}.` : ''}
+                {bucketProgressWords(celebration.progress)}.
               </p>
             ) : null}
             {shotProgress ? (

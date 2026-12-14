@@ -11,6 +11,7 @@ import MapZoomControls from '@/components/map/MapZoomControls';
 import MapRoundButton from '@/components/map/MapRoundButton';
 import MapPanel from '@/components/map/MapPanel';
 import MapKeyboardHint from '@/components/map/MapKeyboardHint';
+import MapLoadingStep from '@/components/map/MapLoadingStep';
 import SlideAway from '@/components/map/chrome/SlideAway';
 import { StarBadgeSymbols } from '@/components/map/StarBadge';
 import ChristmasDefs from '@/components/map/ChristmasDefs';
@@ -18,7 +19,6 @@ import { MomentSpotIcon } from '@/components/map/MomentSpotPins';
 import StatePopover from './StatePopover';
 import LandmarkModelCard from './LandmarkModelCard';
 import CountryMapList from './CountryMapList';
-import CountryMapLoading from './CountryMapLoading';
 import CountryFlag from './CountryFlag';
 // Utils
 import { countsAsVisited, pastelFill } from '@/utils/map/visitStatus';
@@ -58,13 +58,17 @@ function stateClass(colour, status) {
   return `${pastelFill(colour)} stroke-map-land-edge`;
 }
 
-// The states, redrawn only when a status changes (hover is CSS)
+// The states, redrawn only when a status changes (hover is CSS). `data-been`, as a country's on
+// the world map (CountryShape), takes the map's visited colour or metal (utils/map/mapDesign.js
+// visitedCss; 14 Dec 2026, the user's report: "Colours of map dont change when visited country
+// region": a visited state kept its pastel)
 const StateShapes = memo(function StateShapes({ areas, statuses }) {
   return areas.map((area, i) => (
     <g
       key={area.code ?? i}
       data-state={area.code ?? undefined}
       data-status={area.code ? (statuses.get(area.code) ?? 'NONE') : undefined}
+      data-been={area.code ? (countsAsVisited(statuses.get(area.code)) ? 'true' : 'false') : undefined}
       className={`${stateClass(area.colour, area.code ? statuses.get(area.code) : null)} ${area.code ? 'cursor-pointer hover:fill-map-hover' : ''}`}
     >
       {area.paths.map((d, j) => (
@@ -81,7 +85,8 @@ const ChristmasArt = memo(function ChristmasArt({ viewport }) {
   return <ChristmasDefs zoom={zoom} />;
 });
 
-// A visited or lived-in state's star sticker at its label point, as the world map's badges
+// A visited or lived-in state's star sticker at its label point, as the world map's badges: a
+// map showing the places been to by colour alone hides them (`data-visit-badge`, VisitBadges)
 const StateBadges = memo(function StateBadges({ areas, statuses, countryCode, viewport }) {
   const zoom = useViewportZoom(viewport);
   const r = badgeRadius(zoom);
@@ -89,7 +94,9 @@ const StateBadges = memo(function StateBadges({ areas, statuses, countryCode, vi
     <g aria-hidden='true' className='pointer-events-none'>
       {areas.map((area) => {
         const id = area.code ? badgeIdFor(countryCode, statuses.get(area.code)) : null;
-        return id ? <use key={area.code} href={`#${id}`} x={area.at[0] - r} y={area.at[1] - r} width={r * 2} height={r * 2} /> : null;
+        return id ? (
+          <use key={area.code} href={`#${id}`} x={area.at[0] - r} y={area.at[1] - r} width={r * 2} height={r * 2} data-visit-badge='fill' />
+        ) : null;
       })}
     </g>
   );
@@ -575,7 +582,9 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
           <p className='ticket-edge paper-aged rounded-xl px-4 py-3 text-sm'>{error}</p>
         </div>
       ) : (
-        <CountryMapLoading name={name} />
+        // Waiting on its states and pins: a step on the map's loading screen, drawn once round
+        // this and its code (MapExperience's MapLoading inMap), so the stamps go on landing
+        <MapLoadingStep inMap />
       )}
 
       {popover ? (

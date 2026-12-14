@@ -15,14 +15,45 @@ describe('DesignColourField', () => {
     const input = screen.getByLabelText('Country names');
     expect(input.getAttribute('type')).toBe('color');
     expect(input.value).toBe('#334455');
-    expect(screen.getByLabelText('Country names: back to the usual colour').disabled).toBe(true);
+    expect(screen.getByLabelText('Country names: reset to the default colour').disabled).toBe(true);
     fireEvent.input(input, { target: { value: '#aa0000' } });
     expect(onChange).toHaveBeenCalledWith('#aa0000');
     rerender(<DesignColourField id='names' label='Country names' value='#aa0000' usual='#334455' onChange={onChange} />);
-    fireEvent.click(screen.getByLabelText('Country names: back to the usual colour'));
+    fireEvent.click(screen.getByLabelText('Country names: reset to the default colour'));
     expect(onChange).toHaveBeenLastCalledWith(null);
     // No opacity but the strings'
     expect(screen.queryByLabelText('Country names opacity')).toBeNull();
+  });
+
+  // 14 Dec 2026, the user's wishes: no gold frame round the colour (its size as it was), and
+  // an icon, not "Usual"
+  it('is the colour with no frame, its old size, and resets with an icon button', () => {
+    const { container } = render(<DesignColourField id='names' label='Country names' value='#aa0000' usual='#334455' onChange={() => {}} />);
+    const input = screen.getByLabelText('Country names');
+    expect(input.className).toContain('h-9 w-12');
+    expect(input.className).toContain('border-0');
+    expect(input.className).not.toContain('rounded-full');
+    expect(input.className).not.toContain('ring-');
+    expect(input.className).not.toContain('border-poster-brown');
+    const reset = container.querySelector('[data-reset-colour]');
+    expect(reset.getAttribute('aria-label')).toBe('Country names: reset to the default colour');
+    expect(reset.getAttribute('title')).toBe('Reset to the default colour');
+    expect(reset.querySelector('svg')).not.toBeNull();
+    expect(reset.textContent).toBe('');
+    expect(container.textContent).not.toContain('Usual');
+  });
+
+  it('shows a small spinner by its name while saving, its room kept while not', () => {
+    const { container, rerender } = render(<DesignColourField id='names' label='Country names' value='#aa0000' usual='#334455' onChange={() => {}} />);
+    const spinner = container.querySelector('label').nextElementSibling;
+    expect(spinner.getAttribute('aria-hidden')).toBe('true');
+    expect(spinner.className).toContain('invisible');
+    expect(container.querySelector('[data-saving]')).toBeNull();
+    rerender(<DesignColourField id='names' label='Country names' value='#aa0000' usual='#334455' onChange={() => {}} saving />);
+    expect(container.querySelector('[data-saving]')).not.toBeNull();
+    expect(container.querySelector('[data-saving]').className).not.toContain('invisible');
+    // Its name stays the label's alone
+    expect(screen.getByLabelText('Country names').getAttribute('type')).toBe('color');
   });
 
   // See-through strings (25 Nov 2026, the user's wish): an opacity slider under the picker
@@ -65,7 +96,7 @@ describe('DesignCountryRow', () => {
     expect(input.value).toBe('#123456');
     fireEvent.input(input, { target: { value: '#654321' } });
     expect(onChange).toHaveBeenCalledWith('FR', '#654321');
-    fireEvent.click(screen.getByLabelText('France: back to the usual colour'));
+    fireEvent.click(screen.getByLabelText('France: reset to the default colour'));
     expect(onChange).toHaveBeenLastCalledWith('FR', null);
   });
 
@@ -76,7 +107,7 @@ describe('DesignCountryRow', () => {
       </ul>,
     );
     expect(screen.getByLabelText('Colour of France').value).toBe('#ffffff');
-    expect(screen.getByLabelText('France: back to the usual colour').disabled).toBe(true);
+    expect(screen.getByLabelText('France: reset to the default colour').disabled).toBe(true);
   });
 });
 
@@ -95,7 +126,7 @@ describe('DesignCountryColours', { timeout: 20000 }, () => {
 
   it('keeps the countries behind a button, saying how many are coloured', () => {
     const { container } = open();
-    expect(screen.getByText('Every country in its usual colour')).toBeTruthy();
+    expect(screen.getByText('The map style’s own colours')).toBeTruthy();
     const button = screen.getByText('Choose colours');
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(rows(container).length).toBe(0);
@@ -130,7 +161,7 @@ describe('DesignCountryColours', { timeout: 20000 }, () => {
     expect(container.querySelector('[data-design-place="FR"] input').value).toBe('#ff0000');
     fireEvent.input(container.querySelector('[data-design-place="PE"] input'), { target: { value: '#0000ff' } });
     expect(onChange).toHaveBeenCalledWith('PE', '#0000ff');
-    fireEvent.click(screen.getByText('Every country in its usual colour', { selector: 'button' }));
+    fireEvent.click(screen.getByText('Reset every country').closest('button'));
     expect(onResetAll).toHaveBeenCalled();
   });
 });
@@ -143,9 +174,11 @@ describe('DesignPictureField', () => {
     return { ...result, onChoose, onRemove, input: result.container.querySelector('[data-design-picture-input]') };
   };
 
-  it('offers to choose a picture for the usual sea', () => {
-    const { input } = field();
-    expect(screen.getByText(/The usual sea/)).toBeTruthy();
+  it('offers to choose a picture for the sea, with room round the button', () => {
+    const { input, container } = field();
+    // Room above and below the buttons (14 Dec 2026, the user's wish)
+    expect(container.querySelector('[data-design-picture-buttons]').className).toContain('py-2');
+    expect(screen.getByText(/No picture yet/)).toBeTruthy();
     expect(input.getAttribute('accept')).toBe('image/*');
     expect(input.getAttribute('aria-label')).toBe('Choose a picture for the sea');
     const click = vi.spyOn(input, 'click');

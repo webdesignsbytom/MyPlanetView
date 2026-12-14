@@ -1,8 +1,8 @@
 // Ticking several countries at once in mock mode (POST /api/maps/:mapId/visits/quick-fill;
 // docs/API.md "Countries visited"): the server's utils/quickFill.js, copied and compared by a
-// test (tests/unit/dev/mock/quickFill.test.js). "Where have you been?" sends the countries,
-// the photo scan from a folder (job 17) each one's first visit too. Days stay `YYYY-MM-DD`
-// strings, as the store keeps them.
+// test (tests/unit/dev/mock/quickFill.test.js). "Where have you been?" sends the countries
+// and those of them lived in (14 Dec 2026), the photo scan from a folder (job 17) each one's
+// first visit too. Days stay `YYYY-MM-DD` strings, as the store keeps them.
 import { placeOnMap } from '@/utils/map/ukNations';
 
 // At most this many countries ticked at once (more than the world has)
@@ -23,13 +23,18 @@ function dayTime(value) {
 }
 
 /**
- * The body of a quick fill, as the server's parseQuickFill: `{ countryCodes, firstVisits? }`,
- * `firstVisits` an object of code -> `YYYY-MM-DD` (1900 to tomorrow) for some of the codes.
- * -> `{ codes, firstVisits }` (a Map of code -> day) or `{ error: 'quickFillInvalid' }`
+ * The body of a quick fill, as the server's parseQuickFill: `{ countryCodes, livedCodes?,
+ * firstVisits? }`, `livedCodes` those of the codes lived in, `firstVisits` an object of code ->
+ * `YYYY-MM-DD` (1900 to tomorrow) for some of the codes. -> `{ codes, lived, firstVisits }`
+ * (`firstVisits` a Map of code -> day) or `{ error: 'quickFillInvalid' }`
  */
 export function parseQuickFill(body, now = new Date()) {
   const codes = body?.countryCodes;
   if (!Array.isArray(codes) || !codes.length || codes.length > QUICK_FILL_MAX || !codes.every((code) => typeof code === 'string')) {
+    return { error: 'quickFillInvalid' };
+  }
+  const livedCodes = body.livedCodes ?? [];
+  if (!Array.isArray(livedCodes) || !livedCodes.every((code) => typeof code === 'string' && codes.includes(code))) {
     return { error: 'quickFillInvalid' };
   }
   const firstVisits = new Map();
@@ -44,20 +49,22 @@ export function parseQuickFill(body, now = new Date()) {
       firstVisits.set(code, value);
     }
   }
-  return { codes, firstVisits };
+  return { codes, lived: [...new Set(livedCodes)], firstVisits };
 }
 
 /**
- * The places to mark as the map keeps them, each with the earliest first visit sent for it,
- * as the server's quickFillPlaces. -> `{ places, firstVisits }` (a Map of place -> day)
+ * The places to mark as the map keeps them, those lived in, each with the earliest first
+ * visit sent for it, as the server's quickFillPlaces. -> `{ places, lived, firstVisits }`
+ * (`firstVisits` a Map of place -> day)
  */
-export function quickFillPlaces({ codes, firstVisits }, splitUk) {
+export function quickFillPlaces({ codes, lived = [], firstVisits }, splitUk) {
   const places = [...new Set(codes.map((code) => placeOnMap(code, Boolean(splitUk))))];
+  const livedPlaces = [...new Set(lived.map((code) => placeOnMap(code, Boolean(splitUk))))];
   const dated = new Map();
   for (const [code, day] of firstVisits) {
     const place = placeOnMap(code, Boolean(splitUk));
     const was = dated.get(place);
     if (!was || day < was) dated.set(place, day);
   }
-  return { places, firstVisits: dated };
+  return { places, lived: livedPlaces, firstVisits: dated };
 }

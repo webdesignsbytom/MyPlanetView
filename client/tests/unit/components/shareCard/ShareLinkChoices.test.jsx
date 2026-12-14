@@ -31,7 +31,15 @@ describe('ShareLinkChoices', () => {
   it('starts with the ready-made message and shows the link that goes after it', () => {
     render(<ShareLinkChoices url={URL_} message={MESSAGE} subject='Charlie challenges you' contentType='challenge' />);
     expect(screen.getByLabelText('Your message').value).toBe(MESSAGE);
-    expect(screen.getByText(URL_)).toBeTruthy();
+    expect(screen.getByLabelText('The link goes after it').value).toBe(URL_);
+  });
+
+  it('draws each way as a round icon button with its name under it, listed as "Send it with"', () => {
+    render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
+    const list = screen.getByRole('list', { name: 'Send it with' });
+    const whatsapp = list.querySelector('[data-send-via="whatsapp"]');
+    expect(whatsapp.querySelector('.rounded-full svg')).toBeTruthy();
+    expect(whatsapp.textContent).toBe('WhatsApp');
   });
 
   it('a computer gets chat apps, email and social sites, each named for its app', () => {
@@ -70,19 +78,37 @@ describe('ShareLinkChoices', () => {
     expect(trackShare).toHaveBeenCalledWith({ method: 'sheet', contentType: 'challenge' });
   });
 
-  it('copies the link, or the message with the link, and says when it can’t', async () => {
+  it('copies the link, or the message with the link, the button saying so, and says when it can’t', async () => {
     const writeText = vi.fn().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
-    await act(async () => fireEvent.click(screen.getByText('Copy link')));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
     expect(writeText).toHaveBeenLastCalledWith(URL_);
-    expect(screen.getByText('The link is copied.')).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByText('Copy the message')));
+    expect(screen.getByText('The link is copied.').className).toBe('sr-only');
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy message' })));
     expect(writeText).toHaveBeenLastCalledWith(`${MESSAGE} ${URL_}`);
     expect(screen.getByText('The message and link are copied.')).toBeTruthy();
+    // Only the button last pressed says "Copied"
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
     writeText.mockRejectedValueOnce(new Error('denied'));
-    await act(async () => fireEvent.click(screen.getByText('Copy link')));
-    expect(screen.getByText('It couldn’t be copied here: select it and copy it yourself.')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
+    expect(screen.getByText('It couldn’t be copied here: select it and copy it yourself.').className).toBe('text-sm');
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+  });
+
+  it('says "Copied" for a moment only', async () => {
+    vi.useFakeTimers();
+    try {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockResolvedValue() } });
+      render(<ShareLinkChoices url={URL_} message={MESSAGE} />);
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Copy link' })));
+      expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+      act(() => vi.advanceTimersByTime(2500));
+      expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

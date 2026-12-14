@@ -1,6 +1,6 @@
 import React, { useId, useMemo, useState } from 'react';
 // Icons
-import { FaPlane, FaShareAlt } from 'react-icons/fa';
+import { FaChevronDown, FaPlane, FaShareAlt } from 'react-icons/fa';
 // Hooks
 import useOneShotPhotos from '@/hooks/useOneShotPhotos';
 // Components
@@ -17,6 +17,20 @@ import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME, oneShotGroups, oneShotProgress, p
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { formatDay } from '@/utils/functions/dates';
 import { countryName } from '@/utils/map/countries';
+
+// The groups folded away ("On safari", "The Americas"…; 14 Dec 2026, the user's wish: "a up and
+// down arrow for opening and closing the section. So we can spend less time scrolling"), each
+// `<list>:<group>`, kept for the rest of the visit as the badges' groups and the flight log's are.
+// Read as the panel first draws, so a folded group never shows for a frame first
+export const ONE_SHOT_GROUPS_CLOSED_KEY = 'mpv:oneShotGroupsClosed';
+const closedForVisit = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ONE_SHOT_GROUPS_CLOSED_KEY) || '[]');
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
 
 // What a suggestion says it came from
 function suggestionWords(suggestion) {
@@ -36,7 +50,8 @@ function suggestionWords(suggestion) {
  * `uploader` (the map page's upload settings) lets a tick's dialog upload its photos.
  * `oneShots` is the page's useOneShots; `onSave(itemKey, body)` and `onRemove(itemKey)` are
  * its, wrapped by the map page (a first tick is celebrated). `focusKey` opens one item at once
- * (a country's ticket's "seen here").
+ * (a country's ticket's "seen here"). Each group's heading is the button that folds it: the
+ * name on the left, an arrow on the far right pointing down to open it and up to close it.
  */
 function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, focusKey = null, onSave, onRemove, onShareCard = null, onClose }) {
   const tabsId = useId();
@@ -51,6 +66,17 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
   const groups = useMemo(() => oneShotGroups(list), [list]);
   const suggestions = canEdit && !locked ? oneShots.suggestions : [];
   const openItem = open ? ONE_SHOT_BY_KEY.get(open.key) : null;
+  const [closed, setClosed] = useState(closedForVisit);
+  const toggleGroup = (id) => {
+    const next = closed.includes(id) ? closed.filter((g) => g !== id) : [...closed, id];
+    setClosed(next);
+    try {
+      if (next.length) sessionStorage.setItem(ONE_SHOT_GROUPS_CLOSED_KEY, JSON.stringify(next));
+      else sessionStorage.removeItem(ONE_SHOT_GROUPS_CLOSED_KEY);
+    } catch {
+      // Storage blocked: it stays as chosen while the panel is open
+    }
+  };
 
   // The arrow keys move between the tabs, as a tab list should
   const onTabKey = (e) => {
@@ -145,18 +171,34 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
 
       <div id={`${tabsId}-panel`} role='tabpanel' aria-labelledby={`${tabsId}-tab-${list}`} className='grid gap-5'>
         <p className='text-sm font-medium'>{progressWords(list, progress[list])}.</p>
-        {groups.map((group) => (
-          <section key={group.group} className='grid gap-2' aria-labelledby={`${tabsId}-${group.group}`}>
-            <h3 id={`${tabsId}-${group.group}`} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-              {group.label}
-            </h3>
-            <ul className='grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-4'>
-              {group.items.map((item) => (
-                <OneShotCard key={item.key} item={item} photo={oneShotPhotoInfo(photos, item.key)} tick={tickOf.get(item.key)} onOpen={(key) => setOpen({ key, start: null })} />
-              ))}
-            </ul>
-          </section>
-        ))}
+        {groups.map((group) => {
+          const id = `${list}:${group.group}`;
+          const shown = !closed.includes(id);
+          const headingId = `${tabsId}-${group.group}`;
+          return (
+            <section key={id} className='grid gap-2' aria-labelledby={headingId} data-one-shot-group={id}>
+              <h3 id={headingId} className='grid border-b-2 border-dashed border-poster-brown/40 font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+                <button
+                  type='button'
+                  aria-expanded={shown}
+                  aria-controls={`${headingId}-body`}
+                  onClick={() => toggleGroup(id)}
+                  className='grid min-h-9 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pb-1 text-left uppercase'
+                  data-one-shot-group-toggle=''
+                >
+                  <span>{group.label}</span>
+                  {/* Down to open, up to close, as the badges' groups and the flight log's */}
+                  <FaChevronDown aria-hidden='true' className={`text-sm transition-transform motion-reduce:transition-none ${shown ? 'rotate-180' : ''}`} />
+                </button>
+              </h3>
+              <ul id={`${headingId}-body`} hidden={!shown} className='grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-4'>
+                {group.items.map((item) => (
+                  <OneShotCard key={item.key} item={item} photo={oneShotPhotoInfo(photos, item.key)} tick={tickOf.get(item.key)} onOpen={(key) => setOpen({ key, start: null })} />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
 
       {openItem ? (

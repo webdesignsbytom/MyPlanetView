@@ -1,6 +1,7 @@
 // Constants
 import { CompanyName } from '../constants/constants.js';
 import { PLANS, formatPence } from '../constants/plans.js';
+import { PHOTO_THEMES_ON } from '../constants/features.js';
 import {
   HOME_PAGE_URL,
   ABOUT_PAGE_URL,
@@ -216,7 +217,7 @@ export const helmetData = {
   // Friends challenges
   [CHALLENGES_PAGE_URL]: {
     pageName: 'Challenges',
-    desc: `Race your friends on ${CompanyName}: new countries, landmarks and theme photos between two dates.`,
+    desc: `Race your friends on ${CompanyName}: new countries${PHOTO_THEMES_ON ? ', landmarks and theme photos' : ' and landmarks'} between two dates.`,
     indexing: 'noindex,nofollow',
   },
   [CHALLENGE_PAGE_URL]: {

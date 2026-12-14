@@ -38,7 +38,9 @@ test.describe('The bin for deleted maps', () => {
     const settings = await openThisMapSettings(page);
     await expect(settings.getByText(/“Road trips” goes in the bin for 30 days/)).toBeVisible();
     await settings.getByRole('button', { name: 'Delete map' }).click();
-    await settings.getByRole('button', { name: 'Yes, delete it' }).click();
+    // DELETE MAP typed first (14 Dec 2026, the user's wish)
+    await settings.getByRole('textbox', { name: 'Type DELETE MAP to confirm' }).fill('DELETE MAP');
+    await settings.getByRole('button', { name: 'Confirm and delete' }).click();
     await expect(page).toHaveURL(/\/map$/);
 
     const after = await openSwitcher(page);

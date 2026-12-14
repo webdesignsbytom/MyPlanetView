@@ -9,6 +9,11 @@ import { supporterCover, supporterLinkLabel, supporterWords } from '@/utils/plan
 // first paint back by about five seconds
 const TAG =
   'inline-grid grid-cols-a1a items-center gap-1.5 border border-[var(--foil)] bg-[var(--board)] px-3 py-0.5 font-travel text-sm uppercase leading-tight tracking-wide text-[var(--foil-light)] [text-shadow:0_1px_0_var(--cover-shade)]';
+// Capitals alone sit high in their line (the book serif keeps room below for letters with tails):
+// moved down an eighth of an em, the words are in the middle of the tag, the stars staying where
+// they are (14 Dec 2026, the user's report: "text isnt vertically centered"; measured, 4px above
+// the capitals and 7.75px below until then)
+const WORDS = 'relative top-[0.125em]';
 
 /**
  * The supporter badge (docs/API.md "The supporter badge"; 24 Nov 2026, the user's wish): a
@@ -25,7 +30,7 @@ function SupporterBadge({ supporter, asLink = true }) {
       <span aria-hidden='true' className='text-xs text-[var(--foil)]'>
         ★
       </span>
-      <span>{words}</span>
+      <span className={WORDS}>{words}</span>
       <span aria-hidden='true' className='text-xs text-[var(--foil)]'>
         ★
       </span>

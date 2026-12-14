@@ -2,13 +2,13 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ChallengeJoinPage from '@/pages/challenges/ChallengeJoinPage';
-import { joinChallenge, previewChallenge } from '@/api/challengesApi';
+import { getMyChallenges, joinChallenge, previewChallenge } from '@/api/challengesApi';
 import { getMyMaps } from '@/api/travelApi';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
 import { CHALLENGE_JOIN_PAGE_URL, LOGIN_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
-vi.mock('@/api/challengesApi', () => ({ previewChallenge: vi.fn(), joinChallenge: vi.fn() }));
+vi.mock('@/api/challengesApi', () => ({ previewChallenge: vi.fn(), joinChallenge: vi.fn(), getMyChallenges: vi.fn(() => new Promise(() => {})) }));
 vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGroupJoined: vi.fn() }));
 
@@ -42,6 +42,7 @@ const ticket = () => document.querySelector('main');
 describe('ChallengeJoinPage', () => {
   beforeEach(() => {
     trackGroupJoined.mockClear();
+    getMyChallenges.mockClear();
     getMyMaps.mockResolvedValue({ maps: MAPS });
   });
 
@@ -136,6 +137,8 @@ describe('ChallengeJoinPage', () => {
     fireEvent.click(screen.getByText('Join the challenge'));
     await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/challenges/ch-1'));
     expect(joinChallenge).toHaveBeenCalledWith(CODE, 'm-edit');
+    // The challenges page's kept list is asked for again, with this one in it
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
     // Counted for analytics once, as a challenge: never its code or title
     expect(trackGroupJoined).toHaveBeenCalledTimes(1);
     expect(trackGroupJoined).toHaveBeenCalledWith('challenge');

@@ -8,7 +8,6 @@ import { getSubdivisions } from '@/api/travelApi';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import { formatDay } from '@/utils/functions/dates';
-import { todayDay } from '@/utils/map/celebrations';
 import { stubMatchMedia, withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({ getSubdivisions: vi.fn() }));
@@ -119,20 +118,27 @@ describe('CountryPanel', () => {
     const select = stub().querySelector('select');
     expect(select).not.toBeNull();
     fireEvent.change(select, { target: { value: 'LIVED' } });
-    // Newly lived in: dated today (24 Nov 2026, the user's wish)
-    await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'LIVED', { firstVisitedOn: todayDay() }));
+    // Newly lived in: never dated by itself (14 Dec 2026, the user's wish; it was today)
+    await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'LIVED', undefined));
     fireEvent.change(select, { target: { value: '' } });
     await waitFor(() => expect(onSetVisit).toHaveBeenLastCalledWith('FR', null, undefined));
   });
 
-  it('keeps the date a country has when it’s marked again, and dates no wish', async () => {
+  // 14 Dec 2026, the user's wish: "Dont auto add date when visted after saying you have been to
+  // a country. Or lived in". Sending none keeps a date the place has (the server's and the mock's PUT)
+  it('sends no date with a status: a date the country has stays, and none is added', async () => {
     const dated = open({ canEdit: true, visit: { status: 'WANT_TO_GO', firstVisitedOn: '2010-04-01' } });
     fireEvent.change(dated.stub().querySelector('select'), { target: { value: 'VISITED' } });
-    await waitFor(() => expect(dated.onSetVisit).toHaveBeenCalledWith('FR', 'VISITED', { firstVisitedOn: '2010-04-01' }));
+    await waitFor(() => expect(dated.onSetVisit).toHaveBeenCalledWith('FR', 'VISITED', undefined));
     dated.unmount();
+    const fresh = open({ canEdit: true });
+    fireEvent.change(fresh.stub().querySelector('select'), { target: { value: 'VISITED' } });
+    await waitFor(() => expect(fresh.onSetVisit).toHaveBeenCalledWith('FR', 'VISITED', undefined));
+    expect(fresh.stub().querySelector('input[type="date"]')).toBeNull();
+    fresh.unmount();
     const wish = open({ canEdit: true });
     fireEvent.change(wish.stub().querySelector('select'), { target: { value: 'WANT_TO_GO' } });
-    await waitFor(() => expect(wish.onSetVisit).toHaveBeenCalledWith('FR', 'WANT_TO_GO', { firstVisitedOn: undefined }));
+    await waitFor(() => expect(wish.onSetVisit).toHaveBeenCalledWith('FR', 'WANT_TO_GO', undefined));
   });
 
   // In the stub (23 Nov 2026), and on phones as well (27 Nov 2026, the user's wish: it was taller there)
@@ -158,7 +164,7 @@ describe('CountryPanel', () => {
     const date = ticket.querySelector('input[type="date"]');
     expect(date.value).toBe('2018-07-14');
     fireEvent.change(ticket.querySelector('aside select'), { target: { value: 'LIVED' } });
-    await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'LIVED', { firstVisitedOn: '2018-07-14' }));
+    await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'LIVED', undefined));
     fireEvent.click(screen.getByText('Clear date'));
     expect(onSetVisit).toHaveBeenLastCalledWith('FR', 'VISITED', { firstVisitedOn: null });
   });
@@ -168,8 +174,8 @@ describe('CountryPanel', () => {
     const onVisitMarked = vi.fn();
     const { ticket, onSetVisit } = open({ canEdit: true, visit: { status: 'WANT_TO_GO', firstVisitedOn: null }, onVisitMarked });
     fireEvent.change(ticket.querySelector('aside select'), { target: { value: 'VISITED' } });
-    // Dated the day it's marked (24 Nov 2026, the user's wish), so the stamp is dated too
-    await waitFor(() => expect(onVisitMarked).toHaveBeenCalledWith('FR', 'WANT_TO_GO', 'VISITED', todayDay()));
+    // Undated (14 Dec 2026, the user's wish), so the stamp has no date either
+    await waitFor(() => expect(onVisitMarked).toHaveBeenCalledWith('FR', 'WANT_TO_GO', 'VISITED', null));
     expect(onSetVisit).toHaveBeenCalledTimes(1);
   });
 

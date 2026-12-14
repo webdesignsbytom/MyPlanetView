@@ -83,26 +83,3 @@ export const tickYear = (tick) => new Date(tick.happenedOn ?? tick.createdAt).ge
  */
 export const bucketYears = (ticks, { includeHidden = true } = {}) =>
   [...new Set(ticks.filter((tick) => includeHidden || !tick.hidden).map(tickYear))].sort((a, b) => a - b);
-
-// The badges for things ticked off (server/src/utils/badges.js `bucket-N`)
-export const BUCKET_COUNT_BADGES = Object.freeze([1, 5, 10, 25, 50, 100]);
-
-/**
- * The next reward a list is working towards (`{ items, done }`): `{ key, need, left }` for the
- * nearest of "Half way", "All done" and the counts not reached yet, or null once there's none
- * (every count past and the whole list done). Only "All done" is offered on a list shorter
- * than BUCKET_LIST_MIN when it's the next.
- */
-export function nextBucketReward({ items, done }) {
-  const goals = [
-    ...BUCKET_COUNT_BADGES.map((need) => ({ key: `bucket-${need}`, need })),
-    { key: 'bucket-half', need: bucketHalfNeed(items) },
-    { key: 'bucket-all', need: bucketAllNeed(items) },
-  ].filter((goal) => goal.need > done);
-  if (!goals.length) return null;
-  // On a tie the named rewards come first: "Half way", then "All done", then a count
-  const rank = (key) => (key === 'bucket-half' ? 0 : key === 'bucket-all' ? 1 : 2);
-  goals.sort((a, b) => a.need - b.need || rank(a.key) - rank(b.key));
-  const next = goals[0];
-  return { ...next, left: next.need - done };
-}

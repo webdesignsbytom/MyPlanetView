@@ -8,6 +8,7 @@ import TextInput from '@/components/ui/TextInput';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PrintPartnerOffers from '@/components/photos/PrintPartnerOffers';
+import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import {
   CUSTOM_CM_MAX,
@@ -60,6 +61,11 @@ function previewPixels([w, h]) {
  * to take to any print shop, and the print partners' offers. Or a wallpaper, a phone's or a
  * computer's (10 Dec 2026, job 7), at a screen's pixels with no print partners. From the
  * statistics panel; never on share links. Portalled. `poster` is mapPosterOptions(map, design, styleId).
+ * On phones it's the statistics panel's own box (Modal `fill`), as it opens from there and
+ * scrolls anyway (14 Dec 2026, the user's wish: it was a little smaller). While a new preview
+ * draws, the old one stays, dimmed, with a spinner over it (the same day, the user's wish: a
+ * new look took a moment with no sign of it): the preview remembers what it was drawn for
+ * (`key`), so it's redrawing whenever the choices no longer match.
  */
 function MapPosterDialog({ poster, onClose }) {
   const uid = useId();
@@ -68,7 +74,7 @@ function MapPosterDialog({ poster, onClose }) {
   const [look, setLook] = useState(() => posterLook(poster.look).id);
   const [title, setTitle] = useState(poster.title || '');
   const [showNames, setShowNames] = useState(true);
-  const [preview, setPreview] = useState({ url: '', error: '' });
+  const [preview, setPreview] = useState({ url: '', error: '', key: '' });
   const [making, setMaking] = useState(false);
   const [status, setStatus] = useState({ text: '', error: false });
 
@@ -78,6 +84,10 @@ function MapPosterDialog({ poster, onClose }) {
   const sizeKey = size ? sizeShape(size).join('x') : '';
   const wallpaper = size?.wallpaper ?? null;
   const colours = posterColoursFor(poster, look);
+  // What the preview is drawn for: when the choices change, the shown one is out of date until
+  // the new one is drawn (none is drawn for a custom size that isn't one)
+  const previewKey = [sizeKey, wallpaper, look, title, showNames].join('|');
+  const redrawing = Boolean(sizeKey) && Boolean(preview.url) && preview.key !== previewKey;
 
   const chooseSize = (next) => {
     // A custom size starts as the size chosen before it
@@ -93,24 +103,30 @@ function MapPosterDialog({ poster, onClose }) {
   useEffect(() => {
     if (!sizeKey) return undefined;
     let cancelled = false;
-    let url = '';
     const timer = window.setTimeout(async () => {
       try {
         const canvas = await drawMapPoster({ ...poster, colours, title, look, showNames, wallpaper, ...previewPixels(sizeKey.split('x').map(Number)) });
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         if (cancelled || !blob) return;
-        url = URL.createObjectURL(blob);
-        setPreview({ url, error: '' });
+        setPreview({ url: URL.createObjectURL(blob), error: '', key: previewKey });
       } catch {
-        if (!cancelled) setPreview({ url: '', error: 'The preview couldn’t be drawn.' });
+        if (!cancelled) setPreview({ url: '', error: 'The preview couldn’t be drawn.', key: previewKey });
       }
     }, PREVIEW_DELAY_MS);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      if (url) URL.revokeObjectURL(url);
     };
-  }, [poster, colours, sizeKey, wallpaper, look, title, showNames]);
+  }, [poster, colours, sizeKey, wallpaper, look, title, showNames, previewKey]);
+
+  // A preview's file goes once the next one replaces it (the old one stays on show, under the
+  // spinner, until then), or when the dialog closes
+  useEffect(
+    () => () => {
+      if (preview.url) URL.revokeObjectURL(preview.url);
+    },
+    [preview.url],
+  );
 
   const download = async () => {
     if (!size) return;
@@ -145,20 +161,31 @@ function MapPosterDialog({ poster, onClose }) {
   };
 
   return createPortal(
-    <Modal title='A poster of your map' onClose={onClose}>
+    <Modal title='A poster of your map' onClose={onClose} fill>
       <div className='grid gap-4'>
         <p className='text-sm'>
           Your map at print size, ready for any print shop or photo printer, or as a wallpaper for your phone or computer: your countries
           coloured in, your map’s name and its numbers.
         </p>
         {preview.url ? (
-          // As wide as the dialog, a tall custom size no taller than most of the screen
-          <img
-            src={preview.url}
-            alt={`The poster: ${title || 'your map'}, with your countries coloured in`}
-            className='max-h-[70vh] max-w-full justify-self-center border-2 border-poster-brown shadow-paper'
-            data-poster-preview
-          />
+          // The picture and, while the next one draws, the spinner over its middle, in one cell
+          <div className='grid justify-items-center' aria-busy={redrawing} data-poster-preview-box>
+            {/* As wide as the dialog, a tall custom size no taller than most of the screen */}
+            <img
+              src={preview.url}
+              alt={`The poster: ${title || 'your map'}, with your countries coloured in`}
+              className={`col-start-1 row-start-1 max-h-[70vh] max-w-full border-2 border-poster-brown shadow-paper transition-opacity ${redrawing ? 'opacity-60' : ''}`}
+              data-poster-preview
+            />
+            {redrawing ? (
+              <div role='status' className='col-start-1 row-start-1 grid place-items-center self-center rounded-full bg-scrim p-3' data-poster-redrawing>
+                <span aria-hidden='true' className='grid'>
+                  <LoadingSpinner md />
+                </span>
+                <span className='sr-only'>Drawing the new preview…</span>
+              </div>
+            ) : null}
+          </div>
         ) : preview.error ? (
           <p role='alert' className='text-sm font-medium text-status-critical'>
             {preview.error}

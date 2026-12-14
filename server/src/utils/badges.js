@@ -8,6 +8,7 @@ import { countedCountryCodes } from './ukNations.js';
 import { oneShotCounts } from './oneShots.js';
 import { capitalCounts } from './capitals.js';
 import { bucketAllNeed, bucketHalfNeed } from './bucketList.js';
+import { PHOTO_THEMES_ON } from './constants/features.js';
 
 const continentKey = (continent) => continent.toLowerCase().replace(/_/g, '-');
 
@@ -51,8 +52,10 @@ export const BADGES = Object.freeze([
   // ticked, a country's other capitals and territories' too
   ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
-  // Monthly photo themes entered (docs/API.md, "Photo themes"): months with a photo in
-  ...[3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })),
+  // Monthly photo themes entered (docs/API.md, "Photo themes"): months with a photo in. None
+  // while the themes are switched off (utils/constants/features.js): not listed, awarded or
+  // given a story; any awarded before stay stored
+  ...(PHOTO_THEMES_ON ? [3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })) : []),
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: "1st item done, half
   // way, and completed", and a reward every now and then, as the list keeps changing): things
   // ticked off, then half and all of a list of at least 10 (their `need` follows the list:
@@ -63,6 +66,9 @@ export const BADGES = Object.freeze([
 ]);
 
 export const BADGE_KEYS = Object.freeze(BADGES.map((badge) => badge.key));
+
+/** Whether an awarded badge's key is still shown: a monthly theme's isn't while the themes are off. */
+export const isShownBadgeKey = (key) => PHOTO_THEMES_ON || !String(key).startsWith('themes-');
 
 // Country collections (24 Nov 2026, the user's wish: "i like the bronze silver and gold per
 // country badges idea. also gives us more chances to have them share it"): bronze for a

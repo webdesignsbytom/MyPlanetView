@@ -164,6 +164,13 @@ const CASES = [
     'post',
     ['/api/maps/m1/visits/quick-fill', { countryCodes: ['FR'], firstVisits: { FR: '2015-03-12' } }],
   ],
+  [
+    'quickFillVisits with countries lived in',
+    () => travelApi.quickFillVisits('m1', ['FR', 'IE'], null, ['IE']),
+    'post',
+    ['/api/maps/m1/visits/quick-fill', { countryCodes: ['FR', 'IE'], livedCodes: ['IE'] }],
+  ],
+  ['quickFillVisits with none lived in', () => travelApi.quickFillVisits('m1', ['FR'], null, []), 'post', ['/api/maps/m1/visits/quick-fill', { countryCodes: ['FR'] }]],
   ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }), 'get', ['/api/maps/m1/passport']],
   ['getPassport', () => travelApi.getPassport({ mapId: 'm1' }, { asViewer: true }), 'get', ['/api/maps/m1/passport', true, { params: { as: 'viewer' } }]],
   // One passport per map (29 Nov 2026): never one traveller's

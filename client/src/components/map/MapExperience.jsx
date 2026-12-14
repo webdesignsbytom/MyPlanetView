@@ -32,13 +32,13 @@ import MapZoomControls from './MapZoomControls';
 import StringModeTag from './StringModeTag';
 import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
 import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
-import CountryMapLoading from '@/components/countryMap/CountryMapLoading';
 import MapLegend from './MapLegend';
 import MapHoverLayer from './MapHoverLayer';
 import MapPanelFallback from './MapPanelFallback';
 import MapOverlayBoundary from './MapOverlayBoundary';
 import VerifyEmailBanner from './VerifyEmailBanner';
 import JoinedMapNote from './JoinedMapNote';
+import MapLoading from './MapLoading';
 import MapLoadingStep from './MapLoadingStep';
 import { useMapLoadingProgress } from './mapLoadingContext';
 import MapPlanBanner from './MapPlanBanner';
@@ -94,15 +94,17 @@ import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { shownSupporter } from '@/utils/plans/supporterBadge';
-import { firstVisitFor, firstVisitOfTick } from '@/utils/map/firstVisit';
+import { firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
+import { preloadPhotoShows } from '@/utils/shows/showsCache';
 import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
 import { preloadMapThemes } from '@/hooks/useMapThemes';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { preloadBucketList } from '@/hooks/useBucketList';
 import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
@@ -373,11 +375,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     let left = false;
     const jobs = [
       canManage ? preloadSharing('maps', map.id) : null,
+      // The map's saved slideshows, its editors' (the share dialog and the photo album list them; 14 Dec 2026)
+      canEdit ? preloadPhotoShows(map.id) : null,
       preloadPhotoPage({ ...photoSource, ...MAP_PHOTOS }),
       preloadMomentPage({ ...photoSource, limit: 30 }),
       preloadLandmarks(),
       preloadBadgeStories(photoSource),
-      preloadMapThemes(photoSource),
+      // The monthly themes, while they're on (utils/constants/features.js)
+      PHOTO_THEMES_ON ? preloadMapThemes(photoSource) : null,
       // The bucket list (10 Dec 2026): never through a share link
       shareCode ? null : preloadBucketList(map.id),
       // A country map's pins, the flight log, and the requests to copy travels (8 Dec 2026)
@@ -407,7 +412,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, photoSource, userId, shareCode, loadingProgress]);
+  }, [map.id, canManage, canEdit, photoSource, userId, shareCode, loadingProgress]);
 
   // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026),
   // and the email about a map deleted opens Your maps (`/map?open=maps`, its "Recently deleted";
@@ -822,8 +827,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             const answer = await setLandmarkBeen(landmarkId, been);
             checkAchievements();
             if (firstStamp) {
-              // The tick marks its place visited too (docs/API.md "Collecting"): a new one is dated
-              // today and tied to the place before it, and celebrated after the landmark
+              // The tick marks its place visited too (docs/API.md "Collecting"): a new one is tied to
+              // the place before it (never dated by itself), and celebrated after the landmark
               const place = answer?.countryCode;
               const newPlace = place && !countsAsVisited(visitsBefore[place]) ? place : null;
               const firstVisitedOn = newPlace ? await newPlaceMarkedRef.current(newPlace) : null;
@@ -892,8 +897,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   );
 
   // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, job 19): a tick
-  // marks its place visited, so a new place is dated today, tied to the place before it and
-  // celebrated, as a landmark's tick does; the badges are asked again
+  // marks its place visited, so a new place is tied to the place before it and celebrated (never
+  // dated by itself), as a landmark's tick does; the badges are asked again
   const setCapitalBeen = canChange ? actions?.setCapitalBeen : null;
   const toggleCapital = useMemo(
     () =>
@@ -1036,29 +1041,29 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         : undefined,
     [changeVisit, checkAchievements],
   );
-  // A country a landmark's tick marked visited: dated today unless it has a date, and tied to the
-  // place visited before it, as one marked by hand. -> its first visit
+  // A country a landmark's or a capital's tick marked visited: tied to the place visited before
+  // it, as one marked by hand, and never dated by itself (14 Dec 2026, the user's wish; from 24 Nov
+  // it was dated today). -> its first visit, a date it already had, else null
   useEffect(() => {
     newPlaceMarkedRef.current = async (code) => {
-      const firstVisitedOn = firstVisitFor(visitRowsRef.current.find((v) => v.countryCode === code) || null, 'VISITED') ?? null;
-      if (setVisit && firstVisitedOn) await setVisit(code, 'VISITED', { firstVisitedOn }).catch(() => {});
+      const firstVisitedOn = visitRowsRef.current.find((v) => v.countryCode === code)?.firstVisitedOn || null;
       tieToPrevious(code, 'VISITED', firstVisitedOn);
       return firstVisitedOn;
     };
-  }, [setVisit, tieToPrevious]);
-  // The country list's status stamps: a place newly visited or lived in is dated today unless it
-  // has a date (utils/map/firstVisit.js; 24 Nov 2026, the user's wish), as on its ticket, and is
-  // celebrated as from its ticket once saved (24 Nov 2026, the user's wish: it gets its passport
-  // page too). Stable, so the list's memoised rows don't re-render for it
+  }, [tieToPrevious]);
+  // The country list's status stamps: a place newly visited or lived in is celebrated as from its
+  // ticket once saved (24 Nov 2026, the user's wish: it gets its passport page too), and never
+  // dated by itself (14 Dec 2026, the user's wish), as on its ticket. Stable, so the list's
+  // memoised rows don't re-render for it
   const setVisitFromList = useMemo(
     () =>
       setVisit
         ? async (code, status, dated) => {
             const visit = visitRowsRef.current.find((v) => v.countryCode === code) || null;
-            // `dated`: a bucket list tick's day (firstVisitOfTick), for a place with no date yet
-            const firstVisitedOn = !status ? undefined : dated !== undefined && !visit?.firstVisitedOn ? dated : firstVisitFor(visit, status);
-            const answer = await setVisit(code, status, status ? { firstVisitedOn } : undefined);
-            visitMarked(code, visit?.status ?? null, status, firstVisitedOn);
+            // `dated`: a bucket list tick's own day (firstVisitOfTick), for a place with no date yet
+            const tickDay = status && dated && !visit?.firstVisitedOn ? dated : null;
+            const answer = await setVisit(code, status, tickDay ? { firstVisitedOn: tickDay } : undefined);
+            visitMarked(code, visit?.status ?? null, status, tickDay || visit?.firstVisitedOn || null);
             return answer;
           }
         : undefined,
@@ -1097,18 +1102,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
   // A state's change on a country's map moved the map's visits: the world map and the badges
   // catch up (19 Nov 2026, the audit: badges were never checked after one). Each place it brought
-  // that's newly visited or lived in (the country, and first a region: Hawaii) is dated today, as
-  // one marked by hand, and celebrated (27 Nov 2026, the user's report: "I clicked visited Iowa
-  // ... The country visited animation did not play"); the first is tied to the place visited
-  // before it, as a region marked from its ticket is (its country comes untied)
+  // that's newly visited or lived in (the country, and first a region: Hawaii) is celebrated (27
+  // Nov 2026, the user's report: "I clicked visited Iowa ... The country visited animation did not
+  // play"), never dated by itself (14 Dec 2026, the user's wish), as one marked by hand; the first is
+  // tied to the place visited before it, as a region marked from its ticket is (its country comes untied)
   const stateVisitsChanged = useCallback(
     async (implied = []) => {
       const before = visitsRef.current || {};
       const fresh = (implied || []).filter((v) => v?.countryCode && celebratesVisit(before[v.countryCode] ?? null, v.status));
       const marked = [];
       for (const v of fresh) {
-        const firstVisitedOn = v.firstVisitedOn || firstVisitFor(null, v.status) || null;
-        if (setVisit && !v.firstVisitedOn && firstVisitedOn) await setVisit(v.countryCode, v.status, { firstVisitedOn }).catch(() => {});
+        const firstVisitedOn = v.firstVisitedOn || null;
         if (!marked.length) tieToPrevious(v.countryCode, v.status, firstVisitedOn);
         marked.push({ kind: 'country', code: v.countryCode, status: v.status, firstVisitedOn });
       }
@@ -1116,7 +1120,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       checkAchievements();
       if (marked.length) celebrate(...marked);
     },
-    [setVisit, tieToPrevious, refreshMap, checkAchievements, celebrate],
+    [tieToPrevious, refreshMap, checkAchievements, celebrate],
   );
 
   // A tool from the toolbar or the phone's menu: whatever was open closes (uiReducer 'tool'),
@@ -1612,7 +1616,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           <h1 className='sr-only'>{map.name}</h1>
           {ui.countryMap ? (
             <ErrorBoundary key={ui.countryMap} fallback={<MapPanelFallback failed onClose={closeCountryMap} />}>
-              <Suspense fallback={<CountryMapLoading name={COUNTRY_BY_CODE[ui.countryMap]?.name} />}>
+              {/* One loading screen in the map's place while the country's map opens, the same as
+                  the map's own (14 Dec 2026, the user's wish): its code, then its states and
+                  pins, each a step on it */}
+              <MapLoading inMap>
+              <Suspense fallback={<MapLoadingStep inMap />}>
                 <CountryMapView
                   code={ui.countryMap}
                   source={photoSource}
@@ -1627,6 +1635,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                   christmas={christmas}
                 />
               </Suspense>
+              </MapLoading>
             </ErrorBoundary>
           ) : (
           <WorldMap
@@ -1674,7 +1683,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             <MapBanner map={map} supporter={shownSupporter(map, settings, { role, shareCode })} />
           </SlideAway>
         ) : null}
-        <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-3' data-map-tags=''>
+        {/* On phones the column stops short of the Menu stamp at the top right (2.5rem, and a
+            0.5rem gap), so a note starts level with it at the top left and never runs under it
+            (14 Dec 2026, the user's report: an empty row as tall as the stamp held the year's
+            recap down "for no reason" when there was no goal flag) */}
+        <SlideAway className='pointer-events-none absolute left-3 top-3 grid justify-items-start gap-2 phone:right-15' data-map-tags=''>
           {mustVerify ? <VerifyEmailBanner /> : null}
           {shareCode ? null : <JoinedMapNote mapName={map.name} role={role} />}
           {/* "Make your own travel map, free", for someone signed out on a share link */}
@@ -1723,12 +1736,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           )}
           {/* Last in the column, so the banners above keep their place (the map switcher opens
               below them). On phones first (17 Nov 2026): its flag sits level with the Menu
-              stamp, and the banners come below them both, or below an empty row as tall as
-              the stamps when there's no flag, never under the Menu. */}
+              stamp, and the banners come below it. With no flag, nothing of it on a phone, so
+              the first banner takes the top row (14 Dec 2026) */}
           {/* Not while a country is open on its own: its map has the room (18 Nov 2026, the
               user's wish) */}
           {settings.showGoalTag !== false && !ui.countryMap ? (
-            <div className='grid phone:order-first'>
+            <div className={`grid phone:order-first ${phoneFlag ? '' : 'phone:hidden'}`} data-goal-tag-slot=''>
               <GoalTag
                 goals={achievements.goals}
                 badges={achievements.badges}
@@ -1737,7 +1750,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               />
             </div>
           ) : null}
-          {phoneFlag ? null : <span aria-hidden='true' className='h-10 phone:order-first nophone:hidden' />}
         </SlideAway>
 
         {/* The tools at the top right: a column of stamps on wide screens, the "Menu"

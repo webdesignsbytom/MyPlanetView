@@ -2,7 +2,7 @@
 // the session on every request, change-email not telling whether an address is
 // taken, and the database keeping each user to one default map.
 import { afterAll, describe, expect, it } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
+import { PASSWORD, anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
 import { PASSWORD_RULES_MESSAGE } from '../../src/utils/passwordRules.js';
 import { ensureDefaultMap } from '../../src/services/travel/maps.js';
 import { createMapInDB } from '../../src/domain/maps.js';
@@ -141,5 +141,62 @@ describe('one default map per user', () => {
     });
     const heirMaps = data(await heir.agent.get('/api/maps')).maps;
     expect(heirMaps.filter((m) => m.isDefault)).toHaveLength(1);
+  });
+});
+
+// "Keep me logged in" (14 Dec 2026, the user's report: "i seem to get logged out a lot"): the
+// site reads the session through its own route (middleware/auth.js), where better-auth renews a
+// session a day old or more; its new cookie went nowhere, so the browser's ran out a week after
+// signing in however often the site was used. It's on the reply now.
+describe('keep me logged in', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const WEEK_SECONDS = 7 * 24 * 60 * 60;
+  const sessionCookie = (res) => (res.headers['set-cookie'] || []).find((c) => c.startsWith('better-auth.session_token='));
+  // A session signed into two days ago: five days left of its week
+  const ageSession = (userId) =>
+    prisma.session.updateMany({ where: { userId }, data: { expiresAt: new Date(Date.now() + 5 * DAY), updatedAt: new Date(Date.now() - 2 * DAY) } });
+
+  it('renews a session a day old or more, with a new week-long cookie on the reply', async () => {
+    const { agent, user } = await signUp('Kept signed in');
+    await ageSession(user.id);
+    const res = await agent.get('/api/users/user/get-logged-in-user');
+    expect(res.status).toBe(200);
+    const cookie = sessionCookie(res);
+    expect(cookie).toBeTruthy();
+    expect(cookie).toContain(`Max-Age=${WEEK_SECONDS}`);
+    const [session] = await prisma.session.findMany({ where: { userId: user.id } });
+    expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 6.9 * DAY);
+    // The renewed cookie still signs in
+    expect((await agent.get('/api/users/user/get-logged-in-user')).status).toBe(200);
+  });
+
+  it('renews it on any signed-in route, and on the routes open to everyone', async () => {
+    const { agent, user } = await signUp('Kept on maps');
+    await ageSession(user.id);
+    expect(sessionCookie(await agent.get('/api/maps'))).toContain(`Max-Age=${WEEK_SECONDS}`);
+    await ageSession(user.id);
+    // A route that only notes who's asking (attachUserIfPresent)
+    const open = await agent.get('/api/shared/AAAA-AAAA-AAAA');
+    expect(sessionCookie(open)).toContain(`Max-Age=${WEEK_SECONDS}`);
+  });
+
+  it('sends no new cookie while the session is under a day old', async () => {
+    const { agent } = await signUp('Fresh session');
+    const res = await agent.get('/api/users/user/get-logged-in-user');
+    expect(res.status).toBe(200);
+    expect(sessionCookie(res)).toBeUndefined();
+  });
+
+  it('never renews a session that ends when the browser closes (the box unticked)', async () => {
+    const { email, user } = await signUp('Not kept');
+    const agent = anon();
+    const signIn = await agent.post('/api/auth/sign-in/email').send({ email, password: PASSWORD, rememberMe: false });
+    expect(signIn.status).toBe(200);
+    // A cookie for the visit only: no Max-Age
+    expect(sessionCookie(signIn)).not.toContain('Max-Age');
+    await ageSession(user.id);
+    const res = await agent.get('/api/users/user/get-logged-in-user');
+    expect(res.status).toBe(200);
+    expect(sessionCookie(res)).toBeUndefined();
   });
 });

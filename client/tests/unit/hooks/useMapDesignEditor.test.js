@@ -92,6 +92,29 @@ describe('useMapDesignEditor', () => {
     expect(updateMapDesign).toHaveBeenCalledWith('m1', { style: 'mono', countries: { JP: '#aabbcc' } });
   });
 
+  // 14 Dec 2026, the user's wish: a spinner by each line's name while it saves, no "Saved." line
+  it('names the parts waiting to be saved, until the save that has them is answered', async () => {
+    const { result } = open(null);
+    expect([...result.current.saving]).toEqual([]);
+    act(() => result.current.change({ names: '#445566' }));
+    // What was changed, never the `shown` a first colour brings
+    expect([...result.current.saving]).toEqual(['names']);
+    await wait(300);
+    act(() => result.current.setCountryColour('JP', '#aabbcc'));
+    expect([...result.current.saving].sort()).toEqual(['countries', 'names']);
+    await wait(500);
+    expect([...result.current.saving]).toEqual([]);
+  });
+
+  it('forgets the parts waiting when the save fails', async () => {
+    updateMapDesign.mockRejectedValue(new Error('x'));
+    const { result } = open();
+    act(() => result.current.change({ grid: '#445566' }));
+    expect(result.current.saving.has('grid')).toBe(true);
+    await wait(500);
+    expect([...result.current.saving]).toEqual([]);
+  });
+
   it('goes back to the map’s design, saying why, when the save fails', async () => {
     updateMapDesign.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Too many colours.' }));
     const { result } = open();

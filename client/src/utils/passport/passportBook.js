@@ -86,8 +86,11 @@ export function coverBoard(colour, lettering = null) {
 }
 
 export const STAMP_SHAPES = ['circle', 'oval', 'rectangle', 'triangle'];
-// Theme inks that read on the passport's cream pages in light and dark mode
-const INKS = ['text-colour6', 'text-colour7', 'text-colour9', 'text-status-good'];
+// Theme inks that read on the passport's cream pages in light and dark mode: red, blue, purple
+// and green. The third was a saddle brown (colour9) until 14 Dec 2026 (the user's wishes: "dont
+// like having a brown colour option for stamps, change all the brown ones", then "add purple to
+// the stamp colours"): purple took its place, so only the stamps that were brown changed
+const INKS = ['text-colour6', 'text-colour7', 'text-stamp-purple', 'text-status-good'];
 
 /** A stamp's shape, tilt (−10° to 10°) and ink, from its landmark's (or country's) id. */
 export function stampLook(id) {

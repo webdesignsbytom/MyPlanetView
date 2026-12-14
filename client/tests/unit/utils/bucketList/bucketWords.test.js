@@ -2,7 +2,7 @@
 // The bucket list's words: how far it is, where a thing is, when and where it was done, the
 // next reward, and what goes with a shared picture.
 import { describe, expect, it } from 'vitest';
-import { bucketDoneWords, bucketPlaceWords, bucketProgressWords, bucketRewardWords, bucketShareText } from '@/utils/bucketList/bucketWords';
+import { bucketDoneWords, bucketPlaceWords, bucketProgressWords, bucketShareText } from '@/utils/bucketList/bucketWords';
 
 describe('bucketProgressWords', () => {
   it('says how many are done', () => {
@@ -27,15 +27,6 @@ describe('bucketDoneWords', () => {
     expect(bucketDoneWords({ happenedOn: null, countryCode: 'KE', placeName: 'Maasai Mara' })).toBe('Maasai Mara, Kenya');
     expect(bucketDoneWords({ happenedOn: '2019', datePrecision: 'YEAR', countryCode: null })).toBe('2019');
     expect(bucketDoneWords(null)).toBe('');
-  });
-});
-
-describe('bucketRewardWords', () => {
-  it('names half way and all done, and calls a count the next badge', () => {
-    expect(bucketRewardWords({ key: 'bucket-half', left: 3 })).toBe('3 more for Half way');
-    expect(bucketRewardWords({ key: 'bucket-all', left: 1 })).toBe('1 more for All done');
-    expect(bucketRewardWords({ key: 'bucket-10', left: 2 })).toBe('2 more for the next badge');
-    expect(bucketRewardWords(null)).toBe('');
   });
 });
 

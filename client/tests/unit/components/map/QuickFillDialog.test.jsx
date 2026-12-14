@@ -56,8 +56,43 @@ describe('QuickFillDialog', { timeout: 30000 }, () => {
     fireEvent.click(within(dialog).getByLabelText('Peru'));
     fireEvent.click(within(dialog).getByText('Colour in 2 countries'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'PE']);
+    expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'PE'], null, []);
     expect(onSaved).toHaveBeenCalledWith(2);
+  });
+
+  it('ticks them as visited to start with, and as lived there once that’s chosen, each keeping its own', async () => {
+    quickFillVisits.mockResolvedValue({ added: 3 });
+    const { dialog, onClose } = open();
+    const visited = within(dialog).getByLabelText('Visited');
+    const lived = within(dialog).getByLabelText('Lived there');
+    expect(visited.checked).toBe(true);
+    expect(lived.checked).toBe(false);
+    expect(dialog.querySelector('[data-quick-fill-as]').dataset.quickFillAs).toBe('VISITED');
+    fireEvent.click(within(dialog).getByLabelText('France'));
+    fireEvent.click(lived);
+    expect(lived.checked).toBe(true);
+    expect(dialog.querySelector('[data-quick-fill-as]').dataset.quickFillAs).toBe('LIVED');
+    fireEvent.click(within(dialog).getByLabelText('Ireland'));
+    fireEvent.click(within(dialog).getByLabelText('Peru'));
+    // A lived one says so by its name; France keeps the visited it was ticked with
+    expect(within(dialog).getByLabelText('Ireland (lived there)').checked).toBe(true);
+    expect(within(dialog).getByLabelText('France').checked).toBe(true);
+    // Unticked and ticked again, a country takes the choice as it is then
+    fireEvent.click(within(dialog).getByLabelText('Peru (lived there)'));
+    fireEvent.click(within(dialog).getByLabelText('Visited'));
+    fireEvent.click(within(dialog).getByLabelText('Peru'));
+    expect(within(dialog).getByLabelText('Peru').checked).toBe(true);
+    fireEvent.click(within(dialog).getByText('Colour in 3 countries'));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'IE', 'PE'], null, ['IE']);
+  });
+
+  it('keeps a country already on the map as it is, whichever is chosen', () => {
+    const { dialog } = open({ visitsByCode: { FR: 'VISITED' } });
+    fireEvent.click(within(dialog).getByLabelText('Lived there'));
+    const france = within(dialog).getByLabelText('France (on your map)');
+    expect(france.checked).toBe(true);
+    expect(france.disabled).toBe(true);
   });
 
   it('says why when the save fails, and stays open', async () => {

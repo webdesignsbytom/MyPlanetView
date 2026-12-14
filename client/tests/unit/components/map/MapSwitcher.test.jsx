@@ -74,14 +74,21 @@ describe('MapSwitcherItem', () => {
     const link = container.querySelector('a');
     expect(link.getAttribute('href')).toBe('/maps/m2');
     expect(link.hasAttribute('aria-current')).toBe(false);
+    expect(link.getAttribute('data-map-item')).toBe('');
+    expect(container.querySelector('[data-open-now]')).toBeNull();
+    expect(link.textContent).not.toContain('Open now');
     expect(link.textContent).toContain('Viewer, Alex’s map · 4 countries · 1 photo');
     fireEvent.click(link);
     expect(onPick).toHaveBeenCalled();
   });
 
-  it('marks the open map, and says nothing of whose for your own', () => {
+  // 14 Dec 2026, the user's report: a solid edge against dashed ones didn't show which was open
+  it('marks the open map, filled and tagged "Open now", and says nothing of whose for your own', () => {
     const { container } = render(withProviders(<ul><MapSwitcherItem map={MAPS[0]} current onPick={() => {}} /></ul>));
     expect(container.querySelector('a').getAttribute('aria-current')).toBe('page');
+    expect(container.querySelector('a').getAttribute('data-map-item')).toBe('open');
+    expect(container.querySelector('a').className).toContain('bg-atlas-gold');
+    expect(container.querySelector('[data-open-now]').textContent).toBe('Open now');
     expect(container.querySelector('a').textContent).toContain('1 country · 3 photos');
     expect(container.querySelector('a').textContent).not.toContain('Owner');
   });

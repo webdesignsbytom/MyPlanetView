@@ -17,6 +17,7 @@ import MapLoadingStep from '@/components/map/MapLoadingStep';
 import MapCantOpen from '@/components/map/MapCantOpen';
 // Utils
 import { UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
+import { rememberLastMap } from '@/utils/map/lastMap';
 
 // The map itself (the outlines and every layer: about 320 KB gzip) loads while this page asks
 // for the map's data behind its loading stamps: with it imported here, the first visit to
@@ -57,6 +58,11 @@ function MapPage() {
   useEffect(() => {
     if (pinsAtOnce) preloadLandmarks();
   }, [pinsAtOnce]);
+  // The map open here is the one the site bar's "Passport" opens first (utils/map/lastMap.js)
+  const openMapId = travelMap.map?.id || null;
+  useEffect(() => {
+    if (openMapId) rememberLastMap(user?.id, openMapId);
+  }, [user?.id, openMapId]);
 
   if (noMap) {
     return (

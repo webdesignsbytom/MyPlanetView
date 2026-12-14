@@ -1,8 +1,14 @@
 // Friends challenges' words (docs/API.md, "Friends challenges"): what each measure counts,
 // a count in its words, where a challenge stands, and its dates. Pure.
 import { formatDay } from '@/utils/functions/dates';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 
-export const CHALLENGE_MEASURE_ORDER = ['NEW_COUNTRIES', 'COUNTRIES', 'LANDMARKS', 'THEME_PHOTOS'];
+// What a new challenge may count, in the form's order: not the monthly themes' photos while
+// they're switched off (utils/constants/features.js; the server's NEW_CHALLENGE_MEASURES). A
+// challenge made before then keeps its words below.
+export const CHALLENGE_MEASURE_ORDER = ['NEW_COUNTRIES', 'COUNTRIES', 'LANDMARKS', 'THEME_PHOTOS'].filter(
+  (measure) => PHOTO_THEMES_ON || measure !== 'THEME_PHOTOS',
+);
 
 export const CHALLENGE_MEASURES = Object.freeze({
   NEW_COUNTRIES: {

@@ -80,7 +80,7 @@ test('a share link sees the capitals ticked, with nothing to change', async ({ p
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   // The map's own page stays on screen while the share page loads: wait for the share page (no

@@ -258,12 +258,9 @@ function ShareDialog({ resource, id, name, role, travellers = null, currentUserI
         </div>
       )}
 
-      {/* A map's slideshows of chosen photos, each with its own link (25 Nov 2026): its editors' */}
+      {/* A map's slideshows of chosen photos, each with its own link (25 Nov 2026): its editors'.
+          No "Done" under it (14 Dec 2026, the user's wish): the close stamp, Escape or a press outside */}
       {isMap && canEditRole(role) ? <MapShowsSection mapId={id} locked={mustVerifyEmail} /> : null}
-
-      <div className='grid justify-end'>
-        <Button onClick={onClose}>Done</Button>
-      </div>
 
       {newOwner ? (
         <MakeOwnerDialog member={newOwner} mapName={name} onConfirm={transfer} onClose={() => setNewOwner(null)} />

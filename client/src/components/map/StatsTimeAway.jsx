@@ -10,9 +10,9 @@ const FIRST_PLACES = 6;
 // words carry the numbers)
 function DayBars({ rows, labelOf, keyOf }) {
   return (
-    <ul className='grid gap-1.5 text-sm'>
+    <ul className='grid gap-3 text-sm'>
       {withShares(rows).map((row) => (
-        <li key={keyOf(row)} className='grid gap-0.5'>
+        <li key={keyOf(row)} className='grid gap-1.5'>
           <span className='grid grid-cols-[minmax(0,1fr)_auto] gap-2'>
             <span className='truncate'>{labelOf(row)}</span>
             <span className='font-semibold'>{dayWords(row.days)}</span>
@@ -42,7 +42,7 @@ function StatsTimeAway({ daysByYear = [], daysByPlace = [] }) {
   return (
     <>
       {daysByYear.length ? (
-        <section className='grid gap-2' aria-labelledby={yearsId} data-days-by-year>
+        <section className='grid gap-4 pt-3' aria-labelledby={yearsId} data-days-by-year>
           <h3 id={yearsId} className={headingClass}>
             Days away each year
           </h3>
@@ -50,7 +50,7 @@ function StatsTimeAway({ daysByYear = [], daysByPlace = [] }) {
         </section>
       ) : null}
       {daysByPlace.length ? (
-        <section className='grid gap-2' aria-labelledby={placesId} data-days-by-place>
+        <section className='grid gap-4 pt-3' aria-labelledby={placesId} data-days-by-place>
           <h3 id={placesId} className={headingClass}>
             Days in each country
           </h3>

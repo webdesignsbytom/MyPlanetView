@@ -12,6 +12,7 @@ import { buildMapStats } from '../../utils/mapStats.js';
 import { homeOf } from '../../utils/travelStats.js';
 import { bestCopySize } from '../../utils/planLimits.js';
 import { themeView } from '../../utils/themes.js';
+import { PHOTO_THEMES_ON } from '../../utils/constants/features.js';
 import { signPhotoUrl } from '../../services/s3/mediaService.js';
 import { videoPlayback } from '../../services/stream/videos.js';
 import {
@@ -108,9 +109,10 @@ function videoListItem(photo, role) {
   };
 }
 
-// The monthly themes a photo is in, newest month first (everyone who can see it sees them)
+// The monthly themes a photo is in, newest month first (everyone who can see it sees them);
+// none while the themes are switched off (utils/constants/features.js)
 const photoThemes = (photo) =>
-  (photo.themeEntries ?? [])
+  (PHOTO_THEMES_ON ? (photo.themeEntries ?? []) : [])
     .map((entry) => themeView(entry.theme))
     .sort((a, b) => (a.month < b.month ? 1 : -1));
 

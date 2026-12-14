@@ -2,7 +2,11 @@
 // runs, a map's editors enter its photos (not videos, at most 20 a map); the entries are the
 // theme's album on that map, seen by whoever can see the map (a share link too), never
 // hidden photos below editor; three, six and twelve themes entered are badges.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
+// them as they work when on (photoThemesOff.test.js tests them off)
+vi.mock('../../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
 import { anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp, uploadPhoto, uploadVideo } from './helpers.js';
 import { THEME_LIMITS, monthKey, monthStart } from '../../src/utils/themes.js';
 

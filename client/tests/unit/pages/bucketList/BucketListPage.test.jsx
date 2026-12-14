@@ -6,6 +6,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import BucketListPage from '@/pages/bucketList/BucketListPage';
 import { addBucketItem, deleteBucketItem, getBucketList, reorderBucketList, updateBucketItem } from '@/api/travelApi';
 import useDefaultMap from '@/hooks/useDefaultMap';
+import { preloadBucketList } from '@/hooks/useBucketList';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { BUCKET_LIST_PAGE_URL, MAP_BUCKET_LIST_PAGE_URL } from '@/utils/constants/routes';
@@ -62,6 +63,19 @@ describe('BucketListPage', () => {
     expect(kiss.textContent).toContain('Eiffel Tower, France');
     expect(kiss.textContent).toContain('Done: 14 Apr 2019 · Eiffel Tower, France');
     expect(document.querySelector('[data-bucket-row="b2"]').textContent).toContain('Anywhere warm will do.');
+  });
+
+  // 14 Dec 2026, the user's wish: fetched in the background once signed in (useSignedInPreloads),
+  // so the page opens with it, no spinner, and checks for changes quietly
+  it('opens your own list at once from the copy fetched after signing in, then asks again quietly', async () => {
+    await preloadBucketList('m1');
+    useDefaultMap.mockReturnValue({ mapId: 'm1', noMap: false, error: null });
+    getBucketList.mockResolvedValue(reply([KISS, DOLPHINS]));
+    open('/bucket-list', BUCKET_LIST_PAGE_URL);
+    expect(screen.queryByText('Opening the bucket list…')).toBeNull();
+    expect(rows()).toEqual(['b1', 'b2', 'b3']);
+    await waitFor(() => expect(rows()).toEqual(['b1', 'b2']));
+    expect(getBucketList).toHaveBeenCalledTimes(2);
   });
 
   it('goes back to the map with the bucket list’s panel to open', async () => {

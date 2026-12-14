@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearPanelCache, inFlight, prefetch, prefetchMany, recall, remember, rememberIfMissing } from '@/utils/data/panelCache';
+import { FOR_THE_VISIT, ask, clearPanelCache, inFlight, prefetch, prefetchMany, recall, refetch, remember, rememberIfMissing } from '@/utils/data/panelCache';
 
 const MINUTE = 60 * 1000;
 // A promise to settle by hand
@@ -33,6 +33,17 @@ describe('panelCache', () => {
       expect(recall('photos:FR')).toEqual(['p1']);
       vi.setSystemTime(Date.now() + 1);
       expect(recall('photos:FR')).toBeNull();
+    });
+
+    // A page's own list asked for again every time it opens (your challenges, the bucket list)
+    it('shows what was kept for as long as asked: for the visit, whatever its age', () => {
+      remember('my-challenges', ['c1']);
+      vi.setSystemTime(Date.now() + 6 * 60 * MINUTE);
+      expect(recall('my-challenges')).toBeNull();
+      expect(recall('my-challenges', FOR_THE_VISIT)).toEqual(['c1']);
+      expect(recall('my-challenges', 5 * 60 * MINUTE)).toBeNull();
+      clearPanelCache();
+      expect(recall('my-challenges', FOR_THE_VISIT)).toBeNull();
     });
 
     it('is null for a key never kept, and keeps a falsy value apart from nothing', () => {
@@ -132,6 +143,70 @@ describe('panelCache', () => {
       reply.resolve('fresh');
       await pending;
       expect(recall('k')).toBe('fresh');
+    });
+  });
+
+  describe('ask', () => {
+    it('waits for the fetch on its way, else starts one and keeps it; resolves to the kept shape', async () => {
+      const first = deferred();
+      const fetcher = vi.fn(() => first.promise);
+      prefetch('list', fetcher, (reply) => reply.items);
+      const second = vi.fn();
+      const asked = ask('list', second, (reply) => reply.items);
+      first.resolve({ items: ['a'] });
+      await expect(asked).resolves.toEqual(['a']);
+      expect(second).not.toHaveBeenCalled();
+      expect(recall('list')).toEqual(['a']);
+      // Nothing on its way: a fresh copy is asked for even while the kept one is fresh
+      await expect(ask('list', () => Promise.resolve({ items: ['b'] }), (reply) => reply.items)).resolves.toEqual(['b']);
+      expect(recall('list')).toEqual(['b']);
+    });
+
+    it('rejects on a failure, leaving the kept copy; a fetch that throws as it starts counts as one', async () => {
+      remember('list', ['a']);
+      await expect(ask('list', () => Promise.reject(new Error('down')))).rejects.toThrow('down');
+      await expect(
+        ask('list', () => {
+          throw new Error('no fetch');
+        }),
+      ).rejects.toThrow('no fetch');
+      expect(recall('list')).toEqual(['a']);
+      expect(inFlight('list')).toBeNull();
+    });
+  });
+
+  describe('refetch', () => {
+    it('fetches again even while a fresh copy is kept, the old one shown meanwhile', async () => {
+      remember('list', ['old']);
+      const next = deferred();
+      const settled = refetch('list', () => next.promise, (reply) => reply.items);
+      expect(inFlight('list')).not.toBeNull();
+      expect(recall('list')).toEqual(['old']);
+      next.resolve({ items: ['new'] });
+      await expect(settled).resolves.toBeUndefined();
+      expect(recall('list')).toEqual(['new']);
+    });
+
+    it('wins over an answer already on its way, which may be from before a change', async () => {
+      const older = deferred();
+      prefetch('list', () => older.promise);
+      const newer = deferred();
+      refetch('list', () => newer.promise);
+      newer.resolve(['after the change']);
+      older.resolve(['before the change']);
+      await flush();
+      expect(recall('list')).toEqual(['after the change']);
+    });
+
+    it('never rejects or throws, and keeps the old copy on a failure', async () => {
+      remember('list', ['old']);
+      await expect(refetch('list', () => Promise.reject(new Error('down')))).resolves.toBeUndefined();
+      await expect(
+        refetch('list', () => {
+          throw new Error('no fetch');
+        }),
+      ).resolves.toBeUndefined();
+      expect(recall('list')).toEqual(['old']);
     });
   });
 

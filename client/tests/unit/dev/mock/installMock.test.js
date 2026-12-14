@@ -33,6 +33,12 @@ describe('installMock', () => {
       await vi.advanceTimersByTimeAsync(200);
       const { data } = await reply;
       expect(data.data.maps.length).toBeGreaterThan(0);
+
+      // The monthly photo themes are switched off (utils/constants/features.js): no theme route,
+      // a 404, as the server answers (14 Dec 2026, the user's wish)
+      const themes = httpClient.get('/api/themes').catch((err) => err);
+      await vi.advanceTimersByTimeAsync(200);
+      expect((await themes).response.status).toBe(404);
     } finally {
       vi.useRealTimers();
       window.history.replaceState(null, '', '/');

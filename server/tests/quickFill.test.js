@@ -6,7 +6,16 @@ const day = (text) => new Date(`${text}T00:00:00Z`);
 
 describe('parseQuickFill', () => {
   it('takes the countries alone, as "Where have you been?" sends them', () => {
-    expect(parseQuickFill({ countryCodes: ['FR', 'IT'] }, NOW)).toEqual({ codes: ['FR', 'IT'], firstVisits: new Map() });
+    expect(parseQuickFill({ countryCodes: ['FR', 'IT'] }, NOW)).toEqual({ codes: ['FR', 'IT'], lived: [], firstVisits: new Map() });
+  });
+
+  it('takes those of the countries lived in (the dialog’s "Lived there"), each once', () => {
+    expect(parseQuickFill({ countryCodes: ['FR', 'IT', 'ES'], livedCodes: ['IT', 'ES', 'IT'] }, NOW)).toEqual({
+      codes: ['FR', 'IT', 'ES'],
+      lived: ['IT', 'ES'],
+      firstVisits: new Map(),
+    });
+    expect(parseQuickFill({ countryCodes: ['FR'], livedCodes: null }, NOW).lived).toEqual([]);
   });
 
   it('takes a first visit for some of them (the photo scan)', () => {
@@ -34,6 +43,10 @@ describe('parseQuickFill', () => {
       { countryCodes: ['FR'], firstVisits: { FR: '12/03/2015' } },
       { countryCodes: ['FR'], firstVisits: { FR: null } },
       { countryCodes: ['FR'], firstVisits: { FR: '1899-12-31' } },
+      { countryCodes: ['FR'], livedCodes: 'FR' },
+      { countryCodes: ['FR'], livedCodes: [1] },
+      { countryCodes: ['FR'], livedCodes: ['IT'] },
+      { countryCodes: ['FR'], livedCodes: { FR: true } },
     ];
     for (const body of refused) expect(parseQuickFill(body, NOW)).toEqual({ error: 'quickFillInvalid' });
   });
@@ -48,6 +61,7 @@ describe('quickFillPlaces', () => {
   it('keeps each place as the map does, with its earliest first visit', () => {
     expect(quickFillPlaces(parsed, false)).toEqual({
       places: ['GB', 'FR'],
+      lived: [],
       firstVisits: new Map([
         ['GB', day('2010-01-02')],
         ['FR', day('2015-03-12')],
@@ -60,5 +74,15 @@ describe('quickFillPlaces', () => {
     expect(places).toEqual(['XE', 'XC', 'FR']);
     expect(firstVisits.get('XE')).toEqual(day('2012-06-30'));
     expect(firstVisits.get('XC')).toEqual(day('2010-01-02'));
+  });
+
+  it('marks a place lived in when one of its codes was, as the map keeps it', () => {
+    const livedIn = parseQuickFill({ countryCodes: ['XE', 'XC', 'FR'], livedCodes: ['XE'] }, NOW);
+    expect(quickFillPlaces(livedIn, false)).toMatchObject({ places: ['GB', 'FR'], lived: ['GB'] });
+    expect(quickFillPlaces(livedIn, true)).toMatchObject({ places: ['XE', 'XC', 'FR'], lived: ['XE'] });
+  });
+
+  it('takes a quick fill with nothing lived in, as the photo scan sends it', () => {
+    expect(quickFillPlaces({ codes: ['FR'], firstVisits: new Map() }, false)).toEqual({ places: ['FR'], lived: [], firstVisits: new Map() });
   });
 });

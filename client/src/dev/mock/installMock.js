@@ -30,6 +30,7 @@ import { registerOfferRoutes } from './handlers/offers';
 import { registerPassportRoutes } from './handlers/passport';
 import { registerAchievementRoutes } from './handlers/achievements';
 import { registerThemeRoutes } from './handlers/themes';
+import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { registerChallengeRoutes } from './handlers/challenges';
 import { registerVsRoutes } from './handlers/vs';
 import { registerTravelCopyRoutes } from './handlers/travelCopies';
@@ -73,7 +74,9 @@ export function installMock() {
   registerOfferRoutes();
   registerPassportRoutes();
   registerAchievementRoutes();
-  registerThemeRoutes();
+  // The monthly photo themes, while they're on (utils/constants/features.js): off, every theme
+  // route finds no handler, a 404, as the server answers
+  if (PHOTO_THEMES_ON) registerThemeRoutes();
   registerChallengeRoutes();
   registerVsRoutes();
   registerTravelCopyRoutes();

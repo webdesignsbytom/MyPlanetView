@@ -457,6 +457,23 @@ describe('POST /api/maps/:mapId/visits/quick-fill', () => {
     expect(visit(HOME_MAP, 'AQ')).toBeDefined();
   });
 
+  it('marks those lived in lived there, a wish too, never changing one visited, and their parent place visited', async () => {
+    const { data } = await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, {
+      countryCodes: ['DE', 'JP', 'FR', 'XS', 'KE'],
+      livedCodes: ['DE', 'JP', 'FR', 'XS'],
+    });
+    // Germany and the South Pole added lived in, Japan's wish turned lived in, Antarctica (the
+    // South Pole's) and Kenya visited; France was visited already
+    expect(data.added).toBe(5);
+    expect(visit(HOME_MAP, 'DE').status).toBe('LIVED');
+    expect(visit(HOME_MAP, 'JP').status).toBe('LIVED');
+    expect(visit(HOME_MAP, 'XS').status).toBe('LIVED');
+    expect(visit(HOME_MAP, 'AQ').status).toBe('VISITED');
+    expect(visit(HOME_MAP, 'KE').status).toBe('VISITED');
+    expect(visit(HOME_MAP, 'FR').status).toBe('VISITED');
+    expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['ES'], livedCodes: ['PT'] })).status).toBe(400);
+  });
+
   it('takes a co-owner too, but not an editor or viewer', async () => {
     makeMember(MORGANS_MAP, 'CO_OWNER');
     expect((await post(`/api/maps/${MORGANS_MAP}/visits/quick-fill`, { countryCodes: ['PT'] })).data.added).toBe(1);

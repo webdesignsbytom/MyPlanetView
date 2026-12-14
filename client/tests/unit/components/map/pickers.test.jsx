@@ -98,6 +98,14 @@ describe('LandmarkPinsPicker', () => {
     fireEvent.click(screen.getByLabelText('Off'));
     expect(onChange).toHaveBeenCalledWith('off');
   });
+
+  // 14 Dec 2026, the user's wish: two to a row on large screens, each column as wide as its choices
+  it('puts two to a row on large screens only, the columns sized to their choices', () => {
+    const { container } = render(<LandmarkPinsPicker value='zoomed' onChange={() => {}} />);
+    const classes = container.querySelector('fieldset[data-landmark-pins-picker]').getAttribute('class').split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['grid', 'lg:grid-cols-[auto_auto]', 'lg:justify-start']));
+    expect(classes.some((c) => /^(sm|md):grid-cols/.test(c) || c === 'grid-cols-2')).toBe(false);
+  });
 });
 
 describe('MapSettingsToggles', () => {

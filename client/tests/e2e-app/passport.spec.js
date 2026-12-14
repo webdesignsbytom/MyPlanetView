@@ -34,6 +34,38 @@ async function openPassport(page, path = '/maps/map-home/passport') {
 }
 
 test.describe('The passport', () => {
+  // 14 Dec 2026, the user's wish: "i have a solo account and a couples account and need to be
+  // able to switch between them. also if i have a map selected from the map page, that should
+  // be the passport that shows up first"
+  test('the site bar’s passport opens the map last open first, and switches to any map’s passport', { tag: '@phone' }, async ({ page }) => {
+    const passportFor = () => page.getByRole('combobox', { name: 'Switch passport' });
+    // With no map opened yet: your own map's
+    await page.goto('/passport');
+    await expect(page.getByRole('heading', { level: 1, name: HOME_MAP })).toBeVisible();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/);
+    await expect(passportFor()).toHaveValue('map-home');
+    await expect(passportFor().locator('optgroup[label="Your maps"] option')).toHaveText([HOME_MAP]);
+    await expect(passportFor().locator('optgroup[label="Shared with you"] option')).toHaveText([
+      "Sam's gap year (Sam Rivers’s)",
+      'The Morgans (Alex Morgan’s)',
+      "Fran's views from orbit (Fran Okafor’s)",
+    ]);
+
+    // Switched in place: another map's passport, and its way back to its map
+    await passportFor().selectOption('map-sam');
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
+    await expect(page).toHaveURL(/\/passport$/);
+    await expect(page.getByRole('link', { name: 'Back to the map' })).toHaveAttribute('href', '/maps/map-sam');
+
+    // A map opened on the map page is the one the passport opens first
+    await goInApp(page, '/maps/map-morgans');
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans', exact: true })).toBeAttached();
+    await goInApp(page, '/passport');
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
+    await expect(passportFor()).toHaveValue('map-morgans');
+    await expect(page.getByRole('link', { name: 'Back to the map' })).toHaveAttribute('href', '/maps/map-morgans');
+  });
+
   test('opens from the stats, and its pages turn with the buttons, the arrow keys and the page list', async ({ page }) => {
     await openMap(page);
     await openStats(page);

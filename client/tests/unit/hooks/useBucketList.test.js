@@ -64,6 +64,22 @@ describe('useBucketList', () => {
     expect(recall('bucket-list:m1').progress).toEqual({ items: 3, done: 0 });
   });
 
+  // 14 Dec 2026, the user's wish: no spinner every time the page opens, however long since
+  it('opens from its copy however old it is (the visit’s), and asks again quietly', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await preloadBucketList('m1');
+      vi.setSystemTime(Date.now() + 3 * 60 * 60 * 1000);
+      getBucketList.mockResolvedValue(reply([item('a'), item('d')]));
+      const { result } = renderHook(() => useBucketList('m1'));
+      expect(result.current.loading).toBe(false);
+      expect(ids(result)).toEqual(['a', 'b', 'c']);
+      await waitFor(() => expect(ids(result)).toEqual(['a', 'd']));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('asks for nothing when off or without a map', () => {
     const off = renderHook(() => useBucketList('m1', { enabled: false }));
     const none = renderHook(() => useBucketList(null));
