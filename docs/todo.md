@@ -167,6 +167,7 @@ None of these is agreed or scheduled.
 - A photo with no position taking the country of its trip's stop that day.
 - A note when a photo's trip never went to its country, offering to add the stop.
 - A trip's photos by day, beside its moments.
+- More in the "Plan a trip" panel (a panel of its own since 15 Dec 2026, with room to spare; it asks only the name, dates and who's going, then opens the trip page): the stops added there, so a trip is planned in one place, and under each place when to go, from its country guide's best months. Your call on these or others.
 - Copy or move photos between maps you own.
 - Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
 - Time capsules: a note sealed on the map until a date.
