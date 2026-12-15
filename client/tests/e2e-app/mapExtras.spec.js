@@ -146,6 +146,12 @@ test('the map key can be switched off in the map settings; phones have neither',
     return;
   }
   await expect(keySwitch).toBeChecked();
+  // 16 Dec 2026, the user's wish: the key's words can't be highlighted
+  await settings.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(key.evaluate((el) => getComputedStyle(el).userSelect)).resolves.toBe('none');
+  await key.getByText('Want to go').dblclick();
+  await expect.poll(() => page.evaluate(() => String(getSelection()))).toBe('');
+  await openTool(page, 'Map settings', 'Settings');
   // The switch is drawn over its input: press its name
   await settings.getByText('Map key', { exact: true }).click();
   await expect(keySwitch).not.toBeChecked();

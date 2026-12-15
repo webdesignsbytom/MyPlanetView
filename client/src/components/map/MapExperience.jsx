@@ -461,15 +461,16 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     };
   }, [map.id, canManage, canEdit, photoSource, userId, shareCode, loadingProgress]);
 
-  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026),
-  // and the email about a map deleted opens Your maps (`/map?open=maps`, its "Recently deleted";
-  // 14 Dec 2026): the panel opens once the loading screen lifts, once (the address loses its `?open`)
+  // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026) or
+  // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
+  // Your maps (`/map?open=maps`, its "Recently deleted"; 14 Dec 2026): the panel opens once the
+  // loading screen lifts, once (the address loses its `?open`)
   const location = useLocation();
   const askedPanelRef = useRef(
     shareCode
       ? null
-      : location.state?.openPanel === 'bucket'
-        ? 'bucket'
+      : ['bucket', 'photos'].includes(location.state?.openPanel)
+        ? location.state.openPanel
         : currentUser && new URLSearchParams(location.search).get('open') === 'maps'
           ? 'switcher'
           : null,

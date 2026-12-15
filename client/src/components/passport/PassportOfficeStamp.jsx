@@ -23,10 +23,11 @@ const star = (x, y, r) =>
  * The passport office's own stamp, on the back page under "How stamps work" (16 Dec 2026, the
  * user's wish: "a special My Planet View stamp"): a round rubber stamp, the site's name round
  * the top and "Passport office" round the foot, a globe, "Official" knocked out of a band of
- * ink across the middle, and stars. Always the same ink and tilt, unlike the places' stamps.
- * Decoration: the page says the same in words.
+ * ink across the middle, and stars. Always the same tilt, unlike the places' stamps; its ink
+ * the passport's blue, or `ink` (the contact page's gold, in the room under its "Get in
+ * touch" card, 16 Dec 2026, the user's wish). Decoration: the page says the same in words.
  */
-function PassportOfficeStamp({ className = '' }) {
+function PassportOfficeStamp({ className = '', ink = 'text-colour7' }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
     <svg
@@ -34,7 +35,7 @@ function PassportOfficeStamp({ className = '' }) {
       aria-hidden='true'
       focusable='false'
       data-passport-office-stamp=''
-      className={`block h-auto w-full overflow-visible text-colour7 ${className}`}
+      className={`block h-auto w-full overflow-visible ${ink} ${className}`}
       style={{ transform: 'rotate(-8deg)' }}
     >
       <defs>

@@ -281,6 +281,31 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('contentinfo')).toHaveCount(0);
   });
 
+  // 16 Dec 2026, the user's wish: the site's own stamp in the middle of the room under the
+  // contact page's "Get in touch" card, beside the postcard; under the card on a phone
+  test('the contact page has the site’s own stamp under “Get in touch”', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/contact');
+    const stamp = page.locator('[data-contact-side] [data-passport-office-stamp]');
+    await expect(stamp).toBeVisible({ timeout: 30_000 });
+    await expect(stamp).toHaveCSS('color', 'rgb(237, 189, 100)'); // --atlas-gold
+    const ticket = await page.locator('[data-boarding-pass]').boundingBox();
+    const card = await page.locator('article:has(#contact-blurb-title)').boundingBox();
+    const box = await stamp.boundingBox();
+    expect(box.y).toBeGreaterThan(card.y + card.height);
+    if (page.viewportSize().width >= 1280) {
+      // Beside the postcard, in the middle of the room between the card and the postcard's foot
+      expect(box.x).toBeGreaterThan(ticket.x + ticket.width);
+      expect(box.y + box.height).toBeLessThan(ticket.y + ticket.height);
+      const roomMiddle = (card.y + card.height + ticket.y + ticket.height) / 2;
+      expect(Math.abs(box.y + box.height / 2 - roomMiddle)).toBeLessThan(12);
+      expect(Math.abs(box.x + box.width / 2 - (card.x + card.width / 2))).toBeLessThan(4);
+    } else {
+      // Below everything, at the right
+      expect(box.y).toBeGreaterThan(ticket.y + ticket.height);
+      expect(Math.abs(box.x + box.width - (card.x + card.width))).toBeLessThan(20);
+    }
+  });
+
   test('an address that is no page shows the lost-luggage 404, with the ways back', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/no-such-page-here');
     await expect(page.getByRole('heading', { level: 1, name: 'Error 404' })).toBeVisible();

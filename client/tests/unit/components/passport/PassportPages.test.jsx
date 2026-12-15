@@ -107,6 +107,8 @@ describe('PassportBackPage', () => {
     expect(stamp.textContent).toContain('MY PLANET VIEW');
     expect(stamp.textContent).toContain('PASSPORT OFFICE');
     expect(stamp.textContent).toContain('OFFICIAL');
+    // In the passport's blue (the contact page's is gold)
+    expect(stamp.getAttribute('class')).toContain('text-colour7');
     // After the words about stamps, in the same column
     const how = screen.getByText('How stamps work').closest('section');
     expect(how.parentElement.contains(stamp)).toBe(true);

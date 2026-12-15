@@ -247,10 +247,24 @@ describe("the founding members' price", () => {
     expect(container.querySelector('[data-founding-offer]')).toBe(null);
     await waitFor(() =>
       expect(container.querySelector('[data-founding-offer]')?.textContent).toBe(
-        'Founding members’ price: 113 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
+        'Founding members’ price 113 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
       ),
     );
     expect([...container.querySelectorAll('[data-founding-price]')].map((el) => el.dataset.foundingPrice)).toEqual(['REGULAR', 'PREMIUM']);
+    // 16 Dec 2026, the user's wish: it stands out, with a gold edge and a price tag drawn for the eye only
+    const offer = container.querySelector('[data-founding-offer]');
+    const classes = offer.getAttribute('class').split(' ');
+    // Two lines, as the plan cards have, in full gold, with their drop shadow
+    expect(classes).toEqual(expect.arrayContaining(['border', 'border-atlas-gold', 'outline', 'outline-atlas-gold/70', 'shadow-paper']));
+    const icon = offer.querySelector('[data-founding-icon]');
+    // …and no gold glow round it or its icon (the user: "i dont like it glowing")
+    expect(classes.filter((name) => /shadow|ring/.test(name))).toEqual(['shadow-paper']);
+    expect(icon.getAttribute('class')).not.toMatch(/shadow|ring/);
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).not.toBe(null);
+    // Its name, then the places left on a line of their own, with no colon (the user's wish)
+    expect(offer.querySelector('strong').textContent).toBe('Founding members’ price');
+    expect(offer.querySelector('[data-founding-places]').textContent).toBe('113 of 250 places left.');
     expect(getFoundingOffer).toHaveBeenCalledTimes(1);
     expect(getBilling).not.toHaveBeenCalled();
   });

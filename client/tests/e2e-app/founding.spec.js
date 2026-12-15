@@ -28,8 +28,30 @@ test.describe("The founding members' price", () => {
     const business = page.getByRole('article', { name: 'Business' });
     const first = page.getByRole('article', { name: 'First Class' });
     await expect(page.locator('[data-founding-offer]')).toHaveText(
-      'Founding members’ price: 1 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
+      'Founding members’ price 1 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
     );
+    // The places left on a line of their own, under the name (the user's wish)
+    const name = await page.locator('[data-founding-offer] strong').boundingBox();
+    const places = await page.locator('[data-founding-places]').boundingBox();
+    expect(places.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    // 16 Dec 2026, the user's wish: it stands out from the page's other notes, a price tag beside it
+    await expect(page.locator('[data-founding-offer] [data-founding-icon] svg')).toBeVisible();
+    // Two lines as the plan cards have, and their own shadow, never a gold glow (the user:
+    // "i dont like it glowing", "the other container have 2 borders")
+    const edges = (el) => {
+      const style = getComputedStyle(el);
+      // The shadows that show: Tailwind's shadow utility puts empty, see-through layers first
+      const shadow = style.boxShadow
+        .split(/,(?![^(]*\))/)
+        .map((layer) => layer.trim())
+        .filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0) 0px 0px 0px 0px'))
+        .join(', ');
+      return { border: style.borderTopWidth, outline: style.outlineStyle, offset: style.outlineOffset, shadow };
+    };
+    const offerEdges = await page.locator('[data-founding-offer]').evaluate(edges);
+    const cardEdges = await business.evaluate(edges);
+    expect(offerEdges).toEqual(cardEdges);
+    expect(offerEdges.outline).toBe('solid');
     await expect(business.locator('[data-founding-price="REGULAR"]')).toBeVisible();
     await expect(business.getByText('£4.49', { exact: true })).toBeVisible();
     await expect(business.getByText('or £35.99 a year: about four months free')).toBeVisible();

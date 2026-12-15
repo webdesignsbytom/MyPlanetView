@@ -4,10 +4,13 @@ import { CompanyName } from '@/utils/constants/constants';
 // Components
 import TravelTicket from '@/components/auth/TravelTicket';
 import ContactForm from '@/components/forms/ContactForm';
+import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import ContactBlurbSection from './ContactBlurbSection';
 
 // The contact page: the form on a postcard-style ticket (the page's h1 is its title),
-// then the other ways to reach us: stacked below xl, side by side from xl up.
+// then the other ways to reach us: stacked below xl, side by side from xl up. Under them the
+// site's own stamp (16 Dec 2026, the user's wish): from xl up in the middle of the room left
+// under the card, beside the ticket.
 function ContactPageMainContainer() {
   return (
     <div className='grid w-full gap-4 lg:gap-2 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start'>
@@ -30,7 +33,13 @@ function ContactPageMainContainer() {
         </section>
       </TravelTicket>
 
-      <ContactBlurbSection />
+      <div data-contact-side='' className='grid gap-4 xl:grid-rows-[auto_minmax(0,1fr)] xl:self-stretch'>
+        <ContactBlurbSection />
+        <PassportOfficeStamp
+          ink='text-atlas-gold'
+          className='max-w-40 justify-self-end xl:max-w-52 xl:self-center xl:justify-self-center'
+        />
+      </div>
     </div>
   );
 }

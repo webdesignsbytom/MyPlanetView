@@ -1,0 +1,22 @@
+/* The bucket list page's hero (components/bucketList/BucketHero.jsx; 16 Dec 2026, the user's
+   design). Loaded with the page alone. */
+
+/* A print with a deckle edge, as an old photo's: a cream border cut in wide, shallow scallops all
+   round (the user's wish: few big bumps, as their design's, not many small ones). The mask's
+   circles, one per --bump square, tile the whole print (`round` fits a whole number along each
+   side), and its rectangle fills all but the outer --bump-depth, so only each circle's outer cap
+   reaches the edge: rounded bumps with a small notch between. A mask clips a shadow too, so the
+   print's shadow goes on the element round it (.deckle-shadow). */
+.deckle-print {
+  --bump: 16px;
+  --bump-depth: 4px;
+  padding: 14px;
+  background-color: var(--atlas-cream);
+  mask:
+    radial-gradient(closest-side, black 97%, transparent) 0 0 / var(--bump) var(--bump) round,
+    linear-gradient(black 0 0) center / calc(100% - var(--bump-depth) * 2) calc(100% - var(--bump-depth) * 2) no-repeat;
+}
+
+.deckle-shadow {
+  filter: drop-shadow(0 14px 18px var(--atlas-shadow));
+}

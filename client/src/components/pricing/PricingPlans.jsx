@@ -7,9 +7,10 @@ import { getBilling, getFoundingOffer, startTrial } from '@/api/plansApi';
 import { adsLine, planTickets } from '@/utils/data/pricingData';
 // Components
 import PricingPlanCard from './PricingPlanCard';
+import PricingFoundingOffer from './PricingFoundingOffer';
 // Utils
 import { trialStartedText } from '@/utils/plans/trials';
-import { FOUNDING_NAME, FOUNDING_PROMISE, foundingOffered, placesLeftText } from '@/utils/plans/foundingPlaces';
+import { foundingOffered } from '@/utils/plans/foundingPlaces';
 import { goToUrl } from '@/utils/plans/billing';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
 import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteActions';
@@ -84,14 +85,7 @@ function PricingPlans() {
       <h2 id='pricing-plans-heading' className='sr-only'>
         The plans
       </h2>
-      {offer ? (
-        <p className='ticket-edge paper-aged rounded-lg px-6 py-4 text-sm leading-relaxed text-poster-ink sm:px-8' data-founding-offer={offer.left}>
-          <strong className='font-semibold'>
-            {FOUNDING_NAME}: {placesLeftText(offer)}.
-          </strong>{' '}
-          {FOUNDING_PROMISE}
-        </p>
-      ) : null}
+      {offer ? <PricingFoundingOffer offer={offer} /> : null}
       <div className='grid gap-4 md:grid-cols-3 lg:gap-2'>
         {planTickets.map((ticket) => (
           <PricingPlanCard
