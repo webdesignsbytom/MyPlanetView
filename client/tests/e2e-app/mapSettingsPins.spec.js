@@ -101,3 +101,44 @@ test('choosing a style or a map type low in Settings leaves the map page where i
     expect(await pageMoved()).toBe(0);
   }
 });
+
+// 15 Dec 2026, the user's wishes: a dashed line between all of Settings' sections, and more room
+// between Help's buttons and the switches above them
+test('a dashed line parts every section of Settings, and Help’s buttons sit apart from its switches', async ({ page }) => {
+  await openMap(page);
+  const settings = await openTool(page, 'Map settings', 'Settings');
+
+  // Each section's foot (each group of switches too): dashed but the last, which ends the panel
+  const feet = (selector) =>
+    settings.locator(selector).evaluate((box) =>
+      [...box.children].map((section) => {
+        const style = getComputedStyle(section);
+        return { style: style.borderBottomStyle, width: style.borderBottomWidth };
+      }),
+    );
+  const sections = await feet('[data-settings-view]');
+  expect(sections.length).toBeGreaterThan(6);
+  expect(sections.slice(0, -1).every((foot) => foot.style === 'dashed' && foot.width === '2px')).toBe(true);
+  // No line under the last (its style is the reset's solid, at no width)
+  expect(sections.at(-1).width).toBe('0px');
+  const groups = await feet('[data-setting-groups]');
+  expect(groups.length).toBe(5);
+  expect(groups.slice(0, -1).every((foot) => foot.style === 'dashed')).toBe(true);
+  expect(groups.at(-1).width).toBe('0px');
+
+  // Help's buttons: further below the last switch than the switches are from each other
+  const room = await settings.locator('[data-help-buttons]').evaluate((buttons) => {
+    const help = buttons.closest('fieldset');
+    // Each switch's row (its track and its words)
+    const switches = [...help.querySelectorAll('[data-switch]')].map((track) => track.parentElement);
+    const last = switches.at(-1).getBoundingClientRect();
+    const before = switches.at(-2).getBoundingClientRect();
+    return { above: buttons.querySelector('button').getBoundingClientRect().top - last.bottom, between: last.top - before.bottom };
+  });
+  expect(room.above).toBeGreaterThanOrEqual(room.between + 10);
+
+  // This map's last section, the free month, has its line above it as the rest do
+  await settings.getByRole('tab', { name: 'This map' }).click();
+  const top = await settings.locator('[data-free-month-section]').evaluate((section) => getComputedStyle(section).borderTopStyle);
+  expect(top).toBe('dashed');
+});

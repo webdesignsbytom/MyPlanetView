@@ -25,6 +25,9 @@ vi.mock('@/components/photos/PhotoEditForm', () => ({
 vi.mock('@/components/photos/PhotoLandmarkList', () => ({
   default: ({ canEdit }) => <div data-landmark-list={canEdit ? 'edit' : 'view'} />,
 }));
+vi.mock('@/components/photos/PhotoTagList', () => ({
+  default: ({ photo, canEdit }) => <div data-tag-list={canEdit ? 'edit' : 'view'} data-tags={(photo.tags || []).join(',')} />,
+}));
 vi.mock('@/components/themes/PhotoThemeLine', () => ({ default: ({ canEdit }) => <div data-theme-line={canEdit ? 'edit' : 'view'} /> }));
 vi.mock('@/components/photos/VideoPlayer', () => ({
   default: ({ photo, onRefresh }) => (
@@ -170,15 +173,20 @@ describe('PhotoViewer', () => {
   it('gives a viewer no editing', async () => {
     open();
     await screen.findByText('France');
-    expect(screen.queryByText('Edit')).toBeNull();
-    expect(screen.queryByText('Delete')).toBeNull();
+    expect(screen.queryByLabelText('Edit this photo')).toBeNull();
+    expect(screen.queryByLabelText('Delete this photo')).toBeNull();
+    expect(document.querySelector('[data-photo-download]')).toBeNull();
+    // The row stays, empty: the close stamp's room
+    expect(document.querySelector('[data-photo-actions]').children).toHaveLength(0);
     expect(document.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
   });
 
   it('lets an editor edit, keeping the saved change', async () => {
     const onChanged = vi.fn();
     open({ canEdit: true, onChanged });
-    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(screen.getByLabelText('Edit this photo'));
+    // Its buttons go while the form is open
+    expect(screen.queryByLabelText('Delete this photo')).toBeNull();
     fireEvent.click(screen.getByText('Save edit'));
     expect(onChanged).toHaveBeenCalledWith({ id: 'p2', caption: 'Renamed' });
     expect(document.querySelector('[data-edit-form]')).toBeNull();
@@ -189,11 +197,15 @@ describe('PhotoViewer', () => {
     deletePhoto.mockResolvedValue({});
     const onDeleted = vi.fn();
     const { onClose } = open({ canEdit: true, onDeleted });
-    fireEvent.click(screen.getByText('Delete'));
-    fireEvent.click(screen.getByText('Keep it'));
+    // A small dialog in the middle of the screen asks (15 Dec 2026, the user's wish)
+    fireEvent.click(screen.getByLabelText('Delete this photo'));
+    expect(screen.getByText('Delete this photo?')).toBeTruthy();
+    expect(document.activeElement.textContent).toBe('Cancel');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByText('Delete this photo?')).toBeNull();
     expect(deletePhoto).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('Delete this photo'));
     fireEvent.click(screen.getByText('Delete'));
-    fireEvent.click(screen.getByText('Yes, delete'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(deletePhoto).toHaveBeenCalledWith('p2');
     expect(onDeleted).toHaveBeenCalledWith('p2');
@@ -202,8 +214,8 @@ describe('PhotoViewer', () => {
   it('says why a delete failed, and stays open', async () => {
     deletePhoto.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Not now.' }));
     const { onClose } = open({ canEdit: true });
+    fireEvent.click(screen.getByLabelText('Delete this photo'));
     fireEvent.click(screen.getByText('Delete'));
-    fireEvent.click(screen.getByText('Yes, delete'));
     expect(await screen.findByText('Not now.')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -211,9 +223,9 @@ describe('PhotoViewer', () => {
   it('locks an unverified editor out of changes, saying why, but keeps the download', async () => {
     getPhoto.mockResolvedValue({ photo: { id: 'p2', originalUrl: '/o.jpg', bestCopy: 'PRINT' } });
     open({ canEdit: true, locked: true });
-    expect(await screen.findByText('Download print copy')).toBeTruthy();
-    expect(screen.queryByText('Edit')).toBeNull();
-    expect(screen.queryByText('Delete')).toBeNull();
+    expect(await screen.findByLabelText('Download print copy')).toBeTruthy();
+    expect(screen.queryByLabelText('Edit this photo')).toBeNull();
+    expect(screen.queryByLabelText('Delete this photo')).toBeNull();
     expect(screen.getByText(/change or delete photos/)).toBeTruthy();
     expect(document.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
   });
@@ -221,7 +233,128 @@ describe('PhotoViewer', () => {
   it('offers the original to download', async () => {
     getPhoto.mockResolvedValue({ photo: { id: 'p2', originalUrl: '/o.jpg', bestCopy: 'ORIGINAL' } });
     open({ canEdit: true });
-    expect((await screen.findByText('Download original')).getAttribute('href')).toBe('/o.jpg');
+    const link = await screen.findByLabelText('Download original');
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/o.jpg');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  // 15 Dec 2026, the user's wishes for the photo viewer's look
+  it('has no title row: the title is for screen readers, the close stamp alone in the corner', () => {
+    const { onClose } = open();
+    const dialog = document.querySelector('[role="dialog"]');
+    const heading = document.getElementById(dialog.getAttribute('aria-labelledby'));
+    expect(heading.textContent).toBe('Photo 2');
+    expect(heading.className).toContain('sr-only');
+    expect(dialog.querySelector('header')).toBeNull();
+    const close = dialog.querySelector('[data-modal-close] button');
+    expect(close.getAttribute('aria-label')).toBe('Close');
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('shows the date once, and a caption with the details', async () => {
+    getPhoto.mockImplementation((id) => Promise.resolve({ photo: { id, countryCode: 'FR', takenAt: '2024-05-01T10:00:00Z' } }));
+    open({ photo: { id: 'p2', displayUrl: '/d/2.jpg', takenAt: '2024-05-01T10:00:00Z' }, list: { photos: [] } });
+    await screen.findByText('France');
+    expect(screen.getAllByText('1 May 2024')).toHaveLength(1);
+    expect(document.querySelector('[data-photo-caption]')).toBeNull();
+    // A caption is the details' first line
+    render(<PhotoViewer photoId='p5' photo={twelve[4]} list={{ photos: twelve }} onClose={vi.fn()} />);
+    expect(screen.getAllByText('Photo 5').some((el) => el.hasAttribute('data-photo-caption'))).toBe(true);
+  });
+
+  it('puts no paper behind the picture', () => {
+    open();
+    const button = screen.getByLabelText('Show Photo 2 full screen');
+    expect(button.className).not.toMatch(/\b(bg|border|shadow)-/);
+    expect(document.querySelector('[data-photo-stage-box]').className).toContain('md:h-[70vh]');
+  });
+
+  // 15 Dec 2026, the user's wishes: "give the image a little rounding", "the same starting height
+  // as the close button", the faint preview round it gone
+  it('draws the photo in its own shape, a little rounded, at the top of its box', () => {
+    open();
+    const picture = document.querySelector('[data-photo-picture]');
+    for (const name of ['rounded-lg', 'w-auto', 'h-auto', 'max-h-[55vh]', 'md:max-h-[70vh]', 'max-w-full', 'bg-cover']) expect(picture.className).toContain(name);
+    expect(picture.className).not.toContain('object-contain');
+    const box = document.querySelector('[data-photo-stage-box]');
+    expect(box.className).toContain('content-start');
+    // The dialog's body starts as far down as its close stamp
+    expect(document.querySelector('[data-modal-body]').className).toContain('pt-4');
+  });
+
+  // 15 Dec 2026, the user's wish: "move the left and right and count number arrows to the left
+  // hand side. and on the right hand side of the bottom part under the image lets have these 3
+  // buttons from the top"
+  it('puts Previous, the count and Next on the left under the photo, and its own buttons on the right', () => {
+    open({ canEdit: true });
+    const controls = document.querySelector('[data-photo-controls]');
+    const box = document.querySelector('[data-photo-stage-box]');
+    expect(box.compareDocumentPosition(controls) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(controls.firstElementChild.hasAttribute('data-photo-steps')).toBe(true);
+    expect([...controls.firstElementChild.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Previous photo', 'Next photo']);
+    expect(controls.firstElementChild.textContent).toBe('2 of 12');
+    const actions = controls.lastElementChild;
+    expect(actions.hasAttribute('data-photo-actions')).toBe(true);
+    expect([...actions.children].map((b) => b.getAttribute('aria-label'))).toEqual(['Edit this photo', 'Download', 'Delete this photo']);
+    // Nothing above the photo but the close stamp's room, on a phone only
+    expect(document.querySelector('[data-photo-details]').className).toContain('md:pt-12');
+  });
+
+  it('keeps its own buttons on the right with one photo, no steps', () => {
+    open({ canEdit: true, list: { photos: [] } });
+    const controls = document.querySelector('[data-photo-controls]');
+    expect(controls.querySelector('[data-photo-steps]')).toBeNull();
+    expect(controls.lastElementChild.hasAttribute('data-photo-actions')).toBe(true);
+  });
+
+  // 15 Dec 2026, the user's wish: "display and image tags and allow people to add new tags"
+  it('shows its tags with the details, for an editor to change, never while it’s being edited', async () => {
+    getPhoto.mockResolvedValue({ photo: { id: 'p2', tags: ['sunset'] } });
+    open({ canEdit: true });
+    const tags = await waitFor(() => {
+      const list = document.querySelector('[data-photo-details] [data-tag-list]');
+      expect(list.getAttribute('data-tags')).toBe('sunset');
+      return list;
+    });
+    expect(tags.getAttribute('data-tag-list')).toBe('edit');
+    fireEvent.click(screen.getByLabelText('Edit this photo'));
+    expect(document.querySelector('[data-tag-list]')).toBeNull();
+  });
+
+  it('shows a viewer the tags without changing them', () => {
+    open({ canEdit: false });
+    expect(document.querySelector('[data-tag-list]').getAttribute('data-tag-list')).toBe('view');
+  });
+
+  it('fetches the photos either side ahead, so a step finds its details there', async () => {
+    open();
+    await waitFor(() => expect(getPhoto.mock.calls.map(([id]) => id).sort()).toEqual(['p1', 'p2', 'p3']));
+    fireEvent.click(screen.getByLabelText('Next photo'));
+    await waitFor(() => expect(getPhoto.mock.calls.map(([id]) => id)).toContain('p4'));
+    // Each once
+    expect(getPhoto.mock.calls.filter(([id]) => id === 'p3')).toHaveLength(1);
+  });
+
+  it('keeps its buttons in place on a step: the same buttons, the download there before its link', async () => {
+    let answer;
+    getPhoto.mockImplementation((id) => (id === 'p2' ? new Promise((resolve) => (answer = resolve)) : Promise.resolve({ photo: { id, originalUrl: `/o/${id}.jpg` } })));
+    open({ canEdit: true });
+    const row = document.querySelector('[data-photo-actions]');
+    // Before the photo's own reply: the download there, switched off
+    expect([...row.children].map((b) => b.getAttribute('aria-label'))).toEqual(['Edit this photo', 'Download', 'Delete this photo']);
+    expect(row.querySelector('[data-photo-download]').disabled).toBe(true);
+    await act(async () => answer({ photo: { id: 'p2', originalUrl: '/o/p2.jpg', bestCopy: 'ORIGINAL' } }));
+    expect([...row.children].map((b) => b.getAttribute('aria-label'))).toEqual(['Edit this photo', 'Download original', 'Delete this photo']);
+    const edit = screen.getByLabelText('Edit this photo');
+    const next = screen.getByLabelText('Next photo');
+    // p3's reply came ahead: its link at once, and nothing drawn afresh
+    fireEvent.click(next);
+    expect(screen.getByText('3 of 12')).toBeTruthy();
+    expect(screen.getByLabelText('Edit this photo')).toBe(edit);
+    expect(screen.getByLabelText('Next photo')).toBe(next);
+    expect(row.querySelector('[data-photo-download]').getAttribute('href')).toBe('/o/p3.jpg');
   });
 
   it('shows a theme line only once the photo’s own reply is in, and never lets a share link enter it', async () => {

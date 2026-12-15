@@ -259,7 +259,6 @@ export const COUNTRIES = [
   { code: 'XZ', name: "Azores", slug: 'azores', continent: 'EUROPE', kind: 'REGION', pinX: 852.2, pinY: 259.1 },
   { code: 'XB', name: "Bali", slug: 'bali', continent: 'ASIA', kind: 'REGION', pinX: 1638.8, pinY: 555.8 },
   { code: 'XA', name: "Galápagos Islands", slug: 'galapagos-islands', continent: 'SOUTH_AMERICA', kind: 'REGION', pinX: 469.4, pinY: 506.9 },
-  { code: 'XG', name: "Goa", slug: 'goa', continent: 'ASIA', kind: 'REGION', pinX: 1403.2, pinY: 403.2 },
   { code: 'XH', name: "Hawaii", slug: 'hawaii', continent: 'OCEANIA', kind: 'REGION', pinX: 118.9, pinY: 376 },
   { code: 'NC', name: "New Caledonia", slug: 'new-caledonia', continent: 'OCEANIA', kind: 'REGION', pinX: 1905.8, pinY: 638.7 },
   { code: 'GS', name: "South Georgia and the South Sandwich Islands", slug: 'south-georgia-and-the-south-sandwich-islands', continent: 'SOUTH_AMERICA', kind: 'REGION', pinX: 812.1, pinY: 849 },
@@ -286,7 +285,7 @@ export const SPECIAL_PLACES = COUNTRIES.filter((country) => country.kind === 'SP
 export const POLE_PLACES = SPECIAL_PLACES.filter((place) => isPole(place.code));
 // England, Scotland, Wales and Northern Ireland
 export const UK_NATION_PLACES = COUNTRIES.filter((country) => country.kind === 'NATION');
-// The Azores, Bali, the Galápagos, Goa, Hawaii, New Caledonia, South Georgia and Tasmania, alphabetically
+// The Azores, Bali, the Galápagos, Hawaii, New Caledonia, South Georgia and Tasmania, alphabetically
 export const REGION_PLACES = COUNTRIES.filter((country) => country.kind === 'REGION');
 
 /**

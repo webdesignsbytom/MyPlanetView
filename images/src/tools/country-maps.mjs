@@ -187,7 +187,8 @@ for (const f of admin1.features) {
       place = other;
     }
   }
-  // A region too small for a shape (Goa): by its box
+  // A region with no shape of its own: by its box (none since Goa became just India's, 15 Dec
+  // 2026; its state IN-GA is now an ordinary state)
   for (const [region, parent] of Object.entries(REGION_PARENT)) {
     if (parent === place && inBox(REGION_AREA[region], label[0], label[1])) place = region;
   }

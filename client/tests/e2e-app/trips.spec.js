@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrips } from './fixtures.js';
+import { test, expect, HOME_MAP, REGION_COUNT, expectStats, openMap, openStats, openTool, openTrip, openTrips } from './fixtures.js';
 
 const stopsCard = (page) => page.getByRole('region', { name: 'Stops' });
 const stopItems = (page) => stopsCard(page).getByRole('listitem');
@@ -19,26 +19,32 @@ test.describe('Trips', () => {
     const trips = await openTrips(page);
     await expect(trips.getByRole('link', { name: /Italian summer/ })).toBeVisible();
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
-    await trips.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
-    await expect(trips.getByRole('combobox', { name: 'Status' })).toHaveValue('PLANNED');
-    // Both travellers go by default
-    await expect(trips.getByRole('button', { name: 'Charlie', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(trips.getByRole('button', { name: 'Alex', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    // Tags as the form's fields, never gold-filled (9 Dec 2026, the user's reports: a square
-    // paper tag with a shadow was the old look's, a gold pill an ugly gold button)
-    const charlie = trips.getByRole('button', { name: 'Charlie', exact: true });
-    const title = trips.getByRole('textbox', { name: 'Title' });
-    await expect(charlie).toHaveCSS('background-color', 'rgb(12, 55, 98)'); // --atlas-field
-    await expect(charlie).toHaveCSS('color', 'rgb(255, 237, 201)'); // --atlas-cream
-    await expect(charlie).toHaveCSS('box-shadow', 'none');
-    await expect(charlie).toHaveCSS('border-top-left-radius', await title.evaluate((el) => getComputedStyle(el).borderTopLeftRadius));
-    await trips.getByLabel(/^From/).fill('2027-06-01');
-    await trips.getByLabel(/^To\b/).fill('2027-06-12');
-    await trips.getByRole('button', { name: 'Create trip' }).click();
+    // A panel of its own (15 Dec 2026, the user's wish)
+    const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Nordic loop');
+    await expect(plan.getByRole('combobox', { name: 'Status' })).toHaveValue('PLANNED');
+    // A couple's map: both are the map's own, obviously going, so not offered (15 Dec 2026, the
+    // user's wish)
+    await expect(plan.getByRole('group', { name: 'Who’s going' })).toHaveCount(0);
+    const fieldCorner = await plan.getByRole('textbox', { name: 'Title' }).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    await plan.getByLabel(/^From/).fill('2027-06-01');
+    await plan.getByLabel(/^To\b/).fill('2027-06-12');
+    await plan.getByRole('button', { name: 'Create', exact: true }).click();
 
     // The trip's own page
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Nordic loop' })).toBeVisible();
+    // Both went, and the page can still change who
+    const going = page.getByRole('group', { name: 'Who’s going' });
+    await expect(going.getByRole('button', { name: 'Charlie', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(going.getByRole('button', { name: 'Alex', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    // Tags as the form's fields, never gold-filled (9 Dec 2026, the user's reports: a square
+    // paper tag with a shadow was the old look's, a gold pill an ugly gold button)
+    const charlie = going.getByRole('button', { name: 'Charlie', exact: true });
+    await expect(charlie).toHaveCSS('background-color', 'rgb(12, 55, 98)'); // --atlas-field
+    await expect(charlie).toHaveCSS('color', 'rgb(255, 237, 201)'); // --atlas-cream
+    await expect(charlie).toHaveCSS('box-shadow', 'none');
+    await expect(charlie).toHaveCSS('border-top-left-radius', fieldCorner);
     await expect(page.getByRole('link', { name: `Back to ${HOME_MAP}` })).toBeVisible();
     await expect(stopsCard(page).getByText('No stops yet.')).toBeVisible();
 
@@ -46,7 +52,7 @@ test.describe('Trips', () => {
     await addStop(page, 'Sweden', 'Stockholm');
     await addStop(page, 'Finland', 'Helsinki');
     await expect(stopItems(page)).toHaveText([/Stop 1: Norway — Oslo/, /Stop 2: Sweden — Stockholm/, /Stop 3: Finland — Helsinki/]);
-    await expect(page.getByRole('img', { name: 'Route map: Norway, then Sweden, then Finland' })).toBeVisible();
+    await expect(page.getByRole('application', { name: 'Route map: Norway, then Sweden, then Finland' })).toBeVisible();
 
     // Reordered with the move stamps (the first can't go up, the last can't go down)
     await expect(stopsCard(page).getByRole('button', { name: 'Move stop 1, Norway up' })).toBeDisabled();
@@ -55,7 +61,7 @@ test.describe('Trips', () => {
     await expect(stopItems(page)).toHaveText([/Norway/, /Finland/, /Sweden/]);
     await stopsCard(page).getByRole('button', { name: 'Move stop 1, Norway down' }).click();
     await expect(stopItems(page)).toHaveText([/Stop 1: Finland/, /Stop 2: Norway/, /Stop 3: Sweden/]);
-    await expect(page.getByRole('img', { name: 'Route map: Finland, then Norway, then Sweden' })).toBeVisible();
+    await expect(page.getByRole('application', { name: 'Route map: Finland, then Norway, then Sweden' })).toBeVisible();
 
     // Removed: Sweden
     await stopsCard(page).getByRole('button', { name: 'Remove stop 3, Sweden' }).click();
@@ -74,8 +80,9 @@ test.describe('Trips', () => {
     await edit.getByRole('combobox', { name: 'Status' }).selectOption('Done');
     await edit.getByRole('button', { name: 'Save trip' }).click();
     await expect(edit).toBeHidden();
-    // The status beside the trip's days
-    await expect(page.getByText('Done · 1 Jun 2027 – 12 Jun 2027', { exact: true })).toBeVisible();
+    // The status's tag over the title, the trip's days under it (15 Dec 2026, the header's new layout)
+    await expect(page.locator('[data-trip-status]')).toHaveText('Done');
+    await expect(page.locator('[data-trip-dates]')).toHaveText('1 Jun 2027 – 12 Jun 2027');
 
     // Back on the map: Finland and Norway are visited, Sweden isn't
     await page.getByRole('link', { name: `Back to ${HOME_MAP}` }).click();
@@ -95,13 +102,25 @@ test.describe('Trips', () => {
     await openMap(page);
     const trips = await openTrips(page);
     await trips.getByRole('button', { name: 'Plan a new trip' }).click();
-    await trips.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
-    await expect(trips.getByText('The day you leave, if you know it.')).toBeVisible();
-    await expect(trips.getByText('The day you’re back, if you know it.')).toBeVisible();
-    await trips.getByRole('button', { name: 'Create trip' }).click();
+    const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
+    await plan.getByRole('textbox', { name: 'Title' }).fill('Someday in Peru');
+    // No words under the days, and the two boxes level and the same height (15 Dec 2026, the
+    // user's wish: "these containers for dates are not even and dont need the text below them")
+    await expect(plan.getByText(/if you know it/)).toHaveCount(0);
+    const [from, to] = [await plan.getByLabel(/^From/).boundingBox(), await plan.getByLabel(/^To\b/).boundingBox()];
+    if (test.info().project.name !== 'phone') expect(Math.abs(from.y - to.y)).toBeLessThan(1);
+    expect(Math.abs(from.height - to.height)).toBeLessThan(1);
+    // The moment form's buttons: Cancel red and "Create" side by side, one size
+    const cancel = plan.getByRole('button', { name: 'Cancel', exact: true });
+    const create = plan.getByRole('button', { name: 'Create', exact: true });
+    const [c, k] = [await cancel.boundingBox(), await create.boundingBox()];
+    expect(Math.abs(c.y - k.y)).toBeLessThan(1);
+    await expect(cancel).toHaveCSS('font-size', await create.evaluate((el) => getComputedStyle(el).fontSize));
+    await create.click();
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Someday in Peru' })).toBeVisible();
-    await expect(page.getByText('Planning', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-trip-status]')).toHaveText('Planning');
+    await expect(page.locator('[data-trip-dates]')).toHaveCount(0);
 
     const editDays = async (days) => {
       await page.getByRole('button', { name: 'Edit trip' }).click();
@@ -113,13 +132,15 @@ test.describe('Trips', () => {
     // Only the day it's back, then both, then only the day it leaves, then neither (October:
     // Chromium writes September "Sept" in British English, Node "Sep")
     await editDays({ to: '2027-10-20' });
-    await expect(page.getByText('Planning · Until 20 Oct 2027', { exact: true })).toBeVisible();
+    const days = page.locator('[data-trip-dates]');
+    await expect(days).toHaveText('Until 20 Oct 2027');
     await editDays({ from: '2027-10-01' });
-    await expect(page.getByText('Planning · 1 Oct 2027 – 20 Oct 2027', { exact: true })).toBeVisible();
+    await expect(days).toHaveText('1 Oct 2027 – 20 Oct 2027');
     await editDays({ to: '' });
-    await expect(page.getByText('Planning · From 1 Oct 2027', { exact: true })).toBeVisible();
+    await expect(days).toHaveText('From 1 Oct 2027');
     await editDays({ from: '' });
-    await expect(page.getByText('Planning', { exact: true })).toBeVisible();
+    await expect(days).toHaveCount(0);
+    await expect(page.locator('[data-trip-status]')).toHaveText('Planning');
 
     // The map's trip list says the same
     await editDays({ to: '2027-10-20' });
@@ -129,18 +150,18 @@ test.describe('Trips', () => {
   });
 
   test('a trip’s page shows its stops, travellers and photos', async ({ page }) => {
-    await page.goto('/trips/trip-italy');
+    await openTrip(page, 'trip-italy');
     await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
     await expect(page.getByText('Rome to Florence by train, with a few days by the sea.')).toBeVisible();
     await expect(stopItems(page)).toHaveText([/Italy — Colosseum, Rome/, /Italy — Florence/, /Italy — Cinque Terre/]);
 
     // Who went: a toggle per traveller, saved
-    const alex = page.getByRole('group', { name: 'Who’s going' }).getByRole('button', { name: 'Alex', exact: true });
+    const alex = page.getByRole('group', { name: 'Who went' }).getByRole('button', { name: 'Alex', exact: true });
     await expect(alex).toHaveAttribute('aria-pressed', 'true');
     await alex.click();
     await expect(alex).toHaveAttribute('aria-pressed', 'false');
     await page.reload();
-    await expect(page.getByRole('group', { name: 'Who’s going' }).getByRole('button', { name: 'Alex', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('group', { name: 'Who went' }).getByRole('button', { name: 'Alex', exact: true })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -157,8 +178,139 @@ test.describe('Trips', () => {
     await expect(thumb).toBeFocused();
   });
 
+  // 15 Dec 2026, the user's wishes: the trip's map was a still picture of the whole world, its
+  // stops tiny, and its frame square among rounded cards
+  test('the trip’s map opens on its countries, pans and zooms, in a rounded frame', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const map = page.getByRole('application', { name: 'Route map: Italy, then Italy, then Italy' });
+    await expect(map).toBeVisible();
+    const widthOf = async () => Number((await map.getAttribute('viewBox')).split(' ')[2]);
+    // Opens close on Italy, not on the whole world (2,000 map units across)
+    await expect.poll(widthOf).toBeLessThan(400);
+    const opening = await widthOf();
+
+    // Rounded, as the page's other cards
+    const frame = page.locator('[data-trip-map]');
+    const radius = (locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    expect(await radius(frame)).toBeGreaterThan(8);
+    expect(await radius(frame.locator('[data-map-style]'))).toBeGreaterThan(4);
+
+    // The zoom buttons, then back to the whole trip
+    const zoom = page.locator('[data-trip-map-zoom]');
+    await zoom.getByRole('button', { name: 'Zoom out' }).click();
+    await expect.poll(widthOf).toBeGreaterThan(opening * 1.5);
+    await zoom.getByRole('button', { name: 'Zoom in' }).click();
+    await zoom.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(widthOf).toBeLessThan(opening);
+    await zoom.getByRole('button', { name: 'Show the whole trip' }).click();
+    await expect.poll(widthOf).toBeCloseTo(opening, 0);
+
+    // A drag pans it
+    const before = (await map.getAttribute('viewBox')).split(' ').map(Number);
+    const box = await map.boundingBox();
+    if (page.viewportSize().width >= 640) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+      await expect.poll(async () => Number((await map.getAttribute('viewBox')).split(' ')[0])).toBeGreaterThan(before[0]);
+      // Over the map's bottom right corner on a wide screen
+      const zoomBox = await zoom.boundingBox();
+      expect(zoomBox.y + zoomBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
+    } else {
+      // Under the map on a phone, so it covers none of it
+      const zoomBox = await zoom.boundingBox();
+      expect(zoomBox.y).toBeGreaterThanOrEqual(box.y + box.height);
+    }
+  });
+
+  // 15 Dec 2026, the user's report: "the red dots look terrible", and "why have we only got steps 2
+  // and 4": every stop stood on its country's pin, a second stop in a country hiding the first
+  test('every stop has its own pin at its own place, labelled with its place and days', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const map = page.getByRole('application', { name: 'Route map: Italy, then Italy, then Italy' });
+    await expect(map).toBeVisible();
+    // Opened on Italy (not the whole world, 2,000 map units across), so the pins stand apart
+    await expect.poll(async () => Number((await map.getAttribute('viewBox')).split(' ')[2])).toBeLessThan(400);
+    // Rome, Florence and Cinque Terre: three pins, numbered, none on another
+    const pins = map.locator('[data-trip-stop-mark]');
+    await expect(pins).toHaveCount(3);
+    expect(await pins.evaluateAll((all) => all.map((el) => el.getAttribute('data-trip-stop-mark')))).toEqual(['1', '2', '3']);
+    const boxes = await Promise.all([0, 1, 2].map((i) => pins.nth(i).locator('path').first().boundingBox()));
+    for (let i = 0; i < 3; i++) {
+      for (let j = i + 1; j < 3; j++) {
+        const [a, b] = [boxes[i], boxes[j]];
+        expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+      }
+    }
+    // Joined by two legs; each label on the map, where there's room for it
+    await expect(map.locator('[data-trip-leg]')).toHaveCount(2);
+    if (page.viewportSize().width >= 640) {
+      await expect(map.locator('[data-trip-stop-label]')).toHaveText(['Rome2–7 Jul', 'Florence7–12 Jul', 'Cinque Terre12–16 Jul']);
+    }
+    const frame = await page.locator('[data-trip-map] [data-map-style]').boundingBox();
+    const outside = () =>
+      map.locator('[data-trip-stop-label]').evaluateAll(
+        (labels, { left, right }) => labels.filter((el) => { const box = el.getBoundingClientRect(); return box.left < left || box.right > right; }).length,
+        { left: frame.x, right: frame.x + frame.width },
+      );
+    await expect.poll(outside).toBe(0);
+    // The same size on screen as the map zooms
+    await page.locator('[data-trip-map-zoom]').getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(async () => Math.abs((await pins.first().locator('path').first().boundingBox()).height - boxes[0].height)).toBeLessThan(1.5);
+  });
+
+  // 15 Dec 2026, the user's wishes: "Who's going" on a trip from the past, on two rows
+  test('a past trip says who went, its names on the same row', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const people = page.getByRole('group', { name: 'Who went' });
+    await expect(people).toBeVisible();
+    const label = await people.locator('[data-traveller-chips-label]').boundingBox();
+    const chip = await people.locator('[data-traveller-chip]').first().boundingBox();
+    expect(Math.abs(label.y + label.height / 2 - (chip.y + chip.height / 2))).toBeLessThan(3);
+    await expect(page.getByText('Who’s going')).toHaveCount(0);
+  });
+
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
+  test('“All trips” lists the map’s trips, coming up and past, and opens another', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Trips' }).getByRole('button', { name: 'All trips' }).click();
+    const list = page.getByRole('dialog', { name: `Trips on ${HOME_MAP}` });
+    await expect(list.getByRole('heading', { name: 'Coming up' })).toBeVisible();
+    await expect(list.getByRole('heading', { name: 'Past trips' })).toBeVisible();
+    await expect(list.locator('[aria-current="page"]')).toContainText('Italian summer');
+    await expect(list.locator('[data-trip-group="coming"]')).toContainText('Japan in spring');
+    await list.getByRole('link', { name: /Japan in spring/ }).click();
+    await expect(list).toBeHidden();
+    await expect(page).toHaveURL(/\/trips\/trip-japan$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
+  });
+
+  // 15 Dec 2026, the user's wish: a stop's arrows stood one above the other and "Edit" and
+  // "Remove" took a row of their own, so each stop was tall. Now one slim row, the buttons small
+  // round icons side by side (under the words on a phone)
+  test('a stop is one slim row, its buttons small round icons side by side', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-japan');
+    await expect(stopItems(page)).toHaveText([/Japan — Tokyo/, /Japan — .*Fuji/, /Japan — Kyoto/]);
+    const stop = stopItems(page).first();
+    const buttons = stop.locator('[data-stop-actions] button');
+    await expect(buttons).toHaveCount(4);
+    const boxes = await Promise.all([0, 1, 2, 3].map((i) => buttons.nth(i).boundingBox()));
+    for (const box of boxes) {
+      expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1);
+      expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+      expect(box.height).toBeLessThan(36);
+    }
+    for (let i = 1; i < 4; i += 1) expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width);
+    await expect(stop.getByRole('button', { name: 'Edit stop 1, Japan' })).toHaveText('');
+    await expect(stop.getByRole('button', { name: 'Remove stop 1, Japan' })).toHaveText('');
+    const height = (await stop.boundingBox()).height;
+    expect(height).toBeLessThan(page.viewportSize().width < 640 ? 120 : 80);
+  });
+
   test('from the keyboard, focus follows a moved stop and lands on a neighbour after a removal', async ({ page }) => {
-    await page.goto('/trips/trip-japan');
+    await openTrip(page, 'trip-japan');
     await expect(stopItems(page)).toHaveText([/Japan — Tokyo/, /Japan — .*Fuji/, /Japan — Kyoto/]);
 
     await stopsCard(page).getByRole('button', { name: 'Move stop 1, Japan down' }).focus();
@@ -180,7 +332,7 @@ test.describe('Trips', () => {
 
   test('someone added to a trip alone edits it but can’t delete it or open its map', async ({ page }) => {
     // The test user is an editor of Jo's Lisbon trip, with no role on Jo's map
-    await page.goto('/trips/trip-jo-lisbon');
+    await openTrip(page, 'trip-jo-lisbon');
     await expect(page.getByRole('heading', { level: 1, name: 'Lisbon weekend' })).toBeVisible();
     await expect(page.getByText(/You can edit$/)).toBeVisible();
     await expect(page.getByRole('link', { name: /^Back to/ })).toHaveCount(0);
@@ -193,12 +345,16 @@ test.describe('Trips', () => {
   });
 
   test('deleting a trip asks first, then goes back to its map', async ({ page }) => {
-    await page.goto('/trips/trip-japan');
+    await openTrip(page, 'trip-japan');
     await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
 
+    // A dialog in the middle of the screen asks (15 Dec 2026, the user's wish: it was a box under the header)
     await page.getByRole('button', { name: 'Delete trip' }).click();
-    const confirm = page.getByRole('group', { name: 'Delete this trip' });
-    await confirm.getByRole('button', { name: 'Keep it' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete this trip?' });
+    await expect(confirm).toBeVisible();
+    const [box, screen] = [await confirm.boundingBox(), page.viewportSize()];
+    expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(4);
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toBeHidden();
 
     await page.getByRole('button', { name: 'Delete trip' }).click();
@@ -223,7 +379,9 @@ test.describe('Trips', () => {
       // Japan in spring gone: the other 13 and the stag do
       '14',
       // The longest trip (23 Nov 2026)
-      '282', 'On completed trips', '190 days', 'A year off: around the world', '62,900 miles', 'About 101,200 km', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      '282', 'On completed trips', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      // Distance travelled last, in the map's unit alone (15 Dec 2026, the user's wishes)
+      '62,900 miles',
     ]);
 
     // The old address now says so

@@ -53,7 +53,7 @@ function FaqComponent() {
             <li key={group.id} className='grid last:odd:col-span-2 md:last:odd:col-span-1'>
               <Link
                 to={`#${group.id}`}
-                className='grid place-items-center whitespace-nowrap rounded-full border border-atlas-gold bg-atlas-panel px-3 py-2.5 text-center text-sm font-semibold sm:px-5 text-atlas-cream shadow-lift-sm transition hover:bg-atlas-gold hover:text-atlas-panel focus-visible:bg-atlas-gold focus-visible:text-atlas-panel'
+                className='grid place-items-center whitespace-nowrap rounded-full border border-atlas-gold bg-atlas-panel px-3 py-2.5 text-center text-sm font-semibold sm:px-5 text-atlas-cream shadow-lift-sm transition hover:bg-atlas-gold hover:text-atlas-panel [&:focus-visible:not([data-pointer-focus])]:bg-atlas-gold [&:focus-visible:not([data-pointer-focus])]:text-atlas-panel'
               >
                 {group.title}
               </Link>

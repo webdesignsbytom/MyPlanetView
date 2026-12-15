@@ -19,7 +19,7 @@ function IntervalPicker({ value, onChange, name, legend = 'How do you want to pa
         {CHOICES.map((choice) => (
           <label
             key={choice.value}
-            className={`grid cursor-pointer gap-0.5 border-2 px-3 py-2 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-colour6 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 ${
+            className={`grid cursor-pointer gap-0.5 border-2 px-3 py-2 transition has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 ${
               value === choice.value
                 ? 'paper-aged border-poster-red text-poster-ink shadow-paper'
                 : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'

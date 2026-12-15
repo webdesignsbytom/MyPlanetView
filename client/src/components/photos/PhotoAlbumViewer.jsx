@@ -22,8 +22,11 @@ const albumTitle = (photo) => photo?.caption || (photo?.countryCode ? countryNam
  * The photo album's viewer (16 Nov 2026, the user's wish: "just the image and the title in
  * full screen; this is just a fun album"): the photo as big as the screen allows, its title,
  * and nothing to edit (editing is in the country panels and on the trip pages, through
- * PhotoViewer). The title is cut short to one line. Back and forward with the stamps under
- * the photo, the arrow keys or a swipe; the next
+ * PhotoViewer). The title is cut short to one line. On black (15 Dec 2026, the user's wishes:
+ * "a black background", "as tall and wide as possible. the buttons can be absolute so their
+ * rows dont take up space"): the photo fills the screen, the title and close stamp over its
+ * top, back and forward over its bottom corners, their arrows gold like their rings. Back
+ * and forward with those, the arrow keys or a swipe; the next
  * page of the album loads as the end comes near, and the neighbours' pictures are fetched
  * ahead. A video plays (VideoPlayer) once it's ready. Over everything, portalled; Escape or
  * the close stamp shuts it, focus back on the photo it opened from.
@@ -82,20 +85,13 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, onLoadMore,
       role='dialog'
       aria-modal='true'
       aria-labelledby={titleId}
-      className='fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] bg-poster-ink text-poster-cream'
+      className='fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] bg-photo-stage text-atlas-cream'
+      data-photo-stage=''
     >
-      <header className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3'>
-        <h2 id={titleId} className='truncate font-travel text-lg uppercase leading-tight tracking-wide sm:text-2xl'>
-          {title}
-        </h2>
-        <CloseStamp label='Close the photo' onClick={onClose} />
-      </header>
-
-      {/* One row and column that fill the space, so the photo's max-h-full and max-w-full
-          have a size to keep to: an auto row grew to the photo, which was drawn at its own
-          size, cut off by the screen with the buttons over it (19 Nov 2026, the audit) */}
+      {/* The photo's one row and column fill the whole screen, so its max-h-full and max-w-full
+          have a size to keep to (an auto row grew to the photo: 19 Nov 2026, the audit) */}
       <div
-        className='grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden px-2'
+        className='grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden'
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
         }}
@@ -124,19 +120,31 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, onLoadMore,
         )}
       </div>
 
-      {/* Back and forward under the photo, never over it (the user's wish); at either end of
-          the album the button stays, switched off, so nothing moves */}
-      <div className='grid grid-cols-2 items-center px-4 py-3'>
-        <div className='grid justify-items-start'>
-          <MapRoundButton label='Previous photo' onClick={() => go(-1)} disabled={index === 0}>
-            <IoChevronBack aria-hidden='true' />
-          </MapRoundButton>
+      {/* The title and close stamp over the photo's top, on a shade that fades into it, so
+          the title reads on a light photo; only the stamp takes a press */}
+      <header
+        className='pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-linear-to-b from-photo-stage/70 to-transparent px-4 pt-3 pb-8'
+        data-photo-stage-top=''
+      >
+        <h2 id={titleId} className='truncate font-travel text-lg uppercase leading-tight tracking-wide sm:text-2xl'>
+          {title}
+        </h2>
+        <div className='pointer-events-auto'>
+          <CloseStamp label='Close the photo' onClick={onClose} />
         </div>
-        <div className='grid justify-items-end'>
-          <MapRoundButton label='Next photo' onClick={() => go(1)} disabled={index >= count - 1}>
-            <IoChevronForward aria-hidden='true' />
-          </MapRoundButton>
-        </div>
+      </header>
+
+      {/* Back and forward over the photo's bottom corners, taking no row of their own; at
+          either end of the album the button stays, switched off, so nothing moves */}
+      <div className='absolute bottom-3 left-3 [&_svg]:text-atlas-gold' data-photo-step='back'>
+        <MapRoundButton label='Previous photo' onClick={() => go(-1)} disabled={index === 0}>
+          <IoChevronBack aria-hidden='true' />
+        </MapRoundButton>
+      </div>
+      <div className='absolute right-3 bottom-3 [&_svg]:text-atlas-gold' data-photo-step='forward'>
+        <MapRoundButton label='Next photo' onClick={() => go(1)} disabled={index >= count - 1}>
+          <IoChevronForward aria-hidden='true' />
+        </MapRoundButton>
       </div>
       {/* Where it is in the album, for screen readers only: the screen shows just the photo */}
       <p role='status' className='sr-only'>{`Photo ${index + 1} of ${count}${hasMore ? ' or more' : ''}: ${title}`}</p>

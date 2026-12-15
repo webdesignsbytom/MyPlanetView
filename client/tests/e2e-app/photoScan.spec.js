@@ -111,7 +111,7 @@ test('a folder’s photos colour in their countries with first visits, and a cou
   await countries.getByRole('button', { name: 'Germany', exact: true }).click();
   const germany = page.getByRole('dialog', { name: 'Germany' });
   await expect(germany.getByLabel('First went')).toHaveValue('2011-05-02');
-  await expect(germany.getByRole('region', { name: 'Photos' }).getByRole('button', { name: /^Open / })).toHaveCount(2, { timeout: 15_000 });
+  await expect(germany.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open / })).toHaveCount(2, { timeout: 15_000 });
   const store = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), MOCK_STORE_KEY);
   expect(store.visits.find((v) => v.mapId === 'map-home' && v.countryCode === 'IT').firstVisitedOn).toBe('2008-07-01');
   expect(store.photos.filter((p) => p.mapId === 'map-home' && /^scan:photo:[0-9a-f]{32}$/.test(p.importedFrom ?? ''))).toHaveLength(2);

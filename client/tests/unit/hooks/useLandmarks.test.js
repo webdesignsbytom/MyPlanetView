@@ -17,11 +17,12 @@ const LANDMARKS = [
 // The list is kept for the session (module variables): a fresh module each test
 let useLandmarks;
 let preloadLandmarks;
+let loadLandmarks;
 beforeEach(async () => {
   vi.resetAllMocks();
   getLandmarks.mockResolvedValue({ landmarks: LANDMARKS });
   vi.resetModules();
-  ({ default: useLandmarks, preloadLandmarks } = await import('@/hooks/useLandmarks'));
+  ({ default: useLandmarks, preloadLandmarks, loadLandmarks } = await import('@/hooks/useLandmarks'));
 });
 
 const ids = (state) => state.landmarks.map((l) => l.id);
@@ -88,6 +89,24 @@ describe('useLandmarks', () => {
     const again = renderHook(() => useLandmarks('FR'));
     await waitFor(() => expect(ids(again.result.current)).toEqual(['eiffel']));
     expect(getLandmarks).toHaveBeenCalledTimes(2);
+  });
+
+  // 15 Dec 2026: the map page reads a place's list outside a render (a place completed)
+  it('gives code outside a render every landmark and a place’s, the same list the hook gives', async () => {
+    const { all, inPlace } = await loadLandmarks();
+    expect(all.map((l) => l.id)).toEqual(LANDMARKS.map((l) => l.id));
+    expect(inPlace('XE').map((l) => l.id)).toEqual(['big-ben']);
+    expect(inPlace('XB').map((l) => l.id)).toEqual(['tanah-lot']);
+    const { result } = renderHook(() => useLandmarks('XE'));
+    expect(result.current.landmarks).toBe(inPlace('XE'));
+    expect(getLandmarks).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets code outside a render know when the list can’t be read', async () => {
+    getLandmarks.mockRejectedValueOnce(new Error('offline'));
+    await expect(loadLandmarks()).rejects.toThrow('offline');
+    // Asked again next time
+    await expect(loadLandmarks()).resolves.toMatchObject({ all: LANDMARKS });
   });
 
   it('starts fetching early, and a failure there is quiet', async () => {

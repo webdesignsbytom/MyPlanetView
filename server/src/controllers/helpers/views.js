@@ -27,6 +27,7 @@ import {
 import { findTickedLandmarkIds } from '../../domain/landmarkVisits.js';
 import { continentsByCode, placePositions, worldCountryTotals } from './countries.js';
 import { spotView } from '../../utils/momentSpots.js';
+import { mapOwnTravellerIds } from '../../utils/mapPeople.js';
 
 const keyOf = (photo, size) => photo.variants?.find((v) => v.size === size)?.media?.key ?? null;
 const signed = async (key) => (key ? signPhotoUrl(key) : null);
@@ -66,6 +67,8 @@ export async function photoListItem(photo, role) {
     kind: 'PHOTO',
     durationS: null,
     caption: photo.caption,
+    // Its tags, for everyone who sees it, as its caption (15 Dec 2026)
+    tags: photo.tags ?? [],
     takenAt: photo.takenAt,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
@@ -97,6 +100,7 @@ function videoListItem(photo, role) {
     kind: 'VIDEO',
     durationS: photo.durationS ?? null,
     caption: photo.caption,
+    tags: photo.tags ?? [],
     takenAt: photo.takenAt,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
@@ -155,6 +159,12 @@ export async function photoDetailView(photo, role) {
 
 /** Hidden photos are left out of a page for viewers (the query already does it; this is a second check). */
 export const visiblePhotos = (photos, role) => photos.filter((p) => canSeePhoto(role, p));
+
+// A trip's map's travellers for its page: names, and whether each is one of the map's own people
+const travellersOfMap = (map) => {
+  const own = mapOwnTravellerIds(map.travellers, map);
+  return map.travellers.map((t) => ({ id: t.id, name: t.name, ownsMap: own.has(t.id) }));
+};
 
 const coverThumb = async (trip, role) =>
   trip.coverPhoto && canSeePhoto(role, trip.coverPhoto) ? signed(trip.coverPhoto.variants?.[0]?.media?.key) : null;
@@ -228,8 +238,9 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
     coverThumbUrl: await coverThumb(trip, role),
     role,
     travellerIds: trip.travellers.map((t) => t.travellerId),
-    // Names for display (the trip's map's travellers)
-    travellers: trip.map.travellers,
+    // Names for display (the trip's map's travellers), each saying whether it's one of the map's
+    // own people (utils/mapPeople.js), never the account it's linked to
+    travellers: travellersOfMap(trip.map),
     stops: trip.stops.map((s) => ({
       id: s.id,
       position: s.position,
@@ -278,6 +289,8 @@ export async function momentView(moment, { role, photoAccess }) {
     spot: spotView(moment, { canEdit: canEdit(role) }),
     tripId: moment.tripId,
     travellerIds: moment.travellers.map((t) => t.travellerId),
+    // People met there who aren't on the map, by name as typed (15 Dec 2026)
+    peopleMet: moment.peopleMet ?? [],
     photos: await Promise.all(photos.map(async (p) => ({ id: p.id, thumbUrl: await signed(keyOf(p, 'THUMB')) }))),
     ...(canEdit(role) ? { hidden: moment.hidden } : {}),
     // The bucket list item it ticks off (docs/API.md "Bucket list"), or null

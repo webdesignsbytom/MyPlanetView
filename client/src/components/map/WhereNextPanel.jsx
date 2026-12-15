@@ -171,7 +171,8 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
             </section>
           ) : null}
 
-          <MonthLinks months={[month + 1]} lead='More ideas for this month:' />
+          {/* This month, then the next beside it (15 Dec 2026, the user's wish); December's next is January */}
+          <MonthLinks months={[month + 1, ((month + 1) % 12) + 1]} lead='More ideas for this month and next:' />
         </div>
       )}
       </div>

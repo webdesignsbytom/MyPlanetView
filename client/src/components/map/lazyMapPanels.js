@@ -45,6 +45,8 @@ export const MapSwitcher = lazyPanel(() => import('./MapSwitcher'));
 export const UnplacedPhotosPanel = lazyPanel(() => import('./UnplacedPhotosPanel'));
 export const HoverPreview = lazyPanel(() => import('./HoverPreview'));
 export const TripsPanel = lazyPanel(() => import('@/components/trips/TripsPanel'));
+// Planning a trip, from the trips panel or a place's ticket (15 Dec 2026)
+export const PlanTripPanel = lazyPanel(() => import('@/components/trips/PlanTripPanel'));
 export const TimelinePanel = lazyPanel(() => import('./TimelinePanel'));
 export const PhotoUploadPanel = lazyPanel(() => import('@/components/photos/PhotoUploadPanel'));
 // The map's photos, newest first (the toolbar's Photos stamp); its "Add photos" opens the upload panel
@@ -103,7 +105,7 @@ const FOR_TOOL = {
   stats: [StatsPanel],
   // A country's ticket can celebrate (a first visit, a landmark's first stamp)
   countries: [CountryListPanel, CountryPanel, CelebrationDialog],
-  trips: [TripsPanel],
+  trips: [TripsPanel, PlanTripPanel],
   // A place there opens its country
   next: [WhereNextPanel, CountryPanel],
   strings: [StringsPanel],

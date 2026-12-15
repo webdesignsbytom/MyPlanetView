@@ -2,7 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import BucketListPanel from '@/components/bucketList/BucketListPanel';
-import { createMoment, deleteMoment, getBucketList } from '@/api/travelApi';
+import { createMoment, deleteBucketItem, deleteMoment, getBucketList } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { withProviders } from '../map/helpers';
 
@@ -68,6 +68,8 @@ const open = (props = {}) => {
   return { ...view, ...handlers };
 };
 const row = (container, id) => container.querySelector(`[data-bucket-item="${id}"]`);
+// A thing done's own button, which opens its card (an editor's row has its bin too)
+const openDone = (container, id) => fireEvent.click(within(row(container, id)).getByRole('button', { name: /^Done: / }));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -116,6 +118,76 @@ describe('BucketListPanel', () => {
     expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
   });
 
+  // 15 Dec 2026, the user's wish: "the bucket list needs a tick and bin icons on them to complete or
+  // delete. deleting should have a are you sure modal pop up over the top"
+  it('gives an editor a round tick and bin on each thing to do, and a bin on each thing done', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-dolphins')).toBeTruthy());
+    const dolphins = row(container, 'bucket-dolphins');
+    const tick = within(dolphins).getByRole('button', { name: 'Tick off Swim with dolphins' });
+    expect(tick.getAttribute('data-bucket-tick')).toBe('bucket-dolphins');
+    expect(tick.className).toContain('rounded-full');
+    expect(tick.querySelector('svg')).not.toBeNull();
+    expect(tick.textContent).toBe('');
+    const bin = within(dolphins).getByRole('button', { name: 'Delete Swim with dolphins' });
+    expect(bin.className).toContain('btn-danger');
+    // The tick first, then the bin
+    expect(tick.compareDocumentPosition(bin) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A thing done: its bin, inside its row, and no tick
+    const kiss = row(container, 'bucket-eiffel');
+    expect(within(kiss).getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' })).toBeTruthy();
+    expect(within(kiss).queryByRole('button', { name: /^Tick off/ })).toBeNull();
+  });
+
+  it('gives a viewer, and an editor still to verify, neither', async () => {
+    const { container, unmount } = open({ canEdit: false });
+    await waitFor(() => expect(row(container, 'bucket-dolphins')).toBeTruthy());
+    expect(container.querySelector('[data-bucket-delete], [data-bucket-tick]')).toBeNull();
+    unmount();
+    const locked = open({ locked: true });
+    await waitFor(() => expect(row(locked.container, 'bucket-dolphins')).toBeTruthy());
+    expect(locked.container.querySelector('[data-bucket-delete], [data-bucket-tick]')).toBeNull();
+  });
+
+  it('asks before deleting, in a pop-up over the page, and Cancel keeps it', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-kili')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Climb Kilimanjaro' }));
+    const ask = screen.getByRole('dialog', { name: 'Delete this from the list?' });
+    // In the page's body, over the panel
+    expect(ask.parentElement.parentElement).toBe(document.body);
+    expect(ask).toHaveProperty('textContent', expect.stringContaining('“Climb Kilimanjaro” will be deleted from your bucket list. It can’t be brought back.'));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Delete this from the list?' })).toBeNull();
+    expect(deleteBucketItem).not.toHaveBeenCalled();
+    expect(row(container, 'bucket-kili')).toBeTruthy();
+  });
+
+  it('deletes a thing once asked, tells the map, and puts focus on its part of the list', async () => {
+    const { container, onChanged } = open();
+    await waitFor(() => expect(row(container, 'bucket-kili')).toBeTruthy());
+    deleteBucketItem.mockResolvedValue({});
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Climb Kilimanjaro' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Delete this from the list?' })).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(row(container, 'bucket-kili')).toBeNull());
+    expect(deleteBucketItem).toHaveBeenCalledWith('m1', 'bucket-kili');
+    expect(onChanged).toHaveBeenCalled();
+    expect(container.querySelector('[data-bucket-progress]').textContent).toContain('1 of 2 done');
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Still to do' }));
+  });
+
+  it('says a thing done goes with its tick, its photos staying, and says when a delete fails', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }));
+    const ask = screen.getByRole('dialog', { name: 'Delete this from the list?' });
+    expect(ask.textContent).toContain('and its tick with it. Its photos stay on the map.');
+    deleteBucketItem.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'No connection.' }));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('No connection.')).toBeTruthy();
+    expect(row(container, 'bucket-eiffel')).toBeTruthy();
+  });
+
   it('ticks a thing off, then hands the map the answer and the country to mark', async () => {
     const { onTicked } = open();
     fireEvent.click(await screen.findByRole('button', { name: 'Tick off Swim with dolphins' }));
@@ -142,13 +214,28 @@ describe('BucketListPanel', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
   });
 
+  // 15 Dec 2026, the user's wishes: never "with" the map's own people, and the people met there
+  it('says a thing done was with the people met there, never the map’s own people', async () => {
+    const own = [
+      { id: 'trav-test', name: 'Charlie', ownsMap: true },
+      { id: 'trav-alex', name: 'Alex', ownsMap: true },
+    ];
+    getBucketList.mockResolvedValue(reply([{ ...KISS, moment: { ...KISS.moment, peopleMet: ['Pierre'] } }, DOLPHINS, KILI]));
+    const { container } = open({ travellers: own });
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    openDone(container, 'bucket-eiffel');
+    const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
+    expect(card.textContent).toContain('With Pierre');
+    expect(card.textContent).not.toMatch(/Charlie|Alex/);
+  });
+
   it('opens a thing done: its photos, when, who and the story, then shares it', async () => {
     const { container, onShare } = open();
     await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
-    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    openDone(container, 'bucket-eiffel');
     const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
     expect(card.textContent).toContain('Done: 14 Apr 2019 · Eiffel Tower, France');
-    expect(card.textContent).toContain('Charlie, Alex');
+    expect(card.textContent).toContain('With Charlie and Alex');
     expect(card.textContent).toContain('At sunset');
     expect(card.querySelector('[data-bucket-photos] img').getAttribute('src')).toBe('/display.webp');
     fireEvent.click(within(card).getByRole('button', { name: 'Share a picture' }));
@@ -158,7 +245,7 @@ describe('BucketListPanel', () => {
   it('takes a tick off after asking; its photos stay', async () => {
     const { container, onChanged } = open();
     await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
-    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    openDone(container, 'bucket-eiffel');
     const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
     fireEvent.click(within(card).getByRole('button', { name: 'Take it off' }));
     const ask = within(card).getByRole('group', { name: 'Take it off the list of things done?' });
@@ -175,7 +262,7 @@ describe('BucketListPanel', () => {
   it('gives a viewer the card with no changes, and no share without the map’s own people', async () => {
     const { container } = open({ canEdit: false, onShare: null });
     await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
-    fireEvent.click(within(row(container, 'bucket-eiffel')).getByRole('button'));
+    openDone(container, 'bucket-eiffel');
     const card = await screen.findByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
     expect(within(card).queryByRole('button', { name: 'Share a picture' })).toBeNull();
     expect(within(card).queryByRole('button', { name: 'Change' })).toBeNull();

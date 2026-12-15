@@ -3,11 +3,19 @@
 // to GET /api/previews/page?path=…, which answers the app shell with the link's own tags, and
 // the picture is GET /api/previews/image/… (signed). Only what the link's page shows someone
 // signed out; nothing for a map or trip whose link is off, or a code that opens nothing.
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, signUp, uploadPhoto } from './helpers.js';
 import { forgetAppShell } from '../../src/services/previews/linkPreviews.js';
 
 afterAll(cleanUp);
+// Nothing answers at localhost:5173 in CI, but a developer's machine may have the site running
+// there, whose page isn't the app shell these tests expect: no app shell unless a test gives one
+const realFetch = globalThis.fetch;
+beforeEach(() => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) =>
+    String(url).endsWith('/app-shell.html') ? Promise.resolve(new Response('', { status: 404 })) : realFetch(url, options),
+  );
+});
 afterEach(() => {
   vi.restoreAllMocks();
   forgetAppShell();
@@ -67,7 +75,6 @@ describe('link previews', () => {
   it('answers the app shell with the link’s own head, so a person sent there gets the page', async () => {
     const shell =
       '<!doctype html><html><head><title>My Planet View</title><meta data-rh="" property="og:title" content="The site" /><script type="module" src="/assets/index-x.js"></script></head><body><div id="root"></div></body></html>';
-    const realFetch = globalThis.fetch;
     vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) =>
       String(url) === 'http://localhost:5173/app-shell.html' ? Promise.resolve(new Response(shell, { status: 200 })) : realFetch(url, options),
     );

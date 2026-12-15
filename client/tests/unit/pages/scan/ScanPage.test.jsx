@@ -5,7 +5,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ScanPage from '@/pages/scan/ScanPage';
-import { getMap, getMyMaps, quickFillVisits } from '@/api/travelApi';
+import { createStop, createTrip, getMap, getMapTrips, getMyMaps, quickFillVisits } from '@/api/travelApi';
 import { getScannedPhotos } from '@/api/importsApi';
 import { scanPhotos } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
@@ -16,7 +16,7 @@ import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 import { SCAN_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
-vi.mock('@/api/travelApi', () => ({ getMap: vi.fn(), getMyMaps: vi.fn(), quickFillVisits: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ getMap: vi.fn(), getMapTrips: vi.fn(), getMyMaps: vi.fn(), quickFillVisits: vi.fn(), createTrip: vi.fn(), createStop: vi.fn() }));
 vi.mock('@/api/importsApi', () => ({ getScannedPhotos: vi.fn() }));
 vi.mock('@/utils/scan/photoScan', async (original) => ({ ...(await original()), scanPhotos: vi.fn() }));
 vi.mock('@/utils/scan/runScanUpload', () => ({ runScanUpload: vi.fn() }));
@@ -59,6 +59,7 @@ beforeEach(() => {
   useMustVerifyEmail.mockReturnValue(false);
   getMyMaps.mockResolvedValue({ maps: MAPS });
   getMap.mockImplementation((id) => Promise.resolve(mapDetail(id)));
+  getMapTrips.mockResolvedValue({ trips: [] });
   getScannedPhotos.mockResolvedValue({ photos: ['fr-1'] });
   scanPhotos.mockResolvedValue(RESULT);
   quickFillVisits.mockResolvedValue({ added: 1, dated: 2 });
@@ -183,5 +184,42 @@ describe('ScanPage', () => {
     open();
     pickFolder();
     expect(await screen.findByText('You need a map of your own (or one you co-own) to colour in.')).toBeTruthy();
+  });
+});
+
+describe('ScanPage: the photos’ trips', () => {
+  // Italy in August 2012: a trip on the map covers it; ten photos in Japan in May 2018 on no trip
+  const JAPAN = Array.from({ length: 10 }, (_, i) => photo(`jp-${i}`, 'JP', `2018-05-${String(10 + i).padStart(2, '0')}`));
+
+  it('puts the photos on the map’s trips their days fall in, and offers a run of photos as a new trip', async () => {
+    scanPhotos.mockResolvedValue({ ...RESULT, found: [...FOUND, ...JAPAN] });
+    quickFillVisits.mockResolvedValue({ added: 2, dated: 2 });
+    getMap.mockImplementation((id) =>
+      Promise.resolve({ map: { ...mapDetail(id).map, photoCounts: {}, uploadRules: { photosPerCountry: 200 }, stats: { homeCountryCode: 'GB' } } }),
+    );
+    getMapTrips.mockResolvedValue({ trips: [{ id: 'trip-it', title: 'Italian summer', startDate: '2012-07-28', endDate: '2012-08-10', status: 'COMPLETED' }] });
+    createTrip.mockResolvedValue({ trip: { id: 'trip-new' } });
+    createStop.mockResolvedValue({ stop: {} });
+    runScanUpload.mockResolvedValue({ stage: 'done', sent: 13, full: 0 });
+    open();
+    pickFolder();
+    await waitFor(() => expect(countries()).toEqual(['IT', 'FR', 'JP']));
+    fireEvent.click(await screen.findByText('Colour in 3 countries'));
+    await waitFor(() => expect(document.querySelector('[data-scan-trips]')).toBeTruthy());
+    const existing = document.querySelector('[data-scan-trip="trip-it"]');
+    expect(existing.textContent).toContain('Put 1 photo on Italian summer');
+    expect(existing.querySelector('input').checked).toBe(true);
+    const offered = document.querySelector('[data-scan-new-trip="2018-05-10"]');
+    expect(offered.textContent).toContain('Make a trip: Japan 2018');
+    expect(offered.querySelector('input').checked).toBe(false);
+    fireEvent.click(offered.querySelector('input'));
+    fireEvent.click(screen.getByText(/^Upload \d+ photos$/));
+    await waitFor(() => expect(runScanUpload).toHaveBeenCalled());
+    expect(createTrip).toHaveBeenCalledWith('m-1', { title: 'Japan 2018', startDate: '2018-05-10', endDate: '2018-05-19', status: 'COMPLETED' });
+    expect(createStop).toHaveBeenCalledWith('trip-new', { countryCode: 'JP' });
+    const { tripOf } = runScanUpload.mock.calls[0][0];
+    expect(tripOf.get('it-1')).toBe('trip-it');
+    expect(tripOf.get('jp-0')).toBe('trip-new');
+    expect(tripOf.has('fr-2')).toBe(false);
   });
 });

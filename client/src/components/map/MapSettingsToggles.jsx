@@ -13,12 +13,19 @@ import { MAP_SETTING_GROUPS, MAP_SETTING_TOGGLES } from '@/utils/map/mapSettings
 // either. Help ends with "Show the tips" (`onShowTips`;
 // the toolbar's own "Tips" stamp until 24 Nov 2026, the user's wish: a shorter bar), then
 // "Keyboard shortcuts", their list (`onShowShortcuts`; 13 Dec 2026).
+
+// A dashed rule under every section but the last, with room above it (15 Dec 2026, the user's
+// wish: a dashed line between all of Settings' sections): Settings' "How it looks" and these
+// groups. The same rule as the sections that had their own (the visited look, the design)
+export const DASHED_BETWEEN =
+  '[&>*:not(:last-child)]:border-b-2 [&>*:not(:last-child)]:border-dashed [&>*:not(:last-child)]:border-poster-brown/50 [&>*:not(:last-child)]:pb-5';
+
 function MapSettingsToggles({ settings, onChange, onShowTips = null, onShowShortcuts = null }) {
   const detailedNoteId = useId();
   const detailed = settings.mapType === 'detailed';
 
   return (
-    <div className='grid gap-6'>
+    <div data-setting-groups='' className={`grid gap-5 ${DASHED_BETWEEN}`}>
       {MAP_SETTING_GROUPS.map((group) => {
         const toggles = MAP_SETTING_TOGGLES.filter((toggle) => toggle.group === group.id);
         const showNote = detailed && toggles.some((toggle) => toggle.detailed);
@@ -48,8 +55,10 @@ function MapSettingsToggles({ settings, onChange, onShowTips = null, onShowShort
                 />
               );
             })}
+            {/* Help's buttons, set further below the switches than they are from each other
+                (15 Dec 2026, the user's wish) */}
             {group.id === 'help' && (onShowTips || onShowShortcuts) ? (
-              <div className='grid grid-flow-col justify-start gap-2'>
+              <div data-help-buttons='' className='grid grid-flow-col justify-start gap-2 pt-3'>
                 {onShowTips ? (
                   <Button small quiet onClick={onShowTips}>
                     Show the tips

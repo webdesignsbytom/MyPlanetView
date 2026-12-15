@@ -30,6 +30,34 @@ describe('Modal', () => {
     expect(heading.tagName).toBe('H2');
   });
 
+  // The photo viewer (15 Dec 2026, the user's wish: "get rid of the top row entirely")
+  it('bare: no title strip, the title for screen readers, the close stamp alone in the corner and focused first', () => {
+    const { dialog, onClose } = open({ bare: true });
+    expect(dialog.querySelector('header')).toBeNull();
+    const heading = document.getElementById(dialog.getAttribute('aria-labelledby'));
+    expect(heading.textContent).toBe('Travel Desk');
+    expect(heading.className).toContain('sr-only');
+    expect(dialog.className).toContain('relative');
+    expect(dialog.className).toContain('grid-rows-[minmax(0,1fr)]');
+    const corner = dialog.querySelector('[data-modal-close]');
+    expect(corner.className).toContain('absolute right-4 top-4');
+    expect(document.activeElement).toBe(corner.querySelector('button'));
+    fireEvent.click(corner.querySelector('button'));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('comes in three widths', () => {
+    for (const [props, width] of [
+      [{}, 'max-w-lg'],
+      [{ wide: true }, 'max-w-4xl'],
+      [{ widest: true }, 'max-w-6xl'],
+    ]) {
+      const { dialog, unmount } = open(props);
+      expect(dialog.className).toContain(width);
+      unmount();
+    }
+  });
+
   it('is never taller than the screen: the title stays and the body scrolls inside', () => {
     const { dialog, backdrop } = open();
     expect(dialog.className).toContain('max-h-full');

@@ -14,6 +14,7 @@ import {
 } from '@/utils/moments/momentDates';
 import * as kinds from '@/utils/moments/momentKinds';
 import { googleMapsUrl, spotAudience, spotText } from '@/utils/moments/momentSpots';
+import { addPerson, cleanPersonName, listNames, momentCompany, parsePeopleMet } from '@/utils/moments/peopleMet';
 // The server's copies, which the client's must match
 import * as serverKinds from '../../../../../server/src/utils/constants/momentKinds.js';
 import * as serverMoments from '../../../../../server/src/utils/moments.js';
@@ -38,6 +39,58 @@ describe('anniversaries', () => {
   });
 });
 
+// 15 Dec 2026, the user's wish: the people met there, who aren't on the map, by name
+describe('the people met', () => {
+  const INPUTS = [
+    undefined,
+    null,
+    [],
+    ['  Rosa,   our guide ', 'Ana\nMaria', '<b>Ketut</b>', 'ketut', '', 'Tom\u202Emoc'],
+    ['x'.repeat(70), 'a'.repeat(59) + '😀😀'],
+    'Lena',
+    [5],
+    { name: 'Lena' },
+    Array(20).fill('Same'),
+    Array.from({ length: 21 }, (_, i) => `Person ${i}`),
+  ];
+
+  it('cleans and reads names exactly as the server does', () => {
+    for (const input of INPUTS) {
+      expect(parsePeopleMet(input), JSON.stringify(input)).toEqual(serverMoments.parsePeopleMet(input));
+      if (Array.isArray(input)) for (const name of input) expect(cleanPersonName(name)).toBe(serverMoments.cleanPersonName(name));
+    }
+    expect(parsePeopleMet(['Ketut', 'KETUT ', 'Made'])).toEqual({ ok: true, value: ['Ketut', 'Made'] });
+  });
+
+  it('adds a typed name to the list, cleaned, once, and never past 20', () => {
+    expect(addPerson([], '  Joseph ')).toEqual(['Joseph']);
+    expect(addPerson(['Joseph'], 'Rosa')).toEqual(['Joseph', 'Rosa']);
+    const list = ['Joseph'];
+    expect(addPerson(list, 'joseph')).toBe(list);
+    expect(addPerson(list, '   ')).toBe(list);
+    const full = Array.from({ length: 20 }, (_, i) => `P${i}`);
+    expect(addPerson(full, 'One more')).toBe(full);
+  });
+
+  it('joins names as people say them', () => {
+    expect(listNames(['Ana'])).toBe('Ana');
+    expect(listNames(['Ana', 'Pedro'])).toBe('Ana and Pedro');
+    expect(listNames(['Ana', 'Pedro', 'Luka'])).toBe('Ana, Pedro and Luka');
+  });
+
+  it('says who a moment was with: the map’s other travellers, then the people met, never the map’s own', () => {
+    const travellers = [
+      { id: 'maya', name: 'Maya', ownsMap: true },
+      { id: 'mia', name: 'Mia', ownsMap: false },
+    ];
+    expect(momentCompany({ travellerIds: ['maya', 'mia'], peopleMet: ['Ketut'] }, travellers)).toEqual(['Mia', 'Ketut']);
+    expect(momentCompany({ travellerIds: ['maya'], peopleMet: [] }, travellers)).toEqual([]);
+    // An older moment with no names, or none at all
+    expect(momentCompany({ travellerIds: ['mia'] }, travellers)).toEqual(['Mia']);
+    expect(momentCompany(null, travellers)).toEqual([]);
+  });
+});
+
 describe('momentKinds', () => {
   it('is the same as the server’s list, in the same order, with the same labels', () => {
     expect(kinds.MOMENT_KINDS).toEqual(serverKinds.MOMENT_KINDS);
@@ -45,7 +98,7 @@ describe('momentKinds', () => {
   });
 
   it('keeps the server’s limits', () => {
-    for (const name of ['MOMENT_TITLE_MAX', 'MOMENT_TEXT_MAX', 'MOMENT_PLACE_MAX', 'MOMENT_PHOTOS_MAX', 'MOMENT_PAGE_DEFAULT', 'MOMENT_PAGE_MAX']) {
+    for (const name of ['MOMENT_TITLE_MAX', 'MOMENT_TEXT_MAX', 'MOMENT_PLACE_MAX', 'MOMENT_PHOTOS_MAX', 'MOMENT_PAGE_DEFAULT', 'MOMENT_PAGE_MAX', 'MOMENT_PEOPLE_MAX', 'MOMENT_PERSON_MAX']) {
       expect(kinds[name], name).toBe(serverMoments[name]);
     }
   });

@@ -46,7 +46,7 @@ describe('FlightLogDialog', () => {
     expect(screen.queryByText('Loading your flights…')).toBeNull();
     expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
     expect(document.querySelectorAll('[data-airport-stamps] li')).toHaveLength(2);
-    expect(screen.getByText('Scan a boarding pass').closest('button').disabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Add flights' }).disabled).toBe(false);
     await waitFor(() => expect(getMapFlights).toHaveBeenCalledTimes(2));
     // Asking again quietly failed: the kept log stays, and nothing is said
     await Promise.resolve();
@@ -64,12 +64,11 @@ describe('FlightLogDialog', () => {
   it('shows the log’s numbers, the airports as stamps, and each flight', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
     expect(await screen.findByText('LHR → FCO · BA 548')).toBeTruthy();
-    expect(screen.getByText('1,444 km (897 miles)')).toBeTruthy();
     expect(document.querySelectorAll('[data-airport-stamps] li')).toHaveLength(2);
     expect(screen.getByText(/2 Jul 2025 · London to Rome/)).toBeTruthy();
     // A viewer can't add or delete
-    expect(screen.queryByText('Scan a boarding pass')).toBeNull();
-    expect(screen.queryByText('Delete')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add flights' })).toBeNull();
+    expect(document.querySelector('[data-flight-delete]')).toBeNull();
   });
 
   // 25 Nov 2026, the user's wishes: each section folds under an arrow on the far right, kept for
@@ -115,21 +114,77 @@ describe('FlightLogDialog', () => {
     expect(rome.querySelector('.sr-only').textContent).toBe('Rome Fiumicino (FCO), first flown 2 Jul 2025');
   });
 
-  // 24 Nov 2026, the user's wish: what the distance is like, and miles first on a map in miles
-  it('says what the distance flown is like', async () => {
+  // 15 Dec 2026, the user's wish: the numbers as the statistics panel's tiles
+  it('shows its numbers as the statistics’ tiles', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    const flown = (await screen.findByText('Flown')).parentElement;
-    expect([...flown.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1,444 km (897 miles)', 'About as far as London to Rome']);
+    await screen.findByText('LHR → FCO · BA 548');
+    const totals = document.querySelector('[data-flight-totals]');
+    expect(totals.tagName).toBe('DL');
+    expect(totals.className).toContain('sm:grid-cols-4');
+    const tiles = [...totals.children];
+    expect(tiles.map((tile) => tile.querySelector('dt').textContent)).toEqual(['Flights', 'Flown', 'Airports', 'Airlines']);
+    for (const tile of tiles) expect(tile.className).toContain('border-dashed');
   });
 
-  it('puts miles first on a map shown in miles', async () => {
+  // 24 Nov 2026, the user's wish: what the distance is like; 15 Dec 2026: in the map's unit alone
+  it('says what the distance flown is like, in kilometres alone', async () => {
+    render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
+    const flown = (await screen.findByText('Flown')).parentElement;
+    expect([...flown.querySelectorAll('dd')].map((d) => d.textContent)).toEqual(['1,444 km', 'About as far as London to Rome']);
+    expect(screen.getByText(/2 Jul 2025 · London to Rome · 1,444 km$/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('miles');
+  });
+
+  it('writes miles alone on a map shown in miles', async () => {
     render(
       <DistanceUnitProvider value='miles'>
         <FlightLogDialog mapId='m1' onClose={vi.fn()} />
       </DistanceUnitProvider>,
     );
-    expect(await screen.findByText('897 miles (1,444 km)')).toBeTruthy();
-    expect(screen.getByText(/2 Jul 2025 · London to Rome · 897 miles \(1,444 km\)/)).toBeTruthy();
+    const flown = (await screen.findByText('Flown')).parentElement;
+    expect(flown.querySelector('dd').textContent).toBe('897 miles');
+    expect(screen.getByText(/2 Jul 2025 · London to Rome · 897 miles$/)).toBeTruthy();
+    expect(document.querySelector('[data-flight-totals]').textContent).not.toContain('km');
+  });
+
+  // 15 Dec 2026, the user's wish: adding flights was badly designed
+  it('opens three ways in from a plus on its heading, a red cross in its place to close them', async () => {
+    loadedAirports.mockReturnValue(AIRPORTS);
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn()} onClose={vi.fn()} />);
+    const plus = await screen.findByRole('button', { name: 'Add flights' });
+    expect(plus.className).toContain('rounded-full');
+    expect(plus.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(plus);
+    const cross = screen.getByLabelText('Stop adding flights');
+    expect(cross.getAttribute('aria-expanded')).toBe('true');
+    expect(cross.className).toContain('btn-danger');
+    const sources = document.querySelector('[data-flight-sources]');
+    expect(sources.className).toContain('sm:grid-cols-3');
+    expect([...sources.children].map((card) => card.getAttribute('data-flight-source'))).toEqual(['scan', 'paste', 'type']);
+    // The scan card is the file picker itself; the others open their part, one at a time
+    const scan = sources.querySelector('[data-flight-source="scan"]');
+    expect(scan.tagName).toBe('LABEL');
+    expect(scan.querySelector('input[type="file"][data-boarding-pass-file]')).toBeTruthy();
+    expect(document.querySelector('[data-flight-source-part]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Paste its text' }));
+    expect(document.querySelector('[data-flight-source-part]').getAttribute('data-flight-source-part')).toBe('paste');
+    fireEvent.click(screen.getByRole('button', { name: 'Type a flight in' }));
+    expect(document.querySelector('[data-flight-source-part]').getAttribute('data-flight-source-part')).toBe('type');
+    expect(screen.getByRole('button', { name: 'Paste its text' }).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(cross);
+    expect(document.querySelector('[data-flight-sources]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add flights' })).toBeTruthy();
+  });
+
+  it('gives each flight a red bin to delete it, named for the flight', async () => {
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
+    await screen.findByText('LHR → FCO · BA 548');
+    const bin = document.querySelector('[data-flight-delete]');
+    expect(bin.getAttribute('aria-label')).toBe('Delete the flight LHR to FCO, 2 Jul 2025');
+    expect(bin.textContent).toBe('');
+    expect(bin.querySelector('svg')).toBeTruthy();
+    expect(bin.className).toContain('btn-danger');
+    expect(bin.className).toContain('rounded-full');
   });
 
   it('asks an unverified editor to verify first', async () => {
@@ -144,7 +199,8 @@ describe('FlightLogDialog', () => {
     const onSetVisit = vi.fn().mockResolvedValue({});
     const onChanged = vi.fn();
     render(<FlightLogDialog mapId='m1' canEdit canAdd visitsByCode={{ GB: 'LIVED' }} onSetVisit={onSetVisit} onChanged={onChanged} onClose={vi.fn()} />);
-    fireEvent.click(await screen.findByText('Scan a boarding pass'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste its text' }));
     fireEvent.change(screen.getByLabelText(/The barcode’s text/), { target: { value: IATA_PASS } });
     fireEvent.click(screen.getByText('Read it'));
 
@@ -163,7 +219,8 @@ describe('FlightLogDialog', () => {
 
   it('says when pasted text isn’t a boarding pass, and when an airport is unknown', async () => {
     render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn()} onClose={vi.fn()} />);
-    fireEvent.click(await screen.findByText('Scan a boarding pass'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste its text' }));
     fireEvent.change(screen.getByLabelText(/The barcode’s text/), { target: { value: 'hello' } });
     fireEvent.click(screen.getByText('Read it'));
     expect(await screen.findByText(/That isn’t a boarding pass’s barcode/)).toBeTruthy();
@@ -176,7 +233,8 @@ describe('FlightLogDialog', () => {
   it('takes a typed flight, and deletes one for an editor', async () => {
     deleteFlight.mockResolvedValue({ deleted: true });
     render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn()} onClose={vi.fn()} />);
-    fireEvent.click(await screen.findByText('Scan a boarding pass'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Type a flight in' }));
     fireEvent.change(screen.getByLabelText('From (airport code)'), { target: { value: 'lhr' } });
     fireEvent.change(screen.getByLabelText('To (airport code)'), { target: { value: 'QQQ' } });
     fireEvent.click(screen.getByText('Add this flight'));
@@ -188,10 +246,13 @@ describe('FlightLogDialog', () => {
     fireEvent.click(screen.getByText('Add this flight'));
     expect(await screen.findByText(/London \(LHR\) → New York \(JFK\)/)).toBeTruthy();
     expect(document.querySelector('[data-flight-leg]').textContent).toMatch(/^1 Jun 2026 · London/);
+    // The flight read has a red bin too
+    expect(screen.getByLabelText('Remove the flight LHR to JFK').className).toContain('btn-danger');
     fireEvent.click(screen.getByText('Start again'));
-    fireEvent.click(screen.getByText('Cancel'));
+    expect(document.querySelector('[data-flight-sources]')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Stop adding flights'));
     getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
-    fireEvent.click(screen.getByText('Delete'));
+    fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
     await waitFor(() => expect(deleteFlight).toHaveBeenCalledWith('f1'));
     // The log as it now is, kept for next time
     await waitFor(() => expect(keptFlightLog('m1').flights).toEqual([]));

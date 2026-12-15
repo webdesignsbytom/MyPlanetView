@@ -71,7 +71,7 @@ describe('PinVisitForm', () => {
 
   it('offers the country’s photos first, or the whole map’s', () => {
     render(<PinVisitForm countryCode='FR' photoSource={{ mapId: 'm1' }} onSave={() => {}} />);
-    fireEvent.click(screen.getByText('Choose photos'));
+    fireEvent.click(screen.getByText('Choose from your albums'));
     expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', country: 'FR', enabled: true });
     fireEvent.click(screen.getByLabelText('Show photos from anywhere on the map'));
     expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', enabled: true });
@@ -101,7 +101,7 @@ describe('PinVisitForm', () => {
     const onSave = vi.fn().mockResolvedValue();
     const onUploaded = vi.fn();
     render(<PinVisitForm countryCode='FR' photoSource={{}} uploader={{ mapId: 'm1', onUploaded }} onSave={onSave} />);
-    fireEvent.click(screen.getByText('Upload new photos for this visit'));
+    fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
     expect(document.querySelector('[data-uploader="FR"]')).toBeTruthy();
     fireEvent.click(screen.getByText('Finish an upload'));
     fireEvent.click(screen.getByText('Finish an upload'));

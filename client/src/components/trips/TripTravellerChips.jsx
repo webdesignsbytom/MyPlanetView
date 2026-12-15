@@ -11,15 +11,21 @@ const TAG = 'grid grid-flow-col items-center gap-1.5 rounded-md border px-3 py-1
 // field (its navy fill, a gold edge) with a gold tick; the others are see-through with a faint
 // edge and a plus, waiting to be picked. Read-only when `onChange` is missing: only the chosen
 // travellers' tags show, as fields with no mark. `legend` names the group (a moment's form:
-// "Who it’s about").
-function TripTravellerChips({ travellers, selectedIds, onChange, disabled = false, legend = 'Who’s going' }) {
+// "Who it’s about"). `inline` puts the name of the group and its tags on one row (the trip's
+// header; 15 Dec 2026, the user's wish), the legend then read out alone.
+function TripTravellerChips({ travellers, selectedIds, onChange, disabled = false, legend = 'Who’s going', inline = false }) {
   if (!travellers?.length) return null;
   const toggle = (id) =>
     onChange(selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]);
 
   return (
-    <fieldset className='grid gap-2'>
-      <legend className='font-travel text-base uppercase tracking-wide text-poster-brown'>{legend}</legend>
+    <fieldset className={inline ? 'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3' : 'grid gap-2'} data-traveller-chips=''>
+      <legend className={inline ? 'sr-only' : 'font-travel text-base uppercase tracking-wide text-poster-brown'}>{legend}</legend>
+      {inline ? (
+        <span aria-hidden='true' className='font-travel text-sm uppercase tracking-wide text-poster-brown' data-traveller-chips-label=''>
+          {legend}
+        </span>
+      ) : null}
       <div className='grid grid-row-wrap gap-2'>
         {travellers.map((traveller) => {
           const on = selectedIds.includes(traveller.id);

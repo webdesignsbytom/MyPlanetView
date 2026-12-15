@@ -69,6 +69,7 @@ import { isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
 import { loadMapStats, loadStatsCounts, statsFrom, visitView } from './helpers/views.js';
 import { mapDesignsView } from './mapDesigns.js';
 import { mapStringsView } from './mapStrings.js';
+import { mapOwnTravellerIds } from '../utils/mapPeople.js';
 
 const D = DOMAINS.maps;
 
@@ -197,6 +198,7 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
   ]);
   if (!detail) return null;
   const stats = statsFrom(detail, counts, { role });
+  const ownIds = mapOwnTravellerIds(detail.travellers, detail);
   return {
     id: detail.id,
     name: detail.name,
@@ -225,6 +227,9 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     travellers: detail.travellers.map((t) => ({
       id: t.id,
       name: t.name,
+      // One of the map's own people (the owner's, a co-owner's, a solo map's): a moment is never
+      // "with" them (utils/mapPeople.js; 15 Dec 2026, the user's wish)
+      ownsMap: ownIds.has(t.id),
       lastName: t.lastName ?? null,
       position: t.position,
       nationalityCode: t.nationalityCode ?? null,

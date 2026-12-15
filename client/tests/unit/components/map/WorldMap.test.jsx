@@ -5,6 +5,7 @@ import WorldMap from '@/components/map/WorldMap';
 import { useViewportZoom } from '@/hooks/useMapViewport';
 import useDetailedShapes from '@/hooks/useDetailedShapes';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
+import { tripStopMarks } from '@/utils/trips/tripStopSpots';
 
 vi.mock('@/hooks/useMapViewport', () => ({ useViewportZoom: vi.fn(() => 4) }));
 vi.mock('@/hooks/useDetailedShapes', () => ({ default: vi.fn(() => null) }));
@@ -149,8 +150,9 @@ describe('WorldMap', { timeout: 20000 }, () => {
 
   // The sun and moon went on 14 Dec 2026 (the user's wish): never drawn, whatever is passed
   it('numbers a trip’s stops, and draws no sun or moon', () => {
-    const { svg } = draw({ stops: [{ countryCode: 'FR' }, { countryCode: 'IT' }], showSky: true });
-    expect(svg.querySelector('polyline')).not.toBeNull();
+    const { svg } = draw({ stopMarks: tripStopMarks([{ countryCode: 'FR' }, { countryCode: 'IT' }]), showSky: true });
+    expect([...svg.querySelectorAll('[data-trip-stop-mark]')].map((g) => g.getAttribute('data-trip-stop-mark'))).toEqual(['1', '2']);
+    expect(svg.querySelectorAll('[data-trip-leg]')).toHaveLength(1);
     expect(svg.querySelector('[data-sky-body]')).toBeNull();
   });
 

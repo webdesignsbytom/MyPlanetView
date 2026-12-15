@@ -15,6 +15,20 @@ describe('TripTravellerChips', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  // The trip's header (15 Dec 2026, the user's wish: on one row, not two)
+  it('puts its name and tags on one row when inline, the legend read out alone', () => {
+    const { container } = render(<TripTravellerChips travellers={TRAVELLERS} selectedIds={['a']} legend='Who went' inline />);
+    const set = container.querySelector('fieldset');
+    expect(set.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+    expect(set.querySelector('legend').className).toContain('sr-only');
+    const shown = set.querySelector('[data-traveller-chips-label]');
+    expect(shown.textContent).toBe('Who went');
+    expect(shown.getAttribute('aria-hidden')).toBe('true');
+    // Not inline: no second copy of the words
+    const plain = render(<TripTravellerChips travellers={TRAVELLERS} selectedIds={['a']} />);
+    expect(plain.container.querySelector('[data-traveller-chips-label]')).toBeNull();
+  });
+
   it('has a toggle per traveller, pressed when chosen, under its legend', () => {
     const { container } = render(<TripTravellerChips travellers={TRAVELLERS} selectedIds={['b']} onChange={vi.fn()} />);
     expect(container.querySelector('legend').textContent).toBe('Who’s going');

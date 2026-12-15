@@ -12,6 +12,47 @@ export const MOMENT_PLACE_MAX = 120;
 export const MOMENT_PHOTOS_MAX = 20;
 export const MOMENT_PAGE_DEFAULT = 30;
 export const MOMENT_PAGE_MAX = 60;
+// People met there who aren't on the map (15 Dec 2026, the user's wish: the "with" choices are
+// "for adding extra people who you might of met on holiday", never the map's own people): their
+// names as typed, at most 20 a moment (CHECK moment_people_met), each one line of up to 60
+export const MOMENT_PEOPLE_MAX = 20;
+export const MOMENT_PERSON_MAX = 60;
+
+// Tags go, and so do control characters (line breaks too), the line and paragraph separators
+// and the bidi controls (they can make the rest of a line read backwards), as in a display name
+// (utils/displayName.js): each name is one plain line
+const TAG = /<[^>]*>/g;
+const NOT_IN_A_NAME = /[\p{Cc}\u{2028}\u{2029}\u{202A}-\u{202E}\u{2066}-\u{2069}]/gu;
+
+/** One person's name as typed, cleaned: one line, single spaces, trimmed, at most MOMENT_PERSON_MAX characters; '' when nothing's left. */
+export function cleanPersonName(value) {
+  if (typeof value !== 'string') return '';
+  const oneLine = value.replace(TAG, '').replace(NOT_IN_A_NAME, ' ').replace(/\s+/g, ' ').trim();
+  // By code point, so a character outside the BMP (an emoji) is never cut in half
+  return Array.from(oneLine).slice(0, MOMENT_PERSON_MAX).join('').trim();
+}
+
+/**
+ * The people met, from a request body: a list of names, null or [] for none. Each is cleaned
+ * (cleanPersonName), and empty ones and repeats (whatever their capitals) dropped, the first
+ * kept. More than MOMENT_PEOPLE_MAX, or anything but a list of text, is refused.
+ * -> `{ ok: true, value: undefined }` when missing (leave as is); `{ ok: true, value: [names] }`;
+ *    `{ ok: false }` otherwise.
+ */
+export function parsePeopleMet(input) {
+  if (input === undefined) return { ok: true, value: undefined };
+  if (input === null) return { ok: true, value: [] };
+  if (!Array.isArray(input) || input.length > MOMENT_PEOPLE_MAX || !input.every((name) => typeof name === 'string')) return { ok: false };
+  const names = [];
+  const seen = new Set();
+  for (const name of input.map(cleanPersonName)) {
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+  }
+  return { ok: true, value: names };
+}
 
 // How fine each written form is: "2019" (a year), "2019-06" (a month), "2019-06-14" (a day)
 const FINENESS = { YEAR: 1, MONTH: 2, DAY: 3 };

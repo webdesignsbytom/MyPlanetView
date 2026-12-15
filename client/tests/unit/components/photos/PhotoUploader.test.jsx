@@ -11,6 +11,9 @@ import { uploadVideo } from '@/utils/photos/uploadVideo';
 
 vi.mock('@/utils/photos/uploadPhoto', () => ({ VIDEO_MAX_BYTES: 500 * 1024 * 1024, uploadPhoto: vi.fn() }));
 vi.mock('@/utils/photos/uploadVideo', () => ({ VIDEOS_ARE_FIRST_CLASS: 'Videos come with First Class.', uploadVideo: vi.fn() }));
+// The photos' dates, as the camera wrote them (the trips' boxes read them before anything is sent)
+vi.mock('@/utils/photos/readPhotoMeta', () => ({ readPhotoMeta: vi.fn(async () => ({ takenAt: null, latitude: null, longitude: null })) }));
+const { readPhotoMeta } = await import('@/utils/photos/readPhotoMeta');
 vi.mock('@/components/map/MapPanel', () => ({
   default: ({ title, children }) => (
     <section data-map-panel={title}>
@@ -199,6 +202,82 @@ describe('PhotoUploader', () => {
     expect(await screen.findByText(/Videos keep no location, so it went in France\. It plays once it’s been prepared/)).toBeTruthy();
     expect(uploadVideo.mock.calls[0][0]).toMatchObject({ countryCode: 'FR', videoCount: 2 });
     expect(uploadPhoto).not.toHaveBeenCalled();
+  });
+});
+
+// 15 Dec 2026, the user's wish: "plan a trip ... then any photos uploaded in that time should have
+// a checkbox thats auto filled to say add photos to trip xyz"
+describe('PhotoUploader: photos taken during a trip', () => {
+  const FRANCE = { id: 'trip-fr', title: 'France in May', status: 'PLANNED', startDate: '2027-05-10', endDate: '2027-05-20', countryCodes: ['FR'] };
+  const LINKED = { id: 'trip-group', title: 'Stag do', status: 'PLANNED', startDate: '2027-05-01', endDate: '2027-05-31', linked: true };
+  // Noon UTC: the same day in every time zone the tests run in
+  const datedAs = (days) => readPhotoMeta.mockImplementation(async (f) => ({ takenAt: days[f.name] ? `${days[f.name]}T12:00:00.000Z` : null, latitude: null, longitude: null }));
+  const choose = (...files) => fireEvent.change(fileInput(), { target: { files } });
+  const dropZone = () => document.querySelector('label [data-upload-icon]').closest('label');
+
+  beforeEach(() => uploadPhoto.mockResolvedValue({ photo: { id: 'x', countryCode: 'FR' }, hadLocation: false }));
+
+  it('ticks the trip the photos were taken on, and sends them on it once Upload is pressed', async () => {
+    datedAs({ 'a.jpg': '2027-05-11', 'b.jpg': '2027-05-12', 'c.jpg': '2027-06-02' });
+    renderUploader({ uploadRules: RULES, trips: [FRANCE, LINKED] });
+    choose(jpeg('a.jpg'), jpeg('b.jpg'), jpeg('c.jpg'));
+    const review = await waitFor(() => {
+      const found = document.querySelector('[data-upload-trips="ready"]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    // Nothing is sent yet, and the drop zone waits
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    expect(dropZone().hidden).toBe(true);
+    expect(fileInput().disabled).toBe(true);
+    const box = review.querySelector('input[type="checkbox"]');
+    expect(box.checked).toBe(true);
+    expect(review.querySelector('[data-upload-trip="trip-fr"]').textContent).toContain('Add 2 photos to France in May');
+    // Never a group trip from another map
+    expect(review.querySelector('[data-upload-trip="trip-group"]')).toBeNull();
+    expect(screen.getByText('The other photo goes in on no trip.')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('Upload 3 photos'));
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(3));
+    const tripOf = Object.fromEntries(uploadPhoto.mock.calls.map(([args]) => [args.file.name, args.tripId]));
+    expect(tripOf).toEqual({ 'a.jpg': 'trip-fr', 'b.jpg': 'trip-fr', 'c.jpg': null });
+    expect(await screen.findAllByText('No location in the file, so it went in France. Added to France in May.')).toHaveLength(2);
+  });
+
+  it('sends them on no trip when the box is unticked, and Cancel sends nothing', async () => {
+    datedAs({ 'a.jpg': '2027-05-11' });
+    renderUploader({ uploadRules: RULES, trips: [FRANCE] });
+    choose(jpeg('a.jpg'));
+    await screen.findByText('Upload 1 photo');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(document.querySelector('[data-upload-trips]')).toBeNull();
+    expect(dropZone().hidden).toBe(false);
+    expect(uploadPhoto).not.toHaveBeenCalled();
+
+    choose(jpeg('a.jpg'));
+    await screen.findByText('Upload 1 photo');
+    fireEvent.click(document.querySelector('[data-upload-trips] input[type="checkbox"]'));
+    fireEvent.click(screen.getByText('Upload 1 photo'));
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(uploadPhoto.mock.calls[0][0].tripId).toBeNull();
+  });
+
+  it('sends at once when no trip covers the photos’ days', async () => {
+    datedAs({ 'a.jpg': '2026-01-03' });
+    renderUploader({ uploadRules: RULES, trips: [FRANCE] });
+    choose(jpeg('a.jpg'));
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(uploadPhoto.mock.calls[0][0].tripId).toBeNull();
+    expect(document.querySelector('[data-upload-trips]')).toBeNull();
+  });
+
+  it('on a trip’s own page, sends every photo on that trip without asking', async () => {
+    datedAs({ 'a.jpg': '2027-05-11' });
+    renderUploader({ uploadRules: RULES, tripId: 'trip-other', trips: [FRANCE] });
+    choose(jpeg('a.jpg'));
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(uploadPhoto.mock.calls[0][0].tripId).toBe('trip-other');
+    expect(readPhotoMeta).not.toHaveBeenCalled();
   });
 });
 

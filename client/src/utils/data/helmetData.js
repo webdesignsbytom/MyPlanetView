@@ -32,6 +32,7 @@ import {
   ERROR_404_PAGE_URL,
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
+  DEV_BUTTON_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -66,6 +67,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  MAP_WONDERS_PAGE_URL,
+  WONDERS_PAGE_URL,
 } from '../constants/routes.js';
 
 export const helmetData = {
@@ -330,6 +333,19 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  // The wonders seen on a map (15 Dec 2026): its own address, and your own map's
+  [MAP_WONDERS_PAGE_URL]: {
+    pageName: 'Wonders',
+    desc: `A ${CompanyName} map's wonders: every landmark seen, a scrapbook page each with its model and photos.`,
+    indexing: 'noindex,nofollow',
+  },
+
+  [WONDERS_PAGE_URL]: {
+    pageName: 'Wonders',
+    desc: `Your ${CompanyName} wonders: every landmark you've seen, a scrapbook page each with its model and your photos.`,
+    indexing: 'noindex,nofollow',
+  },
+
   [SHARED_PASSPORT_PAGE_URL]: {
     pageName: 'Shared Passport',
     desc: `A travel map's passport shared with you on ${CompanyName}: its countries and landmark stamps.`,
@@ -450,6 +466,11 @@ export const helmetData = {
     pageName: 'Dropdown Lab',
     indexing: 'noindex,nofollow',
     desc: 'Trials for fully styled dropdowns (customizable select).',
+  },
+  [DEV_BUTTON_LAB_PAGE_URL]: {
+    pageName: 'Button Lab (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'The country ticket’s buttons drawn several ways, to pick a design from.',
   },
   [DEV_HOME_DRAFT_PAGE_URL]: {
     pageName: 'Home Page Pictures (Dev)',

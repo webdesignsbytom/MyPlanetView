@@ -51,6 +51,14 @@ describe('useSlideshowPhotos', () => {
     expect(getPhotoPage.mock.calls[0][0]).toMatchObject({ mapId: 'm1', order: 'taken', shotFrom: '2025-01-14', shotTo: '2026-01-14' });
   });
 
+  // The album's search played (docs/API.md "Photo tags and search"; 15 Dec 2026)
+  it('asks for a search’s photos', async () => {
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1')], nextCursor: null });
+    const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', order: 'taken', search: { tag: 'sunset', momentKind: 'SAFARI' } }));
+    await waitFor(() => expect(result.current.complete).toBe(true));
+    expect(getPhotoPage.mock.calls[0][0]).toMatchObject({ mapId: 'm1', order: 'taken', tag: 'sunset', momentKind: 'SAFARI' });
+  });
+
   // A shared slideshow (25 Nov 2026): its own photos, in its own order where the others go by date
   it('plays a shared slideshow’s photos by its code, in its order or shuffled', async () => {
     getPhotoShowPage.mockResolvedValue({ photos: [photo('p2'), photo('p1')], nextCursor: null });

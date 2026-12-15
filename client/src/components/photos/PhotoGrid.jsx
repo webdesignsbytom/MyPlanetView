@@ -1,6 +1,9 @@
 import React, { Suspense, lazy, useState } from 'react';
+// Hooks
+import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
 // Components
 import PhotoThumb from './PhotoThumb';
+import PhotoHeadedGrid from './PhotoHeadedGrid';
 import OfferTile from '@/components/offers/OfferTile';
 import NoAdsLink from '@/components/plans/NoAdsLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
@@ -32,6 +35,11 @@ function photosAround(photos, index, reach) {
 // with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
 // rearranging, and the `photos` themselves never include them.
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
+// `heading(photo)`: the photos split under headings where it changes (the album by date taken:
+// "March 2015"; 15 Dec 2026), each its own list; no offer cards or rearranging then.
+// `loadOnScroll` (the photo album; 15 Dec 2026, the user's wish): no "Show more photos" button,
+// the next page loads by itself as the grid's end comes near (useLoadNearEnd); after a failure,
+// "Try again". A browser that can't tell keeps the button.
 function PhotoGrid({
   photos,
   loading,
@@ -45,15 +53,19 @@ function PhotoGrid({
   narrow = false,
   wide = false,
   caption = null,
+  heading = null,
+  loadOnScroll = false,
 }) {
   const [arranging, setArranging] = useState(false);
   const [moveError, setMoveError] = useState(null);
+  const autoMore = loadOnScroll && canObserve();
+  const nearEndRef = useLoadNearEnd({ enabled: autoMore && hasMore && !loading && !error, onLoad: onLoadMore });
   const columnsClass = wide
     ? 'grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]'
     : narrow
       ? 'grid-cols-3'
       : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6';
-  const canArrange = Boolean(onMove) && photos.length > 1;
+  const canArrange = Boolean(onMove) && !heading && photos.length > 1;
   const showArranging = arranging && canArrange;
 
   const move = (photoId, afterId) => {
@@ -73,7 +85,7 @@ function PhotoGrid({
     );
     tiles.push(tile);
     tilesBeforeArranging.push(tile);
-    const every = showArranging ? null : offerSlots?.every;
+    const every = showArranging || heading ? null : offerSlots?.every;
     if (!every || (index + 1) % every !== 0) return;
     const slot = (index + 1) / every - 1;
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
@@ -87,7 +99,11 @@ function PhotoGrid({
     }
   });
 
-  const plainGrid = <ul className={`grid gap-2 ${columnsClass}`}>{tiles}</ul>;
+  const plainGrid = heading ? (
+    <PhotoHeadedGrid photos={photos} tiles={tiles} heading={heading} columnsClass={columnsClass} />
+  ) : (
+    <ul className={`grid gap-2 ${columnsClass}`}>{tiles}</ul>
+  );
   const arrangingFallback = <ul className={`grid gap-2 ${columnsClass}`}>{tilesBeforeArranging}</ul>;
 
   return (
@@ -134,9 +150,11 @@ function PhotoGrid({
           <LoadingSpinner />
           <span className='sr-only'>Loading photos…</span>
         </div>
+      ) : hasMore && autoMore && !error ? (
+        <div ref={nearEndRef} aria-hidden='true' data-load-more-marker='' className='h-px' />
       ) : hasMore ? (
         <button type='button' onClick={onLoadMore} className='justify-self-center text-sm font-medium underline underline-offset-2'>
-          Show more photos
+          {autoMore ? 'Try again' : 'Show more photos'}
         </button>
       ) : null}
     </div>

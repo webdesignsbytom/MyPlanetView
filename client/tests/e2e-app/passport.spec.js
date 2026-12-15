@@ -69,7 +69,7 @@ test.describe('The passport', () => {
   test('opens from the stats, and its pages turn with the buttons, the arrow keys and the page list', async ({ page }) => {
     await openMap(page);
     await openStats(page);
-    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'Passport: landmark stamps' }).click();
+    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'Passport', exact: true }).click();
     await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);
     await expect(page.getByRole('heading', { level: 1, name: HOME_MAP })).toBeVisible();
     await expect(pageStatus(page)).toHaveText('Page 1 of 23: Cover');

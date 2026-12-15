@@ -32,7 +32,7 @@ export function placePoster(code) {
   return { url: forCanvas(posterUrl(poster.name, 'webp')), ratio: w && h ? w / h : 2 / 3 };
 }
 
-/** The place's outline as the map draws it (its country's when it has none of its own, as Goa), or null. */
+/** The place's outline as the map draws it (its country's when it has none of its own), or null. */
 export const placeOutline = (code) => countryOutline(code) ?? countryOutline(countryOf(code));
 
 /** A model's picture to draw: its 320 px image, its shape and name. */

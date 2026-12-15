@@ -111,4 +111,45 @@ describe('StatePopover', () => {
     expect(card.style.left).toBe('8px');
     expect(card.style.top).toBe('8px');
   });
+
+  // 15 Dec 2026, the user's wishes: the name level with the close stamp, and the state's landmarks
+  it('sets the name level with the close stamp', () => {
+    render(<StatePopover name='Nghệ An' status={null} x={0} y={0} canEdit onChange={() => {}} onClose={() => {}} />);
+    const row = document.querySelector('[data-state-popover-title]');
+    expect(row.className.split(' ')).toContain('items-center');
+    expect(row.className).not.toContain('items-start');
+  });
+
+  // 15 Dec 2026, the user's wish: wider when a word of the name needs it, never cut mid-word
+  it('grows past 16rem to fit the longest word of its name, never past the screen', () => {
+    render(<StatePopover name='Höfuðborgarsvæði' status={null} x={0} y={0} canEdit onChange={() => {}} onClose={() => {}} />);
+    const card = document.querySelector('[data-state-popover]').className.split(' ');
+    expect(card).toEqual(expect.arrayContaining(['w-min', 'min-w-64', 'max-w-[calc(100vw-1rem)]']));
+    expect(card).not.toContain('w-64');
+    // The name's column is at least its longest word (minmax(0, …) let it shrink to nothing)
+    expect(document.querySelector('[data-state-popover-title]').className.split(' ')).toContain('grid-cols-[1fr_auto]');
+  });
+
+  it('lists the landmarks in the state, each been to marked', () => {
+    const landmarks = [
+      { id: 'l1', name: 'Ha Long Bay', been: true },
+      { id: 'l2', name: 'Bai Tu Long Bay', been: false },
+    ];
+    render(<StatePopover name='Quảng Ninh' status={null} x={0} y={0} canEdit onChange={() => {}} onClose={() => {}} landmarks={landmarks} />);
+    const list = screen.getByRole('list', { name: 'Landmarks (2)' });
+    const items = [...list.querySelectorAll('[data-state-landmark]')];
+    expect(items.map((li) => li.firstChild.textContent)).toEqual(['Ha Long Bay', 'Bai Tu Long Bay']);
+    expect(items[0].getAttribute('data-been')).toBe('true');
+    expect(items[0].textContent).toContain('Been here');
+    expect(items[1].hasAttribute('data-been')).toBe(false);
+    expect(items[1].textContent).not.toContain('Been here');
+  });
+
+  it('says “Landmark” for one, and has no list for a state with none', () => {
+    const { unmount } = render(<StatePopover name='Huế' status={null} x={0} y={0} canEdit={false} onChange={() => {}} onClose={() => {}} landmarks={[{ id: 'l1', name: 'Hue Monuments', been: false }]} />);
+    expect(screen.getByRole('list', { name: 'Landmark' })).toBeTruthy();
+    unmount();
+    render(<StatePopover name='Nghệ An' status={null} x={0} y={0} canEdit={false} onChange={() => {}} onClose={() => {}} />);
+    expect(document.querySelector('[data-state-landmarks]')).toBeNull();
+  });
 });

@@ -15,7 +15,7 @@ The pictures in this folder are the real files the site made on 24 and 25 Nov 20
 | [Medal picture](#5-a-country-collection-medal) | Badges and goals → Country collections → **Share** | 1080 × 1350 PNG | Editors |
 | [Life's One Shots](#6-lifes-one-shots) | Life's One Shots → **Share a picture** | 1080 × 1350 PNG | Editors |
 | [Print or download photos](#7-print-or-download-the-photos) | A country's ticket → **Print or download** (also on trips and in Settings) | A zip of the original photos | Editors |
-| [Compare maps](#8-compare-two-maps) | Statistics → **Compare with another map** | Shown on the page only, no download | Signed-in people |
+| [Compare maps](#8-compare-two-maps) | Statistics → **Compare map** | Shown on the page only, no download | Signed-in people |
 | [A new badge or goal](#9-a-new-badge-or-goal) | The pop-up when a badge is earned or a goal reached → **Share a picture** | 1080 × 1350 PNG | Editors |
 
 None of these buttons appear on a share link (`/shared/...`), so someone viewing a shared map can't make pictures of it.
@@ -177,7 +177,7 @@ This one isn't a picture we make: it gives people their own photos back.
 
 ## 8. Compare two maps
 
-**How:** **Travel statistics** → **Compare with another map**, then choose the second map (one of your own, one shared with you, or a share link).
+**How:** **Travel statistics** → **Compare map**, then choose the second map (one of your own, one shared with you, or a share link).
 
 **What it shows:** the world with the countries both maps have been to in purple, only the first map's in orange and only the second's in teal. Lists under it name them.
 
@@ -213,7 +213,7 @@ These hand over a link, not a file:
 
 - **The map's share link:** the Share stamp → sharing dialog → copy the link (`/shared/<code>`).
 - **A map on your website:** the sharing dialog → **On your website**, an `<iframe>` code for the person's own site or blog (`/embed/<code>`).
-- **Guess where I was:** Statistics → **Guess where I was: a game for friends**, a link to a photo-guessing game (`/guess/<code>`).
+- **Guess where I was:** Statistics → **Guessing Game**, a link to a photo-guessing game (`/guess/<code>`).
 - **A slideshow of chosen photos:** **Share a slideshow** in the photo album, a country's ticket or a trip's photos, a link that plays just the photos picked, starting with its title (`/show/<code>`). The map's share dialog lists them, to rename, give a new link or delete. Editors only.
 - **Welcome home → Send my map's link:** opens the sharing dialog.
 

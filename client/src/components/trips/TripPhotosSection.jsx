@@ -36,11 +36,16 @@ const PhotoUploader = lazy(() => import('@/components/photos/PhotoUploader'));
 // On a share link, `onOverlayChange(open)` says when the photo viewer or the slideshow opens and
 // closes, and `onSlideshowEnd` when a show reaches its end card (the "Make your own map" card
 // waits for them: docs/API.md "Where sign-ups come from").
-function TripPhotosSection({ trip, canEdit, locked = false, shareCode, onOverlayChange, onSlideshowEnd }) {
+function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVersion = 0, onOverlayChange, onSlideshowEnd }) {
   // With their screen-sized copies, so the viewer opens a photo at once (and the trip page
   // starts this same list alongside the trip: TripPage)
   const source = useMemo(() => (shareCode ? { shareCode, display: true } : { tripId: trip.id, display: true }), [shareCode, trip.id]);
   const photos = usePhotoPage(source);
+  // Photos uploaded from a moment's form (TripMoments): the list read again, quietly
+  const { reload } = photos;
+  useEffect(() => {
+    if (photosVersion) reload();
+  }, [photosVersion, reload]);
   const adEvery = trip.ads?.every ?? null;
   // A client-only page, so today can be read here
   const upcoming = useMemo(() => isUpcomingPlannedTrip(trip, todayString()), [trip]);

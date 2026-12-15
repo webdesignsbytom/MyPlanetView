@@ -10,7 +10,7 @@ const CODE = 'GWHR-2WAS-7MAP';
 test('an editor makes a game from the map’s photos and gets its link', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  await stats.getByRole('button', { name: 'Guess where I was: a game for friends' }).click();
+  await stats.getByRole('button', { name: 'Guessing Game' }).click();
   const dialog = page.getByRole('dialog', { name: 'Guess where I was' });
   await expect(dialog.getByText('Guess where we were')).toBeVisible();
   await expect(dialog.getByText(/4 photos · played 1 time · best: Sam, 2,980/)).toBeVisible();

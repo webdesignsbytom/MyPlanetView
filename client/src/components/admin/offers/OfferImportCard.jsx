@@ -114,7 +114,7 @@ function OfferImportCard({ offers, onImported }) {
           />
           <label
             htmlFor='offer-import-file'
-            className='btn-paper [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.375rem] [--btn-size:1.125rem] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-colour6 peer-disabled:cursor-not-allowed peer-disabled:opacity-50'
+            className='btn-paper [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.375rem] [--btn-size:1.125rem] peer-[:focus-visible:not([data-pointer-focus])]:outline-2 peer-[:focus-visible:not([data-pointer-focus])]:outline-offset-2 peer-[:focus-visible:not([data-pointer-focus])]:outline-colour6 peer-disabled:cursor-not-allowed peer-disabled:opacity-50'
           >
             Choose an import file (.json)
           </label>

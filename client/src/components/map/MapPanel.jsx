@@ -24,7 +24,8 @@ function MapPanel({ title, onClose, children, footer = null, wide = false, large
   // the user's wish: five or six photos across, not three; 80% until 25 Nov 2026, the user's
   // wish: 5% narrower). `large`: a landmark model's card on a country's map,
   // 60rem, two columns side by side (24 Nov 2026, the user's wish). `roomy`: Settings, 37.5rem,
-  // so fields side by side (a traveller's two countries) have room for long names (17 Nov 2026).
+  // so fields side by side (a traveller's two countries) have room for long names (17 Nov 2026);
+  // the travel statistics too, for three tiles across (15 Dec 2026).
   // The rest are 28.5rem (both 10% wider on 22 Nov 2026, the user's wish: they were 34 and 26).
   // `fill`: its one child is stretched to the panel's height (an empty state filling a phone's
   // panel, PanelEmptyState); elsewhere the content keeps to the top.

@@ -68,7 +68,7 @@ function FaqPictures() {
             <Link
               to={`#${picture.faqId}`}
               aria-labelledby={`faq-picture-${picture.name}`}
-              className='group grid overflow-hidden rounded-2xl border border-atlas-gold bg-atlas-panel shadow-lift-sm transition hover:border-atlas-gold-bright focus-visible:border-atlas-gold-bright'
+              className='group grid overflow-hidden rounded-2xl border border-atlas-gold bg-atlas-panel shadow-lift-sm transition hover:border-atlas-gold-bright [&:focus-visible:not([data-pointer-focus])]:border-atlas-gold-bright'
             >
               <picture>
                 <source type='image/avif' srcSet={srcSet(picture.avif)} sizes={SIZES} />

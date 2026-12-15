@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import Modal from '@/components/common/Modal';
 import CookieConsentBanner from '@/components/modals/CookieConsentBanner';
 import CookieConsentModal from '@/components/modals/CookieConsentModal';
 import { saveConsent } from '@/utils/analytics/consent';
@@ -40,6 +41,67 @@ describe('ConfirmModal', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(3);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  // A moment's delete (15 Dec 2026): "Delete" in a delete button's red, in the page's <body>
+  it('takes its own confirm word and a delete button’s red, and can sit in the page’s body', () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <div data-panel>
+        <ConfirmModal portal danger confirmLabel='Delete' onClose={onClose} onConfirm={vi.fn()} header='Delete this moment?' message='It can’t be brought back.' />
+      </div>,
+    );
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.closest('[data-panel]')).toBeNull();
+    const button = screen.getByText('Delete');
+    expect(button.closest('button').className).toContain('btn-danger');
+    expect(screen.queryByText('Confirm')).toBeNull();
+  });
+
+  // The photo viewer's delete (15 Dec 2026): asked over another dialog, Escape is the question's
+  it('opened over another dialog, closes on its own with Escape, above it', () => {
+    const onCloseOuter = vi.fn();
+    const onClose = vi.fn();
+    function Viewer() {
+      const [asking, setAsking] = React.useState(false);
+      return (
+        <Modal title='Photo' onClose={onCloseOuter} bare>
+          <button type='button' onClick={() => setAsking(true)}>
+            Delete this photo
+          </button>
+          {asking ? (
+            <ConfirmModal
+              portal
+              danger
+              header='Delete this photo?'
+              message='Gone for good.'
+              confirmLabel='Delete'
+              onConfirm={vi.fn()}
+              onClose={() => {
+                onClose();
+                setAsking(false);
+              }}
+            />
+          ) : null}
+        </Modal>
+      );
+    }
+    render(<Viewer />);
+    const opener = screen.getByText('Delete this photo');
+    opener.focus();
+    fireEvent.click(opener);
+    const question = screen.getByText('Delete this photo?').closest('[role="dialog"]');
+    expect(question.parentElement.className).toContain('z-[70]');
+    expect(document.activeElement.textContent).toBe('Cancel');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onCloseOuter).not.toHaveBeenCalled();
+    expect(screen.queryByText('Delete this photo?')).toBeNull();
+    // Focus back on what opened it, and Escape is the viewer's again
+    expect(document.activeElement).toBe(opener);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onCloseOuter).toHaveBeenCalledTimes(1);
   });
 
   it('keeps Tab between its two buttons', () => {

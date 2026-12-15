@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import SettingsPanel from '@/components/map/SettingsPanel';
+import { DASHED_BETWEEN } from '@/components/map/MapSettingsToggles';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 import { SEASON_STYLES } from '@/utils/map/mapStyles';
@@ -54,6 +55,13 @@ describe('SettingsPanel', () => {
     expect(screen.getByText('Map type')).toBeTruthy();
     expect(screen.getByText('Landmark pins')).toBeTruthy();
     expect(sections()).toEqual([]);
+  });
+
+  // 15 Dec 2026, the user's wish: a dashed line between all of Settings' sections
+  it('parts the sections of "How it looks" with a dashed line, as the groups of switches', () => {
+    const { container } = open();
+    const view = container.querySelector('[data-settings-view]');
+    for (const rule of DASHED_BETWEEN.split(' ')) expect(view.classList.contains(rule)).toBe(true);
   });
 
   it('has no tabs for a viewer, or without a map', () => {

@@ -65,6 +65,52 @@ test.describe('The bucket list', () => {
     await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
   });
 
+  // 15 Dec 2026, the user's wish: "the bucket list needs a tick and bin icons on them to complete or
+  // delete. deleting should have a are you sure modal pop up over the top"
+  test('on the map each thing has a round tick and a bin, and the bin asks first in a pop-up over the panel', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const panel = await openTool(page, 'Bucket list', 'Bucket list');
+    await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
+    const balloon = panel.locator('[data-bucket-item]').filter({ hasText: 'Fly in a hot-air balloon' });
+    const tick = balloon.getByRole('button', { name: 'Tick off Fly in a hot-air balloon' });
+    const bin = balloon.getByRole('button', { name: 'Delete Fly in a hot-air balloon' });
+    // Round, the same size, side by side at the row's right: the tick, then the bin
+    const [tickBox, binBox, rowBox] = await Promise.all([tick.boundingBox(), bin.boundingBox(), balloon.boundingBox()]);
+    expect(Math.round(tickBox.width)).toBe(Math.round(tickBox.height));
+    expect(Math.round(binBox.width)).toBe(Math.round(tickBox.width));
+    expect(Math.abs(binBox.y - tickBox.y)).toBeLessThanOrEqual(1);
+    expect(binBox.x).toBeGreaterThan(tickBox.x + tickBox.width);
+    expect(binBox.x + binBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+    // A thing done has its bin too, and no tick
+    const kiss = panel.locator('[data-bucket-item]').filter({ hasText: 'Kiss at the top of the Eiffel Tower' });
+    await expect(kiss.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' })).toBeVisible();
+    await expect(kiss.getByRole('button', { name: /^Tick off/ })).toHaveCount(0);
+
+    // The bin asks first, over the panel; Escape shuts the question alone
+    await bin.click();
+    const ask = page.getByRole('dialog', { name: 'Delete this from the list?' });
+    await expect(ask).toBeVisible();
+    await expect(ask).toContainText('“Fly in a hot-air balloon” will be deleted from your bucket list.');
+    await expect(ask.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(ask).toBeHidden();
+    await expect(panel).toBeVisible();
+    await expect(balloon).toHaveCount(1);
+
+    // Then deleted
+    await bin.click();
+    await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(ask).toBeHidden();
+    await expect(panel.locator('[data-bucket-item]')).toHaveCount(7);
+    await expect(balloon).toHaveCount(0);
+    await expect(progressOf(panel)).toContainText('2 of 7 done');
+    await expect(panel.getByRole('heading', { name: 'Still to do' })).toBeFocused();
+    // Gone from the list's page too
+    await page.goto('/bucket-list');
+    await expect(rows(page)).toHaveCount(7);
+    await expect(row(page, 'Fly in a hot-air balloon')).toHaveCount(0);
+  });
+
   test.describe('ticked off on the map', () => {
     test.use({ celebrations: true });
 
@@ -122,7 +168,8 @@ test.describe('The bucket list', () => {
       await party.getByRole('button', { name: 'Carry on' }).click();
       await celebrationOf(page, 'You visited Egypt!').getByRole('button', { name: 'Carry on' }).click();
       // Its card shows the photo
-      await panel.locator('[data-bucket-item="bucket-dolphins"] button').click();
+      // The thing done's own button (its bin beside it: 15 Dec 2026)
+      await panel.locator('[data-bucket-item="bucket-dolphins"]').getByRole('button', { name: /^Done: / }).click();
       const done = page.getByRole('dialog', { name: 'Swim with dolphins' });
       await expect(done.locator('[data-bucket-photos] img')).toHaveCount(1);
     });
@@ -175,7 +222,8 @@ test.describe('The bucket list', () => {
 
     const card = page.getByRole('dialog', { name: 'Kiss at the top of the Eiffel Tower' });
     await expect(card).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
-    await expect(card).toContainText('Charlie, Alex');
+    // Charlie and Alex are the couple's map's own people: never "with" them (15 Dec 2026)
+    await expect(card).not.toContainText(/Charlie|Alex|With /);
     await card.getByRole('button', { name: 'Share a picture' }).click();
     const share = page.getByRole('dialog', { name: 'Share what you ticked off' });
     await expect(share.locator('img[data-share-card]')).toBeVisible();
@@ -286,7 +334,7 @@ test.describe('The bucket list', () => {
     await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
     await list.getByRole('button', { name: 'France', exact: true }).click();
     const france = page.getByRole('dialog', { name: 'France' });
-    await france.getByRole('region', { name: 'Photos' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    await france.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
     await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
 
     // And to anyone with the map's link (turned on here), signed out
@@ -301,7 +349,7 @@ test.describe('The bucket list', () => {
     await sharedList.getByRole('searchbox', { name: 'Search countries' }).fill('france');
     await sharedList.getByRole('button', { name: 'France', exact: true }).click();
     const sharedFrance = page.getByRole('dialog', { name: 'France' });
-    await sharedFrance.getByRole('region', { name: 'Photos' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    await sharedFrance.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
     await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
   });
 });

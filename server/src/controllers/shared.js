@@ -12,6 +12,9 @@ import { photoDetailView } from './helpers/views.js';
 import { mapDetailView } from './maps.js';
 import { mapTripsView, tripView } from './trips.js';
 import { photoBucketItems, photoPage } from './photos.js';
+import { photoGroupsView, tripSeenView } from './photoGroups.js';
+import { photoSearchView, photoTagsView } from './photoTags.js';
+import { cleanSearchText } from '../utils/photoSearch.js';
 import { momentPage } from './moments.js';
 import { countryListPages } from './countryLists.js';
 import { adsFor } from '../services/offers.js';
@@ -95,6 +98,37 @@ export const getSharedPhotosHandler = handler(D, 'Open share link photos', async
   if (result.forbidden) return forbidden(req, res, D);
   if (result.error) return badRequest(req, res, D, result.error);
   return sendDataResponse(res, 200, result);
+});
+
+// A map link's photo folders (docs/API.md "Photo folders"): map links only, as a trip's page has
+// no album of folders
+export const getSharedPhotoGroupsHandler = handler(D, 'Open share link photo folders', async (req, res) => {
+  const shared = await resolveCode(req);
+  if (!shared || shared.kind !== 'map') return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
+  return sendDataResponse(res, 200, await photoGroupsView({ map: shared.map, role: shared.role }));
+});
+
+// A map link's photo tags and search (docs/API.md "Photo tags and search"): map links only, as
+// the photo album is the map's; never a change
+export const getSharedPhotoTagsHandler = handler(D, 'Open share link photo tags', async (req, res) => {
+  const shared = await resolveCode(req);
+  if (!shared || shared.kind !== 'map') return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
+  return sendDataResponse(res, 200, await photoTagsView({ map: shared.map, role: shared.role }));
+});
+
+export const getSharedPhotoSearchHandler = handler(D, 'Search share link photos', async (req, res) => {
+  const shared = await resolveCode(req);
+  if (!shared || shared.kind !== 'map') return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
+  const q = cleanSearchText(req.query?.q);
+  if (!q) return badRequest(req, res, D, EVENT_MESSAGES.invalidPhotoSearch);
+  return sendDataResponse(res, 200, await photoSearchView({ map: shared.map, role: shared.role, q }));
+});
+
+// A trip link's landmarks and One Shots seen (docs/API.md "Seen on a trip"): trip links only
+export const getSharedTripSeenHandler = handler(D, 'Open share link trip seen', async (req, res) => {
+  const shared = await resolveCode(req);
+  if (!shared || shared.kind !== 'trip') return notFound(req, res, D, EVENT_MESSAGES.shareCodeNotFound);
+  return sendDataResponse(res, 200, await tripSeenView({ tripId: shared.trip.id, role: shared.role }));
 });
 
 // A map link's country tickets, every first page in one reply (controllers/countryLists.js):

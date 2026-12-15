@@ -29,7 +29,8 @@
 // The Canaries are cut out of Spain (IC). The micro-states stay dots (no shape).
 // Regions (utils/map/regionPlaces.js) are cut out of their country: Bali (XB) from Indonesia,
 // Tasmania (XT) from Australia, Hawaii's main islands (XH) from the US; New Caledonia is
-// Natural Earth's own unit. Goa (XG) is a dot. In the server's lookup outlines each region is
+// Natural Earth's own unit (Goa, a dot, was one until 15 Dec 2026: now just India's). In the
+// server's lookup outlines each region is
 // part of its country again (a photo in Bali is in Indonesia).
 //
 // It also writes the detailed outlines (18 Nov 2026, the user's wish: islands looked jagged

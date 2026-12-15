@@ -53,11 +53,18 @@ export const tripForDay = (trips, day) => (trips || []).find((t) => !t.linked &&
 
 const thousands = (n) => Math.round(n).toLocaleString('en-GB');
 /**
- * "5,555 km (3,452 miles)", or in miles first, "3,452 miles (5,555 km)", for a map shown in miles
- * (utils/map/distanceUnits.js; 24 Nov 2026).
+ * A distance in the map's unit alone, `{ value: '3,452', unit: 'miles' }` or `{ value: '5,555',
+ * unit: 'km' }` (utils/map/distanceUnits.js; 15 Dec 2026, the user's wish: never both, as
+ * Settings chooses the unit).
  */
-export const distanceWords = (km, unit = 'km') =>
-  unit === 'miles' ? `${thousands(km * MILES_PER_KM)} miles (${thousands(km)} km)` : `${thousands(km)} km (${thousands(km * MILES_PER_KM)} miles)`;
+export const distanceParts = (km, unit = 'km') =>
+  unit === 'miles' ? { value: thousands((km || 0) * MILES_PER_KM), unit: 'miles' } : { value: thousands(km || 0), unit: 'km' };
+
+/** "5,555 km", or "3,452 miles" on a map shown in miles. */
+export const distanceWords = (km, unit = 'km') => {
+  const { value, unit: shown } = distanceParts(km, unit);
+  return `${value} ${shown}`;
+};
 /** "BA 117", or '' for a flight with no airline and number */
 export const flightCode = (flight) => [flight.carrier, flight.flightNumber].filter(Boolean).join(' ');
 

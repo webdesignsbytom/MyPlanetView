@@ -77,16 +77,16 @@ describe('MomentPhotoPicker', () => {
     expect(screen.getByText('1 of 20 chosen')).toBeTruthy();
     expect(screen.getByLabelText('Chosen photos').querySelectorAll('img').length).toBe(1);
     expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', country: 'FR', enabled: false });
-    fireEvent.click(screen.getByText('Choose photos'));
+    fireEvent.click(screen.getByText('Choose from your albums'));
     expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', country: 'FR', enabled: true });
-    expect(screen.getByText('Done choosing photos').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Choose from your albums' }).getAttribute('aria-expanded')).toBe('true');
   });
 
   it('ticks and unticks photos, chosen ones from elsewhere listed first', () => {
     usePhotoPage.mockReturnValue(pageOf(PHOTOS));
     const onChange = vi.fn();
     render(<MomentPhotoPicker idPrefix='x' source={{ mapId: 'm1' }} chosen={[{ id: 'p9', thumbUrl: '/9.jpg' }, { id: 'p2', thumbUrl: '/2.jpg' }]} onChange={onChange} />);
-    fireEvent.click(screen.getByText('Choose photos'));
+    fireEvent.click(screen.getByText('Choose from your albums'));
     const tiles = [...document.querySelectorAll('button[aria-pressed]')];
     expect(tiles.map((t) => t.textContent)).toEqual(['A chosen photo', 'One', 'Two']);
     expect(tiles[2].getAttribute('aria-pressed')).toBe('true');
@@ -99,7 +99,7 @@ describe('MomentPhotoPicker', () => {
   it('stops at its most, saying so', () => {
     usePhotoPage.mockReturnValue(pageOf(PHOTOS));
     render(<MomentPhotoPicker idPrefix='x' source={{}} chosen={[{ id: 'p1' }]} max={1} fullText='Full up.' onChange={() => {}} />);
-    fireEvent.click(screen.getByText('Choose photos'));
+    fireEvent.click(screen.getByText('Choose from your albums'));
     expect(screen.getByText('1 of 1 chosen')).toBeTruthy();
     expect(screen.getByText('Full up.')).toBeTruthy();
     const tiles = document.querySelectorAll('button[aria-pressed]');
@@ -109,7 +109,7 @@ describe('MomentPhotoPicker', () => {
 
   it('can list the whole map’s photos for a map editor', () => {
     render(<MomentPhotoPicker idPrefix='x' source={{ tripId: 't1' }} wholeMap={{ mapId: 'm1' }} chosen={[]} onChange={() => {}} />);
-    fireEvent.click(screen.getByText('Choose photos'));
+    fireEvent.click(screen.getByText('Choose from your albums'));
     expect(screen.getByText('No photos here yet.')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Show photos from anywhere on the map'));
     expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', enabled: true });
@@ -270,7 +270,32 @@ describe('MomentForm', { timeout: 20000 }, () => {
     expect(screen.getByText('Pin it on the map')).toBeTruthy();
     // No travellers to choose from: no "Who it’s about"
     expect(screen.queryByText('Who it’s about')).toBeNull();
-    expect(screen.getByText('Add moment')).toBeTruthy();
+    expect(screen.getByText('Create')).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: "center this"
+  it('centres “Hide from viewers” in the form, and the offer to mark the place under it', () => {
+    form({ visitStatus: null, onMarkVisit: vi.fn() });
+    const hide = screen.getByLabelText('Hide from viewers (only you and the editors see it)');
+    expect(hide.parentElement.className).toContain('justify-self-center');
+    const mark = screen.getByLabelText('Mark France as visited on the map');
+    expect(mark.parentElement.className).toContain('justify-self-center');
+  });
+
+  // 15 Dec 2026, the user's wish: they were "way too big"; Cancel red, the save the navy secondary
+  it('ends with small buttons: a red Cancel, then the navy “Create”', () => {
+    const { onCancel } = form();
+    const row = document.querySelector('[data-moment-form-buttons]');
+    const [cancel, create] = row.querySelectorAll('button');
+    expect(cancel.textContent).toBe('Cancel');
+    expect(cancel.className).toContain('btn-danger');
+    expect(create.textContent).toBe('Create');
+    expect(create.getAttribute('type')).toBe('submit');
+    expect(create.className).toContain('btn-paper');
+    // The small size: lettering a step down from the usual button's
+    for (const button of [cancel, create]) expect(button.className).toContain('[--btn-size:1rem]');
+    fireEvent.click(cancel);
+    expect(onCancel).toHaveBeenCalled();
   });
 
   // 23 Nov 2026: a day on a trip (a safari day on a trip to Kenya)
@@ -283,7 +308,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     expect(groups[0].querySelector('option').textContent).toBe('Safari');
     fireEvent.change(kind, { target: { value: 'SAFARI' } });
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Lions at dawn' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(createMoment).toHaveBeenCalled());
     expect(createMoment.mock.calls[0][1]).toMatchObject({ kind: 'SAFARI', title: 'Lions at dawn', countryCode: 'KE', tripId: 'trip-ke' });
     unmount();
@@ -292,12 +317,66 @@ describe('MomentForm', { timeout: 20000 }, () => {
     expect(screen.getByLabelText('What kind').querySelectorAll('optgroup')).toHaveLength(0);
   });
 
+  // 15 Dec 2026, the user's wish: the people it's with are others, never the map's own
+  it('offers none of a solo map’s own person', () => {
+    form({ travellers: [{ id: 'maya', name: 'Maya', ownsMap: true }] });
+    expect(screen.queryByText('Who it’s about')).toBeNull();
+  });
+
+  it('offers only the people who aren’t the map’s own', () => {
+    form({
+      travellers: [
+        { id: 'sam', name: 'Sam', ownsMap: true },
+        { id: 'alex', name: 'Alex', ownsMap: true },
+        { id: 'mia', name: 'Mia', ownsMap: false },
+      ],
+    });
+    const chips = screen.getByText('Who it’s about').closest('fieldset');
+    expect([...chips.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Mia']);
+  });
+
+  it('keeps the map’s own people already on a moment when it’s changed', async () => {
+    updateMoment.mockResolvedValue({ moment: { id: 'mo1' } });
+    const moment = { id: 'mo1', kind: 'SAW_OR_DID', title: 'Ha Long Bay', countryCode: 'VN', travellerIds: ['maya'], photos: [], happenedOn: null, datePrecision: null };
+    form({ moment, countryCode: 'VN', travellers: [{ id: 'maya', name: 'Maya', ownsMap: true }] });
+    fireEvent.click(screen.getByText('Save moment'));
+    await waitFor(() => expect(updateMoment).toHaveBeenCalled());
+    expect(updateMoment.mock.calls[0][1].travellerIds).toEqual(['maya']);
+  });
+
+  // 15 Dec 2026, the user's wish: the people met there, typed by name
+  it('saves the people met there, a name typed but not added yet too', async () => {
+    createMoment.mockResolvedValue({ moment: { id: 'mo2' } });
+    form({ travellers: [{ id: 'maya', name: 'Maya', ownsMap: true }] });
+    expect(screen.getByRole('group', { name: 'People met there' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Dinner in Ubud' } });
+    const name = screen.getByLabelText('Name of someone you met');
+    fireEvent.change(name, { target: { value: 'Ketut' } });
+    fireEvent.keyDown(name, { key: 'Enter' });
+    // Enter added the name; the moment wasn't saved
+    expect(createMoment).not.toHaveBeenCalled();
+    fireEvent.change(name, { target: { value: 'Made' } });
+    fireEvent.click(screen.getByText('Create'));
+    await waitFor(() => expect(createMoment).toHaveBeenCalled());
+    expect(createMoment.mock.calls[0][1].peopleMet).toEqual(['Ketut', 'Made']);
+  });
+
+  it('shows a moment’s people met when it’s changed, and saves them taken off', async () => {
+    updateMoment.mockResolvedValue({ moment: { id: 'mo1' } });
+    const moment = { id: 'mo1', kind: 'MEAL', title: 'Dinner', countryCode: 'FR', travellerIds: [], peopleMet: ['Lena', 'Ketut'], photos: [], happenedOn: null, datePrecision: null };
+    form({ moment });
+    fireEvent.click(screen.getByLabelText('Take Lena off'));
+    fireEvent.click(screen.getByText('Save moment'));
+    await waitFor(() => expect(updateMoment).toHaveBeenCalled());
+    expect(updateMoment.mock.calls[0][1].peopleMet).toEqual(['Ketut']);
+  });
+
   it('asks for a title, then a country', async () => {
     form({ countryCode: null });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     expect(await screen.findByText('Give the moment a title.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Up the tower' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     expect(await screen.findByText('Choose the country it happened in.')).toBeTruthy();
     expect(createMoment).not.toHaveBeenCalled();
   });
@@ -306,7 +385,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     form();
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Up the tower' } });
     fireEvent.change(screen.getByLabelText('When'), { target: { value: 'DAY' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     expect(await screen.findByText('Choose the day, or say less about the date.')).toBeTruthy();
   });
 
@@ -324,7 +403,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText('Town or place'), { target: { value: ' Paris ' } });
     fireEvent.click(screen.getByText('Charlie'));
     fireEvent.click(screen.getByLabelText('Hide from viewers (only you and the editors see it)'));
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     // The saved moment, and the whole answer (a bucket list tick's carries the list's progress)
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved, { moment: saved }));
     expect(createMoment).toHaveBeenCalledWith('m1', {
@@ -339,6 +418,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
       spot: null,
       hidden: true,
       travellerIds: ['tr1'],
+      peopleMet: [],
       photoIds: [],
       tripId: 'trip9',
     });
@@ -363,7 +443,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText('What kind'), { target: { value: 'BORN' } });
     expect(screen.getByLabelText('Mark France as lived there on the map')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Born' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onMarkVisit).toHaveBeenCalledWith('LIVED', 'FR');
   });
@@ -380,10 +460,10 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText('What kind'), { target: { value: 'BORN' } });
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Mia arrives' } });
     fireEvent.click(screen.getByLabelText('Add the baby to this map as a traveller, born in France'));
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     expect(await screen.findByText('Give the baby’s name, to add them to the map.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/^Their name/), { target: { value: 'Mia' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onAddTraveller).toHaveBeenCalledWith({ name: 'Mia', birthCountryCode: 'FR' });
     expect(createMoment.mock.calls[0][1].travellerIds).toEqual(['baby1']);
@@ -400,7 +480,7 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-11-01' } });
     fireEvent.click(screen.getByLabelText('Add the baby to this map as a traveller, born in France'));
     fireEvent.change(screen.getByLabelText(/^Their name/), { target: { value: 'Mia' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(onAddTraveller).toHaveBeenCalledWith({ name: 'Mia', birthCountryCode: 'FR', birthDate: '2026-11-01' });
   });
@@ -414,9 +494,9 @@ describe('MomentForm', { timeout: 20000 }, () => {
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Mia arrives' } });
     fireEvent.click(screen.getByLabelText('Add the baby to this map as a traveller, born in France'));
     fireEvent.change(screen.getByLabelText(/^Their name/), { target: { value: 'Mia' } });
-    fireEvent.click(screen.getByText('Add moment'));
+    fireEvent.click(screen.getByText('Create'));
     expect(await screen.findByText('The spot isn’t in France.')).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByText('Add moment')));
+    await act(async () => fireEvent.click(screen.getByText('Create')));
     await waitFor(() => expect(createMoment).toHaveBeenCalledTimes(2));
     expect(onAddTraveller).toHaveBeenCalledTimes(1);
     expect(createMoment.mock.calls[1][1].travellerIds).toEqual(['baby1']);

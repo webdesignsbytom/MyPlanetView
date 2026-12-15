@@ -1,6 +1,6 @@
 // The flight log's rules and words (utils/flights/flightLog.js, airports.js, saveFlights.js).
 import { describe, expect, it, vi } from 'vitest';
-import { distanceWords, firstFlownByAirport, flightCode, flightDays, flightKm, flightPlaces, stampCity, stampDay, tripForDay } from '@/utils/flights/flightLog';
+import { distanceParts, distanceWords, firstFlownByAirport, flightCode, flightDays, flightKm, flightPlaces, stampCity, stampDay, tripForDay } from '@/utils/flights/flightLog';
 import { airportFrom, airportLabel, loadAirports, placeOfAirport } from '@/utils/flights/airports';
 import { saveFlights, tripStatusFor } from '@/utils/flights/saveFlights';
 
@@ -67,10 +67,12 @@ describe('the log’s helpers', () => {
   });
   it('measures and words a flight', () => {
     expect(flightKm(airportOf('LHR'), airportOf('JFK'))).toBeGreaterThan(5500);
-    expect(distanceWords(5555)).toBe('5,555 km (3,452 miles)');
-    // A map shown in miles puts them first (24 Nov 2026)
-    expect(distanceWords(5555, 'miles')).toBe('3,452 miles (5,555 km)');
-    expect(distanceWords(5555, 'km')).toBe('5,555 km (3,452 miles)');
+    // In the map's unit alone, never both (15 Dec 2026, the user's wish)
+    expect(distanceWords(5555)).toBe('5,555 km');
+    expect(distanceWords(5555, 'miles')).toBe('3,452 miles');
+    expect(distanceWords(5555, 'km')).toBe('5,555 km');
+    expect(distanceParts(5555, 'miles')).toEqual({ value: '3,452', unit: 'miles' });
+    expect(distanceParts(null, 'km')).toEqual({ value: '0', unit: 'km' });
     expect(flightCode({ carrier: 'BA', flightNumber: '117' })).toBe('BA 117');
     expect(flightCode({ carrier: null, flightNumber: null })).toBe('');
   });

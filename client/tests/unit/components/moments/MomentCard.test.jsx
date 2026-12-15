@@ -74,6 +74,33 @@ describe('MomentCard', () => {
     expect(screen.getByText('With Charlie and Alex')).toBeTruthy();
   });
 
+  // 15 Dec 2026, the user's wish: "this is mayas personal map, its already known all of these are with maya"
+  it('never says it was “with” the map’s own people, only with the others', () => {
+    card({ travellers: [{ id: 't1', name: 'Charlie', ownsMap: true }, { id: 't2', name: 'Alex', ownsMap: true }, { id: 't3', name: 'Mia' }] });
+    expect(screen.getByText('With Mia')).toBeTruthy();
+    expect(screen.queryByText(/Charlie|Alex/)).toBeNull();
+  });
+
+  // 15 Dec 2026, the user's wish: the people met there, typed by name
+  it('names the people met there after the map’s other travellers', () => {
+    card({
+      moment: { ...MOMENT, peopleMet: ['Ketut', 'Made'] },
+      travellers: [{ id: 't1', name: 'Charlie', ownsMap: true }, { id: 't2', name: 'Alex', ownsMap: true }, { id: 't3', name: 'Mia' }],
+    });
+    expect(screen.getByText('With Mia, Ketut and Made')).toBeTruthy();
+  });
+
+  it('names the people met alone on a solo map', () => {
+    card({ moment: { ...MOMENT, travellerIds: ['t1'], peopleMet: ['Joseph, our driver'] }, travellers: [{ id: 't1', name: 'Maya', ownsMap: true }] });
+    expect(screen.getByText('With Joseph, our driver')).toBeTruthy();
+  });
+
+  it('has no “With” line on a map whose people are all its own (a solo map)', () => {
+    card({ moment: { ...MOMENT, travellerIds: ['t1'] }, travellers: [{ id: 't1', name: 'Maya', ownsMap: true }] });
+    expect(screen.queryByText(/^With /)).toBeNull();
+    expect(screen.queryByText('Maya')).toBeNull();
+  });
+
   it('names its trip when the trips are given', () => {
     card({ trips: [{ id: 'trip1', title: 'Paris in June' }] });
     expect(screen.getByText('On Paris in June')).toBeTruthy();
@@ -106,19 +133,30 @@ describe('MomentCard', () => {
     expect(screen.queryByLabelText('Open photo 1 of Engaged')).toBeNull();
   });
 
-  it('gives editors Edit and Delete, which asks first', async () => {
+  // 15 Dec 2026, the user's wish: small icons in the card's top right, and a pop-up in the middle
+  // of the screen to confirm a delete
+  it('gives editors Edit and Delete as round icons in its corner, Delete asking first in a pop-up', async () => {
     deleteMoment.mockResolvedValue({});
     const onEdit = vi.fn();
     const onDeleted = vi.fn();
-    card({ canEdit: true, onEdit, onDeleted });
+    const { container } = card({ canEdit: true, onEdit, onDeleted });
+    const corner = container.querySelector('[data-moment-actions]');
+    expect(corner.className).toContain('absolute');
+    expect([...corner.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Edit Engaged', 'Delete Engaged']);
+    expect(corner.querySelector('[data-moment-delete]').className).toContain('btn-danger');
+    expect(corner.textContent).toBe('');
     fireEvent.click(screen.getByLabelText('Edit Engaged'));
     expect(onEdit).toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Delete Engaged'));
-    expect(screen.getByText('Delete “Engaged”? It can’t be brought back.')).toBeTruthy();
-    fireEvent.click(screen.getByText('Keep it'));
+    const dialog = screen.getByRole('dialog', { name: 'Delete this moment?' });
+    expect(dialog.textContent).toContain('“Engaged” will be deleted. It can’t be brought back.');
+    // In the page's body, so in the middle of the screen whatever the card is in
+    expect(container.contains(dialog)).toBe(false);
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(deleteMoment).not.toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Delete Engaged'));
-    fireEvent.click(screen.getByText('Yes, delete it'));
+    fireEvent.click(screen.getByText('Delete'));
     await waitFor(() => expect(onDeleted).toHaveBeenCalledWith('mo1'));
   });
 
@@ -126,14 +164,14 @@ describe('MomentCard', () => {
     deleteMoment.mockRejectedValue(new Error('x'));
     card({ canEdit: true });
     fireEvent.click(screen.getByLabelText('Delete Engaged'));
-    fireEvent.click(screen.getByText('Yes, delete it'));
+    fireEvent.click(screen.getByText('Delete'));
     expect(await screen.findByText('The moment could not be deleted.')).toBeTruthy();
   });
 
   it('gives viewers neither', () => {
     card();
-    expect(screen.queryByText('Edit')).toBeNull();
-    expect(screen.queryByText('Delete')).toBeNull();
+    expect(screen.queryByLabelText('Edit Engaged')).toBeNull();
+    expect(screen.queryByLabelText('Delete Engaged')).toBeNull();
   });
 
   it('takes focus on its title when just saved', () => {
@@ -198,7 +236,7 @@ describe('MomentList', () => {
     fireEvent.click(screen.getByText('Cancel the form'));
     expect(document.querySelector('[data-moment-form]')).toBeNull();
     fireEvent.click(screen.getByLabelText('Delete Engaged'));
-    fireEvent.click(screen.getByText('Yes, delete it'));
+    fireEvent.click(screen.getByText('Delete'));
     await waitFor(() => expect(list.removed).toHaveBeenCalledWith('mo1'));
     expect(onChanged).toHaveBeenCalled();
   });
@@ -208,6 +246,30 @@ describe('MomentList', () => {
     const header = screen.getByText('Moments');
     expect(header.parentElement.textContent).toContain('None here.');
     expect(screen.getByText('Add a moment')).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: on a country's ticket, a round blue button with a plus
+  it('gives a ticket’s “Add a moment” as a round blue plus beside the heading', () => {
+    render(<MomentList list={listOf([])} header={<h3>Moments</h3>} canEdit inPanel emptyText='None here.' />);
+    const plus = screen.getByLabelText('Add a moment');
+    expect(plus.tagName).toBe('BUTTON');
+    expect(plus.textContent).toBe('');
+    expect(plus.className).toContain('btn-paper');
+    expect(plus.className).toContain('rounded-full');
+    expect(plus.hasAttribute('data-add-moment')).toBe(true);
+    // Level with the heading, on every screen
+    expect(plus.parentElement.className).toContain('col-start-2 row-start-1');
+    expect(screen.getByText('Moments').parentElement.className).toContain('col-start-1 row-start-1');
+    fireEvent.click(plus);
+    expect(document.querySelector('[data-moment-form="new"]')).not.toBeNull();
+    // In its place, the red cross that closes the form (15 Dec 2026, the user's wish)
+    expect(document.querySelector('[data-add-moment]').getAttribute('data-add-moment')).toBe('cancel');
+  });
+
+  it('keeps the words on “Add a moment” away from a map panel (a trip’s page)', () => {
+    render(<MomentList list={listOf([])} header={<h3>Moments</h3>} canEdit emptyText='None here.' />);
+    expect(screen.getByText('Add a moment').tagName).toBe('BUTTON');
+    expect(document.querySelector('[data-add-moment]')).toBeNull();
   });
 
   it('folds to its header alone, keeping a half-written form', () => {

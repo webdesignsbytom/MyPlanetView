@@ -248,6 +248,71 @@ describe('CelebrationDialog', () => {
     });
   });
 
+  // 15 Dec 2026, the user's wish: "after completing all the items from a country to visit ... we
+  // should have another animation after the first animation saying you completed a country. well
+  // done. share"
+  describe('a place completed', () => {
+    const complete = (extra = {}) => ({ kind: 'complete', code: 'FR', total: 3, ...extra });
+    const openWithShare = (celebration, onShare = vi.fn()) => {
+      const onClose = vi.fn();
+      render(
+        withProviders(
+          <SplitUkProvider value={false}>
+            <LandmarkMarksContext.Provider value={{ stamped: new Set(), ticked: new Set(), onToggle: null, onPhotoStamped: null }}>
+              <CelebrationDialog celebration={celebration} passportHref='/maps/map-1/passport' onShare={onShare} onClose={onClose} />
+            </LandmarkMarksContext.Provider>
+          </SplitUkProvider>,
+        ),
+      );
+      return { dialog: screen.getByRole('dialog'), onShare, onClose };
+    };
+
+    it('says well done, that you completed it, and how many landmarks are stamped', () => {
+      const { dialog } = open(complete());
+      expect(dialog.getAttribute('data-celebration')).toBe('complete');
+      expect(screen.getByRole('heading', { level: 2, name: 'You completed France!' })).toBeTruthy();
+      expect(dialog.textContent).toContain('Well done!');
+      const text = document.getElementById(dialog.getAttribute('aria-describedby'));
+      expect(text.textContent).toBe('All 3 of its landmarks are stamped in your passport: gold for France.');
+      // Its words say how many: no "Been to 3 of 3" under them
+      expect(dialog.querySelector('[data-celebration-progress]')).toBeNull();
+    });
+
+    it('draws its outline above its models, bursting its own way, and its gold medal comes down in the stamp’s place', () => {
+      const { dialog } = open(complete());
+      expect(dialog.querySelector('[data-celebration-outline="FR"]')).not.toBeNull();
+      expect(dialog.querySelectorAll('[data-celebration-model]').length).toBeGreaterThan(0);
+      const medal = dialog.querySelector('[data-celebration-medal]');
+      expect(medal.getAttribute('data-celebration-medal')).toBe('gold');
+      expect(medal.getAttribute('aria-hidden')).toBe('true');
+      expect(medal.getAttribute('class')).toContain('motion-safe:animate-stamp-slam');
+      // Beside the words, under the close stamp, with no passport stamp
+      expect(screen.getByRole('button', { name: 'Close' }).parentElement.contains(medal)).toBe(true);
+      expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
+      // Its stars aren't its visit's
+      const starsOf = (seed) => burstStars(seed).map((star) => `${star.x}rem`);
+      const drawn = [...dialog.querySelectorAll('[data-celebration-stars] > span')].map((star) => star.style.getPropertyValue('--star-x'));
+      expect(drawn).toEqual(starsOf('complete-FR'));
+      expect(drawn).not.toEqual(starsOf('FR'));
+    });
+
+    it('shares a picture beside “Carry on”, with no passport button', () => {
+      const { onShare, onClose } = openWithShare(complete({ code: 'XE', total: 1 }));
+      expect(screen.getByRole('heading', { level: 2, name: 'You completed England!' })).toBeTruthy();
+      expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Share a picture' }));
+      expect(onShare).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Carry on' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no share without one to make it', () => {
+      open(complete());
+      expect(screen.queryByRole('button', { name: 'Share a picture' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Carry on' })).toBeTruthy();
+    });
+  });
+
   describe('its controls', () => {
     it('opens on its close stamp, and goes to the passport or carries on', () => {
       const { dialog, onClose } = open(tick('lm-eiffel'));

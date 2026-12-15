@@ -18,6 +18,7 @@ import {
   momentCursor,
   parseMomentCursor,
   parseMomentDate,
+  parsePeopleMet,
 } from '../utils/moments.js';
 import { findTravellerIds } from '../domain/maps.js';
 import { anniversaryDay } from '../utils/onThisDay.js';
@@ -72,6 +73,11 @@ async function parseMoment(body, { partial = false, current = null, mapId, photo
     if (!isTextOrNull(body[field])) return { error: EVENT_MESSAGES.invalidMomentText };
     data[field] = sanitizeText(body[field], { maxLength });
   }
+
+  // People met there who aren't on the map: names as typed (utils/moments.js parsePeopleMet)
+  const people = parsePeopleMet(body.peopleMet);
+  if (!people.ok) return { error: EVENT_MESSAGES.invalidMomentPeople };
+  if (people.value) data.peopleMet = people.value;
 
   // A year, a month or a day, or none (an undated note)
   const date = parseMomentDate(body.happenedOn, body.datePrecision);

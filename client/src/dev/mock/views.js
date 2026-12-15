@@ -14,8 +14,10 @@ import { getDb, me, session } from './store';
 import { byPosition, byShotAt } from './photoOrder';
 import { pageAfter, parseShuffleSeed, shuffled } from './shuffle';
 import { parseDateOnly } from './days';
+import { parsePhotoSearchFilters, photoSearchFilter } from './photoSearch';
 import { effectivePlan, mapPlanFields, mapSlots, uploadRules } from './plans';
 import { supporterBadge } from '@/utils/plans/supporterBadge';
+import { mapOwnTravellerIds } from '@/utils/map/mapPeople';
 import { unMembersVisited } from '@/utils/map/unMembers';
 import { mockPlayback } from './stream';
 import { mockUpload } from './uploads';
@@ -152,12 +154,25 @@ const videoReady = (photo) => videoStateOf(photo) === 'READY';
 export const canSeePhoto = (photo, role) =>
   atLeast(role, 'VIEWER') && (!photo.hidden || atLeast(role, 'EDITOR')) && (!isVideo(photo) || videoReady(photo) || atLeast(role, 'EDITOR'));
 
+// The map's own people among its travellers (the server's utils/mapPeople.js): a moment is never
+// "with" them
+const ownTravellers = (map, travellers) =>
+  mapOwnTravellerIds(travellers, {
+    groupType: map.groupType,
+    ownerId: map.ownerId,
+    coOwnerIds: getDb()
+      .mapMembers.filter((m) => m.mapId === map.id && m.role === 'CO_OWNER')
+      .map((m) => m.userId),
+  });
+
 export function photoListItem(photo, role) {
   const item = {
     id: photo.id,
     kind: photo.kind || 'PHOTO',
     durationS: photo.durationS ?? null,
     caption: photo.caption,
+    // Its tags, for everyone who sees it (15 Dec 2026)
+    tags: photo.tags || [],
     takenAt: photo.takenAt,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
@@ -243,7 +258,11 @@ export function photoDetail(photo, role) {
 // cursor no longer in it is a 400) and `display=1` (each photo's displayUrl too).
 // The download lists' `best=1` (docs/API.md "Downloads"): each photo's best copy, for
 // editors only and never through a share link (`allowBest: false`), else a 403; pages of 200.
-const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle'];
+// The photo album's (docs/API.md "Photo folders"; 15 Dec 2026): `order=recent` (newest taken
+// first) and `tripId=none` (the photos on no trip; a trip's own list keeps its trip).
+// Its search's (docs/API.md "Photo tags and search"; 15 Dec 2026): `tag` (any capitals), `q`
+// (words in a caption), `momentKind` and `oneShot` (dev/mock/photoSearch.js photoSearchFilter).
+const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent'];
 const BAD_FILTER = { error: 'Malformed data.' };
 const NO_BEST = { error: 'You do not have permission to do that.', status: 403 };
 const isFlagValue = (value) => value === undefined || ['1', 'true', '0', 'false'].includes(value);
@@ -255,10 +274,13 @@ const isUnplaced = (photo) =>
 export function photoPage(
   photos,
   role,
-  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best, shotFrom, shotTo },
+  { country, unplaced, tripId, landmark, cursor, limit, order = 'gallery', seed, display, best, shotFrom, shotTo, tag, q, momentKind, oneShot },
   { allowBest = true } = {}
 ) {
   if (!isFlagValue(best)) return BAD_FILTER;
+  const searched = parsePhotoSearchFilters({ tag, q, momentKind, oneShot });
+  if (!searched.ok) return BAD_FILTER;
+  const matchesSearch = photoSearchFilter(searched.value, { includeHidden: atLeast(role, 'EDITOR') });
   // Shot between two days (`shotTo` not included): a slideshow of a year's photos (8 Dec 2026)
   const from = parseDateOnly(shotFrom);
   const to = parseDateOnly(shotTo);
@@ -283,10 +305,13 @@ export function photoPage(
   const atLandmark = landmark
     ? new Set(getDb().photoLandmarks.filter((pl) => pl.landmarkId === landmark && pl.confirmed).map((pl) => pl.photoId))
     : null;
+  const noTrip = tripId === 'none';
   const sort =
-    order === 'taken' || atLandmark
+    order === 'recent'
+      ? (a, b) => -byShotAt(a, b)
+      : order === 'taken' || atLandmark
       ? byShotAt
-      : tripId
+      : tripId && !noTrip
         ? byPosition('tripPosition')
         : onlyUnplaced || country
           ? byPosition('countryPosition')
@@ -294,8 +319,9 @@ export function photoPage(
   let list = photos
     .filter((p) => canSeePhoto(p, role))
     .filter((p) => (onlyUnplaced ? isUnplaced(p) : !country || p.countryCode === country))
-    .filter((p) => !tripId || p.tripId === tripId)
+    .filter((p) => (noTrip ? !p.tripId : !tripId || p.tripId === tripId))
     .filter((p) => !atLandmark || atLandmark.has(p.id))
+    .filter((p) => !matchesSearch || matchesSearch(p))
     .filter(shotIn)
     .sort(sort);
   const item = (p) => {
@@ -453,8 +479,8 @@ export function mapView(map, role, { withPlan = false } = {}) {
     travellers: db.travellers
       .filter((t) => t.mapId === map.id)
       .sort((a, b) => a.position - b.position)
-      .map((t) => {
-        const out = { id: t.id, name: t.name, lastName: t.lastName ?? null, nationalityCode: t.nationalityCode ?? null, position: t.position, birthCountryCode: t.birthCountryCode, favouriteCountryCode: t.favouriteCountryCode, homeCountryCode: t.homeCountryCode ?? null };
+      .map((t, _i, onMap) => {
+        const out = { id: t.id, name: t.name, ownsMap: ownTravellers(map, onMap).has(t.id), lastName: t.lastName ?? null, nationalityCode: t.nationalityCode ?? null, position: t.position, birthCountryCode: t.birthCountryCode, favouriteCountryCode: t.favouriteCountryCode, homeCountryCode: t.homeCountryCode ?? null };
         // The account it's linked to, and the date of birth (23 Nov 2026), for editors only
         if (atLeast(role, 'EDITOR')) {
           out.userId = t.userId;
@@ -654,7 +680,7 @@ export function tripView(trip, role, { viaShareLink = false } = {}) {
     travellers: db.travellers
       .filter((t) => t.mapId === trip.mapId)
       .sort((a, b) => a.position - b.position)
-      .map((t) => ({ id: t.id, name: t.name })),
+      .map((t, _i, onMap) => ({ id: t.id, name: t.name, ownsMap: map ? ownTravellers(map, onMap).has(t.id) : false })),
     stops: db.stops
       .filter((s) => s.tripId === trip.id)
       .sort((a, b) => a.position - b.position)

@@ -11,6 +11,10 @@ import {
   getSharedPassportHandler,
   getSharedPhotoHandler,
   getSharedPhotosHandler,
+  getSharedPhotoGroupsHandler,
+  getSharedPhotoSearchHandler,
+  getSharedPhotoTagsHandler,
+  getSharedTripSeenHandler,
   getSharedThemeAlbumHandler,
   getSharedPinHandler,
   getSharedPinDetailsHandler,
@@ -44,6 +48,12 @@ router.use(attachUserIfPresent);
 router.get('/:code', shareLookupLimiter, getSharedHandler);
 router.get('/:code/photos', failedLookupLimiter, shareBrowseLimiter, getSharedPhotosHandler);
 router.get('/:code/photos/:photoId', failedLookupLimiter, shareBrowseLimiter, getSharedPhotoHandler);
+// A map link's photo folders, a trip link's landmarks and One Shots seen (docs/API.md "Photo folders", "Seen on a trip")
+router.get('/:code/photo-groups', failedLookupLimiter, shareBrowseLimiter, getSharedPhotoGroupsHandler);
+// A map link's photo tags and search (docs/API.md "Photo tags and search"): reads only
+router.get('/:code/tags', failedLookupLimiter, shareBrowseLimiter, getSharedPhotoTagsHandler);
+router.get('/:code/photo-search', failedLookupLimiter, shareBrowseLimiter, getSharedPhotoSearchHandler);
+router.get('/:code/seen', failedLookupLimiter, shareBrowseLimiter, getSharedTripSeenHandler);
 router.get('/:code/moments', failedLookupLimiter, shareBrowseLimiter, getSharedMomentsHandler);
 router.get('/:code/country-lists', failedLookupLimiter, shareBrowseLimiter, getSharedCountryListsHandler);
 router.get('/:code/passport', failedLookupLimiter, shareBrowseLimiter, getSharedPassportHandler);

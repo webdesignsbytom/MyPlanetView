@@ -51,6 +51,7 @@ import {
 import { sanitizeText } from '../moments';
 import { parseQuickFill, quickFillPlaces } from '../quickFill';
 import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
+import { photoGroupsView } from '../photoGroups';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -730,6 +731,15 @@ export function registerMapRoutes() {
     if (denied) return denied;
     const page = photoPage(getDb().photos.filter((p) => p.mapId === map.id), role, query);
     return page.error ? fail(page.status ?? 400, page.error) : ok(page);
+  });
+
+  // The photo album's folders (docs/API.md "Photo folders"; dev/mock/photoGroups.js)
+  route('GET', '/api/maps/:mapId/photo-groups', ({ params }) => {
+    const map = findMap(params.mapId);
+    const role = mapRole(map);
+    const denied = deny(role, 'VIEWER', NOT_FOUND);
+    if (denied) return denied;
+    return ok(photoGroupsView(map, role));
   });
 
   // Every country ticket's first pages in one reply (dev/mock/countryLists.js)

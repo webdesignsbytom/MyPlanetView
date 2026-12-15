@@ -10,7 +10,6 @@ import CountryTicket from './CountryTicket';
 import CountryListItem from './CountryListItem';
 import CountryLetterJump from './CountryLetterJump';
 import { ExpeditionStampIcon } from './StarBadge';
-import UnplacedPhotosButton from './UnplacedPhotosButton';
 import MapActionButton from './MapActionButton';
 import PassportLink from './PassportLink';
 import VerifyFirstNote from './VerifyFirstNote';
@@ -61,9 +60,9 @@ function scrollerOf(element) {
 // The countries come under A–Z index letters, each status a rubber stamp
 // (CountryListItem), which the alphabet under the search jumps to (CountryLetterJump), then
 // the special places (Antarctica and the poles) under their own heading, which the stamp
-// beside the counts jumps to, then the regions (Bali, Tasmania: regionPlaces.js) under theirs. Photos with no country have their
-// own list, opened from the top. The rows are
-// memoised and get only stable callbacks, so a status change re-renders one row, and the
+// beside the counts jumps to, then the regions (Bali, Tasmania: regionPlaces.js) under theirs.
+// (Photos with no country have their own list, opened from the statistics panel: its button
+// here went on 15 Dec 2026, the user's wish.) The rows are memoised and get only stable callbacks, so a status change re-renders one row, and the
 // map moving none.
 function CountryListPanel({
   visitsByCode,
@@ -71,9 +70,6 @@ function CountryListPanel({
   locked = false,
   onChangeStatus,
   onShowCountry,
-  unplacedCount = 0,
-  unplacedMore = false,
-  onShowUnplaced,
   // "Where have you been?": tick several countries at once (QuickFillDialog; the owner and
   // co-owners; 22 Nov 2026)
   onQuickFill = null,
@@ -155,7 +151,6 @@ function CountryListPanel({
 
   return (
     <CountryTicket title='Countries' kicker='Travel log, A to Z' onClose={onClose}>
-      {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} /> : null}
       {locked ? <VerifyFirstNote action='tick off countries' /> : null}
       {/* Side by side from sm, each as wide as the other; one alone takes the whole row; four
           two to a row, as one row squeezed their words */}

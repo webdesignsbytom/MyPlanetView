@@ -57,6 +57,29 @@ describe('usePhotoPage: loading', () => {
     expect(getPhotoPage).toHaveBeenCalledTimes(2);
   });
 
+  it('asks for the order given, and keeps that list apart from the one in the usual order', async () => {
+    const recent = renderHook(() => usePhotoPage({ mapId: 'm1', order: 'recent' }));
+    await waitFor(() => expect(ids(recent.result)).toEqual(['p1', 'p2', 'p3']));
+    expect(getPhotoPage.mock.calls.at(-1)[0].order).toBe('recent');
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('n1')], nextCursor: null });
+    const usual = renderHook(() => usePhotoPage({ mapId: 'm1' }));
+    await waitFor(() => expect(ids(usual.result)).toEqual(['n1']));
+    expect(getPhotoPage.mock.calls.at(-1)[0]).not.toHaveProperty('order');
+  });
+
+  // The album's search (docs/API.md "Photo tags and search"; 15 Dec 2026): its filters asked for,
+  // and each search a list of its own
+  it('asks for a search’s photos, keeping each search’s list apart', async () => {
+    const tagged = renderHook(() => usePhotoPage({ mapId: 'm1', search: { tag: 'sunset', q: 'sea', unknown: 'x' } }));
+    await waitFor(() => expect(ids(tagged.result)).toEqual(['p1', 'p2', 'p3']));
+    expect(getPhotoPage.mock.calls.at(-1)[0]).toMatchObject({ mapId: 'm1', tag: 'sunset', q: 'sea' });
+    expect(getPhotoPage.mock.calls.at(-1)[0]).not.toHaveProperty('unknown');
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('n1')], nextCursor: null });
+    const other = renderHook(() => usePhotoPage({ mapId: 'm1', search: { tag: 'food' } }));
+    await waitFor(() => expect(ids(other.result)).toEqual(['n1']));
+    expect(getPhotoPage.mock.calls.at(-1)[0]).toMatchObject({ tag: 'food' });
+  });
+
   it('asks nothing while disabled', () => {
     const { result } = renderHook(() => usePhotoPage({ ...FILTERS, enabled: false }));
     expect(result.current.photos).toEqual([]);

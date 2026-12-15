@@ -71,7 +71,7 @@ describe('StatTile', () => {
     const c = tile({ value: 3 });
     expect(c.querySelector('dt').textContent).toBe('Continents');
     expect(c.querySelector('dd').textContent).toBe('3');
-    expect(c.querySelector('dd').getAttribute('class')).toContain('text-3xl');
+    expect(c.querySelector('dd').getAttribute('class')).toContain('text-lg');
   });
 
   it('shows 0 for no value, then the unit, the most there can be and a note', () => {
@@ -81,8 +81,12 @@ describe('StatTile', () => {
     expect(note.textContent).toBe('About 0 miles');
   });
 
-  it('sets a word smaller than a number', () => {
-    expect(tile({ value: 'New Zealand', compact: true }).querySelector('dd').getAttribute('class')).toContain('text-xl');
+  // 15 Dec 2026, the user's wish: one size for every value, a step under the words' old size
+  it('sets a word the same size as a number, and the passport’s back page larger', () => {
+    const word = tile({ value: 'New Zealand' }).querySelector('dd').getAttribute('class');
+    const number = tile({ value: 437 }).querySelector('dd').getAttribute('class');
+    expect(word).toBe(number);
+    expect(tile({ value: 3, large: true }).querySelector('dd').getAttribute('class')).toContain('text-3xl');
   });
 });
 

@@ -67,7 +67,17 @@ describe('StringsPanel', () => {
     expect(items('VISITED')).toEqual(['FR-JP', 'BR-PE']);
     expect(items('PLANNED')).toEqual(['IS-JP']);
     expect(tab('PLANNED').getByText('1 planned string')).toBeTruthy();
-    expect(tab('VISITED').getByText('Take off the string from Brazil to Peru')).toBeTruthy();
+    // A small red delete button with a bin, named for the string (15 Dec 2026, the user's wish:
+    // it was a "Take off" button)
+    const untie = tab('VISITED').getByLabelText('Take off the string from Brazil to Peru');
+    expect(untie.tagName).toBe('BUTTON');
+    expect(untie.className).toContain('btn-danger');
+    expect(untie.className).toContain('rounded-full');
+    expect(untie.textContent).toBe('');
+    expect(untie.querySelector('svg')).not.toBeNull();
+    // "Take every string off" set well apart from the last string (15 Dec 2026, the user's wish)
+    const all = tab('VISITED').getByText('Take every string off').closest('[data-strings-untie-all]');
+    expect(all.className).toContain('pt-4');
   });
 
   it('says so when there are none, with nothing to take off', () => {
@@ -75,6 +85,17 @@ describe('StringsPanel', () => {
     expect(tab('VISITED').getByText('No strings yet')).toBeTruthy();
     expect(tab('PLANNED').getByText('No planned strings yet')).toBeTruthy();
     expect(tab('VISITED').queryByText('Take every string off')).toBeNull();
+  });
+
+  // 15 Dec 2026, the user's wish: more room between the words, the switch, the buttons and how they work
+  it('sets its opening words, switch, buttons and how they work 1.5rem apart', () => {
+    open();
+    const intro = document.querySelector('[data-strings-tab="VISITED"] [data-strings-intro]');
+    expect(intro.className).toContain('gap-6');
+    expect(intro.children).toHaveLength(4);
+    expect(intro.lastElementChild.textContent).toContain('click two countries');
+    // The switch in the middle of the panel (15 Dec 2026, the user's wish)
+    expect(intro.querySelector('input[type="checkbox"]').parentElement.className).toContain('justify-self-center');
   });
 
   it('goes into string mode for the tab’s kind', () => {
@@ -124,7 +145,7 @@ describe('StringsPanel', () => {
 
   it('takes one off', async () => {
     const { onUntie } = open();
-    fireEvent.click(tab('PLANNED').getByText('Take off the string from Iceland to Japan').closest('button'));
+    fireEvent.click(tab('PLANNED').getByLabelText('Take off the string from Iceland to Japan'));
     await waitFor(() => expect(status('PLANNED')).toBe('Taken off: Iceland to Japan.'));
     expect(onUntie).toHaveBeenCalledWith(STRINGS[2]);
   });

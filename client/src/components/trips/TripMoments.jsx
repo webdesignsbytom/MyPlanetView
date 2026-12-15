@@ -17,9 +17,11 @@ import { tripMomentDays } from '@/utils/trips/tripDays';
  * Only an editor of the map (the trip's `canDelete`) may add a baby born on the way as
  * a traveller, as travellers are the map's. Day by day (23 Nov 2026, the user's wish: a
  * safari day on a trip to Kenya): each moment under its day of the trip, with where the trip
- * was that day (utils/trips/tripDays.js), once the trip has a start date.
+ * was that day (utils/trips/tripDays.js), once the trip has a start date. A moment's form
+ * uploads new photos onto the trip too (15 Dec 2026, the user's wish: two boxes, "choose from
+ * albums" and "upload images"), on a map that takes photos; `onPhotosUploaded` after each.
  */
-function TripMoments({ trip, canEdit, shareCode = null, onTripChange }) {
+function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUploaded }) {
   const list = useMomentPage(shareCode ? { shareCode } : { tripId: trip.id });
   const byDay = Boolean(trip.startDate);
   // The moment photo open, with the moment's photos to step through
@@ -54,6 +56,10 @@ function TripMoments({ trip, canEdit, shareCode = null, onTripChange }) {
           travellers: trip.travellers,
           photoSource: { tripId: trip.id },
           onAddTraveller: addTraveller,
+          uploader:
+            canEdit && !shareCode && !trip.uploadRules?.locked
+              ? { mapId: trip.mapId, tripId: trip.id, uploadRules: trip.uploadRules || null, isOwner: trip.role === 'OWNER', onUploaded: onPhotosUploaded }
+              : null,
         }}
       />
       {open ? <PhotoViewer photoId={open.photo.id} photo={open.photo} list={open.list} shareCode={shareCode} onClose={() => setOpen(null)} /> : null}

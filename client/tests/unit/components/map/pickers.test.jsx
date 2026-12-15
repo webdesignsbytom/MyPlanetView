@@ -4,7 +4,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import MapStylePicker from '@/components/map/MapStylePicker';
 import MapTypePicker from '@/components/map/MapTypePicker';
 import LandmarkPinsPicker from '@/components/map/LandmarkPinsPicker';
-import MapSettingsToggles from '@/components/map/MapSettingsToggles';
+import MapSettingsToggles, { DASHED_BETWEEN } from '@/components/map/MapSettingsToggles';
+import FreeMonthSection from '@/components/map/FreeMonthSection';
 import VisitStatusSelect from '@/components/map/VisitStatusSelect';
 import CountryStatusControl from '@/components/map/CountryStatusControl';
 import CountryListItem from '@/components/map/CountryListItem';
@@ -124,6 +125,23 @@ describe('MapSettingsToggles', () => {
     expect(container.querySelector('#setting-showVisited').checked).toBe(true);
     expect(container.querySelector('#setting-showNewYearReview').checked).toBe(true);
     expect(container.querySelector('#setting-showBirthdayReview').checked).toBe(false);
+  });
+
+  // 15 Dec 2026, the user's wishes: a dashed line between the groups (as between Settings' other
+  // sections), and Help's buttons set further below its switches
+  it('parts its groups with a dashed line, and sets Help’s buttons apart from its switches', () => {
+    const { container } = render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} onShowTips={() => {}} />);
+    const groups = container.querySelector('[data-setting-groups]');
+    for (const rule of DASHED_BETWEEN.split(' ')) expect(groups.classList.contains(rule)).toBe(true);
+    expect(DASHED_BETWEEN).toContain('[&>*:not(:last-child)]:border-dashed');
+    expect(container.querySelector('[data-help-buttons]').classList.contains('pt-3')).toBe(true);
+  });
+
+  it('the free month’s section has a dashed line above it, on a wrapper round its fieldset', () => {
+    const { container } = render(<FreeMonthSection checked onChange={() => {}} />);
+    const section = container.querySelector('[data-free-month-section]');
+    expect(section.className).toContain('border-t-2 border-dashed');
+    expect(section.firstElementChild.matches('fieldset[data-free-month-settings]')).toBe(true);
   });
 
   // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here

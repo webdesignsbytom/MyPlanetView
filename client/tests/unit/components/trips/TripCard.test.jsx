@@ -38,6 +38,16 @@ describe('TripCard', () => {
     expect(screen.getByText('Planning · Until 10 Jun 2027 · 2 stops · 1 photo')).toBeTruthy();
   });
 
+  // The trip page's "All trips" (15 Dec 2026)
+  it('marks the trip whose page is open, with no link', () => {
+    const { container } = show({ current: true });
+    expect(container.querySelector('a')).toBeNull();
+    const card = container.querySelector('[data-current-trip]');
+    expect(card.getAttribute('aria-current')).toBe('page');
+    expect(card.className).toContain('border-solid');
+    expect(card.textContent).toContain('You’re looking at this trip');
+  });
+
   it('is not a link for a share-link visitor', () => {
     const { container } = show({ noLink: true });
     expect(container.querySelector('a')).toBeNull();

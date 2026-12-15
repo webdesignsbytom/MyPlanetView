@@ -22,6 +22,7 @@ const PHOTO_LIST_SELECT = {
   streamUid: true,
   videoState: true,
   caption: true,
+  tags: true,
   takenAt: true,
   shotAt: true,
   width: true,
@@ -36,11 +37,13 @@ const PHOTO_LIST_SELECT = {
  * The order a list is shown in: a trip's photos in the trip's gallery order, a
  * country's (or the unplaced ones) in that gallery's order, and the whole map's (the
  * hover postcards) newest upload first. `order: 'shot'` is the slideshows' order
- * instead, oldest taken first, for any of them; a landmark's photos have no gallery, so
+ * instead, oldest taken first, for any of them, and `order: 'recent'` newest taken first (the
+ * photo album's "By date taken"); a landmark's photos have no gallery, so
  * they're always in that order (the stamp's own: its earliest photo first). Each ends on
  * the id, so the order is total and pages by cursor.
  */
 const listOrder = ({ tripId, countryCode, unplaced, landmarkId, order }) => {
+  if (order === 'recent') return [{ shotAt: 'desc' }, { id: 'desc' }];
   if (order === 'shot' || landmarkId) return [{ shotAt: 'asc' }, { id: 'asc' }];
   if (tripId) return [{ tripPosition: 'asc' }, { id: 'asc' }];
   if (unplaced || countryCode) return [{ countryPosition: 'asc' }, { id: 'asc' }];
@@ -67,18 +70,48 @@ const BEST_LIST_SELECT = {
 const listSelect = ({ withDisplay, withBest }) =>
   withBest ? BEST_LIST_SELECT : withDisplay ? DISPLAY_LIST_SELECT : PHOTO_LIST_SELECT;
 
-const photoListWhere = ({ mapId, tripId, countryCode, unplaced, landmarkId, shotFrom = null, shotTo = null, includeHidden }) => ({
+// The search's filters (docs/API.md "Photo tags and search"; 15 Dec 2026): a tag, by its spellings
+// on the map (`tagSpellings`: none means no photo has it), words in a caption, a moment's kind
+// (a hidden moment's photos only for those who see hidden things) and a One Shot's tick. Each an
+// entry of the list's AND, which the unplaced photos' rule shares.
+const searchConditions = ({ tagSpellings = null, q = null, momentKind = null, oneShot = null, includeHidden }) => [
+  ...(tagSpellings ? [tagSpellings.length ? { tags: { hasSome: tagSpellings } } : { id: { in: [] } }] : []),
+  ...(q ? [{ caption: { contains: q, mode: 'insensitive' } }] : []),
+  ...(momentKind ? [{ moments: { some: { moment: { kind: momentKind, ...(includeHidden ? {} : { hidden: false }) } } } }] : []),
+  ...(oneShot ? [{ oneShots: { some: { oneShot: { itemKey: oneShot } } } }] : []),
+];
+
+const photoListWhere = ({
+  mapId,
+  tripId,
+  noTrip = false,
+  countryCode,
+  unplaced,
+  landmarkId,
+  shotFrom = null,
+  shotTo = null,
+  tagSpellings = null,
+  q = null,
+  momentKind = null,
+  oneShot = null,
+  includeHidden,
+}) => ({
+  ...photoListPlaceWhere({ mapId, tripId, noTrip, countryCode, unplaced, landmarkId, shotFrom, shotTo, includeHidden }),
+  AND: [
+    ...(unplaced ? [{ OR: [{ countryCode: null }, { countryCode: UK, map: { is: { splitUk: true } } }] }] : []),
+    ...searchConditions({ tagSpellings, q, momentKind, oneShot, includeHidden }),
+  ],
+});
+
+const photoListPlaceWhere = ({ mapId, tripId, noTrip = false, countryCode, unplaced, landmarkId, shotFrom = null, shotTo = null, includeHidden }) => ({
   ...(mapId ? { mapId } : {}),
   // Shot between two days (a slideshow of a year's photos; `shotTo` not included)
   ...(shotFrom || shotTo ? { shotAt: { ...(shotFrom ? { gte: shotFrom } : {}), ...(shotTo ? { lt: shotTo } : {}) } } : {}),
-  ...(tripId ? { tripId } : {}),
+  ...(tripId ? { tripId } : noTrip ? { tripId: null } : {}),
   // Unplaced: no country, or on a map that splits the UK, in the UK with its nation not
   // chosen yet (utils/ukNations.js)
-  ...(unplaced
-    ? { AND: [{ OR: [{ countryCode: null }, { countryCode: UK, map: { is: { splitUk: true } } }] }] }
-    : countryCode
-      ? { countryCode }
-      : {}),
+  // (the rule itself is in photoListWhere's AND, with the search's)
+  ...(unplaced ? {} : countryCode ? { countryCode } : {}),
   // A landmark's photos: those confirmed as it, whichever country they're in (a border photo)
   ...(landmarkId ? { landmarks: { some: { landmarkId, confirmed: true } } } : {}),
   // Below editor: nothing hidden, and a video only once Stream has converted it
@@ -90,18 +123,24 @@ const photoListWhere = ({ mapId, tripId, countryCode, unplaced, landmarkId, shot
  * `cursor` is the last photo id of the previous page. `unplaced` keeps only the photos
  * with no country (no location in the file and none chosen, or a location at sea);
  * `landmarkId` only those confirmed as that landmark; `shotFrom` and `shotTo` (Dates) only
- * those shot between them.
+ * those shot between them; `noTrip` only those on no trip; `tagSpellings`, `q`, `momentKind` and
+ * `oneShot` the search's (searchConditions).
  * `withDisplay` adds the DISPLAY copy (the slideshows show it, not the thumbnail);
  * `withBest` the best copy kept, with its type and size (the download lists).
  */
 export const findPhotosPage = ({
   mapId,
   tripId,
+  noTrip = false,
   countryCode,
   unplaced = false,
   landmarkId,
   shotFrom = null,
   shotTo = null,
+  tagSpellings = null,
+  q = null,
+  momentKind = null,
+  oneShot = null,
   includeHidden,
   cursor,
   limit,
@@ -110,7 +149,7 @@ export const findPhotosPage = ({
   withBest = false,
 }) =>
   prisma.photo.findMany({
-    where: photoListWhere({ mapId, tripId, countryCode, unplaced, landmarkId, shotFrom, shotTo, includeHidden }),
+    where: photoListWhere({ mapId, tripId, noTrip, countryCode, unplaced, landmarkId, shotFrom, shotTo, tagSpellings, q, momentKind, oneShot, includeHidden }),
     select: listSelect({ withDisplay, withBest }),
     orderBy: listOrder({ tripId, countryCode, unplaced, landmarkId, order }),
     take: limit + 1,

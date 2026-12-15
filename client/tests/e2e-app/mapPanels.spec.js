@@ -1,4 +1,14 @@
-import { test, expect, HOME_MAP, openMap, openTool, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, openMap, openTool, openTrips, pressTool } from './fixtures.js';
+
+// France's ticket, from the country list
+async function openFrance(page) {
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+  await list.getByRole('button', { name: 'France', exact: true }).click();
+  const france = page.getByRole('dialog', { name: 'France', exact: true });
+  await expect(france).toBeVisible();
+  return france;
+}
 
 // The map's panels (22 Nov 2026, the user's wishes): a tool from the toolbar closes whatever is
 // open, every panel opens over the dimmed map,
@@ -94,22 +104,156 @@ test('a country ticket’s buttons share the continent’s row on a phone, and s
 // A country's buttons (23 Nov 2026, the user's wish: five in one row barely fit): the slideshow,
 // adding photos and planning a trip above its photos, side by side on a wide screen; "Print or
 // download" and the Travel Desk under them
-test('a country ticket’s slideshow, add photos and plan a trip sit above its photos', async ({ page }) => {
+// 15 Dec 2026, the user's wishes: the slideshow, adding photos (a round camera), planning a trip
+// and the note's pen in a row at the top of the ticket, its trip albums under it, the note's box
+// opened by the pen; then a round landmark button down to the landmarks
+test('a country ticket’s slideshow, add photos, plan a trip, note pen and landmarks button sit in a row at its top', async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const firstPhoto = france.getByRole('region', { name: 'Album' }).locator('ul > li').first();
+  await expect(firstPhoto).toBeVisible();
+  const top = ['Play slideshow', 'Add photos', 'Plan a trip', 'Notes', 'Go to the landmarks'].map((name) => france.getByRole('button', { name, exact: true }));
+  const below = [france.getByRole('button', { name: 'Print or download' }), france.getByRole('button', { name: /Travel Desk/ })];
+  const albums = await france.getByRole('group', { name: 'France: photos by trip' }).boundingBox();
+  const moments = await france.getByRole('heading', { name: 'Moments' }).boundingBox();
+  const photoBox = await firstPhoto.boundingBox();
+  const topBoxes = await Promise.all(top.map((button) => button.boundingBox()));
+  const belowBoxes = await Promise.all(below.map((button) => button.boundingBox()));
+  for (const box of topBoxes) expect(box.y + box.height).toBeLessThanOrEqual(albums.y);
+  expect(albums.y + albums.height).toBeLessThanOrEqual(moments.y);
+  for (const box of belowBoxes) expect(box.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height);
+  // One row of five, the round ones as wide as they're tall; and one row under the photos
+  const middle = (box) => box.y + box.height / 2;
+  for (const box of topBoxes) expect(Math.abs(middle(box) - middle(topBoxes[0]))).toBeLessThan(2);
+  for (const box of [topBoxes[1], topBoxes[3], topBoxes[4]]) expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  expect(Math.abs(belowBoxes[1].y - belowBoxes[0].y)).toBeLessThan(2);
+  // The pen opens the note's box, ready to write in
+  await expect(france.getByRole('textbox', { name: 'Notes' })).toHaveCount(0);
+  await top[3].click();
+  await expect(france.getByRole('textbox', { name: 'Notes' })).toBeFocused();
+  await expect(top[3]).toHaveAttribute('aria-expanded', 'true');
+});
+
+// 15 Dec 2026, the user's wishes: the landmark button goes down to the landmarks; the photos are
+// the "Album", folding away as the moments do; "Add a moment" a round blue plus by its heading
+test('a country ticket’s landmark button, its album’s fold and its round “Add a moment”', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const landmarks = france.getByRole('heading', { name: /^Landmarks \(\d+\)$/ });
+  await expect(landmarks).not.toBeInViewport();
+  await france.getByRole('button', { name: 'Go to the landmarks' }).click();
+  await expect(landmarks).toBeFocused();
+  await expect(landmarks).toBeInViewport();
+  // The focus put there by the button draws no ring
+  expect(await landmarks.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+
+  const album = france.getByRole('button', { name: 'Album', exact: true });
+  const photo = france.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open / }).first();
+  await album.scrollIntoViewIfNeeded();
+  await expect(album).toHaveAttribute('aria-expanded', 'true');
+  await expect(photo).toBeVisible();
+  await album.click();
+  await expect(album).toHaveAttribute('aria-expanded', 'false');
+  await expect(photo).toBeHidden();
+  await album.click();
+  await expect(photo).toBeVisible();
+
+  // The plus: round, blue (the quiet button), level with the Moments heading, twice the room above
+  const plus = france.getByRole('button', { name: 'Add a moment' });
+  await plus.scrollIntoViewIfNeeded();
+  const plusBox = await plus.boundingBox();
+  expect(Math.abs(plusBox.width - plusBox.height)).toBeLessThan(1);
+  expect(await plus.textContent()).toBe('');
+  expect(await plus.evaluate((el) => el.classList.contains('btn-paper'))).toBe(true);
+  const heading = await france.getByRole('heading', { name: 'Moments' }).boundingBox();
+  expect(Math.abs(plusBox.y + plusBox.height / 2 - (heading.y + heading.height / 2))).toBeLessThan(4);
+  await plus.click();
+  await expect(france.getByRole('region', { name: 'Add a moment' })).toBeVisible();
+});
+
+// 15 Dec 2026, the user's wish: closing what they opened went back to the bare map
+test('closing what a ticket’s "Add photos" or "Plan a trip" opened brings the ticket back', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  await france.getByRole('button', { name: 'Add photos', exact: true }).click();
+  const upload = page.getByRole('dialog', { name: 'Add photos: France' });
+  await expect(upload).toBeVisible();
+  await expect(france).toHaveCount(0);
+  await upload.getByRole('button', { name: /^Close/ }).click();
+  await expect(france).toBeVisible();
+
+  await france.getByRole('button', { name: 'Plan a trip', exact: true }).click();
+  const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
+  await expect(plan).toBeVisible();
+  await plan.getByRole('button', { name: /^Close/ }).click();
+  await expect(france).toBeVisible();
+  // Its Cancel too
+  await france.getByRole('button', { name: 'Plan a trip', exact: true }).click();
+  await plan.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(france).toBeVisible();
+
+  // The ticket's own close goes back to the map, as ever
+  await france.getByRole('button', { name: 'Close France' }).click();
+  await expect(france).toHaveCount(0);
+  await expect(plan).toHaveCount(0);
+});
+
+// 15 Dec 2026, the user's wish: "the plan a trip section should open in a new container so we
+// can fit stuff in better"; closing it brings the trips back
+test('the trips’ “Plan a new trip” opens a wider panel of its own, and closing it brings the trips back', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const trips = await openTrips(page);
+  const tripsBox = await trips.boundingBox();
+  await trips.getByRole('button', { name: 'Plan a new trip' }).click();
+  const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
+  await expect(plan).toBeVisible();
+  await expect(trips).toHaveCount(0);
+  // Settings' width beside the trips' (phones fill the screen with both)
+  if (test.info().project.name !== 'phone') expect((await plan.boundingBox()).width).toBeGreaterThan(tripsBox.width + 50);
+  await plan.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Trips', exact: true })).toBeVisible();
+});
+
+// 15 Dec 2026, the user's wish: the same for the country list's Strings and Capital cities
+test('closing the Strings or Capital cities the country list opened brings the list back', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const list = await openTool(page, 'Country list', 'Countries');
-  await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
-  await list.getByRole('button', { name: 'France', exact: true }).click();
-  const france = page.getByRole('dialog', { name: 'France' });
-  const firstPhoto = france.getByRole('region', { name: 'Photos' }).locator('ul > li').first();
-  await expect(firstPhoto).toBeVisible();
-  const above = ['Play slideshow', 'Add photos', 'Plan a trip'].map((name) => france.getByRole('button', { name, exact: true }));
-  const below = [france.getByRole('button', { name: 'Print or download' }), france.getByRole('button', { name: /Travel Desk/ })];
-  const photoBox = await firstPhoto.boundingBox();
-  const aboveBoxes = await Promise.all(above.map((button) => button.boundingBox()));
-  const belowBoxes = await Promise.all(below.map((button) => button.boundingBox()));
-  for (const box of aboveBoxes) expect(box.y + box.height).toBeLessThanOrEqual(photoBox.y);
-  for (const box of belowBoxes) expect(box.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height);
-  // One row of three, and one of two
-  for (const box of aboveBoxes) expect(Math.abs(box.y - aboveBoxes[0].y)).toBeLessThan(2);
-  expect(Math.abs(belowBoxes[1].y - belowBoxes[0].y)).toBeLessThan(2);
+
+  await list.getByRole('button', { name: 'Strings', exact: true }).click();
+  const strings = page.getByRole('dialog', { name: 'Strings', exact: true });
+  await expect(strings).toBeVisible();
+  await expect(list).toHaveCount(0);
+  await strings.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(list).toBeVisible();
+
+  await list.getByRole('button', { name: 'Capital cities', exact: true }).click();
+  const capitals = page.getByRole('dialog', { name: 'Capital cities', exact: true });
+  await expect(capitals).toBeVisible();
+  await expect(list).toHaveCount(0);
+  await capitals.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(list).toBeVisible();
+
+  // Escape too, and then the list's own close goes back to the map
+  await list.getByRole('button', { name: 'Capital cities', exact: true }).click();
+  await expect(capitals).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeVisible();
+  await list.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(list).toHaveCount(0);
+  await expect(scrim(page)).toHaveCount(0);
+
+  // Opened from the statistics, Capital cities still closes to the map
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await stats.locator('[data-open-capitals]').click();
+  await expect(capitals).toBeVisible();
+  await capitals.getByRole('button', { name: /^Close/ }).first().click();
+  await expect(capitals).toHaveCount(0);
+  await expect(stats).toHaveCount(0);
+  await expect(list).toHaveCount(0);
+
+  // "Tie strings on the map" goes to the map, never back to the list
+  await (await openTool(page, 'Country list', 'Countries')).getByRole('button', { name: 'Strings', exact: true }).click();
+  await strings.getByRole('button', { name: 'Tie strings on the map' }).click();
+  await expect(page.locator('[data-string-mode]')).toBeVisible();
+  await expect(list).toHaveCount(0);
 });

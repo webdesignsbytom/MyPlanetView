@@ -66,6 +66,50 @@ test('a country opens on its own, with its states and a pin’s visits kept apar
   await expect.poll(() => world.getAttribute('viewBox')).not.toBe(before);
 });
 
+// 15 Dec 2026, the user's wishes: a state's card has its name level with the close stamp, and lists
+// the landmarks in the state, those been to marked (the seed's Eiffel Tower is stamped by a photo)
+test('a state’s card lists its landmarks, the ones been to marked, its name level with the close stamp', async ({ page }) => {
+  await openMap(page);
+  const map = await openCountryMap(page, 'France');
+  await map.getByRole('button', { name: 'List the departments, landmarks and pins' }).click();
+  const list = page.getByRole('dialog', { name: 'Departments, landmarks and pins' });
+  await list.getByRole('button', { name: /^Paris\s*(Not been yet|Visited|Lived there|Want to go)$/ }).click();
+  const card = page.locator('[data-state-popover]');
+  await expect(card).toHaveAttribute('aria-label', 'Paris');
+  const eiffel = card.locator('[data-state-landmark]').filter({ hasText: 'Eiffel Tower' });
+  await expect(eiffel).toHaveAttribute('data-been', 'true');
+  await expect(card.getByRole('list', { name: /^Landmarks? / })).toBeVisible();
+
+  // The name's middle and the close stamp's, level
+  const [title, close] = await Promise.all([card.locator('[data-state-popover-title] p').boundingBox(), card.getByRole('button', { name: 'Close Paris' }).boundingBox()]);
+  expect(Math.abs(title.y + title.height / 2 - (close.y + close.height / 2))).toBeLessThan(2);
+
+  // A department with no landmark has no list (the list stays open behind a state's card)
+  await card.getByRole('button', { name: 'Close Paris' }).click();
+  await list.getByRole('button', { name: /^Creuse\s*(Not been yet|Visited|Lived there|Want to go)$/ }).click();
+  await expect(card).toHaveAttribute('aria-label', 'Creuse');
+  await expect(card.locator('[data-state-landmarks]')).toHaveCount(0);
+});
+
+// 15 Dec 2026, the user's wish: "we can always make the containers a little wider when needed to
+// fit the word": Höfuðborgarsvæði was cut in two
+test('a state’s card grows to fit a long word of its name, on one line', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const map = await openCountryMap(page, 'Iceland');
+  await map.getByRole('button', { name: 'List the regions, landmarks and pins' }).click();
+  const list = page.getByRole('dialog', { name: 'Regions, landmarks and pins' });
+  await list.getByRole('button', { name: /^Höfuðborgarsvæði\s*(Not been yet|Visited|Lived there|Want to go)$/ }).click();
+  const card = page.locator('[data-state-popover]');
+  await expect(card).toHaveAttribute('aria-label', 'Höfuðborgarsvæði');
+  const name = card.locator('[data-state-popover-title] p');
+  const lines = await name.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+  expect(lines).toBe(1);
+  // Inside the card and on the screen
+  const [box, cardBox] = await Promise.all([name.boundingBox(), card.boundingBox()]);
+  expect(box.x + box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
+  expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
 // The little 3D landmark models (22 Nov 2026, the user's wish): on the country maps only, each
 // standing on its real spot, as Big Ben does on Westminster and the Eiffel Tower on Paris
 
@@ -180,6 +224,40 @@ test('the Colosseum stands on Rome on Italy’s own map, low and wide', async ({
   // Low and wide: its diorama's base as wide as every other's, the arena lower than that
   const box = await colosseum.locator('image').boundingBox();
   expect(box.width).toBeGreaterThan(box.height);
+});
+
+// 15 Dec 2026, the user's report: some models overlapped badly, a lower one hidden behind the one
+// above it. SVG has no z-index (what's drawn last is on top), so they're drawn from the top of the
+// map down, a model lower down standing in front of the ones above it
+test('a model lower down the map is drawn in front of the ones above it', async ({ page }) => {
+  await openMap(page);
+  for (const name of ['France', 'United Kingdom']) {
+    const map = await openCountryMap(page, name);
+    await expectModelsOf(map, name);
+    const models = map.locator('svg[role="application"] [data-landmark-model]');
+    const spots = await models.evaluateAll((groups) => groups.map((group) => group.transform.baseVal.consolidate().matrix.f));
+    expect(spots.length, name).toBeGreaterThan(1);
+    expect(spots, name).toEqual([...spots].sort((a, b) => a - b));
+    // Where two pictures overlap, the lower model's is the one on top there
+    const overlaps = await models.evaluateAll((groups) => {
+      const found = [];
+      groups.forEach((upper, i) =>
+        groups.slice(i + 1).forEach((lower) => {
+          const a = upper.querySelector('image').getBoundingClientRect();
+          const b = lower.querySelector('image').getBoundingClientRect();
+          const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
+          const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2;
+          if (x <= Math.max(a.left, b.left) || y <= Math.max(a.top, b.top)) return;
+          const hit = document.elementFromPoint(x, y)?.closest('[data-landmark-model]');
+          if (hit === upper || hit === lower) found.push(hit === lower);
+        }),
+      );
+      return found;
+    });
+    expect(overlaps, name).not.toContain(false);
+    await map.getByRole('button', { name: 'World map' }).click();
+    await expect(page.locator('[data-country-map]')).toHaveCount(0);
+  }
 });
 
 test('the Statue of Liberty stands in New York Harbor on the United States’ own map', async ({ page }) => {
@@ -1118,6 +1196,51 @@ test('an editor drops a pin and saves its first visit', async ({ page }) => {
   await pin.getByRole('button', { name: 'Add the visit' }).click();
   await expect(pin.getByText('United States · 2 visits')).toBeVisible();
   await expect(pin.locator('[data-pin-visit]').getByRole('heading')).toHaveText(['2025', '2024']);
+});
+
+// 15 Dec 2026, the user's wish: "when looking at a open country ... in the left hand side a
+// little section for my 3 trips ... the first image from each trip and the title ... just do
+// desktop", then "on the bottom left and made to look a little nicer". The seeded map went to
+// France twice: Paris in spring (2019) and Paris again (2025)
+test('the trips that went there are at the bottom left of a country’s own map, on wide screens only', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const map = await openCountryMap(page, 'France');
+  const column = map.locator('[data-country-map-trips]');
+  if (test.info().project.name === 'phone') {
+    await expect(column).toBeHidden();
+    return;
+  }
+  await expect(column.getByRole('heading', { name: 'Trips to France' })).toBeVisible();
+  const trips = column.locator('[data-country-map-trip]');
+  await expect(trips.locator('[data-trip-title]')).toHaveText(['Paris in spring', 'Paris again']);
+  await expect(trips.locator('[data-trip-dates]')).toHaveText(['Apr 2019', 'May 2025']);
+  await expect(column.locator('[data-trip-count]')).toHaveText('2');
+  // Each with its first photo in France, drawn
+  for (const i of [0, 1]) {
+    const photo = trips.nth(i).locator('img[data-trip-cover]');
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  }
+  // At the bottom left, and the country fitted beside it, never under it
+  const box = await column.boundingBox();
+  const screen = page.viewportSize();
+  expect(box.x).toBeLessThanOrEqual(16);
+  expect(Math.abs(screen.height - (box.y + box.height) - 12)).toBeLessThanOrEqual(2);
+  const drawn = await map.locator('[data-state]').evaluateAll((states) => Math.min(...states.map((state) => state.getBoundingClientRect().left)));
+  expect(drawn).toBeGreaterThanOrEqual(box.x + box.width - 2);
+  // Its close stamp, top right (the user's wish), puts a suitcase stamp in its place, which brings it back
+  const close = column.getByRole('button', { name: 'Close the trips to France' });
+  const closeBox = await close.boundingBox();
+  expect(closeBox.x + closeBox.width).toBeGreaterThan(box.x + box.width - 32);
+  expect(closeBox.y).toBeLessThan(box.y + 32);
+  await close.click();
+  await expect(column).toHaveCount(0);
+  await map.getByRole('button', { name: 'Show the trips to France' }).click();
+  await expect(trips.locator('[data-trip-title]')).toHaveText(['Paris in spring', 'Paris again']);
+  // A trip opens its own page
+  await trips.nth(0).getByRole('link', { name: 'Paris in spring' }).click();
+  await expect(page).toHaveURL(/\/trips\/trip-paris$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Paris in spring' })).toBeVisible({ timeout: 15000 });
 });
 
 test('a country opens on its own on a phone too', { tag: '@phone' }, async ({ page }) => {

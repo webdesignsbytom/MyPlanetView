@@ -6,8 +6,8 @@ import { REGION_AREA, REGION_PARENT } from '../../../../client/src/utils/map/reg
 
 // Natural Earth's UK units → the map's nation codes (drawn on maps that split the UK)
 export const NATIONS = { ENG: 'XE', SCT: 'XC', WLS: 'XW', NIR: 'XI' };
-// Drawn as dots, with no shape (MicroStateDot; Goa, a region inside India)
-export const DOTS = new Set(['AD', 'GI', 'LI', 'MC', 'SM', 'SG', 'VA', 'XG']);
+// Drawn as dots, with no shape (MicroStateDot)
+export const DOTS = new Set(['AD', 'GI', 'LI', 'MC', 'SM', 'SG', 'VA']);
 
 // Natural Earth areas with no place of their own (by ADM0_A3 or GU_A3) → the map's place
 export const JOINS = {

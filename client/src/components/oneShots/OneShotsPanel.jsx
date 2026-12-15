@@ -176,7 +176,9 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
           const shown = !closed.includes(id);
           const headingId = `${tabsId}-${group.group}`;
           return (
-            <section key={id} className='grid gap-2' aria-labelledby={headingId} data-one-shot-group={id}>
+            // The cards well clear of the heading's dashed rule: 1.5rem, so a tick's seal over a
+            // card's corner keeps 1rem of room (15 Dec 2026, the user's wish)
+            <section key={id} className='grid gap-6' aria-labelledby={headingId} data-one-shot-group={id}>
               <h3 id={headingId} className='grid border-b-2 border-dashed border-poster-brown/40 font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
                 <button
                   type='button'

@@ -19,7 +19,7 @@ function MapTypePicker({ value, onChange }) {
         {MAP_TYPES.map((type) => (
           <label
             key={type.id}
-            className={`relative grid cursor-pointer gap-1 overflow-hidden border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-colour6 ${
+            className={`relative grid cursor-pointer gap-1 overflow-hidden border-2 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
               value === type.id ? 'paper-aged border-poster-red text-poster-ink shadow-paper' : 'border-dashed border-poster-brown/60 bg-paper-cream'
             }`}
           >

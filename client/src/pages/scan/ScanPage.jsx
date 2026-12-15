@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { getMap, quickFillVisits } from '@/api/travelApi';
+import { createStop, createTrip, getMap, getMapTrips, quickFillVisits } from '@/api/travelApi';
 import { getScannedPhotos } from '@/api/importsApi';
 // Constants
 import { SCAN_PAGE_URL } from '@/utils/constants/routes';
@@ -17,9 +17,11 @@ import ScanPickCard from '@/components/scan/ScanPickCard';
 import ScanCountriesCard from '@/components/scan/ScanCountriesCard';
 import ScanPhotosCard from '@/components/scan/ScanPhotosCard';
 import ScanUploadCard from '@/components/scan/ScanUploadCard';
+import ScanTripChoices from '@/components/scan/ScanTripChoices';
 // Utils
 import { firstVisitsOf, scanCountries, scanPhotos, uploadPlan } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
+import { scanTripPlan, startingTripChoice, tripOfPhotos } from '@/utils/scan/scanTrips';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { trackCountriesMarked, trackPhotosUploaded } from '@/utils/analytics/siteActions';
 
@@ -32,6 +34,8 @@ const NO_PHOTOS = 'There are no JPEG or HEIC photos in that folder.';
 // with its first visit; step 3 uploads the chosen countries' photos under the map's plan,
 // where a free map meets its photos per country and the upgrade dialog. `?map=<id>` picks the
 // map (the country list's and the welcome page's links). Leaving while it uploads asks first.
+// Before uploading, the photos go on the map's trips their dates fall in, and runs of photos away
+// from home can be made new trips (15 Dec 2026, the user's wish; utils/scan/scanTrips.js).
 function ScanPage() {
   const mustVerify = useMustVerifyEmail();
   const upgrade = useUpgradeDialog();
@@ -60,8 +64,8 @@ function ScanPage() {
   const loadMapInfo = useCallback(async (id) => {
     if (!id) return;
     try {
-      const [{ map: detail }, scanned] = await Promise.all([getMap(id), getScannedPhotos(id)]);
-      setMapInfo((was) => ({ ...was, [id]: { map: detail, keys: new Set(scanned.photos ?? []) } }));
+      const [{ map: detail }, scanned, { trips }] = await Promise.all([getMap(id), getScannedPhotos(id), getMapTrips(id)]);
+      setMapInfo((was) => ({ ...was, [id]: { map: detail, keys: new Set(scanned.photos ?? []), trips: trips ?? [] } }));
     } catch {
       // The steps wait for it; the map's own page says what's wrong
     }
@@ -105,6 +109,34 @@ function ScanPage() {
       cap: map?.uploadRules?.photosPerCountry ?? null,
     });
   }, [savedHere, scan.result, info, splitUk, map]);
+
+  // The scan's trips for the photos about to go (every chosen country's)
+  const tripPlan = useMemo(() => {
+    const photos = plan.filter((row) => uploadChoice.has(row.code)).flatMap((row) => row.send);
+    return scanTripPlan(photos, info?.trips ?? [], { splitUk, home: map?.stats?.homeCountryCode ?? map?.homeCountryCode ?? null });
+  }, [plan, uploadChoice, info, splitUk, map]);
+  // The trips ticked: every existing trip's to start with, again whenever the trips on offer change
+  const tripPlanKeys = [...tripPlan.existing, ...tripPlan.suggested].map((choice) => choice.key).join('|');
+  const [tripTicks, setTripTicks] = useState({ keys: null, chosen: new Set() });
+  const tripChoice = tripTicks.keys === tripPlanKeys ? tripTicks.chosen : startingTripChoice(tripPlan);
+  const toggleTrip = (key) =>
+    setTripTicks(() => {
+      const next = new Set(tripChoice);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return { keys: tripPlanKeys, chosen: next };
+    });
+
+  // The new trips ticked, made with a stop for each place, before their photos go: key -> trip id
+  const makeChosenTrips = async () => {
+    const created = new Map();
+    for (const choice of tripPlan.suggested.filter((item) => tripChoice.has(item.key))) {
+      const { trip } = await createTrip(mapId, { title: choice.title, startDate: choice.from, endDate: choice.to, status: 'COMPLETED' });
+      for (const place of choice.places) await createStop(trip.id, { countryCode: place });
+      created.set(choice.key, trip.id);
+    }
+    return created;
+  };
 
   const pick = async (files) => {
     scanStopRef.current?.abort();
@@ -169,9 +201,11 @@ function ScanPage() {
     uploadStopRef.current = controller;
     setRun({ progress: null, error: '', stopped: false, mapId, plan: chosenPlan });
     try {
+      const tripOf = tripOfPhotos(tripPlan, tripChoice, await makeChosenTrips());
       const done = await runScanUpload({
         mapId,
         plan: chosenPlan,
+        tripOf,
         uploadRules: map?.uploadRules ?? null,
         signal: controller.signal,
         onProgress: (progress) => setRun((was) => ({ ...was, progress })),
@@ -276,7 +310,9 @@ function ScanPage() {
               canMakeRoom={upgrade.available}
               onMakeRoom={makeRoom}
               onStart={startUpload}
-            />
+            >
+              <ScanTripChoices tripPlan={tripPlan} chosen={tripChoice} onToggle={toggleTrip} />
+            </ScanPhotosCard>
           ) : null}
         </AppPageShell>
       </UpgradeMapContext.Provider>

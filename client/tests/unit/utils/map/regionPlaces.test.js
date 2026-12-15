@@ -11,7 +11,7 @@ describe('the regions', () => {
   it('are the server’s, each part of a country', () => {
     expect(REGION_PARENT).toEqual(server.REGION_PARENT);
     expect(REGION_CODES).toEqual(server.REGION_CODES);
-    expect(REGION_CODES).toEqual(['XZ', 'XB', 'XA', 'XG', 'XH', 'NC', 'GS', 'XT']);
+    expect(REGION_CODES).toEqual(['XZ', 'XB', 'XA', 'XH', 'NC', 'GS', 'XT']);
   });
 
   it('are the country list’s REGION rows, and each parent is a plain country', () => {
@@ -27,6 +27,9 @@ describe('the regions', () => {
     expect(isRegion('XB')).toBe(true);
     expect(isRegion('ID')).toBe(false);
     expect(isRegion('XE')).toBe(false);
+    // Goa is just part of India (15 Dec 2026)
+    expect(isRegion('XG')).toBe(false);
+    expect(COUNTRY_BY_CODE.XG).toBeUndefined();
     // Only its own keys: nothing from Object's prototype
     expect(isRegion('toString')).toBe(false);
   });
@@ -60,7 +63,6 @@ describe('the regions’ boxes', () => {
     ['Ponta Delgada', 37.74, -25.67, 'XZ'],
     ['Denpasar', -8.65, 115.22, 'XB'],
     ['Puerto Ayora', -0.74, -90.31, 'XA'],
-    ['Panaji', 15.49, 73.83, 'XG'],
     ['Honolulu', 21.31, -157.86, 'XH'],
     ['Nouméa', -22.27, 166.44, 'NC'],
     ['Grytviken', -54.28, -36.51, 'GS'],
@@ -77,7 +79,6 @@ describe('the regions’ boxes', () => {
     ['Jakarta', -6.2, 106.8, 'XB'],
     ['Mataram, Lombok', -8.58, 116.12, 'XB'],
     ['Quito', -0.18, -78.47, 'XA'],
-    ['Mumbai', 19.07, 72.88, 'XG'],
     ['Los Angeles', 34.05, -118.24, 'XH'],
     ['Paris', 48.86, 2.35, 'NC'],
     ['Stanley, the Falklands', -51.7, -57.85, 'GS'],

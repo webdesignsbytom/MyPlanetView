@@ -50,6 +50,22 @@ describe('MonthLinks', () => {
     ]);
   });
 
+  // Where to go next's this month and next (15 Dec 2026): December's next is January
+  it('keeps the months asked for in the order given', () => {
+    const { container } = show({ months: [9, 1] });
+    expect(links(container)).toEqual([
+      ['September', '/where-to-go/september'],
+      ['January', '/where-to-go/january'],
+    ]);
+  });
+
+  // 15 Dec 2026, the user's report: six to a row by the screen's width squeezed a narrow
+  // panel's months out of their boxes; the room it's in decides, each box fitting "September"
+  it('lays its months out by the room it has, never more than six to a row', () => {
+    const { container } = show();
+    expect(container.querySelector('ul').className).toContain('grid-cols-[repeat(auto-fill,minmax(max(8.5rem,calc((100%_-_2.5rem)/6)),1fr))]');
+  });
+
   it('draws nothing when none of the months asked for is published', () => {
     const { container } = show({ months: [4, 12] });
     expect(container.innerHTML).toBe('');

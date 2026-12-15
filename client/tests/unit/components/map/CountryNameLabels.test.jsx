@@ -45,7 +45,9 @@ describe('CountryNameLabels', () => {
 
   it('names every place by the closest zoom it needs', () => {
     const { byName } = names({ zoom: 10 });
-    for (const name of ['Malta', 'Grenada', 'Tuvalu', 'Singapore', 'Goa']) expect(byName[name]).toBeTruthy();
+    for (const name of ['Malta', 'Grenada', 'Tuvalu', 'Singapore']) expect(byName[name]).toBeTruthy();
+    // Goa is just part of India (15 Dec 2026): no name of its own
+    expect(byName.Goa).toBeUndefined();
   });
 
   it('puts a visited country’s name under its star badge', () => {

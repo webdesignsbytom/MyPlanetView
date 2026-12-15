@@ -16,6 +16,19 @@ export const MODEL_MAX_PX = 150;
  */
 export const modelsOnMap = (models, code) => models.filter((model) => model.onMap !== false && model.maps.includes(code));
 
+/**
+ * The models placed on a country's map (`{ model, at }`), in the order they're drawn: the one
+ * standing highest up the map first, so a model lower down is drawn over the ones behind it, as
+ * in a real scene (15 Dec 2026, the user's report: models overlapped badly, the lower ones
+ * hidden behind those above them). SVG has no z-index: what's drawn last is on top. Models on
+ * the same line keep the list's order.
+ */
+export function modelsInDrawOrder(geo, models) {
+  return models
+    .map((model) => ({ model, at: placeOnCountryMap(geo, model.latitude, model.longitude) }))
+    .sort((a, b) => a.at.y - b.at.y);
+}
+
 /** The model's height on screen, in CSS pixels, at a zoom. */
 export const modelPx = (model, zoom) => Math.min(MODEL_MAX_PX, Math.max(MODEL_MIN_PX, MODEL_PX * Math.sqrt(zoom))) * model.size;
 

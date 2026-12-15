@@ -27,6 +27,23 @@ describe('PATCH /api/photos/:photoId', () => {
     expect(db().visits.find((v) => v.mapId === HOME_MAP && v.countryCode === 'BE')).toMatchObject({ source: 'PHOTO' });
   });
 
+  // 15 Dec 2026, the user's wish: "display and image tags and allow people to add new tags"
+  it('sets its tags as the server does, the whole list, and shows them to a viewer too', async () => {
+    expect((await get('/api/photos/photo-dam')).data.photo.tags).toEqual([]);
+    const { data } = await patch('/api/photos/photo-dam', { tags: ['#Bikes', 'canal', 'BIKES', ' '] });
+    expect(data.photo.tags).toEqual(['Bikes', 'canal']);
+    expect(photo('photo-dam').tags).toEqual(['Bikes', 'canal']);
+    // Something else changed leaves them
+    await patch('/api/photos/photo-dam', { caption: 'Dusk' });
+    expect(photo('photo-dam').tags).toEqual(['Bikes', 'canal']);
+    const refused = await patch('/api/photos/photo-dam', { tags: Array.from({ length: 21 }, (_, i) => `t${i}`), caption: 'Not saved' });
+    expect(refused.status).toBe(400);
+    expect(photo('photo-dam').caption).toBe('Dusk');
+    expect((await patch('/api/photos/photo-dam', { tags: null })).data.photo.tags).toEqual([]);
+    // The seed's Colosseum has two
+    expect((await get('/api/photos/photo-colosseum')).data.photo.tags).toEqual(['sunrise', 'ancient Rome']);
+  });
+
   it('takes a photo’s country away, and refuses one that doesn’t exist or is full', async () => {
     expect((await patch('/api/photos/photo-dam', { countryCode: null })).data.photo.countryCode).toBeNull();
     expect((await patch('/api/photos/photo-dam', { countryCode: 'ZZ' })).status).toBe(400);

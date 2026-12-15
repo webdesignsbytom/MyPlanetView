@@ -875,6 +875,9 @@ export const DEMO_MOMENTS = [
     "kind": "SAFARI",
     "title": "Lions on the second morning",
     "text": "A pride of eleven, ten metres from the jeep.",
+    "peopleMet": [
+      "Baraka, our guide"
+    ],
     "happenedOn": "2023-10-15",
     "datePrecision": "DAY",
     "countryCode": "TZ",

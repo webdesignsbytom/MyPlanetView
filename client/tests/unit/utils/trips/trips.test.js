@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { firstStopFor, plannedOutlineCodes, plannedTripsByPlace, plannedTripsFor } from '@/utils/trips/plannedTrips';
 import { COUNTDOWN_DAYS, countdownWords, daysUntil, titleWords, whenWords } from '@/utils/trips/tripCountdown';
-import { TRIP_STATUSES, TRIP_STATUS_LABELS } from '@/utils/trips/tripStatus';
+import { TRIP_STATUSES, TRIP_STATUS_LABELS, tripPeopleLabel } from '@/utils/trips/tripStatus';
 
 const trip = (id, status, startDate, countryCodes, title = id) => ({ id, status, startDate, countryCodes, title });
 
@@ -111,5 +111,10 @@ describe('tripStatus', () => {
   it('names each status', () => {
     expect(TRIP_STATUSES.map((s) => s.value)).toEqual(['PLANNED', 'ACTIVE', 'COMPLETED']);
     expect(TRIP_STATUS_LABELS).toEqual({ PLANNED: 'Planning', ACTIVE: 'On the trip', COMPLETED: 'Done' });
+  });
+
+  // 15 Dec 2026, the user's wish: "Who's going" on a trip from the past
+  it('names who’s on a trip in its tense', () => {
+    expect(['PLANNED', 'ACTIVE', 'COMPLETED', undefined].map(tripPeopleLabel)).toEqual(['Who’s going', 'Who’s travelling', 'Who went', 'Who’s going']);
   });
 });

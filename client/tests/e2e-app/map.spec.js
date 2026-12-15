@@ -73,7 +73,9 @@ test.describe('The map page', () => {
       '25 of 1,366',
       '22 of 1,273',
       '15',
-      '282', 'On completed trips', '190 days', 'A year off: around the world', '62,900 miles', 'About 101,200 km', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      '282', 'On completed trips', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      // Distance travelled last, in the map's unit alone (15 Dec 2026, the user's wishes)
+      '62,900 miles',
     ]);
     // Charlie went to Lisbon alone, Alex to Vienna
     await expect(stats.getByRole('region', { name: 'Each traveller, from completed trips' }).getByRole('listitem')).toHaveText([
@@ -149,6 +151,71 @@ test.describe('The map page', () => {
     // ...so the dropdown is as tall on a phone as on a wide screen
     const height = await status.evaluate((el) => el.getBoundingClientRect().height);
     expect(height).toBeLessThan(40);
+  });
+
+  // 15 Dec 2026, the user's wishes: "dividing lines between the buttons, the capital and the
+  // landmarks", "get rid of the clear date button", and "a border above Life's One Shots"
+  test('the ticket has thin lines between its buttons, the capital, the landmarks and Life’s One Shots, and no “Clear date”', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await list.getByRole('button', { name: 'France', exact: true }).click();
+    const ticket = page.getByRole('dialog', { name: 'France' });
+    const date = ticket.getByLabel('First went');
+    await expect(date).not.toHaveValue('');
+    await expect(ticket.getByText('Clear date')).toHaveCount(0);
+
+    const rules = ticket.locator('[data-ticket-rule]');
+    await expect(rules).toHaveCount(3);
+    const capital = ticket.locator('[data-country-capitals]');
+    const landmarks = ticket.locator('#landmarks-FR');
+    const oneShots = ticket.locator('[data-one-shots-here="FR"]');
+    await expect(capital).toContainText('Capital: Paris');
+    const top = async (locator) => (await locator.boundingBox()).y;
+    const [first, second, third] = [await rules.nth(0).boundingBox(), await rules.nth(1).boundingBox(), await rules.nth(2).boundingBox()];
+    // A line you can see, across the content
+    expect(first.height).toBeGreaterThan(0);
+    expect(first.width).toBeGreaterThan(200);
+    expect(first.y).toBeLessThan(await top(capital));
+    expect(second.y).toBeGreaterThan(await top(capital));
+    expect(second.y).toBeLessThan(await top(landmarks));
+    // The last above Life's One Shots, below the landmarks, as wide as the others
+    expect(third.y).toBeGreaterThan(await top(landmarks));
+    expect(third.y).toBeLessThan(await top(oneShots));
+    expect(Math.round(third.width)).toBe(Math.round(first.width));
+  });
+
+  // 15 Dec 2026, the user's report: the jump scrolled the whole ticket, its header and close
+  // stamp out of reach, leaving a gap at its foot
+  test('“Go to the landmarks” scrolls only the ticket’s content, its header and close stamp staying put', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await list.getByRole('button', { name: 'France', exact: true }).click();
+    const ticket = page.getByRole('dialog', { name: 'France' });
+    const close = ticket.getByRole('button', { name: 'Close France' });
+    const heading = ticket.getByRole('heading', { level: 2, name: 'France' });
+    const [closeBefore, headingBefore] = [await close.boundingBox(), await heading.boundingBox()];
+    await ticket.getByRole('button', { name: 'Go to the landmarks' }).click();
+    const landmarks = ticket.locator('#landmarks-FR');
+    await expect(landmarks).toBeFocused();
+    const scroll = ticket.locator('[data-ticket-scroll]');
+    await expect.poll(() => scroll.evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
+    // Settled at the landmarks' heading, at the top of the content
+    await expect
+      .poll(async () => {
+        const [box, top] = [await scroll.boundingBox(), await landmarks.boundingBox()];
+        return Math.abs(top.y - box.y) < 40;
+      })
+      .toBe(true);
+    // Nothing round the content moved
+    expect(await ticket.evaluate((el) => el.scrollTop)).toBe(0);
+    const [closeAfter, headingAfter] = [await close.boundingBox(), await heading.boundingBox()];
+    expect(Math.abs(closeAfter.y - closeBefore.y)).toBeLessThan(1);
+    expect(Math.abs(headingAfter.y - headingBefore.y)).toBeLessThan(1);
+    await expect(close).toBeInViewport();
+    await close.click();
+    await expect(ticket).toHaveCount(0);
   });
 
   // 27 Nov 2026, the user's wish: a place not been to waited on a spinner for photos it can't have

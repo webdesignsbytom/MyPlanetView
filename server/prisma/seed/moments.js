@@ -50,6 +50,7 @@ export async function seedDemoMoments({ dir = SEED_PHOTOS_DIR, ...accounts } = {
         tripId: m.trip ? tripId(m.trip) : null,
         hidden: m.hidden ?? false,
         travellers: { create: m.travellers.map((role) => ({ travellerId: travellerIds[role] })) },
+        peopleMet: m.peopleMet ?? [],
         photos: { create: photoIds.map((photoId, position) => ({ photoId, position })) },
       },
     });

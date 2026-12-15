@@ -1,5 +1,8 @@
 // Photos: upload (presign, then confirm), list, open, change, delete, landmark matches
 import { parseImportKey } from '../utils/imports.js';
+import { parsePhotoTags } from '../utils/photoTags.js';
+import { parsePhotoSearchFilters } from '../utils/photoSearch.js';
+import { findTagSpellings } from '../domain/photoTags.js';
 import crypto from 'node:crypto';
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
@@ -345,8 +348,9 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
 // Lists
 
 // The slideshows' orders (docs/API.md, "Slideshows"): `taken` plays oldest taken first,
-// `shuffle` a shuffled order fixed by `seed` (the same seed pages the same order)
-const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle'];
+// `shuffle` a shuffled order fixed by `seed` (the same seed pages the same order); `recent` is
+// the photo album's "By date taken", newest taken first (docs/API.md "Photo folders")
+const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent'];
 const isTrue = (value) => value === '1' || value === 'true';
 
 const isFlag = (value) => value === undefined || isTrue(value) || value === '0' || value === 'false';
@@ -357,7 +361,9 @@ const isFlag = (value) => value === undefined || isTrue(value) || value === '0' 
  * confirmed as that landmark, in any country (the passport's stamp photo picker).
  * `order` and `display=1` are for the slideshows (docs/API.md, "Slideshows"), and so are
  * `shotFrom` and `shotTo` (days, `shotTo` not included: the photos shot between them, by their
- * `shotAt`; 8 Dec 2026, the New Year's and the birthday's looks back). `best=1`
+ * `shotAt`; 8 Dec 2026, the New Year's and the birthday's looks back). `tripId=none` keeps the map's
+ * photos on no trip (15 Dec 2026, the photo album's "Not on a trip" folder). `tag`, `q`,
+ * `momentKind` and `oneShot` are the album's search (docs/API.md "Photo tags and search"). `best=1`
  * (editors only: `{ forbidden }` below) adds each photo's best copy for "Print or
  * download" (docs/API.md, "Downloads").
  */
@@ -374,7 +380,9 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   }
   if (unplaced && country !== undefined) return { error: EVENT_MESSAGES.malformedData };
   if (country !== undefined && !(await isKnownCountry(country))) return { error: EVENT_MESSAGES.countryNotFound };
-  const filterTrip = tripId ?? query.tripId;
+  // `none`: the photos on no trip, never on a trip's own list (it has a trip)
+  const noTrip = !tripId && query.tripId === 'none';
+  const filterTrip = tripId ?? (noTrip ? undefined : query.tripId);
   if (filterTrip !== undefined && !isUuid(filterTrip)) return { error: EVENT_MESSAGES.tripNotFound };
   const landmarkId = query.landmark;
   if (landmarkId !== undefined && !isUuid(landmarkId)) return { error: EVENT_MESSAGES.landmarkNotFound };
@@ -391,15 +399,25 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   const shotFrom = parseDateOnly(query.shotFrom);
   const shotTo = parseDateOnly(query.shotTo);
   if (!shotFrom.ok || !shotTo.ok) return { error: EVENT_MESSAGES.invalidDate };
+  // The search's (docs/API.md "Photo tags and search"): a tag by any of its spellings here
+  const search = parsePhotoSearchFilters(query);
+  if (!search.ok) return { error: EVENT_MESSAGES.malformedData };
+  const { tag, q, momentKind, oneShot } = search.value;
+  const tagSpellings = tag ? await findTagSpellings({ mapId, tripId }, tag) : null;
 
   const filters = {
     mapId,
     tripId: filterTrip,
+    noTrip,
     countryCode: country,
     unplaced,
     landmarkId,
     shotFrom: shotFrom.value ?? null,
     shotTo: shotTo.value ?? null,
+    tagSpellings,
+    q: q ?? null,
+    momentKind: momentKind ?? null,
+    oneShot: oneShot ?? null,
     includeHidden: canEdit(role),
   };
   let page;
@@ -416,7 +434,7 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
       ...filters,
       cursor: query.cursor,
       limit,
-      order: order === 'taken' ? 'shot' : undefined,
+      order: order === 'taken' ? 'shot' : order === 'recent' ? 'recent' : undefined,
       withDisplay,
       withBest,
     });
@@ -483,6 +501,12 @@ export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) =>
   const body = req.body || {};
   const data = {};
   if (body.caption !== undefined) data.caption = sanitizeText(body.caption, { maxLength: CAPTION_MAX });
+  // Its tags, the whole list (utils/photoTags.js; 15 Dec 2026)
+  if (body.tags !== undefined) {
+    const tags = parsePhotoTags(body.tags);
+    if (!tags.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidPhotoTags);
+    data.tags = tags.value;
+  }
   if (body.countryCode !== undefined) {
     const country = await parseOptionalCountry(body.countryCode);
     if (!country.ok) return badRequest(req, res, D, EVENT_MESSAGES.countryNotFound);

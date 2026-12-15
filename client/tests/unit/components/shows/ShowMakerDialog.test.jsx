@@ -9,6 +9,7 @@ import ShowMakerDialog from '@/components/shows/ShowMakerDialog';
 import ShareShow from '@/components/shows/ShareShow';
 import { createPhotoShow, getMapPhotoShows } from '@/api/photoShowsApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import usePhotoTags from '@/hooks/usePhotoTags';
 import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { clearPanelCache } from '@/utils/data/panelCache';
@@ -16,6 +17,7 @@ import { keepPhotoShows, keptPhotoShows } from '@/utils/shows/showsCache';
 
 vi.mock('@/api/photoShowsApi', () => ({ createPhotoShow: vi.fn(), getMapPhotoShows: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+vi.mock('@/hooks/usePhotoTags', () => ({ default: vi.fn(() => ({ tags: null, loading: false, error: null, setTags: () => {} })) }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackKeepsakeMade: vi.fn() }));
 
 const PHOTOS = [
@@ -36,6 +38,7 @@ beforeEach(() => {
   clearPanelCache();
   more = vi.fn();
   usePhotoPage.mockReturnValue({ photos: PHOTOS, loading: false, error: null, nextCursor: 'c1', loadMore: more });
+  usePhotoTags.mockReturnValue({ tags: null, loading: false, error: null, setTags: () => {} });
   createPhotoShow.mockResolvedValue({ show: SHOW });
   getMapPhotoShows.mockResolvedValue(saved(1));
 });
@@ -65,6 +68,25 @@ describe('ShowMakerDialog', () => {
     expect(tile('v-1').textContent).toContain('Video, 30 seconds: Waves');
     fireEvent.click(screen.getByText('Show more photos'));
     expect(more).toHaveBeenCalled();
+  });
+
+  // docs/JOBS.md job 11: a slideshow of a tag's photos
+  it('narrows the photos to one of the map’s tags, and shows no filter on a map without tags', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <ShowMakerDialog mapId='map-1' source={{ mapId: 'map-1', display: true }} defaultTitle='All' onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-tag-filter]')).toBeNull();
+    unmount();
+    usePhotoTags.mockReturnValue({ tags: [{ tag: 'sunset', count: 3 }, { tag: 'Food', count: 1 }], loading: false, error: null, setTags: () => {} });
+    open();
+    const select = document.querySelector('[data-tag-filter] select');
+    expect([...select.options].map((o) => o.textContent)).toEqual(['Any tag', 'sunset (3 photos)', 'Food (1 photo)']);
+    fireEvent.change(select, { target: { value: 'sunset' } });
+    expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'map-1', country: 'PT', display: true, search: { tag: 'sunset' } });
+    fireEvent.change(select, { target: { value: '' } });
+    expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'map-1', country: 'PT', display: true });
   });
 
   it('ticks photos and saves it with its link, oldest first by default, at the speed chosen', async () => {

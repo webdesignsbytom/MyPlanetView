@@ -260,7 +260,7 @@ export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica,
       ctx.stroke(path);
     }
   }
-  // The micro-states and other dots, when marked (Monaco, Singapore, Goa)
+  // The micro-states' dots, when marked (Monaco, Singapore)
   for (const place of DOTTED) {
     if (!highlight.has(place.code) || place.pinY > bottom) continue;
     ctx.beginPath();

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useId, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 // Icons
@@ -8,6 +8,7 @@ import { mapPassportPath, sharedPassportPath } from '@/utils/constants/routes';
 // Components
 import MapPanel from '@/components/map/MapPanel';
 import MapActionButton from '@/components/map/MapActionButton';
+import PanelFoldSection from '@/components/map/PanelFoldSection';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
@@ -34,6 +35,8 @@ const loadBadgeStoryDialog = () => {
 const BadgeStoryDialog = lazy(loadBadgeStoryDialog);
 
 const NO_ONE = [];
+// The goals folded away for the rest of the visit (sessionStorage; PanelFoldSection)
+export const GOALS_CLOSED_KEY = 'mpv:goalsClosed';
 
 /**
  * The map's badges and goals (docs/FEATURE-PLAN.md, "Travel challenges"), a map panel:
@@ -67,7 +70,6 @@ function BadgesGoalsPanel({
   onShareBadge = null,
   onClose,
 }) {
-  const goalsId = useId();
   // null, 'new', or the goal being changed
   const [editing, setEditing] = useState(null);
   const { badges, goals, loading, error, travellers: everyone = [] } = achievements;
@@ -110,10 +112,9 @@ function BadgesGoalsPanel({
       <InlineAlert>{error}</InlineAlert>
 
       {goals ? (
-        <section className='grid gap-3' aria-labelledby={goalsId}>
-          <h3 id={goalsId} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-            Goals
-          </h3>
+        // Folds away under an arrow on the right of its heading, kept for the visit, with no dashed
+        // rule under it, as the Badges heading (15 Dec 2026, the user's wishes)
+        <PanelFoldSection title='Goals' storageKey={GOALS_CLOSED_KEY} ruled={false} className='grid gap-3' bodyClassName='grid gap-3' data-goals-section=''>
           {goals.length ? (
             <ul className='grid gap-3'>
               {goals.map((goal) =>
@@ -162,13 +163,18 @@ function BadgesGoalsPanel({
             )
           ) : null}
           {locked ? <VerifyFirstNote action='set goals' /> : null}
-        </section>
+        </PanelFoldSection>
       ) : null}
 
       {/* The monthly theme, while the themes are on (utils/constants/features.js) */}
       {PHOTO_THEMES_ON && (mapId || shareCode) ? (
         <ThemeSection mapId={mapId} shareCode={shareCode} canEdit={canEdit && !shareCode} locked={locked && !shareCode} onChanged={achievements.check} />
       ) : null}
+
+      {/* A thin gold line, with room either side, between the goals and the badges, as between a
+          country ticket's parts (15 Dec 2026, the user's wish: "Add a goal" sat right on top of
+          the Badges heading) */}
+      {badges && goals ? <span aria-hidden='true' className='atlas-rule my-1 h-px' data-badges-rule='' /> : null}
 
       {badges ? (
         <BadgeSuitcase

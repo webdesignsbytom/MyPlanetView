@@ -11,7 +11,8 @@ import { count, planLine } from '@/utils/scan/scanWords';
 // map's 30), the ones on the map from an earlier scan, and HEIC files, which can't be uploaded.
 // Over the cap, "Make room for more" opens the upgrade dialog (`onMakeRoom`; "How to add more"
 // for someone who isn't the owner). Uploading needs a verified email and a map that isn't locked.
-function ScanPhotosCard({ plan, chosen, onToggle, onAll, isOwner, keepsPrintCopy, mustVerify, mapLocked, canMakeRoom, onMakeRoom, onStart }) {
+// `children` (the scan's trips, ScanTripChoices; 15 Dec 2026) go under the countries.
+function ScanPhotosCard({ plan, chosen, onToggle, onAll, isOwner, keepsPrintCopy, mustVerify, mapLocked, canMakeRoom, onMakeRoom, onStart, children = null }) {
   const uid = useId();
   const picked = plan.filter((row) => chosen.has(row.code));
   const sending = picked.reduce((n, row) => n + row.send.length, 0);
@@ -51,6 +52,7 @@ function ScanPhotosCard({ plan, chosen, onToggle, onAll, isOwner, keepsPrintCopy
           ))}
         </ul>
       </fieldset>
+      {children}
 
       <div className='grid gap-1 text-sm'>
         {overCap ? (

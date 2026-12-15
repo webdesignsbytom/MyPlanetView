@@ -17,6 +17,7 @@ const MOMENT_KEYS = [
   'id',
   'kind',
   'landmark',
+  'peopleMet',
   'photos',
   'placeName',
   'spot',
@@ -116,6 +117,41 @@ describe('moments', () => {
     expect(wedding.photos.map((p) => p.id)).toEqual([photos.off.id, photos.onTrip.id]);
     expect(wedding.photos[0].thumbUrl).toContain('X-Amz-Signature=');
     expect(JSON.stringify(wedding)).not.toMatch(/latitude|longitude/);
+  });
+
+  // 15 Dec 2026, the user's wish: "the 'with' buttons should only be for adding extra people who
+  // you might of met on holiday", so they're typed, by name
+  it('keeps the people met there by name: cleaned, changed, cleared, seen as the story is', async () => {
+    const res = await create(owner, { ...base, title: 'Dinner in Ubud', peopleMet: ['  Ketut ', '<i>Made</i>', 'ketut', ''] });
+    expect(res.status).toBe(201);
+    const dinner = data(res).moment;
+    expect(dinner.peopleMet).toEqual(['Ketut', 'Made']);
+    const plain = data(await create(owner, base)).moment;
+    expect(plain.peopleMet).toEqual([]);
+    await owner.agent.delete(`/api/moments/${plain.id}`);
+
+    // Viewers and share links see them with the moment, as its story
+    const seen = (await listFor(viewer.agent, `/api/maps/${map.id}/moments?country=IT`)).find((m) => m.id === dinner.id);
+    expect(seen.peopleMet).toEqual(['Ketut', 'Made']);
+
+    // Changed as a whole, cleared with null or []; left alone when not sent
+    const patch = (body) => owner.agent.patch(`/api/moments/${dinner.id}`).send(body);
+    expect(data(await patch({ peopleMet: ['Made', 'Wayan'] })).moment.peopleMet).toEqual(['Made', 'Wayan']);
+    expect(data(await patch({ title: 'Dinner in Ubud, again' })).moment.peopleMet).toEqual(['Made', 'Wayan']);
+    expect(data(await patch({ peopleMet: null })).moment.peopleMet).toEqual([]);
+
+    // Not a list of text, or more than 20: refused, and nothing changes
+    for (const peopleMet of ['Made', [1], Array.from({ length: 21 }, (_, i) => `Person ${i}`)]) {
+      const refused = await patch({ peopleMet });
+      expect(refused.status).toBe(400);
+      expect(refused.body.message).toBe('Write up to 20 names of people you met, each a line of text.');
+    }
+    expect(await prisma.moment.findUnique({ where: { id: dinner.id }, select: { peopleMet: true } })).toEqual({ peopleMet: [] });
+    // A viewer can't change them
+    expect((await viewer.agent.patch(`/api/moments/${dinner.id}`).send({ peopleMet: ['Ketut'] })).status).toBe(403);
+    // The database holds 20 at most whatever writes to it
+    await expect(prisma.moment.update({ where: { id: dinner.id }, data: { peopleMet: Array(21).fill('x') } })).rejects.toThrow();
+    await owner.agent.delete(`/api/moments/${dinner.id}`);
   });
 
   it('refuses bad input, and writes nothing', async () => {
@@ -440,7 +476,7 @@ describe('moments', () => {
     await vi.waitFor(async () => {
       const events = await prisma.appEvent.findMany({ where: { domain: 'moments', actorId: owner.user.id } });
       expect(events.length).toBeGreaterThan(0);
-      for (const e of events) expect(`${e.message} ${JSON.stringify(e.metadata)}`).not.toMatch(/married|volcano|Louvre|Paris|sunset/i);
+      for (const e of events) expect(`${e.message} ${JSON.stringify(e.metadata)}`).not.toMatch(/married|volcano|Louvre|Paris|sunset|Ketut|Wayan/i);
     });
   });
 });

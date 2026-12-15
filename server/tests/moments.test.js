@@ -1,8 +1,38 @@
 import { describe, it, expect } from 'vitest';
-import { momentCursor, parseMomentCursor, parseMomentDate } from '../src/utils/moments.js';
+import { MOMENT_PEOPLE_MAX, cleanPersonName, momentCursor, parseMomentCursor, parseMomentDate, parsePeopleMet } from '../src/utils/moments.js';
 
 const iso = (result) => result.value.happenedOn.toISOString().slice(0, 10);
 const ID = '0b6c1d6e-1f7a-4a53-9a5e-2f8d6f1c9a10';
+
+// 15 Dec 2026, the user's wish: the people met there, who aren't on the map, by name as typed
+describe('the people met', () => {
+  it('keeps each name to one plain line of up to 60 characters', () => {
+    expect(cleanPersonName('  Rosa,   our guide ')).toBe('Rosa, our guide');
+    expect(cleanPersonName('Ana\nMaria\tLópez')).toBe('Ana Maria López');
+    expect(cleanPersonName('<b>Ketut</b>')).toBe('Ketut');
+    // The bidi controls go: they could make the rest of a line read backwards
+    expect(cleanPersonName('Tom\u202Emoc.live')).toBe('Tom moc.live');
+    expect(cleanPersonName('x'.repeat(70))).toHaveLength(60);
+    // Never half an emoji
+    expect(Array.from(cleanPersonName('a'.repeat(59) + '😀😀'))).toHaveLength(60);
+    expect(cleanPersonName('   ')).toBe('');
+    expect(cleanPersonName(7)).toBe('');
+  });
+
+  it('reads a list of names, dropping empty ones and repeats whatever their capitals', () => {
+    expect(parsePeopleMet(undefined)).toEqual({ ok: true, value: undefined });
+    expect(parsePeopleMet(null)).toEqual({ ok: true, value: [] });
+    expect(parsePeopleMet([])).toEqual({ ok: true, value: [] });
+    expect(parsePeopleMet(['Ketut', ' ', 'ketut', 'Lena', 'KETUT '])).toEqual({ ok: true, value: ['Ketut', 'Lena'] });
+  });
+
+  it('refuses anything but a list of text, and more than 20 names', () => {
+    for (const input of ['Lena', 5, { name: 'Lena' }, ['Lena', 3], [null], Array(MOMENT_PEOPLE_MAX + 1).fill('x')]) {
+      expect(parsePeopleMet(input), JSON.stringify(input)).toEqual({ ok: false });
+    }
+    expect(parsePeopleMet(Array.from({ length: MOMENT_PEOPLE_MAX }, (_, i) => `Person ${i}`)).value).toHaveLength(MOMENT_PEOPLE_MAX);
+  });
+});
 
 describe('parseMomentDate', () => {
   it('reads a day, a month or a year, each with its own precision', () => {

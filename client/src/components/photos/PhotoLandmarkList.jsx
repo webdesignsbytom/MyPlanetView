@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+// Icons
+import { FaCheck, FaPlus, FaTimes } from 'react-icons/fa';
 // Api
 import { addPhotoLandmark, confirmPhotoLandmark, removePhotoLandmark } from '@/api/travelApi';
 // Hooks
@@ -6,8 +8,9 @@ import useLandmarks from '@/hooks/useLandmarks';
 import useLandmarkMarks from '@/hooks/useLandmarkMarks';
 // Components
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import MapIconButton from '@/components/map/MapIconButton';
+import { SECTION_HEADING_CLASS } from '@/components/map/TicketFoldHeading';
 // Utils
 import { trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
@@ -16,6 +19,9 @@ const distanceText = (m) => (m == null ? '' : m < 1000 ? ` (${m} m away)` : ` ($
 // The landmarks matched to a photo. Matches from the photo's location wait for a yes;
 // an editor can also add one by hand, from the photo's country. Either stamps the passport:
 // on the map page that's told (useLandmarkMarks' onPhotoStamped), for its celebration.
+// Its buttons are small round icons, named for screen readers and in their tooltips (15 Dec
+// 2026, the user's wish: the photo viewer's buttons were huge), its heading as a country
+// ticket's (a capital at the start only).
 function PhotoLandmarkList({ photo, canEdit, onChanged }) {
   const { onPhotoStamped } = useLandmarkMarks();
   const [busy, setBusy] = useState(null);
@@ -48,7 +54,7 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
 
   return (
     <section className='grid gap-2' aria-labelledby={`photo-landmarks-${photo.id}`}>
-      <h3 id={`photo-landmarks-${photo.id}`} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+      <h3 id={`photo-landmarks-${photo.id}`} className={SECTION_HEADING_CLASS}>
         Landmarks
       </h3>
       {matched.length ? (
@@ -60,25 +66,27 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
                 {landmark.confirmed ? '' : ` — suggested${distanceText(landmark.distanceM)}`}
               </span>
               {canEdit ? (
-                <span className='grid grid-row gap-2'>
+                <span className='grid grid-flow-col gap-1.5'>
                   {!landmark.confirmed ? (
-                    <Button
+                    <MapIconButton
                       quiet
+                      small
                       busy={busy === `c${landmark.id}`}
-                      ariaLabel={`That's right: ${landmark.name}`}
+                      label={`That's right: ${landmark.name}`}
                       onClick={() => run(`c${landmark.id}`, () => confirmPhotoLandmark(photo.id, landmark.id), landmark.id)}
                     >
-                      That's right
-                    </Button>
+                      <FaCheck aria-hidden='true' />
+                    </MapIconButton>
                   ) : null}
-                  <Button
+                  <MapIconButton
                     quiet
+                    small
                     busy={busy === `r${landmark.id}`}
-                    ariaLabel={`Remove ${landmark.name}`}
+                    label={`Remove ${landmark.name}`}
                     onClick={() => run(`r${landmark.id}`, () => removePhotoLandmark(photo.id, landmark.id))}
                   >
-                    Remove
-                  </Button>
+                    <FaTimes aria-hidden='true' />
+                  </MapIconButton>
                 </span>
               ) : null}
             </li>
@@ -88,8 +96,7 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
         <p className='text-sm opacity-80'>No landmarks matched yet.</p>
       )}
       {canEdit && addable.length ? (
-        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2'>
-          {/* The Add button as tall as the dropdown beside it (stretched to the row) */}
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2'>
           <PlainOptionSelect
             id={`add-landmark-${photo.id}`}
             value={adding}
@@ -98,7 +105,9 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
             ariaLabel='Add a landmark'
             options={addable.map((l) => ({ value: l.id, label: l.name }))}
           />
-          <Button
+          <MapIconButton
+            quiet
+            label='Add'
             disabled={!adding}
             busy={busy === 'add'}
             onClick={() =>
@@ -113,8 +122,8 @@ function PhotoLandmarkList({ photo, canEdit, onChanged }) {
               )
             }
           >
-            Add
-          </Button>
+            <FaPlus aria-hidden='true' />
+          </MapIconButton>
         </div>
       ) : null}
       <InlineAlert>{error}</InlineAlert>

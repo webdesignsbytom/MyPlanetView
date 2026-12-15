@@ -249,6 +249,37 @@ describe('maps', () => {
     expect('locked' in mapSummary(map(SAM_MAP), 'VIEWER')).toBe(false);
   });
 
+  // 15 Dec 2026, the user's wish: a moment on the map's own people's map is never "with" them
+  it('marks the map’s own people among its travellers: a couple’s two, a family’s owner and co-owners, a solo map’s one', () => {
+    const own = (view) => view.travellers.filter((t) => t.ownsMap).map((t) => t.id);
+    const on = (mapId) => db().travellers.filter((t) => t.mapId === mapId);
+
+    // A couple travels together: both are the map's own
+    const home = map(HOME_MAP);
+    expect(own(mapView(home, 'OWNER'))).toEqual(on(HOME_MAP).map((t) => t.id));
+    // A share link's viewer is told too, never the accounts
+    const viewer = mapView(home, 'VIEWER');
+    expect(own(viewer)).toEqual(on(HOME_MAP).map((t) => t.id));
+    expect(viewer.travellers.every((t) => !('userId' in t))).toBe(true);
+    // The trip page's travellers carry it as well, names alone besides
+    const onTrip = tripView(db().trips.find((t) => t.mapId === HOME_MAP), 'OWNER').travellers;
+    expect(onTrip.every((t) => t.ownsMap === true && Object.keys(t).sort().join() === 'id,name,ownsMap')).toBe(true);
+
+    // A family: the owner's traveller, and a co-owner's once there is one; the rest are others
+    const morgans = map(MORGANS_MAP);
+    const family = on(MORGANS_MAP);
+    const owners = family.filter((t) => t.userId === morgans.ownerId).map((t) => t.id);
+    expect(owners.length).toBeGreaterThan(0);
+    expect(own(mapView(morgans, 'OWNER'))).toEqual(owners);
+    const other = family.find((t) => !owners.includes(t.id));
+    other.userId = 'u-partner';
+    db().mapMembers.push({ mapId: MORGANS_MAP, userId: 'u-partner', role: 'CO_OWNER' });
+    expect(own(mapView(morgans, 'OWNER')).sort()).toEqual([...owners, other.id].sort());
+
+    // A solo map's one traveller, whoever it's linked to
+    morgans.groupType = 'SOLO';
+    expect(own(mapView(morgans, 'OWNER'))).toEqual(family.map((t) => t.id));
+  });
   it('gives viewers no travellers’ accounts, no hidden moments and only shared pins', () => {
     const asViewer = mapView(map(HOME_MAP), 'VIEWER', { withPlan: true });
     expect('plan' in asViewer).toBe(false);

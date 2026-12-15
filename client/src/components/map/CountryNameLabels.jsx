@@ -54,8 +54,8 @@ function CountryNameLabels({ zoom, visitsByCode, showAntarctica = true, splitUk 
         const width = splitUk
           ? country.code !== 'GB' && (COUNTRY_LABEL_WIDTH[country.code] ?? UK_NATION_LABEL_WIDTH[country.code])
           : COUNTRY_LABEL_WIDTH[country.code];
-        // Drawn as a dot: a micro-state, or a region too small for a shape (Goa); never a
-        // special place or a UK nation
+        // Drawn as a dot: a micro-state, or a region with no shape of its own (none since Goa
+        // became just India's, 15 Dec 2026); never a special place or a UK nation
         const dotted = (!country.kind || country.kind === 'REGION') && COUNTRY_LABEL_WIDTH[country.code] == null;
         if ((!width && !dotted) || (!showAntarctica && isAntarctic(country.code))) return null;
 

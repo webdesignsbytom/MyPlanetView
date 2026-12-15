@@ -7,6 +7,7 @@ import { getDb } from './store';
 import { atLeast, countryExists, landmarkById, photoThumbUrl } from './views';
 import { landmarkPlace, placeOnMap } from '@/utils/map/ukNations';
 import { parseMomentSpot, spotFitsPlace, spotView } from './momentSpots';
+import { parsePeopleMet } from '@/utils/moments/peopleMet';
 
 // The server's EVENT_MESSAGES
 export const MOMENT_MESSAGES = {
@@ -14,6 +15,7 @@ export const MOMENT_MESSAGES = {
   kind: 'Choose what kind of moment it is from the list.',
   title: 'Give the moment a title of 1 to 120 characters.',
   text: "A moment's title, story and place name must be text.",
+  people: 'Write up to 20 names of people you met, each a line of text.',
   date: "A moment's date is a year (2019), a month (2019-06) or a day (2019-06-14), from 1800 to 2200, with DAY, MONTH or YEAR saying how much of it is known. Leave it empty for an undated note.",
   landmarkWrongCountry: "That landmark isn't in the moment's country.",
   spot: 'A pin needs a latitude from -90 to 90 and a longitude from -180 to 180, and "shared" is true or false.',
@@ -70,6 +72,8 @@ export function momentView(moment, { role, photoAccess }) {
     // A bucket list item's tick (10 Dec 2026), else null
     bucketItemId: moment.bucketItemId ?? null,
     travellerIds: [...moment.travellerIds].sort((a, b) => position(a) - position(b)),
+    // People met there who aren't on the map, by name (15 Dec 2026)
+    peopleMet: moment.peopleMet ?? [],
     photos: moment.photoIds
       .map((id) => db.photos.find((p) => p.id === id))
       .filter((photo) => canSeeMomentPhoto(photo, photoAccess))
@@ -193,6 +197,11 @@ export function parseMoment(body, { partial = false, current = null, mapId, phot
     if (!isTextOrNull(body[field])) return { error: MOMENT_MESSAGES.text };
     data[field] = sanitizeText(body[field], max);
   }
+
+  // People met there who aren't on the map, as the server (utils/moments/peopleMet.js)
+  const people = parsePeopleMet(body.peopleMet);
+  if (!people.ok) return { error: MOMENT_MESSAGES.people };
+  if (people.value) data.peopleMet = people.value;
 
   const date = parseMomentDate(body.happenedOn, body.datePrecision);
   if (!date.ok) return { error: MOMENT_MESSAGES.date };

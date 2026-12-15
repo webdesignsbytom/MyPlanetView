@@ -19,6 +19,7 @@ import { countryName } from '@/utils/map/countries';
 import { aboutDistance, aboutDistanceWords, dayWords, withThe, worldShare } from '@/utils/map/travelStatWords';
 import { distanceSentence } from '@/utils/map/distanceComparisons';
 import { lifeShareWords } from '@/utils/map/birthDates';
+import { mapActionClass } from '@/utils/map/mapActionClass';
 
 // Travel statistics, counted by the server from what this viewer may see. Countries
 // leave out the special places (Antarctica and the poles), which have their own count;
@@ -44,7 +45,9 @@ import { lifeShareWords } from '@/utils/map/birthDates';
 // (`onOpenCountry`). Distances are in the map's unit (useDistanceUnit: kilometres, or miles for
 // an American map or by choice; 24 Nov 2026, the user's wish), the other under it, and a line
 // says what the distance travelled is like ("27,300 km is nearly as far as the Pan-American
-// Highway": utils/map/distanceComparisons.js).
+// Highway": utils/map/distanceComparisons.js). The tiles are three across on tablets and
+// desktops, the panel Settings' width there (`roomy`), and two across on phones (15 Dec 2026,
+// the user's wish).
 function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
   const byTraveller = stats?.byTraveller || [];
   const unit = useDistanceUnit();
@@ -62,11 +65,15 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
       heritageTotal: heritage.length,
     };
   }, [collected, landmarks]);
+  // Any of the buttons under the share button (none through a share link)
+  const hasMoreActions = Boolean(
+    onPoster || onMakeVideo || onFlightLog || onGuessGame || onYearRecap || (onShowUnplaced && unplacedCount) || onShowBadges || compareHref || vsHref || passportHref,
+  );
   return (
-    <MapPanel title='Travel statistics' onClose={onClose}>
+    <MapPanel title='Travel statistics' onClose={onClose} roomy>
       {stats ? (
         <>
-          <dl className='grid grid-cols-2 gap-3'>
+          <dl data-stat-tiles className='grid grid-cols-2 gap-3 nophone:grid-cols-3'>
             <StatTile label='Countries' value={stats.countries} />
             {stats.countriesInWorld ? (
               <StatTile
@@ -89,25 +96,26 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
             )}
             <StatTile label='Trips' value={stats.trips} />
             <StatTile label='Days away' value={(stats.daysAway ?? 0).toLocaleString('en-GB')} note='On completed trips' />
-            {stats.longestTrip ? <StatTile label='Longest trip' value={dayWords(stats.longestTrip.days)} compact note={stats.longestTrip.title} /> : null}
-            <StatTile
-              label='Distance travelled'
-              value={distance.value}
-              unit={distance.unit}
-              note={stats.distanceKm ? `About ${distance.other}` : 'Home and back, to everywhere you’ve been'}
-            />
+            {stats.longestTrip ? <StatTile label='Longest trip' value={dayWords(stats.longestTrip.days)} note={stats.longestTrip.title} /> : null}
             {stats.furthest ? (
               <StatTile
                 label='Furthest from home'
                 value={countryName(stats.furthest.countryCode)}
-                compact
                 note={`About ${aboutDistanceWords(stats.furthest.km, unit)} from ${withThe(countryName(stats.homeCountryCode))}`}
               />
             ) : null}
+            {/* Last, above the line saying what it's like (15 Dec 2026, the user's wish) */}
+            <StatTile
+              label='Distance travelled'
+              value={distance.value}
+              unit={distance.unit}
+              // In the unit Settings chooses alone, never the other too (15 Dec 2026, the user's wish)
+              note={stats.distanceKm ? null : 'Home and back, to everywhere you’ve been'}
+            />
           </dl>
           {/* What the distance is like: round the world, to the Moon (24 Nov 2026, the user's wish) */}
           {distanceLike ? (
-            <p className='text-sm text-colour9' data-distance-comparison>
+            <p className='text-center text-sm text-colour9' data-distance-comparison>
               {distanceLike}
             </p>
           ) : null}
@@ -117,73 +125,69 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
               <span>Share a picture of my map</span>
             </MapActionButton>
           ) : null}
-          {onPoster ? (
-            <MapActionButton quiet onClick={onPoster}>
-              <FaPrint aria-hidden='true' />
-              <span>A poster of my map</span>
-            </MapActionButton>
-          ) : null}
-          {/* Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8) */}
-          {onMakeVideo ? (
-            <MapActionButton quiet onClick={onMakeVideo}>
-              <FaVideo aria-hidden='true' />
-              <span>Make a video</span>
-            </MapActionButton>
-          ) : null}
-          {/* The flight log (23 Nov 2026): flights, airports and distance, from boarding passes */}
-          {onFlightLog ? (
-            <MapActionButton quiet onClick={onFlightLog}>
-              <FaPlane aria-hidden='true' />
-              <span>Flight log</span>
-            </MapActionButton>
-          ) : null}
-          {/* "Guess where I was" (23 Nov 2026): a game of the map's photos for friends */}
-          {onGuessGame ? (
-            <MapActionButton quiet onClick={onGuessGame}>
-              <FaQuestionCircle aria-hidden='true' />
-              <span>Guess where I was: a game for friends</span>
-            </MapActionButton>
-          ) : null}
-          {onYearRecap ? (
-            <MapActionButton quiet onClick={onYearRecap}>
-              <FaCalendarAlt aria-hidden='true' />
-              <span>Your year in travel</span>
-            </MapActionButton>
-          ) : null}
-          {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} /> : null}
-          {onShowBadges ? (
-            <MapActionButton quiet onClick={onShowBadges}>
-              <FaSuitcase aria-hidden='true' />
-              <span>Badges and goals</span>
-            </MapActionButton>
-          ) : null}
-          {compareHref ? (
-            <Link
-              to={compareHref}
-              className='btn-paper grid-flow-col justify-center gap-2 text-center [grid-auto-columns:minmax(0,max-content)] [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.25rem] [--btn-size:1.0625rem]'
-            >
-              <FaBalanceScale aria-hidden='true' />
-              <span>Compare with another map</span>
-            </Link>
-          ) : null}
-          {/* Vs mode (26 Nov 2026, the user's wish): you and up to seven friends, with medals */}
-          {vsHref ? (
-            <Link
-              to={vsHref}
-              className='btn-paper grid-flow-col justify-center gap-2 text-center [grid-auto-columns:minmax(0,max-content)] [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.25rem] [--btn-size:1.0625rem]'
-            >
-              <FaMedal aria-hidden='true' />
-              <span>Vs mode: compare with friends</span>
-            </Link>
-          ) : null}
-          {passportHref ? (
-            <Link
-              to={passportHref}
-              className='btn-paper grid-flow-col justify-center gap-2 text-center [grid-auto-columns:minmax(0,max-content)] [--btn-leading:1.5rem] [--btn-pad-x:1rem] [--btn-pad-y:0.25rem] [--btn-size:1.0625rem]'
-            >
-              <FaPassport aria-hidden='true' />
-              <span>Passport: landmark stamps</span>
-            </Link>
+          {/* The rest two across, the share button above them on its own (15 Dec 2026, the user's wish) */}
+          {hasMoreActions ? (
+            <div data-stats-actions className='grid grid-cols-2 gap-3'>
+              {onPoster ? (
+                <MapActionButton quiet onClick={onPoster}>
+                  <FaPrint aria-hidden='true' />
+                  <span>A poster of my map</span>
+                </MapActionButton>
+              ) : null}
+              {/* Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8) */}
+              {onMakeVideo ? (
+                <MapActionButton quiet onClick={onMakeVideo}>
+                  <FaVideo aria-hidden='true' />
+                  <span>Make a video</span>
+                </MapActionButton>
+              ) : null}
+              {/* The flight log (23 Nov 2026): flights, airports and distance, from boarding passes */}
+              {onFlightLog ? (
+                <MapActionButton quiet onClick={onFlightLog}>
+                  <FaPlane aria-hidden='true' />
+                  <span>Flight log</span>
+                </MapActionButton>
+              ) : null}
+              {/* "Guess where I was" (23 Nov 2026): a game of the map's photos for friends */}
+              {onGuessGame ? (
+                <MapActionButton quiet onClick={onGuessGame}>
+                  <FaQuestionCircle aria-hidden='true' />
+                  <span>Guessing Game</span>
+                </MapActionButton>
+              ) : null}
+              {onYearRecap ? (
+                <MapActionButton quiet onClick={onYearRecap}>
+                  <FaCalendarAlt aria-hidden='true' />
+                  <span>Your year in travel</span>
+                </MapActionButton>
+              ) : null}
+              {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} stretch /> : null}
+              {onShowBadges ? (
+                <MapActionButton quiet onClick={onShowBadges}>
+                  <FaSuitcase aria-hidden='true' />
+                  <span>Badges and goals</span>
+                </MapActionButton>
+              ) : null}
+              {compareHref ? (
+                <Link to={compareHref} className={mapActionClass({ quiet: true })}>
+                  <FaBalanceScale aria-hidden='true' />
+                  <span>Compare map</span>
+                </Link>
+              ) : null}
+              {/* Vs mode (26 Nov 2026, the user's wish): you and up to seven friends, with medals */}
+              {vsHref ? (
+                <Link to={vsHref} className={mapActionClass({ quiet: true })}>
+                  <FaMedal aria-hidden='true' />
+                  <span>VS mode</span>
+                </Link>
+              ) : null}
+              {passportHref ? (
+                <Link to={passportHref} className={mapActionClass({ quiet: true })}>
+                  <FaPassport aria-hidden='true' />
+                  <span>Passport</span>
+                </Link>
+              ) : null}
+            </div>
           ) : null}
           {/* The UN's 193, beside the map's own count (24 Nov 2026): a counter, the map unchanged */}
           <CollectorCounts

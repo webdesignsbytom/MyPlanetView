@@ -24,6 +24,27 @@ test('lists the want-to-go countries good now, then the rest at their next best 
   await expect(page.getByRole('dialog', { name: 'Japan' })).toBeVisible();
 });
 
+// 15 Dec 2026, the user's report and wish: "December" ran out of its box at the foot of the
+// panel, and next month goes beside it
+test('links this month’s and next month’s ideas at its foot, each name inside its box', { tag: '@phone' }, async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00'));
+  await openMap(page);
+  const panel = await openTool(page, 'Where to go next', 'Where to go next');
+  const months = panel.getByRole('navigation', { name: 'Where to go, month by month' });
+  await expect(months.getByText('More ideas for this month and next:')).toBeVisible();
+  const links = months.getByRole('link');
+  await expect(links).toHaveText(['December', 'January']);
+  await expect(links.nth(0)).toHaveAttribute('href', '/where-to-go/december');
+  await expect(links.nth(1)).toHaveAttribute('href', '/where-to-go/january');
+  for (const link of await links.all()) {
+    const { scroll, client } = await link.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+  }
+  // Side by side
+  const [a, b] = [await links.nth(0).boundingBox(), await links.nth(1).boundingBox()];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+});
+
 // 24 Nov 2026, the user's wish: the passport from here and from the country list
 test('opens the passport from Where to go next and from the country list', async ({ page }) => {
   await openMap(page);

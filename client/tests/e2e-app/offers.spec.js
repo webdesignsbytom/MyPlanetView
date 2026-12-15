@@ -49,7 +49,8 @@ async function openCountry(page, name) {
   return panel;
 }
 
-const photoGallery = (panel) => panel.getByRole('region', { name: 'Photos', exact: true }).getByRole('list').first();
+// A country's ticket heads its photos "Album" (15 Dec 2026), the trip page "Photos"
+const photoGallery = (panel) => panel.getByRole('region', { name: /^(Album|Photos)$/ }).getByRole('list').first();
 const adLinks = (scope) => scope.getByRole('link', { name: /^Ad: / });
 
 test.describe('Travel offers', () => {

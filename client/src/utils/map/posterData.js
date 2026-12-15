@@ -234,7 +234,6 @@ export const POSTERS_BY_CODE = {
   XB: [{ name: 'xb-island-of-the-gods', ratio: '1024/1536' }],
   XC: [{ name: 'xc-highlands-and-heritage', ratio: '1024/1536' }],
   XE: [{ name: 'xe-crown-coast-and-countryside', ratio: '1024/1536' }],
-  XG: [{ name: 'xg-vintage-travel', ratio: '1024/1536' }],
   XH: [{ name: 'xh-vintage-travel', ratio: '1024/1536' }],
   XI: [{ name: 'xi-giants-glens-and-castles', ratio: '1024/1536' }],
   XK: [{ name: 'xk', ratio: '1024/1792' }],

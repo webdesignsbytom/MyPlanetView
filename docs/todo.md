@@ -10,7 +10,7 @@ The details stay where they were written:
 - the launch steps: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
 - the launch plan: [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
-Last updated: 14 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## 1. Build next
 
@@ -18,10 +18,9 @@ In order: the jobs that most directly turn visitors into paying members come fir
 
 1. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
 2. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
-3. **Tags on photos and videos, and searching by them** (job 11), talked over as it's built.
-4. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
-5. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
-6. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
+3. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
+4. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
+5. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
 
 ## 2. Your decisions
 
@@ -34,6 +33,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
 - **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
+- **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Netlify's HUD script** (`/.netlify/scripts/hud`): it makes the live site's only console error (the CSP blocks its frame). Turn it off in Netlify's settings.
 - **"On this day" and "Welcome home" as marketing:** UK law (PECR) may count them as marketing emails. Check with whoever reviews the terms; an opt-out at sign-up would settle it. Job 13's emails depend on the answer too.
 
@@ -48,7 +48,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 **[block]** marks what the launch can't go ahead without. The steps are in LAUNCH-CHECKLIST.md.
 
 **Now, on the test site** (while Stripe is in test mode)
-- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 and 10 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties`, `20261210120000_signup_source`, `20261210140000_capital_visits` and `20261210160000_bucket_list`, and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile, opens a map or lists its moments.
+- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 to 15 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties`, `20261210120000_signup_source`, `20261210140000_capital_visits`, `20261210160000_bucket_list`, `20261211140000_traveller_home_and_portrait_upload`, `20261214120000_map_bin`, `20261215120000_goa_part_of_india`, `20261215140000_moment_people_met` and `20261215160000_photo_tags` (the print shop's is below), and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile, opens a map, lists its moments or its photos.
 - **The print shop** (11 Dec 2026): set `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID`, `PRINTFUL_WEBHOOK_TOKEN` and `SHOP_BASE_CURRENCY=GBP` on Vercel too (leave `SHOP_PRINT_TEST_ORDERS` empty), run `npx prisma migrate deploy` for `20261211120000_shop_orders`, then from `server/`, with `DOTENV_CONFIG_PATH` set to the live env file (so its webhook token is Vercel's), `npm run shop:webhook -- https://my-planet-view.vercel.app` (Printful's webhook) and `npm run shop:check` (Printful's cost beside our price for every size, ordering nothing). While Stripe is in test mode, an order paid with a test card reaches Printful as a draft, never printed or charged: try one end to end, then delete the draft in Printful.
 - **[block]** In Stripe's test mode, add `invoice.paid` to the webhook's events, and check `charge.refunded` is there. Without `invoice.paid`, no creator's payout is ever counted.
 - Try a creator's payout for real in test mode: sign up with a creator's code, pay for Business monthly, and move a Stripe test clock on a month so it's paid twice. `/admin/creators` should show it waiting, payable 14 days later. Then refund a payment in another round and check its payout is cancelled.
@@ -156,9 +156,12 @@ None of these is agreed or scheduled.
 - The supporter badge as a rendered enamel pin, if the live site turns out slow on real phones.
 
 **Photos, trips and keepsakes**
-- A country's photos grouped by trip ("3 trips to Spain").
+- Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums ([feature-plan.md](feature-plan.md)).
+- A pin's visit on a trip, its photos joining the trip.
+- "How your photos are organised" in the photo album's empty state or the tips (the FAQ answer is built).
+- A photo with no position taking the country of its trip's stop that day.
+- A note when a photo's trip never went to its country, offering to add the stop.
 - A trip's photos by day, beside its moments.
-- Photos with no location sorted into trips by their date.
 - Copy or move photos between maps you own.
 - Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
 - Time capsules: a note sealed on the map until a date.

@@ -41,6 +41,7 @@ import { registerShopRoutes } from './handlers/shop';
 import { registerImportRoutes } from './handlers/imports';
 import { registerCollectingRoutes } from './handlers/collecting';
 import { registerCapitalRoutes } from './handlers/capitals';
+import { registerPhotoTagRoutes } from './handlers/photoTags';
 import { registerOneShotRoutes } from './handlers/oneShots';
 import { registerBucketListRoutes } from './handlers/bucketList';
 import { registerMapStringRoutes } from './handlers/mapStrings';
@@ -87,6 +88,7 @@ export function installMock() {
   registerImportRoutes();
   registerCollectingRoutes();
   registerCapitalRoutes();
+  registerPhotoTagRoutes();
   registerOneShotRoutes();
   registerBucketListRoutes();
   registerMapStringRoutes();

@@ -12,14 +12,21 @@ const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
  * a little. `photoUrl` is the map's own photo that stamped it (a confirmed match); else the
  * landmark's photo from Wikimedia Commons, with the credit its licence asks for on the
  * print's foot (as on the landmark cards); else the landmark icon. The picture is decorative
- * (the screen names the landmark).
+ * (the screen names the landmark). `pop` false: no pop as it shows (the Wonders page's pages,
+ * which scroll in by the dozen). The credit is in `photo-ink`, dark on any page (the atlas
+ * look's poster-ink is its cream, as its poster-cream is: the credit didn't show). `white`: a
+ * white edge, never the atlas look's cream (a landmark's own card from the country ticket:
+ * 15 Dec 2026, the user's wish).
  */
-function LandmarkPhotoPrint({ slug, photoUrl = null }) {
+function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, white = false }) {
   // The credits' chunk loads only when there's no photo of the map's own
   const photos = useLandmarkPhotos();
   const commons = photoUrl ? null : landmarkPhotoInfo(photos, slug);
   return (
-    <figure className='grid w-60 max-w-full -rotate-2 lg:nophone:w-72 gap-1 bg-poster-cream p-2 text-poster-ink shadow-paper motion-safe:animate-model-pop'>
+    <figure
+      className={`grid w-60 max-w-full -rotate-2 lg:nophone:w-72 gap-1 ${white ? 'bg-photo-white' : 'bg-poster-cream'} p-2 text-photo-ink shadow-paper ${pop ? 'motion-safe:animate-model-pop' : ''}`}
+      data-landmark-photo-print=''
+    >
       <div className='aspect-[4/3] overflow-hidden bg-colour9/10'>
         {photoUrl ? (
           <img src={photoUrl} alt='' className='block h-full w-full object-cover' referrerPolicy='no-referrer' />

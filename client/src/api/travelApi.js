@@ -175,10 +175,18 @@ export const deletePinVisit = (pinId, visitId) => data(client.delete(`${PINS_API
 // with a `seed`) and `display` (each photo also carries its displayUrl). "Print or download"
 // passes `best` (editors only, never a share link; docs/API.md "Downloads"): each photo
 // carries its best copy's link, type and size. `landmark` lists only the photos confirmed
-// as that landmark, in any country (the passport's stamp photo picker).
-export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best, shotFrom, shotTo }) => {
+// as that landmark, in any country (the passport's stamp photo picker). The photo album
+// (docs/API.md "Photo folders") passes `order: 'recent'` (newest taken first) and `tripId: 'none'`
+// (the photos on no trip), on a map or through its link.
+// The album's search (docs/API.md "Photo tags and search"; 15 Dec 2026) narrows any of them by a
+// `tag` (any capitals), words in a caption (`q`), a moment's kind (`momentKind`) or a One Shot (`oneShot`).
+export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, landmark, cursor, limit, order, seed, display, best, shotFrom, shotTo, tag, q, momentKind, oneShot }) => {
   const filters = query({
     country,
+    tag,
+    q,
+    momentKind,
+    oneShot,
     // Shot between two days, `shotTo` not included (a year's slideshow; 8 Dec 2026)
     shotFrom,
     shotTo,
@@ -186,7 +194,7 @@ export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, land
     landmark,
     cursor,
     limit,
-    tripId: mapId && tripId ? tripId : undefined,
+    tripId: (mapId || shareCode) && tripId ? tripId : undefined,
     order,
     seed: order === 'shuffle' ? seed : undefined,
     display: display ? 1 : undefined,
@@ -196,6 +204,26 @@ export const getPhotoPage = ({ mapId, tripId, shareCode, country, unplaced, land
   if (mapId) return data(client.get(`${MAPS_API}/${enc(mapId)}/photos${filters}`));
   return data(client.get(`${TRIPS_API}/${enc(tripId)}/photos${filters}`));
 };
+// The photo album's folders (docs/API.md "Photo folders"): a map's photos counted by country and
+// trip -> { total, countries, unplaced, trips, noTrip, groups }, on a map or through its link
+export const getPhotoGroups = ({ mapId, shareCode }) =>
+  shareCode
+    ? data(client.get(`${SHARED_API}/${enc(shareCode)}/photo-groups`))
+    : data(client.get(`${MAPS_API}/${enc(mapId)}/photo-groups`));
+// A map's photo tags with how many photos have each (docs/API.md "Photo tags and search") ->
+// { tags: [{ tag, count }] }, on a map or through its link; what a search finds -> { results:
+// [{ kind, value, label, count }] }; and the map's editors tagging many photos at once, renaming
+// and deleting a tag across the map (each answering the map's tags as they are now)
+const tagsPath = ({ mapId, shareCode }) => (shareCode ? `${SHARED_API}/${enc(shareCode)}/tags` : `${MAPS_API}/${enc(mapId)}/tags`);
+export const getPhotoTags = (source) => data(client.get(tagsPath(source)));
+export const searchPhotos = ({ mapId, shareCode }, q) =>
+  data(client.get(`${shareCode ? `${SHARED_API}/${enc(shareCode)}` : `${MAPS_API}/${enc(mapId)}`}/photo-search${query({ q })}`));
+export const tagPhotos = (mapId, tag, photoIds) => data(client.post(tagsPath({ mapId }), { tag, photoIds }));
+export const renamePhotoTag = (mapId, from, to) => data(client.patch(tagsPath({ mapId }), { from, to }));
+export const deletePhotoTag = (mapId, tag) => data(client.delete(`${tagsPath({ mapId })}${query({ tag })}`));
+// The landmarks and One Shots seen on a trip (docs/API.md "Seen on a trip") -> { landmarks, oneShots }
+export const getTripSeen = ({ tripId, shareCode }) =>
+  shareCode ? data(client.get(`${SHARED_API}/${enc(shareCode)}/seen`)) : data(client.get(`${TRIPS_API}/${enc(tripId)}/seen`));
 export const getPhoto = (photoId, { shareCode } = {}) =>
   shareCode
     ? data(client.get(`${SHARED_API}/${enc(shareCode)}/photos/${enc(photoId)}`))

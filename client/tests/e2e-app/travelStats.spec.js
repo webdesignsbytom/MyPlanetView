@@ -14,10 +14,26 @@ test('the statistics say how much of the world, the days away, the distance and 
   await expect(tile(stats, 'Of the world')).toContainText(/\d+(\.\d)?%/);
   await expect(tile(stats, 'Of the world')).toContainText(/of 22[69] countries/);
   await expect(tile(stats, 'Days away')).toContainText('282');
-  // In miles, the map's home being in the UK (25 Nov 2026, the user's wish), kilometres beside
+  // In miles, the map's home being in the UK (25 Nov 2026, the user's wish), never kilometres too
+  // (15 Dec 2026, the user's wish: Settings chooses the unit)
   await expect(tile(stats, 'Distance travelled')).toContainText(/[1-9][\d,]* miles/);
-  await expect(tile(stats, 'Distance travelled')).toContainText(/About [\d,]+ km/);
+  await expect(tile(stats, 'Distance travelled')).not.toContainText('km');
   await expect(tile(stats, 'Furthest from home')).toContainText(/miles from the United Kingdom/);
+});
+
+// 15 Dec 2026, the user's wish: three tiles across where the screen allows (tablets and
+// desktops), two on a phone
+test('the statistics’ tiles are three across on a wide screen and two on a phone', { tag: '@phone' }, async ({ page }, testInfo) => {
+  await openMap(page);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  const tiles = stats.locator('[data-stat-tiles] > div');
+  await expect(tiles.first()).toBeVisible();
+  const tops = await tiles.evaluateAll((all) => all.map((t) => Math.round(t.getBoundingClientRect().top)));
+  const firstRow = tops.filter((top) => top === tops[0]).length;
+  expect(firstRow).toBe(testInfo.project.name === 'phone' ? 2 : 3);
+  // Nothing sticks out of its tile
+  const overflowing = await tiles.evaluateAll((all) => all.filter((t) => t.scrollWidth > t.clientWidth).length);
+  expect(overflowing).toBe(0);
 });
 
 // Time away in more detail (23 Nov 2026, the user's wish): the longest trip, the days each
@@ -43,6 +59,45 @@ test('the statistics name the longest trip and split the days away by year, coun
   const people = stats.getByRole('region', { name: 'Each traveller, from completed trips' });
   await expect(people.locator('[data-traveller-stats]').filter({ hasText: 'Charlie' })).toContainText('278 days');
   await expect(people.locator('[data-traveller-stats]').filter({ hasText: 'Alex' })).toContainText('277 days');
+});
+
+// 15 Dec 2026, the user's wishes: the two lists fold under an arrow on the right, every country
+// at once; the buttons under "Share a picture of my map" two across
+test('the days away fold under their headings, every country shown, and the buttons are two across', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  let stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  const places = stats.getByRole('region', { name: 'Days in each country' });
+  await expect(places.getByRole('listitem').first()).toBeVisible();
+  await expect(stats.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
+  const shown = await places.getByRole('listitem').count();
+  expect(shown).toBeGreaterThan(6);
+
+  // The arrow sits at the heading's far right
+  const toggle = places.getByRole('button', { name: 'Days in each country' });
+  const [heading, arrow] = await Promise.all([toggle.boundingBox(), toggle.locator('svg').boundingBox()]);
+  expect(heading.x + heading.width - (arrow.x + arrow.width)).toBeLessThan(2);
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  // No focus ring after a click, even once a key is pressed (a screenshot's shortcut, say)
+  const ring = () => toggle.evaluate((el) => getComputedStyle(el).outlineStyle);
+  await page.keyboard.press('a');
+  expect(await ring()).toBe('none');
+  await expect(places.getByRole('listitem').first()).toBeHidden();
+  // The year's list stays open
+  await expect(stats.getByRole('region', { name: 'Days away each year' }).getByRole('listitem').first()).toBeVisible();
+
+  // Two across: the share button alone, the rest in pairs
+  const actions = stats.locator('[data-stats-actions] > *');
+  const tops = await actions.evaluateAll((all) => all.map((a) => Math.round(a.getBoundingClientRect().top)));
+  expect(tops.filter((top) => top === tops[0])).toHaveLength(2);
+  await expect(stats.locator('[data-stats-actions]').getByText('Share a picture of my map')).toHaveCount(0);
+
+  // Closed and opened again in the same visit, the country list is still folded
+  await stats.getByRole('button', { name: 'Close Travel statistics' }).click();
+  stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await expect(stats.getByRole('button', { name: 'Days in each country' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 // 23 Nov 2026, the user's wish: an optional date of birth, asked when people are added to a
@@ -106,7 +161,7 @@ test('a map whose home is in the United States shows miles; Settings can choose 
 
   let stats = await openTool(page, 'Travel statistics', 'Travel statistics');
   await expect(tile(stats, 'Distance travelled')).toContainText(/[1-9][\d,]* miles/);
-  await expect(tile(stats, 'Distance travelled')).toContainText(/About [\d,]+ km/);
+  await expect(tile(stats, 'Distance travelled')).not.toContainText('km');
   await expect(tile(stats, 'Furthest from home')).toContainText(/miles from the United States/);
   await expect(stats.locator('[data-distance-comparison]')).toContainText(/^[\d,]+ miles is /);
   await stats.getByRole('button', { name: /^Close/ }).first().click();

@@ -1,7 +1,8 @@
 // The celebration screen (components/map/celebration/CelebrationDialog.jsx; 24 Nov 2026, the
 // user's wish): stars, the place's little 3D model and its passport stamp, when a landmark is
 // newly stamped in the map's passport (ticked "been here", or a photo's match confirmed) or a
-// country is newly marked visited or lived in from its ticket. The viewer's setting
+// country is newly marked visited or lived in from its ticket, and when a stamp completes a
+// country, every one of its landmarks stamped (15 Dec 2026). The viewer's setting
 // `showCelebrations` (on unless turned off, in Settings, Help) says whether it shows.
 import { countsAsVisited } from './visitStatus';
 import { withThe } from './travelStatWords';
@@ -12,12 +13,24 @@ export const celebratesVisit = (before, after) => countsAsVisited(after) && !cou
 /** A landmark worth celebrating: one the passport hadn't stamped yet (by a photo or a tick). */
 export const celebratesStamp = (landmarkId, stamped) => Boolean(landmarkId) && !stamped?.has(landmarkId);
 
+/**
+ * Whether stamping `landmarkId` completes its place (15 Dec 2026, the user's wish: "after
+ * completing all the items from a country ... another animation"): every one of the place's
+ * landmarks (`placeLandmarks`, the place's list) stamped, this one with those stamped before
+ * (`stamped`, a Set of ids: a photo or a tick). The country collection's gold, as the server
+ * counts it.
+ */
+export const completesPlace = (landmarkId, placeLandmarks, stamped) =>
+  Boolean(landmarkId) &&
+  (placeLandmarks || []).some((l) => l.id === landmarkId) &&
+  placeLandmarks.every((l) => l.id === landmarkId || Boolean(stamped?.has(l.id)));
+
 /** Today as YYYY-MM-DD in the viewer's own time zone: the day a tick stamps. */
 export const todayDay = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 // The words over the name (a country's are in its heading: countryCelebrationTitle)
-export const CELEBRATION_KICKERS = { landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!' };
+export const CELEBRATION_KICKERS = { landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!', complete: 'Well done!' };
 
 const STAMP_WORDS = { LIVED: 'residence stamp', VISITED: 'entry stamp' };
 const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -35,6 +48,13 @@ export const countryCelebrationTitle = (name, status) => `${status === 'LIVED' ?
 export const countryCelebrationText = (name, status, dated) =>
   `${capitalised(placeWithThe(name))} now has its own page in your passport, with its ${STAMP_WORDS[status] || STAMP_WORDS.VISITED}.` +
   (dated ? '' : ' Add the day you first went on its ticket, and the stamp is dated.');
+
+/** A place completed (15 Dec 2026, the user's wish): "You completed Iceland!". */
+export const completionTitle = (name) => `You completed ${placeWithThe(name)}!`;
+
+/** Its words, under the heading: "All 3 of its landmarks are stamped in your passport: gold for Iceland." */
+export const completionText = (name, total) =>
+  `${total === 1 ? 'Its one landmark is' : total === 2 ? 'Both its landmarks are' : `All ${total} of its landmarks are`} stamped in your passport: gold for ${placeWithThe(name)}.`;
 
 // A small string hash (FNV-1a): the stars are the same each time for the same place
 function hashOf(text) {

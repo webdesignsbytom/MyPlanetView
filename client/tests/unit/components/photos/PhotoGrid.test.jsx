@@ -1,6 +1,7 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { install, observed, reach, uninstall } from '../wonders/observer';
 import PhotoGrid from '@/components/photos/PhotoGrid';
 import PhotoThumb from '@/components/photos/PhotoThumb';
 import PhotoThumbFace from '@/components/photos/PhotoThumbFace';
@@ -96,6 +97,47 @@ describe('PhotoGrid', () => {
     expect(onLoadMore).toHaveBeenCalled();
   });
 
+  // 15 Dec 2026, the user's wish: the photo album loads the next page as you scroll to its end
+  describe('loadOnScroll', () => {
+    beforeEach(install);
+    afterEach(uninstall);
+
+    it('has no button: the next page loads as the grid’s end comes near', () => {
+      const onLoadMore = vi.fn();
+      const { container, rerender } = render(<PhotoGrid photos={photosOf(2)} hasMore onLoadMore={onLoadMore} loadOnScroll />);
+      expect(screen.queryByText('Show more photos')).toBeNull();
+      const marker = container.querySelector('[data-load-more-marker]');
+      expect(marker.getAttribute('aria-hidden')).toBe('true');
+      reach(marker);
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
+      // While it loads, the spinner; once all are in, nothing
+      rerender(<PhotoGrid photos={photosOf(2)} hasMore loading onLoadMore={onLoadMore} loadOnScroll />);
+      expect(container.querySelector('[data-load-more-marker]')).toBeNull();
+      expect(screen.getByText('Loading photos…')).toBeTruthy();
+      rerender(<PhotoGrid photos={photosOf(4)} hasMore={false} onLoadMore={onLoadMore} loadOnScroll />);
+      expect(container.querySelector('[data-load-more-marker]')).toBeNull();
+      expect(screen.queryByText('Show more photos')).toBeNull();
+      expect(screen.queryByText('Try again')).toBeNull();
+    });
+
+    it('after a failure, offers “Try again” instead of trying by itself', () => {
+      const onLoadMore = vi.fn();
+      const { container } = render(<PhotoGrid photos={photosOf(2)} hasMore error='No answer.' onLoadMore={onLoadMore} loadOnScroll />);
+      expect(container.querySelector('[data-load-more-marker]')).toBeNull();
+      expect(observed()).toEqual([]);
+      fireEvent.click(screen.getByText('Try again'));
+      expect(onLoadMore).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps “Show more photos” where the browser can’t tell', () => {
+      uninstall();
+      const onLoadMore = vi.fn();
+      render(<PhotoGrid photos={photosOf(2)} hasMore onLoadMore={onLoadMore} loadOnScroll />);
+      fireEvent.click(screen.getByText('Show more photos'));
+      expect(onLoadMore).toHaveBeenCalled();
+    });
+  });
+
   it('puts a caption under each photo', () => {
     render(<PhotoGrid photos={photosOf(2)} caption={(p) => `In ${p.id}`} />);
     expect(screen.getByText('In p1')).toBeTruthy();
@@ -169,5 +211,24 @@ describe('SortablePhotoGrid', () => {
     expect(tiles[0].getAttribute('aria-label')).toBe('Photo 1');
     expect(container.querySelector('ul').className).toContain('grid-cols-3');
     expect(screen.getByText(/Press Space or Enter to pick up this photo/)).toBeTruthy();
+  });
+});
+
+describe('PhotoGrid: under headings (the album by date taken)', () => {
+  it('starts a section wherever the heading changes, with no rearranging or offers', () => {
+    const photos = [
+      { id: 'a', takenAt: '2020-01-14T09:00:00Z', thumbUrl: '/a.jpg' },
+      { id: 'b', takenAt: '2020-01-03T09:00:00Z', thumbUrl: '/b.jpg' },
+      { id: 'c', takenAt: '2012-03-02T09:00:00Z', thumbUrl: '/c.jpg' },
+      { id: 'd', takenAt: null, thumbUrl: '/d.jpg' },
+    ];
+    const heading = (photo) => (photo.takenAt ? photo.takenAt.slice(0, 7) : 'Date not known');
+    const offerSlots = { every: 1, cardAt: () => ({ offer: { title: 'Ad' }, href: '/go/1' }) };
+    const { container } = render(<PhotoGrid photos={photos} onOpen={() => {}} onMove={vi.fn()} offerSlots={offerSlots} heading={heading} />);
+    const sections = [...container.querySelectorAll('[data-photo-heading]')];
+    expect(sections.map((s) => s.getAttribute('data-photo-heading'))).toEqual(['2020-01', '2012-03', 'Date not known']);
+    expect(sections.map((s) => s.querySelectorAll('li').length)).toEqual([2, 1, 1]);
+    expect(screen.queryByText('Rearrange photos')).toBeNull();
+    expect(container.querySelector('[data-offer-tile]')).toBeNull();
   });
 });

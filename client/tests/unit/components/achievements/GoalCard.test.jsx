@@ -56,6 +56,22 @@ describe('GoalCard', () => {
     expect(screen.queryByText('Delete')).toBeNull();
   });
 
+  // 15 Dec 2026, the user's wish: a pencil and a bin, not "Edit" and "Delete"
+  it('gives editors a pencil and a bin, round icon buttons named for screen readers', () => {
+    card(COUNT, { onEdit: vi.fn(), onDelete: vi.fn() });
+    const edit = document.querySelector('[data-goal-edit]');
+    const remove = document.querySelector('[data-goal-delete]');
+    for (const button of [edit, remove]) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(button.className).toContain('rounded-full');
+    }
+    expect(edit.getAttribute('aria-label')).toBe('Edit 10 countries');
+    expect(edit.getAttribute('title')).toBe('Edit 10 countries');
+    expect(remove.getAttribute('aria-label')).toBe('Delete 10 countries');
+    expect(remove.className).toContain('btn-danger');
+  });
+
   it('edits the goal', () => {
     const onEdit = vi.fn();
     card(COUNT, { onEdit, onDelete: vi.fn() });

@@ -1,8 +1,9 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, closeLandmark, openLandmark, openMap, openTool, tickLandmark } from './fixtures.js';
 
 // Collecting (docs/API.md "Collecting"; 21 Nov 2026, the user's wish): each country's ticket is
-// a checklist of its landmarks (stamped in the passport, or ticked "been here", photo or not),
-// and the statistics count the World Heritage Sites been to. Then the emails people can stop
+// a checklist of its landmarks (stamped in the passport, or ticked "been here", photo or not,
+// in the landmark's own card since 15 Dec 2026), and the statistics count the World Heritage
+// Sites been to. Then the emails people can stop
 // (docs/API.md "Emails"): the account page's switch and an email's unsubscribe link.
 
 async function openCountry(page, name) {
@@ -29,8 +30,7 @@ test('a country’s ticket is a checklist: a tick counts, as a stamp does, and s
   const ticket = await openCountry(page, 'Peru');
   await expect(ticket.locator('[data-landmark-progress]')).toBeVisible();
   const start = await progressOf(ticket);
-  const caral = ticket.getByRole('checkbox', { name: 'Been to Caral' });
-  await caral.check();
+  await closeLandmark(await tickLandmark(page, ticket, 'Caral'));
   await expect.poll(() => progressOf(ticket)).toBe(start + 1);
   await ticket.getByRole('button', { name: /^Close/ }).first().click();
 
@@ -39,8 +39,10 @@ test('a country’s ticket is a checklist: a tick counts, as a stamp does, and s
 
   // Kept, and taken back
   const again = await openCountry(page, 'Peru');
-  await expect(again.getByRole('checkbox', { name: 'Been to Caral' })).toBeChecked();
-  await again.getByRole('checkbox', { name: 'Been to Caral' }).uncheck();
+  const caral = await openLandmark(page, again, 'Caral');
+  await expect(caral.getByRole('checkbox', { name: 'Been to Caral' })).toBeChecked();
+  await caral.getByRole('checkbox', { name: 'Been to Caral' }).uncheck();
+  await closeLandmark(caral);
   await expect.poll(() => progressOf(again)).toBe(start);
 });
 
@@ -49,9 +51,8 @@ test('a tick stamps the passport too: a stamp with “Been here” in its frame 
   await openMap(page);
   const ticket = await openCountry(page, 'Spain');
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click().catch(() => {});
-  const alhambra = ticket.getByRole('checkbox', { name: 'Been to Alhambra' });
-  await alhambra.check();
-  const card = ticket.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: 'Been to Alhambra' }) });
+  await closeLandmark(await tickLandmark(page, ticket, 'Alhambra'));
+  const card = ticket.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Alhambra\b/ }) });
   await expect(card.locator('[data-landmark-mark="ticked"]')).toHaveText('Stamped in the passport');
 
   await page.goto('/maps/map-home/passport');
@@ -71,12 +72,66 @@ test('a tick stamps the passport too: a stamp with “Been here” in its frame 
   await expect(book.getByRole('region', { name: /^Still to stamp/ })).not.toContainText('Alhambra');
 });
 
-test('a stamped landmark shows as stamped, with no tick to take it back', async ({ page }) => {
+test('a stamped landmark shows as stamped, and its card has the tick ticked, not to be taken off', async ({ page }) => {
   await openMap(page);
   const ticket = await openCountry(page, 'France');
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click().catch(() => {});
-  await expect(ticket.locator('[data-landmark-mark="stamped"]').first()).toBeVisible();
+  const stamped = ticket.getByRole('listitem').filter({ has: page.locator('[data-landmark-mark="stamped"]') }).first();
+  await expect(stamped.locator('[data-landmark-mark]')).toHaveText('Stamped in the passport');
   expect(await progressOf(ticket)).toBeGreaterThan(0);
+  // Its own card: the photo's stamp, ticked
+  const id = await stamped.locator('[data-landmark-open]').getAttribute('data-landmark-open');
+  await stamped.locator('[data-landmark-open]').click();
+  const card = page.getByRole('dialog').filter({ has: page.locator(`[data-landmark-dialog="${id}"]`) });
+  const box = card.getByRole('checkbox', { name: /^Been to / });
+  await expect(box).toBeChecked();
+  await expect(box).toBeDisabled();
+  await expect(card.getByText('Stamped in the passport by a photo')).toBeVisible();
+});
+
+// 15 Dec 2026, the user's wish: "it looks uneven having one landmark with a checkbox and not the
+// other 2 ... we should be able to click on the landmark and open a container that lets us edit
+// it and read about it"
+test('every landmark on a ticket opens its own card: about it, its model or its photo, and the tick', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const ticket = await openCountry(page, 'Peru');
+  await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
+  const landmarks = ticket.getByRole('region', { name: /^Landmarks/ });
+  // No boxes in the list, the same on every card
+  await expect(landmarks.getByRole('checkbox')).toHaveCount(0);
+  await expect(landmarks.locator('[data-landmark-open]')).toHaveCount(13);
+
+  // One with a model: the model, about it, and the tick
+  const machu = await openLandmark(page, ticket, 'Machu Picchu');
+  await expect(machu.locator('[data-landmark-picture]')).toHaveAttribute('data-landmark-picture', 'model');
+  await expect(machu.locator('[data-landmark-model="machu-picchu"]')).toBeVisible();
+  await expect(machu.getByRole('heading', { name: 'About Machu Picchu' })).toBeVisible();
+  // A few sentences from its own Wikipedia article, credited (15 Dec 2026, the user's wish: "can
+  // we not have a little infomation about the place instead of just saying read on wikipedia")
+  const words = machu.locator('[data-landmark-words]');
+  await expect(words).toContainText('Machu Picchu is a 15th-century Inca citadel');
+  await expect(words).toContainText('Text from Wikipedia’s article Machu Picchu, CC BY-SA 4.0');
+  await expect(machu.locator('[data-landmark-fact="Where"]')).toContainText('Peru');
+  await expect(machu.getByRole('link', { name: /^Read more on Wikipedia/ })).toBeVisible();
+  await expect(machu.getByRole('checkbox', { name: 'Been to Machu Picchu' })).not.toBeChecked();
+  // Escape shuts it alone, back on the ticket, focus on the landmark that opened it
+  await page.keyboard.press('Escape');
+  await expect(machu).toBeHidden();
+  await expect(ticket).toBeVisible();
+  await expect(ticket.getByRole('button', { name: /^Machu Picchu\b/ })).toBeFocused();
+
+  // One with no model: its photo in a white frame, credited in dark letters (the atlas look's
+  // cream on cream hid the credit)
+  const chankillo = await openLandmark(page, ticket, 'Chankillo');
+  await expect(chankillo.locator('[data-landmark-picture]')).toHaveAttribute('data-landmark-picture', 'photo');
+  const print = chankillo.locator('[data-landmark-photo-print]');
+  await expect(print.locator('img')).toBeVisible();
+  await expect(print).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(print.locator('figcaption')).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await expect(print.locator('figcaption')).toContainText(/^Photo: /);
+  // Words of its own too, with no model
+  await expect(chankillo.locator('[data-landmark-words]')).toContainText('Text from Wikipedia’s article Chanquillo');
+  await closeLandmark(chankillo);
 });
 
 test('on the starry night, a ticked box is the atlas’s gold with a navy tick, as in every style', async ({ page }) => {
@@ -90,8 +145,7 @@ test('on the starry night, a ticked box is the atlas’s gold with a navy tick, 
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 
   const ticket = await openCountry(page, 'Peru');
-  const caral = ticket.getByRole('checkbox', { name: 'Been to Caral' });
-  await caral.check();
+  const caral = (await tickLandmark(page, ticket, 'Caral')).getByRole('checkbox', { name: 'Been to Caral' });
   // Once the box's colour has changed (read at once, it could still be the unticked field)
   await expect.poll(() => caral.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(237, 189, 100)');
   expect(await caral.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/fill='%23031d37'/i);

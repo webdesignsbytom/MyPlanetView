@@ -1,7 +1,7 @@
 // The map's photos chosen for a moment, a pin's visit or a One Shot's tick
 import React, { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import MomentPhotoPicker from '@/components/moments/MomentPhotoPicker';
 import usePhotoPage from '@/hooks/usePhotoPage';
 
@@ -37,25 +37,76 @@ beforeEach(() => {
 });
 
 describe('MomentPhotoPicker', () => {
-  // 9 Dec 2026, the user's wish: Life's One Shots' "Upload new photos" beside "Choose photos"
-  it('puts another action beside “Choose photos”, two to a row, only when given one', () => {
-    const { container, unmount } = render(<Held besideChoose={<button type='button'>Upload new photos</button>} />);
+  // 15 Dec 2026, the user's wish: "2 containers designed the same for choose from albums and
+  // one for upload images"
+  it('opens its two ways in from two boxes drawn the same, one at a time', () => {
+    const { container } = render(<Held upload={<p>The uploader</p>} />);
     const row = container.querySelector('[data-photo-picker-actions]');
-    expect(row.className).toContain('grid-cols-2');
-    expect([...row.children].map((el) => el.textContent)).toEqual(['Choose photos', 'Upload new photos']);
-    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
-    expect(row.firstElementChild.textContent).toBe('Done choosing photos');
-    unmount();
-    const plain = render(<Held />);
-    expect(plain.container.querySelector('[data-photo-picker-actions]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Choose photos' })).toBeTruthy();
+    expect(row.className).toContain('sm:grid-cols-2');
+    const boxes = [...row.children];
+    expect(boxes.map((el) => el.getAttribute('data-photo-source'))).toEqual(['albums', 'upload']);
+    // The same look, the same parts: an icon's well, a name and a line under it
+    expect(boxes[0].className).toBe(boxes[1].className);
+    const albums = screen.getByRole('button', { name: 'Choose from your albums' });
+    const upload = screen.getByRole('button', { name: 'Upload new photos' });
+    expect(albums.getAttribute('aria-describedby')).toBeTruthy();
+    expect(document.getElementById(albums.getAttribute('aria-describedby')).textContent).toBe('0 of 20 chosen');
+    expect(document.getElementById(upload.getAttribute('aria-describedby')).textContent).toBe('From your phone or computer');
+    // Neither is a text link: no underline for a focus ring to box in
+    expect(albums.className).not.toContain('underline');
+
+    fireEvent.click(albums);
+    expect(albums.getAttribute('aria-expanded')).toBe('true');
+    expect(albums.getAttribute('aria-controls')).toBe('pick-albums');
+    expect(container.querySelector('#pick-albums')).toBeTruthy();
+    expect(screen.queryByText('The uploader')).toBeNull();
+
+    fireEvent.click(upload);
+    expect(upload.getAttribute('aria-expanded')).toBe('true');
+    expect(albums.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('#pick-albums')).toBeNull();
+    expect(within(container.querySelector('#pick-upload')).getByText('The uploader')).toBeTruthy();
+
+    // Pressed again, it closes
+    fireEvent.click(upload);
+    expect(upload.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // The user's report: "the button got this annoying square border around it"
+  it('shows no focus ring on a box after a press, until it loses focus', () => {
+    render(<Held upload={<p>The uploader</p>} />);
+    const albums = screen.getByRole('button', { name: 'Choose from your albums' });
+    expect(albums.className).toContain('data-[pointer-focus]:outline-none!');
+    fireEvent.pointerDown(albums);
+    expect(albums.hasAttribute('data-pointer-focus')).toBe(true);
+    fireEvent.blur(albums);
+    expect(albums.hasAttribute('data-pointer-focus')).toBe(false);
+  });
+
+  it('keeps the uploader mounted, hidden, while the albums show, so an upload carries on', () => {
+    const { container } = render(<Held upload={<p>The uploader</p>} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
+    const part = container.querySelector('#pick-upload');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
+    expect(container.querySelector('#pick-upload')).toBe(part);
+    expect(part.hidden).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
+    expect(part.hidden).toBe(false);
+  });
+
+  it('has only the albums’ box without an uploader', () => {
+    const { container } = render(<Held />);
+    const row = container.querySelector('[data-photo-picker-actions]');
+    expect(row.className).not.toContain('sm:grid-cols-2');
+    expect([...row.children].map((el) => el.getAttribute('data-photo-source'))).toEqual(['albums']);
+    expect(screen.queryByRole('button', { name: 'Upload new photos' })).toBeNull();
   });
 
   it('offers the map’s photos and videos, up to its most', () => {
     const onChange = vi.fn();
     render(<Held onChange={onChange} max={2} fullText='Two at most.' />);
     expect(screen.getByRole('group', { name: 'Photos' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
     expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(4);
     fireEvent.click(screen.getByRole('button', { name: 'First' }));
     fireEvent.click(screen.getByRole('button', { name: /A clip/ }));
@@ -89,7 +140,7 @@ describe('MomentPhotoPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith([{ id: 'p3', thumbUrl: '/p3.webp' }, { id: 'p1', thumbUrl: '/p1.webp' }, { id: 'p2', thumbUrl: '/p2.webp' }]);
     expect(container.querySelector('[data-cover-photo] img').getAttribute('src')).toBe('/p3.webp');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
     expect(screen.queryByRole('button', { name: /A clip/ })).toBeNull();
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(3);
   });

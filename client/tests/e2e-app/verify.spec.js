@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openTrips, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
 
 const banner = (page) => page.getByRole('region', { name: 'Verify your email' });
 
@@ -81,7 +81,7 @@ test.describe('An unverified email address', () => {
   });
 
   test('locks a trip’s changes on its page, and its photos', async ({ page }) => {
-    await page.goto('/trips/trip-italy');
+    await openTrip(page, 'trip-italy');
     await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit trip' })).toBeVisible();
     await setEmailVerified(page, false);
@@ -95,7 +95,9 @@ test.describe('An unverified email address', () => {
     await expect(page.getByRole('button', { name: /^Move stop/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^(Edit|Remove) stop/ })).toHaveCount(0);
     // Who went is shown, not toggled; sharing still opens (to copy the link)
-    await expect(page.getByRole('group', { name: 'Who’s going' }).getByRole('button')).toHaveCount(0);
+    // The finished trip's "Who went" (15 Dec 2026): the names, no buttons
+    await expect(page.getByRole('group', { name: 'Who went' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Who went' }).getByRole('button')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeVisible();
 
     // The photo: seen and downloadable, not changed

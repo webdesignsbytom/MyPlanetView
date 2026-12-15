@@ -8,6 +8,7 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Components
 import Button from '@/components/common/Button';
+import TagFilterSelect from '@/components/photos/TagFilterSelect';
 // Constants
 import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 // Utils
@@ -20,11 +21,13 @@ const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jp
 const TILE = 'relative grid aspect-[3/2] w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
 const OWN_TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
 
-// One of the place's photos on the map, or one from the device, sent for the card's front
+// One of the place's photos on the map, or one from the device, sent for the card's front;
+// "Tagged" narrows them to one of the map's tags (docs/API.md "Photo tags and search"; 15 Dec 2026)
 function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
   const uid = useId();
   const inputRef = useRef(null);
-  const photos = usePhotoPage(photoFilters ?? { enabled: false });
+  const [tag, setTag] = useState('');
+  const photos = usePhotoPage(photoFilters ? (tag ? { ...photoFilters, search: { tag } } : photoFilters) : { enabled: false });
   const [state, setState] = useState({ busy: false, progress: 0, error: '', fromId: null });
   const offered = (photos.photos || []).filter((p) => p.kind !== 'VIDEO' && (p.displayUrl || p.thumbUrl));
 
@@ -45,6 +48,7 @@ function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
       <p id={`${uid}-label`} className='text-sm font-medium'>
         Your photo
       </p>
+      {photoFilters ? <TagFilterSelect source={photoFilters} value={tag} onChange={setTag} /> : null}
       {picture?.previewUrl ? (
         <img src={picture.previewUrl} alt='The photo on your postcard' className='max-h-40 w-full border-2 border-poster-brown bg-field object-contain' data-postcard-own-photo='' />
       ) : null}

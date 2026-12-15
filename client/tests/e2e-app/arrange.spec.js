@@ -6,7 +6,7 @@ import { test, expect, makeJpeg, openMap, openTool, openTrips, openUploader } fr
 const fileInput = (panel) => panel.getByLabel(/choose photos/i);
 const pictures = (gallery) => gallery.locator('ul img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')));
 // A country panel's photo gallery (its landmark list has pictures too)
-const photosOf = (panel) => panel.getByRole('region', { name: 'Photos' });
+const photosOf = (panel) => panel.getByRole('region', { name: 'Album' });
 
 async function uploadTo(page, panel, names) {
   for (const name of names) {

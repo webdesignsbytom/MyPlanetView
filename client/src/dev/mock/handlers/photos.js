@@ -5,6 +5,7 @@ import { getDb } from '../store';
 import { atLeast, canSeePhoto, countryExists, landmarkById, mapRole, markVisited, photoDetail, photoRole } from '../views';
 import { POSITION_FIELD, firstPosition, movePhotoAfter, setShotAt } from '../photoOrder';
 import { VIDEO_MESSAGES, countryCapDetails, countryCapProblem } from '../plans';
+import { parsePhotoTags } from '@/utils/photos/photoTags';
 
 const NOT_FOUND = 'This photo could not be found.';
 
@@ -52,6 +53,9 @@ export function registerPhotoRoutes() {
     // Every check before anything changes, as the server (a refused edit changes nothing)
     const asked = body.countryCode !== undefined && body.countryCode ? String(body.countryCode).toUpperCase() : null;
     if (asked && !countryExists(asked)) return fail(400, 'Unknown country.');
+    // Its tags, the whole list, as the server (utils/photos/photoTags.js)
+    const tags = parsePhotoTags(body.tags);
+    if (!tags.ok) return fail(400, 'A photo can have up to 20 tags, each a short line of text.');
     const newCode = body.countryCode !== undefined ? asked && placeOnMap(asked, splitUk) : undefined;
     // A new country, or none, that's full on the map (the owner's plan) -> 409; a video
     // moves under the videos' own cap
@@ -66,6 +70,7 @@ export function registerPhotoRoutes() {
       if (body.tripId && !db.trips.some((t) => t.id === body.tripId && t.mapId === photo.mapId)) return fail(400, 'That trip is not on this map.');
     }
     if (body.caption !== undefined) photo.caption = typeof body.caption === 'string' && body.caption.trim() ? body.caption.trim().slice(0, 500) : null;
+    if (tags.value) photo.tags = tags.value;
     if (body.takenAt !== undefined) {
       photo.takenAt = body.takenAt || null;
       // shotAt follows takenAt; a date taken away falls back to the upload time

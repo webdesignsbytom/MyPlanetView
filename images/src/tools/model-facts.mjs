@@ -21,6 +21,8 @@
 // It writes client/src/utils/map/landmarkModelFacts.js (generated) and, in the cache folder,
 // report.txt: every model with its article and how it was found, to check by eye. The APIs'
 // answers are kept in --cache (default: the OS temp folder), so a re-run asks only what's new.
+// landmark-facts.mjs imports its Wikipedia and Wikidata reading and its text and facts (the
+// exports below); run as a module, it does nothing by itself.
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +39,7 @@ const argValue = (name) => {
   const at = args.indexOf(name);
   return at >= 0 ? args[at + 1] : null;
 };
-const cacheDir = resolve(argValue('--cache') || join(os.tmpdir(), 'mpv-model-facts'));
+export const cacheDir = resolve(argValue('--cache') || join(os.tmpdir(), 'mpv-model-facts'));
 
 // Articles picked by hand (model id -> English Wikipedia title), from report.txt (24 Nov 2026):
 // the model's own building where the name found a battle, a disambiguation page or only the
@@ -108,8 +110,8 @@ const OVERRIDE_MAX_KM = 400;
 const REJECT = new Set([]);
 
 // How far an article's item may be from the model's spot: the name's own article, then a part's
-const MAX_KM = 150;
-const VARIANT_MAX_KM = 60;
+export const MAX_KM = 150;
+export const VARIANT_MAX_KM = 60;
 // The text: whole sentences from the article's start, about this long
 const TEXT_MIN = 320;
 const TEXT_MAX = 720;
@@ -155,8 +157,8 @@ const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size
 // ── Wikipedia: titles to their pages ────────────────────────────────────────────────────────
 
 // title asked -> { title, item } of the page it ends on, or null (missing, a disambiguation)
-const pageOf = new Map();
-async function resolveTitles(titles) {
+export const pageOf = new Map();
+export async function resolveTitles(titles) {
   const todo = [...new Set(titles)].filter((title) => !pageOf.has(title));
   for (const batch of chunks(todo, 50)) {
     const data = await cached(query(WIKIPEDIA, { action: 'query', redirects: '1', prop: 'pageprops', ppprop: 'wikibase_item|disambiguation', titles: batch.join('|') }));
@@ -174,7 +176,7 @@ async function resolveTitles(titles) {
 }
 
 // The parts of a name worth trying as an article's title, most particular first
-function nameVariants(name) {
+export function nameVariants(name) {
   const variants = [];
   const inner = /\(([^()]+)\)/.exec(name)?.[1];
   if (inner) variants.push(inner.trim());
@@ -202,7 +204,7 @@ async function cachedExtracts() {
   return byTitle;
 }
 
-async function extracts(titles) {
+export async function extracts(titles) {
   const byTitle = await cachedExtracts();
   const todo = [...new Set(titles)].filter((title) => !byTitle.has(title));
   for (const batch of chunks(todo, 20)) {
@@ -222,8 +224,8 @@ async function extracts(titles) {
 
 // ── Wikidata: items' claims, sitelinks and labels ───────────────────────────────────────────
 
-const entityOf = new Map();
-async function loadEntities(ids, props = 'claims|sitelinks') {
+export const entityOf = new Map();
+export async function loadEntities(ids, props = 'claims|sitelinks') {
   const todo = [...new Set(ids)].filter((id) => id && !entityOf.has(id));
   for (const batch of chunks(todo, 50)) {
     const data = await cached(query(WIKIDATA, { action: 'wbgetentities', ids: batch.join('|'), props, sitefilter: 'enwiki', languages: 'en' }));
@@ -231,8 +233,8 @@ async function loadEntities(ids, props = 'claims|sitelinks') {
   }
 }
 
-const labelOf = new Map();
-async function loadLabels(ids) {
+export const labelOf = new Map();
+export async function loadLabels(ids) {
   const todo = [...new Set(ids)].filter((id) => !labelOf.has(id));
   for (const batch of chunks(todo, 50)) {
     const data = await cached(query(WIKIDATA, { action: 'wbgetentities', ids: batch.join('|'), props: 'labels', languages: 'en' }));
@@ -256,7 +258,7 @@ function kmBetween(a, b) {
 }
 
 // How far the item's nearest position is from the model's spot (Infinity: it has none)
-const distanceKm = (entity, model) =>
+export const distanceKm = (entity, model) =>
   Math.min(Infinity, ...values(entity, 'P625').filter((at) => at.globe?.endsWith('Q2')).map((at) => kmBetween(at, model)));
 
 // ── The facts ───────────────────────────────────────────────────────────────────────────────
@@ -324,7 +326,7 @@ function tidy(text) {
 }
 
 // Whole sentences from the article's start, TEXT_MIN to TEXT_MAX characters where it can
-function shortText(extract) {
+export function shortText(extract) {
   // The IPA first, then the asides, again and again: an aside can hold another ("[ˈmɛɦ(ɛ)l]")
   let bare = extract.replace(IPA, (all, inner) => (PLAIN_WORDS.test(inner) ? all : ''));
   for (let before = null; bare !== before; ) {
@@ -349,7 +351,7 @@ function shortText(extract) {
   return text.length > TEXT_MAX + 200 ? `${text.slice(0, TEXT_MAX).replace(/\s+\S*$/, '')}…` : text;
 }
 
-function factsOf(entity) {
+export function factsOf(entity) {
   const built = values(entity, 'P571').map(whenWords).find(Boolean) || values(entity, 'P1619').map(whenWords).find(Boolean) || null;
   const height = values(entity, 'P2048').map(metres).find(Boolean) || null;
   const elevation = values(entity, 'P2044').map(metres).find(Boolean) || null;
@@ -462,7 +464,10 @@ ${lines.join('\n')}
   console.log(`Check ${join(cacheDir, 'report.txt')}`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Run, not imported (landmark-facts.mjs imports it)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

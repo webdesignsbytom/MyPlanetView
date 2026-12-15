@@ -14,7 +14,7 @@ import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
  * its little 3D models (`models`, the tallest first: up to three) standing in a row, each as
  * tall as its `size` says, so the Eiffel Tower stands over the Mont-Saint-Michel as on the map
  * (24 Nov 2026, the user's wish: the outline above the models; it was the travel poster behind
- * them). A place with no shape (a micro-state's dot, a pole, Goa) keeps its poster, or the
+ * them). A place with no shape (a micro-state's dot, a pole) keeps its poster, or the
  * placeholder card. Decorative: the screen names it.
  */
 function CountryCelebrationPicture({ code, name, models }) {

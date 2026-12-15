@@ -36,6 +36,7 @@ import { registerGuessGameRoutes } from '@/dev/mock/handlers/guessGames';
 import { registerFlightRoutes } from '@/dev/mock/handlers/flights';
 import { registerOneShotRoutes } from '@/dev/mock/handlers/oneShots';
 import { registerCapitalRoutes } from '@/dev/mock/handlers/capitals';
+import { registerPhotoTagRoutes } from '@/dev/mock/handlers/photoTags';
 import { registerBucketListRoutes } from '@/dev/mock/handlers/bucketList';
 import { registerPhotoShowRoutes } from '@/dev/mock/handlers/photoShows';
 import { registerPostcardRoutes } from '@/dev/mock/handlers/postcards';
@@ -96,6 +97,7 @@ export function registerAllRoutes() {
   registerFlightRoutes();
   registerOneShotRoutes();
   registerCapitalRoutes();
+  registerPhotoTagRoutes();
   registerBucketListRoutes();
   registerPhotoShowRoutes();
   registerPostcardRoutes();
