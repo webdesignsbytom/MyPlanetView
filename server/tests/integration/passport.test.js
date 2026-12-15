@@ -252,3 +252,52 @@ describe('the passport', () => {
     expect(theirs).not.toContain(montId);
   });
 });
+
+// 16 Dec 2026, the user's wish: more travel stats on the back page, counted as the map's
+// statistics count them
+describe('the passport’s travel stats', () => {
+  let owner;
+  let viewer;
+  let map;
+
+  beforeAll(async () => {
+    [owner, viewer] = await Promise.all([signUp('PassportStatsOwner'), signUp('PassportStatsViewer')]);
+    map = await defaultMapOf(owner.agent);
+    expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: viewer.email, role: 'VIEWER' })).status).toBe(201);
+    expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ homeCountryCode: 'GB' })).status).toBe(200);
+  });
+
+  const totalsOf = async (agent) => {
+    const res = await agent.get(`/api/maps/${map.id}/passport`);
+    expect(res.status).toBe(200);
+    return data(res).passport.totals;
+  };
+
+  it('starts at nothing', async () => {
+    expect(await totalsOf(owner.agent)).toMatchObject({ unCountries: 0, capitals: 0, flights: 0, daysAway: 0, distanceKm: 0 });
+  });
+
+  it('counts the UN member states, the capitals ticked, the flights, and a completed trip’s days and distance', async () => {
+    // France and Greenland visited: France is a UN member, Greenland isn't
+    expect((await owner.agent.put(`/api/maps/${map.id}/visits/GL`).send({ status: 'VISITED' })).status).toBe(200);
+    expect((await owner.agent.put(`/api/maps/${map.id}/capitals/Q90/been`)).status).toBe(200);
+    const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Paris', startDate: '2025-06-01', endDate: '2025-06-07' })).trip;
+    expect((await owner.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'FR' })).status).toBe(201);
+    expect((await owner.agent.patch(`/api/trips/${trip.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
+    const flights = [
+      { from: 'LHR', to: 'CDG', flownOn: '2025-06-01' },
+      { from: 'CDG', to: 'LHR', flownOn: '2025-06-07' },
+    ];
+    expect((await owner.agent.post(`/api/maps/${map.id}/flights`).send({ tripId: trip.id, flights })).status).toBe(201);
+
+    const totals = await totalsOf(owner.agent);
+    expect(totals).toMatchObject({ countries: 2, unCountries: 1, capitals: 1, flights: 2, daysAway: 7 });
+    // The same as the map's statistics: the trip home and back, and Greenland home and back
+    const stats = data(await owner.agent.get(`/api/maps/${map.id}`)).map.stats;
+    expect(totals.daysAway).toBe(stats.daysAway);
+    expect(totals.distanceKm).toBe(stats.distanceKm);
+    expect(totals.distanceKm).toBeGreaterThan(4000);
+    // Everyone on the map sees the same
+    expect(await totalsOf(viewer.agent)).toMatchObject({ unCountries: 1, capitals: 1, flights: 2, daysAway: 7, distanceKm: totals.distanceKm });
+  });
+});

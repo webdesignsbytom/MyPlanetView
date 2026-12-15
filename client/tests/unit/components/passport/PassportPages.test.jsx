@@ -6,6 +6,7 @@ import PassportBackPage from '@/components/passport/PassportBackPage';
 import PassportPhotoPage from '@/components/passport/PassportPhotoPage';
 import PassportCover from '@/components/passport/PassportCover';
 import { CONTINENT_TOTAL, SPECIAL_PLACE_TOTAL } from '@/utils/map/specialPlaces';
+import { UN_MEMBER_TOTAL } from '@/utils/map/unMembers';
 
 // The figure a stats tile shows, by its label
 const tile = (label) => screen.getByText(label).closest('div').querySelector('dd').textContent;
@@ -35,7 +36,19 @@ describe('PassportLeaf', () => {
 });
 
 describe('PassportBackPage', () => {
-  const totals = { countries: 12, continents: 4, specialPlaces: 1, regions: 0, landmarks: 9, unesco: 5 };
+  const totals = {
+    countries: 12,
+    continents: 4,
+    specialPlaces: 1,
+    regions: 0,
+    landmarks: 9,
+    unesco: 5,
+    unCountries: 11,
+    capitals: 6,
+    flights: 1234,
+    daysAway: 1520,
+    distanceKm: 27349,
+  };
 
   it('shows the passport’s totals, the continents and special places out of how many there are', () => {
     const { container } = render(<PassportBackPage totals={totals} hasVisas pageNumber={9} headingId='totals' />);
@@ -47,6 +60,61 @@ describe('PassportBackPage', () => {
     expect(tile('Landmarks stamped')).toBe('9');
     expect(tile('UNESCO sites')).toBe('5');
     expect(container.querySelector('section').querySelector(':scope > p:last-of-type').textContent).toBe('Page 9');
+  });
+
+  // 16 Dec 2026, the user's wish: more travel stats on the last page
+  it('shows more travel stats: UN countries, capitals, flights, days away and the distance', () => {
+    const { container } = render(<PassportBackPage totals={totals} hasVisas pageNumber={9} headingId='totals' />);
+    expect(tile('UN countries')).toBe(`11 of ${UN_MEMBER_TOTAL}`);
+    expect(tile('Capital cities')).toBe('6');
+    expect(tile('Flights')).toBe('1,234');
+    expect(tile('Days away')).toBe('1,520');
+    // In kilometres unless the viewer's unit is miles, rounded as the statistics round it
+    expect(tile('Km travelled')).toBe('27,300');
+    // In the order they're drawn, after the totals that were there before
+    expect([...container.querySelectorAll('[data-passport-totals] dt')].map((dt) => dt.textContent)).toEqual([
+      'Countries',
+      'Continents',
+      'Special places',
+      'Landmarks stamped',
+      'UNESCO sites',
+      'UN countries',
+      'Capital cities',
+      'Flights',
+      'Days away',
+      'Km travelled',
+    ]);
+  });
+
+  it('gives the distance in miles when that’s the viewer’s unit', () => {
+    render(<PassportBackPage totals={totals} hasVisas pageNumber={9} headingId='totals' distanceUnit='miles' />);
+    expect(tile('Miles travelled')).toBe('17,000');
+  });
+
+  it('shows 0 for stats the passport has none of', () => {
+    render(<PassportBackPage totals={{ countries: 0, continents: 0, specialPlaces: 0, regions: 0, landmarks: 0, unesco: 0 }} hasVisas={false} pageNumber={3} headingId='totals' />);
+    expect(tile('UN countries')).toBe(`0 of ${UN_MEMBER_TOTAL}`);
+    expect(tile('Capital cities')).toBe('0');
+    expect(tile('Flights')).toBe('0');
+    expect(tile('Days away')).toBe('0');
+    expect(tile('Km travelled')).toBe('0');
+  });
+
+  it('presses the passport office’s own stamp under how stamps work, as decoration', () => {
+    const { container } = render(<PassportBackPage totals={totals} hasVisas pageNumber={9} headingId='totals' />);
+    const stamp = container.querySelector('[data-passport-office-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toContain('MY PLANET VIEW');
+    expect(stamp.textContent).toContain('PASSPORT OFFICE');
+    expect(stamp.textContent).toContain('OFFICIAL');
+    // After the words about stamps, in the same column
+    const how = screen.getByText('How stamps work').closest('section');
+    expect(how.parentElement.contains(stamp)).toBe(true);
+    expect(how.compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Each stamp's words follow their own ring: no id shared by two stamps on the page
+    const ids = [...container.querySelectorAll('[data-passport-office-stamp] [id]')].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const textPath of stamp.querySelectorAll('textPath')) expect(ids).toContain(textPath.getAttribute('href').slice(1));
   });
 
   it('shows regions only once there is one', () => {

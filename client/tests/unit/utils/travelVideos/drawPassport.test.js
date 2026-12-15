@@ -65,12 +65,16 @@ describe('passportPainter', () => {
     const [jordan, britain] = plan.pages;
     const firstPage = textsDrawn(frameAt(painter, jordan.at + jordan.seconds * 0.7));
     expect(firstPage).toEqual(expect.arrayContaining(['VISAS', 'JORDAN', '22 SEPT 2023', 'PETRA', '1']));
+    // 16 Dec 2026: Jordan's own name under its name on the entry stamp, and after the day on Petra's
+    expect(firstPage).toEqual(expect.arrayContaining(['الأردن', '22 SEPT 2023 • الأردن']));
     expect(firstPage.some((text) => text.includes('ADMITTED'))).toBe(true);
 
     const secondPage = textsDrawn(frameAt(painter, britain.at + britain.seconds * 0.75));
     expect(secondPage).toEqual(expect.arrayContaining(['UNITED KINGDOM', 'BIG BEN', 'STONEHENGE', 'BEEN HERE', 'DURHAM', 'and 1 more stamp', '2']));
     expect(secondPage.some((text) => text.includes('RESIDENT'))).toBe(true);
     expect(secondPage).not.toContain('YORK');
+    // The UK's own name is its English one: nothing after the day
+    expect(secondPage.some((text) => text.includes('•'))).toBe(false);
 
     // The end card, made once
     const endCard = contexts[1];

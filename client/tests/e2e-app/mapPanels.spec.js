@@ -134,6 +134,26 @@ test('a country ticket’s slideshow, add photos, plan a trip, note pen and land
   await expect(top[3]).toHaveAttribute('aria-expanded', 'true');
 });
 
+// 16 Dec 2026, the user's wish: in a country's ticket only the landmarks are prints in a frame;
+// the album's and the moments' photos are the photos alone, edge to edge
+test('a country ticket’s album and moments show their photos with no frame, its landmarks keep theirs', async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const border = (item) => item.evaluate((el) => getComputedStyle(el).borderTopWidth);
+  const albumPhoto = france.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open / }).first();
+  await expect(albumPhoto).toBeVisible();
+  expect(await border(albumPhoto)).toBe('0px');
+  const momentPhoto = france.getByRole('list', { name: 'Photos of Got engaged at the Eiffel Tower' }).getByRole('button').first();
+  await momentPhoto.scrollIntoViewIfNeeded();
+  expect(await border(momentPhoto)).toBe('0px');
+  // The photo fills its tile: no cream round it
+  const [tile, picture] = await Promise.all([albumPhoto.boundingBox(), albumPhoto.locator('img').boundingBox()]);
+  expect(Math.abs(tile.width - picture.width)).toBeLessThan(1);
+  const landmark = france.locator('[data-landmark-open]').first().locator('div').first();
+  await landmark.scrollIntoViewIfNeeded();
+  expect(await border(landmark)).toBe('4px');
+});
+
 // 15 Dec 2026, the user's wishes: the landmark button goes down to the landmarks; the photos are
 // the "Album", folding away as the moments do; "Add a moment" a round blue plus by its heading
 test('a country ticket’s landmark button, its album’s fold and its round “Add a moment”', { tag: '@phone' }, async ({ page }) => {

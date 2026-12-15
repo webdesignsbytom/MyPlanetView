@@ -21,14 +21,21 @@ const JOINED_WIDTH = 0.48;
 // Ethiopic, Tibetan) a little wider than Latin
 const OTHER_WIDTH = 0.6;
 
+/**
+ * One character's width in ems when it isn't Latin, a space or a sign: its script's (0 for a
+ * vowel sign or a joiner); null for a Latin one, whose width is the face's own (the passport's
+ * stamps measure their capitals with it: utils/passport/stampScripts.js).
+ */
+export function otherScriptEms(char) {
+  if (NO_WIDTH.test(char)) return 0;
+  if (LATIN_OR_COMMON.test(char)) return null;
+  if (SQUARE.test(char)) return SQUARE_WIDTH;
+  if (JOINED.test(char)) return JOINED_WIDTH;
+  return OTHER_WIDTH;
+}
+
 export function nameWidthEms(name) {
   let ems = 0;
-  for (const char of name) {
-    if (NO_WIDTH.test(char)) continue;
-    if (LATIN_OR_COMMON.test(char)) ems += CHAR_WIDTH;
-    else if (SQUARE.test(char)) ems += SQUARE_WIDTH;
-    else if (JOINED.test(char)) ems += JOINED_WIDTH;
-    else ems += OTHER_WIDTH;
-  }
+  for (const char of name) ems += otherScriptEms(char) ?? CHAR_WIDTH;
   return ems;
 }

@@ -92,6 +92,7 @@ import {
   AuthenticateAdmin,
   AuthenticateDeveloper,
   AuthenticateUser,
+  RedirectIfSignedIn,
 } from './utils/user/AuthenticateUser';
 // Eager pages (entry/critical)
 import HomePage from './pages/home/HomePage';
@@ -589,8 +590,22 @@ function App() {
                 </AuthenticateUser>
               }
             />
-            <Route path={LOGIN_PAGE_URL} element={<LoginPage />} />
-            <Route path={SIGN_UP_PAGE_URL} element={<RegisterPage />} />
+            <Route
+              path={LOGIN_PAGE_URL}
+              element={
+                <RedirectIfSignedIn>
+                  <LoginPage />
+                </RedirectIfSignedIn>
+              }
+            />
+            <Route
+              path={SIGN_UP_PAGE_URL}
+              element={
+                <RedirectIfSignedIn>
+                  <RegisterPage />
+                </RedirectIfSignedIn>
+              }
+            />
             <Route path={VERIFY_EMAIL_PAGE_URL} element={<VerifyEmailPage />} />
             <Route
               path={FORGOT_PASS_PAGE_URL}

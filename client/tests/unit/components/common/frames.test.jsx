@@ -6,6 +6,9 @@ import PublicPageLayout from '@/components/common/PublicPageLayout';
 import BrandWordmark from '@/components/common/BrandWordmark';
 import { LOADING_STAMPS, PASSPORT_STAMPS, drawStamp, INK } from '@/components/common/passportStampArt';
 import { renderPage } from '../../pages/renderPage';
+import { COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { LOCAL_NAMES } from '@/utils/map/countryLocalNames';
+import { stampOwnName } from '@/utils/passport/stampOwnName';
 
 // The nav and footer have their own tests: here they're stand-ins
 vi.mock('@/components/nav/Navbar', () => ({ default: ({ variant }) => <nav data-test-nav={variant}>Nav</nav> }));
@@ -102,5 +105,65 @@ describe('The stamp art', () => {
     expect(LOADING_STAMPS.every((s) => INK[s.loadingInk])).toBe(true);
     // San Francisco keeps its green
     expect(LOADING_STAMPS.find((s) => s.place === 'SAN FRANCISCO').loadingInk).toBe('green');
+  });
+
+  // 16 Dec 2026, the user's wish: "JAPAN • 日本" as Japan's real stamps have it. The loading
+  // screen is in the site's first code, so its stamps carry their own names: this compares them
+  it('gives every stamp its country, and the country’s own name wherever the passport’s stamps would', () => {
+    const codes = LOADING_STAMPS.map((s) => s.code);
+    expect(codes.every((code) => COUNTRY_BY_CODE[code])).toBe(true);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const s of LOADING_STAMPS) {
+      const expected = stampOwnName(s.code, [s.country, s.place, s.word, ...(s.lines || [])]);
+      if (!expected) {
+        expect(s.own, s.place).toBeUndefined();
+        continue;
+      }
+      // Its first own name as the list has it, or that name's first word where the whole is too long for a stamp
+      const [lang, name] = LOCAL_NAMES[s.code][0];
+      expect(s.own?.[0], s.place).toBe(lang);
+      expect(name === s.own[1] || name.startsWith(`${s.own[1]} `), s.place).toBe(true);
+    }
+  });
+
+  it('draws the own name after the country, tagged with its language, in the stamp’s capitals', () => {
+    const tokyo = LOADING_STAMPS.find((s) => s.place === 'TOKYO');
+    const { container, rerender } = render(<svg>{drawStamp(tokyo, 'arc')}</svg>);
+    const own = container.querySelector('[data-own-name]');
+    expect(own.parentElement.textContent).toBe('JAPAN • 日本');
+    expect(own.getAttribute('lang')).toBe('ja');
+    // Bold, as the device's own type draws it beside the bold travel face
+    expect(own.getAttribute('font-weight')).toBe('bold');
+    const athens = LOADING_STAMPS.find((s) => s.place === 'ATHENS');
+    rerender(<svg>{drawStamp(athens, 'arc')}</svg>);
+    expect(container.querySelector('[data-own-name]').textContent).toBe('ΕΛΛΑΔΑ');
+  });
+
+  it('puts the own name in the star’s place on a ring, and over the place on a square', () => {
+    const amman = LOADING_STAMPS.find((s) => s.place === 'AMMAN');
+    const { container, rerender } = render(<svg>{drawStamp(amman, 'arc')}</svg>);
+    expect(container.querySelector('[data-own-name]').parentElement.textContent).toBe('الأردن');
+    expect(container.querySelector('[data-own-name]').getAttribute('letter-spacing')).toBe('0');
+    expect(container.querySelector('polygon')).toBeNull();
+    const nairobi = LOADING_STAMPS.find((s) => s.place === 'NAIROBI');
+    rerender(<svg>{drawStamp(nairobi, 'arc')}</svg>);
+    expect(container.querySelector('[data-own-name]')).toBeNull();
+    expect(container.querySelector('polygon')).not.toBeNull();
+    const qatar = LOADING_STAMPS.find((s) => s.place === 'QATAR');
+    rerender(<svg>{drawStamp(qatar, 'arc')}</svg>);
+    const [own, place] = container.querySelectorAll('text');
+    expect(own.textContent).toBe('قطر');
+    expect(place.textContent).toBe('QATAR');
+    expect(Number(own.getAttribute('y'))).toBeLessThan(Number(place.getAttribute('y')));
+  });
+
+  it('lets the words give way before the own name on a crowded line', () => {
+    const zurich = LOADING_STAMPS.find((s) => s.place === 'ZURICH');
+    const { container } = render(<svg>{drawStamp(zurich, 'arc')}</svg>);
+    const own = container.querySelector('[data-own-name]');
+    const line = own.parentElement;
+    expect(line.textContent).toBe('SWITZERLAND • SCHWEIZ');
+    expect(own.getAttribute('font-size')).toBe('12');
+    expect(Number(own.getAttribute('font-size'))).toBeGreaterThan(Number(line.getAttribute('font-size')));
   });
 });

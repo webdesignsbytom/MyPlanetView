@@ -155,7 +155,7 @@ describe('LandmarkModelCard', () => {
     const box = screen.getByLabelText('Been to Big Ben');
     expect(box.checked).toBe(true);
     expect(panel.querySelector('[data-landmark-been]').getAttribute('data-landmark-been')).toBe('yes');
-    expect(screen.getByText('Stamped in the passport')).toBeTruthy();
+    expect(screen.getByText('Stamped in your passport').classList.contains('invisible')).toBe(false);
     fireEvent.click(box);
     expect(onToggle).toHaveBeenCalledWith('lm-westminster', false, { modelId: 'big-ben' });
   });
@@ -165,7 +165,7 @@ describe('LandmarkModelCard', () => {
     const box = screen.getByLabelText('Been to Big Ben');
     expect(box.checked).toBe(true);
     expect(box.disabled).toBe(true);
-    expect(screen.getByText('Stamped in the passport by a photo')).toBeTruthy();
+    expect(screen.getByText('Stamped in your passport by a photo')).toBeTruthy();
   });
 
   it('says why a tick wasn’t saved', async () => {

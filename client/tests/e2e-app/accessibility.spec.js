@@ -13,7 +13,6 @@ const PAGES = [
   ['about', '/about', 'h1'],
   ['FAQ', '/faq', 'h1'],
   ['pricing', '/pricing', '[data-current-plan]'],
-  ['sign-up', '/sign-up', 'h1'],
   ['forgot password', '/forgot-password', 'h1'],
   ['account', '/account', 'h1'],
   ['countries', '/countries', '[data-country-finder]'],
@@ -119,13 +118,19 @@ test.describe('Accessibility', () => {
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
   });
 
-  test('the login page has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
-    await signOut(page);
-    await goInApp(page, '/login');
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-  });
+  // Signed out, as anyone signed in is sent on to their map (16 Dec 2026)
+  for (const [name, path, heading] of [
+    ['login', '/login', 'Welcome back'],
+    ['sign-up', '/sign-up', 'Join My Planet View'],
+  ]) {
+    test(`the ${name} page has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await signOut(page);
+      await goInApp(page, path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
 
   // The map's keyboard shortcuts (13 Dec 2026): their list and "Go to a country", each dialog on
   // its own (the map page itself isn't checked here); wide screens, as phones have no keyboard

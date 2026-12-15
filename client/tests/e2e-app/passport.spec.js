@@ -142,8 +142,17 @@ test.describe('The passport', () => {
     await expect(book(page).getByRole('heading', { level: 2, name: 'Austria' })).toBeVisible();
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(book(page).getByRole('heading', { level: 2, name: 'Totals' })).toBeVisible();
-    // 20 places, 25 stamps (13 from photos, 12 heritage sites ticked), 22 of them World Heritage Sites
-    await expect(book(page).getByRole('definition')).toHaveText(['20', '5 of 7', '0 of 5', '25', '22']);
+    // 20 places, 25 stamps (13 from photos, 12 heritage sites ticked), 22 of them World Heritage
+    // Sites; then the travel stats (16 Dec 2026): all 20 places UN members, London, Dublin, Lisbon
+    // and Cape Town ticked, the demo trips' 26 flights, and the completed trips' days away and
+    // distance, in miles as the map's home is the UK
+    await expect(book(page).getByRole('definition')).toHaveText(['20', '5 of 7', '0 of 5', '25', '22', '20 of 193', '4', '26', '282', '62,900']);
+    await expect(book(page).getByText('Miles travelled')).toBeVisible();
+    // The passport office's own stamp, under how stamps work
+    await expect(book(page).locator('[data-passport-office-stamp]')).toBeVisible();
+    // All of it on the page, nothing to scroll, on a laptop's screen
+    const totals = book(page).locator('[data-passport-totals]');
+    await expect.poll(() => totals.evaluate((el) => el.closest('.overflow-y-auto').scrollHeight - el.closest('.overflow-y-auto').clientHeight)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
   });
 
@@ -204,7 +213,8 @@ test.describe('The passport', () => {
     await expect(toStamp.getByRole('listitem').filter({ hasText: 'Tower of Belém' })).toBeVisible();
 
     await pageList(page).selectOption({ label: '23. Totals' });
-    await expect(book(page).getByRole('definition')).toHaveText(['20', '5 of 7', '0 of 5', '24', '21']);
+    // The travel stats (16 Dec 2026) are the same for a viewer
+    await expect(book(page).getByRole('definition')).toHaveText(['20', '5 of 7', '0 of 5', '24', '21', '20 of 193', '4', '26', '282', '62,900']);
   });
 
   // 25 Nov 2026, the user's wish: "improve passport page for user avatars and info"
@@ -597,6 +607,42 @@ test.describe('The passport', () => {
     }
     const entry = book(page).locator('[data-entry-stamp-frame]').first();
     expect((await entry.boundingBox()).width).toBeLessThanOrEqual(phone ? 224.5 : 320.5);
+  });
+
+  // 16 Dec 2026, the user's wish: "adding a little of the countries alphabet characters to the
+  // passport stamps … to make them look a bit more authentic"
+  test('a page’s stamps carry its country’s own name, in its own letters', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    const turnTo = async (name) => {
+      const labels = await pageList(page).locator('option').allTextContents();
+      await pageList(page).selectOption(String(labels.findIndex((label) => label.endsWith(`. ${name}`))));
+      await expect(book(page).getByRole('heading', { level: 2, name })).toBeVisible();
+    };
+
+    // Greece: under the name on the entry stamp, and after the day on the Acropolis's
+    await turnTo('Greece');
+    const entry = book(page).locator('[data-entry-stamp-frame]').first();
+    const own = entry.locator('[data-own-name]');
+    await expect(own).toHaveText('ΕΛΛΑΔΑ');
+    await expect(own).toHaveAttribute('lang', 'el');
+    // Inside the stamp's frame
+    const [frame, ownBox] = [await entry.boundingBox(), await own.boundingBox()];
+    expect(ownBox.x).toBeGreaterThanOrEqual(frame.x);
+    expect(ownBox.x + ownBox.width).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(ownBox.y + ownBox.height).toBeLessThanOrEqual(frame.y + frame.height);
+    const acropolis = book(page).locator('[data-stamp]').filter({ hasText: /acropolis of athens/i });
+    await expect(acropolis.locator('textPath').last()).toHaveText(/ • ΕΛΛΑΔΑ$/);
+
+    // Jordan's in Arabic, its letters joined, so never spaced apart
+    await turnTo('Jordan');
+    const arabic = book(page).locator('[data-entry-stamp-frame] [data-own-name]').first();
+    await expect(arabic).toHaveText('الأردن');
+    await expect(arabic).toHaveAttribute('letter-spacing', '0');
+
+    // None where it's the English name with accents, as France's
+    await turnTo('France');
+    await expect(book(page).locator('[data-entry-stamp-frame]').first()).toBeVisible();
+    await expect(book(page).locator('[data-entry-stamp-frame] [data-own-name]')).toHaveCount(0);
   });
 
   test('on a phone the pages swipe', { tag: '@phone' }, async ({ page }) => {

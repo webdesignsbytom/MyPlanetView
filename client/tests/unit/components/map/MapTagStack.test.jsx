@@ -2,27 +2,41 @@ import React, { useEffect, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 import MapTagStack from '@/components/map/MapTagStack';
+import useNoteClose from '@/hooks/useNoteClose';
 
-// A note that shows (or not) as its owner says, as the map's tags decide for themselves
-function Note({ name, show = true, later = false, closeable = false }) {
+// A note that shows (or not) as its owner says, as the map's tags decide for themselves, its
+// close stamp through useNoteClose as theirs; `closed` counts its own close running
+function Note({ name, show = true, later = false, arrive = false, closeable = false, closed = null }) {
   const [here, setHere] = useState(show && !later);
   useEffect(() => {
     if (!later) return undefined;
     const timer = setTimeout(() => setHere(true), 0);
     return () => clearTimeout(timer);
   }, [later]);
+  // Its data arriving when the test says
+  useEffect(() => {
+    if (arrive) setHere(true);
+  }, [arrive]);
+  const close = () => {
+    if (!here) return;
+    if (closed) closed.push(name);
+    setHere(false);
+  };
+  const closeNotes = useNoteClose(close);
   if (!here) return null;
   return (
     <section aria-label={name} data-note={name}>
       {name}
       {closeable ? (
-        <button type='button' onClick={() => setHere(false)}>
+        <button type='button' onClick={closeNotes}>
           Close {name}
         </button>
       ) : null}
     </section>
   );
 }
+
+const pressClose = (container, name) => fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent === `Close ${name}`));
 
 const visibleNotes = (container) =>
   [...container.querySelectorAll('[data-tag-slot]')].filter((slot) => !slot.className.split(/\s+/).includes('hidden')).map((slot) => slot.querySelector('[data-note]')?.dataset.note);
@@ -92,11 +106,11 @@ describe('MapTagStack', () => {
     expect(visibleNotes(container)).toEqual(['Your next trip']);
   });
 
-  it('keeps the note the viewer moved to when another arrives, and moves on when one is closed', async () => {
+  it('keeps the note the viewer moved to when another arrives', async () => {
     const { container } = render(
       <MapTagStack>
         <Note key='home' name='Welcome home' later />
-        <Note key='anniversary' name='On this day' closeable />
+        <Note key='anniversary' name='On this day' />
         <Note key='countdown' name='Your next trip' />
       </MapTagStack>,
     );
@@ -111,10 +125,53 @@ describe('MapTagStack', () => {
     expect(stepper(container).textContent).toBe('3 of 3');
     press(container, 'Previous note');
     expect(visibleNotes(container)).toEqual(['On this day']);
-    // Closed, the first of those left shows
-    fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent === 'Close On this day'));
-    await act(async () => {});
+  });
+
+  // 16 Dec 2026, the user's wish: closing the recap showed the next note, "both should close"
+  it('closes every note when one is closed, each in its own way, and stays away', async () => {
+    const closed = [];
+    const notes = (arrive) => (
+      <MapTagStack>
+        <Note key='home' name='Welcome home' closeable closed={closed} />
+        <Note key='anniversary' name='On this day' show={false} closed={closed} />
+        <Note key='recap' name='Your year' closeable closed={closed} />
+        <Note key='countdown' name='Your next trip' show={false} arrive={arrive} closed={closed} />
+      </MapTagStack>
+    );
+    const { container, rerender } = render(notes(false));
     expect(visibleNotes(container)).toEqual(['Welcome home']);
     expect(stepper(container).textContent).toBe('1 of 2');
+    press(container, 'Next note');
+    pressClose(container, 'Your year');
+    await act(async () => {});
+    // Both notes that showed ran their own close; the one with nothing to show didn't record one
+    expect(closed.sort()).toEqual(['Welcome home', 'Your year']);
+    expect(container.querySelector('[data-note]')).toBeNull();
+    const stack = container.querySelector('[data-map-tag-stack]');
+    expect(stack.className).toBe('hidden');
+    expect(stack.hasAttribute('data-notes-closed')).toBe(true);
+    // A note arriving afterwards doesn't bring the stack back
+    rerender(notes(true));
+    await act(async () => {});
+    expect(container.querySelector('[data-note]')?.dataset.note).toBe('Your next trip');
+    expect(stack.className).toBe('hidden');
+  });
+
+  it('closes just the one note outside a stack', () => {
+    const closed = [];
+    const { container } = render(<Note name='Welcome home' closeable closed={closed} />);
+    pressClose(container, 'Welcome home');
+    expect(closed).toEqual(['Welcome home']);
+    expect(container.querySelector('[data-note]')).toBeNull();
+  });
+
+  it('spaces the note and the arrows as the map’s notes column is spaced', () => {
+    const { container } = render(
+      <MapTagStack>
+        <Note key='home' name='Welcome home' />
+        <Note key='countdown' name='Your next trip' />
+      </MapTagStack>,
+    );
+    expect(container.querySelector('[data-map-tag-stack]').className.split(/\s+/)).toContain('gap-2');
   });
 });

@@ -7,6 +7,7 @@ import TravelDesk from '@/components/offers/TravelDesk';
 // Hooks
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import useCountryGuides from '@/hooks/useCountryGuides';
+import useNoteClose from '@/hooks/useNoteClose';
 // Constants
 import { tripPath } from '@/utils/constants/routes';
 // Utils
@@ -40,11 +41,8 @@ function TripCountdownTag({ trips }) {
   const countries = useMemo(() => placeCountries(place), [place]);
   const [guide] = useCountryGuides(countries, { enabled: shown && countries.length > 0 });
 
-  if (!shown) return null;
-  const when = whenWords(guide, trip.startDate);
-  const canOpen = trip.canOpen !== false;
-  const hasDesk = countries.length > 0;
   const close = () => {
+    if (!shown) return;
     const key = `${trip.id}:${today}`;
     try {
       sessionStorage.setItem(CLOSED_KEY, key);
@@ -53,6 +51,13 @@ function TripCountdownTag({ trips }) {
     }
     setClosed(key);
   };
+  // In the map's notes, its close stamp closes them all
+  const closeNotes = useNoteClose(close);
+
+  if (!shown) return null;
+  const when = whenWords(guide, trip.startDate);
+  const canOpen = trip.canOpen !== false;
+  const hasDesk = countries.length > 0;
   return (
     <LuggageTag as='section' aria-label='Your next trip' className='max-w-[min(24rem,calc(100vw-1.5rem))] text-sm' data-trip-countdown>
       <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
@@ -60,7 +65,7 @@ function TripCountdownTag({ trips }) {
           <span className='font-semibold'>{countdownWords(trip.title, days)}</span>
           {when ? <span className='text-xs'>{when}</span> : null}
         </span>
-        <CloseStamp small onClick={close} label='Close: your next trip' />
+        <CloseStamp small onClick={closeNotes} label='Close: your next trip' />
         {/* Two columns under the words, across the whole tag: the trip's link on the left, the
             Travel Desk in the bottom right corner (23 Nov 2026, the user's wish) */}
         {canOpen || hasDesk ? (

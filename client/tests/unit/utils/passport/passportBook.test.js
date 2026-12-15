@@ -14,7 +14,7 @@ import {
   stampLook,
   visaLeafIndex,
 } from '@/utils/passport/passportBook';
-import { STAMP_GEOMETRY, fitName } from '@/utils/passport/stampShapes';
+import { STAMP_GEOMETRY, fitDateLine, fitName } from '@/utils/passport/stampShapes';
 
 describe('hashOf', () => {
   it('gives the same unsigned 32-bit number for the same text', () => {
@@ -149,6 +149,35 @@ describe('STAMP_GEOMETRY', () => {
       expect(shape.date.d).toMatch(/^M/);
       expect(shape.marks.length).toBeGreaterThan(0);
     }
+  });
+});
+
+// 16 Dec 2026, the user's wish: the country's own name after the date ("12 APR 2019 • 日本")
+describe('fitDateLine', () => {
+  const japan = { lang: 'ja', name: '日本' };
+
+  it('sets the date alone at its usual size, and nothing with neither', () => {
+    expect(fitDateLine('12 APR 2019', null, 133)).toEqual({ size: 11, own: null });
+    expect(fitDateLine('', null, 133)).toBeNull();
+  });
+
+  it('puts the own name after the date at its script’s scale, smaller only when the curve needs it', () => {
+    expect(fitDateLine('12 APR 2019', japan, 157)).toEqual({ size: 11, own: japan, ownScale: 1 });
+    const arabic = fitDateLine('12 APR 2019', { lang: 'ar', name: 'مصر' }, 157);
+    expect(arabic.ownScale).toBe(1.35);
+    const tight = fitDateLine('12 APR 2019', { lang: 'de', name: 'DEUTSCHLAND' }, 157);
+    expect(tight.own.name).toBe('DEUTSCHLAND');
+    expect(tight.size).toBeLessThan(11);
+    expect(tight.size).toBeGreaterThanOrEqual(7.5);
+  });
+
+  it('leaves an own name off when even the smallest size can’t hold it, so the date keeps its size', () => {
+    const long = { lang: 'ar', name: 'الإمارات العربية المتحدة' };
+    expect(fitDateLine('12 SEPT 2019', long, 60)).toEqual({ size: 11, own: null });
+  });
+
+  it('sets the own name alone where there’s no date', () => {
+    expect(fitDateLine('', japan, 133)).toEqual({ size: 11, own: japan, ownScale: 1 });
   });
 });
 

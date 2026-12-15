@@ -12,10 +12,10 @@ The details stay where they were written:
 
 Last updated: 15 Dec 2026.
 
-1. loading stamps with local characters
 2. tabs style for selections
 3. fixed gallery size
-4. create and login pages dont redirect when logged in
+4. download original button just opens a photo in a new tab
+5. our free members should get emails about deals just for them to sign up and get huge discounts. once every few months. 
 
 ## 1. Build next
 

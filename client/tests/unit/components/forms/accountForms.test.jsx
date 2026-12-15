@@ -36,9 +36,9 @@ beforeEach(() => {
 });
 
 describe('LoginForm', () => {
-  const open = ({ login = vi.fn().mockResolvedValue({ ok: true }), isAuthenticated = false, from } = {}) => {
+  const open = ({ login = vi.fn().mockResolvedValue({ ok: true }), from } = {}) => {
     render(
-      <AuthContext.Provider value={{ login, isAuthenticated }}>
+      <AuthContext.Provider value={{ login }}>
         <MemoryRouter initialEntries={[{ pathname: LOGIN_PAGE_URL, state: from ? { from } : undefined }]}>
           <Routes>
             <Route path={LOGIN_PAGE_URL} element={<LoginForm />} />
@@ -91,10 +91,8 @@ describe('LoginForm', () => {
     expect(byId('password').getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('sends someone already signed in on to the map', () => {
-    open({ isAuthenticated: true });
-    expect(screen.getByText('Map page')).toBeTruthy();
-  });
+  // Someone already signed in never sees the form: App's RedirectIfSignedIn sends them on
+  // (tests/unit/utils/user/AuthenticateUser.test.jsx)
 });
 
 describe('ForgotPasswordForm', () => {

@@ -168,6 +168,7 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
               onOpen={(photo) => setViewingId(photo.id)}
               caption={countryOf}
               loadOnScroll
+              plain
             />
           )}
         </>

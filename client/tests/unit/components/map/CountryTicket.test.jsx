@@ -86,6 +86,13 @@ describe('CountryTicket', () => {
     expect(classes).toEqual(expect.arrayContaining(['text-2xl', 'md:text-3xl', 'lg:text-4xl', 'sideways:text-xl']));
   });
 
+  // 16 Dec 2026, the user's wish: the kicker, name and subtitle a little closer together
+  it('keeps the kicker, name and subtitle rows close together', () => {
+    ticket();
+    expect(screen.getByText('Philippines').className.split(' ')).toContain('pt-0.5');
+    expect(screen.getByText('0 of 118 provinces visited').className.split(' ')).toContain('pt-1');
+  });
+
   it('closes from its stamp', () => {
     const onClose = vi.fn();
     ticket({ onClose });

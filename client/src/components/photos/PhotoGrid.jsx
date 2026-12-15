@@ -40,6 +40,7 @@ function photosAround(photos, index, reach) {
 // `loadOnScroll` (the photo album; 15 Dec 2026, the user's wish): no "Show more photos" button,
 // the next page loads by itself as the grid's end comes near (useLoadNearEnd); after a failure,
 // "Try again". A browser that can't tell keeps the button.
+// `plain` (a country's ticket; 16 Dec 2026, the user's wish): the photos with no cream frame.
 function PhotoGrid({
   photos,
   loading,
@@ -55,6 +56,7 @@ function PhotoGrid({
   caption = null,
   heading = null,
   loadOnScroll = false,
+  plain = false,
 }) {
   const [arranging, setArranging] = useState(false);
   const [moveError, setMoveError] = useState(null);
@@ -79,7 +81,7 @@ function PhotoGrid({
   photos.forEach((photo, index) => {
     const tile = (
       <li key={photo.id} className={caption ? 'grid content-start gap-1' : undefined}>
-        <PhotoThumb photo={photo} onOpen={onOpen} />
+        <PhotoThumb photo={photo} onOpen={onOpen} plain={plain} />
         {caption ? <span className='truncate text-center text-xs'>{caption(photo)}</span> : null}
       </li>
     );
@@ -130,7 +132,7 @@ function PhotoGrid({
       {photos.length ? (
         showArranging ? (
           <Suspense fallback={arrangingFallback}>
-            <SortablePhotoGrid photos={photos} onMove={move} columnsClass={columnsClass} />
+            <SortablePhotoGrid photos={photos} onMove={move} columnsClass={columnsClass} plain={plain} />
           </Suspense>
         ) : (
           plainGrid

@@ -30,6 +30,47 @@ describe('EntryStamp', () => {
     expect(Number(long.getAttribute('font-size'))).toBeCloseTo(236 / (24 * 0.74), 5);
   });
 
+  // 16 Dec 2026, the user's wish: "a little of the countries alphabet characters" on the stamps
+  it('carries the country’s own name under its English one, tagged with its language', () => {
+    const { container } = render(<EntryStamp countryCode='JP' status='VISITED' enteredOn='2019-04-12' />);
+    expect(texts(container)).toEqual(['MY PLANET VIEW · ADMITTED', 'JAPAN', '日本', '12 APR 2019']);
+    const own = container.querySelector('[data-own-name]');
+    expect(own.getAttribute('lang')).toBe('ja');
+    // Under the name, both in the band between the rules (40 to 96)
+    const name = container.querySelectorAll('text')[1];
+    const nameY = Number(name.getAttribute('y'));
+    const ownY = Number(own.getAttribute('y'));
+    expect(ownY).toBeGreaterThan(nameY);
+    expect(nameY - Number(name.getAttribute('font-size')) * 0.7).toBeGreaterThan(40);
+    expect(ownY).toBeLessThan(96);
+  });
+
+  it('sets the name a little smaller with its own name under it', () => {
+    const name = render(<EntryStamp countryCode='JP' status='VISITED' />).container.querySelectorAll('text')[1];
+    expect(name.getAttribute('font-size')).toBe('22');
+  });
+
+  it('writes Greek and German in capitals, and Arabic bigger, with no letter spacing to pull it apart', () => {
+    const own = (code) => render(<EntryStamp countryCode={code} status='VISITED' />).container.querySelector('[data-own-name]');
+    expect(own('GR').textContent).toBe('ΕΛΛΑΔΑ');
+    expect(own('DE').textContent).toBe('DEUTSCHLAND');
+    const egypt = own('EG');
+    expect(egypt.textContent).toBe('مصر');
+    expect(egypt.getAttribute('letter-spacing')).toBe('0');
+    expect(Number(egypt.getAttribute('font-size'))).toBeGreaterThan(Number(own('JP').getAttribute('font-size')));
+  });
+
+  it('keeps a long own name within the stamp’s room', () => {
+    const own = render(<EntryStamp countryCode='AE' status='VISITED' />).container.querySelector('[data-own-name]');
+    expect(own.textContent).toBe('الإمارات العربية المتحدة');
+    // Arabic is set 1.35 times the size of Japanese at most; a name this long, less
+    expect(Number(own.getAttribute('font-size'))).toBeLessThan(16 * 1.35);
+  });
+
+  it('has no own name where it’s the English one, or the place has none', () => {
+    for (const code of ['FR', 'AU', 'AQ']) expect(render(<EntryStamp countryCode={code} status='VISITED' />).container.querySelector('[data-own-name]'), code).toBeNull();
+  });
+
   it('is decorative, tilted and inked as the country’s code decides', () => {
     const { tilt, ink } = stampLook('entry-JP');
     const svg = render(<EntryStamp countryCode='JP' status='VISITED' />).container.querySelector('svg');

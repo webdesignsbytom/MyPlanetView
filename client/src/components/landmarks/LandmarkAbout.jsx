@@ -66,7 +66,8 @@ function FactTiles({ rows }) {
  *     part of, when it dates from, height or elevation, architects, the World Heritage Site:
  *     FactTiles); then an editor's "Been here" tick (the `landmark`'s, as `useLandmarkMarks`
  *     gives it: it stamps the passport, and a first stamp is celebrated with `model`; a photo's
- *     stamp shows it ticked, not to be taken off; viewers see whether the map has been).
+ *     stamp shows it ticked, not to be taken off; "Stamped in your passport" under it keeps its
+ *     room while unticked; viewers see whether the map has been).
  * `children` come last in the about column (the ticket's: the moments there).
  * `words`: whose words and facts, 'model' (the model's, as above) or 'landmark' (the landmark's
  * own article's, utils/map/landmarkFacts.js, its own chunk: useLandmarkFacts; the country ticket's
@@ -144,9 +145,11 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
               label={<span className='text-base font-semibold'>Been here</span>}
               ariaLabel={`Been to ${name}`}
             />
-            {been ? (
-              <p className='text-xs font-semibold text-poster-red-deep'>{photoStamped ? 'Stamped in the passport by a photo' : 'Stamped in the passport'}</p>
-            ) : null}
+            {/* Always there, unseen until it's been, so ticking never makes the card grow
+                (16 Dec 2026, the user's wish: the card grew a line after the celebration) */}
+            <p className={`text-xs font-semibold text-poster-red-deep ${been ? '' : 'invisible'}`} data-landmark-stamped={been ? 'yes' : 'no'}>
+              {photoStamped ? 'Stamped in your passport by a photo' : 'Stamped in your passport'}
+            </p>
             {tickError ? (
               <p role='alert' className='text-sm font-medium text-status-critical'>
                 {tickError}

@@ -1,7 +1,15 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { AuthenticateAdmin, AuthenticateDeveloper, AuthenticateUser } from '@/utils/user/AuthenticateUser';
-import { HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
+import { act, render } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { AuthContext } from '@/auth/AuthContext';
+import {
+  AuthenticateAdmin,
+  AuthenticateDeveloper,
+  AuthenticateUser,
+  RedirectIfSignedIn,
+} from '@/utils/user/AuthenticateUser';
+import { HOME_PAGE_URL, LOGIN_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, renderPage, signedIn } from '../../pages/renderPage';
 
 const Secret = () => <p data-secret>The secret page</p>;
@@ -60,6 +68,109 @@ describe('AuthenticateUser', () => {
     guard(AuthenticateUser, { auth: signedIn() });
     expect(secret().textContent).toBe('The secret page');
     expect(elsewhere()).toBeNull();
+  });
+});
+
+describe('RedirectIfSignedIn', () => {
+  const Form = () => <p data-form>The form</p>;
+  const form = () => document.querySelector('[data-form]');
+
+  const onLogin = (auth) => guard(RedirectIfSignedIn, { auth, at: LOGIN_PAGE_URL });
+
+  it('shows a spinner, not the form, while the session is still being read', () => {
+    renderPage(
+      <RedirectIfSignedIn>
+        <Form />
+      </RedirectIfSignedIn>,
+      { path: LOGIN_PAGE_URL, auth: authValue({ loading: true }) },
+    );
+    expect(form()).toBeNull();
+    expect(document.querySelector('[role="status"]').textContent).toContain('Loading…');
+    expect(elsewhere()).toBeNull();
+  });
+
+  it('shows the form to someone signed out', () => {
+    onLogin(authValue());
+    expect(secret()).toBeTruthy();
+    expect(elsewhere()).toBeNull();
+  });
+
+  it('counts a session with no user as signed out', () => {
+    onLogin(authValue({ isAuthenticated: true, user: null }));
+    expect(secret()).toBeTruthy();
+  });
+
+  it('sends someone signed in on to their map, without the form', () => {
+    onLogin(signedIn());
+    expect(secret()).toBeNull();
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe(MAP_PAGE_URL);
+  });
+
+  it('sends them back to the page that sent them there, when one did', () => {
+    renderPage(
+      <RedirectIfSignedIn>
+        <Form />
+      </RedirectIfSignedIn>,
+      { path: SIGN_UP_PAGE_URL, at: { pathname: SIGN_UP_PAGE_URL, state: { from: '/gifts?bought=1' } }, auth: signedIn() },
+    );
+    expect(form()).toBeNull();
+    expect(elsewhere().getAttribute('data-elsewhere')).toBe('/gifts?bought=1');
+  });
+
+  // The page's own sign-in or sign-up then goes where its form sends it (sign-up to /welcome)
+  describe('once the page is open', () => {
+    let moveTo;
+    function Mover() {
+      moveTo = useNavigate();
+      return null;
+    }
+    const tree = (auth) => (
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={[LOGIN_PAGE_URL]}>
+          <Mover />
+          <Routes>
+            {[LOGIN_PAGE_URL, SIGN_UP_PAGE_URL].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <RedirectIfSignedIn>
+                    <p data-form>{path}</p>
+                  </RedirectIfSignedIn>
+                }
+              />
+            ))}
+            <Route path='*' element={<p data-elsewhere>Elsewhere</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    it('stays put while the form signs in or up (the session read again, then signed in)', () => {
+      const { rerender } = render(tree(authValue()));
+      expect(form().textContent).toBe(LOGIN_PAGE_URL);
+      // The form's own refresh: loading again, then signed in
+      rerender(tree(authValue({ loading: true })));
+      expect(form()).toBeTruthy();
+      expect(document.querySelector('[role="status"]')).toBeNull();
+      rerender(tree(signedIn()));
+      expect(form()).toBeTruthy();
+      expect(elsewhere()).toBeNull();
+    });
+
+    it('decides again for each page: signed out from sign-in to sign-up shows that form', () => {
+      render(tree(authValue()));
+      act(() => moveTo(SIGN_UP_PAGE_URL));
+      expect(form().textContent).toBe(SIGN_UP_PAGE_URL);
+    });
+
+    it('and a signed-in visit to the other page sends them on', () => {
+      const { rerender } = render(tree(authValue()));
+      rerender(tree(signedIn()));
+      act(() => moveTo(SIGN_UP_PAGE_URL));
+      expect(form()).toBeNull();
+      expect(elsewhere()).toBeTruthy();
+    });
   });
 });
 

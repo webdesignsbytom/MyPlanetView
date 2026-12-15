@@ -20,10 +20,11 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 import FormAlert from '@/components/forms/FormAlert';
 
 function LoginForm() {
-  const { login, isAuthenticated } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // Back to the guarded page that sent us here, else your map
+  // Back to the guarded page that sent us here, else your map (someone already signed in never
+  // sees this form: App's RedirectIfSignedIn sends them on)
   const redirectTo = location.state?.from || MAP_PAGE_URL;
 
   const [loginInProgress, setLoginInProgress] = useState(false);
@@ -39,12 +40,6 @@ function LoginForm() {
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const alertRef = useRef(null);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate(redirectTo, { replace: true });
-    }
-  }, [isAuthenticated, navigate, redirectTo]);
 
   useEffect(() => {
     if (loginError) {

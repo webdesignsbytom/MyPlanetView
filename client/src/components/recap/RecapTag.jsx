@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 // Components
 import LuggageTag from '@/components/map/LuggageTag';
 import CloseStamp from '@/components/common/CloseStamp';
+// Hooks
+import useNoteClose from '@/hooks/useNoteClose';
 // Utils
 import { isRecapSeason, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 
@@ -31,8 +33,8 @@ function RecapTag({ mapId, onOpen }) {
     };
   }, [mapId]);
 
-  if (!year) return null;
   const close = () => {
+    if (!year) return;
     try {
       sessionStorage.setItem(CLOSED_KEY, '1');
     } catch {
@@ -40,6 +42,10 @@ function RecapTag({ mapId, onOpen }) {
     }
     setYear(null);
   };
+  // In the map's notes, its close stamp closes them all
+  const closeNotes = useNoteClose(close);
+
+  if (!year) return null;
   return (
     <LuggageTag as='section' aria-label={`Your ${year} in travel`} className='max-w-[min(22rem,calc(100vw-1.5rem))] text-sm' data-recap-tag>
       <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
@@ -53,7 +59,7 @@ function RecapTag({ mapId, onOpen }) {
             See your year
           </button>
         </span>
-        <CloseStamp small onClick={close} label={`Close: your ${year} in travel`} />
+        <CloseStamp small onClick={closeNotes} label={`Close: your ${year} in travel`} />
       </span>
     </LuggageTag>
   );

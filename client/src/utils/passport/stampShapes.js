@@ -2,6 +2,7 @@
 // drawing, in their own viewBox units. Each has an outer and an inner border, the photo's
 // frame, the curve the landmark's name is set on (`name`, with its length and the largest
 // type that fits) and the one for the date, and where the UNESCO mark goes.
+import { OWN_NAME_DOT, ownNameWidth, scriptScale, stampTextWidth } from './stampScripts';
 
 export const STAMP_GEOMETRY = {
   circle: {
@@ -66,4 +67,26 @@ export function fitName(name, { length, max }) {
   if (size >= SMALLEST) return { text, size };
   const room = Math.floor(length / (SMALLEST * AVERAGE_CAP_WIDTH));
   return { text: `${text.slice(0, room - 1).trimEnd()}…`, size: SMALLEST };
+}
+
+// The date's line: its usual size, the smallest it may shrink to beside the country's own
+// name, and Gelasio semibold's figures and capitals, per em, before the stamps' spacing
+const DATE_SIZE = 11;
+const DATE_SMALLEST = 7.5;
+const DATE_SPACING = 0.06;
+const DATE_LETTER = 0.76;
+
+/**
+ * The date's line along its curve (`length` long): the date, then the country's own name
+ * (`own`, stampOwnName.js: "12 APR 2019 • 日本") at its script's scale (`ownScale`, ems of the
+ * line's size), set smaller to fit, but never under DATE_SMALLEST: a name that long is left
+ * off, so the date keeps its size. `{ size, own, ownScale }`, or null with neither.
+ */
+export function fitDateLine(date, own, length) {
+  if (!own) return date ? { size: DATE_SIZE, own: null } : null;
+  const options = { size: 1, spacing: DATE_SPACING, latin: () => DATE_LETTER };
+  const width = (date ? stampTextWidth(`${date}${OWN_NAME_DOT}`, options) + DATE_SPACING : 0) + ownNameWidth(own.name, options);
+  const size = Math.min(DATE_SIZE, length / width);
+  if (size >= DATE_SMALLEST) return { size: +size.toFixed(2), own, ownScale: scriptScale(own.name) };
+  return date ? { size: DATE_SIZE, own: null } : null;
 }

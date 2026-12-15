@@ -77,6 +77,7 @@ function CountryLandmarks({ countryCode, moments = [] }) {
             moments={momentsByLandmark.get(landmark.id)}
             // A tick first: it can be taken off (a photo's stamp stays, and shows then)
             mark={marks.ticked.has(landmark.id) ? 'ticked' : marks.stamped.has(landmark.id) ? 'stamped' : null}
+            yours={Boolean(marks.onToggle)}
             onOpen={(l) => setOpenId(l.id)}
           />
         ))}

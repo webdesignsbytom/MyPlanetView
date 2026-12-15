@@ -53,7 +53,7 @@ test('a tick stamps the passport too: a stamp with “Been here” in its frame 
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click().catch(() => {});
   await closeLandmark(await tickLandmark(page, ticket, 'Alhambra'));
   const card = ticket.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Alhambra\b/ }) });
-  await expect(card.locator('[data-landmark-mark="ticked"]')).toHaveText('Stamped in the passport');
+  await expect(card.locator('[data-landmark-mark="ticked"]')).toHaveText('Stamped in your passport');
 
   await page.goto('/maps/map-home/passport');
   // Spain's page, by its name: its number depends on the travellers' pages (one spread on a wide
@@ -77,7 +77,7 @@ test('a stamped landmark shows as stamped, and its card has the tick ticked, not
   const ticket = await openCountry(page, 'France');
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click().catch(() => {});
   const stamped = ticket.getByRole('listitem').filter({ has: page.locator('[data-landmark-mark="stamped"]') }).first();
-  await expect(stamped.locator('[data-landmark-mark]')).toHaveText('Stamped in the passport');
+  await expect(stamped.locator('[data-landmark-mark]')).toHaveText('Stamped in your passport');
   expect(await progressOf(ticket)).toBeGreaterThan(0);
   // Its own card: the photo's stamp, ticked
   const id = await stamped.locator('[data-landmark-open]').getAttribute('data-landmark-open');
@@ -86,7 +86,7 @@ test('a stamped landmark shows as stamped, and its card has the tick ticked, not
   const box = card.getByRole('checkbox', { name: /^Been to / });
   await expect(box).toBeChecked();
   await expect(box).toBeDisabled();
-  await expect(card.getByText('Stamped in the passport by a photo')).toBeVisible();
+  await expect(card.getByText('Stamped in your passport by a photo')).toBeVisible();
 });
 
 // 15 Dec 2026, the user's wish: "it looks uneven having one landmark with a checkbox and not the

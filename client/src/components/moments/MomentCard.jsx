@@ -16,6 +16,10 @@ import { countryName } from '@/utils/map/countries';
 import { googleMapsUrl, spotAudience } from '@/utils/moments/momentSpots';
 import { listNames, momentCompany } from '@/utils/moments/peopleMet';
 
+// A photo's tile: a cream frame, or the photo alone (`plainPhotos`)
+const FRAMED_PHOTO = 'border-2 border-poster-cream bg-poster-cream';
+const PLAIN_PHOTO = 'bg-poster-ink/10';
+
 /**
  * One moment, as a note in the list: its kind's stamp, the title, the kind, when and where,
  * the story, who it's about and its photos (each opens with `onOpenPhoto`). A hidden one
@@ -23,7 +27,8 @@ import { listNames, momentCompany } from '@/utils/moments/peopleMet';
  * its top right, and Delete asks first in a pop-up in the middle of the screen (15 Dec 2026, the
  * user's wish: two buttons under it, then a sentence and two more in their place, were a mess). `headingLevel` is its title's level in the page. `showCountry` adds the country
  * (a trip's list, where moments are in several). `focusTitle`: just saved, so focus
- * moves to its title (the form it came from has gone).
+ * moves to its title (the form it came from has gone). `plainPhotos` (a country's ticket;
+ * 16 Dec 2026, the user's wish): the photos with no cream frame round them.
  */
 function MomentCard({
   moment,
@@ -36,7 +41,9 @@ function MomentCard({
   onEdit,
   onDeleted,
   onOpenPhoto,
+  plainPhotos = false,
 }) {
+  const photoLook = plainPhotos ? PLAIN_PHOTO : FRAMED_PHOTO;
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState(null);
@@ -116,12 +123,13 @@ function MomentCard({
                       type='button'
                       onClick={() => onOpenPhoto(photo, { photos: moment.photos })}
                       aria-label={`Open photo ${i + 1} of ${moment.title}`}
-                      className='grid aspect-square w-full overflow-hidden border-2 border-poster-cream bg-poster-cream shadow-paper'
+                      className={`grid aspect-square w-full overflow-hidden shadow-paper ${photoLook}`}
+                      data-plain-photo={plainPhotos ? '' : undefined}
                     >
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
                     </button>
                   ) : (
-                    <span className='grid aspect-square overflow-hidden border-2 border-poster-cream bg-poster-cream shadow-paper'>
+                    <span className={`grid aspect-square overflow-hidden shadow-paper ${photoLook}`} data-plain-photo={plainPhotos ? '' : undefined}>
                       {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
                     </span>
                   )}

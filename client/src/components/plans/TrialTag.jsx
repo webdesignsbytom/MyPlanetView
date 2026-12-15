@@ -5,6 +5,8 @@ import { getTrial } from '@/api/plansApi';
 // Components
 import LuggageTag from '@/components/map/LuggageTag';
 import CloseStamp from '@/components/common/CloseStamp';
+// Hooks
+import useNoteClose from '@/hooks/useNoteClose';
 // Constants
 import { ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 // Utils
@@ -46,8 +48,9 @@ function TrialTag() {
     };
   }, []);
 
-  if (!trial || closed === `${trial.plan}:${today}`) return null;
+  const shown = Boolean(trial) && closed !== `${trial.plan}:${today}`;
   const close = () => {
+    if (!shown) return;
     const key = `${trial.plan}:${today}`;
     try {
       sessionStorage.setItem(CLOSED_KEY, key);
@@ -56,7 +59,10 @@ function TrialTag() {
     }
     setClosed(key);
   };
+  // In the map's notes, its close stamp closes them all
+  const closeNotes = useNoteClose(close);
 
+  if (!shown) return null;
   return (
     <LuggageTag as='section' aria-label='Your free trial' className='max-w-[min(24rem,calc(100vw-1.5rem))] text-sm' data-trial-tag={trial.plan}>
       <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
@@ -70,7 +76,7 @@ function TrialTag() {
             Your plan
           </Link>
         </span>
-        <CloseStamp small onClick={close} label='Close: your free trial' />
+        <CloseStamp small onClick={closeNotes} label='Close: your free trial' />
       </span>
     </LuggageTag>
   );
