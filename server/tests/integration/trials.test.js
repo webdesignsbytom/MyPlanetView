@@ -321,7 +321,7 @@ describe('the reminders before the first payment', () => {
     expect(data(run).trials).toMatchObject({ quotaReached: false });
     const [week] = trialEmailsTo(user.email);
     expect(week).toMatchObject({ subject: 'Your First Class trial ends in 7 days', template: 'trialEndingEmail' });
-    expect(week.context.charge).toMatch(/^From \w+ \d+ \w+, First Class is £9\.99 a month, paid with the card you gave\.$/);
+    expect(week.context.charge).toMatch(/^From \w+ \d+ \w+, First Class is £7\.99 a month, paid with the card you gave\.$/);
     expect(week.context.manageUrl).toMatch(/\/account#account-plan-heading$/);
     await runEmails();
     expect(trialEmailsTo(user.email)).toHaveLength(1);

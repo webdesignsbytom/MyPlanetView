@@ -12,10 +12,10 @@ The details stay where they were written:
 
 Last updated: 15 Dec 2026.
 
-1. loading stamps with local characters
 2. tabs style for selections
 3. fixed gallery size
-4. create and login pages dont redirect when logged in
+4. download original button just opens a photo in a new tab
+5. our free members should get emails about deals just for them to sign up and get huge discounts. once every few months. 
 
 ## 1. Build next
 
@@ -24,8 +24,9 @@ In order: the jobs that most directly turn visitors into paying members come fir
 1. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
 2. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
 3. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
-4. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
-5. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
+4. **The numbers that show whether the prices are right** (job 21): on the admin overview, paying members by plan and by monthly or yearly, how free trials end (paid or cancelled), and cancellations month by month.
+5. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
+6. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
 
 ## 2. Your decisions
 
@@ -83,7 +84,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 
 **Payments (Stripe)**
 - **[block]** An account, the products and prices in pounds, the `STRIPE_*` keys, and the webhook with its events (`charge.refunded` and `invoice.paid` too: `invoice.paid` counts creators' bounties).
-- **[block]** The founding members' prices: four more Stripe prices on the Business and First Class products, £3.99 a month, £39 a year, £7.99 a month and £79 a year, set as `STRIPE_PRICE_REGULAR_FOUNDING_MONTH`, `STRIPE_PRICE_REGULAR_FOUNDING_YEAR`, `STRIPE_PRICE_PREMIUM_FOUNDING_MONTH` and `STRIPE_PRICE_PREMIUM_FOUNDING_YEAR` (`server/.env.example`). Until all four are set, the offer is off and everyone sees the usual prices.
+- **[block]** The founding members' prices: four more Stripe prices on the Business and First Class products, £4.49 a month, £35.99 a year, £5.99 a month and £47.99 a year (15 Dec 2026: a quarter off, for the first 250), set as `STRIPE_PRICE_REGULAR_FOUNDING_MONTH`, `STRIPE_PRICE_REGULAR_FOUNDING_YEAR`, `STRIPE_PRICE_PREMIUM_FOUNDING_MONTH` and `STRIPE_PRICE_PREMIUM_FOUNDING_YEAR` (`server/.env.example`). Until all four are set, the offer is off and everyone sees the usual prices.
 - Review the terms' "Founding members' price" section (1.8.0) with the payment terms.
 - **[block]** The customer portal cancels at the end of the period, Stripe's renewal reminder emails are on, and failed payments end by cancelling.
 - **[block]** One full round in test mode, then live: pay for Business, add an extra map, switch to yearly, cancel, and check the maps lock with nothing deleted.
@@ -167,6 +168,7 @@ None of these is agreed or scheduled.
 - A photo with no position taking the country of its trip's stop that day.
 - A note when a photo's trip never went to its country, offering to add the stop.
 - A trip's photos by day, beside its moments.
+- More in the "Plan a trip" panel (a panel of its own since 15 Dec 2026, with room to spare; it asks only the name, dates and who's going, then opens the trip page): the stops added there, so a trip is planned in one place, and under each place when to go, from its country guide's best months. Your call on these or others.
 - Copy or move photos between maps you own.
 - Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
 - Time capsules: a note sealed on the map until a date.

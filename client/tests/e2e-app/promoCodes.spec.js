@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, goInApp, signOut } from './fixtures.js';
 
 // Influencer codes (docs/API.md, "Promo codes") against mock mode. The seed has SAMTRAVELS
 // (up to 500 sign-ups) and TRAVELTALK (a podcast's; Jo and Tom used it). A creator's code gives
@@ -14,6 +14,16 @@ const INVALID = "That code isn't valid. Check it, or sign up without one.";
 
 const promoField = (page) => page.getByRole('textbox', { name: 'Promo code (optional)' });
 const promoStatus = (page) => page.locator('#promoCode-status');
+
+/**
+ * The sign-up page at `path`, signed out: anyone signed in is sent on to their map, and mock
+ * mode signs the test user in on every page load, so sign out and move within the app.
+ */
+async function openSignUp(page, path) {
+  await signOut(page);
+  await goInApp(page, path);
+  await expect(page.getByRole('heading', { level: 1, name: 'Join My Planet View' })).toBeVisible();
+}
 
 /** Everything on the sign-up form but the promo code. */
 async function fillSignUp(page) {
@@ -34,7 +44,7 @@ const codeRow = (page, code) => page.getByRole('article', { name: code, exact: t
 
 test.describe('Promo codes', () => {
   test('a creator’s link fills the code and says what it gives; the first upgrade is two free months', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/sign-up?code=SAMTRAVELS');
+    await openSignUp(page, '/sign-up?code=SAMTRAVELS');
     await expect(promoField(page)).toHaveValue('SAMTRAVELS');
     await expect(promoStatus(page)).toHaveText(OFFER('SAMTRAVELS'));
 
@@ -64,7 +74,7 @@ test.describe('Promo codes', () => {
     // Back from Checkout: Business in its free months, and the offer is used
     await expect(page).toHaveURL(/\/account\?billing=success$/);
     await expect(plan).toContainText('Free trial: 60 days left');
-    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £4\.99 a month, is then, unless you cancel before\./);
+    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £5\.99 a month, is then, unless you cancel before\./);
     await expect(plan.getByTestId('promo-trial')).toHaveCount(0);
 
     // The creator's count: one sign-up, verified, in their free months (which count as paying)
@@ -75,7 +85,7 @@ test.describe('Promo codes', () => {
   });
 
   test('a code that can’t be used says so, and the sign-up works without it', async ({ page }) => {
-    await page.goto('/sign-up');
+    await openSignUp(page, '/sign-up');
     await fillSignUp(page);
 
     // Sent before it was checked: the sign-up is refused with the server's message
@@ -107,7 +117,7 @@ test.describe('Promo codes', () => {
     await expect(card.getByRole('status')).toHaveText('FRIENDS4LIFE is ready: whoever signs up with it gets First Class free, for life.');
     await expect(codeRow(page, 'FRIENDS4LIFE')).toContainText('First Class, free for life, once their email is verified');
 
-    await page.goto('/sign-up?code=FRIENDS4LIFE');
+    await openSignUp(page, '/sign-up?code=FRIENDS4LIFE');
     await expect(promoStatus(page)).toHaveText('FRIENDS4LIFE: First Class is yours, free for life. It starts once you’ve verified your email address.');
     await fillSignUp(page);
     await page.getByRole('button', { name: 'Register your account' }).click();
@@ -148,7 +158,7 @@ test.describe('Promo codes', () => {
     expect(copied.searchParams.get('utm_medium')).toBe('youtube');
 
     // The link opens the sign-up form with the code and its offer, as the plain link does
-    await page.goto(`${copied.pathname}${copied.search}`);
+    await openSignUp(page, `${copied.pathname}${copied.search}`);
     await expect(promoField(page)).toHaveValue('SAMTRAVELS');
     await expect(promoStatus(page)).toHaveText(OFFER('SAMTRAVELS'));
   });
@@ -156,7 +166,7 @@ test.describe('Promo codes', () => {
   test('a code from a link on another page is kept for the sign-up form', async ({ page }) => {
     await page.goto('/pricing?code=traveltalk');
     await expect(page.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();
-    await page.goto('/sign-up');
+    await openSignUp(page, '/sign-up');
     await expect(promoField(page)).toHaveValue('traveltalk');
     await expect(promoStatus(page)).toHaveText(OFFER('TRAVELTALK'));
   });
@@ -204,7 +214,7 @@ test.describe('Promo codes', () => {
     await expect(row.getByText('Off', { exact: true })).toBeVisible();
     await expect(row.getByRole('button', { name: 'Turn on ADAADVENTURES' })).toBeVisible();
 
-    await page.goto('/sign-up?code=ADAADVENTURES');
+    await openSignUp(page, '/sign-up?code=ADAADVENTURES');
     await expect(promoStatus(page)).toHaveText(INVALID);
   });
 });

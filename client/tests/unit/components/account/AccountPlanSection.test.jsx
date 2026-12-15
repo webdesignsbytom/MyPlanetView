@@ -113,21 +113,21 @@ describe('AccountPlanSection', () => {
     // still busy while the browser leaves
     expect(document.querySelector('[data-choose-plan]').disabled).toBe(true);
     // The checkout kept for its purchase event: the usual price, in pounds
-    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 9900 });
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 6399 });
   });
 
   it('counts a founding member’s Checkout at the founding price, in the prices’ currency', async () => {
     sessionStorage.removeItem('mpv:checkoutStarted');
     getBilling.mockResolvedValue({
       ...BASE,
-      prices: { currency: 'gbp', plans: { REGULAR: { MONTH: 499, YEAR: 4900 }, PREMIUM: { MONTH: 999, YEAR: 9900 } } },
-      founding: { places: 500, left: 12, standing: null, applies: true, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } },
+      prices: { currency: 'gbp', plans: { REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } } },
+      founding: { places: 250, left: 12, standing: null, applies: true, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } },
     });
     startCheckout.mockResolvedValue({ url: 'https://checkout.stripe.test/s2' });
     open();
     await screen.findByText('Choose First Class');
     await act(async () => fireEvent.click(screen.getByText('Choose First Class')));
-    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'MONTH', pence: 799, currency: 'gbp' });
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'MONTH', pence: 599, currency: 'gbp' });
     sessionStorage.removeItem('mpv:checkoutStarted');
   });
 
@@ -169,7 +169,7 @@ describe('AccountPlanSection', () => {
     const tryIt = await screen.findByText('Try Business free');
     await act(async () => fireEvent.click(tryIt));
     expect(goToUrl).not.toHaveBeenCalled();
-    expect(screen.getByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(screen.getByText('First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
     expect(document.querySelector('[data-plan-summary]').textContent).toBe('PREMIUM');
     expect(heard).toHaveBeenCalledTimes(1);
     stop();

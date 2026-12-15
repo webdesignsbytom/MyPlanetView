@@ -555,6 +555,7 @@ function CountryPanel({
           trips={trips}
           onOpenPhoto={onOpenPhoto}
           onChanged={onMomentsChanged}
+          plainPhotos
           emptyText={`No moments in ${country.name} yet.`}
           form={{
             mapId,
@@ -603,6 +604,7 @@ function CountryPanel({
           onMove={canEdit ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'country') : undefined}
           offerSlots={offerSlots}
           emptyText={`No photos from ${country.name} yet.`}
+          plain
         />
         )}
         </div>

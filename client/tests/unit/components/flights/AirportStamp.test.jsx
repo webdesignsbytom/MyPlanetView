@@ -19,6 +19,24 @@ describe('AirportStamp', () => {
     for (const textPath of svg.querySelectorAll('textPath')) expect(ids).toContain(textPath.getAttribute('href').slice(1));
   });
 
+  // 16 Dec 2026, the user's wish: "a little of the countries alphabet characters" on the stamps
+  it('puts the airport’s country’s own name after the day, a UK nation’s where it has one', () => {
+    const tokyo = stamp({ code: 'NRT', city: 'Tokyo', place: 'JP', nation: null }, '2019-06-12');
+    expect(tokyo.querySelectorAll('textPath')[1].textContent).toBe('12 JUN 2019 • 日本');
+    expect(tokyo.querySelector('[data-own-name]').getAttribute('lang')).toBe('ja');
+    const edinburgh = stamp({ code: 'EDI', city: 'Edinburgh', place: 'GB', nation: 'XC' }, '2019-06-12');
+    expect(edinburgh.querySelectorAll('textPath')[1].textContent).toBe('12 JUN 2019 • ALBA');
+    const paris = stamp({ code: 'CDG', city: 'Paris', place: 'FR', nation: null }, '2019-06-12');
+    expect(paris.querySelectorAll('textPath')[1].textContent).toBe('12 JUN 2019');
+  });
+
+  it('sets the own name alone where the day isn’t known', () => {
+    const cairo = stamp({ code: 'CAI', city: 'Cairo', place: 'EG', nation: null }, '');
+    const own = cairo.querySelector('[data-own-name]');
+    expect(own.textContent).toBe('مصر');
+    expect(own.getAttribute('font-size')).toBe('1.35em');
+  });
+
   it('leaves the date off when it isn’t known', () => {
     const svg = stamp({ code: 'LHR', city: 'London' }, '');
     expect([...svg.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['LONDON']);

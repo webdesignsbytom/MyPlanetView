@@ -287,7 +287,7 @@ test.describe('Co-owners', () => {
     await goInApp(page, `/invite/${token}`);
     await expect(page.getByText(`Charlie Reid invited you to be a co-owner of the map “${HOME_MAP}”, as Riley.`)).toBeVisible();
     // The map is on Business: a new account gets it at half price (the invite offer)
-    await expect(page.getByTestId('invite-offer')).toHaveText('Join within 7 days and get Business at half price for your first 3 months (or £7.49 off your first year).');
+    await expect(page.getByTestId('invite-offer')).toHaveText('Join within 7 days and get Business at half price for your first 3 months (or £8.99 off your first year).');
     await page.getByRole('link', { name: 'Create an account' }).click();
 
     const email = page.getByRole('textbox', { name: 'Email' });

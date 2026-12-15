@@ -2,6 +2,8 @@ import React, { useId } from 'react';
 // Utils
 import { hashOf, stampLook } from '@/utils/passport/passportBook';
 import { stampCity, stampDay } from '@/utils/flights/flightLog';
+import { stampOwnName } from '@/utils/passport/stampOwnName';
+import { OWN_NAME_DOT, lettersJoin, notLatin, ownNameWidth, scriptScale, stampTextWidth } from '@/utils/passport/stampScripts';
 
 // The stamp's circle: 100 across, the edge at 47, the city on a curve above the middle (its
 // letters standing out from 37), the first day flown on one below (hanging in from 43), the
@@ -12,6 +14,26 @@ const DATE_ARC = 'M7 50 A43 43 0 0 0 93 50';
 // Gelasio semibold capitals, 4 Dec 2026; 0.72 in Poppins before)
 const CITY_ROOM = 96;
 const LETTER_WIDTH = 0.8;
+// The date's line: its size, the smallest it may shrink to beside the country's own name, and
+// the room along its curve clear of the stars
+const DATE_SIZE = 6.5;
+const DATE_SMALLEST = 5;
+const DATE_ROOM = 88;
+const DATE_SPACING = 0.08;
+
+/**
+ * The date's line: the day, then the airport's country's own name ("12 JUN 2019 • 日本"; 16 Dec
+ * 2026, the user's wish) at its script's scale, smaller to fit, but a name too long for that
+ * left off. Null with neither.
+ */
+function dateLine(date, own) {
+  if (!own) return date ? { size: DATE_SIZE, own: null } : null;
+  const options = { size: 1, spacing: DATE_SPACING, latin: () => LETTER_WIDTH - DATE_SPACING };
+  const width = (date ? stampTextWidth(`${date}${OWN_NAME_DOT}`, options) + DATE_SPACING : 0) + ownNameWidth(own.name, options);
+  const size = Math.min(DATE_SIZE, DATE_ROOM / width);
+  if (size >= DATE_SMALLEST) return { size: +size.toFixed(2), own, ownScale: scriptScale(own.name) };
+  return date ? { size: DATE_SIZE, own: null } : null;
+}
 
 // A scalloped edge, as some rubber stamps have: 28 bumps round the circle
 const SCALLOPS = 28;
@@ -43,7 +65,8 @@ function starPoints(x, y, r) {
  * An airport collected in the flight log, as a rubber stamp (25 Nov 2026, the user's wish: "a bit
  * more style on the stamps"): a double ring, plain or scalloped, the city on a curve over a
  * little plane and the airport's code, and the day it was first flown to or from on a curve
- * below, with a star either side; tilted and inked as the passport's stamps are, by the
+ * below, with a star either side, and after the day the country's own name where it isn't the
+ * English one (a nation's: ALBA for Edinburgh); tilted and inked as the passport's stamps are, by the
  * airport's code (stampLook), so each always looks the same. Decorative: the list item says
  * the same in words.
  */
@@ -56,6 +79,7 @@ function AirportStamp({ airport, firstFlownOn = '' }) {
   const city = stampCity(airport.city);
   const citySize = Math.min(10, CITY_ROOM / Math.max(1, city.length * LETTER_WIDTH));
   const date = stampDay(firstFlownOn);
+  const line = dateLine(date, stampOwnName(airport.nation || airport.place));
   // The plane's heading, by the code too: up and to the right, give or take
   const heading = 30 + ((hash >>> 5) % 4) * 10;
 
@@ -89,10 +113,22 @@ function AirportStamp({ airport, firstFlownOn = '' }) {
               {city}
             </textPath>
           </text>
-          {date ? (
-            <text fontSize='6.5'>
+          {line ? (
+            <text fontSize={line.size}>
               <textPath href={`#${id}-date`} startOffset='50%' textAnchor='middle'>
                 {date}
+                {date && line.own ? OWN_NAME_DOT : null}
+                {line.own ? (
+                  <tspan
+                    lang={line.own.lang}
+                    fontSize={`${line.ownScale}em`}
+                    letterSpacing={lettersJoin(line.own.name) ? 0 : undefined}
+                    fontWeight={notLatin(line.own.name) ? 'bold' : undefined}
+                    data-own-name=''
+                  >
+                    {line.own.name}
+                  </tspan>
+                ) : null}
               </textPath>
             </text>
           ) : null}

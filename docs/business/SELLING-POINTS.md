@@ -152,7 +152,7 @@ Country guides, "Where to go in <month>", "Where to go next" from your wish list
 
 Use this for the upgrade dialog and the Pricing page. It lists every place a free member meets a limit.
 
-| | Economy (free) | Business (£4.99 a month, £49 a year) | First Class (£9.99 a month, £99 a year) |
+| | Economy (free) | Business (£5.99 a month, £47.99 a year) | First Class (£7.99 a month, £63.99 a year) |
 | --- | --- | --- | --- |
 | Photos of each country | 30 | 200 | 1,000 |
 | Your original photos | A 2,400 px print copy | Kept | Kept |

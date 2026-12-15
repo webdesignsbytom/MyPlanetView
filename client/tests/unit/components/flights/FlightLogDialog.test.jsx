@@ -110,7 +110,7 @@ describe('FlightLogDialog', () => {
     const items = [...document.querySelectorAll('[data-airport-stamps] li')];
     const rome = items.find((li) => li.textContent.includes('Rome Fiumicino'));
     expect(rome.querySelector('svg[data-airport-stamp]').getAttribute('aria-hidden')).toBe('true');
-    expect([...rome.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['ROME', '2 JUL 2025']);
+    expect([...rome.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['ROME', '2 JUL 2025 • ITALIA']);
     expect(rome.querySelector('.sr-only').textContent).toBe('Rome Fiumicino (FCO), first flown 2 Jul 2025');
   });
 

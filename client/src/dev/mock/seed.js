@@ -643,7 +643,7 @@ function buildBaseSeed() {
     ],
     planGrants: [],
     planTrials: [],
-    // The founding members' price (docs/API.md "Founding members' price"): 137 of the 500 places
+    // The founding members' price (docs/API.md "Founding members' price"): 137 of the 250 places
     // taken by other people, none by the store's accounts (dev/mock/foundingPlaces.js)
     foundingPlaces: [],
     foundingTaken: 137,

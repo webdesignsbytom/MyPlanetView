@@ -170,12 +170,15 @@ describe('pricingData', () => {
     expect(allText).toContain(`up to ${EDITORS_PER_MAP} editors on each map`);
   });
 
-  it('tells the truth about yearly plans: about two months free', () => {
+  // 15 Dec 2026, the user: a year four months free (£47.99 and £63.99, 3.99 months each)
+  it('tells the truth about yearly plans: about four months free', () => {
     for (const id of ['REGULAR', 'PREMIUM']) {
       const monthsFree = (PLANS[id].price.MONTH * 12 - PLANS[id].price.YEAR) / PLANS[id].price.MONTH;
-      expect(monthsFree, id).toBeGreaterThan(1.75);
-      expect(monthsFree, id).toBeLessThan(2.5);
+      expect(monthsFree, id).toBeGreaterThan(3.75);
+      expect(monthsFree, id).toBeLessThan(4.5);
     }
+    const note = pricing.pricingNotes.find((n) => n.text.startsWith('Paying yearly'));
+    expect(note.text).toBe('Paying yearly gets you about four months free: £47.99 a year for Business, £63.99 for First Class.');
   });
 
   it('states the invite offer as the offer’s own constants have it', () => {
@@ -198,7 +201,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.15.0');
+    expect(LEGAL_VERSION.version).toBe('1.16.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -285,7 +288,7 @@ describe('termsData', () => {
   it('says what the founding members’ price is, who gets it and when it’s lost', () => {
     const founding = text('founding-members');
     expect(founding).toContain(
-      'The first 500 members to pay for Business and First Class get a lower price, the founding members’ price: Business for £3.99 a month or £39 a year, and First Class for £7.99 a month or £79 a year, instead of £4.99 a month or £49 a year and £9.99 a month or £99 a year.',
+      'The first 250 members to pay for Business and First Class get a lower price, the founding members’ price: Business for £4.49 a month or £35.99 a year, and First Class for £5.99 a month or £47.99 a year, instead of £5.99 a month or £47.99 a year and £7.99 a month or £63.99 a year.',
     );
     expect(founding).toContain('A free trial started while places are left ends in the founding members’ price.');
     expect(founding).toContain('a free trial you cancel gives it back when the trial ends');

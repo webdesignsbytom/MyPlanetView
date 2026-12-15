@@ -123,3 +123,96 @@ describe('adding Maya to the live site', () => {
     await expect(addTestTraveller({ account: { ...TEST_TRAVELLER_ACCOUNT, maps: [] }, seed: standIn().seed, hasBucket: true })).rejects.toThrow(/Maya not added: .* needs at least one map/);
   });
 });
+
+describe('making her again (npm run seed:traveller -- --again)', () => {
+  // A first run that stops part way, as on the live database on 15 Dec 2026: the account and her
+  // membership made, then a failure. Its password is the one onCreated was given.
+  async function stoppedPartWay(email, { withMap = true } = {}) {
+    let login = null;
+    await expect(
+      addTestTraveller({
+        account: mayaAt(email),
+        seed: async () => {
+          throw new Error('timeout exceeded when trying to connect');
+        },
+        hasBucket: true,
+        onCreated: (made) => (login = made),
+      })
+    ).rejects.toThrow('timeout exceeded');
+    const user = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+    trackUser(user.id);
+    if (!withMap) await prisma.travelMap.deleteMany({ where: { ownerId: user.id } });
+    return { user, login };
+  }
+
+  it('removes an earlier run’s Maya, map and all, and makes her afresh, touching nobody else', async () => {
+    const email = testEmail('MayaAgain');
+    const other = await signUp('SomeoneElseAgain');
+    const otherMaps = await prisma.travelMap.findMany({ where: { ownerId: other.user.id }, include: { travellers: true } });
+    const { user: earlier, login } = await stoppedPartWay(email);
+    const earlierMaps = await prisma.travelMap.findMany({ where: { ownerId: earlier.id }, select: { id: true } });
+    expect(earlierMaps).toHaveLength(1);
+
+    // Without --again she's left as she is
+    expect(await addTestTraveller({ account: mayaAt(email), seed: standIn().seed, hasBucket: true })).toEqual({ created: false, email });
+
+    const { seed, calls } = standIn();
+    const result = await addTestTraveller({ account: mayaAt(email), seed, hasBucket: true, again: true });
+    const now = await prisma.user.findUniqueOrThrow({ where: { email } });
+    trackUser(now.id);
+
+    expect(result).toEqual({ created: true, replaced: true, email, password: expect.any(String), counts: { trips: 36 } });
+    expect(result.password).not.toBe(login.password);
+    expect(now.id).not.toBe(earlier.id);
+    expect(await prisma.user.findUnique({ where: { id: earlier.id } })).toBeNull();
+    expect(await prisma.travelMap.count({ where: { id: { in: earlierMaps.map((m) => m.id) } } })).toBe(0);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].maps.map((m) => [m.name, m.isDefault])).toEqual([["Maya's world", true]]);
+    expect(await prisma.planGrant.count({ where: { userId: now.id } })).toBe(1);
+    expect((await signIn(email, result.password)).status).toBe(200);
+    expect((await signIn(email, login.password)).status).toBe(401);
+    expect(await prisma.travelMap.findMany({ where: { ownerId: other.user.id }, include: { travellers: true } })).toEqual(otherMaps);
+  });
+
+  it('remakes her when the earlier run left her account with no map, as on the live site', async () => {
+    const email = testEmail('MayaAgainNoMap');
+    const { user: earlier } = await stoppedPartWay(email, { withMap: false });
+    expect(await prisma.travelMap.count({ where: { ownerId: earlier.id } })).toBe(0);
+
+    const result = await addTestTraveller({ account: mayaAt(email), seed: standIn().seed, hasBucket: true, again: true });
+    const now = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+    trackUser(now.id);
+
+    expect(result).toMatchObject({ created: true, replaced: true });
+    expect(await prisma.user.findUnique({ where: { id: earlier.id } })).toBeNull();
+    expect(await prisma.travelMap.count({ where: { ownerId: now.id, isDefault: true } })).toBe(1);
+  });
+
+  it('never removes an account this script didn’t make, even when asked to', async () => {
+    const { user, email } = await signUp('NotMayaAgain');
+    // Even one with a membership of its own, given for another reason
+    await prisma.planGrant.create({
+      data: { userId: user.id, plan: 'PREMIUM', startsAt: new Date(), endsAt: new Date('9999-12-31'), reason: 'A friend' },
+    });
+    const { seed, calls } = standIn();
+
+    await expect(addTestTraveller({ account: mayaAt(email), seed, hasBucket: true, again: true })).rejects.toThrow(
+      /Maya not added: .* has an account this script didn't make, so it's left as it is/
+    );
+    expect(calls).toEqual([]);
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).not.toBeNull();
+    expect(await prisma.travelMap.count({ where: { ownerId: user.id } })).toBe(1);
+    expect((await signIn(email, PASSWORD)).status).toBe(200);
+  });
+
+  it('removes nothing when she couldn’t be made again', async () => {
+    const email = testEmail('MayaAgainNoBucket');
+    const { user: earlier } = await stoppedPartWay(email);
+
+    await expect(addTestTraveller({ account: mayaAt(email), seed: standIn().seed, hasBucket: false, again: true })).rejects.toThrow(
+      /STORAGE_PRIVATE_BUCKET/
+    );
+    expect(await prisma.user.findUnique({ where: { id: earlier.id } })).not.toBeNull();
+    expect(await prisma.travelMap.count({ where: { ownerId: earlier.id } })).toBe(1);
+  });
+});

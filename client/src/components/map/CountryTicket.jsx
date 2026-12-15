@@ -78,13 +78,15 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
               {kicker}
             </div>
           ) : null}
-          {/* The name a size smaller on phones and tablets (23 Nov 2026, the user's wish) */}
+          {/* The name a size smaller on phones and tablets (23 Nov 2026, the user's wish). The
+              rows a little closer together (16 Dec 2026, the user's wish): the name 2px under the
+              kicker, the subtitle 4px under the name */}
           <h2
             id={titleId}
             ref={headingRef}
             tabIndex={-1}
             lang={titleLang || undefined}
-            className={`break-words pt-1 text-2xl uppercase leading-none [grid-area:title] focus:outline-none md:text-3xl lg:text-4xl sideways:pt-0 sideways:text-xl ${
+            className={`break-words pt-0.5 text-2xl uppercase leading-none [grid-area:title] focus:outline-none md:text-3xl lg:text-4xl sideways:pt-0 sideways:text-xl ${
               atlas
                 ? 'font-bold tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)]'
                 : '-rotate-1 font-travel text-poster-red text-stroke-poster'
@@ -92,7 +94,7 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
           >
             {title}
           </h2>
-          {subtitle ? <div className='pt-2 text-sm font-medium [grid-area:subtitle]'>{subtitle}</div> : null}
+          {subtitle ? <div className='pt-1 text-sm font-medium [grid-area:subtitle]'>{subtitle}</div> : null}
           {/* The action and the close stamp in one row, lined up on each other's middles */}
           <div className='grid grid-flow-col items-center gap-3 [grid-area:actions]' data-ticket-actions=''>
             {action}

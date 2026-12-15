@@ -21,8 +21,8 @@ describe('referralRewardFor', () => {
   const card = { stripeCustomerId: 'cus_1', plan: 'PREMIUM', status: 'active' };
   it('takes a month of their plan off the next invoice when they pay by card', () => {
     expect(paysByCard(card)).toBe(true);
-    expect(referralRewardFor({ subscription: card, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 999 });
-    expect(referralRewardFor({ subscription: { ...card, plan: 'REGULAR', status: 'trialing' }, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 499 });
+    expect(referralRewardFor({ subscription: card, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 799 });
+    expect(referralRewardFor({ subscription: { ...card, plan: 'REGULAR', status: 'trialing' }, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 599 });
   });
   it('else gives a month of Business, or of the plan a membership gives them', () => {
     expect(referralRewardFor({ now: NOW })).toEqual({ kind: 'GRANT', plan: 'REGULAR' });

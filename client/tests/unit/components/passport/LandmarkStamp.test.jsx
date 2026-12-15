@@ -19,7 +19,7 @@ const stampOf = (over = {}) => ({
   ...over,
 });
 
-const draw = (stamp) => render(<LandmarkStamp stamp={stamp} />).container.querySelector('svg');
+const draw = (stamp, countryCode) => render(<LandmarkStamp stamp={stamp} countryCode={countryCode} />).container.querySelector('svg');
 
 describe('LandmarkStamp', () => {
   it('is decorative, in the shape, tilt and ink its landmark’s id gives', () => {
@@ -51,6 +51,41 @@ describe('LandmarkStamp', () => {
     // Each runs along its own path in the stamp's defs
     const namePath = svg.querySelector(`path[id="${name.getAttribute('href').slice(1)}"]`);
     expect(namePath.getAttribute('d')).toBe(STAMP_GEOMETRY.circle.name.d);
+  });
+
+  // 16 Dec 2026, the user's wish: "a little of the countries alphabet characters" on the stamps
+  it('puts the country’s own name after the date, tagged with its language', () => {
+    const svg = draw(stampOf(), 'JP');
+    const date = svg.querySelectorAll('textPath')[1];
+    expect(date.textContent).toBe('12 APR 2019 • 日本');
+    const own = date.querySelector('[data-own-name]');
+    expect(own.getAttribute('lang')).toBe('ja');
+    expect(own.getAttribute('font-size')).toBe('1em');
+  });
+
+  it('sets Arabic bigger and unspaced, and Greek in capitals', () => {
+    const egypt = draw(stampOf(), 'EG').querySelector('[data-own-name]');
+    expect(egypt.textContent).toBe('مصر');
+    expect(egypt.getAttribute('font-size')).toBe('1.35em');
+    expect(egypt.getAttribute('letter-spacing')).toBe('0');
+    expect(draw(stampOf(), 'GR').querySelector('[data-own-name]').textContent).toBe('ΕΛΛΑΔΑ');
+  });
+
+  it('has the date alone where the country’s own name is its English one, none is given, or it can’t fit', () => {
+    for (const code of ['FR', undefined]) {
+      const svg = draw(stampOf(), code);
+      expect(svg.querySelectorAll('textPath')[1].textContent).toBe('12 APR 2019');
+      expect(svg.querySelector('[data-own-name]')).toBeNull();
+    }
+    // The UAE's whole name is too long for a round stamp's curve: the date keeps its size
+    const uae = draw(stampOf(), 'AE');
+    expect(uae.querySelector('[data-own-name]')).toBeNull();
+    expect(uae.querySelectorAll('textPath')[1].parentElement.getAttribute('font-size')).toBe('11');
+  });
+
+  it('sets the own name alone where the stamp has no date', () => {
+    const svg = draw(stampOf({ stampedOn: null }), 'JP');
+    expect([...svg.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['EIFFEL TOWER', '日本']);
   });
 
   it('leaves the date out when the stamp has none', () => {

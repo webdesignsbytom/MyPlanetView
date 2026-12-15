@@ -80,6 +80,12 @@ describe('LandmarkCard', () => {
     }
   });
 
+  // 16 Dec 2026, the user's wording; a viewer's passport isn't theirs, so they keep "the"
+  it('says "your passport" to the map’s editors', () => {
+    const { container } = card({ mark: 'ticked', yours: true, onOpen: vi.fn() });
+    expect(container.querySelector('[data-landmark-mark="ticked"]').textContent).toBe('Stamped in your passport');
+  });
+
   it('says nothing of the passport for a landmark not been to', () => {
     const { container } = card({ mark: null, onOpen: vi.fn() });
     expect(container.querySelector('[data-landmark-mark]')).toBeNull();

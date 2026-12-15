@@ -98,4 +98,20 @@ test.describe('The photo album', () => {
     expect(Math.round(ruleBox.y - (choices.y + choices.height))).toBe(16);
     expect(Math.round(firstPhoto.y - (ruleBox.y + ruleBox.height))).toBe(16);
   });
+
+  // 16 Dec 2026, the user's wish: the album's photos need no frame round them
+  test('shows its photos with no frame, newest added and by date taken', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const noFrame = async () => {
+      const photo = album.getByRole('button', { name: /^Open / }).first();
+      await expect(photo).toBeVisible();
+      expect(await photo.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
+      const [tile, picture] = await Promise.all([photo.boundingBox(), photo.locator('img').boundingBox()]);
+      expect(Math.abs(tile.width - picture.width)).toBeLessThan(1);
+    };
+    await noFrame();
+    await album.getByRole('button', { name: 'By date taken', exact: true }).click();
+    await noFrame();
+  });
 });

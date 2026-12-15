@@ -21,7 +21,7 @@ vi.mock('@/hooks/useGalleryOffers', () => ({ default: () => null }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: () => null }));
 // The ticket's big parts have tests of their own: stand-ins that say what they got
 vi.mock('@/components/moments/MomentList', () => ({
-  default: ({ canEdit, emptyText, header, collapsed, bodyId, form }) => (
+  default: ({ canEdit, emptyText, header, collapsed, bodyId, form, plainPhotos }) => (
     <div
       data-moment-list
       data-can-edit={String(canEdit)}
@@ -29,14 +29,15 @@ vi.mock('@/components/moments/MomentList', () => ({
       data-collapsed={String(collapsed)}
       data-body-id={bodyId}
       data-form-uploader={form?.uploader ? form.uploader.mapId : ''}
+      data-plain-photos={String(Boolean(plainPhotos))}
     >
       {header}
     </div>
   ),
 }));
 vi.mock('@/components/photos/PhotoGrid', () => ({
-  default: ({ photos, onOpen, onMove, emptyText }) => (
-    <div data-photo-grid data-empty={emptyText} data-movable={String(Boolean(onMove))}>
+  default: ({ photos, onOpen, onMove, emptyText, plain }) => (
+    <div data-photo-grid data-empty={emptyText} data-movable={String(Boolean(onMove))} data-plain={String(Boolean(plain))}>
       {photos.map((p) => (
         <button key={p.id} type='button' onClick={() => onOpen(p)}>
           {`photo ${p.id}`}
@@ -319,6 +320,14 @@ describe('CountryPanel', () => {
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-movable')).toBe('false');
     fireEvent.click(screen.getByText('photo p1'));
     expect(onOpenPhoto).toHaveBeenCalledWith({ id: 'p1' }, { filters: expect.objectContaining({ country: 'FR' }) });
+  });
+
+  // 16 Dec 2026, the user's wish: only the landmarks are prints in a white frame
+  it('shows the album’s and the moments’ photos with no frame', () => {
+    photos = list([{ id: 'p1' }]);
+    const { ticket } = open({ visit: { status: 'VISITED' } });
+    expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-plain')).toBe('true');
+    expect(ticket.querySelector('[data-moment-list]').getAttribute('data-plain-photos')).toBe('true');
   });
 
   it('plays, adds photos and plans a trip, for an editor', () => {
@@ -701,6 +710,8 @@ describe('CountryPanel: its trips’ albums', () => {
     expect(container.querySelector('[data-country-trip="t2012"]').getAttribute('aria-pressed')).toBe('true');
     expect(usePhotoPage).toHaveBeenCalledWith(expect.objectContaining({ mapId: 'map-1', country: 'VN', tripId: 't2012' }));
     expect(screen.getByText('photo p-2012')).toBeTruthy();
+    // A trip's album's photos have no frame either
+    expect(container.querySelector('[data-photo-grid]').getAttribute('data-plain')).toBe('true');
   });
 
   it('offers none when the photos are all from one trip', () => {

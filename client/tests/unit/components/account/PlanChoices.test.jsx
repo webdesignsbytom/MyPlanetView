@@ -22,8 +22,8 @@ describe('PlanChoices', () => {
   it('offers Economy both paid plans as Checkouts', () => {
     const { cards, onChoose } = open(FREE);
     expect(cards()).toEqual([
-      'Business£4.99 a month. 200 photos of each country, originals kept.Upgrade to Business',
-      'First Class£9.99 a month. 1,000 photos of each country, originals kept, videos.Upgrade to First Class',
+      'Business£5.99 a month. 200 photos of each country, originals kept.Upgrade to Business',
+      'First Class£7.99 a month. 1,000 photos of each country, originals kept, videos.Upgrade to First Class',
     ]);
     expect(screen.getByText(/You pay on Stripe’s secure checkout, then come back here./)).toBeTruthy();
     expect(screen.getByText('Compare the plans').getAttribute('href')).toBe('/pricing');
@@ -33,8 +33,8 @@ describe('PlanChoices', () => {
 
   it('prices the choices on the chosen interval', () => {
     const { cards } = open(FREE, { interval: 'YEAR' });
-    expect(cards()[0]).toContain('£49 a year.');
-    expect(cards()[1]).toContain('£99 a year.');
+    expect(cards()[0]).toContain('£47.99 a year.');
+    expect(cards()[1]).toContain('£63.99 a year.');
   });
 
   it('says there’s nothing to upgrade to on the top plan without a subscription', () => {
@@ -50,7 +50,7 @@ describe('PlanChoices', () => {
     );
     expect(screen.getByText('Start two free months of Business')).toBeTruthy();
     expect(screen.getByText('Start two free months of First Class')).toBeTruthy();
-    expect(cards()[0]).toContain('Free for 60 days, then £4.99 a month.');
+    expect(cards()[0]).toContain('Free for 60 days, then £5.99 a month.');
   });
 
   it('turns a member’s invite code into a free month', () => {
@@ -61,9 +61,9 @@ describe('PlanChoices', () => {
   it('shows the invite offer’s half price on the plans it covers', () => {
     const { cards, container } = open({ ...FREE, inviteOffer: { plan: 'REGULAR', endsAt: '2026-11-29' } });
     expect(container.querySelector('[data-testid="invite-offer"]').textContent).toBe(
-      'A welcome offer from your invite: Business at half price for your first 3 months, or £7.49 off a year of Business. Choose it by 29 Nov 2026.',
+      'A welcome offer from your invite: Business at half price for your first 3 months, or £8.99 off a year of Business. Choose it by 29 Nov 2026.',
     );
-    expect(cards()[0]).toContain('£2.49 a month for 3 months, then £4.99 a month.');
+    expect(cards()[0]).toContain('£2.99 a month for 3 months, then £5.99 a month.');
     // Business's offer doesn't cover First Class
     expect(cards()[1]).not.toContain('for 3 months');
     expect(screen.getByText('Upgrade to Business')).toBeTruthy();
@@ -72,8 +72,8 @@ describe('PlanChoices', () => {
   it('gives a First Class invite offer on both plans, and a year’s saving yearly', () => {
     const { cards, container } = open({ ...FREE, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } }, { interval: 'YEAR' });
     expect(container.querySelector('[data-testid="invite-offer"]').textContent).toContain('First Class or Business at half price');
-    expect(cards()[0]).toContain('£41.51 for your first year, then £49 a year.');
-    expect(cards()[1]).toContain('£84.01 for your first year, then £99 a year.');
+    expect(cards()[0]).toContain('£39 for your first year, then £47.99 a year.');
+    expect(cards()[1]).toContain('£52 for your first year, then £63.99 a year.');
   });
 
   it('prefers the promo code’s free month to the invite offer', () => {
@@ -172,15 +172,15 @@ describe('PlanChoices: free trials', () => {
   });
 
   // The founding members' price (docs/API.md "Founding members' price")
-  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+  const OFFER = { places: 250, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 
   it('offers the founding price while places are left, the usual one struck through', () => {
     const { cards, container } = open({ ...FREE, founding: { ...OFFER, left: 12, standing: null, since: null, applies: true } });
     expect(container.querySelector('[data-founding-offer]').textContent).toBe(
-      'Founding members’ price: 12 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+      'Founding members’ price: 12 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
     );
-    expect(cards()[0]).toContain('£4.99 £3.99 a month (usually £4.99), the founding members’ price.');
-    expect(cards()[1]).toContain('£9.99 £7.99 a month (usually £9.99), the founding members’ price.');
+    expect(cards()[0]).toContain('£5.99 £4.49 a month (usually £5.99), the founding members’ price.');
+    expect(cards()[1]).toContain('£7.99 £5.99 a month (usually £7.99), the founding members’ price.');
     expect(container.querySelector('[data-founding-price="REGULAR"] s').getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -192,7 +192,7 @@ describe('PlanChoices: free trials', () => {
     expect(container.querySelector('[data-founding-offer="member"]').textContent).toBe(
       'As a founding member, you keep the founding members’ price on any plan for as long as you keep paying.',
     );
-    expect(cards().find((c) => c.startsWith('First Class'))).toContain('£79 a year');
+    expect(cards().find((c) => c.startsWith('First Class'))).toContain('£47.99 a year');
   });
 
   it('shows the usual prices once the places are gone, or the price was lost', () => {
@@ -200,7 +200,7 @@ describe('PlanChoices: free trials', () => {
       const { cards, container } = open({ ...FREE, founding });
       expect(container.querySelector('[data-founding-offer]')).toBeNull();
       expect(container.querySelector('[data-founding-price]')).toBeNull();
-      expect(cards()[0]).toContain('£4.99 a month.');
+      expect(cards()[0]).toContain('£5.99 a month.');
       cleanup();
     }
   });

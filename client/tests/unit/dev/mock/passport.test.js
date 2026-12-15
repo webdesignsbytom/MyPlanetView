@@ -75,6 +75,20 @@ describe('buildPassport', () => {
     expect(passport.travellers.map((t) => t.name)).toEqual(['Charlie', 'Alex']);
   });
 
+  // 16 Dec 2026, the user's wish: more travel stats on the back page
+  it('counts the UN member states, capitals, flights, days away and distance as the statistics do', () => {
+    const passport = buildPassport(map(HOME_MAP), 'OWNER');
+    const stats = mapStats(map(HOME_MAP), 'OWNER');
+    // The demo couple's 20 places are all UN members; London, Dublin, Lisbon and Cape Town ticked
+    expect(passport.totals).toMatchObject({ unCountries: 20, capitals: 4, flights: 26 });
+    expect(passport.totals.daysAway).toBe(stats.daysAway);
+    expect(passport.totals.distanceKm).toBe(stats.distanceKm);
+    expect(passport.totals.daysAway).toBeGreaterThan(0);
+    expect(passport.totals.distanceKm).toBeGreaterThan(0);
+    // A share link's viewer sees the same numbers
+    expect(buildPassport(map(HOME_MAP), 'VIEWER').totals).toMatchObject({ unCountries: 20, capitals: 4, flights: 26, daysAway: stats.daysAway });
+  });
+
   it('orders the pages by when each country was first reached, with their status', () => {
     const passport = buildPassport(map(HOME_MAP), 'OWNER');
     expect(passport.pages.find((p) => p.countryCode === 'GB').status).toBe('LIVED');

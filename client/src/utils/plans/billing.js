@@ -1,6 +1,6 @@
 // What the plan screens need to say about an account's billing (GET /api/billing,
 // docs/API.md "Plans and billing"), and the new map waiting for an extra-map payment.
-import { formatPence, planOf } from '@/utils/constants/plans';
+import { PAID_PLAN_IDS, formatPence, planOf } from '@/utils/constants/plans';
 import { foundingPrice, hasFoundingPrice } from '@/utils/plans/foundingPlaces';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 
@@ -16,8 +16,24 @@ export const hasSubscription = (billing) => Boolean(billing?.status) && !ENDED_S
 export const INTERVAL_WORDS = { MONTH: 'a month', YEAR: 'a year' };
 export const INTERVAL_NAMES = { MONTH: 'monthly', YEAR: 'yearly' };
 
-/** "£4.99 a month" */
+/** "£5.99 a month" */
 export const priceText = (pence, interval) => `${formatPence(pence)} ${INTERVAL_WORDS[interval] || ''}`.trim();
+
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+
+/**
+ * What paying yearly saves, in whole months of the monthly price: "about four months free" for
+ * £5.99 a month or £47.99 a year (3.99 months), "about two months free" for an extra map's £3.99
+ * or £39. Null when a year saves less than half a month, or the prices aren't known.
+ */
+export function monthsFreeWords(prices) {
+  const month = prices?.MONTH;
+  const year = prices?.YEAR;
+  if (!(month > 0) || !(year > 0)) return null;
+  const months = Math.round((month * 12 - year) / month);
+  if (months < 1 || months > 11) return null;
+  return `about ${COUNT_WORDS[months]} month${months === 1 ? '' : 's'} free`;
+}
 
 /** A plan's price, from the server's prices when it sent them, else the constants. */
 export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.[planId]?.[interval] ?? planOf(planId).price[interval];
@@ -29,6 +45,15 @@ export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.
  */
 export const choicePrice = (billing, planId, interval) =>
   (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval)) || planPrice(billing, planId, interval);
+
+/**
+ * What a year saves on the paid plans at the prices the account would pay ("about four months
+ * free"), when every paid plan saves the same; else null.
+ */
+export function plansMonthsFreeWords(billing) {
+  const words = PAID_PLAN_IDS.map((planId) => monthsFreeWords({ MONTH: choicePrice(billing, planId, 'MONTH'), YEAR: choicePrice(billing, planId, 'YEAR') }));
+  return words.every((each) => each === words[0]) ? words[0] : null;
+}
 
 /** The price the account pays for its plan now: a founding member's (or a founding trial's), else the usual one. */
 export const currentPrice = (billing, interval = billing?.interval || 'MONTH') =>

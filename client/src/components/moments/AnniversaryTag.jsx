@@ -5,6 +5,8 @@ import { getMomentPage } from '@/api/travelApi';
 import LuggageTag from '@/components/map/LuggageTag';
 import CloseStamp from '@/components/common/CloseStamp';
 import MomentStamp from './MomentStamp';
+// Hooks
+import useNoteClose from '@/hooks/useNoteClose';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { localDay, yearsAgoToday, yearsSince } from '@/utils/moments/anniversaries';
@@ -35,10 +37,8 @@ function AnniversaryTag({ mapId, onOpenCountry }) {
     };
   }, [mapId]);
 
-  if (!found) return null;
-  const [moment, ...more] = found.moments;
-  const when = yearsAgoToday(yearsSince(moment.happenedOn, found.today));
   const close = () => {
+    if (!found) return;
     try {
       sessionStorage.setItem(CLOSED_KEY, `${mapId}:${found.today}`);
     } catch {
@@ -46,6 +46,12 @@ function AnniversaryTag({ mapId, onOpenCountry }) {
     }
     setFound(null);
   };
+  // In the map's notes, its close stamp closes them all
+  const closeNotes = useNoteClose(close);
+
+  if (!found) return null;
+  const [moment, ...more] = found.moments;
+  const when = yearsAgoToday(yearsSince(moment.happenedOn, found.today));
   return (
     <LuggageTag as='section' aria-label='On this day' className='max-w-[min(22rem,calc(100vw-1.5rem))] text-sm' data-anniversary-tag>
       <span className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2'>
@@ -63,7 +69,7 @@ function AnniversaryTag({ mapId, onOpenCountry }) {
             Open {countryName(moment.countryCode)}
           </button>
         </span>
-        <CloseStamp small onClick={close} label='Close: on this day' />
+        <CloseStamp small onClick={closeNotes} label='Close: on this day' />
       </span>
     </LuggageTag>
   );

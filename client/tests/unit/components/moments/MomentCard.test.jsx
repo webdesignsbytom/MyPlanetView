@@ -133,6 +133,28 @@ describe('MomentCard', () => {
     expect(screen.queryByLabelText('Open photo 1 of Engaged')).toBeNull();
   });
 
+  // 16 Dec 2026, the user's wish: in a country's ticket only the landmarks are prints
+  it('frames its photos in cream, or with `plainPhotos` shows them alone', () => {
+    const framed = card({ onOpenPhoto: vi.fn() });
+    const tile = screen.getByLabelText('Open photo 1 of Engaged');
+    expect(tile.className).toContain('border-poster-cream');
+    expect(tile.hasAttribute('data-plain-photo')).toBe(false);
+    framed.unmount();
+
+    const { container } = card({ onOpenPhoto: vi.fn(), plainPhotos: true });
+    const plain = screen.getByLabelText('Open photo 1 of Engaged');
+    expect(plain.className).not.toContain('border');
+    expect(plain.className).not.toContain('bg-poster-cream');
+    expect(container.querySelectorAll('[data-plain-photo]')).toHaveLength(2);
+  });
+
+  it('shows plain tiles that can’t be opened without a frame too', () => {
+    const { container } = card({ plainPhotos: true });
+    const tiles = container.querySelectorAll('[data-plain-photo]');
+    expect(tiles).toHaveLength(2);
+    expect([...tiles].every((t) => !t.className.includes('border'))).toBe(true);
+  });
+
   // 15 Dec 2026, the user's wish: small icons in the card's top right, and a pop-up in the middle
   // of the screen to confirm a delete
   it('gives editors Edit and Delete as round icons in its corner, Delete asking first in a pop-up', async () => {
@@ -206,6 +228,13 @@ describe('MomentList', () => {
     expect(screen.getByText('Engaged')).toBeTruthy();
     fireEvent.click(screen.getByText('Show more moments'));
     expect(list.loadMore).toHaveBeenCalled();
+  });
+
+  it('hands `plainPhotos` to its moments, framing them otherwise', () => {
+    const { container, rerender } = render(<MomentList list={listOf([MOMENT])} onOpenPhoto={vi.fn()} />);
+    expect(container.querySelector('[data-plain-photo]')).toBeNull();
+    rerender(<MomentList list={listOf([MOMENT])} onOpenPhoto={vi.fn()} plainPhotos />);
+    expect(container.querySelectorAll('[data-plain-photo]')).toHaveLength(2);
   });
 
   it('shows a spinner while loading', () => {

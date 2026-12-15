@@ -23,7 +23,7 @@ describe('PlanSummary', () => {
     const lines = textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'active', interval: 'MONTH', renewsAt: '2026-12-05' });
     expect(lines).toEqual([
       'Business',
-      'Paid monthly, £4.99 a month',
+      'Paid monthly, £5.99 a month',
       'Renews on 5 Dec 2026.',
       'Your plan keeps 200 photos of each country on each map, your full-size originals and up to 50 GB of photos on each map.',
     ]);
@@ -43,7 +43,7 @@ describe('PlanSummary', () => {
 
   it('says a promo code’s free month ends with the first payment', () => {
     const lines = textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'trialing', interval: 'MONTH', renewsAt: '2026-12-20' });
-    expect(lines).toContain('Free until 20 Dec 2026. Your first payment, £4.99 a month, is then, unless you cancel before.');
+    expect(lines).toContain('Free until 20 Dec 2026. Your first payment, £5.99 a month, is then, unless you cancel before.');
   });
 
   it('says when a cancelled plan stops, in the free month too', () => {
@@ -110,14 +110,14 @@ describe('PlanSummary: a free trial', () => {
     expect(lines.slice(0, 3)).toEqual([
       'First Class',
       'Free trial: 12 days left, until 6 Jan 2027',
-      'Free until 6 Jan 2027. Your first payment, £9.99 a month, is then, unless you cancel before.',
+      'Free until 6 Jan 2027. Your first payment, £7.99 a month, is then, unless you cancel before.',
     ]);
     expect(lines.join(' ')).not.toContain('back on');
   });
 
   it('a yearly one names the year’s price', () => {
     const lines = textOf({ ...TRIAL, interval: 'YEAR', trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 3, interval: 'YEAR' } });
-    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £99 a year, is then, unless you cancel before.');
+    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £63.99 a year, is then, unless you cancel before.');
   });
 
   it('cancelled, nothing is charged', () => {
@@ -132,7 +132,7 @@ describe('PlanSummary: a free trial', () => {
   });
 
   // The founding members' price (docs/API.md "Founding members' price")
-  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+  const OFFER = { places: 250, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 
   it('a founding member pays the founding price, and says so', () => {
     const lines = textOf({
@@ -143,7 +143,7 @@ describe('PlanSummary: a free trial', () => {
       renewsAt: '2027-12-05',
       founding: { ...OFFER, left: 0, standing: 'MEMBER', since: '2026-12-09T10:00:00.000Z', applies: true },
     });
-    expect(lines[1]).toBe('Paid yearly, £39 a year');
+    expect(lines[1]).toBe('Paid yearly, £35.99 a year');
     expect(lines[2]).toBe('Founding member since 9 Dec 2026. You keep your price for as long as you keep paying.');
   });
 
@@ -158,7 +158,7 @@ describe('PlanSummary: a free trial', () => {
       founding: { ...OFFER, left: 0, standing: 'HELD', since: null, applies: true },
     });
     expect(lines).toContain('Founding member: your first payment is at the founding members’ price, and you keep it for as long as you keep paying.');
-    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £7.99 a month, is then, unless you cancel before.');
+    expect(lines).toContain('Free until 6 Jan 2027. Your first payment, £5.99 a month, is then, unless you cancel before.');
   });
 
   it('the usual price and no line once the price is lost, or for anyone else', () => {
@@ -170,7 +170,7 @@ describe('PlanSummary: a free trial', () => {
         interval: 'MONTH',
         founding: { ...OFFER, left: 40, standing, since: standing ? '2026-12-09T10:00:00.000Z' : null, applies: !standing },
       });
-      expect(lines[1]).toBe('Paid monthly, £4.99 a month');
+      expect(lines[1]).toBe('Paid monthly, £5.99 a month');
       expect(lines.join(' ')).not.toContain('Founding member');
     }
   });

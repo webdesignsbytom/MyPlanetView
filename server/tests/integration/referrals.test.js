@@ -162,9 +162,9 @@ describe('give a month, get a month', () => {
     expect(credits).toHaveLength(1);
     const [customer, params, options] = credits[0].args;
     expect(customer).toBe(`cus_it_${payer.user.id}`);
-    expect(params).toMatchObject({ amount: -999, currency: 'gbp' });
+    expect(params).toMatchObject({ amount: -799, currency: 'gbp' });
     expect(options.idempotencyKey).toMatch(/^referral-reward-/);
-    expect(await prisma.referralReward.findFirst({ where: { referrerId: payer.user.id } })).toMatchObject({ kind: 'CREDIT', amountPence: 999, appliedAt: expect.any(Date) });
+    expect(await prisma.referralReward.findFirst({ where: { referrerId: payer.user.id } })).toMatchObject({ kind: 'CREDIT', amountPence: 799, appliedAt: expect.any(Date) });
   });
 
   it('gives no more than twelve months a year', async () => {

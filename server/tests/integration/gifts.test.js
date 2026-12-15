@@ -90,8 +90,8 @@ describe('gifts', () => {
     expect(res.status).toBe(200);
     expect(data(res)).toEqual({
       offers: [
-        { plan: 'REGULAR', name: 'Business', months: 12, pence: 4900 },
-        { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 9900 },
+        { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799 },
+        { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399 },
       ],
       gifts: [],
       paymentsEnabled: true,
@@ -108,14 +108,14 @@ describe('gifts', () => {
     const { params } = fake.sessions.at(-1);
     expect(params).toMatchObject({
       mode: 'payment',
-      line_items: [{ quantity: 1, price_data: { currency: 'gbp', unit_amount: 4900, product_data: { name: 'A year of Business, a gift' } } }],
+      line_items: [{ quantity: 1, price_data: { currency: 'gbp', unit_amount: 4799, product_data: { name: 'A year of Business, a gift' } } }],
       client_reference_id: buyer.user.id,
     });
     // Only ids go to Stripe
     expect(Object.keys(params.metadata).sort()).toEqual(['giftId', 'userId']);
     const gift = await prisma.giftCode.findUnique({ where: { id: params.metadata.giftId } });
     giftIds.push(gift.id);
-    expect(gift).toMatchObject({ plan: 'REGULAR', months: 12, amountPence: 4900, toName: 'Sam', paidAt: null });
+    expect(gift).toMatchObject({ plan: 'REGULAR', months: 12, amountPence: 4799, toName: 'Sam', paidAt: null });
     // Unpaid: not listed, and its page doesn't exist
     expect(data(await buyer.agent.get('/api/gifts')).gifts).toEqual([]);
     expect((await anon().get(`/api/gifts/${gift.code}`)).status).toBe(404);

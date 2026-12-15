@@ -10,6 +10,8 @@ import { CompanyName, DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { countryName } from '@/utils/map/countries';
 import { planCoverColour, planLettering, stampDate, stampLook } from '@/utils/passport/passportBook';
 import { STAMP_GEOMETRY } from '@/utils/passport/stampShapes';
+import { stampOwnName } from '@/utils/passport/stampOwnName';
+import { OWN_NAME_DOT } from '@/utils/passport/stampScripts';
 import { cardCanvas, fittedText, font, loadFonts } from '@/utils/shareCard/drawShareCard';
 import { VIDEO_LAYOUT, drawEndCard, easeOut, easeOutBack, word } from './videoDrawing';
 import { progressOf } from './videoRules';
@@ -148,10 +150,14 @@ function stamping(ctx, p, x, y, tilt, drawIt) {
   ctx.restore();
 }
 
-/** A visa page's entry stamp, as the passport's (EntryStamp): a ruled box, its heading, the place and the day. */
+/**
+ * A visa page's entry stamp, as the passport's (EntryStamp): a ruled box, its heading, the place
+ * with its own name under it (日本; 16 Dec 2026) where that isn't the English one, and the day.
+ */
 function drawEntryStamp(ctx, page, p) {
   const { tilt, ink } = stampLook(`entry-${page.countryCode}`);
   const colour = inkOf(ink);
+  const own = stampOwnName(page.countryCode);
   stamping(ctx, p, BOOK.x + BOOK.width / 2, BOOK.y + 380, tilt, () => {
     ctx.strokeStyle = colour;
     ctx.fillStyle = colour;
@@ -170,9 +176,25 @@ function drawEntryStamp(ctx, page, p) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     fittedText(ctx, `${CompanyName.toUpperCase()} · ${HEADING[page.status] || 'ENTRY'}`, { x: 0, y: -86, width: 440, max: 20, min: 12, family: 'Gelasio', weight: '600' });
-    fittedText(ctx, countryName(page.countryCode).toUpperCase(), { x: 0, y: 14, width: 440, max: 54, min: 22, family: 'Gelasio', weight: '700' });
+    const name = countryName(page.countryCode).toUpperCase();
+    if (own) {
+      fittedText(ctx, name, { x: 0, y: -6, width: 440, max: 44, min: 22, family: 'Gelasio', weight: '700' });
+      inLanguage(ctx, own.lang, () => fittedText(ctx, own.name, { x: 0, y: 36, width: 440, max: 32, min: 16, family: 'Gelasio', weight: '600' }));
+    } else {
+      fittedText(ctx, name, { x: 0, y: 14, width: 440, max: 54, min: 22, family: 'Gelasio', weight: '700' });
+    }
     fittedText(ctx, stampDate(page.enteredOn) || 'DATE NOT KNOWN', { x: 0, y: 104, width: 440, max: 30, min: 16, family: 'Gelasio', weight: '600' });
   });
+}
+
+// Words in a place's own language and script, tagged so the browser draws them in the right
+// type (日本 in Japanese, not Chinese), where it can tag a canvas's words
+function inLanguage(ctx, lang, drawIt) {
+  const tagged = Boolean(lang) && 'lang' in ctx;
+  const before = tagged ? ctx.lang : null;
+  if (tagged) ctx.lang = lang;
+  drawIt();
+  if (tagged) ctx.lang = before;
 }
 
 // A stamp shape's outline (stampShapes.js), in its own units
@@ -191,8 +213,11 @@ function shapePath(ctx, shape) {
   }
 }
 
-/** A landmark's stamp: its shape's two borders, the name across it and the day under it ("BEEN HERE" for a tick). */
-function drawLandmarkStamp(ctx, stamp, [x, y], p) {
+/**
+ * A landmark's stamp: its shape's two borders, the name across it and the day under it ("BEEN
+ * HERE" for a tick), with its country's own name after the day (`own`, as the passport's).
+ */
+function drawLandmarkStamp(ctx, stamp, [x, y], p, own) {
   const look = stampLook(stamp.landmarkId);
   const geometry = STAMP_GEOMETRY[look.shape];
   const colour = inkOf(look.ink);
@@ -215,7 +240,8 @@ function drawLandmarkStamp(ctx, stamp, [x, y], p) {
     const room = look.shape === 'triangle' ? geometry.width * 0.62 : geometry.width * 0.74;
     fittedText(ctx, String(stamp.name).toUpperCase(), { x: middleX, y: middleY, width: room, max: 22, min: 9, family: 'Gelasio', weight: '700', step: 1 });
     const day = stamp.ticked && !stamp.photo ? 'BEEN HERE' : stampDate(stamp.stampedOn);
-    if (day) fittedText(ctx, day, { x: middleX, y: middleY + 30, width: room * 0.9, max: 16, min: 9, family: 'Gelasio', weight: '600', step: 1 });
+    const line = [day, own?.name].filter(Boolean).join(OWN_NAME_DOT);
+    if (line) inLanguage(ctx, own?.lang, () => fittedText(ctx, line, { x: middleX, y: middleY + 30, width: room * 0.9, max: 16, min: 9, family: 'Gelasio', weight: '600', step: 1 }));
   });
 }
 
@@ -229,7 +255,8 @@ function drawVisaPage(ctx, shown, t, number) {
   fittedText(ctx, 'VISAS', { x: BOOK.x + BOOK.width / 2, y: BOOK.y + 90, width: 400, max: 30, min: 18, family: 'Gelasio', weight: '600' });
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   drawEntryStamp(ctx, shown.page, progressOf(t, shown.entryAt, STAMP_SECONDS));
-  shown.stamps.forEach((item, i) => drawLandmarkStamp(ctx, item.stamp, STAMP_SPOTS[i], progressOf(t, item.at, STAMP_SECONDS)));
+  const own = stampOwnName(shown.page.countryCode);
+  shown.stamps.forEach((item, i) => drawLandmarkStamp(ctx, item.stamp, STAMP_SPOTS[i], progressOf(t, item.at, STAMP_SECONDS), own));
   if (shown.more && shown.stamps.length && t >= shown.stamps[shown.stamps.length - 1].at) {
     ctx.fillStyle = V.pageInk;
     ctx.font = serif(28);

@@ -3,7 +3,7 @@
 // fits inside its country: the English names as before, the own names (13 Dec 2026) by their
 // script.
 import { describe, expect, it } from 'vitest';
-import { CHAR_WIDTH, nameWidthEms } from '@/utils/map/labelWidth';
+import { CHAR_WIDTH, nameWidthEms, otherScriptEms } from '@/utils/map/labelWidth';
 import { COUNTRIES } from '@/utils/map/countries';
 import { ownName } from '@/utils/map/countryLocalNames';
 
@@ -29,6 +29,16 @@ describe('nameWidthEms', () => {
     expect(nameWidthEms('नेपाल')).toBeCloseTo(nameWidthEms('नपल'), 10);
     // Sri Lanka's has a zero-width joiner
     expect(nameWidthEms('ශ්‍රී')).toBeCloseTo(nameWidthEms('ශර'), 10);
+  });
+
+  // 16 Dec 2026: the passport's stamps measure their own names with it
+  it('gives one character its script’s width, none for a sign, and leaves a Latin one to the face', () => {
+    expect(otherScriptEms('日')).toBe(1);
+    expect(otherScriptEms('م')).toBe(0.48);
+    expect(otherScriptEms('Ж')).toBe(0.6);
+    expect(otherScriptEms('\u200d')).toBe(0);
+    expect(otherScriptEms('A')).toBeNull();
+    expect(otherScriptEms(' ')).toBeNull();
   });
 
   it('gives every own name some width', () => {

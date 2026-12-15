@@ -57,7 +57,10 @@ describe('BucketListPage', () => {
     expect(onlyMain().count).toBe(1);
     expect(headings()).toEqual(['Bucket list']);
     expect(getBucketList).toHaveBeenCalledWith('m1');
-    expect(document.querySelector('[data-bucket-progress]').textContent).toContain('1 of 3 done');
+    // The numbers card under the hero (16 Dec 2026, the user's design)
+    expect(document.querySelector('[data-bucket-stat="items"]').textContent).toBe('3 Experiences on your list');
+    expect(document.querySelector('[data-bucket-stat="done"]').textContent).toBe('1 Completed adventure');
+    expect(document.querySelector('[data-bucket-stat="left"]').textContent).toBe('2 Still to explore');
     const kiss = document.querySelector('[data-bucket-row="b1"]');
     expect(kiss.getAttribute('data-bucket-done')).toBe('true');
     expect(kiss.textContent).toContain('Eiffel Tower, France');
@@ -80,10 +83,22 @@ describe('BucketListPage', () => {
 
   it('goes back to the map with the bucket list’s panel to open', async () => {
     open();
-    const back = await screen.findByText('Back to the map, to tick things off');
+    const back = await screen.findByText('View on map');
     fireEvent.click(back);
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/maps/m1');
     expect(JSON.parse(elsewhere().textContent)).toEqual({ openPanel: 'bucket' });
+  });
+
+  // 16 Dec 2026, the user's design: the numbers card's "Add an experience" and "Manage list"
+  it('takes you down to the form’s first field, or to the list’s heading', async () => {
+    open();
+    const add = await screen.findByText('Add an experience');
+    fireEvent.click(add);
+    const form = screen.getByRole('form', { name: 'Add to the bucket list' });
+    expect(document.activeElement).toBe(within(form).getByLabelText(/What is it/));
+    fireEvent.click(screen.getByText('Manage list'));
+    expect(document.activeElement.tagName).toBe('H2');
+    expect(document.activeElement.textContent).toBe('Your bucket list');
   });
 
   it('adds a thing with a place and a landmark, then clears the form', async () => {
@@ -164,7 +179,7 @@ describe('BucketListPage', () => {
     const first = open(BUCKET_LIST_PAGE_URL, BUCKET_LIST_PAGE_URL);
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
     expect(useDefaultMap).toHaveBeenCalledWith(true);
-    fireEvent.click(screen.getByText('Back to the map, to tick things off'));
+    fireEvent.click(screen.getByText('View on map'));
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/map');
     first.unmount();
 

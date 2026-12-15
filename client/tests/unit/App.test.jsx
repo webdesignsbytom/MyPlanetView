@@ -212,6 +212,12 @@ describe('App: the route table', () => {
     expect(shown()).toEqual({ page: 'LoginPage', from: at });
   });
 
+  // 16 Dec 2026, the user's report: signed in, both still showed their forms
+  it.each(['/login', '/sign-up', '/sign-up?code=SAMTRAVELS'])('%s sends someone signed in on to their map', (at) => {
+    visit(at, signedIn());
+    expect(shown().page).toBe('MapPage');
+  });
+
   it.each(ADMIN)('%s opens %s for an admin and a developer', (at, page) => {
     const admin = visit(at, signedIn({ role: 'ADMIN' }));
     expect(shown().page).toBe(page);

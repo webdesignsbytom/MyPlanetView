@@ -17,11 +17,12 @@ const MOMENTS_SHOWN = 2;
 
 // `mark`: 'stamped' (the passport, from a confirmed photo), 'ticked' ("been here", which
 // stamps the passport too: 23 Nov 2026, the user's decision) or null: either way "Stamped in
-// the passport", the same on every card. `onOpen(landmark)`: the photo and the name are one
+// your passport" for the map's editors (`yours`; 16 Dec 2026, the user's wording), "Stamped in
+// the passport" for a viewer, the same on every card. `onOpen(landmark)`: the photo and the name are one
 // button that opens the landmark's own card (LandmarkDialog: about it, and an editor's "Been
 // here" tick), 15 Dec 2026, the user's wish: a tick on some cards and none on others looked
 // uneven.
-function LandmarkCard({ landmark, photo, moments = [], mark = null, onOpen = null }) {
+function LandmarkCard({ landmark, photo, moments = [], mark = null, yours = false, onOpen = null }) {
   const picture = (
     <>
       <div className='aspect-[4/3] overflow-hidden border-4 border-photo-white bg-colour9/10 shadow-paper transition-transform group-odd:-rotate-1 group-even:rotate-1'>
@@ -75,7 +76,7 @@ function LandmarkCard({ landmark, photo, moments = [], mark = null, onOpen = nul
         <figcaption className='grid gap-0.5'>
           {mark ? (
             <span className='text-xs font-semibold text-poster-red-deep' data-landmark-mark={mark}>
-              Stamped in the passport
+              {yours ? 'Stamped in your passport' : 'Stamped in the passport'}
             </span>
           ) : null}
           {photo ? (

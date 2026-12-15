@@ -29,7 +29,7 @@ describe('TrialTag', () => {
     expect(await screen.findByText('First Class trial: 12 days left')).toBeTruthy();
     expect(tag().dataset.trialTag).toBe('PREMIUM');
     expect(tag().getAttribute('aria-label')).toBe('Your free trial');
-    expect(screen.getByText('Then £9.99 a month from 6 Jan 2027.')).toBeTruthy();
+    expect(screen.getByText('Then £7.99 a month from 6 Jan 2027.')).toBeTruthy();
     expect(screen.getByText('Your plan').getAttribute('href')).toBe('/account#account-plan-heading');
   });
 

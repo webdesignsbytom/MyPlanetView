@@ -264,6 +264,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                           ticked: !celebration.photoUrl,
                           photo: celebration.photoUrl ? { thumbUrl: celebration.photoUrl } : null,
                         }}
+                        countryCode={place}
                       />
                     ) : null
                   ) : (

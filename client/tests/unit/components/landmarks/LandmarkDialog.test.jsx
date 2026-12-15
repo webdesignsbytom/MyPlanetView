@@ -106,11 +106,21 @@ describe('LandmarkDialog', () => {
     expect(onToggle).toHaveBeenCalledWith('lm-westminster', true, { modelId: 'big-ben' });
   });
 
+  // 16 Dec 2026, the user's wish: the card grew a line once ticked
+  it('keeps the stamp’s line in place, unseen, before the tick, so ticking never makes the card grow', () => {
+    const { body } = open();
+    const line = body.querySelector('[data-landmark-stamped]');
+    expect(line.getAttribute('data-landmark-stamped')).toBe('no');
+    expect(line.classList.contains('invisible')).toBe(true);
+    expect(line.textContent).toBe('Stamped in your passport');
+  });
+
   it('lets an editor take a tick off', () => {
     const { onToggle } = open({ landmark: SURTSEY, ticked: ['lm-surtsey'] });
     const box = screen.getByLabelText('Been to Surtsey');
     expect(box.checked).toBe(true);
-    expect(screen.getByText('Stamped in the passport')).toBeTruthy();
+    const line = screen.getByText('Stamped in your passport');
+    expect(line.classList.contains('invisible')).toBe(false);
     fireEvent.click(box);
     expect(onToggle).toHaveBeenCalledWith('lm-surtsey', false, { modelId: null });
   });
@@ -120,7 +130,7 @@ describe('LandmarkDialog', () => {
     const box = screen.getByLabelText('Been to Surtsey');
     expect(box.checked).toBe(true);
     expect(box.disabled).toBe(true);
-    expect(screen.getByText('Stamped in the passport by a photo')).toBeTruthy();
+    expect(screen.getByText('Stamped in your passport by a photo')).toBeTruthy();
   });
 
   it('says when a tick can’t be saved', async () => {

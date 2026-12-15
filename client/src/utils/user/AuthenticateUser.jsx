@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 // Constants
-import { LOGIN_PAGE_URL, HOME_PAGE_URL } from '../constants/routes';
+import { LOGIN_PAGE_URL, HOME_PAGE_URL, MAP_PAGE_URL } from '../constants/routes';
 // Auth
 import { useAuth } from '../../auth/AuthContext';
 import { hasRole, ROLES } from './permissions';
@@ -34,6 +34,26 @@ export function AuthenticateUser({ children, redirectPath = LOGIN_PAGE_URL, wait
     return <Navigate to={redirectPath} replace state={{ from: returnPath(location) }} />;
   }
 
+  return <>{children}</>;
+}
+
+// The sign-in and sign-up pages (16 Dec 2026, the user's report: signed in, both still showed
+// their forms): someone already signed in goes on to their map, or back to the page that sent
+// them (`state.from`), never seeing the form. Decided once per page, when it opens and the
+// session has been read: signing in or up on the page itself then goes where the form sends it
+// (sign-up to /welcome, an invite to its map or trip), never here. A spinner until then
+export function RedirectIfSignedIn({ children, redirectPath = MAP_PAGE_URL }) {
+  const { user, loading, isAuthenticated } = useAuth();
+  const { pathname, state } = useLocation();
+  const [arrival, setArrival] = useState(null);
+
+  // Keyed by the page: the router keeps this guard when moving between the two pages
+  if (!loading && arrival?.pathname !== pathname) {
+    setArrival({ pathname, signedIn: Boolean(isAuthenticated && user) });
+  }
+
+  if (arrival?.pathname !== pathname) return <GuardSpinner />;
+  if (arrival.signedIn) return <Navigate to={state?.from || redirectPath} replace />;
   return <>{children}</>;
 }
 

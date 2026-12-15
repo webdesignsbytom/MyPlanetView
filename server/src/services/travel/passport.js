@@ -27,7 +27,12 @@ import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
 import { passportTravellerOrder, travellingSince } from '../../utils/travellerPassport.js';
 import { isPassportColour, isPassportLettering } from '../../utils/passportCovers.js';
-import { homeOf } from '../../utils/travelStats.js';
+import { homeOf, travelExtras } from '../../utils/travelStats.js';
+import { unMembersVisited } from '../../utils/unMembers.js';
+import { capitalCounts } from '../../utils/capitals.js';
+import { findCompletedTripsForStats } from '../../domain/maps.js';
+import { countMapFlights } from '../../domain/flights.js';
+import { placePositions } from '../../controllers/helpers/countries.js';
 
 /**
  * The passport photo a traveller's page shows (25 Nov 2026): a picture uploaded for it alone
@@ -103,7 +108,7 @@ export async function travellingSinceByTraveller(mapId) {
  */
 export async function buildPassport(mapId, role) {
   const editor = canEdit(role);
-  const [map, travellers, coOwnerIds, visits, covers, mapPlan, since, facts] = await Promise.all([
+  const [map, travellers, coOwnerIds, visits, covers, mapPlan, since, facts, completedTrips, positions, flights] = await Promise.all([
     findPassportMap(mapId),
     findPassportTravellers(mapId),
     findCoOwnerUserIds(mapId),
@@ -112,6 +117,10 @@ export async function buildPassport(mapId, role) {
     loadMapPlan(mapId),
     travellingSinceByTraveller(mapId),
     loadMapFacts(mapId, { includeHidden: editor }),
+    // The back page's travel stats (16 Dec 2026), counted as the map's statistics count them
+    findCompletedTripsForStats(mapId),
+    placePositions(),
+    countMapFlights(mapId),
   ]);
   if (!map) return null;
 
@@ -197,6 +206,9 @@ export async function buildPassport(mapId, role) {
   // Regions (Bali, Tasmania) have their own visa page, but count only as their own total
   const counted = [...facts.visited];
   const countries = counted.filter((code) => !isSpecialPlace(code) && !isRegion(code));
+  const homeCountryCode = homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers });
+  // The days away and the distance, as the map's statistics count them (utils/mapStats.js)
+  const extras = travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode });
   return {
     // The owner's plan picks the cover (Economy, Business, First Class), as it picks every rule
     map: {
@@ -207,7 +219,7 @@ export async function buildPassport(mapId, role) {
       plan: { id: planOf(mapPlan?.plan).id, name: planOf(mapPlan?.plan).name },
       // The map's home, for the statistics (the map's, else the owner's traveller's home or
       // birthplace: utils/travelStats.js); each traveller's page shows their own (11 Dec 2026)
-      homeCountryCode: homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers }),
+      homeCountryCode,
       // Whether the caller may change the travellers' photos and signatures (the map's editors)
       canEdit: editor,
       // The cover's colour (26 Nov 2026) and lettering (27 Nov 2026; null: the plan's own), and
@@ -229,6 +241,14 @@ export async function buildPassport(mapId, role) {
       continents: new Set(counted.filter((code) => !isRegion(code)).map((code) => facts.continentByCode.get(code)).filter(Boolean)).size,
       landmarks: facts.stamps.length,
       unesco: facts.stamps.filter((s) => s.isUnesco).length,
+      // More travel stats on the back page (16 Dec 2026, the user's wish): the UN's 193 member
+      // states been to, the capital cities ticked, the flights logged, and the days away and
+      // distance on the completed trips (home and back to every other place visited too)
+      unCountries: unMembersVisited(counted).length,
+      capitals: capitalCounts(facts.capitals).capitals,
+      flights,
+      daysAway: extras.daysAway,
+      distanceKm: extras.distanceKm,
     },
   };
 }

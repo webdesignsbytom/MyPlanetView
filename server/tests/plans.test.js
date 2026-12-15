@@ -30,8 +30,8 @@ describe('plan constants', () => {
     expect(PLAN_IDS.map((id) => PLANS[id].name)).toEqual(['Economy', 'Business', 'First Class']);
     expect(PLAN_IDS.map((id) => PLANS[id].price)).toEqual([
       { MONTH: 0, YEAR: 0 },
-      { MONTH: 499, YEAR: 4900 },
-      { MONTH: 999, YEAR: 9900 },
+      { MONTH: 599, YEAR: 4799 },
+      { MONTH: 799, YEAR: 6399 },
     ]);
     expect(PLAN_IDS.map((id) => PLANS[id].extraMap)).toEqual([
       { MONTH: 399, YEAR: 3900 },
@@ -92,11 +92,11 @@ describe('plan constants', () => {
   it('lists every price for GET /billing', () => {
     const prices = pricesView();
     expect(prices.currency).toBe('GBP');
-    expect(prices.plans.PREMIUM).toEqual({ MONTH: 999, YEAR: 9900 });
+    expect(prices.plans.PREMIUM).toEqual({ MONTH: 799, YEAR: 6399 });
     expect(prices.extraMap.PREMIUM).toEqual({ MONTH: 599, YEAR: 5900 });
     // A copy: changing it changes nothing
     prices.plans.PREMIUM.MONTH = 1;
-    expect(PLANS.PREMIUM.price.MONTH).toBe(999);
+    expect(PLANS.PREMIUM.price.MONTH).toBe(799);
   });
 });
 

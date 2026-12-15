@@ -22,12 +22,34 @@ test('two notes share one place: the first shows, the arrows show the other', { 
   await expect(anniversary).toHaveCount(0);
   await expect(stepper).toContainText('2 of 2');
 
-  // Round again, then closing one leaves the other on its own, with no arrows
+  // Round again, then closing one closes them both (16 Dec 2026, the user's wish: closing one
+  // showed the next), each kept closed in its own way (both for the day)
   await stepper.getByRole('button', { name: 'Next note' }).click();
   await expect(anniversary).toBeVisible();
   await anniversary.getByRole('button', { name: 'Close: on this day' }).click();
-  await expect(countdown).toBeVisible();
+  await expect(anniversary).toHaveCount(0);
+  await expect(countdown).toHaveCount(0);
   await expect(stepper).toHaveCount(0);
+  const kept = await page.evaluate(() => [sessionStorage.getItem('mpv:anniversaryTagClosed'), sessionStorage.getItem('mpv:tripCountdownClosed')]);
+  expect(kept.every((value) => value && value.endsWith(':2026-11-26'))).toBe(true);
+});
+
+// 16 Dec 2026, the user's report: the arrows sat closer to the note above them than to the
+// goal tag below
+test('the note, its arrows and the goal tag under them are evenly spaced', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-26T12:00:00'));
+  await openMap(page);
+  const note = page.getByRole('region', { name: 'On this day' });
+  const stepper = page.getByRole('group', { name: 'More notes' });
+  const goal = page.getByRole('button', { name: /^Next goal:/ });
+  await expect(note).toBeVisible();
+  await expect(stepper).toBeVisible();
+  await expect(goal).toBeVisible();
+  const [above, middle, below] = await Promise.all([note.boundingBox(), stepper.boundingBox(), goal.boundingBox()]);
+  const gapAbove = middle.y - (above.y + above.height);
+  const gapBelow = below.y - (middle.y + middle.height);
+  expect(gapAbove).toBeGreaterThan(0);
+  expect(Math.abs(gapAbove - gapBelow)).toBeLessThan(1);
 });
 
 test('with one note there are no arrows', async ({ page }) => {

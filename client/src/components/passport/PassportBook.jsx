@@ -5,12 +5,14 @@ import Button from '@/components/common/Button';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Hooks
 import useMediaQuery from '@/hooks/useMediaQuery';
+import useMapSettings from '@/hooks/useMapSettings';
 import PassportCover from './PassportCover';
 import PassportPhotoPage from './PassportPhotoPage';
 import PassportVisaPage from './PassportVisaPage';
 import PassportBackPage from './PassportBackPage';
 // Utils
 import { bookFitHeight, bookLeaves, coverBoard, passportCover, visaLeafIndex } from '@/utils/passport/passportBook';
+import { distanceUnitFor } from '@/utils/map/distanceUnits';
 
 const SWIPE_PX = 50;
 
@@ -80,6 +82,10 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   // Two travellers a spread on a wide screen (a page each), one a page on a phone
   const wide = useMediaQuery('(min-width: 768px)');
   const leaves = useMemo(() => bookLeaves(passport, { perLeaf: wide ? 2 : 1 }), [passport, wide]);
+  // The totals' distance in the viewer's unit (their map setting kept in this browser, else
+  // miles for a map whose home is in the US or the UK), as the map's statistics show it
+  const { settings } = useMapSettings();
+  const distanceUnit = distanceUnitFor(settings.distanceUnit, passport.map.homeCountryCode);
   const [index, setIndex] = useState(0);
   // While a page turns: { from, dir, style, cover }, `cover` when the cover opens or closes
   const [turn, setTurn] = useState(null);
@@ -277,7 +283,15 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
           />
         );
       default:
-        return <PassportBackPage totals={passport.totals} hasVisas={passport.pages.length > 0} pageNumber={pageNumber} headingId={headingFor(leaf)} />;
+        return (
+          <PassportBackPage
+            totals={passport.totals}
+            hasVisas={passport.pages.length > 0}
+            pageNumber={pageNumber}
+            headingId={headingFor(leaf)}
+            distanceUnit={distanceUnit}
+          />
+        );
     }
   };
 

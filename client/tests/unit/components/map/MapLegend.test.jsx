@@ -63,6 +63,12 @@ describe('MapLegend', () => {
     expect(swapped.words).toEqual(['Not been yet', 'Visited', 'Lived there', 'Special place', 'Want to go', 'Moments']);
   });
 
+  // 16 Dec 2026, the user's wish: the key's words can't be highlighted
+  it('can’t have its words selected', () => {
+    const { container } = render(<MapLegend />);
+    expect(container.querySelector('[data-map-key]').getAttribute('class')).toContain('select-none');
+  });
+
   it('draws every mark hidden from screen readers (the words say it)', () => {
     const { list } = rows({ showPlanned: true, showSpots: true, showStamps: true, visitedLook: 'BOTH' });
     for (const li of list.querySelectorAll('li')) {

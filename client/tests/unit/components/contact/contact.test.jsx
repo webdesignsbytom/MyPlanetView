@@ -33,4 +33,16 @@ describe('ContactPageMainContainer', () => {
     expect(container.textContent).toContain(CompanyName);
     expect(container.querySelector('#contact-blurb-title')).toBeTruthy();
   });
+
+  it('puts the site’s own stamp, in gold, under the other ways', () => {
+    const { container } = renderPage(<ContactPageMainContainer />);
+    const side = container.querySelector('[data-contact-side]');
+    const stamp = side.querySelector('[data-passport-office-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(side.lastElementChild).toBe(stamp);
+    expect(side.firstElementChild.querySelector('#contact-blurb-title')).toBeTruthy();
+    expect(stamp.getAttribute('class')).toContain('text-atlas-gold');
+    expect(stamp.getAttribute('class')).not.toContain('text-colour7');
+    expect([...stamp.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual([CompanyName.toUpperCase(), 'PASSPORT OFFICE']);
+  });
 });

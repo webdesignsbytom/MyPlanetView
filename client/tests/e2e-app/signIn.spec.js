@@ -27,7 +27,7 @@ async function signedOutAt(page, path) {
 async function buyGift(page) {
   await page.goto('/gifts');
   await page.getByRole('radio', { name: /A year of First Class/ }).check();
-  await page.getByRole('button', { name: 'Pay £99 for the gift' }).click();
+  await page.getByRole('button', { name: 'Pay £63.99 for the gift' }).click();
   await expect(page).toHaveURL(/\/gifts\?bought=1$/);
   return page.locator('[data-gift-code]').first().getAttribute('data-gift-code');
 }
@@ -156,6 +156,34 @@ test.describe('The guards', () => {
     await page.getByRole('link', { name: 'Go to account registration page' }).click();
     await expect(page).toHaveURL(/\/sign-up$/);
     expect(await page.evaluate(() => window.history.state?.usr?.from)).toBe('/challenges');
+  });
+
+  // 16 Dec 2026, the user's report: signed in, both pages still showed their forms
+  test('signed in, the sign-in and sign-up pages send you to your map, never showing their forms', { tag: '@phone' }, async ({ page }) => {
+    // Watch for either form being drawn at any moment, not only at the end
+    await page.addInitScript(() => {
+      window.__authFormShown = false;
+      new MutationObserver(() => {
+        if (document.querySelector('[aria-label="Login form"], [aria-label="Registration form"]')) window.__authFormShown = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const formShown = () => page.evaluate(() => window.__authFormShown);
+    for (const path of ['/login', '/sign-up', '/sign-up?code=SAMTRAVELS']) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/map$/);
+      await expectMapOpen(page, HOME_MAP);
+      expect(await formShown()).toBe(false);
+    }
+    // Moving within the app too, and a page that sent you there is where you go back to
+    await goInApp(page, '/login');
+    await expect(page).toHaveURL(/\/map$/);
+    await page.evaluate(() => {
+      window.history.pushState({ usr: { from: '/challenges' }, key: 'from-challenges', idx: 1 }, '', '/sign-up');
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+    });
+    await expect(page).toHaveURL(/\/challenges$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await formShown()).toBe(false);
   });
 
   test('someone who isn’t an admin is sent home from the admin pages', async ({ page }) => {

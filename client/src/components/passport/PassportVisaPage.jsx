@@ -79,7 +79,7 @@ function PassportVisaPage({ page, pageNumber, headingId, onOpenPhoto }) {
           {page.stamps.length ? (
             <ul className='grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-6'>
               {page.stamps.map((stamp) => (
-                <PassportStamp key={stamp.landmarkId} stamp={stamp} onOpenPhoto={onOpenPhoto} />
+                <PassportStamp key={stamp.landmarkId} stamp={stamp} countryCode={page.countryCode} onOpenPhoto={onOpenPhoto} />
               ))}
             </ul>
           ) : (

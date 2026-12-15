@@ -18,7 +18,7 @@ describe('giftWords', () => {
   });
 
   it('prices an offer in pounds', () => {
-    expect(giftPrice({ pence: PLANS.PREMIUM.price.YEAR })).toBe('£99');
+    expect(giftPrice({ pence: PLANS.PREMIUM.price.YEAR })).toBe('£63.99');
     expect(giftPrice({ pence: 4950 })).toBe('£49.50');
   });
 

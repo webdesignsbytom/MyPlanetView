@@ -23,8 +23,8 @@ describe('parseGiftOrder', () => {
   });
   it('offers both paid plans for a year at their yearly prices', () => {
     expect(giftOffers()).toEqual([
-      { plan: 'REGULAR', name: 'Business', months: 12, pence: 4900 },
-      { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 9900 },
+      { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799 },
+      { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399 },
     ]);
   });
 });

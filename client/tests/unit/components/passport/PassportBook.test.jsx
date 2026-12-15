@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PassportBook from '@/components/passport/PassportBook';
+import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
 
 const PASSPORT = {
   map: { id: 'map-1', name: 'Charlie & Alex’s travels', plan: { id: 'REGULAR' } },
@@ -152,6 +153,30 @@ describe('PassportBook', () => {
       media.wide = false;
       const { container } = open();
       expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('640');
+    });
+  });
+
+  // 16 Dec 2026: the distance travelled in the viewer's unit, as the map's statistics show it
+  describe('the totals’ distance', () => {
+    const withDistance = (map) => ({ ...PASSPORT, map: { ...PASSPORT.map, ...map }, totals: { ...PASSPORT.totals, distanceKm: 27349 } });
+    const distanceOnBack = () => {
+      fireEvent.change(pageList(), { target: { value: '4' } });
+      return live(/^(Km|Miles) travelled$/).closest('div').textContent;
+    };
+    afterEach(() => localStorage.removeItem(MAP_SETTINGS_STORAGE_KEY));
+
+    it('is in kilometres, or miles for a map whose home is in the UK or the US', () => {
+      const { unmount } = render(<PassportBook passport={withDistance({ homeCountryCode: 'FR' })} onOpenPhoto={vi.fn()} />);
+      expect(distanceOnBack()).toBe('Km travelled27,300');
+      unmount();
+      render(<PassportBook passport={withDistance({ homeCountryCode: 'GB' })} onOpenPhoto={vi.fn()} />);
+      expect(distanceOnBack()).toBe('Miles travelled17,000');
+    });
+
+    it('follows the unit the viewer chose in their map settings', () => {
+      localStorage.setItem(MAP_SETTINGS_STORAGE_KEY, JSON.stringify({ distanceUnit: 'km' }));
+      render(<PassportBook passport={withDistance({ homeCountryCode: 'GB' })} onOpenPhoto={vi.fn()} />);
+      expect(distanceOnBack()).toBe('Km travelled27,300');
     });
   });
 

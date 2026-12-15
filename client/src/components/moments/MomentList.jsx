@@ -31,6 +31,8 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
  * `groupMoments(moments)` (a trip's page, 23 Nov 2026: day by day) returns
  * `[{ key, title, where, moments }]`, each drawn under its own heading, a level above the
  * moments' (`headingLevel`), or null for one plain list.
+ * `plainPhotos` (a country's ticket; 16 Dec 2026, the user's wish): the moments' photos with no
+ * cream frame (MomentCard).
  */
 function MomentList({
   list,
@@ -48,6 +50,7 @@ function MomentList({
   collapsed = false,
   bodyId,
   groupMoments = null,
+  plainPhotos = false,
 }) {
   const [adding, setAdding] = useState(false);
   const addingId = useId();
@@ -120,6 +123,7 @@ function MomentList({
         }}
         onDeleted={deleted}
         onOpenPhoto={onOpenPhoto}
+        plainPhotos={plainPhotos}
       />
     );
 

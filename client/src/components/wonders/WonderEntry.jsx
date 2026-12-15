@@ -238,7 +238,7 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
         <div className='scrap-photos-area'>
           <WonderPrints mapId={mapId} wonder={wonder} near={near} look={paper} tapes={[art.tape, art.tape2]} />
           <div className='scrap-stamp' data-wonder-stamp=''>
-            <LandmarkStamp stamp={wonder} />
+            <LandmarkStamp stamp={wonder} countryCode={wonder.countryCode} />
           </div>
         </div>
       </div>

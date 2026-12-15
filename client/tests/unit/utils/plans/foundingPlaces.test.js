@@ -43,7 +43,7 @@ describe('the rules, as the server’s', () => {
       expect(client.placeIsLive(place, NOW)).toBe(server.placeIsLive(place, NOW));
       for (const left of [0, 1, 400]) expect(client.foundingApplies(place, left, NOW)).toBe(server.foundingApplies(place, left, NOW));
     }
-    for (const taken of [0, 137, 499, 500, 510]) expect(client.placesLeft(taken)).toBe(server.placesLeft(taken));
+    for (const taken of [0, 137, 249, 250, 260]) expect(client.placesLeft(taken)).toBe(server.placesLeft(taken));
     expect(client.checkoutHoldUntil(NOW)).toEqual(server.checkoutHoldUntil(NOW));
     expect(client.checkoutExpiresAt(NOW)).toEqual(server.checkoutExpiresAt(NOW));
   });
@@ -63,25 +63,25 @@ describe('the rules, as the server’s', () => {
 });
 
 describe('the words', () => {
-  const offer = { places: 500, left: 363, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+  const offer = { places: 250, left: 113, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 
   it('shows the offer while places are left, and not once they’re gone or it’s off', () => {
     expect(foundingOffered(offer)).toBe(true);
     expect(foundingOffered({ ...offer, left: 1 })).toBe(true);
     expect(foundingOffered({ ...offer, left: 0 })).toBe(false);
     expect(foundingOffered(null)).toBe(false);
-    expect(placesLeftText(offer)).toBe('363 of 500 places left');
-    expect(placesLeftText({ ...offer, left: 1 })).toBe('1 of 500 places left');
+    expect(placesLeftText(offer)).toBe('113 of 250 places left');
+    expect(placesLeftText({ ...offer, left: 1 })).toBe('1 of 250 places left');
     expect(FOUNDING_NAME).toBe('Founding members’ price');
-    expect(FOUNDING_PROMISE).toBe('For the first 500 members. Keep it for as long as you keep paying.');
+    expect(FOUNDING_PROMISE).toBe('For the first 250 members. Keep it for as long as you keep paying.');
   });
 
   it('gives a plan’s founding price, from the offer or the constants', () => {
-    expect(foundingPrice(offer, 'REGULAR', 'MONTH')).toBe(399);
-    expect(foundingPrice(null, 'PREMIUM', 'YEAR')).toBe(7900);
+    expect(foundingPrice(offer, 'REGULAR', 'MONTH')).toBe(449);
+    expect(foundingPrice(null, 'PREMIUM', 'YEAR')).toBe(4799);
     expect(foundingPrice(offer, 'FREE', 'MONTH')).toBeNull();
-    expect(foundingPriceWords(offer, 'REGULAR', 'MONTH')).toBe('£3.99 a month, usually £4.99');
-    expect(foundingPriceWords(offer, 'PREMIUM', 'YEAR')).toBe('£79 a year, usually £99');
+    expect(foundingPriceWords(offer, 'REGULAR', 'MONTH')).toBe('£4.49 a month, usually £5.99');
+    expect(foundingPriceWords(offer, 'PREMIUM', 'YEAR')).toBe('£47.99 a year, usually £63.99');
   });
 
   it('says a founding member since when, and whose price is the founding one', () => {
@@ -95,22 +95,22 @@ describe('the words', () => {
 });
 
 describe('the prices an account sees (utils/plans/billing.js)', () => {
-  const prices = { plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 499, YEAR: 4900 }, PREMIUM: { MONTH: 999, YEAR: 9900 } } };
-  const founding = (more) => ({ places: 500, left: 12, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } }, ...more });
+  const prices = { plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } } };
+  const founding = (more) => ({ places: 250, left: 12, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } }, ...more });
 
   it('a choice is at the founding price while it applies, then the usual one', () => {
-    expect(choicePrice({ prices, founding: founding({ applies: true, standing: null }) }, 'REGULAR', 'MONTH')).toBe(399);
-    expect(choicePrice({ prices, founding: founding({ applies: true, standing: null }) }, 'PREMIUM', 'YEAR')).toBe(7900);
-    expect(choicePrice({ prices, founding: founding({ applies: false, left: 0, standing: null }) }, 'REGULAR', 'MONTH')).toBe(499);
-    expect(choicePrice({ prices, founding: null }, 'PREMIUM', 'MONTH')).toBe(999);
+    expect(choicePrice({ prices, founding: founding({ applies: true, standing: null }) }, 'REGULAR', 'MONTH')).toBe(449);
+    expect(choicePrice({ prices, founding: founding({ applies: true, standing: null }) }, 'PREMIUM', 'YEAR')).toBe(4799);
+    expect(choicePrice({ prices, founding: founding({ applies: false, left: 0, standing: null }) }, 'REGULAR', 'MONTH')).toBe(599);
+    expect(choicePrice({ prices, founding: null }, 'PREMIUM', 'MONTH')).toBe(799);
     expect(choicePrice({ prices, founding: founding({ applies: true }) }, 'FREE', 'MONTH')).toBe(0);
   });
 
   it('a member pays the founding price for their plan; anyone else, or one who lost it, the usual one', () => {
-    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'YEAR', founding: founding({ standing: 'MEMBER', applies: true }) })).toBe(3900);
-    expect(currentPrice({ prices, plan: 'PREMIUM', interval: 'MONTH', founding: founding({ standing: 'HELD', applies: true }) })).toBe(799);
-    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'MONTH', founding: founding({ standing: 'LOST', applies: false }) })).toBe(499);
-    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'MONTH', founding: founding({ standing: null, applies: true }) })).toBe(499);
+    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'YEAR', founding: founding({ standing: 'MEMBER', applies: true }) })).toBe(3599);
+    expect(currentPrice({ prices, plan: 'PREMIUM', interval: 'MONTH', founding: founding({ standing: 'HELD', applies: true }) })).toBe(599);
+    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'MONTH', founding: founding({ standing: 'LOST', applies: false }) })).toBe(599);
+    expect(currentPrice({ prices, plan: 'REGULAR', interval: 'MONTH', founding: founding({ standing: null, applies: true }) })).toBe(599);
     expect(currentPrice({ prices, plan: 'FREE', interval: null, founding: founding({ standing: 'MEMBER' }) })).toBe(0);
   });
 });

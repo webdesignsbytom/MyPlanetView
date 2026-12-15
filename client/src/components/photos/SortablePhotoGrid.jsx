@@ -11,8 +11,8 @@ import { photoLabel } from '@/utils/photos/photoLabel';
 // it on a touch screen (a quick swipe still scrolls), or with Space/Enter from the
 // keyboard, then the arrow keys and Space/Enter to drop it (Escape puts it back).
 // Dropping calls `onMove(photoId, afterId)`: the photo now straight before it, or null
-// when it went first.
-function SortablePhotoGrid({ photos, onMove, columnsClass }) {
+// when it went first. `plain`: the tiles with no cream frame (PhotoThumb's).
+function SortablePhotoGrid({ photos, onMove, columnsClass, plain = false }) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
@@ -61,7 +61,7 @@ function SortablePhotoGrid({ photos, onMove, columnsClass }) {
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <ul className={`grid gap-2 ${columnsClass}`}>
           {photos.map((photo) => (
-            <SortablePhotoTile key={photo.id} photo={photo} />
+            <SortablePhotoTile key={photo.id} photo={photo} plain={plain} />
           ))}
         </ul>
       </SortableContext>

@@ -116,7 +116,7 @@ describe('an owner at a limit', () => {
     });
     open('videos', {}, { map: { ...OWNER_MAP, mapPlan: 'REGULAR' } });
     fireEvent.click(await screen.findByText('Try First Class free'));
-    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
     expect(goToUrl).not.toHaveBeenCalled();
     expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'dialog');
     expect(heard).toHaveBeenCalledTimes(1);
@@ -197,17 +197,17 @@ describe('an owner at a limit', () => {
 
 // The founding members' price (docs/API.md "Founding members' price")
 describe("an owner at a limit, with the founding members' price", () => {
-  const OFFER = { places: 500, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+  const OFFER = { places: 250, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 
   it('shows each plan at it, the usual price struck through, and the places left', async () => {
     getBilling.mockResolvedValue(billing({ founding: { ...OFFER, left: 7, standing: null, since: null, applies: true } }));
     open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
     await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
     expect(dialog().querySelector('[data-founding-offer]').textContent).toBe(
-      'Founding members’ price: 7 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+      'Founding members’ price: 7 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
     );
-    expect(dialog().querySelector('[data-founding-price="REGULAR"]').textContent).toBe('£4.99 a month £3.99 a month, usually £4.99 a month');
-    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£7.99 a month');
+    expect(dialog().querySelector('[data-founding-price="REGULAR"]').textContent).toBe('£5.99 a month £4.49 a month, usually £5.99 a month');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£5.99 a month');
   });
 
   it('a Checkout is counted at the founding price, in the prices’ currency', async () => {
@@ -218,7 +218,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     fireEvent.click(await screen.findByText('Choose Business'));
     await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/plan'));
     expect(trackCheckoutStarted).toHaveBeenCalledTimes(1);
-    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399, currency: 'GBP' });
+    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 449, currency: 'GBP' });
   });
 
   it('a founding member is told it’s theirs on any plan', async () => {
@@ -228,7 +228,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     open('photosPerCountry', { used: 200, max: 200, place: 'FR' }, { map: { ...OWNER_MAP, mapPlan: 'REGULAR' } });
     await waitFor(() => expect(plansShown()).toEqual(['PREMIUM']));
     expect(dialog().querySelector('[data-founding-offer="member"]').textContent).toContain('Founding members’ price: yours on any plan.');
-    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£7.99 a month');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£5.99 a month');
   });
 
   it('none left: the usual prices, and nothing said', async () => {
@@ -237,7 +237,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
     expect(dialog().querySelector('[data-founding-offer]')).toBe(null);
     expect(dialog().querySelector('[data-founding-price]')).toBe(null);
-    expect(dialog().textContent).toContain('£4.99 a month');
+    expect(dialog().textContent).toContain('£5.99 a month');
   });
 });
 

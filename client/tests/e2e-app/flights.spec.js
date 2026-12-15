@@ -77,7 +77,11 @@ test('the airports and the flights taken fold away, and the stamps name the city
   // Each stamp: the city on a curve, the code, the day first flown there; Venice loses its "(VE)"
   const venice = dialog.locator('[data-airport-stamps] li', { hasText: '(VCE)' });
   await expect(venice.locator('svg[data-airport-stamp] text').first()).toHaveText('VCE');
-  await expect(venice.locator('textPath')).toHaveText(['VENEZIA', '13 FEB 2026']);
+  // …and after the day, the country's own name (16 Dec 2026), in its language for the device's type
+  await expect(venice.locator('textPath')).toHaveText(['VENEZIA', '13 FEB 2026 • ITALIA']);
+  await expect(venice.locator('[data-own-name]')).toHaveAttribute('lang', 'it');
+  const amman = dialog.locator('[data-airport-stamps] li', { hasText: '(AMM)' });
+  await expect(amman.locator('[data-own-name]')).toHaveText('الأردن');
   // The arrow sits at the far right of its heading, past the stamps' right edge
   const arrow = await airports.locator('svg').boundingBox();
   const list = await dialog.locator('[data-airport-stamps]').boundingBox();

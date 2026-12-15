@@ -111,19 +111,19 @@ describe('the reminders before a trial ends', () => {
   it('says when, what it then costs, and where to stop it', () => {
     const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week' });
     expect(week.subject).toBe('Your First Class trial ends in 7 days');
-    expect(week.charge).toBe('From Wednesday 6 January, First Class is £9.99 a month, paid with the card you gave.');
+    expect(week.charge).toBe('From Wednesday 6 January, First Class is £7.99 a month, paid with the card you gave.');
     expect(week.manage).toBe('Manage billing');
-    expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day', interval: 'YEAR' }).charge).toContain('Business is £49 a year');
+    expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day', interval: 'YEAR' }).charge).toContain('Business is £47.99 a year');
     expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day' }).subject).toBe('Your Business trial ends tomorrow');
-    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£99 a year');
+    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£63.99 a year');
   });
 
   it("names the founding members' price when the trial ends in it", () => {
     const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week', founding: true });
     expect(week.charge).toBe(
-      'From Wednesday 6 January, First Class is £7.99 a month, your founding member’s price for as long as you keep paying, paid with the card you gave.'
+      'From Wednesday 6 January, First Class is £5.99 a month, your founding member’s price for as long as you keep paying, paid with the card you gave.'
     );
-    expect(trialPriceText('REGULAR', 'YEAR', true)).toBe('£39 a year');
-    expect(trialPriceText('REGULAR', 'MONTH', false)).toBe('£4.99 a month');
+    expect(trialPriceText('REGULAR', 'YEAR', true)).toBe('£35.99 a year');
+    expect(trialPriceText('REGULAR', 'MONTH', false)).toBe('£5.99 a month');
   });
 });

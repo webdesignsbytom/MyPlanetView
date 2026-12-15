@@ -19,6 +19,7 @@ vi.mock('@/components/photos/PhotoGrid', () => ({
       data-has-more={String(props.hasMore)}
       data-movable={String(Boolean(props.onMove))}
       data-load-on-scroll={String(Boolean(props.loadOnScroll))}
+      data-plain={String(Boolean(props.plain))}
     >
       {props.photos.map((photo) => (
         <button key={photo.id} type='button' onClick={() => props.onOpen(photo)}>
@@ -281,6 +282,19 @@ describe('MapPhotosPanel: its views', () => {
     unmount();
     const viewer = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onClose={() => {}} />);
     expect(viewer.container.querySelector('[data-album-search]').getAttribute('data-can-tag')).toBe('false');
+  });
+
+  // 16 Dec 2026, the user's wish: the album's photos need no cream frame round them
+  it('shows its photos with no frame, newest added, by date taken and in a folder', () => {
+    usePhotoPage.mockReturnValue(page());
+    usePhotoGroups.mockReturnValue({ groups, loading: false, error: null });
+    const { container } = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} trips={trips} onClose={() => {}} />);
+    expect(container.querySelector('[data-grid]').getAttribute('data-plain')).toBe('true');
+    fireEvent.click(view(container, 'taken'));
+    expect(container.querySelector('[data-grid]').getAttribute('data-plain')).toBe('true');
+    fireEvent.click(view(container, 'country'));
+    fireEvent.click(container.querySelector('[data-photo-folder="VN"]'));
+    expect(container.querySelector('[data-album-folder="VN"] [data-grid]').getAttribute('data-plain')).toBe('true');
   });
 
   it('lists by date taken, newest first, under each month', () => {

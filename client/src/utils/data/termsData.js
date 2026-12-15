@@ -22,9 +22,10 @@ const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 const pricesOf = (planId, founding) =>
   `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
 
+// 1.16.0 (15 Dec 2026): the new prices, and the founding members' price a quarter off for the first 250
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-14',
-  version: '1.15.0',
+  lastUpdated: '2026-12-15',
+  version: '1.16.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends

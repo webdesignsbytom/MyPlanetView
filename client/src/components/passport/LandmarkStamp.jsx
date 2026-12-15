@@ -2,8 +2,10 @@ import React, { createElement, useId } from 'react';
 // Components
 import UnescoMark from './UnescoMark';
 // Utils
-import { STAMP_GEOMETRY, fitName } from '@/utils/passport/stampShapes';
+import { STAMP_GEOMETRY, fitDateLine, fitName } from '@/utils/passport/stampShapes';
 import { stampDate, stampLook } from '@/utils/passport/passportBook';
+import { stampOwnName } from '@/utils/passport/stampOwnName';
+import { OWN_NAME_DOT, lettersJoin, notLatin } from '@/utils/passport/stampScripts';
 
 // One of the shape's parts as an SVG element ({ tag, ...attributes })
 const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, ...extra });
@@ -11,15 +13,18 @@ const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, .
 /**
  * One landmark's stamp in the passport, drawn in SVG: one of four shapes, tilted and inked
  * as the landmark's id decides (so it always looks the same), with the landmark's name set
- * on a curve, its photo in the middle and the date it was stamped. UNESCO World Heritage
- * Sites carry a small temple. Decorative: the page says the same in words.
+ * on a curve, its photo in the middle and the date it was stamped, with its country's own
+ * name after it (`countryCode`: "12 APR 2019 • 日本"; 16 Dec 2026, the user's wish) where that
+ * isn't the English one. UNESCO World Heritage Sites carry a small temple. Decorative: the
+ * page says the same in words.
  */
-function LandmarkStamp({ stamp }) {
+function LandmarkStamp({ stamp, countryCode = null }) {
   const id = useId();
   const { shape, tilt, ink } = stampLook(stamp.landmarkId);
   const g = STAMP_GEOMETRY[shape];
   const name = fitName(stamp.name, g.name);
   const date = stampDate(stamp.stampedOn);
+  const line = fitDateLine(date, stampOwnName(countryCode), g.date.length);
 
   return (
     <svg
@@ -60,10 +65,22 @@ function LandmarkStamp({ stamp }) {
             {name.text}
           </textPath>
         </text>
-        {date ? (
-          <text fontSize={11}>
+        {line ? (
+          <text fontSize={line.size}>
             <textPath href={`#${id}-date`} startOffset='50%' textAnchor='middle'>
               {date}
+              {date && line.own ? OWN_NAME_DOT : null}
+              {line.own ? (
+                <tspan
+                  lang={line.own.lang}
+                  fontSize={`${line.ownScale}em`}
+                  letterSpacing={lettersJoin(line.own.name) ? 0 : undefined}
+                  fontWeight={notLatin(line.own.name) ? 'bold' : undefined}
+                  data-own-name=''
+                >
+                  {line.own.name}
+                </tspan>
+              ) : null}
             </textPath>
           </text>
         ) : null}

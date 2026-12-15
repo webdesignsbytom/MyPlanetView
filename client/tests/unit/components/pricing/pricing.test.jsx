@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 // The founding members' price (docs/API.md "Founding members' price")
-const FOUNDING = { places: 500, left: 363, prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } } };
+const FOUNDING = { places: 250, left: 113, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 
 const ticket = (id) => planTickets.find((t) => t.id === id);
 const linkText = (container) => container.querySelector('a').textContent;
@@ -71,7 +71,7 @@ describe('PricingPlanCard', () => {
     const { container } = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} />);
     const text = container.textContent;
     expect(text).toContain(`${formatPence(PLANS.REGULAR.price.MONTH)}a month`);
-    expect(text).toContain(`or ${formatPence(PLANS.REGULAR.price.YEAR)} a year: two months free`);
+    expect(text).toContain(`or ${formatPence(PLANS.REGULAR.price.YEAR)} a year: about four months free`);
     expect(linkText(container)).toBe(`Start with ${PLANS.REGULAR.name}`);
   });
 
@@ -195,7 +195,7 @@ describe('PricingPlans', () => {
     const stop = onPlanChanged(heard);
     const { container } = renderPage(<PricingPlans />, { auth: signedIn() });
     fireEvent.click(await screen.findByText('Try free for 30 days'));
-    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
+    expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
     expect(goToUrl).not.toHaveBeenCalled();
     expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'pricing');
     expect(heard).toHaveBeenCalledTimes(1);
@@ -225,10 +225,10 @@ describe('PricingPlans', () => {
 describe("the founding members' price", () => {
   it('a paid card shows its founding fares, the usual monthly one struck through', () => {
     const { container } = renderPage(<PricingPlanCard ticket={ticket('REGULAR')} founding={FOUNDING} />);
-    expect(container.textContent).toContain('£3.99a month£4.99');
-    expect(container.textContent).toContain('or £39 a year: two months free');
+    expect(container.textContent).toContain('£4.49a month£5.99');
+    expect(container.textContent).toContain('or £35.99 a year: about four months free');
     expect(container.querySelector('s').getAttribute('aria-hidden')).toBe('true');
-    expect(container.querySelector('[data-founding-price="REGULAR"]').textContent).toBe('Founding members’ price, usually £4.99 a month or £49 a year');
+    expect(container.querySelector('[data-founding-price="REGULAR"]').textContent).toBe('Founding members’ price, usually £5.99 a month or £47.99 a year');
   });
 
   it('Economy, or no offer, keeps the usual fares', () => {
@@ -247,10 +247,24 @@ describe("the founding members' price", () => {
     expect(container.querySelector('[data-founding-offer]')).toBe(null);
     await waitFor(() =>
       expect(container.querySelector('[data-founding-offer]')?.textContent).toBe(
-        'Founding members’ price: 363 of 500 places left. For the first 500 members. Keep it for as long as you keep paying.',
+        'Founding members’ price 113 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
       ),
     );
     expect([...container.querySelectorAll('[data-founding-price]')].map((el) => el.dataset.foundingPrice)).toEqual(['REGULAR', 'PREMIUM']);
+    // 16 Dec 2026, the user's wish: it stands out, with a gold edge and a price tag drawn for the eye only
+    const offer = container.querySelector('[data-founding-offer]');
+    const classes = offer.getAttribute('class').split(' ');
+    // Two lines, as the plan cards have, in full gold, with their drop shadow
+    expect(classes).toEqual(expect.arrayContaining(['border', 'border-atlas-gold', 'outline', 'outline-atlas-gold/70', 'shadow-paper']));
+    const icon = offer.querySelector('[data-founding-icon]');
+    // …and no gold glow round it or its icon (the user: "i dont like it glowing")
+    expect(classes.filter((name) => /shadow|ring/.test(name))).toEqual(['shadow-paper']);
+    expect(icon.getAttribute('class')).not.toMatch(/shadow|ring/);
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).not.toBe(null);
+    // Its name, then the places left on a line of their own, with no colon (the user's wish)
+    expect(offer.querySelector('strong').textContent).toBe('Founding members’ price');
+    expect(offer.querySelector('[data-founding-places]').textContent).toBe('113 of 250 places left.');
     expect(getFoundingOffer).toHaveBeenCalledTimes(1);
     expect(getBilling).not.toHaveBeenCalled();
   });

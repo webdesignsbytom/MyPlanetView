@@ -48,10 +48,10 @@ test.describe('Plans', () => {
       await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
     }
     const business = page.getByRole('article', { name: 'Business' });
-    await expect(business).toContainText('£4.99');
-    await expect(business).toContainText('or £49 a year: two months free');
+    await expect(business).toContainText('£5.99');
+    await expect(business).toContainText('or £47.99 a year: about four months free');
     await expect(business).toContainText('200 photos of each country, on each map');
-    await expect(page.getByRole('article', { name: 'First Class' })).toContainText('£9.99');
+    await expect(page.getByRole('article', { name: 'First Class' })).toContainText('£7.99');
     // Each paid plan's list starts with "Ad free" (29 Nov 2026, the user's wish)
     for (const name of ['Business', 'First Class']) {
       await expect(page.getByRole('article', { name }).getByRole('listitem').first()).toHaveText('Ad free');
@@ -72,7 +72,7 @@ test.describe('Plans', () => {
     await page.goto('/account');
     const card = planCard(page);
     await expect(card.getByText('Business', { exact: true })).toBeVisible();
-    await expect(card.getByText('Paid monthly, £4.99 a month')).toBeVisible();
+    await expect(card.getByText('Paid monthly, £5.99 a month')).toBeVisible();
     await expect(card.getByText(/^Renews on /)).toBeVisible();
     await expect(card).toContainText('You own 1 map. You have 3 free maps: your main one on your plan, and 2 more on Economy (0 in use). You pay for 1 extra map (0 in use), each one more map on your plan.');
 
@@ -80,7 +80,7 @@ test.describe('Plans', () => {
     await card.getByRole('button', { name: 'Upgrade to First Class' }).click();
     await expect(card.getByRole('status').filter({ hasText: 'Done: you’re on First Class, paid monthly.' })).toBeVisible();
     await expect(card.getByText('First Class', { exact: true }).first()).toBeVisible();
-    await expect(card.getByText('Paid monthly, £9.99 a month')).toBeVisible();
+    await expect(card.getByText('Paid monthly, £7.99 a month')).toBeVisible();
 
     // An extra map on First Class costs more, and goes on the same payment
     await expect(card.getByText(/^£5\.99 a month, on your monthly payment/)).toBeVisible();
@@ -103,7 +103,7 @@ test.describe('Plans', () => {
     await card.getByRole('button', { name: 'Upgrade to Business' }).click();
     await expect(page).toHaveURL(/\/account\?billing=success$/);
     await expect(planCard(page).getByText(/^Thank you: checkout went through/)).toBeVisible();
-    await expect(planCard(page).getByText('Paid yearly, £49 a year')).toBeVisible();
+    await expect(planCard(page).getByText('Paid yearly, £47.99 a year')).toBeVisible();
   });
 
   test('a map beyond the free and paid ones asks to pay for an extra map, then is made', async ({ page }) => {
@@ -179,9 +179,9 @@ test.describe('Plans', () => {
       Object.assign(me, { inviteOfferPlan: 'PREMIUM', inviteOfferEndsAt: endsAt, inviteOfferUsedAt: null, promoCodeId: null });
     }, new Date(Date.now() + 5 * 86400000).toISOString());
     const card = planCard(page);
-    await expect(card.getByTestId('invite-offer')).toContainText('First Class or Business at half price for your first 3 months, or £14.99 off a year of First Class.');
-    await expect(card).toContainText('£4.99 a month for 3 months, then £9.99 a month');
-    await expect(card).toContainText('£2.49 a month for 3 months, then £4.99 a month');
+    await expect(card.getByTestId('invite-offer')).toContainText('First Class or Business at half price for your first 3 months, or £11.99 off a year of First Class.');
+    await expect(card).toContainText('£3.99 a month for 3 months, then £7.99 a month');
+    await expect(card).toContainText('£2.99 a month for 3 months, then £5.99 a month');
   });
 
   // 19 Nov 2026: the owner chooses which free map an extra map upgrades

@@ -1987,7 +1987,7 @@ model PlanTrial {
 }
 
 // A founding member's place (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
-// user): the first 500 paying members get Business or First Class about a fifth off, for as
+// user; 250 a quarter off since 15 Dec 2026): the first paying members get Business or First Class cheaper, for as
 // long as they keep paying. One per account. A place counts once paid for (`paidAt`), or while
 // it's held (`holdUntil`: a Checkout's hour, or an unpaid trial's days); claims are counted under
 // a lock (domain/foundingPlaces.js). A hold that lapses unpaid gives the place back. Not tied to

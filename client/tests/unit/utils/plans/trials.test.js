@@ -95,11 +95,11 @@ describe('the rules, as the server’s', () => {
         for (const founding of [false, true]) expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
       }
     }
-    expect(trialPriceText('REGULAR')).toBe('£4.99 a month');
-    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£99 a year');
+    expect(trialPriceText('REGULAR')).toBe('£5.99 a month');
+    expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£63.99 a year');
     // The founding members' price (docs/API.md "Founding members' price")
-    expect(trialPriceText('REGULAR', 'MONTH', true)).toBe('£3.99 a month');
-    expect(trialPriceText('PREMIUM', 'YEAR', true)).toBe('£79 a year');
+    expect(trialPriceText('REGULAR', 'MONTH', true)).toBe('£4.49 a month');
+    expect(trialPriceText('PREMIUM', 'YEAR', true)).toBe('£47.99 a year');
   });
 });
 
@@ -115,19 +115,19 @@ describe('the words', () => {
 
   it('says what comes after: the first payment, or nothing once cancelled', () => {
     const endsAt = '2027-01-06T08:00:00.000Z';
-    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH' })).toBe('Then £9.99 a month from 6 Jan 2027.');
-    expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'YEAR' })).toBe('Then £49 a year from 6 Jan 2027.');
+    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH' })).toBe('Then £7.99 a month from 6 Jan 2027.');
+    expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'YEAR' })).toBe('Then £47.99 a year from 6 Jan 2027.');
     expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
-    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH', founding: true })).toBe('Then £7.99 a month from 6 Jan 2027, your founding member’s price.');
+    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH', founding: true })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
   });
 
   it('says what starting one gave, and what it costs after', () => {
     expect(trialStartedText({ plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', interval: 'MONTH' })).toBe(
-      'First Class is yours free until 6 Jan 2027. Then £9.99 a month, unless you change plan or cancel before then.',
+      'First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.',
     );
-    expect(trialStartedText({ plan: 'REGULAR' })).toBe('Business is yours free for 30 days. Then £4.99 a month, unless you change plan or cancel before then.');
-    expect(trialPromise('REGULAR')).toBe('30 days free, then £4.99 a month. Cancel any time before then.');
-    expect(trialPromise('PREMIUM', 'YEAR')).toBe('30 days free, then £99 a year. Cancel any time before then.');
+    expect(trialStartedText({ plan: 'REGULAR' })).toBe('Business is yours free for 30 days. Then £5.99 a month, unless you change plan or cancel before then.');
+    expect(trialPromise('REGULAR')).toBe('30 days free, then £5.99 a month. Cancel any time before then.');
+    expect(trialPromise('PREMIUM', 'YEAR')).toBe('30 days free, then £63.99 a year. Cancel any time before then.');
     expect(TRIAL_PROMISE).toContain('charged to your card');
     expect(TRIAL_PROMISE).toContain('We email you a week before');
     expect(TRIAL_PROMISE).not.toMatch(/no card/i);

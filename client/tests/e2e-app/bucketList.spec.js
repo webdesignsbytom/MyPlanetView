@@ -10,6 +10,8 @@ import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapRe
 const rows = (page) => page.locator('[data-bucket-row]');
 const row = (page, title) => rows(page).filter({ hasText: title });
 const progressOf = (scope) => scope.locator('[data-bucket-progress]');
+// The page's numbers card, under its hero (16 Dec 2026, the user's design)
+const statOf = (page, id) => page.locator(`[data-bucket-stat="${id}"]`);
 const celebrationOf = (page, name) => page.getByRole('dialog', { name, exact: true }).and(page.locator('[data-celebration]'));
 
 test.describe('The bucket list', () => {
@@ -17,8 +19,9 @@ test.describe('The bucket list', () => {
     await page.goto('/bucket-list');
     await expect(page.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
     await expect(rows(page)).toHaveCount(8);
-    await expect(progressOf(page)).toContainText('2 of 8 done');
-    await expect(progressOf(page)).not.toContainText('more for');
+    await expect(statOf(page, 'items')).toHaveText('8 Experiences on your list');
+    await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
+    await expect(statOf(page, 'left')).toHaveText('6 Still to explore');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toHaveAttribute('data-bucket-done', 'true');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
     await expect(row(page, 'Swim with dolphins')).toContainText('Anywhere warm will do.');
@@ -31,7 +34,8 @@ test.describe('The bucket list', () => {
     await expect(rows(page)).toHaveCount(9);
     await expect(rows(page).last()).toContainText('See the pyramids');
     await expect(rows(page).last()).toContainText('Egypt');
-    await expect(progressOf(page)).toContainText('2 of 9 done');
+    await expect(statOf(page, 'items')).toHaveText('9 Experiences on your list');
+    await expect(statOf(page, 'left')).toHaveText('7 Still to explore');
     await expect(add.getByRole('textbox', { name: 'What is it?' })).toHaveValue('');
 
     // Changed, then moved up one
@@ -55,7 +59,7 @@ test.describe('The bucket list', () => {
     await expect(rows(page)).toHaveCount(8);
     await expect(rows(page).last()).toContainText('See the pyramids at Giza');
 
-    // Back to the map: it opens with the bucket list's panel, once the map has loaded and the
+    // "View on map": it opens with the bucket list's panel, once the map has loaded and the
     // panel's code has come, which took over 10 s on a busy laptop (14 Dec 2026), so the map's own wait
     await page.locator('[data-bucket-map-link]').click();
     await mapReady(page);
@@ -63,6 +67,30 @@ test.describe('The bucket list', () => {
     await expect(panel).toBeVisible({ timeout: 20_000 });
     await expect(panel.locator('[data-bucket-item]')).toHaveCount(8);
     await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
+  });
+
+  // 16 Dec 2026, the user's design: the page's top, "Your next adventure" with two photos on
+  // deckle-edged prints (no credit line: they need none) and the numbers card with its buttons
+  test('opens with its hero and numbers card, whose buttons go down the page and to the photo album', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    const hero = page.locator('[data-bucket-hero]');
+    await expect(hero.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
+    await expect(hero).toContainText('Your next adventure');
+    await expect(hero.locator('[data-bucket-print] img')).toHaveCount(2);
+    await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
+    await expect(hero).not.toContainText('Photo');
+    await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
+
+    // Down to the form's first field, then to the list
+    await page.getByRole('button', { name: 'Add an experience' }).click();
+    await expect(page.getByRole('form', { name: 'Add to the bucket list' }).getByRole('textbox', { name: 'What is it?' })).toBeFocused();
+    await page.getByRole('button', { name: 'Manage list' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Your bucket list' })).toBeFocused();
+
+    // "My photos": the map opens with its photo album
+    await page.getByRole('link', { name: 'My photos' }).click();
+    await mapReady(page);
+    await expect(page.getByRole('dialog', { name: 'Photo album', exact: true })).toBeVisible({ timeout: 20_000 });
   });
 
   // 15 Dec 2026, the user's wish: "the bucket list needs a tick and bin icons on them to complete or

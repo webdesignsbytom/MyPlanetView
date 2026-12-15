@@ -46,11 +46,15 @@ export function usableInviteOffer(profile, { now = new Date(), plan = null, hasS
 export const yearlyInviteSaving = (plan) =>
   Math.round((PLANS[plan].price.MONTH * INVITE_OFFER_MONTHS * INVITE_OFFER_PERCENT_OFF) / 100);
 
-/** The Stripe coupon for a Checkout: its id and how to make it if Stripe hasn't one yet. */
+/**
+ * The Stripe coupon for a Checkout: its id and how to make it if Stripe hasn't one yet. A yearly
+ * coupon's id carries its amount, so a change of price makes a new one (15 Dec 2026: Stripe keeps
+ * the old coupon, at the old price's saving, under the old id).
+ */
 export function inviteOfferCoupon(plan, interval) {
   if (interval === 'YEAR') {
     return {
-      id: `invite-offer-year-${plan.toLowerCase()}`,
+      id: `invite-offer-year-${plan.toLowerCase()}-${yearlyInviteSaving(plan)}`,
       create: { amount_off: yearlyInviteSaving(plan), currency: 'gbp', duration: 'once', name: `Invite offer: ${planOf(plan).name}, first year` },
     };
   }

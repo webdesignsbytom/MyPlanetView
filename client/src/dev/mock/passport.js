@@ -7,7 +7,9 @@ import { landmarkPlace } from '@/utils/map/ukNations';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { isRegion } from '@/utils/map/regionPlaces';
 import { getDb, session } from './store';
-import { LANDMARK_ROWS, atLeast, landmarkById, photoThumbUrl, photoUrls, userName } from './views';
+import { LANDMARK_ROWS, atLeast, landmarkById, mapStats, photoThumbUrl, photoUrls, userName } from './views';
+import { tickedCapitalKeys } from './capitals';
+import { capitalCounts } from '@/utils/map/capitalRules';
 import { homeOf } from './travelStats';
 import { passportTravellerOrder, travellingSince } from '@/utils/passport/travellerDetails';
 import { mapPlanId } from './plans';
@@ -199,6 +201,8 @@ export function buildPassport(map, role) {
 
   const counted = [...visited];
   const countries = counted.filter((code) => !isSpecialPlace(code) && !isRegion(code));
+  // The back page's travel stats (16 Dec 2026), as the map's statistics count them
+  const stats = mapStats(map, role);
   return {
     // The owner's plan picks the cover, as on the server
     map: {
@@ -225,6 +229,11 @@ export function buildPassport(map, role) {
       continents: new Set(counted.filter((code) => !isRegion(code)).map((code) => CONTINENT_BY_CODE.get(code)).filter(Boolean)).size,
       landmarks: stamps.length,
       unesco: stamps.filter((s) => s.landmark.isUnesco).length,
+      unCountries: stats.unCountries,
+      capitals: capitalCounts(tickedCapitalKeys(map.id)).capitals,
+      flights: (db.flights || []).filter((f) => f.mapId === map.id).length,
+      daysAway: stats.daysAway,
+      distanceKm: stats.distanceKm,
     },
   };
 }

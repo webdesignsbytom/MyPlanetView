@@ -78,7 +78,7 @@ export function trialNoticeDue(trial, now = new Date()) {
 }
 
 /**
- * A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year"; the founding
+ * A plan's price as the trial's end charges it: "£7.99 a month", "£63.99 a year"; the founding
  * members' price when `founding` (a trial started while places were left: "£7.99 a month").
  */
 export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
@@ -91,7 +91,7 @@ const dayWords = (date) =>
 
 /**
  * The reminder's words: `{ subject, headline, charge, manage }` ("Your First Class trial ends in
- * 7 days", "From Monday 6 January, First Class is £9.99 a month.", "Manage billing"). A trial
+ * 7 days", "From Monday 6 January, First Class is £7.99 a month.", "Manage billing"). A trial
  * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
  * member's price for as long as you keep paying, paid with the card you gave."
  */

@@ -29,7 +29,8 @@ describe('IntervalPicker', () => {
     expect(year.checked).toBe(false);
     expect(container.textContent).toContain(`${formatPence(399)} a month`);
     expect(container.textContent).toContain(`${formatPence(3900)} a year`);
-    expect(container.textContent).toContain('Two months free');
+    // An extra map's year saves about two months (15 Dec 2026: a plan's about four)
+    expect(container.textContent).toContain('About two months free');
     fireEvent.click(year);
     expect(onChange).toHaveBeenCalledWith('YEAR');
   });
@@ -39,6 +40,13 @@ describe('IntervalPicker', () => {
     expect(container.querySelector('fieldset').disabled).toBe(true);
     expect(container.querySelector('legend').textContent).toBe('Pay for it');
     expect(container.textContent).not.toContain('a month');
+    expect(container.textContent).not.toContain('months free');
+  });
+
+  it('says what a year saves in the words it’s given, or nothing', () => {
+    const words = (props) => render(<IntervalPicker name='pay' value='MONTH' onChange={() => {}} {...props} />).container.textContent;
+    expect(words({ yearlyHint: 'about four months free' })).toContain('YearlyAbout four months free');
+    expect(words({ prices: { MONTH: 399, YEAR: 3900 }, yearlyHint: null })).not.toContain('months free');
   });
 });
 

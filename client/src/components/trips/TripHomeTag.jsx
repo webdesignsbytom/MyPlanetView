@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 // Components
 import LuggageTag from '@/components/map/LuggageTag';
 import CloseStamp from '@/components/common/CloseStamp';
+// Hooks
+import useNoteClose from '@/hooks/useNoteClose';
 // Utils
 import { todayString } from '@/utils/offers/offerContext';
 import { HOME_CLOSED_KEY, justBackTrip, parseClosed, withClosed } from '@/utils/trips/tripHome';
@@ -36,8 +38,8 @@ function TripHomeTag({ trips, onSharePicture, onShareLink = null }) {
   const forcedId = linkClosed ? null : params.get('home');
   const trip = useMemo(() => justBackTrip(trips, today, { closed, forcedId }), [trips, today, closed, forcedId]);
 
-  if (!trip) return null;
   const close = () => {
+    if (!trip) return;
     const next = withClosed(closed, trip.id);
     try {
       localStorage.setItem(HOME_CLOSED_KEY, JSON.stringify(next));
@@ -47,6 +49,10 @@ function TripHomeTag({ trips, onSharePicture, onShareLink = null }) {
     setClosed(next);
     setLinkClosed(true);
   };
+  // In the map's notes, its close stamp closes them all
+  const closeNotes = useNoteClose(close);
+
+  if (!trip) return null;
   return (
     <LuggageTag as='section' aria-label='Welcome home' className='max-w-[min(24rem,calc(100vw-1.5rem))] text-sm' data-trip-home={trip.id}>
       <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'>
@@ -58,7 +64,7 @@ function TripHomeTag({ trips, onSharePicture, onShareLink = null }) {
               : 'Share it with your friends while it’s fresh: a picture for Instagram, WhatsApp or anywhere.'}
           </span>
         </span>
-        <CloseStamp small onClick={close} label='Close: welcome home' />
+        <CloseStamp small onClick={closeNotes} label='Close: welcome home' />
         <span className='col-span-2 grid grid-cols-2 items-center gap-3' data-trip-home-actions>
           <button type='button' onClick={() => onSharePicture(trip)} className={`${ACTION} justify-self-start`}>
             Share a picture

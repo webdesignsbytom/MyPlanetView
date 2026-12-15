@@ -20,10 +20,10 @@ describe('the invite offer’s numbers', () => {
   });
 
   it('save three half-price months, in pence', () => {
-    expect(yearlyInviteSaving('REGULAR')).toBe(749);
-    expect(yearlyInviteSaving('PREMIUM')).toBe(1499);
-    expect(offerMonthlyPrice('REGULAR')).toBe(249);
-    expect(offerMonthlyPrice('PREMIUM')).toBe(499);
+    expect(yearlyInviteSaving('REGULAR')).toBe(899);
+    expect(yearlyInviteSaving('PREMIUM')).toBe(1199);
+    expect(offerMonthlyPrice('REGULAR')).toBe(299);
+    expect(offerMonthlyPrice('PREMIUM')).toBe(399);
   });
 });
 
@@ -41,16 +41,16 @@ describe('offerCovers', () => {
 describe('the offer’s words', () => {
   it('tells the account page what the offer gives and until when', () => {
     expect(inviteOfferText({ plan: 'PREMIUM', endsAt: '2026-11-29T10:00:00Z' })).toBe(
-      'A welcome offer from your invite: First Class or Business at half price for your first 3 months, or £14.99 off a year of First Class. Choose it by 29 Nov 2026.',
+      'A welcome offer from your invite: First Class or Business at half price for your first 3 months, or £11.99 off a year of First Class. Choose it by 29 Nov 2026.',
     );
     expect(inviteOfferText({ plan: 'REGULAR', endsAt: '2026-11-29' })).toBe(
-      'A welcome offer from your invite: Business at half price for your first 3 months, or £7.49 off a year of Business. Choose it by 29 Nov 2026.',
+      'A welcome offer from your invite: Business at half price for your first 3 months, or £8.99 off a year of Business. Choose it by 29 Nov 2026.',
     );
   });
 
   it('tells the invite page before signing up', () => {
     expect(invitePageOfferText({ plan: 'REGULAR', planName: 'Business' })).toBe(
-      'Join within 7 days and get Business at half price for your first 3 months (or £7.49 off your first year).',
+      'Join within 7 days and get Business at half price for your first 3 months (or £8.99 off your first year).',
     );
   });
 });

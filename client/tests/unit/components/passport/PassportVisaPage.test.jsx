@@ -76,6 +76,16 @@ describe('PassportVisaPage', () => {
     expect(texts).toContain('ITALY');
   });
 
+  // 16 Dec 2026: each landmark stamp carries the page's country's own name after its date
+  it('gives each landmark stamp the page’s country’s own name', () => {
+    const { container } = show();
+    const stamps = [...container.querySelectorAll('[data-stamp] [data-own-name]')].map((own) => [own.textContent, own.getAttribute('lang')]);
+    expect(stamps).toEqual([
+      ['ITALIA', 'it'],
+      ['ITALIA', 'it'],
+    ]);
+  });
+
   it('lists a stamp for each landmark photographed, with their count', () => {
     const { container, onOpenPhoto } = show();
     const stamps = screen.getByText('Landmark stamps').closest('section');

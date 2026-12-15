@@ -179,7 +179,7 @@ describe('GET /billing', () => {
       lockedMapIds: [],
       prices: {
         currency: 'GBP',
-        plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 499, YEAR: 4900 }, PREMIUM: { MONTH: 999, YEAR: 9900 } },
+        plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } },
         extraMap: { FREE: { MONTH: 399, YEAR: 3900 }, REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 599, YEAR: 5900 } },
       },
       paymentsEnabled: true,
@@ -868,7 +868,7 @@ describe('the invite offer', () => {
     expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email, role: 'VIEWER' })).status).toBe(201);
     await vi.waitFor(() => expect(sentEmails().filter((e) => e.to === email && e.template === 'shareEmail')).toHaveLength(1));
     const mail = sentEmails().find((e) => e.to === email && e.template === 'shareEmail');
-    expect(mail.context).toMatchObject({ offerPlanName: 'First Class', offerYearly: '£14.99' });
+    expect(mail.context).toMatchObject({ offerPlanName: 'First Class', offerYearly: '£11.99' });
     const token = mail.context.actionUrl.split('/').pop();
     expect(data(await anon().get(`/api/invites/${token}`)).invite.offer).toEqual({ plan: 'PREMIUM', planName: 'First Class' });
     const agent = anon();
@@ -892,8 +892,8 @@ describe('the invite offer', () => {
 
     // Yearly: the same saving off the first year, never half the year
     expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
-    expect(callsTo('checkout.sessions.create').at(-1).args[0].discounts).toEqual([{ coupon: 'invite-offer-year-regular' }]);
-    expect(callsTo('coupons.create').at(-1).args[0]).toMatchObject({ amount_off: 749, currency: 'gbp', duration: 'once' });
+    expect(callsTo('checkout.sessions.create').at(-1).args[0].discounts).toEqual([{ coupon: 'invite-offer-year-regular-899' }]);
+    expect(callsTo('coupons.create').at(-1).args[0]).toMatchObject({ amount_off: 899, currency: 'gbp', duration: 'once' });
     // Not with extra maps in the same Checkout
     await agent.post('/api/billing/checkout').send({ plan: 'PREMIUM', interval: 'MONTH', extraMaps: 1 });
     expect(callsTo('checkout.sessions.create').at(-1).args[0].discounts).toBeUndefined();

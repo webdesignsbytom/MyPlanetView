@@ -1101,6 +1101,9 @@ test.describe('a landmark model’s card', () => {
 
     const been = card.getByRole('checkbox', { name: 'Been to Big Ben' });
     await expect(been).not.toBeChecked();
+    await expect(card.getByText('Stamped in your passport', { exact: true })).toBeHidden();
+    // 16 Dec 2026, the user's wish: the card grew a line once ticked; its line keeps its room
+    const tallBefore = (await about.boundingBox()).height;
     await been.check();
     const party = page.locator('[data-celebration="landmark"]');
     await expect(party).toBeVisible();
@@ -1114,7 +1117,8 @@ test.describe('a landmark model’s card', () => {
     await expect(card).toBeVisible();
     await expect(been).toBeChecked();
     await expect(been).toBeFocused();
-    await expect(card.getByText('Stamped in the passport', { exact: true })).toBeVisible();
+    await expect(card.getByText('Stamped in your passport', { exact: true })).toBeVisible();
+    expect((await about.boundingBox()).height).toBe(tallBefore);
 
     // Escape shuts the card, the country's map still open
     await page.keyboard.press('Escape');

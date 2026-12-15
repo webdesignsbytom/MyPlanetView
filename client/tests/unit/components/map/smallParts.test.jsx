@@ -88,6 +88,16 @@ describe('StatTile', () => {
     expect(word).toBe(number);
     expect(tile({ value: 3, large: true }).querySelector('dd').getAttribute('class')).toContain('text-3xl');
   });
+
+  // 16 Dec 2026: the passport's distance can run to six figures
+  it('sets a large value a size smaller past six characters, so it fits its tile', () => {
+    expect(tile({ value: '62,900', large: true }).querySelector('dd').getAttribute('class')).toContain('text-3xl');
+    const long = tile({ value: '162,900', large: true }).querySelector('dd').getAttribute('class');
+    expect(long).toContain('text-2xl');
+    expect(long).not.toContain('text-3xl');
+    // Only the large tiles: the statistics panel's are one size
+    expect(tile({ value: '162,900' }).querySelector('dd').getAttribute('class')).toContain('text-lg');
+  });
 });
 
 describe('UnplacedPhotosButton', () => {

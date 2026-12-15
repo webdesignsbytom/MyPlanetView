@@ -51,6 +51,7 @@ function EarnedPicture({ story, item, oneShotPhotos }) {
           ticked: item.ticked,
           photo: item.thumbUrl ? { thumbUrl: item.thumbUrl } : null,
         }}
+        countryCode={item.code}
       />
     );
   }

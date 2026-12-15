@@ -68,6 +68,21 @@ describe('PhotoThumb', () => {
     render(<PhotoThumb photo={{ id: 'v', kind: 'VIDEO', durationS: 42, videoState: 'PROCESSING' }} onOpen={() => {}} />);
     expect(screen.getByLabelText('Open Video, 42 seconds, being prepared')).toBeTruthy();
   });
+
+  // 16 Dec 2026, the user's wish: in a country's ticket only the landmarks are prints
+  it('is a print in a cream frame, or with `plain` the photo alone', () => {
+    const photo = { id: 'a', caption: 'Eiffel Tower', thumbUrl: '/a.jpg' };
+    const { rerender } = render(<PhotoThumb photo={photo} onOpen={() => {}} />);
+    const framed = screen.getByLabelText('Open Eiffel Tower');
+    expect(framed.className).toContain('border-4');
+    expect(framed.className).toContain('border-poster-cream');
+    expect(framed.hasAttribute('data-plain-photo')).toBe(false);
+    rerender(<PhotoThumb photo={photo} onOpen={() => {}} plain />);
+    const plain = screen.getByLabelText('Open Eiffel Tower');
+    expect(plain.className).not.toContain('border');
+    expect(plain.className).not.toContain('bg-poster-cream');
+    expect(plain.hasAttribute('data-plain-photo')).toBe(true);
+  });
 });
 
 describe('PhotoGrid', () => {
@@ -136,6 +151,21 @@ describe('PhotoGrid', () => {
       fireEvent.click(screen.getByText('Show more photos'));
       expect(onLoadMore).toHaveBeenCalled();
     });
+  });
+
+  it('frames its photos unless `plain`', () => {
+    const { container, rerender } = render(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} />);
+    expect(container.querySelector('[data-plain-photo]')).toBeNull();
+    rerender(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} plain />);
+    expect(container.querySelectorAll('[data-plain-photo]')).toHaveLength(2);
+  });
+
+  it('keeps `plain` while rearranging', { timeout: 20000 }, async () => {
+    const { container } = render(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} onMove={vi.fn()} plain />);
+    fireEvent.click(screen.getByText('Rearrange photos'));
+    await waitFor(() => expect(container.querySelector('[aria-roledescription="movable photo"]')).toBeTruthy(), { timeout: 10000 });
+    const tiles = container.querySelectorAll('[aria-roledescription="movable photo"]');
+    expect([...tiles].every((t) => t.hasAttribute('data-plain-photo') && !t.className.includes('border'))).toBe(true);
   });
 
   it('puts a caption under each photo', () => {
@@ -211,6 +241,13 @@ describe('SortablePhotoGrid', () => {
     expect(tiles[0].getAttribute('aria-label')).toBe('Photo 1');
     expect(container.querySelector('ul').className).toContain('grid-cols-3');
     expect(screen.getByText(/Press Space or Enter to pick up this photo/)).toBeTruthy();
+    expect(tiles[0].className).toContain('border-poster-cream');
+  });
+
+  it('draws the tiles with no frame when `plain`', () => {
+    const { container } = render(<SortablePhotoGrid photos={photosOf(2)} onMove={vi.fn()} columnsClass='grid-cols-3' plain />);
+    const tiles = container.querySelectorAll('[aria-roledescription="movable photo"]');
+    expect([...tiles].every((t) => t.hasAttribute('data-plain-photo') && !t.className.includes('border'))).toBe(true);
   });
 });
 
