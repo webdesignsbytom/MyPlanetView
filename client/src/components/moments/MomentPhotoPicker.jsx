@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 // Icons
-import { FaCheck } from 'react-icons/fa';
+import { FaCheck, FaImages, FaUpload } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PhotoSourceCard from './PhotoSourceCard';
 // Utils
 import { MOMENT_PHOTOS_MAX } from '@/utils/moments/momentKinds';
 import { photoLabel } from '@/utils/photos/photoLabel';
@@ -29,7 +30,12 @@ function ChosenMark() {
  * (components/countryMap/PinVisitForm.jsx), with `fullText` saying so. `photosOnly` leaves
  * videos out; `coverLabel` ("On the card": Life's One Shots, 26 Nov 2026) marks the first
  * chosen photo so, every other one a button that puts it first. `legend` names the set.
- * `besideChoose` puts another action beside "Choose photos", two to a row.
+ *
+ * Two boxes drawn the same open its two ways in (15 Dec 2026, the user's wish: "2 containers
+ * designed the same for choose from albums and one for upload images"; PhotoSourceCard):
+ * "Choose from your albums", the map's photos to tick, and, when `upload` is given (the
+ * form's PhotoUploader, whose new photos the form adds as they're saved), "Upload new photos".
+ * One is open at a time, under them; side by side from sm, one above the other on a phone.
  */
 function MomentPhotoPicker({
   idPrefix,
@@ -42,9 +48,18 @@ function MomentPhotoPicker({
   photosOnly = false,
   coverLabel = null,
   legend = 'Photos',
-  besideChoose = null,
+  upload = null,
 }) {
-  const [open, setOpen] = useState(false);
+  // Which part is open under the boxes: the albums, the upload, or neither
+  const [opened, setOpened] = useState(null);
+  // The uploader stays mounted once opened, hidden while the albums show, so a photo on its
+  // way up carries on
+  const [uploadShown, setUploadShown] = useState(false);
+  const open = opened === 'albums';
+  const toggleOpened = (part) => {
+    if (part === 'upload') setUploadShown(true);
+    setOpened((now) => (now === part ? null : part));
+  };
   const [everywhere, setEverywhere] = useState(false);
   const photos = usePhotoPage({ ...(everywhere && wholeMap ? wholeMap : source), enabled: open });
   const chosenIds = new Set(chosen.map((p) => p.id));
@@ -58,23 +73,9 @@ function MomentPhotoPicker({
   const toggle = (photo) =>
     onChange(chosenIds.has(photo.id) ? chosen.filter((p) => p.id !== photo.id) : [...chosen, { id: photo.id, thumbUrl: photo.thumbUrl }]);
 
-  const chooseButton = (
-    <button
-      type='button'
-      aria-expanded={open}
-      onClick={() => setOpen((on) => !on)}
-      className='justify-self-start text-sm font-medium underline underline-offset-2'
-    >
-      {open ? 'Done choosing photos' : 'Choose photos'}
-    </button>
-  );
-
   return (
     <fieldset className='grid gap-2'>
       <legend className='font-travel text-base uppercase tracking-wide text-poster-brown'>{legend}</legend>
-      <p className='text-sm' aria-live='polite'>
-        {chosen.length} of {max} chosen
-      </p>
       {!open && chosen.length ? (
         <ul className='grid grid-cols-5 gap-1.5' aria-label='Chosen photos'>
           {chosen.map((photo, i) =>
@@ -96,18 +97,43 @@ function MomentPhotoPicker({
           )}
         </ul>
       ) : null}
-      {besideChoose ? (
-        // Another action beside it, two to a row (Life's One Shots' "Upload new photos": 9 Dec 2026, the user's wish)
-        <div className='grid grid-cols-2 gap-2' data-photo-picker-actions>
-          {chooseButton}
-          {besideChoose}
+      <div className={`grid gap-2 ${upload ? 'sm:grid-cols-2' : ''}`} data-photo-picker-actions=''>
+        <PhotoSourceCard
+          icon={<FaImages />}
+          title='Choose from your albums'
+          line={`${chosen.length} of ${max} chosen`}
+          live
+          expanded={open}
+          controls={`${idPrefix}-albums`}
+          onClick={() => toggleOpened('albums')}
+          data-photo-source='albums'
+        />
+        {upload ? (
+          <PhotoSourceCard
+            icon={<FaUpload />}
+            title='Upload new photos'
+            line='From your phone or computer'
+            expanded={opened === 'upload'}
+            controls={`${idPrefix}-upload`}
+            onClick={() => toggleOpened('upload')}
+            data-photo-source='upload'
+          />
+        ) : null}
+      </div>
+
+      {uploadShown && upload ? (
+        <div
+          id={`${idPrefix}-upload`}
+          hidden={opened !== 'upload'}
+          className='grid gap-2 rounded-lg border border-atlas-gold-muted/40 p-3'
+          data-photo-source-part='upload'
+        >
+          {upload}
         </div>
-      ) : (
-        chooseButton
-      )}
+      ) : null}
 
       {open ? (
-        <div className='grid gap-2'>
+        <div id={`${idPrefix}-albums`} className='grid gap-2 rounded-lg border border-atlas-gold-muted/40 p-3' data-photo-source-part='albums'>
           {wholeMap ? (
             <CheckboxInput
               id={`${idPrefix}-everywhere`}

@@ -65,20 +65,22 @@ describe('FirstVisitDateField', () => {
     expect(input.value).toBe('2010-01-01');
   });
 
-  it('clears the date when every part is emptied, or with "Clear date"', () => {
+  it('clears the date when every part is emptied and the field left', () => {
     const { input, onSave } = field({ value: '2010-01-01' });
     fireEvent.change(input, { target: { value: '' } });
     fireEvent.blur(input);
     expect(onSave).toHaveBeenCalledWith(null);
-    onSave.mockClear();
-    fireEvent.click(screen.getByText('Clear date'));
-    expect(onSave).toHaveBeenCalledWith(null);
-    expect(document.activeElement).toBe(input);
   });
 
-  it('has no "Clear date" without a date, and clearing nothing saves nothing', () => {
-    const { input, onSave } = field({ value: '' });
+  // 15 Dec 2026, the user's wish: no "Clear date" link under the field
+  it('has no "Clear date" link with a date', () => {
+    field({ value: '2010-01-01' });
     expect(screen.queryByText('Clear date')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('saves nothing when an empty field is left', () => {
+    const { input, onSave } = field({ value: '' });
     fireEvent.blur(input);
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -112,6 +114,22 @@ describe('CountryNotes', () => {
     fireEvent.submit(container.querySelector('form'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Note cleared.'));
     expect(onSave).toHaveBeenCalledWith(null);
+  });
+
+  // 15 Dec 2026, the user's wish: the ticket's pen opens the box
+  it('shows an editor the note as text while its box is closed, keeping what was typed', () => {
+    const { container, rerender } = render(<CountryNotes code='JP' notes='Cherry blossom' canEdit open={false} onSave={vi.fn()} />);
+    expect(container.querySelector('textarea')).toBeNull();
+    expect(container.querySelector('p').textContent).toBe('Cherry blossom');
+    expect(render(<CountryNotes code='FR' notes='' canEdit open={false} onSave={vi.fn()} />).container.firstChild).toBeNull();
+    rerender(<CountryNotes code='JP' notes='Cherry blossom' canEdit open formId='notes-form-JP' onSave={vi.fn()} />);
+    const box = container.querySelector('textarea');
+    expect(document.activeElement).toBe(box);
+    expect(container.querySelector('form').id).toBe('notes-form-JP');
+    fireEvent.change(box, { target: { value: 'Cherry blossom in April' } });
+    rerender(<CountryNotes code='JP' notes='Cherry blossom' canEdit open={false} onSave={vi.fn()} />);
+    rerender(<CountryNotes code='JP' notes='Cherry blossom' canEdit open onSave={vi.fn()} />);
+    expect(container.querySelector('textarea').value).toBe('Cherry blossom in April');
   });
 
   it('says why when it can’t save', async () => {

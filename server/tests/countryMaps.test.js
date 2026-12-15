@@ -33,7 +33,9 @@ describe('the states list', () => {
   it('makes a region that is one state share its visit, and one with several bring it', () => {
     expect(sameAsRegion('US-HI')).toBe('XH');
     expect(sameAsRegion('AU-TAS')).toBe('XT');
-    expect(sameAsRegion('IN-GA')).toBe('XG');
+    // Goa is just a state of India since 15 Dec 2026 (no region of its own): it brings India alone
+    expect(sameAsRegion('IN-GA')).toBeNull();
+    expect(placesOfSubdivision('IN-GA', false)).toEqual(['IN']);
     expect(sameAsRegion('ID-BA')).toBe('XB');
     expect(sameAsRegion('EC-W')).toBe('XA');
     expect(regionStatesOn('US')).toEqual([['US-HI', 'XH']]);

@@ -9,12 +9,12 @@ import { tripDatesOf } from '@/utils/trips/tripDates';
 // The trips planned to a place, on its ticket (22 Nov 2026, the user's wish; the map outlines
 // the place: utils/trips/plannedTrips.js), soonest first: each opens its trip, its dates
 // beside it. A group trip the viewer isn't on (`canOpen` false) is its title alone. Never
-// through a share link (the map page passes none there).
-function CountryPlannedTrips({ code, trips }) {
+// through a share link (the map page passes none there). `className`: the ticket's room above it.
+function CountryPlannedTrips({ code, trips, className = '' }) {
   if (!trips.length) return null;
   const headingId = `planned-${code}`;
   return (
-    <section className='grid gap-1' aria-labelledby={headingId} data-planned-trips=''>
+    <section className={`grid gap-1 ${className}`} aria-labelledby={headingId} data-planned-trips=''>
       <h3 id={headingId} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
         {trips.length === 1 ? 'Planned trip' : 'Planned trips'}
       </h3>

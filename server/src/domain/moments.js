@@ -63,6 +63,7 @@ const MOMENT_SELECT = {
   spotShared: true,
   tripId: true,
   hidden: true,
+  peopleMet: true,
   // The bucket list item it ticks off, if it does (docs/API.md "Bucket list")
   bucketItemId: true,
   createdAt: true,

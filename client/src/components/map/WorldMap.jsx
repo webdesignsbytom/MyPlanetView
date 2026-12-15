@@ -95,7 +95,8 @@ function WorldMap({
   stampedLandmarks,
   // When the landmark pins show (utils/map/mapSettings.js LANDMARK_PIN_MODES)
   landmarkPins = 'zoomed',
-  stops = null,
+  // A trip's stops, placed and labelled (utils/trips/tripStopSpots.js tripStopMarks)
+  stopMarks = null,
   // Strings between places (MapStrings): the map's own, shown unless the viewer hid them;
   // `stringStart`, `onRemoveString` and the kind being tied (`stringKind`) while in string mode
   strings = null,
@@ -104,6 +105,8 @@ function WorldMap({
   onRemoveString = null,
   label = 'World map',
   panZoom = true,
+  // How to move it from the keyboard, read out with it (the trip page's map has no country list)
+  keyboardHint = 'Drag, or use the arrow keys, to move the map. Plus and minus zoom, as does a double-tap; 0 shows the whole world. Every country and special place is also in the country list.',
   visited = null,
   visitedPreview = null,
   christmas = false,
@@ -209,14 +212,11 @@ function WorldMap({
             afterTap={afterTap}
           />
         ) : null}
-        {stops?.length ? <StopMarkers stops={stops} zoom={zoom} /> : null}
+        {stopMarks?.length ? <StopMarkers marks={stopMarks} zoom={zoom} viewport={viewport} /> : null}
       </svg>
       {/* How to move the map: read out with it, and shown while it has the keyboard's focus */}
       {panZoom ? (
-        <MapKeyboardHint id={hintId}>
-          Drag, or use the arrow keys, to move the map. Plus and minus zoom, as does a double-tap; 0 shows the whole
-          world. Every country and special place is also in the country list.
-        </MapKeyboardHint>
+        <MapKeyboardHint id={hintId}>{keyboardHint}</MapKeyboardHint>
       ) : null}
     </>
   );

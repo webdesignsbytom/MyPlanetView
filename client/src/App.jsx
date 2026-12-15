@@ -42,6 +42,7 @@ import {
   SIGN_UP_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
+  DEV_BUTTON_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -78,6 +79,8 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  MAP_WONDERS_PAGE_URL,
+  WONDERS_PAGE_URL,
 } from '@/utils/constants/routes';
 import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants';
 // Analytics
@@ -120,6 +123,7 @@ import {
   MaintenancePage,
   Error404,
   SelectLabPage,
+  ButtonLabPage,
   HomeDraftPage,
   MapErrorDraftPage,
   MapPage,
@@ -149,6 +153,7 @@ import {
   UnsubscribePage,
   PassportPage,
   BucketListPage,
+  WondersPage,
   CountriesIndexPage,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
@@ -448,6 +453,23 @@ function App() {
                 </AuthenticateUser>
               }
             />
+            {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
+            <Route
+              path={MAP_WONDERS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <WondersPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
+              path={WONDERS_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <WondersPage />
+                </AuthenticateUser>
+              }
+            />
             <Route path={SHARED_PAGE_URL} element={<SharedPage />} />
             <Route path={EMBED_PAGE_URL} element={<EmbedPage />} />
             <Route path={GUESS_PAGE_URL} element={<GuessPage />} />
@@ -590,6 +612,7 @@ function App() {
 
             {/* Dev server only */}
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
+            {ButtonLabPage ? <Route path={DEV_BUTTON_LAB_PAGE_URL} element={<ButtonLabPage />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

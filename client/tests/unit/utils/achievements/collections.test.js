@@ -1,7 +1,8 @@
 // @vitest-environment node
 // The country collections' words and grouping (src/utils/achievements/collections.js).
 import { describe, expect, it } from 'vitest';
-import { collectionPlaces, collectionWords, parseCollectionKey } from '@/utils/achievements/collections';
+import { collectionPlaces, collectionWords, goldCollection, parseCollectionKey } from '@/utils/achievements/collections';
+import { collectionCardOptions } from '@/utils/shareCard/cardOptions';
 
 const tier = (place, name, have, need, earnedAt = null) => ({ key: `collect-${place}-${name}`, group: 'collections', place, tier: name, have, need, earnedAt });
 
@@ -76,5 +77,19 @@ describe('collectionPlaces', () => {
   it('gives none for badges with no collections', () => {
     expect(collectionPlaces([{ key: 'photos-100', group: 'photos', have: 3, need: 100 }])).toEqual([]);
     expect(collectionPlaces(undefined)).toEqual([]);
+  });
+});
+
+// 15 Dec 2026: a place completed, shared from its celebration as its gold medal's card
+describe('goldCollection', () => {
+  it('is the place with every landmark stamped, as collectionPlaces gives one', () => {
+    expect(goldCollection('IS', 3)).toEqual({ place: 'IS', name: 'Iceland', have: 3, total: 3, best: 'gold' });
+    expect(goldCollection('XE', 1)).toEqual({ place: 'XE', name: 'England', have: 1, total: 1, best: 'gold' });
+  });
+
+  it('draws the gold medal’s card', () => {
+    const card = collectionCardOptions(goldCollection('IS', 3));
+    expect(card).toMatchObject({ kicker: 'Gold medal', title: 'Iceland', medal: 'gold', dialogTitle: 'Share your medal' });
+    expect(card.shareText).toBe('Every one of Iceland’s 3 landmarks, stamped in my travel passport.');
   });
 });

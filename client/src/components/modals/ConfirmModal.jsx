@@ -1,75 +1,32 @@
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useId } from 'react';
+import { createPortal } from 'react-dom';
+// Hooks
+import useModalA11y from '@/hooks/useModalA11y';
 // Components
 import Button from '@/components/common/Button';
-// Utils
-import { lockBodyScroll } from '@/utils/layout/bodyScrollLock';
 
-function ConfirmModal({ onClose, onConfirm, header, message }) {
+/**
+ * Asks before something is done, over the dimmed page: `header` and `message`, Cancel (focused
+ * first) and the confirm button (`confirmLabel`, "Confirm" by default; `danger` for a delete
+ * button's red). `portal` puts it in the page's <body>, so it's in the middle of the screen
+ * whatever it was opened from (a map panel slid aside is a containing block for fixed things):
+ * a moment's delete (15 Dec 2026, the user's wish: "a small confirm modal pop up over the top in
+ * the center"), and a photo's, over the photo viewer. It's one of the open dialogs (useModalA11y):
+ * Escape and Tab are its alone, so one opened over another dialog closes on its own, and it sits
+ * above them all (z 70, over the celebration's 60).
+ */
+function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Confirm', danger = false, portal = false }) {
   const titleId = useId();
   const descId = useId();
 
-  const dialogRef = useRef(null);
-  const cancelButtonRef = useRef(null);
-  const previouslyFocusedRef = useRef(null);
-
-  useEffect(() => {
-    previouslyFocusedRef.current = document.activeElement;
-
-    // The page's one counted lock (bodyScrollLock.js), shared with every other dialog
-    const releaseScroll = lockBodyScroll();
-
-    if (cancelButtonRef.current) {
-      cancelButtonRef.current.focus();
-    }
-
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusables = dialogRef.current.querySelectorAll(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        );
-
-        const list = Array.from(focusables).filter(
-          (el) =>
-            !el.hasAttribute('disabled') &&
-            el.getAttribute('aria-hidden') !== 'true',
-        );
-
-        if (!list.length) return;
-
-        const first = list[0];
-        const last = list[list.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-          last.focus();
-          e.preventDefault();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          first.focus();
-          e.preventDefault();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown, true);
-
-    return () => {
-      releaseScroll();
-      document.removeEventListener('keydown', onKeyDown, true);
-      if (previouslyFocusedRef.current?.isConnected && previouslyFocusedRef.current.focus) {
-        previouslyFocusedRef.current.focus();
-      }
-    };
-  }, [onClose]);
+  // Locks the page, focuses Cancel (its first button), keeps Tab inside, closes on Escape and
+  // hands the focus back (bodyScrollLock.js's one counted lock)
+  const dialogRef = useModalA11y(onClose);
 
   // Travel paperwork, like components/common/Modal: cream paper in the ticket edge with a
   // parchment title strip, over the dark scrim; Cancel is the quiet parchment button
-  return (
-    <div className='fixed inset-0 z-50 grid place-items-center-safe overflow-y-auto bg-scrim px-4 py-6'>
+  const dialog = (
+    <div className='fixed inset-0 z-[70] grid place-items-center-safe overflow-y-auto bg-scrim px-4 py-6'>
       <div
         ref={dialogRef}
         role='dialog'
@@ -88,22 +45,24 @@ function ConfirmModal({ onClose, onConfirm, header, message }) {
             {message}
           </p>
           <div className='grid grid-row justify-end gap-3'>
-            <Button ref={cancelButtonRef} quiet onClick={onClose}>
+            <Button quiet onClick={onClose}>
               Cancel
             </Button>
             <Button
+              danger={danger}
               onClick={() => {
                 onConfirm();
                 onClose();
               }}
             >
-              Confirm
+              {confirmLabel}
             </Button>
           </div>
         </div>
       </div>
     </div>
   );
+  return portal ? createPortal(dialog, document.body) : dialog;
 }
 
 export default ConfirmModal;

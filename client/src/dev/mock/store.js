@@ -7,6 +7,7 @@ import { fillPhotoPositions, fillShotAt } from './photoOrder';
 import { awardQuietly } from './achievements';
 import { addFirstClassMap } from './seedFirstClass';
 import { ensureThemes } from './themes';
+import { foldGoaIntoIndia } from './goaPartOfIndia';
 
 // v2: the test user's map got the real test photos (16 Nov 2026); a new key seeds them
 // for everyone, as older saved stores would keep the poster stand-ins.
@@ -160,6 +161,8 @@ export function loadStore() {
   if (!Array.isArray(db.feedback)) db.feedback = buildSeed().feedback;
   // ...and before postcards (26 Nov 2026): the seed's two
   if (!Array.isArray(db.postcards)) db.postcards = buildSeed().postcards;
+  // Goa is just part of India (15 Dec 2026): a store's Goa moves onto India
+  foldGoaIntoIndia(db);
   db.users[0].role = getMockRole();
   saveStore();
   return db;

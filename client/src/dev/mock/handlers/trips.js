@@ -18,6 +18,7 @@ import {
 import { adsFor } from '../offers';
 import { editedTripDatesProblem, tripDay } from '../tripDates';
 import { placeOnMap } from '@/utils/map/ukNations';
+import { tripSeenView } from '../photoGroups';
 
 const TRIP_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED'];
 const NOT_FOUND = 'This trip could not be found.';
@@ -198,6 +199,13 @@ export function registerTripRoutes() {
     if (reply) return reply;
     const page = photoPage(getDb().photos.filter((p) => p.tripId === trip.id), role, { ...query, tripId: trip.id });
     return page.error ? fail(page.status ?? 400, page.error) : ok(page);
+  });
+
+  // The landmarks and One Shots seen on it (docs/API.md "Seen on a trip"; dev/mock/photoGroups.js)
+  route('GET', '/api/trips/:tripId/seen', ({ params }) => {
+    const { trip, role, reply } = loadTrip(params.tripId, 'VIEWER');
+    if (reply) return reply;
+    return ok(tripSeenView(trip, role));
   });
 
   // Stops

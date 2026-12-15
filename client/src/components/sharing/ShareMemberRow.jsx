@@ -16,7 +16,7 @@ export const ACCESS_ROW_CLASS =
 
 // The bin button that takes someone off the list (a member, or an invite)
 export const BIN_BUTTON_CLASS =
-  'grid h-10 w-10 justify-self-center place-items-center rounded-full text-xl text-status-critical transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-colour6 disabled:opacity-50 disabled:hover:scale-100';
+  'grid h-10 w-10 justify-self-center place-items-center rounded-full text-xl text-status-critical transition hover:scale-110 focus-visible:outline-none [&:focus-visible:not([data-pointer-focus])]:ring-2 focus-visible:ring-colour6 disabled:opacity-50 disabled:hover:scale-100';
 
 // Someone with access: change their role, or remove them. `onMakeOwner` (a map's owner)
 // adds "Make owner" under their name, which asks first (MakeOwnerDialog). A co-owner shows

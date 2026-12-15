@@ -12,8 +12,10 @@ import { countryName } from '@/utils/map/countries';
 // that isn't paid for takes no photos, Economy keeps print copies, each country has a cap,
 // and First Class takes videos, with a cap of their own).
 // `onBatchDone` runs once each batch of photos has finished (the map then checks badges and goals).
+// `trips`: the map's own, so photos taken during one come with its box ticked (PhotoUploader).
 function PhotoUploadPanel({
   mapId,
+  trips = null,
   countryCode,
   locked = false,
   uploadRules = null,
@@ -31,6 +33,7 @@ function PhotoUploadPanel({
       ) : (
         <PhotoUploader
           mapId={mapId}
+          trips={trips}
           defaultCountryCode={countryCode}
           uploadRules={uploadRules}
           photoCounts={photoCounts}

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 // What the landmark models' cards say about their places (utils/map/landmarkModelFacts.js,
 // generated: a few sentences and facts for each of the 885 models, about 200 KB gzip) is its
 // own chunk, fetched the first time a card opens and kept for the session. Until it arrives
-// the card shows without them.
+// the card shows without them. `enabled` false: not fetched (a landmark's own card, which reads
+// useLandmarkFacts instead).
 let loaded = null;
 let pending = null;
 
@@ -18,10 +19,10 @@ export function preloadModelFacts() {
   return pending;
 }
 
-export default function useModelFacts() {
+export default function useModelFacts(enabled = true) {
   const [data, setData] = useState(loaded);
   useEffect(() => {
-    if (loaded) return undefined;
+    if (loaded || !enabled) return undefined;
     let live = true;
     preloadModelFacts().then(
       (module) => live && setData(module),
@@ -30,6 +31,6 @@ export default function useModelFacts() {
     return () => {
       live = false;
     };
-  }, []);
-  return data;
+  }, [enabled]);
+  return enabled ? data : null;
 }

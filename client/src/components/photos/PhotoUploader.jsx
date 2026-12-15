@@ -1,9 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { FaImages, FaPhotoVideo } from 'react-icons/fa';
 // Components
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import PhotoUploadItem from './PhotoUploadItem';
+import UploadTripReview from './UploadTripReview';
 import LockedMapNote from '@/components/plans/LockedMapNote';
 import Button from '@/components/common/Button';
 // Hooks
@@ -16,6 +17,8 @@ import { VIDEO_MAX_SECONDS } from '@/utils/constants/plans';
 import { VIDEO_MAX_BYTES, uploadPhoto } from '@/utils/photos/uploadPhoto';
 import { VIDEOS_ARE_FIRST_CLASS, uploadVideo } from '@/utils/photos/uploadVideo';
 import { isVideoFile } from '@/utils/photos/videoFile';
+import { photoTripChoices } from '@/utils/photos/photoTripChoices';
+import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 
 const AT_ONCE = 2;
@@ -25,8 +28,13 @@ const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 // MP4 and MOV, by type and by name (some systems give a .mov no type)
 const VIDEO_ACCEPT = 'video/mp4,video/quicktime,.mp4,.m4v,.mov';
 
-// What became of an upload, in a sentence
-function placedNote(photo, { video, hadLocation, chosen }) {
+// What became of an upload, in a sentence (with the trip it went on, when it went on one)
+function placedNote(photo, details) {
+  const where = placeNote(photo, details);
+  return details.tripTitle ? `${where} Added to ${details.tripTitle}.` : where;
+}
+
+function placeNote(photo, { video, hadLocation, chosen }) {
   if (video) {
     const where = photo.countryCode
       ? `Videos keep no location, so it went in ${countryName(photo.countryCode)}.`
@@ -62,9 +70,16 @@ function placedNote(photo, { video, hadLocation, chosen }) {
 //   pressed at the cap, a refused upload that names its limit, a video on a map that isn't
 //   First Class, or the print copies' note (`isOwner`: the owner's own plan; anyone else is
 //   told it's the owner's).
+// `trips` (the map's own, from its trip list; 15 Dec 2026, the user's wish): photos taken
+// during one of them come with "Add to <trip>" already ticked. The chosen photos' dates are
+// read first (utils/photos/photoTripChoices.js); when any fall in a trip, a line per trip is
+// shown, ticked, with "Upload", so the person can untick one before anything is sent; when
+// none do, the photos upload at once, as before. Not with `tripId` (the trip's own page), where
+// every photo goes on that trip.
 function PhotoUploader({
   mapId,
   tripId,
+  trips = null,
   defaultCountryCode = '',
   onUploaded,
   onBatchDone,
@@ -78,6 +93,10 @@ function PhotoUploader({
   const [country, setCountry] = useState(defaultCountryCode || '');
   const [items, setItems] = useState([]);
   const [dragging, setDragging] = useState(false);
+  // The photos chosen, waiting while their dates are read (`reading`), or for the trips'
+  // boxes to be ticked: `{ files, groups: [{ trip, files, checked }] }`
+  const [review, setReview] = useState(null);
+  const datedTrips = useMemo(() => (tripId ? [] : (trips || []).filter((trip) => !trip.linked && trip.startDate)), [trips, tripId]);
   // The map's places: the UK's nations instead of it on a map that splits it
   const splitUk = useSplitUk();
   const upgrade = useUpgradeDialog();
@@ -125,11 +144,45 @@ function PhotoUploader({
       files = files.filter((file) => !isVideoFile(file));
       if (!files.length) return;
     }
+    // Photos taken during one of the map's trips: their trips' boxes, ticked, before anything
+    // is sent (none: they go at once)
+    if (datedTrips.length) {
+      setReview({ reading: true });
+      let groups = [];
+      try {
+        ({ groups } = await photoTripChoices(files, datedTrips, { today: todayDay() }));
+      } catch {
+        groups = [];
+      }
+      if (groups.length) {
+        setReview({ files, groups: groups.map((group) => ({ trip: group.trip, files: group.items, checked: true })) });
+        return;
+      }
+      setReview(null);
+    }
+    await send(files, new Map());
+  };
+
+  // Upload the review's photos, each ticked trip's on it
+  const sendReviewed = () => {
+    const { files, groups } = review;
+    const tripOf = new Map();
+    for (const group of groups) {
+      if (group.checked) for (const file of group.files) tripOf.set(file, group.trip);
+    }
+    setReview(null);
+    send(files, tripOf);
+  };
+
+  // `tripOf` maps a file to the trip it goes on (a trip's own page: every file on `tripId`)
+  const send = async (files, tripOf) => {
     const added = files.map((file, i) => ({
       id: `${Date.now()}-${i}-${file.name}`,
       name: file.name,
       file,
       video: isVideoFile(file),
+      tripId: tripOf.get(file)?.id ?? tripId ?? null,
+      tripTitle: tripOf.get(file)?.title ?? null,
       stage: 'waiting',
       progress: 0,
       sent: 0,
@@ -157,7 +210,7 @@ function PhotoUploader({
         const { photo, hadLocation } = item.video
           ? await uploadVideo({
               mapId,
-              tripId,
+              tripId: item.tripId,
               file: item.file,
               countryCode: country,
               uploadRules,
@@ -165,8 +218,12 @@ function PhotoUploader({
               onStage,
               onProgress,
             })
-          : await uploadPhoto({ mapId, tripId, file: item.file, countryCode: country, uploadRules, onStage, onProgress });
-        update(item.id, { stage: 'done', note: placedNote(photo, { video: item.video, hadLocation, chosen: country }), file: null });
+          : await uploadPhoto({ mapId, tripId: item.tripId, file: item.file, countryCode: country, uploadRules, onStage, onProgress });
+        update(item.id, {
+          stage: 'done',
+          note: placedNote(photo, { video: item.video, hadLocation, chosen: country, tripTitle: item.tripTitle }),
+          file: null,
+        });
         saved += 1;
         onUploaded?.(photo);
       } catch (err) {
@@ -235,7 +292,20 @@ function PhotoUploader({
         <p className='text-sm'>This map keeps up to {number(videoCap)} videos of each country.</p>
       ) : null}
 
+      {/* Photos taken during the map's trips: a ticked line per trip before they're sent (the
+          drop zone waits meanwhile) */}
+      {review ? (
+        <UploadTripReview
+          review={review}
+          onToggle={(index) =>
+            setReview((prev) => ({ ...prev, groups: prev.groups.map((group, i) => (i === index ? { ...group, checked: !group.checked } : group)) }))
+          }
+          onUpload={sendReviewed}
+          onCancel={() => setReview(null)}
+        />
+      ) : null}
       <label
+        hidden={Boolean(review)}
         htmlFor={inputId}
         aria-disabled={full ? 'true' : undefined}
         // Full: pressing it says what gives more room instead of opening the file picker
@@ -280,7 +350,7 @@ function PhotoUploader({
         type='file'
         accept={videoRules ? `${PHOTO_ACCEPT},${VIDEO_ACCEPT}` : PHOTO_ACCEPT}
         multiple
-        disabled={full}
+        disabled={full || Boolean(review)}
         className='sr-only'
         onChange={(e) => {
           start(e.target.files);

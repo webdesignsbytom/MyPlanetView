@@ -14,6 +14,12 @@ const { BarcodeFormat, QRCodeWriter } = require('@zxing/library');
 const PASS_TO_NEW_YORK = 'M1DOE/JANE MRS        EABC123 LHRJFKBA 0117 152Y012A0001 100';
 const PASS_TO_ICELAND = 'M1DOE/JANE MRS        EXYZ789 LGWKEFU2 8073 200Y014C0002 100';
 
+// "Add flights": the round plus on its heading, then one of its three cards
+async function openAdding(dialog, card = null) {
+  await dialog.getByRole('button', { name: 'Add flights' }).click();
+  if (card) await dialog.getByRole('button', { name: card }).click();
+}
+
 async function openFlightLog(page) {
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
   await stats.getByRole('button', { name: 'Flight log' }).click();
@@ -48,7 +54,9 @@ test('the flight log shows the flights, the distance and the airports collected'
   const logLoading = await watchForWords(page, 'Loading your flights…');
   const dialog = await openFlightLog(page);
   expect(await logLoading()).toBe(false);
-  await expect(dialog.locator('[data-flight-totals]')).toContainText('56,654 miles (91,175 km)');
+  // In the map's unit alone, the demo map's miles (15 Dec 2026, the user's wish: never both)
+  await expect(dialog.locator('[data-flight-totals]')).toContainText('56,654 miles');
+  await expect(dialog.locator('[data-flight-totals]')).not.toContainText('km');
   // What that's like (24 Nov 2026)
   await expect(dialog.locator('[data-flight-totals]')).toContainText('About two and a half times round the world');
   await expect(dialog.locator('[data-airport-stamps] li')).toHaveCount(26);
@@ -96,7 +104,7 @@ test('the airports and the flights taken fold away, and the stamps name the city
 test('a pasted boarding pass makes the trip, logs the flight and marks the country', async ({ page }) => {
   await openMap(page);
   const dialog = await openFlightLog(page);
-  await dialog.getByRole('button', { name: 'Scan a boarding pass' }).click();
+  await openAdding(dialog, 'Paste its text');
   await dialog.getByRole('textbox', { name: /The barcode’s text/ }).fill(PASS_TO_NEW_YORK);
   await dialog.getByRole('button', { name: 'Read it' }).click();
 
@@ -122,7 +130,7 @@ test('a pasted boarding pass makes the trip, logs the flight and marks the count
 
   // The same pass again adds nothing
   const again = await openFlightLog(page);
-  await again.getByRole('button', { name: 'Scan a boarding pass' }).click();
+  await openAdding(again, 'Paste its text');
   await again.getByRole('textbox', { name: /The barcode’s text/ }).fill(PASS_TO_NEW_YORK);
   await again.getByRole('button', { name: 'Read it' }).click();
   await again.getByRole('combobox', { name: 'The trip it was part of' }).selectOption({ label: 'Not part of a trip' });
@@ -133,7 +141,8 @@ test('a pasted boarding pass makes the trip, logs the flight and marks the count
 test('a picture of a boarding pass’s barcode is read in the browser', async ({ page }) => {
   await openMap(page);
   const dialog = await openFlightLog(page);
-  await dialog.getByRole('button', { name: 'Scan a boarding pass' }).click();
+  // The scan card is the file picker itself
+  await openAdding(dialog);
   await dialog.locator('[data-boarding-pass-file]').setInputFiles(await qrPicture(page, PASS_TO_ICELAND));
   const confirm = dialog.locator('[data-flight-confirm]');
   await expect(confirm.locator('[data-flight-leg]')).toContainText('London (LGW) → Reykjavík (KEF) · U2 8073', { timeout: 20_000 });
@@ -143,7 +152,7 @@ test('a picture of a boarding pass’s barcode is read in the browser', async ({
 test('a typed flight needs real airports and a day', async ({ page }) => {
   await openMap(page);
   const dialog = await openFlightLog(page);
-  await dialog.getByRole('button', { name: 'Scan a boarding pass' }).click();
+  await openAdding(dialog, 'Type a flight in');
   await dialog.getByRole('textbox', { name: 'From (airport code)' }).fill('LHR');
   await dialog.getByRole('textbox', { name: 'To (airport code)' }).fill('ZZZ');
   await dialog.getByRole('button', { name: 'Add this flight' }).click();
@@ -159,10 +168,47 @@ test('the trips panel keeps its two buttons close together', async ({ page }) =>
   await openMap(page);
   const trips = await openTrips(page);
   const plan = await trips.getByRole('button', { name: 'Plan a new trip' }).boundingBox();
-  const scan = await trips.getByRole('button', { name: 'Scan a boarding pass' }).boundingBox();
+  // Named for where it goes (15 Dec 2026, the user's wish)
+  const scan = await trips.getByRole('button', { name: 'Flight log' }).boundingBox();
   const firstTrip = await trips.getByRole('listitem').first().boundingBox();
   const between = scan.y - (plan.y + plan.height);
   const below = firstTrip.y - (scan.y + scan.height);
   expect(between).toBeCloseTo(8, 0);
   expect(below).toBeCloseTo(16, 0);
+});
+
+// 15 Dec 2026, the user's wishes: the numbers as the statistics' tiles, each flight's delete a red
+// bin, and adding flights three matching cards side by side, opened from a plus on its heading
+test('the flight log’s numbers are the statistics’ tiles, its deletes red bins, and adding is three cards', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const dialog = await openFlightLog(page);
+  const tiles = dialog.locator('[data-flight-totals] > div');
+  await expect(tiles).toHaveCount(4);
+  const edge = await tiles.first().evaluate((el) => getComputedStyle(el).borderTopStyle);
+  expect(edge).toBe('dashed');
+
+  const bin = dialog.getByRole('button', { name: /^Delete the flight LHR to FCO/ });
+  await expect(bin).toHaveText('');
+  const binBox = await bin.boundingBox();
+  expect(Math.abs(binBox.width - binBox.height)).toBeLessThan(1);
+  expect(binBox.height).toBeLessThan(36);
+
+  await openAdding(dialog);
+  const cards = dialog.locator('[data-flight-sources] > *');
+  await expect(cards).toHaveCount(3);
+  const boxes = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
+  if (page.viewportSize().width >= 640) {
+    // Side by side, one height
+    expect(Math.abs(boxes[1].y - boxes[0].y)).toBeLessThan(1);
+    expect(Math.abs(boxes[2].y - boxes[0].y)).toBeLessThan(1);
+  } else {
+    expect(boxes[1].y).toBeGreaterThan(boxes[0].y);
+  }
+  // One part open at a time; the red cross closes them all
+  await dialog.getByRole('button', { name: 'Paste its text' }).click();
+  await expect(dialog.locator('[data-flight-source-part]')).toHaveAttribute('data-flight-source-part', 'paste');
+  await dialog.getByRole('button', { name: 'Type a flight in' }).click();
+  await expect(dialog.locator('[data-flight-source-part]')).toHaveAttribute('data-flight-source-part', 'type');
+  await dialog.getByRole('button', { name: 'Stop adding flights' }).click();
+  await expect(dialog.locator('[data-flight-sources]')).toHaveCount(0);
 });

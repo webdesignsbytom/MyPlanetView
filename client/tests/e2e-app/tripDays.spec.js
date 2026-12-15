@@ -24,7 +24,7 @@ test('a trip’s moments are laid out day by day, and a safari day is added to o
   await form.getByRole('textbox', { name: 'Title' }).fill('Lions in the Borghese gardens');
   await form.getByRole('combobox', { name: 'When' }).selectOption('DAY');
   await form.getByLabel('Day', { exact: true }).fill('2025-07-04');
-  await form.getByRole('button', { name: 'Add moment' }).click();
+  await form.getByRole('button', { name: 'Create', exact: true }).click();
 
   // It lands on its day, before the gelato's, with the day's place and the kind on its card
   const safariDay = moments.locator('[data-moment-day="2025-07-04"]');

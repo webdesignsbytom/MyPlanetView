@@ -5,7 +5,7 @@ import MapStylePicker from './MapStylePicker';
 import MapTypePicker from './MapTypePicker';
 import LandmarkPinsPicker from './LandmarkPinsPicker';
 import DistanceUnitPicker from './DistanceUnitPicker';
-import MapSettingsToggles from './MapSettingsToggles';
+import MapSettingsToggles, { DASHED_BETWEEN } from './MapSettingsToggles';
 import DeleteMapSection from './DeleteMapSection';
 import MainMapSection from './MainMapSection';
 import MapUpgradeSection from './MapUpgradeSection';
@@ -139,7 +139,8 @@ function SettingsPanel({
 
       {/* Both panels stay on the page (the closed one hidden), so every tab's
           aria-controls has its panel, and a half-filled map form survives a look at the other tab */}
-      <div {...panelProps('view')} hidden={showTabs && tab !== 'view'} className={PANEL}>
+      {/* A dashed rule between each of its sections (DASHED_BETWEEN; 15 Dec 2026, the user's wish) */}
+      <div {...panelProps('view')} hidden={showTabs && tab !== 'view'} data-settings-view='' className={`${PANEL} ${DASHED_BETWEEN}`}>
         {onMapStyleChange ? (
           <MapStylePicker
             value={mapStyle}

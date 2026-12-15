@@ -125,6 +125,10 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   // Collecting (docs/API.md "Collecting")
   'PUT /api/maps/:mapId/landmarks/:landmarkId/been',
   'DELETE /api/maps/:mapId/landmarks/:landmarkId/been',
+  // A map's photo tags (docs/API.md "Photo tags and search")
+  'POST /api/maps/:mapId/tags',
+  'PATCH /api/maps/:mapId/tags',
+  'DELETE /api/maps/:mapId/tags',
   // The capital cities checklist (docs/API.md "Capital cities")
   'PUT /api/maps/:mapId/capitals/:capitalKey/been',
   'DELETE /api/maps/:mapId/capitals/:capitalKey/been',

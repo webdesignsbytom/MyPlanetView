@@ -1,19 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 // Icons
 import { FaCameraRetro, FaCloudUploadAlt, FaPlay, FaStamp } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
+import usePhotoGroups from '@/hooks/usePhotoGroups';
 // Components
 import MapPanel from './MapPanel';
 import MapActionButton from './MapActionButton';
 import PanelEmptyState from './PanelEmptyState';
 import PhotoGrid from '@/components/photos/PhotoGrid';
 import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
+import PressedChoices from '@/components/photos/PressedChoices';
+import PhotoFolderGrid from '@/components/photos/PhotoFolderGrid';
+import AlbumFolder from '@/components/photos/AlbumFolder';
+import AlbumList from '@/components/photos/AlbumList';
+import AlbumSearch from '@/components/photos/AlbumSearch';
 import ShareShow from '@/components/shows/ShareShow';
 import SavedShows from '@/components/shows/SavedShows';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { MAP_PHOTOS } from '@/utils/map/mapPhotoLists';
+import { ALBUM_VIEWS, countryFolders, keepAlbumView, keptAlbumView, monthHeading, tripFolders } from '@/utils/photos/photoFolders';
+
+const NO_TRIPS = [];
+const VIEW_CHOICES = ALBUM_VIEWS.map((view) => ({ key: view.id, label: view.label }));
 
 // Under each photo: where it was taken
 const countryOf = (photo) => (photo.countryCode ? countryName(photo.countryCode) : 'No country yet');
@@ -34,8 +44,15 @@ const countryOf = (photo) => (photo.countryCode ? countryName(photo.countryCode)
  * With no photos yet, a passport page waiting for its first stamp (PanelEmptyState, as the
  * timeline's; 14 Dec 2026, the user's wish: a line of text in an empty album looked bare) says
  * what goes here, and an editor's "Add photos" is on it instead of above it.
+ * Four ways to see it (15 Dec 2026, the user's wish: "the album should have menus to order photos
+ * by date, country, trip"; docs/API.md "Photo folders"): newest added, by date taken under each
+ * month, by country (a folder each, and inside one its trips' smaller albums) and by trip (a
+ * folder each, `trips` the map's own, and the photos on no trip). The view is kept for the visit.
+ * A fifth, "Search by tag" (15 Dec 2026, the user's wish; docs/API.md "Photo tags and search"):
+ * the map's tags and a search over everything the map knows (AlbumSearch), with "Play these"
+ * (`onPlay({ source, country, title })`); its editors (`canTag`) tag photos and rename or delete tags.
  */
-function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, onClose }) {
+function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, canTag = false, trips = NO_TRIPS, onClose }) {
   const photos = usePhotoPage({ ...photoSource, ...MAP_PHOTOS });
   const { reload } = photos;
   // The photo showing in the viewer, by id (its place moves if the list reloads)
@@ -55,15 +72,29 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
   const empty = !photos.photos.length && !photos.loading && !photos.error;
   const hasActions = !empty && (canPlay || Boolean(onAddPhotos) || canShareShow);
   const filled = firstLoad || empty;
+  const [view, setView] = useState(keptAlbumView);
+  // The folder open in the country or trip view
+  const [folder, setFolder] = useState(null);
+  const groups = usePhotoGroups({ ...photoSource, version: photosVersion, enabled: view === 'country' || view === 'trip' });
+  const folders = useMemo(
+    () => (view === 'country' ? countryFolders(groups.groups) : view === 'trip' ? tripFolders(groups.groups, trips) : []),
+    [view, groups.groups, trips],
+  );
+  const chooseView = (next) => {
+    setView(next);
+    setFolder(null);
+    keepAlbumView(next);
+  };
 
   return (
     <MapPanel wide title='Photo album' onClose={onClose} fill={filled}>
       <div className={`grid gap-4 ${filled ? (hasActions ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
-      {/* Full width on phones; side by side at the start of the wide panel elsewhere, not long red bars */}
+      {/* Full width on phones; side by side in the middle of the wide panel elsewhere (15 Dec
+          2026, the user's wish), not long red bars */}
       {hasActions ? (
-        <div className='grid gap-2 md:grid-flow-col md:justify-start' data-album-actions=''>
+        <div className='grid gap-2 md:grid-flow-col md:justify-center' data-album-actions=''>
           {canPlay ? (
-            <MapActionButton onClick={onPlay}>
+            <MapActionButton onClick={() => onPlay()}>
               <FaPlay aria-hidden='true' />
               <span>Play my world</span>
             </MapActionButton>
@@ -96,16 +127,50 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
           {onAddPhotos ? <MapActionButton onClick={onAddPhotos}>Add photos</MapActionButton> : null}
         </PanelEmptyState>
       ) : (
-        <PhotoGrid
-          wide
-          photos={photos.photos}
-          loading={photos.loading}
-          error={photos.error}
-          hasMore={Boolean(photos.nextCursor)}
-          onLoadMore={photos.loadMore}
-          onOpen={(photo) => setViewingId(photo.id)}
-          caption={countryOf}
-        />
+        <>
+          <PressedChoices label='Show the photos' name='album-view' options={VIEW_CHOICES} value={view} onChange={chooseView} />
+          {/* The buttons apart from the photos: a dashed rule with room either side (15 Dec 2026, the user's wish) */}
+          <span aria-hidden='true' data-album-rule='' className='border-t-2 border-dashed border-poster-brown/50' />
+          {view === 'tags' ? (
+            <AlbumSearch source={photoSource} version={photosVersion} canTag={canTag} onPlay={onPlay} />
+          ) : view === 'taken' ? (
+            <AlbumList key='taken' filters={{ ...photoSource, ...MAP_PHOTOS, order: 'recent' }} heading={monthHeading} caption={countryOf} version={photosVersion} />
+          ) : view === 'country' || view === 'trip' ? (
+            folder ? (
+              <AlbumFolder
+                key={folder.key}
+                folder={folder}
+                source={photoSource}
+                groups={groups.groups}
+                trips={trips}
+                version={photosVersion}
+                backLabel={view === 'country' ? 'All countries' : 'All trips'}
+                onBack={() => setFolder(null)}
+              />
+            ) : (
+              <PhotoFolderGrid
+                label={view === 'country' ? 'Countries' : 'Trips'}
+                folders={folders}
+                loading={groups.loading}
+                error={groups.error}
+                emptyText={view === 'trip' ? 'None of the photos are on a trip yet.' : 'No photos yet.'}
+                onOpen={setFolder}
+              />
+            )
+          ) : (
+            <PhotoGrid
+              wide
+              photos={photos.photos}
+              loading={photos.loading}
+              error={photos.error}
+              hasMore={Boolean(photos.nextCursor)}
+              onLoadMore={photos.loadMore}
+              onOpen={(photo) => setViewingId(photo.id)}
+              caption={countryOf}
+              loadOnScroll
+            />
+          )}
+        </>
       )}
       </div>
       {viewing >= 0 ? (

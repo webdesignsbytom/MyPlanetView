@@ -1,26 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 // Icons
+import { FaPen, FaTrashAlt } from 'react-icons/fa';
 import { IoEyeOff, IoLocationSharp } from 'react-icons/io5';
 // Api
 import { deleteMoment } from '@/api/travelApi';
 // Components
 import MomentStamp from './MomentStamp';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import MapIconButton from '@/components/map/MapIconButton';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 // Utils
 import { MOMENT_KIND_LABELS } from '@/utils/moments/momentKinds';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { countryName } from '@/utils/map/countries';
 import { googleMapsUrl, spotAudience } from '@/utils/moments/momentSpots';
-
-// Names joined as people say them: "Test", "Test and Alex", "Test, Alex and Mia"
-const listNames = (names) => (names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+import { listNames, momentCompany } from '@/utils/moments/peopleMet';
 
 /**
  * One moment, as a note in the list: its kind's stamp, the title, the kind, when and where,
  * the story, who it's about and its photos (each opens with `onOpenPhoto`). A hidden one
- * says so (editors only see those). Editors get Edit (`onEdit`) and Delete, which asks
- * first. `headingLevel` is its title's level in the page. `showCountry` adds the country
+ * says so (editors only see those). Editors get Edit (`onEdit`) and Delete, small round icons at
+ * its top right, and Delete asks first in a pop-up in the middle of the screen (15 Dec 2026, the
+ * user's wish: two buttons under it, then a sentence and two more in their place, were a mess). `headingLevel` is its title's level in the page. `showCountry` adds the country
  * (a trip's list, where moments are in several). `focusTitle`: just saved, so focus
  * moves to its title (the form it came from has gone).
  */
@@ -47,7 +48,9 @@ function MomentCard({
     if (focusTitle) headingRef.current?.focus();
   }, [focusTitle]);
 
-  const names = moment.travellerIds.map((id) => travellers.find((t) => t.id === id)?.name).filter(Boolean);
+  // "With" only the people who aren't the map's own (on Maya's own map every moment is hers),
+  // then the people met there by name (utils/moments/peopleMet.js; 15 Dec 2026, the user's wish)
+  const names = momentCompany(moment, travellers);
   const trip = moment.tripId && trips ? trips.find((t) => t.id === moment.tripId) : null;
   const where = [moment.landmark?.name, moment.placeName, showCountry ? countryName(moment.countryCode) : null].filter(Boolean).join(', ');
   const details = [MOMENT_KIND_LABELS[moment.kind], formatMomentDate(moment) || 'No date', where].filter(Boolean).join(' · ');
@@ -66,14 +69,20 @@ function MomentCard({
 
   return (
     <li>
-      <article aria-labelledby={titleId} className='grid grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-3'>
+      <article
+        aria-labelledby={titleId}
+        className='relative grid grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-3'
+      >
         <MomentStamp kind={moment.kind} />
         <div className='grid min-w-0 gap-1.5'>
           <Heading
             id={titleId}
             ref={headingRef}
             tabIndex={-1}
-            className='break-words font-travel text-lg uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none'
+            // Room on its right for the edit and delete icons, which sit in the card's corner: the
+            // rest of the card runs the whole width (a column of their own squeezed a phone's title
+            // to a word a line)
+            className={`break-words font-travel text-lg uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none ${canEdit ? 'pe-19' : ''}`}
           >
             {moment.title}
           </Heading>
@@ -121,32 +130,29 @@ function MomentCard({
             </ul>
           ) : null}
 
-          {canEdit ? (
-            confirming ? (
-              <div role='group' aria-label={`Delete ${moment.title}`} className='grid gap-2 pt-1'>
-                <p className='text-sm font-medium text-poster-red-deep'>Delete “{moment.title}”? It can’t be brought back.</p>
-                <div className='grid grid-row gap-2'>
-                  <Button small danger busy={deleting} onClick={remove}>
-                    Yes, delete it
-                  </Button>
-                  <Button small quiet onClick={() => setConfirming(false)}>
-                    Keep it
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className='grid grid-row gap-2 pt-1'>
-                <Button small quiet onClick={onEdit} ariaLabel={`Edit ${moment.title}`}>
-                  Edit
-                </Button>
-                <Button small danger onClick={() => setConfirming(true)} ariaLabel={`Delete ${moment.title}`}>
-                  Delete
-                </Button>
-              </div>
-            )
-          ) : null}
           <InlineAlert>{error}</InlineAlert>
         </div>
+        {canEdit ? (
+          <div className='absolute right-3 top-3 grid grid-flow-col gap-1.5' data-moment-actions=''>
+            <MapIconButton quiet small label={`Edit ${moment.title}`} onClick={onEdit} data-moment-edit=''>
+              <FaPen aria-hidden='true' />
+            </MapIconButton>
+            <MapIconButton danger small busy={deleting} label={`Delete ${moment.title}`} onClick={() => setConfirming(true)} data-moment-delete=''>
+              <FaTrashAlt aria-hidden='true' />
+            </MapIconButton>
+          </div>
+        ) : null}
+        {confirming ? (
+          <ConfirmModal
+            portal
+            danger
+            header='Delete this moment?'
+            message={`“${moment.title}” will be deleted. It can’t be brought back.`}
+            confirmLabel='Delete'
+            onConfirm={remove}
+            onClose={() => setConfirming(false)}
+          />
+        ) : null}
       </article>
     </li>
   );

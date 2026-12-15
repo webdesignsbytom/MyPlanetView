@@ -145,7 +145,7 @@ export const findMapStatsRow = (mapId) =>
  * nested select reads the map first, then the rest).
  */
 export const findMapDetail = async (mapId) => {
-  const [map, owner, ownerProfile, travellers, visits] = await Promise.all([
+  const [map, owner, ownerProfile, travellers, visits, coOwners] = await Promise.all([
     prisma.travelMap.findUnique({
       where: { id: mapId },
       select: {
@@ -165,8 +165,10 @@ export const findMapDetail = async (mapId) => {
       select: { countryCode: true, status: true, source: true, firstVisitedOn: true, notes: true, createdAt: true },
       orderBy: { countryCode: 'asc' },
     }),
+    // Its co-owners' accounts: their travellers are the map's own people (utils/mapPeople.js)
+    prisma.mapMember.findMany({ where: { mapId, role: 'CO_OWNER' }, select: { userId: true } }),
   ]);
-  return map && { ...map, owner, ownerSettings: ownerProfile?.mapSettings ?? null, travellers, visits };
+  return map && { ...map, owner, ownerSettings: ownerProfile?.mapSettings ?? null, travellers, visits, coOwnerIds: coOwners.map((member) => member.userId) };
 };
 
 /** A new map with its travellers (one transaction). */

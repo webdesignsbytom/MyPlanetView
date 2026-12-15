@@ -336,6 +336,7 @@ function copyOnePhoto(db, sourceId, ctx, trips) {
     durationS: null,
     ...place,
     caption: source.caption ?? null,
+    tags: source.tags || [],
     takenAt: source.takenAt ?? null,
     latitude: source.latitude ?? null,
     longitude: source.longitude ?? null,
@@ -395,6 +396,8 @@ function copyMoments(db, request, ctx, trips) {
       createdById: ctx.userId,
       copiedFromId: m.id,
       travellerIds: [...ctx.travellerIds],
+      // The people they met there come with it: they're on neither map
+      peopleMet: [...(m.peopleMet ?? [])],
       photoIds: m.photoIds.map((id) => photoCopies.get(id)).filter(Boolean),
       createdAt: ctx.now,
       updatedAt: ctx.now,

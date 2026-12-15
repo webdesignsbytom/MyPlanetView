@@ -33,17 +33,29 @@ afterEach(() => {
 const headTitle = () => document.querySelector('[data-head-title]')?.textContent;
 
 describe('AppErrorScreen', () => {
-  it('says something went wrong, focuses its heading and offers a reload and the home page', () => {
+  it('says something went wrong under "Turbulence", focuses its heading and offers a reload and the home page', () => {
     offline(false);
     render(<AppErrorScreen />);
     const main = document.querySelector('main');
     expect(main.id).toBe('main-content');
     expect(document.querySelectorAll('main').length).toBe(1);
     const heading = document.getElementById('app-error-heading');
-    expect(heading.textContent).toBe('Something went wrong');
+    expect(heading.tagName).toBe('H1');
+    expect(heading.textContent).toBe('Turbulence');
     expect(main.getAttribute('aria-labelledby')).toBe('app-error-heading');
+    // The words say what happened, for screen readers too
+    expect(main.getAttribute('aria-describedby')).toBe('app-error-message');
+    expect(document.getElementById('app-error-message').textContent).toBe('Something went wrong, and this page couldn’t be drawn.');
     expect(document.activeElement).toBe(heading);
-    expect(screen.getByText(/couldn’t be drawn/)).toBeTruthy();
+    expect(screen.getByText(/Cabin announcement/)).toBeTruthy();
+    expect(screen.getByText(/map and photos are safe/)).toBeTruthy();
+    // The lit seat belt sign over a bumpy flight path, hidden from screen readers
+    const sign = document.querySelector('[data-cabin-sign]');
+    expect(sign.dataset.cabinSign).toBe('turbulence');
+    expect(sign.getAttribute('aria-hidden')).toBe('true');
+    expect(sign.textContent).toBe('Fastenseat belt');
+    expect(sign.querySelector('[data-flight-path]').dataset.flightPath).toBe('bumpy');
+    expect(document.querySelector('[data-app-error]').dataset.appError).toBe('turbulence');
     expect(screen.getByText('Reload the page').tagName).toBe('BUTTON');
     // a plain link: it sits outside the router
     expect(screen.getByText('Back to the home page').getAttribute('href')).toBe(HOME_PAGE_URL);
@@ -56,8 +68,15 @@ describe('AppErrorScreen', () => {
     offline(true);
     const add = vi.spyOn(window, 'addEventListener');
     const { unmount } = render(<AppErrorScreen />);
-    expect(document.getElementById('app-error-heading').textContent).toBe('You’re offline');
-    expect(screen.getByText(/needs a connection/)).toBeTruthy();
+    expect(document.getElementById('app-error-heading').textContent).toBe('Airplane mode');
+    expect(document.getElementById('app-error-message').textContent).toBe('You’re offline, and this page needs a connection.');
+    expect(screen.getByText(/open by itself as soon as you’re back online/)).toBeTruthy();
+    // The lit "No signal" sign over a calm flight path
+    const sign = document.querySelector('[data-cabin-sign]');
+    expect(sign.dataset.cabinSign).toBe('offline');
+    expect(sign.textContent).toBe('Nosignal');
+    expect(sign.querySelector('[data-flight-path]').dataset.flightPath).toBe('calm');
+    expect(screen.getByText('Reload the page').tagName).toBe('BUTTON');
     const call = add.mock.calls.find(([type]) => type === 'online');
     expect(call[2]).toEqual({ once: true });
     const remove = vi.spyOn(window, 'removeEventListener');

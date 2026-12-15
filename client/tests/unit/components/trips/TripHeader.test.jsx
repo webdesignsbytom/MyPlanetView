@@ -39,17 +39,84 @@ const show = (props = {}) => {
 describe('TripHeader', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('puts the title in the page’s h1 with its status, dates and stamp', () => {
+  it('puts the title in the page’s h1, its status as a tag above it and its dates under it', () => {
     const { container } = show();
     const h1 = container.querySelector('h1#trip-title');
     expect(h1.textContent).toBe('Italian summer');
-    expect(screen.getByText('Done · 1 Jul 2025 – 10 Jul 2025')).toBeTruthy();
-    expect(container.textContent).toContain('done');
+    const status = container.querySelector('[data-trip-status]');
+    expect(status.getAttribute('data-trip-status')).toBe('COMPLETED');
+    expect(status.textContent).toBe('Done');
+    expect(status.querySelector('svg')).toBeTruthy();
+    const dates = container.querySelector('[data-trip-dates]');
+    expect(dates.textContent).toBe('1 Jul 2025 – 10 Jul 2025');
+    expect(dates.querySelector('svg')).toBeTruthy();
+    // In reading order: the tag, the title, the dates, the notes
+    const order = [status, h1, dates, screen.getByText(/Pasta\./)];
+    for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: "so ugly. and badly arranged"
+  it('lines everything up on the left, the way back first, the pencil and bin at the far right', () => {
+    const { container } = show({ travelDesk: <button type='button'>Travel Desk</button> });
+    const header = container.querySelector('[data-trip-header]');
+    expect(header.querySelector('[data-atlas-title]')).toBeNull();
+    const back = header.querySelector('a');
+    const tools = header.querySelector('[data-trip-tools]');
+    expect(back.compareDocumentPosition(header.querySelector('h1')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tools.parentElement).toBe(back.closest('[data-trip-nav]').parentElement);
+    const edit = tools.querySelector('[data-trip-edit]');
+    const remove = tools.querySelector('[data-trip-delete]');
+    for (const button of [edit, remove]) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(button.className).toContain('rounded-full');
+    }
+    expect(edit.getAttribute('aria-label')).toBe('Edit trip');
+    expect(remove.getAttribute('aria-label')).toBe('Delete trip');
+    expect(remove.className).toContain('btn-danger');
+    // The Travel Desk and Share beside the title from sm
+    const actions = header.querySelector('[data-trip-actions]');
+    expect(actions.parentElement.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Travel Desk', 'Share']);
+  });
+
+  // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
+  it('puts “All trips” beside the way back, for someone who can open the map', () => {
+    const onShowTrips = vi.fn();
+    const { container } = show({ onShowTrips });
+    const nav = container.querySelector('nav[data-trip-nav]');
+    expect(nav.getAttribute('aria-label')).toBe('Trips');
+    const all = nav.querySelector('[data-all-trips]');
+    expect([...nav.children].map((el) => el.textContent)).toEqual(['Back to Charlie & Alex', 'All trips']);
+    expect(all.getAttribute('aria-haspopup')).toBe('dialog');
+    fireEvent.click(all);
+    expect(onShowTrips).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no “All trips” without its list', () => {
+    expect(show().container.querySelector('[data-all-trips]')).toBeNull();
+  });
+
+  // 15 Dec 2026, the user's wish: "Who's going" on a trip from the past, and on two rows
+  it('names who’s on the trip in its tense, on one row with their names', () => {
+    const legendOf = (status) => {
+      const { container, unmount } = show({ trip: { ...TRIP, status } });
+      const chips = container.querySelector('[data-traveller-chips]');
+      const words = [chips.querySelector('legend').textContent, chips.querySelector('[data-traveller-chips-label]').textContent];
+      expect(chips.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+      expect(chips.querySelector('legend').className).toContain('sr-only');
+      expect(chips.querySelector('[data-traveller-chips-label]').getAttribute('aria-hidden')).toBe('true');
+      unmount();
+      return words;
+    };
+    expect(legendOf('COMPLETED')).toEqual(['Who went', 'Who went']);
+    expect(legendOf('ACTIVE')).toEqual(['Who’s travelling', 'Who’s travelling']);
+    expect(legendOf('PLANNED')).toEqual(['Who’s going', 'Who’s going']);
   });
 
   it('says what someone added to the trip may do', () => {
-    show({ trip: { ...TRIP, role: 'VIEWER' }, canEdit: false });
-    expect(screen.getByText('Done · 1 Jul 2025 – 10 Jul 2025 · You can view')).toBeTruthy();
+    const { container } = show({ trip: { ...TRIP, role: 'VIEWER' }, canEdit: false });
+    expect(container.querySelector('[data-trip-dates]').textContent).toBe('1 Jul 2025 – 10 Jul 2025 · You can view');
   });
 
   it('links back to its map for someone who can open it, never through a share link', () => {
@@ -91,24 +158,23 @@ describe('TripHeader', () => {
     show({ canEdit: false, onShare: null, onDelete: null });
     expect(screen.getByText('Charlie').tagName).toBe('SPAN');
     expect(screen.queryByText('Alex')).toBeNull();
-    expect(screen.queryByText('Edit trip')).toBeNull();
-    expect(screen.queryByText('Delete trip')).toBeNull();
+    expect(screen.queryByLabelText('Edit trip')).toBeNull();
+    expect(screen.queryByLabelText('Delete trip')).toBeNull();
+    expect(document.querySelector('[data-trip-tools]')).toBeNull();
   });
 
-  it('has the Travel Desk first, then Edit, Share and Delete', () => {
+  it('shares and deletes', () => {
     const { onShare, onDelete } = show({ travelDesk: <button type='button'>Travel Desk</button> });
-    const labels = [...document.querySelectorAll('button')].map((b) => b.textContent).filter((t) => !['Charlie', 'Alex'].includes(t));
-    expect(labels).toEqual(['Travel Desk', 'Edit trip', 'Share', 'Delete trip']);
     fireEvent.click(screen.getByText('Share'));
     expect(onShare).toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Delete trip'));
+    fireEvent.click(screen.getByLabelText('Delete trip'));
     expect(onDelete).toHaveBeenCalled();
   });
 
   it('offers no delete to someone added to the trip alone', () => {
     show({ trip: { ...TRIP, canDelete: false, role: 'EDITOR' } });
-    expect(screen.getByText('Edit trip')).toBeTruthy();
-    expect(screen.queryByText('Delete trip')).toBeNull();
+    expect(screen.getByLabelText('Edit trip')).toBeTruthy();
+    expect(screen.queryByLabelText('Delete trip')).toBeNull();
   });
 
   it('says why an unverified editor’s controls are missing', () => {
@@ -119,9 +185,12 @@ describe('TripHeader', () => {
   it('edits the trip in the same card, keeping the h1', { timeout: 20000 }, async () => {
     const updated = { ...TRIP, title: 'Italian summer 2025' };
     updateTrip.mockResolvedValue({ trip: updated });
-    const { container, onChanged } = show();
-    fireEvent.click(screen.getByText('Edit trip'));
+    const { container, onChanged } = show({ travelDesk: <button type='button'>Travel Desk</button> });
+    fireEvent.click(screen.getByLabelText('Edit trip'));
     expect(screen.getByText('Edit trip', { selector: 'h2' })).toBeTruthy();
+    // The buttons go while the form shows
+    expect(container.querySelector('[data-trip-tools]')).toBeNull();
+    expect(container.querySelector('[data-trip-actions]')).toBeNull();
     const title = await screen.findByLabelText(/^Title/, {}, { timeout: 10000 });
     expect(title.value).toBe('Italian summer');
     // No traveller chips in the edit form
@@ -137,9 +206,9 @@ describe('TripHeader', () => {
 
   it('cancels editing', async () => {
     show();
-    fireEvent.click(screen.getByText('Edit trip'));
+    fireEvent.click(screen.getByLabelText('Edit trip'));
     fireEvent.click(await screen.findByText('Cancel'));
     expect(screen.queryByLabelText(/^Title/)).toBeNull();
-    expect(screen.getByText('Edit trip')).toBeTruthy();
+    expect(screen.getByLabelText('Edit trip')).toBeTruthy();
   });
 });

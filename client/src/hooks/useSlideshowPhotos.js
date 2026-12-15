@@ -17,11 +17,15 @@ const playable = (photo) => photo.kind !== 'VIDEO' || Boolean(photo.videoUrl);
  * display copy, a page at a time. A shared slideshow's (`showCode`, docs/API.md "Photo
  * slideshows") plays in its own order where the others play oldest first. `shotFrom` and
  * `shotTo` (days, `shotTo` not included) keep the photos shot between them (a year's look
- * back; 8 Dec 2026). `run` starts it again from the first page. `stale`: the
+ * back; 8 Dec 2026). `search` narrows it as the album's search does ("Play these": a tag, words,
+ * a landmark, a year's days, a moment's kind, a One Shot). `run` starts it again from the first page. `stale`: the
  * server no longer had the last photo in its shuffled order (deleted or hidden meanwhile),
  * so the show has to start again.
  */
-export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, order, seed, run = 0 }) {
+export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, search = null, order, seed, run = 0 }) {
+  // The album's search ("Play these"; docs/API.md "Photo tags and search"), as text so a new
+  // object with the same parts is the same show
+  const searchText = search ? JSON.stringify(search) : '';
   const [state, setState] = useState(START);
   const generationRef = useRef(0);
 
@@ -32,7 +36,20 @@ export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode,
       try {
         const page = showCode
           ? await getPhotoShowPage(showCode, { order: order === 'shuffle' ? 'shuffle' : 'show', seed, cursor, limit: SLIDE_PAGE_SIZE })
-          : await getPhotoPage({ mapId, tripId, shareCode, country, shotFrom, shotTo, order, seed, display: true, limit: SLIDE_PAGE_SIZE, cursor });
+          : await getPhotoPage({
+              mapId,
+              tripId,
+              shareCode,
+              country,
+              shotFrom,
+              shotTo,
+              ...(searchText ? JSON.parse(searchText) : {}),
+              order,
+              seed,
+              display: true,
+              limit: SLIDE_PAGE_SIZE,
+              cursor,
+            });
         if (generation !== generationRef.current) return;
         const photos = (page.photos || []).filter(playable);
         setState((prev) => ({
@@ -48,7 +65,7 @@ export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode,
         setState((prev) => ({ ...prev, loading: false, stale, error: stale ? null : err.friendlyMessage || 'The photos could not be loaded.' }));
       }
     },
-    [mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, order, seed],
+    [mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, searchText, order, seed],
   );
 
   useEffect(() => {

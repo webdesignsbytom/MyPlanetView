@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, closeLandmark, openMap, openTool, tickLandmark } from './fixtures.js';
 
 // The celebration (24 Nov 2026, the user's wish): stars, the landmark's little 3D model and its
 // passport stamp when a landmark is stamped for the first time (a tick, or a photo's landmark
@@ -34,8 +34,9 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await openMap(page);
   const ticket = await openCountry(page, 'Peru');
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
-  const machuPicchu = ticket.getByRole('checkbox', { name: 'Been to Machu Picchu' });
-  await machuPicchu.check();
+  // Ticked in its own card (15 Dec 2026)
+  const card = await tickLandmark(page, ticket, 'Machu Picchu');
+  const machuPicchu = card.getByRole('checkbox', { name: 'Been to Machu Picchu' });
 
   const party = celebrationOf(page, 'Machu Picchu');
   await expect(party).toBeVisible();
@@ -55,14 +56,16 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await expect(peru).toBeVisible();
   await expect(peru).toHaveAccessibleDescription('Peru now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.');
   await expect(peru.locator('[data-celebration-stamp]')).not.toContainText(/\d{4}/);
-  // Then back on the ticket, focus where it was, the tick kept
+  // Then back on the landmark's card, focus where it was, the tick kept
   await peru.getByRole('button', { name: 'Carry on' }).click();
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
   await expect(machuPicchu).toBeFocused();
   await expect(machuPicchu).toBeChecked();
+  await closeLandmark(card);
+  await expect(ticket.locator('[data-landmark-progress]')).toHaveAttribute('data-landmark-progress', '1');
 
   // The next one, with no model yet: its photo from Wikimedia Commons, and on to the passport
-  await ticket.getByRole('checkbox', { name: 'Been to Chankillo' }).check();
+  await tickLandmark(page, ticket, 'Chankillo');
   const second = celebrationOf(page, 'Chankillo');
   await expect(second).toHaveAccessibleDescription('Stamped in your passport.');
   await expect(second.locator('[data-celebration-model]')).toHaveCount(0);
@@ -72,6 +75,49 @@ test('ticking a landmark for the first time celebrates it with its model and its
   await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);
   // Opened at the page its stamp is on: Peru's
   await expect(passportPageStatus(page)).toHaveText(/^Page \d+ of \d+: Peru$/);
+});
+
+// 15 Dec 2026, the user's wish: "after completing all the items from a country to visit. i got
+// 3/3 we should have another animation after the first animation saying you completed a country.
+// well done. share." Estonia has two landmarks, neither stamped on the demo map
+test('ticking a country’s last landmark celebrates the country completed, after the landmark, and shares its gold medal', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const ticket = await openCountry(page, 'Estonia');
+  const tallinnCard = await tickLandmark(page, ticket, 'Tallinn Old Town');
+  // The first: the landmark, then Estonia visited, and nothing completed yet
+  const tallinn = celebrationOf(page, 'Tallinn Old Town');
+  await expect(tallinn.locator('[data-celebration-progress]')).toHaveText('Been to 1 of 2 landmarks in Estonia.');
+  await tallinn.getByRole('button', { name: 'Carry on' }).click();
+  const visited = celebrationOf(page, 'You visited Estonia!');
+  await visited.getByRole('button', { name: 'Carry on' }).click();
+  await expect(page.locator('[data-celebration]')).toHaveCount(0);
+  await closeLandmark(tallinnCard);
+
+  // The last: the landmark, then Estonia completed
+  await tickLandmark(page, ticket, 'Struve Geodetic Arc (Tartu Observatory)');
+  const struve = celebrationOf(page, 'Struve Geodetic Arc (Tartu Observatory)');
+  await expect(struve.locator('[data-celebration-progress]')).toHaveText('Been to 2 of 2 landmarks in Estonia.');
+  await struve.getByRole('button', { name: 'Carry on' }).click();
+  await expect(struve).toBeHidden();
+  const complete = celebrationOf(page, 'You completed Estonia!');
+  await expect(complete).toBeVisible();
+  await expect(complete).toHaveAttribute('data-celebration', 'complete');
+  await expect(complete).toHaveAccessibleDescription('Both its landmarks are stamped in your passport: gold for Estonia.');
+  await expect(complete.getByText('Well done!')).toBeVisible();
+  await expect(complete.locator('[data-celebration-outline="EE"]')).toBeVisible();
+  // Its gold medal in the stamp's place, whole on the ticket; no passport button
+  await expect(complete.locator('[data-celebration-medal="gold"]')).toBeVisible();
+  const [medal, body] = [await complete.locator('[data-celebration-medal] > *').boundingBox(), await complete.locator('[data-celebration-body]').boundingBox()];
+  expect(medal.x + medal.width).toBeLessThanOrEqual(body.x + body.width);
+  await expect(complete.locator('[data-celebration-stamp]')).toHaveCount(0);
+  await expect(complete.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
+
+  // "Share a picture": the gold medal's card
+  await complete.getByRole('button', { name: 'Share a picture' }).click();
+  await expect(complete).toBeHidden();
+  const share = page.getByRole('dialog', { name: 'Share your medal' });
+  await expect(share.locator('[data-share-card]')).toHaveAccessibleName('Your share card: Estonia, 2 landmarks stamped, 2 landmarks in Estonia');
+  await expect(share.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue('Every one of Estonia’s 2 landmarks, stamped in my travel passport.');
 });
 
 test('a landmark confirmed on a photo is celebrated with that photo in its stamp', async ({ page }) => {
@@ -186,7 +232,7 @@ test('on a wide screen the picture and its stars stand beside the ticket, in the
 
   // A landmark: its model
   await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
-  await ticket.getByRole('checkbox', { name: 'Been to Great Wall of China (Badaling)' }).check();
+  await tickLandmark(page, ticket, 'Great Wall of China (Badaling)');
   const wall = celebrationOf(page, 'Great Wall of China (Badaling)');
   await expect(wall.locator('[data-celebration-model]')).toBeVisible();
   await expectSideBySide(page, wall);
@@ -271,7 +317,8 @@ test('Settings turns the celebrations off and back on; the screen has no box of 
 
   // A tick stamps quietly
   const ticket = await openCountry(page, 'Peru');
-  await ticket.getByRole('checkbox', { name: 'Been to Caral' }).check();
+  const caral = await tickLandmark(page, ticket, 'Caral');
+  await closeLandmark(caral);
   await expect(ticket.locator('[data-landmark-progress]')).toHaveAttribute('data-landmark-progress', '1');
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
   await ticket.getByRole('button', { name: /^Close/ }).first().click();
@@ -292,7 +339,7 @@ test.describe('with motion', () => {
     await openMap(page);
     const ticket = await openCountry(page, 'Peru');
     await ticket.getByRole('button', { name: /^Show all \d+ landmarks$/ }).click();
-    await ticket.getByRole('checkbox', { name: 'Been to Machu Picchu' }).check();
+    await tickLandmark(page, ticket, 'Machu Picchu');
 
     const party = celebrationOf(page, 'Machu Picchu');
     const body = party.locator('[data-celebration-body]');

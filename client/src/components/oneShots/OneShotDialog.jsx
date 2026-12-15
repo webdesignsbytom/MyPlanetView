@@ -8,6 +8,7 @@ import OneShotPicture from './OneShotPicture';
 import OneShotForm from './OneShotForm';
 // Utils
 import { ONE_SHOT_LIST_LABELS, ONE_SHOT_TICK_WORDS, oneShotGroupLabel, seenWords } from '@/utils/oneShots/oneShotWords';
+import { othersOnMap } from '@/utils/map/mapPeople';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
 
@@ -53,7 +54,9 @@ function OwnPhotos({ photos, name }) {
  * Travel Desk offers trips to where it's usually seen.
  */
 function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, onSave, onRemove, onClose }) {
-  const travellerNames = (tick?.travellerIds || []).map((id) => travellers.find((t) => t.id === id)?.name).filter(Boolean);
+  // Who else was there: never the map's own people, whose map it is (15 Dec 2026, the user's wish)
+  const others = othersOnMap(travellers);
+  const travellerNames = (tick?.travellerIds || []).map((id) => others.find((t) => t.id === id)?.name).filter(Boolean);
   const when = tick ? seenWords(tick) : '';
   const own = tick?.photos?.length ? tick.photos : tick?.photo ? [tick.photo] : [];
   // Not ticked, the Travel Desk offers trips to where it's usually seen

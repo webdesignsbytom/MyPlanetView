@@ -21,15 +21,14 @@ const usable = (date, today) => DATE_ONLY.test(date) && date >= EARLIEST && date
  * When you first went to a country. It keeps what you type to itself and saves when
  * the date is complete (after a short pause) or when you leave the field. It's never
  * disabled while saving, so focus stays put (the caller marks the form aria-busy).
- * Clearing is deliberate: empty every part and leave the field, or use "Clear date".
- * `onSave(date | null)`.
+ * Clearing is deliberate: empty every part and leave the field (its "Clear date" link went on
+ * 15 Dec 2026, the user's wish). `onSave(date | null)`.
  */
 function FirstVisitDateField({ id, value, onSave }) {
   // null while not being edited: the field shows the saved value
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState(null);
   const timerRef = useRef(null);
-  const inputRef = useRef(null);
   const today = localToday();
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
@@ -68,20 +67,10 @@ function FirstVisitDateField({ id, value, onSave }) {
     if (next !== value) onSave(next);
   };
 
-  const clear = () => {
-    clearTimeout(timerRef.current);
-    setDraft(null);
-    setError(null);
-    onSave(null);
-    // The button goes once the date does: keep focus on the field
-    inputRef.current?.focus();
-  };
-
   return (
     <div className='grid content-start gap-1'>
       <FormField id={id} label='First went' error={error}>
         <TextInput
-          refProp={inputRef}
           type='date'
           value={draft ?? value ?? ''}
           min={EARLIEST}
@@ -90,15 +79,6 @@ function FirstVisitDateField({ id, value, onSave }) {
           onBlur={handleBlur}
         />
       </FormField>
-      {value ? (
-        <button
-          type='button'
-          onClick={clear}
-          className='justify-self-center text-xs underline underline-offset-2 hover:no-underline'
-        >
-          Clear date
-        </button>
-      ) : null}
     </div>
   );
 }

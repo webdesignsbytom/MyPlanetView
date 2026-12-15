@@ -1,4 +1,4 @@
-import { test, expect, SAM_MAP, openMap, openTool, toolButton, toolbar } from './fixtures.js';
+import { test, expect, SAM_MAP, closeLandmark, openMap, openTool, toolButton, toolbar } from './fixtures.js';
 
 // Badges and goals (docs/API.md, "Badges and goals"). The seed (src/dev/mock/seed.js) gives
 // the test user's map three goals: twenty-five countries by the end of 2027 (20 of 25: the
@@ -222,13 +222,19 @@ test.describe('Badges and goals', () => {
     const list = await openTool(page, 'Country list', 'Countries');
     await list.getByRole('button', { name: 'Malta', exact: true }).click();
     const malta = page.getByRole('dialog', { name: 'Malta' });
-    // Malta has three landmarks: bronze at one, silver at two, gold at three (its capital,
-    // Valletta, has a box of its own above them: job 19)
-    const boxes = malta.getByRole('region', { name: /^Landmarks/ }).getByRole('checkbox', { name: /^Been to / });
-    await expect(boxes).toHaveCount(3);
-    await boxes.nth(0).check();
+    // Malta has three landmarks: bronze at one, silver at two, gold at three, each ticked in its
+    // own card (15 Dec 2026; its capital, Valletta, has a box of its own above them: job 19)
+    const landmarks = malta.getByRole('region', { name: /^Landmarks/ }).locator('[data-landmark-open]');
+    await expect(landmarks).toHaveCount(3);
+    const tickNth = async (n) => {
+      await landmarks.nth(n).click();
+      const card = page.getByRole('dialog').filter({ has: page.locator('[data-landmark-dialog]') });
+      await card.getByRole('checkbox', { name: /^Been to / }).check();
+      await closeLandmark(card);
+    };
+    await tickNth(0);
     await expect(page.getByRole('status').filter({ hasText: 'Bronze for Malta' })).toBeVisible();
-    await boxes.nth(1).check();
+    await tickNth(1);
     const news = page.getByRole('status').filter({ hasText: 'Silver for Malta' });
     await expect(news).toBeVisible();
     await news.getByRole('button', { name: 'See badges and goals' }).click();
@@ -278,6 +284,56 @@ test.describe('Badges and goals', () => {
     await again.click();
     await expect(again).toHaveAttribute('aria-expanded', 'true');
     await expect(sticker(panel, 'A first country in Europe.')).toBeVisible();
+  });
+
+  // The goals fold away under their heading's arrow too, each goal's edit and delete are a round
+  // pencil and bin, and a thin gold line with room either side parts "Add a goal" from the
+  // badges (15 Dec 2026, the user's wishes)
+  test('the goals fold away, their buttons are a pencil and a bin, and a line parts them from the badges', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    let panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const goals = panel.getByRole('button', { name: 'Goals', exact: true });
+    await expect(goals).toHaveAttribute('aria-expanded', 'true');
+    const [arrow, heading] = await Promise.all([goals.locator('svg').boundingBox(), goals.boundingBox()]);
+    expect(heading.x + heading.width - (arrow.x + arrow.width)).toBeLessThan(2);
+
+    // Round icon buttons, named by the goal, no words on them
+    const edit = panel.getByRole('button', { name: 'Edit Twenty-five countries by the end of 2027' });
+    const remove = panel.getByRole('button', { name: 'Delete Twenty-five countries by the end of 2027' });
+    for (const button of [edit, remove]) {
+      await expect(button).toHaveText('');
+      await expect(button.locator('svg')).toBeVisible();
+      const box = await button.boundingBox();
+      expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+    }
+
+    // The line between the button and the Badges heading, with room above and below it
+    const add = panel.getByRole('button', { name: 'Add a goal' });
+    const rule = panel.locator('[data-badges-rule]');
+    const badges = panel.getByRole('heading', { name: 'Badges', exact: true });
+    const [addBox, ruleBox, badgesBox] = await Promise.all([add.boundingBox(), rule.boundingBox(), badges.boundingBox()]);
+    expect(ruleBox.y - (addBox.y + addBox.height)).toBeGreaterThanOrEqual(18);
+    expect(badgesBox.y - (ruleBox.y + ruleBox.height)).toBeGreaterThanOrEqual(18);
+    expect(ruleBox.height).toBeGreaterThan(0);
+
+    // The two headings are the same size, and neither has a rule under it
+    const sizes = await Promise.all([goals, badges].map((part) => part.evaluate((el) => getComputedStyle(el).fontSize)));
+    expect(sizes[0]).toBe(sizes[1]);
+    const goalsRule = await panel.getByRole('heading', { name: 'Goals', exact: true }).evaluate((el) => getComputedStyle(el).borderBottomWidth);
+    expect(goalsRule).toBe('0px');
+
+    await goals.click();
+    await expect(goals).toHaveAttribute('aria-expanded', 'false');
+    await expect(add).toBeHidden();
+    await expect(badges).toBeVisible();
+
+    // Closed and opened again, the goals are still folded
+    await panel.getByRole('button', { name: 'Close Badges and goals' }).click();
+    panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const again = panel.getByRole('button', { name: 'Goals', exact: true });
+    await expect(again).toHaveAttribute('aria-expanded', 'false');
+    await again.click();
+    await expect(panel.getByRole('button', { name: 'Add a goal' })).toBeVisible();
   });
 
   test('a goal is changed and deleted, and a bucket list starts from the “want to go” countries', async ({ page }) => {

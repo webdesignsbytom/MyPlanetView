@@ -25,7 +25,6 @@ function PinVisitForm({ visit = null, countryCode, photoSource, uploader = null,
   const [date, setDate] = useState(() => momentDateFields(visit ? { happenedOn: visit.visitedOn, datePrecision: visit.datePrecision } : null));
   const [notes, setNotes] = useState(visit?.notes ?? '');
   const [photos, setPhotos] = useState(() => visit?.photos ?? []);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -57,18 +56,8 @@ function PinVisitForm({ visit = null, countryCode, photoSource, uploader = null,
         onChange={setPhotos}
         max={VISIT_PHOTOS_MAX}
         fullText='That’s the most a visit can have. Untick one to choose another.'
-      />
-      {uploader ? (
-        <div className='grid gap-2'>
-          <button
-            type='button'
-            aria-expanded={uploading}
-            onClick={() => setUploading((on) => !on)}
-            className='justify-self-start text-sm font-medium underline underline-offset-2'
-          >
-            {uploading ? 'Done uploading' : 'Upload new photos for this visit'}
-          </button>
-          {uploading ? (
+        upload={
+          uploader ? (
             <PhotoUploader
               {...uploader}
               defaultCountryCode={countryCode}
@@ -78,9 +67,9 @@ function PinVisitForm({ visit = null, countryCode, photoSource, uploader = null,
                 uploader.onUploaded?.(photo);
               }}
             />
-          ) : null}
-        </div>
-      ) : null}
+          ) : null
+        }
+      />
       {error ? (
         <p role='alert' className='rounded-lg border px-3 py-2 text-sm tone-danger'>
           {error}

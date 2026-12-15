@@ -67,6 +67,10 @@ test.describe('Country notes', () => {
   test('an editor writes a country’s note, cleaned as the server keeps it, and a viewer reads one', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const japan = await openCountry(page, 'Japan');
+    // The note reads as text until the round pen opens its box (15 Dec 2026, the user's wish)
+    await expect(japan.getByRole('region', { name: 'Notes' })).toContainText('Cherry blossom season');
+    await expect(japan.getByRole('textbox', { name: 'Notes' })).toHaveCount(0);
+    await japan.getByRole('button', { name: 'Notes', exact: true }).click();
     const notes = japan.getByRole('textbox', { name: 'Notes' });
     await expect(notes).toHaveValue('Cherry blossom season');
     await expect(japan.getByRole('button', { name: 'Save note' })).toBeDisabled();
@@ -80,12 +84,15 @@ test.describe('Country notes', () => {
     // Kept
     await page.reload();
     const again = await openCountry(page, 'Japan');
+    await again.getByRole('button', { name: 'Notes', exact: true }).click();
     await expect(again.getByRole('textbox', { name: 'Notes' })).toHaveValue('Cherry blossom is in early April');
 
     // A note belongs to the country's visit: none to write before it has a status
     const germany = await openCountry(page, 'Germany');
     await expect(germany.getByRole('textbox', { name: 'Notes' })).toHaveCount(0);
+    await expect(germany.getByRole('button', { name: 'Notes', exact: true })).toHaveCount(0);
     await germany.getByRole('combobox', { name: 'Been there?' }).selectOption('Want to go');
+    await germany.getByRole('button', { name: 'Notes', exact: true }).click();
     await germany.getByRole('textbox', { name: 'Notes' }).fill('Christmas markets in December');
     await germany.getByRole('button', { name: 'Save note' }).click();
     await expect(germany.getByRole('status').filter({ hasText: 'Note saved.' })).toBeVisible();
@@ -99,6 +106,7 @@ test.describe('Country notes', () => {
     const thailand = await openCountry(page, 'Thailand');
     await expect(thailand.getByRole('region', { name: 'Notes' })).toContainText('Next time: the islands in the south.');
     await expect(thailand.getByRole('textbox', { name: 'Notes' })).toHaveCount(0);
+    await expect(thailand.getByRole('button', { name: 'Notes', exact: true })).toHaveCount(0);
   });
 });
 
@@ -123,15 +131,17 @@ test.describe('Moments', () => {
     await form.getByRole('combobox', { name: 'Month' }).selectOption({ label: 'December' });
     await form.getByRole('textbox', { name: 'Year' }).fill('2023');
     await form.getByRole('combobox', { name: 'Landmark' }).selectOption({ label: 'Brandenburg Gate' });
-    await form.getByRole('group', { name: 'Who it’s about' }).getByRole('button', { name: 'Alex', exact: true }).click();
+    // A couple's map: both are the map's own people, so nobody to say it was "with" (15 Dec 2026,
+    // the user's wish)
+    await expect(form.getByRole('group', { name: 'Who it’s about' })).toHaveCount(0);
     // Germany is visited already: nothing to offer
     await expect(form.getByRole('checkbox', { name: /^Mark Germany/ })).toHaveCount(0);
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
 
     const card = moments.getByRole('article', { name: 'Christmas market in Berlin' });
     await expect(card).toContainText('Celebration · December 2023 · Brandenburg Gate');
     await expect(card).toContainText('Mulled wine and gingerbread.');
-    await expect(card).toContainText('With Alex');
+    await expect(card).not.toContainText('With ');
     await expect(germany.getByRole('combobox', { name: 'Been there?' })).toHaveValue('VISITED');
     await expectStats(page, '21 countries, 5 continents, 16 photos');
     await expect(page.locator('[data-moment-mark="DE"]')).toBeAttached();
@@ -143,7 +153,7 @@ test.describe('Moments', () => {
     await edit.getByRole('combobox', { name: 'When' }).selectOption({ label: 'A day' });
     await edit.getByLabel('Day', { exact: true }).fill('2023-12-16');
     const photos = edit.getByRole('group', { name: 'Photos' });
-    await photos.getByRole('button', { name: 'Choose photos' }).click();
+    await photos.getByRole('button', { name: 'Choose from your albums' }).click();
     await expect(photos.getByText('No photos here yet.')).toBeVisible();
     await photos.getByRole('checkbox', { name: 'Show photos from anywhere on the map' }).check();
     await photos.getByRole('button', { name: 'Tower Bridge', exact: true }).click();
@@ -158,12 +168,15 @@ test.describe('Moments', () => {
     await expect(edited.getByRole('button', { name: 'Open photo 1 of Christmas market by the Gate' })).toBeVisible();
     await expect(moments.getByRole('article', { name: 'Christmas market in Berlin' })).toHaveCount(0);
 
-    // Deleted, after asking
+    // Deleted, after asking in a pop-up in the middle of the screen (15 Dec 2026, the user's wish)
     await edited.getByRole('button', { name: 'Delete Christmas market by the Gate' }).click();
-    await edited.getByRole('button', { name: 'Keep it' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Delete this moment?' });
+    await expect(confirm).toContainText('“Christmas market by the Gate” will be deleted.');
+    await confirm.getByRole('button', { name: 'Cancel' }).click();
+    await expect(confirm).toHaveCount(0);
     await expect(edited).toBeVisible();
     await edited.getByRole('button', { name: 'Delete Christmas market by the Gate' }).click();
-    await edited.getByRole('button', { name: 'Yes, delete it' }).click();
+    await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(edited).toHaveCount(0);
     await expect(moments.getByText('No moments in Germany yet.')).toBeVisible();
     await expect(page.locator('[data-moment-mark="DE"]')).toHaveCount(0);
@@ -186,7 +199,7 @@ test.describe('Moments', () => {
     await expect(flamenco).toBeHidden();
     await expect(moments.getByRole('button', { name: 'Add a moment' })).toBeHidden();
     // The photos below are still there
-    await expect(spain.getByRole('heading', { name: 'Photos' })).toBeVisible();
+    await expect(spain.getByRole('heading', { name: 'Album' })).toBeVisible();
 
     // Another country's ticket opens folded too, and opens with the arrow
     const france = await openCountry(page, 'France');
@@ -198,6 +211,149 @@ test.describe('Moments', () => {
     await franceToggle.click();
     await expect(franceToggle).toHaveAttribute('aria-expanded', 'true');
     await expect(engaged).toBeVisible();
+  });
+
+  // 15 Dec 2026, the user's wishes: the form opened under a long list; a moment on the map's own
+  // people's map said "With" them
+  test('a new moment’s form opens at the top of the list, and the map’s own people are never “with”', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const france = await openCountry(page, 'France');
+    const moments = momentsIn(france);
+    const first = moments.getByRole('article').first();
+    await expect(first).toBeVisible();
+    // The seeded moments name Charlie and Alex, the couple's map's own people: never written
+    await expect(moments.getByRole('article').filter({ hasText: /With (Charlie|Alex)/ })).toHaveCount(0);
+    await moments.getByRole('button', { name: 'Add a moment' }).click();
+    const form = moments.getByRole('region', { name: 'Add a moment' });
+    await expect(form).toBeInViewport();
+    const formBox = await form.boundingBox();
+    const firstBox = await first.boundingBox();
+    expect(formBox.y + formBox.height).toBeLessThanOrEqual(firstBox.y);
+    await expect(form.getByRole('group', { name: 'Who it’s about' })).toHaveCount(0);
+  });
+
+  // 15 Dec 2026, the user's wishes: "2 containers designed the same for choose from albums and one
+  // for upload images", and the form's buttons "way too big": Cancel red, "Create" the navy one
+  test('a moment’s photos open from two boxes drawn the same, and its buttons are small', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const france = await openCountry(page, 'France');
+    const moments = momentsIn(france);
+    const plus = moments.getByRole('button', { name: 'Add a moment' });
+    // Scrolled down to it, as a person would: on a phone the form takes the stub's room and the
+    // words above re-wrap, and the ticket scrolls back by as much, so the cross stands where the
+    // plus was (at the very top there's nothing to scroll back into)
+    await france.locator('[data-ticket-scroll]').evaluate((box) => {
+      const button = box.querySelector('[data-add-moment]');
+      box.scrollTop += button.getBoundingClientRect().top - box.getBoundingClientRect().top - 150;
+    });
+    const plusBox = await plus.boundingBox();
+    await plus.click();
+    const form = moments.getByRole('region', { name: 'Add a moment' });
+    // Where the plus was, a red cross closes it again, no scrolling down to Cancel (15 Dec 2026,
+    // the user's wish)
+    const cross = moments.getByRole('button', { name: 'Cancel the new moment' });
+    await expect(cross).toBeVisible();
+    const crossBox = await cross.boundingBox();
+    expect(Math.abs(crossBox.x - plusBox.x)).toBeLessThan(1);
+    expect(Math.abs(crossBox.y - plusBox.y)).toBeLessThan(1);
+    await expect(cross).toHaveAttribute('aria-expanded', 'true');
+    await cross.click();
+    await expect(form).toHaveCount(0);
+    // "Hide from viewers" is centred in the form (15 Dec 2026, the user's wish: "center this")
+    await moments.getByRole('button', { name: 'Add a moment' }).click();
+    const hide = form.getByText('Hide from viewers (only you and the editors see it)');
+    const [formMid, hideMid] = [await form.boundingBox(), await hide.locator('..').boundingBox()].map(
+      (box) => box.x + box.width / 2
+    );
+    expect(Math.abs(formMid - hideMid)).toBeLessThan(2);
+    await form.getByRole('button', { name: 'Cancel' }).click();
+    await expect(form).toHaveCount(0);
+    await moments.getByRole('button', { name: 'Add a moment' }).click();
+    const photos = form.getByRole('group', { name: 'Photos' });
+    const albums = photos.getByRole('button', { name: 'Choose from your albums' });
+    const upload = photos.getByRole('button', { name: 'Upload new photos' });
+    await expect(albums).toContainText('0 of 20 chosen');
+    await expect(upload).toContainText('From your phone or computer');
+    const [a, b] = [await albums.boundingBox(), await upload.boundingBox()];
+    expect(Math.abs(a.width - b.width)).toBeLessThan(2);
+    expect(Math.abs(a.height - b.height)).toBeLessThan(2);
+    const look = (el) => el.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return [style.borderTopColor, style.backgroundColor, style.borderRadius].join();
+    });
+    expect(await look(albums)).toBe(await look(upload));
+    // Side by side from sm up, one above the other on a phone
+    if (page.viewportSize().width >= 640) expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+    else expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+
+    // A press opens its part, and draws no square focus ring round it
+    await albums.click();
+    await expect(albums).toHaveAttribute('aria-expanded', 'true');
+    expect(await albums.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('none');
+    await upload.click();
+    await expect(albums).toHaveAttribute('aria-expanded', 'false');
+    await expect(form.locator('[data-photo-source-part="upload"]')).toBeVisible();
+    await upload.click();
+    await expect(form.locator('[data-photo-source-part="upload"]')).toBeHidden();
+
+    const cancel = form.getByRole('button', { name: 'Cancel' });
+    const createButton = form.getByRole('button', { name: 'Create', exact: true });
+    const size = (el) => el.evaluate((node) => [parseFloat(getComputedStyle(node).fontSize), node.getBoundingClientRect().height]);
+    // The small size, 1rem, a step down from the usual 1.125rem; the atlas look draws both
+    // buttons' bold serif a tenth smaller, so one size, 14.4px (15 Dec 2026, the user's wish:
+    // "the same text size")
+    for (const button of [cancel, createButton]) {
+      const [font, height] = await size(button);
+      expect(font).toBeCloseTo(14.4, 1);
+      expect(height).toBeLessThan(44);
+    }
+    // Side by side on one row on every screen, the same height, Cancel red, "Create" the navy
+    const [c, s] = [await cancel.boundingBox(), await createButton.boundingBox()];
+    expect(Math.abs(c.y - s.y)).toBeLessThan(1);
+    expect(Math.abs(c.height - s.height)).toBeLessThan(1);
+    expect(s.x).toBeGreaterThan(c.x + c.width - 1);
+    const background = (el) => el.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const [red] = (await background(cancel)).match(/\d+/g).map(Number);
+    expect(red).toBeGreaterThan(150);
+    expect(await background(createButton)).not.toBe(await background(cancel));
+    await cancel.click();
+    await expect(form).toHaveCount(0);
+  });
+
+  // 15 Dec 2026, the user's wish: "the 'with' buttons should only be for adding extra people who
+  // you might of met on holiday"
+  test('the people met there are typed by name, and the card says it was with them', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const tanzania = await openCountry(page, 'Tanzania');
+    const moments = momentsIn(tanzania);
+    // The seeded safari's guide
+    await expect(moments.getByRole('article', { name: 'Lions on the second morning' })).toContainText('With Baraka, our guide');
+
+    await moments.getByRole('button', { name: 'Add a moment' }).click();
+    const form = moments.getByRole('region', { name: 'Add a moment' });
+    await form.getByRole('textbox', { name: 'Title' }).fill('Dinner at the lodge');
+    const people = form.getByRole('group', { name: 'People met there' });
+    const name = people.getByRole('textbox', { name: 'Name of someone you met' });
+    await name.fill('Pierre');
+    await name.press('Enter');
+    await name.fill('Amélie');
+    await people.getByRole('button', { name: 'Add this person' }).click();
+    await expect(people.getByRole('list', { name: 'People met there' }).getByRole('listitem')).toHaveText(['Pierre', 'Amélie']);
+    await people.getByRole('button', { name: 'Take Pierre off' }).click();
+    // Typed but not added: saved with the rest
+    await name.fill('Luc');
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
+
+    const card = moments.getByRole('article', { name: 'Dinner at the lodge' });
+    await expect(card).toContainText('With Amélie and Luc');
+
+    // Changed: one taken off
+    await card.getByRole('button', { name: 'Edit Dinner at the lodge' }).click();
+    const edit = moments.getByRole('region', { name: 'Edit Dinner at the lodge' });
+    await edit.getByRole('button', { name: 'Take Luc off' }).click();
+    await edit.getByRole('button', { name: 'Save moment' }).click();
+    await expect(moments.getByRole('article', { name: 'Dinner at the lodge' })).toContainText('With Amélie');
+    await expect(moments.getByRole('article', { name: 'Dinner at the lodge' })).not.toContainText('Luc');
   });
 
   test('a birth offers to add the baby as a traveller born there, once the map has room', async ({ page }) => {
@@ -235,10 +391,10 @@ test.describe('Moments', () => {
     await form.getByRole('textbox', { name: 'Year' }).fill('2026');
     await form.getByRole('checkbox', { name: 'Add the baby to this map as a traveller, born in Canada' }).check();
     // Their name is needed
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(form.getByRole('alert')).toHaveText('Give the baby’s name, to add them to the map.');
     await form.getByRole('textbox', { name: 'Their name' }).fill('Robin');
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
 
     const card = moments.getByRole('article', { name: 'Our baby was born' });
     await expect(card).toContainText('Born · 2026');
@@ -423,11 +579,11 @@ test.describe('Moments', () => {
 
     // Only the trip's photos, and no others from the map
     const photos = form.getByRole('group', { name: 'Photos' });
-    await photos.getByRole('button', { name: 'Choose photos' }).click();
+    await photos.getByRole('button', { name: 'Choose from your albums' }).click();
     await expect(photos.getByRole('checkbox', { name: /anywhere on the map/ })).toHaveCount(0);
     await expect(photos.getByRole('listitem')).toHaveCount(1);
     await photos.getByRole('button', { name: 'Belém', exact: true }).click();
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
 
     const card = moments.getByRole('article', { name: 'Tram 28 up the hill' });
     await expect(card).toContainText('Something we saw or did · No date · Portugal');

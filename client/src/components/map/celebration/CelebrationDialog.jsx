@@ -18,9 +18,11 @@ import CountryCelebrationPicture from './CountryCelebrationPicture';
 import LandmarkModelImage from './LandmarkModelImage';
 import LandmarkPhotoPrint from './LandmarkPhotoPrint';
 import OneShotPicture from '@/components/oneShots/OneShotPicture';
+import { MedalFace } from '@/components/achievements/CollectionMedal';
 // Utils
 import { countryName } from '@/utils/map/countries';
-import { CELEBRATION_KICKERS, countryCelebrationText, countryCelebrationTitle } from '@/utils/map/celebrations';
+import { CELEBRATION_KICKERS, completionText, completionTitle, countryCelebrationText, countryCelebrationTitle } from '@/utils/map/celebrations';
+import { landmarkPlace } from '@/utils/map/ukNations';
 import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOTS_NAME, oneShotProgress, progressWords } from '@/utils/oneShots/oneShotWords';
@@ -44,7 +46,12 @@ import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
  *   - `{ kind: 'bucket', itemId, title, countryCode, photoUrl, progress }`: a bucket list item
  *     ticked off (10 Dec 2026, the user's wish): its photo (else its country's outline), how far
  *     the list is and its next reward, and "Share a picture" (`onShare`: "I ticked something off
- *     my bucket list"); no stamp and no passport button.
+ *     my bucket list"); no stamp and no passport button;
+ *   - `{ kind: 'complete', code, total }`: a place completed, every one of its `total` landmarks
+ *     stamped (15 Dec 2026, the user's wish: "another animation after the first animation saying
+ *     you completed a country. well done. share"), after the landmark's own: "Well done!", its
+ *     outline and models, its gold medal coming down on the ticket in the stamp's place, and
+ *     "Share a picture" (`onShare`: the gold medal's card); no passport button.
  * The picture is the landmark's model, else the map's own photo, else its photo from Wikimedia
  * Commons; a country's is its outline above its models. A country's heading says it: "You
  * visited France!", and its words name it (24 Nov 2026, the user's wishes). The stamp is the
@@ -66,8 +73,12 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
   const isOneShot = celebration.kind === 'oneShot';
   // A bucket list item ticked off (10 Dec 2026)
   const isBucket = celebration.kind === 'bucket';
+  // A place completed (15 Dec 2026): its gold medal in the stamp's place
+  const isComplete = celebration.kind === 'complete';
   // Neither is in the passport: no stamp and no passport button
   const noStamp = isOneShot || isBucket;
+  // Shared as a picture (`onShare`): a bucket list item ticked off, a place completed
+  const canShare = (isBucket || isComplete) && Boolean(onShare);
   const shot = isOneShot ? ONE_SHOT_BY_KEY.get(celebration.itemKey) : null;
   const shotPhotos = useOneShotPhotos({ enabled: isOneShot });
   const shotPhoto = shot ? oneShotPhotoInfo(shotPhotos, shot.key) : null;
@@ -77,8 +88,9 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
   // the photo's landmark list has already loaded
   const { landmarks } = useLandmarks(null, { enabled: isLandmark });
   const landmark = isLandmark ? landmarks.find((l) => l.id === celebration.landmarkId) || null : null;
-  // Where it is: a UK landmark's nation on a map that splits the UK
-  const place = noStamp ? null : isLandmark ? (landmark ? (splitUk && landmark.nation) || landmark.countryCode : null) : celebration.code;
+  // Where it is: a UK landmark's nation on a map that splits the UK. A place completed says how
+  // many in its words, so it counts none here
+  const place = noStamp || isComplete ? null : isLandmark ? (landmark ? landmarkPlace(landmark, splitUk) : null) : celebration.code;
   const { landmarks: placeLandmarks } = useLandmarks(place, { enabled: Boolean(place) });
   // How many of the place's landmarks the map has been to now (this one included, before the
   // map's own reply catches up)
@@ -90,8 +102,16 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
 
   const name = isBucket ? celebration.title || '' : isOneShot ? shot?.name || '' : isLandmark ? landmark?.name || '' : countryName(celebration.code);
   // A country's heading says it all ("You visited France!"): no words over it
-  const kicker = isBucket ? CELEBRATION_KICKERS.bucket : isOneShot ? CELEBRATION_KICKERS[shot?.list === 'JOURNEYS' ? 'done' : 'seen'] : isLandmark ? CELEBRATION_KICKERS.landmark : '';
-  const heading = noStamp || isLandmark ? name : countryCelebrationTitle(name, celebration.status);
+  const kicker = isComplete
+    ? CELEBRATION_KICKERS.complete
+    : isBucket
+      ? CELEBRATION_KICKERS.bucket
+      : isOneShot
+        ? CELEBRATION_KICKERS[shot?.list === 'JOURNEYS' ? 'done' : 'seen']
+        : isLandmark
+          ? CELEBRATION_KICKERS.landmark
+          : '';
+  const heading = isComplete ? completionTitle(name) : noStamp || isLandmark ? name : countryCelebrationTitle(name, celebration.status);
   // Life's One Shots: how far along its list is (this one included)
   const shotProgress = shot ? oneShotProgress(ticks.some((t) => t.itemKey === shot.key) ? ticks : [...ticks, { itemKey: shot.key }])[shot.list] : null;
   // The model whose card the tick was on (a country's own map), else the landmark's own
@@ -136,7 +156,10 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
           className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >
-          <CelebrationStars seed={isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : celebration.code} />
+          {/* A place completed bursts its own way, not as its visit did */}
+          <CelebrationStars
+            seed={isBucket ? celebration.itemId : isOneShot ? celebration.itemKey : isLandmark ? celebration.landmarkId : isComplete ? `complete-${celebration.code}` : celebration.code}
+          />
           {isBucket && (celebration.photoUrl || !bucketCode) ? (
             <div className='relative grid h-full place-items-center'>
               {celebration.photoUrl ? (
@@ -192,14 +215,18 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 stamp under it (25 Nov 2026, the user's wish: a country's has no kicker, and its close
                 stamp stood on a row of its own). A One Shot has no passport stamp (24 Nov 2026, the
                 user: nothing in the passport yet) */}
-            <div className={`grid items-start gap-3 ${noStamp ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}>
+            <div
+              className={`grid items-start gap-3 ${noStamp ? 'grid-cols-[minmax(0,1fr)_auto]' : isComplete ? 'grid-cols-[minmax(0,1fr)_8rem]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}
+            >
               <div className='grid content-start gap-2'>
                 {kicker ? <p className='font-travel text-lg uppercase tracking-wide text-poster-red-deep'>{kicker}</p> : null}
                 <h2 id={titleId} className='font-travel text-2xl leading-tight text-colour6 [overflow-wrap:anywhere]'>
                   {heading}
                 </h2>
                 <p id={textId} className='text-sm'>
-                  {isBucket ? (
+                  {isComplete ? (
+                    completionText(name, celebration.total)
+                  ) : isBucket ? (
                     <>Ticked off your bucket list.</>
                   ) : isOneShot ? (
                     <>Ticked in {ONE_SHOTS_NAME}.</>
@@ -218,7 +245,13 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 {/* The stamp as the passport has it, pressed down onto the ticket. Room above it
                     (pt-3): tilted up to 10°, a 7.5rem stamp's top corner rises about 10px (24 Nov
                     2026, the user's report: Mongolia's was cut off) */}
-                {noStamp ? null : (
+                {/* A place completed: its gold medal comes down as a stamp does */}
+                {isComplete ? (
+                  <div aria-hidden='true' className='grid justify-self-stretch justify-items-center pt-3 motion-safe:animate-stamp-slam' data-celebration-medal='gold'>
+                    <MedalFace tier='gold' earned large className='-rotate-6' />
+                  </div>
+                ) : null}
+                {noStamp || isComplete ? null : (
                 <div aria-hidden='true' className='grid justify-self-stretch pt-3 motion-safe:animate-stamp-slam' data-celebration-stamp=''>
                   {isLandmark ? (
                     landmark ? (
@@ -264,15 +297,17 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
             {/* A One Shot isn't in the passport (yet): "Carry on" alone */}
             {/* A bucket list item: "Share a picture" (the user's wish: "a special share option for
                 i completed a item") beside "Carry on" */}
-            <div className={`grid gap-2 ${isOneShot || (isBucket && !onShare) ? '' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
-              {isBucket && onShare ? (
+            {/* A place completed: "Share a picture" of its gold medal (15 Dec 2026, the user's
+                wish: "well done. share") beside "Carry on" */}
+            <div className={`grid gap-2 ${isOneShot || ((isBucket || isComplete) && !canShare) ? '' : 'grid-cols-[minmax(0,1fr)_auto]'}`}>
+              {canShare ? (
                 <Button quiet onClick={onShare}>
                   Share a picture
                 </Button>
               ) : null}
               {/* To the place's own page: the passport opens from its cover straight to it
                   (24 Nov 2026, the user's wish), a landmark's the page its stamp is on */}
-              {noStamp ? null : (
+              {noStamp || isComplete ? null : (
                 <Link
                   to={passportHref}
                   state={place ? { openAt: place } : undefined}

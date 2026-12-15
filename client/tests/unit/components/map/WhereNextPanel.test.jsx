@@ -82,7 +82,16 @@ describe('WhereNextPanel', () => {
     expect(later.querySelector('[data-where-next="IS"]')).not.toBeNull();
     expect(container.querySelector('[aria-labelledby="where-next-never"] [data-where-next="NO"]')).not.toBeNull();
     expect(container.querySelector('[aria-labelledby="where-next-no-guide"] [data-where-next="PE"]')).not.toBeNull();
-    expect(container.querySelector('[data-month-links]').getAttribute('data-month-links')).toBe('11');
+    // This month, then the next beside it (15 Dec 2026, the user's wish)
+    const links = container.querySelector('[data-month-links]');
+    expect(links.getAttribute('data-month-links')).toBe('11,12');
+    expect(links.textContent).toBe('More ideas for this month and next:');
+  });
+
+  it('gives December’s next month as January', () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 12));
+    const { container } = open({ visits: visits(['JP']) });
+    expect(container.querySelector('[data-month-links]').getAttribute('data-month-links')).toBe('12,1');
   });
 
   it('links each guide, and opens a place’s ticket on the map', () => {

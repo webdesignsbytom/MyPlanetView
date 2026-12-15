@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, SAM_MAP, expectMapOpen, expectStats, goInApp, openMap, openStats, openSwitcher, openTrips, pressTool, showTools, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, SAM_MAP, expectMapOpen, expectStats, goInApp, openMap, openStats, openSwitcher, openTrips, pressTool, showTools, toolbar, openTrip } from './fixtures.js';
 
 // The statistics' Trips tile (the map's own trips and the group trips added to it)
 const tripsCount = (page) => {
@@ -26,7 +26,7 @@ async function addToMyMap(page, mapName) {
 
 test.describe('Group trips', () => {
   test('a done trip added to your map marks its countries there; taking it off keeps them', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/trips/trip-sam-asia');
+    await openTrip(page, 'trip-sam-asia');
     await expect(page.getByRole('heading', { level: 1, name: 'South-East Asia loop' })).toBeVisible();
     const card = myMapsCard(page);
     await card.getByRole('button', { name: 'Add to my map' }).click();
@@ -72,7 +72,7 @@ test.describe('Group trips', () => {
     const roadTrips = page.url();
 
     // Japan in spring (planned, on the test user's own map) added to it: nothing marked yet
-    await page.goto('/trips/trip-japan');
+    await openTrip(page, 'trip-japan');
     const card = await addToMyMap(page, 'Road trips');
     await expect(card.getByText('Added to Road trips. Its countries are marked there once the trip is done.')).toBeVisible();
     // The trip's own map isn't offered
@@ -121,7 +121,7 @@ test.describe('Group trips', () => {
 
   test('through a share link, group trips are always in their limited form', async ({ page }) => {
     // The test user is on Sam's trip, and adds it to their map, then turns its link on
-    await page.goto('/trips/trip-sam-asia');
+    await openTrip(page, 'trip-sam-asia');
     await addToMyMap(page, HOME_MAP);
     await openMap(page);
     await pressTool(page, 'Share this map');

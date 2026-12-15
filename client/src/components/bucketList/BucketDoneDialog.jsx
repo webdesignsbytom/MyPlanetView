@@ -11,6 +11,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import BucketPhotos from './BucketPhotos';
 // Utils
 import { bucketDoneWords } from '@/utils/bucketList/bucketWords';
+import { listNames, momentCompany } from '@/utils/moments/peopleMet';
 
 /**
  * A bucket list item ticked off (10 Dec 2026, the user's wish), over the panel (portalled): its
@@ -26,7 +27,9 @@ function BucketDoneDialog({ item, travellers = [], canEdit = false, locked = fal
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const moment = item.moment;
-  const names = (moment?.travellerIds || []).map((id) => travellers.find((t) => t.id === id)?.name).filter(Boolean);
+  // Who it was done with, as a moment's card says it: never the map's own people, then the
+  // people met there (15 Dec 2026)
+  const names = momentCompany(moment, travellers);
   const when = bucketDoneWords(moment);
 
   const untick = async () => {
@@ -58,7 +61,7 @@ function BucketDoneDialog({ item, travellers = [], canEdit = false, locked = fal
             <BucketPhotos key={(moment?.photos || []).map((p) => p.id).join()} photos={moment?.photos} title={item.title} />
             <div className='grid gap-1 rounded-sm border-2 border-dashed border-poster-red/50 px-3 py-2'>
               <p className='font-semibold text-poster-red-deep'>Done{when ? `: ${when}` : ''}</p>
-              {names.length ? <p className='text-sm'>{names.join(', ')}</p> : null}
+              {names.length ? <p className='text-sm'>With {listNames(names)}</p> : null}
               {moment?.text ? <p className='whitespace-pre-line text-sm'>{moment.text}</p> : null}
               {moment?.hidden ? <p className='text-xs opacity-80'>Hidden from viewers: only you and the editors see it.</p> : null}
             </div>

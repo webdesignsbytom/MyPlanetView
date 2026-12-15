@@ -17,6 +17,7 @@ import {
   WELCOME_PAGE_URL,
   mapPassportPath,
   mapPath,
+  mapWondersPath,
 } from '@/utils/constants/routes';
 // Utils
 import { myMaps } from '@/utils/map/mapListCache';
@@ -216,6 +217,12 @@ function PassportPage() {
           <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
             Back to the map
           </Link>
+          {/* The map's wonders, a page of their own outside the book (15 Dec 2026, the user's wish) */}
+          {!shareCode && mapId ? (
+            <Link to={mapWondersPath(mapId)} data-wonders-link='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
+              Wonders: every landmark seen
+            </Link>
+          ) : null}
         </PageTitleCard>
 
         {shownError ? (

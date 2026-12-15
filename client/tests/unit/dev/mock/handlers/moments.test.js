@@ -30,6 +30,22 @@ describe('adding a moment', () => {
     expect(data.moment).toMatchObject({ title: 'Tapas crawl', countryCode: 'ES', spot: { latitude: 41.3874, longitude: 2.1686, shared: false }, hidden: false, travellerIds: ['trav-alex'] });
   });
 
+  // 15 Dec 2026: the people met there, by name, as the server keeps them
+  it('keeps the people met there by name, cleaned, and refuses more than 20', async () => {
+    const { status, data } = await post(`/api/maps/${HOME_MAP}/moments`, { ...good, peopleMet: [' Ketut ', 'ketut', '<i>Made</i>'] });
+    expect(status).toBe(201);
+    expect(data.moment.peopleMet).toEqual(['Ketut', 'Made']);
+    expect((await post(`/api/maps/${HOME_MAP}/moments`, good)).data.moment.peopleMet).toEqual([]);
+    const changed = await patch(`/api/moments/${data.moment.id}`, { peopleMet: null });
+    expect(changed.data.moment.peopleMet).toEqual([]);
+    const refused = await patch(`/api/moments/${data.moment.id}`, { peopleMet: Array.from({ length: 21 }, (_, i) => `P${i}`) });
+    expect(refused.status).toBe(400);
+    expect(refused.message).toBe(MOMENT_MESSAGES.people);
+    // The demo safari's guide (the seed)
+    const safari = (await get(`/api/maps/${HOME_MAP}/moments`, { limit: 60 })).data.moments.find((m) => m.id === 'moment-safari');
+    expect(safari.peopleMet).toEqual(['Baraka, our guide']);
+  });
+
   it('lets a trip-only editor add one to their trip, with the trip’s photos only', async () => {
     const lisbon = { kind: 'SAW_OR_DID', title: 'Tram 28', countryCode: 'PT', tripId: 'trip-jo-lisbon' };
     expect((await post(`/api/maps/${JO_MAP}/moments`, lisbon)).status).toBe(201);

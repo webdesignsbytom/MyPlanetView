@@ -65,6 +65,7 @@ describe('travel copies', () => {
         countryCode: 'IT',
         tripId: italy.id,
         travellerIds: [miaT.id],
+        peopleMet: ['Nonna Rosa'],
         photoIds: [gelatoPhoto.id],
       })
     ).moment;
@@ -179,7 +180,8 @@ describe('travel copies', () => {
     expect(trip.stops).toEqual([expect.objectContaining({ countryCode: 'IT', placeName: 'Rome' })]);
     expect(copies.filter((p) => p.tripId === trip.id)).toHaveLength(2);
     const moment = await prisma.moment.findFirst({ where: { mapId: miaMap.id, copiedFromId: gelato.id }, include: { photos: true } });
-    expect(moment).toMatchObject({ title: "Mia's first gelato", tripId: trip.id, spotShared: false });
+    // The people met there come with it (15 Dec 2026)
+    expect(moment).toMatchObject({ title: "Mia's first gelato", tripId: trip.id, spotShared: false, peopleMet: ['Nonna Rosa'] });
     expect(moment.photos.map((p) => p.photoId)).toEqual([copies.find((p) => p.copiedFromId === italyPhotos[1].id).id]);
     expect(await prisma.moment.count({ where: { mapId: miaMap.id } })).toBe(1);
 

@@ -38,6 +38,31 @@ describe('TripStopItem', { timeout: 20000 }, () => {
     expect(container.querySelectorAll('button').length).toBe(0);
   });
 
+  it('gives editors one row of small round icons: up, down, a pencil and a bin', () => {
+    const { container } = render(item());
+    const row = container.querySelector('[data-stop-actions]');
+    expect(row.className).toContain('grid-flow-col');
+    // Under the words on a phone, beside them from sm
+    expect(row.className).toContain('col-span-2');
+    expect(row.className).toContain('sm:col-span-1');
+    const buttons = [...row.querySelectorAll('button')];
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Move stop 2, France up',
+      'Move stop 2, France down',
+      'Edit stop 2, France',
+      'Remove stop 2, France',
+    ]);
+    for (const button of buttons) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(button.className).toContain('rounded-full');
+      expect(button.className).toContain('size-8');
+      expect(button.getAttribute('title')).toBe(button.getAttribute('aria-label'));
+    }
+    expect(row.querySelector('[data-stop-remove]').className).toContain('btn-danger');
+    expect(row.querySelector('[data-stop-edit]').className).toContain('btn-paper');
+  });
+
   it('moves up and down, with each end’s stamp disabled', () => {
     const onMove = vi.fn();
     const { rerender } = render(item({ onMove }));

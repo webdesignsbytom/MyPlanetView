@@ -19,7 +19,7 @@ test.describe('Vs mode', () => {
   test('the statistics lead to it; the medal table, every category and the badges', async ({ page }) => {
     await openMap(page);
     await openStats(page);
-    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'Vs mode: compare with friends' }).click();
+    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'VS mode', exact: true }).click();
     await expect(page).toHaveURL(/\/vs$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Vs mode' })).toBeVisible(AFTER_THE_MAP);
     const list = page.getByRole('region', { name: 'Your comparisons' });

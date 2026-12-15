@@ -5,7 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import LU from '@/utils/map/countryMaps/LU.js';
 import MH from '@/utils/map/countryMaps/MH.js';
-import { modelBox, modelPx, modelsOnMap, viewWithModels } from '@/utils/map/landmarkModelSize';
+import GB from '@/utils/map/countryMaps/GB.js';
+import FR from '@/utils/map/countryMaps/FR.js';
+import { modelBox, modelPx, modelsInDrawOrder, modelsOnMap, viewWithModels } from '@/utils/map/landmarkModelSize';
 import { placeOnCountryMap, positionOnCountryMap } from '@/utils/map/countryMapGeo';
 import { REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 import { LANDMARK_MODELS } from '@/utils/map/landmarkModels';
@@ -35,6 +37,43 @@ describe('modelsOnMap', () => {
     for (const model of LANDMARK_MODELS) {
       const shown = model.maps.some((code) => modelsOnMap(LANDMARK_MODELS, code).includes(model));
       expect(shown, model.id).toBe(model.onMap !== false);
+    }
+  });
+});
+
+// 15 Dec 2026, the user's report: models overlapped badly, a lower one hidden behind the one
+// above it. SVG has no z-index, so they're drawn from the top of the map down
+describe('modelsInDrawOrder', () => {
+  const [x, y, w, h] = LU.view;
+  const at = (id, share) => ({ ...MODEL, id, ...positionOnCountryMap(LU, x + w / 2, y + h * share) });
+
+  it('places each model and draws the one highest up the map first, the lowest last', () => {
+    const models = [at('bottom', 0.8), at('top', 0.2), at('middle', 0.5)];
+    const placed = modelsInDrawOrder(LU, models);
+    expect(placed.map(({ model }) => model.id)).toEqual(['top', 'middle', 'bottom']);
+    for (const { model, at: spot } of placed) {
+      expect(spot).toEqual(placeOnCountryMap(LU, model.latitude, model.longitude));
+    }
+  });
+
+  it('keeps the list’s order for models on the same line, and leaves the list alone', () => {
+    const models = [at('first', 0.5), at('second', 0.5), at('above', 0.3)];
+    expect(modelsInDrawOrder(LU, models).map(({ model }) => model.id)).toEqual(['above', 'first', 'second']);
+    expect(models.map((model) => model.id)).toEqual(['first', 'second', 'above']);
+    expect(modelsInDrawOrder(LU, [])).toEqual([]);
+  });
+
+  it('draws every model on the United Kingdom’s and France’s maps from the top down', () => {
+    for (const [geo, code] of [
+      [GB, 'GB'],
+      [FR, 'FR'],
+    ]) {
+      const models = modelsOnMap(LANDMARK_MODELS, code);
+      const placed = modelsInDrawOrder(geo, models);
+      expect(placed.length, code).toBe(models.length);
+      expect(new Set(placed.map(({ model }) => model.id))).toEqual(new Set(models.map((model) => model.id)));
+      const spots = placed.map(({ at: spot }) => spot.y);
+      expect(spots, code).toEqual([...spots].sort((a, b) => a - b));
     }
   });
 });

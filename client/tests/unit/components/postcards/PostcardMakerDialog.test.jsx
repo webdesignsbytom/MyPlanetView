@@ -9,6 +9,7 @@ import PostcardMakerDialog from '@/components/postcards/PostcardMakerDialog';
 import SendPostcard from '@/components/postcards/SendPostcard';
 import { getMyPostcards, sendPostcard } from '@/api/postcardsApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import usePhotoTags from '@/hooks/usePhotoTags';
 import useLandmarks from '@/hooks/useLandmarks';
 import { photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
 import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
@@ -27,6 +28,7 @@ const FRANCE = [
   { id: 'lm-none', name: 'A place with no picture', slug: 'no-picture', wikidataId: 'Q0', countryCode: 'FR' },
 ];
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+vi.mock('@/hooks/usePhotoTags', () => ({ default: vi.fn(() => ({ tags: null, loading: false, error: null, setTags: () => {} })) }));
 vi.mock('@/utils/postcards/uploadPostcardPicture', async (importOriginal) => ({
   ...(await importOriginal()),
   uploadPostcardPicture: vi.fn(),
@@ -48,6 +50,7 @@ beforeEach(() => {
   getMyPostcards.mockResolvedValue({ postcards: [], paidCards: true });
   sendPostcard.mockResolvedValue({ postcard: MADE });
   usePhotoPage.mockReturnValue({ photos: [{ id: 'p-1', thumbUrl: '/t.jpg', displayUrl: '/d.jpg', caption: 'Seine' }, { id: 'v-1', kind: 'VIDEO', thumbUrl: '/v.jpg' }] });
+  usePhotoTags.mockReturnValue({ tags: null, loading: false, error: null, setTags: () => {} });
   photoAsBlob.mockResolvedValue(new Blob(['img']));
   uploadPostcardPicture.mockResolvedValue({ key: 'myplanetview/postcards/u/card-a.webp', previewUrl: 'blob:own' });
 });
@@ -148,6 +151,16 @@ describe('PostcardMakerDialog', () => {
     expect(sendPostcard).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'LANDMARK', landmarkId: 'lm-eiffel', pictureKey: undefined }));
   });
 
+  // docs/JOBS.md job 11: a postcard from a tag's photos
+  it('narrows the place’s photos to one of the map’s tags', async () => {
+    usePhotoTags.mockReturnValue({ tags: [{ tag: 'sunset', count: 2 }], loading: false, error: null, setTags: () => {} });
+    await open();
+    fireEvent.click(tab('own'));
+    const select = document.querySelector('[data-tag-filter] select');
+    fireEvent.change(select, { target: { value: 'sunset' } });
+    expect(usePhotoPage).toHaveBeenLastCalledWith({ mapId: 'm1', country: 'FR', display: true, search: { tag: 'sunset' } });
+  });
+
   it('sends a card from one of the place’s photos, or one from the device', async () => {
     await open();
     fireEvent.click(tab('own'));
@@ -221,6 +234,34 @@ describe('PostcardMakerDialog', () => {
     fireEvent.click(screen.getByText('See how to send them'));
     expect(show).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('See the plans')).toBeNull();
+  });
+
+  // 15 Dec 2026, the full test run: Landmarks pressed before the plan's answer came opened the
+  // upgrade dialog on a paid plan
+  it('holds the landmarks’ photos back until the plan is known, never calling it locked meanwhile', async () => {
+    let answer;
+    getMyPostcards.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const show = vi.fn();
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <PostcardMakerDialog countryCode='FR' placeName='France' photoFilters={{ mapId: 'm1', country: 'FR', display: true }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(tab('l')).toBeTruthy());
+    expect(tab('l').querySelector('svg')).toBeNull();
+    fireEvent.click(tab('l'));
+    expect(show).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-postcard-locked]')).toBeNull();
+    expect(pick('eiffel-tower').disabled).toBe(true);
+    expect(pick('eiffel-tower').textContent).not.toContain('(with Business and First Class)');
+
+    await act(async () => answer({ postcards: [], paidCards: true }));
+    expect(pick('eiffel-tower').disabled).toBe(false);
+    fireEvent.click(pick('eiffel-tower'));
+    expect(pick('eiffel-tower').getAttribute('aria-pressed')).toBe('true');
+    expect(show).not.toHaveBeenCalled();
   });
 
   it('a refused front opens the upgrade dialog for the account', async () => {

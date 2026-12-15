@@ -44,6 +44,15 @@ export function preloadLandmarks() {
 }
 
 /**
+ * The list for code outside a render (the map page's "every landmark of a place stamped", 15
+ * Dec 2026): a promise of `{ all, inPlace(code) }` once it's here, a place's list as the hook
+ * gives it. Rejects as the request does.
+ */
+export function loadLandmarks() {
+  return loadAll().then((list) => ({ all: list, inPlace: (code) => pick(list, code) }));
+}
+
+/**
  * Landmarks in one country, or every landmark when `countryCode` is empty. Once the list has
  * arrived (this visit), the first render already has them: a dialog drawn with them opens at
  * its size rather than growing a frame later (25 Nov 2026, the user's report: the celebration

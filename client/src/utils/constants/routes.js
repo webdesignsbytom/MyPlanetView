@@ -75,6 +75,11 @@ export const mapPassportPath = (mapId) => `${mapPath(mapId)}/passport`;
 export const MAP_BUCKET_LIST_PAGE_URL = '/maps/:mapId/bucket-list';
 export const BUCKET_LIST_PAGE_URL = '/bucket-list';
 export const mapBucketListPath = (mapId) => `${mapPath(mapId)}/bucket-list`;
+// The wonders seen on a map (15 Dec 2026, the user's wish: a page outside the map, a link on the
+// passport page): a map's, and your own map's (found as /map finds it)
+export const MAP_WONDERS_PAGE_URL = '/maps/:mapId/wonders';
+export const WONDERS_PAGE_URL = '/wonders';
+export const mapWondersPath = (mapId) => `${mapPath(mapId)}/wonders`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
@@ -135,6 +140,8 @@ export const ADMIN_SHOP_PAGE_URL = `${ADMIN_PAGE_URL}/shop`;
 
 // Dev server only (not routed in production builds)
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
+// The country ticket's buttons drawn several ways, to pick from (15 Dec 2026, the user's wish)
+export const DEV_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
 // The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
@@ -168,6 +175,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   MAP_BY_ID_PAGE_URL.split('/:')[0],
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  WONDERS_PAGE_URL,
   TRIP_PAGE_URL.split('/:')[0],
   WELCOME_PAGE_URL,
   SHARED_PAGE_URL.split('/:')[0],
@@ -225,6 +233,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   SHOP_ORDER_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
+  MAP_WONDERS_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,

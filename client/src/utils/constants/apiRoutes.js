@@ -45,8 +45,8 @@ export const DELETE_ALL_EVENTS_API = '/api/events/delete-all-events';
 // Travel (docs/API.md). Paths below these bases are built in src/api/travelApi.js.
 export const COUNTRIES_API = '/api/countries';
 export const LANDMARKS_API = '/api/landmarks'; // ?country=JP
-export const MAPS_API = '/api/maps'; // /:mapId, /:mapId/stats|travellers|visits|trips|photos|videos|moments|passport|badges|goals|sharing|members|invites
-export const TRIPS_API = '/api/trips'; // /:tripId, /:tripId/stops|travellers|photos|moments|maps|sharing|members|invites, /shared-with-me
+export const MAPS_API = '/api/maps'; // /:mapId, /:mapId/stats|travellers|visits|trips|photos|photo-groups|videos|moments|passport|badges|goals|sharing|members|invites
+export const TRIPS_API = '/api/trips'; // /:tripId, /:tripId/stops|travellers|photos|seen|moments|maps|sharing|members|invites, /shared-with-me
 export const PHOTOS_API = '/api/photos'; // /:photoId, /:photoId/landmarks, /:photoId/move
 export const MOMENTS_API = '/api/moments'; // /:momentId (PATCH, DELETE)
 // Taking your travels with you (docs/API.md, "Travel copies"): one request, /:id (GET, DELETE),
@@ -54,7 +54,7 @@ export const MOMENTS_API = '/api/moments'; // /:momentId (PATCH, DELETE)
 export const TRAVEL_COPIES_API = '/api/travel-copies';
 export const PINS_API = '/api/pins'; // /:pinId (GET, PATCH, DELETE), /:pinId/visits, /:pinId/visits/:visitId
 export const GOALS_API = '/api/goals'; // /:goalId (PATCH, DELETE)
-export const SHARED_API = '/api/shared'; // /:code, /:code/photos, /:code/photos/:photoId, /:code/moments|passport|badges|goals
+export const SHARED_API = '/api/shared'; // /:code, /:code/photos, /:code/photos/:photoId, /:code/photo-groups|seen, /:code/moments|passport|badges|goals
 export const PROMO_CODES_API = '/api/promo-codes'; // GET /:code (before signing up)
 export const OFFERS_API = '/api/offers'; // GET: every live travel offer (docs/API.md, "Travel offers")
 export const COMMUNITY_API = '/api/community'; // GET: the countries coloured in, for the public pages (docs/API.md, "Community counts")

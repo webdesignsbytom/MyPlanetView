@@ -95,6 +95,15 @@ function homeView(aspect, extent, closest = MIN_WIDTH) {
   return fit({ x: (MAP_WIDTH - w) / 2, y: extent.top, w }, aspect, extent, closest);
 }
 
+// The starting view with a `home` box ({ x, y, w, h } in map units): the whole box in view and
+// centred, as close as it allows (the trip page's map, on its countries: 15 Dec 2026, the user's
+// wish); else the world's home view
+function openingView(home, aspect, extent, closest = MIN_WIDTH) {
+  if (!home) return homeView(aspect, extent, closest);
+  const w = Math.max(home.w, home.h / aspect);
+  return fit({ x: home.x + (home.w - w) / 2, y: home.y + home.h / 2 - (w * aspect) / 2, w }, aspect, extent, closest);
+}
+
 /**
  * Pan and zoom for the SVG map, through its viewBox: drag with a mouse or one finger,
  * pinch with two, double-tap or double-click to zoom in on a spot, the wheel, the
@@ -118,13 +127,17 @@ function homeView(aspect, extent, closest = MIN_WIDTH) {
  * reaches: further down with Antarctica. A new extent re-fits the view before the next
  * paint (the opening view again, unless the user has moved it).
  * `maxZoom` is the closest zoom allowed (screen scale, as above; MAX_ZOOM by default).
+ * `home` ({ x, y, w, h } in map units, or null for the world) is what the map opens on and goes
+ * back to (`reset`, the 0 key): the trip page's map opens on its countries. A new box moves the
+ * view to it, unless the user has moved it.
  * The returned object never changes, so it can be passed to memoised components.
  */
-export default function useMapViewport({ wheelZoom = true, extent = FULL_EXTENT, maxZoom = MAX_ZOOM } = {}) {
+export default function useMapViewport({ wheelZoom = true, extent = FULL_EXTENT, maxZoom = MAX_ZOOM, home = null } = {}) {
   const svgNodeRef = useRef(null);
   const extentRef = useRef({ top: extent.top, bottom: extent.bottom });
+  const homeRef = useRef(home);
   // The live view, and the zoom the subscribers last saw
-  const viewRef = useRef(homeView(viewAspectFor(0, extentRef.current), extentRef.current));
+  const viewRef = useRef(openingView(homeRef.current, viewAspectFor(0, extentRef.current), extentRef.current));
   const zoomRef = useRef(1);
   const listenersRef = useRef(new Set());
   // Told of every change of view, a pan too (the detailed outlines: useDetailedShapes)
@@ -206,7 +219,7 @@ export default function useMapViewport({ wheelZoom = true, extent = FULL_EXTENT,
       }
       aspectRef.current = aspect;
       const prev = viewRef.current;
-      apply(movedRef.current ? fit(prev, aspect, extent, closestRef.current) : homeView(aspect, extent, closestRef.current), first);
+      apply(movedRef.current ? fit(prev, aspect, extent, closestRef.current) : openingView(homeRef.current, aspect, extent, closestRef.current), first);
     },
     [apply, maxZoom],
   );
@@ -251,8 +264,21 @@ export default function useMapViewport({ wheelZoom = true, extent = FULL_EXTENT,
     extentRef.current = next;
     const aspect = viewAspectFor(screenAspectRef.current, next);
     aspectRef.current = aspect;
-    apply(movedRef.current ? fit(viewRef.current, aspect, next, closestRef.current) : homeView(aspect, next, closestRef.current), true);
+    apply(movedRef.current ? fit(viewRef.current, aspect, next, closestRef.current) : openingView(homeRef.current, aspect, next, closestRef.current), true);
   }, [extentTop, extentBottom, apply]);
+
+  // A new home box (a stop added on the trip page): the view goes to it, unless the user has moved it
+  const homeX = home?.x;
+  const homeY = home?.y;
+  const homeW = home?.w;
+  const homeH = home?.h;
+  useLayoutEffect(() => {
+    const prev = homeRef.current;
+    const next = homeW ? { x: homeX, y: homeY, w: homeW, h: homeH } : null;
+    if (prev?.x === next?.x && prev?.y === next?.y && prev?.w === next?.w && prev?.h === next?.h) return;
+    homeRef.current = next;
+    if (!movedRef.current) apply(openingView(next, aspectRef.current, extentRef.current, closestRef.current), true);
+  }, [homeX, homeY, homeW, homeH, apply]);
 
   // Screen position -> map position, from the live view (the SVG's viewBox can be a task
   // behind) and its box on screen, drawn "meet" and centred (xMidYMid)
@@ -285,7 +311,7 @@ export default function useMapViewport({ wheelZoom = true, extent = FULL_EXTENT,
   const zoomOut = useCallback(() => zoomAround(1 / 1.6), [zoomAround]);
   const reset = useCallback(() => {
     movedRef.current = false;
-    apply(homeView(aspectRef.current, extentRef.current, closestRef.current));
+    apply(openingView(homeRef.current, aspectRef.current, extentRef.current, closestRef.current));
   }, [apply]);
 
   // Centre on a point at a given width (a country picked from the list)

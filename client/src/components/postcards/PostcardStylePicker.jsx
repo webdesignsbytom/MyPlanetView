@@ -21,7 +21,7 @@ function PostcardStylePicker({ value, onChange, disabled = false }) {
             <label
               key={choice.value}
               data-postcard-style={choice.value}
-              className={`relative grid cursor-pointer content-start gap-1 border-2 p-2 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-colour6 ${
+              className={`relative grid cursor-pointer content-start gap-1 border-2 p-2 transition has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
                 chosen ? 'paper-aged border-poster-red shadow-paper' : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'
               }`}
             >

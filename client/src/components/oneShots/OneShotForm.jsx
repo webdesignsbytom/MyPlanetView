@@ -16,6 +16,13 @@ import { momentDateBody, momentDateFields } from '@/utils/moments/momentDates';
 import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { ONE_SHOT_NOTES_MAX, ONE_SHOT_PHOTOS_MAX } from '@/utils/oneShots/oneShotRules';
 import { ONE_SHOT_PHOTO_LEGENDS, ONE_SHOT_WHO_LEGENDS } from '@/utils/oneShots/oneShotWords';
+import { othersOnMap } from '@/utils/map/mapPeople';
+
+// A new tick's people: the map's own (never shown), or a map's one traveller where none is marked
+const ownIdsOf = (travellers) => {
+  const own = travellers.filter((traveller) => traveller.ownsMap).map((traveller) => traveller.id);
+  return own.length || travellers.length !== 1 ? own : [travellers[0].id];
+};
 
 /**
  * Ticking an item of Life's One Shots, or changing its tick (OneShotDialog): when (a day, a
@@ -26,8 +33,11 @@ import { ONE_SHOT_PHOTO_LEGENDS, ONE_SHOT_WHO_LEGENDS } from '@/utils/oneShots/o
  * it) uploads new ones here, each chosen as it's saved. `onSave(body)` sends it (the caller
  * says what went wrong by throwing); `onRemove` takes the tick off. `start` fills a new tick
  * in (a flight's day, from a suggestion). Two to a row from `sm` (9 Dec 2026, the user's wish):
- * "When" and "Where", "Choose photos" and "Upload new photos", and the save button with
- * "Take it off" or `besideSave` (the Travel Desk, OneShotDialog's, on an item not ticked).
+ * "When" and "Where", the photo picker's "Choose from your albums" and "Upload new photos", and
+ * the save button with "Take it off" or `besideSave` (the Travel Desk, OneShotDialog's, on an
+ * item not ticked). "Who saw it" offers only the map's other people: its own (`ownsMap`) saw it,
+ * it's their map, so they're on a new tick unseen (15 Dec 2026, the user's wish), as a moment's
+ * "with" and a trip's "Who's going".
  */
 function OneShotForm({ item, tick = null, start = null, travellers = [], photoSource = null, uploader = null, onSave, onRemove = null, besideSave = null }) {
   const uid = useId();
@@ -36,13 +46,12 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
   const [form, setForm] = useState(() => ({
     date: momentDateFields({ happenedOn: from.seenOn || '', datePrecision: from.datePrecision || (from.seenOn ? 'DAY' : null) }),
     countryCode: from.countryCode || '',
-    travellerIds: tick?.travellerIds || (travellers.length === 1 ? [travellers[0].id] : []),
+    travellerIds: tick?.travellerIds || ownIdsOf(travellers),
     photos: (tick?.photos || (tick?.photo ? [tick.photo] : [])).map((photo) => ({ id: photo.id, thumbUrl: photo.thumbUrl })),
     notes: tick?.notes || '',
   }));
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
-  const [uploading, setUploading] = useState(false);
   const setPhotos = (photos) => setForm((prev) => ({ ...prev, photos }));
 
   // Where it's usually seen first, then every place on the map
@@ -106,7 +115,7 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
       </div>
       <TripTravellerChips
         legend={ONE_SHOT_WHO_LEGENDS[item.list]}
-        travellers={travellers}
+        travellers={othersOnMap(travellers)}
         selectedIds={form.travellerIds}
         onChange={(travellerIds) => setForm((prev) => ({ ...prev, travellerIds }))}
       />
@@ -122,23 +131,8 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
             coverLabel='On the card'
             legend={ONE_SHOT_PHOTO_LEGENDS[item.list]}
             fullText={`That’s the most: ${ONE_SHOT_PHOTOS_MAX}. Untick one to choose another.`}
-            besideChoose={
+            upload={
               uploader ? (
-                <button
-                  type='button'
-                  aria-expanded={uploading}
-                  onClick={() => setUploading((on) => !on)}
-                  className='justify-self-start text-sm font-medium underline underline-offset-2'
-                >
-                  {uploading ? 'Done uploading' : 'Upload new photos'}
-                </button>
-              ) : null
-            }
-          />
-          {form.photos.length > 1 ? <p className='text-xs opacity-80'>The first is on its card: press another to put it there.</p> : null}
-          {uploader ? (
-            <>
-              {uploading ? (
                 <PhotoUploader
                   {...uploader}
                   defaultCountryCode={form.countryCode}
@@ -154,9 +148,10 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
                     uploader.onUploaded?.(photo);
                   }}
                 />
-              ) : null}
-            </>
-          ) : null}
+              ) : null
+            }
+          />
+          {form.photos.length > 1 ? <p className='text-xs opacity-80'>The first is on its card: press another to put it there.</p> : null}
         </div>
       ) : null}
       <FormField id={`${uid}-notes`} label='A note' align='start'>

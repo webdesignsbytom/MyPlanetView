@@ -4,7 +4,7 @@ import { FaCheck } from 'react-icons/fa';
 // Utils
 import { COVER_COLOURS, COVER_LETTERINGS, planCoverColour, planLettering } from '@/utils/passport/passportBook';
 
-const SWATCH = 'grid h-12 w-12 place-items-center rounded-full border-4 shadow-paper peer-focus-visible:ring-4 peer-focus-visible:ring-colour6';
+const SWATCH = 'grid h-12 w-12 place-items-center rounded-full border-4 shadow-paper peer-[:focus-visible:not([data-pointer-focus])]:ring-4 peer-[:focus-visible:not([data-pointer-focus])]:ring-colour6';
 const CHOICE = 'relative grid cursor-pointer justify-items-center gap-1 text-center text-sm';
 const LEGEND = 'font-travel text-lg uppercase tracking-wide text-colour9';
 

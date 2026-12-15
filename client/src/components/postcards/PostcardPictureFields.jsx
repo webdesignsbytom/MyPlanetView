@@ -8,6 +8,7 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Components
 import Button from '@/components/common/Button';
+import TagFilterSelect from '@/components/photos/TagFilterSelect';
 // Constants
 import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 // Utils
@@ -20,11 +21,13 @@ const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jp
 const TILE = 'relative grid aspect-[3/2] w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
 const OWN_TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
 
-// One of the place's photos on the map, or one from the device, sent for the card's front
+// One of the place's photos on the map, or one from the device, sent for the card's front;
+// "Tagged" narrows them to one of the map's tags (docs/API.md "Photo tags and search"; 15 Dec 2026)
 function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
   const uid = useId();
   const inputRef = useRef(null);
-  const photos = usePhotoPage(photoFilters ?? { enabled: false });
+  const [tag, setTag] = useState('');
+  const photos = usePhotoPage(photoFilters ? (tag ? { ...photoFilters, search: { tag } } : photoFilters) : { enabled: false });
   const [state, setState] = useState({ busy: false, progress: 0, error: '', fromId: null });
   const offered = (photos.photos || []).filter((p) => p.kind !== 'VIDEO' && (p.displayUrl || p.thumbUrl));
 
@@ -45,6 +48,7 @@ function OwnPhotoField({ photoFilters, picture, onPicture, disabled }) {
       <p id={`${uid}-label`} className='text-sm font-medium'>
         Your photo
       </p>
+      {photoFilters ? <TagFilterSelect source={photoFilters} value={tag} onChange={setTag} /> : null}
       {picture?.previewUrl ? (
         <img src={picture.previewUrl} alt='The photo on your postcard' className='max-h-40 w-full border-2 border-poster-brown bg-field object-contain' data-postcard-own-photo='' />
       ) : null}
@@ -146,7 +150,7 @@ function PhotoTile({ item, photos, chosen, locked, disabled, onChoose }) {
  * Wilderness and Landmarks (each landmark's Commons photo, as big as a card: postcardPhotos.js),
  * and Your photo (one of the place's photos on the map, or one from the device). A city's and the
  * wilderness's are on every plan; a landmark's and your own on a paid one (`paidCards` false
- * locks them, saying which plans have them). A place with no city or wilderness photo offers its
+ * locks them, saying which plans have them; null, while the server is asked, holds them back). A place with no city or wilderness photo offers its
  * travel poster. `landmarks` are the place's (useLandmarks), `items` those with a postcard photo
  * (`{ landmark, group }`); `choice` is `{ kind, landmarkId }`.
  */
@@ -166,7 +170,11 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
     return picked?.group ?? tabs[0]?.value ?? 'c';
   };
   const [tab, setTab] = useState(openFirst);
-  const locked = (group) => !paidCards && !isFreePhotoGroup(group);
+  // Until the server has said what the sender's plan gives (`paidCards` null), the paid tabs
+  // neither lock nor open the upgrade dialog, and their photos wait (15 Dec 2026, the full test
+  // run: pressed before the answer came, Landmarks opened the upgrade dialog on a paid plan)
+  const locked = (group) => paidCards === false && !isFreePhotoGroup(group);
+  const waiting = (group) => paidCards === null && !isFreePhotoGroup(group);
   // Landmarks and your own photo on a postcard's front come with a paid plan, the sender's own:
   // a locked tab, pressed, says so in the upgrade dialog (7 Dec 2026)
   const upgrade = useUpgradeDialog();
@@ -181,7 +189,7 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
       <div role='group' aria-labelledby={`${uid}-label`} className='grid grid-cols-2 gap-2'>
         {tabs.map((t) => {
           const count = t.value === 'own' ? null : byGroup[t.value].length;
-          const isLocked = !paidCards && !t.free;
+          const isLocked = paidCards === false && !t.free;
           return (
             <button
               key={t.value}
@@ -233,13 +241,13 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
               photos={photos}
               chosen={choice.landmarkId === item.landmark.id}
               locked={locked(item.group)}
-              disabled={disabled}
+              disabled={disabled || waiting(item.group)}
               onChoose={pick}
             />
           ))}
         </ul>
       )}
-      {!paidCards && (tab === 'l' || tab === 'own') ? (
+      {paidCards === false && (tab === 'l' || tab === 'own') ? (
         <p className='text-sm' data-postcard-locked=''>
           Postcards of landmarks and of your own photos come with Business and First Class.{' '}
           {upgrade.available ? (

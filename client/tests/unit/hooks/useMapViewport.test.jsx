@@ -74,6 +74,43 @@ describe('useMapViewport: the opening view', () => {
     close(viewport.getZoom(), 1920 / view().w / REFERENCE_PX_PER_UNIT);
   });
 
+  // The trip page's map opens on its countries (15 Dec 2026, the user's wish)
+  it('opens on a home box, whole and centred, and goes back to it with reset and 0', () => {
+    screen = { width: 1000, height: 500 };
+    const home = { x: 1150, y: 300, w: 60, h: 40 };
+    render(<Map home={home} />);
+    // The view has the screen's shape (0.5): as wide as the box's height needs (40 / 0.5 = 80)
+    close(view().w, 80);
+    close(view().h, 40);
+    close(view().x + view().w / 2, home.x + home.w / 2);
+    close(view().y + view().h / 2, home.y + home.h / 2);
+    act(() => viewport.zoomOut());
+    expect(view().w).toBeGreaterThan(80);
+    act(() => viewport.reset());
+    close(view().w, 80);
+    act(() => viewport.zoomOut());
+    act(() => viewport.handlers.onKeyDown({ key: '0', preventDefault: () => {} }));
+    close(view().w, 80);
+  });
+
+  it('moves to a new home box unless the view was moved, and opens on the world without one', () => {
+    screen = { width: 1000, height: 500 };
+    const { rerender } = render(<Map home={null} />);
+    const world = view();
+    expect(world.w).toBeGreaterThan(1000);
+    rerender(<Map home={{ x: 400, y: 200, w: 200, h: 40 }} />);
+    close(view().w, 200);
+    close(view().x, 400);
+    // Moved by the user, a new box leaves the view where it is
+    act(() => viewport.zoomIn());
+    const moved = view();
+    rerender(<Map home={{ x: 1400, y: 500, w: 100, h: 50 }} />);
+    expect(view()).toEqual(moved);
+    // ...until reset, which goes to the new box
+    act(() => viewport.reset());
+    close(view().x + view().w / 2, 1450);
+  });
+
   it('hands back the same object on every render', () => {
     const { rerender } = render(<Map />);
     const first = viewport;

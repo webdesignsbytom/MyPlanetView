@@ -26,7 +26,7 @@ function MapStylePicker({ value, onChange, note = null, seasonal = NO_SEASONAL }
           <label
             key={style.id}
             data-map-style={style.id}
-            className={`relative grid cursor-pointer gap-1 overflow-hidden border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-colour6 ${
+            className={`relative grid cursor-pointer gap-1 overflow-hidden border-2 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
               value === style.id ? 'paper-aged border-poster-red text-poster-ink shadow-paper' : 'border-dashed border-poster-brown/60 bg-paper-cream'
             }`}
           >

@@ -78,3 +78,15 @@ describe('runScanUpload', () => {
     expect(upload).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('runScanUpload: each photo on its trip', () => {
+  it('sends each photo’s trip from the scan’s trips, else none', async () => {
+    const upload = vi.fn().mockResolvedValue({});
+    const plan = [{ code: 'VN', send: [{ key: 'a', file: new File(['x'], 'a.jpg') }, { key: 'b', file: new File(['x'], 'b.jpg') }], overCap: 0 }];
+    await runScanUpload({ mapId: 'm', plan, tripOf: new Map([['a', 'trip-vn']]), upload });
+    expect(upload.mock.calls.map(([body]) => [body.importedFrom, body.tripId])).toEqual([
+      ['a', 'trip-vn'],
+      ['b', null],
+    ]);
+  });
+});

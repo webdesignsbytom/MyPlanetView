@@ -98,6 +98,33 @@ describe('LandmarkModelCard', () => {
     expect(screen.getAllByText('CC BY-SA 4.0').some((link) => link.getAttribute('href') === 'https://creativecommons.org/licenses/by-sa/4.0/')).toBe(true);
   });
 
+  // 15 Dec 2026, the user's wishes: the credit and "Read more" right under the words, and the
+  // facts as tiles that read down, each with its icon
+  it('puts the credit and “Read more” under the words, then the facts as tiles with icons', () => {
+    const { about } = open();
+    const words = about.querySelector('[data-landmark-words]');
+    const facts = about.querySelector('[data-landmark-facts]');
+    expect(words.textContent).toContain('Big Ben is the nickname');
+    expect(words.textContent).toContain('Text from Wikipedia’s article');
+    expect(words.contains(screen.getByText('Read more on Wikipedia'))).toBe(true);
+    // The words before the facts, the facts before the tick
+    expect(words.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(facts.compareDocumentPosition(about.querySelector('[data-landmark-been]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Each fact a tile of its own: its label (with an icon) over its answer
+    const tiles = [...facts.querySelectorAll('[data-landmark-fact]')];
+    expect(tiles.map((tile) => tile.getAttribute('data-landmark-fact'))).toEqual(['Where', 'Dates from', 'Height', 'Architects', 'World Heritage']);
+    for (const tile of tiles) {
+      expect(tile.querySelector('dt svg')).toBeTruthy();
+      expect(tile.querySelector('dt').nextElementSibling.tagName).toBe('DD');
+    }
+    expect(facts.className.split(' ')).toContain('sm:grid-cols-2');
+    // A long answer takes the whole row; a short one half
+    const tile = (label) => facts.querySelector(`[data-landmark-fact="${label}"]`).className.split(' ');
+    expect(tile('Dates from')).not.toContain('sm:col-span-2');
+    expect(tile('World Heritage')).not.toContain('sm:col-span-2');
+    expect(tile('Architects')).not.toContain('sm:col-span-2');
+  });
+
   it('names the landmark it’s part of when that isn’t a World Heritage Site', () => {
     const { about } = open({ model: LIFT, stateName: 'Paris', countryName: 'France' });
     expect(factRows(about)).toEqual([

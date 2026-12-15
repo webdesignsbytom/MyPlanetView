@@ -1,40 +1,21 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import TripsPanel from '@/components/trips/TripsPanel';
-import { createStop } from '@/api/travelApi';
-
-vi.mock('@/api/travelApi', () => ({ createStop: vi.fn() }));
 
 const TRIPS = [
   { id: 't1', title: 'Italian summer', status: 'COMPLETED', startDate: '2025-07-01', endDate: '2025-07-10', stopCount: 2, photoCount: 4 },
   { id: 't2', title: 'Stag do', status: 'PLANNED', linked: true, canOpen: true, organiserMapName: 'Tom’s map' },
 ];
-const TRAVELLERS = [{ id: 'a', name: 'Charlie' }];
-
-function TripPage() {
-  const { tripId } = useParams();
-  return <p>Trip page {tripId}</p>;
-}
-
 const show = (props = {}) => {
-  const handlers = { onCreate: vi.fn(), onClose: vi.fn(), ...props };
+  const handlers = { onPlan: vi.fn(), onClose: vi.fn(), ...props };
   const view = render(
     <MemoryRouter initialEntries={['/map']}>
-      <Routes>
-        <Route path='/map' element={<TripsPanel trips={TRIPS} travellers={TRAVELLERS} canEdit {...props} {...handlers} />} />
-        <Route path='/trips/:tripId' element={<TripPage />} />
-      </Routes>
+      <TripsPanel trips={TRIPS} canEdit {...props} {...handlers} />
     </MemoryRouter>,
   );
   return { ...view, ...handlers };
-};
-
-// Every trip has its From and To (23 Nov 2026): the form asks for both before it sends
-const giveDays = () => {
-  fireEvent.change(screen.getByLabelText(/^From/), { target: { value: '2027-04-01' } });
-  fireEvent.change(screen.getByLabelText(/^To/), { target: { value: '2027-04-10' } });
 };
 
 describe('TripsPanel', () => {
@@ -50,11 +31,12 @@ describe('TripsPanel', () => {
   });
 
   // 24 Nov 2026, the user's wish: half the panel's gap between the two buttons
-  it('keeps “Plan a new trip” and “Scan a boarding pass” together, closer than the rest', () => {
+  // Named "Flight log", where it goes (15 Dec 2026, the user's wish)
+  it('keeps “Plan a new trip” and “Flight log” together, closer than the rest', () => {
     const { container } = show({ onFlights: vi.fn() });
     const actions = container.querySelector('[data-trip-actions]');
     expect(actions.className).toBe('grid gap-2');
-    expect([...actions.children].map((b) => b.textContent)).toEqual(['Plan a new trip', 'Scan a boarding pass']);
+    expect([...actions.children].map((b) => b.textContent)).toEqual(['Plan a new trip', 'Flight log']);
     expect(actions.parentElement.className).toContain('gap-4');
   });
 
@@ -80,9 +62,16 @@ describe('TripsPanel', () => {
     show({ trips: [] });
     expect(screen.getByText('Where to next?')).toBeTruthy();
     expect(screen.getByText('Add its stops: countries, landmarks and places, with dates.')).toBeTruthy();
+    expect(screen.getByText('Plan a new trip')).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: planning a trip opens a panel of its own, never a form here
+  it('opens the planning panel from “Plan a new trip”, with no form of its own', () => {
+    const { onPlan } = show();
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
     fireEvent.click(screen.getByText('Plan a new trip'));
-    expect(screen.getByLabelText(/^Title/).value).toBe('');
-    expect(screen.queryByText('Where to next?')).toBeNull();
+    expect(onPlan).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
   });
 
   it('tells a viewer of an empty map that trips will show up here', () => {
@@ -90,65 +79,6 @@ describe('TripsPanel', () => {
     expect(screen.getByText('No trips yet')).toBeTruthy();
     expect(screen.getByText('When trips are added to this map, they show up here.')).toBeTruthy();
     expect(screen.queryByText('Plan a new trip')).toBeNull();
-  });
-
-  it('creates a trip and opens its page', async () => {
-    const onCreate = vi.fn().mockResolvedValue({ id: 'new-trip' });
-    show({ onCreate });
-    fireEvent.click(screen.getByText('Plan a new trip'));
-    fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Lisbon' } });
-    giveDays();
-    fireEvent.click(screen.getByText('Create trip'));
-    expect(await screen.findByText('Trip page new-trip')).toBeTruthy();
-    expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ title: 'Lisbon', startDate: '2027-04-01', endDate: '2027-04-10', travellerIds: ['a'] }));
-    expect(createStop).not.toHaveBeenCalled();
-  });
-
-  it('cancels the new trip form', () => {
-    show();
-    fireEvent.click(screen.getByText('Plan a new trip'));
-    fireEvent.click(screen.getByText('Cancel'));
-    expect(screen.queryByLabelText(/^Title/)).toBeNull();
-    expect(screen.getByText('Plan a new trip')).toBeTruthy();
-  });
-
-  it('opens from a place’s ticket with the form titled “Trip to <place>”, and gives it that first stop', async () => {
-    const onCreate = vi.fn().mockResolvedValue({ id: 'fr-trip' });
-    createStop.mockResolvedValue({ trip: {} });
-    show({ planCountry: 'FR', onCreate });
-    expect(screen.getByLabelText(/^Title/).value).toBe('Trip to France');
-    expect(
-      screen.getByText('A trip to France: it starts with France as its first stop, and you can add more on the trip’s page.'),
-    ).toBeTruthy();
-    giveDays();
-    fireEvent.click(screen.getByText('Create trip'));
-    expect(await screen.findByText('Trip page fr-trip')).toBeTruthy();
-    expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ title: 'Trip to France' }));
-    expect(createStop).toHaveBeenCalledWith('fr-trip', { countryCode: 'FR' });
-  });
-
-  it('gives a region’s trip its country as the stop, with the region’s name as the place', async () => {
-    const onCreate = vi.fn().mockResolvedValue({ id: 'bali-trip' });
-    createStop.mockResolvedValue({ trip: {} });
-    show({ planCountry: 'XB', onCreate });
-    expect(screen.getByLabelText(/^Title/).value).toBe('Trip to Bali');
-    giveDays();
-    fireEvent.click(screen.getByText('Create trip'));
-    await waitFor(() => expect(createStop).toHaveBeenCalledWith('bali-trip', { countryCode: 'ID', placeName: 'Bali' }));
-  });
-
-  it('still opens the new trip when its first stop fails', async () => {
-    const onCreate = vi.fn().mockResolvedValue({ id: 'trip-x' });
-    createStop.mockRejectedValue(new Error('offline'));
-    show({ planCountry: 'JP', onCreate });
-    giveDays();
-    fireEvent.click(screen.getByText('Create trip'));
-    expect(await screen.findByText('Trip page trip-x')).toBeTruthy();
-  });
-
-  it('ignores a place to plan for someone who cannot edit', () => {
-    show({ planCountry: 'FR', canEdit: false });
-    expect(screen.queryByLabelText(/^Title/)).toBeNull();
   });
 
   it('takes a group trip off the map for its owner', async () => {

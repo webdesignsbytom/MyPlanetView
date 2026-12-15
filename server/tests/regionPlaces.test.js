@@ -7,8 +7,9 @@ import { countryAtPosition } from '../src/utils/countryLookup.js';
 import { COUNTRIES } from '../prisma/seed/data/countries.js';
 import * as clientCopy from '../../client/src/utils/map/regionPlaces.js';
 
-// Regions (docs/API.md "Regions"): Bali, the Galápagos, Goa, Hawaii, New Caledonia and
-// Tasmania, each part of a country, with its own visit, never counted as a country
+// Regions (docs/API.md "Regions"): the Azores, Bali, the Galápagos, Hawaii, New Caledonia,
+// South Georgia and Tasmania, each part of a country, with its own visit, never counted as a
+// country (Goa was one until 15 Dec 2026: now just part of India)
 
 describe('regions', () => {
   it('are the seeded REGION rows, each part of a country (never another region or a special place)', () => {
@@ -23,6 +24,9 @@ describe('regions', () => {
     expect(regionParent('FR')).toBeNull();
     expect(isRegion('NC')).toBe(true);
     expect(isRegion('ID')).toBe(false);
+    // Goa is no place of its own: just part of India
+    expect(isRegion('XG')).toBe(false);
+    expect(COUNTRIES.some((c) => c.code === 'XG' || c.slug === 'goa')).toBe(false);
   });
 
   it('match the client copy', () => {
@@ -69,5 +73,6 @@ describe('regions', () => {
     expect(countryAtPosition(21.3, -157.85)).toBe('US'); // Honolulu
     expect(countryAtPosition(-22.27, 166.45)).toBe('FR'); // Nouméa
     expect(countryAtPosition(-0.74, -90.31)).toBe('EC'); // Puerto Ayora
+    expect(countryAtPosition(15.49, 73.83)).toBe('IN'); // Panaji, Goa
   });
 });

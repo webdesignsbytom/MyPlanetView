@@ -33,6 +33,12 @@ export function collectionWords(key) {
   };
 }
 
+/**
+ * A place with every one of its `total` landmarks stamped, as collectionPlaces gives it: the
+ * celebration's "Share a picture" (15 Dec 2026; collectionCardOptions draws its gold medal).
+ */
+export const goldCollection = (place, total) => ({ place, name: countryName(place), have: total, total, best: 'gold' });
+
 const earnedOf = (tier) => Boolean(tier.earnedAt || tier.earned);
 
 /**

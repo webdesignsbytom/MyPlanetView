@@ -322,6 +322,8 @@ export function exportMapView(rows, { userId }) {
       // The bucket list item it ticks off, if it does
       bucketItemId: m.bucketItemId ?? null,
       travellerIds: (travellersByMoment.get(m.id) ?? []).map((r) => r.travellerId),
+      // People met there who aren't on the map, by name
+      peopleMet: m.peopleMet ?? [],
       photoIds: (photosByMoment.get(m.id) ?? []).map((r) => r.photoId),
       createdAt: iso(m.createdAt),
       updatedAt: iso(m.updatedAt),
@@ -401,6 +403,7 @@ export function exportPhotoView(photo, { userId, fileUrl = null }) {
     id: photo.id,
     kind: photo.kind,
     caption: photo.caption ?? null,
+    tags: photo.tags ?? [],
     takenAt: iso(photo.takenAt),
     countryCode: photo.countryCode ?? null,
     tripId: photo.tripId ?? null,

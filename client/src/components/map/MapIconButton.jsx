@@ -1,0 +1,45 @@
+import React from 'react';
+
+/**
+ * A round button with an icon alone, in a map panel's button look (MapActionButton's: `quiet`
+ * the raised navy, `danger` a delete button's red, else the burgundy), as tall as the buttons beside it: a country ticket's
+ * "Add photos" and its note's pen (15 Dec 2026, the user's wish). `label` names it for screen
+ * readers and in its tooltip; `expanded` and `controls` make it a button that shows and hides a
+ * part of the panel. `small`: 32px, for a list item's own buttons (a moment's edit and delete).
+ * `href`: a link drawn the same (the photo viewer's download, opening in a new tab).
+ * Other `data-*` props are passed on.
+ * Not utils/map/mapActionClass.js: its side padding (a variable set twice on one element, the
+ * later rule winning) left the icon no room in a 36px circle.
+ */
+const ICON_BUTTON_CLASS = 'grid place-items-center rounded-full text-center [--btn-pad-x:0] [--btn-pad-y:0] [--btn-leading:1]';
+const SIZE_CLASS = { usual: 'size-9 [--btn-size:1.0625rem]', small: 'size-8 [--btn-size:0.875rem]' };
+
+function MapIconButton({ label, onClick, href, quiet = false, danger = false, small = false, disabled = false, busy = false, expanded, controls, children, buttonRef, ...data }) {
+  const className = `${ICON_BUTTON_CLASS} ${SIZE_CLASS[small ? 'small' : 'usual']} ${danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'}`;
+  if (href) {
+    return (
+      <a ref={buttonRef} href={href} target='_blank' rel='noreferrer' aria-label={label} title={label} className={className} {...data}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button
+      ref={buttonRef}
+      type='button'
+      onClick={onClick}
+      disabled={disabled || busy}
+      aria-busy={busy ? 'true' : undefined}
+      aria-label={label}
+      title={label}
+      aria-expanded={expanded}
+      aria-controls={controls}
+      className={className}
+      {...data}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default MapIconButton;

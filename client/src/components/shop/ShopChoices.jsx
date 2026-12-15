@@ -8,7 +8,7 @@ function ChoiceCard({ name, value, checked, disabled, onChange, title, detail, n
   return (
     <label
       {...data}
-      className={`relative grid gap-0.5 rounded-md p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-atlas-gold ${
+      className={`relative grid gap-0.5 rounded-md p-3 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-offset-2 has-[:focus-visible:not([data-pointer-focus])]:outline-atlas-gold ${
         disabled ? 'cursor-not-allowed border border-dashed border-atlas-gold-muted/50 opacity-60' : 'cursor-pointer'
       } ${checked ? 'border-2 border-atlas-gold bg-atlas-raised' : 'border border-atlas-gold-muted/60'}`}
     >

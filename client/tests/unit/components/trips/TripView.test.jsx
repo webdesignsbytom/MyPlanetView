@@ -13,6 +13,11 @@ import usePhotoPage from '@/hooks/usePhotoPage';
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import WorldMap from '@/components/map/WorldMap';
+import useMapViewport from '@/hooks/useMapViewport';
+import { SiteLookContext } from '@/components/site/siteLook';
+import { tripMapBox } from '@/utils/trips/tripMapBox';
+import { tripStopMarks } from '@/utils/trips/tripStopSpots';
+import useMapTripList, { preloadMapTripList } from '@/hooks/useMapTripList';
 import MomentList from '@/components/moments/MomentList';
 import { createTraveller, getTrip } from '@/api/travelApi';
 
@@ -23,6 +28,7 @@ vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useMapViewport', () => ({ default: vi.fn(() => ({})) }));
+vi.mock('@/hooks/useMapTripList', () => ({ default: vi.fn(), preloadMapTripList: vi.fn() }));
 vi.mock('@/components/map/WorldMap', () => ({ default: vi.fn(({ label }) => <svg data-world-map aria-label={label} />) }));
 vi.mock('@/components/map/MapBackground', () => ({ default: () => null }));
 vi.mock('@/components/moments/MomentList', () => ({
@@ -52,8 +58,13 @@ vi.mock('@/components/map/lazyMapPanels', () => ({
 vi.mock('@/components/offers/TravelDesk', () => ({ default: ({ countryCodes }) => <div data-travel-desk={countryCodes.join(',')} /> }));
 // TripView's own children are tested on their own; here, what it gives each
 vi.mock('@/components/trips/TripHeader', () => ({
-  default: ({ canEdit, locked, onShare, onDelete, travelDesk }) => (
+  default: ({ canEdit, locked, onShare, onDelete, onShowTrips, travelDesk }) => (
     <header data-trip-header data-can-edit={String(canEdit)} data-locked={String(locked)}>
+      {onShowTrips ? (
+        <button type='button' onClick={onShowTrips}>
+          All trips
+        </button>
+      ) : null}
       {onShare ? (
         <button type='button' onClick={onShare}>
           Share the trip
@@ -70,6 +81,7 @@ vi.mock('@/components/trips/TripHeader', () => ({
 }));
 vi.mock('@/components/trips/TripStopList', () => ({ default: ({ canEdit }) => <div data-stop-list={String(canEdit)} /> }));
 vi.mock('@/components/trips/TripMyMaps', () => ({ default: ({ locked }) => <div data-my-maps={String(locked)} /> }));
+vi.mock('@/components/trips/TripSeen', () => ({ default: ({ shareCode }) => <div data-trip-seen-stub={shareCode ?? ''} /> }));
 
 const TRIP = {
   id: 't1',
@@ -108,6 +120,7 @@ beforeEach(() => {
   usePhotoPage.mockReturnValue(pageOf(PHOTOS));
   useGalleryOffers.mockReturnValue(null);
   usePlannedTripPlace.mockReturnValue(null);
+  useMapTripList.mockReturnValue({ trips: null, error: null });
 });
 
 describe('TripMiniMap', () => {
@@ -116,9 +129,49 @@ describe('TripMiniMap', () => {
     expect(screen.getByLabelText('Route map: Italy, then France')).toBeTruthy();
     const props = WorldMap.mock.lastCall[0];
     expect(props.visitsByCode).toEqual({ IT: 'VISITED', FR: 'VISITED' });
-    expect(props.stops).toBe(TRIP.stops);
-    expect(props.panZoom).toBe(false);
+    // Each stop placed and labelled (no landmark or place named: no landmarks fetched)
+    expect(props.stopMarks).toEqual(tripStopMarks(TRIP.stops));
+    expect(props.stopMarks.map((mark) => mark.label)).toEqual(['Italy', 'France']);
     expect(container.querySelector('[data-map-style="animated"]').className).toContain('aspect-[2000/1037.2]');
+  });
+
+  // 15 Dec 2026, the user's wishes: it was a still picture of the whole world, its stops tiny
+  it('moves like the map page’s, opening on the trip’s countries, with zoom buttons', () => {
+    const { container } = render(<TripMiniMap trip={TRIP} />);
+    const props = WorldMap.mock.lastCall[0];
+    expect(props.panZoom).toBeUndefined();
+    expect(props.keyboardHint).toContain('0 shows the whole trip again');
+    const options = useMapViewport.mock.lastCall[0];
+    // The wheel still scrolls the page
+    expect(options.wheelZoom).toBe(false);
+    expect(options.home).toEqual(tripMapBox(TRIP.stops));
+    expect(options.home.w).toBeLessThan(400);
+    const zoom = container.querySelector('[data-trip-map-zoom]');
+    expect(zoom.querySelector('[aria-label="Zoom in"]')).toBeTruthy();
+    expect(zoom.querySelector('[aria-label="Zoom out"]')).toBeTruthy();
+    expect(zoom.querySelector('[aria-label="Show the whole trip"]')).toBeTruthy();
+    // Over the map's corner, under it on a phone
+    expect(zoom.className).toContain('sm:absolute');
+  });
+
+  it('opens on the world with no stops', () => {
+    const { container } = render(<TripMiniMap trip={{ ...TRIP, stops: [] }} />);
+    expect(useMapViewport.mock.lastCall[0].home).toBeNull();
+    expect(container.querySelector('[aria-label="Show the whole world"]')).toBeTruthy();
+  });
+
+  it('is the atlas card, rounded, on an atlas page, the map’s own corners rounded', () => {
+    const { container, unmount } = render(
+      <SiteLookContext.Provider value='atlas'>
+        <TripMiniMap trip={TRIP} />
+      </SiteLookContext.Provider>,
+    );
+    expect(container.querySelector('[data-trip-map]').className).toContain('atlas-card');
+    expect(container.querySelector('[data-map-style]').className).toContain('rounded-xl');
+    unmount();
+    const poster = render(<TripMiniMap trip={TRIP} />);
+    expect(poster.container.querySelector('[data-trip-map]').className).toContain('ticket-edge');
+    expect(poster.container.querySelector('[data-trip-map]').className).toContain('rounded-lg');
   });
 
   it('marks a planned trip’s countries as “want to go”, and says when there are no stops', () => {
@@ -158,6 +211,20 @@ describe('TripMoments', () => {
     render(<TripMoments trip={TRIP} canEdit shareCode='ABCD' onTripChange={() => {}} />);
     expect(useMomentPage).toHaveBeenCalledWith({ shareCode: 'ABCD' });
     expect(MomentList.mock.lastCall[0].canEdit).toBe(false);
+    expect(MomentList.mock.lastCall[0].form.uploader).toBeNull();
+  });
+
+  // 15 Dec 2026, the user's wish: two boxes in a moment's form, "choose from albums" and "upload images"
+  it('gives a moment’s form an uploader onto the trip, saying when photos arrive, on a map that takes them', () => {
+    const onPhotosUploaded = vi.fn();
+    const rules = { locked: false, photosPerCountry: 30 };
+    const { unmount } = render(<TripMoments trip={{ ...TRIP, uploadRules: rules }} canEdit onTripChange={() => {}} onPhotosUploaded={onPhotosUploaded} />);
+    expect(MomentList.mock.lastCall[0].form.uploader).toEqual({ mapId: 'm1', tripId: 't1', uploadRules: rules, isOwner: true, onUploaded: onPhotosUploaded });
+    unmount();
+    render(<TripMoments trip={{ ...TRIP, uploadRules: { locked: true } }} canEdit onTripChange={() => {}} />);
+    expect(MomentList.mock.lastCall[0].form.uploader).toBeNull();
+    render(<TripMoments trip={TRIP} canEdit={false} onTripChange={() => {}} />);
+    expect(MomentList.mock.lastCall[0].form.uploader).toBeNull();
   });
 
   it('lets only the map’s editors add a baby, then reads the trip again', async () => {
@@ -211,6 +278,15 @@ describe('TripPhotosSection', () => {
     fireEvent.click(screen.getByText('Add photos'));
     expect(screen.getByText('Add photos to Italian summer')).toBeTruthy();
     await waitFor(() => expect(document.querySelector('[data-uploader="t1"]').getAttribute('data-country')).toBe('IT'), { timeout: 10000 });
+  });
+
+  it('reads its photos again when a moment’s form uploads some', () => {
+    const reload = vi.fn();
+    usePhotoPage.mockReturnValue(pageOf(PHOTOS, { reload }));
+    const { rerender } = section();
+    expect(reload).not.toHaveBeenCalled();
+    rerender(<TripPhotosSection trip={TRIP} canEdit photosVersion={1} />);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('says a locked map takes no photos', () => {
@@ -332,16 +408,56 @@ describe('TripView', () => {
     await waitFor(() => expect(document.querySelector('[data-share-dialog="trips:t1"]')).toBeTruthy());
   });
 
-  it('asks before deleting the trip, and says why it failed', async () => {
+  // 15 Dec 2026, the user's wish: a dialog asking, not a box under the header
+  it('asks in a dialog before deleting the trip, and says why it failed', async () => {
     const onDelete = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Not yours to delete.' }));
     view({ onDelete });
     fireEvent.click(screen.getByText('Delete the trip'));
-    expect(screen.getByText('Delete “Italian summer” and its stops? Its photos stay on the map.')).toBeTruthy();
-    fireEvent.click(screen.getByText('Keep it'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.parentElement.parentElement).toBe(document.body);
+    expect(dialog.textContent).toContain('Delete this trip?');
+    expect(dialog.textContent).toContain('Delete “Italian summer” and its stops? Its photos stay on the map.');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Delete the trip'));
     fireEvent.click(screen.getByText('Yes, delete the trip'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onDelete).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('Not yours to delete.')).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's report: "im stuck on this one page"
+  it('lists the map’s trips from the header, fetched as the page opens, this one marked', () => {
+    useMapTripList.mockReturnValue({
+      trips: [
+        { id: 't1', title: 'Italian summer', status: 'COMPLETED', startDate: '2025-07-01', endDate: '2025-07-10' },
+        { id: 't2', title: 'Japan in spring', status: 'PLANNED', startDate: '2027-04-01' },
+      ],
+      error: null,
+    });
+    view({ trip: { ...TRIP, canOpenMap: true, mapName: 'Charlie & Alex' } });
+    expect(preloadMapTripList).toHaveBeenCalledWith('m1');
+    fireEvent.click(screen.getByText('All trips'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelector('h2').textContent).toBe('Trips on Charlie & Alex');
+    expect([...dialog.querySelectorAll('[data-trip-group] h3')].map((h) => h.textContent)).toEqual(['Coming up', 'Past trips']);
+    expect(dialog.querySelector('a[href="/trips/t2"]')).toBeTruthy();
+    // This trip: marked, no link
+    expect(dialog.querySelector('a[href="/trips/t1"]')).toBeNull();
+    expect(dialog.querySelector('[data-current-trip]').getAttribute('aria-current')).toBe('page');
+    // Opening a trip closes the list
+    fireEvent.click(dialog.querySelector('a[href="/trips/t2"]'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('has no trips list through a share link, or for someone who can’t open the map', () => {
+    view({ trip: { ...TRIP, canOpenMap: true }, shareCode: 'ABCD' });
+    expect(screen.queryByText('All trips')).toBeNull();
+    view({ trip: { ...TRIP, canOpenMap: false } });
+    expect(screen.queryByText('All trips')).toBeNull();
+    expect(preloadMapTripList).not.toHaveBeenCalled();
   });
 
   it('shows “On your maps” for a group trip the viewer could add', () => {

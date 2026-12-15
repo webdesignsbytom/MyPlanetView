@@ -8,6 +8,9 @@ import {
   burstStars,
   celebratesStamp,
   celebratesVisit,
+  completesPlace,
+  completionText,
+  completionTitle,
   countryCelebrationText,
   countryCelebrationTitle,
   todayDay,
@@ -38,6 +41,41 @@ describe('celebratesStamp', () => {
   });
 });
 
+// 15 Dec 2026, the user's wish: "after completing all the items from a country ... another
+// animation ... saying you completed a country"
+describe('completesPlace', () => {
+  const ICELAND = [{ id: 'surtsey' }, { id: 'thingvellir' }, { id: 'vatnajokull' }];
+
+  it('is the stamp that leaves none of its place’s landmarks unstamped', () => {
+    expect(completesPlace('surtsey', ICELAND, new Set(['thingvellir', 'vatnajokull']))).toBe(true);
+    // A place with one landmark: its first stamp
+    expect(completesPlace('gold', [{ id: 'gold' }], new Set())).toBe(true);
+  });
+
+  it('is never a stamp that leaves some to go, or one not of that place', () => {
+    expect(completesPlace('surtsey', ICELAND, new Set(['thingvellir']))).toBe(false);
+    expect(completesPlace('surtsey', ICELAND, undefined)).toBe(false);
+    expect(completesPlace('eiffel', ICELAND, new Set(['surtsey', 'thingvellir', 'vatnajokull']))).toBe(false);
+    expect(completesPlace('', [{ id: '' }], new Set())).toBe(false);
+    expect(completesPlace('surtsey', [], new Set())).toBe(false);
+    expect(completesPlace('surtsey', null, new Set())).toBe(false);
+  });
+});
+
+describe('a place completed’s heading and words', () => {
+  it('say you completed it, with “the” where a name takes it', () => {
+    expect(completionTitle('Iceland')).toBe('You completed Iceland!');
+    expect(completionTitle('United Kingdom')).toBe('You completed the United Kingdom!');
+  });
+
+  it('say how many landmarks are stamped, and that it’s gold', () => {
+    expect(completionText('Iceland', 3)).toBe('All 3 of its landmarks are stamped in your passport: gold for Iceland.');
+    expect(completionText('Netherlands', 12)).toBe('All 12 of its landmarks are stamped in your passport: gold for the Netherlands.');
+    expect(completionText('Lesotho', 1)).toBe('Its one landmark is stamped in your passport: gold for Lesotho.');
+    expect(completionText('Estonia', 2)).toBe('Both its landmarks are stamped in your passport: gold for Estonia.');
+  });
+});
+
 describe('todayDay', () => {
   it('is the day in the viewer’s own time zone, as YYYY-MM-DD', () => {
     expect(todayDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
@@ -46,8 +84,8 @@ describe('todayDay', () => {
 });
 
 describe('the words over the name', () => {
-  it('say been here, seen it or done it (Life’s One Shots) and ticked off (the bucket list); a country’s heading says it itself', () => {
-    expect(CELEBRATION_KICKERS).toEqual({ landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!' });
+  it('say been here, seen it or done it (Life’s One Shots), ticked off (the bucket list) and well done (a place completed); a country’s heading says it itself', () => {
+    expect(CELEBRATION_KICKERS).toEqual({ landmark: 'Been here!', seen: 'Seen it!', done: 'Done it!', bucket: 'Ticked off!', complete: 'Well done!' });
   });
 });
 

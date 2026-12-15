@@ -29,6 +29,8 @@ import {
   updateMapDesignHandler,
 } from '../controllers/mapDesigns.js';
 import { createPhotoHandler, getMapPhotosHandler, presignPhotoHandler } from '../controllers/photos.js';
+import { getMapPhotoGroupsHandler } from '../controllers/photoGroups.js';
+import { getMapTagsHandler, removeTagHandler, renameTagHandler, searchMapPhotosHandler, tagPhotosHandler } from '../controllers/photoTags.js';
 import { createMomentHandler, getMapMomentsHandler } from '../controllers/moments.js';
 import {
   createPinHandler,
@@ -200,6 +202,15 @@ router.post('/:mapId/trips', verified, createTripHandler);
 router.post('/:mapId/photos/presign', verified, photoPresignLimiter, presignPhotoHandler);
 router.post('/:mapId/photos', verified, createPhotoHandler);
 router.get('/:mapId/photos', getMapPhotosHandler);
+// The photo album's folders: its photos counted by country and trip (docs/API.md "Photo folders")
+router.get('/:mapId/photo-groups', getMapPhotoGroupsHandler);
+// The photos' tags and search (docs/API.md "Photo tags and search"): anyone on the map reads and
+// searches; its editors tag many photos at once, rename or delete a tag across the map
+router.get('/:mapId/tags', getMapTagsHandler);
+router.post('/:mapId/tags', verified, tagPhotosHandler);
+router.patch('/:mapId/tags', verified, renameTagHandler);
+router.delete('/:mapId/tags', verified, removeTagHandler);
+router.get('/:mapId/photo-search', searchMapPhotosHandler);
 // Every country ticket's first pages of photos and moments, in one reply (the map's loading screen)
 router.get('/:mapId/country-lists', getCountryListsHandler);
 

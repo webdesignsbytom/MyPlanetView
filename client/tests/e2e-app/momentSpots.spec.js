@@ -80,7 +80,7 @@ test.describe('A moment’s spot', () => {
     const share = pin.getByRole('checkbox', { name: 'Show the exact spot to everyone the map is shared with' });
     await expect(share).not.toBeChecked();
     await share.check();
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
     const card = moments.getByRole('article', { name: 'Picnic by the Spree' });
     await expect(card).toContainText('Everyone the map is shared with sees this spot');
     await expect(mapsLink(card)).toHaveAttribute('href', /query=5\d\.\d{6}%2C\d+\.\d{6}$/);
@@ -120,7 +120,7 @@ test.describe('A moment’s spot', () => {
     await form.getByRole('textbox', { name: 'Title' }).fill('Orange trees in Seville');
     await form.getByRole('group', { name: 'Pin it on the map' }).getByRole('button', { name: 'Use where I am now' }).click();
     await expect(form.getByText('Pinned at 37.38910° N, 5.98450° W')).toBeVisible();
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
     const seville = moments.getByRole('article', { name: 'Orange trees in Seville' });
     // Not shared unless ticked
     await expect(seville).toContainText('Only you and the map’s editors see this spot');
@@ -138,7 +138,7 @@ test.describe('A moment’s spot', () => {
     const form = moments.getByRole('region', { name: 'Add a moment' });
     await form.getByRole('textbox', { name: 'Title' }).fill('Not really in Spain');
     await form.getByRole('group', { name: 'Pin it on the map' }).getByRole('button', { name: 'Use where I am now' }).click();
-    await form.getByRole('button', { name: 'Add moment' }).click();
+    await form.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(form.getByText("That spot isn't in the moment's country. Move the pin, or take it off.")).toBeVisible();
   });
 });

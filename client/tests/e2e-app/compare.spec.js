@@ -14,7 +14,7 @@ const AFTER_THE_MAP = { timeout: 30_000 };
 test('the statistics open the comparison, which lists both, only one and only the other', async ({ page }) => {
   await openMap(page);
   await openStats(page);
-  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'Compare with another map' }).click();
+  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'Compare map', exact: true }).click();
   await expect(page).toHaveURL(/\/compare\?a=map-home$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Compare two maps' })).toBeVisible(AFTER_THE_MAP);
 

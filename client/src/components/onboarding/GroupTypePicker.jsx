@@ -21,7 +21,7 @@ function GroupTypePicker({ value, onChange, name = 'groupType' }) {
           return (
             <label
               key={type.value}
-              className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-1 sm:content-start sm:justify-items-start border-2 px-4 py-3 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-colour6 ${
+              className={`grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 sm:grid-cols-1 sm:content-start sm:justify-items-start border-2 px-4 py-3 transition has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-colour6 ${
                 chosen ? 'paper-aged border-poster-red text-poster-ink shadow-paper' : 'border-dashed border-poster-brown/60 hover:border-solid hover:border-poster-brown'
               }`}
             >

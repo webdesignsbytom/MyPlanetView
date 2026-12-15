@@ -84,6 +84,12 @@ export const faqGroups = [
     title: 'Photos',
     faqs: [
       {
+        id: 'faq-photo-folders',
+        question: 'How are my photos organised?',
+        answer:
+          'Each photo is kept once, and you can find it three ways. It is in your photo album, which you can sort by when it was added, when it was taken, country or trip. It is in the country it was taken in. And if it was taken on a trip, it is in that trip too. A country you have been to more than once has a smaller album for each trip there. Landmarks a photo stamps and Life’s One Shots you tick on a trip show on that trip as well. When you upload photos taken during a trip you have added, they are ticked to go on it, and you can change a photo’s trip at any time. You can also tag photos with words such as “sunset” or “street food”, and search your album by a tag, a place, a trip, a year or the words in a caption.',
+      },
+      {
         id: 'faq-photo-location',
         question: 'What happens to the location data in my photos?',
         answer:

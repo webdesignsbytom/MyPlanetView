@@ -146,6 +146,7 @@ async function copyOnePhoto(sourceId, ctx, trips) {
         tripId: (source.tripId && trips.get(source.tripId)) || null,
         ...place,
         caption: source.caption,
+        tags: source.tags ?? [],
         takenAt: source.takenAt,
         latitude: source.latitude,
         longitude: source.longitude,
@@ -240,6 +241,8 @@ async function copyMoments(request, ctx, trips) {
         createdById: ctx.userId,
         copiedFromId: m.id,
         travellerIds: ctx.travellerIds,
+        // The people they met there come with it: they're on neither map
+        peopleMet: m.peopleMet ?? [],
         photoIds: m.photos.map((p) => photoCopies.get(p.photoId)).filter(Boolean),
       });
     } catch (err) {

@@ -7,7 +7,8 @@
 //
 // The menus are the toolbar's tools (the phone's Menu opens the same ones), the share dialog,
 // and the panels opened from inside them: the unplaced photos, the capitals, the strings, the
-// trips and the upload panel (the toolbar marks it as the photo album). They count however
+// trips, planning a trip (from the trips or a ticket) and the upload panel (the toolbar marks
+// it as the photo album). They count however
 // they were opened: the badges panel from the goal tag too. Not a country's ticket or a pin,
 // nor the photo viewer, a slideshow, the tips, the celebration, the award pop-up or the notes
 // in the top left.
@@ -27,6 +28,7 @@ export const MENU_BAR_PANELS = new Set([
   'capitals',
   'strings',
   'trips',
+  'planTrip',
   'upload',
 ]);
 

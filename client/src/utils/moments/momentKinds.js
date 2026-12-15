@@ -81,3 +81,6 @@ export const MOMENT_PLACE_MAX = 120;
 export const MOMENT_PHOTOS_MAX = 20;
 export const MOMENT_PAGE_DEFAULT = 30;
 export const MOMENT_PAGE_MAX = 60;
+// People met there who aren't on the map (15 Dec 2026): at most 20 names, each up to 60
+export const MOMENT_PEOPLE_MAX = 20;
+export const MOMENT_PERSON_MAX = 60;

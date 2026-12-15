@@ -3,6 +3,7 @@
 import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from '../countryMaps';
 import { RANK, deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session, shareUrlFor } from '../store';
+import { mapSearchReply, mapTagsReply } from './photoTags';
 import { canSeePhoto, higherRole, mapRole, mapTripsView, mapView, photoDetail, photoPage, tripRole, tripView } from '../views';
 import { EDITORS_PER_MAP, PEOPLE_CAP_MESSAGES, PEOPLE_PER_TRIP, mapPlanId } from '../plans';
 import { planOf } from '@/utils/constants/plans';
@@ -11,6 +12,7 @@ import { countryListPages } from '../countryLists';
 import { adsFor } from '../offers';
 import { shareLinkInvite } from './referrals';
 import { bucketItemsOf } from './photos';
+import { photoGroupsView, tripSeenView } from '../photoGroups';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -373,6 +375,30 @@ export function registerSharingRoutes() {
     const filters = shared.kind === 'trip' ? { ...query, tripId: shared.item.id } : query;
     const page = photoPage(photos, shared.role, filters, { allowBest: false });
     return page.error ? fail(page.status ?? 400, page.error) : ok(page);
+  });
+
+  // A map link's photo folders, a trip link's landmarks and One Shots seen (docs/API.md
+  // "Photo folders", "Seen on a trip")
+  route('GET', '/api/shared/:code/photo-groups', ({ params }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
+    return ok(photoGroupsView(shared.item, shared.role));
+  });
+  // A map link's photo tags and search, as a viewer sees them (docs/API.md "Photo tags and search")
+  route('GET', '/api/shared/:code/tags', ({ params }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
+    return ok(mapTagsReply(shared.item, shared.role));
+  });
+  route('GET', '/api/shared/:code/photo-search', ({ params, query }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'map') return fail(404, NOT_FOUND);
+    return mapSearchReply(shared.item, shared.role, query.q);
+  });
+  route('GET', '/api/shared/:code/seen', ({ params }) => {
+    const shared = resolveCode(params.code);
+    if (!shared || shared.kind !== 'trip') return fail(404, NOT_FOUND);
+    return ok(tripSeenView(shared.item, shared.role));
   });
 
   // A country map through a map's link: its states visited and pins, as a viewer sees them

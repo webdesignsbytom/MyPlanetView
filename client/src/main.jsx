@@ -17,6 +17,7 @@ import { COUNTRY_ROUTES } from './utils/countries/countryPages.js';
 import { MONTH_GUIDE_PAGES, isMapPagePath, preloadPage } from './utils/navigation/lazyPages.js';
 import { registerServiceWorker } from './utils/pwa/registerServiceWorker.js';
 import { listenForInstallOffer } from './utils/pwa/installPrompt.js';
+import { installPointerFocusRing } from './utils/layout/pointerFocusRing.js';
 // Styles
 import './styles/main.css';
 
@@ -100,3 +101,5 @@ if (window.__PRERENDER__) {
 registerServiceWorker();
 // The browser's offer to add it to the home screen, kept for the map's tips
 listenForInstallOffer();
+// No focus ring after a click or a tap, anywhere; the keyboard's always shows (15 Dec 2026)
+installPointerFocusRing();

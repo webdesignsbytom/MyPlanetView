@@ -243,8 +243,9 @@ enum PlaceKind {
   // The UK's nations (England XE, Scotland XC, Wales XW, Northern Ireland XI): in place of
   // GB on a map that splits the UK (TravelMap.splitUk; utils/ukNations.js)
   NATION
-  // Part of a country, with its own visit (Bali, the Galapagos, Goa, Hawaii, New Caledonia,
-  // Tasmania: utils/regionPlaces.js, which names each one's country); never counted as one
+  // Part of a country, with its own visit (the Azores, Bali, the Galapagos, Hawaii, New
+  // Caledonia, South Georgia, Tasmania: utils/regionPlaces.js, which names each one's country);
+  // never counted as one. Goa was one until 15 Dec 2026 (migration goa_part_of_india)
   REGION
 }
 
@@ -873,6 +874,10 @@ model Photo {
 
   caption String?
   takenAt DateTime?
+  // Its tags (docs/API.md "Photos"; 15 Dec 2026, the user's wish: "display any image tags and
+  // allow people to add new tags"): words as typed, each one line of up to 30, repeats dropped;
+  // at most 20 (CHECK photo_tags; utils/photoTags.js)
+  tags    String[] @default([])
 
   // Read from the file's EXIF before upload. Shown only to the owner and
   // editors, and never left inside the files people view.
@@ -1077,7 +1082,11 @@ model Moment {
   createdById String?
   createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
+  // The map's travellers it's about (MomentTraveller), and the people met there who aren't on
+  // the map (15 Dec 2026, the user's wish: names as typed, each one line of up to 60, at most
+  // 20: utils/moments.js parsePeopleMet, CHECK moment_people_met)
   travellers MomentTraveller[]
+  peopleMet  String[]          @default([])
   photos     MomentPhoto[]
 
   // The family map's moment this one was copied from (docs/API.md "Travel copies"), as for trips

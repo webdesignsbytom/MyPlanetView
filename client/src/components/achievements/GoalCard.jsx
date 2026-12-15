@@ -1,9 +1,12 @@
 import React, { useId, useState } from 'react';
+// Icons
+import { FaPen, FaTrashAlt } from 'react-icons/fa';
 // Hooks
 import useSplitUk from '@/hooks/useSplitUk';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import MapIconButton from '@/components/map/MapIconButton';
 import GoalProgressBar from './GoalProgressBar';
 // Utils
 import { goalFraction, goalName, goalProgressText, goalState, goalStateText, goalStillToGo, listNames } from '@/utils/achievements/goals';
@@ -14,7 +17,8 @@ const STILL_TO_GO_NAMED = 6;
  * One goal as a paper tag: what it asks, how far it has got (the words, and a bar), its
  * deadline, and for a bucket list or a region the places still to go. A reached goal
  * wears a "Reached" stamp, a missed one says so. Editors (`onEdit`, `onDelete`) change or
- * remove it; deleting asks first.
+ * remove it with a pencil and a bin, small round buttons as a moment's (15 Dec 2026, the user's
+ * wish: they were "Edit" and "Delete"); deleting asks first.
  */
 function GoalCard({ goal, onEdit, onDelete }) {
   const nameId = useId();
@@ -78,13 +82,13 @@ function GoalCard({ goal, onEdit, onDelete }) {
               </div>
             </div>
           ) : (
-            <div className='grid grid-row gap-2'>
-              <Button small quiet onClick={() => onEdit(goal)} ariaLabel={`Edit ${goalName(goal)}`}>
-                Edit
-              </Button>
-              <Button small danger onClick={() => setConfirming(true)} ariaLabel={`Delete ${goalName(goal)}`}>
-                Delete
-              </Button>
+            <div className='grid grid-flow-col justify-start gap-2' data-goal-actions=''>
+              <MapIconButton quiet small label={`Edit ${goalName(goal)}`} onClick={() => onEdit(goal)} data-goal-edit=''>
+                <FaPen aria-hidden='true' />
+              </MapIconButton>
+              <MapIconButton danger small label={`Delete ${goalName(goal)}`} onClick={() => setConfirming(true)} data-goal-delete=''>
+                <FaTrashAlt aria-hidden='true' />
+              </MapIconButton>
             </div>
           )
         ) : null}

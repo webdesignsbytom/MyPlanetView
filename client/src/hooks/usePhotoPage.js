@@ -21,9 +21,27 @@ const VIDEO_CHECK_FOR_MS = 20 * 60 * 1000;
 const isProcessingVideo = (photo) => photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING';
 
 // `display` is part of the key: a page fetched without the screen-sized copies (the hover
-// postcards' early page) must never stand in for one that wants them (the photo album)
-const keyOf = ({ mapId, tripId, shareCode, country, unplaced = false, limit = 30, display = false }) =>
-  JSON.stringify([mapId || null, tripId || null, shareCode || null, country || null, Boolean(unplaced), limit, Boolean(display)]);
+// postcards' early page) must never stand in for one that wants them (the photo album). So is
+// `order`: the album's "By date taken" (`recent`) is another list than "Newest added" (15 Dec
+// 2026; the gallery's order, no `order`, keeps the key it had)
+// So is the album's search (`search`: a tag, words, a landmark, a year's days, a moment's kind,
+// a One Shot; 15 Dec 2026), each part in a fixed order
+const SEARCH_KEYS = ['tag', 'q', 'landmark', 'shotFrom', 'shotTo', 'momentKind', 'oneShot'];
+const searchParts = (search) => (search ? SEARCH_KEYS.filter((key) => search[key]).map((key) => [key, search[key]]) : []);
+const keyOf = ({ mapId, tripId, shareCode, country, unplaced = false, limit = 30, display = false, order = null, search = null }) =>
+  JSON.stringify([
+    mapId || null,
+    tripId || null,
+    shareCode || null,
+    country || null,
+    Boolean(unplaced),
+    limit,
+    Boolean(display),
+    ...(order ? [order] : []),
+    ...(searchParts(search).length ? [searchParts(search)] : []),
+  ]);
+// What getPhotoPage is asked for: the list's filters, the search's spread among them
+const requestOf = ({ search = null, ...filters }) => ({ ...filters, ...Object.fromEntries(searchParts(search)) });
 
 // A list's place in the panel cache (utils/data/panelCache.js): the photos it had and where
 // its next page starts, kept as the list changes, so it opens again at once
@@ -36,7 +54,7 @@ const asList = (page) => ({ photos: page.photos || [], nextCursor: page.nextCurs
  * once, or waits for it if it's still on its way.
  */
 export function preloadPhotoPage(filters) {
-  return prefetch(cacheKey(filters), () => getPhotoPage({ ...filters, cursor: undefined }), asList);
+  return prefetch(cacheKey(filters), () => getPhotoPage({ ...requestOf(filters), cursor: undefined }), asList);
 }
 
 /**
@@ -54,16 +72,21 @@ export function rememberEmptyPhotoPage(filters) {
  * Photos of a map, a trip, or a share link, a page at a time, in the gallery's order
  * (a country's or a trip's as its editors arranged it; the whole map's newest first).
  * Filters: `country` (ISO code), or `unplaced` (only the photos with no country), and,
- * on a map, `tripId`. `display`: each photo also carries its screen-sized copy (displayUrl),
- * for a viewer that shows the list full screen (the photo album). Nothing loads while
- * `enabled` is false.
+ * on a map, `tripId` (`'none'`: the photos on no trip). `display`: each photo also carries its
+ * screen-sized copy (displayUrl), for a viewer that shows the list full screen (the photo
+ * album). `order`: `'recent'` lists them newest taken first (the album's "By date taken");
+ * none is the gallery's order. `search` narrows it (the album's search, docs/API.md "Photo tags
+ * and search"): `{ tag, q, landmark, shotFrom, shotTo, momentKind, oneShot }`, any of them.
+ * Nothing loads while `enabled` is false.
  */
 /**
  * `refresh: false` (the photo viewer, stepping through the gallery it was opened from): a
  * list kept from before is used as it is, with no fresh first page behind it; only a list
  * that isn't kept is fetched.
  */
-export default function usePhotoPage({ mapId, tripId, shareCode, country, unplaced = false, limit = 30, display = false, enabled = true, refresh = true }) {
+export default function usePhotoPage({ mapId, tripId, shareCode, country, unplaced = false, limit = 30, display = false, order = null, search = null, enabled = true, refresh = true }) {
+  // The search as text, so a new object with the same parts is the same list
+  const searchText = JSON.stringify(searchParts(search));
   const [photos, setPhotos] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -83,8 +106,8 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
         setError(null);
       }
       try {
-        const filters = { mapId, tripId, shareCode, country, unplaced, limit, display };
-        const page = await ((!cursor && inFlight(cacheKey(filters))) || getPhotoPage({ ...filters, cursor }));
+        const filters = { mapId, tripId, shareCode, country, unplaced, limit, display, ...(order ? { order } : {}), search: Object.fromEntries(JSON.parse(searchText)) };
+        const page = await ((!cursor && inFlight(cacheKey(filters))) || getPhotoPage({ ...requestOf(filters), cursor }));
         if (generation !== generationRef.current) return;
         readyRef.current = true;
         setPhotos((prev) => (cursor ? [...prev, ...(page.photos || [])] : page.photos || []));
@@ -95,7 +118,7 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
         if (!quiet && generation === generationRef.current) setLoading(false);
       }
     },
-    [mapId, tripId, shareCode, country, unplaced, limit, display],
+    [mapId, tripId, shareCode, country, unplaced, limit, display, order, searchText],
   );
 
   // Which list is on screen. A list kept from before (panelCache) shows at once while a fresh
@@ -111,7 +134,7 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
     // (19 Nov 2026, the audit). A fetch below that isn't quiet sets it again.
     setLoading(false);
     setError(null);
-    const filters = { mapId, tripId, shareCode, country, unplaced, limit, display };
+    const filters = { mapId, tripId, shareCode, country, unplaced, limit, display, ...(order ? { order } : {}), search: Object.fromEntries(JSON.parse(searchText)) };
     const key = enabled ? keyOf(filters) : null;
     const kept = enabled ? recall(cacheKey(filters)) : null;
     if (kept) {
@@ -124,7 +147,7 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
     listKeyRef.current = key;
     readyRef.current = Boolean(kept);
     if (enabled && !(kept && !refresh)) fetchPage(null, Boolean(kept));
-  }, [enabled, refresh, fetchPage, mapId, tripId, shareCode, country, unplaced, limit, display]);
+  }, [enabled, refresh, fetchPage, mapId, tripId, shareCode, country, unplaced, limit, display, order, searchText]);
 
   useEffect(() => {
     reload();

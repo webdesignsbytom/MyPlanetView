@@ -15,6 +15,7 @@ import { todayDay } from '@/utils/map/celebrations';
 import { SEASON_STYLES } from '@/utils/map/mapStyles';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY } from '@/utils/recap/lookBacks';
+import { forget, remember } from '@/utils/data/panelCache';
 import { withProviders } from './helpers';
 
 // Everything round the map page's state is a stand-in, so what's tested is what MapExperience
@@ -56,7 +57,24 @@ vi.mock('@/hooks/usePhotoPage', () => ({
   preloadPhotoPage: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('@/hooks/useMomentPage', () => ({ preloadMomentPage: vi.fn(() => Promise.resolve()) }));
-vi.mock('@/hooks/useLandmarks', () => ({ default: () => ({ landmarks: [] }), preloadLandmarks: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useLandmarks', () => {
+  // The list a place completed is read from (15 Dec 2026): France and the UK have some to go,
+  // Iceland two
+  const list = [
+    { id: 'lm-eiffel', countryCode: 'FR' },
+    { id: 'lm-louvre', countryCode: 'FR' },
+    { id: 'lm-tower', countryCode: 'GB' },
+    { id: 'lm-big-ben', countryCode: 'GB' },
+    { id: 'lm-stonehenge', countryCode: 'GB' },
+    { id: 'lm-surtsey', countryCode: 'IS' },
+    { id: 'lm-thingvellir', countryCode: 'IS' },
+  ];
+  return {
+    default: () => ({ landmarks: [] }),
+    preloadLandmarks: vi.fn(() => Promise.resolve()),
+    loadLandmarks: vi.fn(() => Promise.resolve({ all: list, inPlace: (code) => list.filter((l) => l.countryCode === code) })),
+  };
+});
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/hooks/useOneShots', async (importOriginal) => ({ ...(await importOriginal()), default: () => oneShotsState }));
 // The looks back at a year: what the recap holds, as a test sets it
@@ -1054,6 +1072,50 @@ describe('MapExperience', () => {
       expect(celebration()).toEqual({ kind: 'landmark', landmarkId: 'lm-eiffel', stampedOn: '2019-05-02', photoUrl: 'https://x/p1.webp', newPlace: null });
     });
 
+    // 15 Dec 2026, the user's wish: "after completing all the items from a country to visit ...
+    // another animation after the first animation saying you completed a country. well done. share"
+    it('celebrates a place completed after the landmark (and the new country) that completed it, and shares its gold medal', async () => {
+      const setLandmarkBeen = vi.fn().mockResolvedValue({ landmarkId: 'lm-surtsey', been: true, countryCode: 'IS' });
+      const acts = { ...actions(), setLandmarkBeen, tieString: vi.fn().mockResolvedValue({ id: 's1' }) };
+      const map = { ...MAP, tickedLandmarkIds: ['lm-thingvellir'] };
+      const { panel } = await withMarks({ map, actions: acts });
+      await act(async () => {
+        await panelProps.StatsPanel.collected.onToggle('lm-surtsey', true);
+      });
+      await waitFor(() => expect(panel('CelebrationDialog')).not.toBeNull());
+      expect(celebration()).toMatchObject({ kind: 'landmark', landmarkId: 'lm-surtsey', newPlace: 'IS' });
+      expect(panelProps.CelebrationDialog.onShare).toBeNull();
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toMatchObject({ kind: 'country', code: 'IS' }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      // Then Iceland completed: both its landmarks stamped
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'complete', code: 'IS', total: 2 }));
+
+      // "Share a picture": the celebration closes and the gold medal's card opens
+      act(() => panelProps.CelebrationDialog.onShare());
+      expect(panel('CelebrationDialog')).toBeNull();
+      await waitFor(() => expect(panelProps.ShareCardDialog?.card).toMatchObject({ kicker: 'Gold medal', title: 'Iceland', medal: 'gold' }));
+      expect(panelProps.ShareCardDialog.title).toBe('Share your medal');
+    });
+
+    it('celebrates a place completed by a photo’s confirmed landmark too, and none with some still to go', async () => {
+      const map = { ...MAP, stampedLandmarkIds: ['lm-surtsey'] };
+      const { panel } = await withMarks({ map, actions: { ...actions(), setLandmarkBeen: vi.fn() } });
+      act(() => panelProps.StatsPanel.collected.onPhotoStamped('lm-thingvellir', { id: 'p1', takenAt: '2013-06-08T10:00:00.000Z', thumbUrl: 'https://x/p1.webp' }));
+      await waitFor(() => expect(panel('CelebrationDialog')).not.toBeNull());
+      expect(celebration()).toMatchObject({ kind: 'landmark', landmarkId: 'lm-thingvellir' });
+      act(() => panelProps.CelebrationDialog.onClose());
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'complete', code: 'IS', total: 2 }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+
+      // France has the Louvre to go: the landmark alone
+      act(() => panelProps.StatsPanel.collected.onPhotoStamped('lm-eiffel', { id: 'p2', thumbUrl: 'https://x/p2.webp' }));
+      await waitFor(() => expect(celebration()).toMatchObject({ kind: 'landmark', landmarkId: 'lm-eiffel' }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+    });
+
     it('celebrates a country marked visited from its ticket', async () => {
       seenDialogs();
       const { panel, click, q } = open();
@@ -1098,6 +1160,44 @@ describe('MapExperience', () => {
       // Then the US
       act(() => panelProps.CelebrationDialog.onClose());
       await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'US', status: 'VISITED', firstVisitedOn: null }));
+    });
+
+    // 15 Dec 2026, the user's wish: "a little section for my 3 trips ... the first image from
+    // each trip and the title" beside a country's own map
+    it('hands a country’s own map the trips that went there, each with its first photo there', async () => {
+      seenDialogs();
+      const key = 'photo-groups:map:map-1';
+      remember(key, {
+        total: 2,
+        countries: [],
+        unplaced: null,
+        trips: [],
+        noTrip: null,
+        groups: [{ countryCode: 'VN', tripId: 'trip-2015', count: 2, cover: { id: 'p1', thumbUrl: 'caves.webp' } }],
+      });
+      try {
+        const trips = [
+          { id: 'trip-2015', title: 'Vietnam 2015', status: 'COMPLETED', startDate: '2015-03-06', countryCodes: ['VN'] },
+          { id: 'trip-2012', title: 'Vietnam 2012', status: 'COMPLETED', startDate: '2012-02-04', countryCodes: ['VN'], coverThumbUrl: 'citadel.webp' },
+          { id: 'trip-next', title: 'Vietnam again', status: 'PLANNED', startDate: '2027-02-01', countryCodes: ['VN'] },
+          { id: 'trip-fr', title: 'Paris', status: 'COMPLETED', startDate: '2019-04-10', countryCodes: ['FR'] },
+        ];
+        const { click, q } = open({ trips });
+        await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+        click('pick France');
+        await waitFor(() => expect(panelProps.CountryPanel).toBeTruthy());
+        act(() => panelProps.CountryPanel.onOpenCountryMap('VN'));
+        await waitFor(() => expect(panelProps.CountryMapView?.code).toBe('VN'));
+        await waitFor(() => expect(panelProps.CountryMapView.trips).toHaveLength(2));
+        // Oldest first; the planned one and France's left out; its photo there, else the trip's cover
+        expect(panelProps.CountryMapView.trips.map(({ trip, cover }) => [trip.id, cover])).toEqual([
+          ['trip-2012', 'citadel.webp'],
+          ['trip-2015', 'caves.webp'],
+        ]);
+        expect(panelProps.CountryMapView.noTripLinks).toBe(false);
+      } finally {
+        forget(key);
+      }
     });
 
     it('celebrates nothing for a state whose country was visited already, or a clear', async () => {

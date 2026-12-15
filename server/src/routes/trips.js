@@ -13,6 +13,7 @@ import {
   updateTripHandler,
 } from '../controllers/trips.js';
 import { getTripPhotosHandler } from '../controllers/photos.js';
+import { getTripSeenHandler } from '../controllers/photoGroups.js';
 import { getTripMomentsHandler } from '../controllers/moments.js';
 import { sharingHandlers } from '../controllers/sharing.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
@@ -41,6 +42,8 @@ router.patch('/:tripId', verified, updateTripHandler);
 router.delete('/:tripId', verified, deleteTripHandler);
 router.put('/:tripId/travellers', verified, putTripTravellersHandler);
 router.get('/:tripId/photos', getTripPhotosHandler);
+// The landmarks and One Shots seen on it (docs/API.md "Seen on a trip")
+router.get('/:tripId/seen', getTripSeenHandler);
 router.get('/:tripId/moments', getTripMomentsHandler);
 
 // Group trips: showing the trip on your own maps ("Add to my map")

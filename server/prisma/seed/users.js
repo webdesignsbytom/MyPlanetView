@@ -15,6 +15,9 @@ export const seedAccounts = [
   { role: 'DEVELOPER', email: 'dev@gmail.com', password: '12345678', name: 'Priya Nair', plan: 'FREE' },
   { role: 'USER', email: 'business@gmail.com', password: '12345678', name: 'Bea Hughes', plan: 'REGULAR' },
   { role: 'USER', email: 'firstclass@gmail.com', password: '12345678', name: 'Fran Okafor', plan: 'PREMIUM' },
+  // The heavy traveller (15 Dec 2026, the user's wish): a First Class map full of trips, photos
+  // and everything else (heavyTraveller.js). Last, so the lookups above still find the others
+  { role: 'USER', email: 'traveller@gmail.com', password: '12345678', name: 'Maya Lindqvist', plan: 'PREMIUM' },
 ];
 
 /** The seeded account on a plan (the first one, for FREE: the demo couple's USER). */

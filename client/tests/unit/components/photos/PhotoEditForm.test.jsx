@@ -100,7 +100,7 @@ describe('PhotoLandmarkList', () => {
     expect(screen.getByText('Eiffel Tower — suggested (120 m away)')).toBeTruthy();
     expect(screen.getByText('Versailles — suggested (2.4 km away)')).toBeTruthy();
     expect(screen.getByText('Louvre')).toBeTruthy();
-    expect(screen.queryByText('Remove')).toBeNull();
+    expect(screen.queryByLabelText('Remove Louvre')).toBeNull();
     expect(useLandmarks).toHaveBeenCalledWith('FR', { enabled: false });
   });
 
@@ -126,10 +126,25 @@ describe('PhotoLandmarkList', () => {
     // Only the ones not matched already
     expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toContain('Arc de Triomphe');
     expect([...select.querySelectorAll('option')].map((o) => o.textContent)).not.toContain('Louvre');
-    expect(screen.getByText('Add').closest('button').disabled).toBe(true);
+    expect(screen.getByLabelText('Add').disabled).toBe(true);
     fireEvent.change(select, { target: { value: 'arc' } });
-    fireEvent.click(screen.getByText('Add'));
+    fireEvent.click(screen.getByLabelText('Add'));
     await waitFor(() => expect(addPhotoLandmark).toHaveBeenCalledWith('p1', 'arc'));
+  });
+
+  // 15 Dec 2026, the user's wish: the photo viewer's buttons were huge
+  it('gives its buttons as small round icons, named for screen readers, its heading in a ticket’s style', () => {
+    useLandmarks.mockReturnValue({ landmarks: [{ id: 'arc', name: 'Arc de Triomphe' }] });
+    render(<PhotoLandmarkList photo={MATCHED} canEdit onChanged={() => {}} />);
+    for (const label of ["That's right: Eiffel Tower", 'Remove Louvre']) {
+      const button = screen.getByLabelText(label);
+      expect(button.textContent).toBe('');
+      expect(button.className).toContain('size-8');
+      expect(button.className).toContain('btn-paper');
+    }
+    expect(screen.getByLabelText('Add').className).toContain('rounded-full');
+    const heading = screen.getByText('Landmarks');
+    expect(heading.className).not.toContain('uppercase');
   });
 
   it('says why a change failed', async () => {

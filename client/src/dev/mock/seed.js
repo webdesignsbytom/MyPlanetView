@@ -190,6 +190,7 @@ const moment = (id, fields) => ({
   spotShared: false,
   hidden: false,
   travellerIds: [],
+  peopleMet: [],
   photoIds: [],
   createdAt: daysAgo(30),
   updatedAt: daysAgo(30),
@@ -325,6 +326,7 @@ function homeHistory(mapId) {
       tripId: m.trip ? `trip-${m.trip}` : null,
       hidden: m.hidden ?? false,
       travellerIds: travellerIdsOf(m.travellers),
+      peopleMet: m.peopleMet ?? [],
       photoIds: (m.photos ?? []).map(photoIdOf),
     }),
   );
@@ -498,7 +500,7 @@ function buildBaseSeed() {
     // posters, named as in posterData.js, standing in on the other people's maps
     photos: [
       { id: 'photo-eiffel', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('eiffel-tower'), countryCode: 'FR', caption: 'Evening by the Seine', takenAt: photoTaken('eiffel-tower'), latitude: 48.8583, longitude: 2.2944, ...seedImage('eiffel-tower'), hidden: false, createdAt: daysAgo(60) },
-      { id: 'photo-colosseum', mapId: homeMap, uploaderId: ALEX_ID, tripId: photoTrip('colosseum'), countryCode: 'IT', caption: 'First morning in Rome', takenAt: photoTaken('colosseum'), latitude: 41.8901, longitude: 12.4923, ...seedImage('colosseum'), hidden: false, createdAt: daysAgo(50) },
+      { id: 'photo-colosseum', mapId: homeMap, uploaderId: ALEX_ID, tripId: photoTrip('colosseum'), countryCode: 'IT', caption: 'First morning in Rome', tags: ['sunrise', 'ancient Rome'], takenAt: photoTaken('colosseum'), latitude: 41.8901, longitude: 12.4923, ...seedImage('colosseum'), hidden: false, createdAt: daysAgo(50) },
       { id: 'photo-alhambra', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('alhambra'), countryCode: 'ES', caption: 'Granada', takenAt: photoTaken('alhambra'), latitude: 37.1762, longitude: -3.5882, ...seedImage('alhambra'), hidden: false, createdAt: daysAgo(40) },
       { id: 'photo-dam', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('amsterdam-canal'), countryCode: 'NL', caption: 'Canals at dusk', takenAt: photoTaken('amsterdam-canal'), latitude: 52.3731, longitude: 4.8926, ...seedImage('amsterdam-canal'), hidden: false, createdAt: daysAgo(30) },
       { id: 'photo-hidden', mapId: homeMap, uploaderId: USER_ID, tripId: photoTrip('belem-tower'), countryCode: 'PT', caption: 'Hidden from viewers (editors only)', takenAt: photoTaken('belem-tower'), latitude: 38.6916, longitude: -9.2159, ...seedImage('belem-tower'), hidden: true, createdAt: daysAgo(20) },

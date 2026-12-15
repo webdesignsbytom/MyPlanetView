@@ -1,21 +1,23 @@
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
-import { FaChevronDown } from 'react-icons/fa';
+import { FaChevronDown, FaPlus, FaTrashAlt } from 'react-icons/fa';
+import { FiX } from 'react-icons/fi';
 // Api
 import { addFlights, deleteFlight } from '@/api/flightsApi';
 import { createStop, createTrip } from '@/api/travelApi';
 // Components
 import Modal from '@/components/common/Modal';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import MapIconButton from '@/components/map/MapIconButton';
+import StatTile from '@/components/map/StatTile';
 import FlightAddForm from './FlightAddForm';
 import AirportStamp from './AirportStamp';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { airportFrom, loadAirports, loadedAirports } from '@/utils/flights/airports';
 import { fetchFlightLog, keptFlightLog, loadFlightLog } from '@/utils/flights/flightLogCache';
-import { distanceWords, firstFlownByAirport, flightCode } from '@/utils/flights/flightLog';
+import { distanceParts, distanceWords, firstFlownByAirport, flightCode } from '@/utils/flights/flightLog';
 import { distanceLike } from '@/utils/map/distanceComparisons';
 // Hooks
 import useDistanceUnit from '@/hooks/useDistanceUnit';
@@ -64,24 +66,17 @@ function FoldSection({ id, title, open, onToggle, children }) {
   );
 }
 
-// The log's numbers, as a strip of tiles; the distance flown in the map's unit and what it's
+// The log's numbers as the statistics panel's tiles (StatTile; 15 Dec 2026, the user's wish: they
+// didn't match it), the distance flown in the map's unit alone (Settings chooses it) and what it's
 // like ("About twice round the world": distanceComparisons.js; 24 Nov 2026)
 function FlightTotals({ totals, unit }) {
-  const tiles = [
-    { label: 'Flights', value: totals.flights.toLocaleString('en-GB') },
-    { label: 'Flown', value: distanceWords(totals.distanceKm, unit), note: totals.distanceKm ? distanceLike(totals.distanceKm) : null },
-    { label: 'Airports', value: totals.airports.length.toLocaleString('en-GB') },
-    { label: 'Airlines', value: totals.airlines.toLocaleString('en-GB') },
-  ];
+  const flown = distanceParts(totals.distanceKm, unit);
   return (
-    <dl className='grid grid-cols-2 gap-2 sm:grid-cols-4' data-flight-totals>
-      {tiles.map((tile) => (
-        <div key={tile.label} className='paper-aged grid content-start gap-0.5 border border-poster-brown/50 px-3 py-2'>
-          <dt className='text-xs uppercase tracking-wide'>{tile.label}</dt>
-          <dd className='font-semibold'>{tile.value}</dd>
-          {tile.note ? <dd className='text-xs'>{tile.note}</dd> : null}
-        </div>
-      ))}
+    <dl className='grid grid-cols-2 gap-3 sm:grid-cols-4' data-flight-totals>
+      <StatTile label='Flights' value={totals.flights.toLocaleString('en-GB')} />
+      <StatTile label='Flown' value={flown.value} unit={flown.unit} note={totals.distanceKm ? distanceLike(totals.distanceKm) : null} />
+      <StatTile label='Airports' value={totals.airports.length.toLocaleString('en-GB')} />
+      <StatTile label='Airlines' value={totals.airlines.toLocaleString('en-GB')} />
     </dl>
   );
 }
@@ -180,37 +175,46 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
         ) : null}
         <InlineAlert>{error}</InlineAlert>
 
+        {/* Its heading as the sections' below, a round plus at its far right that opens the ways in,
+            a red cross in the same place while they're open (15 Dec 2026, the user's wish: it was
+            badly designed; as a ticket's "Add a moment") */}
         {canEdit ? (
-          <section className='grid gap-3' aria-labelledby='flight-add-heading'>
-            <h3 id='flight-add-heading' className='font-travel text-lg uppercase tracking-wide text-colour9'>
-              Add flights
-            </h3>
+          <section className='grid gap-3' aria-labelledby='flight-add-heading' data-flight-add>
+            <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b-2 border-dashed border-poster-brown/40 pb-1'>
+              <h3 id='flight-add-heading' className='font-travel text-lg uppercase tracking-wide text-colour9'>
+                Add flights
+              </h3>
+              {canAdd ? (
+                adding ? (
+                  <MapIconButton danger small label='Stop adding flights' expanded controls='flight-add-body' onClick={() => setAdding(false)} data-flight-add-toggle='close'>
+                    <FiX aria-hidden='true' />
+                  </MapIconButton>
+                ) : (
+                  <MapIconButton
+                    quiet
+                    small
+                    label='Add flights'
+                    expanded={false}
+                    controls='flight-add-body'
+                    disabled={!airports}
+                    onClick={() => {
+                      setNote('');
+                      setAdding(true);
+                    }}
+                    data-flight-add-toggle='open'
+                  >
+                    <FaPlus aria-hidden='true' />
+                  </MapIconButton>
+                )
+              ) : null}
+            </div>
             {!canAdd ? (
               <p className='text-sm'>Verify your email address to add flights.</p>
             ) : adding && airports ? (
-              <FlightAddForm
-                mapId={mapId}
-                airports={airports}
-                trips={trips}
-                visitsByCode={visitsByCode}
-                splitUk={splitUk}
-                api={api}
-                onSaved={saved}
-                onCancel={() => setAdding(false)}
-              />
-            ) : (
-              <div className='grid justify-start'>
-                <Button
-                  onClick={() => {
-                    setNote('');
-                    setAdding(true);
-                  }}
-                  disabled={!airports}
-                >
-                  Scan a boarding pass
-                </Button>
+              <div id='flight-add-body'>
+                <FlightAddForm mapId={mapId} airports={airports} trips={trips} visitsByCode={visitsByCode} splitUk={splitUk} api={api} onSaved={saved} />
               </div>
-            )}
+            ) : null}
           </section>
         ) : null}
 
@@ -233,7 +237,7 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
         ) : null}
 
         <FoldSection id='flights' title='Flights taken' open={!closed.includes('flights')} onToggle={() => toggle('flights')}>
-          {log && !log.flights.length ? <p className='text-sm'>No flights yet: scan a boarding pass to start your log.</p> : null}
+          {log && !log.flights.length ? <p className='text-sm'>No flights yet: add one from a boarding pass, or type it in, to start your log.</p> : null}
           <ol className='grid gap-2'>
             {(log?.flights ?? []).map((flight) => {
               const from = airportOf(flight.from);
@@ -250,9 +254,9 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
                     </span>
                   </span>
                   {canEdit && canAdd ? (
-                    <Button quiet danger onClick={() => remove(flight)}>
-                      Delete
-                    </Button>
+                    <MapIconButton danger small label={`Delete the flight ${flight.from} to ${flight.to}, ${dayWords(flight.flownOn)}`} onClick={() => remove(flight)} data-flight-delete=''>
+                      <FaTrashAlt aria-hidden='true' />
+                    </MapIconButton>
                   ) : null}
                 </li>
               );

@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 // Components
 import TripHeader from './TripHeader';
 import TravelDesk from '@/components/offers/TravelDesk';
@@ -6,18 +6,21 @@ import TripMiniMap from './TripMiniMap';
 import TripStopList from './TripStopList';
 import TripPhotosSection from './TripPhotosSection';
 import TripMoments from './TripMoments';
+import TripSeen from './TripSeen';
 import TripMyMaps from './TripMyMaps';
+import TripListDialog from './TripListDialog';
 import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
 import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 // Lazy: only the trip's owner opens it, and share links never (19 Nov 2026, the audit)
 import { ShareDialog } from '@/components/map/lazyMapPanels';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 // Hooks
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
+import { preloadMapTripList } from '@/hooks/useMapTripList';
 // Utils
 import { canEditRole } from '@/utils/sharing/shareRoles';
 import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@/utils/offers/offerContext';
@@ -40,9 +43,16 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const locked = roleCanEdit && mustVerify;
   const canEdit = roleCanEdit && !locked;
   const [sharing, setSharing] = useState(false);
+  // Counted up when a moment's form uploads photos, so the Photos card reads its list again
+  const [photosVersion, setPhotosVersion] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  // "All trips": the map's trips, fetched as the page opens so the list shows at once
+  const [showingTrips, setShowingTrips] = useState(false);
+  const tripsOnMap = !shareCode && trip.canOpenMap && trip.mapId;
+  useEffect(() => {
+    if (tripsOnMap) preloadMapTripList(tripsOnMap);
+  }, [tripsOnMap]);
   const inviteVisitor = Boolean(shareCode) && !currentUser;
   const { due: inviteDue, slideshowEnded, close: closeInvite } = useSignUpInvite({ enabled: inviteVisitor });
   const [photoOverlay, setPhotoOverlay] = useState(false);
@@ -58,13 +68,11 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const deskCountries = useMemo(() => placeCountries(deskTrip), [deskTrip]);
 
   const handleDelete = async () => {
-    setDeleting(true);
     setDeleteError(null);
     try {
       await onDelete();
     } catch (err) {
       setDeleteError(err.friendlyMessage || 'The trip could not be deleted.');
-      setDeleting(false);
     }
   };
 
@@ -82,22 +90,26 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         onChanged={onTripChange}
         onShare={currentUser && !shareCode ? () => setSharing(true) : null}
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
+        onShowTrips={tripsOnMap ? () => setShowingTrips(true) : null}
         travelDesk={<TravelDesk fill countryCodes={deskCountries} trip={deskTrip} />}
       />
 
+      {/* The header's bin asks first, in the middle of the screen over the dimmed page (15 Dec
+          2026, the user's wish: it was a box under the header) */}
       {confirmingDelete ? (
-        <div role='group' aria-label='Delete this trip' className='ticket-edge grid gap-4 bg-paper-cream px-6 py-5 text-colour4 sm:px-8'>
-          <p className='font-medium text-poster-red-deep'>Delete “{trip.title}” and its stops? Its photos stay on the map.</p>
-          <div className='grid gap-2 sm:grid-row'>
-            <Button danger busy={deleting} onClick={handleDelete}>
-              Yes, delete the trip
-            </Button>
-            <Button quiet onClick={() => setConfirmingDelete(false)}>
-              Keep it
-            </Button>
-          </div>
-          <InlineAlert>{deleteError}</InlineAlert>
-        </div>
+        <ConfirmModal
+          portal
+          danger
+          header='Delete this trip?'
+          message={`Delete “${trip.title}” and its stops? Its photos stay on the map.`}
+          confirmLabel='Yes, delete the trip'
+          onConfirm={handleDelete}
+          onClose={() => setConfirmingDelete(false)}
+        />
+      ) : null}
+      {deleteError ? <InlineAlert>{deleteError}</InlineAlert> : null}
+      {showingTrips ? (
+        <TripListDialog mapId={trip.mapId} mapName={trip.mapName} currentId={trip.id} onClose={() => setShowingTrips(false)} />
       ) : null}
 
       {currentUser && !shareCode && (trip.canAddToMyMap || trip.onMyMaps?.length) ? (
@@ -106,11 +118,19 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
 
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
       <TripStopList trip={trip} canEdit={canEdit} onChanged={onTripChange} />
-      <TripMoments trip={trip} canEdit={canEdit} shareCode={shareCode} onTripChange={onTripChange} />
+      <TripMoments
+        trip={trip}
+        canEdit={canEdit}
+        shareCode={shareCode}
+        onTripChange={onTripChange}
+        onPhotosUploaded={() => setPhotosVersion((version) => version + 1)}
+      />
+      <TripSeen trip={trip} shareCode={shareCode} />
       <TripPhotosSection
         trip={trip}
         canEdit={canEdit}
         locked={locked}
+        photosVersion={photosVersion}
         shareCode={shareCode}
         onOverlayChange={inviteVisitor ? setPhotoOverlay : undefined}
         onSlideshowEnd={inviteVisitor ? slideshowEnded : undefined}

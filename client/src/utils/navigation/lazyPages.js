@@ -25,6 +25,7 @@ import {
   CONTACT_PAGE_URL,
   COUNTRIES_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
+  DEV_BUTTON_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -39,6 +40,7 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  WONDERS_PAGE_URL,
   WELCOME_PAGE_URL,
   countryPagePath,
   monthPagePath,
@@ -119,8 +121,11 @@ export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/Unsubs
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
 export const BucketListPage = lazyPage(() => import('@/pages/bucketList/BucketListPage'));
+// The wonders seen on a map (/maps/:mapId/wonders, and your own at /wonders)
+export const WondersPage = lazyPage(() => import('@/pages/wonders/WondersPage'));
 // Dev server only: null in production builds, so the page isn't bundled
 export const SelectLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/SelectLabPage')) : null;
+export const ButtonLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ButtonLabPage')) : null;
 export const HomeDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HomeDraftPage')) : null;
 export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 
@@ -189,8 +194,10 @@ const PAGES_BY_PATH = {
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
+  [WONDERS_PAGE_URL]: WondersPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
+  ...(ButtonLabPage ? { [DEV_BUTTON_LAB_PAGE_URL]: ButtonLabPage } : {}),
   ...(HomeDraftPage ? { [DEV_HOME_DRAFT_PAGE_URL]: HomeDraftPage } : {}),
   ...(MapErrorDraftPage
     ? {

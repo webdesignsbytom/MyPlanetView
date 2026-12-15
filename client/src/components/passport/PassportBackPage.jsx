@@ -23,12 +23,12 @@ function PassportBackPage({ totals, hasVisas, pageNumber, headingId }) {
             Totals
           </h2>
           <dl className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-2'>
-            <StatTile label='Countries' value={totals.countries} />
-            <StatTile label='Continents' value={totals.continents} outOf={CONTINENT_TOTAL} />
-            <StatTile label='Special places' value={totals.specialPlaces} outOf={SPECIAL_PLACE_TOTAL} />
-            {totals.regions ? <StatTile label='Regions' value={totals.regions} /> : null}
-            <StatTile label='Landmarks stamped' value={totals.landmarks} />
-            <StatTile label='UNESCO sites' value={totals.unesco} />
+            <StatTile label='Countries' value={totals.countries} large />
+            <StatTile label='Continents' value={totals.continents} outOf={CONTINENT_TOTAL} large />
+            <StatTile label='Special places' value={totals.specialPlaces} outOf={SPECIAL_PLACE_TOTAL} large />
+            {totals.regions ? <StatTile label='Regions' value={totals.regions} large /> : null}
+            <StatTile label='Landmarks stamped' value={totals.landmarks} large />
+            <StatTile label='UNESCO sites' value={totals.unesco} large />
           </dl>
         </div>
         <div className='grid content-start gap-5 md:pt-12'>

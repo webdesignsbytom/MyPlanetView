@@ -29,18 +29,19 @@ import { DETAIL_SHAPE_BOUNDS } from '@/utils/map/detailShapeBounds';
 import { MAP_BOTTOM, MAP_TOP } from '@/utils/map/projection';
 import { COUNTRIES as SERVER_COUNTRIES } from '../../../../../server/prisma/seed/data/countries.js';
 
-// Drawn as dots, with no shape: the micro-states, and Goa (a region too small for one)
-const DOTS = ['AD', 'GI', 'LI', 'MC', 'SM', 'SG', 'VA', 'XG'];
+// Drawn as dots, with no shape: the micro-states (Goa was one, a region, until 15 Dec 2026)
+const DOTS = ['AD', 'GI', 'LI', 'MC', 'SM', 'SG', 'VA'];
 const codes = (list) => list.map((place) => place.code);
 
 describe('the country list', () => {
-  it('has 226 countries, five special places, the UK’s four nations and eight regions', () => {
+  it('has 226 countries, five special places, the UK’s four nations and seven regions', () => {
     expect(PLAIN_COUNTRIES).toHaveLength(226);
     expect(codes(SPECIAL_PLACES)).toEqual(['AQ', 'XN', 'QN', 'XS', 'QS']);
     expect(codes(POLE_PLACES)).toEqual(['XN', 'QN', 'XS', 'QS']);
     expect(codes(UK_NATION_PLACES)).toEqual(['XE', 'XC', 'XW', 'XI']);
-    expect(REGION_PLACES).toHaveLength(8);
-    expect(COUNTRIES).toHaveLength(226 + 5 + 4 + 8);
+    // Seven since Goa became just India's (15 Dec 2026)
+    expect(codes(REGION_PLACES)).toEqual(['XZ', 'XB', 'XA', 'XH', 'NC', 'GS', 'XT']);
+    expect(COUNTRIES).toHaveLength(226 + 5 + 4 + 7);
   });
 
   it('gives every place a unique code and slug, a name and a pin on the map', () => {
@@ -127,7 +128,7 @@ describe('the generated data every place needs', () => {
     for (const { code } of PLAIN_COUNTRIES) expect(COUNTRY_COLOUR[code] >= 1 && COUNTRY_COLOUR[code] <= 7, code).toBe(true);
   });
 
-  it('gives every country and region a shape, or a dot for the micro-states and Goa', () => {
+  it('gives every country and region a shape, or a dot for the micro-states', () => {
     for (const { code } of [...PLAIN_COUNTRIES, ...REGION_PLACES]) {
       if (DOTS.includes(code)) expect(COUNTRY_SHAPES[code], code).toBeUndefined();
       else expect(COUNTRY_SHAPES[code]?.length > 0, code).toBe(true);

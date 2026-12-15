@@ -5,8 +5,10 @@ import { MAP_PAGE_URL, VS_PAGE_URL, comparePath, mapBucketListPath, mapPassportP
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
+import usePhotoGroups, { preloadPhotoGroups } from '@/hooks/usePhotoGroups';
+import { preloadPhotoTags } from '@/hooks/usePhotoTags';
 import { preloadMomentPage } from '@/hooks/useMomentPage';
-import useLandmarks, { preloadLandmarks } from '@/hooks/useLandmarks';
+import useLandmarks, { loadLandmarks, preloadLandmarks } from '@/hooks/useLandmarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
 import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
@@ -76,6 +78,7 @@ import {
   StatsPanel,
   TimelinePanel,
   TripsPanel,
+  PlanTripPanel,
   WhereNextPanel,
   StringsPanel,
   FeedbackPanel,
@@ -92,6 +95,7 @@ import {
 import { maxTravellersFor } from '@/utils/map/saveMapSetup';
 import { nearestGoal } from '@/utils/achievements/goals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { countryMapTrips } from '@/utils/map/countryMapTrips';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { shownSupporter } from '@/utils/plans/supporterBadge';
 import { firstVisitOfTick } from '@/utils/map/firstVisit';
@@ -134,7 +138,9 @@ import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
-import { celebratesStamp, celebratesVisit, todayDay } from '@/utils/map/celebrations';
+import { celebratesStamp, celebratesVisit, completesPlace, todayDay } from '@/utils/map/celebrations';
+import { landmarkPlace } from '@/utils/map/ukNations';
+import { goldCollection } from '@/utils/achievements/collections';
 import { QUICK_FILL_MAX_VISITS, QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
 import { seaPausedFor } from '@/utils/map/seaPause';
 import { MAP_SHORTCUTS, shortcutKey } from '@/utils/map/mapShortcuts';
@@ -166,8 +172,25 @@ const initialUi = {
   slideshow: null,
   countryMap: null,
   pin: null,
-  // The place a trip is being planned to from its ticket (the trips panel's form opens for it)
+  // The place a trip is being planned to from its ticket (the planning panel opens for it)
   planCountry: null,
+  // The panel to open again when the one opened from it closes (15 Dec 2026, the user's wishes:
+  // it went back to the bare map), rather than leaving it open under it, for less on the screen:
+  // { panel: 'country', code } for a ticket's "Add photos" and "Plan a trip" (BACK_FROM),
+  // { panel: 'countries' } for the country list's Strings and Capital cities, and
+  // { panel: 'trips' } for the trips panel's "Plan a new trip"
+  back: null,
+};
+
+// The wide panels full of pictures, with half the other panels' room above and below on wide
+// screens: the photo album and Life's One Shots (15 Dec 2026, the user's wishes)
+const TALL_PANELS = new Set(['photos', 'oneShots']);
+
+// The panels that go back to the one they were opened from, by that one
+const BACK_FROM = {
+  country: ['upload', 'planTrip'],
+  countries: ['strings', 'capitals'],
+  trips: ['planTrip'],
 };
 
 // The longest the loading screen waits for the panels' data (a slow connection): the map
@@ -184,18 +207,37 @@ const withoutPanel = (state) => ({
   selectedCode: state.panel === 'country' ? null : state.selectedCode,
   uploadCountry: null,
   planCountry: null,
+  back: null,
 });
+
+// The open ticket, when the panel opening from it should come back to it
+const ticketOpen = (state) => (state.panel === 'country' ? { panel: 'country', code: state.selectedCode } : null);
 
 function uiReducer(state, action) {
   switch (action.type) {
     case 'toggle':
-      return { ...state, panel: state.panel === action.panel ? null : action.panel, uploadCountry: null, planCountry: null };
+      return { ...state, panel: state.panel === action.panel ? null : action.panel, uploadCountry: null, planCountry: null, back: null };
     case 'open':
-      return { ...state, panel: action.panel, uploadCountry: null, planCountry: null };
+      return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: null };
+    case 'fromList':
+      // Strings or Capital cities from the country list: closing it opens the list again
+      return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: state.panel === 'countries' ? { panel: 'countries' } : null };
     case 'planTrip':
-      return { ...state, panel: 'trips', planCountry: action.code };
+      // Planning a trip, in a panel of its own (15 Dec 2026, the user's wish), from a place's
+      // ticket (`code`) or the trips panel: closing it opens that again
+      return {
+        ...state,
+        panel: 'planTrip',
+        planCountry: action.code || null,
+        back: state.panel === 'trips' ? { panel: 'trips' } : ticketOpen(state),
+      };
     case 'close':
-      return { ...state, panel: null, selectedCode: state.panel === 'country' ? null : state.selectedCode };
+      // `back: false` closes to the map whatever opened it (string mode, for the map's presses)
+      if (action.back !== false && state.back && BACK_FROM[state.back.panel]?.includes(state.panel)) {
+        const selectedCode = state.back.panel === 'country' ? state.back.code : state.selectedCode;
+        return { ...state, panel: state.back.panel, selectedCode, uploadCountry: null, planCountry: null, back: null };
+      }
+      return { ...state, panel: null, selectedCode: state.panel === 'country' ? null : state.selectedCode, back: null };
     case 'tool':
       // From the toolbar or the phone's menu: the share dialog and the whole map's slideshow
       // replace the open panel, as another panel does
@@ -203,11 +245,11 @@ function uiReducer(state, action) {
       if (action.panel === 'play') return { ...withoutPanel(state), slideshow: { country: null } };
       // The tips are a dialog of their own (tipsOpen): everything else closes
       if (action.panel === 'tips') return { ...withoutPanel(state), sharing: false, slideshow: null };
-      return { ...state, panel: state.panel === action.panel ? null : action.panel, uploadCountry: null, planCountry: null };
+      return { ...state, panel: state.panel === action.panel ? null : action.panel, uploadCountry: null, planCountry: null, back: null };
     case 'selectCountry':
-      return { ...state, panel: 'country', selectedCode: action.code };
+      return { ...state, panel: 'country', selectedCode: action.code, back: null };
     case 'upload':
-      return { ...state, panel: 'upload', uploadCountry: action.code || null };
+      return { ...state, panel: 'upload', uploadCountry: action.code || null, back: action.code ? ticketOpen(state) : null };
     case 'openPhoto':
       return { ...state, photoId: action.photo.id, photo: action.photo, photoList: action.list || null };
     case 'closePhoto':
@@ -215,11 +257,12 @@ function uiReducer(state, action) {
     case 'share':
       return { ...state, sharing: action.open };
     case 'play':
-      return { ...state, slideshow: { country: action.country || null } };
+      // `search`: the photo album's search ("Play these": its filters' source and title)
+      return { ...state, slideshow: { country: action.country || null, search: action.search || null } };
     case 'stopPlaying':
       return { ...state, slideshow: null };
     case 'openCountryMap':
-      return { ...state, countryMap: action.code, panel: null, selectedCode: null, pin: null };
+      return { ...state, countryMap: action.code, panel: null, selectedCode: null, pin: null, back: null };
     case 'closeCountryMap':
       return { ...state, countryMap: null, panel: state.panel === 'pin' ? null : state.panel, pin: null };
     case 'openPin':
@@ -378,6 +421,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       // The map's saved slideshows, its editors' (the share dialog and the photo album list them; 14 Dec 2026)
       canEdit ? preloadPhotoShows(map.id) : null,
       preloadPhotoPage({ ...photoSource, ...MAP_PHOTOS }),
+      // The album's folders and the country tickets' trip albums (15 Dec 2026)
+      preloadPhotoGroups(photoSource),
+      // The album's search: the map's photo tags (docs/API.md "Photo tags and search"; 15 Dec 2026)
+      preloadPhotoTags(photoSource),
       preloadMomentPage({ ...photoSource, limit: 30 }),
       preloadLandmarks(),
       preloadBadgeStories(photoSource),
@@ -730,6 +777,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const visitFor = (code) => map.visits.find((v) => v.countryCode === code) || null;
   // The map's own trips: what a photo or a moment can be on (not the group trips added from other maps)
   const ownTrips = useMemo(() => trips.filter((t) => !t.linked), [trips]);
+  // The trips that went to the country whose own map is open, each with its first photo there,
+  // shown beside that map on wide screens (15 Dec 2026, the user's wish; utils/map/countryMapTrips.js).
+  // The folders are kept from the loading screen (preloadPhotoGroups), so nothing waits.
+  const countryGroups = usePhotoGroups({ ...photoSource, version: photosVersion, enabled: Boolean(ui.countryMap) });
+  const tripsOnCountryMap = useMemo(() => countryMapTrips(ui.countryMap, trips, countryGroups.groups), [ui.countryMap, trips, countryGroups.groups]);
   // Travel offers (docs/API.md, "Travel offers"): a card every `adEvery` photos in the
   // country galleries and one at the end of a slideshow (null: none for this viewer), chosen
   // first for the soonest planned trip's destination. (A client-only page: today is read here.)
@@ -816,41 +868,70 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
     stampedRef.current = stampedLandmarks;
   }, [stampedLandmarks]);
 
+  // A place completed (15 Dec 2026, the user's wish: "after completing all the items from a
+  // country to visit ... another animation after the first animation saying you completed a
+  // country. well done. share"): when a first stamp leaves none of its place's landmarks
+  // unstamped (`stampedBefore`, those stamped before it), its own celebration, after the
+  // landmark's. The place as the passport and the badges count it: a UK landmark's nation on a
+  // map that splits the UK. Nothing when the landmarks can't be read.
+  const splitUkMap = Boolean(map.splitUk);
+  const completionAfter = useCallback(
+    async (landmarkId, stampedBefore) => {
+      try {
+        const { all, inPlace } = await loadLandmarks();
+        const landmark = all.find((l) => l.id === landmarkId);
+        const place = landmark ? landmarkPlace(landmark, splitUkMap) : null;
+        const placeLandmarks = place ? inPlace(place) : [];
+        return completesPlace(landmarkId, placeLandmarks, stampedBefore) ? [{ kind: 'complete', code: place, total: placeLandmarks.length }] : [];
+      } catch {
+        return [];
+      }
+    },
+    [splitUkMap],
+  );
+
   // A tick can earn a landmark badge or reach a goal: ask, as a visit change does. `modelId`:
   // ticked on a landmark model's card (a country's own map), whose model the celebration shows
   const toggleLandmark = useMemo(
     () =>
       setLandmarkBeen
         ? async (landmarkId, been, { modelId = null } = {}) => {
-            const firstStamp = been && celebratesStamp(landmarkId, stampedRef.current);
+            const stampedBefore = stampedRef.current;
+            const firstStamp = been && celebratesStamp(landmarkId, stampedBefore);
             const visitsBefore = visitsRef.current || {};
             const answer = await setLandmarkBeen(landmarkId, been);
             checkAchievements();
             if (firstStamp) {
               // The tick marks its place visited too (docs/API.md "Collecting"): a new one is tied to
-              // the place before it (never dated by itself), and celebrated after the landmark
+              // the place before it (never dated by itself), and celebrated after the landmark;
+              // then the place completed, when it is
               const place = answer?.countryCode;
               const newPlace = place && !countsAsVisited(visitsBefore[place]) ? place : null;
               const firstVisitedOn = newPlace ? await newPlaceMarkedRef.current(newPlace) : null;
+              const completed = await completionAfter(landmarkId, stampedBefore);
               celebrate(
                 { kind: 'landmark', landmarkId, stampedOn: todayDay(), photoUrl: null, newPlace, modelId },
                 ...(newPlace ? [{ kind: 'country', code: newPlace, status: 'VISITED', firstVisitedOn }] : []),
+                ...completed,
               );
             }
             return answer;
           }
         : null,
-    [setLandmarkBeen, checkAchievements, celebrate],
+    [setLandmarkBeen, checkAchievements, celebrate, completionAfter],
   );
   // A photo's landmark confirmed (or added by hand) in the photo viewer: its first stamp is
-  // celebrated with that photo, dated as the passport dates it (when it was taken)
+  // celebrated with that photo, dated as the passport dates it (when it was taken), then the
+  // place completed, when it is
   const photoStampedLandmark = useCallback(
     (landmarkId, photo) => {
-      if (!celebratesStamp(landmarkId, stampedRef.current)) return;
+      const stampedBefore = stampedRef.current;
+      if (!celebratesStamp(landmarkId, stampedBefore)) return;
       const taken = typeof photo?.takenAt === 'string' ? photo.takenAt.slice(0, 10) : null;
-      celebrate({ kind: 'landmark', landmarkId, stampedOn: taken || todayDay(), photoUrl: photo?.thumbUrl || null, newPlace: null });
+      const stamp = { kind: 'landmark', landmarkId, stampedOn: taken || todayDay(), photoUrl: photo?.thumbUrl || null, newPlace: null };
+      completionAfter(landmarkId, stampedBefore).then((completed) => celebrate(stamp, ...completed));
     },
-    [celebrate],
+    [celebrate, completionAfter],
   );
   // Life's One Shots: a tick or a change saved (a country given is marked visited on the server,
   // so the map is read again), the badges asked again, and a first tick celebrated
@@ -1300,7 +1381,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // A tick's new photos, uploaded from its dialog (editors who may add photos)
             uploader={
               canChange && !mapLocked
-                ? { mapId: map.id, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                ? { mapId: map.id, trips: ownTrips, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
                 : null
             }
             focusKey={oneShotFocus}
@@ -1345,14 +1426,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onQuickFill={canManage ? () => setQuickFill('later') : null}
             // The photo scan from a folder (job 17): its own page, the owner and co-owners
             scanHref={canManage ? scanPath(map.id) : null}
-            unplacedCount={unplacedCount}
-            unplacedMore={unplacedMore}
-            onShowUnplaced={showUnplaced}
             passportHref={passportHref}
-            // The Strings panel, an editor's (its toolbar stamp until 24 Nov 2026, the user's wish)
-            onOpenStrings={canEdit ? () => handleToggle('strings') : null}
-            // The capital cities checklist (job 19), for everyone who can see the map
-            onOpenCapitals={() => handleToggle('capitals')}
+            // The Strings panel, an editor's (its toolbar stamp until 24 Nov 2026, the user's
+            // wish), and the capital cities checklist (job 19), for everyone who can see the map:
+            // each closes back to the list (15 Dec 2026, the user's wish)
+            onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
+            onOpenCapitals={() => dispatch({ type: 'fromList', panel: 'capitals' })}
             onClose={close}
           />
         );
@@ -1369,7 +1448,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // A tick's new photos, uploaded from its form (editors who may add photos)
             uploader={
               canChange && !mapLocked
-                ? { mapId: map.id, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                ? { mapId: map.id, trips: ownTrips, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
                 : null
             }
             listHref={mapBucketListPath(map.id)}
@@ -1405,10 +1484,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             photosVersion={photosVersion}
             // An editor's "Add photos" opens the upload panel (which says why, on a locked or unverified map)
             onAddPhotos={canEdit ? () => dispatch({ type: 'upload' }) : null}
-            // The whole map's slideshow, over the album (its own stamp until 24 Nov 2026, the user's wish)
-            onPlay={() => dispatch({ type: 'play' })}
+            // The whole map's slideshow, over the album (its own stamp until 24 Nov 2026, the user's wish),
+            // or the album's search's ("Play these": `{ source, title }`; 15 Dec 2026)
+            onPlay={(search) => dispatch({ type: 'play', country: search?.country, search: search || null })}
+            // Its editors tag photos, rename and delete tags (docs/API.md "Photo tags and search")
+            canTag={canChange}
             // "Share a slideshow" of photos chosen from the album, with its own link (25 Nov 2026): editors
             showMapId={canEdit ? map.id : null}
+            // The album's trip folders are named from the map's own trips (15 Dec 2026)
+            trips={ownTrips}
             onClose={close}
           />
         );
@@ -1430,6 +1514,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onOpenPhoto={openPhoto}
             onPlay={playCountry}
             onAddPhotos={canChange && !mapLocked ? (code) => dispatch({ type: 'upload', code }) : null}
+            // A moment's new photos, uploaded from its form (15 Dec 2026, the user's wish: two
+            // boxes, "choose from albums" and "upload images")
+            uploader={
+              canChange && !mapLocked && !shareCode
+                ? { mapId: map.id, trips: ownTrips, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                : null
+            }
             mapId={shareCode ? null : map.id}
             travellers={map.travellers}
             trips={ownTrips}
@@ -1463,6 +1554,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         return canEdit ? (
           <PhotoUploadPanel
             mapId={map.id}
+            trips={ownTrips}
             countryCode={ui.uploadCountry}
             locked={locked}
             uploadRules={uploadRules}
@@ -1477,14 +1569,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       case 'trips':
         return (
           <TripsPanel
-            // Fresh for each place a trip is planned to from its ticket
-            key={ui.planCountry || 'trips'}
             trips={trips}
-            travellers={map.travellers}
             canEdit={canChange}
             locked={locked}
-            onCreate={actions?.addTrip}
-            planCountry={ui.planCountry}
+            onPlan={actions?.addTrip ? () => dispatch({ type: 'planTrip' }) : null}
             noLinks={Boolean(shareCode)}
             // The map's owner can take a group trip off it (whoever added it can too, from the trip)
             onRemoveLinked={isOwner && !mustVerify ? actions?.unlinkTrip : null}
@@ -1492,6 +1580,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onClose={close}
           />
         );
+      case 'planTrip':
+        return canChange && actions?.addTrip ? (
+          <PlanTripPanel
+            // Fresh for each place a trip is planned to
+            key={ui.planCountry || 'new'}
+            travellers={map.travellers}
+            planCountry={ui.planCountry}
+            onCreate={actions.addTrip}
+            onClose={close}
+          />
+        ) : null;
       case 'next':
         return (
           <WhereNextPanel
@@ -1525,7 +1624,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onUntie={actions.untieString}
             onUntieAll={actions.untieAllStrings}
             onStringMode={(kind) => {
-              close();
+              // To the map, never back to the country list: the map takes the presses now
+              dispatch({ type: 'close', back: false });
               setStringMode({ kind, start: null, message: '', error: false });
             }}
             onClose={close}
@@ -1548,7 +1648,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // A visit's new photos, uploaded from the pin (editors who may add photos)
             uploader={
               canChange && !mapLocked
-                ? { mapId: map.id, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
+                ? { mapId: map.id, trips: ownTrips, uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: photosChanged }
                 : null
             }
             onOpenPhoto={openPhoto}
@@ -1628,6 +1728,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                   locked={locked}
                   pinsVersion={pinsVersion}
                   selectedPinId={ui.panel === 'pin' ? (ui.pin?.id ?? null) : null}
+                  trips={tripsOnCountryMap}
+                  noTripLinks={Boolean(shareCode)}
                   onOpenPin={(id) => dispatch({ type: 'openPin', id })}
                   onNewPin={(draft) => dispatch({ type: 'newPin', draft })}
                   onVisitsChanged={stateVisitsChanged}
@@ -1838,7 +1940,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             on screen. On phones every panel fills the screen but for a 0.75rem margin all round, over the
             Menu stamp (17 Nov 2026, the user's wish; it started below it), and is shut with its
             own close stamp; a country's ticket fills it right to the edges (18 Nov 2026, the
-            user's wish: the margin was wasted room there). */}
+            user's wish: the margin was wasted room there). The photo album has half that space
+            above and below (15 Dec 2026, the user's wish: taller), over the dimmed banner and
+            zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
+            size as the album container"; TALL_PANELS). */}
         {/* Every panel opens over the dimmed map, as the dialogs do (22 Nov 2026, the user's
             wish), and a press on it closes the panel. On wide screens it sits under the toolbar
             (z-20), which stays bright and works, so another tool is one press away. */}
@@ -1858,7 +1963,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:place-items-center ${
               ui.panel === 'country' ? 'inset-0' : 'inset-3'
             } ${
-              bannerShows ? 'nophone:bottom-18 nophone:top-24' : 'nophone:inset-y-18'
+              TALL_PANELS.has(ui.panel)
+                ? bannerShows
+                  ? 'nophone:bottom-9 nophone:top-12'
+                  : 'nophone:inset-y-9'
+                : bannerShows
+                  ? 'nophone:bottom-18 nophone:top-24'
+                  : 'nophone:inset-y-18'
             }`}
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
@@ -2061,14 +2172,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             key={celebrations[0].id}
             celebration={celebration}
             passportHref={mapPassportPath(map.id)}
-            // A bucket list item ticked off: "Share a picture" (the map's own people)
+            // A bucket list item ticked off, or a place completed (its gold medal's card):
+            // "Share a picture" (the map's own people)
             onShare={
               celebration.kind === 'bucket' && celebration.item && canEdit
                 ? () => {
                     closeCelebration();
                     shareBucket(celebration.item, celebration.progress);
                   }
-                : null
+                : celebration.kind === 'complete' && canEdit && !shareCode
+                  ? () => {
+                      closeCelebration();
+                      setShareCard(collectionCardOptions(goldCollection(celebration.code, celebration.total)));
+                    }
+                  : null
             }
             onClose={closeCelebration}
           />
@@ -2078,11 +2195,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       {ui.slideshow ? (
         <MapOverlayBoundary onClose={() => dispatch({ type: 'stopPlaying' })}>
           <Slideshow
-            source={photoSource}
+            source={ui.slideshow.search?.source ?? photoSource}
             country={ui.slideshow.country}
-            titleCards={!ui.slideshow.country}
+            titleCards={!ui.slideshow.country && !ui.slideshow.search}
             {...offerProps}
-            title={`Slideshow: ${ui.slideshow.country ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country : map.name}`}
+            title={`Slideshow: ${ui.slideshow.search ? ui.slideshow.search.title : ui.slideshow.country ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country : map.name}`}
             onEnd={inviteVisitor ? inviteSlideshowEnded : undefined}
             onClose={() => dispatch({ type: 'stopPlaying' })}
           />

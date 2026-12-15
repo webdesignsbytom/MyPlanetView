@@ -13,7 +13,7 @@ describe('seaPausedFor', () => {
   });
 
   it('and for the panels opened from inside them', () => {
-    for (const panel of ['unplaced', 'capitals', 'strings', 'trips', 'upload']) expect(seaPausedFor({ panel })).toBe(true);
+    for (const panel of ['unplaced', 'capitals', 'strings', 'trips', 'planTrip', 'upload']) expect(seaPausedFor({ panel })).toBe(true);
   });
 
   it('and for the share dialog, whatever else is open', () => {

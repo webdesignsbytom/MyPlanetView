@@ -10,6 +10,7 @@ import MomentPhotoPicker from './MomentPhotoPicker';
 import MomentSpotField from './MomentSpotField';
 import PhotoUploader from '@/components/photos/PhotoUploader';
 import TripTravellerChips from '@/components/trips/TripTravellerChips';
+import PeopleMetField from './PeopleMetField';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import TextAreaInput from '@/components/ui/TextAreaInput';
@@ -33,12 +34,15 @@ import { momentDateBody, momentDateFields } from '@/utils/moments/momentDates';
 import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { VISIT_STATUS_LABELS } from '@/utils/map/visitStatus';
 import { isPole } from '@/utils/map/specialPlaces';
+import { othersOnMap } from '@/utils/map/mapPeople';
+import { addPerson } from '@/utils/moments/peopleMet';
 import { serverText } from '@/utils/regex/regex';
 
 /**
  * A moment, new or (`moment`) being changed: its kind, title and story, when, where (a
  * landmark in its country, or a place name, and optionally a pin on its exact spot), the
- * trip, who it's about, its photos and whether viewers see it. Saved here;
+ * trip, who it's about (the map's other travellers, and the people met there by name), its
+ * photos and whether viewers see it. Saved here;
  * `onSaved(moment)` gets the server's answer.
  *
  * - `countryCode`: the moment's country, fixed (a country's panel); without it the form
@@ -89,6 +93,8 @@ function MomentForm({
     spot: moment?.spot || null,
     tripId: moment ? moment.tripId || '' : tripId || '',
     travellerIds: moment?.travellerIds || [],
+    peopleMet: moment?.peopleMet || [],
+    personDraft: '',
     photos: moment?.photos || [],
     hidden: Boolean(moment?.hidden),
     markVisit: true,
@@ -96,7 +102,6 @@ function MomentForm({
     babyName: '',
   }));
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   // The traveller this form added for a birth, if it has (kept across a retry)
   const babyIdRef = useRef(null);
   const [error, setError] = useState(null);
@@ -155,6 +160,8 @@ function MomentForm({
         spot: form.spot ? { latitude: form.spot.latitude, longitude: form.spot.longitude, shared: Boolean(form.spot.shared) } : null,
         hidden: form.hidden,
         travellerIds,
+        // A name typed but not added yet is saved with the rest
+        peopleMet: addPerson(form.peopleMet, form.personDraft),
         photoIds: form.photos.map((p) => p.id),
         // A trip that's fixed is only sent when the moment is new (moving one needs the map)
         ...(trips ? { tripId: form.tripId || null } : isNew && tripId ? { tripId } : {}),
@@ -256,11 +263,20 @@ function MomentForm({
         </FormField>
       ) : null}
 
+      {/* The people it's with beyond the map's own (a family's children, someone not on its
+          account): never the map's own people, whose every moment it is (15 Dec 2026, the user's
+          wish); none to offer on a solo map. One already on it stays on it, unseen. */}
       <TripTravellerChips
         legend='Who it’s about'
-        travellers={travellers}
+        travellers={othersOnMap(travellers)}
         selectedIds={form.travellerIds}
         onChange={(travellerIds) => setForm((prev) => ({ ...prev, travellerIds }))}
+      />
+      <PeopleMetField
+        names={form.peopleMet}
+        draft={form.personDraft}
+        onChange={(peopleMet) => setForm((prev) => ({ ...prev, peopleMet }))}
+        onDraftChange={(personDraft) => setForm((prev) => ({ ...prev, personDraft }))}
       />
 
       {offerBaby ? (
@@ -285,46 +301,39 @@ function MomentForm({
         wholeMap={wholeMap}
         chosen={form.photos}
         onChange={(photos) => setForm((prev) => ({ ...prev, photos }))}
-        besideChoose={
+        upload={
           uploader ? (
-            <button
-              type='button'
-              aria-expanded={uploading}
-              onClick={() => setUploading((on) => !on)}
-              className='justify-self-start text-sm font-medium underline underline-offset-2'
-            >
-              {uploading ? 'Done uploading' : 'Upload new photos'}
-            </button>
+            <PhotoUploader
+              {...uploader}
+              defaultCountryCode={country}
+              // Each new photo or video joins the moment as it's saved, up to a moment's most
+              onUploaded={(photo) => {
+                if (photo) {
+                  setForm((prev) =>
+                    prev.photos.length >= MOMENT_PHOTOS_MAX || prev.photos.some((p) => p.id === photo.id)
+                      ? prev
+                      : { ...prev, photos: [...prev.photos, { id: photo.id, thumbUrl: photo.thumbUrl }] },
+                  );
+                }
+                uploader.onUploaded?.(photo);
+              }}
+            />
           ) : null
         }
       />
-      {uploader && uploading ? (
-        <PhotoUploader
-          {...uploader}
-          defaultCountryCode={country}
-          // Each new photo or video joins the moment as it's saved, up to a moment's most
-          onUploaded={(photo) => {
-            if (photo) {
-              setForm((prev) =>
-                prev.photos.length >= MOMENT_PHOTOS_MAX || prev.photos.some((p) => p.id === photo.id)
-                  ? prev
-                  : { ...prev, photos: [...prev.photos, { id: photo.id, thumbUrl: photo.thumbUrl }] },
-              );
-            }
-            uploader.onUploaded?.(photo);
-          }}
-        />
-      ) : null}
 
+      {/* Centred in the form (15 Dec 2026, the user's wish), the offer to mark the place too */}
       <CheckboxInput
         id={`${uid}-hidden`}
         checked={form.hidden}
         onChange={set('hidden')}
         label='Hide from viewers (only you and the editors see it)'
+        wrapperClassName='justify-self-center'
       />
       {offerVisit ? (
         <CheckboxInput
           id={`${uid}-mark`}
+          wrapperClassName='justify-self-center'
           checked={form.markVisit}
           onChange={set('markVisit')}
           label={`Mark ${placeName} as ${VISIT_STATUS_LABELS[statusForKind(form.kind)].toLowerCase()} on the map`}
@@ -332,12 +341,15 @@ function MomentForm({
       ) : null}
 
       <InlineAlert>{error}</InlineAlert>
-      <div className='grid gap-2 sm:grid-row sm:justify-end'>
-        <Button quiet onClick={onCancel}>
+      {/* Small, side by side at the foot on every screen: Cancel red, the save the navy
+          secondary (15 Dec 2026, the user's wish: they were "way too big"; a new moment's
+          button says "Create") */}
+      <div className='grid grid-row justify-end gap-2' data-moment-form-buttons=''>
+        <Button small danger onClick={onCancel}>
           Cancel
         </Button>
-        <Button type='submit' busy={saving}>
-          {submitLabel || (isNew ? 'Add moment' : 'Save moment')}
+        <Button small quiet type='submit' busy={saving}>
+          {submitLabel || (isNew ? 'Create' : 'Save moment')}
         </Button>
       </div>
     </form>

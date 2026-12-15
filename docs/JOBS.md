@@ -14,7 +14,6 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 | --- | --- | --- | --- |
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
 | 9 | A link-in-bio address | Medium | The name and domain |
-| 11 | Tags on photos and videos, and searching by them | Medium | Talking it over as we build |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
 | 18 | Reviews on Trustpilot | Small | The name and domain |
 | 20 | The print shop joined to the map (its own pages are built) | Medium | Your word to join them |
@@ -88,40 +87,6 @@ FEATURE-PLAN.md has the idea; it needs the name and domain first.
 - **Rules:** unit tests.
 - **Server integration:** a name taken, a reserved word, and link access off (404).
 - **End to end:** set a name and open `/@name`.
-
-## 11. Tags on photos and videos, and searching by them
-
-FEATURE-PLAN.md has the idea. It keeps members more than it brings new ones. We talk it over as we build it (the user, 7 Dec 2026), so this is a starting point, not a fixed plan.
-
-**Decided so far** (7 Dec 2026, the user):
-- **No room in a gallery:** tags are in a menu of their own that opens, where they're seen and changed.
-- **Everyone can search:** anyone who can see a photo can search by its tags, visitors on a share link too.
-- **Only the map's people change them:** the owner, co-owners and editors add or take off tags.
-
-**Where (to look at together):**
-- **The photo album:** a "Tags" button beside "Play my world", "Add photos", "Make a slideshow" and "Saved slideshows". It opens the map's tags, each with how many photos have it, and a search box that also finds what the map already knows: a country, a landmark, a trip, a year, a moment's kind (safari, dive, beach), a One Shot, a caption's words. Choosing one shows only those photos, with "Play these". For editors: "Tag photos", to pick several photos and add a tag to them all at once, and renaming or deleting a tag across the map.
-- **The photo viewer** (a photo opened from a country's ticket, a trip's Photos card or the unplaced photos): a "Tags" button under the photo, with the caption, landmarks and themes, opening that photo's tags. Editors add and take off tags there.
-- **Not in the album's full-screen viewer:** it stays the picture and its title (the user's wish, 16 Nov 2026).
-- **Share links:** the album and the viewer as above, search only.
-- **The pickers that choose photos:** making a slideshow, a monthly theme's "Choose photos" (photos tagged with the theme's word first), and a postcard's "Your photo".
-- **To decide when we design it:** should a country's ticket and a trip page's Photos card get a "Tags" button too, to search just that country's or trip's photos by tag? A country's ticket already has "Play slideshow", "Add photos" and "Plan a trip" above its photos, and a trip's Photos card has buttons of its own, so one more could crowd them, on phones most. Claude's suggestion: leave them out at first. The album's search covers the whole map and can be narrowed ("France" and "sunset"), and pressing a photo in either place opens the photo viewer, whose "Tags" button shows and changes its tags. Add them later if they're missed.
-
-**How (first thoughts):**
-- **The table:** `PhotoTag` (photo × tag, with the photo's `mapId`), indexed `[mapId, tag]`. A tag is cleaned, matched in lower case and at most 40 characters, with 20 a photo.
-- **The routes:**
-  - `GET /maps/:mapId/tags`: the tags, with counts.
-  - `?tag=` and `?q=` on the photo lists: the map's, a trip's and a share link's.
-  - Changing a photo's tags, and tagging many photos at once: editors, verified.
-- **Who sees what:**
-  - Viewers never see a hidden photo or its tags.
-  - Videos are tagged as photos are.
-- **What carries them:** "Your data" and travel copies carry them, and the mock mirrors it all.
-- **Plans:** free on every plan (Claude's suggestion, to confirm).
-
-**Tests:**
-- **Client unit:** the tags menu and the search's words.
-- **Server unit and integration:** cleaning, the caps, who may change them, and hidden photos never found.
-- **End to end:** tag a photo in the viewer and find it in the album; a visitor on a share link searches but can't change anything.
 
 ## 13. Emails that keep people, and pause instead of cancel
 

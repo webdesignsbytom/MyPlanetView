@@ -110,4 +110,20 @@ describe('the account and a map', () => {
     expect(view.countries[0].firstVisitedOn).toBe('2019-04-02');
     expect(view.trips[0]).toMatchObject({ startDate: '2019-04-01', endDate: null, travellerIds: ['t'], stops: [{ landmarkName: 'Belém Tower', placeName: null }] });
   });
+
+  // 15 Dec 2026: a moment's people met there, by name, go with it
+  it('gives each moment the people met there, and none for one without', () => {
+    const moment = (id, extra = {}) => ({ id, kind: 'MEAL', title: 'Dinner', text: null, happenedOn: null, datePrecision: null, countryCode: 'ID', landmarkId: null, placeName: null, latitude: null, longitude: null, spotShared: false, tripId: null, hidden: false, bucketItemId: null, createdAt: new Date(0), updatedAt: new Date(0), ...extra });
+    const view = exportMapView(
+      {
+        members: [], invites: [], tripMembers: [], tripInvites: [], tripLinks: [], momentTravellers: [], momentPhotos: [], goals: [], badges: [], stampPhotos: [], trips: [], stops: [], tripTravellers: [], visits: [],
+        map: { id: 'm', name: 'Mine', createdAt: new Date(0), updatedAt: new Date(0) },
+        travellers: [],
+        moments: [moment('a', { peopleMet: ['Ketut', 'Made'] }), moment('b', { peopleMet: undefined })],
+        photoCount: 0,
+      },
+      { userId: 'u' }
+    );
+    expect(view.moments.map((m) => m.peopleMet)).toEqual([['Ketut', 'Made'], []]);
+  });
 });

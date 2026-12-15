@@ -1,16 +1,77 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import MomentList from '@/components/moments/MomentList';
 
 vi.mock('@/api/travelApi', () => ({ deleteMoment: vi.fn() }));
 // The form isn't opened here
-vi.mock('@/components/moments/MomentForm', () => ({ default: () => null }));
+vi.mock('@/components/moments/MomentForm', () => ({ default: () => <div data-moment-form='' /> }));
 
 const moment = (id, title, kind = 'SAW_OR_DID') => ({ id, title, kind, countryCode: 'KE', travellerIds: [], photos: [], happenedOn: '2025-03-04', datePrecision: 'DAY' });
 const listOf = (moments) => ({ moments, loading: false, error: null, nextCursor: null, loadMore: vi.fn(), saved: vi.fn(), removed: vi.fn() });
 
 describe('MomentList', () => {
+  // 15 Dec 2026, the user's wish: the form opened under a long list, a scroll away
+  it('opens a new moment’s form at the top, above the moments, from a ticket’s plus', () => {
+    const { container } = render(
+      <MomentList list={listOf([moment('a', 'First'), moment('b', 'Second')])} header={<h3>Moments</h3>} canEdit inPanel form={{}} />,
+    );
+    fireEvent.click(screen.getByLabelText('Add a moment'));
+    const adding = container.querySelector('[data-moment-adding]');
+    const list = container.querySelector('ul');
+    expect(adding.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: "a cancel icon button to appear where the + button was. so
+  // people dont have to scroll down if they press it by accident"
+  it('turns the plus into a red cross that closes the new moment’s form, focus kept on it', () => {
+    const { container } = render(<MomentList list={listOf([moment('a', 'First')])} header={<h3>Moments</h3>} canEdit inPanel form={{}} />);
+    const plus = screen.getByRole('button', { name: 'Add a moment' });
+    expect(plus.className).toContain('btn-paper');
+    expect(plus.getAttribute('aria-expanded')).toBe('false');
+    plus.focus();
+    fireEvent.click(plus);
+    const cross = screen.getByRole('button', { name: 'Cancel the new moment' });
+    // The same button, in the same place, now red with a cross
+    expect(cross).toBe(plus);
+    expect(document.activeElement).toBe(cross);
+    expect(cross.className).toContain('btn-danger');
+    expect(cross.getAttribute('aria-expanded')).toBe('true');
+    const form = container.querySelector('[data-moment-adding]');
+    expect(cross.getAttribute('aria-controls')).toBe(form.id);
+    expect(cross.parentElement.className).toContain('col-start-2 row-start-1');
+    fireEvent.click(cross);
+    expect(container.querySelector('[data-moment-adding]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add a moment' })).toBe(plus);
+  });
+
+  // On a phone the ticket's stub steps aside as the form opens and the words above re-wrap, so
+  // the button moved; the ticket's content is scrolled back by as much
+  it('scrolls the ticket so the cross stands where the plus was pressed', () => {
+    const { container } = render(
+      <div data-ticket-scroll=''>
+        <MomentList list={listOf([moment('a', 'First')])} header={<h3>Moments</h3>} canEdit inPanel form={{}} />
+      </div>,
+    );
+    const scroller = container.querySelector('[data-ticket-scroll]');
+    scroller.scrollTop = 100;
+    const plus = screen.getByRole('button', { name: 'Add a moment' });
+    // Read at the press, then once the form is open: 20px higher
+    const tops = [300, 280];
+    plus.parentElement.getBoundingClientRect = () => ({ top: tops.shift() ?? 280 });
+    fireEvent.click(plus);
+    expect(scroller.scrollTop).toBe(80);
+  });
+
+  it('puts “Add a moment” above the moments on a trip’s page too, and its form there', () => {
+    const { container } = render(<MomentList list={listOf([moment('a', 'First')])} canEdit form={{}} />);
+    const button = screen.getByText('Add a moment');
+    const list = container.querySelector('ul');
+    expect(button.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(button);
+    expect(container.querySelector('[data-moment-adding]').compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('is one plain list without groups, its titles at the level given', () => {
     const { container } = render(<MomentList list={listOf([moment('a', 'Lions')])} headingLevel={3} />);
     expect(container.querySelector('[data-moment-days]')).toBeNull();

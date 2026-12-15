@@ -37,7 +37,8 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   const dialog = page.getByRole('dialog', { name: 'A volcano erupting' });
   await expect(dialog).toContainText('Nature’s wonders · Volcanoes');
   // Two to a row where the screen has room (9 Dec 2026, the user's wish): "When" beside
-  // "Where", "Choose photos" beside "Upload new photos", "Tick it" beside the Travel Desk
+  // "Where", "Choose from your albums" beside "Upload new photos" (two boxes drawn the same,
+  // 15 Dec 2026), "Tick it" beside the Travel Desk
   const side = async (a, b) => {
     const [x, y] = [await a.boundingBox(), await b.boundingBox()];
     return Math.abs(x.y - y.y) < 2 && y.x > x.x + x.width - 1;
@@ -45,13 +46,16 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   const wide = page.viewportSize().width >= 640;
   const pairs = [
     [dialog.getByRole('combobox', { name: 'When' }), dialog.getByRole('combobox', { name: 'Where' })],
-    [dialog.getByRole('button', { name: 'Choose photos' }), dialog.getByRole('button', { name: 'Upload new photos' })],
+    [dialog.getByRole('button', { name: 'Choose from your albums' }), dialog.getByRole('button', { name: 'Upload new photos' })],
     [dialog.getByRole('button', { name: 'Tick it' }), dialog.getByRole('button', { name: 'Travel Desk' })],
   ];
-  // The photo actions share a row on every screen; the fields and buttons from sm up
-  for (const [i, [a, b]] of pairs.entries()) expect(await side(a, b)).toBe(i === 1 || wide);
+  // Side by side from sm up, one above the other on a phone
+  for (const [a, b] of pairs) expect(await side(a, b)).toBe(wide);
   await dialog.getByRole('combobox', { name: 'Where' }).selectOption('IT');
-  await dialog.getByRole('button', { name: 'Charlie', exact: true }).click();
+  // A couple's map: both are the map's own, who saw it, so nobody to choose (15 Dec 2026, the
+  // user's wish: "we know they saw it, its their map")
+  await expect(dialog.getByRole('group', { name: /^Who / })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Charlie', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Tick it' }).click();
   await expect(dialog).toBeHidden();
   await expect(card(panel, 'erupting-volcano')).toContainText('Seen: In Italy');
@@ -64,6 +68,31 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await expect(seen).toContainText('A volcano erupting');
   await seen.getByRole('button', { name: 'A volcano erupting' }).click();
   await expect(page.getByRole('dialog', { name: 'A volcano erupting' })).toContainText('Seen: In Italy');
+});
+
+// 15 Dec 2026, the user's wish: "the one shots list on a country in rows of 2 on screen sizes
+// where it will fit". Tanzania has three of the safari's (the rhino was in South Africa)
+test('a country’s ticket lists what’s been seen there two to a row where they fit, one on a phone', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const tanzania = await openCountry(page, 'Tanzania');
+  const list = tanzania.getByRole('list', { name: 'Seen or done in Tanzania' });
+  const items = list.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  // Room above and below the list (the same day, the user's wish)
+  await expect(list).toHaveCSS('padding-top', '8px');
+  await expect(list).toHaveCSS('padding-bottom', '8px');
+  const boxes = await Promise.all((await items.all()).map((item) => item.boundingBox()));
+  const level = (a, b) => Math.abs(a.y - b.y) < 2;
+  const under = (a, b) => Math.abs(a.x - b.x) < 2 && b.y > a.y + a.height - 1;
+  if (page.viewportSize().width >= 768) {
+    // Two to a row: the first two level and side by side, the third under the first
+    expect(level(boxes[0], boxes[1])).toBe(true);
+    expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width - 1);
+    expect(under(boxes[0], boxes[2])).toBe(true);
+  } else {
+    // A phone: one under another
+    for (let i = 1; i < boxes.length; i += 1) expect(under(boxes[i - 1], boxes[i])).toBe(true);
+  }
 });
 
 // 26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it, up to 5, the first on its card
@@ -98,6 +127,34 @@ test('each group folds away under its arrow, and stays as it was left for the vi
   await expect(card(panel, 'lion')).toBeVisible();
 });
 
+// 15 Dec 2026, the user's wishes: "the same size as the album container", and "more of a gap from
+// the dashed line and the start of the images"
+test('stands as tall as the photo album, its cards well clear of each heading’s dashed rule', async ({ page }) => {
+  await openMap(page);
+  const viewport = page.viewportSize();
+  const album = await openTool(page, 'Photo album', 'Photo album');
+  const albumBox = await album.boundingBox();
+  await album.getByRole('button', { name: 'Close Photo album' }).click();
+  await expect(album).toHaveCount(0);
+
+  const panel = await oneShots(page);
+  const box = await panel.boundingBox();
+  // Half the other panels' room: 3rem above while the banner shows, 2.25rem below; the album's width
+  expect(Math.round(box.y)).toBe(48);
+  expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
+  expect(Math.round(box.x)).toBe(Math.round(albumBox.x));
+  expect(Math.round(box.width)).toBe(Math.round(albumBox.width));
+
+  // 1.5rem from the dashed rule to the cards, a tick's seal 1rem clear of it
+  const safari = panel.locator('[data-one-shot-group="WILDLIFE:safari"]');
+  const heading = await safari.locator('h3').boundingBox();
+  await expect(safari.locator('h3')).toHaveCSS('border-bottom-style', 'dashed');
+  const first = await safari.locator('ul > li').first().boundingBox();
+  expect(Math.round(first.y - (heading.y + heading.height))).toBe(24);
+  const seal = await card(panel, 'lion').locator('.atlas-seal').boundingBox();
+  expect(seal.y - (heading.y + heading.height)).toBeGreaterThanOrEqual(15);
+});
+
 test('a tick takes photos of you with it: chosen, one put on the card, one uploaded from its dialog', async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);
@@ -105,11 +162,11 @@ test('a tick takes photos of you with it: chosen, one put on the card, one uploa
   await card(panel, 'lion').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'Lion' });
   const photos = dialog.getByRole('group', { name: 'Photos of you with it' });
-  await photos.getByRole('button', { name: 'Choose photos' }).click();
+  await photos.getByRole('button', { name: 'Choose from your albums' }).click();
   const offered = photos.locator('button[aria-pressed]');
   await offered.nth(0).click();
   await offered.nth(1).click();
-  await photos.getByRole('button', { name: 'Done choosing photos' }).click();
+  await photos.getByRole('button', { name: 'Choose from your albums' }).click();
   await photos.getByRole('button', { name: 'Put photo 2 on the card' }).click();
   const onCard = await photos.locator('[data-cover-photo] img').getAttribute('src');
 

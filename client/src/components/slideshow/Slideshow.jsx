@@ -54,7 +54,8 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
  * A slideshow of a map's photos (worldwide), one country's, or one trip's (docs/FEATURE-
  * PLAN.md, "Slideshows"), full screen over the page. `source` is `{ mapId }`, `{ tripId }`
  * or `{ shareCode }`, with `shotFrom` and `shotTo` (days, `shotTo` not included) for a year's
- * look back's (8 Dec 2026); `country` keeps one country's. The worldwide show (`titleCards`)
+ * look back's (8 Dec 2026) and `search` for the album's search's ("Play these", 15 Dec 2026: no
+ * moments then); `country` keeps one country's. The worldwide show (`titleCards`)
  * puts the country's poster up whenever the country changes.
  *
  * - **Order:** oldest taken first; "Shuffle" starts it again in a new random order (a new
@@ -123,6 +124,7 @@ function Slideshow({
     showCode: source.showCode,
     shotFrom: source.shotFrom,
     shotTo: source.shotTo,
+    search: source.search ?? null,
     country: country || undefined,
     order: shuffle ? 'shuffle' : 'taken',
     seed,
@@ -130,8 +132,9 @@ function Slideshow({
   });
   // The map's (or trip's, or country's) dated moments, as cards between the photos of a
   // show in date order (none when shuffled); the show waits for them, so its slides don't move
-  // A shared slideshow has none: only the photos chosen for it
-  const moments = useSlideshowMoments({ source, country, enabled: !shuffle && !source.showCode });
+  // A shared slideshow has none: only the photos chosen for it; nor the album's search ("Play
+  // these"), whose photos are a tag's or a landmark's, not the map's story
+  const moments = useSlideshowMoments({ source, country, enabled: !shuffle && !source.showCode && !source.search });
   const slides = useMemo(
     () => (moments.ready ? buildSlides(list.photos, { titleCards, complete: list.complete, moments: moments.moments, intro }) : []),
     [list.photos, titleCards, list.complete, moments, intro],

@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaChevronDown, FaMapMarkedAlt, FaPlay } from 'react-icons/fa';
+import { FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useLandmarks from '@/hooks/useLandmarks';
+import usePhotoGroups from '@/hooks/usePhotoGroups';
 import useMomentPage from '@/hooks/useMomentPage';
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 import useSplitUk from '@/hooks/useSplitUk';
@@ -15,10 +17,13 @@ import CountryTicket from './CountryTicket';
 import CountryTicketStub from './CountryTicketStub';
 import CountryNotes from './CountryNotes';
 import MapActionButton from './MapActionButton';
+import MapIconButton from './MapIconButton';
+import TicketFoldHeading from './TicketFoldHeading';
 import VisitStatusSelect from './VisitStatusSelect';
 import FirstVisitDateField from './FirstVisitDateField';
 import CountryLandmarks from './CountryLandmarks';
 import CountryCapitals from '@/components/capitals/CountryCapitals';
+import { capitalsIn } from '@/utils/map/capitalRules';
 import OneShotsHere from '@/components/oneShots/OneShotsHere';
 import { ExpeditionStampIcon, PlaceBadgeIcon } from './StarBadge';
 import VerifyFirstNote from './VerifyFirstNote';
@@ -26,6 +31,8 @@ import UkNationsPrompt from './UkNationsPrompt';
 import CountryPlannedTrips from './CountryPlannedTrips';
 import MomentList from '@/components/moments/MomentList';
 import PhotoGrid from '@/components/photos/PhotoGrid';
+import CountryTripPhotos from '@/components/photos/CountryTripPhotos';
+import PressedChoices from '@/components/photos/PressedChoices';
 import PrintDownload from '@/components/photos/PrintDownload';
 import ShareShow from '@/components/shows/ShareShow';
 import SendPostcard from '@/components/postcards/SendPostcard';
@@ -38,45 +45,44 @@ import { VISIT_STATUS_LABELS, countsAsVisited } from '@/utils/map/visitStatus';
 import { formatDay } from '@/utils/functions/dates';
 import { isMagneticPole, isSpecialPlace } from '@/utils/map/specialPlaces';
 import { countryPhotoFilters } from '@/utils/map/preloadCountryLists';
+import { countryTripFolders, folderFilters } from '@/utils/photos/photoFolders';
 import { regionParent } from '@/utils/map/regionPlaces';
 import { countryMapCodeFor, countryMapInfo } from '@/utils/map/countryMapGeo';
 import { getSubdivisions } from '@/api/travelApi';
 import { NOTES_MAX } from '@/utils/map/visitNotes';
+import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
 
 const NO_TRIPS = [];
+// A thin gold line between two parts of the ticket, as under its name (the atlas look's rule)
+const TICKET_RULE = <span aria-hidden='true' className='atlas-rule h-px' data-ticket-rule='' />;
 
 // "Open country" in the close stamp's look, its neighbour in the header (utils/layout/stampLook.js;
 // 8 Dec 2026, the user's wish), as tall as the stamp: 28px on phones and tablets and 40px from
 // lg; on phones the icon alone, a circle
 const OPEN_COUNTRY_CLASS = `${STAMP_PILL} ${STAMP_INK} h-7 border-[3px] px-2.5 text-xs lg:h-10 lg:border-4 lg:px-3.5 lg:text-sm phone:aspect-square phone:px-0 phone:text-sm`;
 
-// The Moments section folded away (23 Nov 2026, the user's wish: an arrow to close and open
-// it): every ticket opens it the same way for the rest of the visit
+// The Moments and Album sections folded away by the arrow on their headings (23 Nov and 15 Dec
+// 2026, the user's wishes): every ticket opens them the same way for the rest of the visit
+// (utils/layout/foldForVisit.js)
 const MOMENTS_CLOSED_KEY = 'mpv:momentsClosed';
-// Read as the ticket first draws: it only ever draws in the browser (the map is never
-// pre-rendered), and reading it in an effect would show the moments for a frame first
-const momentsClosedForVisit = () => {
-  try {
-    return sessionStorage.getItem(MOMENTS_CLOSED_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
+const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 
 // One country on this map, as a boarding pass (CountryTicket): its poster always on the
-// stub to the left (CountryTicketStub), then its note, its status, when you first went,
-// its moments, your photos from there and its landmarks. An editor's "Been there?" and
+// stub to the left (CountryTicketStub), then a row of buttons (the slideshow, adding photos,
+// planning a trip, the note's pen) with the trip albums under it, its note, its status, when
+// you first went, its moments, your photos from there and its landmarks. An editor's "Been there?" and
 // "First went" sit in the stub under the poster from md up (17 Nov 2026, the user's wish);
 // on phones the stub is too narrow, so they head the ticket's content. A special place (Antarctica or a
 // pole) says so with a stamp, and a magnetic pole that it moves. The map page centres it
 // on wide screens.
 // Moments: `mapId` (editors add them; `trips` are the map's own, `travellers` its people,
 // `onAddTraveller` adds a baby born here) and `onMomentsChanged` after a change (the
-// map's marks count them). `onPlay(code)` plays the country's photos as a slideshow.
+// map's marks count them). `uploader` (the map page's upload settings, for editors who may
+// add photos; null for none) gives a moment's form its "Upload new photos" box. `onPlay(code)` plays the country's photos as a slideshow.
 // Travel offers (docs/API.md, "Travel offers"): a card every `adEvery` photos (the map's
 // `ads.every`; null for none), and the Travel Desk for this country, on every plan.
 // `nextTrip` is the map's soonest planned trip (its list summary): where it goes is worked
@@ -111,6 +117,7 @@ function CountryPanel({
   onOpenPhoto,
   onPlay,
   onAddPhotos,
+  uploader = null,
   mapId = null,
   travellers = [],
   trips = NO_TRIPS,
@@ -137,16 +144,18 @@ function CountryPanel({
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deskOpened, setDeskOpened] = useState(false);
-  const [momentsOpen, setMomentsOpen] = useState(() => !momentsClosedForVisit());
+  // The note's box, opened by the round pen (15 Dec 2026, the user's wish: it was always open);
+  // kept with its country's code, so another country's ticket opens with it closed
+  const [notesOpenFor, setNotesOpenFor] = useState(null);
+  const [momentsOpen, setMomentsOpen] = useState(() => !closedForVisit(MOMENTS_CLOSED_KEY));
   const toggleMoments = () => {
-    const next = !momentsOpen;
-    setMomentsOpen(next);
-    try {
-      if (next) sessionStorage.removeItem(MOMENTS_CLOSED_KEY);
-      else sessionStorage.setItem(MOMENTS_CLOSED_KEY, '1');
-    } catch {
-      // Storage blocked: it stays as chosen on this ticket
-    }
+    setMomentsOpen(!momentsOpen);
+    rememberFold(MOMENTS_CLOSED_KEY, !momentsOpen);
+  };
+  const [albumOpen, setAlbumOpen] = useState(() => !closedForVisit(ALBUM_CLOSED_KEY));
+  const toggleAlbum = () => {
+    setAlbumOpen(!albumOpen);
+    rememberFold(ALBUM_CLOSED_KEY, !albumOpen);
   };
   const photoFilters = useMemo(() => countryPhotoFilters(photoSource, code), [photoSource, code]);
   // Nothing is fetched where the map says there's nothing (`lists`, utils/map/preloadCountryLists.js
@@ -154,10 +163,20 @@ function CountryPanel({
   // map's counts): the empty line shows at once, never a spinner (27 Nov 2026, the user's wish)
   const photos = usePhotoPage({ ...photoFilters, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
   const moments = useMomentPage({ ...photoSource, country: code, enabled: Boolean(code) && !parent && lists?.moments !== 'none' });
+  // Its trips' smaller albums (15 Dec 2026, the user's wish: Vietnam 2012, 2015 and 2020 each
+  // its own), when its photos are from more than one trip, or a trip and none
+  const groups = usePhotoGroups({ ...photoSource, version: photosVersion, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
+  const tripAlbums = useMemo(() => (parent ? [] : countryTripFolders(groups.groups, code, trips)), [parent, groups.groups, code, trips]);
+  const [tripAlbum, setTripAlbum] = useState({ code: null, key: 'all' });
+  const chosenAlbum = tripAlbum.code === code ? tripAlbums.find((album) => album.key === tripAlbum.key) ?? null : null;
+  const countryCount = groups.groups?.countries.find((folder) => folder.countryCode === code)?.count ?? null;
   const cardsDue = Boolean(adEvery) && photos.photos.length >= adEvery;
   const plannedTrip = usePlannedTripPlace(nextTrip, { enabled: cardsDue || deskOpened, canFetch: canFetchTrips });
   const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip });
   const deskCountries = useMemo(() => [parent ?? code], [parent, code]);
+  // Its landmarks, for the round button that goes down to them (the list's own, kept for the visit)
+  const hasLandmarks = useLandmarks(code).landmarks.length > 0;
+  const hasCapital = capitalsIn(code, splitUk).length > 0;
   // md and up: the status controls go in the stub (Tailwind's md, 48rem)
   const controlsInStub = useMediaQuery(NOT_PHONE_QUERY);
   // Its own map (a region's is its country's): how many of its states the map has been to
@@ -197,12 +216,38 @@ function CountryPanel({
   // lived in (18 Nov 2026, the user's wish), or when it has some already (a status cleared
   // later never hides them)
   const showMoments = countsAsVisited(status) || moments.moments.length > 0;
+  // Twice the ticket's gap above the first of its lists (the trips planned there, a region's
+  // country, the moments, the album), and the ticket's gap between them (15 Dec 2026, the user's
+  // wishes: twice the room above the moments, then "the gap between these 3 things isnt even",
+  // the planned trip, the moments and the album)
+  const firstList = plannedTrips.length ? 'planned' : parent ? 'partOf' : showMoments ? 'moments' : 'album';
+  const roomAbove = (part) => (firstList === part ? 'pt-4' : '');
   const special = isSpecialPlace(code);
   const continent = CONTINENT_LABELS[country.continent];
-  // The buttons over the photos (a region's "Plan a trip" sits in the row under them)
+  // The row at the top of the ticket (15 Dec 2026, the user's wish: above the note, with the trip
+  // albums under it): the slideshow, adding photos, planning a trip, the note's pen and a way down
+  // to the landmarks at the foot of the ticket
   const canPlay = !parent && Boolean(onPlay) && photos.photos.length > 0;
   const canAddPhotos = !parent && canEdit && Boolean(onAddPhotos);
   const canPlanTrip = canEdit && Boolean(onPlanTrip);
+  // The note belongs to the visit, so an editor writes one once the country has a status
+  const canNote = canEdit && Boolean(status);
+  const notesOpen = canNote && notesOpenFor === code;
+  const notesFormId = `notes-form-${code}`;
+  // Down to the landmarks, their heading taking the focus (smoothly, unless motion is reduced).
+  // Only the ticket's content scrolls (15 Dec 2026, the user's report): scrollIntoView moved
+  // every box round it too, the ticket's own frame among them, which slid its header and
+  // close stamp out of reach and left a gap at its foot.
+  const goToLandmarks = () => {
+    const heading = document.getElementById(`landmarks-${code}`);
+    const box = heading?.closest('[data-ticket-scroll]');
+    if (!heading || !box) return;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const room = parseFloat(getComputedStyle(box).paddingTop) || 0;
+    const top = box.scrollTop + heading.getBoundingClientRect().top - box.getBoundingClientRect().top - room;
+    box.scrollTo?.({ top: Math.max(0, top), behavior: still ? 'auto' : 'smooth' });
+    heading.focus({ preventScroll: true });
+  };
 
   // On a map that splits the UK, the UK itself is marked only from before the split: its
   // ticket asks which nations that means (UkNationsPrompt) instead of offering a status
@@ -287,6 +332,87 @@ function CountryPanel({
     </div>
   ) : null;
 
+  // Text buttons share the row's room; the round icon buttons keep their own size, each named
+  // for screen readers and in its tooltip by its label. One row from md up; on a phone the
+  // slideshow has a row of its own and "Plan a trip" shares the next with the two round ones, as
+  // four in one row there squeezed the words onto three lines
+  const onPhone = !controlsInStub;
+  const actions = [
+    canPlay
+      ? {
+          key: 'play',
+          node: (
+            <MapActionButton quiet onClick={() => onPlay(code)}>
+              <FaPlay aria-hidden='true' className='self-center text-sm' />
+              <span>Play slideshow</span>
+            </MapActionButton>
+          ),
+        }
+      : null,
+    canAddPhotos
+      ? {
+          key: 'add',
+          icon: true,
+          node: (
+            <MapIconButton quiet label='Add photos' onClick={() => onAddPhotos(code)} data-add-photos=''>
+              <FaCamera aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
+    canPlanTrip ? { key: 'plan', node: <MapActionButton onClick={() => onPlanTrip(code)}>Plan a trip</MapActionButton> } : null,
+    canNote
+      ? {
+          key: 'note',
+          icon: true,
+          node: (
+            <MapIconButton
+              quiet
+              label='Notes'
+              expanded={notesOpen}
+              controls={notesOpen ? notesFormId : undefined}
+              onClick={() => setNotesOpenFor(notesOpen ? null : code)}
+              data-notes-toggle=''
+            >
+              <FaPen aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
+    hasLandmarks
+      ? {
+          key: 'landmarks',
+          icon: true,
+          node: (
+            <MapIconButton quiet label='Go to the landmarks' onClick={goToLandmarks} data-go-to-landmarks=''>
+              <FaLandmark aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
+  ].filter(Boolean);
+  const ownRow = onPhone && actions.length > 1 ? actions.find((action) => action.key === 'play') : null;
+  const inRow = ownRow ? actions.filter((action) => action !== ownRow) : actions;
+  if (onPhone) inRow.sort((a, b) => Number(Boolean(a.icon)) - Number(Boolean(b.icon)));
+  const actionRow = actions.length ? (
+    <div
+      className='grid items-center gap-2'
+      style={{ gridTemplateColumns: inRow.map((action) => (action.icon ? 'auto' : 'minmax(0,1fr)')).join(' ') }}
+      data-ticket-buttons=''
+    >
+      {ownRow ? (
+        <div className='grid' style={{ gridColumn: '1 / -1' }}>
+          {ownRow.node}
+        </div>
+      ) : null}
+      {inRow.map((action) => (
+        <div key={action.key} className='grid'>
+          {action.node}
+        </div>
+      ))}
+    </div>
+  ) : null;
+
   return (
     <CountryTicket
       title={title.name}
@@ -353,11 +479,28 @@ function CountryPanel({
           for it; 19 Nov 2026, the audit: it came after them) */}
       {editsStatus && !controlsInStub ? statusControls : null}
 
-      {/* The note belongs to the visit, so an editor writes one once the country has a status */}
+      {actionRow}
+      {/* The photos below by trip, when they're from more than one (15 Dec 2026) */}
+      {tripAlbums.length ? (
+        <PressedChoices
+          label={`${country.name}: photos by trip`}
+          name='country-trip'
+          className='grid grid-cols-2 gap-2'
+          value={chosenAlbum?.key ?? 'all'}
+          onChange={(key) => setTripAlbum({ code, key })}
+          options={[
+            { key: 'all', label: countryCount ? `Every photo (${countryCount})` : 'Every photo' },
+            ...tripAlbums.map((album) => ({ key: album.key, label: `${album.title} (${album.count})` })),
+          ]}
+        />
+      ) : null}
+
       <CountryNotes
         code={code}
         notes={visit?.notes}
-        canEdit={canEdit && Boolean(status)}
+        canEdit={canNote}
+        open={notesOpen}
+        formId={notesFormId}
         onSave={(notes) => onSetVisit(code, status, { notes })}
       />
 
@@ -371,10 +514,12 @@ function CountryPanel({
       )}
       {locked ? <VerifyFirstNote action='mark countries, write notes, plan trips, or add moments and photos' /> : null}
 
-      <CountryPlannedTrips code={code} trips={plannedTrips} />
+      {/* The moments' and album's headings are buttons 2rem tall, their words in the middle: the
+          planned trips get as much room under their last line, so the words are evenly spaced */}
+      <CountryPlannedTrips code={code} trips={plannedTrips} className={`${roomAbove('planned')} ${parent ? '' : 'pb-1'}`} />
 
       {parent ? (
-        <section className='grid gap-2' aria-labelledby={`part-of-${code}`}>
+        <section className={`grid gap-2 ${roomAbove('partOf')}`} aria-labelledby={`part-of-${code}`}>
           <h3 id={`part-of-${code}`} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
             Part of {parentName}
           </h3>
@@ -389,29 +534,18 @@ function CountryPanel({
       ) : (
         <>
       {showMoments ? (
-      <section className='grid' aria-labelledby={`moments-${code}`}>
+      <section className={`grid ${roomAbove('moments')}`} aria-labelledby={`moments-${code}`} data-ticket-list='moments'>
         <MomentList
           inPanel
-          // The heading is the button that folds the section: an arrow pointing down while
-          // it's open, to the side once it's closed
           header={
-            <h3 id={`moments-${code}`} className='grid justify-start font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-              <button
-                type='button'
-                aria-expanded={momentsOpen}
-                aria-controls={`moments-body-${code}`}
-                onClick={toggleMoments}
-                data-moments-toggle=''
-                className='grid min-h-8 grid-cols-[auto_auto] items-center gap-2 text-left'
-              >
-                <span>Moments</span>
-                {/* Down to open, up to close (27 Nov 2026, the user's wish, as the badges' groups) */}
-                <FaChevronDown
-                  aria-hidden='true'
-                  className={`text-sm transition-transform motion-reduce:transition-none ${momentsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </h3>
+            <TicketFoldHeading
+              id={`moments-${code}`}
+              label='Moments'
+              open={momentsOpen}
+              onToggle={toggleMoments}
+              controls={`moments-body-${code}`}
+              data-moments-toggle=''
+            />
           }
           collapsed={!momentsOpen}
           bodyId={`moments-body-${code}`}
@@ -432,30 +566,32 @@ function CountryPanel({
             visitStatus: status,
             onMarkVisit: (next) => save(next),
             onAddTraveller,
+            uploader,
           }}
         />
       </section>
       ) : null}
 
-      <section className='grid gap-2' aria-labelledby={`photos-${code}`}>
-        <h3 id={`photos-${code}`} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-          Photos
-        </h3>
-        {/* Above the photos (23 Nov 2026, the user's wish: five in the row below barely fit):
-            the slideshow, adding photos and planning a trip, side by side in equal columns
-            from lg, one to a row below */}
-        {canPlay || canAddPhotos || canPlanTrip ? (
-          <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col' data-photo-actions=''>
-            {canPlay ? (
-              <MapActionButton quiet onClick={() => onPlay(code)}>
-                <FaPlay aria-hidden='true' className='self-center text-sm' />
-                <span>Play slideshow</span>
-              </MapActionButton>
-            ) : null}
-            {canAddPhotos ? <MapActionButton onClick={() => onAddPhotos(code)}>Add photos</MapActionButton> : null}
-            {canPlanTrip ? <MapActionButton onClick={() => onPlanTrip(code)}>Plan a trip</MapActionButton> : null}
-          </div>
-        ) : null}
+      {/* "Album" (15 Dec 2026, the user's wish: it said Photos), folded away as the moments are */}
+      <section className={`grid gap-2 ${roomAbove('album')}`} aria-labelledby={`photos-${code}`} data-ticket-list='album'>
+        <TicketFoldHeading
+          id={`photos-${code}`}
+          label='Album'
+          open={albumOpen}
+          onToggle={toggleAlbum}
+          controls={`album-body-${code}`}
+          data-album-toggle=''
+        />
+        <div id={`album-body-${code}`} className='grid' hidden={!albumOpen} data-album-body=''>
+        {chosenAlbum ? (
+          <CountryTripPhotos
+            key={chosenAlbum.key}
+            filters={folderFilters(photoFilters, chosenAlbum, { country: code })}
+            version={photosVersion}
+            onOpenPhoto={onOpenPhoto}
+            emptyText={`No photos from ${chosenAlbum.title} here yet.`}
+          />
+        ) : (
         <PhotoGrid
           narrow
           photos={photos.photos}
@@ -468,6 +604,8 @@ function CountryPanel({
           offerSlots={offerSlots}
           emptyText={`No photos from ${country.name} yet.`}
         />
+        )}
+        </div>
       </section>
         </>
       )}
@@ -475,10 +613,8 @@ function CountryPanel({
       {/* The country's photos as a zip, and partner offers for it (every plan, only when
           asked for), before the landmarks, whose list can be long: side by side from lg, in
           equal columns that fill the row (18 Nov 2026, the user's wish), one to a row below,
-          evenly spaced; the labels name no country. A region has no photos, so its "Plan a
-          trip" is here. */}
+          evenly spaced; the labels name no country. */}
       <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col'>
-        {parent && canPlanTrip ? <MapActionButton onClick={() => onPlanTrip(code)}>Plan a trip</MapActionButton> : null}
         {!parent && (canEdit || locked) && photoSource?.mapId && photos.photos.length ? (
           <PrintDownload inMapPanel fill scope={{ mapId: photoSource.mapId, country: code }} title={country.name} />
         ) : null}
@@ -499,12 +635,17 @@ function CountryPanel({
         />
       </div>
 
+      {/* Thin gold lines between the row of buttons, the capital and the landmarks (15 Dec 2026,
+          the user's wish), each only between two parts that are there */}
+      {hasCapital || hasLandmarks ? TICKET_RULE : null}
       {/* Its capital, to tick "been here" (job 19, 10 Dec 2026): above the landmarks */}
       <CountryCapitals code={code} />
+      {hasCapital && hasLandmarks ? TICKET_RULE : null}
       {/* A region's: its country's landmarks inside it (useLandmarks) */}
       <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} />
-      {/* Life's One Shots seen here, and still to see (24 Nov 2026) */}
-      <OneShotsHere code={code} countryName={country.name} />
+      {/* Life's One Shots seen here, and still to see (24 Nov 2026), with a thin line above
+          them when they show (15 Dec 2026, the user's wish) */}
+      <OneShotsHere code={code} countryName={country.name} above={TICKET_RULE} />
     </CountryTicket>
   );
 }

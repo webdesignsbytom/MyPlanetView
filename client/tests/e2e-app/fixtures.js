@@ -307,6 +307,16 @@ export async function openTrips(page) {
   return panel;
 }
 
+/**
+ * A trip's page opened from its address, waiting for its title. On the dev server its code is
+ * about 590 files, which took past 10 seconds on a busy machine (15 Dec 2026), so the first
+ * wait is 30, as the Wonders page's tests'.
+ */
+export async function openTrip(page, id) {
+  await page.goto(`/trips/${id}`);
+  await expect(page.locator('h1#trip-title')).toBeVisible({ timeout: 30_000 });
+}
+
 /** The Strings panel, from the country list (its own stamp until 24 Nov 2026, the user's wish: a shorter bar). */
 export async function openStringsPanel(page) {
   const list = await openTool(page, 'Country list', 'Countries');
@@ -372,6 +382,36 @@ export async function pressCountry(page, code, { touch = false } = {}) {
   expect(point, `a visible point of ${code} on the map`).not.toBeNull();
   if (touch) await page.touchscreen.tap(point.x, point.y);
   else await page.mouse.click(point.x, point.y);
+}
+
+/**
+ * A landmark's own card, opened from a country ticket's landmark list (15 Dec 2026, the user's
+ * wish: the list has no ticks, every card opens its landmark): a dialog over the ticket, named by
+ * the landmark, with the "Been here" tick. `name` as the landmark is named (the list's button adds
+ * " (UNESCO World Heritage Site)" to a site's).
+ */
+export const landmarkCard = (page, name) => page.getByRole('dialog', { name, exact: true }).filter({ has: page.locator('[data-landmark-dialog]') });
+
+export async function openLandmark(page, ticket, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  await ticket.getByRole('button', { name: new RegExp(`^${escaped}( \\(UNESCO World Heritage Site\\))?$`) }).click();
+  const card = landmarkCard(page, name);
+  await expect(card).toBeVisible();
+  return card;
+}
+
+/** Its "Been here" tick ticked (`been` false: taken off), from the ticket; the card stays open. */
+export async function tickLandmark(page, ticket, name, been = true) {
+  const card = await openLandmark(page, ticket, name);
+  const box = card.getByRole('checkbox', { name: `Been to ${name}` });
+  await box.setChecked(been);
+  return card;
+}
+
+/** Shut a landmark's card with its close stamp, back to the ticket. */
+export async function closeLandmark(card) {
+  await card.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(card).toBeHidden();
 }
 
 // Photos

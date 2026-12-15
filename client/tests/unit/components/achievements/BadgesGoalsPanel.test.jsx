@@ -82,6 +82,54 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     expect(container.querySelector('[data-theme-section]')).toBeNull();
   });
 
+  it('folds the goals away under an arrow on their heading, kept for the visit', () => {
+    sessionStorage.removeItem('mpv:goalsClosed');
+    const { container, unmount } = open({ canEdit: true });
+    const section = container.querySelector('[data-goals-section]');
+    const toggle = section.querySelector('h3 button[data-fold-toggle]');
+    expect(toggle.textContent).toBe('Goals');
+    expect(toggle.querySelector('svg')).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    // No dashed rule under it, as the Badges heading has none
+    expect(section.querySelector('h3').className).not.toContain('border-dashed');
+    const body = document.getElementById(toggle.getAttribute('aria-controls'));
+    expect(body.hidden).toBe(false);
+    expect(body.textContent).toContain('4 of 10 countries');
+    expect(body.textContent).toContain('Add a goal');
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(body.hidden).toBe(true);
+    // The badges stay open
+    expect(screen.getByText(/1 of 2 earned\./)).toBeTruthy();
+    unmount();
+
+    // Opened again in the same visit, the goals are still folded
+    const again = open({ canEdit: true });
+    const toggleAgain = again.container.querySelector('[data-goals-section] [data-fold-toggle]');
+    expect(toggleAgain.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggleAgain);
+    expect(toggleAgain.getAttribute('aria-expanded')).toBe('true');
+    sessionStorage.removeItem('mpv:goalsClosed');
+  });
+
+  it('draws a thin gold line between the goals and the badges', () => {
+    const { container, unmount } = open({ canEdit: true });
+    const rule = container.querySelector('[data-badges-rule]');
+    expect(rule.className).toContain('atlas-rule');
+    expect(rule.className).toContain('my-1');
+    expect(rule.getAttribute('aria-hidden')).toBe('true');
+    // After the goals, before the Badges heading
+    const goals = container.querySelector('[data-goals-section]');
+    const badgesHeading = [...container.querySelectorAll('h3')].find((heading) => heading.textContent === 'Badges');
+    expect(goals.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rule.compareDocumentPosition(badgesHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    unmount();
+    // No line with nothing above the badges
+    const noGoals = open({ achievements: achievementsWith({ goals: null }) });
+    expect(noGoals.container.querySelector('[data-badges-rule]')).toBeNull();
+  });
+
   it('gives viewers no goal buttons', () => {
     open({ achievements: achievementsWith({ goals: [] }) });
     expect(screen.getByText('No goals on this map yet.')).toBeTruthy();

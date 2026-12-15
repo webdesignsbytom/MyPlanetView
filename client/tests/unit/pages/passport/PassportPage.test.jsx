@@ -134,6 +134,8 @@ describe('PassportPage', () => {
     expect(headings()).toEqual(['Charlie & Alex’s travels']);
     expect(onlyMain().main.getAttribute('aria-busy')).toBeNull();
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
+    // The map's wonders: a page of their own, linked from here, nothing of them in the book (15 Dec 2026)
+    expect(document.querySelector('[data-wonders-link]').getAttribute('href')).toBe('/maps/map-1/wonders');
     // Nobody picks a stamp's photo here (24 Nov 2026, the user's wish)
     expect(book().getAttribute('data-props')).toBe('');
     expect(screen.queryByText(/choose/i)).toBeNull();
@@ -302,6 +304,8 @@ describe('PassportPage', () => {
     await waitFor(() => expect(book()).toBeTruthy());
     expect(getPassport).toHaveBeenCalledWith({ shareCode: 'ABCD-EFGH-JKMN' });
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKMN');
+    // The wonders page is for signed-in people on the map, never through a share link
+    expect(document.querySelector('[data-wonders-link]')).toBeNull();
   });
 
   // One passport per map, everyone in it (29 Nov 2026, the user's decision): no "Whose passport"

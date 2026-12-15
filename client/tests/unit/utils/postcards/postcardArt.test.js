@@ -27,9 +27,11 @@ describe('the place’s own art', () => {
     expect(placePoster('ZZ')).toBeNull();
   });
 
-  it('finds its outline, its country’s for a place with none of its own', () => {
+  it('finds its outline, a region’s its own, and none for a micro-state’s dot or a pole', () => {
     expect(placeOutline('FR').paths.length).toBeGreaterThan(0);
-    expect(placeOutline('XG')).toEqual(placeOutline('IN'));
+    expect(placeOutline('XB').paths.length).toBeGreaterThan(0);
+    expect(placeOutline('XB')).not.toEqual(placeOutline('ID'));
+    expect(placeOutline('MC')).toBeNull();
     expect(placeOutline('XN')).toBeNull();
   });
 

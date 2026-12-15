@@ -99,6 +99,7 @@ export function registerMomentRoutes() {
       hidden: false,
       happenedOn: null,
       datePrecision: null,
+      peopleMet: [],
       ...data,
       mapId: map.id,
       tripId,

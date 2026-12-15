@@ -30,7 +30,7 @@ export const SHOP_STATES = Object.freeze({
 
 // The map's own codes, which are no country to post to (specialPlaces.js, ukNations.js,
 // regionPlaces.js; the Canary Islands are Spain's for the post)
-export const NOT_POSTAL_CODES = Object.freeze(['AQ', 'XN', 'QN', 'XS', 'QS', 'XE', 'XC', 'XW', 'XI', 'XZ', 'XB', 'XA', 'XG', 'XH', 'XT', 'IC']);
+export const NOT_POSTAL_CODES = Object.freeze(['AQ', 'XN', 'QN', 'XS', 'QS', 'XE', 'XC', 'XW', 'XI', 'XZ', 'XB', 'XA', 'XH', 'XT', 'IC']);
 
 export const SHOP_ADDRESS_LIMITS = Object.freeze({
   name: 80,

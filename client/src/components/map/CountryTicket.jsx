@@ -100,7 +100,11 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
           </div>
         </header>
         {atlas ? <span aria-hidden='true' className='atlas-rule mx-5 h-px' /> : null}
-        <div className='grid content-start gap-4 overflow-y-auto px-5 py-4'>{children}</div>
+        {/* The one part that scrolls: the header and stub stay put (data-ticket-scroll, which
+            CountryPanel's "Go to the landmarks" scrolls alone) */}
+        <div className='grid content-start gap-4 overflow-y-auto px-5 py-4' data-ticket-scroll=''>
+          {children}
+        </div>
       </div>
       {stub ? (
         <>

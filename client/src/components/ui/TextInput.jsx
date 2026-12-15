@@ -13,6 +13,7 @@ function TextInput({
   onChange,
   onBlur,
   onFocus,
+  onKeyDown,
   placeholder,
   required = false,
   disabled = false,
@@ -41,6 +42,7 @@ function TextInput({
       onChange={onChange}
       onBlur={onBlur}
       onFocus={onFocus}
+      onKeyDown={onKeyDown}
       placeholder={placeholder}
       required={required}
       disabled={disabled}

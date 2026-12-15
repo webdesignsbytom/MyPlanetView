@@ -144,15 +144,18 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     expect(on()).toEqual(['F']);
   });
 
-  it('offers the unplaced photos, ticking several countries, and says when it’s locked', () => {
-    const onShowUnplaced = vi.fn();
+  it('offers ticking several countries, and says when it’s locked', () => {
     const onQuickFill = vi.fn();
-    open({ onShowUnplaced, unplacedCount: 4, onQuickFill, locked: true });
-    fireEvent.click(screen.getByText('Unplaced photos (4)'));
+    open({ onQuickFill, locked: true });
     fireEvent.click(screen.getByText('Tick several countries'));
-    expect(onShowUnplaced).toHaveBeenCalled();
     expect(onQuickFill).toHaveBeenCalled();
     expect(screen.getByText(/to tick off countries/)).toBeTruthy();
+  });
+
+  // 15 Dec 2026, the user's wish: the unplaced photos open from the statistics panel only
+  it('has no unplaced photos button, whatever it is handed', () => {
+    const { panel } = open({ onShowUnplaced: vi.fn(), unplacedCount: 4 });
+    expect(panel.textContent).not.toContain('Unplaced photos');
   });
 
   // 24 Nov 2026, the user's wish

@@ -17,7 +17,7 @@ describe('TripForm', () => {
     render(<TripForm travellers={TRAVELLERS} onSubmit={onSubmit} />);
     expect(screen.getByLabelText('Status').value).toBe('PLANNED');
     expect(screen.getByText('Charlie').closest('button').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Create trip')).toBeTruthy();
+    expect(screen.getByText('Create')).toBeTruthy();
     type(/^Title/, '  Japan in spring  ');
     type(/^From/, '2027-04-01');
     type(/^To/, '2027-04-14');
@@ -75,11 +75,47 @@ describe('TripForm', () => {
     expect(await days('2027-05-01', '2027-05-09')).toEqual(['2027-05-01', '2027-05-09']);
   });
 
-  it('says what each day is, and that it can be left out', () => {
-    render(<TripForm onSubmit={vi.fn()} />);
-    expect(screen.getByText('The day you leave, if you know it.')).toBeTruthy();
-    expect(screen.getByText('The day you’re back, if you know it.')).toBeTruthy();
-    expect(screen.getByLabelText(/^To/).getAttribute('aria-describedby')).toContain('hint');
+  // 15 Dec 2026, the user's wish: the words under them made the two boxes uneven
+  it('has no words under the days, the two laid out alike', () => {
+    const { container } = render(<TripForm onSubmit={vi.fn()} />);
+    expect(screen.queryByText(/if you know it/)).toBeNull();
+    const from = screen.getByLabelText(/^From/);
+    const to = screen.getByLabelText(/^To/);
+    expect(from.getAttribute('aria-describedby')).toBeNull();
+    expect(to.getAttribute('aria-describedby')).toBeNull();
+    expect(from.parentElement.className).toBe(to.parentElement.className);
+    expect(container.querySelector('[data-trip-form-top]').className).toContain('sm:grid-cols-');
+  });
+
+  // 15 Dec 2026, the user's wish: "we shouldnt have the owner of the map as a option cos they are
+  // obviously going", as a moment's "with"
+  it('offers only the map’s other people, the map’s own going unseen', async () => {
+    const onSubmit = vi.fn().mockResolvedValue();
+    render(<TripForm travellers={[{ id: 'a', name: 'Maya', ownsMap: true }, { id: 'b', name: 'Lena' }]} onSubmit={onSubmit} />);
+    expect(screen.queryByText('Maya')).toBeNull();
+    fireEvent.click(screen.getByText('Lena'));
+    type(/^Title/, 'Alone');
+    submit();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0].travellerIds).toEqual(['a']);
+  });
+
+  it('shows no “Who’s going” when everyone is the map’s own', () => {
+    render(<TripForm travellers={[{ id: 'a', name: 'Maya', ownsMap: true }]} onSubmit={vi.fn()} />);
+    expect(screen.queryByText('Who’s going')).toBeNull();
+  });
+
+  // 15 Dec 2026, the user's wish: the moment form's buttons, Cancel red, "Create" the navy
+  it('ends with the moment form’s small buttons side by side', () => {
+    const { container } = render(<TripForm onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    const row = container.querySelector('[data-trip-form-buttons]');
+    expect(row.className).toContain('grid grid-row');
+    const [cancel, create] = row.querySelectorAll('button');
+    expect(cancel.textContent).toBe('Cancel');
+    expect(cancel.className).toContain('btn-danger');
+    expect(create.textContent).toBe('Create');
+    expect(create.className).toContain('btn-paper');
+    for (const button of [cancel, create]) expect(button.className).toContain('[--btn-size:1rem]');
   });
 
   it('takes a day off an edited trip when it is cleared', async () => {
@@ -120,7 +156,7 @@ describe('TripForm', () => {
     type(/^To/, '2027-05-02');
     submit();
     expect((await screen.findByRole('alert')).textContent).toBe('The server is busy.');
-    expect(screen.getByText('Create trip').closest('button').disabled).toBe(false);
+    expect(screen.getByText('Create').closest('button').disabled).toBe(false);
   });
 
   it('falls back to its own words when the error has none', async () => {

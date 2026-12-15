@@ -41,7 +41,7 @@ const gap = (a, b) => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minY - b.m
 /**
  * `{ paths, viewBox }` for a place's outline: its largest piece, and every big piece within reach
  * of what's kept (growing as islands join, so Japan or Indonesia comes whole), the box padded a
- * little. Null for a place with no shape (a micro-state's dot, a pole, Goa).
+ * little. Null for a place with no shape (a micro-state's dot, a pole).
  */
 export function countryOutline(code, { pad = 0.04 } = {}) {
   const all = COUNTRY_SHAPES[code] ?? UK_NATION_SHAPES[code];

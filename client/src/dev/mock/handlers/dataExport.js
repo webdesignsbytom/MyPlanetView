@@ -53,6 +53,7 @@ function photoView(photo) {
     id: photo.id,
     kind: photo.kind || 'PHOTO',
     caption: photo.caption ?? null,
+    tags: photo.tags || [],
     takenAt: iso(photo.takenAt),
     countryCode: photo.countryCode ?? null,
     tripId: photo.tripId ?? null,
@@ -177,6 +178,8 @@ function mapView(map) {
         // The bucket list item it ticks off, if it does
         bucketItemId: m.bucketItemId ?? null,
         travellerIds: m.travellerIds || [],
+        // People met there who aren't on the map, by name
+        peopleMet: m.peopleMet || [],
         photoIds: m.photoIds || [],
         createdAt: iso(m.createdAt),
         updatedAt: iso(m.updatedAt),

@@ -23,6 +23,7 @@ const PAGES = [
   ['gifts', '/gifts', 'h1'],
   // The bucket list's own page (10 Dec 2026): the list, its progress and the form
   ['bucket list', '/bucket-list', '[data-bucket-row]'],
+  // The Wonders page (15 Dec 2026): its binder pages and the grey grid still to see
   // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
@@ -62,6 +63,22 @@ test.describe('Accessibility', () => {
     await page.getByRole('button', { name: 'Guess', exact: true }).click();
     await expect(page.locator('[data-daily-about] [data-daily-mark]')).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // The Wonders page (15 Dec 2026): the whole page, then each of its four cards in turn with its
+  // photos drawn, as a card off the screen isn't drawn (content-visibility) and axe can't judge
+  // its colours there; its models' list takes a while on the dev server
+  test('the wonders page has no WCAG AA problems, on every card', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/wonders');
+    await expect(page.locator('[data-wonder-entry]').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    for (const paper of ['kraft', 'chalk', 'corners', 'postcard']) {
+      const card = page.locator(`[data-wonder-paper="${paper}"]`).first();
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator('[data-wonder-prints]')).not.toHaveAttribute('data-wonder-prints', 'loading');
+      await expect.poll(() => problems(page, `[data-wonder-paper="${paper}"]`), { timeout: 15_000 }).toEqual([]);
+    }
   });
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in

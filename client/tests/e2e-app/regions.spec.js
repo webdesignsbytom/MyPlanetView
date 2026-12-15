@@ -1,8 +1,9 @@
 import { test, expect, openMap, openTool, expectStats } from './fixtures.js';
 
-// Regions (utils/map/regionPlaces.js; 18 Nov 2026, the user's wish): Bali, the Galápagos,
-// Goa, Hawaii, New Caledonia and Tasmania, each part of a country, with its own visit, card
-// and ticket, never counted as a country. The seeded map (src/dev/mock/seed.js) has the US
+// Regions (utils/map/regionPlaces.js; 18 Nov 2026, the user's wish): the Azores, Bali, the
+// Galápagos, Hawaii, New Caledonia, South Georgia and Tasmania, each part of a country, with its
+// own visit, card and ticket, never counted as a country (Goa was one until 15 Dec 2026: now
+// just part of India). The seeded map (src/dev/mock/seed.js) has the US
 // visited and Indonesia not; it counts 8 countries on 2 continents.
 
 /** A point on the screen where the map shows the place itself (each of its shapes tried). */
@@ -69,11 +70,22 @@ test('marking a region visits its country, and only the country counts', async (
   await expect(bali.getByText('A region of Indonesia')).toBeVisible();
   await expect(bali.getByRole('heading', { name: 'Part of Indonesia' })).toBeVisible();
   await expect(bali.getByText('Bali Subak Landscape')).toBeVisible();
-  await expect(bali.getByRole('heading', { name: 'Photos' })).toHaveCount(0);
+  await expect(bali.getByRole('heading', { name: 'Album' })).toHaveCount(0);
   await bali.getByRole('button', { name: 'Open Indonesia' }).click();
   const indonesia = page.getByRole('dialog', { name: 'Indonesia' });
   await expect(indonesia).toBeVisible();
-  await expect(indonesia.getByRole('heading', { name: 'Photos' })).toBeVisible();
+  await expect(indonesia.getByRole('heading', { name: 'Album' })).toBeVisible();
+});
+
+test('Goa is just part of India: no dot on the map and no place in the list', async ({ page }) => {
+  await openMap(page);
+  await expect(page.locator('[data-code="IN"]').first()).toBeAttached();
+  await expect(page.locator('[data-code="XG"]')).toHaveCount(0);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await expect(list.getByRole('heading', { name: 'Regions' })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Bali', exact: true })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'India', exact: true })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Goa', exact: true })).toHaveCount(0);
 });
 
 test('zoomed in, the places in view are drawn from their detailed outlines', async ({ page }) => {

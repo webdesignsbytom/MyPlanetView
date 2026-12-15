@@ -47,7 +47,25 @@ describe('PhotoAlbumViewer', () => {
     expect(screen.getByText('Photo 2 of 3: France').getAttribute('role')).toBe('status');
   });
 
-  it('steps with the stamps under the photo, switched off at the ends', () => {
+  // 15 Dec 2026, the user's wishes: a black background, the photo as big as it goes, the
+  // buttons over it taking no row, their arrows gold
+  it('fills the screen on black, the title and buttons over the photo', () => {
+    const { dialog } = open();
+    expect(dialog.className).toContain('bg-photo-stage');
+    expect(dialog.className).toContain('grid-rows-[minmax(0,1fr)]');
+    // One child in the grid's flow: the photo's stage; the rest float over it
+    const inFlow = [...dialog.children].filter((el) => !/\babsolute\b|sr-only/.test(el.className));
+    expect(inFlow).toHaveLength(1);
+    expect(inFlow[0].querySelector('img')).toBeTruthy();
+    expect(inFlow[0].className).not.toMatch(/\bp[xy]?-\d/);
+    expect(dialog.querySelector('[data-photo-stage-top]').contains(dialog.querySelector('h2'))).toBe(true);
+    for (const step of dialog.querySelectorAll('[data-photo-step]')) {
+      expect(step.className).toContain('absolute');
+      expect(step.className).toContain('[&_svg]:text-atlas-gold');
+    }
+  });
+
+  it('steps with the stamps over the photo, switched off at the ends', () => {
     const { onIndex } = open({ index: 0 });
     expect(screen.getByLabelText('Previous photo').disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Next photo'));

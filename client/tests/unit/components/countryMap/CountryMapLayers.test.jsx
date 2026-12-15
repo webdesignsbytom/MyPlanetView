@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import LU from '@/utils/map/countryMaps/LU.js';
 import { REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 import { placeOnCountryMap } from '@/utils/map/countryMapGeo';
+import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 
 // A country's own map (components/countryMap/CountryMapView.jsx) with Luxembourg's real map
 // and a stand-in viewport whose zoom the test sets: its layers (the little 3D landmark models,
@@ -58,7 +59,7 @@ vi.mock('@/utils/map/landmarkModels', () => ({
 }));
 // The landmark the test tower belongs to (its card's "World Heritage" row)
 vi.mock('@/hooks/useLandmarks', () => ({
-  default: () => ({ landmarks: [{ id: 'lm-old-town', name: 'Old Town of Luxembourg', slug: 'old-town', countryCode: 'LU', isUnesco: true, wikidataId: 'Q99' }], loading: false, error: null }),
+  default: () => ({ landmarks: [{ id: 'lm-old-town', name: 'Old Town of Luxembourg', slug: 'old-town', countryCode: 'LU', isUnesco: true, wikidataId: 'Q99', latitude: 49.61, longitude: 6.13 }], loading: false, error: null }),
 }));
 vi.mock('@/hooks/useModelFacts', () => ({ default: () => null }));
 // Where the card says the model stands: its facts' first row
@@ -243,6 +244,33 @@ describe('CountryMapView', () => {
     await waitFor(() => expect(mapData.value.setStatus).toHaveBeenCalledWith('LU-L', 'LIVED'));
     // With the places it brought, so the map page celebrates a country newly visited (27 Nov 2026)
     await waitFor(() => expect(onVisitsChanged).toHaveBeenCalledWith(implied));
+  });
+
+  // 15 Dec 2026, the user's wish: a state's card lists the landmarks in it, each been to marked
+  it('lists the landmarks in a state on its card, marked when been to, and none in a state without', () => {
+    const handlers = { onOpenPin: vi.fn(), onNewPin: vi.fn(), onVisitsChanged: vi.fn(), onClose: vi.fn() };
+    const marks = { stamped: new Set(['lm-old-town']), ticked: new Set(), onToggle: null, onPhotoStamped: null };
+    const { container } = render(
+      <LandmarkMarksContext.Provider value={marks}>
+        <CountryMapView code='LU' source={{ mapId: 'map-1' }} canEdit {...handlers} />
+      </LandmarkMarksContext.Provider>,
+    );
+    // jsdom can't test a point against a shape: the Old Town stands in Luxembourg's district
+    SVGElement.prototype.isPointInFill = function inFill() {
+      return this.closest('[data-state]')?.getAttribute('data-state') === 'LU-L';
+    };
+    try {
+      fireEvent.click(container.querySelector('[data-state="LU-L"] path'));
+      const item = document.querySelector('[data-state-popover] [data-state-landmark="lm-old-town"]');
+      expect(item.textContent).toContain('Old Town of Luxembourg');
+      expect(item.getAttribute('data-been')).toBe('true');
+      fireEvent.click(screen.getByLabelText('Close Luxembourg'));
+      fireEvent.click(container.querySelector('[data-state="LU-D"] path'));
+      expect(document.querySelector('[data-state-popover]').getAttribute('aria-label')).toBe('Diekirch');
+      expect(document.querySelector('[data-state-landmarks]')).toBeNull();
+    } finally {
+      delete SVGElement.prototype.isPointInFill;
+    }
   });
 
   it('says why a state’s change wasn’t saved', async () => {

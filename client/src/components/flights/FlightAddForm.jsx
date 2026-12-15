@@ -1,6 +1,10 @@
 import React, { useId, useMemo, useState } from 'react';
+// Icons
+import { FaKeyboard, FaPaste, FaQrcode, FaTrashAlt } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
+import MapIconButton from '@/components/map/MapIconButton';
+import PhotoSourceCard from '@/components/moments/PhotoSourceCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
@@ -23,13 +27,20 @@ const NO_TRIP = 'none';
 const dayWords = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const NOT_A_PASS = 'That isn’t a boarding pass’s barcode. Try a sharper picture, paste its text, or type the flight in.';
 
-// The ways a flight comes in: a picture of the barcode, its text, or typed
+// The ways a flight comes in, as three cards drawn alike, side by side from sm (15 Dec 2026, the
+// user's wish: "badly designed": three headed sections one under another, big buttons): a picture
+// of the barcode (the card opens the device's files, a phone offering its camera), its text, or
+// typed. The last two open their part under the cards, one at a time.
+const PART = 'grid gap-3 rounded-lg border border-atlas-gold-muted/50 p-3';
+
 function FlightSources({ airports, onRead }) {
   const uid = useId();
+  const [open, setOpen] = useState(null); // 'paste' | 'type'
   const [status, setStatus] = useState({ busy: false, error: '' });
   const [text, setText] = useState('');
   const [typed, setTyped] = useState({ from: '', to: '', flownOn: '', carrier: '', flightNumber: '' });
   const set = (key) => (e) => setTyped((prev) => ({ ...prev, [key]: e.target.value }));
+  const toggle = (part) => setOpen((now) => (now === part ? null : part));
 
   const fromText = (value, source) => {
     const pass = parseBoardingPass(value);
@@ -63,57 +74,77 @@ function FlightSources({ airports, onRead }) {
   };
 
   return (
-    <div className='grid gap-4'>
-      <section className='grid gap-2' aria-labelledby={`${uid}-scan`}>
-        <h4 id={`${uid}-scan`} className='font-semibold'>
-          Scan a boarding pass
-        </h4>
-        <p className='text-sm'>A photo of the paper pass, or a screenshot of the one on your phone or in its PDF: the barcode tells us the flights.</p>
-        <label className='btn-paper relative grid cursor-pointer justify-self-start'>
-          <span>{status.busy ? 'Reading the barcode…' : 'Choose a picture of the barcode'}</span>
-          <input type='file' accept='image/*' className='sr-only' onChange={scan} disabled={status.busy} data-boarding-pass-file />
-        </label>
-      </section>
-      <section className='grid gap-2' aria-labelledby={`${uid}-paste`}>
-        <h4 id={`${uid}-paste`} className='font-semibold'>
-          Or paste the barcode’s text
-        </h4>
-        <FormField id={`${uid}-text`} label='The barcode’s text (it starts with M1 or M2)' align='start'>
-          <TextAreaInput value={text} onChange={(e) => setText(e.target.value)} rows={2} />
-        </FormField>
-        <div className='grid justify-start'>
-          <Button quiet disabled={!text.trim()} onClick={() => fromText(text.trim(), 'BOARDING_PASS')}>
-            Read it
-          </Button>
+    <div className='grid gap-3'>
+      <div className='grid gap-2 sm:grid-cols-3' data-flight-sources>
+        <PhotoSourceCard
+          icon={<FaQrcode />}
+          title='Scan a boarding pass'
+          line={status.busy ? 'Reading the barcode…' : 'A photo or screenshot of its barcode'}
+          live
+          disabled={status.busy}
+          file={{ accept: 'image/*', onChange: scan, 'data-boarding-pass-file': '' }}
+          data-flight-source='scan'
+        />
+        <PhotoSourceCard
+          icon={<FaPaste />}
+          title='Paste its text'
+          line='The words its barcode holds'
+          expanded={open === 'paste'}
+          controls={`${uid}-paste`}
+          onClick={() => toggle('paste')}
+          data-flight-source='paste'
+        />
+        <PhotoSourceCard
+          icon={<FaKeyboard />}
+          title='Type a flight in'
+          line='The airports and the day'
+          expanded={open === 'type'}
+          controls={`${uid}-type`}
+          onClick={() => toggle('type')}
+          data-flight-source='type'
+        />
+      </div>
+
+      {open === 'paste' ? (
+        <div id={`${uid}-paste`} className={PART} data-flight-source-part='paste'>
+          <FormField id={`${uid}-text`} label='The barcode’s text (it starts with M1 or M2)' align='start'>
+            <TextAreaInput value={text} onChange={(e) => setText(e.target.value)} rows={2} />
+          </FormField>
+          <div className='grid justify-end'>
+            <Button small disabled={!text.trim()} onClick={() => fromText(text.trim(), 'BOARDING_PASS')}>
+              Read it
+            </Button>
+          </div>
         </div>
-      </section>
-      <form className='grid gap-2' aria-labelledby={`${uid}-type`} onSubmit={typedFlight} noValidate>
-        <h4 id={`${uid}-type`} className='font-semibold'>
-          Or type a flight in
-        </h4>
-        <div className='grid gap-2 sm:grid-cols-3'>
-          <FormField id={`${uid}-from`} label='From (airport code)' align='start'>
-            <TextInput value={typed.from} onChange={set('from')} maxLength={3} placeholder='LHR' />
-          </FormField>
-          <FormField id={`${uid}-to`} label='To (airport code)' align='start'>
-            <TextInput value={typed.to} onChange={set('to')} maxLength={3} placeholder='JFK' />
-          </FormField>
-          <FormField id={`${uid}-day`} label='Day' align='start'>
-            <TextInput type='date' value={typed.flownOn} onChange={set('flownOn')} />
-          </FormField>
-          <FormField id={`${uid}-carrier`} label='Airline code (if you know it)' align='start'>
-            <TextInput value={typed.carrier} onChange={set('carrier')} maxLength={3} placeholder='BA' />
-          </FormField>
-          <FormField id={`${uid}-number`} label='Flight number' align='start'>
-            <TextInput value={typed.flightNumber} onChange={set('flightNumber')} maxLength={5} placeholder='117' />
-          </FormField>
-        </div>
-        <div className='grid justify-start'>
-          <Button quiet type='submit'>
-            Add this flight
-          </Button>
-        </div>
-      </form>
+      ) : null}
+
+      {open === 'type' ? (
+        <form id={`${uid}-type`} className={PART} aria-label='Type a flight in' onSubmit={typedFlight} noValidate data-flight-source-part='type'>
+          <div className='grid gap-3 sm:grid-cols-3'>
+            <FormField id={`${uid}-from`} label='From (airport code)' align='start'>
+              <TextInput value={typed.from} onChange={set('from')} maxLength={3} placeholder='LHR' />
+            </FormField>
+            <FormField id={`${uid}-to`} label='To (airport code)' align='start'>
+              <TextInput value={typed.to} onChange={set('to')} maxLength={3} placeholder='JFK' />
+            </FormField>
+            <FormField id={`${uid}-day`} label='Day' align='start'>
+              <TextInput type='date' value={typed.flownOn} onChange={set('flownOn')} />
+            </FormField>
+            <FormField id={`${uid}-carrier`} label='Airline code (if you know it)' align='start'>
+              <TextInput value={typed.carrier} onChange={set('carrier')} maxLength={3} placeholder='BA' />
+            </FormField>
+            <FormField id={`${uid}-number`} label='Flight number' align='start'>
+              <TextInput value={typed.flightNumber} onChange={set('flightNumber')} maxLength={5} placeholder='117' />
+            </FormField>
+            {/* Beside the last two fields from sm, level with their boxes */}
+            <div className='grid items-end justify-end'>
+              <Button small type='submit'>
+                Add this flight
+              </Button>
+            </div>
+          </div>
+        </form>
+      ) : null}
       <InlineAlert>{status.error}</InlineAlert>
     </div>
   );
@@ -125,9 +156,10 @@ function FlightSources({ airports, onRead }) {
  * places to mark visited (a change of planes left unticked), and the trip they were on (one of
  * the map's covering the day, or a new one with the flights' days and a stop per place). Saved
  * with utils/flights/saveFlights.js through `api` ({ createTrip, createStop, addFlights,
- * setVisit }); `onSaved(result)` afterwards. `airports` is the loaded airport data.
+ * setVisit }); `onSaved(result)` afterwards. `airports` is the loaded airport data. The log's
+ * "Add flights" heading opens and closes it (FlightLogDialog).
  */
-function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk = false, api, onSaved, onCancel }) {
+function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk = false, api, onSaved }) {
   const unit = useDistanceUnit();
   const uid = useId();
   const [read, setRead] = useState(null); // { flights, source }
@@ -189,20 +221,7 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
     return undefined;
   };
 
-  if (!read) {
-    return (
-      <div className='grid gap-3'>
-        <FlightSources airports={airports} onRead={onRead} />
-        {onCancel ? (
-          <div className='grid justify-start'>
-            <Button quiet onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    );
-  }
+  if (!read) return <FlightSources airports={airports} onRead={onRead} />;
 
   const tripOptions = [
     { value: NEW_TRIP, label: 'A new trip' },
@@ -226,9 +245,9 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
                   {flightCode(flight) ? ` · ${flightCode(flight)}` : ''}
                   {from && to ? ` · ${distanceWords(flightKm(from, to), unit)}` : ''}
                 </span>
-                <Button quiet onClick={() => removeFlight(index)}>
-                  Remove
-                </Button>
+                <MapIconButton danger small label={`Remove the flight ${flight.from} to ${flight.to}`} onClick={() => removeFlight(index)}>
+                  <FaTrashAlt aria-hidden='true' />
+                </MapIconButton>
               </li>
             );
           })}
@@ -288,12 +307,12 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
       </div>
 
       <InlineAlert>{error}</InlineAlert>
-      <div className='grid grid-flow-col justify-start gap-2'>
-        <Button busy={busy} disabled={unknown.length > 0} onClick={save}>
-          Save to my flight log
-        </Button>
-        <Button quiet onClick={() => setRead(null)}>
+      <div className='grid grid-flow-col justify-end gap-2'>
+        <Button small quiet onClick={() => setRead(null)}>
           Start again
+        </Button>
+        <Button small busy={busy} disabled={unknown.length > 0} onClick={save}>
+          Save to my flight log
         </Button>
       </div>
     </div>

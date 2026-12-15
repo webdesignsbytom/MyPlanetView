@@ -116,6 +116,22 @@ test.describe('Strings between countries', () => {
     await expect(modeTag(page)).toHaveCount(0);
   });
 
+  // 15 Dec 2026, the user's wishes: each tab's switch in the middle of the panel, and its
+  // opening parts set further apart
+  test('each tab’s “Show … strings on the map” switch sits in the middle of the panel', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const panel = await openStrings(page);
+    const centred = async (tab, name) => {
+      const row = tab.locator('[data-strings-intro] > div:has(input[type="checkbox"])');
+      await expect(row.getByText(name, { exact: true })).toBeVisible();
+      const [rowBox, tabBox] = [await row.boundingBox(), await tab.boundingBox()];
+      expect(rowBox.width).toBeLessThan(tabBox.width - 20);
+      expect(Math.abs(rowBox.x + rowBox.width / 2 - (tabBox.x + tabBox.width / 2))).toBeLessThan(2);
+    };
+    await centred(openTab(panel), 'Show visited strings on the map');
+    await centred(await showPlanned(panel), 'Show planned strings on the map');
+  });
+
   test('the panel adds them automatically, ties one from the lists, and takes them all off', async ({ page }) => {
     await openMap(page);
     await withNoStrings(page);

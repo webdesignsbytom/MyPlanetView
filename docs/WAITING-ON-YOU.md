@@ -217,3 +217,12 @@ Listed here so nothing is missed. The details are in `docs/launch/LAUNCH-CHECKLI
 - **A map's "Home" (21 Nov 2026):** the statistics measure distances from it; until someone sets it in Settings it's a traveller's birth country, which is wrong for anyone living abroad. Nothing to decide unless you'd rather ask for it on the welcome page.
 - The Pricing page's `soon` claims are each built, or removed. None is left: First Class's "extra map styles" gave way to every map's own design, free (21 Nov 2026).
 - On your own computer, after this week's changes: `npm install` in `server/` and `client/`, then `npx prisma migrate dev` and `npm run db:reference` in `server/` (this also moves the Old City of Jerusalem and the Western Wall to Palestine). On a database loaded before 16 Nov, first run `UPDATE "landmark" SET "wikidataId"='Q42725548' WHERE "wikidataId"='Q4526'` (the Sundarbans moved to Bangladesh's own site).
+
+## 7. Pressing through the landmark models on a country's map
+
+(15 Dec 2026, your report: "i Cant click regions under models on the country map".) A model's picture is a rectangle, so its see-through parts (the corners, the sky round a tower) take the press, and the state under them can't be pressed. Example: the small départements round Paris, under the Eiffel Tower on France's map.
+
+- **Through the see-through parts:** a press on the empty parts of the picture goes to the state underneath; a press on the model itself still opens its card. The model's own solid shape still covers the bit of state right under it.
+- **Through the whole model:** every press goes to the state underneath; a model's card opens only from the list (the round stamp at the top left).
+
+**Until then:** the whole picture takes the press and opens the model's card; the states under it can still be opened from the list. Models lower down the map are drawn in front of the ones above them (built 15 Dec 2026). When this is built, `countryMap.spec.js` "a model lower down the map is drawn in front of the ones above it" checks which picture a press lands on, so it changes with it.

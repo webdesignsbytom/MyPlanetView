@@ -119,7 +119,7 @@ export const findTripsSharedWithUser = async (userId) => {
 export const findTripDetail = async (tripId) => {
   const ofTrip = { trips: { some: { id: tripId } } };
   const cover = { coverOf: { some: { id: tripId } } };
-  const [trip, travellers, map, mapTravellers, stops, coverPhoto, coverThumb] = await Promise.all([
+  const [trip, travellers, map, mapTravellers, stops, coverPhoto, coverThumb, coOwners] = await Promise.all([
     prisma.trip.findUnique({
       where: { id: tripId },
       select: {
@@ -134,10 +134,11 @@ export const findTripDetail = async (tripId) => {
       },
     }),
     prisma.tripTraveller.findMany({ where: { tripId }, select: { travellerId: true } }),
-    prisma.travelMap.findFirst({ where: ofTrip, select: { name: true, splitUk: true } }),
+    prisma.travelMap.findFirst({ where: ofTrip, select: { name: true, splitUk: true, groupType: true, ownerId: true } }),
     prisma.traveller.findMany({
       where: { map: ofTrip },
-      select: { id: true, name: true },
+      // `userId` only to tell the map's own people (utils/mapPeople.js); the view never sends it
+      select: { id: true, name: true, userId: true },
       orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     }),
     prisma.tripStop.findMany({
@@ -157,12 +158,20 @@ export const findTripDetail = async (tripId) => {
     }),
     prisma.photo.findFirst({ where: cover, select: { hidden: true } }),
     prisma.mediaItem.findFirst({ where: { photoVariant: { size: 'THUMB', photo: cover } }, select: { key: true } }),
+    prisma.mapMember.findMany({ where: { role: 'CO_OWNER', map: ofTrip }, select: { userId: true } }),
   ]);
   if (!trip || !map) return null;
   return {
     ...trip,
     travellers,
-    map: { name: map.name, splitUk: map.splitUk, travellers: mapTravellers },
+    map: {
+      name: map.name,
+      splitUk: map.splitUk,
+      groupType: map.groupType,
+      ownerId: map.ownerId,
+      coOwnerIds: coOwners.map((member) => member.userId),
+      travellers: mapTravellers,
+    },
     stops,
     coverPhoto: coverPhoto && { hidden: coverPhoto.hidden, variants: coverThumb ? [{ media: coverThumb }] : [] },
   };

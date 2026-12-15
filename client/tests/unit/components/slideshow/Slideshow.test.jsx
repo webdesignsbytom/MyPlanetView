@@ -67,6 +67,13 @@ describe('Slideshow', () => {
     expect(useSlideshowPhotos.mock.calls[0][0]).toMatchObject({ mapId: 'm1', order: 'taken' });
   });
 
+  // The album's "Play these" (docs/API.md "Photo tags and search"; 15 Dec 2026): the search's photos, no moments
+  it('plays an album search’s photos, with no moments among them', () => {
+    open({ source: { mapId: 'm1', search: { tag: 'sunset' } }, title: 'Slideshow: sunset' });
+    expect(useSlideshowPhotos.mock.calls[0][0]).toMatchObject({ mapId: 'm1', search: { tag: 'sunset' }, order: 'taken' });
+    expect(useSlideshowMoments.mock.calls[0][0]).toMatchObject({ enabled: false });
+  });
+
   it('puts a title card before each change of country in the worldwide show, then the end', () => {
     open({ titleCards: true });
     const seen = [];

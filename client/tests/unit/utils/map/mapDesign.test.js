@@ -166,7 +166,9 @@ describe('colourablePlaces', () => {
   it('lists the countries first, then Antarctica, then the regions', () => {
     const places = codes(false);
     expect(places.indexOf('AQ')).toBeGreaterThan(places.indexOf('ZW'));
-    expect(places.slice(-8).sort()).toEqual(['GS', 'NC', 'XA', 'XB', 'XG', 'XH', 'XT', 'XZ']);
+    expect(places.slice(-7).sort()).toEqual(['GS', 'NC', 'XA', 'XB', 'XH', 'XT', 'XZ']);
+    // Goa is just part of India (15 Dec 2026): no colour of its own
+    expect(places).not.toContain('XG');
     expect(new Set(places).size).toBe(places.length);
   });
 });

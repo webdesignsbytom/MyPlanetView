@@ -2,10 +2,13 @@ import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState }
 // Icons
 import { FaArrowLeft } from 'react-icons/fa';
 import { FiList } from 'react-icons/fi';
+import { FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
 import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import useCountryMapData from '@/hooks/useCountryMapData';
 import useMapChrome from '@/hooks/useMapChrome';
+import useLandmarks from '@/hooks/useLandmarks';
+import useLandmarkMarks from '@/hooks/useLandmarkMarks';
 // Components
 import MapZoomControls from '@/components/map/MapZoomControls';
 import MapRoundButton from '@/components/map/MapRoundButton';
@@ -20,17 +23,20 @@ import StatePopover from './StatePopover';
 import LandmarkModelCard from './LandmarkModelCard';
 import CountryMapList from './CountryMapList';
 import CountryFlag from './CountryFlag';
+import CountryMapTrips from './CountryMapTrips';
 // Utils
 import { countsAsVisited, pastelFill } from '@/utils/map/visitStatus';
 import { badgeIdFor, badgeRadius } from '@/utils/map/badges';
 import { countryName } from '@/utils/map/countries';
 import { placeOnCountryMap, positionOnCountryMap } from '@/utils/map/countryMapGeo';
 import { LANDMARK_MODELS, LANDMARK_MODEL_HEIGHTS } from '@/utils/map/landmarkModels';
-import { modelBox, modelPx, modelsOnMap, viewWithModels } from '@/utils/map/landmarkModelSize';
+import { modelBox, modelPx, modelsInDrawOrder, modelsOnMap, viewWithModels } from '@/utils/map/landmarkModelSize';
 import { MAP_WIDTH, REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
 import { clearPointerFocus, markPointerFocus } from '@/utils/map/pointerFocus';
 import { STAMP_INK, STAMP_INK_PRESSED, STAMP_PILL } from '@/utils/layout/stampLook';
 import { trackModelCardOpened } from '@/utils/analytics/siteActions';
+import { landmarksByState, stateAt, stateNear } from '@/utils/map/stateLandmarks';
+import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 
 // A map pin, its tip at (0, 0) (MomentSpotPins' drop), about 3 units tall
 const PIN_PATH = 'M0 0C-0.35-0.7-1-1.25-1-2A1 1 0 0 1 1-2C1-1.25 0.35-0.7 0 0Z';
@@ -147,14 +153,16 @@ const StateNames = memo(function StateNames({ areas, statuses, viewport }) {
 // Ben; utils/map/landmarkModelSize.js); the smaller picture while it's sharp enough on a 2×
 // screen. The ones remade in the high-quality look (`hq`, dioramas on a round base, 26 Nov 2026)
 // carry `data-landmark-model-hq`. A press on one opens its card (LandmarkModelCard; 24 Nov 2026, the user's wish); the
-// keyboard's and screen readers' way to them is the list, as for the states and pins.
+// keyboard's and screen readers' way to them is the list, as for the states and pins. Drawn
+// from the top of the map down, so a model lower down stands in front of the ones above it
+// (modelsInDrawOrder; 15 Dec 2026, the user's report).
 const LandmarkModels = memo(function LandmarkModels({ geo, models, viewport }) {
   const zoom = useViewportZoom(viewport);
-  if (!models.length) return null;
+  const placed = useMemo(() => modelsInDrawOrder(geo, models), [geo, models]);
+  if (!placed.length) return null;
   return (
     <g aria-hidden='true'>
-      {models.map((model) => {
-        const at = placeOnCountryMap(geo, model.latitude, model.longitude);
+      {placed.map(({ model, at }) => {
         const tall = modelPx(model, zoom);
         const box = modelBox(model, at, zoom);
         const picture = LANDMARK_MODEL_HEIGHTS.find((height) => height >= tall * 2) ?? LANDMARK_MODEL_HEIGHTS.at(-1);
@@ -193,18 +201,13 @@ const Pins = memo(function Pins({ geo, pins, viewport, selectedId }) {
   });
 });
 
-// The state a spot on the canvas is in (the one a landmark model stands on), or null: off the
-// shore (Liberty Island), or where the browser can't test a point against a shape
-function stateAt(svg, x, y) {
-  if (!svg || typeof DOMPoint === 'undefined') return null;
-  const point = new DOMPoint(x, y);
-  for (const group of svg.querySelectorAll('[data-state]')) {
-    for (const path of group.querySelectorAll('path')) {
-      if (typeof path.isPointInFill === 'function' && path.isPointInFill(point)) return group.getAttribute('data-state');
-    }
-  }
-  return null;
-}
+// A landmark just off the coast at the map's detail is its nearest state's within this share of
+// the canvas's width (stateNear: Liberty Island, off New York)
+const OFFSHORE_REACH = 0.015;
+const NO_LANDMARKS = [];
+const NO_TRIPS = [];
+// The trips' card closed by its stamp, kept for the rest of the visit (every country's map)
+const TRIPS_CLOSED_KEY = 'mpv:countryTripsClosed';
 
 /**
  * A country opened on its own (18 Nov 2026, the user's wish; docs/API.md "Country maps"): the
@@ -217,8 +220,24 @@ function stateAt(svg, x, y) {
  * map, then `onNewPin({ latitude, longitude, countryCode })`. `pinsVersion` going up reloads
  * the pins; `onVisitsChanged(implied)` runs after a state's change brought its country's visit
  * (`implied`: the visits it brought, as the server answers them; none after a clear).
+ * `trips`: the trips that went there, `[{ trip, cover }]` (utils/map/countryMapTrips.js), shown
+ * down the left on wide screens (CountryMapTrips), each opening its trip unless `noTripLinks`.
  */
-function CountryMapView({ code, source, canEdit = false, locked = false, christmas = false, pinsVersion = 0, selectedPinId = null, onOpenPin, onNewPin, onVisitsChanged, onClose }) {
+function CountryMapView({
+  code,
+  source,
+  canEdit = false,
+  locked = false,
+  christmas = false,
+  pinsVersion = 0,
+  selectedPinId = null,
+  trips = NO_TRIPS,
+  noTripLinks = false,
+  onOpenPin,
+  onNewPin,
+  onVisitsChanged,
+  onClose,
+}) {
   const headingId = useId();
   const hintId = useId();
   const { geo, statuses, pins, error, setStatus } = useCountryMapData({ source, code, pinsVersion });
@@ -229,9 +248,31 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
   const viewport = useMapViewport({ extent, maxZoom: COUNTRY_MAX_ZOOM });
   const boxRef = useRef(null);
   const headerRef = useRef(null);
+  const tripsRef = useRef(null);
+  // The trips' card, closed by its stamp (15 Dec 2026, the user's wish) and back from a round
+  // suitcase stamp in its place; focus goes to whichever takes the other's place
+  const [tripsOpen, setTripsOpen] = useState(() => !closedForVisit(TRIPS_CLOSED_KEY));
+  const tripsStampRef = useRef(null);
+  const focusTripsRef = useRef(null); // 'card' | 'stamp', after a change
+  const showTrips = (open) => {
+    rememberFold(TRIPS_CLOSED_KEY, open);
+    focusTripsRef.current = open ? 'card' : 'stamp';
+    setTripsOpen(open);
+  };
+  useEffect(() => {
+    const target = focusTripsRef.current;
+    focusTripsRef.current = null;
+    const box = target === 'card' ? tripsRef.current : target === 'stamp' ? tripsStampRef.current : null;
+    box?.querySelector('button')?.focus({ preventScroll: true });
+  }, [tripsOpen]);
   const [placing, setPlacing] = useState(false);
   const [popover, setPopover] = useState(null); // { code, name, x, y }
   const [modelCard, setModelCard] = useState(null); // { id, stateName }
+  // The country's landmarks, and those in the open state's card (15 Dec 2026, the user's wish),
+  // each marked when been to (a passport stamp or a "been here" tick)
+  const { landmarks } = useLandmarks(code);
+  const { stamped, ticked } = useLandmarkMarks();
+  const landmarkStatesRef = useRef(null); // { geo, landmarks, byState }
   const [statusError, setStatusError] = useState(null);
   // The states and pins as a list: a round stamp at the top left on every screen, the list a
   // panel in the middle (19 Nov 2026, the user's wish: its button made the header look poor)
@@ -249,12 +290,16 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
   const total = geo ? geo.areas.filter((a) => a.code).length : 0;
 
   // The whole country in view, as big as the screen allows below the header: from the
-  // screen's left edge (the goal tag steps aside while a country is open: MapExperience) to
-  // the toolbar's column on wide screens (18 Nov 2026, the user's wish: no wasted room)
+  // screen's left edge (the goal tag steps aside while a country is open: MapExperience), or the
+  // trips' column where it shows (wide screens), to the toolbar's column on wide screens (18 Nov
+  // 2026, the user's wish: no wasted room)
+  const hasTrips = trips.length > 0;
   const fitCountry = useCallback(() => {
     const box = boxRef.current?.getBoundingClientRect();
     if (!geo || !box?.width) return;
-    const left = 16;
+    // Hidden on phones (no width), or slid away with the menus (off the left edge): the screen's edge
+    const column = hasTrips ? tripsRef.current?.getBoundingClientRect() : null;
+    const left = column?.width ? Math.max(16, column.right - box.left + 16) : 16;
     const right = box.width >= 768 ? 88 : 16;
     const top = (headerRef.current?.getBoundingClientRect().bottom ?? box.top) - box.top + 10;
     const free = Math.max(box.height - top - 12, box.height / 3);
@@ -276,7 +321,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
     const centreX = x + w / 2 + (box.width / 2 - (left + across / 2)) * perPx;
     const centreY = y + h / 2 + (box.height / 2 - (top + free / 2)) * perPx;
     viewport.focusOn(centreX, centreY, box.width * perPx);
-  }, [geo, models, viewport]);
+  }, [geo, models, viewport, hasTrips]);
   useEffect(() => {
     if (!geo) return undefined;
     // After the viewport has taken the new extent (its own layout effect)
@@ -349,6 +394,24 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [placing, popover, modelCard, closePopover]);
+
+  // The open state's landmarks, found on the drawn shapes once for this map and its landmarks (a
+  // card only opens once the map's SVG is drawn)
+  const popoverLandmarks = useMemo(() => {
+    if (!popover || !geo || !landmarks.length) return NO_LANDMARKS;
+    let index = landmarkStatesRef.current;
+    if (!index || index.geo !== geo || index.landmarks !== landmarks) {
+      const svg = boxRef.current?.querySelector('svg[role="application"]');
+      const reach = MAP_WIDTH * OFFSHORE_REACH;
+      const stateOf = (landmark) => {
+        const at = placeOnCountryMap(geo, landmark.latitude, landmark.longitude);
+        return stateNear(svg, at.x, at.y, reach);
+      };
+      index = { geo, landmarks, byState: landmarksByState(landmarks, stateOf) };
+      landmarkStatesRef.current = index;
+    }
+    return index.byState.get(popover.code) ?? NO_LANDMARKS;
+  }, [popover, geo, landmarks]);
 
   // A state from the list: its card beside the list's button
   const openStateFromList = (stateCode, button) => {
@@ -549,6 +612,24 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
         </SlideAway>
       ) : null}
 
+      {/* The trips that went there, at the bottom left, growing up towards the list's stamp (never
+          past the header's foot): wide screens only, as phones have no room beside the map (15 Dec
+          2026, the user's wishes) */}
+      {geo && hasTrips && tripsOpen ? (
+        <SlideAway className='pointer-events-none absolute bottom-3 left-3 top-24 hidden w-80 content-end nophone:grid' measure='[data-country-map-trips]'>
+          <CountryMapTrips ref={tripsRef} name={name} trips={trips} noLinks={noTripLinks} onClose={() => showTrips(false)} />
+        </SlideAway>
+      ) : null}
+      {geo && hasTrips && !tripsOpen ? (
+        <SlideAway className='absolute bottom-3 left-3 hidden nophone:grid'>
+          <div ref={tripsStampRef} data-country-map-trips-stamp=''>
+            <MapRoundButton label={`Show the trips to ${name}`} onClick={() => showTrips(true)}>
+              <FaSuitcaseRolling aria-hidden='true' />
+            </MapRoundButton>
+          </div>
+        </SlideAway>
+      ) : null}
+
       {/* The list, a panel in the middle of the screen (the whole screen less a margin on phones) */}
       {listOpen && geo ? (
         <div className='pointer-events-none absolute inset-3 z-30 grid nophone:inset-x-0 nophone:inset-y-6 nophone:place-items-center'>
@@ -594,6 +675,7 @@ function CountryMapView({ code, source, canEdit = false, locked = false, christm
           x={popover.x}
           y={popover.y}
           canEdit={canEdit && !locked}
+          landmarks={popoverLandmarks.map((landmark) => ({ id: landmark.id, name: landmark.name, been: stamped.has(landmark.id) || ticked.has(landmark.id) }))}
           onChange={(status) => changeStatus(popover.code, status)}
           onClose={closePopover}
         />
