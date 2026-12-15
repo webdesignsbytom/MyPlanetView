@@ -5,7 +5,7 @@
 import { prisma } from '../../src/prisma.js';
 import { auth } from '../../src/auth.js';
 import { createMapInDB } from '../../src/domain/maps.js';
-import { newUniqueShareCode } from '../../src/services/travel/maps.js';
+import { ensureDefaultMap, newUniqueShareCode } from '../../src/services/travel/maps.js';
 import { addMonths } from '../../src/utils/plans.js';
 import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 import { planOf } from '../../src/utils/constants/plans.js';
@@ -19,10 +19,15 @@ const membershipWords = (m) =>
 export const accountWords = ({ membership, maps }) =>
   `${membershipWords(membership)}, ${maps.length} map${maps.length === 1 ? '' : 's'}`;
 
-/** The main map the sign-up hook made, set up as the first map written. */
-async function setUpMainMap(userId, mapSetup) {
-  const map = await prisma.travelMap.findFirstOrThrow({
-    where: { ownerId: userId, isDefault: true },
+/**
+ * The main map, set up as the first map written. The sign-up hook makes it, but a failure there
+ * never stops a sign-up (15 Dec 2026: on the live database the hook's connection timed out, and
+ * Maya was left with no map), so it's made here when it isn't there.
+ */
+async function setUpMainMap(user, mapSetup) {
+  const { id } = await ensureDefaultMap(user);
+  const map = await prisma.travelMap.findUniqueOrThrow({
+    where: { id },
     select: { id: true, travellers: { select: { id: true }, orderBy: { position: 'asc' } } },
   });
   await prisma.travelMap.update({ where: { id: map.id }, data: { name: mapSetup.name, groupType: mapSetup.groupType } });
@@ -66,7 +71,7 @@ export async function createSpecialAccount(account, password) {
   }
 
   const [main, ...more] = maps;
-  await setUpMainMap(user.id, main);
+  await setUpMainMap({ id: user.id, name }, main);
   // One after another, so they keep the order written (map slots go oldest first)
   for (const mapSetup of more) {
     const [me, ...others] = mapSetup.travellers.map(travellerFields);

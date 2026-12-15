@@ -16,8 +16,9 @@ function makePrisma() {
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: Number(process.env.DB_POOL_MAX) || 5,
-    // Fail a request after 5 s without a connection instead of hanging
-    connectionTimeoutMillis: 5000,
+    // Fail a request after 5 s without a connection instead of hanging (the seed waits longer,
+    // DB_CONNECT_TIMEOUT_MS from prisma/seed/connection.js)
+    connectionTimeoutMillis: Number(process.env.DB_CONNECT_TIMEOUT_MS) || 5000,
     // Close idle connections soon, so a suspended instance doesn't keep them
     idleTimeoutMillis: 5000,
   });
