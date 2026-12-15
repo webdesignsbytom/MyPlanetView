@@ -10,9 +10,15 @@
 // - her "On this day" and "Welcome home" emails off: that address isn't ours to email.
 // Everything is checked first (the landmarks her history names, somewhere to put her photos),
 // so a database or settings that can't take her get no account at all.
-// Run by `npm run seed:traveller` (scripts/seed-test-traveller.mjs).
+// Run by `npm run seed:traveller` (scripts/seed-test-traveller.mjs). With `--again` (`again`),
+// an earlier run's Maya is removed first and made afresh (15 Dec 2026: on the live database a
+// run stopped with her account made and no map, and the user has no admin login to delete it):
+// only an account carrying this script's own membership for her, so never anyone else's, and
+// only once everything else checks out. She goes as the admin's delete takes an account: her
+// maps with their photos' files, then the account.
 import { prisma } from '../../src/prisma.js';
-import { disableAuthEmails } from '../../src/auth.js';
+import { deleteUserMedia, disableAuthEmails } from '../../src/auth.js';
+import { deleteUserById } from '../../src/domain/users.js';
 import { createSpecialAccount } from './specialAccounts.js';
 import { seedPassword, specialAccountProblem } from './specialAccountRules.js';
 import { heavyLandmarkSlugs, seedHeavyTraveller } from './heavyTraveller.js';
@@ -47,25 +53,47 @@ export async function testTravellerProblems({ hasBucket = Boolean(process.env.ST
   return problems;
 }
 
+/** Whether an account is one this script made for Maya: it carries her membership. */
+async function madeForMaya(userId, account) {
+  const grant = await prisma.planGrant.findFirst({
+    where: { userId, plan: account.membership.plan, reason: account.membership.reason },
+    select: { id: true },
+  });
+  return Boolean(grant);
+}
+
+/** An earlier run's Maya, gone as the admin's delete takes an account (controllers/users.js). */
+async function removeEarlierMaya(userId) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  await deleteUserMedia(user);
+  await deleteUserById(user.id);
+}
+
 /**
- * Adds Maya and fills her map, only if her address has no account. `seed` fills the map (the
- * heavy traveller's history; the tests pass their own), `onCreated({ email, password })` is
- * called once the login exists, so its password isn't lost if filling the map fails.
- * -> `{ created: false, email }` when she's there already, else
- *    `{ created: true, email, password, counts }`
+ * Adds Maya and fills her map, only if her address has no account, or with `again` when the
+ * account there is an earlier run's Maya (removed first). `seed` fills the map (the heavy
+ * traveller's history; the tests pass their own), `onCreated({ email, password })` is called
+ * once the login exists, so its password isn't lost if filling the map fails.
+ * -> `{ created: false, email }` when she's there already and `again` isn't asked, else
+ *    `{ created: true, email, password, counts }`, with `replaced: true` when an earlier one went
  */
 export async function addTestTraveller({
   account = TEST_TRAVELLER_ACCOUNT,
   seed = seedHeavyTraveller,
   hasBucket,
+  again = false,
   onCreated = () => {},
 } = {}) {
   const problem = specialAccountProblem(account);
   if (problem) throw new Error(`Maya not added: ${problem}`);
   const existing = await prisma.user.findUnique({ where: { email: account.email }, select: { id: true } });
-  if (existing) return { created: false, email: account.email };
+  if (existing && !again) return { created: false, email: account.email };
+  if (existing && !(await madeForMaya(existing.id, account))) {
+    throw new Error(`Maya not added: ${account.email} has an account this script didn't make, so it's left as it is`);
+  }
   const problems = await testTravellerProblems(hasBucket === undefined ? {} : { hasBucket });
   if (problems.length) throw new Error(`Maya not added: ${problems.join('; ')}`);
+  if (existing) await removeEarlierMaya(existing.id);
 
   disableAuthEmails();
   const password = seedPassword();
@@ -79,5 +107,5 @@ export async function addTestTraveller({
   });
 
   const counts = await seed({ email: account.email });
-  return { created: true, email: account.email, password, counts };
+  return { created: true, email: account.email, password, counts, ...(existing ? { replaced: true } : {}) };
 }
