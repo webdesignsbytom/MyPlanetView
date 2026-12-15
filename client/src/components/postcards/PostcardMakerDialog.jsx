@@ -53,7 +53,8 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
   const uid = useId();
   const { user } = useAuth();
   const { landmarks } = useLandmarks(countryCode);
-  const [paidCards, setPaidCards] = useState(false);
+  // What the sender's plan gives: null until the server says (the paid tabs wait meanwhile)
+  const [paidCards, setPaidCards] = useState(null);
   // What's on the front: `{ kind, landmarkId, landmark }` (a country's card with no landmark is
   // the place's poster); `picked` once the sender has chosen, so the first photo isn't put back
   const [choice, setChoice] = useState({ kind: 'COUNTRY', landmarkId: null, landmark: null, picked: false });
@@ -73,7 +74,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
     let alive = true;
     getMyPostcards()
       .then((mine) => alive && setPaidCards(Boolean(mine.paidCards)))
-      .catch(() => {});
+      .catch(() => alive && setPaidCards(false));
     return () => {
       alive = false;
     };

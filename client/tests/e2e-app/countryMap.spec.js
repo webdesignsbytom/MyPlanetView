@@ -23,7 +23,7 @@ async function openCountryMap(page, name) {
   const ticket = page.getByRole('dialog', { name });
   await ticket.getByRole('button', { name: `Open ${name} on its own map` }).click();
   const map = page.locator('[data-country-map]');
-  await expect(map.getByRole('heading', { name })).toBeVisible();
+  await expect(map.getByRole('heading', { name, exact: true })).toBeVisible();
   await expect(map.locator('[data-state]').first()).toBeVisible({ timeout: 15000 });
   return map;
 }
@@ -1119,7 +1119,7 @@ test.describe('a landmark model’s card', () => {
     // Escape shuts the card, the country's map still open
     await page.keyboard.press('Escape');
     await expect(card).toBeHidden();
-    await expect(map.getByRole('heading', { name: 'United Kingdom' })).toBeVisible();
+    await expect(map.getByRole('heading', { name: 'United Kingdom', exact: true })).toBeVisible();
 
     // Taking the tick off and on again celebrates again; Escape shuts the celebration, not the card
     await map.locator('[data-landmark-model="big-ben"] image').click();

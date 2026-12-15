@@ -236,6 +236,34 @@ describe('PostcardMakerDialog', () => {
     expect(screen.queryByText('See the plans')).toBeNull();
   });
 
+  // 15 Dec 2026, the full test run: Landmarks pressed before the plan's answer came opened the
+  // upgrade dialog on a paid plan
+  it('holds the landmarks’ photos back until the plan is known, never calling it locked meanwhile', async () => {
+    let answer;
+    getMyPostcards.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const show = vi.fn();
+    render(
+      <MemoryRouter>
+        <UpgradeDialogContext.Provider value={show}>
+          <PostcardMakerDialog countryCode='FR' placeName='France' photoFilters={{ mapId: 'm1', country: 'FR', display: true }} onClose={() => {}} />
+        </UpgradeDialogContext.Provider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(tab('l')).toBeTruthy());
+    expect(tab('l').querySelector('svg')).toBeNull();
+    fireEvent.click(tab('l'));
+    expect(show).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-postcard-locked]')).toBeNull();
+    expect(pick('eiffel-tower').disabled).toBe(true);
+    expect(pick('eiffel-tower').textContent).not.toContain('(with Business and First Class)');
+
+    await act(async () => answer({ postcards: [], paidCards: true }));
+    expect(pick('eiffel-tower').disabled).toBe(false);
+    fireEvent.click(pick('eiffel-tower'));
+    expect(pick('eiffel-tower').getAttribute('aria-pressed')).toBe('true');
+    expect(show).not.toHaveBeenCalled();
+  });
+
   it('a refused front opens the upgrade dialog for the account', async () => {
     const show = vi.fn();
     sendPostcard.mockRejectedValue(

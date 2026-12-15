@@ -12,6 +12,11 @@ The details stay where they were written:
 
 Last updated: 15 Dec 2026.
 
+1. loading stamps with local characters
+2. tabs style for selections
+3. fixed gallery size
+4. create and login pages dont redirect when logged in
+
 ## 1. Build next
 
 In order: the jobs that most directly turn visitors into paying members come first.

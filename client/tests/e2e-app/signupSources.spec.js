@@ -107,9 +107,14 @@ test.describe('Make your own map', () => {
     await expect(card(page).getByRole('heading', { level: 2 })).toHaveText('Like Sam’s map?');
     await expect(card(page)).toContainText('Make your own: it’s free and takes a minute.');
     await expect(card(page)).toContainText('Sam gives you your first month of Business or First Class free.');
-    // Escape gave the map the keyboard's focus, so its hint shows at the foot: the card stands
-    // above it, never over it
+    // Escape gave the map its focus back. After a press its keyboard hint stays away (15 Dec
+    // 2026: no ring or hint after a click, utils/layout/pointerFocusRing.js); moving with the
+    // keyboard brings it up at the foot, and the card stands above it, never over it
     const hint = page.locator('p[id]', { hasText: 'Drag, or use the arrow keys' }).first();
+    await expect(hint).toHaveCSS('opacity', '0');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeFocused();
     await expect(hint).toHaveCSS('opacity', '1');
     const hintBox = await hint.boundingBox();
     const cardBox = await card(page).boundingBox();
