@@ -15,7 +15,7 @@ Written 29 Nov 2026 for My Planet View's paid plans, gifts and extra maps, sold 
 - **The threshold is £90,000** of UK taxable turnover over any rolling 12 months.
 - **When you go over,** tell HMRC within 30 days of the end of that month. You're registered from the first day of the month after. If you expect to go over within the next 30 days alone, register at once.
 - **Once registered:**
-  - UK customers' prices include 20% VAT, so you keep £40.83 of a £49 yearly plan;
+  - UK customers' prices include 20% VAT, so you keep £39.99 of a £47.99 yearly plan;
   - returns are quarterly, filed through Making Tax Digital software.
 - **Two things to have the accountant confirm about what counts:**
   - sales to customers abroad are taxed where the customer lives, so they shouldn't count towards the £90,000;
@@ -82,7 +82,7 @@ More and more countries tax online services bought from abroad. Most have a thre
 - [ ] **In Stripe's dashboard:**
   - turn on Stripe Tax and add the OSS registration;
   - give the products a tax code for electronically supplied services (Stripe's list has a general one);
-  - set every price as **tax-inclusive**, so £49 stays £49 and the VAT comes out of it.
+  - set every price as **tax-inclusive**, so £47.99 stays £47.99 and the VAT comes out of it.
 - [ ] **In the code** (Claude does this):
   - switch Stripe Tax on in every Checkout (`automatic_tax`), the gift Checkout's price included (its `tax_behavior` set to inclusive);
   - ask for the billing country, and keep an existing customer's address up to date;

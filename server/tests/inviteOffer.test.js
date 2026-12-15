@@ -41,11 +41,12 @@ describe('usableInviteOffer', () => {
 describe('the coupons', () => {
   it('halves 3 monthly bills, and takes the same saving off a yearly plan', () => {
     expect(inviteOfferCoupon('PREMIUM', 'MONTH')).toMatchObject({ create: { percent_off: 50, duration: 'repeating', duration_in_months: 3 } });
-    expect(yearlyInviteSaving('PREMIUM')).toBe(1499);
-    expect(yearlyInviteSaving('REGULAR')).toBe(749);
+    expect(yearlyInviteSaving('PREMIUM')).toBe(1199);
+    expect(yearlyInviteSaving('REGULAR')).toBe(899);
+    // The amount in the id: a change of price makes a new coupon (15 Dec 2026)
     expect(inviteOfferCoupon('PREMIUM', 'YEAR')).toEqual({
-      id: 'invite-offer-year-premium',
-      create: { amount_off: 1499, currency: 'gbp', duration: 'once', name: 'Invite offer: First Class, first year' },
+      id: 'invite-offer-year-premium-1199',
+      create: { amount_off: 1199, currency: 'gbp', duration: 'once', name: 'Invite offer: First Class, first year' },
     });
   });
 });

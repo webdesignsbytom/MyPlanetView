@@ -27,7 +27,7 @@ async function signedOutAt(page, path) {
 async function buyGift(page) {
   await page.goto('/gifts');
   await page.getByRole('radio', { name: /A year of First Class/ }).check();
-  await page.getByRole('button', { name: 'Pay £99 for the gift' }).click();
+  await page.getByRole('button', { name: 'Pay £63.99 for the gift' }).click();
   await expect(page).toHaveURL(/\/gifts\?bought=1$/);
   return page.locator('[data-gift-code]').first().getAttribute('data-gift-code');
 }

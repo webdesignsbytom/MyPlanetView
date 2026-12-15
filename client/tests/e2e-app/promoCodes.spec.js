@@ -64,7 +64,7 @@ test.describe('Promo codes', () => {
     // Back from Checkout: Business in its free months, and the offer is used
     await expect(page).toHaveURL(/\/account\?billing=success$/);
     await expect(plan).toContainText('Free trial: 60 days left');
-    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £4\.99 a month, is then, unless you cancel before\./);
+    await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £5\.99 a month, is then, unless you cancel before\./);
     await expect(plan.getByTestId('promo-trial')).toHaveCount(0);
 
     // The creator's count: one sign-up, verified, in their free months (which count as paying)

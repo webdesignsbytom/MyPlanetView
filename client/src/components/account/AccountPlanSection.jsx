@@ -20,7 +20,7 @@ import ExtraMapsSummary from './ExtraMapsSummary';
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
-import { INTERVAL_NAMES, billingFrom, choicePrice, forgetPendingMap, goToUrl, hasSubscription, readPendingMap } from '@/utils/plans/billing';
+import { INTERVAL_NAMES, billingFrom, choicePrice, forgetPendingMap, goToUrl, hasSubscription, plansMonthsFreeWords, readPendingMap } from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
 import { trialStartedText } from '@/utils/plans/trials';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
@@ -268,7 +268,14 @@ function AccountPlanSection() {
               Change plan
             </h3>
             {billing.paymentsEnabled ? (
-              <IntervalPicker name='plan-interval' legend='Pay monthly or yearly' value={interval} onChange={setChosenInterval} disabled={busy} />
+              <IntervalPicker
+                name='plan-interval'
+                legend='Pay monthly or yearly'
+                value={interval}
+                onChange={setChosenInterval}
+                yearlyHint={plansMonthsFreeWords(billing)}
+                disabled={busy}
+              />
             ) : (
               <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
             )}

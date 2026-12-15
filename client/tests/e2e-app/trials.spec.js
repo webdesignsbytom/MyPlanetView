@@ -56,7 +56,7 @@ test.describe('The upgrade dialog and free trials', () => {
     await expect(dialog.getByText(/^\d+ of 30 photos of France on this map\.$/)).toBeVisible();
     await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(2);
     await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('200 photos of each country');
-    await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('£4.99 a month');
+    await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('£5.99 a month');
     await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('1,000 photos of each country');
     await expect(dialog.getByRole('button', { name: 'Choose Business' })).toBeVisible();
     await expect(dialog.getByText(/charged to your card when they end unless you cancel first/)).toBeVisible();
@@ -67,7 +67,7 @@ test.describe('The upgrade dialog and free trials', () => {
     await expect(page.getByText(/^Your free trial has started: nothing is charged until it ends/)).toBeVisible();
     const card = planCard(page);
     await expect(card.locator('[data-trial="REGULAR"]')).toHaveText(/^Free trial: 30 days left, until /);
-    await expect(card.getByText(/^Free until .+\. Your first payment, £4\.99 a month, is then, unless you cancel before\.$/)).toBeVisible();
+    await expect(card.getByText(/^Free until .+\. Your first payment, £5\.99 a month, is then, unless you cancel before\.$/)).toBeVisible();
     await expect(card.getByRole('button', { name: /^Try / })).toHaveCount(0);
 
     // The map is on Business: France has room, and a 31st photo goes in
@@ -81,7 +81,7 @@ test.describe('The upgrade dialog and free trials', () => {
 
     // The trial's note, first in the map's notes: the first payment, and the account page's plan
     await expect(trialNote(page)).toContainText('Business trial: 30 days left');
-    await expect(trialNote(page)).toContainText(/Then £4\.99 a month from /);
+    await expect(trialNote(page)).toContainText(/Then £5\.99 a month from /);
     await expect(trialNote(page).getByRole('link', { name: 'Your plan' })).toHaveAttribute('href', '/account#account-plan-heading');
     // Closed, it stays away for the day
     await trialNote(page).getByRole('button', { name: 'Close: your free trial' }).click();
@@ -99,10 +99,10 @@ test.describe('The upgrade dialog and free trials', () => {
 
     // The subscription moves to First Class at once, free for 30 days: no Checkout
     await card.getByRole('button', { name: 'Try First Class free' }).click();
-    await expect(card.getByRole('status').filter({ hasText: /^First Class is yours free until .+\. Then £9\.99 a month, unless you change plan or cancel before then\.$/ })).toBeVisible();
+    await expect(card.getByRole('status').filter({ hasText: /^First Class is yours free until .+\. Then £7\.99 a month, unless you change plan or cancel before then\.$/ })).toBeVisible();
     await expect(page).toHaveURL(/\/account$/);
     await expect(card.locator('[data-trial="PREMIUM"]')).toHaveText(/^Free trial: 30 days left, until /);
-    await expect(card.getByText(/^Free until .+\. Your first payment, £9\.99 a month, is then, unless you cancel before\.$/)).toBeVisible();
+    await expect(card.getByText(/^Free until .+\. Your first payment, £7\.99 a month, is then, unless you cancel before\.$/)).toBeVisible();
     // Staying on Business is a change of plan, which ends the trial
     await expect(card.getByRole('button', { name: 'Change to Business' })).toBeVisible();
     await expect(card.getByRole('button', { name: /^Try / })).toHaveCount(0);

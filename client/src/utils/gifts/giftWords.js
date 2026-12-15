@@ -14,5 +14,5 @@ export const GIFT_STATUS_WORDS = Object.freeze({
 /** "A year of First Class", "6 months of Business" */
 export const giftTitle = (gift) => `${gift.months === 12 ? 'A year' : `${gift.months} months`} of ${gift.planName ?? gift.name}`;
 
-/** "£99" */
+/** "£63.99" */
 export const giftPrice = (offer) => formatPence(offer.pence);

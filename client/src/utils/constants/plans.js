@@ -30,9 +30,12 @@ export const PLANS = Object.freeze({
     id: 'REGULAR',
     name: 'Business',
     rank: 1,
-    price: Object.freeze({ MONTH: 499, YEAR: 4900 }),
-    // The founding members' price (docs/API.md "Founding members' price"; 7 Dec 2026, the user)
-    foundingPrice: Object.freeze({ MONTH: 399, YEAR: 3900 }),
+    // 15 Dec 2026, the user: £5.99 a month (was £4.99), and a year four months free (was two):
+    // cheaper than Polarsteps Plus and Visited by the month, dearer by the year
+    price: Object.freeze({ MONTH: 599, YEAR: 4799 }),
+    // The founding members' price (docs/API.md "Founding members' price"; 7 Dec 2026, the user;
+    // 15 Dec 2026, the user: a quarter off the usual price, to the penny below)
+    foundingPrice: Object.freeze({ MONTH: 449, YEAR: 3599 }),
     extraMap: Object.freeze({ MONTH: 399, YEAR: 3900 }),
     adEvery: 24,
     limits: Object.freeze({ photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 25 }),
@@ -41,8 +44,9 @@ export const PLANS = Object.freeze({
     id: 'PREMIUM',
     name: 'First Class',
     rank: 2,
-    price: Object.freeze({ MONTH: 999, YEAR: 9900 }),
-    foundingPrice: Object.freeze({ MONTH: 799, YEAR: 7900 }),
+    // 15 Dec 2026, the user: £7.99 a month (was £9.99), so only £2 more than Business
+    price: Object.freeze({ MONTH: 799, YEAR: 6399 }),
+    foundingPrice: Object.freeze({ MONTH: 599, YEAR: 4799 }),
     extraMap: Object.freeze({ MONTH: 599, YEAR: 5900 }),
     // A First Class map shows no cards to anyone
     adEvery: null,
@@ -113,10 +117,11 @@ export const pricesView = () => ({
 });
 
 // The founding members' price (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
-// user: "can the system automatically count the first 500 people?"): about a fifth off
-// Business and First Class for the first FOUNDING_PLACES paying members, kept for as long as
-// they keep paying. Extra maps are always their usual price.
-export const FOUNDING_PLACES = 500;
+// user: "can the system automatically count the first 500 people?"; 15 Dec 2026, the user: "founding
+// members can get 25% off but we only do the first 250 people now"): a quarter off Business and
+// First Class for the first FOUNDING_PLACES paying members, kept for as long as they keep paying.
+// Extra maps are always their usual price.
+export const FOUNDING_PLACES = 250;
 
 /** The paid plans' founding prices: `{ REGULAR: { MONTH, YEAR }, PREMIUM: { MONTH, YEAR } }`. */
 export const foundingPricesView = () => Object.fromEntries(PAID_PLAN_IDS.map((id) => [id, { ...PLANS[id].foundingPrice }]));

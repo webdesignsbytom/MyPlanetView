@@ -43,7 +43,7 @@ const PLAN_PRICE_ENV = {
   PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_YEAR' },
 };
 // The founding members' price (docs/API.md "Founding members' price"): prices of their own,
-// £3.99 / £39 and £7.99 / £79 (PLANS[...].foundingPrice), plan lines like the usual ones
+// £4.49 / £35.99 and £5.99 / £47.99 (PLANS[...].foundingPrice), plan lines like the usual ones
 const FOUNDING_PRICE_ENV = {
   REGULAR: { MONTH: 'STRIPE_PRICE_REGULAR_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_REGULAR_FOUNDING_YEAR' },
   PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_FOUNDING_YEAR' },

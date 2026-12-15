@@ -7,7 +7,7 @@
 // there. Take the flag off once it's live.
 import { CompanyName } from '../constants/constants.js';
 import { EDITORS_PER_MAP, FREE_MAPS, INCLUDED_MAPS, PLANS, formatPence } from '../constants/plans.js';
-import { REFUND_DAYS } from '../plans/billing.js';
+import { REFUND_DAYS, monthsFreeWords } from '../plans/billing.js';
 import { PHOTO_THEMES_ON } from '../constants/features.js';
 
 const count = (n) => n.toLocaleString('en-GB');
@@ -127,7 +127,7 @@ export const gifts = {
 
 // The small print, kept honest
 export const pricingNotes = [
-  { text: `Paying yearly gets you about two months free: ${formatPence(PLANS.REGULAR.price.YEAR)} a year for ${PLANS.REGULAR.name}, ${formatPence(PLANS.PREMIUM.price.YEAR)} for ${PLANS.PREMIUM.name}.` },
+  { text: `Paying yearly gets you ${monthsFreeWords(PLANS.REGULAR.price)}: ${formatPence(PLANS.REGULAR.price.YEAR)} a year for ${PLANS.REGULAR.name}, ${formatPence(PLANS.PREMIUM.price.YEAR)} for ${PLANS.PREMIUM.name}.` },
   { text: 'Upgrade the day you need it. Changing plan never deletes anything: originals already kept stay, and a country over the new limit keeps its photos but takes no more.' },
   { text: `A fair-use limit of ${Math.round(PLANS.REGULAR.limits.storageCapBytes / GB)} GB of photos on each Business map, and ${Math.round(PLANS.PREMIUM.limits.storageCapBytes / GB)} GB on First Class, keeps things fair. Most people never get near it.` },
   { text: 'Invited to a Business or First Class map? Join within 7 days and that plan is half price for your first 3 months (or the same saving off a year). One welcome offer per account: not with a promo code.' },

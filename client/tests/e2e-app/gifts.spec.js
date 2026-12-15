@@ -11,7 +11,7 @@ async function buyGift(page, { toName = 'Jo', message = 'Happy Christmas!' } = {
   await page.getByRole('radio', { name: /A year of First Class/ }).check();
   await page.getByLabel('Who it’s for (optional)').fill(toName);
   await page.getByLabel('A few words on the gift (optional)').fill(message);
-  await page.getByRole('button', { name: 'Pay £99 for the gift' }).click();
+  await page.getByRole('button', { name: 'Pay £63.99 for the gift' }).click();
   await expect(page).toHaveURL(/\/gifts\?bought=1$/);
   await expect(page.getByRole('status').filter({ hasText: 'Thank you.' })).toBeVisible();
   const row = page.locator('[data-gift-code]').first();
@@ -64,8 +64,8 @@ test('the account page opens a gift code, and an unknown one says so', async ({ 
 test('the Pricing page offers a gift', async ({ page }) => {
   await page.goto('/pricing');
   const card = page.getByRole('region', { name: 'Give it as a gift' });
-  await expect(card).toContainText('£49');
-  await expect(card).toContainText('£99');
+  await expect(card).toContainText('£47.99');
+  await expect(card).toContainText('£63.99');
   await card.getByRole('link', { name: 'Give a year of travel' }).click();
   await expect(page).toHaveURL(/\/gifts$/);
 });

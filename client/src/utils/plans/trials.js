@@ -56,7 +56,7 @@ export function trialNoticeDue(trial, now = new Date()) {
 }
 
 /**
- * A plan's price as the trial's end charges it: "£9.99 a month", "£99 a year"; the founding
+ * A plan's price as the trial's end charges it: "£7.99 a month", "£63.99 a year"; the founding
  * members' price when `founding` (a trial started while places were left: "£7.99 a month").
  */
 export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
@@ -76,7 +76,7 @@ export const daysLeftWords = (daysLeft) => (daysLeft > 1 ? `${daysLeft} days lef
 export const trialNoteText = (trial) => `${planOf(trial.plan).name} trial: ${daysLeftWords(trial.daysLeft)}`;
 
 /**
- * What happens when a running trial ends: "Then £9.99 a month from 6 January 2027." (a founding
+ * What happens when a running trial ends: "Then £7.99 a month from 6 January 2027." (a founding
  * trial adds ", your founding member’s price"), or once cancelled, "It ends on 6 January 2027,
  * and nothing will be charged."
  */
@@ -90,7 +90,7 @@ export const trialThenText = (trial) => {
 
 /**
  * Said once a trial starts on the site (a Business member's move to First Class; any other
- * starts in Stripe's Checkout): "First Class is yours free until 6 January 2027. Then £9.99 a
+ * starts in Stripe's Checkout): "First Class is yours free until 6 January 2027. Then £7.99 a
  * month, unless you change plan or cancel before then."
  */
 export const trialStartedText = (trial) => {
@@ -100,7 +100,7 @@ export const trialStartedText = (trial) => {
   return `${name} is yours free${until}. Then ${price ?? 'its usual price'}, unless you change plan or cancel before then.`;
 };
 
-/** A plan's trial, said where it's offered: "30 days free, then £4.99 a month. Cancel any time before then." */
+/** A plan's trial, said where it's offered: "30 days free, then £5.99 a month. Cancel any time before then." */
 export const trialPromise = (planId, interval = 'MONTH') =>
   `${TRIAL_DAYS} days free, then ${trialPriceText(planId, interval) ?? 'its usual price'}. Cancel any time before then.`;
 

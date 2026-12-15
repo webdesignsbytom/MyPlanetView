@@ -266,7 +266,7 @@ test('the uploader’s “Add videos with First Class” opens the upgrade dialo
   await panel.getByRole('button', { name: 'Add videos with First Class' }).click();
   const dialog = page.getByRole('dialog', { name: 'Videos are part of First Class' });
   await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(1);
-  await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('£9.99 a month');
+  await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('£7.99 a month');
   await expect(dialog.getByRole('button', { name: 'Try First Class free' })).toBeVisible();
   await dialog.getByRole('link', { name: 'Choose First Class' }).click();
   await expect(page).toHaveURL(/\/account#account-plan-heading$/);

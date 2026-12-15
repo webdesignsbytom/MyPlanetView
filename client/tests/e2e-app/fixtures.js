@@ -43,10 +43,10 @@ export const test = base.extend({
   // a birthday on it; the test user's is 14 January) open over the map once a visit, so tests
   // start as if this visit's had shown; lookBacks.spec.js turns this on to see them
   lookBacks: [false, { option: true }],
-  // The founding members' price (docs/API.md "Founding members' price"): how many of the 500
-  // places other people have taken. Tests start with all 500 gone, so every page shows the
+  // The founding members' price (docs/API.md "Founding members' price"): how many of the 250
+  // places other people have taken. Tests start with all 250 gone, so every page shows the
   // usual prices; founding.spec.js leaves one
-  foundingTaken: [500, { option: true }],
+  foundingTaken: [250, { option: true }],
   // The community counts (docs/API.md "Community counts"): countries coloured in on other
   // people's maps. Null leaves the seed's 48,173, so the home and Pricing pages show the line;
   // membersSay.spec.js sets a number

@@ -15,6 +15,7 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 | 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
 | 9 | A link-in-bio address | Medium | The name and domain |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
+| 21 | The numbers that show whether the prices are right | Medium | Nothing |
 | 18 | Reviews on Trustpilot | Small | The name and domain |
 | 20 | The print shop joined to the map (its own pages are built) | Medium | Your word to join them |
 
@@ -34,11 +35,13 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 
   | | Business month | Business year | First Class month | First Class year |
   | --- | --- | --- | --- | --- |
-  | GBP | £4.99 | £49 | £9.99 | £99 |
+  | GBP | £5.99 | £47.99 | £7.99 | £63.99 |
   | USD | $5.99 | $59 | $11.99 | $119 |
   | EUR | €5.99 | €59 | €11.99 | €119 |
   | CAD | C$7.99 | C$79 | C$15.99 | C$159 |
   | AUD | A$8.99 | A$89 | A$17.99 | A$179 |
+
+  The pounds changed on 15 Dec 2026; the other currencies were suggested for the old ones (£4.99, £49, £9.99, £99) and need suggesting again, with founding prices a quarter off each.
 
   EU VAT is still open (`docs/business/VAT.md`), and it decides whether the euro prices include it.
 - **Stripe:** each existing Price gains `currency_options` for every currency, so the `STRIPE_PRICE_*` keys stay as they are. Checkout shows the customer's local currency when the Price has it, and the Session's `currency` sets the one chosen with the picker. Not Adaptive Pricing, which converts automatically, adds 2 to 4% for the customer, and doesn't go with our own prices per currency.
@@ -104,6 +107,24 @@ Its "What to build" and order are this job's.
 - **Client unit:** the switches and the leaving page.
 - **Server unit and integration:** each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause.
 - **End to end:** pause instead of cancel, in mock mode.
+
+## 21. The numbers that show whether the prices are right
+
+**Decided (15 Dec 2026, the user):** "we need to make sure we track that data so we can assess", while reworking the regular prices: whether trials turn into payments, how many choose yearly, and which plan they pick.
+
+**Today:** the admin overview counts paying members by plan, those in a free trial and those behind with a payment; "Where sign-ups come from" counts the accounts that started a trial and that pay, by source; GA4 has `start_trial`, `begin_checkout`, `purchase`, `view_promotion` and `select_promotion`; Stripe's dashboard shows cancellations and trials. Not on the site: monthly against yearly, how trials end, and cancellations month by month.
+
+**How:**
+- **Monthly or yearly:** paying members by plan and by monthly or yearly (`Subscription.interval`, already stored), and the new paying members each month the same way.
+- **How trials end:** per plan, the trials started, still running, turned into a payment and cancelled, over the last 30 days and all time. `PlanTrial` gains when and how it ended, written by the webhook (`recordTrialFromStripe`) when the subscription leaves `trialing`.
+- **Cancellations:** the members whose subscription ended each month, by plan and by monthly or yearly, against those paying at the month's start (the business review's aim: under 5% a month). The `Subscription` row is overwritten, so each start and end needs a record of its own.
+- **On the admin overview:** a card with these numbers, beside "Where sign-ups come from".
+- **GA4:** check `begin_checkout`, `purchase` and `start_trial` say monthly or yearly, and add it where they don't.
+
+**Tests:**
+- **Client unit:** the overview's new card and its words.
+- **Server unit and integration:** the counts, a trial's ending recorded from the webhook (paid and cancelled), and a subscription's start and end.
+- **End to end:** the admin overview's card in mock mode.
 
 ## 18. Reviews on Trustpilot
 

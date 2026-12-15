@@ -1,5 +1,5 @@
 // The founding members' price (docs/API.md "Founding members' price"; job 14): the first
-// FOUNDING_PLACES paying members get Business or First Class about a fifth off, kept for as long
+// FOUNDING_PLACES paying members get Business or First Class a quarter off, kept for as long
 // as they keep paying. The rules are a copy of the server's (server/src/utils/foundingPlaces.js;
 // the mock answers with them), compared by a test; the words, below them, are the site's.
 import { FOUNDING_PLACES, PAID_PLAN_IDS, formatPence, planOf, planPricePence } from '@/utils/constants/plans';
@@ -63,7 +63,7 @@ export const checkoutExpiresAt = (now = new Date()) => new Date(time(now) + FOUN
  * on the founding price), `paid` (a payment has been taken: Stripe's `active`), `ended` (it's
  * over), `periodEnd` (when its period, or its trial, ends) and `ref` (its id).
  * - Ended: only the place's own subscription ends it. Paid for, it `end`s: still counted, so the
- *   first 500 are 500 who paid, but its price is gone for good. Never paid (a trial cancelled,
+ *   first 250 are 250 who paid, but its price is gone for good. Never paid (a trial cancelled,
  *   a first payment that failed), it's `release`d: the place goes back.
  * - On the founding price and paid: `pay` (counted for good from then).
  * - On the founding price, not paid yet: `hold` until the period ends and FOUNDING_RETRY_DAYS.
@@ -93,7 +93,7 @@ export function placeChangeFor(place, facts, now = new Date()) {
  */
 export const foundingOffered = (offer) => Boolean(offer) && Number(offer.left) > 0;
 
-/** "363 of 500 places left" */
+/** "113 of 250 places left" */
 export const placesLeftText = (offer) => `${offer.left} of ${offer.places ?? FOUNDING_PLACES} places left`;
 
 /** A plan's founding price in pence: the offer's (the server's), else the constants. */
@@ -107,7 +107,7 @@ export const FOUNDING_NAME = 'Founding members’ price';
 export const FOUNDING_PROMISE = `For the first ${FOUNDING_PLACES} members. Keep it for as long as you keep paying.`;
 
 /**
- * A founding plan's price, the usual one beside it: "£3.99 a month, usually £4.99", for a plan
+ * A founding plan's price, the usual one beside it: "£4.49 a month, usually £5.99", for a plan
  * line or a screen reader.
  */
 export const foundingPriceWords = (offer, planId, interval) => {

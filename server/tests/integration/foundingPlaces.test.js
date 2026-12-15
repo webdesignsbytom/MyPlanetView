@@ -1,5 +1,5 @@
-// The founding members' price (docs/API.md "Founding members' price"; job 14): Business £3.99 /
-// £39 and First Class £7.99 / £79 for the first 500 paying members, kept while they keep paying.
+// The founding members' price (docs/API.md "Founding members' price"; job 14): Business £4.49 /
+// £35.99 and First Class £5.99 / £47.99 for the first 250 paying members, kept while they keep paying.
 // The server counts the places under a lock. Against a fake Stripe client, the webhook with real
 // signatures (the SDK's own signing code), as trials.test.js does.
 import request from 'supertest';
@@ -156,14 +156,14 @@ async function foundingMember(label, plan = 'REGULAR', interval = 'MONTH') {
 
 describe('the offer as the Pricing page shows it', () => {
   it('is counted for anyone, kept an hour, and off without all four founding prices', async () => {
-    const left = 500 - (await countTakenPlaces());
+    const left = 250 - (await countTakenPlaces());
     const res = await anon().get('/api/billing/founding');
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('public, max-age=3600');
     expect(data(res).founding).toEqual({
-      places: 500,
+      places: 250,
       left,
-      prices: { REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } },
+      prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } },
     });
 
     // Three more taken: the kept count stands for the hour, then the new one shows
@@ -191,9 +191,9 @@ describe('claiming a place', () => {
   it('a Checkout holds a place for its hour, and the first payment keeps it for good', async () => {
     const { agent, user } = await member('Founding checkout');
     const before = await billingOf(agent);
-    expect(before.founding).toMatchObject({ places: 500, standing: null, since: null, applies: true });
+    expect(before.founding).toMatchObject({ places: 250, standing: null, since: null, applies: true });
     // The usual prices stay the usual prices: the founding ones are the offer's
-    expect(before.prices.plans.REGULAR).toEqual({ MONTH: 499, YEAR: 4900 });
+    expect(before.prices.plans.REGULAR).toEqual({ MONTH: 599, YEAR: 4799 });
 
     const start = Date.now();
     expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
@@ -218,8 +218,8 @@ describe('claiming a place', () => {
     expect((await prisma.foundingPlace.findUnique({ where: { userId: user.id } })).paidAt).toBeInstanceOf(Date);
   });
 
-  it('two Checkouts at once for the 500th place: one gets it, the other the usual price', async () => {
-    await fillTo(499);
+  it('two Checkouts at once for the 250th place: one gets it, the other the usual price', async () => {
+    await fillTo(249);
     const first = await member('Founding race one');
     const second = await member('Founding race two');
     const replies = await Promise.all([
@@ -229,7 +229,7 @@ describe('claiming a place', () => {
     expect(replies.map((r) => r.status)).toEqual([200, 200]);
     const prices = [first, second].map((a) => checkoutFor(a.user.id).line_items[0].price);
     expect([...prices].sort()).toEqual(['price_fo_regular_founding_month', 'price_fo_regular_month']);
-    expect(await countTakenPlaces()).toBe(500);
+    expect(await countTakenPlaces()).toBe(250);
 
     const [winner, loser] = prices[0] === 'price_fo_regular_founding_month' ? [first, second] : [second, first];
     expect(checkoutFor(loser.user.id).expires_at).toBeUndefined();
@@ -310,14 +310,14 @@ describe('a trial on the founding price', () => {
     await prisma.foundingPlace.create({ data: { userId: user.id, holdUntil: new Date(endsAt.getTime() + 30 * DAY) } });
     expect((await anon().get('/api/emails/on-this-day/cron').set('Authorization', `Bearer ${CRON}`)).status).toBe(200);
     const [email] = sentEmails().filter((e) => e.kind === 'billing' && e.to === user.email);
-    expect(email.context.charge).toMatch(/^From \w+ \d+ \w+, Business is £3\.99 a month, your founding member’s price for as long as you keep paying, paid with the card you gave\.$/);
+    expect(email.context.charge).toMatch(/^From \w+ \d+ \w+, Business is £4\.49 a month, your founding member’s price for as long as you keep paying, paid with the card you gave\.$/);
   });
 });
 
 describe("keeping and losing a founding member's price", () => {
   it('a member keeps it on a change of plan, even with no places left; anyone else then pays the usual price', async () => {
     const { agent, user, sub } = await foundingMember('Founding changer');
-    await fillTo(500);
+    await fillTo(250);
     expect((await billingOf(agent)).founding).toMatchObject({ standing: 'MEMBER', left: 0, applies: true });
 
     const res = await agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' });

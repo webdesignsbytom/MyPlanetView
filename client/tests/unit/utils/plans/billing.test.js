@@ -7,8 +7,10 @@ import {
   forgetPendingMap,
   goToUrl,
   hasSubscription,
+  monthsFreeWords,
   planCardLabel,
   planPrice,
+  plansMonthsFreeWords,
   priceText,
   readPendingMap,
   savePendingMap,
@@ -35,11 +37,32 @@ describe('prices', () => {
   });
 
   it('takes the server’s prices when it sent them, else the constants', () => {
-    expect(planPrice(null, 'REGULAR', 'MONTH')).toBe(499);
+    expect(planPrice(null, 'REGULAR', 'MONTH')).toBe(599);
     expect(planPrice({ prices: { plans: { REGULAR: { MONTH: 550 } } } }, 'REGULAR', 'MONTH')).toBe(550);
     expect(extraMapPrice({ plan: 'PREMIUM' }, 'YEAR')).toBe(5900);
     expect(extraMapPrice({ plan: 'PREMIUM', prices: { extraMap: { PREMIUM: { YEAR: 6000 } } } }, 'YEAR')).toBe(6000);
     expect(extraMapPrice(null, 'MONTH')).toBe(399);
+  });
+
+  // 15 Dec 2026, the user: a plan's year four months free; an extra map's still about two
+  it('says what paying yearly saves, in whole months', () => {
+    expect(monthsFreeWords({ MONTH: 599, YEAR: 4799 })).toBe('about four months free');
+    expect(monthsFreeWords({ MONTH: 799, YEAR: 6399 })).toBe('about four months free');
+    expect(monthsFreeWords({ MONTH: 449, YEAR: 3599 })).toBe('about four months free');
+    expect(monthsFreeWords({ MONTH: 399, YEAR: 3900 })).toBe('about two months free');
+    expect(monthsFreeWords({ MONTH: 599, YEAR: 5900 })).toBe('about two months free');
+    expect(monthsFreeWords({ MONTH: 1000, YEAR: 11000 })).toBe('about one month free');
+    expect(monthsFreeWords({ MONTH: 1000, YEAR: 11800 })).toBeNull();
+    expect(monthsFreeWords({ MONTH: 0, YEAR: 0 })).toBeNull();
+    expect(monthsFreeWords(null)).toBeNull();
+  });
+
+  it('says what a year saves on the paid plans at the prices the account would pay', () => {
+    expect(plansMonthsFreeWords(null)).toBe('about four months free');
+    const founding = { applies: true, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+    expect(plansMonthsFreeWords({ founding })).toBe('about four months free');
+    // Plans that save different amounts: nothing said for both
+    expect(plansMonthsFreeWords({ prices: { plans: { REGULAR: { MONTH: 599, YEAR: 5990 }, PREMIUM: { MONTH: 799, YEAR: 6399 } } } })).toBeNull();
   });
 
   it('says what an extra map costs on the account’s plan', () => {

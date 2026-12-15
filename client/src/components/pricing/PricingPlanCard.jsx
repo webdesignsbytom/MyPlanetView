@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { ACCOUNT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { formatPence, planOf } from '@/utils/constants/plans';
 // Utils
-import { planCardLabel } from '@/utils/plans/billing';
+import { monthsFreeWords, planCardLabel } from '@/utils/plans/billing';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { FOUNDING_NAME, foundingPrice } from '@/utils/plans/foundingPlaces';
 // Components
@@ -62,7 +62,7 @@ function PricingPlanCard({ ticket, currentPlan = null, founding = null, canTry =
               </span>
             )}
             <span className='text-sm opacity-80'>
-              {free ? 'No card needed, for as long as you like' : `or ${formatPence(yearly)} a year: two months free`}
+              {free ? 'No card needed, for as long as you like' : `or ${formatPence(yearly)} a year: ${monthsFreeWords({ MONTH: monthly, YEAR: yearly })}`}
             </span>
             {offered ? (
               <span className='text-sm font-semibold text-poster-red-deep' data-founding-price={plan.id}>

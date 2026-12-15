@@ -1,6 +1,6 @@
 // The founding members' price (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
 // user: "can the system automatically count the first 500 people?"): the first FOUNDING_PLACES
-// paying members get Business or First Class about a fifth off, kept for as long as they keep
+// paying members get Business or First Class a quarter off, kept for as long as they keep
 // paying. Cancel and come back later, and it's the usual price. The server counts the places.
 //
 // Pure: callers load an account's place (a `FoundingPlace` row) and the count; this decides.
@@ -68,7 +68,7 @@ export const checkoutExpiresAt = (now = new Date()) => new Date(time(now) + FOUN
  * on the founding price), `paid` (a payment has been taken: Stripe's `active`), `ended` (it's
  * over), `periodEnd` (when its period, or its trial, ends) and `ref` (its id).
  * - Ended: only the place's own subscription ends it. Paid for, it `end`s: still counted, so the
- *   first 500 are 500 who paid, but its price is gone for good. Never paid (a trial cancelled,
+ *   first 250 are 250 who paid, but its price is gone for good. Never paid (a trial cancelled,
  *   a first payment that failed), it's `release`d: the place goes back.
  * - On the founding price and paid: `pay` (counted for good from then).
  * - On the founding price, not paid yet: `hold` until the period ends and FOUNDING_RETRY_DAYS.

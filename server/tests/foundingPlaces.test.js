@@ -23,17 +23,29 @@ const later = (ms) => new Date(NOW.getTime() + ms);
 const earlier = (ms) => new Date(NOW.getTime() - ms);
 
 describe("the founding members' prices", () => {
-  it('are £3.99 / £39 for Business and £7.99 / £79 for First Class, for 500 places', () => {
-    expect(FOUNDING_PLACES).toBe(500);
-    expect(PLANS.REGULAR.foundingPrice).toEqual({ MONTH: 399, YEAR: 3900 });
-    expect(PLANS.PREMIUM.foundingPrice).toEqual({ MONTH: 799, YEAR: 7900 });
-    expect(foundingPricesView()).toEqual({ REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 799, YEAR: 7900 } });
+  // 15 Dec 2026, the user: a quarter off the usual prices, for the first 250
+  it('are £4.49 / £35.99 for Business and £5.99 / £47.99 for First Class, for 250 places', () => {
+    expect(FOUNDING_PLACES).toBe(250);
+    expect(PLANS.REGULAR.foundingPrice).toEqual({ MONTH: 449, YEAR: 3599 });
+    expect(PLANS.PREMIUM.foundingPrice).toEqual({ MONTH: 599, YEAR: 4799 });
+    expect(foundingPricesView()).toEqual({ REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } });
+  });
+
+  it('takes a quarter off each usual price, to the penny below', () => {
+    for (const plan of ['REGULAR', 'PREMIUM']) {
+      for (const interval of ['MONTH', 'YEAR']) {
+        const usual = PLANS[plan].price[interval];
+        const founding = PLANS[plan].foundingPrice[interval];
+        expect(founding, `${plan} ${interval}`).toBeLessThanOrEqual(usual * 0.75);
+        expect(founding, `${plan} ${interval}`).toBeGreaterThan(usual * 0.75 - 50);
+      }
+    }
   });
 
   it('gives a plan its usual price, or the founding one when asked', () => {
-    expect(planPricePence('REGULAR', 'MONTH')).toBe(499);
-    expect(planPricePence('REGULAR', 'MONTH', { founding: true })).toBe(399);
-    expect(planPricePence('PREMIUM', 'YEAR', { founding: true })).toBe(7900);
+    expect(planPricePence('REGULAR', 'MONTH')).toBe(599);
+    expect(planPricePence('REGULAR', 'MONTH', { founding: true })).toBe(449);
+    expect(planPricePence('PREMIUM', 'YEAR', { founding: true })).toBe(4799);
     expect(planPricePence('FREE', 'MONTH', { founding: true })).toBe(0);
     expect(planPricePence('REGULAR', 'WEEK')).toBeNull();
   });
@@ -49,13 +61,13 @@ describe('placeCounts and placesLeft', () => {
     expect(placeCounts({ paidAt: null, holdUntil: null }, NOW)).toBe(false);
   });
 
-  it('leaves 500 less those taken, never below 0', () => {
-    expect(placesLeft(0)).toBe(500);
-    expect(placesLeft(137)).toBe(363);
-    expect(placesLeft(499)).toBe(1);
-    expect(placesLeft(500)).toBe(0);
-    expect(placesLeft(503)).toBe(0);
-    expect(placesLeft(undefined)).toBe(500);
+  it('leaves 250 less those taken, never below 0', () => {
+    expect(placesLeft(0)).toBe(250);
+    expect(placesLeft(137)).toBe(113);
+    expect(placesLeft(249)).toBe(1);
+    expect(placesLeft(250)).toBe(0);
+    expect(placesLeft(253)).toBe(0);
+    expect(placesLeft(undefined)).toBe(250);
   });
 });
 

@@ -23,7 +23,7 @@ Reserve every handle that day, even the ones you won't use yet. Then follow `doc
 
 **The sums:** 1,000 paying members means about 20,000 sign-ups at 5% paying, or 40,000 at 2.5%. That's 55 to 110 sign-ups a day across the year. Two things move it most:
 - **Free trials, with a card** (the user, 7 Dec 2026: a trial takes a card and is paid from day 31 unless cancelled; built without one that morning, changed the same day by `docs/JOBS.md` job 12, docs/API.md "Free trials"). In RevenueCat's 2026 figures, about four in ten people who start a trial of about a month go on to pay, against about one in fifty free sign-ups with no trial. Those are trials that take a card, as ours will.
-- **Yearly plans.** Some monthly members cancel every month, so reaching 1,000 at the end of the year means winning more than 1,000. The yearly price is about two months free; make it the first choice everywhere.
+- **Yearly plans.** Some monthly members cancel every month, so reaching 1,000 at the end of the year means winning more than 1,000. The yearly price is about four months free (since 15 Dec 2026: £47.99 and £63.99 against £5.99 and £7.99 a month); make it the first choice everywhere. That brings in less per member than monthly, so watch the split (job 21).
 
 **Where the sign-ups come from.** None of these is mass advertising: it's effort, a few features, and creators paid only for paying members.
 

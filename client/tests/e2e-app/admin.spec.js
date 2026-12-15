@@ -78,7 +78,7 @@ test.describe('Admin pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Give a year of travel' })).toBeVisible();
     await page.getByRole('radio', { name: /A year of First Class/ }).check();
     await page.getByLabel('Who it’s for (optional)').fill('Gran');
-    await page.getByRole('button', { name: 'Pay £99 for the gift' }).click();
+    await page.getByRole('button', { name: 'Pay £63.99 for the gift' }).click();
     await expect(page).toHaveURL(/\/gifts\?bought=1$/);
     const code = await page.locator('[data-gift-code]').first().getAttribute('data-gift-code');
 
@@ -90,7 +90,7 @@ test.describe('Admin pages', () => {
     await find.getByLabel(/^Gift code/).fill(code.toLowerCase());
     await find.getByRole('button', { name: 'Find' }).click();
     const found = page.getByRole('region', { name: 'The gift found' }).locator(`[data-admin-gift="${code}"]`);
-    await expect(found).toContainText('A year of First Class, £99');
+    await expect(found).toContainText('A year of First Class, £63.99');
     await expect(found).toContainText('Paid, not redeemed yet');
     await expect(found).toContainText('Charlie Reid (test@myplanetview.local), for Gran');
 
