@@ -15,6 +15,10 @@ import PostcardsCard from './PostcardsCard';
 import SignpostCard from './SignpostCard';
 import PolaroidsCard from './PolaroidsCard';
 import MedalsCard from './MedalsCard';
+import InstrumentsCard from './InstrumentsCard';
+import FlightMapCard from './FlightMapCard';
+import SeatMapCard from './SeatMapCard';
+import PassportCoverCard from './PassportCoverCard';
 
 export const CARD_OPTIONS = [
   {
@@ -90,5 +94,31 @@ export const CARD_OPTIONS = [
     name: 'Medals',
     about: 'Three medals on striped ribbons, the list silver, the things done gold, what’s left bronze, and the ways on as cream cases.',
     Card: MedalsCard,
+  },
+  // The same day, the user's wish: "i like the first 4 best. can we make some more in that sort
+  // of style": navy and gold, each one travel instrument or object
+  {
+    id: 'instruments',
+    name: 'Cockpit instruments',
+    about: 'The numbers on three dials, each needle and gold arc showing its share of the list, and the ways on as gates.',
+    Card: InstrumentsCard,
+  },
+  {
+    id: 'flight-map',
+    name: 'In-flight map',
+    about: 'The route curving over a globe’s grid from Someday to Done, flown in gold with the plane as far as the list is ticked off, the numbers as its readouts.',
+    Card: FlightMapCard,
+  },
+  {
+    id: 'seats',
+    name: 'Seat map',
+    about: 'A seat for each thing on the list, the things done gold and the rest free, the numbers as its key, and the ways on as gates.',
+    Card: SeatMapCard,
+  },
+  {
+    id: 'cover',
+    name: 'Passport cover',
+    about: 'A navy passport cover with the passport’s crest, the numbers stamped on it in gold, and the ways on beside it as slim rows.',
+    Card: PassportCoverCard,
   },
 ];

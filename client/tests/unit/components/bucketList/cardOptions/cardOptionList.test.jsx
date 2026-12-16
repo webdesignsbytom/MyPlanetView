@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { CARD_OPTIONS } from '@/components/bucketList/cardOptions/cardOptionList';
+import { seatPlan } from '@/components/bucketList/cardOptions/cardData';
 
 function Elsewhere() {
   const location = useLocation();
@@ -50,6 +51,10 @@ describe('CARD_OPTIONS', () => {
       'signpost',
       'polaroids',
       'medals',
+      'instruments',
+      'flight-map',
+      'seats',
+      'cover',
     ]);
     expect(CARD_OPTIONS.filter((option) => option.name.endsWith('(now)')).map((option) => option.id)).toEqual(['tickets']);
     for (const option of CARD_OPTIONS) {
@@ -177,5 +182,36 @@ describe('CARD_OPTIONS', () => {
       expect(card.querySelector('[aria-hidden="true"] svg[aria-hidden="true"]')).not.toBeNull();
       expect(card.querySelector('[data-bucket-stat]').textContent).toMatch(/^\d+ \S/);
     }
+  });
+
+  // 16 Dec 2026, the user's wish: "i like the first 4 best. can we make some more in that sort of style"
+  it('turns each dial as far as its share of the list, flies the plane as far, and seats the list', () => {
+    show();
+    const design = (id) => designs().find((el) => el.getAttribute('data-design') === id);
+    // The dials: the whole list, a quarter done, three quarters left; each with its number beside
+    const dials = [...design('instruments').querySelectorAll('[data-bucket-stat]')];
+    expect(dials.map((el) => el.textContent)).toEqual(['8 Experiences on your list', '2 Completed adventures', '6 Still to explore']);
+    for (const el of dials) expect(el.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    // The in-flight map's route says how far as a progressbar, the plane on it
+    const route = within(design('flight-map')).getByRole('progressbar', { name: 'Ticked off' });
+    expect(route.getAttribute('aria-valuetext')).toBe('2 of 8 ticked off');
+    expect(design('flight-map').textContent).toContain('25% flown');
+    // The seat map: a seat for each thing, the things done gold
+    const seats = design('seats');
+    expect(seats.querySelectorAll('[data-seat]')).toHaveLength(8);
+    expect(seats.querySelectorAll('[data-seat="taken"]')).toHaveLength(2);
+    // The passport cover wears the passport's own crest and chip mark, in its gold
+    const cover = design('cover');
+    expect(cover.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThanOrEqual(2);
+    expect(cover.querySelector('[data-bucket-stat="done"]').textContent).toBe('2 Completed adventures');
+  });
+
+  it('gives a long list a seat for several things, so the cabin fits a phone', () => {
+    expect(seatPlan(8, 2)).toEqual({ perSeat: 1, seats: 8, taken: 2 });
+    expect(seatPlan(0, 0)).toEqual({ perSeat: 1, seats: 0, taken: 0 });
+    expect(seatPlan(24, 24)).toEqual({ perSeat: 1, seats: 24, taken: 24 });
+    expect(seatPlan(100, 30)).toEqual({ perSeat: 5, seats: 20, taken: 6 });
+    expect(seatPlan(500, 499).seats).toBeLessThanOrEqual(24);
+    expect(seatPlan(500, 499).taken).toBeLessThanOrEqual(seatPlan(500, 499).seats);
   });
 });

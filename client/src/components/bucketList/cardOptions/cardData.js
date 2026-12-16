@@ -25,3 +25,14 @@ export function cardWays({ ownMap, yours, mapHref, onShowList }) {
     { key: 'list', label: yours ? 'Manage list' : 'See the list', Icon: ChecklistIcon, onClick: onShowList, data: 'data-bucket-show-list' },
   ];
 }
+
+// The seat map's cabin (SeatMapCard) holds at most this many seats, so it fits a phone; past it
+// each seat is several things
+export const MAX_SEATS = 24;
+
+/** The seat map's cabin: how many things each seat is, how many seats and how many taken (done). */
+export function seatPlan(items, done) {
+  const perSeat = Math.max(1, Math.ceil(items / MAX_SEATS));
+  const seats = Math.ceil(items / perSeat);
+  return { perSeat, seats, taken: Math.min(seats, Math.round(done / perSeat)) };
+}

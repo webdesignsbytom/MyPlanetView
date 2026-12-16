@@ -76,17 +76,17 @@ test.describe('The design lab', () => {
   });
 
   // 16 Dec 2026, the user's wish: "add all those design options to a new section"
-  test('the bucket list’s numbers card, twelve ways on the page’s cream, nothing running off its cream', { tag: '@phone' }, async ({ page }) => {
+  test('the bucket list’s numbers card, sixteen ways on the page’s cream, nothing running off its cream', { tag: '@phone' }, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await page.goto('/dev/design-lab');
     const section = page.locator('section[aria-labelledby="lab-cards"]');
     await expect(section.getByRole('heading', { level: 2 })).toHaveText('The bucket list’s numbers card');
     const cards = section.locator('[data-lab-card]');
-    await expect(cards).toHaveCount(12);
+    await expect(cards).toHaveCount(16);
     await expect(cards.first().getByRole('heading', { level: 3 })).toHaveText('1. Stamps and a flight path');
     await expect(cards.nth(3).getByRole('heading', { level: 3 })).toHaveText('4. Tickets on the page (now)');
-    await expect(cards.last().getByRole('heading', { level: 3 })).toHaveText('12. Medals');
+    await expect(cards.last().getByRole('heading', { level: 3 })).toHaveText('16. Passport cover');
 
     // On the bucket list page's cream, Option 4's tickets punched as on the page
     const cream = await page.evaluate(() => {
@@ -97,7 +97,7 @@ test.describe('The design lab', () => {
       probe.remove();
       return colour;
     });
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 16; i++) {
       const ground = cards.nth(i).locator('[data-lab-card-ground]');
       expect(await ground.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(cream);
       await expect(ground.getByRole('list', { name: 'The list in numbers' })).toContainText('8');
