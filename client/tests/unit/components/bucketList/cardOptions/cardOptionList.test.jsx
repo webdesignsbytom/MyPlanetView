@@ -19,11 +19,14 @@ const show = (props = {}) =>
       <Routes>
         <Route
           path='/lab'
-          element={CARD_OPTIONS.map(({ id, Card }) => (
-            <div key={id} data-design={id}>
-              <Card progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} {...props} />
-            </div>
-          ))}
+          element={CARD_OPTIONS.map((option) => {
+            const Card = option.Card;
+            return (
+              <div key={option.id} data-design={option.id}>
+                <Card progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} {...props} />
+              </div>
+            );
+          })}
         />
         <Route path='/map' element={<Elsewhere />} />
       </Routes>

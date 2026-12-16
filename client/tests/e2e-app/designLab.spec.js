@@ -1,8 +1,9 @@
 import { test, expect } from './fixtures.js';
 
 // The design lab (dev server only, /dev/design-lab; 15 Dec 2026, the user's wish: "make a new
-// test page with a bunch of different options"): the country ticket's buttons drawn several
-// ways, numbered to be picked.
+// test page with a bunch of different options"; the button lab until 16 Dec 2026): the country
+// ticket's buttons drawn several ways, numbered to be picked, every loading look, and the bucket
+// list's numbers card.
 test.describe('The design lab', () => {
   test('numbers each design of both sets, never indexed, nothing running off a phone', { tag: '@phone' }, async ({ page }) => {
     const errors = [];
@@ -63,6 +64,56 @@ test.describe('The design lab', () => {
     await expect.poll(async () => Number(await video.getAttribute('aria-valuenow'))).not.toBe(first);
 
     await expect(map.locator('[data-lab-map-loading]')).toHaveAttribute('data-lab-map-loading', '1', { timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+
+  // 16 Dec 2026, the user's wish: "change the name from button lab to design lab"
+  test('its old address opens it under its new name', async ({ page }) => {
+    await page.goto('/dev/button-lab');
+    await expect(page).toHaveURL(/\/dev\/design-lab$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Design lab' })).toBeVisible();
+    await expect(page).toHaveTitle(/Design Lab/);
+  });
+
+  // 16 Dec 2026, the user's wish: "add all those design options to a new section"
+  test('the bucket list’s numbers card, four ways on the page’s cream, nothing running off its cream', { tag: '@phone' }, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    await page.goto('/dev/design-lab');
+    const section = page.locator('section[aria-labelledby="lab-cards"]');
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText('The bucket list’s numbers card');
+    const cards = section.locator('[data-lab-card]');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.first().getByRole('heading', { level: 3 })).toHaveText('1. Stamps and a flight path (now)');
+    await expect(cards.last().getByRole('heading', { level: 3 })).toHaveText('4. Tickets on the page');
+
+    // On the bucket list page's cream, Option 4's tickets punched as on the page
+    const cream = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--atlas-paper)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+    for (let i = 0; i < 4; i++) {
+      const ground = cards.nth(i).locator('[data-lab-card-ground]');
+      expect(await ground.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(cream);
+      await expect(ground.getByRole('list', { name: 'The list in numbers' })).toContainText('8');
+    }
+    const ticket = cards.last().locator('.bucket-ticket').first();
+    expect(await ticket.evaluate((el) => getComputedStyle(el).maskImage)).toContain('radial-gradient');
+
+    // Every card inside its cream, on a phone too
+    const spilling = await section.locator('[data-lab-card-ground]').evaluateAll((grounds) =>
+      grounds.filter((ground) => ground.scrollWidth > ground.clientWidth + 1).map((ground) => ground.closest('[data-lab-card]').getAttribute('data-lab-card')),
+    );
+    expect(spilling).toEqual([]);
+
+    // Its buttons work as on the page: the map opens with the bucket list's panel
+    await cards.nth(1).getByRole('link', { name: 'View on map' }).click();
+    await expect(page).toHaveURL(/\/map$/);
+    await expect(page.locator('[data-bucket-panel]')).toBeVisible({ timeout: 30_000 });
     expect(errors).toEqual([]);
   });
 });
