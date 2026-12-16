@@ -30,7 +30,8 @@ function RouteEnd({ term, place }) {
  * rule, the subtitle in italics and the route (From, a plane, To); then the form, whose fields
  * take the look (atlas-fields); and a perforated stub with a gold stamp and a barcode.
  * The same props as TravelTicket, the poster look's pass. `widthClassName` caps its width (the
- * sign-in pages' default); pass '' to fill.
+ * sign-in pages' default); pass '' to fill. `headingLevel` 2 when the page has its own h1 (the
+ * bucket list's "Add to the list", 16 Dec 2026, the user's wish: its form in the site's look).
  */
 export default function BoardingPass({
   kicker,
@@ -42,8 +43,10 @@ export default function BoardingPass({
   stub,
   stamp,
   widthClassName = 'lg:max-w-3xl',
+  headingLevel = 1,
   children,
 }) {
+  const Heading = `h${headingLevel}`;
   return (
     <article data-boarding-pass='' className={`atlas-card grid w-full overflow-hidden ${widthClassName} sm:grid-cols-[minmax(0,1fr)_9.5rem]`}>
       <div className='grid min-w-0'>
@@ -56,9 +59,9 @@ export default function BoardingPass({
             </span>
             <span aria-hidden='true' className='hidden h-px bg-atlas-gold sm:block' />
           </p>
-          <h1 id={headingId} className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)] sm:text-5xl'>
+          <Heading id={headingId} className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)] sm:text-5xl'>
             {title}
-          </h1>
+          </Heading>
           <span aria-hidden='true' className='atlas-rule h-0.5 w-full max-w-sm' />
           {subtitle ? (
             <p id={subtitleId} className='max-w-md text-balance italic leading-snug'>

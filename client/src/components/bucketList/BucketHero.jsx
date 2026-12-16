@@ -7,29 +7,33 @@ import { heroPictures } from '@/utils/bucketList/bucketHero';
 import '@/styles/bucketList.css';
 
 /**
- * The bucket list page's top (16 Dec 2026, the user's design): "Your next adventure" between gold
+ * The bucket list page's top (16 Dec 2026, the user's design): "One day, someday" between gold
  * lines, the page's one h1 large, a short gold rule and two lines under it; beside it from `lg`
  * (under it before), two photos on deckle-edged prints, tilted, under an airmail postmark (the
- * photos utils/bucketList/bucketHero.js `HERO_PHOTO_SLUGS`, which need no credit).
+ * photos utils/bucketList/bucketHero.js `HERO_PHOTO_SLUGS`, which need no credit, built into the
+ * site with the page). It stands on
+ * the page's cream paper (AppPageShell `ground='paper'`), so its words are navy and its lines the
+ * darker gold, as in the user's picture.
  */
 function BucketHero({ headingId }) {
   return (
-    <header data-bucket-hero='' className='grid items-center gap-8 pb-2 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12 lg:pl-12'>
+    <header data-bucket-hero='' className='grid items-center gap-8 pb-2 text-atlas-deep lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12 lg:pl-12'>
       <div className='grid justify-items-start gap-5 lg:gap-6'>
-        <p className='grid grid-cols-[2rem_auto_2rem] items-center gap-3 text-xs uppercase tracking-xl text-atlas-gold sm:grid-cols-[3.5rem_auto_3.5rem] sm:text-base'>
-          <span aria-hidden='true' className='h-0.5 bg-atlas-gold' />
-          <span>Your next adventure</span>
-          <span aria-hidden='true' className='h-0.5 bg-atlas-gold' />
+        <p className='grid grid-cols-[2rem_auto_2rem] items-center gap-3 text-xs uppercase tracking-xl sm:grid-cols-[3.5rem_auto_3.5rem] sm:text-base'>
+          <span aria-hidden='true' className='h-0.5 bg-atlas-gold-muted' />
+          <span>One day, someday</span>
+          <span aria-hidden='true' className='h-0.5 bg-atlas-gold-muted' />
         </p>
         <h1
           id={headingId}
-          className='text-[3.25rem] font-bold leading-none text-atlas-title [text-shadow:0_3px_14px_var(--atlas-shadow)] focus:outline-none sm:whitespace-nowrap sm:text-7xl xl:text-8xl'
+          className='text-[3.25rem] font-bold leading-none focus:outline-none sm:whitespace-nowrap sm:text-7xl xl:text-8xl'
         >
           Bucket list
         </h1>
-        <span aria-hidden='true' className='h-1 w-32 rounded-full bg-atlas-gold' />
+        <span aria-hidden='true' className='h-1 w-32 rounded-full bg-atlas-gold-muted' />
         <p className='text-xl leading-snug sm:text-2xl xl:text-[1.75rem]'>
-          <span className='block'>Every adventure starts with an idea.</span> <span className='block'>Save the experiences you dream of having.</span>
+          <span className='block'>Life is full of extraordinary experiences.</span>{' '}
+          <span className='block'>Make a list of the ones you want to make your own.</span>
         </p>
       </div>
       <HeroPrints />
@@ -50,6 +54,10 @@ function HeroPrints() {
   );
 }
 
+// How wide a print is drawn: at most about 560px beside the words from lg, else up to 60% of
+// the screen
+const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
+
 // One print: the photo on cream with a deckle edge (styles/bucketList.css), its shadow on the
 // element round it, as a mask clips one
 function HeroPrint({ picture, className }) {
@@ -57,7 +65,10 @@ function HeroPrint({ picture, className }) {
     <div className={`deckle-shadow absolute ${className}`} data-bucket-print={picture.key}>
       <div className='deckle-print'>
         <div className='aspect-[3/2] overflow-hidden bg-atlas-deep'>
-          <img src={picture.src} alt='' decoding='async' referrerPolicy='no-referrer' className='block size-full object-cover' />
+          <picture>
+            <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />
+            <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' className='block size-full object-cover' />
+          </picture>
         </div>
       </div>
     </div>
@@ -81,17 +92,18 @@ const STARS = Array.from({ length: STAR_COUNT }, (_, i) => {
 });
 
 // An airmail postmark: a double ring with a ring of stars and a plane in its middle, and wavy
-// cancellation lines running off to its right, in gold on the navy. Decorative.
+// cancellation lines running off to its right, in the darker gold on the cream paper (filled with
+// the paper, so the print under it doesn't show through). Decorative.
 function HeroPostmark({ className }) {
   return (
     <div className={`absolute ${className}`} data-bucket-postmark=''>
-      <svg viewBox='0 0 180 110' className='block w-full overflow-visible text-atlas-gold'>
+      <svg viewBox='0 0 180 110' className='block w-full overflow-visible text-atlas-gold-muted'>
         <g fill='none' stroke='currentColor' strokeLinecap='round'>
           {[30, 44, 58, 72].map((y) => (
             <path key={y} d={`M104 ${y} q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0`} strokeWidth='1.8' />
           ))}
         </g>
-        <circle cx='55' cy='55' r='50' strokeWidth='3' stroke='currentColor' className='fill-atlas-deep' />
+        <circle cx='55' cy='55' r='50' strokeWidth='3' stroke='currentColor' className='fill-atlas-paper' />
         <circle cx='55' cy='55' r='45.5' strokeWidth='1' stroke='currentColor' fill='none' />
         <circle cx='55' cy='55' r='35' strokeWidth='1.5' stroke='currentColor' fill='none' />
         <g fill='currentColor'>
@@ -100,7 +112,7 @@ function HeroPostmark({ className }) {
           ))}
         </g>
       </svg>
-      <FaPlane className='absolute left-[30.5%] top-1/2 h-auto w-[19%] -translate-x-1/2 -translate-y-1/2 -rotate-[35deg] text-atlas-gold' />
+      <FaPlane className='absolute left-[30.5%] top-1/2 h-auto w-[19%] -translate-x-1/2 -translate-y-1/2 -rotate-[35deg] text-atlas-gold-muted' />
     </div>
   );
 }

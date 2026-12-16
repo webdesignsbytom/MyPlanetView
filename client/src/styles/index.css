@@ -200,6 +200,7 @@
   --atlas-gold-bright: #ffda84; /* links, the page you're on, a hover */
   --atlas-title: #ffdc98; /* headings */
   --atlas-cream: #ffedc9; /* text */
+  --atlas-paper: #fbedd8; /* a cream page (the bucket list's, from the user's picture, 16 Dec 2026) */
   --atlas-focus: #fff4ca; /* the keyboard's focus ring */
   --atlas-alert: #ffb6a3; /* a problem, said on the panel (9.6:1) */
   --atlas-good: #a8e6bf; /* done, said on the panel */
@@ -568,6 +569,7 @@
   --atlas-gold-bright: #dcdcdc;
   --atlas-title: #dfdfdf;
   --atlas-cream: #eeeeee;
+  --atlas-paper: #eeeeee;
   --atlas-focus: #f3f3f3;
   --atlas-alert: #c4c4c4;
   --atlas-good: #d6d6d6;
@@ -756,6 +758,7 @@
   --color-atlas-gold-bright: var(--atlas-gold-bright);
   --color-atlas-title: var(--atlas-title);
   --color-atlas-cream: var(--atlas-cream);
+  --color-atlas-paper: var(--atlas-paper);
   --color-atlas-alert: var(--atlas-alert);
   --color-atlas-good: var(--atlas-good);
   --color-atlas-raised: var(--atlas-raised);
@@ -1498,6 +1501,18 @@ textarea:-webkit-autofill {
   @apply atlas-leather;
   color: var(--atlas-cream);
   font-family: var(--font-atlas);
+  /* A page on cream paper instead of the leather (SitePage's ground; the bucket list's, the
+     user's picture, 16 Dec 2026): its cards stay navy, so the text stays cream; what's drawn
+     straight on the paper sets its own navy */
+  &[data-ground='paper'] {
+    background-color: var(--atlas-paper);
+    background-image: none;
+    /* What shows the page through it (a boarding pass's punched notches) shows the paper */
+    & .atlas-leather {
+      background-color: var(--atlas-paper);
+      background-image: none;
+    }
+  }
   & :where(a, button, summary):focus-visible {
     outline: 3px solid var(--atlas-focus);
     outline-offset: 3px;

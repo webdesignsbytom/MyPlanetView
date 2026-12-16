@@ -17,11 +17,17 @@ describe('the hero’s photos', () => {
     }
   });
 
-  it('are the postcard copies, 1200 wide, in that order (the first in front)', () => {
+  // 16 Dec 2026, the user's wish: built into the site with the page, never from the bucket
+  it('are built into the site, 640 and 1200 wide, in that order (the first in front)', () => {
     const pictures = heroPictures();
     expect(pictures.map((p) => p.key)).toEqual(['ha-long-bay', 'alhambra']);
-    expect(pictures[0].src).toMatch(/postcardPhotos\/ha-long-bay-1200\.webp$/);
-    expect(pictures[1].src).toMatch(/postcardPhotos\/alhambra-1200\.webp$/);
+    for (const [i, slug] of HERO_PHOTO_SLUGS.entries()) {
+      const { avif, webp, src } = pictures[i];
+      expect(avif).toMatch(new RegExp(`assets/bucketList/${slug}-640\\.avif 640w, .*assets/bucketList/${slug}-1200\\.avif 1200w$`));
+      expect(webp).toMatch(new RegExp(`assets/bucketList/${slug}-640\\.webp 640w, .*assets/bucketList/${slug}-1200\\.webp 1200w$`));
+      expect(src).toMatch(new RegExp(`assets/bucketList/${slug}-1200\\.webp$`));
+      expect([avif, webp, src].join(' ')).not.toMatch(/postcardPhotos|local-media/);
+    }
   });
 });
 

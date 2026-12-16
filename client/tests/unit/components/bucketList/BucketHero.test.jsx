@@ -13,8 +13,8 @@ describe('BucketHero', () => {
     expect(h1s[0].textContent).toBe('Bucket list');
     expect(h1s[0].id).toBe('bucket-title');
     const hero = container.querySelector('[data-bucket-hero]');
-    expect(hero.textContent).toContain('Your next adventure');
-    expect(hero.textContent).toContain('Every adventure starts with an idea. Save the experiences you dream of having.');
+    expect(hero.textContent).toContain('One day, someday');
+    expect(hero.textContent).toContain('Life is full of extraordinary experiences. Make a list of the ones you want to make your own.');
   });
 
   it('shows its two photos on prints under the postmark, hidden from screen readers, with no credit line', () => {

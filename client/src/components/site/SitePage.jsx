@@ -21,6 +21,8 @@ const LAYOUTS = {
  * `layout` is 'centred' (one card) or 'column' (a column of cards `width` wide at most).
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy. `bar`
  * false leaves the bar out (the error screen, drawn outside the router and the sign-in).
+ * `ground` is 'leather' (the textured navy) or 'paper' (cream: the bucket list's, the user's
+ * picture, 16 Dec 2026; its cards stay navy, and what's drawn straight on it sets its own navy).
  */
 export default function SitePage({
   children,
@@ -30,11 +32,12 @@ export default function SitePage({
   width = 'max-w-6xl',
   footer = false,
   bar = true,
+  ground = 'leather',
 }) {
   useAtlasDocument();
   return (
     <SiteLookContext.Provider value='atlas'>
-      <div data-site-page='' className='atlas-page atlas-paperwork grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto]'>
+      <div data-site-page='' data-ground={ground} className='atlas-page atlas-paperwork grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto]'>
         {bar ? <SiteHeader /> : <span aria-hidden='true' />}
         <main id='main-content' tabIndex={-1} className={`${LAYOUTS[layout]} ${layout === 'column' ? width : ''}`} {...mainProps}>
           {backdrop}

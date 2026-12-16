@@ -53,6 +53,25 @@ describe('SitePage', () => {
     expect(mains[0].firstElementChild.hasAttribute('data-torn-corners')).toBe(true);
   });
 
+  // 16 Dec 2026, the user's picture: the bucket list's page on cream paper
+  it('is on the leather unless given the paper', () => {
+    const { unmount } = renderPage(
+      <SitePage>
+        <p>Body</p>
+      </SitePage>,
+    );
+    expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('leather');
+    unmount();
+    renderPage(
+      <SitePage ground='paper'>
+        <p>Body</p>
+      </SitePage>,
+    );
+    const page = document.querySelector('[data-site-page]');
+    expect(page.getAttribute('data-ground')).toBe('paper');
+    expect(page.className).toContain('atlas-page');
+  });
+
   it('has no backdrop unless given one', () => {
     renderPage(
       <SitePage>

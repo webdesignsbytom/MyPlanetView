@@ -23,7 +23,19 @@ test.describe('The bucket list', () => {
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
     await expect(statOf(page, 'left')).toHaveText('6 Still to explore');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toHaveAttribute('data-bucket-done', 'true');
-    await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower').locator('[data-bucket-place]')).toHaveText('Eiffel Tower, France');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower').locator('[data-bucket-day]')).toHaveText('Done on 14 Apr 2019');
+
+    // "All", "To do" and "Completed" (16 Dec 2026, the user's design)
+    const filter = (id) => page.locator(`[data-bucket-filter="${id}"]`);
+    await expect(filter('done')).toHaveText('Completed (2)');
+    await filter('done').click();
+    await expect(rows(page)).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /^Move / })).toHaveCount(0);
+    await filter('todo').click();
+    await expect(rows(page)).toHaveCount(6);
+    await filter('all').click();
+    await expect(rows(page)).toHaveCount(8);
     await expect(row(page, 'Swim with dolphins')).toContainText('Anywhere warm will do.');
 
     // A new thing, somewhere
@@ -39,7 +51,7 @@ test.describe('The bucket list', () => {
     await expect(add.getByRole('textbox', { name: 'What is it?' })).toHaveValue('');
 
     // Changed, then moved up one
-    await page.getByRole('button', { name: 'Change See the pyramids' }).click();
+    await page.getByRole('button', { name: 'Edit See the pyramids' }).click();
     const change = page.getByRole('form', { name: 'Change See the pyramids' });
     await change.getByRole('textbox', { name: 'What is it?' }).fill('See the pyramids at Giza');
     await change.getByRole('button', { name: 'Save' }).click();
@@ -50,7 +62,7 @@ test.describe('The bucket list', () => {
 
     // Deleted, after asking
     await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
-    await page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' }).getByRole('button', { name: 'Delete it' }).click();
+    await page.getByRole('dialog', { name: 'Delete this from the list?' }).getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(rows(page)).toHaveCount(8);
     await expect(row(page, 'Fly in a hot-air balloon')).toHaveCount(0);
 
@@ -69,13 +81,13 @@ test.describe('The bucket list', () => {
     await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
   });
 
-  // 16 Dec 2026, the user's design: the page's top, "Your next adventure" with two photos on
+  // 16 Dec 2026, the user's design: the page's top, "One day, someday" with two photos on
   // deckle-edged prints (no credit line: they need none) and the numbers card with its buttons
   test('opens with its hero and numbers card, whose buttons go down the page and to the photo album', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/bucket-list');
     const hero = page.locator('[data-bucket-hero]');
     await expect(hero.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
-    await expect(hero).toContainText('Your next adventure');
+    await expect(hero).toContainText('One day, someday');
     await expect(hero.locator('[data-bucket-print] img')).toHaveCount(2);
     await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
     await expect(hero).not.toContainText('Photo');

@@ -86,10 +86,10 @@ test.describe('Accessibility', () => {
   test('the bucket list has no WCAG AA problems while a thing is changed or deleted', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/bucket-list');
     await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Change Swim with dolphins' }).click();
+    await page.getByRole('button', { name: 'Edit Swim with dolphins' }).click();
     await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
     await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
-    await expect(page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Delete this from the list?' })).toBeVisible();
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
   });
 
