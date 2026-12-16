@@ -103,6 +103,7 @@ import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } f
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
+import { forgetLastMap } from '@/utils/map/lastMap';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
@@ -1328,8 +1329,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             designPreview={designPreview}
             onVisitedLookChange={canManage ? actions?.setVisitedLook : null}
             visitedPreview={visitedPreview}
+            // Gone: /map opens your main map, never starting on this one (utils/map/lastMap.js)
             onMapDeleted={() => {
               forgetMapLists();
+              forgetLastMap(map.id);
               navigate(MAP_PAGE_URL, { replace: true });
             }}
             onUpgradePay={isOwner && !mustVerify ? () => setPayingForMap('upgrade') : null}
@@ -1975,7 +1978,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
             <ErrorBoundary key={ui.panel} fallback={<MapPanelFallback failed onClose={close} />}>
-              <Suspense fallback={<MapPanelFallback />}>{panel}</Suspense>
+              <Suspense fallback={<MapPanelFallback panel={ui.panel} />}>{panel}</Suspense>
             </ErrorBoundary>
           </SlideAway>
         ) : null}
@@ -2007,6 +2010,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               currentUserId={currentUser?.id}
               onLeft={() => {
                 forgetMapLists();
+                forgetLastMap(map.id);
                 navigate(MAP_PAGE_URL, { replace: true });
               }}
               // Handed to someone else: as an editor, the same map with that role (at its own
@@ -2016,7 +2020,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 if (stayed) {
                   actions?.reload();
                   navigate(mapPath(map.id), { replace: true });
-                } else navigate(MAP_PAGE_URL, { replace: true });
+                } else {
+                  forgetLastMap(map.id);
+                  navigate(MAP_PAGE_URL, { replace: true });
+                }
               }}
               onClose={() => dispatch({ type: 'share', open: false })}
             />

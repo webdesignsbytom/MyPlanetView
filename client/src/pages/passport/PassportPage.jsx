@@ -5,7 +5,8 @@ import { getPassport, updateMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Hooks
-import useDefaultMap from '@/hooks/useDefaultMap';
+import useDefaultMap, { pickDefaultMap } from '@/hooks/useDefaultMap';
+import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Constants
 import {
@@ -21,14 +22,14 @@ import {
 } from '@/utils/constants/routes';
 // Utils
 import { myMaps } from '@/utils/map/mapListCache';
-import { lastMapOf, rememberLastMap } from '@/utils/map/lastMap';
+import { rememberLastMap } from '@/utils/map/lastMap';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PassportLoading from '@/components/passport/PassportLoading';
 import PassportBook from '@/components/passport/PassportBook';
 import PassportCoverPicker from '@/components/passport/PassportCoverPicker';
 import PassportDetailsCard from '@/components/passport/PassportDetailsCard';
@@ -66,7 +67,8 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * can open (utils/map/lastMap.js). "Switch passport" (PassportMapPicker; the same day, the
  * user's wish: a solo map and a couple's) moves to any map you can open: on /passport in place,
  * remembered as the last map, on a map's own address to that map's passport. Never through a
- * share link.
+ * share link. Whichever map's passport opens is remembered as the last map (16 Dec 2026, the
+ * user's wish: one map site wide), so /map and the other pages open it too.
  */
 function PassportPage() {
   const { mapId: routeMapId, code } = useParams();
@@ -92,12 +94,10 @@ function PassportPage() {
       cancelled = true;
     };
   }, [shareCode, userId]);
-  // /passport: the map chosen here, else the one last open on the map page (trusted until the
-  // list says it's gone), else your default map
+  // /passport: the map chosen here, else your map as every page finds it (useDefaultMap: the map
+  // you last had open, while the list still has it, else your default map)
   const [chosen, setChosen] = useState(null);
-  const [last] = useState(() => (ownMap ? lastMapOf(userId) : null));
-  const lastStillYours = Boolean(last) && (!maps || maps.some((m) => m.id === last));
-  const ownPick = chosen || (lastStillYours ? last : defaultMap.mapId);
+  const ownPick = chosen || defaultMap.mapId;
   const mapId = routeMapId || ownPick;
   const openAt = useLocation().state?.openAt ?? null;
   const headingId = useId();
@@ -136,6 +136,9 @@ function PassportPage() {
       cancelled = true;
     };
   }, [mapId, shareCode, version]);
+
+  // The map whose passport is open is the one every page with no map in its address opens
+  useRememberLastMap(passport && !shareCode ? passport.map.id : null);
 
   const openPhoto = useCallback((id) => setPhotoId(id), []);
   const canEditTravellers = Boolean(passport?.map.canEdit) && !shareCode;
@@ -192,8 +195,9 @@ function PassportPage() {
     },
     [mapId, userId, routeMapId, navigate],
   );
-  // Back to the map the passport is of: /map for your default map
-  const ownBack = ownPick && defaultMap.mapId && ownPick !== defaultMap.mapId ? mapPath(ownPick) : MAP_PAGE_URL;
+  // Back to the map the passport is of: /map for your main map
+  const mainMapId = maps ? pickDefaultMap(maps)?.id || null : null;
+  const ownBack = ownPick && mainMapId && ownPick !== mainMapId ? mapPath(ownPick) : MAP_PAGE_URL;
   const backTo = shareCode ? generatePath(SHARED_PAGE_URL, { code: shareCode }) : routeMapId ? mapPath(routeMapId) : ownBack;
   // /passport: the map list's own trouble, or no map at all; a remembered map that fails is only
   // an error once the list has confirmed it (it may pick another)
@@ -235,14 +239,9 @@ function PassportPage() {
             ) : null}
           </PaperCard>
         ) : null}
-        {!passport && !shownError ? (
-          <PaperCard>
-            <div className='grid place-items-center py-10' role='status'>
-              <LoadingSpinner md />
-              <span className='sr-only'>Opening the passport…</span>
-            </div>
-          </PaperCard>
-        ) : null}
+        {/* A passport's shape, the ring turning round a passport stamp (16 Dec 2026, the user's
+            wish: as the photo album's, not a card with a spinner) */}
+        {!passport && !shownError ? <PassportLoading /> : null}
         {passport ? (
           <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
         ) : null}

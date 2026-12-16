@@ -81,6 +81,13 @@ describe('BucketListPage', () => {
     expect(getBucketList).toHaveBeenCalledTimes(2);
   });
 
+  // 16 Dec 2026, the user's wish: one map site wide
+  it('remembers the map whose list is open as the last map', async () => {
+    localStorage.clear();
+    open();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'm1' }));
+  });
+
   it('goes back to the map with the bucket list’s panel to open', async () => {
     open();
     const back = await screen.findByText('View on map');

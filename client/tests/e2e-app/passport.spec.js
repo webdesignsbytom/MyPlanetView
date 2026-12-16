@@ -66,6 +66,35 @@ test.describe('The passport', () => {
     await expect(page.getByRole('link', { name: 'Back to the map' })).toHaveAttribute('href', '/maps/map-morgans');
   });
 
+  // 16 Dec 2026, the user's report: on their third map, the passport was the third map's, but
+  // the site bar's "My map" opened the first. "Once a map is selected we need to make sure its
+  // the one used site wide"
+  test('a map chosen on the map page or the passport is the one the site bar’s “My map” opens', async ({ page }) => {
+    const siteBar = page.locator('#site-nav');
+    const passportFor = () => page.getByRole('combobox', { name: 'Switch passport' });
+
+    // Chosen on the map page: the passport and "My map" open it
+    await openMap(page, '/maps/map-morgans');
+    await goInApp(page, '/passport');
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
+    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans', exact: true })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_MAP, exact: true })).toHaveCount(0);
+
+    // Chosen in the passport: "My map" opens that one
+    await goInApp(page, '/passport');
+    await passportFor().selectOption('map-sam');
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
+    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
+
+    // And a fresh visit to /map too
+    await openMap(page);
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
+  });
+
   test('opens from the stats, and its pages turn with the buttons, the arrow keys and the page list', async ({ page }) => {
     await openMap(page);
     await openStats(page);

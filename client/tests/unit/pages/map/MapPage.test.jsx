@@ -1,6 +1,9 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { HeadProvider } from 'react-head';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { AuthContext } from '@/auth/AuthContext';
 import MapPage from '@/pages/map/MapPage';
 import useTravelMap from '@/hooks/useTravelMap';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
@@ -72,6 +75,61 @@ describe('MapPage', { timeout: 20000 }, () => {
     myMaps.load.mockReturnValue(new Promise(() => {}));
     openDefault();
     expect(useTravelMap).toHaveBeenCalledWith('map-1', expect.anything());
+  });
+
+  // 16 Dec 2026, the user's wish: "Once a map is selected we need to make sure its the one used
+  // site wide": the third map, opened from the switcher, is the one the site bar's "My map" opens
+  it('/map opens the map you last had open, while the list still has it, at once', async () => {
+    localStorage.clear();
+    localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'user-1', mapId: 'map-3' }));
+    myMaps.load.mockResolvedValue([{ id: 'map-1', role: 'OWNER', isDefault: true }, { id: 'map-2', role: 'OWNER' }, { id: 'map-3', role: 'OWNER' }]);
+    useTravelMap.mockImplementation((mapId) => state(mapId === 'map-3' ? { map: { ...MAP, id: 'map-3', name: 'Third map' } } : {}));
+    openDefault();
+    await waitFor(() => expect(document.querySelector('[data-map-experience]')?.getAttribute('data-map-experience')).toBe('map-3'), LAZY);
+    await waitFor(() => expect(myMaps.load).toHaveBeenCalled());
+    // Asked for at once, and never your main map's
+    expect(useTravelMap.mock.calls.map(([mapId]) => mapId).filter(Boolean)).toEqual(expect.arrayContaining(['map-3']));
+    expect(useTravelMap).not.toHaveBeenCalledWith('map-1', expect.anything());
+    // Your main map is still noted as your main one
+    expect(JSON.parse(localStorage.getItem('mpv:defaultMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' });
+  });
+
+  it('/map opens your main map when the map last open is no longer one you can open', async () => {
+    localStorage.clear();
+    localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'user-1', mapId: 'gone' }));
+    myMaps.load.mockResolvedValue([{ id: 'map-1', role: 'OWNER', isDefault: true }]);
+    useTravelMap.mockImplementation((mapId) => state(mapId === 'map-1' ? { map: MAP } : { error: mapId === 'gone' ? 'Gone.' : null }));
+    openDefault();
+    await waitFor(() => expect(document.querySelector('[data-map-experience]')?.getAttribute('data-map-experience')).toBe('map-1'), LAZY);
+    expect(screen.queryByText('Gone.')).toBeNull();
+  });
+
+  it('from a map’s own address, the site bar’s “My map” keeps that map', async () => {
+    localStorage.clear();
+    myMaps.load.mockResolvedValue([{ id: 'map-1', role: 'OWNER', isDefault: true }, { id: 'map-3', role: 'OWNER' }]);
+    const maps = { 'map-1': MAP, 'map-3': { ...MAP, id: 'map-3', name: 'Third map' } };
+    useTravelMap.mockImplementation((mapId) => state(maps[mapId] ? { map: maps[mapId] } : {}));
+    // As App has it: /map and /maps/:mapId the same page
+    render(
+      <HeadProvider>
+        <AuthContext.Provider value={signedIn()}>
+          <MemoryRouter initialEntries={['/maps/map-3']}>
+            <Link to={MAP_PAGE_URL}>My map</Link>
+            <Routes>
+              <Route path={MAP_PAGE_URL} element={<MapPage />} />
+              <Route path={MAP_BY_ID_PAGE_URL} element={<MapPage />} />
+            </Routes>
+          </MemoryRouter>
+        </AuthContext.Provider>
+      </HeadProvider>,
+    );
+    await waitFor(() => expect(document.querySelector('[data-map-experience]')?.getAttribute('data-map-experience')).toBe('map-3'), LAZY);
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-3' }));
+    useTravelMap.mockClear();
+    fireEvent.click(screen.getByText('My map'));
+    await waitFor(() => expect(myMaps.load).toHaveBeenCalled());
+    await waitFor(() => expect(document.querySelector('[data-map-experience]')?.getAttribute('data-map-experience')).toBe('map-3'), LAZY);
+    expect(useTravelMap).not.toHaveBeenCalledWith('map-1', expect.anything());
   });
 
   it('a map remembered for someone else is not used', () => {

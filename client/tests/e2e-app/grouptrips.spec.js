@@ -90,7 +90,8 @@ test.describe('Group trips', () => {
     await expectStats(page, '1 country, 1 continent, 0 photos');
     const trips = await openTrips(page);
     await expect(trips.getByRole('link', { name: /Japan in spring/ })).toContainText(`From ${HOME_MAP}`);
-    await openMap(page);
+    // By its own address: /map now opens Road trips, the map last open (16 Dec 2026)
+    await openMap(page, '/maps/map-home');
     await expectStats(page, '21 countries, 5 continents, 16 photos');
   });
 

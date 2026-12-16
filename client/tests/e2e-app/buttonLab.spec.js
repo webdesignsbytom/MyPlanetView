@@ -38,4 +38,31 @@ test.describe('The button lab', () => {
     await expect(more.getByRole('button', { name: /More/ })).toHaveAttribute('aria-expanded', 'true');
     await expect(more).toContainText('Send a postcard');
   });
+
+  // 16 Dec 2026, the user's wish: every loading look at the foot of the page, each running on a
+  // loop, with where it's used
+  test('the loading section draws every loading look, each running on a loop', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    await page.goto('/dev/button-lab');
+    const loaders = page.locator('section[aria-labelledby="lab-loaders"] [data-lab-loader]');
+    await expect(loaders).toHaveCount(9);
+    await expect(loaders.first().getByRole('heading', { level: 3 })).toHaveText('1. The map’s loading screen');
+    for (let i = 0; i < 9; i++) expect(await loaders.nth(i).locator('[data-lab-used-on] li').count()).toBeGreaterThan(0);
+
+    // The map's screen keeps pressing stamps, then starts a new load
+    const map = page.locator('[data-lab-loader="map"]');
+    await map.scrollIntoViewIfNeeded();
+    const stamps = map.locator('[data-loading-stamps] > *');
+    const pressed = await stamps.count();
+    await expect.poll(() => stamps.count()).toBeGreaterThan(pressed);
+
+    // The bars fill
+    const video = page.locator('[data-lab-loader="video"] [role="progressbar"]');
+    const first = Number(await video.getAttribute('aria-valuenow'));
+    await expect.poll(async () => Number(await video.getAttribute('aria-valuenow'))).not.toBe(first);
+
+    await expect(map.locator('[data-lab-map-loading]')).toHaveAttribute('data-lab-map-loading', '1', { timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
 });

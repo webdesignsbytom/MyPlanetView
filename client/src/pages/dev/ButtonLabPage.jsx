@@ -4,11 +4,13 @@ import { DEV_BUTTON_LAB_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
 import { ACTION_DESIGNS, ALBUM_DESIGNS } from '@/utils/buttonLab/buttonOptions';
+import { LOADER_TYPES } from '@/utils/buttonLab/loaderOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
 import AlbumChoiceSample from '@/components/buttonLab/AlbumChoiceSample';
 import TicketActionSample from '@/components/buttonLab/TicketActionSample';
+import LoaderSample from '@/components/buttonLab/LoaderSample';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 
 /**
@@ -17,6 +19,8 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
  * photos-by-trip buttons and its row of buttons (Print or download, Make a slideshow, Send a
  * postcard, Travel Desk), each drawn several ways on the ticket's navy, numbered to be picked
  * by number. "As wide as a phone" draws every one at a phone's width. Nothing here is saved.
+ * Then "Loading" (16 Dec 2026, the user's wish): every loading look the site has, each running
+ * on a loop, with where it's used (utils/buttonLab/loaderOptions.js).
  */
 function ButtonLabPage() {
   const pageHelmet = helmetData[DEV_BUTTON_LAB_PAGE_URL];
@@ -72,6 +76,30 @@ function ButtonLabPage() {
         </h2>
         <ol className='grid gap-8 lg:grid-cols-2'>
           {ACTION_DESIGNS.map((design, i) => sample(i + 1, design, <TicketActionSample design={design.id} />))}
+        </ol>
+      </section>
+
+      <section className='grid gap-4' aria-labelledby='lab-loaders'>
+        <h2 id='lab-loaders' className='font-atlas text-2xl text-atlas-title'>
+          Loading
+        </h2>
+        <p className='max-w-2xl text-sm'>Every way the site shows something loading, each running on a loop, with where it’s used.</p>
+        <ol className='grid gap-8 lg:grid-cols-2'>
+          {LOADER_TYPES.map((type, i) => (
+            <li key={type.id} className={`grid content-start gap-3 ${type.wide ? 'lg:col-span-2' : ''}`} data-lab-loader={type.id}>
+              <h3 className='text-base font-semibold text-atlas-gold'>
+                {i + 1}. {type.name}
+              </h3>
+              <p className='text-sm text-atlas-muted'>{type.about}</p>
+              <LoaderSample type={type.id} />
+              <h4 className='text-sm font-semibold'>Where it’s used</h4>
+              <ul className='grid list-disc gap-1 pl-5 text-sm' data-lab-used-on=''>
+                {type.usedOn.map((place) => (
+                  <li key={place}>{place}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ol>
       </section>
     </SitePage>

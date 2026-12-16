@@ -150,6 +150,21 @@ describe('PanelEmptyState', () => {
     const ring = container.querySelector('[data-busy-ring]');
     expect(ring.className).toContain('motion-safe:animate-[spin_5s_linear_infinite]');
     expect(ring.closest('[aria-hidden]').contains(container.querySelector('[data-icon]'))).toBe(true);
+    // A map panel's page by default
+    expect(status.getAttribute('data-shape')).toBe('page');
+    expect(status.className).toContain('min-h-[22rem]');
+  });
+
+  // 16 Dec 2026, the user's wish: the passport page loads in "a passport shaped loading container"
+  it('can be a closed passport’s shape, upright with round corners, as wide as its card', () => {
+    const { container } = render(<PanelEmptyState busy shape='passport' icon={<i data-icon='' />} title='Opening the passport…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('passport');
+    expect(status.className).toContain('aspect-[88/125]');
+    expect(status.className).toContain('w-full');
+    expect(status.className).toContain('rounded-xl');
+    expect(status.className).not.toContain('min-h-[22rem]');
+    expect(container.querySelector('[data-busy-ring]')).not.toBeNull();
   });
 });
 
@@ -183,6 +198,16 @@ describe('PosterImage', () => {
     expect(img.getAttribute('alt')).toBe('Paris');
     expect(container.querySelector('source').getAttribute('srcset')).toMatch(/fr-paris-800\.avif$/);
     expect(container.querySelector('source').getAttribute('type')).toBe('image/avif');
+  });
+
+  // 16 Dec 2026, the user's wish: the loading stamp with a map over a poster still loading
+  it('has the loading stamp, with a map, over it until it loads', () => {
+    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' />);
+    const loading = container.querySelector('[data-picture-loading]');
+    expect(loading.querySelector('[data-busy-ring]')).not.toBeNull();
+    expect(loading.querySelector('svg')).not.toBeNull();
+    fireEvent.load(container.querySelector('img'));
+    expect(container.querySelector('[data-picture-loading]')).toBeNull();
   });
 });
 

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import Modal from '@/components/common/Modal';
 import Button from '@/components/common/Button';
 import RadioInput from '@/components/ui/RadioInput';
+import VideoProgressBar from './VideoProgressBar';
 // Utils
 import { VIDEO_KINDS } from '@/utils/travelVideos/videoRules';
 import { askedSeconds } from '@/utils/travelVideos/videoLength';
@@ -139,16 +140,7 @@ function VideoMakerDialog({ map, design = null, showStrings = true, hasPhotos = 
             <p aria-live='polite' className='text-sm'>
               {STAGE_WORDS[work.stage] ?? STAGE_WORDS.drawing} {work.stage === 'drawing' ? `${percent}%` : ''}
             </p>
-            <div
-              role='progressbar'
-              aria-label='Making the video'
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-              className='h-3 overflow-hidden rounded-full border border-poster-brown bg-field'
-            >
-              <div className='h-full bg-poster-red-deep' style={{ width: `${percent}%` }} />
-            </div>
+            <VideoProgressBar percent={percent} />
             <Button quiet onClick={stop}>
               Stop
             </Button>

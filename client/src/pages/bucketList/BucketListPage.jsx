@@ -7,6 +7,7 @@ import { BUCKET_LIST_PAGE_URL, MAP_BUCKET_LIST_PAGE_URL, MAP_PAGE_URL, WELCOME_P
 // Hooks
 import useBucketList from '@/hooks/useBucketList';
 import useDefaultMap from '@/hooks/useDefaultMap';
+import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 // Components
@@ -48,6 +49,8 @@ function BucketListPage() {
   const mustVerify = useMustVerifyEmail();
   const list = useBucketList(mapId, { enabled: Boolean(mapId) });
   const map = list.map;
+  // The map whose list is open is the one every page with no map in its address opens
+  useRememberLastMap(map?.id || null);
   const canEdit = Boolean(map?.canEdit);
   const editable = canEdit && !mustVerify;
   const [editingId, setEditingId] = useState(null);

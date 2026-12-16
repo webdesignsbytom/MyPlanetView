@@ -60,6 +60,29 @@ describe('AppImage', () => {
     expect(screen.getByAltText('Rome').getAttribute('aria-describedby')).toBe(caption.id);
   });
 
+  // 16 Dec 2026, the user's wish: the photo album's loading stamp over a picture still loading
+  it('draws the loading stamp with its icon over the picture until it loads, given one', () => {
+    const { container } = render(<AppImage src='/a.jpg' alt='Poster' loadingIcon={<i data-icon='' />} className='shadow-paper' />);
+    const loading = container.querySelector('[data-picture-loading]');
+    expect(loading.getAttribute('aria-hidden')).toBe('true');
+    expect(loading.querySelector('[data-busy-ring]')).not.toBeNull();
+    expect(loading.querySelector('[data-icon]')).not.toBeNull();
+    // Laid over the picture's own box
+    expect(container.firstChild.className).toBe('relative shadow-paper');
+    fireEvent.load(screen.getByAltText('Poster'));
+    expect(container.querySelector('[data-picture-loading]')).toBeNull();
+  });
+
+  it('takes the stamp away if the picture fails, and draws none without an icon', () => {
+    const { container, unmount } = render(<AppImage src='/missing.jpg' alt='Gone' loadingIcon={<i />} />);
+    fireEvent.error(screen.getByAltText('Gone'));
+    expect(container.querySelector('[data-picture-loading]')).toBeNull();
+    unmount();
+    const plain = render(<AppImage src='/a.jpg' alt='Plain' className='x' />).container;
+    expect(plain.querySelector('[data-picture-loading]')).toBeNull();
+    expect(plain.firstChild.className).toBe('x');
+  });
+
   it('wraps itself in a link when given one', () => {
     render(<AppImage src='/a.jpg' alt='Linked' linkTo='https://example.com' target='_blank' />);
     const link = screen.getByAltText('Linked').closest('a');

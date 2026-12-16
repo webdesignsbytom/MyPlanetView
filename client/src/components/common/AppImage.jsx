@@ -1,7 +1,12 @@
 import React, { useState, useMemo, useId } from 'react';
 import AppAnchor from './AppAnchor';
+import PictureLoading from './PictureLoading';
 
 // Accessible image with ratio box, lazy load and fallback
+
+// A picture's look until it has loaded: blurred, faded and pulsing (the button lab's loading
+// section, /dev/button-lab, shows it too)
+export const PICTURE_LOADING_CLASS = 'blur-sm opacity-80 animate-pulse';
 
 export default function AppImage({
   src,
@@ -29,6 +34,9 @@ export default function AppImage({
   onError,
   referrerPolicy = 'no-referrer',
   draggable = false,
+  // An icon for the loading stamp drawn over the picture until it loads (PictureLoading; the
+  // country posters' map, 16 Dec 2026); none, the blur alone
+  loadingIcon = null,
 }) {
   const [loaded, setLoaded] = useState(false);
   const [hadError, setHadError] = useState(false);
@@ -69,7 +77,7 @@ export default function AppImage({
       ...(hasCaption ? { 'aria-describedby': figcapId } : {}),
       className: [
         'block w-full h-auto',
-        loaded || hadError ? 'blur-0 opacity-100' : 'blur-sm opacity-80 animate-pulse',
+        loaded || hadError ? 'blur-0 opacity-100' : PICTURE_LOADING_CLASS,
         imgClassName || '',
       ].join(' ').trim(),
       onLoad: (e) => { setLoaded(true); onLoad && onLoad(e); },
@@ -126,8 +134,9 @@ export default function AppImage({
   const WrapperTag = wrapperIsFigure ? 'figure' : 'div';
 
   const Wrapped = (
-    <WrapperTag className={className} style={{ ...style, ...aspectStyle }}>
+    <WrapperTag className={loadingIcon ? `relative ${className}` : className} style={{ ...style, ...aspectStyle }}>
       {Picture}
+      {loadingIcon && !loaded && !hadError ? <PictureLoading icon={loadingIcon} /> : null}
       {hasCaption ? (
         <figcaption id={figcapId} className="text-sm leading-snug pt-2">
           {caption}

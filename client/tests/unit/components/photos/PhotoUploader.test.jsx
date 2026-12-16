@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import PhotoUploader from '@/components/photos/PhotoUploader';
 import PhotoUploadItem from '@/components/photos/PhotoUploadItem';
+import VideoProgressBar from '@/components/travelVideos/VideoProgressBar';
 import PhotoUploadPanel from '@/components/photos/PhotoUploadPanel';
 import { UpgradeDialogContext, UpgradeMapContext } from '@/hooks/useUpgradeDialog';
 import { uploadPhoto } from '@/utils/photos/uploadPhoto';
@@ -287,6 +288,17 @@ describe('PhotoUploadItem', () => {
   it('says each stage in words, with a percentage while uploading', () => {
     item({ stage: 'uploading', progress: 0.42 });
     expect(screen.getByText('Uploading 42%')).toBeTruthy();
+  });
+
+  // 16 Dec 2026, the user's wish: the same colour as the video maker's bar
+  it('fills its bar in the video maker’s bar’s colour', () => {
+    const { container } = item({ stage: 'uploading', progress: 0.42 });
+    const fill = container.querySelector('[data-upload-bar] > div');
+    expect(fill.style.width).toBe('42%');
+    const videoFill = render(<VideoProgressBar percent={42} />).container.querySelector('[role="progressbar"] > div');
+    const fillColour = (el) => el.className.split(' ').find((c) => c.startsWith('bg-'));
+    expect(fillColour(fill)).toBe('bg-poster-red-deep');
+    expect(fillColour(fill)).toBe(fillColour(videoFill));
   });
 
   it('adds megabytes for a big upload, and asks to keep the page open for a video', () => {
