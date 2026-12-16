@@ -61,6 +61,9 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-bucket-stat="items"]').textContent).toBe('3 Experiences on your list');
     expect(document.querySelector('[data-bucket-stat="done"]').textContent).toBe('1 Completed adventure');
     expect(document.querySelector('[data-bucket-stat="left"]').textContent).toBe('2 Still to explore');
+    // As tickets, the design lab's Option 4 (16 Dec 2026, the user's wish), navy on the cream
+    expect(document.querySelector('[data-bucket-stats]').getAttribute('data-card-option')).toBe('tickets');
+    expect(document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket').className).toContain('text-atlas-cream');
     const kiss = document.querySelector('[data-bucket-row="b1"]');
     expect(kiss.getAttribute('data-bucket-done')).toBe('true');
     expect(kiss.querySelector('[data-bucket-place]').textContent).toBe('Eiffel Tower, France');
@@ -86,9 +89,12 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('leather');
     expect(document.querySelector('main').getAttribute('data-bucket-look')).toBe('navy');
     expect(document.querySelector('[data-bucket-hero]').className).toContain('text-atlas-cream');
-    expect(document.querySelector('[data-bucket-stats]').className).toContain('from-atlas-paper');
-    // Its numbers navy, its buttons navy with yellow words, "Add an experience" still gold
+    // The numbers card's tickets cream (styles/bucketList.css), their words, numbers and icons
+    // navy; its buttons navy with yellow words, "Add an experience" still gold
+    const ticket = document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
+    expect(ticket.className).toContain('text-atlas-deep');
     expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-deep');
+    expect(ticket.querySelector('svg').getAttribute('class')).toContain('text-atlas-deep');
     expect(document.querySelector('[data-bucket-map-link]').className).toMatch(/from-atlas-raised.*text-atlas-gold/);
     expect(document.querySelector('[data-bucket-add]').className).toContain('from-atlas-gold-bright');
     expect(screen.getByRole('heading', { level: 2, name: 'Your bucket list' }).className).toContain('text-atlas-title');

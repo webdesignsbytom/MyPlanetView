@@ -36,9 +36,22 @@ const show = (props = {}) =>
 const designs = () => [...document.querySelectorAll('[data-design]')];
 
 describe('CARD_OPTIONS', () => {
-  it('lists each design named and described, the one the page shows first', () => {
-    expect(CARD_OPTIONS.map((option) => option.id)).toEqual(['stamps', 'board', 'compass', 'tickets']);
-    expect(CARD_OPTIONS[0].name).toBe('Stamps and a flight path (now)');
+  it('lists each design named and described, the one the page shows marked “(now)”', () => {
+    expect(CARD_OPTIONS.map((option) => option.id)).toEqual([
+      'stamps',
+      'board',
+      'compass',
+      'tickets',
+      'tags',
+      'pass',
+      'passport',
+      'suitcase',
+      'postcards',
+      'signpost',
+      'polaroids',
+      'medals',
+    ]);
+    expect(CARD_OPTIONS.filter((option) => option.name.endsWith('(now)')).map((option) => option.id)).toEqual(['tickets']);
     for (const option of CARD_OPTIONS) {
       expect(option.name.length).toBeGreaterThan(0);
       expect(option.about).toMatch(/\.$/);
@@ -68,8 +81,8 @@ describe('CARD_OPTIONS', () => {
       expect(within(design).getByRole('link', { name: 'View on map' }).getAttribute('href')).toBe('/map');
       expect(within(design).getByRole('link', { name: 'My photos' }).getAttribute('href')).toBe('/map');
     }
-    expect(onAdd).toHaveBeenCalledTimes(4);
-    expect(onShowList).toHaveBeenCalledTimes(4);
+    expect(onAdd).toHaveBeenCalledTimes(CARD_OPTIONS.length);
+    expect(onShowList).toHaveBeenCalledTimes(CARD_OPTIONS.length);
     fireEvent.click(within(designs()[2]).getByRole('link', { name: 'View on map' }));
     expect(JSON.parse(document.querySelector('[data-elsewhere="/map"]').textContent)).toEqual({ openPanel: 'bucket' });
   });
@@ -83,6 +96,86 @@ describe('CARD_OPTIONS', () => {
   it('leaves "Add an experience" out of every design for someone who can’t write the list', () => {
     show({ onAdd: null, yours: false });
     expect(screen.queryAllByRole('button', { name: 'Add an experience' })).toEqual([]);
-    expect(screen.getAllByRole('button', { name: 'See the list' })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: 'See the list' })).toHaveLength(CARD_OPTIONS.length);
+  });
+
+  // 16 Dec 2026, the user's wish: "let me see option 4 on both pages of the bucket list"
+  it('gives every design’s buttons the page’s data-*, and those whose numbers read number first its numbers’', () => {
+    show();
+    for (const design of designs()) {
+      for (const data of ['add', 'map-link', 'photos-link', 'show-list']) expect(design.querySelectorAll(`[data-bucket-${data}]`)).toHaveLength(1);
+    }
+    // The designs whose numbers read number first, as the page's tests read them (a departures
+    // board's and a boarding pass's read their words first; the compass dial's never had them)
+    const numberFirst = designs().filter((el) => !['board', 'compass', 'pass'].includes(el.getAttribute('data-design')));
+    expect(numberFirst.length).toBe(CARD_OPTIONS.length - 3);
+    for (const design of numberFirst) {
+      expect(design.querySelector('[data-bucket-stats]').getAttribute('data-bucket-progress')).toBe('2');
+      expect(design.querySelector('[data-bucket-stat="done"]').textContent).toBe('2 Completed adventures');
+    }
+  });
+
+  it('draws Option 4’s tickets navy on the cream page, and cream with navy words on its navy copy', () => {
+    const Tickets = CARD_OPTIONS.find((option) => option.id === 'tickets').Card;
+    const ticket = () => document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
+    const { unmount } = render(
+      <MemoryRouter>
+        <Tickets progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(ticket().className).toContain('text-atlas-cream');
+    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-gold');
+    expect(document.querySelector('[data-bucket-map-link]').className).toContain('text-atlas-cream');
+    unmount();
+    render(
+      <MemoryRouter>
+        <Tickets look='navy' progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(ticket().className).toContain('text-atlas-deep');
+    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-deep');
+    expect(document.querySelector('[data-bucket-map-link]').className).toContain('text-atlas-gold');
+    expect(document.querySelector('[data-bucket-add]').className).toContain('from-atlas-gold-bright');
+  });
+
+  // 16 Dec 2026, the user's wish: "draw another few designs in the lab"
+  it('says how far the list is on the boarding pass’s stub, and draws each sticker with its words', () => {
+    show();
+    const pass = designs().find((el) => el.getAttribute('data-design') === 'pass');
+    expect(pass.textContent).toContain('Someday');
+    expect(pass.textContent).toContain('25%');
+    // The stub's "Add an experience"
+    expect(within(pass).getByRole('button', { name: 'Add an experience' }).parentElement.querySelector('.atlas-barcode')).not.toBeNull();
+    const suitcase = designs().find((el) => el.getAttribute('data-design') === 'suitcase');
+    const stickers = [...suitcase.querySelectorAll('ul svg')];
+    expect(stickers).toHaveLength(3);
+    for (const sticker of stickers) expect(sticker.getAttribute('aria-hidden')).toBe('true');
+    // Each sticker's words on paths of its own
+    const paths = [...suitcase.querySelectorAll('textPath')].map((el) => el.getAttribute('href'));
+    expect(new Set(paths).size).toBe(6);
+    for (const href of paths) expect(suitcase.querySelector(href)).not.toBeNull();
+    expect(suitcase.textContent).toContain('ON YOUR LIST');
+    // The passport's stamps in fixed inks, never the ones that change with dark mode or the poster
+    // reds an atlas page points at its gold
+    const passport = designs().find((el) => el.getAttribute('data-design') === 'passport');
+    const inks = [...passport.querySelectorAll('[data-bucket-stat]')].map((el) => el.parentElement.className);
+    expect(inks.map((ink) => ink.match(/text-(\(--atlas-red-top\)|atlas-night|poster-green)/)?.[1])).toEqual(['(--atlas-red-top)', 'atlas-night', 'poster-green']);
+    expect(suitcase.querySelector('ul path').getAttribute('class')).toBe('fill-(--atlas-red-top)');
+    for (const el of [passport, suitcase]) expect(el.innerHTML).not.toMatch(/poster-red/);
+  });
+
+  // 16 Dec 2026, the user's wish: "keep going and do a few more"
+  it('gives the signpost’s boards their arrows and the medals their metals, the things done gold', () => {
+    show();
+    const design = (id) => designs().find((el) => el.getAttribute('data-design') === id);
+    const arrows = [...design('signpost').querySelectorAll('[data-bucket-stat]')].map((el) => el.parentElement.className.match(/bucket-arrow-(left|right)/)[1]);
+    expect(arrows).toEqual(['right', 'left', 'right']);
+    const metals = [...design('medals').querySelectorAll('[data-bucket-stat]')].map((el) => el.querySelector('strong').parentElement.className.match(/bucket-medal-(\w+)/)[1]);
+    expect(metals).toEqual(['silver', 'gold', 'bronze']);
+    // Each postcard's stamp and postmark drawn only, its words said
+    for (const card of design('postcards').querySelectorAll('li')) {
+      expect(card.querySelector('[aria-hidden="true"] svg[aria-hidden="true"]')).not.toBeNull();
+      expect(card.querySelector('[data-bucket-stat]').textContent).toMatch(/^\d+ \S/);
+    }
   });
 });

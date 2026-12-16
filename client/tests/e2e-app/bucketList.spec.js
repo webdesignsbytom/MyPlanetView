@@ -381,14 +381,24 @@ test.describe('The bucket list', () => {
         const style = getComputedStyle(document.querySelector(selector));
         return { back: style.backgroundColor, image: style.backgroundImage, words: style.color };
       };
-      return { paper, navy, row: look('[data-bucket-row]'), pass: look('[data-boarding-pass]'), stats: look('[data-bucket-stats]') };
+      const ticket = document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
+      const ticketStyle = getComputedStyle(ticket);
+      return {
+        paper,
+        navy,
+        row: look('[data-bucket-row]'),
+        pass: look('[data-boarding-pass]'),
+        ticket: { back: ticketStyle.backgroundColor, image: ticketStyle.backgroundImage, words: ticketStyle.color },
+      };
     });
     expect(colours.row.back).toBe(colours.paper);
     expect(colours.row.words).toBe(colours.navy);
     expect(colours.pass.back).toBe(colours.paper);
     expect(colours.pass.words).toBe(colours.navy);
-    expect(colours.stats.image).toContain(colours.paper);
-    expect(colours.stats.words).toBe(colours.navy);
+    // The numbers card's tickets (the design lab's Option 4) cream, their words navy
+    expect(colours.ticket.back).toBe(colours.paper);
+    expect(colours.ticket.image).toContain(colours.paper);
+    expect(colours.ticket.words).toBe(colours.navy);
   });
 
   test('its photos say so, and its badges count the things done', async ({ page }) => {

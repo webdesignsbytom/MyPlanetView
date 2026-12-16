@@ -14,11 +14,14 @@ export function cardNumbers(progress, yours) {
   return { stats: heroStats(progress || {}, { yours }), items, done, share, percent: Math.round(share * 100) };
 }
 
-/** The card's three ways on: the map with the bucket list's panel open, with its photo album open, and down to the list. */
+/**
+ * The card's three ways on: the map with the bucket list's panel open, with its photo album open,
+ * and down to the list. `data` is each one's attribute, the page's tests' (as BucketJourney's).
+ */
 export function cardWays({ ownMap, yours, mapHref, onShowList }) {
   return [
-    { key: 'map', label: 'View on map', Icon: MapIcon, to: mapHref, state: { openPanel: 'bucket' } },
-    { key: 'photos', label: ownMap ? 'My photos' : 'Photos', Icon: PhotoIcon, to: mapHref, state: { openPanel: 'photos' } },
-    { key: 'list', label: yours ? 'Manage list' : 'See the list', Icon: ChecklistIcon, onClick: onShowList },
+    { key: 'map', label: 'View on map', Icon: MapIcon, to: mapHref, state: { openPanel: 'bucket' }, data: 'data-bucket-map-link' },
+    { key: 'photos', label: ownMap ? 'My photos' : 'Photos', Icon: PhotoIcon, to: mapHref, state: { openPanel: 'photos' }, data: 'data-bucket-photos-link' },
+    { key: 'list', label: yours ? 'Manage list' : 'See the list', Icon: ChecklistIcon, onClick: onShowList, data: 'data-bucket-show-list' },
   ];
 }

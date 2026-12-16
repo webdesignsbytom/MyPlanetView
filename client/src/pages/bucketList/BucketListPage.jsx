@@ -18,8 +18,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import BucketItemForm from '@/components/bucketList/BucketItemForm';
 import BoardingPass from '@/components/auth/BoardingPass';
 import BucketHero from '@/components/bucketList/BucketHero';
-import BucketStats from '@/components/bucketList/BucketStats';
-import BucketJourney from '@/components/bucketList/BucketJourney';
+import TicketsCard from '@/components/bucketList/cardOptions/TicketsCard';
 import BucketListSection from '@/components/bucketList/BucketListSection';
 // Utils
 import { BUCKET_ITEMS_MAX } from '@/utils/bucketList/bucketRules';
@@ -35,11 +34,12 @@ const CARDS_WIDTH = 'w-full justify-self-center lg:w-3/4';
  * /map finds it). The map's editors add things (what, where or anywhere, a landmark, a note),
  * change them, move them up and down and delete them (asked first); everyone on the map reads
  * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp).
- * Its top is the user's design (16 Dec 2026): BucketHero, then BucketStats (the numbers and the
- * buttons), the form and the list under them, on the cream paper of their picture (`ground`).
+ * Its top is the user's design (16 Dec 2026): BucketHero, then the numbers card (TicketsCard, the
+ * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the cream paper of their picture (`ground`).
  * `look` 'navy' is its copy with the colours flipped (16 Dec 2026, the user's wish, to compare:
  * /bucket-list-navy, on the development server only): the About page's navy leather, and the
- * cream on the numbers card, the add form and the rows (data-bucket-look, styles/bucketList.css).
+ * cream on the numbers card's tickets, the add form and the rows (data-bucket-look,
+ * styles/bucketList.css).
  */
 function BucketListPage({ look = 'paper' }) {
   const { mapId: routeMapId } = useParams();
@@ -78,9 +78,6 @@ function BucketListPage({ look = 'paper' }) {
   const lookupError = ownMap && !map ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
   const shownError = lookupError || list.error;
   const loading = !shownError && (list.loading || !mapId);
-  // The numbers card: redesigned (16 Dec 2026, the user's wish; its other designs to pick from are
-  // on the design lab); the navy copy keeps the one before, to compare
-  const StatsCard = look === 'navy' ? BucketStats : BucketJourney;
 
   return (
     <>
@@ -107,7 +104,9 @@ function BucketListPage({ look = 'paper' }) {
           </div>
         ) : (
           <>
-            <StatsCard
+            {/* The numbers card: the design lab's Option 4 on both pages (16 Dec 2026, the user's
+                wish: "let me see option 4 on both pages"), its tickets flipped on the navy copy */}
+            <TicketsCard
               progress={list.progress}
               yours={canEdit}
               ownMap={ownMap}

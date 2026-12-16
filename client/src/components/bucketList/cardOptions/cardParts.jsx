@@ -9,15 +9,16 @@ import { PlusIcon } from '../bucketIcons';
 
 /** One way on (cardData.js `cardWays`): a link to the map (MapExperience reads `openPanel`), else a button. */
 export function Way({ way, className, children }) {
+  const data = way.data ? { [way.data]: '' } : {};
   if (way.to) {
     return (
-      <Link to={way.to} state={way.state} className={className}>
+      <Link to={way.to} state={way.state} className={className} {...data}>
         {children}
       </Link>
     );
   }
   return (
-    <button type='button' className={className} onClick={way.onClick}>
+    <button type='button' className={className} onClick={way.onClick} {...data}>
       {children}
     </button>
   );
@@ -30,7 +31,7 @@ export const GOLD_BUTTON =
 export function AddButton({ onAdd, className = GOLD_BUTTON }) {
   if (!onAdd) return null;
   return (
-    <button type='button' className={className} onClick={onAdd}>
+    <button type='button' className={className} onClick={onAdd} data-bucket-add=''>
       <PlusIcon className='size-5 shrink-0' />
       Add an experience
     </button>

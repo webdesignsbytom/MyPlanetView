@@ -113,6 +113,75 @@
     radial-gradient(circle var(--punch) at 100% 50%, transparent 97%, black) right / 51% 100% no-repeat;
 }
 
+/* The numbers card's Option 7 (cardOptions/PassportCard.jsx): a passport's visa page, cream with
+   the fine security lines of a passport's, rings round a point below the page */
+.bucket-visa-page {
+  background-color: var(--atlas-cream);
+  background-image:
+    repeating-radial-gradient(circle at 50% 135%, transparent 0 11px, color-mix(in srgb, var(--atlas-gold-muted) 24%, transparent) 11px 12px),
+    linear-gradient(color-mix(in srgb, var(--atlas-paper) 50%, transparent), transparent);
+}
+
+/* The numbers card's Options 9 to 12 (cardOptions/; 16 Dec 2026, the user's wish: "keep going and
+   do a few more"), in fixed colours: the atlas look's burgundy and navy, its leather brown, the
+   medals' metals, never the poster reds an atlas page points at its gold */
+/* Option 9's airmail edge: burgundy and navy stripes on cream */
+.bucket-airmail {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--atlas-red-top) 0 10px,
+    var(--atlas-cream) 10px 15px,
+    var(--atlas-night) 15px 25px,
+    var(--atlas-cream) 25px 30px
+  );
+}
+/* Option 10's wood: dark enough for cream words (6:1 at its lightest), with a faint grain */
+.bucket-wood {
+  background-color: var(--atlas-ring-dark);
+  background-image:
+    repeating-linear-gradient(176deg, transparent 0 7px, color-mix(in srgb, var(--atlas-ring-dark) 35%, transparent) 7px 8px),
+    linear-gradient(color-mix(in srgb, var(--atlas-ring) 55%, var(--atlas-ring-dark)), var(--atlas-ring-dark));
+}
+/* Its arrow boards, pointing right and left */
+.bucket-arrow-right {
+  clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 50%, calc(100% - 1.75rem) 100%, 0 100%);
+}
+.bucket-arrow-left {
+  clip-path: polygon(1.75rem 0, 100% 0, 100% 100%, 1.75rem 100%, 0 50%);
+}
+/* Option 12's ribbon: navy with gold stripes, narrowing to the medal's ring */
+.bucket-ribbon {
+  background-image: linear-gradient(
+    90deg,
+    var(--atlas-night) 0 30%,
+    var(--atlas-gold) 30% 40%,
+    var(--atlas-night) 40% 60%,
+    var(--atlas-gold) 60% 70%,
+    var(--atlas-night) 70%
+  );
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 32% 100%);
+}
+/* Its medals: each metal lit from the top left, its edge darker */
+.bucket-medal-gold {
+  border-color: var(--medal-gold-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-gold) 50%, var(--photo-white)), var(--medal-gold) 55%, var(--medal-gold-edge) 130%);
+}
+.bucket-medal-silver {
+  border-color: var(--medal-silver-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-silver) 50%, var(--photo-white)), var(--medal-silver) 55%, var(--medal-silver-edge) 130%);
+}
+.bucket-medal-bronze {
+  border-color: var(--medal-bronze-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-bronze) 50%, var(--photo-white)), var(--medal-bronze) 55%, var(--medal-bronze-edge) 130%);
+}
+
+/* The navy copy's tickets, flipped: cream, as its other containers (TicketsCard look='navy') */
+[data-bucket-look='navy'] .bucket-ticket {
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(135deg, var(--atlas-paper), var(--bucket-paper-shade));
+  outline-color: color-mix(in srgb, var(--bucket-gold-ink) 70%, transparent);
+}
+
 /* The page's copy with its colours flipped, to compare (BucketListPage look='navy',
    /bucket-list-navy; 16 Dec 2026, the user's wish: "the blue background colour from the about
    page and use the current background colours on the containers"): the navy leather round the
