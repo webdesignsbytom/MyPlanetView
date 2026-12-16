@@ -1,14 +1,14 @@
 import { test, expect } from './fixtures.js';
 
-// The button lab (dev server only, /dev/button-lab; 15 Dec 2026, the user's wish: "make a new
+// The design lab (dev server only, /dev/design-lab; 15 Dec 2026, the user's wish: "make a new
 // test page with a bunch of different options"): the country ticket's buttons drawn several
 // ways, numbered to be picked.
-test.describe('The button lab', () => {
+test.describe('The design lab', () => {
   test('numbers each design of both sets, never indexed, nothing running off a phone', { tag: '@phone' }, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
-    await page.goto('/dev/button-lab');
-    await expect(page.getByRole('heading', { level: 1, name: 'Button lab' })).toBeVisible();
+    await page.goto('/dev/design-lab');
+    await expect(page.getByRole('heading', { level: 1, name: 'Design lab' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
     const albums = page.locator('section[aria-labelledby="lab-albums"] [data-lab-design]');
     const actions = page.locator('section[aria-labelledby="lab-actions"] [data-lab-design]');
@@ -28,7 +28,7 @@ test.describe('The button lab', () => {
   });
 
   test('presses an album, and opens the “More” menu', async ({ page }) => {
-    await page.goto('/dev/button-lab');
+    await page.goto('/dev/design-lab');
     const chips = page.locator('[data-lab-design="chips"]');
     const second = chips.getByRole('button', { name: /Vietnam 2015/ });
     await second.click();
@@ -44,7 +44,7 @@ test.describe('The button lab', () => {
   test('the loading section draws every loading look, each running on a loop', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
-    await page.goto('/dev/button-lab');
+    await page.goto('/dev/design-lab');
     const loaders = page.locator('section[aria-labelledby="lab-loaders"] [data-lab-loader]');
     await expect(loaders).toHaveCount(9);
     await expect(loaders.first().getByRole('heading', { level: 3 })).toHaveText('1. The map’s loading screen');

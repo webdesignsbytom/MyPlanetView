@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 // Icons
 import { FaChevronDown, FaChevronRight, FaDownload, FaFilm, FaPlane, FaStamp } from 'react-icons/fa';
 // Utils
-import { SAMPLE_ACTIONS } from '@/utils/buttonLab/buttonOptions';
+import { SAMPLE_ACTIONS } from '@/utils/designLab/buttonOptions';
 import { mapActionClass } from '@/utils/map/mapActionClass';
 
 const ICONS = { download: FaDownload, slideshow: FaFilm, postcard: FaStamp, desk: FaPlane };
 
 /**
  * The country ticket's row of buttons (Print or download, Make a slideshow, Send a postcard,
- * Travel Desk) in one of the button lab's designs (`design`, an id of ACTION_DESIGNS). They do
+ * Travel Desk) in one of the design lab's designs (`design`, an id of ACTION_DESIGNS). They do
  * nothing here. Dev server only.
  */
 function TicketActionSample({ design }) {

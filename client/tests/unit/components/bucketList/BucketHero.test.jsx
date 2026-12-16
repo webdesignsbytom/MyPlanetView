@@ -23,7 +23,10 @@ describe('BucketHero', () => {
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     expect([...prints.querySelectorAll('[data-bucket-print]')].map((p) => p.getAttribute('data-bucket-print'))).toEqual(['alhambra', 'ha-long-bay']);
     for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
-    expect(prints.querySelector('[data-bucket-postmark] svg')).toBeTruthy();
+    // The user's own postmark, a picture built into the site, with nothing behind it
+    const postmark = prints.querySelector('img[data-bucket-postmark]');
+    expect(postmark.getAttribute('src')).toContain('travel-postmark-640');
+    expect(postmark.className).not.toMatch(/\bbg-/);
     // The user's wish: no photo credits in the hero (its photos need none)
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);

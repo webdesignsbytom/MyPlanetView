@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import VideoProgressBar from '@/components/travelVideos/VideoProgressBar';
 
-// The video maker's bar, its own component since 16 Dec 2026 so the button lab shows this one
+// The video maker's bar, its own component since 16 Dec 2026 so the design lab shows this one
 describe('VideoProgressBar', () => {
   it('is a named progress bar filled to its percent', () => {
     const { container } = render(<VideoProgressBar percent={42} />);

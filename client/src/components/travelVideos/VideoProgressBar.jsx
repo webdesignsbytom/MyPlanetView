@@ -1,7 +1,7 @@
 import React from 'react';
 
 // The video maker's bar while it makes a video (VideoMakerDialog), `percent` 0 to 100. Its own
-// component so the button lab's loading section (/dev/button-lab) shows this one, not a copy.
+// component so the design lab's loading section (/dev/design-lab) shows this one, not a copy.
 function VideoProgressBar({ percent }) {
   return (
     <div

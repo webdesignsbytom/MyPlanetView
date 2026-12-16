@@ -4,8 +4,8 @@ import PictureLoading from './PictureLoading';
 
 // Accessible image with ratio box, lazy load and fallback
 
-// A picture's look until it has loaded: blurred, faded and pulsing (the button lab's loading
-// section, /dev/button-lab, shows it too)
+// A picture's look until it has loaded: blurred, faded and pulsing (the design lab's loading
+// section, /dev/design-lab, shows it too)
 export const PICTURE_LOADING_CLASS = 'blur-sm opacity-80 animate-pulse';
 
 export default function AppImage({

@@ -1,7 +1,7 @@
-// The button lab's choices (dev server only, /dev/button-lab; 15 Dec 2026, the user's wish:
+// The design lab's choices (dev server only, /dev/design-lab; 15 Dec 2026, the user's wish:
 // "dont like these button designs. make a new test page with a bunch of different options"):
 // the country ticket's photos-by-trip buttons and its row of buttons, each drawn several ways
-// (components/buttonLab/). Numbered, so a design can be named by its number.
+// (components/designLab/). Numbered, so a design can be named by its number.
 
 // A country's photos by trip, as Vietnam's on the heavy traveller's map
 export const SAMPLE_ALBUMS = [

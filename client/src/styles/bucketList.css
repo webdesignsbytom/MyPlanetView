@@ -74,6 +74,12 @@
   color: var(--atlas-gold);
 }
 
+/* The Done stamp after its words, in the tick's gold */
+.bucket-stamp {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-gold);
+}
+
 /* Its picture, and the globe where it has none */
 .bucket-row-picture {
   background-color: var(--atlas-field);
@@ -90,4 +96,128 @@
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--atlas-cream) 28%, transparent),
     0 3px 8px color-mix(in srgb, var(--atlas-shadow) 90%, transparent);
+}
+
+/* Option 4 of the numbers card (cardOptions/TicketsCard.jsx; 16 Dec 2026, to pick from): a navy
+   ticket punched with a half-circle at each end (the mask; its shadow on the element round it,
+   .deckle-shadow, as a mask clips one), a fine dashed line inside its edge */
+.bucket-ticket {
+  --punch: 10px;
+  border-radius: 12px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(135deg, var(--atlas-raised), var(--atlas-deep));
+  outline: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+  outline-offset: -7px;
+  mask:
+    radial-gradient(circle var(--punch) at 0 50%, transparent 97%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--punch) at 100% 50%, transparent 97%, black) right / 51% 100% no-repeat;
+}
+
+/* The page's copy with its colours flipped, to compare (BucketListPage look='navy',
+   /bucket-list-navy; 16 Dec 2026, the user's wish: "the blue background colour from the about
+   page and use the current background colours on the containers"): the navy leather round the
+   cream paper of the numbers card (BucketStats), the add form's boarding pass, a row being
+   changed (both .atlas-card) and the rows. On the cream, the navy words and a darker gold. */
+[data-bucket-look] {
+  /* Gold dark enough to read on the cream (3.5:1, the numbers and icons) */
+  --bucket-gold-ink: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+  /* The cream a shade darker, a card's gradient's far end */
+  --bucket-paper-shade: color-mix(in srgb, var(--atlas-paper) 88%, var(--atlas-gold-muted));
+  /* Quieter words on the cream (6:1): a row's place, day and note */
+  --bucket-ink-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-paper));
+  /* A field on the cream: lighter than the card */
+  --bucket-field: color-mix(in srgb, var(--photo-white) 65%, var(--atlas-paper));
+}
+
+/* Focus: the page's cream ring on the navy, navy on the cream cards */
+[data-bucket-look='navy'] .bucket-section :where(a, button):focus-visible {
+  outline-color: var(--atlas-focus);
+}
+[data-bucket-look='navy'] :is(.bucket-row, [data-bucket-stats], .atlas-card) :where(a, button, input, select, textarea):focus-visible {
+  outline-color: var(--atlas-deep);
+}
+
+/* The rows on the cream, a gold edge; done, the darker gold down the left */
+[data-bucket-look='navy'] .bucket-row {
+  --row-shadow: 0 8px 22px var(--atlas-shadow);
+  border-color: var(--atlas-gold-muted);
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(135deg, var(--atlas-paper), var(--bucket-paper-shade));
+  color: var(--atlas-deep);
+}
+[data-bucket-look='navy'] .bucket-row[data-bucket-done='true'] {
+  border-color: var(--bucket-gold-ink);
+  box-shadow:
+    inset 5px 0 0 var(--atlas-gold-muted),
+    var(--row-shadow);
+}
+[data-bucket-look='navy'] .bucket-row-meta {
+  color: var(--bucket-ink-muted);
+}
+[data-bucket-look='navy'] .bucket-tick {
+  border-color: var(--bucket-gold-ink);
+}
+[data-bucket-look='navy'] .bucket-row[data-bucket-done='true'] .bucket-tick {
+  border-color: var(--bucket-gold-ink);
+  background-color: var(--atlas-gold);
+}
+[data-bucket-look='navy'] .bucket-row-blank {
+  border-color: var(--bucket-gold-ink);
+  color: var(--bucket-gold-ink);
+}
+/* The place and day icons and the Done stamp navy, as the numbers card's words (16 Dec 2026, the
+   user's wish: the gold was too faint on the cream) */
+[data-bucket-look='navy'] .bucket-row-icon {
+  color: var(--atlas-deep);
+}
+[data-bucket-look='navy'] .bucket-stamp {
+  border-color: var(--atlas-deep);
+  color: var(--atlas-deep);
+}
+[data-bucket-look='navy'] .bucket-row-picture {
+  background-color: var(--bucket-paper-shade);
+}
+
+/* The add form's boarding pass and a row being changed: the atlas card in cream, its gold and
+   cream words turned navy and the darker gold (the utilities read the --color-atlas-* tokens,
+   so they're pointed again here; the buttons read the raw ones, so stay navy and red) */
+[data-bucket-look='navy'] .atlas-card {
+  outline-color: color-mix(in srgb, var(--atlas-gold-muted) 45%, transparent);
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(120deg, var(--atlas-paper), var(--bucket-paper-shade));
+  color: var(--atlas-deep);
+  --color-atlas-title: var(--atlas-deep);
+  --color-atlas-cream: var(--atlas-deep);
+  --color-atlas-gold: var(--bucket-gold-ink);
+  --color-atlas-gold-muted: var(--bucket-gold-ink);
+  --color-atlas-gold-bright: var(--atlas-deep);
+  --color-atlas-muted: var(--bucket-ink-muted);
+}
+/* The pass's title has a dark shadow for the navy: none on the cream */
+[data-bucket-look='navy'] [data-boarding-pass] :is(h1, h2) {
+  text-shadow: none;
+}
+/* Its fields light on the cream, navy words, the darker gold's edge: on the card (a row being
+   changed takes the page's field colours) and again on the pass's .atlas-fields, which sets its own */
+[data-bucket-look='navy'] :is(.atlas-card, .atlas-card .atlas-fields) {
+  --field: var(--bucket-field);
+  --colour4: var(--atlas-deep);
+  --colour6: var(--atlas-deep);
+  --color-field: var(--bucket-field);
+  --color-field-edge: var(--bucket-gold-ink);
+  --color-colour4: var(--atlas-deep);
+  --color-colour6: var(--atlas-deep);
+  --color-status-critical: var(--danger-red);
+  --color-status-good: color-mix(in srgb, var(--atlas-good) 35%, var(--atlas-deep));
+  --color-poster-brown: var(--bucket-gold-ink);
+  --select-bg: var(--bucket-field);
+  --select-list-bg: var(--atlas-paper);
+  --select-border: var(--bucket-gold-ink);
+  --select-text: var(--atlas-deep);
+  --select-list-text: var(--atlas-deep);
+  --select-hover-text: var(--atlas-deep);
+  --select-focus: var(--atlas-deep);
+  & ::placeholder {
+    color: color-mix(in srgb, var(--atlas-deep) 55%, transparent);
+  }
 }

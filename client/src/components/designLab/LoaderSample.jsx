@@ -78,8 +78,8 @@ function lookFor(type) {
 }
 
 /**
- * One of the site's loading looks (utils/buttonLab/loaderOptions.js `LOADER_TYPES`), the site's
- * own component on the ground it's used on, running for ever (dev server only, /dev/button-lab;
+ * One of the site's loading looks (utils/designLab/loaderOptions.js `LOADER_TYPES`), the site's
+ * own component on the ground it's used on, running for ever (dev server only, /dev/design-lab;
  * 16 Dec 2026, the user's wish): the spinners turn by themselves, the bars fill and start again,
  * the map's screen plays a whole load and starts again.
  */

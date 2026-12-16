@@ -5,12 +5,12 @@ import { FaImages } from 'react-icons/fa';
 import PressedChoices from '@/components/photos/PressedChoices';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
-import { SAMPLE_ALBUMS } from '@/utils/buttonLab/buttonOptions';
+import { SAMPLE_ALBUMS } from '@/utils/designLab/buttonOptions';
 
 const labelOf = (album) => `${album.title} (${album.count})`;
 
 /**
- * The country ticket's photos-by-trip buttons in one of the button lab's designs (`design`, an
+ * The country ticket's photos-by-trip buttons in one of the design lab's designs (`design`, an
  * id of ALBUM_DESIGNS), the chosen album `value`, `onChange(key)`. Dev server only.
  */
 function AlbumChoiceSample({ design, value, onChange }) {

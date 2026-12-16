@@ -20,6 +20,7 @@ import {
   PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  BUCKET_LIST_NAVY_PAGE_URL,
 } from '../constants/routes';
 import { PHOTO_THEMES_ON } from '../constants/features';
 // Utils
@@ -38,6 +39,9 @@ export const getNavLinkItemsArray = (user) => [
     ? [
         { path: MAP_PAGE_URL, label: 'My map' },
         { path: BUCKET_LIST_PAGE_URL, label: 'Bucket list' },
+        // Its copy with the colours flipped, to compare (16 Dec 2026, the user's wish), on the
+        // development server only
+        ...(import.meta.env.DEV ? [{ path: BUCKET_LIST_NAVY_PAGE_URL, label: 'Navy list' }] : []),
         { path: CHALLENGES_PAGE_URL, label: 'Challenges' },
       ]
     : []),

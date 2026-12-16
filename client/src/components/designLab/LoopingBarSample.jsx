@@ -25,7 +25,7 @@ function useLoopingShare() {
 }
 
 /**
- * The button lab's progress bars (dev server only, /dev/button-lab), each the site's own
+ * The design lab's progress bars (dev server only, /dev/design-lab), each the site's own
  * component, filling and starting again for ever: `type` `upload` (a file in the upload list),
  * `zip` (Print or download's, the browser's own bar) or `video` (the video maker's).
  */

@@ -35,6 +35,19 @@ describe('BucketRow', () => {
     expect(container.textContent).toContain('Anywhere warm will do.');
   });
 
+  // The user's wish: a gold Done stamp, like the Saved stamp, after the words and before the
+  // buttons, tilted; never read out, as the name already says "Done:"
+  it('stamps a done thing in gold before its buttons, and nothing still to do', () => {
+    const { container } = render(<BucketRow item={KISS} editable onEdit={() => {}} onDelete={() => {}} />);
+    const stamp = container.querySelector('[data-bucket-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toBe('Done');
+    expect(stamp.querySelector('.bucket-stamp').className).toMatch(/-rotate-/);
+    expect(stamp.nextElementSibling.hasAttribute('data-bucket-actions')).toBe(true);
+    const todo = render(<BucketRow item={DOLPHINS} editable onEdit={() => {}} onDelete={() => {}} />);
+    expect(todo.container.querySelector('[data-bucket-stamp]')).toBeNull();
+  });
+
   it('pictures a place’s poster', () => {
     const { container } = render(<BucketRow item={{ ...DOLPHINS, countryCode: 'IS' }} />);
     expect(container.querySelector('[data-bucket-picture="poster"] img').getAttribute('src')).toContain('is-land-of-fire-and-ice');

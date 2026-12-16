@@ -350,6 +350,47 @@ test.describe('The bucket list', () => {
     await expect(nav.getByRole('link', { name: 'Bucket list' })).toHaveAttribute('aria-current', 'page');
   });
 
+  // 16 Dec 2026, the user's wish: a copy with the colours flipped, to compare, in the site bar on
+  // the development server: the About page's navy leather round cream cards
+  test('the navy copy opens from the site bar: the list on the navy, its cards cream', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/account');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const nav = page.locator('#site-nav');
+    await nav.getByRole('link', { name: 'Navy list' }).click();
+    await expect(page).toHaveURL(/\/bucket-list-navy$/);
+    await expect(rows(page)).toHaveCount(8);
+    await expect(nav.getByRole('link', { name: 'Navy list' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Bucket list' })).not.toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('main')).toHaveAttribute('data-bucket-look', 'navy');
+    await expect(page.locator('[data-site-page]')).toHaveAttribute('data-ground', 'leather');
+    // The cards in the page's former cream (--atlas-paper), their words navy
+    const colours = await page.evaluate(() => {
+      // Each token's colour read from an element of its own
+      const colourOf = (token) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${token})`;
+        document.body.append(probe);
+        const colour = getComputedStyle(probe).color;
+        probe.remove();
+        return colour;
+      };
+      const paper = colourOf('--atlas-paper');
+      const navy = colourOf('--atlas-deep');
+      const look = (selector) => {
+        const style = getComputedStyle(document.querySelector(selector));
+        return { back: style.backgroundColor, image: style.backgroundImage, words: style.color };
+      };
+      return { paper, navy, row: look('[data-bucket-row]'), pass: look('[data-boarding-pass]'), stats: look('[data-bucket-stats]') };
+    });
+    expect(colours.row.back).toBe(colours.paper);
+    expect(colours.row.words).toBe(colours.navy);
+    expect(colours.pass.back).toBe(colours.paper);
+    expect(colours.pass.words).toBe(colours.navy);
+    expect(colours.stats.image).toContain(colours.paper);
+    expect(colours.stats.words).toBe(colours.navy);
+  });
+
   test('its photos say so, and its badges count the things done', async ({ page }) => {
     await openMap(page);
     const badges = await openTool(page, 'Badges and goals', 'Badges and goals');

@@ -1,7 +1,7 @@
-// The button lab's loading section (dev server only, /dev/button-lab; 16 Dec 2026, the user's
+// The design lab's loading section (dev server only, /dev/design-lab; 16 Dec 2026, the user's
 // wish: "a new section to the bottom of that page for all our types of loading bars ... all just
 // running on a endless loop ... and a list of where each type is used"). Each is the site's own
-// component, drawn by components/buttonLab/LoaderSample.jsx, numbered like the buttons.
+// component, drawn by components/designLab/LoaderSample.jsx, numbered like the buttons.
 // `usedOn`: where it shows on the site. Keep it in step when one is added or moved.
 // `wide`: drawn across the whole page.
 

@@ -423,7 +423,10 @@ describe('navData', () => {
 
   it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    // The bucket list's navy copy, to compare, on the development server only (16 Dec 2026)
+    const navy = import.meta.env.DEV ? ['/bucket-list-navy'] : [];
+    expect(paths(items).filter((path) => !navy.includes(path)).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    expect(paths(items).slice(0, 3 + navy.length)).toEqual(['/', '/map', '/bucket-list', ...navy]);
     expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');

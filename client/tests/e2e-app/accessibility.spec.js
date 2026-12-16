@@ -82,16 +82,19 @@ test.describe('Accessibility', () => {
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
   // the atlas look, cream and gold on green)
-  // The bucket list with a thing being changed and another asked about before it's deleted
-  test('the bucket list has no WCAG AA problems while a thing is changed or deleted', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/bucket-list');
-    await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Edit Swim with dolphins' }).click();
-    await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
-    await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
-    await expect(page.getByRole('dialog', { name: 'Delete this from the list?' })).toBeVisible();
-    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
-  });
+  // The bucket list with a thing being changed and another asked about before it's deleted; and
+  // its copy with the colours flipped, cream cards on the navy (16 Dec 2026, the user's wish)
+  for (const path of ['/bucket-list', '/bucket-list-navy']) {
+    test(`the bucket list (${path}) has no WCAG AA problems while a thing is changed or deleted`, { tag: '@phone' }, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Edit Swim with dolphins' }).click();
+      await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();
+      await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
+      await expect(page.getByRole('dialog', { name: 'Delete this from the list?' })).toBeVisible();
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
 
   // A print shop product with a photo chosen, its sizes judged, and the printer's price shown
   test('a print shop product has no WCAG AA problems with a photo and a price', { tag: '@phone' }, async ({ page }) => {

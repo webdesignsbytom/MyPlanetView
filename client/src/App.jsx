@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 // Components
 import LoadingScreen from './components/utils/LoadingScreen';
 import MapLoadingScreen from './components/map/MapLoadingScreen';
@@ -42,7 +42,8 @@ import {
   SIGN_UP_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
-  DEV_BUTTON_LAB_PAGE_URL,
+  DEV_DESIGN_LAB_PAGE_URL,
+  DEV_OLD_BUTTON_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -79,6 +80,7 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
+  BUCKET_LIST_NAVY_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
 } from '@/utils/constants/routes';
@@ -124,7 +126,7 @@ import {
   MaintenancePage,
   Error404,
   SelectLabPage,
-  ButtonLabPage,
+  DesignLabPage,
   HomeDraftPage,
   MapErrorDraftPage,
   MapPage,
@@ -454,6 +456,17 @@ function App() {
                 </AuthenticateUser>
               }
             />
+            {/* Its copy with the colours flipped, to compare (16 Dec 2026): the development server only */}
+            {import.meta.env.DEV ? (
+              <Route
+                path={BUCKET_LIST_NAVY_PAGE_URL}
+                element={
+                  <AuthenticateUser>
+                    <BucketListPage look='navy' />
+                  </AuthenticateUser>
+                }
+              />
+            ) : null}
             {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
             <Route
               path={MAP_WONDERS_PAGE_URL}
@@ -627,7 +640,9 @@ function App() {
 
             {/* Dev server only */}
             {SelectLabPage ? <Route path={DEV_SELECT_LAB_PAGE_URL} element={<SelectLabPage />} /> : null}
-            {ButtonLabPage ? <Route path={DEV_BUTTON_LAB_PAGE_URL} element={<ButtonLabPage />} /> : null}
+            {DesignLabPage ? <Route path={DEV_DESIGN_LAB_PAGE_URL} element={<DesignLabPage />} /> : null}
+            {/* Its old name's address (the button lab until 16 Dec 2026) */}
+            {DesignLabPage ? <Route path={DEV_OLD_BUTTON_LAB_PAGE_URL} element={<Navigate to={DEV_DESIGN_LAB_PAGE_URL} replace />} /> : null}
             {HomeDraftPage ? <Route path={DEV_HOME_DRAFT_PAGE_URL} element={<HomeDraftPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

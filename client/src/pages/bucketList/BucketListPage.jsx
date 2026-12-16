@@ -19,6 +19,7 @@ import BucketItemForm from '@/components/bucketList/BucketItemForm';
 import BoardingPass from '@/components/auth/BoardingPass';
 import BucketHero from '@/components/bucketList/BucketHero';
 import BucketStats from '@/components/bucketList/BucketStats';
+import BucketJourney from '@/components/bucketList/BucketJourney';
 import BucketListSection from '@/components/bucketList/BucketListSection';
 // Utils
 import { BUCKET_ITEMS_MAX } from '@/utils/bucketList/bucketRules';
@@ -36,8 +37,11 @@ const CARDS_WIDTH = 'w-full justify-self-center lg:w-3/4';
  * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp).
  * Its top is the user's design (16 Dec 2026): BucketHero, then BucketStats (the numbers and the
  * buttons), the form and the list under them, on the cream paper of their picture (`ground`).
+ * `look` 'navy' is its copy with the colours flipped (16 Dec 2026, the user's wish, to compare:
+ * /bucket-list-navy, on the development server only): the About page's navy leather, and the
+ * cream on the numbers card, the add form and the rows (data-bucket-look, styles/bucketList.css).
  */
-function BucketListPage() {
+function BucketListPage({ look = 'paper' }) {
   const { mapId: routeMapId } = useParams();
   const ownMap = !routeMapId;
   const defaultMap = useDefaultMap(ownMap);
@@ -74,12 +78,19 @@ function BucketListPage() {
   const lookupError = ownMap && !map ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
   const shownError = lookupError || list.error;
   const loading = !shownError && (list.loading || !mapId);
+  // The numbers card: redesigned (16 Dec 2026, the user's wish; its other designs to pick from are
+  // on the design lab); the navy copy keeps the one before, to compare
+  const StatsCard = look === 'navy' ? BucketStats : BucketJourney;
 
   return (
     <>
       <AppPageHead route={ownMap ? BUCKET_LIST_PAGE_URL : MAP_BUCKET_LIST_PAGE_URL} title={map ? `Bucket list: ${map.name}` : undefined} />
-      <AppPageShell width='max-w-[104rem]' ground='paper' mainProps={{ 'aria-labelledby': headingId }}>
-        <BucketHero headingId={headingId} />
+      <AppPageShell
+        width='max-w-[104rem]'
+        ground={look === 'navy' ? 'leather' : 'paper'}
+        mainProps={{ 'aria-labelledby': headingId, 'data-bucket-look': look }}
+      >
+        <BucketHero headingId={headingId} look={look} />
         {shownError ? (
           <PaperCard className={CARDS_WIDTH}>
             <InlineAlert>{shownError}</InlineAlert>
@@ -96,13 +107,14 @@ function BucketListPage() {
           </div>
         ) : (
           <>
-            <BucketStats
+            <StatsCard
               progress={list.progress}
               yours={canEdit}
               ownMap={ownMap}
               mapHref={mapHref}
               onAdd={canEdit ? () => goTo(addRef.current, { field: true }) : null}
               onShowList={() => goTo(listRef.current)}
+              look={look}
             />
             {/* The form and the list as wide as the numbers card, the list straight on the page */}
             <div className={`grid gap-10 ${CARDS_WIDTH}`}>
@@ -142,6 +154,7 @@ function BucketListPage() {
                 editable={editable}
                 splitUk={Boolean(map?.splitUk)}
                 titleId={`${headingId}-list`}
+                look={look}
               />
             </div>
           </>

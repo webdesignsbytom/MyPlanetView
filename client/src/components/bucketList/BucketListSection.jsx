@@ -21,11 +21,26 @@ import { BUCKET_FILTERS, emptyFilterWords, filterCounts, itemsShown } from '@/ut
 // The filters: the site's raised quiet button (btn-paper), so they stand out on the ivory (the
 // user's wish), the one chosen gold as the numbers card's "Add an experience", the same size
 const FILTER_SIZE = '[--btn-leading:1.25rem] [--btn-pad-x:0.95rem] [--btn-pad-y:0.3rem] [--btn-size:1rem]';
-const FILTER_OFF = `btn-paper ${FILTER_SIZE}`;
-const FILTER_ON =
-  'grid place-items-center rounded-full border border-atlas-gold bg-linear-to-b from-atlas-gold-bright to-atlas-gold px-[0.95rem] py-[0.3rem] text-[0.9rem] font-bold leading-5 tracking-[0.01em] text-atlas-deep shadow-[0_2px_5px_var(--atlas-shadow)]';
+const PILL = 'grid place-items-center rounded-full border px-[0.95rem] py-[0.3rem] text-[0.9rem] font-bold leading-5 tracking-[0.01em] shadow-[0_2px_5px_var(--atlas-shadow)]';
+const FILTER_ON = `${PILL} border-atlas-gold bg-linear-to-b from-atlas-gold-bright to-atlas-gold text-atlas-deep`;
 
-const BucketListSection = forwardRef(function BucketListSection({ list, canEdit = false, editable = false, splitUk = false, titleId, className = '' }, ref) {
+// Each look's heading and filters (the page's `look`): on the cream page a navy heading and the
+// raised navy buttons; on the navy page (the colours flipped, 16 Dec 2026, the user's wish) a
+// gold-cream heading and cream pills, so they stand out on the navy as the navy ones on the cream
+const SECTION_LOOKS = {
+  paper: { words: 'text-atlas-deep', heading: '', off: `btn-paper ${FILTER_SIZE}` },
+  navy: {
+    words: 'text-atlas-cream',
+    heading: 'text-atlas-title',
+    off: `${PILL} border-atlas-gold-muted bg-linear-to-b from-atlas-paper to-(--bucket-paper-shade) text-atlas-deep hover:border-atlas-gold`,
+  },
+};
+
+const BucketListSection = forwardRef(function BucketListSection(
+  { list, canEdit = false, editable = false, splitUk = false, titleId, className = '', look = 'paper' },
+  ref,
+) {
+  const { words, heading, off: FILTER_OFF } = SECTION_LOOKS[look] || SECTION_LOOKS.paper;
   const [filter, setFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -58,9 +73,9 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
   };
 
   return (
-    <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 text-atlas-deep ${className}`} data-bucket-section=''>
+    <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 ${words} ${className}`} data-bucket-section=''>
       <header className='grid items-center gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]'>
-        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='text-3xl font-bold leading-tight focus:outline-none sm:text-4xl'>
+        <h2 ref={headingRef} id={titleId} tabIndex={-1} className={`text-3xl font-bold leading-tight focus:outline-none sm:text-4xl ${heading}`}>
           {canEdit ? 'Your bucket list' : 'The bucket list'}
         </h2>
         {list.items.length ? (

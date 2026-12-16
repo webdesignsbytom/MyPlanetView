@@ -74,6 +74,41 @@ describe('BucketListPage', () => {
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
     expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('paper');
     expect(document.querySelector('[data-bucket-hero]').className).toContain('text-atlas-deep');
+    expect(document.querySelector('main').getAttribute('data-bucket-look')).toBe('paper');
+  });
+
+  // 16 Dec 2026, the user's wish: a copy with the colours flipped, to compare: the About page's
+  // navy leather, the cream on the cards (styles/bucketList.css under data-bucket-look='navy')
+  it('in its navy look is on the navy leather, its hero and heading light, its cards cream', async () => {
+    useDefaultMap.mockReturnValue({ mapId: 'm1', noMap: false, error: null });
+    renderPage(<BucketListPage look='navy' />, { path: '/bucket-list-navy', at: '/bucket-list-navy', auth: signedIn() });
+    await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
+    expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('leather');
+    expect(document.querySelector('main').getAttribute('data-bucket-look')).toBe('navy');
+    expect(document.querySelector('[data-bucket-hero]').className).toContain('text-atlas-cream');
+    expect(document.querySelector('[data-bucket-stats]').className).toContain('from-atlas-paper');
+    // Its numbers navy, its buttons navy with yellow words, "Add an experience" still gold
+    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-deep');
+    expect(document.querySelector('[data-bucket-map-link]').className).toMatch(/from-atlas-raised.*text-atlas-gold/);
+    expect(document.querySelector('[data-bucket-add]').className).toContain('from-atlas-gold-bright');
+    expect(screen.getByRole('heading', { level: 2, name: 'Your bucket list' }).className).toContain('text-atlas-title');
+    // The filters cream pills, the chosen one gold
+    expect(document.querySelector('[data-bucket-filter="todo"]').className).toContain('bg-linear-to-b from-atlas-paper');
+    expect(document.querySelector('[data-bucket-filter="all"]').className).toContain('from-atlas-gold-bright');
+  });
+
+  // 16 Dec 2026, the user's wish: the add form in the site's look for forms, the sign-in pages' pass
+  it('adds things on the site’s boarding pass, its title a second-level heading', async () => {
+    open();
+    const pass = await waitFor(() => {
+      const found = document.querySelector('[data-bucket-add-pass] [data-boarding-pass]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    expect(within(pass).getByRole('heading', { level: 2, name: 'Add to the list' })).toBeTruthy();
+    expect(pass.textContent).toContain('My Planet View · Bucket list');
+    expect(within(pass).getByRole('form', { name: 'Add to the bucket list' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Add to the list' })).toBeTruthy();
   });
 
   // 14 Dec 2026, the user's wish: fetched in the background once signed in (useSignedInPreloads),

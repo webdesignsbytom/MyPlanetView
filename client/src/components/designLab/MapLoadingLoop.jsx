@@ -24,7 +24,7 @@ function MapLoadingRound() {
 }
 
 /**
- * The button lab's sample of the map's loading screen (dev server only, /dev/button-lab): the
+ * The design lab's sample of the map's loading screen (dev server only, /dev/design-lab): the
  * real screen (MapStatusScreen, as a country's own map draws it, in its box), started afresh
  * every LOAD_MS, so its stamps, bar and travellers run for ever.
  */

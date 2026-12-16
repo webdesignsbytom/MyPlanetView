@@ -15,7 +15,8 @@ import { rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
  * gold edge on the ivory page, as the numbers card, a gold edge down its left once done; its tick
  * (a gold disc with a tick, else an empty ring: ticking off is on the map), its picture (rowPictures: the tick's photo,
  * then its place's poster, the next tried when one won't load, else a globe), its name, where
- * it is and the day it was done, and its note. Its buttons for the map's editors (`editable`):
+ * it is and the day it was done, and its note, then once done a gold Done stamp before the
+ * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's editors (`editable`):
  * move up and down (`onMove(-1|1)`, only while the whole list shows: `canMove`, `first`, `last`)
  * and Edit (`onEdit`), the site's raised quiet buttons, and the site's red delete button
  * (`onDelete`, which asks first). Colours in styles/bucketList.css (.bucket-row and its parts).
@@ -55,28 +56,57 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
         ) : null}
         {item.notes ? <p className='bucket-row-meta whitespace-pre-line text-sm'>{item.notes}</p> : null}
       </div>
-      {editable ? (
-        <div className='col-span-full grid grid-flow-col items-center justify-end gap-2 sm:col-span-1' data-bucket-actions=''>
-          {canMove ? (
-            <>
-              <MapIconButton quiet small disabled={first || busy} label={`Move ${item.title} up`} onClick={() => onMove(-1)}>
-                <FiArrowUp aria-hidden='true' className='size-4' />
-              </MapIconButton>
-              <MapIconButton quiet small disabled={last || busy} label={`Move ${item.title} down`} onClick={() => onMove(1)}>
-                <FiArrowDown aria-hidden='true' className='size-4' />
-              </MapIconButton>
-            </>
-          ) : null}
-          <Button small quiet ariaLabel={`Edit ${item.title}`} onClick={onEdit}>
-            <FiEdit2 aria-hidden='true' className='size-3.5 self-center' />
-            <span aria-hidden='true'>Edit</span>
-          </Button>
-          {/* The site's one delete button, as on moments, goals and the map's bucket list */}
-          <MapIconButton danger small label={`Delete ${item.title}`} onClick={onDelete} data-bucket-delete={item.id}>
-            <FaTrashAlt aria-hidden='true' />
-          </MapIconButton>
+      {item.done || editable ? (
+        // After the words: the Done stamp, then the buttons; on a phone a row of its own under
+        // them, the stamp on the left and the buttons on the right
+        <div
+          className={`col-span-full grid grid-flow-col items-center gap-2 sm:col-span-1 sm:justify-end sm:gap-4 ${item.done ? 'justify-between' : 'justify-end'}`}
+        >
+          {item.done ? <DoneStamp /> : null}
+          {editable ? <RowActions item={item} canMove={canMove} first={first} last={last} busy={busy} onMove={onMove} onEdit={onEdit} onDelete={onDelete} /> : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+// "Done", pressed on in gold as the site's Saved stamp is in green (16 Dec 2026, the user's wish):
+// a double frame, tilted; the wrapper's padding keeps the tilted corners inside the row. Smaller
+// and with no tick on a phone, so it fits beside the buttons at 360px; none narrower than that.
+// Hidden from screen readers, which hear "Done:" with the name.
+function DoneStamp() {
+  return (
+    <span aria-hidden='true' className='grid px-1 py-1.5 max-[360px]:hidden' data-bucket-stamp=''>
+      <span className='bucket-stamp grid -rotate-6 grid-flow-col items-center gap-1.5 rounded-md border-4 border-double px-2 py-1 font-travel text-sm uppercase leading-none tracking-widest sm:px-3 sm:text-lg'>
+        <FiCheck className='hidden size-4 sm:block' strokeWidth={3} />
+        <span>Done</span>
+      </span>
+    </span>
+  );
+}
+
+// The editors' buttons: move up and down, Edit, and the site's red delete
+function RowActions({ item, canMove, first, last, busy, onMove, onEdit, onDelete }) {
+  return (
+    <div className='grid grid-flow-col items-center gap-2' data-bucket-actions=''>
+      {canMove ? (
+        <>
+          <MapIconButton quiet small disabled={first || busy} label={`Move ${item.title} up`} onClick={() => onMove(-1)}>
+            <FiArrowUp aria-hidden='true' className='size-4' />
+          </MapIconButton>
+          <MapIconButton quiet small disabled={last || busy} label={`Move ${item.title} down`} onClick={() => onMove(1)}>
+            <FiArrowDown aria-hidden='true' className='size-4' />
+          </MapIconButton>
+        </>
+      ) : null}
+      <Button small quiet ariaLabel={`Edit ${item.title}`} onClick={onEdit}>
+        <FiEdit2 aria-hidden='true' className='size-3.5 self-center' />
+        <span aria-hidden='true'>Edit</span>
+      </Button>
+      {/* The site's one delete button, as on moments, goals and the map's bucket list */}
+      <MapIconButton danger small label={`Delete ${item.title}`} onClick={onDelete} data-bucket-delete={item.id}>
+        <FaTrashAlt aria-hidden='true' />
+      </MapIconButton>
     </div>
   );
 }
