@@ -242,6 +242,13 @@ describe('PosterImage', () => {
     fireEvent.load(container.querySelector('img'));
     expect(container.querySelector('[data-picture-loading]')).toBeNull();
   });
+
+  // 17 Dec 2026, the user's wish: the hover card's poster has the blur alone while it loads
+  it('draws no loading stamp when asked not to, only the blur', () => {
+    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' loadingStamp={false} />);
+    expect(container.querySelector('[data-picture-loading]')).toBeNull();
+    expect(container.querySelector('img').className).toContain('blur-sm');
+  });
 });
 
 describe('MapBanner', () => {

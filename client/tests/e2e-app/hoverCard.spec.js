@@ -45,3 +45,34 @@ test('hovering a visited country with photos shows its poster, not a photo', asy
   await expect(card.locator('img')).toHaveAttribute('src', /visitCountryPosters\//);
   await expect(card.locator('img[src*="seed-photos"]')).toHaveCount(0);
 });
+
+// 17 Dec 2026, the user's wish: the loading stamp is the photo album's, never the hover card's.
+// The poster is held back, so the card is seen while it loads: the blur alone.
+test('the card’s poster loads with no loading stamp over it', async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/visitCountryPosters/**', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openMap(page);
+  const at = await pointOn(page, 'FR');
+  expect(at).not.toBeNull();
+  const card = page.locator('[data-hover-card="FR"]');
+  let nudge = 0;
+  await expect(async () => {
+    nudge += 1;
+    await page.mouse.move(at.x - 3 + (nudge % 2) * 2, at.y);
+    await page.mouse.move(at.x, at.y);
+    await expect(card).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  const poster = card.locator('img');
+  await expect(poster).toHaveAttribute('src', /visitCountryPosters\//);
+  await expect(poster).toHaveClass(/blur-sm/);
+  await expect(card.locator('[data-picture-loading]')).toHaveCount(0);
+  release();
+  await expect(poster).not.toHaveClass(/blur-sm/);
+  await expect(card.locator('[data-picture-loading]')).toHaveCount(0);
+});
