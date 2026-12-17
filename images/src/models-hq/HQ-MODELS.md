@@ -362,7 +362,7 @@ Statues are left off unless a scan stands in for them.
 42. [x] guadalupe, [x] aljaferia, [x] evora, [x] tarraco, [x] euphrasian, [x] litomysl, [x] zelena-hora, [x] churches-of-peace, [x] petajavesi, [x] saint-savin
 43. [x] vall-de-boi, [x] mustair, [x] le-havre, [x] chernivtsi, [x] boyana, [x] horezu, [x] studenica, [x] gracanica, [x] gelati, [x] mtskheta
 44. [x] haghpat, [x] patmos, [x] triple-bridge, [x] boat-lifts, [x] verla, [x] wouda, [x] grimeton, [x] endless-column, [x] elvas, [x] fiat-tagliero
-45. [ ] bursa, [ ] divrigi, [ ] ani, [ ] st-thaddeus, [ ] soltaniyeh, [ ] gonbad-e-qabus, [ ] sheikh-safi, [ ] sheki, [ ] yasawi, [ ] kunya-urgench
+45. [x] bursa, [x] divrigi, [x] ani, [x] st-thaddeus, [x] soltaniyeh, [x] gonbad-e-qabus, [x] sheikh-safi, [x] sheki, [x] yasawi, [x] kunya-urgench
 46. [ ] merv, [ ] bahla-fort, [ ] al-zubarah, [ ] qalat-al-bahrain, [ ] quseir-amra, [ ] bosra, [ ] byblos, [ ] hatra, [ ] saint-simeon, [ ] muliaage-palace
 47. [ ] chusonji, [ ] mireuksa, [ ] temple-of-confucius, [ ] jiangjun-tomb, [ ] anuradhapura, [ ] bagerhat, [ ] paharpur, [ ] lumbini, [ ] ramappa, [ ] pattadakal
 48. [ ] sarnath, [ ] koh-ker, [ ] sambor-prei-kuk, [ ] nakhon-si-thammarat, [ ] paoay-church, [ ] port-arthur, [ ] kourou-space-centre, [ ] california-lighthouse, [ ] hospicio-cabanas, [ ] trinidad-mission
@@ -417,3 +417,14 @@ stand nearer each other along one river. Wouda's 60-metre chimney is kept, so th
 beside it. Grimeton shows three of its six towers, 50 metres apart instead of 380. The Endless Column
 stands in a park of its own, the rest of Brâncuși's ensemble left out. Elvas is the Forte da Graça
 alone, smaller than it is, with three ravelins and its ditch rounded at the bastions' points.
+
+Batch 45 is laid out the same way. Bursa's Green Mosque and Green Tomb stand nearer each other than they
+do, the tomb on a terrace of its own. Divriği is the mosque and hospital on a paved terrace, the castle
+and the town left out. Ani is the Cathedral, the standing half of the Holy Redeemer and a stretch of the
+walls with two towers, all nearer each other than they are; the other churches are left out. St
+Thaddeus's enclosure is drawn smaller, its monks' rooms only along the far wall, its gate moved beside the
+west front so the portal shows. Soltaniyeh's dome is drawn with all the tiles it has partly lost, and its
+eight minarets whole. Gonbad-e Qabus stands on a low mound in its park. Sheikh Safi is the great court,
+the Dar al-Huffaz, the Allah-Allah tower and Shah Ismail's tomb, the Chini Khaneh, the Jannat Sara and the
+other courts left out. Sheki's fortress is one stretch of wall and a tower. Kunya-Urgench's three
+monuments stand much nearer each other than they do, the other mausoleums left out.

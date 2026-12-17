@@ -246,7 +246,8 @@ describe('FaqPageHeader', () => {
     expect(h1s[0].textContent).toBe('FAQ');
     expect(hero.textContent).toContain('Frequently asked questions');
     expect(container.querySelector('#faq-subtitle').textContent).toBe('Find the answers you need for your next adventure.');
-    expect(hero.className).toContain('text-atlas-deep');
+    // The ground's own lettering: navy on light mode's cream, cream on dark mode's leather
+    expect(hero.className).toContain('text-ground-ink');
   });
 
   it('shows three prints of the site under its postmark, hidden from screen readers, with no credit or link', () => {

@@ -127,7 +127,11 @@ test.describe('Sharing a map', () => {
     await expect(dialog.locator('[data-share-picture]')).toBeInViewport();
     await expect(copy).toBeInViewport();
     expect(await dialog.locator('[data-modal-body]').evaluate((el) => el.scrollTop)).toBe(0);
-    // A double-click on a row's name highlights nothing (the user's wish, the same day)
+    // A double-click on a row's name highlights nothing (the user's wish, the same day); from the
+    // top, as scrolled to the bottom its first click folds the row and the second lands elsewhere
+    await scroller.evaluate((el) => {
+      el.scrollTop = 0;
+    });
     await slideshows.dblclick();
     expect(await page.evaluate(() => String(window.getSelection()))).toBe('');
     await expect(slideshows).toHaveAttribute('aria-expanded', 'true');
@@ -351,7 +355,8 @@ test.describe('Sharing a map', () => {
     // The map's photos, with their countries, and nothing to add them with
     const gallery = await openTool(page, 'Photo album', 'Photo album');
     await expect(gallery.getByRole('button', { name: 'Open Temple roofs' })).toBeVisible();
-    await expect(gallery.getByText('Thailand', { exact: true })).toBeVisible();
+    // Where it was taken over its foot (the album's tiles; 17 Dec 2026)
+    await expect(gallery.locator('[data-album-caption]')).toContainText('Thailand');
     await expect(gallery.getByRole('button', { name: 'Add photos' })).toHaveCount(0);
 
     // Statuses are words, not controls
