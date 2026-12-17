@@ -171,8 +171,14 @@ test.describe('Trips', () => {
     const thumb = photos.getByRole('button', { name: 'Open First morning in Rome' });
     await thumb.click();
     const viewer = page.getByRole('dialog', { name: 'First morning in Rome' });
-    await expect(viewer.getByText('Italy', { exact: true })).toBeVisible();
-    await expect(viewer.getByText('Colosseum', { exact: true })).toBeVisible();
+    // Its details in the dialog its edit button opens (17 Dec 2026), which Escape closes first
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+    await expect(edit.getByRole('combobox', { name: 'Country' })).toHaveValue('IT');
+    await expect(edit.getByText('Colosseum', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(edit).toBeHidden();
+    await expect(viewer).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(thumb).toBeFocused();

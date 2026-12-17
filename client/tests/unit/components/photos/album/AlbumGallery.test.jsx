@@ -1,0 +1,191 @@
+// One of the photo album's galleries (components/photos/album/AlbumGallery.jsx; 17 Dec 2026, the
+// user's redesign, with the three tools the user chose: "Build all three": sort, choose and a list).
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import AlbumGallery from '@/components/photos/album/AlbumGallery';
+import usePhotoPage from '@/hooks/usePhotoPage';
+import { ALBUM_LAYOUT_KEY, ALBUM_SORT_KEY, addedHeading } from '@/utils/photos/albumLayout';
+
+vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+vi.mock('@/components/photos/PhotoAlbumViewer', () => ({
+  default: (props) => (
+    <div data-viewer={props.photos[props.index].id}>
+      <button type='button' onClick={props.onClose}>
+        Close the viewer
+      </button>
+    </div>
+  ),
+}));
+vi.mock('@/components/shows/ShowMakerDialog', () => ({
+  default: (props) => <div data-show-maker={props.startWith.map((p) => p.id).join(',')} data-title={props.defaultTitle} />,
+}));
+vi.mock('@/components/photos/TagPhotosDialog', () => ({
+  default: (props) => (
+    <div data-tagger={props.startWith.map((p) => p.id).join(',')}>
+      <button type='button' onClick={() => props.onDone({ tags: [{ tag: 'sunset', count: 2 }] })}>
+        Save the tags
+      </button>
+    </div>
+  ),
+}));
+
+const today = new Date().toISOString();
+const photos = [
+  { id: 'p1', kind: 'PHOTO', countryCode: 'FR', thumbUrl: '/p1.jpg', addedAt: today, takenAt: '2024-02-03' },
+  { id: 'p2', kind: 'PHOTO', countryCode: 'IT', thumbUrl: '/p2.jpg', addedAt: today, takenAt: '2023-07-01' },
+  { id: 'p3', kind: 'PHOTO', countryCode: null, thumbUrl: '/p3.jpg', addedAt: '2020-03-01T10:00:00Z', takenAt: null },
+];
+const page = (overrides = {}) => ({ photos, loading: false, error: null, nextCursor: null, loadMore: vi.fn(), reload: vi.fn(), ...overrides });
+const filters = { mapId: 'm1', limit: 60, display: true };
+
+beforeEach(() => {
+  sessionStorage.clear();
+  usePhotoPage.mockReturnValue(page());
+});
+
+const tile = (id) => document.querySelector(`[data-album-photo="${id}"]`);
+const openSort = () => fireEvent.click(screen.getByRole('button', { name: /^Sort: / }));
+
+describe('AlbumGallery', () => {
+  it('shows its photos as tiles, where each was taken along its foot, under headings where asked', () => {
+    const { container } = render(
+      <AlbumGallery filters={filters} sortKind='added' headingFor={(sort, now) => (photo) => addedHeading(photo, now)} caption={(photo) => photo.countryCode ?? 'None'} />,
+    );
+    expect(usePhotoPage).toHaveBeenLastCalledWith(filters);
+    expect([...container.querySelectorAll('[data-photo-heading]')].map((s) => s.getAttribute('data-photo-heading'))).toEqual(['Today', 'March 2020']);
+    expect(tile('p1').querySelector('[data-album-caption]').textContent).toBe('FR');
+    // How many, where the gallery has no name
+    expect(container.querySelector('[data-album-note]').textContent).toBe('3 photos');
+  });
+
+  it('sorts as chosen, the list asked for in that order, and keeps it for the visit', () => {
+    render(<AlbumGallery filters={filters} sortKind='added' />);
+    openSort();
+    expect([...document.querySelectorAll('[data-album-menu-item]')].map((b) => b.textContent)).toEqual(['Newest added first', 'Oldest added first']);
+    fireEvent.click(screen.getByRole('button', { name: 'Oldest added first' }));
+    expect(usePhotoPage).toHaveBeenLastCalledWith({ ...filters, order: 'firstAdded' });
+    expect(JSON.parse(sessionStorage.getItem(ALBUM_SORT_KEY))).toEqual({ added: 'addedOldest' });
+    expect(screen.getByRole('button', { name: 'Sort: Oldest added first' })).toBeTruthy();
+  });
+
+  it('shows the photos as a list, each its name, place and day', () => {
+    const { container } = render(<AlbumGallery filters={filters} sortKind='taken' caption={(photo) => (photo.countryCode === 'FR' ? 'France' : null)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'A list' }));
+    expect(container.querySelector('[data-album-layout]').getAttribute('data-album-layout')).toBe('list');
+    expect(sessionStorage.getItem(ALBUM_LAYOUT_KEY)).toBe('list');
+    expect(tile('p1').textContent).toContain('France');
+    expect(tile('p1').textContent).toContain('Taken 3 Feb 2024');
+    fireEvent.click(screen.getByRole('button', { name: 'Tiles' }));
+    expect(sessionStorage.getItem(ALBUM_LAYOUT_KEY)).toBe('grid');
+  });
+
+  it('opens a photo in the album’s viewer', () => {
+    render(<AlbumGallery filters={filters} />);
+    fireEvent.click(tile('p2'));
+    expect(document.querySelector('[data-viewer]').getAttribute('data-viewer')).toBe('p2');
+    fireEvent.click(screen.getByText('Close the viewer'));
+    expect(document.querySelector('[data-viewer]')).toBeNull();
+  });
+
+  it('chooses photos, then plays them', () => {
+    const onPlay = vi.fn();
+    render(<AlbumGallery filters={filters} onPlay={onPlay} playTitle='France' />);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    expect(screen.getByText('Press photos to choose them')).toBeTruthy();
+    // A press chooses it now, opening nothing
+    fireEvent.click(tile('p3'));
+    fireEvent.click(tile('p1'));
+    expect(document.querySelector('[data-viewer]')).toBeNull();
+    expect(tile('p1').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('p2').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('2 chosen')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Play these' }));
+    // In the album's order, with where they came from
+    expect(onPlay).toHaveBeenCalledWith({ source: { ...filters, photos: [photos[0], photos[2]] }, title: 'France' });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText('Press photos to choose them')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose all' }));
+    expect(screen.getByText('3 chosen')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(tile('p1').hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('makes a slideshow of the photos chosen, for the map’s editors', async () => {
+    render(<AlbumGallery filters={filters} showMapId='m1' title='Italy' />);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    fireEvent.click(tile('p2'));
+    expect(screen.queryByRole('button', { name: 'Tag them' })).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Make a slideshow' })));
+    const maker = await vi.waitFor(() => {
+      const found = document.querySelector('[data-show-maker]');
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+    expect(maker.getAttribute('data-show-maker')).toBe('p2');
+    expect(maker.getAttribute('data-title')).toBe('Italy');
+  });
+
+  it('tags the photos chosen, for its editors, then stops choosing', async () => {
+    const onTagged = vi.fn();
+    render(<AlbumGallery filters={filters} canTag onTagged={onTagged} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    fireEvent.click(tile('p1'));
+    fireEvent.click(tile('p2'));
+    expect(screen.queryByRole('button', { name: 'Make a slideshow' })).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Tag them' })));
+    const tagger = await vi.waitFor(() => {
+      const found = document.querySelector('[data-tagger]');
+      if (!found) throw new Error('not yet');
+      return found;
+    });
+    expect(tagger.getAttribute('data-tagger')).toBe('p1,p2');
+    fireEvent.click(screen.getByText('Save the tags'));
+    expect(onTagged).toHaveBeenCalledWith({ tags: [{ tag: 'sunset', count: 2 }] });
+    expect(document.querySelector('[data-album-selection]')).toBeNull();
+  });
+
+  it('fills its room with the loading page, then its empty page with no photos', () => {
+    usePhotoPage.mockReturnValue(page({ photos: [], loading: true }));
+    const { container, rerender } = render(<AlbumGallery filters={filters} />);
+    expect(container.querySelector('[data-album-scroll] [data-panel-busy]')).not.toBeNull();
+    usePhotoPage.mockReturnValue(page({ photos: [] }));
+    rerender(<AlbumGallery filters={filters} />);
+    expect(container.querySelector('[data-album-scroll] [data-album-empty]')).not.toBeNull();
+  });
+
+  it('loads its next photos under the ones shown with the album’s own loading stamp, never a plain spinner', () => {
+    usePhotoPage.mockReturnValue(page({ loading: true, nextCursor: 'c2' }));
+    const { container } = render(<AlbumGallery filters={filters} />);
+    const more = container.querySelector('[data-album-scroll] [data-album-more-loading]');
+    expect(more).not.toBeNull();
+    expect(more.getAttribute('role')).toBe('status');
+    expect(more.querySelector('[data-busy-ring]')).not.toBeNull();
+    expect(more.textContent).toBe('Loading more photos…');
+    expect(container.querySelectorAll('[data-album-photo]').length).toBe(photos.length);
+    expect(container.querySelector('[data-album-scroll] [data-panel-busy]')).toBeNull();
+  });
+
+  it('names itself with a way back, and fetches its list again when told', () => {
+    const onBack = vi.fn();
+    const reload = vi.fn();
+    usePhotoPage.mockReturnValue(page({ reload }));
+    const { rerender, container } = render(<AlbumGallery filters={filters} title='February 2024' sub='3 photos' back={{ label: 'Every photo', onBack }} />);
+    expect(container.querySelector('[data-album-title]').textContent).toBe('February 2024');
+    expect(container.querySelector('[data-album-note]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Every photo' }));
+    expect(onBack).toHaveBeenCalled();
+    rerender(<AlbumGallery filters={filters} title='February 2024' version={1} back={{ label: 'Every photo', onBack }} />);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why a page couldn’t load, and offers more when the browser can’t watch the end', () => {
+    const loadMore = vi.fn();
+    usePhotoPage.mockReturnValue(page({ error: 'The photos could not be loaded.', nextCursor: 'c2', loadMore }));
+    render(<AlbumGallery filters={filters} />);
+    expect(screen.getByRole('alert').textContent).toBe('The photos could not be loaded.');
+    const more = screen.getByRole('button', { name: /Try again|Show more photos/ });
+    fireEvent.click(more);
+    expect(loadMore).toHaveBeenCalled();
+  });
+});

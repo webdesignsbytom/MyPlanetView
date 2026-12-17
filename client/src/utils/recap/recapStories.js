@@ -252,7 +252,7 @@ export async function drawRecapStory(kind, { recap, map, design = null, occasion
   if (kind === 'share' || !DRAWERS[kind]) return drawShareCard({ ...card, format: 'story' });
   const layout = cardLayout('story');
   const withMap = kind === 'cover' || kind === 'places';
-  const [, shownMap] = await Promise.all([loadFonts(), withMap ? cardMap(recap.places, kind === 'places' && closeUp ? 'fit' : 'world') : null]);
+  const [, shownMap] = await Promise.all([loadFonts(), withMap ? cardMap(recap.places, kind === 'places' && closeUp ? 'fit' : 'world', { splitUk: Boolean(map.splitUk) }) : null]);
   const { canvas, ctx } = cardCanvas(layout);
   drawCardFrame(ctx, layout);
   ctx.textAlign = 'center';

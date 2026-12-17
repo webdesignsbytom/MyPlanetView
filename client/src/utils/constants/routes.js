@@ -150,10 +150,6 @@ export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
 export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
-// The bucket list page with its colours flipped, to compare (16 Dec 2026, the user's wish): the
-// navy page with cream cards (BucketListPage `look='navy'`); in the site bar as "Navy list"
-export const BUCKET_LIST_NAVY_PAGE_URL = '/bucket-list-navy';
-
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,

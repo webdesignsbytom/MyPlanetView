@@ -138,6 +138,28 @@ describe('PanelEmptyState', () => {
     const { container } = render(<PanelEmptyState icon={null} title='T' text='X' />);
     expect(container.querySelector('ol')).toBeNull();
     expect(container.querySelector('button')).toBeNull();
+    // Unnamed, the buttons' box the steps' width
+    expect(container.querySelector('section').hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  // 17 Dec 2026, the user's wish: the photo album's tags on the page, a row of chips
+  it('gives `wide` children a wider box, and is named by its title given an id', () => {
+    const { container, rerender } = render(
+      <PanelEmptyState icon={null} title='Your tags'>
+        <ul data-chips='' />
+      </PanelEmptyState>,
+    );
+    expect(container.querySelector('[data-chips]').parentElement.className).toContain('max-w-xs');
+    rerender(
+      <PanelEmptyState wide titleId='tags-title' icon={null} title='Your tags'>
+        <ul data-chips='' />
+      </PanelEmptyState>,
+    );
+    const box = container.querySelector('[data-chips]').parentElement;
+    expect(box.className).toContain('max-w-3xl');
+    expect(box.className).not.toContain('max-w-xs');
+    expect(container.querySelector('h3').id).toBe('tags-title');
+    expect(container.querySelector('section').getAttribute('aria-labelledby')).toBe('tags-title');
   });
 
   // 27 Nov 2026, the user's wish: the photo album's first load, centred, not a small spinner
@@ -165,6 +187,17 @@ describe('PanelEmptyState', () => {
     expect(status.className).toContain('rounded-xl');
     expect(status.className).not.toContain('min-h-[22rem]');
     expect(container.querySelector('[data-busy-ring]')).not.toBeNull();
+  });
+
+  // 17 Dec 2026, the user's wish: the share dialog's loading box "the same shape and size as the open modal"
+  it('can fill the box it’s in, with no height of its own', () => {
+    const { container } = render(<PanelEmptyState busy shape='fill' icon={<i data-icon='' />} title='Opening sharing…' />);
+    const status = container.querySelector('[role="status"]');
+    expect(status.getAttribute('data-shape')).toBe('fill');
+    expect(status.className).toContain('min-h-0');
+    expect(status.className).toContain('rounded-lg');
+    expect(status.className).not.toContain('min-h-[22rem]');
+    expect(status.className).not.toContain('aspect-');
   });
 });
 

@@ -61,7 +61,7 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-bucket-stat="items"]').textContent).toBe('3 Experiences on your list');
     expect(document.querySelector('[data-bucket-stat="done"]').textContent).toBe('1 Completed adventure');
     expect(document.querySelector('[data-bucket-stat="left"]').textContent).toBe('2 Still to explore');
-    // As tickets, the design lab's Option 4 (16 Dec 2026, the user's wish), navy on the cream
+    // As tickets, the design lab's Option 4 (16 Dec 2026, the user's wish)
     expect(document.querySelector('[data-bucket-stats]').getAttribute('data-card-option')).toBe('tickets');
     expect(document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket').className).toContain('text-atlas-cream');
     const kiss = document.querySelector('[data-bucket-row="b1"]');
@@ -71,36 +71,31 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-bucket-row="b2"]').textContent).toContain('Anywhere warm will do.');
   });
 
-  // 16 Dec 2026, the user's picture: cream paper, the hero's words navy on it
-  it('is on cream paper, with the hero in navy', async () => {
+  // 17 Dec 2026, the user's wish: this page is how every page but the map looks, the cream paper
+  // and navy cards in light mode, the navy leather and cream cards in dark (the device's setting,
+  // in the stylesheets: styles/index.css's atlas-page, styles/bucketList.css), so the page draws
+  // its words in the ground's colours and has no look of its own; its title has the gold swash
+  it('draws its words in the ground’s colours, its title over the gold swash', async () => {
     open();
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
-    expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('paper');
-    expect(document.querySelector('[data-bucket-hero]').className).toContain('text-atlas-deep');
-    expect(document.querySelector('main').getAttribute('data-bucket-look')).toBe('paper');
-  });
-
-  // 16 Dec 2026, the user's wish: a copy with the colours flipped, to compare: the About page's
-  // navy leather, the cream on the cards (styles/bucketList.css under data-bucket-look='navy')
-  it('in its navy look is on the navy leather, its hero and heading light, its cards cream', async () => {
-    useDefaultMap.mockReturnValue({ mapId: 'm1', noMap: false, error: null });
-    renderPage(<BucketListPage look='navy' />, { path: '/bucket-list-navy', at: '/bucket-list-navy', auth: signedIn() });
-    await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
-    expect(document.querySelector('[data-site-page]').getAttribute('data-ground')).toBe('leather');
-    expect(document.querySelector('main').getAttribute('data-bucket-look')).toBe('navy');
-    expect(document.querySelector('[data-bucket-hero]').className).toContain('text-atlas-cream');
-    // The numbers card's tickets cream (styles/bucketList.css), their words, numbers and icons
-    // navy; its buttons navy with yellow words, "Add an experience" still gold
-    const ticket = document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
-    expect(ticket.className).toContain('text-atlas-deep');
-    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-deep');
-    expect(ticket.querySelector('svg').getAttribute('class')).toContain('text-atlas-deep');
-    expect(document.querySelector('[data-bucket-map-link]').className).toMatch(/from-atlas-raised.*text-atlas-gold/);
-    expect(document.querySelector('[data-bucket-add]').className).toContain('from-atlas-gold-bright');
-    expect(screen.getByRole('heading', { level: 2, name: 'Your bucket list' }).className).toContain('text-atlas-title');
-    // The filters cream pills, the chosen one gold
-    expect(document.querySelector('[data-bucket-filter="todo"]').className).toContain('bg-linear-to-b from-atlas-paper');
-    expect(document.querySelector('[data-bucket-filter="all"]').className).toContain('from-atlas-gold-bright');
+    const main = document.querySelector('main');
+    expect(main.hasAttribute('data-bucket-look')).toBe(false);
+    expect(document.querySelector('[data-site-page]').hasAttribute('data-ground')).toBe(false);
+    expect(document.querySelector('[data-bucket-hero]').className).toContain('text-ground-ink');
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.className).toContain('text-ground-title');
+    expect(h1.nextElementSibling.hasAttribute('data-gold-swash')).toBe(true);
+    expect(screen.getByRole('heading', { level: 2, name: 'Your bucket list' }).className).toContain('text-ground-title');
+    // The numbers card's numbers gold on its navy tickets, navy on the cream ones in dark mode;
+    // its buttons navy in both, with gold words in dark mode, "Add an experience" gold
+    const number = document.querySelector('[data-bucket-stat="done"] strong');
+    expect(number.className).toContain('text-(--atlas-gold)');
+    expect(number.className).toContain('dark:text-(--atlas-deep)');
+    expect(document.querySelector('[data-bucket-map-link]').className).toMatch(/from-\(--atlas-raised\).*dark:text-\(--atlas-gold\)/);
+    expect(document.querySelector('[data-bucket-add]').className).toContain('from-(--atlas-gold-bright)');
+    // The filters: the site's raised quiet buttons (cream pills in dark mode), the chosen one gold
+    expect(document.querySelector('[data-bucket-filter="todo"]').className).toContain('bucket-filter-off');
+    expect(document.querySelector('[data-bucket-filter="all"]').className).toContain('from-(--atlas-gold-bright)');
   });
 
   // 16 Dec 2026, the user's wish: the add form in the site's look for forms, the sign-in pages' pass

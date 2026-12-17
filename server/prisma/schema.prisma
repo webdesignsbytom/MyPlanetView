@@ -88,6 +88,8 @@ model User {
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
   planTrials   PlanTrial[]
+  // Special offers sent (docs/API.md "Special offers"; JOBS.md job 22)
+  dealOffers   DealOffer[]
   // A founding member's place (docs/API.md "Founding members' price")
   foundingPlace FoundingPlace?
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
@@ -198,6 +200,13 @@ model Profile {
   // "Welcome home" emails (docs/API.md "Emails"; 23 Nov 2026): the day after a trip ends, a
   // reminder to share it. On unless switched off, like "On this day"
   tripShareEmails Boolean   @default(true)
+  // Special offers (17 Dec 2026, the user's wish; docs/API.md "Emails"): now and then a deal on
+  // a paid plan. Off unless the person says yes: the sign-up form's box, or the account page's
+  // switch. `offerEmailsAt` and `offerEmailsVia` ("sign-up", "account") record their last
+  // answer, the consent record (utils/offerEmails.js). None are sent yet.
+  offerEmails     Boolean   @default(false)
+  offerEmailsAt   DateTime?
+  offerEmailsVia  String?   @db.VarChar(20)
 
   // The invite offer (19 Nov 2026, docs/API.md "The invite offer"): an account made from an
   // invite to a Business or First Class map may have that plan, or a lower paid one, at half
@@ -1984,6 +1993,29 @@ model PlanTrial {
   // The daily reminders: trials ending in the next week
   @@index([endsAt])
   @@map("plan_trial")
+}
+
+// A special offer (docs/API.md "Special offers"; JOBS.md job 22, 17 Dec 2026, the user's wish):
+// one for each email sent to a free member who said yes to them, `percentOff` a paid plan for as
+// long as they keep it, if they subscribe before `endsAt` (7 days). `takenAt` and `plan` once a
+// Checkout with it starts a subscription (the webhook). Rules in utils/dealOffers.js.
+model DealOffer {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  percentOff Int
+  sentAt     DateTime  @default(now())
+  endsAt     DateTime
+  takenAt    DateTime?
+  plan       Plan?
+  // The payment provider's subscription that took it (Stripe's id): while it's the account's
+  // subscription, its discount stands, so GET /billing says the price they pay
+  subscriptionRef String?
+
+  // The account's offers, newest first (the running one, and the 90 days between them)
+  @@index([userId, sentAt(sort: Desc)])
+  @@map("deal_offer")
 }
 
 // A founding member's place (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the

@@ -24,7 +24,8 @@ export const LOADER_TYPES = [
     about:
       'An empty page while the first list loads: a dashed red ring turning round a rubber stamp with an icon, over faint passport stamps. A map panel’s fills the panel; the passport page’s is a closed passport’s shape. Stands still under reduced motion. Component: PanelEmptyState (busy; shape page or passport).',
     usedOn: [
-      'The photo album on the map (“Opening the album…”, a camera)',
+      'The photo album on the map (“Opening the album…”, a camera), and every wait inside it, filling the room under its buttons: a view’s or a folder’s photos and the photos a search chose (“Loading the photos…”), the folders (“Loading the folders…”), the tags (“Loading the tags…”)',
+      'Life’s One Shots on the map, while its ticks or its photos’ credits load (“Opening Life’s One Shots…”, binoculars)',
       'The bucket list on the map (“Opening the bucket list…”, a clipboard)',
       'The passport page, passport-shaped (“Opening the passport…”, a passport)',
     ],
@@ -39,7 +40,7 @@ export const LOADER_TYPES = [
       'Medium, the page shown while any other page’s code downloads (“The content is loading, please wait...”), and the sign-in check on signed-in pages other than the map',
       'Medium, the account page’s plan, over the poster preview while a new one draws, and in the trip list dialog (“All trips”)',
       'Large, the admin’s print shop orders',
-      'The usual size, in map panels and dialogs: Your maps, the timeline, badges and goals and a badge’s story, Life’s One Shots, a pin’s details, more photos in a gallery, the album’s folders and tag search, the photo viewer opened from a stamp, moments and their photo picker, the upload’s trip review, a slideshow before its first slide, saved slideshows and the slideshow photo picker, sharing, the Travel Desk, Print or download, the upgrade dialog, paying for a map, travel copies, a passport photo, a trip’s photos and “On your maps”',
+      'The usual size, in map panels and dialogs: Your maps, the timeline, badges and goals and a badge’s story, a pin’s details, more photos in a gallery, the album’s search results as you type, the photo viewer opened from a stamp, moments and their photo picker, the upload’s trip review, a slideshow before its first slide, saved slideshows and the slideshow photo picker, sharing, the Travel Desk, Print or download, the upgrade dialog, paying for a map, travel copies, a passport photo, a trip’s photos and “On your maps”',
       'The usual size elsewhere: the verify email page, the account page’s postcards and leaving choices, every admin page, challenges and Vs (lists and details)',
     ],
   },
@@ -51,6 +52,7 @@ export const LOADER_TYPES = [
     usedOn: [
       'Any map panel opened before its code has arrived: statistics, the country list, a country’s ticket, Settings, the timeline, badges and goals, Life’s One Shots, the bucket list, capital cities, strings, the trips and planning one, where to go next, feedback, your maps, a pin, the photo album',
       'The camera for the rest: the unplaced photos and adding photos',
+      'The photo album and Life’s One Shots: at their own size, wide and the whole height, so nothing changes size as they take over',
     ],
   },
   {

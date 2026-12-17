@@ -1,11 +1,12 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 // Components
 import PosterImage from '@/components/map/PosterImage';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 import LandmarkModelImage from './LandmarkModelImage';
+// Hooks
+import useCountryOutline from '@/hooks/useCountryOutline';
 // Utils
 import { postersFor } from '@/utils/map/posterData';
-import { countryOutline } from '@/utils/map/countryOutline';
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
 
 /**
@@ -14,11 +15,13 @@ import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
  * its little 3D models (`models`, the tallest first: up to three) standing in a row, each as
  * tall as its `size` says, so the Eiffel Tower stands over the Mont-Saint-Michel as on the map
  * (24 Nov 2026, the user's wish: the outline above the models; it was the travel poster behind
- * them). A place with no shape (a micro-state's dot, a pole) keeps its poster, or the
+ * them). A small place's outline is its detailed one (17 Dec 2026, the user's report: Bali was
+ * a jagged polygon; useCountryOutline), which `celebrate` in MapExperience fetches before the
+ * screen opens. A place with no shape (a micro-state's dot, a pole) keeps its poster, or the
  * placeholder card. Decorative: the screen names it.
  */
 function CountryCelebrationPicture({ code, name, models }) {
-  const outline = useMemo(() => countryOutline(code), [code]);
+  const outline = useCountryOutline(code);
   const [poster] = outline ? [] : postersFor(code);
   const ice = code === 'AQ';
   return (
@@ -28,6 +31,7 @@ function CountryCelebrationPicture({ code, name, models }) {
           viewBox={outline.viewBox}
           preserveAspectRatio='xMidYMid meet'
           data-celebration-outline={code}
+          data-outline-detail={outline.detailed ? 'detailed' : 'usual'}
           className='h-full w-full min-h-0 overflow-visible motion-safe:animate-model-pop'
         >
           <g data-code={code} className={ice ? 'fill-map-ice stroke-map-ice-edge' : `${pastelFill(pastelNumberFor(code))} stroke-map-land-edge`}>

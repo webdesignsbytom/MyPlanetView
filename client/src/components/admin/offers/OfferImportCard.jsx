@@ -8,6 +8,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 // Utils
 import { downloadJson, offerExportFile, offerExportFileName } from '@/utils/offers/offerAdmin';
 import { importPlan, problemSentences, readOfferFile } from '@/utils/offers/offerImport';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 const KEYS_SHOWN = 30;
 const offersWord = (n) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'offer' : 'offers'}`;
@@ -128,7 +129,7 @@ function OfferImportCard({ offers, onImported }) {
       {exported ? <InlineAlert tone='good'>{exported}</InlineAlert> : null}
 
       {chosen ? (
-        <section className='grid gap-3 border-2 border-dashed border-poster-brown/60 px-4 py-4' aria-labelledby='offer-import-plan'>
+        <section className={ADMIN_ROW} aria-labelledby='offer-import-plan'>
           <p id='offer-import-plan' className='font-semibold'>
             {chosen.name} holds {offersWord(plan.total)}: {plan.newKeys.length.toLocaleString('en-GB')} new, {plan.updateKeys.length.toLocaleString('en-GB')} to update.
           </p>

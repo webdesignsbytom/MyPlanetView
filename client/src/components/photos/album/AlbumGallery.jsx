@@ -1,0 +1,254 @@
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+// Hooks
+import usePhotoPage from '@/hooks/usePhotoPage';
+import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
+// Components
+import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
+import AlbumLoading from '@/components/photos/AlbumLoading';
+import AlbumLoadingMore from './AlbumLoadingMore';
+import AlbumEmpty from '@/components/photos/AlbumEmpty';
+import AlbumGalleryBar from './AlbumGalleryBar';
+import AlbumSelectionBar from './AlbumSelectionBar';
+import AlbumPhotoTile from './AlbumPhotoTile';
+import AlbumPhotoRow from './AlbumPhotoRow';
+// Utils
+import { ALBUM_CHOOSE_MAX, keepAlbumLayout, keepAlbumSort, keptAlbumLayout, keptAlbumSort, sortChoices, sortFilters } from '@/utils/photos/albumLayout';
+import { photoCountWords } from '@/utils/photos/photoSearch';
+
+// The dialogs for the photos chosen come when they're first wanted
+const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'));
+const TagPhotosDialog = lazy(() => import('@/components/photos/TagPhotosDialog'));
+
+const NO_PHOTOS = <AlbumEmpty name='list' title='No photos here yet' />;
+const NO_TAGS = [];
+// The tiles: as many of at least 12rem as fit, two across on a phone (as drawn)
+const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3 phone:grid-cols-2 phone:gap-2.5';
+const ROWS = 'grid gap-2';
+
+/**
+ * One of the photo album's galleries (17 Dec 2026, the user's redesign): its photos a page at a
+ * time (`filters`, usePhotoPage's), under its bar (AlbumGalleryBar: `back`, `title`, `sub`,
+ * `children` in the title's place, or `note`), as tiles with where each was taken along its foot
+ * (`caption(photo)`) or as a list, the next page coming by itself as the end nears. Its sort
+ * (`sortKind`, a SORTS_FOR key: each sort the list's `order`) and tiles or list are kept for the
+ * visit; `headingFor(sortId)` gives the headings it's split under for that sort ("Today",
+ * "February 2024"), or null. A photo opens in the album's own viewer, stepping through this list.
+ * The select button chooses photos instead, then plays them (`onPlay`), makes a slideshow of them
+ * (the map's editors: `showMapId`, `showSource` the photos to choose more from) or tags them (its
+ * editors: `canTag`, `tags` the map's, `onTagged(reply)`). `beforeGrid` goes between the bar and
+ * the photos (a country's trips); `empty` fills the room with no photos (an AlbumEmpty), the
+ * album's loading page while the first page comes. `version` going up fetches it again. The bar
+ * stays put while the photos scroll under it.
+ */
+function AlbumGallery({
+  filters,
+  sortKind = 'taken',
+  headingFor = null,
+  caption = null,
+  back = null,
+  title = null,
+  sub = null,
+  note = null,
+  children = null,
+  beforeGrid = null,
+  empty = NO_PHOTOS,
+  version = 0,
+  onPlay = null,
+  playTitle = null,
+  showMapId = null,
+  showSource = null,
+  canTag = false,
+  tags = NO_TAGS,
+  onTagged = null,
+  headingRef = null,
+}) {
+  const [sort, setSort] = useState(() => keptAlbumSort(sortKind));
+  const [layout, setLayout] = useState(keptAlbumLayout);
+  const photos = usePhotoPage({ ...filters, ...sortFilters(sort) });
+  const { reload } = photos;
+  useEffect(() => {
+    if (version) reload();
+  }, [version, reload]);
+  // The day it opened: the newest added's "Today" and "Yesterday" stay put while it's open
+  const [now] = useState(() => Date.now());
+  const heading = headingFor ? headingFor(sort, now) : null;
+
+  // Choosing photos: those chosen by id, in the album's order when used
+  const [selecting, setSelecting] = useState(false);
+  const [chosen, setChosen] = useState(() => new Set());
+  const [chooseNote, setChooseNote] = useState(null);
+  const [dialog, setDialog] = useState(null);
+  const chosenPhotos = useMemo(() => photos.photos.filter((photo) => chosen.has(photo.id)), [photos.photos, chosen]);
+  const toggle = (photo) => {
+    if (!chosen.has(photo.id) && chosen.size >= ALBUM_CHOOSE_MAX) {
+      setChooseNote(`That’s the most to choose at once (${ALBUM_CHOOSE_MAX}).`);
+      return;
+    }
+    setChooseNote(null);
+    setChosen((was) => {
+      const next = new Set(was);
+      if (next.has(photo.id)) next.delete(photo.id);
+      else next.add(photo.id);
+      return next;
+    });
+  };
+  const stopChoosing = () => {
+    setSelecting(false);
+    setChosen(new Set());
+    setChooseNote(null);
+  };
+
+  // The photo showing in the viewer, by id (its place moves if the list reloads)
+  const [viewingId, setViewingId] = useState(null);
+  const viewing = viewingId ? photos.photos.findIndex((photo) => photo.id === viewingId) : -1;
+  const press = selecting ? toggle : (photo) => setViewingId(photo.id);
+
+  const autoMore = canObserve();
+  const nearEndRef = useLoadNearEnd({ enabled: autoMore && Boolean(photos.nextCursor) && !photos.loading && !photos.error, onLoad: photos.loadMore });
+  const firstLoad = photos.loading && !photos.photos.length && !photos.error;
+  const nothing = !photos.loading && !photos.photos.length && !photos.error;
+
+  const item = (photo) => {
+    const place = caption ? caption(photo) : null;
+    const on = chosen.has(photo.id);
+    return (
+      <li key={photo.id} className='grid'>
+        {layout === 'list' ? (
+          <AlbumPhotoRow photo={photo} place={place} selecting={selecting} chosen={on} onPress={press} />
+        ) : (
+          <AlbumPhotoTile photo={photo} caption={place} selecting={selecting} chosen={on} onPress={press} />
+        )}
+      </li>
+    );
+  };
+  const listClass = layout === 'list' ? ROWS : TILES;
+  // Split under its headings where they change, each a section with its own list
+  const sections = [];
+  if (heading) {
+    for (const photo of photos.photos) {
+      const words = heading(photo);
+      const last = sections[sections.length - 1];
+      if (last && last.title === words) last.photos.push(photo);
+      else sections.push({ title: words, key: `${words}-${sections.length}`, photos: [photo] });
+    }
+  }
+
+  const changeSort = (id) => {
+    setSort(id);
+    keepAlbumSort(sortKind, id);
+  };
+  const changeLayout = (id) => {
+    setLayout(id);
+    keepAlbumLayout(id);
+  };
+
+  return (
+    <div className='grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3' data-album-gallery=''>
+      <div className='grid gap-3'>
+        <AlbumGalleryBar
+          back={back}
+          title={title}
+          sub={sub}
+          note={note ?? (photos.photos.length && !photos.nextCursor ? photoCountWords(photos.photos.length) : null)}
+          headingRef={headingRef}
+          sorts={sortChoices(sortKind)}
+          sort={sort}
+          onSort={changeSort}
+          selecting={selecting}
+          onSelecting={(on) => (on ? setSelecting(true) : stopChoosing())}
+          layout={layout}
+          onLayout={changeLayout}
+        >
+          {children}
+        </AlbumGalleryBar>
+        {selecting ? (
+          <AlbumSelectionBar
+            count={chosen.size}
+            note={chooseNote}
+            onPlay={onPlay ? () => onPlay({ source: { ...filters, photos: chosenPhotos }, title: playTitle ?? `${photoCountWords(chosenPhotos.length)} chosen` }) : null}
+            onMakeShow={showMapId ? () => setDialog('show') : null}
+            onTag={canTag ? () => setDialog('tag') : null}
+            onChooseAll={() => {
+              setChooseNote(photos.photos.length > ALBUM_CHOOSE_MAX ? `That’s the most to choose at once (${ALBUM_CHOOSE_MAX}).` : null);
+              setChosen(new Set(photos.photos.slice(0, ALBUM_CHOOSE_MAX).map((photo) => photo.id)));
+            }}
+            onClear={() => setChosen(new Set())}
+            onDone={stopChoosing}
+          />
+        ) : null}
+      </div>
+
+      <div className={`grid min-h-0 gap-4 overflow-y-auto overscroll-contain pr-1 ${firstLoad || nothing ? 'content-stretch' : 'content-start pb-4'}`} data-album-scroll=''>
+        {beforeGrid}
+        {firstLoad ? (
+          <AlbumLoading />
+        ) : nothing ? (
+          empty
+        ) : (
+          <>
+            {heading ? (
+              sections.map((section) => (
+                <section key={section.key} className='grid gap-3' data-photo-heading={section.title} aria-label={section.title}>
+                  <h4 className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 text-xl leading-tight text-atlas-cream phone:text-lg'>
+                    <span>{section.title}</span>
+                    <span aria-hidden='true' className='atlas-rule h-px' />
+                  </h4>
+                  <ul className={listClass}>{section.photos.map(item)}</ul>
+                </section>
+              ))
+            ) : (
+              <ul className={listClass}>{photos.photos.map(item)}</ul>
+            )}
+            {photos.error ? (
+              <p role='alert' className='text-sm text-status-critical'>
+                {photos.error}
+              </p>
+            ) : null}
+            {photos.loading ? (
+              <AlbumLoadingMore />
+            ) : photos.nextCursor && autoMore && !photos.error ? (
+              <div ref={nearEndRef} aria-hidden='true' data-load-more-marker='' className='h-px' />
+            ) : photos.nextCursor ? (
+              <button type='button' onClick={photos.loadMore} className='cursor-pointer justify-self-center text-sm font-medium underline underline-offset-2'>
+                {autoMore ? 'Try again' : 'Show more photos'}
+              </button>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      {viewing >= 0 ? (
+        <PhotoAlbumViewer
+          photos={photos.photos}
+          index={viewing}
+          onIndex={(i) => setViewingId(photos.photos[i].id)}
+          hasMore={Boolean(photos.nextCursor)}
+          total={photos.total}
+          onLoadMore={photos.loadMore}
+          onClose={() => setViewingId(null)}
+        />
+      ) : null}
+      {dialog === 'show' ? (
+        <Suspense fallback={null}>
+          <ShowMakerDialog mapId={showMapId} source={showSource ?? filters} defaultTitle={typeof title === 'string' ? title : ''} startWith={chosenPhotos} onClose={() => setDialog(null)} />
+        </Suspense>
+      ) : dialog === 'tag' ? (
+        <Suspense fallback={null}>
+          <TagPhotosDialog
+            mapId={filters.mapId}
+            source={filters}
+            tags={tags}
+            startWith={chosenPhotos}
+            onDone={(reply) => {
+              onTagged?.(reply);
+              stopChoosing();
+            }}
+            onClose={() => setDialog(null)}
+          />
+        </Suspense>
+      ) : null}
+    </div>
+  );
+}
+
+export default AlbumGallery;

@@ -166,6 +166,16 @@ describe('photoPage', () => {
     expect(page({ limit: '999' }).photos).toHaveLength(16);
   });
 
+  // 17 Dec 2026, the user's report: the photo viewer said "6 of 12+" while its pages loaded
+  it('says how many the whole list holds on its first page only, as the viewer sees it', () => {
+    const first = page({ limit: '5' });
+    expect(first.total).toBe(16);
+    expect(page({ limit: '5', cursor: first.nextCursor })).not.toHaveProperty('total');
+    expect(page({ limit: '5' }, 'VIEWER').total).toBe(15);
+    expect(page({ tripId: 'trip-italy' }).total).toBe(3);
+    expect(page({ order: 'shuffle', seed: '42', limit: '5' }).total).toBe(16);
+  });
+
   it('orders by when they were taken, and shuffles the same way for the same seed', () => {
     const taken = page({ order: 'taken', limit: '60' }).photos.map((p) => p.takenAt);
     expect(taken).toEqual([...taken].sort());

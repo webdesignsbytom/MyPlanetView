@@ -4,7 +4,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // 3 Dec 2026, the user's wish: every page but the map on the user's dark leather
-// (src/assets/site/dark-leather.png) over the atlas navy, in place of the drawn paper grain
+// (src/assets/site/dark-leather.png) over the atlas navy, in place of the drawn paper grain.
+// Since 17 Dec 2026 (the user's wish: the bucket list page for light mode, its navy copy for
+// dark) that's dark mode's ground, and light mode's is the cream paper
 const STYLES = path.resolve(process.cwd(), 'src/styles');
 const css = fs.readFileSync(path.join(STYLES, 'index.css'), 'utf8');
 
@@ -30,9 +32,14 @@ describe('the atlas pages’ leather', () => {
     expect(colourType === 6 || (colourType === 3 && bytes.includes(Buffer.from('tRNS')))).toBe(true);
   });
 
-  it('is every atlas page’s ground, with nothing blended over it', () => {
+  it('is every atlas page’s ground in dark mode, the cream paper in light, nothing blended over it', () => {
     const page = utility('atlas-page');
-    expect(page).toContain('@apply atlas-leather');
+    const dark = page.indexOf('@media (prefers-color-scheme: dark)');
+    expect(dark).toBeGreaterThan(-1);
+    // Light mode first: the paper, no leather
+    expect(page.slice(0, dark)).toContain('background-color: var(--atlas-paper)');
+    expect(page.slice(0, dark)).not.toContain('@apply atlas-leather');
+    expect(page.slice(dark)).toContain('@apply atlas-leather');
     expect(page).not.toContain('background-blend-mode');
     expect(page).not.toContain('feTurbulence');
   });

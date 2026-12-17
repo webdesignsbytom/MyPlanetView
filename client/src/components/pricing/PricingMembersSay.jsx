@@ -27,7 +27,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
   return (
     <>
       {colouredIn !== null ? (
-        <p data-community-count='' className='text-center text-lg tracking-wide text-atlas-gold sm:text-xl'>
+        <p data-community-count='' className='text-center text-lg tracking-wide text-ground-title sm:text-xl'>
           {colouredInText(colouredIn)}
         </p>
       ) : null}

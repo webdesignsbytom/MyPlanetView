@@ -1,0 +1,83 @@
+/* The About page (pages/about/AboutPage.jsx; 17 Dec 2026, the user's design), on the cream paper
+   in light mode and the navy leather in dark (the same day, the user's wish: the bucket list page
+   and its navy copy). Fixed colours: the atlas look's, never the poster tokens an atlas page
+   repoints. */
+
+/* What's drawn straight on the page (the hero, the story, privacy, who runs it): the ground's
+   words (navy on the paper, cream on the leather), AppLink's colour (colour6) the same, and the
+   keyboard's ring the ground's (atlas-page's --focus-ring) */
+.about-paper {
+  --colour6: var(--ground-ink);
+  --color-colour6: var(--ground-ink);
+  color: var(--ground-ink);
+}
+.about-muted {
+  color: var(--ground-muted);
+}
+
+/* A navy card (what you can keep, how it works): the atlas's panel with a fine gold edge, cream
+   words and gold headings, as the FAQ's (styles/faq.css .faq-card); cream with navy words in
+   dark mode (below) */
+.about-card {
+  --focus-ring: var(--set-focus);
+  border: 1px solid var(--atlas-gold-muted);
+  border-radius: 20px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 12px 30px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+  color: var(--atlas-cream);
+}
+.about-card :where(h2, h3) {
+  color: var(--atlas-title);
+}
+
+/* An icon in a gold ring on a navy card */
+.about-ring {
+  border: 1.5px solid var(--atlas-gold);
+  background-color: var(--atlas-deep);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--atlas-gold) 30%, transparent);
+  color: var(--atlas-gold);
+}
+
+/* A card of lighter paper with its photo at the top (who it is for): a gold edge, navy words */
+.about-photo-card {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  border-radius: 16px;
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(color-mix(in srgb, var(--photo-white) 40%, var(--atlas-paper)), var(--atlas-paper));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--atlas-shadow) 25%, transparent);
+  color: var(--atlas-deep);
+}
+
+/* Its icon, a gold-brown disc over the photo's lower edge, a ring of the card round it */
+.about-badge {
+  border: 3px solid var(--atlas-paper);
+  background-color: var(--atlas-gold-muted);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-paper);
+}
+
+/* The privacy promise's ticks, on the page: the ground's gold */
+.about-tick {
+  color: var(--ground-gold);
+}
+
+/* Dark mode (the device's own setting): the navy cards cream with navy words and navy headings,
+   as every card on a site page then (styles/index.css atlas-tokens-cream); their icons stay in
+   gold rings on navy discs. The photo cards are cream in both */
+@media (prefers-color-scheme: dark) {
+  .atlas-page .about-card {
+    border-color: var(--atlas-gold-muted);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(165deg, var(--atlas-paper), var(--cream-shade) 70%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 30%, transparent),
+      0 12px 30px var(--atlas-shadow);
+    color: var(--atlas-deep);
+  }
+  .atlas-page .about-card :where(h2, h3) {
+    color: var(--atlas-deep);
+  }
+}

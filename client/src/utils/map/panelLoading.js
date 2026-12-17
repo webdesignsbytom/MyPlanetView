@@ -43,5 +43,13 @@ export const PANEL_LOADING = {
 };
 export const FALLBACK_LOADING = { Icon: FaCameraRetro, title: 'Opening…' };
 
+// The wide panels full of pictures, with half the other panels' room above and below on wide
+// screens (15 Dec 2026, the user's wishes), and always that whole height, whatever they show or
+// while anything in them loads, so they never change size (17 Dec 2026, the user's wish: "they
+// keep changing size depending what you do ... one fixed size which is the full size"): the
+// photo album and Life's One Shots (MapPanel `tall`; MapPanelFallback the same while their code
+// is on its way).
+export const TALL_PANELS = new Set(['photos', 'oneShots']);
+
 /** A panel's icon and words while it loads, the camera's for one with none of its own. */
 export const panelLoading = (panel) => PANEL_LOADING[panel] ?? FALLBACK_LOADING;

@@ -6,41 +6,26 @@ import BucketItemForm from './BucketItemForm';
 import BucketRow from './BucketRow';
 // Utils
 import { BUCKET_FILTERS, emptyFilterWords, filterCounts, itemsShown } from '@/utils/bucketList/bucketRows';
+import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
 
 /**
  * The bucket list page's list (16 Dec 2026, the user's design): no card round it, straight on
- * the page's cream (the user's wish: "dont have the list items inside that container"), "Your
- * bucket list" in navy with "All", "To do" and "Completed" (each with its count,
- * data-bucket-filter: the site's raised quiet buttons, the chosen one gold) on its right, then a BucketRow per thing shown. For the map's editors
+ * the page's ground (the user's wish: "dont have the list items inside that container"), "Your
+ * bucket list" in the ground's colours with "All", "To do" and "Completed" (each with its count,
+ * data-bucket-filter) on its right, then a BucketRow per thing shown. For the map's editors
  * (`editable`), each row moves up and down (in "All" only, as the order is the whole list's),
  * changes in place (BucketItemForm, on the atlas card as the add form's) and is deleted after
  * asking (ConfirmModal, in the middle of the screen; a done one's tick goes too, its photos stay
  * on the map), the focus then on the heading. `list` is useBucketList's; `canEdit` whether the
  * caller writes the list (its words); `splitUk` the map's places.
  */
-// The filters: the site's raised quiet button (btn-paper), so they stand out on the ivory (the
-// user's wish), the one chosen gold as the numbers card's "Add an experience", the same size
-const FILTER_SIZE = '[--btn-leading:1.25rem] [--btn-pad-x:0.95rem] [--btn-pad-y:0.3rem] [--btn-size:1rem]';
-const PILL = 'grid place-items-center rounded-full border px-[0.95rem] py-[0.3rem] text-[0.9rem] font-bold leading-5 tracking-[0.01em] shadow-[0_2px_5px_var(--atlas-shadow)]';
-const FILTER_ON = `${PILL} border-atlas-gold bg-linear-to-b from-atlas-gold-bright to-atlas-gold text-atlas-deep`;
+// The filters: the site's raised quiet button (btn-paper) on light mode's ivory (the user's wish:
+// they stand out on it), cream pills on dark mode's navy (its navy copy's, 16 Dec 2026), the one
+// chosen gold as the numbers card's "Add an experience", the same size (their classes in
+// utils/layout/tabStyles.js, which the design lab's "Tabs" draws too; styles/bucketList.css)
+const FILTER_OFF = BUCKET_FILTER_OFF;
 
-// Each look's heading and filters (the page's `look`): on the cream page a navy heading and the
-// raised navy buttons; on the navy page (the colours flipped, 16 Dec 2026, the user's wish) a
-// gold-cream heading and cream pills, so they stand out on the navy as the navy ones on the cream
-const SECTION_LOOKS = {
-  paper: { words: 'text-atlas-deep', heading: '', off: `btn-paper ${FILTER_SIZE}` },
-  navy: {
-    words: 'text-atlas-cream',
-    heading: 'text-atlas-title',
-    off: `${PILL} border-atlas-gold-muted bg-linear-to-b from-atlas-paper to-(--bucket-paper-shade) text-atlas-deep hover:border-atlas-gold`,
-  },
-};
-
-const BucketListSection = forwardRef(function BucketListSection(
-  { list, canEdit = false, editable = false, splitUk = false, titleId, className = '', look = 'paper' },
-  ref,
-) {
-  const { words, heading, off: FILTER_OFF } = SECTION_LOOKS[look] || SECTION_LOOKS.paper;
+const BucketListSection = forwardRef(function BucketListSection({ list, canEdit = false, editable = false, splitUk = false, titleId, className = '' }, ref) {
   const [filter, setFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -73,9 +58,9 @@ const BucketListSection = forwardRef(function BucketListSection(
   };
 
   return (
-    <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 ${words} ${className}`} data-bucket-section=''>
+    <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 text-ground-ink ${className}`} data-bucket-section=''>
       <header className='grid items-center gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]'>
-        <h2 ref={headingRef} id={titleId} tabIndex={-1} className={`text-3xl font-bold leading-tight focus:outline-none sm:text-4xl ${heading}`}>
+        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='text-3xl font-bold leading-tight text-ground-title focus:outline-none sm:text-4xl'>
           {canEdit ? 'Your bucket list' : 'The bucket list'}
         </h2>
         {list.items.length ? (
@@ -84,7 +69,7 @@ const BucketListSection = forwardRef(function BucketListSection(
               <button
                 key={id}
                 type='button'
-                className={filter === id ? FILTER_ON : FILTER_OFF}
+                className={filter === id ? BUCKET_FILTER_ON : FILTER_OFF}
                 aria-pressed={filter === id}
                 onClick={() => setFilter(id)}
                 data-bucket-filter={id}
@@ -151,8 +136,8 @@ const BucketListSection = forwardRef(function BucketListSection(
           header='Delete this from the list?'
           message={
             deleting.done
-              ? `“${deleting.title}” will be deleted from your bucket list, and its tick with it. Its photos stay on the map. It can’t be brought back.`
-              : `“${deleting.title}” will be deleted from your bucket list. It can’t be brought back.`
+              ? `${deleting.title} will be deleted from your bucket list, and its tick with it. Its photos stay on the map. It can’t be brought back.`
+              : `${deleting.title} will be deleted from your bucket list. It can’t be brought back.`
           }
           confirmLabel='Delete'
           onConfirm={() => remove(deleting)}

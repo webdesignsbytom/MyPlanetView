@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Api
 import { getPhotoPage } from '@/api/travelApi';
 import { getPhotoShowPage } from '@/api/photoShowsApi';
 // Utils
-import { SLIDE_PAGE_SIZE } from '@/utils/photos/slideshow';
+import { SLIDE_PAGE_SIZE, chosenShowOrder } from '@/utils/photos/slideshow';
 
 const START = { photos: [], nextCursor: null, loading: true, error: null, complete: false, stale: false };
 // A video plays only once Cloudflare has converted it (docs/API.md "Videos"): its editors'
@@ -20,9 +20,10 @@ const playable = (photo) => photo.kind !== 'VIDEO' || Boolean(photo.videoUrl);
  * back; 8 Dec 2026). `search` narrows it as the album's search does ("Play these": a tag, words,
  * a landmark, a year's days, a moment's kind, a One Shot). `run` starts it again from the first page. `stale`: the
  * server no longer had the last photo in its shuffled order (deleted or hidden meanwhile),
- * so the show has to start again.
+ * so the show has to start again. `photos` (the photo album's chosen photos, "Play these"; 17 Dec
+ * 2026) plays just those, as they are (each with its display copy), nothing fetched.
  */
-export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, search = null, order, seed, run = 0 }) {
+export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, search = null, photos = null, order, seed, run = 0 }) {
   // The album's search ("Play these"; docs/API.md "Photo tags and search"), as text so a new
   // object with the same parts is the same show
   const searchText = search ? JSON.stringify(search) : '';
@@ -68,16 +69,23 @@ export default function useSlideshowPhotos({ mapId, tripId, shareCode, showCode,
     [mapId, tripId, shareCode, showCode, country, shotFrom, shotTo, searchText, order, seed],
   );
 
+  const chosen = Boolean(photos);
   useEffect(() => {
     generationRef.current += 1;
+    if (chosen) return;
     setState(START);
     fetchPage(null);
-  }, [fetchPage, run]);
+  }, [fetchPage, run, chosen]);
 
   const { nextCursor, loading } = state;
   const loadMore = useCallback(() => {
     if (nextCursor && !loading) fetchPage(nextCursor);
   }, [nextCursor, loading, fetchPage]);
+
+  // The photos chosen in the album: all here already, in date order or shuffled
+  const chosenList = useMemo(() => (photos ? chosenShowOrder(photos.filter(playable), { order, seed }) : null), [photos, order, seed]);
+  const noMore = useCallback(() => {}, []);
+  if (chosenList) return { photos: chosenList, nextCursor: null, loading: false, error: null, complete: true, stale: false, loadMore: noMore };
 
   return { ...state, loadMore };
 }

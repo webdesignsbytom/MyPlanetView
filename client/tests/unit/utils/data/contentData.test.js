@@ -9,8 +9,7 @@ import * as pricing from '@/utils/data/pricingData';
 import { ANALYTICS_EVENT_WORDS, LEGAL_VERSION, PrivacySectionsArray, TermsSectionsArray } from '@/utils/data/termsData';
 import { ANALYTICS_EVENTS } from '@/utils/analytics/siteActions';
 import { faqCta, faqGroups, faqSchemaItems, faqsArray } from '@/utils/data/faqData';
-import { homeCta, homeFeatures, homeFeaturesIntro, homeGroups, homePrivacy } from '@/utils/data/homeData';
-import { aboutIntro, aboutSections } from '@/utils/data/aboutData';
+import { aboutCta, aboutFeatures, aboutGroups, aboutPrivacy, aboutStory } from '@/utils/data/aboutData';
 import { FooterLinkGroups } from '@/utils/data/footerData';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
 import { emptyContactFormData } from '@/utils/data/formData';
@@ -201,7 +200,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.16.0');
+    expect(LEGAL_VERSION.version).toBe('1.17.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -357,25 +356,25 @@ describe('the page copy', () => {
     expect(faqCta.signedInText).toContain(PLANS.PREMIUM.name);
   });
 
-  it('gives the home and about sections their ids and words', () => {
-    expect(homeFeaturesIntro).toBeTruthy();
-    for (const list of [homeFeatures, homeGroups, aboutSections]) {
+  // The About page's own checks are tests/unit/utils/data/aboutData.test.js
+  it('gives the about sections their ids and words', () => {
+    expect(aboutFeatures.intro).toBeTruthy();
+    for (const list of [aboutFeatures.items, aboutGroups.items]) {
       const ids = list.map((item) => item.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const item of list) expect(item.title).toBeTruthy();
     }
-    expect(homeGroups.map((g) => g.id)).toEqual(['solo', 'couple', 'family']);
-    expect(homePrivacy.points.length).toBeGreaterThan(3);
-    expect(homeCta.title).toBe('Start your map');
-    expect(aboutIntro).toContain(CompanyName);
+    expect(aboutGroups.items.map((g) => g.id)).toEqual(['solo', 'couple', 'family']);
+    expect(aboutPrivacy.points.length).toBeGreaterThan(3);
+    expect(aboutCta.title).toBe('Start your map');
+    expect(aboutStory.paragraphs[0]).toContain(CompanyName);
   });
 
   // 23 Nov 2026, the user's wish: say loudly that a shared map needs no app and no account
   it('says a share link needs no app and no account, wherever sharing is explained', () => {
-    const share = homeFeatures.at(-1);
-    expect(share.id).toBe('share');
+    const share = aboutFeatures.items.find((item) => item.id === 'share');
     expect(share.text).toContain('no app to download and no account to make');
-    expect(homePrivacy.points.some((point) => point.includes('with no app and no account'))).toBe(true);
+    expect(aboutPrivacy.points.some((point) => point.includes('with no app and no account'))).toBe(true);
     const faq = faqsArray.find((f) => f.question === 'Do people need an account to see something I have shared?');
     expect(faq.answer).toMatch(/^Not if you send them the link\./);
     expect(faq.answer).toContain('no app to download, no account and no signing in');
@@ -423,10 +422,9 @@ describe('navData', () => {
 
   it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
-    // The bucket list's navy copy, to compare, on the development server only (16 Dec 2026)
-    const navy = import.meta.env.DEV ? ['/bucket-list-navy'] : [];
-    expect(paths(items).filter((path) => !navy.includes(path)).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
-    expect(paths(items).slice(0, 3 + navy.length)).toEqual(['/', '/map', '/bucket-list', ...navy]);
+    // The bucket list's navy copy went on 17 Dec 2026, when it became dark mode
+    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    expect(paths(items)).not.toContain('/bucket-list-navy');
     expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
     expect(paths(items).at(-1)).toBe('/account');
     expect(paths(items)).not.toContain('Admin');
@@ -472,7 +470,8 @@ describe('countryData', () => {
 describe('svgIcons and socialMediaData', () => {
   it('draws each icon from a viewBox and its paths, fixed', () => {
     const all = Object.entries(icons);
-    expect(all.length).toBe(6);
+    // Every page's six, and the FAQ page's ten (17 Dec 2026)
+    expect(all.length).toBe(16);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

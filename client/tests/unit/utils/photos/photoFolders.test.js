@@ -9,8 +9,14 @@ import {
   folderYears,
   keepAlbumView,
   keptAlbumView,
+  albumYears,
   monthHeading,
+  monthName,
+  monthRange,
+  monthTitle,
+  tripCountryWords,
   tripFolders,
+  yearRange,
 } from '@/utils/photos/photoFolders';
 
 const trips = [
@@ -46,6 +52,43 @@ describe('monthHeading', () => {
     expect(monthHeading({ takenAt: '2015-05-12T08:00:00Z' })).toBe('May 2015');
     expect(monthHeading({ takenAt: null })).toBe('Date not known');
   });
+  // A photo with no day taken is in the month it was added, as the server counts it (17 Dec 2026)
+  it('uses the day added when the camera says nothing', () => {
+    expect(monthHeading({ takenAt: null, addedAt: '2026-11-03T10:00:00Z' })).toBe('November 2026');
+    expect(monthHeading({ takenAt: '2015-05-12', addedAt: '2026-11-03' })).toBe('May 2015');
+  });
+});
+
+// The album's years and months down the side (17 Dec 2026, the user's redesign)
+describe('the album’s months', () => {
+  it('names a month and the days its photos were taken between', () => {
+    expect(monthName('2024-02')).toBe('February');
+    expect(monthTitle('2024-02')).toBe('February 2024');
+    expect(monthTitle('2024')).toBe('');
+    expect(monthRange('2024-02')).toEqual({ shotFrom: '2024-02-01', shotTo: '2024-03-01' });
+    expect(monthRange('2024-12')).toEqual({ shotFrom: '2024-12-01', shotTo: '2025-01-01' });
+    expect(monthRange('nonsense')).toBeNull();
+    expect(yearRange('2024')).toEqual({ shotFrom: '2024-01-01', shotTo: '2025-01-01' });
+    expect(yearRange('24')).toBeNull();
+  });
+
+  it('groups the months into years, newest first, each year counted and with its newest month’s cover', () => {
+    const years = albumYears([
+      { month: '2023-07', count: 4, cover: { id: 'jul' } },
+      { month: '2024-01', count: 2, cover: { id: 'jan' } },
+      { month: '2024-02', count: 3, cover: null },
+      { month: 'bad', count: 9, cover: null },
+    ]);
+    expect(years.map((y) => [y.year, y.count, y.cover?.id ?? null])).toEqual([
+      ['2024', 5, 'jan'],
+      ['2023', 4, 'jul'],
+    ]);
+    expect(years[0].months.map((m) => [m.month, m.label, m.count])).toEqual([
+      ['2024-02', 'February', 3],
+      ['2024-01', 'January', 2],
+    ]);
+    expect(albumYears(null)).toEqual([]);
+  });
 });
 
 describe('folder words', () => {
@@ -80,6 +123,17 @@ describe('tripFolders', () => {
     // With no photo of its own for a cover, the trip's own cover
     expect(folders[1].cover).toMatchObject({ thumbUrl: '/t2015.jpg' });
     expect(folders[0].line).toMatch(/^4 photos · /);
+    // On its card, the year alone (17 Dec 2026)
+    expect(folders[0].cardLine).toBe('4 photos · 2020');
+    const longTrip = tripFolders(groups, [{ id: 't2012', title: 'Long', startDate: '2012-12-20', endDate: '2013-01-04' }]).find((f) => f.key === 't2012');
+    expect(longTrip.cardLine).toBe('3 photos · 2012 to 2013');
+  });
+
+  it('says which countries a trip’s photos were taken in, A to Z', () => {
+    const withFrance = { ...groups, groups: [...groups.groups, { countryCode: 'FR', tripId: 't2020', count: 1 }] };
+    expect(tripCountryWords(withFrance, 't2020')).toBe('France · Vietnam');
+    expect(tripCountryWords(groups, 'none')).toBe('');
+    expect(tripCountryWords(null, 't2020')).toBe('');
   });
 });
 

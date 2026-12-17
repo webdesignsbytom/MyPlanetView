@@ -86,6 +86,12 @@ describe('photo upload', () => {
     expect(photo.thumbUrl).toContain('X-Amz-Signature=');
     expect(photo.displayUrl).toContain('X-Amz-Signature=');
     expect(photo.originalUrl).toContain('X-Amz-Signature=');
+    // The viewer's download is signed to be saved, not opened (17 Dec 2026, the user's report:
+    // "Download original" only opened the photo in a new tab); the pictures it shows aren't
+    const disposition = (url) => new URL(url).searchParams.get('response-content-disposition');
+    expect(disposition(photo.originalUrl)).toMatch(new RegExp(`^attachment; filename="photo-(\\d{4}-\\d{2}-\\d{2}|undated)-${photo.id.slice(0, 8)}\\.jpg"$`));
+    expect(disposition(photo.displayUrl)).toBeNull();
+    expect(disposition(photo.thumbUrl)).toBeNull();
     expect(photo.landmarks).toEqual([expect.objectContaining({ name: 'Eiffel Tower', confirmed: false, source: 'GPS' })]);
 
     const visits = data(await owner.agent.get(`/api/maps/${map.id}`)).map.visits;

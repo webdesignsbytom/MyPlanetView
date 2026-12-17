@@ -314,3 +314,71 @@ describe('an admin’s map transfer', () => {
     expect(extraMapsPaid(USER)).toBe(1);
   });
 });
+
+// Special offers for free members (JOBS.md job 22): as the server's, a running offer prices the
+// next plan; Checkout takes it (once the founding places are gone), and the subscription keeps it
+describe('special offers', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const offerFor = (over = {}) => {
+    const offer = { id: 'deal-test', userId: USER, percentOff: 25, sentAt: new Date(Date.now() - DAY).toISOString(), endsAt: new Date(Date.now() + 5 * DAY).toISOString(), takenAt: null, plan: null, ...over };
+    db().dealOffers.push(offer);
+    return offer;
+  };
+
+  it('shows a running offer to a free member, none with a subscription', async () => {
+    const offer = offerFor();
+    expect((await get('/api/billing')).data.deal).toBeNull();
+    expect((await get('/api/billing/deal')).data).toEqual({ deal: null });
+    noSubscription();
+    const deal = { id: offer.id, percentOff: 25, endsAt: offer.endsAt, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+    expect((await get('/api/billing')).data.deal).toEqual(deal);
+    expect((await get('/api/billing/deal')).data).toEqual({ deal });
+    signOut();
+    expect((await get('/api/billing/deal')).status).toBe(401);
+  });
+
+  it('Checkout takes it, once the founding places are gone, and the subscription keeps it', async () => {
+    noSubscription();
+    db().foundingTaken = 250;
+    const offer = offerFor();
+    expect((await post('/api/billing/checkout', { plan: 'PREMIUM', interval: 'YEAR' })).status).toBe(200);
+    expect(offer).toMatchObject({ plan: 'PREMIUM' });
+    expect(offer.takenAt).toBeTruthy();
+    const billing = (await get('/api/billing')).data;
+    expect(billing.deal).toBeNull();
+    expect(billing.dealKept).toEqual({ percentOff: 25, since: offer.takenAt });
+    expect((await get('/api/users/export')).data.account.specialOffers).toEqual([{ percentOff: 25, sent: offer.sentAt, ends: offer.endsAt, taken: offer.takenAt, plan: 'PREMIUM' }]);
+  });
+
+  it('never with the founding price, nor once ended', async () => {
+    noSubscription();
+    db().foundingTaken = 10;
+    const offer = offerFor();
+    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' });
+    expect(offer.takenAt).toBeNull();
+    expect(subscriptionOf(USER)).toMatchObject({ founding: true, dealOfferId: null });
+
+    noSubscription();
+    db().foundingTaken = 250;
+    db().foundingPlaces = [];
+    const ended = offerFor({ id: 'deal-ended', endsAt: new Date(Date.now() - 1000).toISOString() });
+    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' });
+    expect(ended.takenAt).toBeNull();
+  });
+
+  it('a trial started while it runs takes it', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    db().foundingTaken = 250;
+    const offer = offerFor();
+    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(200);
+    expect(offer.plan).toBe('REGULAR');
+    expect(subscriptionOf(USER).dealOfferId).toBe(offer.id);
+  });
+
+  it('the email’s link stops them, kept as said by unsubscribing', async () => {
+    testUser().offerEmails = true;
+    const res = await post('/api/emails/unsubscribe?u=mock-user&t=any&l=offers', {});
+    expect(res.data).toEqual({ offers: false });
+    expect(testUser()).toMatchObject({ offerEmails: false, offerEmailsVia: 'unsubscribe' });
+  });
+});

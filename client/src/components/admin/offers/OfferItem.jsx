@@ -5,6 +5,7 @@ import OfferPicture from './OfferPicture';
 import OfferClicks from './OfferClicks';
 // Utils
 import { kindLabel, offerCountryWords, offerDatesWords, offerState, placementLabel } from '@/utils/offers/offerAdmin';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 const STATE_TONES = { on: 'tone-good', scheduled: 'tone-info', ended: 'tone-warn', off: 'tone-muted' };
 
@@ -18,7 +19,7 @@ function OfferItem({ offer, since, busy, onEdit, onToggle, onDelete }) {
 
   return (
     <article
-      className='grid content-start gap-3 border-2 border-dashed border-poster-brown/60 bg-paper-cream px-4 py-4'
+      className={ADMIN_ROW}
       aria-labelledby={headingId}
       aria-busy={busy ? 'true' : 'false'}
     >
@@ -53,7 +54,7 @@ function OfferItem({ offer, since, busy, onEdit, onToggle, onDelete }) {
 
       <OfferClicks offer={offer} since={since} />
 
-      <div className='grid grid-row-wrap justify-end gap-2'>
+      <div className='grid grid-cols-3 gap-2 sm:grid-cols-[repeat(3,max-content)] sm:justify-end'>
         <Button small quiet ariaLabel={`Change ${offer.title}`} disabled={busy} onClick={() => onEdit(offer)}>
           Change
         </Button>

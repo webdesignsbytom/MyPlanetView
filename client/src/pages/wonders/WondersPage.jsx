@@ -25,7 +25,7 @@ import { wonderPapers } from '@/utils/wonders/scrapbook';
 // Styles
 import '@/styles/wonders.css';
 
-const SECTION_HEADING = 'text-xl uppercase tracking-wide text-atlas-title sm:text-2xl';
+const SECTION_HEADING = 'text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
 
 /**
  * The wonders seen on a map (15 Dec 2026, the user's wishes: "a page with a list of the wonders

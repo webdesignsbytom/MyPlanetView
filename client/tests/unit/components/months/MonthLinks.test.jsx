@@ -63,7 +63,18 @@ describe('MonthLinks', () => {
   // panel's months out of their boxes; the room it's in decides, each box fitting "September"
   it('lays its months out by the room it has, never more than six to a row', () => {
     const { container } = show();
-    expect(container.querySelector('ul').className).toContain('grid-cols-[repeat(auto-fill,minmax(max(8.5rem,calc((100%_-_2.5rem)/6)),1fr))]');
+    expect(container.querySelector('ul').className).toContain('grid-cols-[repeat(auto-fill,minmax(max(5rem,calc((100%_-_2.5rem)/6)),1fr))]');
+  });
+
+  // 17 Dec 2026, the user's report: in capitals at the body's size they ran out of their boxes
+  it('writes the names small and as written, never in capitals', () => {
+    const { container } = show();
+    for (const link of container.querySelectorAll('a')) {
+      const classes = link.getAttribute('class').split(' ');
+      expect(classes).toContain('text-sm');
+      expect(classes).toContain('whitespace-nowrap');
+      expect(classes).not.toContain('uppercase');
+    }
   });
 
   it('draws nothing when none of the months asked for is published', () => {

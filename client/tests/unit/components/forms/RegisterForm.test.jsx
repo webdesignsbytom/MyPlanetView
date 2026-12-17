@@ -11,6 +11,7 @@ import { forgetMapLists } from '@/utils/map/mapListCache';
 import { PASSWORD_RULE } from '@/utils/regex/regex';
 import { PROMO_CODE_INVALID, promoOfferText } from '@/utils/plans/promoCodes';
 import { WELCOME_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
+import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
 
 const navigateToPage = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useNavigateToPage', () => ({ default: () => navigateToPage }));
@@ -102,9 +103,31 @@ describe('RegisterForm', { timeout: 20000 }, () => {
       country: 'United Kingdom',
       agreedToTerms: true,
       promoCode: '',
+      offerEmails: false,
       inviteToken: '',
     });
     expect(navigateToPage).toHaveBeenCalledWith(WELCOME_PAGE_URL);
+  });
+
+  it('has the special offers box unticked and optional, and sends a tick', async () => {
+    const { field, register } = open();
+    const offers = field('offerEmails');
+    expect(offers.checked).toBe(false);
+    expect(offers.required).toBe(false);
+    expect(screen.getByLabelText(OFFER_EMAILS_SIGN_UP_LABEL)).toBe(offers);
+    fill(field);
+    fireEvent.click(offers);
+    await submit();
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ offerEmails: true }));
+  });
+
+  it('signs up without the special offers box ticked', async () => {
+    const { field, register } = open();
+    fill(field);
+    fireEvent.click(field('offerEmails'));
+    fireEvent.click(field('offerEmails'));
+    await submit();
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ offerEmails: false }));
   });
 
   it('goes back where a guarded page sent them from', async () => {

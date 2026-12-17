@@ -32,6 +32,9 @@ export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILL
 // The account's running trial -> { trial }: `{ plan, planName, endsAt, daysLeft, interval,
 // cancelling, founding }` or null
 export const getTrial = () => data(client.get(`${BILLING_API}/trial`));
+
+// A special offer running (JOBS.md job 22): `{ deal }`, `{ id, percentOff, endsAt, prices }` or null
+export const getDeal = () => data(client.get(`${BILLING_API}/deal`));
 // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
 // members' price") -> { founding }: `{ places, left, prices }`, or null while it's off
 export const getFoundingOffer = () => data(client.get(`${BILLING_API}/founding`));

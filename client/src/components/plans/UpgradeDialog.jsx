@@ -14,7 +14,8 @@ import AppLink from '@/components/common/AppLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { isTopPlan } from '@/utils/constants/plans';
-import { billingFrom, choicePrice, goToUrl, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { billingFrom, choicePrice, dealApplies, goToUrl, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { DEAL_NAME, dealNoteText } from '@/utils/plans/dealOffers';
 import { FOUNDING_NAME, FOUNDING_PROMISE, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
 import { trialDaysFor, trialPromiseText, trialStartedText, tryLabel } from '@/utils/plans/trials';
 import { ECONOMY_MAP_TEXT, TOP_PLAN_TEXT, askOwnerText, upgradeChoices, upgradeWords } from '@/utils/plans/upgradeReasons';
@@ -34,7 +35,8 @@ const LINK_CLASS = 'font-semibold underline underline-offset-2';
  * ask them, as a map's plan is its owner's; one of the free Economy maps is told how to move it
  * onto the plan; First Class gets the words alone. While the founding members' price applies to
  * the account (GET /billing's `founding.applies`: docs/API.md "Founding members' price"), each
- * plan shows it, the usual price struck through, and how many places are left.
+ * plan shows it, the usual price struck through, and how many places are left; a special offer
+ * the account was sent (GET /billing's `deal`, JOBS.md job 22) the same way, with its last day.
  */
 function UpgradeDialog({ reason, onClose }) {
   const { user } = useAuth();
@@ -72,6 +74,8 @@ function UpgradeDialog({ reason, onClose }) {
   const subscribed = hasSubscription(billing);
   // The founding members' price, when the account's next plan would be at it
   const founding = billing?.founding?.applies ? billing.founding : null;
+  // A special offer (JOBS.md job 22), when it's what the next plan would be at
+  const deal = dealApplies(billing) ? billing.deal : null;
 
   const tryPlan = async (planId) => {
     trackUpgradeChosen(limit, 'try', planId);
@@ -143,6 +147,10 @@ function UpgradeDialog({ reason, onClose }) {
                 </strong>{' '}
                 {FOUNDING_PROMISE}
               </p>
+            ) : choices.length && deal ? (
+              <p className='text-sm' data-deal-offer={deal.percentOff}>
+                <strong className='font-semibold'>{DEAL_NAME}:</strong> {dealNoteText(deal)}
+              </p>
             ) : null}
             {choices.length ? (
               <ul className='grid gap-3 sm:grid-cols-2' aria-label='Plans that give more'>
@@ -157,8 +165,8 @@ function UpgradeDialog({ reason, onClose }) {
                       <span className='grid gap-1'>
                         <span className='font-travel text-lg uppercase leading-tight tracking-wide'>{choice.name}</span>
                         <span className='text-sm'>{choice.gives[0].toUpperCase() + choice.gives.slice(1)}.</span>
-                        {founding ? (
-                          <span className='text-sm' data-founding-price={choice.plan}>
+                        {founding || deal ? (
+                          <span className='text-sm' data-founding-price={founding ? choice.plan : undefined} data-deal-price={founding ? undefined : choice.plan}>
                             <s className='opacity-70' aria-hidden='true'>
                               {priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}
                             </s>{' '}

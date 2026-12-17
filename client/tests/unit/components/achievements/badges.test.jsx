@@ -114,6 +114,15 @@ describe('BadgeSuitcase', () => {
     expect(container.querySelectorAll('li').length).toBe(4);
   });
 
+  // 17 Dec 2026, the user's wish: at least twice the room between the count and the case
+  it('leaves room between the count line and the suitcase’s handle', () => {
+    const { container } = render(<BadgeSuitcase badges={BADGES} />);
+    const handle = container.querySelector('[data-suitcase-handle]');
+    expect(handle).toBeTruthy();
+    expect(handle.parentElement.getAttribute('class').split(/\s+/)).toContain('pt-4');
+    expect(handle.parentElement.previousElementSibling.textContent).toMatch(/2 of 4 earned\./);
+  });
+
   // 25 Nov 2026, the user's wish: the arrow at the far right of the suitcase
   it('puts each group’s arrow at the far right, the heading’s words filling the rest', () => {
     const { container } = render(<BadgeSuitcase badges={BADGES} />);

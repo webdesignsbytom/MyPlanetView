@@ -1,0 +1,145 @@
+/* The FAQ page (pages/faq/FaqPage.jsx; 17 Dec 2026, the user's design, "using the hero style and
+   background colour from the bucket list page"), on the cream paper in light mode and the navy
+   leather in dark (the same day: the bucket list page and its navy copy). The page is eager, so
+   these ride with the site's own stylesheet: keep them few. Fixed colours: the atlas look's,
+   never the poster tokens an atlas page repoints. */
+
+/* Its cards (the topics, a group's questions): the atlas's navy with a fine gold edge, cream
+   words and gold headings, as the call to action under them (17 Dec 2026, the user's wish: "these
+   container need to be blue with the other colour just for the tabs and options"). The cream is
+   only on what's pressed: the topics and the questions */
+.faq-card {
+  --faq-ink-muted: var(--atlas-muted);
+  /* The keyboard's ring the cards' (cream round what's on the navy, navy on dark mode's cream) */
+  --focus-ring: var(--set-focus);
+  border: 1px solid var(--atlas-gold-muted);
+  border-radius: 20px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 12px 30px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+  color: var(--atlas-cream);
+}
+.faq-card h2 {
+  color: var(--atlas-title);
+}
+.faq-muted {
+  color: var(--faq-ink-muted);
+}
+
+/* What's pressed on a card, and the note: cream with navy words. AppLink's colour (colour6, the
+   atlas's bright gold) turns navy there, and the keyboard's ring round a link in an answer or the
+   note too (a topic's and a question's own ring is outside them, on the card) */
+.faq-topic,
+.faq-question,
+.faq-note {
+  --colour6: var(--atlas-deep);
+  --color-colour6: var(--atlas-deep);
+}
+.faq-answer,
+.faq-note {
+  --focus-ring: var(--atlas-deep);
+}
+
+/* A topic: a cream pill with navy words, warmer under the pointer; the one showing the site's
+   chosen tab, burgundy with a gold edge and cream words (utils/layout/panelTabs.js) */
+.faq-topic {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  border-radius: 999px;
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(color-mix(in srgb, var(--atlas-paper) 92%, var(--atlas-gold)), color-mix(in srgb, var(--atlas-paper) 80%, var(--atlas-gold)));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-deep);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.faq-topic:hover {
+  background-image: linear-gradient(color-mix(in srgb, var(--atlas-paper) 84%, var(--atlas-gold)), color-mix(in srgb, var(--atlas-paper) 70%, var(--atlas-gold)));
+}
+.faq-topic-icon {
+  border: 1px solid transparent;
+}
+.faq-topic[aria-current='true'] {
+  border-color: var(--atlas-gold);
+  background-color: var(--atlas-red);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+  color: var(--atlas-cream);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--atlas-shadow) 50%, transparent);
+}
+.faq-topic[aria-current='true'] .faq-topic-icon {
+  border-color: var(--atlas-gold-muted);
+  background-color: var(--atlas-red-deep);
+  color: var(--atlas-gold);
+}
+
+/* A question: a row of warmer cream with a gold edge and navy words; its answer on lighter paper
+   below a dashed gold line */
+.faq-question {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--atlas-paper) 82%, var(--atlas-gold));
+  background-image: linear-gradient(color-mix(in srgb, var(--atlas-paper) 92%, var(--atlas-gold)), color-mix(in srgb, var(--atlas-paper) 80%, var(--atlas-gold)));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-deep);
+}
+.faq-chevron {
+  border: 2px solid currentColor;
+}
+.faq-answer {
+  background-color: color-mix(in srgb, var(--photo-white) 35%, var(--atlas-paper));
+}
+.faq-question[data-open='true'] .faq-answer {
+  border-top: 1px dashed var(--atlas-gold-muted);
+}
+
+/* "Still have a question?": a note on older paper */
+.faq-note {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--atlas-paper) 80%, var(--atlas-gold-muted));
+  background-image: radial-gradient(ellipse at 40% 30%, color-mix(in srgb, var(--photo-white) 30%, var(--atlas-paper)), transparent 70%);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--atlas-shadow) 28%, transparent);
+  color: var(--atlas-deep);
+}
+
+/* Dark mode (the device's own setting): the colours swapped, as the bucket list's navy copy (the
+   user's wish): the cards cream with navy words and headings, the topics and the questions navy
+   with cream words, the one showing still burgundy; the answers a deeper navy, their links the
+   bright gold. The note stays older paper */
+@media (prefers-color-scheme: dark) {
+  .atlas-page .faq-card {
+    --faq-ink-muted: var(--cream-muted);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(165deg, var(--atlas-paper), var(--cream-shade) 70%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 30%, transparent),
+      0 12px 30px var(--atlas-shadow);
+    color: var(--atlas-deep);
+  }
+  .atlas-page .faq-card h2 {
+    color: var(--atlas-deep);
+  }
+  .atlas-page :is(.faq-topic, .faq-question) {
+    --colour6: var(--atlas-gold-bright);
+    --color-colour6: var(--atlas-gold-bright);
+    border-color: var(--atlas-gold-muted);
+    background-color: var(--atlas-panel);
+    background-image: linear-gradient(var(--atlas-raised), var(--atlas-deep));
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 60%, transparent);
+    color: var(--atlas-cream);
+  }
+  .atlas-page .faq-topic:hover:not([aria-current='true']) {
+    background-image: linear-gradient(var(--atlas-field), var(--atlas-raised));
+  }
+  .atlas-page .faq-topic[aria-current='true'] {
+    border-color: var(--atlas-gold);
+    background-color: var(--atlas-red);
+    background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 70%, var(--atlas-red-deep));
+  }
+  .atlas-page .faq-answer {
+    --focus-ring: var(--atlas-focus);
+    background-color: var(--atlas-deep);
+  }
+}

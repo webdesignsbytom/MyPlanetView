@@ -83,9 +83,18 @@ describe('AdminFeedbackMainContainer', () => {
     await press(container.querySelector('[data-feedback-filter="ALL"]'));
     expect(getAdminFeedback).toHaveBeenLastCalledWith({ status: null, kind: null });
     await act(async () => {
-      fireEvent.change(container.querySelector('select'), { target: { value: 'IDEA' } });
+      fireEvent.change(screen.getByLabelText('What it’s about'), { target: { value: 'IDEA' } });
     });
     expect(getAdminFeedback).toHaveBeenLastCalledWith({ status: null, kind: 'IDEA' });
+    // On a phone the status is the site's dropdown, beside the kind's (17 Dec 2026, the user's
+    // report: "Reports is terrible", the buttons squeezed into circles)
+    const phoneStatus = screen.getByLabelText('Show');
+    expect(phoneStatus.value).toBe('ALL');
+    await act(async () => {
+      fireEvent.change(phoneStatus, { target: { value: 'DONE' } });
+    });
+    expect(getAdminFeedback).toHaveBeenLastCalledWith({ status: 'DONE', kind: 'IDEA' });
+    expect(container.querySelector('[data-feedback-filter="DONE"]').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('loads more from the cursor', async () => {

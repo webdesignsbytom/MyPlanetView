@@ -12,6 +12,7 @@ import {
   stampDate,
   stampDescription,
   stampLook,
+  stampShape,
   visaLeafIndex,
 } from '@/utils/passport/passportBook';
 import { STAMP_GEOMETRY, fitDateLine, fitName } from '@/utils/passport/stampShapes';
@@ -54,6 +55,31 @@ describe('stampLook', () => {
     }
     expect(shapes.size).toBe(STAMP_SHAPES.length);
     expect([...inks].sort()).toEqual(['text-colour6', 'text-colour7', 'text-stamp-purple', 'text-status-good']);
+  });
+
+  // 17 Dec 2026, the user's wish: the diamond, hexagon and octagon joined the first four shapes,
+  // each a seventh of the stamps, and a stamp that keeps one of the first four keeps its own
+  it('gives three stamps in seven a new shape and every other stamp the shape it had', () => {
+    const counts = Object.fromEntries(STAMP_SHAPES.map((shape) => [shape, 0]));
+    for (let i = 0; i < 7000; i++) {
+      const id = `stamp-${i}`;
+      const was = ['circle', 'oval', 'rectangle', 'triangle'][hashOf(id) % 4];
+      const { shape } = stampLook(id);
+      if (!['diamond', 'hexagon', 'octagon'].includes(shape)) expect(shape).toBe(was);
+      counts[shape] += 1;
+    }
+    for (const shape of STAMP_SHAPES) {
+      expect(counts[shape]).toBeGreaterThan(850);
+      expect(counts[shape]).toBeLessThan(1150);
+    }
+  });
+
+  it('picks a shape from the hash alone', () => {
+    expect(stampShape(0)).toBe('circle');
+    expect(stampShape((4 << 20) >>> 0)).toBe('diamond');
+    expect(stampShape(((5 << 20) | 3) >>> 0)).toBe('hexagon');
+    expect(stampShape(((6 << 20) | 1) >>> 0)).toBe('octagon');
+    expect(stampShape(((2 << 20) | 3) >>> 0)).toBe('triangle');
   });
 
   // 14 Dec 2026, the user's wishes: no brown stamps, then purple in brown's place, so the

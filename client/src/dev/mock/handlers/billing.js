@@ -11,6 +11,7 @@ import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
+import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -56,9 +57,10 @@ const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut
  * `trialDays` (a free trial, or a promo code's free days): in its trial, the period ending when it does.
  * Its plan line is at the founding members' price while the account has a place or one is left
  * (`claimPlace`, as the server's Checkout), and the place then follows the subscription at once
- * (`syncPlace`: paid, or held through the trial), as the server's webhook does.
+ * (`syncPlace`: paid, or held through the trial), as the server's webhook does. A running special
+ * offer (`deal`, JOBS.md job 22) is taken by it, unless the founding price is.
  */
-function subscribe(userId, { plan, interval, extraMaps, trialDays = 0 }) {
+function subscribe(userId, { plan, interval, extraMaps, trialDays = 0, deal = null }) {
   const db = getDb();
   const founding = plan !== 'FREE' && Boolean(claimPlace(userId));
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
@@ -72,6 +74,8 @@ function subscribe(userId, { plan, interval, extraMaps, trialDays = 0 }) {
     extraMaps,
     stripeCustomerId: `cus_mock_${userId}`,
     founding,
+    // A special offer, taken as the webhook would: never with the founding price
+    dealOfferId: deal && !founding ? takeDeal(deal, plan) : null,
   });
   syncPlace(userId, db.subscriptions.at(-1));
 }
@@ -154,7 +158,9 @@ export function registerBillingRoutes() {
     // before the subscription exists, as the server's Checkout does, since a live
     // subscription makes it unusable
     const inviteOffer = !trial && extraMaps === 0 && usableInviteOffer(me(), { plan: body.plan });
-    subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, trialDays: trial?.days });
+    // A special offer (JOBS.md job 22), on a paid plan, never with the invite offer
+    const deal = body.plan !== 'FREE' && !inviteOffer ? runningDealOf(me().id) : null;
+    subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, trialDays: trial?.days, deal });
     if (trial) me().promoTrialUsedAt = new Date().toISOString();
     if (inviteOffer) me().inviteOfferUsedAt = new Date().toISOString();
     return ok({ url: CHECKOUT_DONE_URL });
@@ -200,6 +206,11 @@ export function registerBillingRoutes() {
   // says the trial has started (the server's `?billing=trial`). A
   // Business member's subscription moves to First Class in a trial of its own. Each plan is
   // recorded as tried (`db.planTrials`), as the server's webhook does.
+  // A special offer running (JOBS.md job 22), for the map's note
+  route('GET', '/api/billing/deal', () =>
+    session.signedIn ? ok({ deal: dealFor(me().id, { live: isLive(subscriptionOf(me().id)) }) }) : signedOut(),
+  );
+
   route('GET', '/api/billing/trial', () => {
     if (!session.signedIn) return signedOut();
     const { running } = trialsFor(me().id);
@@ -230,7 +241,7 @@ export function registerBillingRoutes() {
     }
     // Marked used with it (the server's webhook does the same)
     if (promo) me().promoTrialUsedAt = now.toISOString();
-    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: days });
+    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: days, deal: runningDealOf(me().id) });
     recordTried();
     return ok({ url: TRIAL_DONE_URL });
   });

@@ -12,6 +12,7 @@ import ShowPhotoPicker from '@/components/shows/ShowPhotoPicker';
 import { PHOTO_TAG_MAX, TAG_PHOTOS_MAX, photoCountWords, taggedWords } from '@/utils/photos/photoSearch';
 
 const everyPhoto = () => true;
+const NO_PHOTOS = [];
 // The map's tags offered to give again
 const TAG_CHOICES = 12;
 
@@ -19,12 +20,13 @@ const TAG_CHOICES = 12;
  * "Tag photos" (docs/API.md "Photo tags and search"; docs/JOBS.md job 11): a tag, new or one the
  * map has (offered as it's typed), and the photos to give it, chosen from the album's list as it
  * stands (`source`: the search's, else the whole album; hidden photos too, for the map's editors).
- * `onDone(reply)` has the map's tags as they are now.
+ * `onDone(reply)` has the map's tags as they are now. `startWith`: photos ticked to start with.
  */
-function TagPhotosDialog({ mapId, source, tags = [], onDone, onClose }) {
+function TagPhotosDialog({ mapId, source, tags = [], startWith = NO_PHOTOS, onDone, onClose }) {
   const uid = useId();
   const [tag, setTag] = useState('');
-  const [chosen, setChosen] = useState([]);
+  // `startWith`: the photos chosen in the photo album ("Tag them"; 17 Dec 2026), ticked to start with
+  const [chosen, setChosen] = useState(() => startWith.slice(0, TAG_PHOTOS_MAX));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(null);

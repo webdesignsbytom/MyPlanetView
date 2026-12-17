@@ -15,7 +15,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import { momentDateBody, momentDateFields } from '@/utils/moments/momentDates';
 import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { ONE_SHOT_NOTES_MAX, ONE_SHOT_PHOTOS_MAX } from '@/utils/oneShots/oneShotRules';
-import { ONE_SHOT_PHOTO_LEGENDS, ONE_SHOT_WHO_LEGENDS } from '@/utils/oneShots/oneShotWords';
+import { ONE_SHOT_PHOTO_LEGEND, ONE_SHOT_WHO_LEGENDS } from '@/utils/oneShots/oneShotWords';
 import { othersOnMap } from '@/utils/map/mapPeople';
 
 // A new tick's people: the map's own (never shown), or a map's one traveller where none is marked
@@ -129,7 +129,7 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
             max={ONE_SHOT_PHOTOS_MAX}
             photosOnly
             coverLabel='On the card'
-            legend={ONE_SHOT_PHOTO_LEGENDS[item.list]}
+            legend={ONE_SHOT_PHOTO_LEGEND}
             fullText={`That’s the most: ${ONE_SHOT_PHOTOS_MAX}. Untick one to choose another.`}
             upload={
               uploader ? (

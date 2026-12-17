@@ -7,10 +7,13 @@ import { MemoryRouter } from 'react-router-dom';
 import DailyLandmarkPage from '@/pages/daily/DailyLandmarkPage';
 import { AuthContext } from '@/auth/AuthContext';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
+import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 // The day's model loads after the first render: none here, so the page stays on "Opening…"
 vi.mock('@/utils/daily/dailyModels', () => ({ loadDailyModels: () => new Promise(() => {}), modelById: () => null }));
+// Signed in, the page reads the profile's map settings for the distance unit: none saved
+vi.mock('@/api/travelApi', async (importOriginal) => ({ ...(await importOriginal()), getMapSettings: () => Promise.resolve({ mapSettings: null }) }));
 
 describe('DailyLandmarkPage', () => {
   it('has one main, labelled by its h1', () => {
@@ -51,5 +54,13 @@ describe('DailyLandmarkPage', () => {
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow'));
     expect(document.title).toBe('The Daily Landmark: Guess the Country | My Planet View');
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThan(0);
+  });
+
+  it('keys the squares in the unit chosen in the map’s Settings, never both', () => {
+    localStorage.setItem(MAP_SETTINGS_STORAGE_KEY, JSON.stringify({ distanceUnit: 'miles' }));
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const key = document.querySelector('[data-daily-key]').textContent;
+    expect(key).toContain('Under 621 miles away');
+    expect(key).not.toContain('km');
   });
 });

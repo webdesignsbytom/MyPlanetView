@@ -47,4 +47,50 @@ describe('CallToAction', () => {
     expect(container.querySelector('section').className).not.toContain('ticket-edge');
     expect(container.querySelector('[class*="border-double"]')).toBeNull();
   });
+
+  // 17 Dec 2026, the FAQ's design: a photo fading in on its left, a compass rose on its right
+  it('takes a photo out of its grid and an ornament beside its words, the buttons under them', () => {
+    const picture = { key: 'lake', avif: 'lake-640.avif 640w, lake-1200.avif 1200w', webp: 'lake-640.webp 640w, lake-1200.webp 1200w', src: 'lake-1200.webp' };
+    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare the plans' }, picture, ornament: <svg data-test-ornament='' /> });
+    const section = container.querySelector('section');
+    const shown = section.querySelector('picture[data-call-to-action-picture]');
+    expect(shown.getAttribute('aria-hidden')).toBe('true');
+    // Placed out of the grid, so it takes none of its cells
+    expect(shown.className).toContain('absolute');
+    expect(shown.querySelector('source').getAttribute('srcset')).toBe(picture.avif);
+    const img = shown.querySelector('img');
+    expect(img.getAttribute('src')).toBe('lake-1200.webp');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(section.className).toContain('isolate');
+    // The ornament beside the words from lg, the buttons under the words
+    const ornament = section.querySelector('[data-test-ornament]').parentElement;
+    expect(ornament.className).toContain('hidden lg:col-start-2');
+    expect(section.querySelector('a').parentElement.className).toContain('lg:col-start-1');
+  });
+
+  // 17 Dec 2026, About's design: the words and button in the middle, mountains on the left and a
+  // plane on the right
+  it('can keep its words and button in the middle, with art at its left and the ornament at its right', () => {
+    const { container } = show({ centred: true, art: <svg data-test-art='' />, ornament: <svg data-test-ornament='' /> });
+    const section = container.querySelector('section');
+    expect(section.className).toContain('text-center');
+    expect(section.className).not.toContain('lg:text-left');
+    expect(section.className).toContain('lg:px-[22%]');
+    const art = section.querySelector('[data-call-to-action-art]');
+    expect(art.getAttribute('aria-hidden')).toBe('true');
+    expect(art.className).toContain('absolute');
+    expect(art.querySelector('[data-test-art]')).toBeTruthy();
+    const ornament = section.querySelector('[data-test-ornament]').parentElement;
+    expect(ornament.className).toContain('absolute');
+    expect(ornament.className).not.toContain('lg:col-start-2');
+    expect(section.querySelector('a').className).not.toMatch(/lg:justify-self|lg:col-start/);
+  });
+
+  it('has neither when given none, its button at the right from lg', () => {
+    const { container } = show();
+    expect(container.querySelector('picture')).toBeNull();
+    expect(container.querySelector('section').className).not.toContain('isolate');
+    expect(container.querySelector('a').className).toContain('lg:justify-self-end');
+  });
 });

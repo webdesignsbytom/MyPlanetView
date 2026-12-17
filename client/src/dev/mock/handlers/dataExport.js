@@ -299,8 +299,21 @@ export function registerDataExportRoutes() {
         username: null,
         homeCountryCode: user.homeCountryCode ?? null,
         mapSettings: db.mapSettings ?? null,
+        // Emails people can change (docs/API.md "Emails"), as the server's
+        emails: {
+          onThisDay: user.onThisDayEmails !== false,
+          tripShare: user.tripShareEmails !== false,
+          offers: user.offerEmails === true,
+          offersAnsweredAt: iso(user.offerEmailsAt),
+          offersAnsweredVia: user.offerEmailsVia ?? null,
+        },
         signedUpWithPromoCode: db.promoCodes.find((p) => p.id === user.promoCodeId)?.code ?? null,
         promoFreeMonthUsedAt: iso(user.promoTrialUsedAt),
+        // Special offers they were sent (JOBS.md job 22), as the server's
+        specialOffers: (db.dealOffers || [])
+          .filter((d) => d.userId === user.id)
+          .sort((x, y) => String(x.sentAt).localeCompare(String(y.sentAt)))
+          .map((d) => ({ percentOff: d.percentOff, sent: iso(d.sentAt), ends: iso(d.endsAt), taken: iso(d.takenAt), plan: d.plan ?? null })),
       },
       plan: {
         inForce: { id: inForce.plan, name: PLANS[inForce.plan].name, from: inForce.source },

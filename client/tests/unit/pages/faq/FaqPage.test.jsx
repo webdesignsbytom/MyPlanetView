@@ -14,7 +14,18 @@ describe('FaqPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('faq-title');
     expect(main.getAttribute('aria-describedby')).toBe('faq-subtitle');
-    expect(headings()).toEqual(['Frequently asked questions']);
+    expect(headings()).toEqual(['FAQ']);
+  });
+
+  // 17 Dec 2026, the user's design: as wide as the bucket list's page
+  it('is as wide as the bucket list page', () => {
+    renderPage(<FaqPage />, { path: FAQ_PAGE_URL });
+    const main = document.querySelector('main');
+    expect(main.className).toContain('max-w-[104rem]');
+    // The hero as wide as the page, what's under it three quarters of that from lg, as the bucket list's
+    expect(main.querySelector('[data-faq-hero]').className).not.toContain('lg:w-3/4');
+    expect(main.querySelector('[data-faq-topics]').parentElement.className).toContain('lg:w-3/4');
+    expect(main.querySelector('[data-faq-cta]').className).toContain('lg:w-3/4');
   });
 
   it('shows every question', () => {
@@ -23,16 +34,15 @@ describe('FaqPage', () => {
     for (const { question } of faqsArray) expect(text).toContain(question);
   });
 
-  it('has the pictures under the title, then the questions, then the call to action', () => {
+  it('has its top, then the topics, the questions and “Still have a question?”, then the call to action', () => {
     renderPage(<FaqPage />, { path: FAQ_PAGE_URL });
     const main = document.querySelector('main');
-    const order = [...main.querySelectorAll('[data-faq-pictures], [data-faq-topics], [data-faq-group], [data-faq-cta]')].map(
+    const order = [...main.querySelectorAll('[data-faq-hero], [data-faq-topics], [data-faq-group], [data-faq-contact], [data-faq-cta]')].map(
       (el) => [...el.attributes].find((a) => a.name.startsWith('data-faq-')).name,
     );
-    expect(order[0]).toBe('data-faq-pictures');
-    expect(order[1]).toBe('data-faq-topics');
-    expect(order.at(-1)).toBe('data-faq-cta');
-    expect(order.filter((name) => name === 'data-faq-group')).toHaveLength(order.length - 3);
+    expect(order.slice(0, 2)).toEqual(['data-faq-hero', 'data-faq-topics']);
+    expect(order.slice(-2)).toEqual(['data-faq-contact', 'data-faq-cta']);
+    expect(order.filter((name) => name === 'data-faq-group')).toHaveLength(order.length - 4);
   });
 
   it('opens a question its address names', () => {

@@ -211,7 +211,14 @@ function WonderEntry({ wonder, landmark, paper = 'kraft', flip = false, mapId })
 
         {/* Things stuck on: a scrap of the map with a pin where it stands, the place's stamp */}
         <div className='scrap-keep-area' aria-hidden='true'>
-          <MapScrap code={wonder.countryCode} latitude={latitude} longitude={longitude} className='scrap-keep-map' style={tilt(id, 'map', 5)} />
+          <MapScrap
+            code={wonder.countryCode}
+            latitude={latitude}
+            longitude={longitude}
+            near={near}
+            className='scrap-keep-map'
+            style={tilt(id, 'map', 5)}
+          />
           <Tape {...art.tape} className='scrap-keep-tape' />
           {postcard ? null : (
             <>

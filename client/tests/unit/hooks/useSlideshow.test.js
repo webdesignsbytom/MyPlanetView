@@ -60,6 +60,20 @@ describe('useSlideshowPhotos', () => {
   });
 
   // A shared slideshow (25 Nov 2026): its own photos, in its own order where the others go by date
+  // Photos chosen in the photo album ("Play these"; 17 Dec 2026, the user's redesign)
+  it('plays photos it was given, oldest taken first, fetching nothing', () => {
+    const photos = [
+      { id: 'b', kind: 'PHOTO', takenAt: '2020-01-01', displayUrl: '/b' },
+      { id: 'v', kind: 'VIDEO', videoState: 'PROCESSING', takenAt: '2019-01-01' },
+      { id: 'a', kind: 'PHOTO', takenAt: '2015-01-01', displayUrl: '/a' },
+    ];
+    const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', photos, order: 'taken' }));
+    expect(result.current.photos.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(result.current.complete).toBe(true);
+    expect(result.current.loading).toBe(false);
+    expect(getPhotoPage).not.toHaveBeenCalled();
+  });
+
   it('plays a shared slideshow’s photos by its code, in its order or shuffled', async () => {
     getPhotoShowPage.mockResolvedValue({ photos: [photo('p2'), photo('p1')], nextCursor: null });
     const { result, rerender } = renderHook((props) => useSlideshowPhotos(props), {

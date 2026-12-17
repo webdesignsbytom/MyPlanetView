@@ -69,7 +69,7 @@ function MapBinSection({ userId, locked = false, onOpened }) {
       <p className='text-sm opacity-80'>Deleted maps are kept {MAP_BIN_DAYS} days, then deleted for good.</p>
       <ul className='grid gap-2'>
         {maps.map((map) => (
-          <li key={map.id} className='grid gap-2 border-2 border-dashed border-poster-brown/60 px-3 py-2' data-binned-map={map.id}>
+          <li key={map.id} className='paper-aged grid gap-2 border-2 border-dashed border-poster-brown/60 px-3 py-2' data-binned-map={map.id}>
             <span className='grid gap-0.5'>
               <span className='font-travel text-lg uppercase leading-tight tracking-wide'>{map.name}</span>
               <span className='text-xs opacity-80'>

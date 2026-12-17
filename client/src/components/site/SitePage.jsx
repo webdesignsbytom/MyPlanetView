@@ -13,31 +13,24 @@ const LAYOUTS = {
 
 /**
  * A page in the atlas look (3 Dec 2026, the user's wish: the home page's style for the site's
- * pages): the site's top bar (the home page's), then the page's one <main> on the textured
- * navy over its `backdrop` (the login page's torn photo corners; none by default), then the
- * footer when asked for. Everything inside is in the atlas look: SiteLookContext tells the
- * shared components, and `atlas-paperwork` recolours the poster look's paperwork (on <html>
- * too while it's open: useAtlasDocument).
+ * pages): the site's top bar (the home page's), then the page's one <main> over its `backdrop`
+ * (the login page's torn photo corners; none by default), then the footer when asked for.
+ * Everything inside is in the atlas look: SiteLookContext tells the shared components, and
+ * `atlas-paperwork` recolours the poster look's paperwork (on <html> too while it's open:
+ * useAtlasDocument).
+ * Its ground follows the device's light or dark mode (17 Dec 2026, the user's design: the bucket
+ * list page for light mode, its navy copy for dark): the cream paper with navy cards, or the
+ * navy leather with cream cards (styles/index.css atlas-page, atlas-tokens-cream). What's drawn
+ * straight on the ground reads the ground-* colours.
  * `layout` is 'centred' (one card) or 'column' (a column of cards `width` wide at most).
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy. `bar`
  * false leaves the bar out (the error screen, drawn outside the router and the sign-in).
- * `ground` is 'leather' (the textured navy) or 'paper' (cream: the bucket list's, the user's
- * picture, 16 Dec 2026; its cards stay navy, and what's drawn straight on it sets its own navy).
  */
-export default function SitePage({
-  children,
-  mainProps = {},
-  backdrop = null,
-  layout = 'centred',
-  width = 'max-w-6xl',
-  footer = false,
-  bar = true,
-  ground = 'leather',
-}) {
-  useAtlasDocument();
+export default function SitePage({ children, mainProps = {}, backdrop = null, layout = 'centred', width = 'max-w-6xl', footer = false, bar = true }) {
+  useAtlasDocument({ sitePage: true });
   return (
     <SiteLookContext.Provider value='atlas'>
-      <div data-site-page='' data-ground={ground} className='atlas-page atlas-paperwork grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto]'>
+      <div data-site-page='' className='atlas-page atlas-paperwork grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto]'>
         {bar ? <SiteHeader /> : <span aria-hidden='true' />}
         <main id='main-content' tabIndex={-1} className={`${LAYOUTS[layout]} ${layout === 'column' ? width : ''}`} {...mainProps}>
           {backdrop}

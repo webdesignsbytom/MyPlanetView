@@ -5,6 +5,7 @@ import { DEV_DESIGN_LAB_PAGE_URL, MAP_PAGE_URL } from '@/utils/constants/routes'
 import { helmetData } from '@/utils/data/helmetData';
 import { ACTION_DESIGNS, ALBUM_DESIGNS } from '@/utils/designLab/buttonOptions';
 import { LOADER_TYPES } from '@/utils/designLab/loaderOptions';
+import { MORE_TAB_DESIGNS, SIDE_TAB_DESIGNS, TAB_SAMPLE_SETS, TAB_TYPES } from '@/utils/designLab/tabOptions';
 import { CARD_OPTIONS } from '@/components/bucketList/cardOptions/cardOptionList';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
@@ -12,6 +13,9 @@ import SitePage from '@/components/site/SitePage';
 import AlbumChoiceSample from '@/components/designLab/AlbumChoiceSample';
 import TicketActionSample from '@/components/designLab/TicketActionSample';
 import LoaderSample from '@/components/designLab/LoaderSample';
+import TabSample from '@/components/designLab/TabSample';
+import SideTabsSample from '@/components/designLab/SideTabsSample';
+import MoreTabsSample from '@/components/designLab/MoreTabsSample';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 
 // The bucket list the numbers cards show: 8 things, 2 ticked off
@@ -32,9 +36,14 @@ const FIRST_WIDTH = 'w-full max-w-6xl';
  * every loading look the site has, each running on a loop, with where it's used
  * (utils/designLab/loaderOptions.js). Then the bucket list page's numbers card (16 Dec 2026, the
  * user's wish: "add all those design options to a new section"), each design
- * (components/bucketList/cardOptions/cardOptionList.js) on the page's cream with a sample list,
+ * (components/bucketList/cardOptions/cardOptionList.js) on the page's ground with a sample list,
  * its buttons working as on the page; they follow the window's width, as their layout changes by
- * the screen's, so "As wide as a phone" leaves them be.
+ * the screen's, so "As wide as a phone" leaves them be. "Tabs" (17 Dec 2026, the user's wish:
+ * between the buttons and the loading, "we will be working on the selector tabs ... check of any
+ * others and label them") is every row of tabs, and of buttons that work like tabs, as the site
+ * draws it now, with where it's used (utils/designLab/tabOptions.js). The sections are parted by a
+ * gold rule with room either side (the same day, the user's wish: "give these sections more of a
+ * clear gap").
  */
 function DesignLabPage() {
   const pageHelmet = helmetData[DEV_DESIGN_LAB_PAGE_URL];
@@ -45,20 +54,58 @@ function DesignLabPage() {
 
   const sample = (number, design, children) => (
     <li key={design.id} className='grid content-start gap-3' data-lab-design={design.id}>
-      <h3 className='text-base font-semibold text-atlas-gold'>
+      <h3 className='text-base font-semibold text-ground-title'>
         {number}. {design.name}
       </h3>
-      <p className='text-sm text-atlas-muted'>{design.about}</p>
+      <p className='text-sm text-ground-muted'>{design.about}</p>
       {/* The ticket's own ground: its navy panel, at its content's width */}
       <div className={`atlas-card grid w-full p-5 ${width}`}>{children}</div>
     </li>
+  );
+
+  // Where a sample is used on the site, as a list
+  const usedOn = (places) => (
+    <>
+      <h4 className='text-sm font-semibold'>Where it’s used</h4>
+      <ul className='grid list-disc gap-1 pl-5 text-sm' data-lab-used-on=''>
+        {places.map((place) => (
+          <li key={place}>{place}</li>
+        ))}
+      </ul>
+    </>
+  );
+
+  // A new tab design, numbered, drawn with each sample set (Settings' tabs, Life's One Shots')
+  // on a panel's navy, the whole section's width; `attr` marks it for the tests
+  const newTabs = (number, design, attr, draw) => (
+    <li key={design.id} className='grid content-start gap-3' {...{ [attr]: design.id }}>
+      <h3 className='text-base font-semibold text-ground-title'>
+        {number}. {design.name}
+      </h3>
+      <p className='text-sm text-ground-muted'>{design.about}</p>
+      {/* Settings' tabs at its panel's width, Life's One Shots' across its wide panel */}
+      <div className={`atlas-card grid w-full gap-6 p-5 ${phone ? width : 'max-w-none'}`}>
+        {Object.keys(TAB_SAMPLE_SETS).map((set) => (
+          <div key={set} className={`grid w-full ${set === 'settings' && !phone ? 'max-w-[34rem]' : ''}`} data-lab-set={set}>
+            {draw(set)}
+          </div>
+        ))}
+      </div>
+    </li>
+  );
+
+  // Between two sections: a gold rule with room either side
+  const divider = () => (
+    <div aria-hidden='true' className='grid py-10' data-lab-divider=''>
+      <span className='atlas-rule h-0.5' />
+    </div>
   );
 
   return (
     <SitePage layout='column' width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'design-lab-heading' }}>
       <HelmetItem PageName={pageHelmet.pageName} desc={pageHelmet.desc} indexing={pageHelmet.indexing} canonicalPath={DEV_DESIGN_LAB_PAGE_URL} />
       <header className={`grid gap-3 ${FIRST_WIDTH}`}>
-        <h1 id='design-lab-heading' className='font-atlas text-3xl text-atlas-title'>
+        <h1 id='design-lab-heading' className='font-atlas text-3xl text-ground-title'>
           Design lab
         </h1>
         <p className='max-w-2xl text-sm'>
@@ -70,7 +117,7 @@ function DesignLabPage() {
       </header>
 
       <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-albums'>
-        <h2 id='lab-albums' className='font-atlas text-2xl text-atlas-title'>
+        <h2 id='lab-albums' className='font-atlas text-2xl text-ground-title'>
           Photos by trip
         </h2>
         <ol className='grid gap-8 lg:grid-cols-2'>
@@ -84,8 +131,10 @@ function DesignLabPage() {
         </ol>
       </section>
 
+      {divider()}
+
       <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-actions'>
-        <h2 id='lab-actions' className='font-atlas text-2xl text-atlas-title'>
+        <h2 id='lab-actions' className='font-atlas text-2xl text-ground-title'>
           The ticket’s buttons
         </h2>
         <ol className='grid gap-8 lg:grid-cols-2'>
@@ -93,48 +142,106 @@ function DesignLabPage() {
         </ol>
       </section>
 
+      {divider()}
+
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-tabs'>
+        <h2 id='lab-tabs' className='font-atlas text-2xl text-ground-title'>
+          Tabs
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          Every row of tabs on the site, then the rows of buttons that work like tabs: one chosen at a time, each showing a different part. Each is drawn as the site has it now, on what it sits on there, and can be pressed.
+        </p>
+        <ol className='grid gap-8 lg:grid-cols-2'>
+          {TAB_TYPES.map((type, i) => (
+            <li key={type.id} className={`grid content-start gap-3 ${type.wide ? 'lg:col-span-2' : ''}`} data-lab-tab={type.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {type.name}
+              </h3>
+              <p className='text-sm text-ground-muted'>
+                {type.tabs ? 'Tabs (screen readers hear tabs; the arrow keys move along them). ' : 'Buttons, one pressed at a time. '}
+                {type.about}
+              </p>
+              <TabSample type={type.id} width={type.wide && !phone ? 'max-w-none' : width} />
+              {usedOn(type.usedOn)}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-side-tabs'>
+        <h2 id='lab-side-tabs' className='font-atlas text-2xl text-ground-title'>
+          New tabs: the menu tab’s shape
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          Tabs along the top, all one height, a little apart, nothing round what they show. Each is the map’s “Hide the menus” tab on the menu bar’s edge, stood up on the rule: its outline, edge and navy. They differ in how the chosen one shows. Each is drawn with Settings’ two tabs and Life’s One Shots’ three, and can be pressed. The last, marked (now), is the one on the site.
+        </p>
+        <ol className='grid gap-10'>
+          {SIDE_TAB_DESIGNS.map((design, i) =>
+            newTabs(i + 1, design, 'data-lab-side', (set) => <SideTabsSample design={design.id} set={set} />),
+          )}
+        </ol>
+      </section>
+
+      {divider()}
+
+      {/* 17 Dec 2026, the user's wish: "design some more options ... dont delete old designs just add new ones" */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-more-tabs'>
+        <h2 id='lab-more-tabs' className='font-atlas text-2xl text-ground-title'>
+          More new tabs
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          {MORE_TAB_DESIGNS.length} more, numbered on from the menu tab’s {SIDE_TAB_DESIGNS.length}. All tabs along the top, one height in a row, nothing round what they show. Each is drawn with Settings’ two tabs and Life’s One Shots’ three, and can be pressed.
+        </p>
+        <ol className='grid gap-10'>
+          {MORE_TAB_DESIGNS.map((design, i) =>
+            newTabs(SIDE_TAB_DESIGNS.length + i + 1, design, 'data-lab-more', (set) => <MoreTabsSample design={design.id} set={set} />),
+          )}
+        </ol>
+      </section>
+
+      {divider()}
+
       <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-loaders'>
-        <h2 id='lab-loaders' className='font-atlas text-2xl text-atlas-title'>
+        <h2 id='lab-loaders' className='font-atlas text-2xl text-ground-title'>
           Loading
         </h2>
         <p className='max-w-2xl text-sm'>Every way the site shows something loading, each running on a loop, with where it’s used.</p>
         <ol className='grid gap-8 lg:grid-cols-2'>
           {LOADER_TYPES.map((type, i) => (
             <li key={type.id} className={`grid content-start gap-3 ${type.wide ? 'lg:col-span-2' : ''}`} data-lab-loader={type.id}>
-              <h3 className='text-base font-semibold text-atlas-gold'>
+              <h3 className='text-base font-semibold text-ground-title'>
                 {i + 1}. {type.name}
               </h3>
-              <p className='text-sm text-atlas-muted'>{type.about}</p>
+              <p className='text-sm text-ground-muted'>{type.about}</p>
               <LoaderSample type={type.id} />
-              <h4 className='text-sm font-semibold'>Where it’s used</h4>
-              <ul className='grid list-disc gap-1 pl-5 text-sm' data-lab-used-on=''>
-                {type.usedOn.map((place) => (
-                  <li key={place}>{place}</li>
-                ))}
-              </ul>
+              {usedOn(type.usedOn)}
             </li>
           ))}
         </ol>
       </section>
 
+      {divider()}
+
       <section className='grid gap-4' aria-labelledby='lab-cards'>
-        <h2 id='lab-cards' className='font-atlas text-2xl text-atlas-title'>
+        <h2 id='lab-cards' className='font-atlas text-2xl text-ground-title'>
           The bucket list’s numbers card
         </h2>
         <p className='max-w-2xl text-sm'>
-          The card under the bucket list page’s hero, each on the page’s cream with a list of 8 things, 2 ticked off. Their buttons work as on the page. They follow the window’s width: make the window narrow to see them on a phone.
+          The card under the bucket list page’s hero, each on the page’s ground with a list of 8 things, 2 ticked off. Their buttons work as on the page. They follow the window’s width: make the window narrow to see them on a phone.
         </p>
         <ol className='grid gap-10'>
           {CARD_OPTIONS.map((option, i) => {
             const Card = option.Card;
             return (
               <li key={option.id} className='grid content-start gap-3' data-lab-card={option.id}>
-                <h3 className='text-base font-semibold text-atlas-gold'>
+                <h3 className='text-base font-semibold text-ground-title'>
                   {i + 1}. {option.name}
                 </h3>
-                <p className='text-sm text-atlas-muted'>{option.about}</p>
-                {/* The bucket list page's own ground: its cream, in its look */}
-                <div className='grid w-full rounded-xl bg-atlas-paper px-4 py-8 sm:px-8' data-bucket-look='paper' data-lab-card-ground=''>
+                <p className='text-sm text-ground-muted'>{option.about}</p>
+                {/* Straight on the page's ground, as on the bucket list page (light mode or dark) */}
+                <div className='grid w-full py-4' data-lab-card-ground=''>
                   <Card progress={SAMPLE_PROGRESS} yours ownMap mapHref={MAP_PAGE_URL} onAdd={NOTHING} onShowList={NOTHING} />
                 </div>
               </li>

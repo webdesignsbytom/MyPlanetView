@@ -117,6 +117,12 @@ export function registerAccountRoutes() {
     me().promoCodeId = promo ? promo.id : null;
     // Where the visit started (docs/API.md "Where sign-ups come from"), cleaned as the server does
     me().signupSource = cleanSource(body.signupSource);
+    // The "special offers" box (docs/API.md "Emails"): a yes only when sent as true, kept with
+    // when and where, as the server's
+    const offers = body.offerEmails === true;
+    me().offerEmails = offers;
+    me().offerEmailsAt = offers ? new Date().toISOString() : null;
+    me().offerEmailsVia = offers ? 'sign-up' : null;
     me().promoTrialUsedAt = null;
     // A new account: no invite offer until its invite gives one
     me().inviteOfferPlan = null;

@@ -57,6 +57,16 @@ describe('the daily jobs', () => {
     expect(quota.problems[0]).toContain('quota');
   });
 
+  it('counts the special offers when they ran (17 Dec 2026)', () => {
+    const done = { sent: 1, complete: true, quotaReached: false };
+    expect(emailRunProblems({ tripShare: done, deals: { waiting: true, sent: 0 }, onThisDay: done })).toEqual({ problems: [], warnings: [] });
+    expect(emailRunProblems({ tripShare: done, deals: null, onThisDay: done }).problems).toEqual(['Special offers emails failed']);
+    // Offers not sent today go tomorrow: no warning
+    expect(emailRunProblems({ tripShare: done, deals: { sent: 20, complete: false, quotaReached: false }, onThisDay: done }).warnings).toEqual([]);
+    const quota = emailRunProblems({ tripShare: done, deals: { sent: 3, complete: false, quotaReached: true }, onThisDay: done });
+    expect(quota.problems[0]).toContain('quota');
+  });
+
   it('a run’s level and message', () => {
     expect(cronRunLevel({})).toBe('INFO');
     expect(cronRunLevel({ warnings: ['w'] })).toBe('WARNING');

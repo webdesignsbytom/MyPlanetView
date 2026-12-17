@@ -41,6 +41,18 @@ export const upsertProfileUsername = (userId, username) =>
   });
 
 /**
+ * Special offers emails (utils/offerEmails.js): yes or no, with when and where it was said,
+ * creating the Profile row if missing.
+ */
+export const saveOfferEmails = (userId, offerEmails, via, at = new Date()) =>
+  prisma.profile.upsert({
+    where: { userId },
+    update: { offerEmails, offerEmailsAt: at, offerEmailsVia: via },
+    create: { userId, offerEmails, offerEmailsAt: at, offerEmailsVia: via },
+    select: { offerEmails: true, offerEmailsAt: true, offerEmailsVia: true },
+  });
+
+/**
  * How a new account found us (docs/API.md "Where sign-ups come from"; utils/signupSources.js,
  * already cleaned): kept once, by the sign-up's after hook, creating the Profile row if missing.
  */

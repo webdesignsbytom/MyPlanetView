@@ -70,6 +70,30 @@ async function sendIt(page, maker, { message, to }) {
 }
 
 test.describe('Postcards', () => {
+  // 17 Dec 2026, the user's report: a small place drawn big from the whole map's outlines is a
+  // jagged polygon (Bali in the celebration). A card draws its place's outline only when its
+  // pictures can't be fetched (offline, or a network blocking the bucket): then a small place's
+  // detailed one, fetched only then.
+  test('a small place’s card falls back to its detailed outline when its pictures can’t be fetched', async ({ page }) => {
+    const outlines = [];
+    page.on('request', (request) => {
+      const match = /\/detailShapes\/([A-Z]{2})\.js/.exec(request.url());
+      if (match) outlines.push(match[1]);
+    });
+    const maker = await openMaker(page, 'Ireland');
+    await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
+    // Its photo and stamp drawn: no outline fetched
+    expect(outlines).not.toContain('IE');
+
+    // Every picture refused: the card is still drawn, with Ireland's detailed outline
+    await page.route(/\/local-media\/|\/landmarkModels\/.+\.webp/, (route) => route.abort());
+    // Another photo for the front, so it's drawn again: a landmark's (the test user pays for Business)
+    await photoTab(maker, 'l');
+    await pickPhoto(maker, 'bru-na-boinne');
+    await expect(maker.locator('[data-postcard-drawn="true"]')).toBeVisible(DRAWN);
+    await expect.poll(() => outlines.includes('IE')).toBe(true);
+  });
+
   test('an editor sends a country’s card from its ticket, and whoever has the link turns it over and keeps it', { tag: '@phone' }, async ({ page }) => {
     const maker = await openMaker(page, 'France');
     // One of its city photos to start with, and a preview of it, drawn

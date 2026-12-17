@@ -103,9 +103,11 @@ test.describe('An unverified email address', () => {
     // The photo: seen and downloadable, not changed
     await page.getByRole('region', { name: 'Photos' }).getByRole('button', { name: 'Open First morning in Rome' }).click();
     const viewer = page.getByRole('dialog', { name: 'First morning in Rome' });
-    await expect(viewer.getByText('Verify your email address to change or delete photos.')).toBeVisible();
     await expect(viewer.getByRole('link', { name: 'Download original' })).toBeVisible();
     await expect(viewer.getByRole('button', { name: 'Edit' })).toHaveCount(0);
     await expect(viewer.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+    // Why, in the dialog its info button opens (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'About this photo' }).click();
+    await expect(page.getByRole('dialog', { name: 'About this photo' }).getByText('Verify your email address to change or delete photos.')).toBeVisible();
   });
 });

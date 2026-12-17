@@ -82,7 +82,7 @@ export const helmetData = {
 
   [ABOUT_PAGE_URL]: {
     pageName: 'About',
-    desc: `Why ${CompanyName} exists, who it is for and who runs it: one private map for solo travellers, couples and families, with your photos where they belong.`,
+    desc: `What ${CompanyName} is and who runs it: a private travel map for solo travellers, couples and families, with your photos and 1,366 landmarks to stamp.`,
     indexing: 'index,follow',
   },
 

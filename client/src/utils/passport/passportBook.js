@@ -85,7 +85,19 @@ export function coverBoard(colour, lettering = null) {
   };
 }
 
-export const STAMP_SHAPES = ['circle', 'oval', 'rectangle', 'triangle'];
+// The landmark stamps' shapes (stampShapes.js). The first four were the only ones until 17 Dec
+// 2026, when the diamond, hexagon and octagon joined them (the user's wish: "need more landmark
+// stamp shapes"). Each shape is a seventh of the stamps, and a stamp that had one of the first
+// four keeps it unless it's among the three sevenths that now take a new one
+export const STAMP_SHAPES = ['circle', 'oval', 'rectangle', 'triangle', 'diamond', 'hexagon', 'octagon'];
+const FIRST_SHAPES = 4;
+
+/** A stamp's shape from its id's hash: a new one for three in seven, else the one it always had. */
+export function stampShape(hash) {
+  const pick = (hash >>> 20) % STAMP_SHAPES.length;
+  return pick < FIRST_SHAPES ? STAMP_SHAPES[hash % FIRST_SHAPES] : STAMP_SHAPES[pick];
+}
+
 // Theme inks that read on the passport's cream pages in light and dark mode: red, blue, purple
 // and green. The third was a saddle brown (colour9) until 14 Dec 2026 (the user's wishes: "dont
 // like having a brown colour option for stamps, change all the brown ones", then "add purple to
@@ -96,7 +108,7 @@ const INKS = ['text-colour6', 'text-colour7', 'text-stamp-purple', 'text-status-
 export function stampLook(id) {
   const hash = hashOf(id);
   return {
-    shape: STAMP_SHAPES[hash % STAMP_SHAPES.length],
+    shape: stampShape(hash),
     tilt: ((hash >>> 4) % 21) - 10,
     ink: INKS[(hash >>> 9) % INKS.length],
   };

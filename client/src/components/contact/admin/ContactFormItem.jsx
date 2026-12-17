@@ -3,9 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { getSignedViewUrl } from '@/utils/media/getSignedViewUrl';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
-import CloseStamp from '@/components/common/CloseStamp';
+import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL } from '@/utils/layout/adminStyles';
 
-// One contact form submission in the admin list (name, email, message, screenshot)
+// The admin pages' gold labels
+const LABEL = 'text-atlas-gold-muted';
+
+// One contact form submission in the admin list (name, email, message, screenshot), then a plain
+// Delete (17 Dec 2026, the user's wish: "dont need the fancy site close x in the admin pages")
 function ContactFormItem({ form, handleDelete }) {
   const submittedAt = form.createdAt
     ? new Date(form.createdAt).toLocaleString()
@@ -37,8 +41,7 @@ function ContactFormItem({ form, handleDelete }) {
 
   return (
     <article
-      // A slip of paper in the card (dashed brown edge, like a trip's traveller fieldset)
-      className='grid grid-cols-[minmax(0,1fr)_auto] content-start gap-4 border-2 border-dashed border-poster-brown/60 bg-paper-cream p-4'
+      className={ADMIN_ROW}
       aria-label={`Contact form submission from ${name}`}
     >
       {/* Content */}
@@ -48,11 +51,11 @@ function ContactFormItem({ form, handleDelete }) {
         </h2>
 
         <p>
-          <strong className='text-colour9'>Name:</strong> {name}
+          <strong className={LABEL}>Name:</strong> {name}
         </p>
 
         <p>
-          <strong className='text-colour9'>Email:</strong>{' '}
+          <strong className={LABEL}>Email:</strong>{' '}
           {form.email ? (
             <AppAnchor
               href={`mailto:${form.email}`}
@@ -67,19 +70,19 @@ function ContactFormItem({ form, handleDelete }) {
         </p>
 
         <p className='whitespace-pre-line'>
-          <strong className='text-colour9'>Message:</strong> {form.message}
+          <strong className={LABEL}>Message:</strong> {form.message}
         </p>
 
         {form.imageKey && (
           <div className='grid gap-y-2'>
-            <strong className='text-colour9'>Screenshot:</strong>
+            <strong className={LABEL}>Screenshot:</strong>
             {imageUrl ? (
               <AppAnchor href={imageUrl} target='_blank'>
                 <img
                   src={imageUrl}
                   alt={`Screenshot sent by ${name}`}
                   loading='lazy'
-                  className='max-h-48 border-2 border-poster-brown'
+                  className='max-h-48 rounded border border-atlas-gold-muted/60'
                 />
               </AppAnchor>
             ) : imageError ? (
@@ -87,26 +90,29 @@ function ContactFormItem({ form, handleDelete }) {
                 Unable to load the screenshot.
               </span>
             ) : (
-              <span className='text-sm text-colour5'>Loading screenshot…</span>
+              <span className='text-sm text-atlas-muted'>Loading screenshot…</span>
             )}
           </div>
         )}
 
         {submittedAt && (
           <p className='text-sm'>
-            <strong className='text-colour9'>Submitted:</strong> {submittedAt}
+            <strong className={LABEL}>Submitted:</strong> {submittedAt}
           </p>
         )}
       </section>
 
       {/* Delete */}
-      <section className='grid content-start'>
-        <CloseStamp
+      <div className={`grid justify-items-end ${ADMIN_RULE}`}>
+        <button
+          type='button'
           onClick={() => handleDelete(form.id)}
-          hint={`Delete the message from ${name}`}
-          label={`Delete the contact form from ${name}`}
-        />
-      </section>
+          className={`btn-danger ${ADMIN_SMALL}`}
+          aria-label={`Delete the contact form from ${name}`}
+        >
+          Delete
+        </button>
+      </div>
     </article>
   );
 }

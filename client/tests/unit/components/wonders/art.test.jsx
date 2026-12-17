@@ -5,7 +5,7 @@ import React from 'react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import BinderRings from '@/components/wonders/art/BinderRings';
 import Doodle from '@/components/wonders/art/Doodle';
 import MapScrap from '@/components/wonders/art/MapScrap';
@@ -126,6 +126,18 @@ describe('MapScrap', () => {
     expect(scrap.querySelectorAll('.scrap-map-land path')).toHaveLength(paths.length);
     expect(scrap.querySelector('.scrap-map-land').getAttribute('class')).toMatch(/fill-/);
     expect(scrap.querySelector('[data-map-scrap-pin]')).toBeTruthy();
+  });
+
+  // 17 Dec 2026, the user's report: Bali was a jagged polygon drawn big. Fetched only once the
+  // card nears the screen, so a long Wonders page doesn't fetch every place at once.
+  it('draws a small place’s detailed outline once its card is near the screen, a big country’s usual one', async () => {
+    const away = render(<MapScrap code='JM' near={false} />);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(away.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('usual');
+    away.rerender(<MapScrap code='JM' near />);
+    await waitFor(() => expect(away.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('detailed'));
+    const france = render(<MapScrap code='FR' />);
+    expect(france.container.querySelector('[data-map-scrap]').getAttribute('data-outline-detail')).toBe('usual');
   });
 
   it('has no pin without a position, and is nothing for a place with no outline', () => {

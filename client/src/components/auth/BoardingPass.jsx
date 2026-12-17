@@ -3,6 +3,7 @@ import React from 'react';
 import { CompanyName } from '@/utils/constants/constants';
 // Components
 import BoardingPassStub from './BoardingPassStub';
+import GoldSwash from '@/components/common/GoldSwash';
 
 // A plane flying right, drawn in lines (the home page's features' plane, turned)
 function PlaneIcon() {
@@ -27,7 +28,8 @@ function RouteEnd({ term, place }) {
  * The sign-in pages' card in the atlas look (3 Dec 2026, the user's wish: the home page's style,
  * keeping the boarding pass they liked; the login page first): a gold-edged pass on the navy
  * page. Its header has the kicker between gold lines, the page's h1 in gold capitals, a gold
- * rule, the subtitle in italics and the route (From, a plane, To); then the form, whose fields
+ * swash (GoldSwash, 17 Dec 2026, the user's wish: About's curved underline under every title),
+ * the subtitle in italics and the route (From, a plane, To); then the form, whose fields
  * take the look (atlas-fields); and a perforated stub with a gold stamp and a barcode.
  * The same props as TravelTicket, the poster look's pass. `widthClassName` caps its width (the
  * sign-in pages' default); pass '' to fill. `headingLevel` 2 when the page has its own h1 (the
@@ -59,10 +61,10 @@ export default function BoardingPass({
             </span>
             <span aria-hidden='true' className='hidden h-px bg-atlas-gold sm:block' />
           </p>
-          <Heading id={headingId} className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)] sm:text-5xl'>
+          <Heading id={headingId} className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:var(--set-title-shadow)] sm:text-5xl'>
             {title}
           </Heading>
-          <span aria-hidden='true' className='atlas-rule h-0.5 w-full max-w-sm' />
+          <GoldSwash className='h-4 w-48 text-atlas-gold sm:w-56' />
           {subtitle ? (
             <p id={subtitleId} className='max-w-md text-balance italic leading-snug'>
               {subtitle}

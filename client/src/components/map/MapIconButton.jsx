@@ -6,7 +6,10 @@ import React from 'react';
  * "Add photos" and its note's pen (15 Dec 2026, the user's wish). `label` names it for screen
  * readers and in its tooltip; `expanded` and `controls` make it a button that shows and hides a
  * part of the panel. `small`: 32px, for a list item's own buttons (a moment's edit and delete).
- * `href`: a link drawn the same (the photo viewer's download, opening in a new tab).
+ * `href`: a link drawn the same, opening in a new tab; with `download` (a file name, or '' for
+ * the address's own) it saves the file where it is instead: the photo viewer's download, whose
+ * signed link the server marks "attachment" (a link's `download` is ignored across sites; 17
+ * Dec 2026, the user's report: "Download original" only opened the photo in a new tab).
  * Other `data-*` props are passed on.
  * Not utils/map/mapActionClass.js: its side padding (a variable set twice on one element, the
  * later rule winning) left the icon no room in a 36px circle.
@@ -14,11 +17,12 @@ import React from 'react';
 const ICON_BUTTON_CLASS = 'grid place-items-center rounded-full text-center [--btn-pad-x:0] [--btn-pad-y:0] [--btn-leading:1]';
 const SIZE_CLASS = { usual: 'size-9 [--btn-size:1.0625rem]', small: 'size-8 [--btn-size:0.875rem]' };
 
-function MapIconButton({ label, onClick, href, quiet = false, danger = false, small = false, disabled = false, busy = false, expanded, controls, children, buttonRef, ...data }) {
+function MapIconButton({ label, onClick, href, download, quiet = false, danger = false, small = false, disabled = false, busy = false, expanded, controls, children, buttonRef, ...data }) {
   const className = `${ICON_BUTTON_CLASS} ${SIZE_CLASS[small ? 'small' : 'usual']} ${danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'}`;
   if (href) {
+    const opens = download === undefined ? { target: '_blank', rel: 'noreferrer' } : { download };
     return (
-      <a ref={buttonRef} href={href} target='_blank' rel='noreferrer' aria-label={label} title={label} className={className} {...data}>
+      <a ref={buttonRef} href={href} {...opens} aria-label={label} title={label} className={className} {...data}>
         {children}
       </a>
     );

@@ -5,6 +5,7 @@ import { CompanyName } from '@/utils/constants/constants';
 // Components
 import SitePage from '@/components/site/SitePage';
 import CabinSign from '@/components/utils/CabinSign';
+import GoldSwash from '@/components/common/GoldSwash';
 
 // The screen's words, for something gone wrong and for offline
 const WORDS = {
@@ -67,11 +68,11 @@ function AppErrorScreen() {
           id='app-error-heading'
           ref={headingRef}
           tabIndex={-1}
-          className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:0_2px_8px_var(--atlas-shadow)] focus:outline-none sm:text-5xl'
+          className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:var(--set-title-shadow)] focus:outline-none sm:text-5xl'
         >
           {words.title}
         </h1>
-        <span aria-hidden='true' className='atlas-rule h-0.5 w-full max-w-sm' />
+        <GoldSwash className='h-4 w-48 text-atlas-gold sm:w-56' />
         <div className='grid max-w-md gap-2'>
           <p id='app-error-message' className='text-balance'>
             {words.message}

@@ -9,6 +9,7 @@ import {
   exportPhotoView,
   pageOf,
   parseExportCursor,
+  photoFileName,
 } from '../src/utils/dataExport.js';
 
 const ID = '3f6c1a2b-0000-4000-8000-000000000001';
@@ -54,6 +55,13 @@ describe('photos', () => {
     expect(exportFileOf(photo).size).toBe('PRINT');
     expect(exportFileOf({ ...photo, kind: 'VIDEO', variants: [] })).toBeNull();
     expect(exportFileName(photo, exportFileOf(photo))).toBe('photo-2026-05-01-3f6c1a2b.jpg');
+  });
+
+  // The photo viewer's download is named the same (17 Dec 2026, the user's report)
+  it('names a photo file by its day, else the day uploaded, its id and its type', () => {
+    expect(photoFileName(photo, 'png')).toBe('photo-2026-05-01-3f6c1a2b.png');
+    expect(photoFileName({ id: ID, takenAt: null, createdAt: new Date('2026-12-17T09:00:00Z') }, undefined)).toBe('photo-2026-12-17-3f6c1a2b.jpg');
+    expect(photoFileName({ id: ID, takenAt: null, createdAt: null }, 'webp')).toBe('photo-undated-3f6c1a2b.webp');
   });
 
   it('keeps the position, the landmarks and who uploaded it', () => {

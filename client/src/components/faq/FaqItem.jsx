@@ -1,22 +1,25 @@
 import React from 'react';
+// Data
+import { CHEVRON_DOWN_ICON } from '@/utils/data/svgIcons';
 // Components
 import AppLink from '@/components/common/AppLink';
+import SvgIcon from '@/components/common/SvgIcon';
 import ShortcutsTable from '@/components/shortcuts/ShortcutsTable';
 
 /**
- * One question as a piece of travel paperwork: the question on an aged-parchment strip
- * (the accordion button, inside the heading), a stamp-style + / − mark, and the answer
- * on cream paper below a dashed perforation. Closed answers stay in the HTML, so
- * crawlers and the FAQ structured data still see them. `id` is the card's own (a link to
- * `#<id>` opens it: FaqComponent); `links` go under the answer, outside its words, and so does
- * the map's keyboard shortcuts' table (`shortcuts`; 13 Dec 2026, the user's wish).
+ * One question (17 Dec 2026, the user's design): a parchment row with a gold edge, the question
+ * (the accordion button, inside the heading) and an arrow in a ring that turns up while it's open,
+ * then the answer on lighter paper below a dashed gold line (styles/faq.css). Closed answers stay
+ * in the HTML, so crawlers and the FAQ structured data still see them. `id` is the card's own (a
+ * link to `#<id>` opens it: FaqComponent); `links` go under the answer, outside its words, and so
+ * does the map's keyboard shortcuts' table (`shortcuts`; 13 Dec 2026, the user's wish).
  */
 function FaqItem({ id, question, answer, links = [], shortcuts = false, isOpen, onToggle }) {
   const questionId = `${id}-question`;
   const answerId = `${id}-answer`;
 
   return (
-    <article id={id} className='ticket-edge grid scroll-mt-6 overflow-hidden rounded-lg bg-paper-cream text-colour4'>
+    <article id={id} className='faq-question grid scroll-mt-6 overflow-hidden' data-open={isOpen}>
       <h3 className='grid'>
         <button
           type='button'
@@ -24,16 +27,11 @@ function FaqItem({ id, question, answer, links = [], shortcuts = false, isOpen, 
           onClick={() => onToggle(id)}
           aria-expanded={isOpen}
           aria-controls={answerId}
-          className='paper-aged grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-4 text-left font-semibold text-poster-ink sm:px-8 sm:text-lg'
+          className='grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3.5 text-left text-base font-semibold sm:px-6 sm:text-lg'
         >
           <span>{question}</span>
-          <span
-            aria-hidden='true'
-            className={`grid h-9 w-9 place-items-center rounded-full border-4 border-double border-poster-red font-main text-xl font-bold leading-none text-poster-red transition ${
-              isOpen ? 'rotate-0' : '-rotate-12'
-            }`}
-          >
-            {isOpen ? '−' : '+'}
+          <span aria-hidden='true' className={`faq-chevron grid size-8 place-items-center rounded-full transition-transform ${isOpen ? 'rotate-180' : ''}`}>
+            <SvgIcon icon={CHEVRON_DOWN_ICON} className='size-3.5' />
           </span>
         </button>
       </h3>
@@ -43,11 +41,9 @@ function FaqItem({ id, question, answer, links = [], shortcuts = false, isOpen, 
         role='region'
         aria-labelledby={questionId}
         // Room for the shortcuts' table when it has one: the open answer's height is a limit, as it slides
-        className={`grid overflow-hidden transition-all duration-300 ${
-          isOpen ? `${shortcuts ? 'max-h-[90rem]' : 'max-h-[40rem]'} border-t-2 border-dashed border-poster-brown` : 'max-h-0'
-        }`}
+        className={`faq-answer grid overflow-hidden transition-all duration-300 ${isOpen ? (shortcuts ? 'max-h-[90rem]' : 'max-h-[40rem]') : 'max-h-0'}`}
       >
-        <div className='grid max-w-prose gap-3 px-6 py-5 leading-relaxed sm:px-8'>
+        <div className='grid max-w-prose gap-3 px-5 py-5 leading-relaxed sm:px-6'>
           <p data-faq-answer=''>{answer}</p>
           {shortcuts ? <ShortcutsTable caption='Keyboard shortcuts on the map' /> : null}
           {links.length ? (

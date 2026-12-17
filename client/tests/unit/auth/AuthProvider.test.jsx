@@ -376,6 +376,17 @@ describe('AuthProvider: account actions', () => {
     expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', signupSource: 'shared-map' });
   });
 
+  // 17 Dec 2026: the "special offers" box, sent only when ticked
+  it('sends the special offers box only when it’s ticked', async () => {
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: true }));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: false }));
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', offerEmails: true });
+    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam' });
+  });
+
   it('says why signing up failed', async () => {
     await renderAuth();
     client.post.mockRejectedValueOnce(httpError(400, "That code isn't valid."));

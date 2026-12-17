@@ -16,7 +16,7 @@ __all__ = ['glazed', 'elevation', 'geo', 'blob_cloud', 'scatter_on', 'bpy', 'bme
            'box', 'box_m', 'cylinder', 'lathe', 'annulus', 'bar', 'tube', 'arch_outline', 'add_prism', 'arcade_ring',
            'arcade_path', 'column', 'gable_roof', 'hip_roof', 'pyramid', 'paving_strip', 'tree', 'cypress', 'person', 'windows', 'banded', 'striped',
            'parented', 'water_disc', 'render', 'multi', 'fir', 'spire', 'clip_to_plinth', 'slab', 'rect', 'layered', 'terrain', 'loft', 'subsurf', 'masonry', 'mosaic', 'chequer', 'import_model', 'SOURCES', 'stand_sourced',
-           'sst', 'cavity', 'ashlar', 'as_ground']
+           'sst', 'cavity', 'ashlar', 'as_ground', 'Plan']
 
 ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SIZE = int(ARGV[1]) if len(ARGV) > 1 else 1024
@@ -928,15 +928,17 @@ def clip_to_plinth(poly, margin=0.04, center=(0.0, 0.0), radius=None):
     return out
 
 
-def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04):
-    """A flat piece of ground (a road, a pavement, a square) from a polygon, cut to the base."""
+def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04, ground=True):
+    """A flat piece of ground (a road, a pavement, a square) from a polygon, cut to the base. With
+    `ground` False the base's rim never takes its colour: a road or a railway crossing the edge ends
+    on the base's top, the side below keeping the colour of the ground round it."""
     pts = clip_to_plinth(poly, margin)
     if len(pts) < 3:
         return None
     bm = bmesh.new()
     add_prism(bm, [bm.verts.new((x, y, z0)) for x, y in pts], [bm.verts.new((x, y, z1)) for x, y in pts])
     ob = finish(name, bm, mat, bevel=bevel, smooth_sides=False)
-    if z0 <= G + 0.02:
+    if ground and z0 <= G + 0.02:
         GROUND.append(ob.name)
     return ob
 
@@ -1375,3 +1377,58 @@ def ashlar(name, base, mortar, vary, w, h, unit, rough=0.82):
     l.new(fac, bump.inputs['Height'])
     l.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
     return mat
+
+
+# ------------------------------------------------------------------ a model laid out in metres
+class Plan:
+    """A model laid out in metres about `origin`, `scale` tile units to the metre: p() is a point on the
+    tile, and the helpers add solids to bmeshes and openings to lists for windows()/glazed()."""
+
+    def __init__(self, scale, origin=(0.0, 0.0)):
+        self.S = scale
+        self.ox, self.oy = origin
+        self.reach = (PLINTH_R - 0.006) / scale         # the base's radius in metres
+
+    def p(self, x, y, z=0.0):
+        return Vector(((x - self.ox) * self.S, (y - self.oy) * self.S, G + z * self.S))
+
+    def xy(self, x, y):
+        return ((x - self.ox) * self.S, (y - self.oy) * self.S)
+
+    def r(self, x, y):
+        return math.hypot(x - self.ox, y - self.oy)
+
+    def solid(self, bm, outline, z0, z1):
+        """A polygon of (x, y) points standing from z0 to z1."""
+        add_prism(bm, [bm.verts.new(self.p(x, y, z0)) for x, y in outline], [bm.verts.new(self.p(x, y, z1)) for x, y in outline])
+
+    def box(self, bm, x0, y0, x1, y1, z0, z1):
+        self.solid(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1)
+
+    def turned_box(self, bm, cx, cy, w, d, z0, z1, a):
+        """A w x d box about (cx, cy), turned by a (radians)."""
+        c, s_ = math.cos(a), math.sin(a)
+        self.solid(bm, [(cx + c * u - s_ * v, cy + s_ * u + c * v) for u, v in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))], z0, z1)
+
+    def prism_x(self, bm, x0, x1, prof):
+        """An outline of (y, z) points run along x from x0 to x1 (a roof, a vault)."""
+        add_prism(bm, [bm.verts.new(self.p(x0, y, z)) for y, z in prof], [bm.verts.new(self.p(x1, y, z)) for y, z in prof])
+
+    def prism_y(self, bm, y0, y1, prof):
+        """An outline of (x, z) points run along y from y0 to y1."""
+        add_prism(bm, [bm.verts.new(self.p(x, y0, z)) for x, z in prof], [bm.verts.new(self.p(x, y1, z)) for x, z in prof])
+
+    def opening(self, lst, x, y, z, w, h, nx, ny, shape='rect'):
+        """An opening (a window, a door, a painted panel) on a wall whose outward normal is (nx, ny)."""
+        q = self.p(x, y, z)
+        lst.append((q.x, q.y, q.z, w * self.S, h * self.S, (nx, ny), shape))
+
+    def row(self, lst, x0, y0, x1, y1, n, z, w, h, nx, ny, shape='rect'):
+        """n openings spread evenly along a wall from (x0, y0) to (x1, y1)."""
+        for k in range(n):
+            t = (k + 0.5) / n
+            self.opening(lst, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z, w, h, nx, ny, shape)
+
+    def people_scale(self, exaggerate=1.5):
+        """person()'s scale for a 1.75 m figure, drawn a little larger so it reads."""
+        return 1.75 * self.S / 0.075 * exaggerate

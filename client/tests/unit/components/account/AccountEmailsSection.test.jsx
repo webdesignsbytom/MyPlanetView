@@ -79,6 +79,26 @@ describe('AccountEmailsSection', () => {
     expect(screen.getByLabelText(/Welcome home/).checked).toBe(true);
   });
 
+  it('has special offers off unless the server says yes, and saves a yes', async () => {
+    getEmailPreferences.mockResolvedValue({ onThisDay: true, tripShare: true });
+    saveEmailPreferences.mockResolvedValue({ onThisDay: true, tripShare: true, offers: true });
+    render(<AccountEmailsSection />);
+    const offers = () => screen.getByLabelText(/Special offers/);
+    await waitFor(() => expect(offers().disabled).toBe(false));
+    expect(offers().checked).toBe(false);
+    expect(screen.getByText('A few times a year, a deal on a paid plan, such as 25% off for as long as you keep it.')).toBeTruthy();
+    fireEvent.click(offers());
+    expect(saveEmailPreferences).toHaveBeenCalledWith({ offers: true });
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(offers().checked).toBe(true);
+  });
+
+  it('shows special offers on when they said yes', async () => {
+    getEmailPreferences.mockResolvedValue({ onThisDay: false, tripShare: false, offers: true });
+    render(<AccountEmailsSection />);
+    await waitFor(() => expect(screen.getByLabelText(/Special offers/).checked).toBe(true));
+  });
+
   it('has a fallback wording for a failed save', async () => {
     getEmailPreferences.mockResolvedValue({ onThisDay: true });
     saveEmailPreferences.mockRejectedValue(new Error('no'));

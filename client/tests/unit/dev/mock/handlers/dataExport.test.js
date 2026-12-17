@@ -10,6 +10,8 @@ describe('"Download my data": the account part', () => {
     expect(data).toMatchObject({ format: 'my-planet-view-data', version: 1, site: 'My Planet View' });
     expect(Date.parse(data.linksWorkUntil) - Date.parse(data.exportedAt)).toBe(7 * 86400000);
     expect(data.account).toMatchObject({ id: USER, name: 'Charlie Reid', email: 'test@myplanetview.local', emailVerified: true, signedUpWithPromoCode: null });
+    // The emails people can change, as the server's file has them; special offers off until a yes
+    expect(data.account.emails).toEqual({ onThisDay: true, tripShare: true, offers: false, offersAnsweredAt: null, offersAnsweredVia: null });
     expect(data.plan.inForce).toEqual({ id: 'REGULAR', name: 'Business', from: 'STRIPE' });
     expect(data.plan.subscription).toMatchObject({ plan: 'REGULAR', interval: 'MONTH', extraMaps: 1 });
     expect(data.mapsYouOwn.map((m) => m.id)).toEqual([HOME_MAP]);

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import useModalA11y from '@/hooks/useModalA11y';
 // Components
 import Button from '@/components/common/Button';
+import { useAtlasLook } from '@/components/site/siteLook';
 
 /**
  * Asks before something is done, over the dimmed page: `header` and `message`, Cancel (focused
@@ -13,7 +14,9 @@ import Button from '@/components/common/Button';
  * a moment's delete (15 Dec 2026, the user's wish: "a small confirm modal pop up over the top in
  * the center"), and a photo's, over the photo viewer. It's one of the open dialogs (useModalA11y):
  * Escape and Tab are its alone, so one opened over another dialog closes on its own, and it sits
- * above them all (z 70, over the celebration's 60).
+ * above them all (z 70, over the celebration's 60). In the atlas look (every page's) it's the
+ * atlas card, rounded as Modal and the map's panels are (17 Dec 2026, the user's wish: it was
+ * square), its title in gold capitals over a gold rule, as PaperStripHeader's.
  */
 function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Confirm', danger = false, portal = false }) {
   const titleId = useId();
@@ -22,6 +25,7 @@ function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Con
   // Locks the page, focuses Cancel (its first button), keeps Tab inside, closes on Escape and
   // hands the focus back (bodyScrollLock.js's one counted lock)
   const dialogRef = useModalA11y(onClose);
+  const atlas = useAtlasLook();
 
   // Travel paperwork, like components/common/Modal: cream paper in the ticket edge with a
   // parchment title strip, over the dark scrim; Cancel is the quiet parchment button
@@ -33,13 +37,23 @@ function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Con
         aria-modal='true'
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className='ticket-edge grid w-full max-w-md overflow-hidden bg-paper-cream text-colour4'
+        data-atlas-card={atlas ? '' : undefined}
+        className={`${atlas ? 'atlas-card' : 'ticket-edge bg-paper-cream'} grid w-full max-w-md overflow-hidden text-colour4`}
       >
-        <div className='paper-aged border-b-2 border-dashed border-poster-brown px-5 pb-3 pt-4'>
-          <h2 id={titleId} className='font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>
-            {header}
-          </h2>
-        </div>
+        {atlas ? (
+          <div className='grid gap-3 px-5 pt-4'>
+            <h2 id={titleId} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title'>
+              {header}
+            </h2>
+            <span aria-hidden='true' className='atlas-rule h-px' />
+          </div>
+        ) : (
+          <div className='paper-aged border-b-2 border-dashed border-poster-brown px-5 pb-3 pt-4'>
+            <h2 id={titleId} className='font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>
+              {header}
+            </h2>
+          </div>
+        )}
         <div className='grid gap-4 px-5 pb-6 pt-5'>
           <p id={descId} className='leading-relaxed'>
             {message}

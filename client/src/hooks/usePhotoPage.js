@@ -44,9 +44,10 @@ const keyOf = ({ mapId, tripId, shareCode, country, unplaced = false, limit = 30
 const requestOf = ({ search = null, ...filters }) => ({ ...filters, ...Object.fromEntries(searchParts(search)) });
 
 // A list's place in the panel cache (utils/data/panelCache.js): the photos it had and where
-// its next page starts, kept as the list changes, so it opens again at once
+// its next page starts, kept as the list changes, so it opens again at once; and how many the
+// whole list holds (the first page's `total`; null from an older reply that had none)
 const cacheKey = (filters) => `photos:${keyOf(filters)}`;
-const asList = (page) => ({ photos: page.photos || [], nextCursor: page.nextCursor || null });
+const asList = (page) => ({ photos: page.photos || [], nextCursor: page.nextCursor || null, total: Number.isInteger(page.total) ? page.total : null });
 
 /**
  * Start fetching a list's first page now and keep it (the map page, alongside the map and
@@ -65,7 +66,7 @@ export const photoPageCacheEntry = (filters) => ({ key: cacheKey(filters), toVal
 
 /** A list the map's counts say has no photos: kept empty, so it opens without a spinner. */
 export function rememberEmptyPhotoPage(filters) {
-  rememberIfMissing(cacheKey(filters), { photos: [], nextCursor: null });
+  rememberIfMissing(cacheKey(filters), { photos: [], nextCursor: null, total: 0 });
 }
 
 /**
@@ -77,7 +78,9 @@ export function rememberEmptyPhotoPage(filters) {
  * album). `order`: `'recent'` lists them newest taken first (the album's "By date taken");
  * none is the gallery's order. `search` narrows it (the album's search, docs/API.md "Photo tags
  * and search"): `{ tag, q, landmark, shotFrom, shotTo, momentKind, oneShot }`, any of them.
- * Nothing loads while `enabled` is false.
+ * Nothing loads while `enabled` is false. `total` is how many the whole list holds (the photo
+ * viewer's "6 of 37"), from its first page, kept in step as photos are added or deleted here;
+ * null until known.
  */
 /**
  * `refresh: false` (the photo viewer, stepping through the gallery it was opened from): a
@@ -87,9 +90,14 @@ export function rememberEmptyPhotoPage(filters) {
 export default function usePhotoPage({ mapId, tripId, shareCode, country, unplaced = false, limit = 30, display = false, order = null, search = null, enabled = true, refresh = true }) {
   // The search as text, so a new object with the same parts is the same list
   const searchText = JSON.stringify(searchParts(search));
-  const [photos, setPhotos] = useState([]);
-  const [nextCursor, setNextCursor] = useState(null);
-  const [loading, setLoading] = useState(false);
+  // The first render already shows a list kept from before, or else that it's loading, never an
+  // empty list for a moment before the effect below starts (17 Dec 2026, the user's report: the
+  // album said "No photos here yet" between its loading page and its photos)
+  const [start] = useState(() => (enabled ? recall(cacheKey({ mapId, tripId, shareCode, country, unplaced, limit, display, order, search })) : null));
+  const [photos, setPhotos] = useState(() => start?.photos ?? []);
+  const [nextCursor, setNextCursor] = useState(() => start?.nextCursor ?? null);
+  const [total, setTotal] = useState(() => start?.total ?? null);
+  const [loading, setLoading] = useState(() => enabled && !start);
   const [error, setError] = useState(null);
   // Bumped on every reset, so a slow reply for old filters is dropped
   const generationRef = useRef(0);
@@ -112,6 +120,7 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
         readyRef.current = true;
         setPhotos((prev) => (cursor ? [...prev, ...(page.photos || [])] : page.photos || []));
         setNextCursor(page.nextCursor || null);
+        if (!cursor) setTotal(asList(page).total);
       } catch (err) {
         if (!quiet && generation === generationRef.current) setError(err.friendlyMessage || 'Photos could not be loaded.');
       } finally {
@@ -140,8 +149,12 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
     if (kept) {
       setPhotos(kept.photos);
       setNextCursor(kept.nextCursor);
+      setTotal(kept.total ?? null);
     } else {
-      if (key === null || key !== listKeyRef.current) setPhotos([]);
+      if (key === null || key !== listKeyRef.current) {
+        setPhotos([]);
+        setTotal(null);
+      }
       setNextCursor(null);
     }
     listKeyRef.current = key;
@@ -158,8 +171,8 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
   // than the panel's, or one with a photo the viewer moved to another country (the panel
   // reloads its own after a change; 19 Nov 2026, the audit)
   useEffect(() => {
-    if (refresh && readyRef.current && listKeyRef.current) remember(`photos:${listKeyRef.current}`, { photos, nextCursor });
-  }, [refresh, photos, nextCursor]);
+    if (refresh && readyRef.current && listKeyRef.current) remember(`photos:${listKeyRef.current}`, { photos, nextCursor, total });
+  }, [refresh, photos, nextCursor, total]);
 
   // A quiet refresh still on its way is dropped: it would replace the pages added here
   const loadMore = useCallback(() => {
@@ -172,11 +185,20 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
   const replacePhoto = useCallback((photo) => {
     setPhotos((prev) => prev.map((p) => (p.id === photo.id ? { ...p, ...photo } : p)));
   }, []);
+  // The total follows: one fewer for a photo the list had, one more for each it hadn't (the list
+  // as it stands, read from a ref: never a state update inside another's updater)
+  const photosRef = useRef(photos);
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
   const removePhoto = useCallback((photoId) => {
+    if (photosRef.current.some((p) => p.id === photoId)) setTotal((was) => (was === null ? null : Math.max(0, was - 1)));
     setPhotos((prev) => prev.filter((p) => p.id !== photoId));
   }, []);
   // New photos go first, as the server puts them
   const addPhotos = useCallback((added) => {
+    const fresh = added.filter((a) => !photosRef.current.some((p) => p.id === a.id)).length;
+    if (fresh) setTotal((was) => (was === null ? null : was + fresh));
     setPhotos((prev) => [...added, ...prev.filter((p) => !added.some((a) => a.id === p.id))]);
   }, []);
 
@@ -227,5 +249,5 @@ export default function usePhotoPage({ mapId, tripId, shareCode, country, unplac
     [reload],
   );
 
-  return { photos, nextCursor, loading, error, loadMore, reload, replacePhoto, removePhoto, addPhotos, movePhoto };
+  return { photos, nextCursor, total, loading, error, loadMore, reload, replacePhoto, removePhoto, addPhotos, movePhoto };
 }

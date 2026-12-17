@@ -8,12 +8,16 @@ import { postcardFileName } from '@/utils/postcards/postcardRules';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
 import { postcardShare } from '@/utils/sharing/shareLinks';
 import { drawPostcard } from '@/utils/postcards/drawPostcard';
-import { postcardArt } from '@/utils/postcards/postcardArt';
+import { postcardArt, withDetailedOutline } from '@/utils/postcards/postcardArt';
 
 vi.mock('@/hooks/useLandmarkPhotos', () => ({ default: () => null }));
-vi.mock('@/utils/postcards/postcardArt', () => ({ postcardArt: vi.fn(() => ({ kind: 'COUNTRY' })) }));
+vi.mock('@/utils/postcards/postcardArt', () => ({
+  postcardArt: vi.fn(() => ({ kind: 'COUNTRY' })),
+  withDetailedOutline: vi.fn(async (card, art) => art),
+}));
 vi.mock('@/utils/postcards/drawPostcard', () => ({
   drawPostcard: vi.fn(async () => ({ front: { side: 'front' }, back: { side: 'back' } })),
+  loadPostcardImages: vi.fn(async () => ({ cover: { src: 'cover' }, poster: null, stampModel: null })),
   canvasPng: vi.fn(async (canvas) => new Blob([canvas.side], { type: 'image/png' })),
 }));
 
@@ -33,7 +37,9 @@ describe('PostcardView', () => {
     expect(screen.getByRole('status').textContent).toBe('Drawing the postcard…');
     await waitFor(() => expect(view().getAttribute('data-postcard-drawn')).toBe('true'));
     expect(postcardArt).toHaveBeenCalledWith(CARD, null);
-    expect(drawPostcard).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' });
+    // Its outline made detailed first, should the card draw it (17 Dec 2026)
+    expect(withDetailedOutline).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, poster: null, stampModel: null });
+    expect(drawPostcard).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, poster: null, stampModel: null });
     const front = document.querySelector('[data-postcard-face="front"]');
     const back = document.querySelector('[data-postcard-face="back"]');
     expect(front.getAttribute('alt')).toBe('The front of the postcard: “Greetings from France”.');

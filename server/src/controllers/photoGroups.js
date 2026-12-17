@@ -6,7 +6,7 @@ import { canEdit, canView } from '../utils/access.js';
 import { toDateOnly } from '../utils/travelValidation.js';
 import { folderCoverIds, photoFolders } from '../utils/photoGroups.js';
 import { oneShotOnTrip, seenLandmarks, tripDays } from '../utils/tripSeen.js';
-import { findPhotoGroupCounts, findPhotoGroupCovers } from '../domain/photoGroups.js';
+import { findPhotoGroupCounts, findPhotoGroupCovers, findPhotoMonths } from '../domain/photoGroups.js';
 import { findTripSeenFacts } from '../domain/tripSeen.js';
 import { findPhotosByIds } from '../domain/photos.js';
 import { handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
@@ -33,16 +33,17 @@ const folderView = (folder, covers) =>
 
 /**
  * A map's photo folders as the caller sees them (no hidden photos below editor):
- * `{ total, countries, unplaced, trips, noTrip, groups }` (utils/photoGroups.js), each folder
- * with its `cover` as a photo list item.
+ * `{ total, countries, unplaced, trips, noTrip, groups, months }` (utils/photoGroups.js), each
+ * folder with its `cover` as a photo list item; each month `{ month: 'YYYY-MM', count, cover }`.
  */
 export async function photoGroupsView({ map, role }) {
   const includeHidden = canEdit(role);
-  const [counts, covers] = await Promise.all([
+  const [counts, covers, months] = await Promise.all([
     findPhotoGroupCounts(map.id, { includeHidden }),
     findPhotoGroupCovers(map.id, { includeHidden }),
+    findPhotoMonths(map.id, { includeHidden }),
   ]);
-  const folders = photoFolders({ counts, covers, splitUk: Boolean(map.splitUk) });
+  const folders = photoFolders({ counts, covers, months, splitUk: Boolean(map.splitUk) });
   const items = await photoItems(folderCoverIds(folders), role);
   const view = (folder) => folderView(folder, items);
   return {
@@ -52,6 +53,7 @@ export async function photoGroupsView({ map, role }) {
     trips: folders.trips.map(view),
     noTrip: view(folders.noTrip),
     groups: folders.groups.map(view),
+    months: folders.months.map((month) => ({ month: month.month, count: month.count, cover: (month.coverId && items.get(month.coverId)) ?? null })),
   };
 }
 

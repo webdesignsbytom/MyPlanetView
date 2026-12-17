@@ -20,7 +20,7 @@ function CountryCollections({ badges, onShare = null, onOpen = null }) {
   return (
     <ul className='grid gap-3'>
       {places.map((place) => (
-        <li key={place.place} className='grid gap-2 rounded-lg border-2 border-dashed border-poster-brown/40 px-2 py-2.5' data-collection={place.place}>
+        <li key={place.place} className='paper-aged grid gap-2 rounded-lg border-2 border-dashed border-poster-brown/40 px-2 py-2.5' data-collection={place.place}>
           <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-1'>
             <p className='grid leading-tight'>
               <span className='text-sm font-semibold'>{place.name}</span>

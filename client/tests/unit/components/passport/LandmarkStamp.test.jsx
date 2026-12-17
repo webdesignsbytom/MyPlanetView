@@ -120,6 +120,26 @@ describe('LandmarkStamp', () => {
     expect(['x', 'y', 'width', 'height'].map((a) => image.getAttribute(a))).toEqual(['78', '52', '84', '60']);
   });
 
+  // 17 Dec 2026: the diamond, hexagon and octagon frame their photos in their own shape
+  it.each([
+    ['diamond', ['84', '29', '72', '58']],
+    ['hexagon', ['76', '53', '88', '54']],
+    ['octagon', ['56', '56', '88', '88']],
+  ])('fills a %s frame’s box, clipped to the frame', (shape, box) => {
+    const svg = draw(stampOf({ landmarkId: idWithShape(shape) }));
+    const image = svg.querySelector('image');
+    expect(['x', 'y', 'width', 'height'].map((a) => image.getAttribute(a))).toEqual(box);
+    const clipId = image.getAttribute('clip-path').match(/^url\(#(.+)\)$/)[1];
+    expect(svg.querySelector(`clipPath[id="${clipId}"] polygon`).getAttribute('points')).toBe(STAMP_GEOMETRY[shape].photo.points);
+  });
+
+  it('says “Been here” in the middle of a polygon frame', () => {
+    const svg = draw(stampOf({ photo: null, ticked: true, landmarkId: idWithShape('hexagon') }));
+    const words = svg.querySelectorAll('[data-stamp-been-here] text');
+    expect(Number(words[0].getAttribute('x'))).toBe(120);
+    expect(Number(words[0].getAttribute('y'))).toBe(78);
+  });
+
   it('draws an empty frame when the photo has no thumbnail', () => {
     const svg = draw(stampOf({ photo: { id: 'p1', thumbUrl: null } }));
     expect(svg.querySelector('image')).toBeNull();

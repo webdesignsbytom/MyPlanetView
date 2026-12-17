@@ -6,7 +6,8 @@ import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
 // Utils
 import { PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
-import { INTERVAL_NAMES, choicePrice, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { INTERVAL_NAMES, choicePrice, dealApplies, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { DEAL_NAME, dealNoteText } from '@/utils/plans/dealOffers';
 import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
@@ -25,7 +26,9 @@ import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 // creator's are longer, and its Checkout uses the trial up), so with one there's no "Try".
 // The founding members' price (docs/API.md "Founding members' price"): while GET /billing's
 // `founding.applies`, every plan is at it (the usual one struck through): a founding member's on
-// any plan, anyone else's while places are left (with how many).
+// any plan, anyone else's while places are left (with how many). A special offer (`billing.deal`,
+// JOBS.md job 22, a free member's, sent by email): its price on every plan the same way, with
+// what it is and its last day.
 function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const current = planOf(billing.plan);
   // A subscription's own plan is only known when it's the one in force
@@ -46,6 +49,8 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const offer = !trial && !hasSubscription(billing) ? billing.inviteOffer : null;
   const founding = billing.founding?.applies ? billing.founding : null;
   const foundingMember = founding && hasFoundingPrice(founding);
+  // A special offer (JOBS.md job 22): its price on every paid plan, never with the founding one
+  const deal = dealApplies(billing) ? billing.deal : null;
 
   return (
     <div className='grid gap-3'>
@@ -61,6 +66,10 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
       ) : founding && foundingOffered(founding) ? (
         <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-founding-offer={founding.left}>
           <strong>Founding members’ price: {placesLeftText(founding)}.</strong> {FOUNDING_PROMISE}
+        </p>
+      ) : deal ? (
+        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-deal-offer={deal.percentOff}>
+          <strong>{DEAL_NAME}:</strong> {dealNoteText(deal)}
         </p>
       ) : null}
       {offer ? (
@@ -92,12 +101,13 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
                       : `${formatPence(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
                     : ''}
                   {price < usual ? (
-                    <span data-founding-price={plan.id}>
+                    <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
                       <s className='opacity-70' aria-hidden='true'>
                         {formatPence(usual)}
                       </s>{' '}
                       {priceText(price, interval)}
-                      <span className='sr-only'> (usually {formatPence(usual)})</span>, the founding members’ price
+                      <span className='sr-only'> (usually {formatPence(usual)})</span>
+                      {deal ? ', for as long as you keep it' : ', the founding members’ price'}
                     </span>
                   ) : (
                     priceText(price, interval)

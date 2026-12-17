@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { preloadMomentPage } from '@/hooks/useMomentPage';
 import MapExperience from '@/components/map/MapExperience';
 import { preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
@@ -56,7 +57,7 @@ vi.mock('@/hooks/usePhotoPage', () => ({
   default: () => ({ photos: [], nextCursor: null, loading: false, reload: () => {} }),
   preloadPhotoPage: vi.fn(() => Promise.resolve()),
 }));
-vi.mock('@/hooks/useMomentPage', () => ({ preloadMomentPage: vi.fn(() => Promise.resolve()) }));
+vi.mock('@/hooks/useMomentPage', () => ({ preloadMomentPage: vi.fn(() => Promise.resolve()), refreshMomentPage: vi.fn(() => Promise.resolve()) }));
 vi.mock('@/hooks/useLandmarks', () => {
   // The list a place completed is read from (15 Dec 2026): France and the UK have some to go,
   // Iceland two
@@ -228,6 +229,8 @@ describe('MapExperience', () => {
       expect(preloadSharing).toHaveBeenCalledWith('maps', 'map-1');
       // The map's saved slideshows too, so the share dialog has no spinner (14 Dec 2026)
       expect(preloadPhotoShows).toHaveBeenCalledWith('map-1');
+      // The timeline's every moment, as the timeline asks for them (17 Dec 2026, the user's wish)
+      expect(preloadMomentPage).toHaveBeenCalledWith({ mapId: 'map-1', limit: 60, pages: 10 });
       expect(myMaps.load).toHaveBeenCalledWith('user-1');
     });
 

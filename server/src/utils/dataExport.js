@@ -66,6 +66,7 @@ export function exportAccountView({
   giftsBought = [],
   referralCode = null,
   referralRewards = [],
+  dealOffers = [],
   avatarUrl = null,
   now = new Date(),
 }) {
@@ -87,12 +88,21 @@ export function exportAccountView({
       homeCountryCode: profile?.homeCountryCode ?? null,
       mapSettings: profile?.mapSettings ?? null,
       // Emails people can stop (docs/API.md "Emails")
-      emails: { onThisDay: profile?.onThisDayEmails ?? true, tripShare: profile?.tripShareEmails ?? true },
+      emails: {
+        onThisDay: profile?.onThisDayEmails ?? true,
+        tripShare: profile?.tripShareEmails ?? true,
+        // Special offers, with when and where they last said yes or no (utils/offerEmails.js)
+        offers: profile?.offerEmails ?? false,
+        offersAnsweredAt: iso(profile?.offerEmailsAt),
+        offersAnsweredVia: profile?.offerEmailsVia ?? null,
+      },
       signedUpWithPromoCode: profile?.promoCode?.code ?? null,
       promoFreeMonthUsedAt: iso(profile?.promoTrialUsedAt),
       // Give a month, get a month: their own invite code and each month a friend brought
       inviteCode: referralCode?.code ?? null,
       friendRewards: referralRewards.map((r) => ({ kind: r.kind, amountPence: r.amountPence ?? null, given: iso(r.appliedAt), at: iso(r.createdAt) })),
+      // Special offers they were sent (JOBS.md job 22), and the one they took
+      specialOffers: dealOffers.map((d) => ({ percentOff: d.percentOff, sent: iso(d.sentAt), ends: iso(d.endsAt), taken: iso(d.takenAt), plan: d.plan ?? null })),
     },
     plan: {
       inForce: { id: inForce.plan, name: planOf(inForce.plan).name, from: inForce.source },
@@ -388,12 +398,17 @@ export function exportFileOf(photo) {
   return null;
 }
 
-/** A plain file name for the download: "photo-2026-05-01-1a2b3c4d.jpg". */
-export function exportFileName(photo, variant) {
-  const ext = EXTENSION[variant.media.contentType] || 'jpg';
+/**
+ * A photo file's plain name when saved: "photo-2026-05-01-1a2b3c4d.jpg" (the day taken, else
+ * uploaded). The export's links and the photo viewer's download use it.
+ */
+export function photoFileName(photo, ext) {
   const date = day(photo.takenAt ?? photo.createdAt) ?? 'undated';
-  return `photo-${date}-${photo.id.slice(0, 8)}.${ext}`;
+  return `photo-${date}-${photo.id.slice(0, 8)}.${ext || 'jpg'}`;
 }
+
+/** A plain file name for the download: "photo-2026-05-01-1a2b3c4d.jpg". */
+export const exportFileName = (photo, variant) => photoFileName(photo, EXTENSION[variant.media.contentType]);
 
 /** One photo or video, with `fileUrl` the signed link to its best copy (null for a video). */
 export function exportPhotoView(photo, { userId, fileUrl = null }) {

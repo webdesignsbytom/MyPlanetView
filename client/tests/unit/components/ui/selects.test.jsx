@@ -7,8 +7,9 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import GroupedOptionSelect from '@/components/ui/GroupedOptionSelect';
 import RichOptionSelect from '@/components/ui/RichOptionSelect';
 
-// React warns in development about a <button> inside a <select> (the customizable select's
-// closed box); the browser draws it rightly, so the warning is quietened here
+// React warns in development about an icon or a span inside an <option> (RichOptionSelect's
+// options); the browser draws them rightly, so the warning is quietened here. The closed box's
+// <button> is put in by hand (useSelectBox), so the other two never warn: checked below.
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -58,6 +59,8 @@ describe('PlainOptionSelect', () => {
     render(<PlainOptionSelect value='IT' onChange={() => {}} options={PLAIN} ariaLabel='Country' />);
     const select = screen.getByLabelText('Country');
     expect(select.querySelector('button selectedcontent')).toBeTruthy();
+    expect(select.firstElementChild.tagName).toBe('BUTTON');
+    expect(select.querySelectorAll('button')).toHaveLength(1);
     const html = renderToString(<PlainOptionSelect value='IT' onChange={() => {}} options={PLAIN} ariaLabel='Country' />);
     expect(html).not.toContain('selectedcontent');
     expect(html).not.toContain('<button');
@@ -83,6 +86,46 @@ describe('PlainOptionSelect', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.results[0].value).toBe('France');
     expect(screen.getByLabelText('Country').getAttribute('aria-invalid')).toBe('false');
+  });
+});
+
+// 17 Dec 2026, the user's report: "In HTML, <button> cannot be a child of <select>. This will
+// cause a hydration error." on opening the photo album
+describe('the closed box, put in by hand', () => {
+  it('never makes React warn, keeps one box through changes, and goes with its select', () => {
+    console.error.mockClear();
+    const ref = React.createRef();
+    const { rerender, unmount, container } = render(
+      <>
+        <PlainOptionSelect refProp={ref} value='IT' onChange={() => {}} options={PLAIN} ariaLabel='Country' />
+        <GroupedOptionSelect value='IT' onChange={() => {}} groups={GROUPS} ariaLabel='Place' />
+      </>,
+    );
+    expect(ref.current).toBe(screen.getByLabelText('Country'));
+    rerender(
+      <>
+        <PlainOptionSelect refProp={ref} value='France' onChange={() => {}} options={[...PLAIN, 'Spain']} placeholder='Choose…' ariaLabel='Country' />
+        <GroupedOptionSelect value='France' onChange={() => {}} groups={GROUPS} ariaLabel='Place' />
+      </>,
+    );
+    const select = screen.getByLabelText('Country');
+    expect(select.querySelectorAll('button selectedcontent')).toHaveLength(1);
+    expect(select.firstElementChild.tagName).toBe('BUTTON');
+    expect([...select.options].map((option) => option.value)).toEqual(['', 'France', 'IT', 'AT', 'XX', 'Spain']);
+    expect(select.value).toBe('France');
+    expect(screen.getByLabelText('Place').querySelectorAll('button selectedcontent')).toHaveLength(1);
+    expect(console.error).not.toHaveBeenCalled();
+    unmount();
+    expect(ref.current).toBeNull();
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('passes the select on to a ref given as a function too', () => {
+    const seen = [];
+    const { unmount } = render(<PlainOptionSelect refProp={(el) => seen.push(el)} value='IT' onChange={() => {}} options={PLAIN} ariaLabel='Country' />);
+    expect(seen[0]).toBe(screen.getByLabelText('Country'));
+    unmount();
+    expect(seen.at(-1)).toBeNull();
   });
 });
 

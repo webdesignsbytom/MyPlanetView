@@ -82,11 +82,13 @@ test.describe('Accessibility', () => {
 
   // Signed out, as mock mode signs the test user in on every load (3 Dec 2026: the first page in
   // the atlas look, cream and gold on green)
-  // The bucket list with a thing being changed and another asked about before it's deleted; and
-  // its copy with the colours flipped, cream cards on the navy (16 Dec 2026, the user's wish)
-  for (const path of ['/bucket-list', '/bucket-list-navy']) {
-    test(`the bucket list (${path}) has no WCAG AA problems while a thing is changed or deleted`, { tag: '@phone' }, async ({ page }) => {
-      await page.goto(path);
+  // The bucket list with a thing being changed and another asked about before it's deleted, in
+  // light mode (navy cards on the cream paper) and dark (cream cards on the navy; 17 Dec 2026,
+  // the user's wish: the bucket list's two looks became every page's two modes)
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the bucket list in ${colorScheme} mode has no WCAG AA problems while a thing is changed or deleted`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/bucket-list');
       await expect(page.locator('[data-bucket-row]').first()).toBeVisible();
       await page.getByRole('button', { name: 'Edit Swim with dolphins' }).click();
       await expect(page.getByRole('form', { name: 'Change Swim with dolphins' })).toBeVisible();

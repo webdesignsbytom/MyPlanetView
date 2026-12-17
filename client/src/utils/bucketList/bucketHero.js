@@ -12,6 +12,7 @@ import alhambra640Avif from '@/assets/bucketList/alhambra-640.avif';
 import alhambra640Webp from '@/assets/bucketList/alhambra-640.webp';
 import alhambra1200Avif from '@/assets/bucketList/alhambra-1200.avif';
 import alhambra1200Webp from '@/assets/bucketList/alhambra-1200.webp';
+import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
  * The hero's two photos, the first in front: picked by eye, bright and colourful, from the
@@ -29,16 +30,7 @@ const FILES = {
 };
 
 /** Each photo's `{ key, avif, webp, src }`: srcsets of its two widths, and the big WebP. */
-export const heroPictures = () =>
-  HERO_PHOTO_SLUGS.map((slug) => {
-    const sizes = FILES[slug];
-    return {
-      key: slug,
-      avif: `${sizes[640][0]} 640w, ${sizes[1200][0]} 1200w`,
-      webp: `${sizes[640][1]} 640w, ${sizes[1200][1]} 1200w`,
-      src: sizes[1200][1],
-    };
-  });
+export const heroPictures = () => HERO_PHOTO_SLUGS.map((slug) => printPicture(slug, FILES[slug]));
 
 const word = (n, one, many) => (n === 1 ? one : many);
 

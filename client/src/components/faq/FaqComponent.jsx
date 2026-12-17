@@ -1,41 +1,64 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 // Data
 import { faqGroups, faqsArray } from '@/utils/data/faqData';
+// Hooks
+import useHydrated from '@/hooks/useHydrated';
 // Components
+import LinedKicker from '@/components/common/LinedKicker';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import FaqItem from './FaqItem';
+import FaqTopics from './FaqTopics';
+import FaqContactCard from './FaqContactCard';
 
-const FAQ_IDS = new Set(faqsArray.map((faq) => faq.id));
+const QUESTION_IDS = new Set(faqsArray.map((faq) => faq.id));
+// Each group's id, and each question's, to the group it's in
+const GROUP_OF = new Map(faqGroups.flatMap((group) => [[group.id, group.id], ...group.faqs.map((faq) => [faq.id, group.id])]));
+const FIRST_GROUP = faqGroups[0].id;
 
-// The question a #hash names, if it names one
-function questionIn(hash) {
-  let id = hash.slice(1);
+// The id a #hash names
+function idIn(hash) {
+  const id = hash.slice(1);
   try {
-    id = decodeURIComponent(id);
+    return decodeURIComponent(id);
   } catch {
-    // keep it as written
+    return id;
   }
-  return FAQ_IDS.has(id) ? id : null;
 }
 
+const questionCount = (n) => (n === 1 ? '1 question' : `${n} questions`);
+
 /**
- * The questions in groups under small headings (3 Dec 2026, the user's wish), one column of
- * paper cards, with the topics as a row of links above them; one answer open at a time. A link
- * to a question (`/faq#faq-who-can-see-my-map`, the pictures' captions) opens it:
- * FocusMainOnRouteChange scrolls to it and focuses the page, then focus moves to the question's
- * button. The first render has every answer closed, as the pre-rendered page does.
+ * The FAQ's questions (17 Dec 2026, the user's design), three quarters of the hero's width from lg
+ * as the bucket list's cards (UNDER_HERO_WIDTH): the topics on the left from lg (FaqTopics)
+ * with "Still have a question?" under them (FaqContactCard), and one group's questions beside them
+ * on a navy card: its count between gold lines, its title, a line about it and its questions, one
+ * answer open at a time. Before lg: the topics, the questions, then the contact card.
+ * The group shown is the one the address names (`/faq#faq-photos`, or a question in it,
+ * `/faq#faq-gifts`), else the first. Every group is in the page, the others `hidden`, so crawlers
+ * and the FAQ markup see every question (the first render, as the pre-rendered page, shows the
+ * first: the address is read once hydrated). A link to a question opens it: FocusMainOnRouteChange
+ * scrolls to it and focuses the page, then focus moves to the question's button; a topic chosen on
+ * the page moves focus to its group's heading.
  */
 function FaqComponent() {
   const [openId, setOpenId] = useState(null);
   const { hash, key } = useLocation();
+  const hydrated = useHydrated();
+  const shown = (hydrated && GROUP_OF.get(idIn(hash))) || FIRST_GROUP;
 
   useEffect(() => {
-    const id = questionIn(hash);
-    if (!id) return undefined;
-    setOpenId(id);
+    const id = idIn(hash);
+    if (!GROUP_OF.has(id)) return undefined;
+    const question = QUESTION_IDS.has(id);
+    if (question) setOpenId(id);
+    // A group named as the page opens stays as it is; one chosen on the page takes focus
+    // ('default' is the first page's key)
+    else if (key === 'default') return undefined;
     // Two frames: after the route change's own scroll and focus (FocusMainOnRouteChange)
+    const target = question ? `${id}-question` : `${id}-title`;
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => document.getElementById(`${id}-question`)?.focus({ preventScroll: true }));
+      frame = requestAnimationFrame(() => document.getElementById(target)?.focus({ preventScroll: true }));
     });
     return () => cancelAnimationFrame(frame);
   }, [hash, key]);
@@ -45,47 +68,45 @@ function FaqComponent() {
   };
 
   return (
-    <div className='mx-auto grid w-full max-w-4xl gap-10'>
-      <nav aria-label='Topics' data-faq-topics=''>
-        {/* Two to a row on phones, the odd one out across the row; all in one row from md */}
-        <ul className='grid grid-cols-2 gap-2 md:grid-cols-[repeat(5,auto)] md:justify-center md:gap-3'>
-          {faqGroups.map((group) => (
-            <li key={group.id} className='grid last:odd:col-span-2 md:last:odd:col-span-1'>
-              <Link
-                to={`#${group.id}`}
-                className='grid place-items-center whitespace-nowrap rounded-full border border-atlas-gold bg-atlas-panel px-3 py-2.5 text-center text-sm font-semibold sm:px-5 text-atlas-cream shadow-lift-sm transition hover:bg-atlas-gold hover:text-atlas-panel [&:focus-visible:not([data-pointer-focus])]:bg-atlas-gold [&:focus-visible:not([data-pointer-focus])]:text-atlas-panel'
-              >
-                {group.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div className={`grid gap-8 pt-4 ${UNDER_HERO_WIDTH} lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:pt-10 2xl:grid-cols-[22rem_minmax(0,1fr)]`}>
+      <FaqTopics groups={faqGroups} current={shown} className='lg:col-start-1 lg:row-start-1' />
 
-      {faqGroups.map((group) => (
-        <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className='grid scroll-mt-6 gap-4' data-faq-group={group.id}>
-          <header className='grid gap-2'>
-            <h2 id={`${group.id}-title`} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title'>
-              {group.title}
-            </h2>
-            <span aria-hidden='true' className='atlas-rule h-px' />
-          </header>
-          <div className='grid gap-3'>
-            {group.faqs.map((faq) => (
-              <FaqItem
-                key={faq.id}
-                id={faq.id}
-                question={faq.question}
-                answer={faq.answer}
-                links={faq.links}
-                shortcuts={faq.shortcuts}
-                isOpen={openId === faq.id}
-                onToggle={toggleFaq}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      <div className='grid min-w-0 content-start lg:col-start-2 lg:row-span-2 lg:row-start-1'>
+        {faqGroups.map((group) => (
+          <section
+            key={group.id}
+            id={group.id}
+            hidden={group.id !== shown}
+            aria-labelledby={`${group.id}-title`}
+            className='faq-card grid scroll-mt-6 content-start gap-6 px-4 py-8 sm:px-10 sm:py-10'
+            data-faq-group={group.id}
+          >
+            <header className='grid justify-items-start gap-3 px-1 sm:px-0'>
+              <LinedKicker size='small' className='text-atlas-gold'>{questionCount(group.faqs.length)}</LinedKicker>
+              <h2 id={`${group.id}-title`} tabIndex={-1} className='text-3xl font-bold leading-tight focus:outline-none sm:text-4xl'>
+                {group.title}
+              </h2>
+              <p className='faq-muted max-w-prose leading-relaxed'>{group.intro}</p>
+            </header>
+            <div className='grid gap-3'>
+              {group.faqs.map((faq) => (
+                <FaqItem
+                  key={faq.id}
+                  id={faq.id}
+                  question={faq.question}
+                  answer={faq.answer}
+                  links={faq.links}
+                  shortcuts={faq.shortcuts}
+                  isOpen={openId === faq.id}
+                  onToggle={toggleFaq}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <FaqContactCard className='lg:col-start-1 lg:row-start-2 lg:self-start lg:-rotate-[1.5deg]' />
     </div>
   );
 }

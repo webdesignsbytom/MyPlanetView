@@ -5,34 +5,57 @@ import { test, expect } from './fixtures.js';
 // test user in, so the calls to action say "Open your map".
 
 test.describe('Public pages', () => {
-  test('About tells the story, then how it works, and opens your map', { tag: '@phone' }, async ({ page }) => {
+  // 17 Dec 2026, the user's design and wish: the bucket list's cream paper, two prints under the
+  // title, a good amount of words for search engines, then who it's for, how it works, privacy,
+  // who runs it and a way to start
+  test('About tells the story, what you can keep, who it is for and how it works, and opens your map', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/about');
-    await expect(page.getByRole('heading', { level: 1, name: 'About My Planet View' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
     const main = page.locator('#main-content');
     await expect(main).toHaveAttribute('aria-labelledby', 'about-title');
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(251, 237, 216)'); // --atlas-paper, light mode
 
-    const story = page.getByRole('region', { name: 'Our story' });
-    for (const heading of ['Why it exists', 'Made for how people really travel', 'Private by default', 'Who runs it']) {
-      await expect(story.getByRole('heading', { name: heading })).toBeVisible();
-      // Each with its icon beside it (8 Dec 2026, the user's wish), hidden from screen readers
-      const icon = story.getByRole('heading', { name: heading }).locator('[data-section-icon]');
-      await expect(icon.locator('svg')).toBeVisible();
-      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    // Two prints and two postmarks, all inside the hero
+    const hero = page.locator('[data-about-hero]');
+    await expect(hero.locator('[data-about-print] img')).toHaveCount(2);
+    const prints = await hero.locator('[data-about-prints]').boundingBox();
+    for (const name of ['name', 'stories']) {
+      const mark = await hero.locator(`[data-about-postmark="${name}"]`).boundingBox();
+      expect(mark.x).toBeGreaterThanOrEqual(prints.x - 1);
+      expect(mark.y).toBeGreaterThanOrEqual(prints.y - 1);
+      expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
+      expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
     }
-    await expect(page.locator('#how-it-works')).toBeVisible();
-    // The features' icons in navy on the gold circle (8 Dec 2026, the user's report: cream on
-    // gold barely showed)
-    const featureIcons = page.locator('#how-it-works [data-feature-icon]');
-    expect(await featureIcons.count()).toBeGreaterThan(0);
-    for (const icon of await featureIcons.all()) {
-      await expect(icon).toHaveCSS('background-color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
-      await expect(icon).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
+
+    // Every part, each named by its heading
+    for (const name of [
+      'Why My Planet View exists',
+      'Everything your travels leave behind, on one map',
+      'One map for one traveller, two, or the whole family',
+      'How it works',
+      'Private until you share it',
+      'Who runs it',
+    ]) {
+      await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
     }
-    // A button's label that wraps stays centred (8 Dec 2026, the user's report)
-    await expect(page.getByRole('link', { name: 'Read more about privacy and sharing' })).toHaveCSS('text-align', 'center');
+    await expect(page.locator('[data-about-feature]')).toHaveCount(9);
+    // Who it's for: a photo each, loaded once scrolled to
+    for (const id of ['solo', 'couple', 'family']) {
+      const photo = page.locator(`[data-about-group="${id}"] img`);
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    }
+    // How it works, four steps, under its anchor
+    await expect(page.locator('#how-it-works ol > li')).toHaveCount(4);
+    // The words on the paper are navy, its links too
+    await expect(page.getByRole('heading', { name: 'Why My Planet View exists' })).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
+    const policy = page.getByRole('link', { name: 'Read the privacy policy' });
+    await expect(policy).toHaveCSS('color', 'rgb(3, 29, 55)');
+    await expect(page.getByRole('link', { name: 'Play the daily landmark' })).toHaveAttribute('href', '/daily');
 
     // Signed in, the call to action opens the map
-    const open = page.locator('#how-it-works').getByRole('link', { name: /your My Planet View map/ });
+    const cta = page.getByRole('region', { name: 'Back to your map' });
+    const open = cta.getByRole('link', { name: /your My Planet View map/ });
     await expect(open).toHaveText('Open your map');
     await expect(open).toHaveAttribute('href', '/map');
     await open.click();
@@ -42,8 +65,8 @@ test.describe('Public pages', () => {
   // 23 Nov 2026, the user's wish: a shared map takes nothing to see, said wherever sharing is
   test('every page that explains sharing says a link needs no app and no account', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/about');
-    const share = page.locator('[data-feature="share"]');
-    await expect(share.getByRole('heading', { name: 'Share it with a link' })).toBeVisible();
+    const share = page.locator('[data-about-feature="share"]');
+    await expect(share.getByRole('heading', { name: 'Share it, or keep it to yourself' })).toBeVisible();
     await expect(share).toContainText('no app to download and no account to make');
     await expect(page.getByRole('region', { name: 'Private until you share it' })).toContainText('with no app and no account');
 
@@ -58,44 +81,80 @@ test.describe('Public pages', () => {
     await expect(page.locator('meta[name="description"]').first()).toHaveAttribute('content', /Anyone you send the link to can see it, no app or account needed\./);
   });
 
-  // 3 Dec 2026, the user's wish: pictures of the map under the title, the questions in groups,
-  // and signing up or the plans at the foot
-  test('the FAQ: pictures that open their questions, topics, links and a call to action', { tag: '@phone' }, async ({ page }) => {
+  // 3 Dec 2026, the user's wish: the questions in groups, and signing up or the plans at the foot;
+  // 17 Dec 2026, the user's design: the bucket list's top and cream paper, three prints of the
+  // site, the topics beside one group's questions
+  test('the FAQ: its top, topics that show their group, links and a call to action', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/faq');
-    await expect(page.getByRole('heading', { level: 1, name: 'Frequently asked questions' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'FAQ' })).toBeVisible();
 
-    // Three pictures, each a link to the question it answers
-    const pictures = page.getByRole('region', { name: 'A look at the map' });
-    await expect(pictures.getByRole('img')).toHaveCount(3);
-    await pictures.getByRole('link', { name: 'Passport stamps', exact: true }).click();
-    await expect(page).toHaveURL(/\/faq#faq-landmarks$/);
-    const landmarks = page.locator('#faq-landmarks-question');
-    await expect(landmarks).toHaveAttribute('aria-expanded', 'true');
-    await expect(landmarks).toBeFocused();
-    await expect(landmarks).toBeInViewport();
+    // On the bucket list's cream paper, three prints of the site under a postmark that stays
+    // inside the hero (the user's report: over the top print it ran out over the bar)
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(251, 237, 216)'); // --atlas-paper, light mode
+    const hero = page.locator('[data-faq-hero]');
+    await expect(hero.locator('[data-faq-print] img')).toHaveCount(3);
+    const postmark = hero.locator('[data-faq-postmark]');
+    await expect(postmark).toBeVisible();
+    const heroBox = await hero.boundingBox();
+    const markBox = await postmark.boundingBox();
+    expect(markBox.y).toBeGreaterThanOrEqual(heroBox.y);
+    expect(markBox.y + markBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+    expect(markBox.x + markBox.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
 
-    // The topics row goes to a group's heading
-    await page.getByRole('navigation', { name: 'Topics' }).getByRole('link', { name: 'Plans and prices' }).click();
+    // One group shows, the first, its topic marked
+    const topics = page.getByRole('navigation', { name: 'Browse topics' });
+    await expect(topics.locator('a[aria-current="true"]')).toHaveText('Your map');
+    await expect(page.getByRole('main').getByRole('heading', { level: 2, name: 'Your map', exact: true })).toBeVisible();
+    await expect(page.locator('#faq-cost-question')).toBeHidden();
+
+    // The cards are navy, the cream only on the topics and the questions (the user's wish), the
+    // topic showing the site's burgundy chosen tab
+    // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
+    const fill = (locator) =>
+      locator.evaluate((element) => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      });
+    const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
+    const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+    expect(isNavy(await fill(topics))).toBe(true);
+    expect(isNavy(await fill(page.locator('[data-faq-group="faq-your-map"]')))).toBe(true);
+    expect(isCream(await fill(topics.getByRole('link', { name: 'Photos' })))).toBe(true);
+    expect(isCream(await fill(page.locator('#faq-your-map .faq-question').first()))).toBe(true);
+    const [red, green] = await fill(topics.locator('a[aria-current="true"]'));
+    expect(red).toBeGreaterThan(green + 20);
+
+    // A topic shows its group, its heading in view and focused
+    await topics.getByRole('link', { name: 'Plans and prices' }).click();
     await expect(page).toHaveURL(/\/faq#faq-plans$/);
-    await expect(page.getByRole('heading', { level: 2, name: 'Plans and prices', exact: true })).toBeInViewport();
+    const plans = page.getByRole('main').getByRole('heading', { level: 2, name: 'Plans and prices', exact: true });
+    await expect(plans).toBeInViewport();
+    await expect(plans).toBeFocused();
+    await expect(topics.locator('a[aria-current="true"]')).toHaveText('Plans and prices');
+    await expect(page.getByRole('main').getByRole('heading', { level: 2, name: 'Your map', exact: true })).toBeHidden();
 
     // An answer's link sits under its words
     await page.locator('#faq-cost-question').click();
-    await expect(landmarks).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#faq-cost-question')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#faq-cost').getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
 
-    // The foot: signed in (mock mode), back to the map or the plans, then the contact page
+    // The foot: signed in (mock mode), back to the map or the plans
     const cta = page.getByRole('region', { name: 'Back to your map' });
     await expect(cta.getByRole('link')).toHaveText(['Open your map', 'Compare the plans']);
     await expect(cta.getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
-    await page.getByRole('link', { name: 'Send us a message' }).click();
+
+    // Still have a question? To the contact page
+    await page.getByRole('region', { name: 'Still have a question?' }).getByRole('link', { name: 'Contact us' }).click();
     await expect(page).toHaveURL(/\/contact$/);
 
-    // Opened at a question, it opens there
+    // Opened at a question in another group, it shows that group and opens there
     await page.goto('/faq#faq-gifts');
     const gifts = page.locator('#faq-gifts-question');
     await expect(gifts).toHaveAttribute('aria-expanded', 'true');
     await expect(gifts).toBeInViewport();
+    await expect(page.getByRole('navigation', { name: 'Browse topics' }).locator('a[aria-current="true"]')).toHaveText('Plans and prices');
     await expect(page.locator('#faq-gifts').getByRole('link', { name: 'Give a year of travel' })).toHaveAttribute('href', '/gifts');
   });
 
@@ -282,7 +341,8 @@ test.describe('Public pages', () => {
   });
 
   // 16 Dec 2026, the user's wish: the site's own stamp in the middle of the room under the
-  // contact page's "Get in touch" card, beside the postcard; under the card on a phone
+  // contact page's "Get in touch" card, beside the postcard; under the card, at the right, and
+  // in the middle on a phone (17 Dec 2026, the user's wish)
   test('the contact page has the site’s own stamp under “Get in touch”', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/contact');
     const stamp = page.locator('[data-contact-side] [data-passport-office-stamp]');
@@ -298,6 +358,10 @@ test.describe('Public pages', () => {
       expect(box.y + box.height).toBeLessThan(ticket.y + ticket.height);
       const roomMiddle = (card.y + card.height + ticket.y + ticket.height) / 2;
       expect(Math.abs(box.y + box.height / 2 - roomMiddle)).toBeLessThan(12);
+      expect(Math.abs(box.x + box.width / 2 - (card.x + card.width / 2))).toBeLessThan(4);
+    } else if (page.viewportSize().width < 640) {
+      // A phone: below everything, in the middle
+      expect(box.y).toBeGreaterThan(ticket.y + ticket.height);
       expect(Math.abs(box.x + box.width / 2 - (card.x + card.width / 2))).toBeLessThan(4);
     } else {
       // Below everything, at the right
@@ -398,27 +462,94 @@ test.describe('The atlas look', () => {
     expect(await bar.evaluate((el) => el.closest('.poster-look'))).toBeNull();
   });
 
-  // 3 Dec 2026, the user's wish: every page but the map on dark leather. The ground's picture is
-  // the leather tile, and it really arrives (the dev server serves it from src/assets)
-  test('the pages’ ground is the dark leather over the navy', async ({ page }) => {
-    for (const address of ['/contact', '/about', '/account']) {
-      await page.goto(address);
-      const sitePage = page.locator('[data-site-page]');
-      await expect(sitePage.locator('main h1').first()).toBeAttached({ timeout: 30_000 });
-      const ground = await sitePage.evaluate((el) => {
+  // 17 Dec 2026, the user's wish: the bucket list page is how every page but the map looks in
+  // light mode (the cream paper, navy cards), its navy copy how they look in dark mode (the dark
+  // leather, 3 Dec 2026, and cream cards), by the device's setting; the bar and footer navy in
+  // both, and what's drawn outside the page (the cookie pop-up, a dialog) follows the cards
+  test('light mode is the cream paper and navy cards, dark mode the dark leather and cream cards', async ({ page }) => {
+    // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
+    const fill = (locator) =>
+      locator.evaluate((element) => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      });
+    const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
+    const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+    const groundOf = () =>
+      page.locator('[data-site-page]').evaluate((el) => {
         const style = getComputedStyle(el);
         return { colour: style.backgroundColor, image: style.backgroundImage, repeat: style.backgroundRepeat };
       });
-      expect(ground.colour, address).toBe('rgb(4, 41, 91)'); // --atlas-night
-      expect(ground.image, address).toMatch(/^url\(".*dark-leather[^"]*\.png[^"]*"\)$/);
-      expect(ground.repeat, address).toBe('repeat');
+
+    for (const address of ['/contact', '/about', '/account']) {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await page.goto(address);
+      const sitePage = page.locator('[data-site-page]');
+      await expect(sitePage.locator('main h1').first()).toBeAttached({ timeout: 30_000 });
+      const light = await groundOf();
+      expect(light.colour, address).toBe('rgb(251, 237, 216)'); // --atlas-paper
+      expect(light.image, address).toBe('none');
+      // Its title over the gold swash
+      await expect(sitePage.locator('main h1 + [data-gold-swash], main h1 ~ [data-gold-swash]').first(), address).toBeAttached();
+      expect(isNavy(await fill(page.locator('[data-site-bar]'))), address).toBe(true);
+
+      await page.emulateMedia({ colorScheme: 'dark' });
+      // The browser restyles a moment after the switch
+      await expect(sitePage).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
+      const dark = await groundOf();
+      expect(dark.colour, address).toBe('rgb(4, 41, 91)'); // --atlas-night
+      expect(dark.image, address).toMatch(/^url\(".*dark-leather[^"]*\.png[^"]*"\)$/);
+      expect(dark.repeat, address).toBe('repeat');
+      expect(isNavy(await fill(page.locator('[data-site-bar]'))), address).toBe(true);
+      expect(isNavy(await fill(page.locator('footer[data-atlas-footer]'))), address).toBe(true);
       const tile = await page.evaluate(async (url) => {
         const reply = await fetch(url);
         return { ok: reply.ok, type: reply.headers.get('content-type') };
-      }, ground.image.slice(5, -2));
+      }, dark.image.slice(5, -2));
       expect(tile.ok, address).toBe(true);
       expect(tile.type, address).toContain('image/png');
     }
+
+    // On a guide: the overview card, the cookie choice and the Travel Desk navy in light mode, cream in dark
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/countries/france');
+    await expect(page.locator('main h1').first()).toBeVisible({ timeout: 30_000 });
+    const overview = page.locator('[data-atlas-card]').first();
+    const cookies = page.getByRole('dialog', { name: 'Cookie choices' });
+    const desk = page.getByRole('dialog', { name: /Travel Desk/ });
+    for (const [colorScheme, looksRight] of [
+      ['light', isNavy],
+      ['dark', isCream],
+    ]) {
+      await page.emulateMedia({ colorScheme });
+      await expect.poll(async () => looksRight(await fill(overview)), { message: colorScheme }).toBe(true);
+      await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
+      await expect(cookies).toBeVisible();
+      expect(looksRight(await fill(cookies)), colorScheme).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(cookies).toHaveCount(0);
+      await page.getByRole('button', { name: /Travel Desk/ }).first().click();
+      await expect(desk).toBeVisible();
+      expect(looksRight(await fill(desk)), colorScheme).toBe(true);
+      await page.keyboard.press('Escape');
+      await expect(desk).toHaveCount(0);
+    }
+  });
+
+  // The slideshow and the album's photo viewer stay navy in dark mode: photos on the dark
+  test('a slideshow keeps its navy in dark mode', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/show/SPN2-SHW8-TRP5');
+    const show = page.locator('[data-keep-navy]').first();
+    await expect(show).toBeVisible({ timeout: 30_000 });
+    // The navy set's words cream, where the page's cards (the cream set) have navy
+    const words = await show.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { ink: style.getPropertyValue('--set-ink').trim(), cream: style.getPropertyValue('--atlas-cream').trim() };
+    });
+    expect(words.ink).toBe(words.cream);
   });
 
   // 14 Dec 2026, the user's pick of six button ideas, "option 2", for every quiet button:

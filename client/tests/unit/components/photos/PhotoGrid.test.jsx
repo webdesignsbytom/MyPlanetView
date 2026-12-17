@@ -105,6 +105,43 @@ describe('PhotoGrid', () => {
     expect(screen.getByText('No photos for you.').getAttribute('role')).toBe('alert');
   });
 
+  // 17 Dec 2026, the user's wish: the photo album's lists load under its own loading page
+  it('shows its loading page in its place while the first page loads, and the spinner after', () => {
+    const page = <div data-loading-page=''>Loading the photos…</div>;
+    const { container, rerender } = render(<PhotoGrid photos={[]} loading loadingPage={page} emptyText='Nothing here.' />);
+    expect(container.firstElementChild.hasAttribute('data-loading-page')).toBe(true);
+    expect(screen.queryByText('Loading photos…')).toBeNull();
+    expect(screen.queryByText('Nothing here.')).toBeNull();
+    // More photos on their way: the grid stays, with its small spinner
+    rerender(<PhotoGrid photos={photosOf(2)} loading loadingPage={page} />);
+    expect(container.querySelector('[data-loading-page]')).toBeNull();
+    expect(screen.getByText('Loading photos…')).toBeTruthy();
+    // Failed: the error, never the loading page
+    rerender(<PhotoGrid photos={[]} error='No photos for you.' loadingPage={page} />);
+    expect(container.querySelector('[data-loading-page]')).toBeNull();
+    expect(screen.getByText('No photos for you.')).toBeTruthy();
+  });
+
+  // 17 Dec 2026, the user's wish: the album's views fill their room when they have no photos
+  it('shows its empty page in its place when there are no photos, never while loading or failed', () => {
+    const empty = <div data-empty-page=''>No photos yet</div>;
+    const { container, rerender } = render(<PhotoGrid photos={[]} emptyPage={empty} emptyText='Nothing here.' />);
+    expect(container.firstElementChild.hasAttribute('data-empty-page')).toBe(true);
+    expect(screen.queryByText('Nothing here.')).toBeNull();
+    rerender(<PhotoGrid photos={[]} loading emptyPage={empty} />);
+    expect(container.querySelector('[data-empty-page]')).toBeNull();
+    rerender(<PhotoGrid photos={[]} error='No photos for you.' emptyPage={empty} />);
+    expect(container.querySelector('[data-empty-page]')).toBeNull();
+    expect(screen.getByText('No photos for you.')).toBeTruthy();
+    rerender(<PhotoGrid photos={photosOf(2)} emptyPage={empty} />);
+    expect(container.querySelector('[data-empty-page]')).toBeNull();
+  });
+
+  it('keeps its photos at the top of a taller space', () => {
+    const { container } = render(<PhotoGrid photos={photosOf(2)} />);
+    expect(container.firstElementChild.className).toContain('content-start');
+  });
+
   it('offers “Show more photos” while there are more', () => {
     const onLoadMore = vi.fn();
     render(<PhotoGrid photos={photosOf(1)} hasMore onLoadMore={onLoadMore} />);

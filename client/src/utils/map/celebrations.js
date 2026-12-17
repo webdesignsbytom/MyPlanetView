@@ -25,6 +25,16 @@ export const completesPlace = (landmarkId, placeLandmarks, stamped) =>
   (placeLandmarks || []).some((l) => l.id === landmarkId) &&
   placeLandmarks.every((l) => l.id === landmarkId || Boolean(stamped?.has(l.id)));
 
+/**
+ * The place whose outline a celebration draws (CountryCelebrationPicture), or null: a country's
+ * and a place completed, and a bucket list tick with a place and no photo.
+ */
+export function celebrationOutlineCode(celebration) {
+  if (celebration?.kind === 'country' || celebration?.kind === 'complete') return celebration.code || null;
+  if (celebration?.kind === 'bucket' && !celebration.photoUrl) return celebration.countryCode || null;
+  return null;
+}
+
 /** Today as YYYY-MM-DD in the viewer's own time zone: the day a tick stamps. */
 export const todayDay = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;

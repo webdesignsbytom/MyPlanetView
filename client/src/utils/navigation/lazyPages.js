@@ -40,7 +40,6 @@ import {
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  BUCKET_LIST_NAVY_PAGE_URL,
   WONDERS_PAGE_URL,
   WELCOME_PAGE_URL,
   countryPagePath,
@@ -195,8 +194,6 @@ const PAGES_BY_PATH = {
   [MAP_PAGE_URL]: MapPage,
   [PASSPORT_PAGE_URL]: PassportPage,
   [BUCKET_LIST_PAGE_URL]: BucketListPage,
-  // Its copy with the colours flipped (the development server only)
-  ...(import.meta.env.DEV ? { [BUCKET_LIST_NAVY_PAGE_URL]: BucketListPage } : {}),
   [WONDERS_PAGE_URL]: WondersPage,
   [WELCOME_PAGE_URL]: WelcomePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),

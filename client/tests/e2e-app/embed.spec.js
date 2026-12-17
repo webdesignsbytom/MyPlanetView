@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, SAM_MAP, SAM_SHARE_CODE, openMap, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, SAM_MAP, SAM_SHARE_CODE, openMap, openShareRow, pressTool } from './fixtures.js';
 import { COOKIE_POLICY_NAME } from '../../src/utils/constants/constants.js';
 
 // A map on someone's own website (23 Nov 2026, the user's wish: every view advertises the site,
@@ -9,7 +9,8 @@ test('the share dialog gives the code for a website once the map is shared by li
   await openMap(page);
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  const section = dialog.getByRole('region', { name: 'On your website' });
+  // The dialog's "Embed on your website" row, folded until opened (17 Dec 2026, the user's design)
+  const section = await openShareRow(dialog, 'Embed on your website');
   await expect(section).toContainText('Choose “Anyone with the link” above');
 
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');

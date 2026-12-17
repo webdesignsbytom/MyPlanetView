@@ -10,6 +10,7 @@ import {
 import { hasLiveSubscription, isDuplicateSubscription, shouldApplySubscriptionEvent, stripeIdOf, subscriptionStateFrom } from '../../utils/stripeState.js';
 import { markPromoTrialUsedInDB } from '../../domain/promoCodes.js';
 import { markInviteOfferUsedInDB } from './inviteOffer.js';
+import { markDealOfferTakenInDB } from '../../domain/dealOffers.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
 import { rewardReferrerFor } from './referrals.js';
 import { recordTrialFromStripe } from './trials.js';
@@ -141,6 +142,10 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   if (sub.metadata?.inviteOffer) await markInviteOfferUsedInDB(row.userId);
   if (!shouldApplySubscriptionEvent(row, sub, { deleted })) return null;
   const state = subscriptionStateFrom(sub, priceKind, { deleted });
+  // A Checkout with a special offer (JOBS.md job 22): taken, once, on the plan it started
+  if (!deleted && sub.metadata?.deal && state.plan !== 'FREE') {
+    await markDealOfferTakenInDB({ id: String(sub.metadata.deal), userId: row.userId, plan: state.plan, subscriptionRef: sub.id });
+  }
   const subscription = await saveSubscriptionState(row.userId, state);
   // A free trial, from Checkout, a move to First Class or a promo code's month (docs/API.md
   // "Free trials"): its plan recorded as tried, and its end for the reminders

@@ -25,7 +25,7 @@ export function Way({ way, className, children }) {
 }
 
 export const GOLD_BUTTON =
-  'grid grid-flow-col items-center justify-center gap-3 whitespace-nowrap rounded-[0.7rem] bg-linear-to-b from-atlas-gold-bright to-atlas-gold px-6 py-3 text-lg font-bold leading-tight text-atlas-deep shadow-[0_6px_16px_var(--atlas-shadow)] transition hover:brightness-110 active:scale-[0.98] motion-reduce:transition-none';
+  'grid grid-flow-col items-center justify-center gap-3 whitespace-nowrap rounded-[0.7rem] bg-linear-to-b from-(--atlas-gold-bright) to-(--atlas-gold) px-6 py-3 text-lg font-bold leading-tight text-(--atlas-deep) shadow-[0_6px_16px_var(--atlas-shadow)] transition hover:brightness-110 active:scale-[0.98] motion-reduce:transition-none';
 
 /** "Add an experience", for the map's editors (`onAdd`). */
 export function AddButton({ onAdd, className = GOLD_BUTTON }) {

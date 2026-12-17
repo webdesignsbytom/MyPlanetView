@@ -4,6 +4,7 @@ import {
   MOMENT_CARD_SECONDS,
   SLIDE_SPEEDS,
   buildSlides,
+  chosenShowOrder,
   newShuffleSeed,
   photoPlace,
 } from '@/utils/photos/slideshow';
@@ -93,5 +94,28 @@ describe('photoPlace', () => {
     expect(photoPlace(p)).toBe('France · Eiffel Tower');
     expect(photoPlace({ countryCode: null, landmarks: [{ name: 'Petra', confirmed: true }] })).toBe('Petra');
     expect(photoPlace({})).toBe('');
+  });
+});
+
+// Photos chosen in the photo album and played ("Play these"; 17 Dec 2026, the user's redesign)
+describe('chosenShowOrder', () => {
+  const chosen = [
+    { id: 'c', takenAt: '2020-05-01' },
+    { id: 'a', takenAt: null, addedAt: '2026-11-03T10:00:00Z' },
+    { id: 'b', takenAt: '2014-06-20' },
+  ];
+
+  it('plays them oldest taken first, a photo with no day taken by the day added', () => {
+    expect(chosenShowOrder(chosen).map((p) => p.id)).toEqual(['b', 'c', 'a']);
+    // The list it was given is left as it was
+    expect(chosen.map((p) => p.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('shuffles them by the seed, the same seed the same order', () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, takenAt: `2020-01-${String(i + 1).padStart(2, '0')}` }));
+    const once = chosenShowOrder(many, { order: 'shuffle', seed: 42 }).map((p) => p.id);
+    expect(chosenShowOrder(many, { order: 'shuffle', seed: 42 }).map((p) => p.id)).toEqual(once);
+    expect(once).not.toEqual(many.map((p) => p.id));
+    expect([...once].sort()).toEqual(many.map((p) => p.id).sort());
   });
 });

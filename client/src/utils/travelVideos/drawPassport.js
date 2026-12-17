@@ -213,6 +213,10 @@ function shapePath(ctx, shape) {
   }
 }
 
+// Where a stamp's words go: the name's line, a share of the way down, and its room, a share of
+// the width. A triangle's in its wide top, a diamond's narrower, as its sides close in
+const WORDS_PLACE = { usual: [0.5, 0.74], triangle: [0.33, 0.62], diamond: [0.5, 0.56] };
+
 /**
  * A landmark's stamp: its shape's two borders, the name across it and the day under it ("BEEN
  * HERE" for a tick), with its country's own name after the day (`own`, as the passport's).
@@ -236,8 +240,9 @@ function drawLandmarkStamp(ctx, stamp, [x, y], p, own) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     const middleX = geometry.width / 2;
-    const middleY = look.shape === 'triangle' ? geometry.height * 0.33 : geometry.height / 2;
-    const room = look.shape === 'triangle' ? geometry.width * 0.62 : geometry.width * 0.74;
+    const [down, across] = WORDS_PLACE[look.shape] || WORDS_PLACE.usual;
+    const middleY = geometry.height * down;
+    const room = geometry.width * across;
     fittedText(ctx, String(stamp.name).toUpperCase(), { x: middleX, y: middleY, width: room, max: 22, min: 9, family: 'Gelasio', weight: '700', step: 1 });
     const day = stamp.ticked && !stamp.photo ? 'BEEN HERE' : stampDate(stamp.stampedOn);
     const line = [day, own?.name].filter(Boolean).join(OWN_NAME_DOT);

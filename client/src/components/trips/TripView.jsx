@@ -13,6 +13,7 @@ import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
 import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 // Lazy: only the trip's owner opens it, and share links never (19 Nov 2026, the audit)
 import { ShareDialog } from '@/components/map/lazyMapPanels';
+import ShareLoading from '@/components/sharing/ShareLoading';
 import InlineAlert from '@/components/common/InlineAlert';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 // Hooks
@@ -101,7 +102,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
           portal
           danger
           header='Delete this trip?'
-          message={`Delete “${trip.title}” and its stops? Its photos stay on the map.`}
+          message={`Delete ${trip.title} and its stops? Its photos stay on the map.`}
           confirmLabel='Yes, delete the trip'
           onConfirm={handleDelete}
           onClose={() => setConfirmingDelete(false)}
@@ -145,12 +146,14 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
       ) : null}
 
       {sharing ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ShareLoading id={trip.id} name={trip.title} role={trip.role} resource='trips' picture onClose={() => setSharing(false)} />}>
           <ShareDialog
             resource='trips'
             id={trip.id}
             name={trip.title}
             role={trip.role}
+            // Its picture: the countries the trip stops in, in gold (17 Dec 2026, the user's design)
+            picture={{ codes: placeCountries(trip) }}
             currentUserId={currentUser?.id}
             onLeft={onLeft}
             onClose={() => setSharing(false)}

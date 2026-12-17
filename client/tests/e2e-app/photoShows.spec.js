@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool, pressTool, signOut } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openShareRow, openTool, pressTool, signOut } from './fixtures.js';
 
 // Slideshows of chosen photos, shared by a link of their own (25 Nov 2026, the user's wish:
 // "share just a slideshow of selected photos"; docs/API.md "Photo slideshows"). An editor picks
@@ -32,11 +32,18 @@ async function pausedShow(page, title) {
   return { show, stage: show.locator('[data-slide-kind]') };
 }
 
+// The photo album's "Slideshows" menu (17 Dec 2026, the user's redesign; "…" where the album has
+// no room for its words): "Make a slideshow" and "Saved slideshows"
+async function fromSlideshows(album, item) {
+  await album.getByRole('button', { name: 'Slideshows', exact: true }).click();
+  await album.getByRole('button', { name: item, exact: true }).click();
+}
+
 test.describe('Shared slideshows', () => {
   test('an editor picks photos in the album and gets a link that plays just those', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
-    await album.getByRole('button', { name: 'Make a slideshow' }).click();
+    await fromSlideshows(album, 'Make a slideshow');
     const maker = page.getByRole('dialog', { name: 'Make a slideshow' });
     await expect(maker.getByText('None chosen yet')).toBeVisible();
     await expect(maker.getByText('1 of 25 saved on this map')).toBeVisible();
@@ -117,7 +124,7 @@ test.describe('Shared slideshows', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-    const section = dialog.getByRole('region', { name: 'Slideshows' });
+    const section = await openShareRow(dialog, 'Slideshows');
     await expect(section.getByText('Our favourite photos')).toBeVisible();
     await expect(section.getByText(/3 photos · made/)).toBeVisible();
     await expect(section.getByText('1 of 25 saved on this map')).toBeVisible();
@@ -147,6 +154,37 @@ test.describe('Shared slideshows', () => {
     await expect(page.getByRole('alert')).toHaveText('This slideshow isn’t there any more. Ask whoever sent it for a new link.');
   });
 
+  // 17 Dec 2026, the user's wishes: "the slide shows need to have a up and down arrow to collapse
+  // the container they are in", then the dialog's new design, its rows folding open under themselves
+  test('the share dialog’s Slideshows row folds open and closed, its arrow down to open and up to close, kept for the visit', async ({ page }) => {
+    await openMap(page);
+    await pressTool(page, 'Share this map');
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    const section = dialog.getByRole('region', { name: 'Slideshows', exact: true });
+    const fold = section.locator('[data-share-row-toggle]');
+    await expect(fold).toHaveAccessibleName('Slideshows');
+    await expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await expect(fold.locator(':scope > svg')).not.toHaveClass(/rotate-180/);
+    await expect(section.getByText('Our favourite photos')).toBeHidden();
+
+    await fold.click();
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(fold.locator(':scope > svg')).toHaveClass(/rotate-180/);
+    await expect(section.getByText('Our favourite photos')).toBeVisible();
+    await expect(section.getByText('1 of 25 saved on this map')).toBeVisible();
+
+    // Closed and opened again, it's still open, until folded
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await pressTool(page, 'Share this map');
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await expect(section.getByText('Our favourite photos')).toBeVisible();
+    await fold.click();
+    await expect(section.getByText('Our favourite photos')).toBeHidden();
+    // The rest of the dialog is as it was
+    await expect(dialog.getByRole('combobox', { name: 'General access' })).toBeVisible();
+  });
+
   // 27 Nov 2026, the user's wish: "We need to be able to save slide shows. 2, 10, 25 is the
   // amount per tier", each a link to its photos, never copies
   test('the photo album keeps the saved slideshows: played again, and counted against the map’s plan', async ({ page }) => {
@@ -162,7 +200,7 @@ test.describe('Shared slideshows', () => {
     const album = await openTool(page, 'Photo album', 'Photo album');
 
     // Full: it says so before any photo is chosen, and nothing can be saved
-    await album.getByRole('button', { name: 'Make a slideshow' }).click();
+    await fromSlideshows(album, 'Make a slideshow');
     let maker = page.getByRole('dialog', { name: 'Make a slideshow' });
     await expect(maker.getByText('2 of 2 slideshows saved on this map. Delete one, or upgrade to save more.')).toBeVisible();
     // The upgrade dialog (7 Dec 2026): what each plan keeps, over the maker
@@ -179,7 +217,7 @@ test.describe('Shared slideshows', () => {
     await expect(maker).toBeHidden();
 
     // The saved ones: each plays again, as its link plays it
-    await album.getByRole('button', { name: 'Saved slideshows' }).click();
+    await fromSlideshows(album, 'Saved slideshows');
     const saved = page.getByRole('dialog', { name: 'Saved slideshows' });
     await expect(saved.getByText('2 of 2 saved on this map')).toBeVisible();
     await expect(saved.getByText('Just Amsterdam', { exact: true })).toBeVisible();
@@ -201,7 +239,7 @@ test.describe('Shared slideshows', () => {
     await saved.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(saved).toBeHidden();
 
-    await album.getByRole('button', { name: 'Make a slideshow' }).click();
+    await fromSlideshows(album, 'Make a slideshow');
     maker = page.getByRole('dialog', { name: 'Make a slideshow' });
     await expect(maker.getByText('1 of 2 saved on this map')).toBeVisible();
     await maker.getByRole('button', { name: 'Evening by the Seine' }).click();

@@ -9,6 +9,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { countryName } from '@/utils/map/countries';
 import { formatPence } from '@/utils/shop/shopRules';
 import { addressLines, statusWords } from '@/utils/shop/shopWords';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 const row = (label, value) =>
   value === null || value === undefined || value === '' ? null : (
@@ -63,7 +64,7 @@ function AdminShopOrderItem({ order, onChanged }) {
   };
 
   return (
-    <li className='atlas-card grid gap-3 p-4' data-admin-shop-order={order.id} data-shop-status={order.status}>
+    <li className={ADMIN_ROW} data-admin-shop-order={order.id} data-shop-status={order.status}>
       <div className='grid gap-0.5'>
         <span className='font-semibold'>
           {order.reference} · {order.quantity} × {order.name}

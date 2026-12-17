@@ -125,7 +125,10 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
   const spain = await openCountry(page, 'Spain');
   await spain.getByRole('button', { name: 'Open Granada' }).click();
   const viewer = page.getByRole('dialog', { name: 'Granada' });
-  await viewer.getByRole('button', { name: "That's right: Alhambra" }).click();
+  // Its landmarks in the dialog its edit button opens (17 Dec 2026)
+  await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+  await edit.getByRole('button', { name: "That's right: Alhambra" }).click();
 
   const party = celebrationOf(page, 'Alhambra');
   await expect(party).toBeVisible();
@@ -136,8 +139,9 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
   await expect(party.locator('[data-celebration-stamp]')).toContainText('5 AUG 2018');
   await page.keyboard.press('Escape');
   await expect(party).toBeHidden();
-  // The viewer's still there, the match confirmed
-  await expect(viewer.getByRole('button', { name: 'Remove Alhambra' })).toBeVisible();
+  // The edit dialog's still there over the viewer, the match confirmed
+  await expect(edit.getByRole('button', { name: 'Remove Alhambra' })).toBeVisible();
+  await expect(viewer).toBeVisible();
 });
 
 // 24 Nov 2026, the user's wishes: "You visited Egypt!", the words naming it, its outline above
@@ -179,6 +183,30 @@ test('marking a country visited from its ticket celebrates its page in the passp
   await expect(status).toHaveValue('LIVED');
   await ticket.getByRole('button', { name: /^Close/ }).first().click();
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
+});
+
+// 17 Dec 2026, the user's report: Bali's outline was a jagged polygon of 9 points, 41 on the map
+// zoomed in. A small place opens with its detailed outline, fetched as its ticket opened; a big
+// one keeps the usual outline (the user: "big countries dont need a complex outline").
+test('a small place opens with its detailed outline, a big country with its usual one', async ({ page }) => {
+  const points = (outline) => outline.locator('path').evaluateAll((paths) => paths.reduce((n, p) => n + p.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).length / 2, 0));
+  await openMap(page);
+  const ticket = await openCountry(page, 'Bali');
+  await ticket.getByRole('combobox', { name: 'Been there?' }).selectOption('Lived there');
+  const bali = celebrationOf(page, 'You lived in Bali!').locator('[data-celebration-outline="XB"]');
+  await expect(bali).toBeVisible();
+  // Detailed from its first frame, never swapped in after
+  await expect(bali).toHaveAttribute('data-outline-detail', 'detailed');
+  expect(await points(bali)).toBeGreaterThan(30);
+  await page.getByRole('button', { name: 'Carry on' }).click();
+  await expect(page.locator('[data-celebration]')).toHaveCount(0);
+
+  await page.getByRole('dialog', { name: 'Bali' }).getByRole('button', { name: /^Close/ }).click();
+  const egypt = await openCountry(page, 'Egypt');
+  await egypt.getByRole('combobox', { name: 'Been there?' }).selectOption('Visited');
+  const outline = celebrationOf(page, 'You visited Egypt!').locator('[data-celebration-outline="EG"]');
+  await expect(outline).toBeVisible();
+  await expect(outline).toHaveAttribute('data-outline-detail', 'usual');
 });
 
 test('a tilted entry stamp sits whole on the ticket, its corner not cut off', { tag: '@phone' }, async ({ page }) => {

@@ -67,6 +67,18 @@ describe('PublicPageLayout', () => {
     );
     expect(document.querySelector('[data-test-footer]')).toBeNull();
   });
+
+  // The FAQ's (17 Dec 2026): as wide as the bucket list's page
+  it('takes its column’s width', () => {
+    renderPage(
+      <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'h' }}>
+        <h1 id='h'>FAQ</h1>
+      </PublicPageLayout>,
+    );
+    const main = document.getElementById('main-content');
+    expect(main.className).toContain('max-w-[104rem]');
+    expect(main.className).not.toContain('max-w-6xl');
+  });
 });
 
 describe('BrandWordmark', () => {

@@ -1,0 +1,20 @@
+The About page's photos (17 Dec 2026), from Wikimedia Commons. Every one is public domain or CC0, so none needs a credit line on the page (utils/about/aboutPictures.js; a test checks the licences). Cropped to 3:2 and saved as AVIF and WebP.
+
+The hero's prints, from their postcard copies (assets/media/postcardPhotos/):
+
+neuschwanstein-640|1200: "Neuschwanstein Castle 2024-02.jpg" by Wilfredor, CC0
+https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_2024-02.jpg
+
+humayuns-tomb-640|1200: "Humayun Tomb UNESCO world heritage site.jpg" by Anshrastogi1, CC0
+https://commons.wikimedia.org/wiki/File:Humayun_Tomb_UNESCO_world_heritage_site.jpg
+
+"Who it is for":
+
+traveller-solo-480|960: "Hiker overlooking the Soda Butte Creek and Lamar River confluence with map (42282681931).jpg" by Yellowstone National Park, public domain (a work of the US National Park Service)
+https://commons.wikimedia.org/wiki/File:Hiker_overlooking_the_Soda_Butte_Creek_and_Lamar_River_confluence_with_map_(42282681931).jpg
+
+traveller-couple-480|960: "Tranquility (Unsplash).jpg" by Christopher Burns, CC0
+https://commons.wikimedia.org/wiki/File:Tranquility_(Unsplash).jpg
+
+traveller-family-480|960: "A family hiking the Valle Grande Exploration Trail. (bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG" by the National Park Service, public domain
+https://commons.wikimedia.org/wiki/File:A_family_hiking_the_Valle_Grande_Exploration_Trail._(bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG

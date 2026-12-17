@@ -171,7 +171,7 @@ describe('MomentCard', () => {
     expect(onEdit).toHaveBeenCalled();
     fireEvent.click(screen.getByLabelText('Delete Engaged'));
     const dialog = screen.getByRole('dialog', { name: 'Delete this moment?' });
-    expect(dialog.textContent).toContain('“Engaged” will be deleted. It can’t be brought back.');
+    expect(dialog.textContent).toContain('Engaged will be deleted. It can’t be brought back.');
     // In the page's body, so in the middle of the screen whatever the card is in
     expect(container.contains(dialog)).toBe(false);
     fireEvent.click(screen.getByText('Cancel'));

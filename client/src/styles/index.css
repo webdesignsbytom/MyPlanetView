@@ -667,6 +667,13 @@
   --color-map-visit-7: var(--map-visit-7);
   --color-map-ice: var(--map-ice);
   --color-map-ice-edge: var(--map-ice-edge);
+  /* What's drawn straight on a site page, not on a card (17 Dec 2026, light mode and dark mode:
+     atlas-page sets them): its words, headings, gold lines and quieter words. Navy and the darker
+     gold on the light mode's paper, cream and gold on the dark mode's leather */
+  --color-ground-ink: var(--ground-ink, var(--atlas-cream));
+  --color-ground-title: var(--ground-title, var(--atlas-title));
+  --color-ground-gold: var(--ground-gold, var(--atlas-gold));
+  --color-ground-muted: var(--ground-muted, var(--atlas-muted));
 }
 
 @theme {
@@ -1497,44 +1504,77 @@ textarea:-webkit-autofill {
   background-color: var(--atlas-night);
   background-image: url('../assets/site/dark-leather.png');
 }
+/* Light mode and dark mode (17 Dec 2026, the user's design: "the navy version is how we will
+   design pages in dark mode, and the /bucket-list normal page is how we will design light mode
+   pages"; every page but the map and the home page), by the device's own setting:
+   - light: the cream paper (the bucket list's), its cards navy with cream words;
+   - dark: the navy leather, its cards cream with navy words (the bucket list's navy copy).
+   What's drawn straight on the page (a page's title, a hero's words, a heading between cards)
+   reads the --ground-* tokens (the ground-* colour utilities): navy and the darker gold on the
+   paper, cream, the headings' gold-cream and gold on the leather. The cards' colours are the
+   paperwork's sets (atlas-tokens-navy and atlas-tokens-cream, below). The site's bar and footer
+   are navy bands in both. */
 @utility atlas-page {
-  @apply atlas-leather;
-  color: var(--atlas-cream);
+  --ground-ink: var(--atlas-deep);
+  --ground-title: var(--atlas-deep);
+  --ground-gold: var(--atlas-gold-muted);
+  --ground-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-paper));
+  --ground-focus: var(--atlas-deep);
+  --ground-title-shadow: none;
+  --focus-ring: var(--ground-focus);
+  background-color: var(--atlas-paper);
+  color: var(--ground-ink);
   font-family: var(--font-atlas);
-  /* A page on cream paper instead of the leather (SitePage's ground; the bucket list's, the
-     user's picture, 16 Dec 2026): its cards stay navy, so the text stays cream; what's drawn
-     straight on the paper sets its own navy */
-  &[data-ground='paper'] {
+  /* What shows the page through it (a boarding pass's punched notches) shows the page's ground */
+  & .atlas-leather {
     background-color: var(--atlas-paper);
     background-image: none;
-    /* What shows the page through it (a boarding pass's punched notches) shows the paper */
+  }
+  @media (prefers-color-scheme: dark) {
+    --ground-ink: var(--atlas-cream);
+    --ground-title: var(--atlas-title);
+    --ground-gold: var(--atlas-gold);
+    --ground-muted: var(--atlas-muted);
+    --ground-focus: var(--atlas-focus);
+    --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
+    @apply atlas-leather;
     & .atlas-leather {
-      background-color: var(--atlas-paper);
-      background-image: none;
+      @apply atlas-leather;
     }
   }
   & :where(a, button, summary):focus-visible {
-    outline: 3px solid var(--atlas-focus);
+    outline: 3px solid var(--focus-ring, var(--atlas-focus));
     outline-offset: 3px;
   }
 }
 
 /* The atlas look's card (the boarding pass): a gold edge with a fine gold line inside it, as
-   the home page's cards and features strip, on the panel's green deepening to a corner */
+   the home page's cards and features strip, on the panel's navy deepening to a corner; in dark
+   mode on a site page, cream deepening to a warmer cream (the --set-* tokens: the paperwork's
+   sets, below; the map's always navy) */
 @utility atlas-card {
-  border: 1px solid var(--atlas-gold);
+  border: 1px solid var(--set-card-edge, var(--atlas-gold));
   border-radius: 18px;
-  outline: 1px solid color-mix(in srgb, var(--atlas-gold) 35%, transparent);
+  outline: 1px solid var(--set-card-line, color-mix(in srgb, var(--atlas-gold) 35%, transparent));
   outline-offset: -7px;
-  background-color: var(--atlas-panel);
-  background-image: linear-gradient(120deg, var(--atlas-panel), var(--atlas-deep));
+  background-color: var(--set-card, var(--atlas-panel));
+  background-image: linear-gradient(120deg, var(--set-card, var(--atlas-panel)), var(--set-card-end, var(--atlas-deep)));
   box-shadow: 0 12px 36px var(--atlas-shadow);
+  color: var(--set-ink, var(--atlas-cream));
+  --focus-ring: var(--set-focus, var(--atlas-focus));
 }
 
 /* A gold line that fades out at both ends (the home page's line over its tagline); give it a
    height (h-px, h-0.5) */
 @utility atlas-rule {
-  background-image: linear-gradient(90deg, transparent, var(--atlas-gold-muted) 15%, var(--atlas-gold-bright) 50%, var(--atlas-gold-muted) 85%, transparent);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--set-rule, var(--atlas-gold-muted)) 15%,
+    var(--set-rule-mid, var(--atlas-gold-bright)) 50%,
+    var(--set-rule, var(--atlas-gold-muted)) 85%,
+    transparent
+  );
 }
 
 /* The atlas look's button (the home page's "Open Your Travel Map"): a burgundy pill with a gold
@@ -1589,57 +1629,17 @@ textarea:-webkit-autofill {
   }
 }
 
-/* Form fields on an atlas card: a dark green fill with a muted gold edge and cream text; the
-   focus ring, links and the password's eye in bright gold; a problem in the look's own pale
-   red; a checkbox gold, with a navy tick (atlas-paperwork). It repoints the tokens the ui/ inputs
-   read (the raw --field, --colour4 and --colour6 too: autofill and the base focus rules read
-   those), as paper-fields does on the map's paperwork. */
-@utility atlas-fields {
-  --field: var(--atlas-field);
-  --colour4: var(--atlas-cream);
-  --colour6: var(--atlas-gold-bright);
-  --color-field: var(--atlas-field);
-  --color-field-edge: var(--atlas-gold-muted);
-  --color-colour4: var(--atlas-cream);
-  --color-colour6: var(--atlas-gold-bright);
-  --color-status-critical: var(--atlas-alert);
-  --color-status-good: var(--atlas-good);
-  --color-poster-brown: var(--atlas-gold-muted);
-  --select-bg: var(--atlas-field);
-  --select-list-bg: var(--atlas-panel);
-  --select-border: var(--atlas-gold-muted);
-  & ::placeholder {
-    color: color-mix(in srgb, var(--atlas-cream) 55%, transparent);
-  }
-}
-
-/* Everything else on an atlas page (3 Dec 2026, the user's wish: the atlas look on every public
-   page): the poster look's paperwork, recoloured. SitePage puts it on the page, so the cards,
-   lists, prose and forms the pages share with the signed-in ones (built on the poster's tokens)
-   take the atlas look without a second copy: it repoints the tokens they read, as the starry
-   night's block does for the map's paperwork. Paper is the navy panel, parchment the raised
-   strip, ink cream, brown the muted gold, the poster red gold for lettering (bright gold behind
-   navy ink as a fill), the red behind cream lettering the button's burgundy; every face the
-   book serif. The colour utilities read --color-*, resolved where they're declared, so each
-   is declared again here. Then the paperwork's own shapes: a thin gold edge, the buttons as the
-   look's pills, no outline round the letters, a ticked box gold with a navy tick; and round
-   corners, the look's own, in place of the poster's square ones (every rounded-* utility
-   reads these). The shared
-   components (PaperCard, PageTitleCard, TravelTicket, the footer) also draw their own atlas
-   version (components/site/siteLook.js). */
-@utility atlas-paperwork {
-  --radius-xs: 6px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
+/* The paperwork's two sets of colours (17 Dec 2026, light mode and dark mode, the user's design):
+   every token the cards, lists, prose and forms read. The navy set is the look's own (navy
+   cards, cream words, gold): atlas-paperwork's, so the map's and a light-mode page's. The cream
+   set is dark mode's on a site page (cream cards, navy words, a darker gold that reads on the
+   cream, the fields lighter than the card; the bucket list's navy copy, 16 Dec 2026); the
+   stylesheet puts it on the page and the portalled dialogs while the device is in dark mode
+   (below atlas-paperwork). The --set-* tokens are what atlas-card and atlas-fields read; the
+   --color-atlas-* twins are pointed again too, so a card's text-atlas-cream or text-atlas-gold
+   follows (the raw --atlas-* stay: the buttons read them, so stay navy and burgundy). */
+@utility atlas-tokens-navy {
   color-scheme: dark;
-  font-family: var(--font-atlas);
-  --font-main: var(--font-atlas);
-  --font-travel: var(--font-atlas);
-  --font-titleFont: var(--font-atlas);
-  --font-fancyFont: var(--font-atlas);
   --colour1: var(--atlas-panel);
   --colour2: var(--atlas-cream);
   --colour3: var(--atlas-raised);
@@ -1671,13 +1671,6 @@ textarea:-webkit-autofill {
   --select-bg: var(--atlas-field);
   --select-list-bg: var(--atlas-panel);
   --select-border: var(--atlas-gold-muted);
-  /* The dropdowns as the text fields (8 Dec 2026, the user's reports): rounded-md's corners, a 1px
-     edge and the same inset, the list's chosen option the look's gold with navy lettering (the
-     bar's page-you're-on pill), never the poster red. Declared here, as select.css's :root
-     values resolve with the poster's square corners and red */
-  --select-radius: var(--radius-md);
-  --select-border-width: 1px;
-  --select-pad-x: 0.5rem;
   --select-text: var(--atlas-cream);
   --select-list-text: var(--atlas-cream);
   --select-hover-bg: color-mix(in srgb, var(--atlas-gold) 18%, transparent);
@@ -1711,6 +1704,206 @@ textarea:-webkit-autofill {
   --color-poster-red-ink: var(--atlas-deep);
   --color-poster-cream: var(--atlas-cream);
   --color-poster-wash: color-mix(in srgb, var(--atlas-deep) 65%, transparent);
+  --color-atlas-panel: var(--atlas-panel);
+  --color-atlas-raised: var(--atlas-raised);
+  --color-atlas-field: var(--atlas-field);
+  --color-atlas-title: var(--atlas-title);
+  --color-atlas-cream: var(--atlas-cream);
+  --color-atlas-gold: var(--atlas-gold);
+  --color-atlas-gold-muted: var(--atlas-gold-muted);
+  --color-atlas-gold-bright: var(--atlas-gold-bright);
+  --color-atlas-muted: var(--atlas-muted);
+  --color-atlas-info: var(--atlas-info);
+  --color-atlas-alert: var(--atlas-alert);
+  --color-atlas-good: var(--atlas-good);
+  --set-card: var(--atlas-panel);
+  --set-card-end: var(--atlas-deep);
+  --set-card-edge: var(--atlas-gold);
+  --set-card-line: color-mix(in srgb, var(--atlas-gold) 35%, transparent);
+  --set-ink: var(--atlas-cream);
+  --set-focus: var(--atlas-focus);
+  --set-title-shadow: 0 2px 8px var(--atlas-shadow);
+  --set-field: var(--atlas-field);
+  --set-field-edge: var(--atlas-gold-muted);
+  --set-field-ink: var(--atlas-cream);
+  --set-link: var(--atlas-gold-bright);
+  --set-alert: var(--atlas-alert);
+  --set-good: var(--atlas-good);
+  --set-placeholder: color-mix(in srgb, var(--atlas-cream) 55%, transparent);
+  --set-edge-line: color-mix(in srgb, var(--atlas-gold) 75%, transparent);
+  --set-edge-inner: color-mix(in srgb, var(--atlas-gold) 25%, transparent);
+  --set-rule: var(--atlas-gold-muted);
+  --set-rule-mid: var(--atlas-gold-bright);
+}
+@utility atlas-tokens-cream {
+  color-scheme: light;
+  /* A shade warmer than the paper (a card's far corner), and a little more (a header strip) */
+  --cream-shade: color-mix(in srgb, var(--atlas-paper) 88%, var(--atlas-gold-muted));
+  --cream-raised: color-mix(in srgb, var(--atlas-paper) 84%, var(--atlas-gold-muted));
+  /* A field: lighter than the card */
+  --cream-field: color-mix(in srgb, var(--photo-white) 65%, var(--atlas-paper));
+  /* The gold dark enough for words on the cream (5:1, 4.8:1 on the shade) */
+  --cream-gold: color-mix(in srgb, var(--atlas-gold-muted) 58%, var(--atlas-deep));
+  /* Edges and lines (3.4:1) */
+  --cream-edge: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+  /* Quieter words (6:1) */
+  --cream-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-paper));
+  /* Done, said on the cream */
+  --cream-good: color-mix(in srgb, var(--atlas-good) 30%, var(--atlas-deep));
+  --colour1: var(--atlas-paper);
+  --colour2: var(--atlas-deep);
+  --colour3: var(--cream-raised);
+  --colour4: var(--atlas-deep);
+  --colour5: var(--cream-muted);
+  --colour6: var(--atlas-deep);
+  --colour7: var(--atlas-night);
+  --colour8: var(--cream-raised);
+  --colour9: var(--cream-gold);
+  --field: var(--cream-field);
+  --field-edge: var(--cream-edge);
+  --status-critical: var(--danger-red);
+  --status-warning: var(--atlas-red-top);
+  --status-minor: var(--atlas-night);
+  --status-good: var(--cream-good);
+  --poster-paper: var(--cream-raised);
+  --paper-cream: var(--atlas-paper);
+  --paper-burn: color-mix(in srgb, var(--atlas-gold-muted) 30%, transparent);
+  --paper-shadow: 0 12px 32px var(--atlas-shadow);
+  --btn-shadow: 0 5px 14px var(--atlas-shadow);
+  --poster-brown: var(--cream-gold);
+  --poster-ink: var(--atlas-deep);
+  --poster-red: var(--atlas-deep);
+  --poster-red-ink: var(--atlas-paper);
+  --poster-red-deep: var(--cream-gold);
+  --poster-red-strong: var(--atlas-red);
+  --poster-cream: var(--atlas-cream);
+  --poster-wash: color-mix(in srgb, var(--atlas-paper) 65%, transparent);
+  --select-bg: var(--cream-field);
+  --select-list-bg: var(--atlas-paper);
+  --select-border: var(--cream-edge);
+  --select-text: var(--atlas-deep);
+  --select-list-text: var(--atlas-deep);
+  --select-hover-bg: color-mix(in srgb, var(--atlas-gold-muted) 22%, transparent);
+  --select-hover-text: var(--atlas-deep);
+  --select-checked-bg: var(--atlas-deep);
+  --select-checked-text: var(--atlas-paper);
+  --select-focus: var(--atlas-deep);
+  --color-colour1: var(--atlas-paper);
+  --color-colour2: var(--atlas-deep);
+  --color-colour3: var(--cream-raised);
+  --color-colour4: var(--atlas-deep);
+  --color-colour5: var(--cream-muted);
+  --color-colour6: var(--atlas-deep);
+  --color-colour7: var(--atlas-night);
+  --color-colour8: var(--cream-raised);
+  --color-colour9: var(--cream-gold);
+  --color-field: var(--cream-field);
+  --color-field-edge: var(--cream-edge);
+  --color-status-critical: var(--danger-red);
+  --color-status-warning: var(--atlas-red-top);
+  --color-status-minor: var(--atlas-night);
+  --color-status-good: var(--cream-good);
+  --color-poster-paper: var(--cream-raised);
+  --color-paper-cream: var(--atlas-paper);
+  --shadow-paper: 0 12px 32px var(--atlas-shadow);
+  --color-poster-brown: var(--cream-gold);
+  --color-poster-ink: var(--atlas-deep);
+  --color-poster-red: var(--atlas-deep);
+  --color-poster-red-deep: var(--cream-gold);
+  --color-poster-red-strong: var(--atlas-red);
+  --color-poster-red-ink: var(--atlas-paper);
+  --color-poster-cream: var(--atlas-cream);
+  --color-poster-wash: color-mix(in srgb, var(--atlas-paper) 65%, transparent);
+  --color-atlas-panel: var(--atlas-paper);
+  --color-atlas-raised: var(--cream-raised);
+  --color-atlas-field: var(--cream-field);
+  --color-atlas-title: var(--atlas-deep);
+  --color-atlas-cream: var(--atlas-deep);
+  --color-atlas-gold: var(--cream-gold);
+  --color-atlas-gold-muted: var(--cream-gold);
+  --color-atlas-gold-bright: var(--atlas-deep);
+  --color-atlas-muted: var(--cream-muted);
+  --color-atlas-info: var(--atlas-night);
+  --color-atlas-alert: var(--danger-red);
+  --color-atlas-good: var(--cream-good);
+  --set-card: var(--atlas-paper);
+  --set-card-end: var(--cream-shade);
+  --set-card-edge: var(--atlas-gold-muted);
+  --set-card-line: color-mix(in srgb, var(--atlas-gold-muted) 45%, transparent);
+  --set-ink: var(--atlas-deep);
+  --set-focus: var(--atlas-deep);
+  --set-title-shadow: none;
+  --set-field: var(--cream-field);
+  --set-field-edge: var(--cream-edge);
+  --set-field-ink: var(--atlas-deep);
+  --set-link: var(--atlas-deep);
+  --set-alert: var(--danger-red);
+  --set-good: var(--cream-good);
+  --set-placeholder: color-mix(in srgb, var(--atlas-deep) 55%, transparent);
+  --set-edge-line: var(--cream-edge);
+  --set-edge-inner: color-mix(in srgb, var(--atlas-gold-muted) 35%, transparent);
+  --set-rule: var(--cream-edge);
+  --set-rule-mid: var(--atlas-gold-muted);
+}
+
+/* Form fields on an atlas card: a dark green fill with a muted gold edge and cream text; the
+   focus ring, links and the password's eye in bright gold; a problem in the look's own pale
+   red; a checkbox gold, with a navy tick (atlas-paperwork). It repoints the tokens the ui/ inputs
+   read (the raw --field, --colour4 and --colour6 too: autofill and the base focus rules read
+   those), as paper-fields does on the map's paperwork. */
+@utility atlas-fields {
+  --field: var(--set-field, var(--atlas-field));
+  --colour4: var(--set-field-ink, var(--atlas-cream));
+  --colour6: var(--set-link, var(--atlas-gold-bright));
+  --color-field: var(--set-field, var(--atlas-field));
+  --color-field-edge: var(--set-field-edge, var(--atlas-gold-muted));
+  --color-colour4: var(--set-field-ink, var(--atlas-cream));
+  --color-colour6: var(--set-link, var(--atlas-gold-bright));
+  --color-status-critical: var(--set-alert, var(--atlas-alert));
+  --color-status-good: var(--set-good, var(--atlas-good));
+  --color-poster-brown: var(--set-field-edge, var(--atlas-gold-muted));
+  --select-bg: var(--set-field, var(--atlas-field));
+  --select-list-bg: var(--set-card, var(--atlas-panel));
+  --select-border: var(--set-field-edge, var(--atlas-gold-muted));
+  & ::placeholder {
+    color: var(--set-placeholder, color-mix(in srgb, var(--atlas-cream) 55%, transparent));
+  }
+}
+
+/* Everything else on an atlas page (3 Dec 2026, the user's wish: the atlas look on every public
+   page): the poster look's paperwork, recoloured. SitePage puts it on the page, so the cards,
+   lists, prose and forms the pages share with the signed-in ones (built on the poster's tokens)
+   take the atlas look without a second copy: it repoints the tokens they read, as the starry
+   night's block does for the map's paperwork. Paper is the navy panel, parchment the raised
+   strip, ink cream, brown the muted gold, the poster red gold for lettering (bright gold behind
+   navy ink as a fill), the red behind cream lettering the button's burgundy; every face the
+   book serif. The colour utilities read --color-*, resolved where they're declared, so each
+   is declared again here. Then the paperwork's own shapes: a thin gold edge, the buttons as the
+   look's pills, no outline round the letters, a ticked box gold with a navy tick; and round
+   corners, the look's own, in place of the poster's square ones (every rounded-* utility
+   reads these). The shared
+   components (PaperCard, PageTitleCard, TravelTicket, the footer) also draw their own atlas
+   version (components/site/siteLook.js). */
+@utility atlas-paperwork {
+  --radius-xs: 6px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  font-family: var(--font-atlas);
+  --font-main: var(--font-atlas);
+  --font-travel: var(--font-atlas);
+  --font-titleFont: var(--font-atlas);
+  --font-fancyFont: var(--font-atlas);
+  /* The dropdowns as the text fields (8 Dec 2026, the user's reports): rounded-md's corners, a 1px
+     edge and the same inset, the list's chosen option the look's gold with navy lettering (the
+     bar's page-you're-on pill), never the poster red. Declared here, as select.css's :root
+     values resolve with the poster's square corners and red */
+  --select-radius: var(--radius-md);
+  --select-border-width: 1px;
+  --select-pad-x: 0.5rem;
+  @apply atlas-tokens-navy;
   /* The map's ribbon banner (MapBanner) in the atlas button's burgundy, its lettering and
      stitching the headings' gold (4 Dec 2026, the map page's containers moved too) */
   --banner: var(--atlas-red-top);
@@ -1718,8 +1911,9 @@ textarea:-webkit-autofill {
   --banner-tail: var(--atlas-red);
   --banner-fold: var(--atlas-red-deep);
   & .ticket-edge:not(.poster-look *) {
-    border: 1px solid color-mix(in srgb, var(--atlas-gold) 75%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--atlas-gold) 25%, transparent);
+    border: 1px solid var(--set-edge-line);
+    outline: 1px solid var(--set-edge-inner);
+    --focus-ring: var(--set-focus);
     outline-offset: -6px;
     box-shadow: var(--paper-shadow);
   }
@@ -1802,6 +1996,33 @@ textarea:-webkit-autofill {
    useAtlasDocument): the cookie pop-up and the dialogs a page opens in a portal, outside it */
 :root[data-site-look='atlas'] body {
   @apply atlas-paperwork;
+}
+
+/* Dark mode on the site's pages (17 Dec 2026, the user's design; the device's own setting; never
+   the map or the home page): the cream set on the page (atlas-page, SitePage's) and, while one
+   is open, on the dialogs it puts in <body> (siteLook.js useAtlasDocument's data-site-pages);
+   the bar and the footer stay navy bands, and so do the players marked data-keep-navy (the
+   slideshow, the full-screen photo viewer), whose photos show on the dark. A ticked box's tick
+   and a radio's dot are the cream on the darker gold, a switch's knob the cream on the navy
+   track. */
+@media (prefers-color-scheme: dark) {
+  .atlas-page.atlas-paperwork,
+  :root[data-site-pages] body {
+    @apply atlas-tokens-cream;
+  }
+  .atlas-page :is([data-site-bar], [data-atlas-footer]),
+  :is(.atlas-page, :root[data-site-pages] body) [data-keep-navy] {
+    @apply atlas-tokens-navy;
+  }
+  :is(.atlas-page, :root[data-site-pages] body) input[type='checkbox']:checked:not(.poster-look *, [data-site-bar] *, [data-atlas-footer] *, [data-keep-navy] *) {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23fbedd8' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+  }
+  :is(.atlas-page, :root[data-site-pages] body) input[type='radio']:checked:not(.poster-look *, [data-site-bar] *, [data-atlas-footer] *, [data-keep-navy] *) {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%23fbedd8' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+  }
+  :is(.atlas-page, :root[data-site-pages] body) [data-switch]:has(:checked) > [data-switch-knob]:not(.poster-look *) {
+    background-color: var(--atlas-paper);
+  }
 }
 
 /* The poster look kept on an atlas page (3 Dec 2026, the user's wish: the passport keeps its own

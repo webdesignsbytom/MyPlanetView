@@ -1,22 +1,26 @@
 import React, { useState } from 'react';
 // Components
-import CloseStamp from '@/components/common/CloseStamp';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
+// Utils
+import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL, ADMIN_TAG, ADMIN_TAG_TONES, ADMIN_TAGS } from '@/utils/layout/adminStyles';
 
 const LEVEL_BADGES = {
-  DEBUG: 'tone-muted',
-  INFO: 'bg-colour6/15 text-colour6',
-  WARNING: 'tone-warn',
-  ERROR: 'tone-danger',
+  DEBUG: ADMIN_TAG_TONES.muted,
+  INFO: ADMIN_TAG_TONES.info,
+  WARNING: ADMIN_TAG_TONES.warn,
+  ERROR: ADMIN_TAG_TONES.bad,
   CRITICAL: 'solid-danger',
 };
 
 const STATUS_BADGES = {
-  OPEN: 'tone-warn',
-  ACKNOWLEDGED: 'bg-colour6/15 text-colour6',
-  RESOLVED: 'tone-good',
-  IGNORED: 'tone-muted',
+  OPEN: ADMIN_TAG_TONES.warn,
+  ACKNOWLEDGED: ADMIN_TAG_TONES.info,
+  RESOLVED: ADMIN_TAG_TONES.good,
+  IGNORED: ADMIN_TAG_TONES.muted,
 };
+
+// Where it happened and the answer's code: plain
+const PLAIN_TAG = 'bg-atlas-field text-atlas-cream';
 
 const personLabel = (person, fallbackId) => {
   if (person) return `${person.name || '—'} <${person.email}>`;
@@ -25,83 +29,79 @@ const personLabel = (person, fallbackId) => {
 
 function DetailRow({ label, children }) {
   return (
-    <div className='grid sm:grid-cols-[9rem_1fr] gap-x-2'>
-      <dt className='font-semibold text-colour9'>{label}</dt>
+    <div className='grid gap-x-2 sm:grid-cols-[9rem_1fr]'>
+      <dt className='font-semibold text-atlas-gold-muted'>{label}</dt>
       <dd className='break-all'>{children ?? '—'}</dd>
     </div>
   );
 }
 
+// One event in the audit log: its level, status, domain and code as small tags that wrap, when,
+// its action and message, then its status, its details and a plain Delete (17 Dec 2026, the
+// user's report from a phone: the tags ran into each other, the time hid under a fancy close
+// stamp, "dont need the fancy site close x in the admin pages")
 function EventAdminItem({ event, statusOptions, busy, onStatusChange, onDelete }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const detailsId = `event-details-${event.id}`;
+  const statusId = `event-status-${event.id}`;
   const createdAt = event.createdAt ? new Date(event.createdAt).toLocaleString() : '';
   const hasMetadata = event.metadata != null;
 
   return (
-    <article
-      // A slip of paper in the card (dashed brown edge, like a trip's traveller fieldset)
-      className='grid content-start gap-y-3 border-2 border-dashed border-poster-brown/60 bg-paper-cream px-4 py-4'
-      aria-labelledby={`event-heading-${event.id}`}
-      aria-busy={busy ? 'true' : 'false'}
-    >
+    <article className={ADMIN_ROW} aria-labelledby={`event-heading-${event.id}`} aria-busy={busy ? 'true' : 'false'}>
       {/* Summary */}
-      <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-2'>
-        <div className='grid gap-y-1 min-w-0'>
-          <div className='grid grid-row-wrap items-center gap-2 text-xs'>
-            <span className={`px-2 py-0.5 rounded font-semibold ${LEVEL_BADGES[event.level] || LEVEL_BADGES.INFO}`}>
-              {event.level}
-            </span>
-            <span className={`px-2 py-0.5 rounded ${STATUS_BADGES[event.status] || STATUS_BADGES.OPEN}`}>
-              {event.status}
-            </span>
-            <span className='px-2 py-0.5 rounded bg-colour3 text-colour5'>{event.domain}</span>
-            {event.statusCode != null && (
-              <span className='px-2 py-0.5 rounded bg-colour3 text-colour5'>{event.statusCode}</span>
-            )}
-            <time className='text-colour5' dateTime={event.createdAt}>{createdAt}</time>
-          </div>
-
-          <h3 id={`event-heading-${event.id}`} className='font-semibold break-words'>
-            {event.action}
-          </h3>
-          <p className={`break-words ${isOpen ? '' : 'line-clamp-2'}`}>{event.message}</p>
-        </div>
-
-        <div className='grid content-start'>
-          <CloseStamp onClick={() => onDelete(event)} disabled={busy} hint='Delete event' label={`Delete event ${event.action}`} />
-        </div>
+      <div className='grid min-w-0 gap-1'>
+        <p className={ADMIN_TAGS}>
+          <span className={`${ADMIN_TAG} ${LEVEL_BADGES[event.level] || LEVEL_BADGES.INFO}`}>{event.level}</span>
+          <span className={`${ADMIN_TAG} ${STATUS_BADGES[event.status] || STATUS_BADGES.OPEN}`}>{event.status}</span>
+          <span className={`${ADMIN_TAG} ${PLAIN_TAG}`}>{event.domain}</span>
+          {event.statusCode != null && <span className={`${ADMIN_TAG} ${PLAIN_TAG}`}>{event.statusCode}</span>}
+        </p>
+        <time className='text-xs text-atlas-muted' dateTime={event.createdAt}>
+          {createdAt}
+        </time>
+        <h3 id={`event-heading-${event.id}`} className='break-words font-semibold text-atlas-title'>
+          {event.action}
+        </h3>
+        <p className={`break-words ${isOpen ? '' : 'line-clamp-2'}`}>{event.message}</p>
       </div>
 
-      {/* Triage + expand */}
-      <div className='grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3'>
-        <label htmlFor={`event-status-${event.id}`} className='text-sm font-medium'>
+      {/* Triage, details and delete: the status on its own line on a phone, the two buttons
+          under it; in one row from sm */}
+      <div
+        className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,14rem)_minmax(0,1fr)] ${ADMIN_RULE}`}
+      >
+        <label htmlFor={statusId} className='text-sm font-medium'>
           Status
         </label>
         <PlainOptionSelect
-          id={`event-status-${event.id}`}
+          id={statusId}
           name='status'
           value={event.status}
           onChange={(e) => onStatusChange(event, e.target.value)}
           options={statusOptions}
           disabled={busy}
-          className='w-auto! py-1'
         />
-        <button
-          type='button'
-          onClick={() => setIsOpen((open) => !open)}
-          aria-expanded={isOpen ? 'true' : 'false'}
-          aria-controls={detailsId}
-          className='justify-self-end text-sm font-semibold text-colour6 hover:underline'
-        >
-          {isOpen ? 'Hide details' : 'Show details'}
-        </button>
+        <div className='col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:grid-cols-[repeat(2,max-content)] sm:justify-self-end'>
+          <button
+            type='button'
+            onClick={() => setIsOpen((open) => !open)}
+            aria-expanded={isOpen ? 'true' : 'false'}
+            aria-controls={detailsId}
+            className={`btn-paper ${ADMIN_SMALL}`}
+          >
+            {isOpen ? 'Hide details' : 'Show details'}
+          </button>
+          <button type='button' onClick={() => onDelete(event)} disabled={busy} className={`btn-danger ${ADMIN_SMALL}`} aria-label={`Delete event ${event.action}`}>
+            Delete
+          </button>
+        </div>
       </div>
 
       {/* Details */}
       {isOpen && (
-        <dl id={detailsId} className='grid gap-y-1 border-t-2 border-dashed border-poster-brown/60 pt-3 text-sm'>
+        <dl id={detailsId} className={`grid gap-y-1 text-sm ${ADMIN_RULE}`}>
           <DetailRow label='Message'>{event.message}</DetailRow>
           <DetailRow label='Action'>{event.action}</DetailRow>
           <DetailRow label='Status code'>{event.statusCode}</DetailRow>
@@ -114,16 +114,12 @@ function EventAdminItem({ event, statusOptions, busy, onStatusChange, onDelete }
           <DetailRow label='Event ID'>{event.id}</DetailRow>
           {hasMetadata && (
             <DetailRow label='Metadata'>
-              <pre className='whitespace-pre-wrap break-all bg-colour3 rounded p-2 text-xs'>
-                {JSON.stringify(event.metadata, null, 2)}
-              </pre>
+              <pre className='whitespace-pre-wrap break-all rounded bg-atlas-deep p-2 text-xs'>{JSON.stringify(event.metadata, null, 2)}</pre>
             </DetailRow>
           )}
           {event.stack && (
             <DetailRow label='Stack'>
-              <pre className='whitespace-pre overflow-x-auto bg-colour3 rounded p-2 text-xs max-h-72'>
-                {event.stack}
-              </pre>
+              <pre className='max-h-72 overflow-x-auto whitespace-pre rounded bg-atlas-deep p-2 text-xs'>{event.stack}</pre>
             </DetailRow>
           )}
         </dl>

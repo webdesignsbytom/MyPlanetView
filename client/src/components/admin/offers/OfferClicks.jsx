@@ -3,6 +3,7 @@ import React from 'react';
 import OfferClickBars from './OfferClickBars';
 // Utils
 import { clicksByPlacement, clicksWord, shortDay } from '@/utils/offers/offerAdmin';
+import { ADMIN_RULE } from '@/utils/layout/adminStyles';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 
@@ -13,7 +14,7 @@ function OfferClicks({ offer, since }) {
   const days = (clicks.byDay || []).filter((d) => d.count > 0);
 
   return (
-    <div className='grid gap-2 border-t-2 border-dashed border-poster-brown/40 pt-3'>
+    <div className={`grid gap-2 ${ADMIN_RULE}`}>
       <div className='grid grid-cols-[auto_minmax(0,1fr)] items-end gap-4'>
         <p className='grid gap-0.5'>
           <span className='text-xs uppercase tracking-wide text-colour9'>Clicks, 30 days</span>

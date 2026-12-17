@@ -219,6 +219,127 @@ describe('PassportPhotoPage', () => {
     expect(line.className).toContain('overflow-hidden');
   });
 
+  // 17 Dec 2026, the user's pick for the passport's empty right-hand page
+  describe('the bearer’s request', () => {
+    const MAYA = { id: 't-maya', name: 'Maya', lastName: 'Lindqvist', birthCountryCode: 'SE', favouriteCountryCode: 'VN' };
+
+    it('fills the right-hand page beside a lone traveller, on a wide screen only, naming them in full', () => {
+      const { container } = render(<PassportPhotoPage travellers={[MAYA]} everyone={[MAYA]} bookNumber='157907046' pageNumber={2} headingId='travellers' />);
+      const request = container.querySelector('[data-bearer-request]');
+      const words = request.querySelector('[data-bearer-words]');
+      expect(words.textContent).toBe(
+        'My Planet View requests all those whom it may concern to let Maya Lindqvist wander freely, take far too many photos and come home with stories.',
+      );
+      // Hidden on a phone, where each traveller has a page alone
+      const slot = request.parentElement;
+      expect(slot.hasAttribute('data-bearer-slot')).toBe(true);
+      expect(slot.className).toContain('hidden');
+      expect(slot.className).toContain('md:block');
+      // The spread's two columns: the traveller on the left, the request on the right
+      const spread = slot.parentElement;
+      expect(spread.className).toContain('md:grid-cols-2');
+      expect(spread.firstElementChild.tagName).toBe('UL');
+      expect(spread.firstElementChild.className).not.toContain('md:grid-cols-2');
+      // Laid over a slot that adds no height, so it fills the traveller's box's height and never
+      // makes the spread taller (the user: "it need to fit the page size so there is no scroll
+      // bar"); the crest shrinks where that's short, and nothing spills past it
+      expect(slot.className).toContain('relative');
+      expect(request.className).toContain('absolute');
+      expect(request.className).toContain('inset-0');
+      expect(request.className).toContain('overflow-hidden');
+      expect(request.querySelector('[data-bearer-top]').className).toContain('grid-rows-[minmax(2.5rem,6rem)_auto_auto]');
+      // The crest printed in the labels' brown, with no foil or lighting
+      const crest = request.querySelector('svg[data-crest]');
+      expect(crest.getAttribute('data-crest')).toBe('printed');
+      expect(crest.getAttribute('aria-hidden')).toBe('true');
+      expect(crest.querySelector('filter, linearGradient')).toBeNull();
+      expect(crest.getAttribute('class')).toContain('text-colour9');
+    });
+
+    // 17 Dec 2026, the user: "jazz it up a bit ... i just mean more effort", then "make it look
+    // really good and in theme" (a blue, a purple and a green had crept in)
+    it('is set line by line in the page’s own lettering and colours, never a new ink', () => {
+      const { container } = render(<PassportPhotoPage travellers={[MAYA]} everyone={[MAYA]} bookNumber='157907046' pageNumber={2} headingId='travellers' />);
+      const request = container.querySelector('[data-bearer-request]');
+      const words = request.querySelector('[data-bearer-words]');
+      const lines = [...words.children].map((line) => line.textContent);
+      expect(lines).toEqual([
+        'My Planet View',
+        'requests all those',
+        'whom it may concern',
+        'to let Maya Lindqvist',
+        'wander freely,',
+        'take far too many photos',
+        'and come home with stories.',
+      ]);
+      for (const line of words.children) expect(line.className).toContain('block');
+      // "My Planet View" in the labels' lettering, the rest in the page's ink, in italics
+      expect(words.children[0].className).toContain('font-travel');
+      expect(words.children[0].className).toContain('uppercase');
+      expect(words.children[0].className).toContain('text-colour9');
+      expect(words.className).toContain('italic');
+      expect(words.className).toContain('text-colour4');
+      // The names in the weight the left-hand page gives names
+      const names = words.querySelector('[data-bearer-names]');
+      expect(names.textContent).toBe('Maya Lindqvist');
+      expect(names.className).toContain('font-semibold');
+      // Only the passport page's own colours and faces: no blue, purple or green ink, no
+      // handwriting face, no first-letter flourish
+      for (const outOfTheme of ['colour7', 'stamp-purple', 'status-good', 'font-signature', 'first-letter:']) {
+        expect(request.innerHTML).not.toContain(outOfTheme);
+      }
+      // A flourish and the engraved band of waves, decoration, in the labels' brown
+      const flourish = request.querySelector('[data-flourish]');
+      expect(flourish.getAttribute('aria-hidden')).toBe('true');
+      expect(flourish.getAttribute('class')).toContain('text-colour9');
+      const waves = request.querySelector('[data-security-waves]');
+      expect(waves.getAttribute('aria-hidden')).toBe('true');
+      expect(waves.getAttribute('class')).toContain('text-colour9');
+      expect(waves.querySelectorAll('path').length).toBeGreaterThan(12);
+    });
+
+    it('prints the book’s own number level with the machine-readable line, on the right-hand page', () => {
+      const { container } = render(<PassportPhotoPage travellers={[MAYA]} everyone={[MAYA]} bookNumber='157907046' pageNumber={2} headingId='travellers' />);
+      const serial = container.querySelector('[data-book-serial]');
+      expect(serial.textContent).toBe('157907046');
+      expect(serial.getAttribute('aria-hidden')).toBe('true');
+      // Not part of the request, which stretches to the box's foot
+      expect(serial.closest('[data-bearer-request]')).toBeNull();
+      // In the same row as the machine line, in the same print, on wide screens only
+      const line = container.querySelector('p.font-mono');
+      expect(serial.parentElement).toBe(line.parentElement);
+      expect(serial.parentElement.className).toContain('md:grid-cols-2');
+      for (const name of ['font-mono', 'text-xs', 'tracking-widest', 'text-colour9', 'hidden', 'md:block']) expect(serial.className).toContain(name);
+    });
+
+    it('leaves the number out when the book has none', () => {
+      const { container } = render(<PassportPhotoPage travellers={[MAYA]} everyone={[MAYA]} pageNumber={2} headingId='travellers' />);
+      expect(container.querySelector('[data-bearer-request]')).toBeTruthy();
+      expect(container.querySelector('[data-book-serial]')).toBeNull();
+    });
+
+    it('names everyone on the map, as the book is theirs together, on a family’s last spread', () => {
+      const family = [
+        { id: 'a', name: 'Alex' },
+        { id: 'c', name: 'Charlie', lastName: 'Morgan' },
+        { id: 'n', name: 'Nora' },
+      ];
+      const { container } = render(<PassportPhotoPage travellers={[family[2]]} everyone={family} pageNumber={3} headingId='travellers' />);
+      expect(container.querySelector('[data-bearer-request]').textContent).toContain('to let Alex, Charlie and Nora wander freely');
+    });
+
+    it('isn’t there on a full spread, or without the map’s travellers', () => {
+      const both = render(<PassportPhotoPage travellers={travellers} everyone={travellers} pageNumber={2} headingId='travellers' />);
+      expect(both.container.querySelector('[data-bearer-request]')).toBeNull();
+      // Two travellers keep the list's own two columns
+      expect(both.container.querySelector('ul').className).toContain('md:grid-cols-2');
+      both.unmount();
+      const alone = render(<PassportPhotoPage travellers={[MAYA]} pageNumber={2} headingId='travellers' />);
+      expect(alone.container.querySelector('[data-bearer-request]')).toBeNull();
+      expect(alone.container.querySelector('ul').className).toContain('md:grid-cols-2');
+    });
+  });
+
   // 25 Nov 2026, the user's wish: "improve passport page for user avatars and info"
   describe('photos, details and signatures', () => {
     const CHARLIE = {

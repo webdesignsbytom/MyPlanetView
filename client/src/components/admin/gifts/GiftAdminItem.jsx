@@ -1,6 +1,7 @@
 import React from 'react';
 // Utils
 import { giftStatusWords, giftWords, whenWords } from '@/utils/admin/adminWords';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 const STATUS_TONES = { READY: 'tone-info', REDEEMED: 'tone-good', REFUNDED: 'tone-danger', UNPAID: 'tone-muted' };
 
@@ -24,7 +25,7 @@ function Person({ who }) {
  */
 function GiftAdminItem({ gift }) {
   return (
-    <article aria-label={`Gift ${gift.code}`} className='grid gap-2 border-2 border-poster-brown bg-paper-cream p-4' data-admin-gift={gift.code}>
+    <article aria-label={`Gift ${gift.code}`} className={ADMIN_ROW} data-admin-gift={gift.code}>
       <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
         <p className='font-mono text-lg font-semibold tracking-wider'>{gift.code}</p>
         <p className={`justify-self-start rounded-sm border px-2 py-0.5 text-sm font-semibold ${STATUS_TONES[gift.status] || 'tone-muted'}`}>

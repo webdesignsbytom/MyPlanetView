@@ -18,6 +18,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import BucketItemForm from '@/components/bucketList/BucketItemForm';
 import BoardingPass from '@/components/auth/BoardingPass';
 import BucketHero from '@/components/bucketList/BucketHero';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import TicketsCard from '@/components/bucketList/cardOptions/TicketsCard';
 import BucketListSection from '@/components/bucketList/BucketListSection';
 // Utils
@@ -25,7 +26,7 @@ import { BUCKET_ITEMS_MAX } from '@/utils/bucketList/bucketRules';
 
 const LINK = 'font-medium underline underline-offset-2';
 // Everything under the hero is as wide as the numbers card (16 Dec 2026, the user's wish)
-const CARDS_WIDTH = 'w-full justify-self-center lg:w-3/4';
+const CARDS_WIDTH = UNDER_HERO_WIDTH;
 
 /**
  * A map's bucket list, written and changed off the map (10 Dec 2026, the user's wish: "we need
@@ -35,13 +36,12 @@ const CARDS_WIDTH = 'w-full justify-self-center lg:w-3/4';
  * change them, move them up and down and delete them (asked first); everyone on the map reads
  * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp).
  * Its top is the user's design (16 Dec 2026): BucketHero, then the numbers card (TicketsCard, the
- * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the cream paper of their picture (`ground`).
- * `look` 'navy' is its copy with the colours flipped (16 Dec 2026, the user's wish, to compare:
- * /bucket-list-navy, on the development server only): the About page's navy leather, and the
- * cream on the numbers card's tickets, the add form and the rows (data-bucket-look,
- * styles/bucketList.css).
+ * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the
+ * cream paper of their picture in light mode, and the navy leather with the tickets, the add form
+ * and the rows cream in dark mode (17 Dec 2026, the user's wish: its navy copy became dark mode,
+ * and the way every page is drawn in it; styles/bucketList.css).
  */
-function BucketListPage({ look = 'paper' }) {
+function BucketListPage() {
   const { mapId: routeMapId } = useParams();
   const ownMap = !routeMapId;
   const defaultMap = useDefaultMap(ownMap);
@@ -82,12 +82,8 @@ function BucketListPage({ look = 'paper' }) {
   return (
     <>
       <AppPageHead route={ownMap ? BUCKET_LIST_PAGE_URL : MAP_BUCKET_LIST_PAGE_URL} title={map ? `Bucket list: ${map.name}` : undefined} />
-      <AppPageShell
-        width='max-w-[104rem]'
-        ground={look === 'navy' ? 'leather' : 'paper'}
-        mainProps={{ 'aria-labelledby': headingId, 'data-bucket-look': look }}
-      >
-        <BucketHero headingId={headingId} look={look} />
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': headingId }}>
+        <BucketHero headingId={headingId} />
         {shownError ? (
           <PaperCard className={CARDS_WIDTH}>
             <InlineAlert>{shownError}</InlineAlert>
@@ -104,8 +100,8 @@ function BucketListPage({ look = 'paper' }) {
           </div>
         ) : (
           <>
-            {/* The numbers card: the design lab's Option 4 on both pages (16 Dec 2026, the user's
-                wish: "let me see option 4 on both pages"), its tickets flipped on the navy copy */}
+            {/* The numbers card: the design lab's Option 4 (16 Dec 2026, the user's wish), its tickets
+                cream in dark mode */}
             <TicketsCard
               progress={list.progress}
               yours={canEdit}
@@ -113,7 +109,6 @@ function BucketListPage({ look = 'paper' }) {
               mapHref={mapHref}
               onAdd={canEdit ? () => goTo(addRef.current, { field: true }) : null}
               onShowList={() => goTo(listRef.current)}
-              look={look}
             />
             {/* The form and the list as wide as the numbers card, the list straight on the page */}
             <div className={`grid gap-10 ${CARDS_WIDTH}`}>
@@ -153,7 +148,6 @@ function BucketListPage({ look = 'paper' }) {
                 editable={editable}
                 splitUk={Boolean(map?.splitUk)}
                 titleId={`${headingId}-list`}
-                look={look}
               />
             </div>
           </>

@@ -11,7 +11,9 @@ import { visitStampClass } from '@/utils/map/visitStamp';
 // in, focused and, where the browser allows, already open. Once focus leaves it, it's a
 // button again. Screen readers hear "Status for France: Visited, button", then the
 // dropdown itself, so every row can still be reached and changed from the keyboard.
-function CountryStatusControl({ code, countryName, status, onChange }) {
+// `onOpen(code)` is told as the dropdown opens (MapExperience fetches a small place's detailed
+// outline then, for its celebration; 17 Dec 2026).
+function CountryStatusControl({ code, countryName, status, onChange, onOpen = null }) {
   const [editing, setEditing] = useState(false);
   const selectRef = useRef(null);
   const label = status ? VISIT_STATUS_LABELS[status] : 'Not yet';
@@ -48,7 +50,10 @@ function CountryStatusControl({ code, countryName, status, onChange }) {
   return (
     <button
       type='button'
-      onClick={() => setEditing(true)}
+      onClick={() => {
+        onOpen?.(code);
+        setEditing(true);
+      }}
       aria-haspopup='listbox'
       aria-label={`Status for ${countryName}: ${label}`}
       className={`${visitStampClass(status)} transition hover:rotate-0 hover:shadow-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-colour6`}

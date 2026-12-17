@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import Modal from '@/components/common/Modal';
+import { SiteLookContext } from '@/components/site/siteLook';
 import CookieConsentBanner from '@/components/modals/CookieConsentBanner';
 import CookieConsentModal from '@/components/modals/CookieConsentModal';
 import { saveConsent } from '@/utils/analytics/consent';
@@ -102,6 +103,21 @@ describe('ConfirmModal', () => {
     expect(document.activeElement).toBe(opener);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onCloseOuter).toHaveBeenCalledTimes(1);
+  });
+
+  // 17 Dec 2026, the user's wish: on an atlas page it was square, unlike every other container
+  it('on an atlas page is the rounded atlas card, its title over a gold rule', () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <ConfirmModal portal danger onClose={vi.fn()} onConfirm={vi.fn()} header='Delete this from the list?' message='Gone for good.' />
+      </SiteLookContext.Provider>,
+    );
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.hasAttribute('data-atlas-card')).toBe(true);
+    expect(dialog.className).toContain('atlas-card');
+    expect(dialog.className).not.toContain('ticket-edge');
+    expect(dialog.querySelector('.atlas-rule')).not.toBeNull();
+    expect(dialog.querySelector('.paper-aged')).toBeNull();
   });
 
   it('keeps Tab between its two buttons', () => {

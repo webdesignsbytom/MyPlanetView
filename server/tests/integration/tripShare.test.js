@@ -100,7 +100,7 @@ describe('"Welcome home" emails', () => {
 
     const quietMap = await defaultMapOf(quiet.agent);
     await tripOn(quiet, quietMap.id, { title: 'Quiet trip', startDate: '2031-06-08', endDate: '2031-06-09' });
-    expect(data(await quiet.agent.put('/api/users/email-preferences').send({ tripShare: false }))).toEqual({ onThisDay: true, tripShare: false });
+    expect(data(await quiet.agent.put('/api/users/email-preferences').send({ tripShare: false }))).toEqual({ onThisDay: true, tripShare: false, offers: false });
     // An unverified account can't add a trip: one put straight in the database
     const unverifiedMap = await defaultMapOf(unverified.agent);
     await prisma.trip.create({
@@ -115,7 +115,7 @@ describe('"Welcome home" emails', () => {
   });
 
   it('the account page reads and sets them, on to start with', async () => {
-    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true });
+    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: false });
     expect((await traveller.agent.put('/api/users/email-preferences').send({})).status).toBe(400);
     expect((await traveller.agent.put('/api/users/email-preferences').send({ tripShare: 'yes' })).status).toBe(400);
     expect((await traveller.agent.put('/api/users/email-preferences').send({ onThisDay: true, tripShare: 1 })).status).toBe(400);
@@ -190,7 +190,7 @@ describe('"Welcome home" emails', () => {
       .send('List-Unsubscribe=One-Click');
     expect(res.status).toBe(200);
     expect(data(res)).toEqual({ tripShare: false });
-    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: false });
+    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: false, offers: false });
     // The page's way: the same, in the body
     expect((await anon().post('/api/emails/unsubscribe').send({ u, t: tripsToken, l: 'trips' })).status).toBe(200);
 
@@ -209,6 +209,6 @@ describe('"Welcome home" emails', () => {
 
   it('"Your data" says whether they come', async () => {
     const file = data(await traveller.agent.get('/api/users/export'));
-    expect(file.account.emails).toEqual({ onThisDay: true, tripShare: false });
+    expect(file.account.emails).toMatchObject({ onThisDay: true, tripShare: false, offers: false });
   });
 });

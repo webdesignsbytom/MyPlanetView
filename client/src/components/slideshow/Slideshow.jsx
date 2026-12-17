@@ -125,6 +125,8 @@ function Slideshow({
     shotFrom: source.shotFrom,
     shotTo: source.shotTo,
     search: source.search ?? null,
+    // The photos chosen in the photo album ("Play these"): just those
+    photos: source.photos ?? null,
     country: country || undefined,
     order: shuffle ? 'shuffle' : 'taken',
     seed,
@@ -134,7 +136,7 @@ function Slideshow({
   // show in date order (none when shuffled); the show waits for them, so its slides don't move
   // A shared slideshow has none: only the photos chosen for it; nor the album's search ("Play
   // these"), whose photos are a tag's or a landmark's, not the map's story
-  const moments = useSlideshowMoments({ source, country, enabled: !shuffle && !source.showCode && !source.search });
+  const moments = useSlideshowMoments({ source, country, enabled: !shuffle && !source.showCode && !source.search && !source.photos });
   const slides = useMemo(
     () => (moments.ready ? buildSlides(list.photos, { titleCards, complete: list.complete, moments: moments.moments, intro }) : []),
     [list.photos, titleCards, list.complete, moments, intro],
@@ -328,6 +330,8 @@ function Slideshow({
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
+        // Navy on every page, light or dark mode: a player, its photos on the dark
+        data-keep-navy=''
         // A plain brown edge, not ticket-edge: its dashed inner frame ran just under the top
         // edge, the stage covered it, and the header's and footer's perforations cut across
         // it (16 Nov 2026, the user: the dashed border merged with the real one)

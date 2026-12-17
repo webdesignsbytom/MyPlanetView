@@ -16,6 +16,7 @@ import { POSTCARD_PHOTO_TABS, isFreePhotoGroup } from '@/utils/postcards/postcar
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { isPictureFile, photoAsBlob, uploadPostcardPicture } from '@/utils/postcards/uploadPostcardPicture';
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { PHOTO_TAB, PHOTO_TABS, PHOTO_TAB_OFF, PHOTO_TAB_ON } from '@/utils/layout/tabStyles';
 
 const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp';
 const TILE = 'relative grid aspect-[3/2] w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
@@ -186,7 +187,7 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
       <p id={`${uid}-label`} className='text-sm font-medium'>
         The photo on the front
       </p>
-      <div role='group' aria-labelledby={`${uid}-label`} className='grid grid-cols-2 gap-2'>
+      <div role='group' aria-labelledby={`${uid}-label`} className={PHOTO_TABS}>
         {tabs.map((t) => {
           const count = t.value === 'own' ? null : byGroup[t.value].length;
           const isLocked = paidCards === false && !t.free;
@@ -200,9 +201,7 @@ function PostcardPictureFields({ items, choice, onChoose, picture, onPicture, pa
                 if (isLocked && upgrade.available) openUpgrade();
               }}
               data-postcard-tab={t.value}
-              className={`grid grid-flow-col items-center justify-center gap-1.5 border-2 px-2 py-1.5 text-sm font-semibold ${
-                tab === t.value ? 'paper-aged border-poster-red text-poster-ink' : 'border-dashed border-poster-brown/60'
-              }`}
+              className={`${PHOTO_TAB} ${tab === t.value ? PHOTO_TAB_ON : PHOTO_TAB_OFF}`}
             >
               {isLocked ? <FaLock aria-hidden='true' className='text-xs' /> : null}
               <span>{t.label}</span>

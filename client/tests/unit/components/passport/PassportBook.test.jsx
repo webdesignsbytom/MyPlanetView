@@ -471,6 +471,27 @@ describe('PassportBook', () => {
     expect(liveQuery('Charlie Reid')).toBeNull();
   });
 
+  // 17 Dec 2026, the user's pick for the empty right-hand page
+  it('puts the bearer’s request beside a lone traveller on a wide screen, naming everyone on the map', () => {
+    // A full spread: none
+    const couple = open();
+    fireEvent.click(next());
+    expect([...couple.container.querySelectorAll('[data-bearer-request]')].filter(notCopy)).toHaveLength(0);
+    couple.unmount();
+
+    // A family of three: the second spread, Nora's, has it, naming all three
+    const family = { ...PASSPORT, travellers: [...PASSPORT.travellers, { id: 't3', name: 'Nora', birthCountryCode: 'IE', favouriteCountryCode: null }] };
+    const { container } = open({ passport: family });
+    fireEvent.click(next());
+    expect([...container.querySelectorAll('[data-bearer-request]')].filter(notCopy)).toHaveLength(0);
+    fireEvent.click(next());
+    expect(status()).toBe('Page 3 of 6: Nora');
+    const request = [...container.querySelectorAll('[data-bearer-request]')].find(notCopy);
+    expect(request.textContent).toContain('to let Charlie Reid, Alex Byrne and Nora wander freely');
+    // The book's own number, from the map's id
+    expect([...container.querySelectorAll('[data-book-serial]')].find(notCopy).textContent).toMatch(/^\d{9}$/);
+  });
+
   // 24 Nov 2026, the user's wish: a stamp opens its photo; nobody picks it here
   it('opens a stamp’s photo, and offers none to choose', () => {
     const { onOpenPhoto } = open();

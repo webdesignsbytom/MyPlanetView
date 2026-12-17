@@ -49,16 +49,26 @@ describe('ticking a landmark "been here"', () => {
 
 describe('the emails people can stop', () => {
   it('has "On this day" on until it’s turned off', async () => {
-    expect((await get('/api/users/email-preferences')).data).toEqual({ onThisDay: true, tripShare: true });
-    expect((await put('/api/users/email-preferences', { onThisDay: false })).data).toEqual({ onThisDay: false, tripShare: true });
+    expect((await get('/api/users/email-preferences')).data).toEqual({ onThisDay: true, tripShare: true, offers: false });
+    expect((await put('/api/users/email-preferences', { onThisDay: false })).data).toEqual({ onThisDay: false, tripShare: true, offers: false });
     expect(testUser().onThisDayEmails).toBe(false);
-    expect((await put('/api/users/email-preferences', { tripShare: false })).data).toEqual({ onThisDay: false, tripShare: false });
+    expect((await put('/api/users/email-preferences', { tripShare: false })).data).toEqual({ onThisDay: false, tripShare: false, offers: false });
     expect(testUser().tripShareEmails).toBe(false);
     expect((await put('/api/users/email-preferences', { onThisDay: 'no' })).status).toBe(400);
     expect((await put('/api/users/email-preferences', {})).status).toBe(400);
     signOut();
     expect((await get('/api/users/email-preferences')).status).toBe(401);
     expect((await put('/api/users/email-preferences', { onThisDay: true })).status).toBe(401);
+  });
+
+  it('has special offers off until they say yes, each answer kept with when and “account”, as the server', async () => {
+    expect((await get('/api/users/email-preferences')).data.offers).toBe(false);
+    expect((await put('/api/users/email-preferences', { offers: true })).data).toEqual({ onThisDay: true, tripShare: true, offers: true });
+    expect(testUser()).toMatchObject({ offerEmails: true, offerEmailsVia: 'account' });
+    expect(typeof testUser().offerEmailsAt).toBe('string');
+    expect((await put('/api/users/email-preferences', { offers: false })).data.offers).toBe(false);
+    expect(testUser().offerEmails).toBe(false);
+    expect((await put('/api/users/email-preferences', { offers: 'yes' })).status).toBe(400);
   });
 
   it('stops them from an email’s link with no sign-in', async () => {

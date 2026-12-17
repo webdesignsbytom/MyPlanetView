@@ -12,13 +12,6 @@ The details stay where they were written:
 
 Last updated: 15 Dec 2026.
 
-2. tabs style for selections
-3. fixed gallery size + one shots
-4. download original button just opens a photo in a new tab
-5. our free members should get emails about deals just for them to sign up and get huge discounts. once every few months. 
-6. Photos of you with it = a bad line
-7. need more landmark stamp shapes for passports
-8. 
 
 ## 1. Build next
 
@@ -45,6 +38,7 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Netlify's HUD script** (`/.netlify/scripts/hud`): it makes the live site's only console error (the CSP blocks its frame). Turn it off in Netlify's settings.
 - **"On this day" and "Welcome home" as marketing:** UK law (PECR) may count them as marketing emails. Check with whoever reviews the terms; an opt-out at sign-up would settle it. Job 13's emails depend on the answer too.
+- **Special offers without the box (with your lawyer):** may free accounts get the deal emails unless they tick "Don't send me offers" (the "soft opt-in"), or only those who tick "Email me special offers", as now? The question to ask: "Does a free account with paid upgrades count for the soft opt-in, given the EU court's Inteligo Media ruling?" The soft opt-in needs the address collected "in the course of a sale or negotiations for a sale". The EU court's Inteligo Media ruling (C-654/23, November 2025) counted a free account with no obligation to buy, on a site selling full access, as a sale, though it said the rule is read narrowly; it doesn't bind the UK, where the ICO names a free trial as "negotiations" and says nothing of free accounts. If yes, the box turns round to "Don't send me offers" (PECR regulation 22(3)), the unsubscribe link in every email already there. The same answer settles the question above on "On this day" and "Welcome home". The US needs only the unsubscribe link; Canada's and Australia's rules not checked. The offers are built (docs/API.md "Special offers").
 
 ## 3. Your proofreading
 

@@ -120,27 +120,25 @@ describe('CARD_OPTIONS', () => {
     }
   });
 
-  it('draws Option 4’s tickets navy on the cream page, and cream with navy words on its navy copy', () => {
+  // 17 Dec 2026: the bucket list's two looks became light mode and dark mode, by the device's
+  // setting, so the tickets carry both: navy with gold numbers, cream with navy ones in dark mode
+  // (styles/bucketList.css); the ways on navy in both, their words gold in dark mode
+  it('draws Option 4’s tickets for light mode and dark, by the device’s setting', () => {
     const Tickets = CARD_OPTIONS.find((option) => option.id === 'tickets').Card;
-    const ticket = () => document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
-    const { unmount } = render(
+    render(
       <MemoryRouter>
         <Tickets progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} />
       </MemoryRouter>,
     );
-    expect(ticket().className).toContain('text-atlas-cream');
-    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-gold');
-    expect(document.querySelector('[data-bucket-map-link]').className).toContain('text-atlas-cream');
-    unmount();
-    render(
-      <MemoryRouter>
-        <Tickets look='navy' progress={{ items: 8, done: 2 }} yours ownMap mapHref='/map' onAdd={() => {}} onShowList={() => {}} />
-      </MemoryRouter>,
-    );
-    expect(ticket().className).toContain('text-atlas-deep');
-    expect(document.querySelector('[data-bucket-stat="done"] strong').className).toContain('text-atlas-deep');
-    expect(document.querySelector('[data-bucket-map-link]').className).toContain('text-atlas-gold');
-    expect(document.querySelector('[data-bucket-add]').className).toContain('from-atlas-gold-bright');
+    const ticket = document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket');
+    expect(ticket.className).toContain('text-atlas-cream');
+    const number = document.querySelector('[data-bucket-stat="done"] strong').className;
+    expect(number).toContain('text-(--atlas-gold)');
+    expect(number).toContain('dark:text-(--atlas-deep)');
+    const way = document.querySelector('[data-bucket-map-link]').className;
+    expect(way).toContain('text-(--atlas-cream)');
+    expect(way).toContain('dark:text-(--atlas-gold)');
+    expect(document.querySelector('[data-bucket-add]').className).toContain('from-(--atlas-gold-bright)');
   });
 
   // 16 Dec 2026, the user's wish: "draw another few designs in the lab"

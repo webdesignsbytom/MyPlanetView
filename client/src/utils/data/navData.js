@@ -20,7 +20,6 @@ import {
   PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  BUCKET_LIST_NAVY_PAGE_URL,
 } from '../constants/routes';
 import { PHOTO_THEMES_ON } from '../constants/features';
 // Utils
@@ -39,9 +38,6 @@ export const getNavLinkItemsArray = (user) => [
     ? [
         { path: MAP_PAGE_URL, label: 'My map' },
         { path: BUCKET_LIST_PAGE_URL, label: 'Bucket list' },
-        // Its copy with the colours flipped, to compare (16 Dec 2026, the user's wish), on the
-        // development server only
-        ...(import.meta.env.DEV ? [{ path: BUCKET_LIST_NAVY_PAGE_URL, label: 'Navy list' }] : []),
         { path: CHALLENGES_PAGE_URL, label: 'Challenges' },
       ]
     : []),
@@ -61,7 +57,9 @@ export const getNavLinkItemsArray = (user) => [
         {
           label: 'Admin',
           subpages: [
-            { path: ADMIN_PAGE_URL, label: 'Dashboard' },
+            // `end`: the page you're on only at /admin itself, as every admin page's address starts
+            // with it (17 Dec 2026, the user's report: Dashboard and Travel Offers both lit up)
+            { path: ADMIN_PAGE_URL, label: 'Dashboard', end: true },
             { path: ADMIN_CONTACT_FORM_PAGE_URL, label: 'Contact Forms' },
             { path: ADMIN_USERS_PAGE_URL, label: 'Users' },
             { path: ADMIN_PROMO_CODES_PAGE_URL, label: 'Promo Codes' },

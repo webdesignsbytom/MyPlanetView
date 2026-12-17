@@ -288,6 +288,16 @@ function CountryPanel({
     }
   };
 
+  // A region's stamp: at the head of the content, but on a phone in the stub under the poster
+  // (17 Dec 2026, the user's wish), where there's room
+  const regionStamp = (
+    <p className='grid justify-start' data-region-stamp=''>
+      <span className='-rotate-2 border-2 border-double border-colour9 px-2 py-0.5 font-travel text-xs uppercase tracking-wide text-colour9'>
+        Region
+      </span>
+    </p>
+  );
+
   // The kicker over the name: the place's badge once visited, and its continent (a
   // region's country)
   const kicker = (
@@ -451,6 +461,7 @@ function CountryPanel({
           status={status}
           firstVisitedOn={visit?.firstVisitedOn}
           controls={controlsInStub ? statusControls : null}
+          tag={parent && onPhone ? regionStamp : null}
         />
       }
     >
@@ -462,13 +473,7 @@ function CountryPanel({
           </span>
         </p>
       ) : null}
-      {parent ? (
-        <p className='grid justify-start'>
-          <span className='-rotate-2 border-2 border-double border-colour9 px-2 py-0.5 font-travel text-xs uppercase tracking-wide text-colour9'>
-            Region
-          </span>
-        </p>
-      ) : null}
+      {parent && !onPhone ? regionStamp : null}
       {isMagneticPole(code) ? (
         <p className='text-sm'>
           The magnetic poles wander, tens of kilometres a year. This is where NOAA’s World Magnetic Model puts it for 2025.

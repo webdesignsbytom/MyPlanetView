@@ -20,9 +20,13 @@ import { formatMomentDate } from '@/utils/moments/momentDates';
 import { countryName } from '@/utils/map/countries';
 import { TRIP_STATUS_LABELS } from '@/utils/trips/tripStatus';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { TIMELINE_MOMENTS } from '@/utils/moments/timelineMoments';
+import { FOR_THE_VISIT } from '@/utils/data/panelCache';
 
-const ROW = 'grid w-full grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-2 text-left';
-const ROW_LINK = `${ROW} transition hover:border-solid hover:border-poster-brown hover:bg-poster-paper/30`;
+// Each row filled as the tips' box is (paper-aged; 17 Dec 2026, the user's wish), so a row that
+// opens something shows it by its edge alone: a fill on hover would lighten the raised navy away
+const ROW = 'paper-aged grid w-full grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-2 text-left';
+const ROW_LINK = `${ROW} transition hover:border-solid hover:border-poster-brown`;
 const UNDATED = 'Undated';
 
 // A trip's mark in the list: the toolbar's route stamp
@@ -47,9 +51,13 @@ function byDate(a, b) {
 
 /**
  * The map's story: its moments and trips together in date order, under each year, for
- * everyone or one traveller (`travellers`). Moments come a page at a time
- * (`momentSource`: the map, or a share link); until the last page is in, only the trips
- * up to the last moment loaded are shown, so nothing comes in out of order. A moment
+ * everyone or one traveller (`travellers`). The moments (`momentSource`: the map, or a share
+ * link) come every page at once, up to 600 (utils/moments/timelineMoments.js), loaded behind
+ * the map's loading screen and kept for the visit; should they not be in yet, the timeline's
+ * own loading page fills the panel, never the trips alone (17 Dec 2026, the user's wish: it
+ * opened with the trips, then the moments slotted in between them). Beyond 600, "Show more of
+ * the story", and only the trips up to the last moment loaded are shown, so nothing comes in
+ * out of order. A moment
  * opens its country (`onShowCountry`); a trip its page, when the viewer can open it (not
  * through a share link, nor a group trip they aren't on). Group trips from other maps
  * aren't anyone's here, so a traveller's story leaves them out. With nothing on it yet, a
@@ -58,8 +66,11 @@ function byDate(a, b) {
  */
 function TimelinePanel({ momentSource, trips = [], travellers = [], shareCode = null, canEdit = false, onOpenTool, onShowCountry, onClose }) {
   const [travellerId, setTravellerId] = useState('');
-  const list = useMomentPage({ ...momentSource, limit: 30 });
+  const list = useMomentPage({ ...momentSource, ...TIMELINE_MOMENTS, showFor: FOR_THE_VISIT });
   const { moments, nextCursor, loading, error } = list;
+  // The first load still on its way (a kept list shows at once, refreshed quietly): nothing but
+  // the loading page until it's in
+  const opening = loading && !moments.length;
 
   const groups = useMemo(() => {
     const last = moments[moments.length - 1];
@@ -122,6 +133,14 @@ function TimelinePanel({ momentSource, trips = [], travellers = [], shareCode = 
 
   // Nothing at all yet (not just nothing for one traveller): the empty page fills the panel
   const empty = !groups.length && !loading && !error && !travellerId;
+
+  if (opening) {
+    return (
+      <MapPanel title='Timeline' onClose={onClose} fill>
+        <PanelEmptyState busy icon={<FaHistory />} title='Opening the timeline…' />
+      </MapPanel>
+    );
+  }
 
   return (
     <MapPanel title='Timeline' onClose={onClose} fill={empty}>
@@ -191,7 +210,7 @@ function TimelinePanel({ momentSource, trips = [], travellers = [], shareCode = 
       {loading ? (
         <div className='grid place-items-center py-2' role='status'>
           <LoadingSpinner />
-          <span className='sr-only'>Loading the timeline…</span>
+          <span className='sr-only'>Loading more of the story…</span>
         </div>
       ) : null}
       {nextCursor && !loading ? (

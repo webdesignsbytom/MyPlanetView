@@ -1,20 +1,50 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, openMap, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
 
-async function openShareDialog(page) {
+// The dialog with one of its rows open, Manage access unless told (17 Dec 2026, the user's design
+// and wishes: its rows fold open under themselves, one at a time)
+async function openShareDialog(page, row = 'Manage access') {
   await pressTool(page, 'Share this map');
   const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
-  await expect(dialog.getByRole('region', { name: 'People with access' })).toBeVisible();
+  await openShareRow(dialog, row);
   return dialog;
 }
+const inviteRow = (dialog) => openShareRow(dialog, 'Invite people');
+const accessRow = (dialog) => openShareRow(dialog, 'Manage access');
 
 const people = (dialog) => dialog.getByRole('region', { name: 'People with access' }).getByRole('listitem');
+
+/**
+ * Watches the page for the share dialog (17 Dec 2026, the user's wish: a loading stamp, and the
+ * dialog only once everything has loaded): each change of what shows is noted, 'loading' for the
+ * stamp, 'whole' for the dialog with its people (and, given `shows`, its slideshows' count),
+ * 'part' for the dialog without them. Read with `shareSeen(page)`.
+ */
+async function watchShareDialog(page, { shows }) {
+  await page.evaluate((needShows) => {
+    const seen = [];
+    window.__shareSeen = seen;
+    const look = () => {
+      const dialog = [...document.querySelectorAll('[role="dialog"]')].find((el) => el.textContent.includes('Share '));
+      const now = document.querySelector('[data-share-loading]')
+        ? 'loading'
+        : dialog
+          ? dialog.querySelector('#people-with-access') && (!needShows || dialog.querySelector('[data-shows-count]'))
+            ? 'whole'
+            : 'part'
+          : null;
+      if (now && seen[seen.length - 1] !== now) seen.push(now);
+    };
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }, shows);
+}
+const shareSeen = (page) => page.evaluate(() => window.__shareSeen);
 
 test.describe('Sharing a map', () => {
   // 8 Dec 2026, the user's reports: the dialog's dropdowns were square with a thick gold edge
   // beside its rounded, thin-edged fields, and their chosen option was the poster's red
   test('the dialog’s dropdowns match its fields: the same edge, corners and room, the chosen option gold', async ({ page }) => {
     await openMap(page);
-    const dialog = await openShareDialog(page);
+    const dialog = await openShareDialog(page, 'Invite people');
     const look = (locator) =>
       locator.evaluate((el) => {
         const style = getComputedStyle(el);
@@ -23,6 +53,8 @@ test.describe('Sharing a map', () => {
     const field = await look(dialog.getByRole('textbox', { name: 'Email address' }));
     expect(field.edge).toBe('1px');
     for (const name of ['Role', 'Role for Alex Morgan']) {
+      // The members' dropdowns are Manage access's
+      if (name !== 'Role') await accessRow(dialog);
       const select = dialog.getByRole('combobox', { name, exact: true });
       expect(await look(select), name).toEqual(field);
       const chosen = select.locator('option:checked');
@@ -31,33 +63,161 @@ test.describe('Sharing a map', () => {
     }
   });
 
-  // 9 Dec 2026, the user's wish: the link's field square-cornered beside the dialog's other
-  // fields, and its two buttons big and stretched
-  test('the link’s field matches the dialog’s fields, with small buttons and icons beside it, the code and its reset under', async ({ page }) => {
+  // 17 Dec 2026, the user's design: the map's picture with its name and who can open it, the link
+  // with a link icon in its field, the main "Copy link" and Share as its icon beside it, "Reset
+  // link" under them at the right, then four rows, each folding open under itself
+  test('the dialog: the map’s picture and name, the link with Copy link and Share, then rows that fold open', async ({ page }) => {
     await openMap(page);
-    const dialog = await openShareDialog(page);
-    const look = (locator) =>
-      locator.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return { edge: style.borderTopWidth, colour: style.borderTopColor, corner: style.borderTopLeftRadius, fill: style.backgroundColor };
-      });
-    const link = dialog.getByRole('textbox', { name: 'Share link' });
-    expect(await look(link)).toEqual(await look(dialog.getByRole('textbox', { name: 'Email address' })));
-    const field = await link.boundingBox();
-    for (const name of ['Copy link', 'Share the link']) {
-      const button = dialog.getByRole('button', { name, exact: true });
-      await expect(button.locator('svg')).toHaveCount(1);
+    await pressTool(page, 'Share this map');
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    const preview = dialog.locator('[data-share-preview]');
+    await expect(preview.locator('[data-share-name]')).toHaveText(HOME_MAP);
+    // The demo couple's 20 countries in gold (England's the UK's), their shared pins on it
+    await expect(preview.locator('[data-share-picture]')).toHaveAttribute('data-lit', '20');
+    expect(await preview.locator('[data-picture-pin]').count()).toBeGreaterThan(0);
+    const access = dialog.getByRole('combobox', { name: 'General access' });
+    await expect(preview.getByRole('combobox', { name: 'General access' })).toBeVisible();
+    // Side by side on a wide screen: the picture's left, the name and the dropdown at its right
+    const picture = await preview.locator('[data-share-picture]').boundingBox();
+    const dropdown = await access.boundingBox();
+    expect(dropdown.x).toBeGreaterThan(picture.x + picture.width);
+
+    const field = await dialog.getByRole('textbox', { name: 'Share link' }).boundingBox();
+    const copy = dialog.getByRole('button', { name: 'Copy link', exact: true });
+    await expect(copy).toHaveClass(/btn-poster/);
+    const share = dialog.getByRole('button', { name: 'Share the link', exact: true });
+    await expect(share).toHaveText('');
+    for (const button of [copy, share]) {
       const box = await button.boundingBox();
-      // On the field's line, as tall as it, and no wider than its words and icon
-      expect(Math.abs(box.y - field.y)).toBeLessThan(1);
-      expect(Math.abs(box.height - field.height)).toBeLessThan(1);
-      expect(box.width).toBeLessThan(140);
+      // On the field's line, beside it
+      expect(box.x).toBeGreaterThan(field.x + field.width - 1);
+      expect(Math.abs(box.y + box.height / 2 - (field.y + field.height / 2))).toBeLessThan(4);
     }
-    // The share code and "Reset link" on one row, the link at its end (9 Dec 2026, the user's wish)
-    const code = await dialog.getByText('Share code', { exact: false }).boundingBox();
     const reset = await dialog.getByRole('button', { name: 'Reset link' }).boundingBox();
-    expect(Math.abs(code.y + code.height / 2 - (reset.y + reset.height / 2))).toBeLessThan(3);
-    expect(reset.x).toBeGreaterThan(code.x + code.width);
+    const shareBox = await share.boundingBox();
+    expect(reset.y).toBeGreaterThan(field.y + field.height);
+    expect(Math.abs(reset.x + reset.width - (shareBox.x + shareBox.width))).toBeLessThan(3);
+
+    // The rows, folded, in order; Manage access says the role and who can open the link
+    const rows = dialog.locator('[data-share-row]');
+    await expect(rows).toHaveCount(4);
+    expect(await rows.evaluateAll((all) => all.map((el) => el.getAttribute('data-share-row')))).toEqual(['invite', 'access', 'embed', 'slideshows']);
+    await expect(dialog.locator('[data-share-row="access"] [data-share-row-summary]')).toHaveText('Owner · Restricted');
+    await expect(dialog.getByRole('textbox', { name: 'Email address' })).toBeHidden();
+    const toggle = dialog.getByRole('region', { name: 'Invite people', exact: true }).locator('[data-share-row-toggle]');
+    // Down to open, up to close
+    await expect(toggle.locator(':scope > svg')).not.toHaveClass(/rotate-180/);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle.locator(':scope > svg')).toHaveClass(/rotate-180/);
+    await expect(dialog.getByRole('textbox', { name: 'Email address' })).toBeVisible();
+    // One at a time: opening another closes it
+    const slideshows = dialog.getByRole('region', { name: 'Slideshows', exact: true }).locator('[data-share-row-toggle]');
+    await slideshows.click();
+    await expect(slideshows).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(dialog.getByRole('textbox', { name: 'Email address' })).toBeHidden();
+    await expect(dialog.locator('[data-share-row][data-open="true"]')).toHaveCount(1);
+    // The picture, name and link stay at the top while the rows scroll under them (17 Dec 2026,
+    // the user's report: opening Slideshows scrolled the map away)
+    const scroller = dialog.locator('[data-share-scroll]');
+    await scroller.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect(dialog.locator('[data-share-picture]')).toBeInViewport();
+    await expect(copy).toBeInViewport();
+    expect(await dialog.locator('[data-modal-body]').evaluate((el) => el.scrollTop)).toBe(0);
+    // A double-click on a row's name highlights nothing (the user's wish, the same day)
+    await slideshows.dblclick();
+    expect(await page.evaluate(() => String(window.getSelection()))).toBe('');
+    await expect(slideshows).toHaveAttribute('aria-expanded', 'true');
+    // And pressed again, it closes, leaving none open
+    await slideshows.click();
+    await expect(dialog.locator('[data-share-row][data-open="true"]')).toHaveCount(0);
+
+    // Link access on: the summary says so
+    await access.selectOption('Anyone with the link');
+    await expect(dialog.locator('[data-share-row="access"] [data-share-row-summary]')).toHaveText('Owner · Anyone with the link');
+  });
+
+  test('on a phone the picture is over the name (beside it on a wide screen), the rows still fold', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    await pressTool(page, 'Share this map');
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    const picture = await dialog.locator('[data-share-picture]').boundingBox();
+    const name = await dialog.locator('[data-share-name]').boundingBox();
+    if (test.info().project.name === 'phone') expect(name.y).toBeGreaterThan(picture.y + picture.height - 1);
+    else expect(name.x).toBeGreaterThan(picture.x + picture.width);
+    const section = await openShareRow(dialog, 'Manage access');
+    await expect(section.getByRole('region', { name: 'People with access' })).toBeVisible();
+    // Nothing wider than the screen
+    const width = page.viewportSize().width;
+    const dialogBox = await dialog.boundingBox();
+    expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(width + 1);
+  });
+
+  // 17 Dec 2026, the user's wish: "a custom loading spinner that runs and doesnt show the actual
+  // container until everything has loaded. like the passport does on its page"
+  test('the dialog only ever opens whole: a loading stamp while it waits, never the dialog half filled', async ({ page }) => {
+    // The map page fetches the map's settings and slideshows behind its own loading screen, so
+    // the dialog opens with them (a stamp first only if they, or its code, are still on their way)
+    await openMap(page);
+    await watchShareDialog(page, { shows: true });
+    await openShareDialog(page);
+    // Its slideshows are in it, folded in their row
+    await expect(page.getByRole('dialog', { name: `Share ${HOME_MAP}` }).locator('[data-shows-count]')).toBeAttached();
+    const onMap = await shareSeen(page);
+    expect(onMap).not.toContain('part');
+    expect(onMap[onMap.length - 1]).toBe('whole');
+    await expect(page.locator('[data-share-loading]')).toHaveCount(0);
+
+    // A trip's settings are fetched as its dialog opens: the stamp first, then the dialog whole
+    await page.goto('/trips/trip-italy');
+    await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
+    await watchShareDialog(page, { shows: false });
+    await page.locator('[data-trip-actions]').getByRole('button', { name: 'Share', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Share Italian summer' });
+    await expect(dialog.locator('#people-with-access')).toBeAttached();
+    expect(await shareSeen(page)).toEqual(['loading', 'whole']);
+    // The trip's picture: its countries in gold
+    expect(Number(await dialog.locator('[data-share-picture]').getAttribute('data-lit'))).toBeGreaterThan(0);
+    await expect(page.locator('[data-share-loading]')).toHaveCount(0);
+    // It closes as it did
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  });
+
+  // 17 Dec 2026, the user's wish: "the loading cotnainer for the share modal should be the same
+  // shape and size as the open modal" (ShareLoading's sizes, utils/sharing/shareLoading.js)
+  test('the loading box is the open dialog: its title and close stamp, its size and place', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    // The settings and slideshows forgotten and held back, so the loading box stays to be measured
+    await page.evaluate(async () => {
+      const { httpClient } = await import('/src/api/client.js');
+      const { clearPanelCache } = await import('/src/utils/data/panelCache.js');
+      window.__shareHeld = new Promise((resolve) => (window.__releaseShare = resolve));
+      const adapter = httpClient.defaults.adapter;
+      httpClient.defaults.adapter = async (config) => {
+        if (/sharing|photo-shows/.test(config.url)) await window.__shareHeld;
+        return adapter(config);
+      };
+      clearPanelCache();
+    });
+    await pressTool(page, 'Share this map');
+    const loading = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    await expect(loading.locator('[data-share-loading]')).toBeVisible();
+    await expect(loading.getByRole('status')).toContainText('Opening sharing');
+    await expect(loading.getByRole('button', { name: 'Close' })).toBeVisible();
+    await expect(loading.locator('[data-share-unseen]')).toBeHidden();
+    await expect(loading.locator('[data-share-rows]')).toHaveCount(0);
+    const before = await loading.boundingBox();
+
+    await page.evaluate(() => window.__releaseShare());
+    await expect(page.locator('[data-share-loading]')).toHaveCount(0);
+    const dialog = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    await expect(dialog.locator('[data-share-rows]')).toBeVisible();
+    const after = await dialog.boundingBox();
+    for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(after[side] - before[side])).toBeLessThanOrEqual(1);
   });
 
   test('the owner copies the link and adds, changes and removes people', async ({ page }) => {
@@ -76,16 +236,22 @@ test.describe('Sharing a map', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await link.inputValue());
 
     // Someone with an account is added straight away
+    await inviteRow(dialog);
+    // Opening Invite people closed Manage access (one row at a time)
+    await expect(dialog.getByRole('region', { name: 'People with access' })).toBeHidden();
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('jo@example.test');
     await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Editor');
     await dialog.getByRole('button', { name: 'Share', exact: true }).click();
     await expect(dialog.getByRole('status').filter({ hasText: 'Shared with jo@example.test.' })).toBeVisible();
-    await expect(dialog.getByRole('combobox', { name: 'Role for Jo Patel' })).toHaveValue('EDITOR');
     await expect(dialog.getByRole('textbox', { name: 'Email address' })).toHaveValue('');
+    await accessRow(dialog);
+    await expect(dialog.getByRole('combobox', { name: 'Role for Jo Patel' })).toHaveValue('EDITOR');
 
     // Anyone else gets an invite, which can be cancelled, after being asked
+    await inviteRow(dialog);
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('new.friend@example.test');
     await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+    await accessRow(dialog);
     const cancel = dialog.getByRole('button', { name: 'Cancel the invite to new.friend@example.test' });
     await expect(cancel).toBeVisible();
     await cancel.click();
@@ -203,10 +369,15 @@ test.describe('Sharing a map', () => {
     // Its photo opens, with nothing to change and no original to download
     await thailand.getByRole('button', { name: 'Open Temple roofs' }).click();
     const viewer = page.getByRole('dialog', { name: 'Temple roofs' });
-    await expect(viewer.getByText('Thailand', { exact: true })).toBeVisible();
     await expect(viewer.getByRole('button', { name: 'Edit' })).toHaveCount(0);
     await expect(viewer.getByRole('button', { name: 'Delete' })).toHaveCount(0);
     await expect(viewer.getByRole('link', { name: 'Download original' })).toHaveCount(0);
+    // Its details to read in the dialog its info button opens (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'About this photo' }).click();
+    const about = page.getByRole('dialog', { name: 'About this photo' });
+    await expect(about.getByText('Thailand', { exact: true })).toBeVisible();
+    await expect(about.getByRole('combobox')).toHaveCount(0);
+    await about.getByRole('button', { name: 'Close' }).click();
     await viewer.getByRole('button', { name: 'Close' }).click();
 
     // Trips are listed, not opened, and none can be planned
@@ -251,7 +422,7 @@ test.describe('Sharing a map', () => {
 test.describe('Co-owners', () => {
   test('a co-owner is a traveller with no login yet: with none free, the form says so', async ({ page }) => {
     await openMap(page);
-    const dialog = await openShareDialog(page);
+    const dialog = await openShareDialog(page, 'Invite people');
     // Charlie and Alex both have logins
     await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Co-owner');
     await expect(dialog.getByText(/every traveller here has one/)).toBeVisible();
@@ -275,11 +446,12 @@ test.describe('Co-owners', () => {
     await page.reload();
     await expectMapOpen(page, HOME_MAP);
 
-    const dialog = await openShareDialog(page);
+    const dialog = await openShareDialog(page, 'Invite people');
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('riley@example.test');
     await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Co-owner');
     await expect(dialog.getByRole('combobox', { name: 'Which traveller is this?' })).toHaveValue('trav-riley');
     await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+    await accessRow(dialog);
     await expect(people(dialog).last()).toHaveText(/riley@example\.test\s*Invited as co-owner \(Riley\)/);
 
     const token = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).invites.find((i) => i.email === 'riley@example.test').token, MOCK_STORE_KEY);

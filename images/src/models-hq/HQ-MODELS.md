@@ -23,6 +23,53 @@ Statues and sculpture come from sculpted or scanned models (`_sources/`, CC0 or 
 in each folder's `SOURCE.md`; the user's decision, 26 Nov 2026): a figure built from code shapes
 isn't good enough. `import_model` brings one in, `stand_sourced` cuts it from its base and stands it.
 
+## The standard (the user's, 17 Dec 2026: every model to it, first time)
+
+The bar is Amiens Cathedral, Wat Phra Kaew, the Trevi Fountain, Tōshō-gū and the Hungarian Parliament.
+Batch 40 fell short of it on its first try and had to be made again, which is what this section
+is for: a model is built to it once, and a request that would lower it gets a warning first.
+
+- **What's on the tile.** The landmark, big and in the middle, and a little scenery for its setting:
+  its square or street, a few houses, trees, water, people. Never a whole town with hundreds of
+  buildings, never a mountain or a terrain worked up from elevation data: those took hours.
+  **A cathedral or church stands alone** on its square, lawn or quay: no houses, loggias or palaces
+  beside it; the tile's room goes to drawing it bigger (17 Dec 2026, the user's wish: Šibenik's loggia
+  and houses and Roskilde's palace came off, Šibenik drawn larger). Houses are for a clock tower, a
+  gate or a small building whose setting is its street.
+- **Detail lives on the landmark, always.** Short renders and light scenery never mean a plainer
+  landmark. Every hero building gets:
+  - its mouldings: a plinth, string courses between storeys, a cornice at the top;
+  - windows with frames, sills and hoods, Gothic ones with mullions and tracery, rose windows with
+    spokes; doorways set in layered arches or surrounds, never a flat door on a wall;
+  - its skyline: pinnacles, finials, crockets, parapets or merlons, chimneys, dormers, ridge turrets,
+    lanterns, crosses, weathervanes, as the building has them;
+  - its structure: buttresses with their steps, flying buttresses, pilasters, columns with bases and
+    capitals, quoins, as the building has them;
+  - materials with texture: brick, ashlar, tiles, slates, lead, copper.
+  `parts.py` holds these as shared parts, so a model uses them instead of building them again.
+- **The base.** The scene's ground is the base's top, flush to its edge: no lip, no smaller disc on
+  it. Anything running off the base (a road, a railway, a quay) is cut on one line at the edge, every
+  piece of it together.
+- **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
+  counted (two surfaces on each other render black), then the final render.
+- **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),
+  Claude says so and what it costs before doing it.
+
+**`parts.py`** (17 Dec 2026): a model laid out in metres with `hq.py`'s `Plan` makes a `Kit(PL)`,
+adds parts by role (a name for a material: `'stone'`, `'trim'`, `'glass'` ...), and calls
+`K.build({role: material})` before turning the scene. The parts:
+- mouldings round any outline: `plinth`, `string_course`, `cornice`, `band` (rings, never slabs);
+- openings: `window` (frame, sill, panes, a `cornice` or `pediment` hood), `gothic_window` (mullions,
+  tracery oculus, hood mould), `rose`, `portal` (arched orders round a door, a crocketed gable), `row`
+  (blind arcades, the arched frieze under brick eaves, galleries);
+- structure: `buttress` (stepped, weathered), `flying_buttress`, `pilasters`, `colonnade`, `pediment`;
+- skyline: `spire` (crockets, bands, ball, cross), `pinnacle`, `parapet`, `merlons` (with caps), `dome`
+  (drum, windows between pilasters, ribs, lantern), `dormer`, `balcony`, `chimney`, `hip`,
+  `stepped_gable`;
+- scenery: `house`, `palm`, `orange_tree`, `railway` and `road` (cut together at the base's edge),
+  `clipped`, `boat`, `lamp`, `people`.
+A new part goes in `parts.py` when a second model could use it.
+
 ## The pilot (25 Nov 2026): 11, done
 
 leaning-tower, big-ben, eiffel-tower, colosseum, taj-mahal, pyramids-of-giza, sydney-opera-house,
@@ -302,3 +349,71 @@ the two scans stand in for Ceres, Pluto and Proserpina. Shkhara stands far neare
 lower than it is, and the village is one cluster of towers and houses. At Geghard the Goght is drawn
 20 metres nearer, its gorge is shallower and the hill behind lower, and the cells' range is cut by
 the base's edge; the cross-stones are plain slabs with their crosses, not their carving.
+
+## The next 100 (picked 17 Dec 2026: single buildings, monuments and structures only)
+
+The user's wish, 17 Dec 2026: no more mountains, natural sites or whole towns, whose hundreds of
+buildings took over an hour each. Every one below is a building, a monument or a structure with its
+own ground, and each one's ground is the base's top, flush to its edge with no lip (the same day).
+Statues are left off unless a scan stands in for them.
+
+40. [x] voronet, [x] mafra, [x] roskilde, [x] noto, [x] sibenik, [x] lonja-valencia, [x] fagus-factory, [x] villa-tugendhat, [x] rietveld-schroder, [x] nice
+41. [x] centennial-hall, [x] darmstadt, [x] zollverein, [x] stralsund, [x] torun, [x] tournai, [x] vezelay, [x] st-gall, [x] pannonhalma, [x] poblet
+42. [x] guadalupe, [x] aljaferia, [x] evora, [x] tarraco, [x] euphrasian, [x] litomysl, [x] zelena-hora, [x] churches-of-peace, [x] petajavesi, [x] saint-savin
+43. [x] vall-de-boi, [x] mustair, [x] le-havre, [x] chernivtsi, [x] boyana, [x] horezu, [x] studenica, [x] gracanica, [x] gelati, [x] mtskheta
+44. [x] haghpat, [x] patmos, [x] triple-bridge, [x] boat-lifts, [x] verla, [x] wouda, [x] grimeton, [x] endless-column, [x] elvas, [x] fiat-tagliero
+45. [ ] bursa, [ ] divrigi, [ ] ani, [ ] st-thaddeus, [ ] soltaniyeh, [ ] gonbad-e-qabus, [ ] sheikh-safi, [ ] sheki, [ ] yasawi, [ ] kunya-urgench
+46. [ ] merv, [ ] bahla-fort, [ ] al-zubarah, [ ] qalat-al-bahrain, [ ] quseir-amra, [ ] bosra, [ ] byblos, [ ] hatra, [ ] saint-simeon, [ ] muliaage-palace
+47. [ ] chusonji, [ ] mireuksa, [ ] temple-of-confucius, [ ] jiangjun-tomb, [ ] anuradhapura, [ ] bagerhat, [ ] paharpur, [ ] lumbini, [ ] ramappa, [ ] pattadakal
+48. [ ] sarnath, [ ] koh-ker, [ ] sambor-prei-kuk, [ ] nakhon-si-thammarat, [ ] paoay-church, [ ] port-arthur, [ ] kourou-space-centre, [ ] california-lighthouse, [ ] hospicio-cabanas, [ ] trinidad-mission
+49. [ ] gondar, [ ] tomb-of-askia, [ ] kasubi-tombs, [ ] malabo-cathedral, [ ] timgad, [ ] sabratha, [ ] pile-dwellings, [ ] ouro-preto, [ ] lanse-aux-meadows, [ ] ggantija
+
+Batch 40 is laid out in metres with `hq.py`'s `Plan` (boxes, prisms and windows placed in metres).
+Voroneț's saints are rows of painted panels, not figures, and its churchyard is drawn smaller. Mafra's
+front is about 20 m shorter and its courtyards and rear range simplified. Roskilde's chapels are three
+of its several. Noto's nave is shorter and the palazzi either side generic. Šibenik's square and
+harbour are drawn nearer, the frieze of heads left out. The Lonja's columns inside aren't drawn.
+Fagus's workshop hall is smaller than it is. Villa Tugendhat's slope is gentler. The Rietveld Schröder
+House has one neighbour in place of its terrace. The Negresco's neighbours are generic.
+
+Batch 41 is laid out the same way. Centennial Hall's pergola and pond are drawn nearer the hall.
+Darmstadt's tower has its corner windows round the other corner, and the Russian Chapel and the
+artists' houses are left out. Zollverein is Shaft XII's headframe over one shaft hall and two engine
+houses, not the whole colliery. Stralsund's town hall is drawn without St Nicholas behind it. Toruń's
+tower ends in today's viewing gallery and bartizans, not its lost spire. Tournai's Gothic choir and
+Vézelay's nave are each shorter than they are. St Gall's abbey buildings and library are left out.
+Pannonhalma's two ranges either side of the tower stand in for the abbey's many, the library's portico
+on one of them. Poblet's cloister and ranges are left out, and its bell tower stands beside the nave.
+
+Batch 42 is laid out the same way. Guadalupe's monastery ranges and Santa Ana tower stand nearer the
+front, its cloister left out. The Aljafería's walls are lower (9.5 metres) and its palace further back,
+so the court shows; its moat is drawn level, not sunk, and the parliament's modern rooms are left out.
+Tarraco's amphitheatre is smaller than it is. The Euphrasian's bell tower stands north of the
+baptistery, not west of it, its nave is shorter and the bishop's palace left out. Litomyšl's front
+range is drawn lower so the arcades show, and its sgraffito is plain panels without their pictures.
+Zelená Hora's cloister is smaller and nearer the church. Świdnica's porches are four, and its bell
+tower is framed like the church. Petäjävesi's lake is brought beside the churchyard. Saint-Savin's
+abbey buildings are left out and the Pont-Vieux drawn nearer.
+
+Batch 43 is laid out the same way, and brought `parts.py` its apse (round or many-sided, with lesenes,
+an arched frieze and windows), Lombard band and arched frieze, used by most of the ten. Taüll's
+churchyard wall is drawn round it, the village left out. Müstair's convent is two of its ranges and the
+Planta tower, its Holy Cross chapel left out. St Joseph's at Le Havre stands in a planted square in
+place of Perret's housing blocks, and its glass is brighter than it looks by day. Chernivtsi's three
+wings are drawn nearer together round a smaller court, and its tiled roofs are banded, not in their
+own patterns. Boyana's cloisonné is drawn as stone with brick joints. Horezu's court is open on two
+sides, its west and front ranges left out and its gate tower moved to the back corner, so the church
+shows. Studenica's other churches are the King's Church alone, and its round wall is drawn smaller.
+Gračanica's exonarthex is left out and its wall is an octagon. Gelati's buildings stand nearer the
+cathedral, St Nicholas behind it, and the Academy's ruins are left out. Jvari's hilltop is a level
+terrace inside its ruined wall, and the Small Church of Jvari is left out.
+
+Batch 44 is laid out the same way. Haghpat is the church, its gavit, bell tower, refectory and St
+Gregory's chapel, the library and the other halls left out. Patmos is the monastery on its hilltop with
+a few of Chora's houses and one windmill, the town left out. Plečnik's Ljubljana is the Triple Bridge,
+the Franciscan church and the Prešeren monument, the church's nave shortened so it fits behind the
+bridges. The Canal du Centre is lift no. 1 alone, its upper reach on a masonry bank. Verla's buildings
+stand nearer each other along one river. Wouda's 60-metre chimney is kept, so the station looks small
+beside it. Grimeton shows three of its six towers, 50 metres apart instead of 380. The Endless Column
+stands in a park of its own, the rest of Brâncuși's ensemble left out. Elvas is the Forte da Graça
+alone, smaller than it is, with three ravelins and its ditch rounded at the bastions' points.

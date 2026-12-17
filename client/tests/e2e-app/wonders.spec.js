@@ -56,6 +56,19 @@ test.describe('The Wonders page', () => {
     expect(sheets).toEqual([]);
   });
 
+  // 17 Dec 2026, the user's report: a small place drawn big from the whole map's outlines is a
+  // jagged polygon (Bali in the celebration). A big country keeps its usual outline.
+  test('a small place’s map scrap is its detailed outline, once its card nears the screen', async ({ page }) => {
+    await page.goto('/maps/map-home/wonders');
+    await expect(entries(page)).toHaveCount(25, OPENED);
+    // The first card's, the United States: big
+    await expect(entries(page).first().locator('[data-map-scrap="US"]')).toHaveAttribute('data-outline-detail', 'usual');
+    // Ireland's, Portugal's, Greece's or the Netherlands' further down
+    const small = page.locator('[data-map-scrap="IE"], [data-map-scrap="PT"], [data-map-scrap="GR"], [data-map-scrap="NL"]').last();
+    await small.scrollIntoViewIfNeeded();
+    await expect(small).toHaveAttribute('data-outline-detail', 'detailed');
+  });
+
   test('a wonder’s page has its model, its facts, the moments there, its stamp and its photos', async ({ page }) => {
     await page.goto('/maps/map-home/wonders');
     await expect(entries(page)).toHaveCount(25, OPENED);

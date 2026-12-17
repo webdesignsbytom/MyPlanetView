@@ -29,3 +29,18 @@ export function distanceUnitFor(setting, homeCountryCode) {
   if (setting === 'km' || setting === 'miles') return setting;
   return MILES_PLACES.has(homeCountryCode) ? 'miles' : 'km';
 }
+
+/**
+ * The country of the browser's first language, when it names one ("en-GB" -> 'GB'; "en" or
+ * nothing -> null): the stand-in for a map's home on a page with no map (the daily landmark),
+ * so an unchosen setting still gives miles in the United States and the UK.
+ */
+export function languageCountry(languages) {
+  const first = Array.isArray(languages) ? languages[0] : languages;
+  if (typeof first !== 'string' || !first) return null;
+  try {
+    return new Intl.Locale(first).region || null;
+  } catch {
+    return null;
+  }
+}

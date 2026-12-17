@@ -174,6 +174,8 @@ export function photoListItem(photo, role) {
     // Its tags, for everyone who sees it (15 Dec 2026)
     tags: photo.tags || [],
     takenAt: photo.takenAt,
+    // When it was added (the photo album's "Today", "Last 7 days"; 17 Dec 2026)
+    addedAt: photo.createdAt ?? null,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
     width: photo.width,
@@ -259,10 +261,11 @@ export function photoDetail(photo, role) {
 // The download lists' `best=1` (docs/API.md "Downloads"): each photo's best copy, for
 // editors only and never through a share link (`allowBest: false`), else a 403; pages of 200.
 // The photo album's (docs/API.md "Photo folders"; 15 Dec 2026): `order=recent` (newest taken
-// first) and `tripId=none` (the photos on no trip; a trip's own list keeps its trip).
+// first), `order=firstAdded` (its sort's oldest upload first; 17 Dec 2026) and `tripId=none`
+// (the photos on no trip; a trip's own list keeps its trip).
 // Its search's (docs/API.md "Photo tags and search"; 15 Dec 2026): `tag` (any capitals), `q`
 // (words in a caption), `momentKind` and `oneShot` (dev/mock/photoSearch.js photoSearchFilter).
-const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent'];
+const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent', 'firstAdded'];
 const BAD_FILTER = { error: 'Malformed data.' };
 const NO_BEST = { error: 'You do not have permission to do that.', status: 403 };
 const isFlagValue = (value) => value === undefined || ['1', 'true', '0', 'false'].includes(value);
@@ -309,6 +312,8 @@ export function photoPage(
   const sort =
     order === 'recent'
       ? (a, b) => -byShotAt(a, b)
+      : order === 'firstAdded'
+      ? (a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : 1)
       : order === 'taken' || atLandmark
       ? byShotAt
       : tripId && !noTrip
@@ -334,13 +339,15 @@ export function photoPage(
     const byId = new Map(list.map((p) => [p.id, p]));
     const slice = pageAfter(shuffled([...byId.keys()], shuffleSeed), cursor, size);
     if (!slice) return BAD_FILTER;
+    const total = byId.size;
     list = slice.ids.map((id) => byId.get(id));
-    return { photos: list.map(item), nextCursor: slice.more ? slice.ids[slice.ids.length - 1] : null };
+    return { photos: list.map(item), nextCursor: slice.more ? slice.ids[slice.ids.length - 1] : null, ...(cursor ? {} : { total }) };
   }
   const start = cursor ? list.findIndex((p) => p.id === cursor) + 1 : 0;
   const page = list.slice(start, start + size);
   const nextCursor = start + size < list.length ? page[page.length - 1].id : null;
-  return { photos: page.map(item), nextCursor };
+  // The first page says how many the whole list holds, as the server's (the viewer's "6 of 37")
+  return { photos: page.map(item), nextCursor, ...(cursor ? {} : { total: list.length }) };
 }
 
 // Maps

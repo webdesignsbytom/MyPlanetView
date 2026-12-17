@@ -218,12 +218,12 @@ function PassportPage() {
         >
           {shareCode ? null : <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} />}
           {/* Centred under the centred words above it (8 Dec 2026, the user's wish) */}
-          <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
+          <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-ground-ink underline underline-offset-2'>
             Back to the map
           </Link>
           {/* The map's wonders, a page of their own outside the book (15 Dec 2026, the user's wish) */}
           {!shareCode && mapId ? (
-            <Link to={mapWondersPath(mapId)} data-wonders-link='' className='justify-self-center text-sm font-semibold text-poster-red-deep underline underline-offset-2'>
+            <Link to={mapWondersPath(mapId)} data-wonders-link='' className='justify-self-center text-sm font-semibold text-ground-ink underline underline-offset-2'>
               Wonders: every landmark seen
             </Link>
           ) : null}

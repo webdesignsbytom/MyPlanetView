@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, openMap, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, openMap, openShareRow, pressTool } from './fixtures.js';
 
 // The share dialog for links (29 Nov 2026, the user's wish; docs/FEATURE-PLAN.md "Sharing links"):
 // every link box's "Share" opens it, with a ready-made message to change, then chat apps, a text,
@@ -68,6 +68,7 @@ test.describe('Sending a link', () => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const sharing = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    await openShareRow(sharing, 'Manage access');
     await expect(sharing.getByRole('region', { name: 'People with access' })).toBeVisible();
     const link = await sharing.getByRole('textbox', { name: 'Share link' }).inputValue();
     await catchOpened(page);

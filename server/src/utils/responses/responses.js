@@ -367,7 +367,7 @@ export const EVENT_MESSAGES = {
   copyRequestWithdrawn: `Request withdrawn.`,
   // Emails people can stop (docs/API.md "Emails")
   unsubscribeInvalid: `That unsubscribe link doesn't work. Change your emails on your account page instead.`,
-  invalidEmailPreferences: `Say whether you want "On this day" or "Welcome home" emails (true or false).`,
+  invalidEmailPreferences: `Say whether you want "On this day", "Welcome home" or special offers emails (true or false).`,
   // Importing (docs/API.md "Importing from Polarsteps")
   invalidImport: `That import can't be read. Choose the download from Polarsteps again.`,
   invalidImportKey: `That import key isn't valid.`,

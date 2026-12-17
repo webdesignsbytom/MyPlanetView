@@ -366,3 +366,73 @@ test.describe('Admin pages', () => {
     await expect(page.getByText('No contact forms found.')).toBeVisible();
   });
 });
+
+// 17 Dec 2026, the user's report from a phone: "Bad design on phones for a number of these
+// containers in the admin pages. Dont need the fancy site close x in the admin pages. Getting 2
+// highlighted pages in the nav bar. Reports is terrible. And the members list is a ugly and bad
+// design"
+test.describe('Admin pages on a phone', () => {
+  test('one menu item lit, plain Delete buttons, nothing squeezed, the filters as dropdowns', { tag: '@phone' }, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'A phone’s layout');
+    const width = page.viewportSize().width;
+    const inScreen = async (locator) => {
+      const box = await locator.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    };
+    // Each one after the one before it on its line, never over it
+    const noOverlaps = async (locator) => {
+      const boxes = await locator.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      for (let i = 1; i < boxes.length; i += 1) {
+        const [a, b] = [boxes[i - 1], boxes[i]];
+        if (Math.abs(a.top - b.top) < 2) expect(a.right).toBeLessThanOrEqual(b.left);
+        else expect(b.top).toBeGreaterThanOrEqual(a.bottom - 1);
+      }
+    };
+
+    // The menu lights the page you're on alone: Travel Offers, not Dashboard as well
+    await openAs(page, '/admin/offers', 'ADMIN', 'Travel Offers');
+    await page.locator('[data-site-bar] .menu-toggle').click();
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await nav.getByText('Admin', { exact: true }).click();
+    await expect(nav.locator('a.current')).toHaveText(['Travel Offers']);
+    await page.locator('[data-site-bar] .menu-toggle').click();
+    // The offers card's two buttons one over the other, clear of its title
+    const offers = page.getByRole('region', { name: 'Offers' });
+    const [title, add, reload] = await Promise.all(
+      [offers.locator('h2').first(), offers.getByRole('button', { name: 'New offer', exact: true }), offers.getByRole('button', { name: 'Reload the offers and their clicks' })].map((l) => l.boundingBox()),
+    );
+    expect(title.x + title.width).toBeLessThanOrEqual(add.x);
+    expect(add.y + add.height).toBeLessThanOrEqual(reload.y);
+
+    // The members: plain buttons, side by side without touching, the card inside the screen
+    await openAs(page, '/admin/users', 'ADMIN', 'User Admin');
+    const sam = userRow(page, 'Sam Rivers');
+    await inScreen(sam);
+    const del = sam.getByRole('button', { name: 'Delete user Sam Rivers' });
+    await expect(del).toHaveText('Delete');
+    await noOverlaps(sam.locator('[data-user-actions] button'));
+    await noOverlaps(sam.locator('header > *'));
+    const [deactivate, remove] = await Promise.all([sam.getByRole('button', { name: 'Deactivate Sam Rivers' }).boundingBox(), del.boundingBox()]);
+    expect(Math.abs(deactivate.y - remove.y)).toBeLessThan(2);
+
+    // The audit log's tags wrap like words instead of running into each other
+    await openAs(page, '/admin/events', 'DEVELOPER', 'Audit Log');
+    for (const name of ['invite', 'confirm']) {
+      const event = page.getByRole('region', { name: 'List of events' }).getByRole('article', { name });
+      await inScreen(event);
+      await noOverlaps(event.locator('p').first().locator('span'));
+      await expect(event.getByRole('button', { name: `Delete event ${name}` })).toHaveText('Delete');
+    }
+
+    // Reports: the statuses are a dropdown on a phone, with their counts
+    await openAs(page, '/admin/feedback', 'ADMIN', 'Feedback');
+    await expect(page.locator('[data-feedback-filter="NEW"]')).toBeHidden();
+    const show = page.getByRole('combobox', { name: 'Show' });
+    await expect(show).toHaveValue('NEW');
+    await expect(show.locator('option')).toHaveText(['All (3)', 'New (1)', 'In progress (1)', 'Done (1)', 'Won’t do (0)']);
+    await show.selectOption('ALL');
+    await expect(page.locator('[data-feedback-item]')).toHaveCount(3);
+    await inScreen(show);
+  });
+});

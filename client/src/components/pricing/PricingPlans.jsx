@@ -8,6 +8,7 @@ import { adsLine, planTickets } from '@/utils/data/pricingData';
 // Components
 import PricingPlanCard from './PricingPlanCard';
 import PricingFoundingOffer from './PricingFoundingOffer';
+import PricingDealOffer from './PricingDealOffer';
 // Utils
 import { trialStartedText } from '@/utils/plans/trials';
 import { foundingOffered } from '@/utils/plans/foundingPlaces';
@@ -22,10 +23,11 @@ import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteAct
 // (docs/API.md "Founding members' price") is asked for after the first render, for anyone: while
 // places are left, the paid cards show it with the usual price struck through, and a line says
 // how many are left; once they're gone, the usual prices, as the pre-rendered page has them.
+// Signed in with a special offer running (GET /billing's `deal`, JOBS.md job 22), its prices.
 function PricingPlans() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const [current, setCurrent] = useState({ userId: null, plan: null, trials: [] });
+  const [current, setCurrent] = useState({ userId: null, plan: null, trials: [], deal: null });
   // The trial being started or started: { plan, busy, text, error }
   const [trying, setTrying] = useState(null);
   // GET /billing/founding's offer, or null (off, gone, or not asked yet)
@@ -42,7 +44,7 @@ function PricingPlans() {
   }, []);
   const offer = foundingOffered(founding) ? founding : null;
 
-  const take = useCallback((billing) => setCurrent({ userId, plan: billing?.plan ?? null, trials: billing?.trials ?? [] }), [userId]);
+  const take = useCallback((billing) => setCurrent({ userId, plan: billing?.plan ?? null, trials: billing?.trials ?? [], deal: billing?.deal ?? null }), [userId]);
 
   useEffect(() => {
     if (!userId) return undefined;
@@ -59,6 +61,8 @@ function PricingPlans() {
   const mine = Boolean(userId) && current.userId === userId;
   const currentPlan = mine ? current.plan : null;
   const trials = mine ? current.trials : [];
+  // A special offer the account was sent (JOBS.md job 22): its prices, never with the founding ones
+  const deal = mine && !offer ? current.deal : null;
 
   // A trial takes a card: Stripe's Checkout, or at once for a Business member trying First Class
   const tryPlan = async (planId) => {
@@ -85,7 +89,7 @@ function PricingPlans() {
       <h2 id='pricing-plans-heading' className='sr-only'>
         The plans
       </h2>
-      {offer ? <PricingFoundingOffer offer={offer} /> : null}
+      {offer ? <PricingFoundingOffer offer={offer} /> : deal ? <PricingDealOffer deal={deal} /> : null}
       <div className='grid gap-4 md:grid-cols-3 lg:gap-2'>
         {planTickets.map((ticket) => (
           <PricingPlanCard
@@ -93,6 +97,7 @@ function PricingPlans() {
             ticket={ticket}
             currentPlan={currentPlan}
             founding={offer}
+            deal={deal}
             canTry={trials.includes(ticket.id)}
             trying={trying?.plan === ticket.id ? trying : null}
             onTry={tryPlan}

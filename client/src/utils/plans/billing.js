@@ -2,6 +2,7 @@
 // docs/API.md "Plans and billing"), and the new map waiting for an extra-map payment.
 import { PAID_PLAN_IDS, formatPence, planOf } from '@/utils/constants/plans';
 import { foundingPrice, hasFoundingPrice } from '@/utils/plans/foundingPlaces';
+import { dealPrice, dealPricePence } from '@/utils/plans/dealOffers';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 
 // A subscription that hasn't ended is changed (change-plan, extra-maps), never bought again
@@ -41,10 +42,16 @@ export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.
 /**
  * The price the account's next plan is at (a Checkout, a trial, a change of plan): the founding
  * members' price while GET /billing's `founding.applies` (docs/API.md "Founding members'
- * price"), else the usual one.
+ * price"), else a special offer's while one runs (`deal`, JOBS.md job 22; the server never sends
+ * one with a subscription), else the usual one.
  */
 export const choicePrice = (billing, planId, interval) =>
-  (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval)) || planPrice(billing, planId, interval);
+  (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval)) ||
+  (billing?.deal && dealPrice(billing.deal, planId, interval)) ||
+  planPrice(billing, planId, interval);
+
+/** Is a special offer what the account's next plan is priced at (not the founding price)? */
+export const dealApplies = (billing) => Boolean(billing?.deal) && !billing?.founding?.applies;
 
 /**
  * What a year saves on the paid plans at the prices the account would pay ("about four months
@@ -55,9 +62,14 @@ export function plansMonthsFreeWords(billing) {
   return words.every((each) => each === words[0]) ? words[0] : null;
 }
 
-/** The price the account pays for its plan now: a founding member's (or a founding trial's), else the usual one. */
+/**
+ * The price the account pays for its plan now: a founding member's (or a founding trial's), else
+ * a special offer's it took (GET /billing's `dealKept`, JOBS.md job 22), else the usual one.
+ */
 export const currentPrice = (billing, interval = billing?.interval || 'MONTH') =>
-  (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval)) || planPrice(billing, billing?.plan, interval);
+  (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval)) ||
+  (billing?.dealKept && dealPricePence(billing.plan, interval, billing.dealKept.percentOff)) ||
+  planPrice(billing, billing?.plan, interval);
 
 /** What one extra map costs on the account's plan. */
 export const extraMapPrice = (billing, interval) =>

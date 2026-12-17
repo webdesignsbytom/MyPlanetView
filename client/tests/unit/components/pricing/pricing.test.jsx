@@ -353,3 +353,35 @@ describe('PricingPageHeader', () => {
     expect(container.querySelector('#pricing-subtitle').textContent).toContain('Every map starts in Economy, free.');
   });
 });
+
+// A special offer the signed-in account was sent (JOBS.md job 22)
+describe('a special offer on the Pricing page', () => {
+  const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: FOUNDING.prices };
+
+  it('a paid card shows the offer’s fares, the usual monthly one struck through', () => {
+    const { container } = renderPage(<PricingPlanCard ticket={ticket('PREMIUM')} deal={DEAL} />);
+    expect(container.textContent).toContain('£5.99a month£7.99');
+    expect(container.textContent).toContain('or £47.99 a year');
+    expect(container.querySelector('[data-deal-price="PREMIUM"]').textContent).toBe('Your special offer, usually £7.99 a month or £63.99 a year');
+    expect(container.querySelector('[data-founding-price]')).toBe(null);
+  });
+
+  it('signed in with one running, the plans show it; never beside the founding price', async () => {
+    getBilling.mockResolvedValue({ plan: 'FREE', trials: [], deal: DEAL });
+    const { container, unmount } = renderPage(<PricingPlans />, { auth: signedIn() });
+    await waitFor(() =>
+      expect(container.querySelector('[data-deal-offer="25"]')?.textContent).toBe(
+        'Your special offer 25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.',
+      ),
+    );
+    expect([...container.querySelectorAll('[data-deal-price]')].map((el) => el.dataset.dealPrice)).toEqual(['REGULAR', 'PREMIUM']);
+    unmount();
+
+    getFoundingOffer.mockResolvedValue({ founding: FOUNDING });
+    const both = renderPage(<PricingPlans />, { auth: signedIn() });
+    await waitFor(() => expect(both.container.querySelector('[data-founding-offer]')).not.toBe(null));
+    await waitFor(() => expect(getBilling).toHaveBeenCalledTimes(2));
+    expect(both.container.querySelector('[data-deal-offer]')).toBe(null);
+    expect(both.container.querySelector('[data-deal-price]')).toBe(null);
+  });
+});

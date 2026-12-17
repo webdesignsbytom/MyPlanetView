@@ -7,8 +7,18 @@
 // Alaska), never the little islands (the Hebrides, Corsica, Okinawa) or far-flung ones (France's
 // Saint Pierre and Miquelon and Kerguelen Islands, Chile's Easter Island), and never a piece
 // past the 180° line, which lands elsewhere on the Robinson map (Russia's Chukotka tip).
+//
+// A small place is drawn from its detailed outline (17 Dec 2026, the user's report: Bali was
+// a jagged polygon of 9 points, 41 on the map zoomed in). The whole map's outlines are
+// simplified to 0.35 map units, so drawn a few hundred pixels across a small place's outline
+// is that far out times many: Bali's, 7 units across, about 20 pixels. A place under
+// DETAIL_BELOW across (`wantsDetail`) has its detailed outline fetched (detailedOutlines.js,
+// one small file, most under 10 KB) and drawn once it's here; a big one keeps the usual
+// outline, already a few hundred points and about a pixel or two out (the user's decision:
+// "big countries dont need a complex outline"; Canada's detailed file is 374 KB).
 import { COUNTRY_SHAPES } from './countryShapes.js';
 import { UK_NATION_SHAPES } from './ukNationShapes.js';
+import { keptDetailedOutline, loadDetailedOutline } from './detailedOutlines.js';
 
 const NUMBERS = /-?\d+(?:\.\d+)?/g;
 // How near a piece must be to what's kept so far, as a share of that box's longer side
@@ -16,6 +26,12 @@ const NEAR = 0.5;
 // How big a piece must be to be kept, as a share of the largest piece's box (Northern Ireland's
 // is 4.8% of Great Britain's, Sardinia's 3.7% of Italy's mainland, Corsica's 1.6% of France's)
 const BIG = 0.03;
+// A place's outline under this many map units across (its longer side) is drawn from its
+// detailed outline: drawn about 380 pixels across (the celebration's picture on a wide
+// screen), the usual outline is then over 2 pixels out. 168 places, their detailed files about
+// 3 KB in the middle and every one under 50 KB (Great Britain's 45, Greece's 44); France,
+// Spain and Italy, about 65 across, keep the usual one.
+export const DETAIL_BELOW = 60;
 
 // A piece's box: its paths are only absolute moves and lines ("M x y x y … Z"), so its numbers
 // come in x, y pairs
@@ -39,12 +55,14 @@ const union = (a, b) => ({ minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY
 const gap = (a, b) => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minY - b.maxY, b.minY - a.maxY);
 
 /**
- * `{ paths, viewBox }` for a place's outline: its largest piece, and every big piece within reach
- * of what's kept (growing as islands join, so Japan or Indonesia comes whole), the box padded a
- * little. Null for a place with no shape (a micro-state's dot, a pole).
+ * `{ paths, viewBox, wantsDetail }` for a place's outline: its largest piece, and every big
+ * piece within reach of what's kept (growing as islands join, so Japan or Indonesia comes
+ * whole), the box padded a little; `wantsDetail` when it's small enough to want its detailed
+ * outline. From the whole map's outlines, or `shapes` (the place's detailed paths) when given.
+ * Null for a place with no shape (a micro-state's dot, a pole).
  */
-export function countryOutline(code, { pad = 0.04 } = {}) {
-  const all = COUNTRY_SHAPES[code] ?? UK_NATION_SHAPES[code];
+export function countryOutline(code, { pad = 0.04, shapes = null } = {}) {
+  const all = shapes ?? COUNTRY_SHAPES[code] ?? UK_NATION_SHAPES[code];
   if (!all?.length) return null;
   const pieces = all.map((d) => ({ d, box: pieceBox(d) }));
   const area = ({ box }) => (box.maxX - box.minX) * (box.maxY - box.minY);
@@ -62,11 +80,34 @@ export function countryOutline(code, { pad = 0.04 } = {}) {
       added = true;
     }
   }
-  const margin = Math.max(box.maxX - box.minX, box.maxY - box.minY) * pad;
+  const across = Math.max(box.maxX - box.minX, box.maxY - box.minY);
+  const margin = across * pad;
   const round = (v) => Math.round(v * 100) / 100;
   return {
     // In the map's own order
     paths: pieces.filter((piece) => kept.has(piece)).map((piece) => piece.d),
     viewBox: [box.minX - margin, box.minY - margin, box.maxX - box.minX + 2 * margin, box.maxY - box.minY + 2 * margin].map(round).join(' '),
+    wantsDetail: across < DETAIL_BELOW,
   };
+}
+
+/**
+ * The best outline of `code` there is now: from its detailed outline when it's a small place
+ * and that's been fetched this visit (`detailed`), else from the whole map's.
+ */
+export function bestCountryOutline(code, options = {}) {
+  const usual = countryOutline(code, options);
+  const detail = usual?.wantsDetail ? keptDetailedOutline(code) : null;
+  const detailed = detail && countryOutline(code, { ...options, shapes: detail });
+  return detailed ? { ...detailed, detailed: true } : usual;
+}
+
+/**
+ * Fetches `code`'s detailed outline when it's a small place that wants one and it isn't here
+ * yet; resolves once it's here, or straight away. Never fails.
+ */
+export function preloadOutlineDetail(code) {
+  const usual = countryOutline(code);
+  if (!usual?.wantsDetail || keptDetailedOutline(code)) return Promise.resolve();
+  return loadDetailedOutline(code).then(() => {});
 }

@@ -17,7 +17,7 @@ function SavedShowsDialog({ mapId, onClose }) {
   const locked = useMustVerifyEmail();
   return createPortal(
     <Modal wide title='Saved slideshows' onClose={onClose}>
-      <MapShowsSection mapId={mapId} locked={locked} headed={false} />
+      <MapShowsSection mapId={mapId} locked={locked} />
     </Modal>,
     document.body,
   );

@@ -1,5 +1,7 @@
 // The map scrap on a Wonders page (components/wonders/art/MapScrap.jsx): a place's outline and
 // a pin where its landmark stands, boxed for an SVG. Pure.
+// A small place's outline is its detailed one once fetched (17 Dec 2026, the user's report: Bali
+// was a jagged polygon drawn big; MapScrap passes useCountryOutline's, padded by SCRAP_PAD).
 // Utils
 import { countryOutline } from '@/utils/map/countryOutline';
 import { projectToMap } from '@/utils/map/projection';
@@ -8,14 +10,17 @@ import { projectToMap } from '@/utils/map/projection';
 // ring 0.11 round it, and the scrap's torn edge takes a little more.
 export const PIN_ROOM = { above: 0.32, side: 0.17, below: 0.17 };
 
+// Room round the outline, a share of its longer side
+export const SCRAP_PAD = 0.08;
+
 /**
  * The outline's paths, a box round them and the pin (`[x, y, width, height]`, made square so
  * the scrap's shape never stretches it), the pin's place on the map, and `size`, the box's
  * side. The pin's landmark may stand off the outline's main pieces (an island the outline
- * leaves out): the box grows to take it in.
+ * leaves out): the box grows to take it in. `outline` is the place's (countryOutline's, padded
+ * by SCRAP_PAD), its usual one when not given.
  */
-export function scrapDrawing(code, latitude, longitude) {
-  const outline = countryOutline(code, { pad: 0.08 });
+export function scrapDrawing(code, latitude, longitude, outline = countryOutline(code, { pad: SCRAP_PAD })) {
   if (!outline) return null;
   let [x, y, w, h] = outline.viewBox.split(' ').map(Number);
   const pin = Number.isFinite(latitude) && Number.isFinite(longitude) ? projectToMap(latitude, longitude) : null;

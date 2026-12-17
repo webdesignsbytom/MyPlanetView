@@ -103,7 +103,7 @@ function MomentList({
   const renderMoment = (moment) =>
     editingId === moment.id ? (
       <li key={moment.id}>
-        <section aria-label={`Edit ${moment.title}`} className='grid border-2 border-dashed border-poster-brown/60 p-3'>
+        <section aria-label={`Edit ${moment.title}`} className='paper-aged grid border-2 border-dashed border-poster-brown/60 p-3'>
           <MomentForm {...form} moment={moment} onSaved={saved} onCancel={() => setEditingId(null)} />
         </section>
       </li>
@@ -170,7 +170,7 @@ function MomentList({
         ) : null}
         {canEdit ? (
           adding ? (
-            <section id={addingId} aria-label='Add a moment' className={`grid border-2 border-dashed border-poster-brown/60 p-3 ${across}`} data-moment-adding=''>
+            <section id={addingId} aria-label='Add a moment' className={`paper-aged grid border-2 border-dashed border-poster-brown/60 p-3 ${across}`} data-moment-adding=''>
               <MomentForm {...form} onSaved={saved} onCancel={() => setAdding(false)} />
             </section>
           ) : round ? null : (

@@ -38,9 +38,19 @@ test.describe('Photos', () => {
     await expect(thumb).toBeVisible();
     await thumb.click();
     const viewer = page.getByRole('dialog', { name: 'Photo' });
-    await expect(viewer.getByText('Germany', { exact: true })).toBeVisible();
     await expectPictureLoaded(viewer);
-    await expect(viewer.getByRole('link', { name: 'Download original' })).toBeVisible();
+    // Its details in the dialog its edit button opens, over the viewer (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const details = page.getByRole('dialog', { name: 'Edit this photo' });
+    await expect(details.getByRole('combobox', { name: 'Country' })).toHaveValue('DE');
+    await details.getByRole('button', { name: 'Cancel' }).click();
+    await expect(details).toBeHidden();
+    // It saves the photo where it is, never opening it in a new tab (17 Dec 2026, the user's report)
+    const tabs = page.context().pages().length;
+    const [download] = await Promise.all([page.waitForEvent('download'), viewer.getByRole('link', { name: 'Download original' }).click()]);
+    expect(await download.failure()).toBeNull();
+    expect(page.context().pages()).toHaveLength(tabs);
+    await expect(viewer).toBeVisible();
 
     await viewer.getByRole('button', { name: 'Close' }).click();
     await expect(viewer).toBeHidden();
@@ -64,12 +74,19 @@ test.describe('Photos', () => {
     await page.keyboard.press('Enter');
 
     const viewer = page.getByRole('dialog', { name: 'Photo' });
-    await expect(viewer.getByText(/^Brandenburg Gate — suggested \(\d+ m away\)$/)).toBeVisible();
+    // The suggestions are in the dialog its edit button opens (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const details = page.getByRole('dialog', { name: 'Edit this photo' });
+    await expect(details.getByText(/^Brandenburg Gate — suggested \(\d+ m away\)$/)).toBeVisible();
     // Museum Island (1.3 km off, within its 3 km) is suggested too: each has its own yes
-    await expect(viewer.getByText(/^Museum Island — suggested \(1\.3 km away\)$/)).toBeVisible();
-    await viewer.getByRole('button', { name: 'That\'s right: Brandenburg Gate' }).click();
-    await expect(viewer.getByText('Brandenburg Gate', { exact: true })).toBeVisible();
-    // Escape closes the viewer only: the country's panel stays, with focus back on the photo
+    await expect(details.getByText(/^Museum Island — suggested \(1\.3 km away\)$/)).toBeVisible();
+    await details.getByRole('button', { name: 'That\'s right: Brandenburg Gate' }).click();
+    await expect(details.getByText('Brandenburg Gate', { exact: true })).toBeVisible();
+    // Escape closes the details first, then the viewer only: the country's panel stays, with
+    // focus back on the photo
+    await page.keyboard.press('Escape');
+    await expect(details).toBeHidden();
+    await expect(viewer).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(germany).toBeVisible();
@@ -116,15 +133,20 @@ test.describe('Photos', () => {
     await unplaced.getByRole('button', { name: 'Open Photo' }).click();
     const viewer = page.getByRole('dialog', { name: 'Photo' });
     await expectPictureLoaded(viewer);
-    await viewer.getByRole('button', { name: 'Edit' }).click();
+    // The edit form opens at once in a dialog over the viewer (17 Dec 2026, the user's wish)
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
     // A country not on the map yet (Greece was the honeymoon)
-    await viewer.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'Croatia' });
-    await viewer.getByRole('textbox', { name: 'Caption' }).fill('Somewhere sunny');
-    await viewer.getByRole('button', { name: 'Save', exact: true }).click();
+    await edit.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'Croatia' });
+    await edit.getByRole('textbox', { name: 'Caption' }).fill('Somewhere sunny');
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(edit).toBeHidden();
 
     // Now it has a country (and a caption, so a new title), and it leaves the list
     const saved = page.getByRole('dialog', { name: 'Somewhere sunny' });
-    await expect(saved.getByText('Croatia', { exact: true })).toBeVisible();
+    await saved.getByRole('button', { name: 'Edit this photo' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit this photo' }).getByRole('combobox', { name: 'Country' })).toHaveValue('HR');
+    await page.keyboard.press('Escape');
     await saved.getByRole('button', { name: 'Close' }).click();
     await expect(unplaced.getByText('Every photo has a country now.')).toBeVisible();
     await expectStats(page, '21 countries, 5 continents, 17 photos');
@@ -150,11 +172,11 @@ test.describe('Photos', () => {
     await expect(first.getByText('1 of 3')).toBeVisible();
     await expect(first.getByRole('button', { name: 'Previous photo' })).toBeDisabled();
 
-    // 15 Dec 2026, the user's wishes: no title row, the close stamp alone in the corner, no
-    // paper behind the picture, small round buttons that stay where they are on Next
+    // 15 Dec 2026, the user's wishes: no title row, the close stamp alone in the corner, small
+    // round buttons that stay where they are on Next; 17 Dec 2026: on black
     await expect(first.locator('header')).toHaveCount(0);
     await expect(first.getByRole('heading', { name: names[0] })).toHaveClass(/sr-only/);
-    expect(await first.locator('[data-photo-picture]').evaluate((el) => getComputedStyle(el.parentElement).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await first.locator('[data-photo-stage-box]').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 0, 0)');
     // The viewer whichever photo it shows (its name is the photo's)
     const viewer = page.getByRole('dialog').filter({ has: page.locator('[data-photo-viewer]') });
     const kept = ['Close', 'Edit this photo', 'Delete this photo', 'Previous photo', 'Next photo'].map((name) => viewer.getByRole('button', { name, exact: true }));
@@ -208,41 +230,77 @@ test.describe('Photos', () => {
     await expect(third.getByRole('button', { name: 'Next photo' })).toBeDisabled();
   });
 
-  // 15 Dec 2026, the user's wishes: "give the image a little rounding", "the image go higher up
-  // so its the same startig height as the close button", the arrows and count "to the left hand
-  // side", the edit, download and delete buttons "on the right hand side of the bottom part under
-  // the image", and "display and image tags and allow people to add new tags"
-  test('the viewer: a rounded photo level with the close stamp, steps left and its buttons right under it, and its tags', { tag: '@phone' }, async ({ page }) => {
+  // 17 Dec 2026, the user's wishes: "we need to stop having all this empty space … get rid of all the
+  // stuff on the right hand side. have all the info open when you press the edit button in a new
+  // modal over the top", "i dont want the image container changing size … add a black background to
+  // the photo area", "why does it have 24+ images instead of the total number", "the buttons are not
+  // evenly aligned vertically"
+  test('the viewer: one photo area on black that never changes size, its buttons evenly under it, the details over it', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/trips/trip-italy');
     await page.getByRole('region', { name: 'Photos' }).getByRole('button', { name: 'Open First morning in Rome' }).click();
     const viewer = page.getByRole('dialog', { name: 'First morning in Rome' });
     await expectPictureLoaded(viewer);
+    // The viewer whichever photo it shows (its name is the photo's)
+    const shown = page.getByRole('dialog').filter({ has: page.locator('[data-photo-viewer]') });
+    const area = shown.locator('[data-photo-stage-box]');
+    const [box, screen] = [await area.boundingBox(), page.viewportSize()];
+    // As big as the screen allows: the dialog's room round it, and its row of buttons, aside
+    expect(box.height).toBeGreaterThan(screen.height - 150);
+    expect(box.width).toBeGreaterThan(Math.min(1600, screen.width) - 80);
+    // The photo as big as it fits in it, its own shape
     const picture = viewer.locator('[data-photo-picture]');
-    // The stamp's own box, not the tilted stamp, whose corners reach a few pixels higher
-    const close = viewer.locator('[data-modal-close]');
-    const [shown, stamp] = [await picture.boundingBox(), await close.boundingBox()];
-    if (test.info().project.name === 'phone') expect(shown.y).toBeGreaterThanOrEqual(stamp.y + stamp.height - 1);
-    else expect(Math.abs(shown.y - stamp.y)).toBeLessThan(2);
-    // A little rounded, and the photo's own shape: nothing round it
-    expect(parseFloat(await picture.evaluate((img) => getComputedStyle(img).borderTopLeftRadius))).toBeGreaterThan(4);
-    const natural = await picture.evaluate((img) => img.naturalWidth / img.naturalHeight);
-    expect(Math.abs(shown.width / shown.height - natural)).toBeLessThan(0.03);
+    const fitted = await picture.evaluate((img) => {
+      const scale = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+      return { width: img.naturalWidth * scale, height: img.naturalHeight * scale, boxW: img.clientWidth, boxH: img.clientHeight };
+    });
+    expect(Math.abs(fitted.width - fitted.boxW) < 2 || Math.abs(fitted.height - fitted.boxH) < 2).toBe(true);
+    // The close stamp inside the area's top right corner
+    const stamp = await viewer.locator('[data-modal-close]').boundingBox();
+    expect(stamp.x + stamp.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(stamp.y).toBeGreaterThanOrEqual(box.y);
+    expect(stamp.y - box.y).toBeLessThan(12);
 
-    // Under it: Previous, the count and Next on the left, its own buttons on the right
-    const steps = viewer.locator('[data-photo-steps]');
-    const actions = viewer.locator('[data-photo-actions]');
-    await expect(steps).toContainText(/of/);
-    const [stepsBox, actionsBox, stage] = [await steps.boundingBox(), await actions.boundingBox(), await viewer.locator('[data-photo-stage-box]').boundingBox()];
-    expect(stepsBox.y).toBeGreaterThanOrEqual(stage.y + stage.height - 1);
-    expect(Math.abs(stepsBox.y + stepsBox.height / 2 - (actionsBox.y + actionsBox.height / 2))).toBeLessThan(2);
-    expect(Math.abs(stepsBox.x - stage.x)).toBeLessThan(2);
-    expect(Math.abs(actionsBox.x + actionsBox.width - (stage.x + stage.width))).toBeLessThan(2);
+    // Nothing beside the photo: no details, no form
+    await expect(viewer.locator('[data-photo-details]')).toHaveCount(0);
+    await expect(viewer.getByRole('combobox')).toHaveCount(0);
+
+    // Under it: Previous, the whole trip's count and Next on the left, its own buttons on the right,
+    // with as much room under them as over them
+    const steps = shown.locator('[data-photo-steps]');
+    const actions = shown.locator('[data-photo-actions]');
+    await expect(steps).toContainText(/^1 of \d+$/);
+    await expect(steps).not.toContainText('+');
+    const [stepsBox, actionsBox, dialogBox] = [await steps.boundingBox(), await actions.boundingBox(), await viewer.boundingBox()];
+    expect(Math.abs(stepsBox.y + stepsBox.height / 2 - (actionsBox.y + actionsBox.height / 2))).toBeLessThan(1);
+    const above = actionsBox.y - (box.y + box.height);
+    const below = dialogBox.y + dialogBox.height - (actionsBox.y + actionsBox.height);
+    expect(Math.abs(above - below)).toBeLessThan(3);
+    expect(Math.abs(stepsBox.x - box.x)).toBeLessThan(2);
+    expect(Math.abs(actionsBox.x + actionsBox.width - (box.x + box.width))).toBeLessThan(2);
     await expect(actions.getByRole('button')).toHaveCount(2);
     await expect(actions.getByRole('button', { name: 'Edit this photo' })).toBeVisible();
     await expect(actions.getByRole('link', { name: /^Download/ })).toBeVisible();
 
-    // Its tags, with the details: the seed's two, then one added with Enter and one taken off
-    const tags = viewer.getByRole('region', { name: 'Tags' });
+    // The next photo, whatever its shape: the area and the buttons exactly where they were
+    const before = await Promise.all([area.boundingBox(), actions.boundingBox(), shown.boundingBox()]);
+    await shown.getByRole('button', { name: 'Next photo' }).click();
+    await expect(steps).toContainText(/^2 of \d+$/);
+    await expectPictureLoaded(shown);
+    const after = await Promise.all([area.boundingBox(), actions.boundingBox(), shown.boundingBox()]);
+    after.forEach((box, i) => {
+      for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(box[side] - before[i][side])).toBeLessThan(1);
+    });
+    await shown.getByRole('button', { name: 'Previous photo' }).click();
+    await expect(viewer).toBeVisible();
+
+    // The edit button: everything about it in a dialog over the viewer, the form open at once, its
+    // tags there too: the seed's two, then one added with Enter and one taken off
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+    await expect(edit.getByRole('textbox', { name: 'Caption' })).toHaveValue('First morning in Rome');
+    // Nothing runs off its side
+    expect(await edit.evaluate((node) => [...node.querySelectorAll('input, select, textarea, button')].every((el) => el.getBoundingClientRect().right <= node.getBoundingClientRect().right + 0.5))).toBe(true);
+    const tags = edit.getByRole('region', { name: 'Tags' });
     await expect(tags.locator('[data-photo-tag]')).toHaveText(['sunrise', 'ancient Rome']);
     await tags.getByRole('textbox', { name: 'A new tag' }).fill('#gladiators');
     await tags.getByRole('textbox', { name: 'A new tag' }).press('Enter');
@@ -250,10 +308,15 @@ test.describe('Photos', () => {
     await expect(tags.getByRole('textbox', { name: 'A new tag' })).toHaveValue('');
     await tags.getByRole('button', { name: 'Take the tag sunrise off' }).click();
     await expect(tags.locator('[data-photo-tag]')).toHaveText(['ancient Rome', 'gladiators']);
+    // Cancel closes it, the viewer still there
+    await edit.getByRole('button', { name: 'Cancel' }).click();
+    await expect(edit).toBeHidden();
+    await expect(viewer).toBeVisible();
     // Kept: open it again after a reload
     await page.reload();
     await page.getByRole('region', { name: 'Photos' }).getByRole('button', { name: 'Open First morning in Rome' }).click();
-    await expect(page.getByRole('dialog', { name: 'First morning in Rome' }).getByRole('region', { name: 'Tags' }).locator('[data-photo-tag]')).toHaveText(['ancient Rome', 'gladiators']);
+    await page.getByRole('dialog', { name: 'First morning in Rome' }).getByRole('button', { name: 'Edit this photo' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit this photo' }).getByRole('region', { name: 'Tags' }).locator('[data-photo-tag]')).toHaveText(['ancient Rome', 'gladiators']);
   });
 
   test('a photo is deleted from the viewer, after asking in the middle of the screen', async ({ page }) => {

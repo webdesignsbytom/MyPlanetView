@@ -55,6 +55,12 @@ const twelve = Array.from({ length: 12 }, (_, i) => ({
   thumbUrl: `/t/${i + 1}.jpg`,
 }));
 
+// The details dialog over the viewer: an editor's from Edit, anyone else's from the info button
+const openDetails = (name = 'About this photo') => {
+  fireEvent.click(screen.getByLabelText(name));
+  return screen.getByRole('dialog', { name });
+};
+
 const pageOf = (photos, extra = {}) => ({ photos, nextCursor: null, loadMore: vi.fn(), ...extra });
 
 // jsdom has no PointerEvent, so fireEvent would send a plain Event without the position
@@ -103,11 +109,15 @@ describe('PhotoViewer', () => {
     expect(await screen.findByText('Gone.')).toBeTruthy();
   });
 
-  it('adds the details from the photo’s own reply', async () => {
+  it('adds the details from the photo’s own reply, in the dialog its info button opens', async () => {
     open();
+    await waitFor(() => expect(getPhoto).toHaveBeenCalledWith('p2', { shareCode: undefined }));
+    // Nothing but the photo and its buttons in the viewer
+    expect(screen.queryByText('France')).toBeNull();
+    expect(document.querySelector('[data-photo-viewer] [data-photo-details]')).toBeNull();
+    openDetails();
     expect(await screen.findByText('France')).toBeTruthy();
     expect(screen.getByText('1 May 2024')).toBeTruthy();
-    expect(getPhoto).toHaveBeenCalledWith('p2', { shareCode: undefined });
   });
 
   it('steps through the gallery with Previous and Next, saying “2 of 12”', () => {
@@ -161,7 +171,17 @@ describe('PhotoViewer', () => {
     expect(document.querySelector('[data-album-viewer]')).toBeNull();
   });
 
-  it('pages a gallery list on near its end, and counts it as “or more”', () => {
+  // 17 Dec 2026, the user's report: "why does it have 24+ images instead of the total number"
+  it('counts the whole gallery once its first page has said how many it holds', () => {
+    usePhotoPage.mockReturnValue(pageOf(twelve.slice(0, 4), { nextCursor: 'c2', total: 37 }));
+    render(<PhotoViewer photoId='p2' photo={twelve[1]} list={{ filters: { mapId: 'm1' } }} onClose={() => {}} />);
+    expect(screen.getByText('2 of 37')).toBeTruthy();
+    // Full screen says it too
+    fireEvent.click(screen.getByLabelText('Show Photo 2 full screen'));
+    expect(document.querySelector('[data-album-viewer]')).toBeTruthy();
+  });
+
+  it('pages a gallery list on near its end, and counts it as “or more” until it knows how many', () => {
     const loadMore = vi.fn();
     usePhotoPage.mockReturnValue(pageOf(twelve.slice(0, 4), { nextCursor: 'c2', loadMore }));
     render(<PhotoViewer photoId='p2' photo={twelve[1]} list={{ filters: { mapId: 'm1' } }} onClose={() => {}} />);
@@ -170,27 +190,49 @@ describe('PhotoViewer', () => {
     expect(loadMore).toHaveBeenCalled();
   });
 
-  it('gives a viewer no editing', async () => {
+  it('gives a viewer no editing: an info button, its details there to read', async () => {
     open();
-    await screen.findByText('France');
+    await waitFor(() => expect(getPhoto).toHaveBeenCalled());
     expect(screen.queryByLabelText('Edit this photo')).toBeNull();
     expect(screen.queryByLabelText('Delete this photo')).toBeNull();
     expect(document.querySelector('[data-photo-download]')).toBeNull();
-    // The row stays, empty: the close stamp's room
-    expect(document.querySelector('[data-photo-actions]').children).toHaveLength(0);
-    expect(document.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
+    expect([...document.querySelector('[data-photo-actions]').children].map((b) => b.getAttribute('aria-label'))).toEqual(['About this photo']);
+    const about = openDetails();
+    expect(about.querySelector('[data-edit-form]')).toBeNull();
+    expect(about.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
+    expect(about.querySelector('[data-tag-list]').getAttribute('data-tag-list')).toBe('view');
   });
 
-  it('lets an editor edit, keeping the saved change', async () => {
+  // 17 Dec 2026, the user's wish: "have all the info open when you press the edit button in a new
+  // modal over the top"
+  it('lets an editor edit in a dialog over the viewer, the form open at once, keeping the saved change', async () => {
     const onChanged = vi.fn();
     open({ canEdit: true, onChanged });
-    fireEvent.click(screen.getByLabelText('Edit this photo'));
-    // Its buttons go while the form is open
-    expect(screen.queryByLabelText('Delete this photo')).toBeNull();
+    expect(document.querySelector('[data-edit-form]')).toBeNull();
+    const edit = openDetails('Edit this photo');
+    // The viewer's dialog stays underneath, the details dialog inside it, over it
+    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+    expect(edit.querySelector('[data-edit-form]')).toBeTruthy();
+    expect(edit.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('edit');
+    expect(edit.querySelector('[data-tag-list]').getAttribute('data-tag-list')).toBe('edit');
+    // The arrow keys don't step the photo under it
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(screen.getByText('2 of 12')).toBeTruthy();
     fireEvent.click(screen.getByText('Save edit'));
     expect(onChanged).toHaveBeenCalledWith({ id: 'p2', caption: 'Renamed' });
-    expect(document.querySelector('[data-edit-form]')).toBeNull();
+    // Saved, it closes, the change kept
+    expect(screen.queryByRole('dialog', { name: 'Edit this photo' })).toBeNull();
     expect(screen.getByAltText('Renamed')).toBeTruthy();
+  });
+
+  it('closes the edit dialog on Cancel, changing nothing', () => {
+    const onChanged = vi.fn();
+    open({ canEdit: true, onChanged });
+    openDetails('Edit this photo');
+    fireEvent.click(screen.getByText('Cancel edit'));
+    expect(screen.queryByRole('dialog', { name: 'Edit this photo' })).toBeNull();
+    expect(onChanged).not.toHaveBeenCalled();
+    expect(screen.getByAltText('Photo 2')).toBeTruthy();
   });
 
   it('deletes only after asking, then closes', async () => {
@@ -226,17 +268,23 @@ describe('PhotoViewer', () => {
     expect(await screen.findByLabelText('Download print copy')).toBeTruthy();
     expect(screen.queryByLabelText('Edit this photo')).toBeNull();
     expect(screen.queryByLabelText('Delete this photo')).toBeNull();
-    expect(screen.getByText(/change or delete photos/)).toBeTruthy();
-    expect(document.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
+    // Told why in the details its info button opens: nothing under the photo
+    expect(document.querySelector('[data-photo-note]')).toBeNull();
+    const about = openDetails();
+    expect(about.textContent).toMatch(/change or delete photos/);
+    expect(about.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('view');
   });
 
+  // Saved where it is, never opened in a new tab (17 Dec 2026, the user's report: "Download
+  // original" only opened the photo; the server signs the link "attachment")
   it('offers the original to download', async () => {
     getPhoto.mockResolvedValue({ photo: { id: 'p2', originalUrl: '/o.jpg', bestCopy: 'ORIGINAL' } });
     open({ canEdit: true });
     const link = await screen.findByLabelText('Download original');
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('/o.jpg');
-    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.hasAttribute('download')).toBe(true);
+    expect(link.hasAttribute('target')).toBe(false);
   });
 
   // 15 Dec 2026, the user's wishes for the photo viewer's look
@@ -256,11 +304,15 @@ describe('PhotoViewer', () => {
   it('shows the date once, and a caption with the details', async () => {
     getPhoto.mockImplementation((id) => Promise.resolve({ photo: { id, countryCode: 'FR', takenAt: '2024-05-01T10:00:00Z' } }));
     open({ photo: { id: 'p2', displayUrl: '/d/2.jpg', takenAt: '2024-05-01T10:00:00Z' }, list: { photos: [] } });
+    await waitFor(() => expect(getPhoto).toHaveBeenCalled());
+    const about = openDetails();
     await screen.findByText('France');
     expect(screen.getAllByText('1 May 2024')).toHaveLength(1);
-    expect(document.querySelector('[data-photo-caption]')).toBeNull();
+    expect(about.querySelector('[data-photo-caption]')).toBeNull();
+    fireEvent.click(screen.getAllByLabelText('Close').at(-1));
     // A caption is the details' first line
     render(<PhotoViewer photoId='p5' photo={twelve[4]} list={{ photos: twelve }} onClose={vi.fn()} />);
+    fireEvent.click(screen.getAllByLabelText('About this photo').at(-1));
     expect(screen.getAllByText('Photo 5').some((el) => el.hasAttribute('data-photo-caption'))).toBe(true);
   });
 
@@ -268,20 +320,37 @@ describe('PhotoViewer', () => {
     open();
     const button = screen.getByLabelText('Show Photo 2 full screen');
     expect(button.className).not.toMatch(/\b(bg|border|shadow)-/);
-    expect(document.querySelector('[data-photo-stage-box]').className).toContain('md:h-[70vh]');
   });
 
-  // 15 Dec 2026, the user's wishes: "give the image a little rounding", "the same starting height
-  // as the close button", the faint preview round it gone
-  it('draws the photo in its own shape, a little rounded, at the top of its box', () => {
+  // 17 Dec 2026, the user's wishes: "we need to stop having all this empty space", then "i dont want
+  // the image container changing size … add a black background to the photo area"
+  it('shows each photo in one photo area, the same size for every photo, on black, as big as it fits', () => {
     open();
+    const area = document.querySelector('[data-photo-stage-box]');
+    const size = area.className;
+    for (const name of ['bg-photo-stage', 'rounded-lg', 'overflow-hidden', 'h-[calc(100dvh_-_6.75rem_-_2px)]', 'nophone:h-[calc(100dvh_-_8.25rem_-_2px)]', 'w-[min(100rem,calc(100vw_-_3.5rem_-_2px))]'])
+      expect(size).toContain(name);
+    expect(area.getAttribute('style')).toBeNull();
     const picture = document.querySelector('[data-photo-picture]');
-    for (const name of ['rounded-lg', 'w-auto', 'h-auto', 'max-h-[55vh]', 'md:max-h-[70vh]', 'max-w-full', 'bg-cover']) expect(picture.className).toContain(name);
-    expect(picture.className).not.toContain('object-contain');
-    const box = document.querySelector('[data-photo-stage-box]');
-    expect(box.className).toContain('content-start');
-    // The dialog's body starts as far down as its close stamp
-    expect(document.querySelector('[data-modal-body]').className).toContain('pt-4');
+    for (const name of ['size-full', 'object-contain', 'bg-contain']) expect(picture.className).toContain(name);
+    // The thumbnail under it is contained as the photo is: nothing shows round it
+    expect(picture.className).not.toContain('bg-cover');
+    // Nothing about the photo changes the area
+    fireEvent.click(screen.getByLabelText('Next photo'));
+    expect(document.querySelector('[data-photo-stage-box]')).toBe(area);
+    expect(area.className).toBe(size);
+    expect(document.querySelector('[role="dialog"]').className).not.toContain('max-w-6xl');
+  });
+
+  it('shows a failure over the photo’s foot, never changing its size', async () => {
+    deletePhoto.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Not now.' }));
+    open({ canEdit: true });
+    fireEvent.click(screen.getByLabelText('Delete this photo'));
+    fireEvent.click(screen.getByText('Delete'));
+    await screen.findByText('Not now.');
+    const note = document.querySelector('[data-photo-note]');
+    expect(note.parentElement.hasAttribute('data-photo-stage-box')).toBe(true);
+    expect(note.className).toContain('absolute');
   });
 
   // 15 Dec 2026, the user's wish: "move the left and right and count number arrows to the left
@@ -298,8 +367,9 @@ describe('PhotoViewer', () => {
     const actions = controls.lastElementChild;
     expect(actions.hasAttribute('data-photo-actions')).toBe(true);
     expect([...actions.children].map((b) => b.getAttribute('aria-label'))).toEqual(['Edit this photo', 'Download', 'Delete this photo']);
-    // Nothing above the photo but the close stamp's room, on a phone only
-    expect(document.querySelector('[data-photo-details]').className).toContain('md:pt-12');
+    // Nothing beside the photo or above it (17 Dec 2026, the user's wish)
+    expect(document.querySelector('[data-photo-details]')).toBeNull();
+    expect(document.querySelector('[data-photo-viewer]').children).toHaveLength(2);
   });
 
   it('keeps its own buttons on the right with one photo, no steps', () => {
@@ -310,21 +380,23 @@ describe('PhotoViewer', () => {
   });
 
   // 15 Dec 2026, the user's wish: "display and image tags and allow people to add new tags"
-  it('shows its tags with the details, for an editor to change, never while it’s being edited', async () => {
+  it('shows its tags in the edit dialog, for an editor to change', async () => {
     getPhoto.mockResolvedValue({ photo: { id: 'p2', tags: ['sunset'] } });
     open({ canEdit: true });
+    await waitFor(() => expect(getPhoto).toHaveBeenCalled());
+    expect(document.querySelector('[data-tag-list]')).toBeNull();
+    openDetails('Edit this photo');
     const tags = await waitFor(() => {
       const list = document.querySelector('[data-photo-details] [data-tag-list]');
       expect(list.getAttribute('data-tags')).toBe('sunset');
       return list;
     });
     expect(tags.getAttribute('data-tag-list')).toBe('edit');
-    fireEvent.click(screen.getByLabelText('Edit this photo'));
-    expect(document.querySelector('[data-tag-list]')).toBeNull();
   });
 
   it('shows a viewer the tags without changing them', () => {
     open({ canEdit: false });
+    openDetails();
     expect(document.querySelector('[data-tag-list]').getAttribute('data-tag-list')).toBe('view');
   });
 
@@ -360,9 +432,12 @@ describe('PhotoViewer', () => {
   it('shows a theme line only once the photo’s own reply is in, and never lets a share link enter it', async () => {
     features.PHOTO_THEMES_ON = true;
     try {
+      let answer;
+      getPhoto.mockImplementation((id) => (id === 'p2' ? new Promise((resolve) => (answer = resolve)) : new Promise(() => {})));
       open({ canEdit: true, shareCode: 'ABCD' });
+      openDetails('Edit this photo');
       expect(document.querySelector('[data-theme-line]')).toBeNull();
-      await screen.findByText('France');
+      await act(async () => answer({ photo: { id: 'p2', countryCode: 'FR' } }));
       expect(document.querySelector('[data-theme-line]').getAttribute('data-theme-line')).toBe('view');
     } finally {
       features.PHOTO_THEMES_ON = false;
@@ -372,7 +447,9 @@ describe('PhotoViewer', () => {
   // 14 Dec 2026, the user's wish: the monthly themes switched off
   it('has no theme line while the monthly themes are off', async () => {
     open({ canEdit: true });
-    await screen.findByText('France');
+    await waitFor(() => expect(getPhoto).toHaveBeenCalled());
+    openDetails('Edit this photo');
+    await act(async () => {});
     expect(document.querySelector('[data-theme-line]')).toBeNull();
   });
 
@@ -382,12 +459,14 @@ describe('PhotoViewer', () => {
       photo: { id: 'p2', countryCode: 'IT', bucketItems: [{ id: 'b1', title: 'Ride a gondola in Venice' }, { id: 'b2', title: 'Eat gelato every day' }] },
     });
     open();
+    openDetails();
     await screen.findByText('Italy');
     expect(document.querySelector('[data-photo-bucket]').textContent).toBe('Bucket list: Ride a gondola in Venice, Eat gelato every day');
   });
 
   it('has no bucket list line for a photo of nothing on it', async () => {
     open();
+    openDetails();
     await screen.findByText('France');
     expect(document.querySelector('[data-photo-bucket]')).toBeNull();
   });
@@ -403,8 +482,11 @@ describe('PhotoViewer', () => {
       render(<PhotoViewer photoId='v1' photo={video} list={{ photos: [video] }} canEdit onChanged={onChanged} onClose={() => {}} />);
       await act(async () => {});
       expect(document.querySelector('[data-video-player]').getAttribute('data-video-player')).toBe('PROCESSING');
-      expect(document.querySelector('[data-landmark-list]')).toBeNull();
+      // Its length in the edit dialog, and no landmarks there
+      fireEvent.click(screen.getByLabelText('Edit this video'));
+      expect(screen.getByRole('dialog', { name: 'Edit this video' }).querySelector('[data-landmark-list]')).toBeNull();
       expect(screen.getByText('0:30')).toBeTruthy();
+      fireEvent.click(screen.getByText('Cancel edit'));
       getPhoto.mockResolvedValue({ photo: { ...video, videoState: 'READY' } });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(6000);

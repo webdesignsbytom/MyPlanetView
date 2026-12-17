@@ -33,6 +33,7 @@ import { promoTrialFor } from '../services/billing/promo.js';
 import { loadTrials } from '../services/billing/trials.js';
 import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
+import { dealCouponId, dealFor, dealViewFor, keptDealView } from '../services/billing/dealOffers.js';
 import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
 import { handleShopCheckout, handleShopRefund } from '../services/shop/orders.js';
@@ -93,6 +94,11 @@ async function billingView(userId) {
     promoTrial: hasLiveSubscription(sub) ? null : await promoTrialFor(userId),
     // The invite offer, `{ plan, endsAt }`: half price for 3 months on that plan or a lower paid one
     inviteOffer: await inviteOfferFor(userId, { hasSubscription: hasLiveSubscription(sub) }),
+    // A special offer (JOBS.md job 22), `{ id, percentOff, endsAt, prices }`: its percentage off a
+    // paid plan for as long as they keep it, if they subscribe before `endsAt`
+    deal: await dealViewFor(userId, { hasSubscription: hasLiveSubscription(sub) }),
+    // The offer this subscription took, `{ percentOff, since }`: what they pay is that much off
+    dealKept: await keptDealView(userId, sub, { live: hasLiveSubscription(sub) }),
     includedMaps: INCLUDED_MAPS,
     // 3 free maps (19 Nov 2026): the main one on the plan and these many more on Economy
     freeEconomyMaps: FREE_ECONOMY_MAPS,
@@ -122,9 +128,12 @@ async function billingView(userId) {
  * for it (docs/API.md "Founding members' price"): claimed here and held while the Checkout is
  * open, which then expires after an hour instead of Stripe's usual day, so a Checkout never
  * finished gives its place back soon. Extra maps are always their usual price.
+ * A special offer (`deal`, JOBS.md job 22) is a coupon off the plan line for as long as the
+ * subscription lives, never with the founding price or the invite offer; the subscription carries
+ * its id, so the webhook marks it taken.
  * -> `{ url }`, or null when a price id isn't configured
  */
-async function createCheckout(user, { plan, interval, extraMaps, customerId, trial = null, inviteOffer = null }) {
+async function createCheckout(user, { plan, interval, extraMaps, customerId, trial = null, inviteOffer = null, deal = null }) {
   const lineItems = [];
   if (plan !== 'FREE') lineItems.push({ price: planPriceId(plan, interval), quantity: 1 });
   if (extraMaps > 0) lineItems.push({ price: extraMapPriceId(plan, interval), quantity: extraMaps });
@@ -138,7 +147,11 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, tri
   const open = await stripe.checkout.sessions.list({ customer, status: 'open', limit: 10 });
   for (const session of open?.data ?? []) await stripe.checkout.sessions.expire(session.id);
   // The invite offer: half price for 3 months (a fixed amount off a yearly plan's first year)
-  const coupon = inviteOffer ? await inviteOfferCouponId(stripe, plan, interval) : null;
+  const inviteCoupon = inviteOffer ? await inviteOfferCouponId(stripe, plan, interval) : null;
+  // A special offer: its percentage off for as long as they keep the plan, on a plan line at its
+  // usual price only (the founding price is the same discount already), and one offer at a time
+  const dealTaken = deal && plan !== 'FREE' && !founding && !inviteCoupon ? deal : null;
+  const coupon = inviteCoupon ?? (dealTaken ? await dealCouponId(stripe, dealTaken.percentOff) : null);
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     line_items: lineItems,
@@ -149,7 +162,8 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, tri
       metadata: {
         userId: user.id,
         ...(trial?.code ? { promoCode: trial.code } : {}),
-        ...(coupon ? { inviteOffer: inviteOffer.plan } : {}),
+        ...(inviteCoupon ? { inviteOffer: inviteOffer.plan } : {}),
+        ...(dealTaken ? { deal: dealTaken.id } : {}),
         ...(founding ? { founding: '1' } : {}),
       },
       ...(trial ? { trial_period_days: trial.days } : {}),
@@ -192,6 +206,13 @@ export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
   const { trials } = await loadTrials(req.user.id);
   const founding = trials.running ? await hasFoundingPrice(req.user.id) : false;
   return sendDataResponse(res, 200, { trial: trialView(trials.running, founding) });
+});
+
+// GET /billing/deal -> `{ deal }`: the account's running special offer (JOBS.md job 22), or null
+// (the map's note reads this alone, not the whole of GET /billing)
+export const getDealHandler = handler(D, 'Get special offer', async (req, res) => {
+  const sub = await findSubscription(req.user.id);
+  return sendDataResponse(res, 200, { deal: await dealViewFor(req.user.id, { hasSubscription: hasLiveSubscription(sub) }) });
 });
 
 // GET /billing/founding (anyone, no sign-in; docs/API.md "Founding members' price"): the offer
@@ -245,15 +266,18 @@ export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
   // A promo code's free days not yet used are this trial, marked used with it: a creator's code
   // gives 60, longer than the trial's 30 (9 Dec 2026, the user's decision), a member's 30
   const promo = await promoTrialFor(req.user.id, plan);
+  // A trial started while a special offer runs ends in the offer's price (JOBS.md job 22)
+  const deal = await dealFor(req.user.id);
   const checkout = await createCheckout(req.user, {
     plan,
     interval,
     extraMaps: 0,
     customerId: sub?.stripeCustomerId,
     trial: { days: Math.max(TRIAL_DAYS, promo?.days ?? 0), code: promo?.code ?? null, isTrial: true },
+    deal,
   });
   if (!checkout) return paymentsOff(req, res);
-  logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval}` }));
+  logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval}${deal ? ' deal' : ''}` }));
   return sendDataResponse(res, 200, checkout);
 });
 
@@ -277,6 +301,9 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
   // The invite offer, on its plan or a lower paid one, likewise not with extra maps (a coupon
   // would halve them too) and never with a free month (utils/inviteOffer.js)
   const inviteOffer = extraMaps > 0 || trial ? null : await inviteOfferFor(req.user.id, { plan: body.plan });
+  // A special offer (JOBS.md job 22) on a paid plan: off the plan line only, so extra maps in the
+  // same Checkout stay at their usual price
+  const deal = body.plan === 'FREE' ? null : await dealFor(req.user.id);
   const checkout = await createCheckout(req.user, {
     plan: body.plan,
     interval: body.interval,
@@ -284,9 +311,10 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
     customerId: sub?.stripeCustomerId,
     trial,
     inviteOffer,
+    deal,
   });
   if (!checkout) return paymentsOff(req, res);
-  const trialDetail = (trial ? ` trialDays=${trial.days}` : '') + (inviteOffer ? ' inviteOffer' : '');
+  const trialDetail = (trial ? ` trialDays=${trial.days}` : '') + (inviteOffer ? ' inviteOffer' : '') + (deal ? ' deal' : '');
   logEvent(createBillingEvent({ user: req.user, action: 'Checkout Started', detail: `plan=${body.plan} interval=${body.interval} extraMaps=${extraMaps}${trialDetail}` }));
   return sendDataResponse(res, 200, checkout);
 });

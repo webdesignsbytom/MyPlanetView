@@ -287,6 +287,20 @@ export async function pressTool(page, label) {
   await (await toolButton(page, label)).click();
 }
 
+/**
+ * Opens a row of the share dialog (17 Dec 2026, the user's design and wishes: Invite people,
+ * Manage access, Embed on your website and Slideshows each fold open under their row, one at a
+ * time), only if it's folded: the row left open stays open for the visit. Returns its section.
+ */
+export async function openShareRow(dialog, name) {
+  const section = dialog.getByRole('region', { name, exact: true });
+  const toggle = section.locator('[data-share-row-toggle]');
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  return section;
+}
+
 /** Press a toolbar stamp and return the panel it opens. */
 export async function openTool(page, label, panelTitle) {
   await pressTool(page, label);

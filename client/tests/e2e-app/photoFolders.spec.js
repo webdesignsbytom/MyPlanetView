@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { test, expect, MOCK_STORE_KEY, goInApp, makeJpeg, openMap, openTool, openUploader } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, openUploader } from './fixtures.js';
 
 // How photos are organised (15 Dec 2026, the user's wishes; docs/API.md "Photo folders", "A trip
 // ticked at upload", "Seen on a trip", "The photo scan"): the photo album by date, country or
@@ -16,46 +16,126 @@ const AFTER_THE_MAP = { timeout: 30_000 };
 const storeOf = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), MOCK_STORE_KEY);
 
 test.describe('How photos are organised', () => {
-  test('the photo album shows its photos by date taken, by country and by trip', { tag: '@phone' }, async ({ page }) => {
+  // The album's views (17 Dec 2026, the user's redesign): a dropdown, and the years, countries
+  // and trips down the side on a wide screen; on a phone the list alone until one is pressed
+  test('the photo album shows its photos by date taken, by country and by trip', async ({ page }) => {
     await openMap(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
-    const views = album.getByRole('group', { name: 'Show the photos' });
-    await expect(views.getByRole('button', { name: 'Newest added' })).toHaveAttribute('aria-pressed', 'true');
+    const views = album.getByRole('combobox', { name: 'Show the photos' });
+    await expect(views).toHaveValue('added');
 
-    // By date taken: newest first, under month headings
-    await views.getByRole('button', { name: 'By date taken' }).click();
+    // By date taken: every photo under its month, the years down the side opening to their months
+    await views.selectOption({ label: 'By date taken' });
     await expect(album.locator('[data-photo-heading]').first()).toHaveAttribute('data-photo-heading', 'February 2026');
-    await expect(album.locator('[data-photo-heading="July 2025"]').getByRole('button', { name: /^Open / })).toHaveCount(3);
+    await expect(album.locator('[data-photo-heading="July 2025"] [data-album-photo]')).toHaveCount(3);
+    const years = album.getByRole('navigation', { name: 'Years and months' });
+    await years.locator('[data-album-date="2025"]').click();
+    await expect(years.locator('[data-album-date="2025"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(album.locator('[data-album-title]')).toHaveText('2025');
+    await years.locator('[data-album-date="2025-07"]').click();
+    await expect(album.locator('[data-album-title]')).toHaveText('July 2025');
+    await expect(album.locator('[data-album-photo]')).toHaveCount(3);
+    await album.getByRole('button', { name: 'Every photo', exact: true }).first().click();
+    await expect(album.locator('[data-album-title]')).toHaveCount(0);
 
-    // By country: a folder each; France's opens with an album per trip
-    await views.getByRole('button', { name: 'By country' }).click();
-    const france = album.locator('[data-photo-folder="FR"]');
+    // By country: the countries down the side and their albums as cards; France's opens with an album per trip
+    await views.selectOption({ label: 'By country' });
+    const france = album.locator('[data-album-cards] [data-photo-folder="FR"]');
     await expect(france).toContainText('France');
     await expect(france).toContainText('3 photos');
+    await expect(album.locator('[data-album-row="FR"]')).toContainText('France (3)');
     await france.click();
+    await expect(album.locator('[data-album-row="FR"]')).toHaveAttribute('aria-current', 'true');
     const folder = album.locator('[data-album-folder="FR"]');
     await expect(folder.getByRole('heading', { name: 'France' })).toBeVisible();
-    await expect(folder.getByRole('button', { name: /^Open / })).toHaveCount(3);
+    await expect(folder.locator('[data-album-photo]')).toHaveCount(3);
     const trips = folder.getByRole('group', { name: 'France’s trips' });
     await expect(trips.getByRole('button')).toHaveText(['Every photo (3)', 'Paris in spring (2)', 'Paris again (1)']);
     await trips.getByRole('button', { name: 'Paris again (1)' }).click();
-    await expect(folder.getByRole('button', { name: /^Open / })).toHaveCount(1);
+    await expect(folder.locator('[data-album-photo]')).toHaveCount(1);
     await folder.getByRole('button', { name: 'All countries' }).click();
     await expect(france).toBeVisible();
 
-    // By trip: newest first, then the photos on no trip
-    await views.getByRole('button', { name: 'By trip' }).click();
-    const tripFolders = album.locator('[data-photo-folder]');
-    await expect(tripFolders.first()).toContainText('Venice for Carnival');
-    await expect(tripFolders.last()).toContainText('Not on a trip');
-    await expect(tripFolders.last()).toContainText('3 photos');
-    await tripFolders.last().click();
-    await expect(album.locator('[data-album-folder="none"]').getByRole('button', { name: /^Open / })).toHaveCount(3);
+    // By trip: the newest trip open beside the trips, then the photos on no trip last
+    await views.selectOption({ label: 'By trip' });
+    const tripRows = album.locator('[data-album-row]');
+    await expect(tripRows.first()).toContainText('Venice for Carnival');
+    await expect(tripRows.first()).toHaveAttribute('aria-current', 'true');
+    await expect(album.locator('[data-album-title]')).toHaveText('Venice for Carnival');
+    await expect(album.locator('[data-album-folder]')).toContainText('Italy');
+    await expect(tripRows.last()).toContainText('Not on a trip');
+    await tripRows.last().click();
+    await expect(album.locator('[data-album-folder="none"] [data-album-photo]')).toHaveCount(3);
+    // "All trips": every trip as a card
+    await album.getByRole('button', { name: 'All trips' }).click();
+    await expect(album.locator('[data-album-cards] [data-photo-folder]').first()).toContainText('Venice for Carnival');
 
     // The choice is kept for the visit
     await album.getByRole('button', { name: 'Close Photo album' }).click();
     const again = await openTool(page, 'Photo album', 'Photo album');
-    await expect(again.getByRole('group', { name: 'Show the photos' }).getByRole('button', { name: 'By trip' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(again.getByRole('combobox', { name: 'Show the photos' })).toHaveValue('trip');
+  });
+
+  test('on a phone, the album’s lists come first, an album taking their place under a way back', { tag: '@phone' }, async ({ page }) => {
+    // The site's phone layout (PHONE_QUERY): the desktop project runs the @phone tests too
+    test.skip(page.viewportSize().width >= 768 && page.viewportSize().height >= 500, 'phone only');
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const views = album.getByRole('combobox', { name: 'Show the photos' });
+
+    await views.selectOption({ label: 'By date taken' });
+    const years = album.getByRole('navigation', { name: 'Years and months' });
+    await expect(album.locator('[data-album-photo]')).toHaveCount(0);
+    await years.locator('[data-album-date="2025"]').click();
+    await years.locator('[data-album-date="2025-07"]').click();
+    await expect(album.locator('[data-album-title]')).toHaveText('July 2025');
+    await expect(album.locator('[data-album-photo]')).toHaveCount(3);
+    await album.getByRole('button', { name: 'Back to the years' }).click();
+    await expect(years).toBeVisible();
+
+    await views.selectOption({ label: 'By trip' });
+    const cards = album.locator('[data-album-cards] [data-photo-folder]');
+    await expect(cards.first()).toContainText('Venice for Carnival');
+    // Two across
+    const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+    expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+    await cards.first().click();
+    await expect(album.locator('[data-album-title]')).toHaveText('Venice for Carnival');
+    await expect(album.locator('[data-album-cards]')).toHaveCount(0);
+    await album.getByRole('button', { name: 'All trips' }).click();
+    await expect(cards.first()).toBeVisible();
+  });
+
+  // 17 Dec 2026, the user's wish: "make sure all the other container option for the gallery have a
+  // similar thing when their are no images"
+  test('by trip, with no photo on a trip, the album’s empty page says how and opens the photos on no trip', async ({ page }) => {
+    await openMap(page);
+    await page.evaluate((key) => {
+      const db = JSON.parse(localStorage.getItem(key));
+      for (const photo of db.photos) photo.tripId = null;
+      localStorage.setItem(key, JSON.stringify(db));
+    }, MOCK_STORE_KEY);
+    await page.reload();
+    await mapReady(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('combobox', { name: 'Show the photos' }).selectOption({ label: 'By trip' });
+
+    // No lone "Not on a trip" folder in a corner: the page, down to the foot of the album's room,
+    // which stops 1rem above the panel's edge (17 Dec 2026, the user's wish: room at the bottom)
+    const empty = album.locator('[data-album-empty="trips"]');
+    await expect(empty.getByRole('heading', { name: 'No trip albums yet' })).toBeVisible();
+    await expect(empty.locator('ol li')).toHaveCount(2);
+    await expect(album.locator('[data-photo-folder]')).toHaveCount(0);
+    const [box, body] = await Promise.all([empty.boundingBox(), album.locator('[data-album-body]').boundingBox()]);
+    expect(Math.abs(box.y + box.height - (body.y + body.height - 16))).toBeLessThan(2);
+
+    // Its button opens every photo, all on no trip
+    await empty.getByRole('button', { name: /^See the photos on no trip \(\d+\)$/ }).click();
+    const folder = album.locator('[data-album-folder="none"]');
+    await expect(folder.getByRole('heading', { name: 'Not on a trip' })).toBeVisible();
+    await expect(folder.locator('[data-album-photo]').first()).toBeVisible();
+    await folder.getByRole('button', { name: 'All trips' }).click();
+    await expect(empty).toBeVisible();
   });
 
   test('a country with photos from two trips has an album for each on its ticket', async ({ page }) => {

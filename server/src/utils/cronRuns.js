@@ -53,13 +53,16 @@ export function cleanupProblems(purged, { uploadsFailed = false } = {}) {
  * password emails fail until it resets. Not everyone sent theirs (the day's limit or the time
  * ran out) is a warning.
  */
-export function emailRunProblems({ trials, tripShare, onThisDay }) {
+export function emailRunProblems({ trials, tripShare, deals, onThisDay }) {
   const problems = [];
   const warnings = [];
   if (trials === null) problems.push('Free trial reminders failed');
   if (!tripShare) problems.push('“Welcome home” emails failed');
+  // Special offers (JOBS.md job 22): null when they failed; offers not sent today wait for
+  // tomorrow, so a run that didn't reach everyone is no warning
+  if (deals === null) problems.push('Special offers emails failed');
   if (!onThisDay) problems.push('“On this day” emails failed');
-  if (trials?.quotaReached || tripShare?.quotaReached || onThisDay?.quotaReached) {
+  if (trials?.quotaReached || tripShare?.quotaReached || deals?.quotaReached || onThisDay?.quotaReached) {
     problems.push('Resend’s sending quota was reached: sign-up and password emails may fail until it resets');
   } else if ((tripShare && !tripShare.complete) || (onThisDay && !onThisDay.complete)) {
     warnings.push('Not everyone was sent theirs today: the day’s limit (MEMORY_EMAILS_PER_DAY) or the time ran out');

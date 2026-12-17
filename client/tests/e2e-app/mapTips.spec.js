@@ -92,6 +92,36 @@ test.describe('Map tips', () => {
 
   // 26 Nov 2026, the audit: on a phone's first visit the cookie pop-up covered the tips and
   // their Next button. The tips now wait until it's answered.
+  // 17 Dec 2026, the user's wish: "anything on the map page inside the dashed border boxes have
+  // the same thing. like stats, timeline": the tips' box is the pattern (paper-aged)
+  test('the statistics’ tiles and the timeline’s rows are filled as the tips’ box is', async ({ page }) => {
+    await openMap(page);
+    const tips = tipsDialog(page);
+    await expect(tips).toBeVisible();
+    const fillOf = (box) => box.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return `${style.backgroundColor} ${style.backgroundImage}`;
+    });
+    const tipFill = await fillOf(tips.locator('[data-tip]'));
+    expect(tipFill).toContain('radial-gradient');
+    await tips.getByRole('button', { name: /^Close/ }).first().click();
+    await expect(tips).toBeHidden();
+
+    const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+    const tiles = stats.locator('[data-stat-tile]');
+    await expect(tiles.first()).toBeVisible();
+    expect(await fillOf(tiles.first())).toBe(tipFill);
+    expect(await fillOf(tiles.last())).toBe(tipFill);
+
+    const timeline = await openTool(page, 'Timeline', 'Timeline');
+    const row = timeline.locator('ol > li > *').first();
+    await expect(row).toBeVisible();
+    expect(await fillOf(row)).toBe(tipFill);
+    // A row that opens something keeps its fill under the pointer: only its edge changes
+    await row.hover();
+    expect(await fillOf(row)).toBe(tipFill);
+  });
+
   test('on a first visit they wait for the cookie pop-up to be answered', { tag: '@phone' }, async ({ page }) => {
     await page.addInitScript((key) => {
       if (!sessionStorage.getItem('e2e-cookies-cleared')) {

@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 // Components
 import MapPanel from './MapPanel';
+import PanelTabs from '@/components/common/PanelTabs';
 import StringsTab from './StringsTab';
 // Hooks
 import useMapDesignEditor from '@/hooks/useMapDesignEditor';
@@ -54,7 +55,6 @@ function StringsPanel({
 }) {
   const uid = useId();
   const [tab, setTab] = useState('VISITED');
-  const tabsRef = useRef(null);
   const tabId = (id) => `${uid}-tab-${id}`;
   const panelId = (id) => `${uid}-panel-${id}`;
 
@@ -68,37 +68,10 @@ function StringsPanel({
   }, [styleId]);
   const byKind = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, stringsOfKind(strings, t.id)])), [strings]);
 
-  const handleTabKeys = (e) => {
-    const index = TABS.findIndex((t) => t.id === tab);
-    const next = { ArrowRight: (index + 1) % TABS.length, ArrowLeft: (index - 1 + TABS.length) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    setTab(TABS[next].id);
-    tabsRef.current?.querySelectorAll('[role="tab"]')[next]?.focus();
-  };
-
   return (
     <MapPanel title='Strings' onClose={onClose}>
       <div className='grid gap-4' data-strings-panel>
-        <div ref={tabsRef} role='tablist' aria-label='Strings' onKeyDown={handleTabKeys} className='grid grid-cols-2 gap-2 border-b-2 border-poster-brown px-1'>
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              id={tabId(t.id)}
-              type='button'
-              role='tab'
-              aria-selected={tab === t.id}
-              aria-controls={panelId(t.id)}
-              tabIndex={tab === t.id ? 0 : -1}
-              onClick={() => setTab(t.id)}
-              className={`border-2 border-b-0 border-poster-brown px-3 pb-1.5 pt-2 font-travel text-base uppercase leading-tight tracking-wide transition ${
-                tab === t.id ? 'paper-aged translate-y-0.5 text-poster-red-deep' : 'border-dashed bg-paper-cream text-colour9 hover:brightness-95'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <PanelTabs label='Strings' tabs={TABS} value={tab} onChange={setTab} tabId={tabId} panelId={panelId} />
         {/* Both stay on the page (the closed one hidden), so each tab's aria-controls has its panel */}
         {TABS.map((t) => (
           // Never ringed: a press on its empty space focuses it (Settings' tab panels, SettingsPanel)

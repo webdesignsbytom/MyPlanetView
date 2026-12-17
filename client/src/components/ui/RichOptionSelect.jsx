@@ -1,11 +1,12 @@
 import React from 'react';
-import useHydrated from '@/hooks/useHydrated';
+import useSelectBox from '@/hooks/useSelectBox';
 
 // Dropdown whose options have an icon, a title and a description line, styled by styles/select.css.
 // options: { value, label, description, icon (a react-icons component), disabled }.
 // The closed box shows the chosen icon and title. Browsers without customizable select show
 // "Title – description" as plain text instead. React 19 logs "cannot be a child of" warnings in
-// development for the button and option content; the browser renders them correctly.
+// development for the option content (the icon and spans; the closed box's button is put in by
+// hand, useSelectBox); the browser renders them correctly. Used only on the select lab page.
 function RichOptionSelect({
   refProp,
   id,
@@ -23,11 +24,11 @@ function RichOptionSelect({
   ariaLabel,
   className = '',
 }) {
-  // The custom box only once hydrated: a pre-rendered page must not carry it (useHydrated)
-  const hydrated = useHydrated();
+  // The closed box, put in by hand once the select is in the page (useSelectBox)
+  const selectRef = useSelectBox(refProp);
   return (
     <select
-      ref={refProp}
+      ref={selectRef}
       id={id}
       name={name}
       value={value}
@@ -41,12 +42,6 @@ function RichOptionSelect({
       aria-label={ariaLabel}
       className={`app-select ${className}`}
     >
-      {hydrated ? (
-        <button type='button'>
-          <selectedcontent></selectedcontent>
-        </button>
-      ) : null}
-
       {placeholder ? (
         <option value='' disabled hidden>
           {placeholder}

@@ -128,6 +128,8 @@ export function AuthProvider({ children }) {
           ...(registerFormData.inviteToken ? { inviteToken: registerFormData.inviteToken } : {}),
           // Where the visit started, kept on the account (docs/API.md "Where sign-ups come from")
           ...(signupSource ? { signupSource } : {}),
+          // The "special offers" box, sent only when ticked (docs/API.md "Emails")
+          ...(registerFormData.offerEmails === true ? { offerEmails: true } : {}),
         },
         true,
       );

@@ -98,7 +98,9 @@ function AdminOffersMainContainer() {
         title='Offers'
         titleId='admin-offers-heading'
         action={
-          <div className='grid grid-row gap-2'>
+          // One over the other on a phone, beside each other from sm (17 Dec 2026, the user's
+          // report: side by side they ran into the card's title on a phone)
+          <div className='grid gap-2 sm:grid-row'>
             <Button small onClick={() => setEditing({ offer: null })}>
               New offer
             </Button>

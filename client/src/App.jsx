@@ -80,7 +80,6 @@ import {
   SHARED_PASSPORT_PAGE_URL,
   MAP_BUCKET_LIST_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
-  BUCKET_LIST_NAVY_PAGE_URL,
   MAP_WONDERS_PAGE_URL,
   WONDERS_PAGE_URL,
 } from '@/utils/constants/routes';
@@ -456,17 +455,6 @@ function App() {
                 </AuthenticateUser>
               }
             />
-            {/* Its copy with the colours flipped, to compare (16 Dec 2026): the development server only */}
-            {import.meta.env.DEV ? (
-              <Route
-                path={BUCKET_LIST_NAVY_PAGE_URL}
-                element={
-                  <AuthenticateUser>
-                    <BucketListPage look='navy' />
-                  </AuthenticateUser>
-                }
-              />
-            ) : null}
             {/* The wonders seen on a map, a scrapbook page each (15 Dec 2026), and your own map's */}
             <Route
               path={MAP_WONDERS_PAGE_URL}

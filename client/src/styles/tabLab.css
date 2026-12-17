@@ -1,0 +1,25 @@
+/* The design lab's more tab designs (components/designLab/MoreTabsSample.jsx; 17 Dec 2026, the
+   user's wish: "design some more options"): the shapes a class can't draw. Loaded with the lab
+   alone. Masks need an opaque colour, any one: the navy. */
+
+/* A ticket: a round notch bitten out of the middle of each end. The two halves are each masked
+   by their own circle at their outer edge, so the notches never meet. */
+.lab-ticket-tab {
+  --notch: 7px;
+  mask:
+    radial-gradient(circle at 0 50%, transparent var(--notch), var(--atlas-night) calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent var(--notch), var(--atlas-night) calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+/* A postage stamp: perforated all round. One layer is a grid of holes centred on the edges (a
+   whole number along each side, `round`), which bites half-circles out of every edge; the other
+   fills the stamp but for its outer --perf, so the holes show only at the edge. */
+.lab-postage-tab {
+  --perf: 5px;
+  --hole: 2.6px;
+  padding: var(--perf);
+  mask:
+    linear-gradient(var(--atlas-night) 0 0) content-box,
+    radial-gradient(circle at center, transparent var(--hole), var(--atlas-night) calc(var(--hole) + 0.5px))
+      calc(var(--perf) * -1) calc(var(--perf) * -1) / calc(var(--perf) * 2) calc(var(--perf) * 2) round;
+}

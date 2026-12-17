@@ -1,4 +1,4 @@
-// The passport's landmark stamps (components/passport/LandmarkStamp.jsx): the four shapes'
+// The passport's landmark stamps (components/passport/LandmarkStamp.jsx): the seven shapes'
 // drawing, in their own viewBox units. Each has an outer and an inner border, the photo's
 // frame, the curve the landmark's name is set on (`name`, with its length and the largest
 // type that fits) and the one for the date, and where the UNESCO mark goes.
@@ -49,6 +49,45 @@ export const STAMP_GEOMETRY = {
     name: { d: 'M36 42 Q110 28 184 42', length: 150, max: 12 },
     date: { d: 'M50 60 L170 60', length: 120 },
     marks: [[110, 146]],
+  },
+  // Wider than tall, the photo a small diamond at the top, the name across its widest part
+  // (17 Dec 2026, the user's wish, with the hexagon and octagon)
+  // 240 wide, as the oval: every stamp is drawn the same width in the passport, so a wider
+  // drawing comes out smaller
+  diamond: {
+    width: 240,
+    height: 200,
+    outer: { tag: 'polygon', points: '120,4 236,100 120,196 4,100' },
+    inner: { tag: 'polygon', points: '120,17 220.3,100 120,183 19.7,100' },
+    photo: { tag: 'polygon', points: '120,29 156,58 120,87 84,58' },
+    name: { d: 'M40 110 Q120 102 200 110', length: 160, max: 14 },
+    date: { d: 'M66 129 Q120 136 174 129', length: 108 },
+    marks: [[120, 154]],
+  },
+  // Long, pointed at either end, a hexagon of a photo in the middle
+  hexagon: {
+    width: 240,
+    height: 160,
+    outer: { tag: 'polygon', points: '5,80 47,5 193,5 235,80 193,155 47,155' },
+    inner: { tag: 'polygon', points: '16.5,80 52.9,15 187.1,15 223.5,80 187.1,145 52.9,145' },
+    photo: { tag: 'polygon', points: '76,80 92,53 148,53 164,80 148,107 92,107' },
+    name: { d: 'M50 44 Q120 28 190 44', length: 143, max: 15 },
+    date: { d: 'M52 122 Q120 134 188 122', length: 137 },
+    marks: [
+      [46, 80],
+      [194, 80],
+    ],
+  },
+  // A regular octagon: the circle's curves, with an octagon of a photo
+  octagon: {
+    width: 200,
+    height: 200,
+    outer: { tag: 'polygon', points: '59.8,3 140.2,3 197,59.8 197,140.2 140.2,197 59.8,197 3,140.2 3,59.8' },
+    inner: { tag: 'polygon', points: '63.9,13 136.1,13 187,63.9 187,136.1 136.1,187 63.9,187 13,136.1 13,63.9' },
+    photo: { tag: 'polygon', points: '81.8,56 118.2,56 144,81.8 144,118.2 118.2,144 81.8,144 56,118.2 56,81.8' },
+    name: { d: 'M35 111.5 A66 66 0 1 1 165 111.5', length: 230, max: 14 },
+    date: { d: 'M41.8 148.9 A76 76 0 0 0 158.2 148.9', length: 133 },
+    marks: [[100, 152]],
   },
 };
 

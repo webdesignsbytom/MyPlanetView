@@ -17,21 +17,27 @@ import IconStamp from '@/components/common/IconStamp';
  * corners, as wide as its card (components/passport/PassportLoading.jsx, the passport page while
  * the book loads; 16 Dec 2026, the user's wish: "a passport shaped loading container" in place
  * of a card with a spinner).
+ * `wide`: `children` get a box wider than the steps' (the photo album's tags, a row of chips on
+ * the page; 17 Dec 2026, the user's wish: a few tags left the album empty under them).
+ * `titleId`: the title's id, which names the page (`aria-labelledby`).
  */
 const SHAPES = {
   page: 'min-h-[22rem] rounded-lg',
   passport: 'aspect-[88/125] w-full rounded-xl',
+  // As big as the box it's in (the share dialog's loading stamp fills the room its contents will take)
+  fill: 'min-h-0 rounded-lg',
 };
 
-function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, shape = 'page', children }) {
+function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, shape = 'page', wide = false, titleId = undefined, children }) {
   const arc = `${useId()}-arc`;
   const Title = busy ? 'p' : 'h3';
   return (
     <section
       role={busy ? 'status' : undefined}
+      aria-labelledby={titleId}
       data-panel-busy={busy ? '' : undefined}
       data-shape={shape}
-      className={`relative grid content-center justify-items-center gap-4 overflow-hidden border-2 border-dashed border-poster-brown/50 bg-paper-cream px-5 py-8 text-center ${SHAPES[shape] ?? SHAPES.page}`}
+      className={`paper-aged relative grid content-center justify-items-center gap-4 overflow-hidden border-2 border-dashed border-poster-brown/50 px-5 py-8 text-center ${SHAPES[shape] ?? SHAPES.page}`}
     >
       <svg aria-hidden='true' viewBox={`0 0 ${TILE_W} ${TILE_H}`} preserveAspectRatio='xMidYMid slice' className='pointer-events-none absolute inset-0 h-full w-full'>
         <defs>
@@ -45,7 +51,7 @@ function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, s
       <span className='relative grid w-28'>
         <IconStamp icon={icon} busy={busy} />
       </span>
-      <Title className='relative -rotate-1 font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>{title}</Title>
+      <Title id={titleId} className='relative -rotate-1 font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep'>{title}</Title>
       {text ? <p className='relative max-w-xs text-sm leading-relaxed'>{text}</p> : null}
       {steps.length ? (
         <ol className='relative grid w-full max-w-xs gap-2 text-left'>
@@ -59,7 +65,7 @@ function PanelEmptyState({ icon, title, text = null, steps = [], busy = false, s
           ))}
         </ol>
       ) : null}
-      {children ? <div className='relative grid w-full max-w-xs gap-2'>{children}</div> : null}
+      {children ? <div className={`relative grid w-full gap-2 ${wide ? 'max-w-3xl' : 'max-w-xs'}`}>{children}</div> : null}
     </section>
   );
 }

@@ -30,7 +30,7 @@ function NewMapForm({ firstTraveller, onCreate, onCancel }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className='grid gap-3 border-2 border-dashed border-poster-brown/60 p-3' noValidate>
+    <form onSubmit={handleSubmit} className='paper-aged grid gap-3 border-2 border-dashed border-poster-brown/60 p-3' noValidate>
       <GroupTypePicker name='new-map-group' value={groupType} onChange={setGroupType} />
       <FormField id='new-map-name' label='Map name' required>
         <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />

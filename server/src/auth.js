@@ -46,7 +46,8 @@ import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
 import { cleanSignupSource } from './utils/signupSources.js';
-import { saveSignupSource } from './domain/profiles.js';
+import { saveOfferEmails, saveSignupSource } from './domain/profiles.js';
+import { OFFER_EMAILS_VIA, offerEmailsIn } from './utils/offerEmails.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
 import { dropInviteOffer } from './services/billing/inviteOffer.js';
 // Responses
@@ -174,6 +175,13 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   const signupSource = ctx.path === '/sign-up/email' && newUser ? cleanSignupSource(ctx.body?.signupSource) : null;
   if (signupSource) {
     await saveSignupSource(newUser.id, signupSource).catch((err) => console.error('[AUTH] sign-up source not recorded:', err.message));
+  }
+  // The sign-up form's "special offers" box, ticked (utils/offerEmails.js): kept with when and
+  // where. Unticked leaves the account's default, no
+  if (ctx.path === '/sign-up/email' && newUser && offerEmailsIn(ctx.body)) {
+    await saveOfferEmails(newUser.id, true, OFFER_EMAILS_VIA.signUp).catch((err) =>
+      console.error('[AUTH] special offers answer not recorded:', err.message)
+    );
   }
   if (ctx.path === '/sign-up/email' && newUser && promoCodeIn(ctx.body)) {
     await recordSignUpPromoCode(newUser, promoCodeIn(ctx.body)).catch((err) =>

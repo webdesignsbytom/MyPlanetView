@@ -23,12 +23,20 @@ const declared = (text) => new Map([...text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]
 
 // What atlas-paperwork repoints that the theme doesn't resolve again itself: the raw tokens
 // (its --color-* twins, corners, faces, the select's colours and the banner's are put back, or
-// left, separately)
-const atlasRaw = [...declared(block('@utility atlas-paperwork {')).keys()].filter(
-  (name) => !/^--(color-|radius-|font-|select-|banner|shadow-)/.test(name),
-);
+// left, separately). Since 17 Dec 2026 its colours are two sets, the navy (light mode, and the
+// bar, the footer and data-keep-navy in dark) and the cream (dark mode's), each the same tokens
+const rawOf = (opening) =>
+  [...declared(block(opening)).keys()].filter((name) => !/^--(color-|radius-|font-|select-|banner|shadow-|set-|cream-)/.test(name));
+const navyRaw = rawOf('@utility atlas-tokens-navy {');
+const creamRaw = rawOf('@utility atlas-tokens-cream {');
+const atlasRaw = navyRaw;
 
 describe('the poster-look island', () => {
+  it('has the same raw tokens in the paperwork’s two sets, the navy one atlas-paperwork’s own', () => {
+    expect([...creamRaw].sort()).toEqual([...navyRaw].sort());
+    expect(block('@utility atlas-paperwork {')).toContain('@apply atlas-tokens-navy;');
+  });
+
   it('keeps a copy at :root of every raw token atlas-paperwork repoints, and points them back', () => {
     expect(atlasRaw.length).toBeGreaterThan(20);
     const island = declared(block('@utility poster-look {'));

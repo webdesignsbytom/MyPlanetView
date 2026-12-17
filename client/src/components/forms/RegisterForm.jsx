@@ -32,6 +32,7 @@ import {
   promoCodeInSearch,
   rememberedPromoCode,
 } from '@/utils/plans/promoCodes';
+import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 
@@ -57,6 +58,9 @@ function RegisterForm() {
     agreedToTerms: false,
     // Optional: a creator's code (docs/API.md, "Promo codes"), filled from ?code= below
     promoCode: '',
+    // Optional, unticked: special offers emails (utils/account/offerEmails.js), a yes only
+    // when the person ticks it
+    offerEmails: false,
   });
 
   const [registerError, setRegisterError] = useState(null);
@@ -192,6 +196,10 @@ function RegisterForm() {
     }));
   };
 
+  const handleOfferEmailsChange = () => {
+    setRegisterFormData((prev) => ({ ...prev, offerEmails: !prev.offerEmails }));
+  };
+
   return (
     <form
       className='grid gap-y-4'
@@ -201,7 +209,7 @@ function RegisterForm() {
       noValidate
     >
       <p id='register-help' className='text-xs text-center opacity-70'>
-        All fields are required, apart from the promo code. Use a valid email and a strong password.
+        All fields are required, apart from the promo code and special offers. Use a valid email and a strong password.
       </p>
 
       <FormField
@@ -316,6 +324,14 @@ function RegisterForm() {
             .
           </>
         }
+      />
+
+      <CheckboxInput
+        id='offerEmails'
+        name='offerEmails'
+        checked={registerFormData.offerEmails}
+        onChange={handleOfferEmailsChange}
+        label={OFFER_EMAILS_SIGN_UP_LABEL}
       />
 
       <div className='grid h-fit w-full'>

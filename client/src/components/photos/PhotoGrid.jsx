@@ -41,6 +41,11 @@ function photosAround(photos, index, reach) {
 // the next page loads by itself as the grid's end comes near (useLoadNearEnd); after a failure,
 // "Try again". A browser that can't tell keeps the button.
 // `plain` (a country's ticket; 16 Dec 2026, the user's wish): the photos with no cream frame.
+// `loadingPage` (the photo album's lists, AlbumLoading): shown in the grid's place while its first
+// page loads, in place of the small spinner, which stays for the pages after it. The grid keeps to
+// the top of a taller space (the album's room under its buttons).
+// `emptyPage` (the same lists, AlbumEmpty; 17 Dec 2026, the user's wish): shown in the grid's place
+// when there are no photos, in place of `emptyText`.
 function PhotoGrid({
   photos,
   loading,
@@ -57,6 +62,8 @@ function PhotoGrid({
   heading = null,
   loadOnScroll = false,
   plain = false,
+  loadingPage = null,
+  emptyPage = null,
 }) {
   const [arranging, setArranging] = useState(false);
   const [moveError, setMoveError] = useState(null);
@@ -108,8 +115,11 @@ function PhotoGrid({
   );
   const arrangingFallback = <ul className={`grid gap-2 ${columnsClass}`}>{tilesBeforeArranging}</ul>;
 
+  if (loadingPage && loading && !photos.length && !error) return loadingPage;
+  if (emptyPage && !loading && !photos.length && !error) return emptyPage;
+
   return (
-    <div className='grid gap-3'>
+    <div className='grid content-start gap-3'>
       {canArrange ? (
         <div className='grid justify-items-start gap-1'>
           <button
