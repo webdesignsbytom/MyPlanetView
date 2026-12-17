@@ -187,6 +187,17 @@ export async function openMap(page, path = '/map') {
  */
 const MAP_READY_MS = 20_000;
 
+/**
+ * A share link's map ready to use. After goInApp from the same map's own page, that page stays
+ * on screen (same map, style and colours) until the share page's code is in, so mapReady alone
+ * could pass on it and a panel opened there was torn down as the share page took over (17 Dec
+ * 2026, CI: "element was detached from the DOM" until the test's 60 s ran out).
+ */
+export async function sharedMapReady(page) {
+  await expect(page.locator('[data-map-page][data-share-link]')).toBeAttached({ timeout: MAP_READY_MS });
+  await mapReady(page);
+}
+
 export async function mapReady(page) {
   await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible({ timeout: MAP_READY_MS });
   await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: MAP_READY_MS });

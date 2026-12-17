@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, goInApp, signOut } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, goInApp, signOut, sharedMapReady } from './fixtures.js';
 
 // The photo album's "Search by tag" (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's
 // wish: "we need a search by tag button in here as well", and the rest of docs/JOBS.md job 11):
@@ -186,6 +186,7 @@ test.describe('Searching the photo album', () => {
     await tagSome(page, { shareLink: true });
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     await mapReady(page);
     const album = await openSearch(page);
     // The hidden photo isn't counted, nor can anything be tagged

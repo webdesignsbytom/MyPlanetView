@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressCountry, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressCountry, pressTool, sharedMapReady } from './fixtures.js';
 
 // Planned trips on the map (22 Nov 2026, the user's wish): a place a planned trip goes to gets
 // its own outline (never a visited one, whose look stays as it is), the map key says so, its
@@ -97,6 +97,7 @@ test('a share link shows no planned trips', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await mapReady(page);
   await expect(page.locator('[data-code="JP"]').first()).toBeAttached();

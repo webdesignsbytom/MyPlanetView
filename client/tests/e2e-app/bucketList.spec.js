@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut, sharedMapReady } from './fixtures.js';
 
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
 // on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
@@ -472,6 +472,7 @@ test.describe('The bucket list', () => {
     }, MOCK_STORE_KEY);
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     const sharedList = await openTool(page, 'Country list', 'Countries');
     await sharedList.getByRole('searchbox', { name: 'Search countries' }).fill('france');
     await sharedList.getByRole('button', { name: 'France', exact: true }).click();

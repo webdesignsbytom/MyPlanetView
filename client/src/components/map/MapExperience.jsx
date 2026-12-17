@@ -1720,6 +1720,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       // The map page's own wrapper: the visited look's rules apply under it (utils/map/mapDesign.js
       // visitedCss), never in Settings' pictures of the styles
       data-map-page=''
+      // A share link's page (the e2e tests tell it from the owner's page of the same map)
+      data-share-link={shareCode ? '' : undefined}
       // The Christmas map: which places wear the paper (index.css; the map's switch round)
       data-christmas={christmas ? christmasWrap(map) : undefined}
       className='relative h-dvh w-full overflow-hidden bg-map-sea text-map-ink'

@@ -92,6 +92,9 @@ test.describe('The Wonders page', () => {
     await print.click();
     const viewer = page.getByRole('dialog');
     await expect(viewer).toBeVisible();
+    // Escape is listened for from the moment focus is in the dialog (useModalA11y does both in
+    // one effect, just after the dialog is drawn): pressed before that, CI saw it missed
+    await expect.poll(() => viewer.evaluate((el) => el.contains(document.activeElement))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
   });

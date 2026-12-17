@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, openMap, openTool, signOut, sharedMapReady } from './fixtures.js';
 
 // A moment's pin on the map (docs/API.md "Moments", "A pin on the map"). Seeded
 // (src/dev/mock/seed.js): on the test user's map, the birth in Manchester, pinned but not
@@ -42,6 +42,7 @@ test.describe('A moment’s spot', () => {
     }, MOCK_STORE_KEY);
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     await expect(page.locator('[data-moment-spot]')).toHaveCount(1);
     await expect(page.locator('[data-moment-spot] title')).toHaveText('Got engaged at the Eiffel Tower');
     const sharedFrance = await openCountry(page, 'France');

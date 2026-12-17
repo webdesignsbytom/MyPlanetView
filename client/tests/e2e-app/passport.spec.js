@@ -30,7 +30,9 @@ const stampButton = (page, name) => page.getByRole('button', { name: `Open the p
 
 async function openPassport(page, path = '/maps/map-home/passport') {
   await page.goto(path);
-  await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/);
+  // A page load: the map's 20 s (fixtures.js MAP_READY_MS), as a busy machine still showed
+  // "Opening the passport…" after the suite's 10
+  await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
 }
 
 test.describe('The passport', () => {

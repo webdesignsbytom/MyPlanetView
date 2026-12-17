@@ -9,8 +9,7 @@ import {
   openMap,
   openTool,
   pressTool,
-  signOut,
-} from './fixtures.js';
+  signOut, sharedMapReady} from './fixtures.js';
 
 // Country notes and moments (docs/API.md "Countries visited" and "Moments"). The seeded
 // moments (src/dev/mock/seed.js): on the test user's map, a birth (1990), a move to Dublin
@@ -563,6 +562,7 @@ test.describe('Moments', () => {
     // Signed out, through the map's share link: the same
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await sharedMapReady(page);
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
     await expect(page.locator('[data-moment-mark="TH"]')).toHaveCount(0);
     const shared = await openTool(page, 'Timeline', 'Timeline');
