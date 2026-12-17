@@ -81,7 +81,11 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
       - name: Install Chromium (for the pre-render)
-        run: npx playwright install --with-deps --only-shell chromium
+        # The runner image lists Microsoft's package mirror, which answered 403 on 17 Dec 2026 and
+        # failed apt-get update; nothing here needs it, so it goes before the install
+        run: |
+          sudo find /etc/apt/sources.list.d -iname '*microsoft*' -print -delete || true
+          npx playwright install --with-deps --only-shell chromium
       - name: Build, pre-render and check (npm run build)
         run: npm run build
       # Mock mode is development only: none of it may ship, nor the test site's sample quotes
@@ -134,7 +138,11 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - name: Install Chromium
-        run: npx playwright install --with-deps --only-shell chromium
+        # The runner image lists Microsoft's package mirror, which answered 403 on 17 Dec 2026 and
+        # failed apt-get update; nothing here needs it, so it goes before the install
+        run: |
+          sudo find /etc/apt/sources.list.d -iname '*microsoft*' -print -delete || true
+          npx playwright install --with-deps --only-shell chromium
       - name: Playwright
         run: npx playwright test --config playwright.app.config.js ${{ matrix.tests }}
       - name: Keep the traces of failed tests

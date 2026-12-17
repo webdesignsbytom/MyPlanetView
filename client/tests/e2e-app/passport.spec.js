@@ -600,7 +600,7 @@ test.describe('The passport', () => {
     await expect(request).toHaveCount(0);
     await pageList(page).selectOption('2');
     await expect(pageStatus(page)).toHaveText(/^Page 3 of \d+: Charlie$/);
-    await expect(request).toContainText('to let Alex, Charlie and Nora wander freely');
+    await expect(request).toContainText('to let Alex, Nora and Charlie wander freely');
   });
 
   test('a phone has no empty page, so no bearer’s request', { tag: '@phone' }, async ({ page }) => {
