@@ -1,11 +1,12 @@
-import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, goInApp, signOut } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, goInApp, signOut, sharedMapReady } from './fixtures.js';
 
 // The photo album's "Search by tag" (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's
 // wish: "we need a search by tag button in here as well", and the rest of docs/JOBS.md job 11):
 // the map's tags, a search over what the map knows, the filters, "Play these", and its editors'
 // "Tag photos", rename and delete. The test user's map gets a few tags through the mock's store:
 // the Eiffel Tower's photo "Evening by the Seine" (France), the Dam's "Canals at dusk" (the
-// Netherlands) and the hidden photo of Belém.
+// Netherlands) and the hidden photo of Belém. Since 17 Dec 2026 (the user's redesign) the search
+// is at the album's top in every view, and the tags are down the side of "Search by tag".
 
 async function tagSome(page, { shareLink = false } = {}) {
   await openMap(page);
@@ -27,12 +28,20 @@ async function tagSome(page, { shareLink = false } = {}) {
 
 async function openSearch(page) {
   const album = await openTool(page, 'Photo album', 'Photo album');
-  await album.locator('[data-album-view="tags"]').click();
-  await expect(album.locator('[data-album-view="tags"]')).toHaveAttribute('aria-pressed', 'true');
+  await album.getByRole('combobox', { name: 'Show the photos' }).selectOption({ label: 'Search by tag' });
+  await expect(album.locator('[data-album-search]')).toBeVisible();
   return album;
 }
 
 const tiles = (album) => album.getByRole('button', { name: /^Open / });
+
+// A page down to the foot of the album's room, as its loading page is: 1rem above the panel's
+// edge (the album's body's padding; 17 Dec 2026, the user's wish: room at the bottom)
+async function reachesTheFoot(album, part) {
+  const [box, body] = await Promise.all([part.boundingBox(), album.locator('[data-album-body]').boundingBox()]);
+  expect(Math.abs(box.y + box.height - (body.y + body.height - 16))).toBeLessThan(2);
+  expect(box.height).toBeGreaterThan(300);
+}
 const tagChip = (album, name) => album.locator('[data-photo-tag]').filter({ hasText: new RegExp(`^${name}\\d`, 'i') });
 
 test.describe('Searching the photo album', () => {
@@ -44,7 +53,9 @@ test.describe('Searching the photo album', () => {
     await expect(tagChip(album, 'sunset')).toContainText('3');
     await expect(tagChip(album, 'Paris')).toContainText('1');
     await tagChip(album, 'sunset').click();
-    await expect(album.locator('[data-search-filter="tag"]')).toHaveText(/^Tag: sunset$/i);
+    await expect(album.locator('[data-photo-tag="sunset"]')).toHaveAttribute('aria-current', 'true');
+    // The tag by its name alone over its photos, as drawn
+    await expect(album.locator('[data-search-filter="tag"]')).toHaveText(/^sunset$/i);
     await expect(tiles(album)).toHaveCount(3);
 
     // A place narrows them
@@ -75,6 +86,63 @@ test.describe('Searching the photo album', () => {
     await expect(album.locator('[data-search-empty]')).toHaveText('Nothing found for “zebra crossing”.');
   });
 
+  // 17 Dec 2026, the user's redesign: the search at the album's top, whatever it shows
+  test('searches from any view, showing what it finds in “Search by tag”', async ({ page }) => {
+    await tagSome(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const views = album.getByRole('combobox', { name: 'Show the photos' });
+    await views.selectOption({ label: 'By country' });
+    await album.getByLabel('Search the photos').fill('sunset');
+    await album.locator('[data-search-result="tag:sunset"]').click();
+    await expect(views).toHaveValue('tags');
+    await expect(album.locator('[data-search-filter="tag"]')).toHaveText(/^sunset$/i);
+    await expect(tiles(album)).toHaveCount(3);
+    await expect(album.getByLabel('Search the photos')).toHaveValue('');
+  });
+
+  // 17 Dec 2026, the user's wish: "fill the space when there are only a few tags too"
+  test('a few tags sit on the album’s page, which fills the room, and filters nothing matches get theirs', async ({ page }) => {
+    await tagSome(page);
+    const album = await openSearch(page);
+
+    // Down the side, "All tags" first, each with its icon, and the album's page beside them
+    const list = album.getByRole('navigation', { name: 'Tags' });
+    await expect(list.locator('[data-all-tags]')).toHaveAttribute('aria-current', 'true');
+    await expect(tagChip(list, 'sunset')).toBeVisible();
+    await expect(tagChip(list, 'Paris')).toBeVisible();
+    await expect(list.locator('[data-photo-tag="sunset"] [data-tag-icon]')).toHaveAttribute('data-tag-icon', 'sunset');
+    const help = album.getByRole('region', { name: 'Your tags' });
+    await expect(help).toContainText('Press a tag on the left to see its photos');
+    await reachesTheFoot(album, help);
+
+    // A tag and a place no photo has both: the album's "Nothing matches" page in the photos' place
+    await tagChip(album, 'Paris').click();
+    await album.getByLabel('Search the photos').fill('nether');
+    await album.locator('[data-search-result="country:NL"]').click();
+    const none = album.locator('[data-album-empty="search"]');
+    await expect(none.getByRole('heading', { name: 'Nothing matches' })).toBeVisible();
+    await expect(tiles(album)).toHaveCount(0);
+    await reachesTheFoot(album, none);
+  });
+
+  // 17 Dec 2026, the user's wish: a line of text left the rest of the album empty
+  test('with no tags yet, the album’s empty page fills the room under the search', async ({ page }) => {
+    await openMap(page);
+    await page.evaluate((key) => {
+      const db = JSON.parse(localStorage.getItem(key));
+      for (const photo of db.photos) photo.tags = [];
+      localStorage.setItem(key, JSON.stringify(db));
+    }, MOCK_STORE_KEY);
+    await page.reload();
+    await mapReady(page);
+    const album = await openSearch(page);
+
+    const empty = album.locator('[data-no-tags]');
+    await expect(empty.getByRole('heading', { name: 'Tag your photos' })).toBeVisible();
+    await expect(empty.locator('ol li')).toHaveCount(3);
+    await reachesTheFoot(album, empty);
+  });
+
   test('its editors tag several photos at once, rename a tag and delete it', async ({ page }) => {
     await openMap(page);
     const album = await openSearch(page);
@@ -98,13 +166,13 @@ test.describe('Searching the photo album', () => {
     await album.getByRole('button', { name: 'Rename tag', exact: true }).click();
     await album.getByLabel('New name').fill('Food');
     await album.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(album.locator('[data-search-filter="tag"]')).toHaveText('Tag: Food');
+    await expect(album.locator('[data-search-filter="tag"]')).toHaveText('Food');
     await expect(tiles(album)).toHaveCount(2);
 
     // Deleted after asking: the photos stay, the tag goes
     await album.getByRole('button', { name: 'Delete tag', exact: true }).click();
     const confirm = page.getByRole('dialog', { name: 'Delete this tag?' });
-    await expect(confirm).toContainText('“Food” comes off 2 photos. The photos themselves stay.');
+    await expect(confirm).toContainText('Food comes off 2 photos. The photos themselves stay.');
     await confirm.getByRole('button', { name: 'Delete tag', exact: true }).click();
     await expect(album.locator('[data-search-filter]')).toHaveCount(0);
     await expect(album.locator('[data-photo-tags]')).toBeVisible();
@@ -118,6 +186,7 @@ test.describe('Searching the photo album', () => {
     await tagSome(page, { shareLink: true });
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     await mapReady(page);
     const album = await openSearch(page);
     // The hidden photo isn't counted, nor can anything be tagged

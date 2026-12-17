@@ -278,6 +278,23 @@ describe('drawShareCard', () => {
       expect(scale).toBeGreaterThan(((CARD_WIDTH - 140) / MAP_WIDTH) * 4);
     });
 
+    // 17 Dec 2026, the user's report: a small place drawn big from the whole map's outlines is a
+    // jagged polygon (Bali in the celebration). A big country keeps its usual outline (the user:
+    // "big countries dont need a complex outline").
+    it('draws a close-up’s small places from their detailed outlines, a big country from its usual one', async () => {
+      const { default: portugal } = await import('@/utils/map/detailShapes/PT.js');
+      await drawShareCard({ title: 'Iberia', highlight: ['ES', 'PT'], mapView: 'fit' });
+      const close = contexts.at(-1);
+      expect(fillsOf(close, portugal)).toEqual(portugal.map(() => C.visits[pastelNumberFor('PT') - 1]));
+      expect(fillsOf(close, COUNTRY_SHAPES.PT)).toEqual([]);
+      expect(fillsOf(close, COUNTRY_SHAPES.ES)[0]).toBe(C.visits[pastelNumberFor('ES') - 1]);
+      // The whole world: the usual outlines, Portugal's too
+      await drawShareCard({ title: 'Iberia', highlight: ['ES', 'PT'] });
+      const world = contexts.at(-1);
+      expect(fillsOf(world, COUNTRY_SHAPES.PT).length).toBeGreaterThan(0);
+      expect(fillsOf(world, portugal)).toEqual([]);
+    });
+
     it('keeps the whole world for places far apart, and for a card that doesn’t ask', async () => {
       await drawShareCard({ title: 'Far', highlight: ['US', 'JP'], mapView: 'fit' });
       const far = contexts.at(-1);

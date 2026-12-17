@@ -22,6 +22,8 @@ import { isTopPlan } from '@/utils/constants/plans';
 import {
   SHOW_DEFAULT_SECONDS,
   SHOW_DEFAULT_TITLE,
+  SHOW_PHOTOS_MAX,
+  choosable,
   SHOW_SECONDS,
   SHOW_TITLE_MAX,
   photoCountWords,
@@ -34,6 +36,7 @@ import { showShare } from '@/utils/sharing/shareLinks';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
 import { addKeptPhotoShow, keepPhotoShows, keptPhotoShows } from '@/utils/shows/showsCache';
 
+const NO_PHOTOS = [];
 const ORDER_OPTIONS = [
   { value: 'taken', label: 'When they were taken, oldest first' },
   { value: 'chosen', label: 'The order I chose them in' },
@@ -59,10 +62,12 @@ const roomOf = (reply) =>
  * map's shows are played, renamed and deleted in the photo album's "Saved slideshows" and its
  * share dialog (MapShowsSection). Portalled, so it sits over the whole page.
  */
-function ShowMakerDialog({ mapId, source, defaultTitle = '', onClose }) {
+function ShowMakerDialog({ mapId, source, defaultTitle = '', startWith = NO_PHOTOS, onClose }) {
   const uid = useId();
   const [title, setTitle] = useState(defaultTitle);
-  const [chosen, setChosen] = useState([]);
+  // `startWith`: the photos chosen in the photo album ("Make a slideshow" of them; 17 Dec 2026),
+  // ticked to start with (never a hidden one, which can't go in a slideshow)
+  const [chosen, setChosen] = useState(() => startWith.filter(choosable).slice(0, SHOW_PHOTOS_MAX));
   const [order, setOrder] = useState('taken');
   const [seconds, setSeconds] = useState(SHOW_DEFAULT_SECONDS);
   const [busy, setBusy] = useState(false);

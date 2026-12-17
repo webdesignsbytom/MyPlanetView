@@ -53,3 +53,27 @@ export async function findPhotoGroupCovers(mapId, { includeHidden }) {
   ]);
   return { byGroup, byTrip };
 }
+
+/**
+ * The map's photos per month they were taken in (`shotAt`: taken, else added, as the photo lists'
+ * `shotFrom` and `shotTo` keep them; 17 Dec 2026, the album's years and months): `counts`
+ * `[{ month: 'YYYY-MM', count }]`, and each month's newest photo, as the album's "By date taken"
+ * lists it first (`shotAt`, then id, newest first): `covers` `[{ id, month }]`. Two queries over the
+ * map's photos, its `[mapId, shotAt, id]` index.
+ */
+export async function findPhotoMonths(mapId, { includeHidden }) {
+  const visible = sqlVisibility(includeHidden);
+  const [counts, covers] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT to_char("shotAt", 'YYYY-MM') AS "month", COUNT(*)::int AS "count"
+      FROM "photo"
+      WHERE "mapId" = ${mapId} ${visible}
+      GROUP BY 1`,
+    prisma.$queryRaw`
+      SELECT DISTINCT ON (to_char("shotAt", 'YYYY-MM')) "id", to_char("shotAt", 'YYYY-MM') AS "month"
+      FROM "photo"
+      WHERE "mapId" = ${mapId} ${visible}
+      ORDER BY to_char("shotAt", 'YYYY-MM'), "shotAt" DESC, "id" DESC`,
+  ]);
+  return { counts, covers };
+}

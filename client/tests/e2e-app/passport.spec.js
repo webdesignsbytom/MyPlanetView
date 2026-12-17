@@ -30,7 +30,9 @@ const stampButton = (page, name) => page.getByRole('button', { name: `Open the p
 
 async function openPassport(page, path = '/maps/map-home/passport') {
   await page.goto(path);
-  await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/);
+  // A page load: the map's 20 s (fixtures.js MAP_READY_MS), as a busy machine still showed
+  // "Opening the passport…" after the suite's 10
+  await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
 }
 
 test.describe('The passport', () => {
@@ -64,6 +66,35 @@ test.describe('The passport', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
     await expect(passportFor()).toHaveValue('map-morgans');
     await expect(page.getByRole('link', { name: 'Back to the map' })).toHaveAttribute('href', '/maps/map-morgans');
+  });
+
+  // 16 Dec 2026, the user's report: on their third map, the passport was the third map's, but
+  // the site bar's "My map" opened the first. "Once a map is selected we need to make sure its
+  // the one used site wide"
+  test('a map chosen on the map page or the passport is the one the site bar’s “My map” opens', async ({ page }) => {
+    const siteBar = page.locator('#site-nav');
+    const passportFor = () => page.getByRole('combobox', { name: 'Switch passport' });
+
+    // Chosen on the map page: the passport and "My map" open it
+    await openMap(page, '/maps/map-morgans');
+    await goInApp(page, '/passport');
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans' })).toBeVisible();
+    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'The Morgans', exact: true })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_MAP, exact: true })).toHaveCount(0);
+
+    // Chosen in the passport: "My map" opens that one
+    await goInApp(page, '/passport');
+    await passportFor().selectOption('map-sam');
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
+    await siteBar.getByRole('link', { name: 'My map', exact: true }).click();
+    await expect(page).toHaveURL(/\/map$/);
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
+
+    // And a fresh visit to /map too
+    await openMap(page);
+    await expect(page.getByRole('heading', { level: 1, name: SAM_MAP, exact: true })).toBeAttached();
   });
 
   test('opens from the stats, and its pages turn with the buttons, the arrow keys and the page list', async ({ page }) => {
@@ -535,6 +566,54 @@ test.describe('The passport', () => {
     }
   });
 
+  // 17 Dec 2026, the user's pick for the empty right-hand page beside a lone traveller
+  test('the bearer’s request fills the right-hand page beside a lone traveller, naming everyone on the map', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const request = book(page).locator('[data-bearer-request]');
+    // Sam's solo map: on the right-hand page, clear of the fold, with the printed crest
+    await openPassport(page, '/maps/map-sam/passport');
+    await pageList(page).selectOption('1');
+    await expect(request).toBeVisible();
+    await expect(request.locator('[data-bearer-words]')).toHaveText(
+      'My Planet View requests all those whom it may concern to let Sam wander freely, take far too many photos and come home with stories.',
+    );
+    await expect(request.locator('svg[data-crest="printed"]')).toBeVisible();
+    const bookBox = await book(page).locator('[data-book-height]').boundingBox();
+    const requestBox = await request.boundingBox();
+    expect(requestBox.x).toBeGreaterThan(bookBox.x + bookBox.width / 2);
+    const travellerBox = await book(page).locator('[data-passport-traveller]').boundingBox();
+    expect(travellerBox.x + travellerBox.width).toBeLessThan(bookBox.x + bookBox.width / 2);
+    // As tall as the traveller's box, never below it, its wavy security print along the foot
+    expect(Math.abs(requestBox.y - travellerBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(requestBox.y + requestBox.height - (travellerBox.y + travellerBox.height))).toBeLessThanOrEqual(1);
+    await expect(request.locator('[data-security-waves]')).toBeVisible();
+    await expect(book(page).locator('[data-book-serial]')).toHaveText(/^\d{9}$/);
+
+    // The couple's spread is full: none
+    await openPassport(page);
+    await pageList(page).selectOption('1');
+    await expect(book(page).locator('[data-passport-traveller]')).toHaveCount(2);
+    await expect(request).toHaveCount(0);
+
+    // The Morgans, three of them: Alex, then the oldest first, Nora (1962), then Charlie (1990),
+    // so Charlie's spread has it, naming all three
+    await openPassport(page, '/maps/map-morgans/passport');
+    await pageList(page).selectOption('1');
+    await expect(request).toHaveCount(0);
+    await pageList(page).selectOption('2');
+    await expect(pageStatus(page)).toHaveText(/^Page 3 of \d+: Charlie$/);
+    await expect(request).toContainText('to let Alex, Nora and Charlie wander freely');
+  });
+
+  test('a phone has no empty page, so no bearer’s request', { tag: '@phone' }, async ({ page }) => {
+    // A phone's width in the desktop project too
+    await page.setViewportSize({ width: 412, height: 915 });
+    await openPassport(page, '/maps/map-sam/passport');
+    await pageList(page).selectOption('1');
+    await expect(book(page).locator('[data-passport-traveller]')).toBeVisible();
+    await expect(book(page).locator('[data-bearer-request]')).toBeHidden();
+  });
+
   // 11 Dec 2026, the user's wish: the page list's words centred
   test('the page list’s words are centred, in the box and the open list', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -643,6 +722,26 @@ test.describe('The passport', () => {
     await turnTo('France');
     await expect(book(page).locator('[data-entry-stamp-frame]').first()).toBeVisible();
     await expect(book(page).locator('[data-entry-stamp-frame] [data-own-name]')).toHaveCount(0);
+  });
+
+  // 17 Dec 2026, the user's wish: the diamond, hexagon and octagon joined the four shapes. Italy's
+  // page: Florence's stamp took the octagon, its photo framed in one; the others keep theirs
+  test('a landmark stamp comes in one of seven shapes, a new one framing its photo in its own shape', async ({ page }) => {
+    await openPassport(page);
+    await pageList(page).selectOption({ label: '21. Italy' });
+    await expect(book(page).getByRole('heading', { level: 2, name: 'Italy' })).toBeVisible();
+    const stamp = (id) => book(page).locator(`[data-stamp="${id}"]`).first();
+    // Each stamp's outer border, as its tag and its number of corners
+    const outline = (id) =>
+      stamp(id)
+        .locator('svg g[fill="none"] > :first-child')
+        .evaluate((el) => [el.tagName, el.getAttribute('points')?.trim().split(/\s+/).length ?? 0]);
+    expect(await outline('lm-historic-centre-of-florence')).toEqual(['polygon', 8]);
+    const photoFrame = stamp('lm-historic-centre-of-florence').locator('clipPath polygon');
+    expect(await photoFrame.evaluate((el) => el.getAttribute('points').trim().split(/\s+/).length)).toBe(8);
+    expect(await outline('lm-colosseum')).toEqual(['polygon', 3]);
+    expect(await outline('lm-portovenere-and-cinque-terre')).toEqual(['ellipse', 0]);
+    expect(await outline('lm-venice-and-its-lagoon')).toEqual(['rect', 0]);
   });
 
   test('on a phone the pages swipe', { tag: '@phone' }, async ({ page }) => {

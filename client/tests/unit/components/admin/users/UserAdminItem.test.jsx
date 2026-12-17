@@ -76,12 +76,39 @@ describe('UserAdminItem', () => {
     expect(button('Membership for Sam Carter')).toBeNull();
   });
 
-  it('deletes with its close stamp', () => {
-    const { button, onDelete } = item();
-    const stamp = button('Delete user Sam Carter');
-    expect(stamp.getAttribute('title')).toBe('Delete Sam Carter');
-    fireEvent.click(stamp);
+  // 17 Dec 2026, the user's wish: "dont need the fancy site close x in the admin pages"
+  it('deletes with a plain red Delete button, never a close stamp', () => {
+    const { button, onDelete, container } = item();
+    const del = button('Delete user Sam Carter');
+    expect(del.textContent).toBe('Delete');
+    expect(del.className).toContain('btn-danger');
+    // The close stamp is drawn tilted (CloseStamp's -rotate-12)
+    expect(container.querySelector('[class*="-rotate-12"]')).toBeNull();
+    fireEvent.click(del);
     expect(onDelete).toHaveBeenCalledWith(SAM);
+  });
+
+  // 17 Dec 2026, the user's report: the members list was "ugly and bad design" on a phone
+  it('puts the role beside the name, the tags on wrapping lines, and Save beside the role', () => {
+    const { container, button } = item();
+    const header = container.querySelector('header');
+    expect(header.querySelector('[data-user-role]').textContent).toBe('USER');
+    expect(header.textContent).toContain('sam@example.com');
+    // No dashed slip of paper: the admin pages' plain row
+    const article = container.querySelector('article');
+    expect(article.className).toContain('bg-atlas-raised');
+    expect(article.className).not.toContain('border-dashed');
+    // The tags are inline blocks that wrap, not a grid that squeezes them
+    const tags = screen.getByText('Active').parentElement;
+    expect(tags.className).toContain('leading-7');
+    expect(screen.getByText('Active').className).toContain('inline-block');
+    // The role's select and its Save share a row
+    const roleRow = screen.getByLabelText('Role').parentElement;
+    expect(roleRow.contains(button('Save role for Sam Carter'))).toBe(true);
+    // Membership on a row of its own on a phone, then Deactivate and Delete side by side
+    const actions = container.querySelector('[data-user-actions]');
+    expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Membership', 'Deactivate', 'Delete']);
+    expect(button('Membership for Sam Carter').className).toContain('col-span-2');
   });
 
   it('locks every control and says why when the row can’t be changed', () => {

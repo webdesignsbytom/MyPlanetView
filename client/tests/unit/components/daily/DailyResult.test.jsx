@@ -34,7 +34,7 @@ describe('the result', () => {
     render(<DailyResult number={3} model={EIFFEL} guesses={guesses} won={false} stats={STATS} />);
     expect(document.querySelector('[data-daily-result]').getAttribute('data-daily-result')).toBe('lost');
     expect(screen.getByText('Not this time')).toBeTruthy();
-    expect(document.querySelector('[data-daily-share-text]').textContent).toContain('Closest: 300 km (186 miles) away');
+    expect(document.querySelector('[data-daily-share-text]').textContent).toContain('Closest: 300 km away');
   });
 
   it('copies the result to paste into a chat', async () => {

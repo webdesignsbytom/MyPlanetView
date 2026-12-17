@@ -13,6 +13,7 @@ import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import AdminShopOrderItem from '@/components/admin/shop/AdminShopOrderItem';
+import AdminStatusFilter from '@/components/admin/AdminStatusFilter';
 // Utils
 import { statusWords } from '@/utils/shop/shopWords';
 
@@ -21,6 +22,8 @@ const FILTERS = [null, 'PAID', 'SENT', 'SHIPPED', 'FAILED', 'CANCELLED', 'REFUND
 const filterLabel = (status) => (status ? statusWords(status).label : 'All paid');
 const filterCount = (counts, status) =>
   status ? (counts[status] ?? 0) : Object.entries(counts).reduce((sum, [key, n]) => (key === 'DRAFT' ? sum : sum + n), 0);
+// The filter's choices by id, "ALL" for every order paid or after
+const filterChoices = (counts) => FILTERS.map((status) => ({ id: status ?? 'ALL', label: filterLabel(status), count: filterCount(counts, status) }));
 
 /**
  * The print shop's orders (ADMIN or DEVELOPER; docs/API.md "The print shop"): the newest 200, by
@@ -74,23 +77,13 @@ function AdminShopPage() {
             </Button>
           }
         >
-          <fieldset className='grid gap-2'>
-            <legend className='text-sm font-medium'>Show</legend>
-            <div className='grid grid-row-wrap gap-2 pt-2'>
-              {FILTERS.map((filter) => (
-                <button
-                  key={filter ?? 'ALL'}
-                  type='button'
-                  aria-pressed={status === filter}
-                  onClick={() => setStatus(filter)}
-                  className={`btn-paper text-sm [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:1rem] ${status === filter ? 'border-poster-red-deep text-poster-red-deep' : ''}`}
-                  data-admin-shop-filter={filter ?? 'ALL'}
-                >
-                  {filterLabel(filter)} ({filterCount(state.counts, filter)})
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <AdminStatusFilter
+            id='admin-shop-status'
+            choices={filterChoices(state.counts)}
+            value={status ?? 'ALL'}
+            onChange={(id) => setStatus(id === 'ALL' ? null : id)}
+            mark='admin-shop-filter'
+          />
           <section className='grid gap-4' aria-label='List of orders' aria-busy={state.orders === null ? 'true' : 'false'}>
             {state.error ? (
               <p className='text-center text-status-critical' role='alert'>

@@ -44,6 +44,7 @@ import {
   findPhotoDetail,
   findPhotoFileKeys,
   findPhotoIdsForList,
+  countPhotosForList,
   findPhotosByIds,
   findPhotosPage,
   movePhotoInDB,
@@ -349,8 +350,9 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
 
 // The slideshows' orders (docs/API.md, "Slideshows"): `taken` plays oldest taken first,
 // `shuffle` a shuffled order fixed by `seed` (the same seed pages the same order); `recent` is
-// the photo album's "By date taken", newest taken first (docs/API.md "Photo folders")
-const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent'];
+// the photo album's "By date taken", newest taken first (docs/API.md "Photo folders"), and
+// `firstAdded` its sort's oldest upload first (17 Dec 2026, the user's redesign)
+const PHOTO_ORDERS = ['gallery', 'taken', 'shuffle', 'recent', 'firstAdded'];
 const isTrue = (value) => value === '1' || value === 'true';
 
 const isFlag = (value) => value === undefined || isTrue(value) || value === '0' || value === 'false';
@@ -422,6 +424,8 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   };
   let page;
   let nextCursor;
+  // The first page says how many the whole list holds (the photo viewer's "6 of 37")
+  let total;
   if (order === 'shuffle') {
     // Every id in the list, shuffled the same way for the same seed, then this page of it
     const ids = shuffled(await findPhotoIdsForList(filters), seed);
@@ -429,21 +433,27 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
     if (!slice) return { error: EVENT_MESSAGES.malformedData };
     page = await findPhotosByIds(slice.ids, { withDisplay, withBest });
     nextCursor = slice.more ? slice.ids[slice.ids.length - 1] : null;
+    total = ids.length;
   } else {
-    const rows = await findPhotosPage({
-      ...filters,
-      cursor: query.cursor,
-      limit,
-      order: order === 'taken' ? 'shot' : order === 'recent' ? 'recent' : undefined,
-      withDisplay,
-      withBest,
-    });
+    const [rows, counted] = await Promise.all([
+      findPhotosPage({
+        ...filters,
+        cursor: query.cursor,
+        limit,
+        order: order === 'taken' ? 'shot' : order === 'recent' || order === 'firstAdded' ? order : undefined,
+        withDisplay,
+        withBest,
+      }),
+      query.cursor ? null : countPhotosForList(filters),
+    ]);
     page = rows.slice(0, limit);
     nextCursor = rows.length > limit ? page[page.length - 1].id : null;
+    total = counted;
   }
   return {
     photos: await Promise.all(visiblePhotos(page, role).map((p) => photoListItem(mark(p), role))),
     nextCursor,
+    ...(query.cursor ? {} : { total }),
   };
 }
 

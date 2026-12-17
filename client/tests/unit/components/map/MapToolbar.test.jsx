@@ -65,12 +65,13 @@ describe('MapToolbar', () => {
     ]);
   });
 
-  // 10 Dec 2026, the user's wish: the bucket list's stamp, after Life's One Shots, on a map
-  // (never a share link: the map page passes `showBucket`)
-  it('has a Bucket list stamp after Life’s One Shots on a map, none on a share link', () => {
+  // 10 Dec 2026, the user's wish: the bucket list's stamp on a map (never a share link: the map
+  // page passes `showBucket`), just before Life's One Shots since 17 Dec 2026 (the user's wish)
+  it('has a Bucket list stamp just before Life’s One Shots on a map, none on a share link', () => {
     const shown = open({ showBucket: true });
     const names = shown.stamps();
-    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Life’s One Shots') + 1);
+    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Life’s One Shots') - 1);
+    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Badges and goals') + 1);
     shown.unmount?.();
     expect(open().stamps()).not.toContain('Bucket list');
   });

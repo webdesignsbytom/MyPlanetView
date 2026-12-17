@@ -124,6 +124,12 @@ describe('PassportPage', () => {
     expect(document.getElementById(main.getAttribute('aria-labelledby')).tagName).toBe('H1');
     expect(main.getAttribute('aria-busy')).toBe('true');
     expect(main.querySelector('[role="status"]').textContent).toContain('Opening the passport…');
+    // A passport's shape with the ring turning round its stamp, not a card with a spinner (16 Dec 2026)
+    expect(main.querySelector('[data-passport-loading]')).not.toBeNull();
+    const loading = main.querySelector('[data-panel-busy]');
+    expect(loading.getAttribute('data-shape')).toBe('passport');
+    expect(loading.querySelector('[data-busy-ring]')).not.toBeNull();
+    expect(main.querySelector('.animate-spin')).toBeNull();
   });
 
   it('opens the map’s passport, named after the map, with a way back to it', async () => {
@@ -281,6 +287,19 @@ describe('PassportPage', () => {
     fireEvent.change(picker(), { target: { value: 'map-2' } });
     await waitFor(() => expect(document.querySelector('[data-here]').getAttribute('data-here')).toBe('/maps/map-2/passport'));
     expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-2' });
+  });
+
+  // 16 Dec 2026, the user's wish: one map site wide
+  it('remembers the map whose passport opens as the last map, never through a share link', async () => {
+    localStorage.clear();
+    getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId ?? 'map-2')));
+    const { unmount } = openOwn('/maps/map-2/passport');
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-2' }));
+    unmount();
+    localStorage.clear();
+    renderPage(<PassportPage />, { path: SHARED_PASSPORT_PAGE_URL, at: '/shared/ABCD-EFGH-JKMN/passport', auth: signedIn() });
+    await waitFor(() => expect(book()).toBeTruthy());
+    expect(localStorage.getItem('mpv:lastMap')).toBeNull();
   });
 
   it('opens a stamp’s photo in the viewer', async () => {

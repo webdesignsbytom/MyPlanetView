@@ -162,10 +162,14 @@ test.describe('Videos', () => {
     expect(uploaded.length).toBe(original.length);
     expect(hasLocationMarker(Uint8Array.from(uploaded))).toBe(false);
     expect(hasLocationMarker(original)).toBe(true);
-    // Its length, and no landmark tools: stamps come from photos
-    await expect(viewer.getByText('0:42', { exact: true })).toBeVisible();
-    await expect(viewer.getByRole('heading', { name: 'Landmarks' })).toHaveCount(0);
-    await expect(viewer.getByRole('combobox', { name: 'Add a landmark' })).toHaveCount(0);
+    // Its length, and no landmark tools: stamps come from photos (in the edit dialog; 17 Dec 2026)
+    await viewer.getByRole('button', { name: 'Edit this video' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this video' });
+    await expect(edit.getByText('0:42', { exact: true })).toBeVisible();
+    await expect(edit.getByRole('heading', { name: 'Landmarks' })).toHaveCount(0);
+    await expect(edit.getByRole('combobox', { name: 'Add a landmark' })).toHaveCount(0);
+    await edit.getByRole('button', { name: 'Cancel' }).click();
+    await expect(edit).toBeHidden();
   });
 
   test('a playable video plays in the viewer through hls.js, and plays through in the slideshow before it moves on', async ({ page }) => {

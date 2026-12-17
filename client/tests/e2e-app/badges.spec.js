@@ -266,6 +266,12 @@ test.describe('Badges and goals', () => {
     const [arrow, heading] = await Promise.all([continents.locator('svg').boundingBox(), continents.boundingBox()]);
     expect(heading.x + heading.width - (arrow.x + arrow.width)).toBeLessThan(2);
     expect(arrow.x).toBeGreaterThan(heading.x + heading.width / 2);
+    // At least twice the old 8px between the count line and the suitcase's handle (17 Dec 2026, the user's wish)
+    const [count, handle] = await Promise.all([
+      panel.getByText(/of \d+ earned\./).boundingBox(),
+      panel.locator('[data-suitcase-handle]').boundingBox(),
+    ]);
+    expect(handle.y - (count.y + count.height)).toBeGreaterThanOrEqual(16);
 
     await continents.click();
     await expect(continents).toHaveAttribute('aria-expanded', 'false');

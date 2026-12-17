@@ -1,10 +1,11 @@
 import { test, expect, MOCK_STORE_KEY, openMap, openTool, mapReady } from './fixtures.js';
 
-// The photo album's layout and paging (15 Dec 2026, the user's wishes: "the album page shouldnt
-// have a button to load more, once you scroll to the bottom the next set should load
-// automatically", "the album container can be taller. half the gaps at the top and bottom",
-// "center these buttons"). The album holds 60 photos a page; the test adds 130 more to the
-// test user's map, copies of the Eiffel Tower's, each added a minute apart.
+// The photo album (17 Dec 2026, the user's redesign: its name, a dropdown of the five views, the
+// search and its buttons on one row; "Remove the redundant “Newest added” heading"; "make sure
+// everything matches size"; and the three tools the user chose: sort, choose photos, a list). Its
+// paging (15 Dec 2026: "once you scroll to the bottom the next set should load automatically") and
+// its size ("the album container can be taller", 17 Dec 2026: "one fixed size"). The paging test
+// adds 130 photos to the test user's map, copies of the Eiffel Tower's, each added a minute apart.
 
 const EXTRA = 130;
 
@@ -34,16 +35,39 @@ async function manyPhotos(page) {
   return total;
 }
 
+const viewSelect = (album) => album.getByRole('combobox', { name: 'Show the photos' });
+const centreOf = (box) => box.y + box.height / 2;
+// The site's phone layout (utils/layout/phone.js PHONE_QUERY): the desktop project runs the
+// @phone tests too, at its own size
+const onPhone = (page) => page.viewportSize().width < 768 || page.viewportSize().height < 500;
+const photoIds = (album) => album.locator('[data-album-photo]').evaluateAll((els) => els.map((el) => el.getAttribute('data-album-photo')));
+
 test.describe('The photo album', () => {
   test('loads the next photos by itself as it’s scrolled to the end, with no button', async ({ page }) => {
     const total = await manyPhotos(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
-    const tiles = album.getByRole('listitem');
+    const tiles = album.locator('[data-album-photo]');
     const marker = album.locator('[data-load-more-marker]');
 
     // The first page, and no button to press for more
     await expect(tiles).toHaveCount(60);
     await expect(album.getByRole('button', { name: 'Show more photos' })).toHaveCount(0);
+
+    // Whatever shows at the foot while a page loads is the album's own stamp, never a plain spinner
+    // (17 Dec 2026, the user's wish: "the loading spinner at the bottom of this page should be the
+    // custom photo loading spinner")
+    await album.locator('[data-album-scroll]').evaluate((scroll) => {
+      window.__albumFoot = { stamp: 0, words: '', spinner: 0 };
+      const look = () => {
+        const stamp = scroll.querySelector('[data-album-more-loading]');
+        if (stamp && stamp.querySelector('[data-busy-ring]')) {
+          window.__albumFoot.stamp += 1;
+          window.__albumFoot.words = stamp.textContent;
+        }
+        if (scroll.querySelector('svg.animate-spin')) window.__albumFoot.spinner += 1;
+      };
+      new MutationObserver(look).observe(scroll, { childList: true, subtree: true });
+    });
 
     // Scrolled to the end, the next page comes; then the last
     await marker.scrollIntoViewIfNeeded();
@@ -57,61 +81,248 @@ test.describe('The photo album', () => {
     // All in: nothing left to watch, and still no button
     await expect(marker).toHaveCount(0);
     await expect(album.getByRole('button', { name: 'Show more photos' })).toHaveCount(0);
+    const foot = await page.evaluate(() => window.__albumFoot);
+    expect(foot.stamp).toBeGreaterThan(0);
+    expect(foot.words).toBe('Loading more photos…');
+    expect(foot.spinner).toBe(0);
+    await expect(album.locator('[data-album-more-loading]')).toHaveCount(0);
   });
 
-  test('stands taller than the other panels, half their room above and below, its buttons in the middle', async ({ page }) => {
-    await manyPhotos(page);
+  test('has its name, the views, the search and its buttons on one row, and no heading saying the view', async ({ page }) => {
+    await openMap(page);
     const viewport = page.viewportSize();
-
-    // Another panel full of content: 6rem above (the banner shows) and 4.5rem below
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    const settingsBox = await settings.boundingBox();
-    expect(Math.round(settingsBox.y)).toBe(96);
-    expect(Math.round(viewport.height - settingsBox.y - settingsBox.height)).toBe(72);
-
-    // The album: half of each, 3rem and 2.25rem
     const album = await openTool(page, 'Photo album', 'Photo album');
-    await expect(album.getByRole('listitem')).toHaveCount(60);
+    await expect(album.locator('[data-album-photo]').first()).toBeVisible();
+
+    // Half the other panels' room: 3rem above while the banner shows, 2.25rem below
     const box = await album.boundingBox();
     expect(Math.round(box.y)).toBe(48);
     expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
 
-    // Its buttons sit in the middle of the panel's width, as much room either side
-    const row = await album.locator('[data-album-actions]').boundingBox();
-    expect(row.width).toBeGreaterThan(box.width * 0.9);
+    // One row: the name, the dropdown, the search, the buttons and the close stamp, level
+    const title = await album.getByRole('heading', { name: 'Photo album' }).boundingBox();
+    const select = viewSelect(album);
+    await expect(select).toHaveValue('added');
+    await expect(select.locator('option')).toHaveText(['Newest added', 'By date taken', 'By country', 'By trip', 'Search by tag']);
+    const search = album.getByRole('searchbox', { name: 'Search the photos' });
+    await expect(search).toHaveAttribute('placeholder', 'Search photos…');
     const actions = album.locator('[data-album-actions] > *');
-    await expect(actions).toHaveCount(4);
-    const first = await actions.first().boundingBox();
-    const last = await actions.last().boundingBox();
-    const left = first.x - row.x;
-    const right = row.x + row.width - (last.x + last.width);
-    expect(left).toBeGreaterThan(100);
-    expect(Math.abs(left - right)).toBeLessThan(2);
+    await expect(actions).toHaveCount(3);
+    const close = album.getByRole('button', { name: 'Close Photo album' });
+    const row = await Promise.all([select.boundingBox(), search.boundingBox(), actions.first().boundingBox(), close.boundingBox()]);
+    for (const part of row) expect(Math.abs(centreOf(part) - centreOf(title))).toBeLessThan(6);
+    // Left to right, the search taking the room
+    expect(row[0].x).toBeGreaterThan(title.x + title.width);
+    expect(row[1].x).toBeGreaterThan(row[0].x + row[0].width);
+    expect(row[2].x).toBeGreaterThan(row[1].x + row[1].width);
+    expect(row[1].width).toBeGreaterThan(row[0].width);
+    await expect(album.locator('[data-album-controls]')).toHaveCount(0);
 
-    // Under the choices, a dashed rule with a gap either side, then the photos
-    const choices = await album.getByRole('group', { name: 'Show the photos' }).boundingBox();
-    const rule = album.locator('[data-album-rule]');
-    await expect(rule).toHaveCSS('border-top-style', 'dashed');
-    const ruleBox = await rule.boundingBox();
-    const firstPhoto = await album.getByRole('listitem').first().boundingBox();
-    expect(ruleBox.width).toBeGreaterThan(box.width * 0.9);
-    expect(Math.round(ruleBox.y - (choices.y + choices.height))).toBe(16);
-    expect(Math.round(firstPhoto.y - (ruleBox.y + ruleBox.height))).toBe(16);
+    // No "Newest added" heading over the photos: how many there are, then "Last 30 days" and the months
+    await expect(album.locator('[data-album-note]')).toHaveText('16 photos');
+    await expect(album.locator('[data-album-title]')).toHaveCount(0);
+    await expect(album.locator('[data-photo-heading]').first()).toBeVisible();
+    const headings = await album.locator('[data-photo-heading]').evaluateAll((els) => els.map((el) => el.getAttribute('data-photo-heading')));
+    expect(headings).not.toContain('Newest added');
   });
 
-  // 16 Dec 2026, the user's wish: the album's photos need no frame round them
-  test('shows its photos with no frame, newest added and by date taken', async ({ page }) => {
+  // 17 Dec 2026, the user's report: "this screen is missing the padding at the bottom and overflows
+  // the screen ... it says there are no images but we have loads. and the first lot of images
+  // should have loaded when the album container was opening"
+  test('opens on its photos, never saying it has none on the way, with room under them at its foot', async ({ page }) => {
+    await openMap(page);
+    await page.evaluate(() => {
+      window.__albumSaidEmpty = false;
+      new MutationObserver(() => {
+        if (document.querySelector('[data-album-body] [data-album-empty]')) window.__albumSaidEmpty = true;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.locator('[data-album-photo]')).toHaveCount(16);
+    expect(await page.evaluate(() => window.__albumSaidEmpty)).toBe(false);
+
+    // The photos stop short of the album's foot, as they start below its header
+    const footRoom = async (selector) => {
+      const [box, inner] = await Promise.all([album.boundingBox(), album.locator(selector).boundingBox()]);
+      return box.y + box.height - (inner.y + inner.height);
+    };
+    expect(await footRoom('[data-album-scroll]')).toBeGreaterThan(14);
+    // ...and so does a page filling the room (Search by tag with no tag chosen)
+    await viewSelect(album).selectOption({ label: 'Search by tag' });
+    await expect(album.locator('[data-tag-help]')).toBeVisible();
+    expect(await footRoom('[data-tag-help]')).toBeGreaterThan(14);
+  });
+
+  // 17 Dec 2026, the user's report: "In HTML, <button> cannot be a child of <select>. This will
+  // cause a hydration error." on opening the album. The dropdown's closed box is put in by hand
+  // (hooks/useSelectBox.js), and still shows the choice
+  test('its views dropdown shows the choice in its box, with no warning from React', async ({ page }) => {
+    const warnings = [];
+    page.on('console', (message) => {
+      if (/cannot be a child of <select>/.test(message.text())) warnings.push(message.text());
+    });
     await openMap(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
-    const noFrame = async () => {
-      const photo = album.getByRole('button', { name: /^Open / }).first();
-      await expect(photo).toBeVisible();
-      expect(await photo.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('0px');
-      const [tile, picture] = await Promise.all([photo.boundingBox(), photo.locator('img').boundingBox()]);
-      expect(Math.abs(tile.width - picture.width)).toBeLessThan(1);
+    const views = viewSelect(album);
+    await expect(views.locator('> button selectedcontent')).toHaveText('Newest added');
+    await views.selectOption({ label: 'By trip' });
+    await expect(views.locator('> button selectedcontent')).toHaveText('By trip');
+    await expect(views.locator('button')).toHaveCount(1);
+    expect(warnings).toEqual([]);
+  });
+
+  test('draws every photo the same size, 4:3, where it was taken along its foot', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const tiles = album.locator('[data-album-photo]');
+    await expect(tiles).toHaveCount(16);
+    const boxes = await Promise.all([0, 1, 2, 3, 4].map((i) => tiles.nth(i).boundingBox()));
+    for (const tile of boxes) {
+      expect(Math.abs(tile.width - boxes[0].width)).toBeLessThan(1);
+      expect(Math.abs(tile.width / tile.height - 4 / 3)).toBeLessThan(0.02);
+    }
+    // The picture fills its tile, inside a thin edge
+    const first = tiles.first();
+    const [tile, picture] = await Promise.all([first.boundingBox(), first.locator('img').boundingBox()]);
+    expect(tile.width - picture.width).toBeLessThan(3);
+    await expect(album.locator('[data-album-photo="photo-eiffel"] [data-album-caption]')).toHaveText('Eiffel Tower, France');
+  });
+
+  test('keeps its whole height whatever it shows: each view, the folders, a folder, the search', async ({ page }) => {
+    await openMap(page);
+    const viewport = page.viewportSize();
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.locator('[data-album-photo]').first()).toBeVisible();
+    const sameSize = async () => {
+      const box = await album.boundingBox();
+      expect(Math.round(box.y)).toBe(48);
+      expect(Math.round(viewport.height - box.y - box.height)).toBe(36);
+      return box;
     };
-    await noFrame();
-    await album.getByRole('button', { name: 'By date taken', exact: true }).click();
-    await noFrame();
+    const first = await sameSize();
+    const view = (label) => viewSelect(album).selectOption({ label });
+
+    await view('By date taken');
+    await expect(album.locator('[data-album-sidebar="date"]')).toBeVisible();
+    await expect(album.locator('[data-photo-heading]').first()).toBeVisible();
+    await sameSize();
+    await view('By country');
+    await expect(album.locator('[data-photo-folder]').first()).toBeVisible();
+    await sameSize();
+    // A folder of a few photos
+    await album.locator('[data-album-cards] [data-photo-folder]').last().click();
+    await expect(album.locator('[data-album-folder]')).toBeVisible();
+    await sameSize();
+    // By trip opens on the newest trip
+    await view('By trip');
+    await expect(album.locator('[data-album-folder]')).toBeVisible();
+    await sameSize();
+    await view('Search by tag');
+    await expect(album.locator('[data-album-search]')).toBeVisible();
+    const last = await sameSize();
+    expect(last.width).toBe(first.width);
+  });
+
+  // The user's choice, 17 Dec 2026: "Build all three"
+  test('sorts its photos, oldest added first or back, and keeps the sort for the visit', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.locator('[data-album-photo]')).toHaveCount(16);
+    const newest = await photoIds(album);
+    await album.getByRole('button', { name: 'Sort: Newest added first' }).click();
+    await album.getByRole('button', { name: 'Oldest added first' }).click();
+    await expect(album.getByRole('button', { name: 'Sort: Oldest added first' })).toBeVisible();
+    // The new order, all of it (while it loads, the album's loading page shows no photos)
+    await expect
+      .poll(async () => {
+        const ids = await photoIds(album);
+        return ids.length === newest.length && ids.join() !== newest.join();
+      })
+      .toBe(true);
+    const oldest = await photoIds(album);
+    expect([...oldest].sort()).toEqual([...newest].sort());
+    expect(oldest[0]).toBe(newest.at(-1));
+
+    await album.getByRole('button', { name: 'Close Photo album' }).click();
+    const again = await openTool(page, 'Photo album', 'Photo album');
+    await expect(again.getByRole('button', { name: 'Sort: Oldest added first' })).toBeVisible();
+  });
+
+  test('shows its photos as a list, each with where and when it was taken', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('group', { name: 'Show the photos as' }).getByRole('button', { name: 'A list' }).click();
+    await expect(album.locator('[data-album-layout]')).toHaveAttribute('data-album-layout', 'list');
+    const eiffel = album.locator('[data-album-photo="photo-eiffel"]');
+    await expect(eiffel).toContainText('Eiffel Tower, France');
+    await expect(eiffel).toContainText(/Taken \d{1,2} [A-Z][a-z]{2} \d{4}/);
+    // A row, wider than tall
+    const box = await eiffel.boundingBox();
+    expect(box.width).toBeGreaterThan(box.height * 4);
+    await album.getByRole('button', { name: 'Tiles' }).click();
+    await expect(album.locator('[data-album-layout]')).toHaveAttribute('data-album-layout', 'grid');
+  });
+
+  test('chooses photos, then plays only those', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('button', { name: 'Choose photos' }).click();
+    await expect(album.locator('[data-album-selection]')).toContainText('Press photos to choose them');
+    await album.locator('[data-album-photo="photo-eiffel"]').click();
+    await album.locator('[data-album-photo="photo-colosseum"]').click();
+    await expect(album.locator('[data-album-photo="photo-eiffel"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(album.locator('[data-album-selection]')).toContainText('2 chosen');
+    await album.getByRole('button', { name: 'Play these' }).click();
+    const show = page.getByRole('dialog', { name: 'Slideshow: 2 photos chosen' });
+    await expect(show).toBeVisible();
+    await show.getByRole('button', { name: 'Pause' }).click();
+    // Those two, oldest taken first, then the end: no moments or title cards
+    const stage = show.locator('[data-slide-id]');
+    await expect(stage).toHaveAttribute('data-slide-kind', 'photo');
+    const first = await stage.getAttribute('data-slide-id');
+    await show.getByRole('button', { name: 'Next' }).click();
+    await expect(stage).not.toHaveAttribute('data-slide-id', first);
+    await expect(stage).toHaveAttribute('data-slide-kind', 'photo');
+    const second = await stage.getAttribute('data-slide-id');
+    expect([first, second].sort()).toEqual(['photo-colosseum', 'photo-eiffel']);
+    await show.getByRole('button', { name: 'Next' }).click();
+    await expect(stage).toHaveAttribute('data-slide-kind', 'end');
+  });
+
+  test('its editors make a slideshow from the “Slideshows” menu, and open the saved ones', async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('button', { name: 'Slideshows' }).click();
+    await album.getByRole('button', { name: 'Make a slideshow' }).click();
+    const maker = page.getByRole('dialog', { name: 'Make a slideshow' });
+    await expect(maker).toBeVisible();
+    await maker.getByRole('button', { name: /^Close/ }).first().click();
+    await album.getByRole('button', { name: 'Slideshows' }).click();
+    await album.getByRole('button', { name: 'Saved slideshows' }).click();
+    await expect(page.getByRole('dialog', { name: 'Saved slideshows' })).toBeVisible();
+  });
+
+  test('on a phone, its name and round buttons on one row, the views and the search side by side', { tag: '@phone' }, async ({ page }) => {
+    test.skip(!onPhone(page), 'phone only');
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.locator('[data-album-photo]').first()).toBeVisible();
+    const title = await album.getByRole('heading', { name: 'Photo album' }).boundingBox();
+    const play = await album.getByRole('button', { name: 'Play my world' }).boundingBox();
+    const close = await album.getByRole('button', { name: 'Close Photo album' }).boundingBox();
+    // The name on one line, level with the buttons
+    expect(title.height).toBeLessThan(40);
+    expect(Math.abs(centreOf(play) - centreOf(title))).toBeLessThan(6);
+    expect(Math.abs(centreOf(close) - centreOf(title))).toBeLessThan(6);
+    const [select, search] = await Promise.all([viewSelect(album).boundingBox(), album.getByRole('searchbox', { name: 'Search the photos' }).boundingBox()]);
+    expect(Math.abs(centreOf(select) - centreOf(search))).toBeLessThan(4);
+    expect(Math.abs(select.width - search.width)).toBeLessThan(2);
+    await expect(album.getByRole('searchbox', { name: 'Search the photos' })).toHaveAttribute('placeholder', 'Search…');
+    // Two photos across, each the same size
+    const boxes = await Promise.all([0, 1, 2, 3, 4, 5].map((i) => album.locator('[data-album-photo]').nth(i).boundingBox()));
+    const pair = boxes.findIndex((box, i) => i > 0 && Math.abs(box.y - boxes[i - 1].y) < 1);
+    expect(pair).toBeGreaterThan(0);
+    expect(Math.abs(boxes[pair].width - boxes[pair - 1].width)).toBeLessThan(1);
+    expect(boxes[pair - 1].x + boxes[pair - 1].width * 2).toBeLessThan(page.viewportSize().width);
   });
 });

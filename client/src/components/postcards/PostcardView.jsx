@@ -45,9 +45,13 @@ function PostcardView({ card, downloads = false, side: shownSide, onTurn, classN
     let alive = true;
     const urls = [];
     loadDrawing()
-      .then(([{ postcardArt }, { drawPostcard, canvasPng }]) =>
-        drawPostcard(card, postcardArt(card, photos)).then(({ front, back }) => Promise.all([canvasPng(front), canvasPng(back)])),
-      )
+      .then(async ([{ postcardArt, withDetailedOutline }, { drawPostcard, loadPostcardImages, canvasPng }]) => {
+        const art = postcardArt(card, photos);
+        const images = await loadPostcardImages(art);
+        // A small place's detailed outline, when its pictures couldn't be fetched (17 Dec 2026)
+        const { front, back } = await drawPostcard(card, await withDetailedOutline(card, art, images), images);
+        return Promise.all([canvasPng(front), canvasPng(back)]);
+      })
       .then(([front, back]) => {
         const next = { front: URL.createObjectURL(front), back: URL.createObjectURL(back), error: '' };
         urls.push(next.front, next.back);

@@ -9,6 +9,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import FeedbackItem from './FeedbackItem';
 import FeedbackReportDialog from './FeedbackReportDialog';
+import AdminStatusFilter from '../AdminStatusFilter';
 // Utils
 import { FEEDBACK_KINDS, statusFilters } from '@/utils/feedback/feedbackForm';
 
@@ -96,25 +97,10 @@ function AdminFeedbackMainContainer() {
           </Button>
         }
       >
-        <div className='grid gap-3 md:grid-cols-[minmax(0,1fr)_16rem] md:items-end'>
-          <fieldset className='grid gap-2'>
-            <legend className='mb-2 text-sm font-medium'>Show</legend>
-            <div className='grid grid-row-wrap gap-2'>
-              {statusFilters(counts).map((filter) => (
-                <button
-                  key={filter.id}
-                  type='button'
-                  aria-pressed={status === filter.id}
-                  onClick={() => setStatus(filter.id)}
-                  className={`btn-paper text-sm [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:1rem] ${status === filter.id ? 'border-poster-red-deep text-poster-red-deep' : ''}`}
-                  data-feedback-filter={filter.id}
-                >
-                  {filter.label} ({filter.count})
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <FormField id={`${uid}-kind`} label='What it’s about' align='start'>
+        {/* On a phone the two dropdowns side by side; the status buttons across the card from sm */}
+        <div className='grid grid-cols-2 gap-3 sm:grid-cols-1 md:grid-cols-[minmax(0,1fr)_16rem] md:items-end'>
+          <AdminStatusFilter id={`${uid}-status`} choices={statusFilters(counts)} value={status} onChange={setStatus} mark='feedback-filter' />
+          <FormField id={`${uid}-kind`} label='What it’s about' align='start' className='grid min-w-0 gap-y-1'>
             <PlainOptionSelect value={kind} onChange={(e) => setKind(e.target.value)} options={KIND_OPTIONS} />
           </FormField>
         </div>

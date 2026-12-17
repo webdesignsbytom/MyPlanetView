@@ -28,9 +28,17 @@ import { findTickedLandmarkIds } from '../../domain/landmarkVisits.js';
 import { continentsByCode, placePositions, worldCountryTotals } from './countries.js';
 import { spotView } from '../../utils/momentSpots.js';
 import { mapOwnTravellerIds } from '../../utils/mapPeople.js';
+import { photoFileName } from '../../utils/dataExport.js';
 
 const keyOf = (photo, size) => photo.variants?.find((v) => v.size === size)?.media?.key ?? null;
 const signed = async (key) => (key ? signPhotoUrl(key) : null);
+// The viewer's download: signed to be saved ("attachment"), not opened, as a link's
+// `download` is ignored across sites; named by the key's extension (buildPhotoKey's type)
+const signedDownload = async (photo, key) => {
+  if (!key) return null;
+  const ext = /\.([a-z0-9]+)$/i.exec(key)?.[1]?.toLowerCase();
+  return signPhotoUrl(key, { downloadAs: photoFileName(photo, ext) });
+};
 
 /**
  * The best copy kept, for the download lists (`best=1`, editors only; docs/API.md
@@ -70,6 +78,8 @@ export async function photoListItem(photo, role) {
     // Its tags, for everyone who sees it, as its caption (15 Dec 2026)
     tags: photo.tags ?? [],
     takenAt: photo.takenAt,
+    // When it was added (the photo album's "Today", "Last 7 days"; 17 Dec 2026)
+    addedAt: photo.createdAt ?? null,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
     width: photo.width,
@@ -102,6 +112,7 @@ function videoListItem(photo, role) {
     caption: photo.caption,
     tags: photo.tags ?? [],
     takenAt: photo.takenAt,
+    addedAt: photo.createdAt ?? null,
     countryCode: photo.countryCode,
     tripId: photo.tripId,
     width: photo.width,
@@ -142,7 +153,7 @@ export async function photoDetailView(photo, role) {
   const view = { ...base, displayUrl: await signed(keyOf(photo, 'DISPLAY')), themes: photoThemes(photo) };
   if (canSeeLocation(role)) {
     const bestCopy = bestCopySize((photo.variants ?? []).map((v) => v.size));
-    view.originalUrl = await signed(bestCopy ? keyOf(photo, bestCopy) : null);
+    view.originalUrl = await signedDownload(photo, bestCopy ? keyOf(photo, bestCopy) : null);
     view.bestCopy = bestCopy;
     view.latitude = photo.latitude;
     view.longitude = photo.longitude;

@@ -1,4 +1,4 @@
-import { test, expect, SAM_MAP, SAM_SHARE_CODE, goInApp, makeJpeg, openMap, openTool, signOut, toolbar } from './fixtures.js';
+import { test, expect, SAM_MAP, SAM_SHARE_CODE, goInApp, makeJpeg, openMap, openTool, signOut, toolbar, sharedMapReady } from './fixtures.js';
 
 // Feedback from the map (docs/API.md "Feedback"; 25 Nov 2026, the user's wish: "report a bug,
 // request a feature ... simple for a non technical person ... upload a screenshot if needed ...
@@ -52,6 +52,7 @@ test('a share link’s visitor who isn’t signed in has no Feedback stamp', asy
   // Signed out for this visit only (mock mode signs the test user in again on a reload)
   await signOut(page);
   await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
   await expect(toolbar(page).getByRole('button', { name: 'Travel statistics' })).toBeAttached();
   await expect(toolbar(page).getByRole('button', { name: 'Feedback' })).toHaveCount(0);

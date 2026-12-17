@@ -73,6 +73,15 @@ describe('signing up', () => {
     expect(testUser().promoCodeId).toBe('promo-samtravels');
   });
 
+  it('keeps the special offers box’s tick with when and where, and anything else as no, as the server', async () => {
+    await post('/api/auth/sign-up/email', { email: 'new@example.test', password: GOOD_PASSWORD, offerEmails: true });
+    expect(testUser()).toMatchObject({ offerEmails: true, offerEmailsVia: 'sign-up' });
+    expect(typeof testUser().offerEmailsAt).toBe('string');
+    expect((await get('/api/users/email-preferences')).data.offers).toBe(true);
+    await post('/api/auth/sign-up/email', { email: 'other@example.test', password: GOOD_PASSWORD, offerEmails: 'true' });
+    expect(testUser()).toMatchObject({ offerEmails: false, offerEmailsAt: null, offerEmailsVia: null });
+  });
+
   it('from an invite’s own link, is verified at once and joins the map', async () => {
     const { body } = await post('/api/auth/sign-up/email', { email: 'test@myplanetview.local', password: GOOD_PASSWORD, inviteToken: 'demo-invite' }).catch(() => ({}));
     // The test user's own address is taken, so the invite is tried with a fresh address

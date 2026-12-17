@@ -111,6 +111,17 @@ describe('MonthNav', () => {
     expect(items[1].querySelector('[aria-current="page"]').textContent).toBe('May');
     expect(container.querySelector('#month-nav-heading').textContent).toBe('Other months');
   });
+
+  // 17 Dec 2026, the user's report: in capitals at the body's size they ran out of their boxes
+  it('writes the names small and as written, never in capitals', () => {
+    const { container } = inRouter(<MonthNav months={months} current={5} />);
+    for (const box of container.querySelectorAll('li > *')) {
+      const classes = box.getAttribute('class').split(' ');
+      expect(classes).toContain('text-sm');
+      expect(classes).toContain('whitespace-nowrap');
+      expect(classes).not.toContain('uppercase');
+    }
+  });
 });
 
 describe('MonthPageHeader', () => {

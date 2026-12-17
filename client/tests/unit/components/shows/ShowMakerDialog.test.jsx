@@ -130,6 +130,15 @@ describe('ShowMakerDialog', () => {
     expect(screen.getByText('None chosen yet')).toBeTruthy();
   });
 
+  // Photos chosen in the photo album first (17 Dec 2026, the user's redesign): ticked to start
+  // with, never a hidden one
+  it('starts with the photos chosen in the album ticked', () => {
+    open({ startWith: [PHOTOS[1], PHOTOS[2]] });
+    expect(screen.getByText('1 chosen')).toBeTruthy();
+    expect(tile('p-old').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('p-hidden').getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('says why it couldn’t be made, and stays open', async () => {
     createPhotoShow.mockRejectedValue(Object.assign(new Error('no'), { friendlyMessage: 'Offline.' }));
     open();

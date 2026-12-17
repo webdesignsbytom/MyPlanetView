@@ -313,10 +313,11 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
     // user's wish: a shorter bar)
     { id: 'timeline', label: 'Timeline', icon: <FaHistory aria-hidden='true' /> },
     { id: 'badges', label: 'Badges and goals', icon: <FaSuitcase aria-hidden='true' /> },
+    // The map's bucket list, ticked off as things are done (10 Dec 2026, the user's wish), before
+    // Life's One Shots since 17 Dec 2026 (the user's wish: the two swapped)
+    ...(showBucket ? [{ id: 'bucket', label: 'Bucket list', icon: <FaClipboardCheck aria-hidden='true' /> }] : []),
     // Wildlife seen, nature's wonders, journeys and feats (24 Nov 2026, the user's wish and name)
     { id: 'oneShots', label: 'Life’s One Shots', icon: <FaBinoculars aria-hidden='true' /> },
-    // The map's bucket list, ticked off as things are done (10 Dec 2026, the user's wish)
-    ...(showBucket ? [{ id: 'bucket', label: 'Bucket list', icon: <FaClipboardCheck aria-hidden='true' /> }] : []),
     // The map's photos, for everyone who can see the map (16 Nov 2026: it was "Add photos",
     // editors only); an editor adds photos from the panel's own button, and anyone plays them
     // from it ("Play my world", its own stamp until 24 Nov 2026, the user's wish: a shorter bar)

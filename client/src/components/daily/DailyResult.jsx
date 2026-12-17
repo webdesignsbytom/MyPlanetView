@@ -13,12 +13,12 @@ import { withThe } from '@/utils/map/travelStatWords';
 /**
  * The day's game over: got it or not, the answer, the result to paste into chats (never the
  * answer: squares and arrows), "Copy the result" and "Share", this browser's record and the time
- * to the next landmark.
+ * to the next landmark. A lost day's closest miss is in the viewer's `unit`.
  */
-function DailyResult({ number, model, guesses, won, stats }) {
+function DailyResult({ number, model, guesses, won, stats, unit = 'km' }) {
   const headingId = useId();
   const [copied, setCopied] = useState('');
-  const text = resultText({ number, guesses, won });
+  const text = resultText({ number, guesses, won }, { unit });
   const where = answerCodes(model)
     .map((code) => withThe(countryName(code)))
     .join(' and ');
@@ -52,7 +52,7 @@ function DailyResult({ number, model, guesses, won, stats }) {
           <Button onClick={copy}>Copy the result</Button>
           <ShareLinkButton
             link={DAILY_URL}
-            message={resultText({ number, guesses, won }, { url: null })}
+            message={resultText({ number, guesses, won }, { url: null, unit })}
             subject={`Daily landmark #${number}`}
             contentType='daily_landmark'
             name='your result'

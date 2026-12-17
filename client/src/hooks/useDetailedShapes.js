@@ -3,23 +3,16 @@ import { useEffect, useState } from 'react';
 import { useViewportZoom } from '@/hooks/useMapViewport';
 // Data
 import { DETAIL_SHAPE_BOUNDS } from '@/utils/map/detailShapeBounds';
+// Utils
+import { hasDetailedOutline, keptDetailedOutline, loadDetailedOutline } from '@/utils/map/detailedOutlines';
 
 // The detailed outlines (18 Nov 2026, the user's wish: islands such as the Falklands looked
 // jagged zoomed in). The whole map's outlines are simplified to 0.35 map units, fine for the
 // world but eight pixels out at zoom 25 (twenty at the closest, 64); utils/map/detailShapes/
-// has each place to 0.05 (about a pixel at 25, three at 64), made by
-// images/src/tools/country-outlines.mjs with the rest.
-// One module per place (about 2.7 MB in all, Canada's the biggest at 330 KB), so only the
-// places in view are fetched: once the map is zoomed in to DETAIL_FROM_ZOOM, after a pan
-// or zoom settles, for the view and a margin round it. They're kept for the visit, and the
-// build names their chunks `outline-*` so the installed app doesn't fetch them all ahead
-// (vite.config.js).
-const LOADERS = Object.fromEntries(
-  Object.entries(import.meta.glob('../utils/map/detailShapes/*.js', { import: 'default' })).map(([file, load]) => [
-    file.match(/([A-Z]{2})\.js$/)[1],
-    load,
-  ]),
-);
+// has each place to 0.05 (about a pixel at 25, three at 64). One module per place, so only
+// the places in view are fetched: once the map is zoomed in to DETAIL_FROM_ZOOM, after a pan
+// or zoom settles, for the view and a margin round it. Fetched and kept for the visit by
+// utils/map/detailedOutlines.js, which the celebration's outline shares.
 
 // At this zoom the whole map's outlines are about a pixel and a half out
 export const DETAIL_FROM_ZOOM = 4;
@@ -28,10 +21,6 @@ const SETTLE_MS = 150;
 // Fetched ahead of a pan: the view and this share of its size all round (a quarter fetched
 // about a fifth more for little gain; 19 Nov 2026, the audit)
 const MARGIN = 0.1;
-
-// code -> paths, for the visit; codes being fetched
-const loaded = {};
-const fetching = new Set();
 
 // The places with land in the view and its margin: each place has a box per stretch of its
 // land (detailShapeBounds.js), so the US isn't "in view" over Germany because of Alaska
@@ -51,7 +40,11 @@ function placesInView(view) {
 // doesn't carry every detailed path met on the visit, nor rewrite them all when the zoom
 // crosses DETAIL_FROM_ZOOM (19 Nov 2026, the audit)
 function shownFor(view) {
-  return Object.fromEntries(placesInView(view).filter((code) => loaded[code]).map((code) => [code, loaded[code]]));
+  return Object.fromEntries(
+    placesInView(view)
+      .filter((code) => keptDetailedOutline(code))
+      .map((code) => [code, keptDetailedOutline(code)]),
+  );
 }
 
 const sameShapes = (a, b) => {
@@ -82,24 +75,14 @@ export default function useDetailedShapes(viewport, enabled = true) {
     };
     const settle = () => {
       if (!live || viewport.getZoom() < DETAIL_FROM_ZOOM) return;
-      const wanted = placesInView(viewport.getView()).filter((code) => !loaded[code] && !fetching.has(code) && LOADERS[code]);
+      const wanted = placesInView(viewport.getView()).filter((code) => !keptDetailedOutline(code) && hasDetailedOutline(code));
       if (!wanted.length) {
         show();
         return;
       }
-      wanted.forEach((code) => fetching.add(code));
-      Promise.all(
-        wanted.map((code) =>
-          LOADERS[code]()
-            .then((paths) => {
-              loaded[code] = paths;
-            })
-            // Offline, or a chunk from an older deploy: the usual outline stays, and the
-            // next pan asks again
-            .catch(() => {})
-            .finally(() => fetching.delete(code)),
-        ),
-      ).then(show);
+      // Offline, or a chunk from an older deploy: the usual outline stays, and the next pan
+      // asks again
+      Promise.all(wanted.map(loadDetailedOutline)).then(show);
     };
     const later = () => {
       clearTimeout(timer);

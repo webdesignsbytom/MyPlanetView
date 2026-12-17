@@ -6,6 +6,7 @@ import ShareCardPreview from '@/components/shareCard/ShareCardPreview';
 // Utils
 import { awardCardOptions } from '@/utils/shareCard/cardOptions';
 import { newsItemName } from '@/utils/achievements/news';
+import { DASHED_CHOICE, DASHED_CHOICE_OFF, DASHED_CHOICE_ON } from '@/utils/layout/tabStyles';
 
 const titleFor = (news) => {
   if (news.length > 1) return 'Share what you earned';
@@ -40,9 +41,7 @@ function AwardShareDialog({ news, badges = [], map, design = null, onClose }) {
                 type='button'
                 aria-pressed={on}
                 onClick={() => setChosen(i)}
-                className={`truncate border-2 px-2 py-1 text-sm font-semibold ${
-                  on ? 'border-poster-red bg-poster-paper text-poster-red-deep' : 'border-dashed border-poster-brown/60 hover:bg-paper-cream'
-                }`}
+                className={`${DASHED_CHOICE} ${on ? DASHED_CHOICE_ON : DASHED_CHOICE_OFF}`}
               >
                 {newsItemName(item)}
               </button>

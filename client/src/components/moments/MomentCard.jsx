@@ -78,7 +78,7 @@ function MomentCard({
     <li>
       <article
         aria-labelledby={titleId}
-        className='relative grid grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-3'
+        className='paper-aged relative grid grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-3'
       >
         <MomentStamp kind={moment.kind} />
         <div className='grid min-w-0 gap-1.5'>
@@ -155,7 +155,7 @@ function MomentCard({
             portal
             danger
             header='Delete this moment?'
-            message={`“${moment.title}” will be deleted. It can’t be brought back.`}
+            message={`${moment.title} will be deleted. It can’t be brought back.`}
             confirmLabel='Delete'
             onConfirm={remove}
             onClose={() => setConfirming(false)}

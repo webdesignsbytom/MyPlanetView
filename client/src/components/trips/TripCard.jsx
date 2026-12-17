@@ -10,7 +10,8 @@ import { plural } from '@/utils/functions/plural';
 import { countryName } from '@/utils/map/countries';
 import { tripDatesOf } from '@/utils/trips/tripDates';
 
-const CARD = 'grid grid-cols-reg gap-3 border-2 border-dashed border-poster-brown/60 p-2';
+// Filled as the map's tips box is (paper-aged; 17 Dec 2026, the user's wish: every dashed box)
+const CARD = 'paper-aged grid grid-cols-reg gap-3 border-2 border-dashed border-poster-brown/60 p-2';
 // The trip whose page is open, in the trip page's "All trips": a solid gold edge
 const CURRENT_CARD = 'grid grid-cols-reg gap-3 border-2 border-solid border-atlas-gold p-2';
 
@@ -67,7 +68,7 @@ function TripCard({ trip, noLink = false, subtitle, onRemove, removing = false, 
       {opens ? (
         <Link
           to={tripPath(trip.id)}
-          className={`${CARD} transition hover:border-solid hover:border-poster-brown hover:bg-poster-paper/30`}
+          className={`${CARD} transition hover:border-solid hover:border-poster-brown`}
         >
           {body}
         </Link>

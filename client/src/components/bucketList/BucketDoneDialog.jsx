@@ -59,7 +59,7 @@ function BucketDoneDialog({ item, travellers = [], canEdit = false, locked = fal
         ) : (
           <>
             <BucketPhotos key={(moment?.photos || []).map((p) => p.id).join()} photos={moment?.photos} title={item.title} />
-            <div className='grid gap-1 rounded-sm border-2 border-dashed border-poster-red/50 px-3 py-2'>
+            <div className='paper-aged grid gap-1 rounded-sm border-2 border-dashed border-poster-red/50 px-3 py-2'>
               <p className='font-semibold text-poster-red-deep'>Done{when ? `: ${when}` : ''}</p>
               {names.length ? <p className='text-sm'>With {listNames(names)}</p> : null}
               {moment?.text ? <p className='whitespace-pre-line text-sm'>{moment.text}</p> : null}

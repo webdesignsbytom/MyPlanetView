@@ -45,7 +45,7 @@ function UkNationsPrompt({ ukStatus, visitOf, canEdit, onChoose }) {
   };
 
   return (
-    <fieldset className='grid gap-3 rounded-lg border-2 border-dashed border-poster-brown px-4 py-3'>
+    <fieldset className='paper-aged grid gap-3 rounded-lg border-2 border-dashed border-poster-brown px-4 py-3'>
       <legend className='px-1 font-travel text-sm uppercase tracking-wide text-colour9'>Which parts of the UK?</legend>
       <p className='text-sm'>
         This map shows the UK as England, Scotland, Wales and Northern Ireland. The United Kingdom was marked “{label}” before

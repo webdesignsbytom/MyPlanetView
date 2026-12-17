@@ -13,8 +13,9 @@ export const ONE_SHOT_LIST_LABELS = Object.freeze({ WILDLIFE: 'Wildlife', WONDER
 export const ONE_SHOT_TICK_WORDS = Object.freeze({ WILDLIFE: 'Seen', WONDERS: 'Seen', JOURNEYS: 'Done' });
 export const ONE_SHOT_WHO_LEGENDS = Object.freeze({ WILDLIFE: 'Who saw it', WONDERS: 'Who saw it', JOURNEYS: 'Who did it' });
 
-// The photos of you with it (26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it)
-export const ONE_SHOT_PHOTO_LEGENDS = Object.freeze({ WILDLIFE: 'Photos of you with it', WONDERS: 'Photos of you there', JOURNEYS: 'Photos of you doing it' });
+// The photos of you with it (26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it),
+// one heading for every list (17 Dec 2026, the user's wish: "Photos of you with it" read badly)
+export const ONE_SHOT_PHOTO_LEGEND = 'Your photos';
 
 // "12 of 80 animals"
 export const ONE_SHOT_LIST_NOUNS = Object.freeze({ WILDLIFE: ['animal', 'animals'], WONDERS: ['wonder', 'wonders'], JOURNEYS: ['journey or feat', 'journeys and feats'] });
@@ -62,18 +63,26 @@ export function oneShotProgress(ticks = []) {
   );
 }
 
+/** A list in its picker: "Wildlife 28/80" (17 Dec 2026, the user's redesign) */
+export const listChoiceWords = (list, { have, total }) => `${ONE_SHOT_LIST_LABELS[list]} ${have}/${total}`;
+
 /** "12 of 80 animals" */
 export function progressWords(list, { have, total }) {
   const [one, many] = ONE_SHOT_LIST_NOUNS[list];
   return `${have} of ${total} ${total === 1 ? one : many}`;
 }
 
-/** A tick's when and where: "March 2024, in Kenya", "In Kenya", "12 Mar 2024", or ''. */
-export function seenWords(tick, { yearOnly = false } = {}) {
+/**
+ * A tick's when and where: "March 2024, in Kenya", "In Kenya", "12 Mar 2024", or ''. `short`:
+ * the year and the place alone, "2024, Kenya", "Kenya", "2024" (a card under its photo, 17 Dec
+ * 2026, the user's redesign).
+ */
+export function seenWords(tick, { yearOnly = false, short = false } = {}) {
   if (!tick) return '';
   // `yearOnly`: the year alone, for a card under its photo (9 Dec 2026, the user's wish)
-  const when = !tick.seenOn ? '' : yearOnly ? String(tick.seenOn).slice(0, 4) : formatMomentDate({ happenedOn: tick.seenOn, datePrecision: tick.datePrecision });
+  const when = !tick.seenOn ? '' : yearOnly || short ? String(tick.seenOn).slice(0, 4) : formatMomentDate({ happenedOn: tick.seenOn, datePrecision: tick.datePrecision });
   const where = tick.countryCode ? countryName(tick.countryCode) : '';
+  if (short) return [when, where].filter(Boolean).join(', ');
   if (when && where) return `${when}, in ${where}`;
   if (where) return `In ${where}`;
   return when;

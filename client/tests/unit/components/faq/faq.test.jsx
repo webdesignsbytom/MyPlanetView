@@ -3,15 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import FaqComponent from '@/components/faq/FaqComponent';
+import FaqContactCard from '@/components/faq/FaqContactCard';
 import FaqCta from '@/components/faq/FaqCta';
 import FaqItem from '@/components/faq/FaqItem';
 import FaqPageHeader from '@/components/faq/FaqPageHeader';
-import FaqPictures from '@/components/faq/FaqPictures';
+import FaqTopics from '@/components/faq/FaqTopics';
 import { CONTACT_PAGE_URL, FAQ_PAGE_URL, MAP_PAGE_URL, PRICING_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
-import { faqCta, faqGroups, faqsArray } from '@/utils/data/faqData';
+import { faqContact, faqCta, faqGroups, faqsArray } from '@/utils/data/faqData';
+import { FAQ_HERO_KEYS } from '@/utils/faq/faqPictures';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 const questions = (container = document) => [...container.querySelectorAll('button[aria-controls]')];
+const shownGroups = (container) => [...container.querySelectorAll('section[data-faq-group]')].filter((s) => !s.hidden).map((s) => s.id);
 const showItem = (props) =>
   render(
     <MemoryRouter>
@@ -23,12 +26,20 @@ describe('FaqItem', () => {
   it('is a button in a heading that controls its answer region, named by its id', () => {
     const onToggle = vi.fn();
     const { container } = showItem({ onToggle });
-    expect(container.querySelector('article').id).toBe('faq-who');
+    const card = container.querySelector('article');
+    expect(card.id).toBe('faq-who');
+    expect(card.className).toContain('faq-question');
+    expect(card.getAttribute('data-open')).toBe('false');
     const button = container.querySelector('h3 > button');
     expect(button.id).toBe('faq-who-question');
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(button.getAttribute('aria-controls')).toBe('faq-who-answer');
-    expect(button.textContent).toContain('+');
+    expect(button.textContent).toBe('Who sees my map?');
+    // The arrow in its ring, pointing down while closed, hidden from screen readers
+    const chevron = button.querySelector('.faq-chevron');
+    expect(chevron.getAttribute('aria-hidden')).toBe('true');
+    expect(chevron.className).not.toContain('rotate-180');
+    expect(chevron.querySelector('svg')).toBeTruthy();
     const region = container.querySelector('#faq-who-answer');
     expect(region.getAttribute('role')).toBe('region');
     expect(region.getAttribute('aria-labelledby')).toBe('faq-who-question');
@@ -39,10 +50,11 @@ describe('FaqItem', () => {
     expect(onToggle).toHaveBeenCalledWith('faq-who');
   });
 
-  it('shows the open state', () => {
+  it('shows the open state, its arrow turned up', () => {
     const { container } = showItem({ isOpen: true });
     expect(container.querySelector('button').getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('button').textContent).toContain('−');
+    expect(container.querySelector('article').getAttribute('data-open')).toBe('true');
+    expect(container.querySelector('.faq-chevron').className).toContain('rotate-180');
     expect(container.querySelector('#faq-who-answer').className).not.toContain('max-h-0');
   });
 
@@ -73,34 +85,76 @@ describe('FaqItem', () => {
   });
 });
 
+// 17 Dec 2026, the user's design: "Browse topics" beside one group's questions
+describe('FaqTopics', () => {
+  it('is a navigation named by its heading, a link to each group with its icon, the one showing marked', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <FaqTopics groups={faqGroups} current='faq-photos' />
+      </MemoryRouter>,
+    );
+    const nav = container.querySelector('nav[data-faq-topics]');
+    expect(nav.getAttribute('aria-labelledby')).toBe('faq-topics-title');
+    expect(nav.querySelector('h2#faq-topics-title').textContent).toBe('Browse topics');
+    expect(nav.className).toContain('faq-card');
+    const links = [...nav.querySelectorAll('a')];
+    expect(links.map((link) => link.textContent)).toEqual(faqGroups.map((group) => group.title));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(faqGroups.map((group) => `/#${group.id}`));
+    expect(links.filter((link) => link.getAttribute('aria-current') === 'true').map((link) => link.textContent)).toEqual(['Photos']);
+    for (const link of links) {
+      expect(link.className).toContain('faq-topic');
+      // An icon in its ring and an arrow, both decorative
+      expect(link.querySelector('.faq-topic-icon svg')).toBeTruthy();
+      expect([...link.querySelectorAll('svg')].every((svg) => svg.getAttribute('aria-hidden') === 'true')).toBe(true);
+    }
+  });
+});
+
 describe('FaqComponent', () => {
   const show = (at = FAQ_PAGE_URL) => renderPage(<FaqComponent />, { path: FAQ_PAGE_URL, at });
 
-  it('lists every question in its group, all closed', () => {
+  it('has every group and question in the page, the first group showing and the others hidden', () => {
     const { container } = show();
     const buttons = questions(container);
     expect(buttons.length).toBe(faqsArray.length);
-    expect(buttons[0].textContent).toContain(faqsArray[0].question);
+    expect(buttons[0].textContent).toBe(faqsArray[0].question);
     expect(buttons.every((button) => button.getAttribute('aria-expanded') === 'false')).toBe(true);
     for (const group of faqGroups) {
       const section = container.querySelector(`section[data-faq-group="${group.id}"]`);
       expect(section.id).toBe(group.id);
       expect(section.getAttribute('aria-labelledby')).toBe(`${group.id}-title`);
-      expect(section.querySelector('h2').textContent).toBe(group.title);
+      expect(section.className).toContain('faq-card');
+      const heading = section.querySelector('h2');
+      expect(heading.textContent).toBe(group.title);
+      expect(heading.getAttribute('tabindex')).toBe('-1');
+      expect(section.textContent).toContain(group.intro);
+      expect(section.querySelector('header > p').textContent).toBe(`${group.faqs.length} question${group.faqs.length === 1 ? '' : 's'}`);
       expect([...section.querySelectorAll('article')].map((card) => card.id)).toEqual(group.faqs.map((faq) => faq.id));
     }
+    expect(shownGroups(container)).toEqual([faqGroups[0].id]);
+    expect(container.querySelector('nav[data-faq-topics] a[aria-current="true"]').textContent).toBe(faqGroups[0].title);
   });
 
-  it('has the topics as a row of links to the groups', () => {
+  it('has the topics, then the questions, then “Still have a question?”', () => {
     const { container } = show();
-    const nav = container.querySelector('nav[data-faq-topics]');
-    expect(nav.getAttribute('aria-label')).toBe('Topics');
-    const links = [...nav.querySelectorAll('a')];
-    expect(links.map((link) => link.textContent)).toEqual(faqGroups.map((group) => group.title));
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(faqGroups.map((group) => `${FAQ_PAGE_URL}#${group.id}`));
-    // A topic opens nothing
-    fireEvent.click(links[2]);
+    const order = [...container.querySelectorAll('[data-faq-topics], [data-faq-group], [data-faq-contact]')].map((el) =>
+      el.hasAttribute('data-faq-topics') ? 'topics' : el.hasAttribute('data-faq-contact') ? 'contact' : 'group',
+    );
+    expect(order[0]).toBe('topics');
+    expect(order.at(-1)).toBe('contact');
+    expect(order.filter((name) => name === 'group')).toHaveLength(faqGroups.length);
+  });
+
+  it('shows the group a topic names, and opens nothing', async () => {
+    const { container } = show();
+    const photos = [...container.querySelectorAll('nav[data-faq-topics] a')].find((link) => link.textContent === 'Photos');
+    expect(photos.getAttribute('href')).toBe(`${FAQ_PAGE_URL}#faq-photos`);
+    fireEvent.click(photos);
+    await vi.waitFor(() => expect(shownGroups(container)).toEqual(['faq-photos']));
+    expect(photos.getAttribute('aria-current')).toBe('true');
     expect(questions(container).every((button) => button.getAttribute('aria-expanded') === 'false')).toBe(true);
+    // Chosen on the page, focus goes to its heading
+    await vi.waitFor(() => expect(document.activeElement).toBe(container.querySelector('#faq-photos-title')));
   });
 
   it('opens one answer at a time, and closes it again', () => {
@@ -115,52 +169,46 @@ describe('FaqComponent', () => {
     expect(buttons[1].getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('opens the question a link names, and moves focus to it', async () => {
+  it('shows the group of the question a link names, opens it, and moves focus to it', async () => {
     const { container } = show(`${FAQ_PAGE_URL}#faq-landmarks`);
+    expect(shownGroups(container)).toEqual(['faq-photos']);
     const button = container.querySelector('#faq-landmarks-question');
     expect(button.getAttribute('aria-expanded')).toBe('true');
     await vi.waitFor(() => expect(document.activeElement).toBe(button));
     expect(questions(container).filter((b) => b.getAttribute('aria-expanded') === 'true')).toEqual([button]);
   });
 
-  it('opens nothing for a link to a group or to nothing it knows', () => {
-    for (const at of [`${FAQ_PAGE_URL}#faq-photos`, `${FAQ_PAGE_URL}#nothing`, `${FAQ_PAGE_URL}#%E0%A4%A`]) {
-      const { container, unmount } = show(at);
-      expect(questions(container).every((button) => button.getAttribute('aria-expanded') === 'false')).toBe(true);
-      unmount();
+  it('opened at a group, shows it without moving focus; at nothing it knows, the first group', () => {
+    const { container, unmount } = show(`${FAQ_PAGE_URL}#faq-plans`);
+    expect(shownGroups(container)).toEqual(['faq-plans']);
+    expect(questions(container).every((button) => button.getAttribute('aria-expanded') === 'false')).toBe(true);
+    unmount();
+    for (const at of [`${FAQ_PAGE_URL}#nothing`, `${FAQ_PAGE_URL}#%E0%A4%A`]) {
+      const shown = show(at);
+      expect(shownGroups(shown.container)).toEqual([faqGroups[0].id]);
+      expect(questions(shown.container).every((button) => button.getAttribute('aria-expanded') === 'false')).toBe(true);
+      shown.unmount();
     }
   });
 });
 
-describe('FaqPictures', () => {
-  it('shows three landscape pictures of the map, each a link named by its title to the question it answers', () => {
-    const { container } = renderPage(<FaqPictures />, { path: FAQ_PAGE_URL });
-    const section = container.querySelector('section[data-faq-pictures]');
-    expect(section.getAttribute('aria-labelledby')).toBe('faq-pictures-title');
-    expect(section.querySelector('h2#faq-pictures-title').textContent).toBe('A look at the map');
-    const pictures = [...section.querySelectorAll('[data-faq-picture]')];
-    expect(pictures.map((item) => item.getAttribute('data-faq-picture'))).toEqual(['world-map', 'passport', 'country-map']);
-    const ids = new Set(faqsArray.map((faq) => faq.id));
-    for (const item of pictures) {
-      const link = item.querySelector('a');
-      expect(ids.has(link.getAttribute('href').split('#')[1])).toBe(true);
-      const title = item.querySelector(`#${link.getAttribute('aria-labelledby')}`);
-      expect(title.id).toMatch(/^faq-/);
-      expect(title.textContent.length).toBeGreaterThan(5);
-      const img = link.querySelector('img');
-      expect(img.getAttribute('alt').length).toBeGreaterThan(20);
-      expect(img.getAttribute('loading')).toBe('lazy');
-      expect(img.getAttribute('width') / img.getAttribute('height')).toBe(2);
-      expect(img.getAttribute('srcset')).toMatch(/480w, .+ 960w$/);
-      expect(link.querySelector('source[type="image/avif"]').getAttribute('srcset')).toMatch(/480w, .+ 960w$/);
-      // One line of words: the title, nothing else
-      expect(link.textContent).toBe(title.textContent);
-    }
+describe('FaqContactCard', () => {
+  it('asks “Still have a question?” and links to the contact page', () => {
+    const { container } = renderPage(<FaqContactCard />, { path: FAQ_PAGE_URL });
+    const card = container.querySelector('section[data-faq-contact]');
+    expect(card.getAttribute('aria-labelledby')).toBe('faq-contact-title');
+    expect(card.querySelector('h2#faq-contact-title').textContent).toBe(faqContact.title);
+    expect(card.textContent).toContain(faqContact.text);
+    const links = [...card.querySelectorAll('a')];
+    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([[faqContact.link, CONTACT_PAGE_URL]]);
+    expect(links[0].className).toContain('btn-poster');
+    // Its compass rose is decoration
+    expect(card.querySelector('svg[viewBox="-50 -50 100 100"]').getAttribute('aria-hidden')).toBe('true');
   });
 });
 
 describe('FaqCta', () => {
-  it('signed out: start a map, compare the plans, or ask us', () => {
+  it('signed out: start a map or compare the plans, with its photo and compass rose', () => {
     const { container } = renderPage(<FaqCta />, { path: FAQ_PAGE_URL });
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.title);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
@@ -168,9 +216,12 @@ describe('FaqCta', () => {
       ['Start your map, free', SIGN_UP_PAGE_URL],
       ['Compare the plans', PRICING_PAGE_URL],
     ]);
-    const contact = [...container.querySelectorAll('[data-faq-cta] > p a')];
-    expect(contact.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Send us a message', CONTACT_PAGE_URL]]);
-    expect(container.querySelector('[data-faq-cta] > p').textContent).toBe('Still have a question? Send us a message.');
+    const picture = container.querySelector('[data-call-to-action-picture]');
+    expect(picture.getAttribute('aria-hidden')).toBe('true');
+    expect(picture.querySelector('img').getAttribute('src')).toContain('tasmanian-wilderness-1200');
+    expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeTruthy();
+    // “Still have a question?” is beside the questions now
+    expect(container.textContent).not.toContain('Still have a question?');
   });
 
   it('signed in: back to your map', () => {
@@ -184,10 +235,37 @@ describe('FaqCta', () => {
   });
 });
 
+// 17 Dec 2026, the user's design: the bucket list's top, with three prints of the site
 describe('FaqPageHeader', () => {
-  it('is the page’s h1 with its subtitle', () => {
+  it('is the page’s h1 with its kicker and its lines', () => {
     const { container } = renderPage(<FaqPageHeader />);
-    expect(container.querySelector('h1#faq-title').textContent).toContain('Frequently asked questions');
-    expect(container.querySelector('#faq-subtitle').textContent).toContain('who can see it');
+    const hero = container.querySelector('header[data-faq-hero]');
+    const h1s = hero.querySelectorAll('h1');
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].id).toBe('faq-title');
+    expect(h1s[0].textContent).toBe('FAQ');
+    expect(hero.textContent).toContain('Frequently asked questions');
+    expect(container.querySelector('#faq-subtitle').textContent).toBe('Find the answers you need for your next adventure.');
+    // The ground's own lettering: navy on light mode's cream, cream on dark mode's leather
+    expect(hero.className).toContain('text-ground-ink');
+  });
+
+  it('shows three prints of the site under its postmark, hidden from screen readers, with no credit or link', () => {
+    const { container } = renderPage(<FaqPageHeader />);
+    const prints = container.querySelector('[data-faq-prints]');
+    expect(prints.getAttribute('aria-hidden')).toBe('true');
+    // Drawn back to front: the front one, the world map, last
+    expect([...prints.querySelectorAll('[data-faq-print]')].map((p) => p.getAttribute('data-faq-print'))).toEqual([...FAQ_HERO_KEYS].reverse());
+    for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
+    expect(prints.querySelector('[data-faq-print="passport"] img').getAttribute('src')).toContain('passport-960');
+    // The site's pictures are 2:1
+    expect(prints.querySelectorAll('.aspect-\\[2\\/1\\]')).toHaveLength(3);
+    // The red "Travel guide" postmark, drawn
+    const postmark = prints.querySelector('svg[data-faq-postmark]');
+    expect(postmark.textContent).toContain('TRAVEL');
+    expect(postmark.textContent).toContain('GUIDE');
+    expect(postmark.getAttribute('class')).toContain('postmark-red');
+    expect(container.textContent).not.toMatch(/Photos?:/);
+    expect(container.querySelectorAll('a')).toHaveLength(0);
   });
 });

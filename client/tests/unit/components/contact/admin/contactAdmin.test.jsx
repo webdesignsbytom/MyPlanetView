@@ -29,7 +29,12 @@ describe('ContactFormItem', () => {
     expect(article.textContent).toContain('The map is lovely.');
     expect(article.textContent).toContain('Submitted:');
     expect(getSignedViewUrl).not.toHaveBeenCalled();
-    fireEvent.click(container.querySelector('button[aria-label="Delete the contact form from Jo Bloggs"]'));
+    // A plain red Delete, never the site's close stamp (17 Dec 2026, the user's wish)
+    const del = container.querySelector('button[aria-label="Delete the contact form from Jo Bloggs"]');
+    expect(del.textContent).toBe('Delete');
+    expect(del.className).toContain('btn-danger');
+    expect(container.querySelector('[class*="-rotate-12"]')).toBeNull();
+    fireEvent.click(del);
     expect(handleDelete).toHaveBeenCalledWith('f1');
   });
 

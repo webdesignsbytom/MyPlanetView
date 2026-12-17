@@ -22,17 +22,47 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // `bare` (the photo viewer; 15 Dec 2026, the user's wish: "get rid of the top row entirely …
 // just make the close button be in the top right"): no title strip, the title kept for screen
 // readers, and the close stamp alone in the top right corner, over the body, which leaves it room
-// (its first row). `widest` (the photo viewer too): 72rem, room for a big picture.
-const WIDTHS = { usual: 'max-w-lg', wide: 'max-w-4xl', widest: 'max-w-6xl' };
+// (its first row). `widest` (the photo viewer too): 72rem, room for a big picture. `roomy` (the
+// share dialog, 17 Dec 2026, the user's design): 42rem, room for its picture of the map beside its
+// name, with `plainTitle` (PaperStripHeader's: the title bigger, in cream, not in capitals).
+// `split` (the share dialog too, the same day: "why does opening the slideshow one lose the map
+// part at the top"): beyond a phone, its body's first child stays put and only its second scrolls
+// (that child scrolls itself); on a phone, where there's no room to keep it, the whole body
+// scrolls as usual. Never anchored, so a part folding open never scrolls it by itself.
+// `fixedBody` (the share dialog's loading stamp, the same day: "the loading container … should be
+// the same shape and size as the open modal"): the body's one row, as Tailwind classes
+// (`grid-rows-[minmax(0,32rem)]`): that tall, less where the screen is shorter, never scrolling.
+// `fit` (the photo viewer, with `bare`; 17 Dec 2026, the user's wishes: "we need to stop having all
+// this empty space", "i dont like containers changing size once open"): no width of its own, so it's
+// exactly as big as what's in it (the photo viewer's photo area, a fixed size from the screen's),
+// with fill's room round it on phones and 1rem inside it all round (0.75rem over and under on a
+// phone held sideways), so the row of buttons under the photo has as much room under it as over it
+// ("the buttons are not evenly aligned vertically"); its close stamp sits inside the photo area's
+// top right corner, 0.5rem in from it.
+const WIDTHS = { usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
 
-function Modal({ title, onClose, children, wide = false, widest = false, fill = false, closeOutside = true, bare = false }) {
+function Modal({
+  title,
+  onClose,
+  children,
+  wide = false,
+  widest = false,
+  roomy = false,
+  plainTitle = false,
+  split = false,
+  fixedBody = null,
+  fill = false,
+  fit = false,
+  closeOutside = true,
+  bare = false,
+}) {
   const titleId = useId();
   const dialogRef = useModalA11y(onClose);
   const atlas = useAtlasLook();
 
   return (
     <div
-      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fill ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
+      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fill || fit ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
       onMouseDown={(e) => {
         if (closeOutside && e.target === e.currentTarget) onClose();
       }}
@@ -43,12 +73,14 @@ function Modal({ title, onClose, children, wide = false, widest = false, fill = 
         aria-modal='true'
         aria-labelledby={titleId}
         data-atlas-card={atlas ? '' : undefined}
-        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full w-full ${bare ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${WIDTHS[widest ? 'widest' : wide ? 'wide' : 'usual']} ${fill ? 'phone:h-full' : ''}`}
+        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full ${bare ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
+          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : 'usual']}`
+        } ${fill ? 'phone:h-full' : ''}`}
       >
         {bare ? (
           <>
             {/* First in the dialog, so it's what takes the focus as it opens */}
-            <div className='absolute right-4 top-4 z-10 grid' data-modal-close=''>
+            <div className={`absolute z-10 grid ${fit ? 'right-6 top-6 sideways:top-5' : 'right-4 top-4'}`} data-modal-close=''>
               <CloseStamp label='Close' onClick={onClose} />
             </div>
             <h2 id={titleId} className='sr-only'>
@@ -56,15 +88,22 @@ function Modal({ title, onClose, children, wide = false, widest = false, fill = 
             </h2>
           </>
         ) : (
-          <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close' />
+          <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close' plainTitle={plainTitle} />
         )}
         {/* One column as wide as the body (its scrollbar left out): an implicit column grew to
             its content, and the photo viewer's buttons ran onto the dialog's edge (19 Nov 2026, the audit) */}
         {/* A bare one's top as far down as its close stamp's (top-4): the photo viewer's picture
             starts level with it (15 Dec 2026, the user's wish) */}
         <div
-          className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-y-auto overscroll-contain px-5 pb-6 sideways:pb-3 sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`}
+          className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'} ${
+            fixedBody
+              ? `overflow-hidden ${fixedBody}`
+              : `content-start overflow-y-auto overscroll-contain ${
+                  split ? '[overflow-anchor:none] nophone:grid-rows-[auto_minmax(0,1fr)] nophone:content-stretch nophone:overflow-hidden' : ''
+                }`
+          }`}
           data-modal-body=''
+          data-split={split ? '' : undefined}
         >
           {children}
         </div>

@@ -130,6 +130,36 @@ describe('ShareLinkBox', () => {
     expect(screen.queryByText('Reset link')).toBeNull();
   });
 
+  // 17 Dec 2026, the user's design for the share dialog
+  it('as the share dialog’s own link: a link icon in the field, the main Copy link, Share as its icon alone, the reset at the right', async () => {
+    const onConfirm = vi.fn().mockResolvedValue();
+    const { container } = render(
+      <ShareLinkBox feature link={LINK} name='Our map' reset={{ label: 'Reset link', question: 'Make a new link?', onConfirm }} />,
+    );
+    expect(container.querySelector('[data-share-link-feature]')).toBeTruthy();
+    const field = screen.getByLabelText('Share link');
+    expect(field.value).toBe(LINK);
+    expect(field.className).toContain('pl-10!');
+    // The link's icon sits in the field, hidden from screen readers
+    expect(field.parentElement.querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+    // Copy link is the main button, not a quiet one
+    const copy = screen.getByLabelText('Copy the link to Our map');
+    expect(copy.className).toContain('btn-poster');
+    expect(copy.textContent).toBe('Copy link');
+    // Share is its icon alone, still named
+    const share = screen.getByLabelText('Share Our map');
+    expect(share.textContent).toBe('');
+    expect(share.querySelector('svg')).toBeTruthy();
+    // Reset link under them at the right
+    const reset = screen.getByText('Reset link');
+    expect(reset.className).toContain('justify-self-end');
+    fireEvent.click(reset);
+    fireEvent.click(screen.getByText('Reset link'));
+    await waitFor(() => expect(onConfirm).toHaveBeenCalled());
+    await act(async () => fireEvent.click(copy));
+    expect(writeText).toHaveBeenCalledWith(LINK);
+  });
+
   it('Share opens the share dialog with the place’s own message', async () => {
     render(<ShareLinkBox link={LINK} message='Have a look at my travel map on My Planet View:' subject='My map' />);
     fireEvent.click(screen.getByLabelText('Share the link'));

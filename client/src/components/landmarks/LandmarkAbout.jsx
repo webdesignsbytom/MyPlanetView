@@ -40,7 +40,7 @@ function FactTiles({ rows }) {
           <div
             key={label}
             data-landmark-fact={label}
-            className={`grid content-start gap-1 rounded-lg border border-dashed border-poster-brown/50 px-3 py-2 ${words.length > WIDE_FACT ? 'sm:col-span-2' : ''}`}
+            className={`paper-aged grid content-start gap-1 rounded-lg border border-dashed border-poster-brown/50 px-3 py-2 ${words.length > WIDE_FACT ? 'sm:col-span-2' : ''}`}
           >
             <dt className='grid grid-flow-col items-center justify-start gap-1.5 font-travel text-xs uppercase tracking-wide text-colour9'>
               <Icon aria-hidden='true' className='text-sm' />

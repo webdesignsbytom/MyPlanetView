@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/AuthContext';
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useTravelMap from '@/hooks/useTravelMap';
 import useMapSettings from '@/hooks/useMapSettings';
+import useRememberLastMap from '@/hooks/useRememberLastMap';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
 import { preloadLandmarks } from '@/hooks/useLandmarks';
 // Components
@@ -17,7 +18,6 @@ import MapLoadingStep from '@/components/map/MapLoadingStep';
 import MapCantOpen from '@/components/map/MapCantOpen';
 // Utils
 import { UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
-import { rememberLastMap } from '@/utils/map/lastMap';
 
 // The map itself (the outlines and every layer: about 320 KB gzip) loads while this page asks
 // for the map's data behind its loading stamps: with it imported here, the first visit to
@@ -27,11 +27,12 @@ const mapExperience = import('@/components/map/MapExperience');
 mapExperience.catch(() => {}); // a failure shows when it's drawn (the error screen)
 const MapExperience = lazy(() => mapExperience);
 
-// Your default map (/map), or any map you can open (/maps/:mapId).
+// Your map (/map), or any map you can open (/maps/:mapId).
 // Everything the map needs starts together once its id is known: the map and its trips
 // (useTravelMap), its photo lists and, when pins will show, the landmarks. On /map the
 // id is the one remembered from last time, checked against the map list in parallel
-// (useDefaultMap: your default map, else the first you own, else the first you can open).
+// (useDefaultMap: the map you last had open, else your default map, else the first you own,
+// else the first you can open).
 function MapPage() {
   const { mapId: routeMapId } = useParams();
   const { user } = useAuth();
@@ -58,11 +59,9 @@ function MapPage() {
   useEffect(() => {
     if (pinsAtOnce) preloadLandmarks();
   }, [pinsAtOnce]);
-  // The map open here is the one the site bar's "Passport" opens first (utils/map/lastMap.js)
-  const openMapId = travelMap.map?.id || null;
-  useEffect(() => {
-    if (openMapId) rememberLastMap(user?.id, openMapId);
-  }, [user?.id, openMapId]);
+  // The map open here is the one every page with no map in its address opens (/map, the site
+  // bar's "Passport", the bucket list, the wonders: utils/map/lastMap.js)
+  useRememberLastMap(travelMap.map?.id || null);
 
   if (noMap) {
     return (

@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, makeJpeg, openMap, openTool, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, makeJpeg, sharedMapReady, openMap, openTool, pressTool } from './fixtures.js';
 
 // A map's own design (docs/API.md "Map designs"; 21 Nov 2026, the user's wish): the owner
 // colours countries, the names and the grid, and puts a picture of theirs on the sea, in
@@ -112,6 +112,7 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(seaPicture(page)).toBeVisible();
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#ffffff');
@@ -160,6 +161,7 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
@@ -309,6 +311,7 @@ test('the owner shows the places been to in one colour, over their own, in every
   await page.reload();
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
   await expect.poll(() => placeFill(page, 'NZ')).toBe('rgb(170, 0, 170)');
 });
@@ -410,6 +413,7 @@ test('the places been to can wear gold, silver or bronze foil, in every style, k
   await expect(foil).toHaveAttribute('data-visited-foil', 'SILVER');
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgba(0, 0, 0, 0)');
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(foil).toHaveAttribute('data-visited-foil', 'SILVER');
 
   // Back on the map, a colour chosen leaves the metal

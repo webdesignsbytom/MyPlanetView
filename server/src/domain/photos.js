@@ -37,13 +37,16 @@ const PHOTO_LIST_SELECT = {
  * The order a list is shown in: a trip's photos in the trip's gallery order, a
  * country's (or the unplaced ones) in that gallery's order, and the whole map's (the
  * hover postcards) newest upload first. `order: 'shot'` is the slideshows' order
- * instead, oldest taken first, for any of them, and `order: 'recent'` newest taken first (the
- * photo album's "By date taken"); a landmark's photos have no gallery, so
+ * instead, oldest taken first, for any of them, `order: 'recent'` newest taken first (the
+ * photo album's "By date taken") and `order: 'firstAdded'` oldest upload first (the album's sort,
+ * "Oldest first" of the newest added); a landmark's photos have no gallery, so
  * they're always in that order (the stamp's own: its earliest photo first). Each ends on
  * the id, so the order is total and pages by cursor.
  */
 const listOrder = ({ tripId, countryCode, unplaced, landmarkId, order }) => {
   if (order === 'recent') return [{ shotAt: 'desc' }, { id: 'desc' }];
+  // The photo album's sort: oldest upload first (17 Dec 2026, the user's redesign)
+  if (order === 'firstAdded') return [{ createdAt: 'asc' }, { id: 'asc' }];
   if (order === 'shot' || landmarkId) return [{ shotAt: 'asc' }, { id: 'asc' }];
   if (tripId) return [{ tripPosition: 'asc' }, { id: 'asc' }];
   if (unplaced || countryCode) return [{ countryPosition: 'asc' }, { id: 'asc' }];
@@ -163,6 +166,13 @@ export const findPhotosPage = ({
  */
 export const findPhotoIdsForList = async (filters) =>
   (await prisma.photo.findMany({ where: photoListWhere(filters), select: { id: true } })).map((p) => p.id);
+
+/**
+ * How many photos a list holds, as its pages show them (the photo viewer's "6 of 37"; 17 Dec
+ * 2026, the user's wish: it said "6 of 12+" while its pages were loading): one count over the
+ * list's own filters.
+ */
+export const countPhotosForList = (filters) => prisma.photo.count({ where: photoListWhere(filters) });
 
 /** Some photos as list items, in the order of `ids` (the shuffled slideshow's pages). */
 export const findPhotosByIds = async (ids, { withDisplay = false, withBest = false } = {}) => {

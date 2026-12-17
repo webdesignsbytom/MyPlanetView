@@ -64,7 +64,7 @@ describe('the day’s game', () => {
     renderPage(<DailyLandmark />);
     await screen.findByLabelText('Which country is it in?');
     guess('Sweden');
-    expect(document.querySelector('p[role="status"].sr-only').textContent).toMatch(/^Sweden: [\d,]+ km \([\d,]+ miles\) away, to the /);
+    expect(document.querySelector('p[role="status"].sr-only').textContent).toMatch(/^Sweden: [\d,]+ km away, to the /);
     guess('Norway');
     guess('Estonia');
     expect(hint()).toBe('shown');

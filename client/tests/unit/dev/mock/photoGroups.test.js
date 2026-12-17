@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { HOME_MAP, db, freshStore, get, registerAllRoutes, signIn, signOut } from './mockApi';
 import * as folders from '../../../../../server/src/utils/photoGroups.js';
 import * as seen from '../../../../../server/src/utils/tripSeen.js';
-import { folderCountry, oneShotOnTrip, photoFolders, seenLandmarks, tripDays } from '@/dev/mock/photoGroups';
+import { folderCountry, oneShotOnTrip, photoFolders, photoMonths, seenLandmarks, tripDays } from '@/dev/mock/photoGroups';
 
 const at = (iso) => new Date(iso);
 const row = (countryCode, tripId, count, first, last) => ({ countryCode, tripId, count, firstShotAt: at(first), lastShotAt: at(last) });
@@ -32,6 +32,18 @@ describe('the photo folders’ rules, as the server’s', () => {
         ],
         byTrip: [{ id: 'b', tripId: 't2' }, { id: 'a', tripId: 't1' }],
       },
+      // The album's months (17 Dec 2026, the user's redesign)
+      months: {
+        counts: [
+          { month: '2012-03', count: 4 },
+          { month: '2020-01', count: 9 },
+          { month: 'bad', count: 1 },
+        ],
+        covers: [
+          { id: 'b', month: '2020-01' },
+          { id: 'a', month: '2012-03' },
+        ],
+      },
     },
   ];
 
@@ -41,6 +53,13 @@ describe('the photo folders’ rules, as the server’s', () => {
         expect(photoFolders({ ...input, splitUk })).toEqual(folders.photoFolders({ ...input, splitUk }));
       }
     }
+  });
+
+  it('counts the same months, newest first', () => {
+    const input = cases[1].months;
+    expect(photoMonths(input)).toEqual(folders.photoMonths(input));
+    expect(photoMonths(input).map((m) => m.month)).toEqual(['2020-01', '2012-03']);
+    expect(photoMonths({ counts: [], covers: [] })).toEqual([]);
   });
 
   it('places a UK photo the same way', () => {
@@ -110,6 +129,21 @@ describe('the mock’s routes', () => {
     signIn();
     expect(shared.total).toBeLessThanOrEqual(onMap.length - hidden);
     expect([...shared.countries, ...shared.groups].map((f) => f.cover?.id)).not.toContain(onMap.find((p) => p.hidden).id);
+  });
+
+  it('counts the map’s photos by the month taken, each with its newest photo', async () => {
+    const { months } = (await get(`/api/maps/${HOME_MAP}/photo-groups`)).data;
+    const onMap = db().photos.filter((p) => p.mapId === HOME_MAP);
+    expect(months.reduce((n, m) => n + m.count, 0)).toBe(onMap.length);
+    expect(months.map((m) => m.month)).toEqual([...months.map((m) => m.month)].sort().reverse());
+    expect(months[0].cover).toMatchObject({ id: expect.any(String), thumbUrl: expect.any(String) });
+  });
+
+  it('lists the photos first added first, each with the day it was added', async () => {
+    const added = (await get(`/api/maps/${HOME_MAP}/photos?order=firstAdded&limit=60`)).data.photos;
+    expect(added[0].addedAt).toEqual(expect.any(String));
+    const days = added.map((p) => p.addedAt);
+    expect(days).toEqual([...days].sort());
   });
 
   it('lists the photos on no trip, and newest taken first', async () => {

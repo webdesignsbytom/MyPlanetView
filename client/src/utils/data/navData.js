@@ -57,7 +57,9 @@ export const getNavLinkItemsArray = (user) => [
         {
           label: 'Admin',
           subpages: [
-            { path: ADMIN_PAGE_URL, label: 'Dashboard' },
+            // `end`: the page you're on only at /admin itself, as every admin page's address starts
+            // with it (17 Dec 2026, the user's report: Dashboard and Travel Offers both lit up)
+            { path: ADMIN_PAGE_URL, label: 'Dashboard', end: true },
             { path: ADMIN_CONTACT_FORM_PAGE_URL, label: 'Contact Forms' },
             { path: ADMIN_USERS_PAGE_URL, label: 'Users' },
             { path: ADMIN_PROMO_CODES_PAGE_URL, label: 'Promo Codes' },

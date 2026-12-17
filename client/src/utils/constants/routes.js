@@ -140,15 +140,16 @@ export const ADMIN_SHOP_PAGE_URL = `${ADMIN_PAGE_URL}/shop`;
 
 // Dev server only (not routed in production builds)
 export const DEV_SELECT_LAB_PAGE_URL = '/dev/select-lab';
-// The country ticket's buttons drawn several ways, to pick from (15 Dec 2026, the user's wish)
-export const DEV_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
+// The design lab: designs drawn several ways, to pick from (15 Dec 2026, the user's wish; named
+// the button lab until 16 Dec 2026, whose address still opens it)
+export const DEV_DESIGN_LAB_PAGE_URL = '/dev/design-lab';
+export const DEV_OLD_BUTTON_LAB_PAGE_URL = '/dev/button-lab';
 // A draft of a new home page, to design with (the user's design)
 export const DEV_HOME_DRAFT_PAGE_URL = '/dev/home';
 // The map page's "This map can't be opened" screen, a page for each reason it shows, to design with
 export const DEV_MAP_ERROR_SESSION_PAGE_URL = '/dev/map-error/session';
 export const DEV_MAP_ERROR_NOT_FOUND_PAGE_URL = '/dev/map-error/not-found';
 export const DEV_MAP_ERROR_OFFLINE_PAGE_URL = '/dev/map-error/offline';
-
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,

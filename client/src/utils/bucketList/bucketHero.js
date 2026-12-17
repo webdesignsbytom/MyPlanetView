@@ -1,7 +1,18 @@
-// The bucket list page's hero (16 Dec 2026, the user's design: "Your next adventure", two photos
+// The bucket list page's hero (16 Dec 2026, the user's design: "One day, someday", two photos
 // on deckle-edged prints under a postmark, then the list's numbers and its buttons). Pure: its
 // two photos and the numbers' words.
-import { mediaUrlFrom } from '@/utils/media/mediaUrl';
+// The two photos, plain files built into the site with the page (16 Dec 2026, the user's wish:
+// never fetched from the bucket), converted once from their postcard copies to AVIF and WebP at
+// 640 and 1200 wide
+import haLongBay640Avif from '@/assets/bucketList/ha-long-bay-640.avif';
+import haLongBay640Webp from '@/assets/bucketList/ha-long-bay-640.webp';
+import haLongBay1200Avif from '@/assets/bucketList/ha-long-bay-1200.avif';
+import haLongBay1200Webp from '@/assets/bucketList/ha-long-bay-1200.webp';
+import alhambra640Avif from '@/assets/bucketList/alhambra-640.avif';
+import alhambra640Webp from '@/assets/bucketList/alhambra-640.webp';
+import alhambra1200Avif from '@/assets/bucketList/alhambra-1200.avif';
+import alhambra1200Webp from '@/assets/bucketList/alhambra-1200.webp';
+import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
  * The hero's two photos, the first in front: picked by eye, bright and colourful, from the
@@ -9,12 +20,17 @@ import { mediaUrlFrom } from '@/utils/media/mediaUrl';
  * leased photos will take their place), so only public domain or CC0 ones, never CC BY or BY-SA,
  * which must be credited wherever they're shown (a test checks). The same for everyone: photos
  * picked from each list came out grey and dull ("Everest base camp" found a street in Kathmandu).
- * Each is its postcard copy, 1200 wide, in the public bucket's postcardPhotos/.
+ * Changing them: put the new files in src/assets/bucketList/, then change the slugs and imports.
  */
 export const HERO_PHOTO_SLUGS = Object.freeze(['ha-long-bay', 'alhambra']);
 
-export const heroPictures = () =>
-  HERO_PHOTO_SLUGS.map((slug) => ({ key: slug, src: mediaUrlFrom({ objectKey: `postcardPhotos/${slug}-1200.webp` }) }));
+const FILES = {
+  'ha-long-bay': { 640: [haLongBay640Avif, haLongBay640Webp], 1200: [haLongBay1200Avif, haLongBay1200Webp] },
+  alhambra: { 640: [alhambra640Avif, alhambra640Webp], 1200: [alhambra1200Avif, alhambra1200Webp] },
+};
+
+/** Each photo's `{ key, avif, webp, src }`: srcsets of its two widths, and the big WebP. */
+export const heroPictures = () => HERO_PHOTO_SLUGS.map((slug) => printPicture(slug, FILES[slug]));
 
 const word = (n, one, many) => (n === 1 ? one : many);
 

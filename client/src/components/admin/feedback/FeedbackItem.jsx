@@ -3,14 +3,15 @@ import React from 'react';
 import Button from '@/components/common/Button';
 // Utils
 import { STATUS_TONE, impactLabel, kindLabel, sentWords, statusLabel } from '@/utils/feedback/feedbackForm';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 // One report on the admin's list: what it's about, its status, the start of its words, who sent
 // it, from which page and when, and a button to open it
 function FeedbackItem({ report, onOpen }) {
   const impact = report.kind === 'PROBLEM' ? impactLabel(report.impact) : null;
   return (
-    <article className='ticket-edge grid gap-2 bg-paper-cream px-4 py-3 text-colour4' aria-label={`${report.reference}: ${kindLabel(report.kind)}`} data-feedback-item={report.id}>
-      <p className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-xs font-semibold uppercase tracking-wide text-colour9'>
+    <article className={ADMIN_ROW} aria-label={`${report.reference}: ${kindLabel(report.kind)}`} data-feedback-item={report.id}>
+      <p className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-xs font-semibold uppercase tracking-wide text-atlas-gold-muted'>
         <span>
           {kindLabel(report.kind)}
           {impact ? ` · ${impact}` : ''}
@@ -23,7 +24,7 @@ function FeedbackItem({ report, onOpen }) {
         {report.page ? ` · ${report.page}` : ''}
         {report.hasScreenshot ? ' · Screenshot' : ''}
       </p>
-      <div className='grid grid-row-wrap gap-2'>
+      <div className='grid justify-items-start'>
         <Button small quiet onClick={() => onOpen(report)} ariaLabel={`Open ${report.reference}`}>
           Open
         </Button>

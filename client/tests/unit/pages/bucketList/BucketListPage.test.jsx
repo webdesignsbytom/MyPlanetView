@@ -61,11 +61,55 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-bucket-stat="items"]').textContent).toBe('3 Experiences on your list');
     expect(document.querySelector('[data-bucket-stat="done"]').textContent).toBe('1 Completed adventure');
     expect(document.querySelector('[data-bucket-stat="left"]').textContent).toBe('2 Still to explore');
+    // As tickets, the design lab's Option 4 (16 Dec 2026, the user's wish)
+    expect(document.querySelector('[data-bucket-stats]').getAttribute('data-card-option')).toBe('tickets');
+    expect(document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket').className).toContain('text-atlas-cream');
     const kiss = document.querySelector('[data-bucket-row="b1"]');
     expect(kiss.getAttribute('data-bucket-done')).toBe('true');
-    expect(kiss.textContent).toContain('Eiffel Tower, France');
-    expect(kiss.textContent).toContain('Done: 14 Apr 2019 · Eiffel Tower, France');
+    expect(kiss.querySelector('[data-bucket-place]').textContent).toBe('Eiffel Tower, France');
+    expect(kiss.querySelector('[data-bucket-day]').textContent).toBe('Done on 14 Apr 2019');
     expect(document.querySelector('[data-bucket-row="b2"]').textContent).toContain('Anywhere warm will do.');
+  });
+
+  // 17 Dec 2026, the user's wish: this page is how every page but the map looks, the cream paper
+  // and navy cards in light mode, the navy leather and cream cards in dark (the device's setting,
+  // in the stylesheets: styles/index.css's atlas-page, styles/bucketList.css), so the page draws
+  // its words in the ground's colours and has no look of its own; its title has the gold swash
+  it('draws its words in the ground’s colours, its title over the gold swash', async () => {
+    open();
+    await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
+    const main = document.querySelector('main');
+    expect(main.hasAttribute('data-bucket-look')).toBe(false);
+    expect(document.querySelector('[data-site-page]').hasAttribute('data-ground')).toBe(false);
+    expect(document.querySelector('[data-bucket-hero]').className).toContain('text-ground-ink');
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.className).toContain('text-ground-title');
+    expect(h1.nextElementSibling.hasAttribute('data-gold-swash')).toBe(true);
+    expect(screen.getByRole('heading', { level: 2, name: 'Your bucket list' }).className).toContain('text-ground-title');
+    // The numbers card's numbers gold on its navy tickets, navy on the cream ones in dark mode;
+    // its buttons navy in both, with gold words in dark mode, "Add an experience" gold
+    const number = document.querySelector('[data-bucket-stat="done"] strong');
+    expect(number.className).toContain('text-(--atlas-gold)');
+    expect(number.className).toContain('dark:text-(--atlas-deep)');
+    expect(document.querySelector('[data-bucket-map-link]').className).toMatch(/from-\(--atlas-raised\).*dark:text-\(--atlas-gold\)/);
+    expect(document.querySelector('[data-bucket-add]').className).toContain('from-(--atlas-gold-bright)');
+    // The filters: the site's raised quiet buttons (cream pills in dark mode), the chosen one gold
+    expect(document.querySelector('[data-bucket-filter="todo"]').className).toContain('bucket-filter-off');
+    expect(document.querySelector('[data-bucket-filter="all"]').className).toContain('from-(--atlas-gold-bright)');
+  });
+
+  // 16 Dec 2026, the user's wish: the add form in the site's look for forms, the sign-in pages' pass
+  it('adds things on the site’s boarding pass, its title a second-level heading', async () => {
+    open();
+    const pass = await waitFor(() => {
+      const found = document.querySelector('[data-bucket-add-pass] [data-boarding-pass]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    expect(within(pass).getByRole('heading', { level: 2, name: 'Add to the list' })).toBeTruthy();
+    expect(pass.textContent).toContain('My Planet View · Bucket list');
+    expect(within(pass).getByRole('form', { name: 'Add to the bucket list' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Add to the list' })).toBeTruthy();
   });
 
   // 14 Dec 2026, the user's wish: fetched in the background once signed in (useSignedInPreloads),
@@ -79,6 +123,13 @@ describe('BucketListPage', () => {
     expect(rows()).toEqual(['b1', 'b2', 'b3']);
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2']));
     expect(getBucketList).toHaveBeenCalledTimes(2);
+  });
+
+  // 16 Dec 2026, the user's wish: one map site wide
+  it('remembers the map whose list is open as the last map', async () => {
+    localStorage.clear();
+    open();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'm1' }));
   });
 
   it('goes back to the map with the bucket list’s panel to open', async () => {
@@ -138,7 +189,7 @@ describe('BucketListPage', () => {
 
   it('changes a thing in place', async () => {
     open();
-    fireEvent.click(await screen.findByRole('button', { name: `Change ${DOLPHINS.title}` }));
+    fireEvent.click(await screen.findByRole('button', { name: `Edit ${DOLPHINS.title}` }));
     const form = screen.getByRole('form', { name: `Change ${DOLPHINS.title}` });
     updateBucketItem.mockResolvedValue({ item: { ...DOLPHINS, title: 'Swim with wild dolphins' } });
     fireEvent.change(within(form).getByLabelText(/What is it/), { target: { value: 'Swim with wild dolphins' } });
@@ -150,12 +201,43 @@ describe('BucketListPage', () => {
   it('deletes a thing after asking, saying a done one’s tick goes too', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: `Delete ${KISS.title}` }));
-    const ask = screen.getByRole('group', { name: `Delete ${KISS.title}?` });
-    expect(ask.textContent).toContain('Its tick goes too; its photos stay on the map.');
+    // Asked in the middle of the screen (16 Dec 2026, the user's design), as the map's panel asks
+    const ask = screen.getByRole('dialog', { name: 'Delete this from the list?' });
+    expect(ask.textContent).toContain('and its tick with it. Its photos stay on the map.');
     deleteBucketItem.mockResolvedValue({ deleted: true });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Delete it' }));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(rows()).toEqual(['b2', 'b3']));
     expect(deleteBucketItem).toHaveBeenCalledWith('m1', 'b1');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(document.activeElement.textContent).toBe('Your bucket list'));
+  });
+
+  // 16 Dec 2026, the user's design: "All", "To do" and "Completed" over the rows
+  it('shows all, what’s still to do or what’s done, moving things only while all show', async () => {
+    open();
+    await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
+    const filter = (id) => document.querySelector(`[data-bucket-filter="${id}"]`);
+    expect([filter('all'), filter('todo'), filter('done')].map((b) => b.textContent)).toEqual(['All (3)', 'To do (2)', 'Completed (1)']);
+    expect(filter('all').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(filter('todo'));
+    expect(rows()).toEqual(['b2', 'b3']);
+    expect(filter('todo').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
+    expect(screen.getByRole('button', { name: `Edit ${DOLPHINS.title}` })).toBeTruthy();
+    fireEvent.click(filter('done'));
+    expect(rows()).toEqual(['b1']);
+    fireEvent.click(filter('all'));
+    expect(rows()).toEqual(['b1', 'b2', 'b3']);
+    expect(screen.getByRole('button', { name: `Move ${DOLPHINS.title} up` })).toBeTruthy();
+  });
+
+  it('says so when a filter has nothing in it', async () => {
+    getBucketList.mockResolvedValue(reply([DOLPHINS]));
+    open();
+    await waitFor(() => expect(rows()).toEqual(['b2']));
+    fireEvent.click(document.querySelector('[data-bucket-filter="done"]'));
+    expect(rows()).toEqual([]);
+    expect(document.querySelector('[data-bucket-empty="done"]').textContent).toBe('Nothing ticked off yet.');
   });
 
   it('shows a viewer the list alone, with nothing to add or change', async () => {
@@ -163,7 +245,7 @@ describe('BucketListPage', () => {
     open();
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2']));
     expect(screen.queryByRole('form', { name: 'Add to the bucket list' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^(Move|Change|Delete) / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Move|Edit|Delete) / })).toBeNull();
   });
 
   it('tells an editor whose email isn’t verified why they can’t write it', async () => {

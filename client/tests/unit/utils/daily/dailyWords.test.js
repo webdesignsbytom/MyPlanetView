@@ -12,6 +12,7 @@ import {
   guessesLeftWords,
   resultText,
   scoreWords,
+  squareKey,
 } from '@/utils/daily/dailyWords';
 import { COMPASS_POINTS } from '@/utils/daily/dailyRules';
 import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
@@ -27,17 +28,30 @@ describe('a guess in words', () => {
     }
   });
 
-  it('says a distance in kilometres and miles', () => {
-    expect(distanceWords(640)).toBe('640 km (398 miles)');
-    expect(distanceWords(12345)).toBe('12,345 km (7,671 miles)');
-    expect(distanceWords(1)).toBe('1 km (1 mile)');
+  it('says a distance in the viewer’s unit alone, never both', () => {
+    expect(distanceWords(640)).toBe('640 km');
+    expect(distanceWords(12345, 'km')).toBe('12,345 km');
+    expect(distanceWords(640, 'miles')).toBe('398 miles');
+    expect(distanceWords(12345, 'miles')).toBe('7,671 miles');
+    expect(distanceWords(1, 'miles')).toBe('1 mile');
   });
 
   it('says what a guess found', () => {
     expect(guessSentence(right('FR'))).toBe('France: right!');
-    expect(guessSentence(miss('ES', 640, 'NE'))).toBe('Spain: 640 km (398 miles) away, to the north-east.');
-    expect(guessSentence(miss('ES', 640, null))).toBe('Spain: 640 km (398 miles) away.');
+    expect(guessSentence(miss('ES', 640, 'NE'))).toBe('Spain: 640 km away, to the north-east.');
+    expect(guessSentence(miss('ES', 640, 'NE'), 'miles')).toBe('Spain: 398 miles away, to the north-east.');
+    expect(guessSentence(miss('ES', 640, null))).toBe('Spain: 640 km away.');
     expect(guessSentence(miss('ES', null, null))).toBe('Spain: not it.');
+  });
+
+  it('keys the squares in the viewer’s unit', () => {
+    expect(squareKey()).toEqual([
+      ['🟩', 'Right'],
+      ['🟨', 'Under 1,000 km away'],
+      ['🟧', 'Under 3,000 km away'],
+      ['🟥', 'Further'],
+    ]);
+    expect(squareKey('miles').map(([, words]) => words)).toEqual(['Right', 'Under 621 miles away', 'Under 1,864 miles away', 'Further']);
   });
 
   it('says the guesses left', () => {
@@ -62,8 +76,9 @@ describe('the result to share', () => {
   it('says the closest miss on a day not found, and leaves the address out when asked', () => {
     const guesses = [miss('DE', 4000, 'W'), miss('ES', 640, 'NE'), miss('IT', 900, 'NW'), miss('PT', 1500, 'NE'), miss('BE', 260, 'S'), miss('CH', 480, 'NW')];
     expect(resultText({ number: 3, guesses, won: false }, { url: null })).toBe(
-      ['Daily landmark #3: X/6', '🟥⬅️ 🟨↗️ 🟨↖️ 🟧↗️ 🟨⬇️ 🟨↖️', 'Closest: 260 km (162 miles) away'].join('\n'),
+      ['Daily landmark #3: X/6', '🟥⬅️ 🟨↗️ 🟨↖️ 🟧↗️ 🟨⬇️ 🟨↖️', 'Closest: 260 km away'].join('\n'),
     );
+    expect(resultText({ number: 3, guesses, won: false }, { url: null, unit: 'miles' })).toContain('Closest: 162 miles away');
   });
 });
 

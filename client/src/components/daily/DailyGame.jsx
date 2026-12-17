@@ -12,14 +12,15 @@ import { guessSentence } from '@/utils/daily/dailyWords';
  * once the game is over; until then the picture says nothing to screen readers but what it is),
  * the guesses so far, then the guess box, or once it's over, the result. `play` is the day's
  * guesses as kept; `onGuess(guess)` keeps a judged one. Each guess is said in a polite status.
+ * Distances are in the viewer's `unit`.
  */
-function DailyGame({ number, model, play, stats, onGuess }) {
+function DailyGame({ number, model, play, stats, onGuess, unit = 'km' }) {
   const { guesses, done, won, hint, left } = playState(play);
   const [said, setSaid] = useState('');
 
   const guess = (code) => {
     const judged = judgeGuess(code, model);
-    setSaid(guessSentence(judged));
+    setSaid(guessSentence(judged, unit));
     onGuess(judged);
   };
 
@@ -48,9 +49,9 @@ function DailyGame({ number, model, play, stats, onGuess }) {
       </figure>
 
       <div className='grid content-start gap-4'>
-        <DailyGuessList guesses={guesses} />
+        <DailyGuessList guesses={guesses} unit={unit} />
         {done ? (
-          <DailyResult number={number} model={model} guesses={guesses} won={won} stats={stats} />
+          <DailyResult number={number} model={model} guesses={guesses} won={won} stats={stats} unit={unit} />
         ) : (
           <DailyGuessField guessed={guesses.map((g) => g.code)} left={left} onGuess={guess} />
         )}

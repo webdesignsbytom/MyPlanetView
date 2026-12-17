@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressTool, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressTool, toolbar, sharedMapReady } from './fixtures.js';
 
 // The supporter badge (docs/API.md "The supporter badge"; 24 Nov 2026, the user's wish): a paying
 // member's plan is part of their map's banner, stitched into its band under the name (27 Nov
@@ -30,6 +30,7 @@ test('a paying member’s badge is in their banner, for everyone, until Settings
   await expect(dialog.getByRole('combobox', { name: 'General access' })).toHaveValue('ANYONE_WITH_LINK');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(badgeIn(banner(page))).toBeVisible();
 
@@ -47,6 +48,7 @@ test('a paying member’s badge is in their banner, for everyone, until Settings
 
   // ...and from the share link
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(banner(page)).toBeVisible();
   await expect(banner(page).locator('[data-supporter-badge]')).toHaveCount(0);
@@ -59,6 +61,7 @@ test('through a share link, Settings has no badge switch, even for the owner', a
   await dialog.getByRole('combobox', { name: 'General access' }).selectOption('Anyone with the link');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+  await sharedMapReady(page);
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   // The same map's page stays on screen while the share page's code loads, so Settings could be
   // opened on it and go with it (CI, 24-26 Nov 2026): wait for the share page, which has no

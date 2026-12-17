@@ -7,7 +7,8 @@ import useMapViewport, { useViewportZoom } from '@/hooks/useMapViewport';
 import usePhotoPage, { preloadPhotoPage } from '@/hooks/usePhotoPage';
 import usePhotoGroups, { preloadPhotoGroups } from '@/hooks/usePhotoGroups';
 import { preloadPhotoTags } from '@/hooks/usePhotoTags';
-import { preloadMomentPage } from '@/hooks/useMomentPage';
+import { preloadMomentPage, refreshMomentPage } from '@/hooks/useMomentPage';
+import { TIMELINE_MOMENTS } from '@/utils/moments/timelineMoments';
 import useLandmarks, { loadLandmarks, preloadLandmarks } from '@/hooks/useLandmarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
@@ -38,6 +39,7 @@ import MapLegend from './MapLegend';
 import MapHoverLayer from './MapHoverLayer';
 import MapPanelFallback from './MapPanelFallback';
 import MapOverlayBoundary from './MapOverlayBoundary';
+import ShareLoading from '@/components/sharing/ShareLoading';
 import VerifyEmailBanner from './VerifyEmailBanner';
 import JoinedMapNote from './JoinedMapNote';
 import MapLoading from './MapLoading';
@@ -103,8 +105,11 @@ import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } f
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
+import { forgetLastMap } from '@/utils/map/lastMap';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
+import { TALL_PANELS } from '@/utils/map/panelLoading';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
+import { beenToCodes } from '@/utils/sharing/sharePicture';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
 import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
 import { preloadMapThemes } from '@/hooks/useMapThemes';
@@ -131,6 +136,7 @@ import TripCountdownTag from '@/components/trips/TripCountdownTag';
 import TripHomeTag from '@/components/trips/TripHomeTag';
 import MapTagStack from './MapTagStack';
 import TrialTag from '@/components/plans/TrialTag';
+import DealTag from '@/components/plans/DealTag';
 import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { CapitalMarksContext } from '@/hooks/useCapitalMarks';
@@ -138,7 +144,8 @@ import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { MapChromeContext } from '@/hooks/useMapChrome';
 import useOneShots, { OneShotsContext } from '@/hooks/useOneShots';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
-import { celebratesStamp, celebratesVisit, completesPlace, todayDay } from '@/utils/map/celebrations';
+import { celebratesStamp, celebratesVisit, celebrationOutlineCode, completesPlace, todayDay } from '@/utils/map/celebrations';
+import { preloadOutlineDetail } from '@/utils/map/countryOutline';
 import { landmarkPlace } from '@/utils/map/ukNations';
 import { goldCollection } from '@/utils/achievements/collections';
 import { QUICK_FILL_MAX_VISITS, QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
@@ -182,10 +189,6 @@ const initialUi = {
   back: null,
 };
 
-// The wide panels full of pictures, with half the other panels' room above and below on wide
-// screens: the photo album and Life's One Shots (15 Dec 2026, the user's wishes)
-const TALL_PANELS = new Set(['photos', 'oneShots']);
-
 // The panels that go back to the one they were opened from, by that one
 const BACK_FROM = {
   country: ['upload', 'planTrip'],
@@ -196,6 +199,12 @@ const BACK_FROM = {
 // The longest the loading screen waits for the panels' data (a slow connection): the map
 // shows then, and whatever is still on its way arrives as each panel opens
 const LOADING_CAP_MS = 20000;
+
+// The longest a celebration waits for a small place's detailed outline (one file, most under
+// 10 KB, often fetched as its ticket opened): on a slow connection it opens with the usual
+// outline, and the detailed one is drawn when it's here
+const OUTLINE_WAIT_MS = 1000;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // No planned trips (a share link's map)
 const NO_PLANNED = new Map();
@@ -425,7 +434,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       preloadPhotoGroups(photoSource),
       // The album's search: the map's photo tags (docs/API.md "Photo tags and search"; 15 Dec 2026)
       preloadPhotoTags(photoSource),
-      preloadMomentPage({ ...photoSource, limit: 30 }),
+      // The timeline's moments, every page of them (utils/moments/timelineMoments.js)
+      preloadMomentPage({ ...photoSource, ...TIMELINE_MOMENTS }),
       preloadLandmarks(),
       preloadBadgeStories(photoSource),
       // The monthly themes, while they're on (utils/constants/features.js)
@@ -848,12 +858,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   useEffect(() => {
     if (ui.panel === 'country' && ui.selectedCode) inviteCountryOpened(ui.selectedCode);
   }, [ui.panel, ui.selectedCode, inviteCountryOpened]);
+  // A small place's detailed outline as its ticket opens, ready for its celebration (17 Dec
+  // 2026: most are under 10 KB): marking it from there then opens the celebration at once
+  useEffect(() => {
+    if (ui.panel === 'country' && ui.selectedCode && canChange && celebrationsWanted) preloadOutlineDetail(ui.selectedCode);
+  }, [ui.panel, ui.selectedCode, canChange, celebrationsWanted]);
   const celebrate = useCallback(
     (...next) => {
       if (!celebrationsWanted) return;
       // The landmarks too (its name, stamp and "Been to 6 of 58"), so it opens at its size
-      // (25 Nov 2026, the user's report: it grew a little as it opened)
-      Promise.all([CelebrationDialog.preload(), preloadLandmarks()]).then(
+      // (25 Nov 2026, the user's report: it grew a little as it opened), and a small place's
+      // detailed outline (17 Dec 2026, the user's report: Bali was a jagged polygon), so it
+      // opens with it: waited for up to OUTLINE_WAIT_MS, after which it's drawn when here
+      const outlines = Promise.all(next.map(celebrationOutlineCode).filter(Boolean).map(preloadOutlineDetail));
+      Promise.all([CelebrationDialog.preload(), preloadLandmarks(), Promise.race([outlines, wait(OUTLINE_WAIT_MS)])]).then(
         () => setCelebrations((queue) => [...queue, ...next.map((value) => ({ id: (celebrationCount.current += 1), value }))]),
         () => {},
       );
@@ -1017,6 +1035,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // PHOTO visit (or turn a "want to go" country visited) and changes the stats
   const { reload: reloadUnplaced } = unplaced;
   const refreshMap = actions?.refresh;
+  // A moment added, changed or deleted (a country's ticket, the bucket list): the map read again
+  // (its moment pins and counts), and the timeline's kept moments fetched again behind it, so it
+  // opens up to date (17 Dec 2026)
+  const momentsChanged = useCallback(() => {
+    refreshMap?.();
+    refreshMomentPage({ ...photoSource, ...TIMELINE_MOMENTS });
+  }, [refreshMap, photoSource]);
   const photosChanged = useCallback(() => {
     setPhotosVersion((v) => v + 1);
     reloadUnplaced();
@@ -1171,15 +1196,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         });
       }
       if (mark && setVisitFromList) await setVisitFromList(mark.code, mark.status, firstVisitOfTick(answer?.moment)).catch(() => {});
-      refreshMap?.();
+      momentsChanged();
       checkAchievements();
     },
-    [celebrate, setVisitFromList, refreshMap, checkAchievements],
+    [celebrate, setVisitFromList, momentsChanged, checkAchievements],
   );
   const bucketChanged = useCallback(() => {
-    refreshMap?.();
+    momentsChanged();
     checkAchievements();
-  }, [refreshMap, checkAchievements]);
+  }, [momentsChanged, checkAchievements]);
   // "I ticked something off my bucket list" as a picture to post (the user's wish)
   const shareBucket = useCallback((item, progress) => setShareCard(bucketCardOptions(item, progress, map)), [map]);
   // A state's change on a country's map moved the map's visits: the world map and the badges
@@ -1328,8 +1353,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             designPreview={designPreview}
             onVisitedLookChange={canManage ? actions?.setVisitedLook : null}
             visitedPreview={visitedPreview}
+            // Gone: /map opens your main map, never starting on this one (utils/map/lastMap.js)
             onMapDeleted={() => {
               forgetMapLists();
+              forgetLastMap(map.id);
               navigate(MAP_PAGE_URL, { replace: true });
             }}
             onUpgradePay={isOwner && !mustVerify ? () => setPayingForMap('upgrade') : null}
@@ -1422,6 +1449,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             canEdit={canChange}
             locked={locked}
             onChangeStatus={setVisitFromList}
+            onOpenStatus={celebrationsWanted ? preloadOutlineDetail : null}
             onShowCountry={showCountry}
             // Ticking several at once: the owner and co-owners (as the first-load offer)
             onQuickFill={canManage ? () => setQuickFill('later') : null}
@@ -1530,7 +1558,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // A baby born there joins the map's travellers only while its kind has room (a
             // couple's map is two people: a family's has room)
             onAddTraveller={map.travellers.length < maxTravellersFor(map.groupType) ? actions?.addTraveller : undefined}
-            onMomentsChanged={refreshMap}
+            onMomentsChanged={momentsChanged}
             {...offerProps}
             // A region's ticket opens its country's
             onOpenPlace={selectCountry}
@@ -1692,6 +1720,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       // The map page's own wrapper: the visited look's rules apply under it (utils/map/mapDesign.js
       // visitedCss), never in Settings' pictures of the styles
       data-map-page=''
+      // A share link's page (the e2e tests tell it from the owner's page of the same map)
+      data-share-link={shareCode ? '' : undefined}
       // The Christmas map: which places wear the paper (index.css; the map's switch round)
       data-christmas={christmas ? christmasWrap(map) : undefined}
       className='relative h-dvh w-full overflow-hidden bg-map-sea text-map-ink'
@@ -1817,6 +1847,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               {/* A free trial running, on the maps the viewer owns: days left, and keeping it
                   (docs/API.md "Free trials"; 7 Dec 2026) */}
               {isOwner && signedIn ? <TrialTag key='trial' /> : null}
+              {/* A special offer the account was sent, while it runs (JOBS.md job 22) */}
+              {isOwner && signedIn ? <DealTag key='deal' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}
@@ -1944,7 +1976,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             user's wish: the margin was wasted room there). The photo album has half that space
             above and below (15 Dec 2026, the user's wish: taller), over the dimmed banner and
             zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
-            size as the album container"; TALL_PANELS). */}
+            size as the album container"; TALL_PANELS), each always that whole height (MapPanel
+            `tall`; 17 Dec 2026, the user's wish: they changed size with what they showed). */}
         {/* Every panel opens over the dimmed map, as the dialogs do (22 Nov 2026, the user's
             wish), and a press on it closes the panel. On wide screens it sits under the toolbar
             (z-20), which stays bright and works, so another tool is one press away. */}
@@ -1975,7 +2008,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
             <ErrorBoundary key={ui.panel} fallback={<MapPanelFallback failed onClose={close} />}>
-              <Suspense fallback={<MapPanelFallback />}>{panel}</Suspense>
+              <Suspense fallback={<MapPanelFallback panel={ui.panel} />}>{panel}</Suspense>
             </ErrorBoundary>
           </SlideAway>
         ) : null}
@@ -1997,16 +2030,22 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         />
 
         {ui.sharing ? (
-          <MapOverlayBoundary onClose={() => dispatch({ type: 'share', open: false })}>
+          <MapOverlayBoundary
+            onClose={() => dispatch({ type: 'share', open: false })}
+            loading={<ShareLoading id={map.id} name={map.name} role={role} resource='maps' picture onClose={() => dispatch({ type: 'share', open: false })} />}
+          >
             <ShareDialog
               resource='maps'
               id={map.id}
               name={map.name}
               role={role}
               travellers={map.travellers}
+              // Its picture: the places been to in gold, the pinned moments (17 Dec 2026, the user's design)
+              picture={{ codes: beenToCodes(map.visits), pins: map.momentSpots || null }}
               currentUserId={currentUser?.id}
               onLeft={() => {
                 forgetMapLists();
+                forgetLastMap(map.id);
                 navigate(MAP_PAGE_URL, { replace: true });
               }}
               // Handed to someone else: as an editor, the same map with that role (at its own
@@ -2016,7 +2055,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
                 if (stayed) {
                   actions?.reload();
                   navigate(mapPath(map.id), { replace: true });
-                } else navigate(MAP_PAGE_URL, { replace: true });
+                } else {
+                  forgetLastMap(map.id);
+                  navigate(MAP_PAGE_URL, { replace: true });
+                }
               }}
               onClose={() => dispatch({ type: 'share', open: false })}
             />

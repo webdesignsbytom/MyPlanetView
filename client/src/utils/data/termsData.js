@@ -11,6 +11,7 @@ import {
 } from '../constants/constants.js';
 import { FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPence, planPricePence } from '../constants/plans.js';
 import { REFUND_DAYS } from '../plans/billing.js';
+import { DEAL_PERCENT_OFF } from '../plans/dealOffers.js';
 import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { SHOP_CLAIMS_DAYS } from '../shop/shopRules.js';
@@ -23,9 +24,11 @@ const pricesOf = (planId, founding) =>
   `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
 
 // 1.16.0 (15 Dec 2026): the new prices, and the founding members' price a quarter off for the first 250
+// 1.17.0 (17 Dec 2026): special offers emails, only with a yes, and the record of that answer;
+// the terms' "Special offers"
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-15',
-  version: '1.16.0',
+  lastUpdated: '2026-12-17',
+  version: '1.17.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -144,6 +147,18 @@ export const TermsSectionsArray = [
       'You take a place when you start a payment or a free trial while places are left. A payment you don’t finish gives its place back after about an hour, and a free trial you cancel gives it back when the trial ends. A free trial started while places are left ends in the founding members’ price.',
       `You keep the price for as long as your subscription carries on without a break: at every renewal, if you switch between monthly and yearly, and if you move between ${PAID}. Extra maps are at their usual price.`,
       'If your subscription ends, for any reason, the founding members’ price ends with it, and your place isn’t given to anyone else. If you pay for a plan again later, it is at the usual price.',
+    ],
+  },
+  {
+    // Special offers for free members (JOBS.md job 22, 17 Dec 2026)
+    id: 'special-offers',
+    title: 'Special offers',
+    group: 'agreements',
+    content: [
+      `If you have a free account and said yes to special offers, we may email you an offer from time to time, such as ${DEAL_PERCENT_OFF}% off ${PAID}. The email and your account page say what it is and its last day.`,
+      'You take an offer by starting a payment or a free trial before it ends. It isn’t added to the founding members’ price or another offer.',
+      `An offer’s discount lasts for as long as that subscription carries on without a break: at every renewal, if you switch between monthly and yearly, and if you move between ${PAID}. Extra maps are at their usual price. If your subscription ends, the discount ends with it.`,
+      'You can stop special offers emails at any time, from the link in each one or on your account page.',
     ],
   },
   {
@@ -361,6 +376,7 @@ export const PrivacySectionsArray = [
       `To run ${CompanyName}: show your map, place and match your photos, and share what you choose with the people you choose.`,
       'To send the emails the service needs: confirming your address, resetting your password and telling you when someone shares something with you.',
       'Now and then, at most once a week, an “On this day” email with one of your own photos from that day in an earlier year. It’s on to start with; switch it off on your account page, or with the link in any of them.',
+      'Special offers, such as a discount on a paid plan, a few times a year, only if you say yes: the box when you sign up, or “Special offers” on your account page. We keep when and where you last said yes or no, to show you agreed. Switch them off on your account page at any time.',
       'To keep the site secure and working, to answer you when you contact us, and to fix what you tell us about in your feedback.',
     ],
   },
@@ -372,7 +388,7 @@ export const PrivacySectionsArray = [
       'Running the service you signed up for (contract) covers your account, maps, photos and payments.',
       'Keeping records of payments is a legal obligation (tax law).',
       'Our legitimate interest in keeping the site secure covers security records and rate limits.',
-      'Your consent covers analytics cookies, and you can withdraw it at any time.',
+      'Your consent covers analytics cookies and special offers emails, and you can withdraw it at any time.',
     ],
   },
   {

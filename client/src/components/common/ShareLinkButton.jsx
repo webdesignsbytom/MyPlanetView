@@ -11,16 +11,29 @@ const ShareCardDialog = lazy(loadDialog);
  * every ShareLinkBox, and on its own where there's no link to show (a guess game's score).
  * `name` names what the link is to, for the button and the dialog ("Share Paris and Rome");
  * `children` the button's words when they aren't "Share"; `title` the dialog's heading. `small`
- * and `icon` (before the words, the name kept) are ShareLinkBox's compact button.
+ * and `icon` (before the words, the name kept) are ShareLinkBox's compact button. `iconOnly`: the
+ * icon alone, named for screen readers (the share dialog's link row; 17 Dec 2026, the user's design).
  */
-function ShareLinkButton({ link, message = '', subject = '', contentType = 'link', name = null, title = null, quiet = true, small = false, icon = null, children = null }) {
+function ShareLinkButton({
+  link,
+  message = '',
+  subject = '',
+  contentType = 'link',
+  name = null,
+  title = null,
+  quiet = true,
+  small = false,
+  icon = null,
+  iconOnly = false,
+  children = null,
+}) {
   const [open, setOpen] = useState(false);
   const label = name ? `Share ${name}` : 'Share the link';
   return (
     <>
-      <Button quiet={quiet} small={small} onClick={() => setOpen(true)} ariaLabel={children ? undefined : label}>
+      <Button quiet={quiet} small={small} onClick={() => setOpen(true)} ariaLabel={children && !iconOnly ? undefined : label}>
         {icon}
-        {icon ? <span>{children ?? 'Share'}</span> : (children ?? 'Share')}
+        {iconOnly && icon ? null : icon ? <span>{children ?? 'Share'}</span> : (children ?? 'Share')}
       </Button>
       {open ? (
         <Suspense fallback={null}>

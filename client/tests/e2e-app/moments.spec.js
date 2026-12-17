@@ -8,8 +8,8 @@ import {
   goInApp,
   openMap,
   openTool,
-  signOut,
-} from './fixtures.js';
+  pressTool,
+  signOut, sharedMapReady} from './fixtures.js';
 
 // Country notes and moments (docs/API.md "Countries visited" and "Moments"). The seeded
 // moments (src/dev/mock/seed.js): on the test user's map, a birth (1990), a move to Dublin
@@ -171,7 +171,7 @@ test.describe('Moments', () => {
     // Deleted, after asking in a pop-up in the middle of the screen (15 Dec 2026, the user's wish)
     await edited.getByRole('button', { name: 'Delete Christmas market by the Gate' }).click();
     const confirm = page.getByRole('dialog', { name: 'Delete this moment?' });
-    await expect(confirm).toContainText('“Christmas market by the Gate” will be deleted.');
+    await expect(confirm).toContainText('Christmas market by the Gate will be deleted.');
     await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toHaveCount(0);
     await expect(edited).toBeVisible();
@@ -512,18 +512,32 @@ test.describe('Moments', () => {
     await expect(momentsIn(page).getByRole('article', { name: 'Best gelato of the trip' })).toBeVisible();
   });
 
-  test('the timeline loads moments a page at a time, keeping the trips in order', async ({ page }) => {
+  // 17 Dec 2026, the user's wish: it opened with the trips alone, then the moments slotted in
+  // between them. Every moment is loaded behind the map's loading screen, so it opens whole.
+  test('the timeline opens whole, its moments and trips together, never the trips alone', async ({ page }) => {
     await openMap(page);
     await addMoments(page, 35);
-    const timeline = await openTool(page, 'Timeline', 'Timeline');
-    // The first 30 moments: the 1990 and 1991 births and 28 days out in 2000; no trip comes after them yet
-    await expect(timeline.getByRole('listitem')).toHaveCount(30);
-    await expect(timeline.getByRole('listitem').last()).toHaveText(/^Day out 28/);
-    await expect(timeline.getByRole('link', { name: /Italian summer/ })).toHaveCount(0);
-
-    await timeline.getByRole('button', { name: 'Show more of the story' }).click();
+    await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: 30_000 });
+    // What the timeline first shows, caught as it's drawn: a loading page, or how many rows
+    await page.evaluate(() => {
+      const seen = { busy: false, firstRows: null };
+      window.__timelineSeen = seen;
+      const look = () => {
+        const panel = [...document.querySelectorAll('[role="dialog"]')].find((d) => /^Timeline/.test(d.getAttribute('aria-label') || d.textContent.trim()));
+        if (!panel) return;
+        if (panel.querySelector('[data-panel-busy]')) seen.busy = true;
+        const rows = panel.querySelectorAll('ol > li').length;
+        if (rows && seen.firstRows === null) seen.firstRows = rows;
+      };
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
+    });
+    await pressTool(page, 'Timeline');
+    const timeline = page.getByRole('dialog', { name: 'Timeline', exact: true });
     // 59 moments (the demo couple's 22, the bucket list's two ticks and these 35) and 15 trips
     await expect(timeline.getByRole('listitem')).toHaveCount(74);
+    // The first thing it showed was the whole story: no loading page, no trips waiting alone
+    expect(await page.evaluate(() => window.__timelineSeen)).toEqual({ busy: false, firstRows: 74 });
+    await expect(timeline.getByRole('listitem').nth(2)).toHaveText(/^Day out 1/);
     await expect(timeline.getByRole('link', { name: /^Italian summer/ })).toBeVisible();
     await expect(timeline.getByRole('button', { name: 'Show more of the story' })).toHaveCount(0);
     await expect(timeline.getByRole('listitem').last()).toHaveText(/^Planning a surprise party/);
@@ -548,6 +562,7 @@ test.describe('Moments', () => {
     // Signed out, through the map's share link: the same
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await sharedMapReady(page);
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
     await expect(page.locator('[data-moment-mark="TH"]')).toHaveCount(0);
     const shared = await openTool(page, 'Timeline', 'Timeline');

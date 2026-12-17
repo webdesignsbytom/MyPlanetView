@@ -77,7 +77,7 @@ function BucketListPanel({
       const heading = headings.current[item.done ? 'done' : 'todo'] || headings.current[item.done ? 'todo' : 'done'];
       heading?.focus();
     } catch (err) {
-      setDeleteError(err?.friendlyMessage || `“${item.title}” couldn’t be deleted. Please try again.`);
+      setDeleteError(err?.friendlyMessage || `${item.title} couldn’t be deleted. Please try again.`);
     }
   };
   const bin = (item) => (
@@ -196,10 +196,13 @@ function BucketListPanel({
                     </>
                   );
                   return (
-                    // The bin inside the row's box, as on the things still to do
+                    // The bin inside the row's box, as on the things still to do. The row lights up
+                    // as a whole under the pointer (17 Dec 2026, the user's report: only the part
+                    // left of the bin did, leaving a dark gap under it): the open button fills the
+                    // whole row, both columns, with room on its right for the bin, which sits over it
                     <li
                       key={item.id}
-                      className={`grid items-center rounded-md border border-poster-red/40 bg-poster-paper/40 ${editable ? 'grid-cols-[minmax(0,1fr)_auto] pr-3' : ''}`}
+                      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-md border border-poster-red/40 bg-poster-paper/40 ${item.moment ? 'hover:bg-poster-paper' : ''}`}
                       data-bucket-item={item.id}
                       data-bucket-done='true'
                     >
@@ -207,14 +210,17 @@ function BucketListPanel({
                         <button
                           type='button'
                           onClick={() => setOpenId(item.id)}
-                          className='grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md px-3 py-2 hover:bg-poster-paper'
+                          className={`col-span-full row-start-1 grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-md py-2 pl-3 ${editable ? 'pr-14' : 'pr-3'}`}
+                          data-bucket-open={item.id}
                         >
                           {body}
                         </button>
                       ) : (
-                        <span className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-3 py-2'>{body}</span>
+                        <span className={`col-span-full row-start-1 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-2 pl-3 ${editable ? 'pr-14' : 'pr-3'}`}>
+                          {body}
+                        </span>
                       )}
-                      {editable ? bin(item) : null}
+                      {editable ? <span className='col-start-2 row-start-1 mr-3 grid'>{bin(item)}</span> : null}
                     </li>
                   );
                 })}
@@ -257,8 +263,8 @@ function BucketListPanel({
           header='Delete this from the list?'
           message={
             deleting.done
-              ? `“${deleting.title}” will be deleted from your bucket list, and its tick with it. Its photos stay on the map. It can’t be brought back.`
-              : `“${deleting.title}” will be deleted from your bucket list. It can’t be brought back.`
+              ? `${deleting.title} will be deleted from your bucket list, and its tick with it. Its photos stay on the map. It can’t be brought back.`
+              : `${deleting.title} will be deleted from your bucket list. It can’t be brought back.`
           }
           confirmLabel='Delete'
           onConfirm={() => remove(deleting)}

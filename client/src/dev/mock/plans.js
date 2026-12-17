@@ -21,6 +21,7 @@ import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
 import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 import { accountFoundingView, dropPlace } from './foundingPlaces';
+import { dealFor, keptDealOf } from './dealOffers';
 
 const DAY_MS = 86400000;
 const time = (value) => new Date(value).getTime();
@@ -349,6 +350,9 @@ export function billingView(userId) {
     grant: grant ? { plan: grant.plan, endsAt: grant.endsAt } : null,
     promoTrial: isLive(sub) ? null : promoTrialFor(getDb().users.find((u) => u.id === userId)),
     inviteOffer: usableInviteOffer(getDb().users.find((u) => u.id === userId)),
+    // A special offer (JOBS.md job 22): running, or the one the subscription took
+    deal: dealFor(userId, { live: isLive(sub) }),
+    dealKept: keptDealOf(sub, { live: isLive(sub) }),
     includedMaps: INCLUDED_MAPS,
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     extraMapsPaid: extraMapsPaid(userId),

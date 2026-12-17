@@ -7,6 +7,29 @@ import { test, expect, HOME_MAP, openMap } from './fixtures.js';
 
 const tagOf = (page) => page.getByRole('region', { name: 'Welcome home' });
 
+// 17 Dec 2026, the user's report: a small place drawn big from the whole map's outlines is a
+// jagged polygon (Bali in the celebration). A close-up cropped round a trip's places draws its
+// small places from their detailed outlines (Greece's), a big country from its usual one.
+test('a trip’s picture cropped round its places fetches its small places’ detailed outlines', async ({ page }) => {
+  const outlines = [];
+  page.on('request', (request) => {
+    const match = /\/detailShapes\/([A-Z]{2})\.js/.exec(request.url());
+    if (match) outlines.push(match[1]);
+  });
+  // The honeymoon: Athens and Istanbul, home on 16 July 2022
+  await page.clock.setFixedTime(new Date('2022-07-17T12:00:00'));
+  await openMap(page);
+  const tag = tagOf(page);
+  await expect(tag).toContainText('Welcome home from Honeymoon: Athens and Istanbul!');
+  expect(outlines).toEqual([]);
+  await tag.getByRole('button', { name: 'Share a picture' }).click();
+  const card = page.getByRole('dialog', { name: 'Share a picture of your trip' }).locator('img[data-share-card]');
+  await expect(card).toBeVisible();
+  await expect(card).toHaveAttribute('data-map-view', 'crop');
+  expect(outlines).toContain('GR');
+  expect(outlines).not.toContain('TR');
+});
+
 test('the day after a trip, the map welcomes them home: a picture of the trip and the map’s link to share', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2025-07-17T12:00:00'));
   await openMap(page);

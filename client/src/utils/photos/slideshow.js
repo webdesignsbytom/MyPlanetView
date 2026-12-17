@@ -22,6 +22,37 @@ export function newShuffleSeed() {
   return Math.floor(Math.random() * max) + 1;
 }
 
+// mulberry32: a small, fast generator; the same seed gives the same numbers
+function seeded(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// When a photo was taken, else added (the server's `shotAt`)
+const shotOf = (photo) => String(photo?.takenAt ?? photo?.addedAt ?? '');
+
+/**
+ * Photos chosen in the photo album, as a slideshow plays them ("Play these"; 17 Dec 2026, the
+ * user's redesign): oldest taken first, as every show in date order (`order` 'taken'), or
+ * shuffled by `seed` (`order` 'shuffle'), the same seed the same order.
+ */
+export function chosenShowOrder(photos, { order = 'taken', seed = 1 } = {}) {
+  const byTaken = [...photos].sort((a, b) => shotOf(a).localeCompare(shotOf(b)) || String(a.id).localeCompare(String(b.id)));
+  if (order !== 'shuffle') return byTaken;
+  const random = seeded(seed);
+  for (let i = byTaken.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [byTaken[i], byTaken[j]] = [byTaken[j], byTaken[i]];
+  }
+  return byTaken;
+}
+
 // A moment's card stays up at least this long: it has words to read
 export const MOMENT_CARD_SECONDS = 6;
 

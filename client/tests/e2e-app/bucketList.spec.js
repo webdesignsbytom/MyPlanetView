@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, mapReady, openMap, openTool, signOut, sharedMapReady } from './fixtures.js';
 
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): written and changed
 // on a page of its own, ticked off on the map (a moment of its own kind, with its photos and an
@@ -23,7 +23,19 @@ test.describe('The bucket list', () => {
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
     await expect(statOf(page, 'left')).toHaveText('6 Still to explore');
     await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toHaveAttribute('data-bucket-done', 'true');
-    await expect(row(page, 'Kiss at the top of the Eiffel Tower')).toContainText('Done: 14 Apr 2019 · Eiffel Tower, France');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower').locator('[data-bucket-place]')).toHaveText('Eiffel Tower, France');
+    await expect(row(page, 'Kiss at the top of the Eiffel Tower').locator('[data-bucket-day]')).toHaveText('Done on 14 Apr 2019');
+
+    // "All", "To do" and "Completed" (16 Dec 2026, the user's design)
+    const filter = (id) => page.locator(`[data-bucket-filter="${id}"]`);
+    await expect(filter('done')).toHaveText('Completed (2)');
+    await filter('done').click();
+    await expect(rows(page)).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /^Move / })).toHaveCount(0);
+    await filter('todo').click();
+    await expect(rows(page)).toHaveCount(6);
+    await filter('all').click();
+    await expect(rows(page)).toHaveCount(8);
     await expect(row(page, 'Swim with dolphins')).toContainText('Anywhere warm will do.');
 
     // A new thing, somewhere
@@ -39,7 +51,7 @@ test.describe('The bucket list', () => {
     await expect(add.getByRole('textbox', { name: 'What is it?' })).toHaveValue('');
 
     // Changed, then moved up one
-    await page.getByRole('button', { name: 'Change See the pyramids' }).click();
+    await page.getByRole('button', { name: 'Edit See the pyramids' }).click();
     const change = page.getByRole('form', { name: 'Change See the pyramids' });
     await change.getByRole('textbox', { name: 'What is it?' }).fill('See the pyramids at Giza');
     await change.getByRole('button', { name: 'Save' }).click();
@@ -50,7 +62,7 @@ test.describe('The bucket list', () => {
 
     // Deleted, after asking
     await page.getByRole('button', { name: 'Delete Fly in a hot-air balloon' }).click();
-    await page.getByRole('group', { name: 'Delete Fly in a hot-air balloon?' }).getByRole('button', { name: 'Delete it' }).click();
+    await page.getByRole('dialog', { name: 'Delete this from the list?' }).getByRole('button', { name: 'Delete', exact: true }).click();
     await expect(rows(page)).toHaveCount(8);
     await expect(row(page, 'Fly in a hot-air balloon')).toHaveCount(0);
 
@@ -69,13 +81,13 @@ test.describe('The bucket list', () => {
     await expect(panel.getByRole('button', { name: 'Tick off See the pyramids at Giza' })).toBeVisible();
   });
 
-  // 16 Dec 2026, the user's design: the page's top, "Your next adventure" with two photos on
+  // 16 Dec 2026, the user's design: the page's top, "One day, someday" with two photos on
   // deckle-edged prints (no credit line: they need none) and the numbers card with its buttons
   test('opens with its hero and numbers card, whose buttons go down the page and to the photo album', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/bucket-list');
     const hero = page.locator('[data-bucket-hero]');
     await expect(hero.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
-    await expect(hero).toContainText('Your next adventure');
+    await expect(hero).toContainText('One day, someday');
     await expect(hero.locator('[data-bucket-print] img')).toHaveCount(2);
     await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
     await expect(hero).not.toContainText('Photo');
@@ -113,12 +125,28 @@ test.describe('The bucket list', () => {
     const kiss = panel.locator('[data-bucket-item]').filter({ hasText: 'Kiss at the top of the Eiffel Tower' });
     await expect(kiss.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' })).toBeVisible();
     await expect(kiss.getByRole('button', { name: /^Tick off/ })).toHaveCount(0);
+    // 17 Dec 2026, the user's report: under the pointer only the part left of the bin lit up,
+    // leaving a dark gap under it. The whole row lights up, the bin's column too, and a press
+    // anywhere on it but the bin opens its card
+    const kissOpen = kiss.getByRole('button', { name: /^Done: / });
+    await kiss.scrollIntoViewIfNeeded();
+    const [openBox, kissBox] = await Promise.all([kissOpen.boundingBox(), kiss.boundingBox()]);
+    expect(openBox.x + openBox.width).toBeGreaterThanOrEqual(kissBox.x + kissBox.width - 2);
+    if (test.info().project.name !== 'phone') {
+      // A phone has no pointer to hover with
+      const kissBin = await kiss.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }).boundingBox();
+      const resting = await kiss.evaluate((el) => getComputedStyle(el).backgroundColor);
+      // The pointer just under the bin, still in the row
+      await page.mouse.move(kissBin.x + kissBin.width / 2, Math.min(kissBin.y + kissBin.height + 3, kissBox.y + kissBox.height - 2));
+      await expect.poll(() => kiss.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(resting);
+      await page.mouse.move(0, 0);
+    }
 
     // The bin asks first, over the panel; Escape shuts the question alone
     await bin.click();
     const ask = page.getByRole('dialog', { name: 'Delete this from the list?' });
     await expect(ask).toBeVisible();
-    await expect(ask).toContainText('“Fly in a hot-air balloon” will be deleted from your bucket list.');
+    await expect(ask).toContainText('Fly in a hot-air balloon will be deleted from your bucket list.');
     await expect(ask.getByRole('button', { name: 'Cancel' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(ask).toBeHidden();
@@ -338,6 +366,75 @@ test.describe('The bucket list', () => {
     await expect(nav.getByRole('link', { name: 'Bucket list' })).toHaveAttribute('aria-current', 'page');
   });
 
+  // 17 Dec 2026, the user's wish: "the navy version is how we will design pages in dark mode, and
+  // the normal page is how we will design light mode pages", by the device's setting; the navy
+  // copy (/bucket-list-navy) went. Light: the cream paper, navy rows, tickets and boarding pass;
+  // dark: the navy leather, the same in cream with navy words; the site bar navy in both
+  test('light mode is the cream paper with navy cards, dark mode the navy leather with cream ones', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const looks = () =>
+      page.evaluate(() => {
+        // Each token's colour read from an element of its own
+        const colourOf = (token) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${token})`;
+          document.body.append(probe);
+          const colour = getComputedStyle(probe).color;
+          probe.remove();
+          return colour;
+        };
+        const look = (element) => {
+          const style = getComputedStyle(element);
+          return { back: style.backgroundColor, image: style.backgroundImage, words: style.color };
+        };
+        return {
+          paper: colourOf('--atlas-paper'),
+          navy: colourOf('--atlas-deep'),
+          night: colourOf('--atlas-night'),
+          cream: colourOf('--atlas-cream'),
+          ground: look(document.querySelector('[data-site-page]')),
+          bar: look(document.querySelector('[data-site-bar]')),
+          title: getComputedStyle(document.querySelector('h1')).color,
+          row: look(document.querySelector('[data-bucket-row]')),
+          pass: look(document.querySelector('[data-boarding-pass]')),
+          ticket: look(document.querySelector('[data-bucket-stat="done"]').closest('.bucket-ticket')),
+          swash: Boolean(document.querySelector('h1 + [data-gold-swash]')),
+        };
+      });
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/bucket-list');
+    await expect(rows(page)).toHaveCount(8);
+    await expect(page.locator('#site-nav').getByRole('link', { name: 'Navy list' })).toHaveCount(0);
+    const light = await looks();
+    expect(light.ground.back).toBe(light.paper);
+    expect(light.ground.image).toBe('none');
+    expect(light.title).toBe(light.navy);
+    expect(light.swash).toBe(true);
+    expect(light.row.words).toBe(light.cream);
+    expect(light.row.image).toContain('gradient');
+    expect(light.pass.words).toBe(light.cream);
+    expect(light.ticket.words).toBe(light.cream);
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    // The browser restyles a moment after the switch
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
+    const dark = await looks();
+    expect(dark.ground.back).toBe(dark.night);
+    expect(dark.ground.image).toMatch(/dark-leather/);
+    expect(dark.title).not.toBe(dark.navy);
+    expect(dark.row.back).toBe(dark.paper);
+    expect(dark.row.words).toBe(dark.navy);
+    expect(dark.pass.back).toBe(dark.paper);
+    expect(dark.pass.words).toBe(dark.navy);
+    expect(dark.ticket.back).toBe(dark.paper);
+    expect(dark.ticket.image).toContain(dark.paper);
+    expect(dark.ticket.words).toBe(dark.navy);
+    // The site bar a navy band in both
+    expect(dark.bar.back).toBe(light.bar.back);
+    expect(dark.bar.words).toBe(light.bar.words);
+  });
+
   test('its photos say so, and its badges count the things done', async ({ page }) => {
     await openMap(page);
     const badges = await openTool(page, 'Badges and goals', 'Badges and goals');
@@ -363,6 +460,8 @@ test.describe('The bucket list', () => {
     await list.getByRole('button', { name: 'France', exact: true }).click();
     const france = page.getByRole('dialog', { name: 'France' });
     await france.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    // In the dialog the viewer's edit button opens (17 Dec 2026)
+    await page.getByRole('button', { name: 'Edit this photo' }).click();
     await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
 
     // And to anyone with the map's link (turned on here), signed out
@@ -373,11 +472,14 @@ test.describe('The bucket list', () => {
     }, MOCK_STORE_KEY);
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     const sharedList = await openTool(page, 'Country list', 'Countries');
     await sharedList.getByRole('searchbox', { name: 'Search countries' }).fill('france');
     await sharedList.getByRole('button', { name: 'France', exact: true }).click();
     const sharedFrance = page.getByRole('dialog', { name: 'France' });
     await sharedFrance.getByRole('region', { name: 'Album' }).getByRole('button', { name: /^Open .*Evening by the Seine/ }).click();
+    // Through the link, in the dialog its info button opens
+    await page.getByRole('button', { name: 'About this photo' }).click();
     await expect(page.locator('[data-photo-bucket]')).toHaveText('Bucket list: Kiss at the top of the Eiffel Tower');
   });
 });

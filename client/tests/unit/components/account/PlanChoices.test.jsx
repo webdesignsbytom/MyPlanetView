@@ -204,4 +204,25 @@ describe('PlanChoices: free trials', () => {
       cleanup();
     }
   });
+
+  // A special offer (JOBS.md job 22): sent by email to a free member who said yes
+  const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: OFFER.prices };
+
+  it('prices every plan at a running special offer, the usual one struck through', () => {
+    const { cards, container } = open({ ...FREE, deal: DEAL }, { interval: 'YEAR' });
+    expect(container.querySelector('[data-deal-offer="25"]').textContent).toBe(
+      'Your special offer: 25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.',
+    );
+    expect(cards()[0]).toContain('£47.99 £35.99 a year (usually £47.99), for as long as you keep it.');
+    expect(cards()[1]).toContain('£63.99 £47.99 a year (usually £63.99), for as long as you keep it.');
+    expect(container.querySelector('[data-deal-price="PREMIUM"] s').getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('[data-founding-price]')).toBeNull();
+  });
+
+  it('never shows a special offer beside the founding price', () => {
+    const { container } = open({ ...FREE, deal: DEAL, founding: { ...OFFER, left: 12, standing: null, since: null, applies: true } });
+    expect(container.querySelector('[data-deal-offer]')).toBeNull();
+    expect(container.querySelector('[data-deal-price]')).toBeNull();
+    expect(container.querySelector('[data-founding-offer]')).not.toBeNull();
+  });
 });

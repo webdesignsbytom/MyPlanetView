@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaDownload, FaPen, FaTrashAlt } from 'react-icons/fa';
+import { FaDownload, FaInfo, FaPen, FaTrashAlt } from 'react-icons/fa';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Api
 import { deletePhoto, getPhoto } from '@/api/travelApi';
@@ -13,17 +13,10 @@ import MapIconButton from '@/components/map/MapIconButton';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import PhotoAlbumViewer from './PhotoAlbumViewer';
-import PhotoEditForm from './PhotoEditForm';
-import PhotoLandmarkList from './PhotoLandmarkList';
-import PhotoTagList from './PhotoTagList';
-import PhotoThemeLine from '@/components/themes/PhotoThemeLine';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
+import PhotoDetailsDialog from './PhotoDetailsDialog';
 import VideoPlayer from './VideoPlayer';
-import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 // Utils
-import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
-import { formatVideoLength } from '@/utils/photos/videoLength';
 
 // One photo, large. Editors can change it, confirm landmark matches, download the best
 // copy kept (the original, which keeps its location, or on an Economy map the print copy:
@@ -56,6 +49,25 @@ import { formatVideoLength } from '@/utils/photos/videoLength';
 // so no preview shows round it); under it Previous, the count and Next on the left and the
 // photo's own buttons (edit, download, delete) on the right; its tags with the details
 // (PhotoTagList).
+//
+// Then nothing but the photo and that row (17 Dec 2026, the user's wishes: "we need to stop having
+// all this empty space … get rid of all the stuff on the right hand side. have all the info open
+// when you press the edit button in a new modal over the top", then "i dont want the image container
+// changing size. a large size like this is fine … add a black background to the photo area for
+// images that naturally dont fill all the space"): one photo area, as big as the screen allows and
+// the same size for every photo, on black, each photo as big as it fits in it; the close stamp in
+// its top right corner; the row of buttons under it with as much room under it as over it (Modal
+// `fit`). Everything else, the caption, when and where, the landmarks, the tags, the edit form, is
+// PhotoDetailsDialog, over the viewer: an editor's from the edit button, anyone else's from an info
+// button in its place. "6 of 37" is the whole gallery's count (usePhotoPage's `total`), not the
+// pages loaded so far.
+//
+// The photo area's size: the screen less the dialog's room round it (Modal `fit`: 0.75rem on a
+// phone, 1rem and 1.5rem beyond), its edge (1px each side), its body's padding (1rem; 0.75rem over
+// and under on a phone held sideways) and the row of buttons under the photo (2.25rem, and its 1rem
+// gap); never wider than 100rem, the screen-sized copies being 1600 pixels at most
+const AREA_CLASS =
+  'h-[calc(100dvh_-_6.75rem_-_2px)] w-[min(100rem,calc(100vw_-_3.5rem_-_2px))] sideways:h-[calc(100dvh_-_6.25rem_-_2px)] nophone:h-[calc(100dvh_-_8.25rem_-_2px)] nophone:w-[min(100rem,calc(100vw_-_4rem_-_2px))]';
 const VIDEO_CHECK_EVERY_MS = 6000;
 const NO_PHOTOS = [];
 const SWIPE_PX = 50;
@@ -70,7 +82,8 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
     setOpenedId(photoId);
     setCurrentId(photoId);
   }
-  const [editing, setEditing] = useState(false);
+  // The details dialog over the viewer (an editor's edit form, anyone's info)
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -156,7 +169,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
       const next = items[at];
       if (!next) return;
       setCurrentId(next.id);
-      setEditing(false);
+      setDetailsOpen(false);
       setConfirmingDelete(false);
       setActionError(null);
     },
@@ -178,8 +191,8 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
     }
   }, [items, index]);
 
-  // The arrow keys step too, outside fields, a video's controls, the edit form and full screen
-  const keysOn = !editing && !fullScreen;
+  // The arrow keys step too, outside fields, a video's controls, the details and full screen
+  const keysOn = !detailsOpen && !fullScreen;
   const stepRef = useRef(step);
   useEffect(() => {
     stepRef.current = step;
@@ -217,46 +230,49 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   const noun = isVideo ? 'Video' : 'Photo';
   const title = photo?.caption || (photo?.takenAt ? `${noun} from ${formatDay(photo.takenAt)}` : noun);
   const thing = isVideo ? 'video' : 'photo';
+  // The whole gallery's count once its first page has said (a fixed list's own length), else what's
+  // loaded, with a "+" while more is to come
+  const total = list?.filters ? paged.total : null;
   const count = items.length;
+  const countWords = Number.isInteger(total) && total >= count ? `${total}` : `${count}${hasMore ? '+' : ''}`;
   // Its thumbnail (already on screen in the gallery) behind the screen-sized copy, which
   // paints over it once it has arrived
   const thumbBehind = photo?.thumbUrl && photo.displayUrl ? { backgroundImage: `url("${photo.thumbUrl}")` } : undefined;
-  // The photo's own buttons: editors', none while its form is open. A photo's download waits
-  // for its own reply (the signed link); until then it's there, switched off, so nothing moves
-  const showActions = canEdit && !editing;
+  // The photo's own buttons: an editor's edit (the details dialog with its form), download and
+  // delete; anyone else, and an editor not verified yet, an info button (the same dialog, nothing
+  // to change) and an editor the download. A photo's download waits for its own reply (the signed
+  // link); until then it's there, switched off, so nothing moves
+  const canChange = canEdit && !locked;
   const downloadLabel = photo?.bestCopy === 'PRINT' ? 'Download print copy' : 'Download original';
 
   return (
-    <Modal title={title} onClose={onClose} widest fill bare>
-      {/* Opened with only its id (a passport stamp): nothing to show until its reply */}
+    <Modal title={title} onClose={onClose} fit bare>
+      {/* Opened with only its id (a passport stamp): nothing to show until its reply, in the photo
+          area's place and size, so nothing changes size as it arrives */}
       {!photo && !loadError ? (
-        <div className='grid place-items-center py-10' role='status'>
+        <div className={`grid place-items-center rounded-lg bg-photo-stage ${AREA_CLASS}`} role='status'>
           <LoadingSpinner md />
           <span className='sr-only'>Opening photo…</span>
         </div>
       ) : null}
-      {!photo ? (
-        <div className='grid pe-12'>
+      {!photo && loadError ? (
+        <div className='grid w-[min(24rem,calc(100vw_-_3.5rem_-_2px))] pt-12'>
           <InlineAlert>{loadError}</InlineAlert>
         </div>
       ) : null}
 
       {photo ? (
-        <div
-          className='grid gap-x-5 gap-y-3 [grid-template-areas:"top"_"picture"_"controls"_"details"] md:grid-cols-[minmax(0,1fr)_17rem] md:grid-rows-[auto_auto] md:[grid-template-areas:"picture_details"_"controls_details"]'
-          data-photo-viewer=''
-        >
-          {/* On a phone the close stamp's room above the picture; beside it from md */}
-          <div aria-hidden='true' className='h-10 [grid-area:top] md:hidden' />
-
-          <div className='grid h-[55vh] content-start justify-items-center [grid-area:picture] md:h-[70vh]' data-photo-stage-box=''>
+        <div className='grid gap-4' data-photo-viewer=''>
+          {/* The photo area: one size, on black, the photo as big as it fits in it; the close
+              stamp sits in its corner, a failure over its foot */}
+          <div className={`relative grid place-items-center overflow-hidden rounded-lg bg-photo-stage ${AREA_CLASS}`} data-photo-stage-box=''>
             {isVideo ? (
-              <VideoPlayer key={photo.id} photo={photo} checking={checking} onRefresh={checkVideo} />
+              <VideoPlayer key={photo.id} photo={photo} checking={checking} onRefresh={checkVideo} fill />
             ) : (
               <button
                 type='button'
                 aria-label={`Show ${title} full screen`}
-                className='grid max-h-full max-w-full cursor-zoom-in touch-pan-y justify-items-center'
+                className='grid size-full min-h-0 cursor-zoom-in touch-pan-y'
                 onPointerDown={(e) => {
                   swipedRef.current = false;
                   if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
@@ -289,27 +305,31 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   width={photo.width || undefined}
                   height={photo.height || undefined}
                   style={thumbBehind}
-                  // The photo's own shape, as big as the box allows (its width and height give
-                  // the shape before it loads), with its thumbnail filling it meanwhile; the box
-                  // is the same height for every photo, so the row under it never moves; its
-                  // corners a little rounded
-                  className='h-auto max-h-[55vh] w-auto max-w-full rounded-lg bg-cover bg-center bg-no-repeat md:max-h-[70vh]'
+                  // As big as it fits in the area, its thumbnail under it the same size meanwhile
+                  // (contained as the photo is, so nothing shows round it)
+                  className='size-full min-h-0 bg-contain bg-center bg-no-repeat object-contain'
                   data-photo-picture=''
                 />
               </button>
             )}
+            {loadError || actionError ? (
+              <div className='absolute inset-x-3 bottom-3 grid gap-2' data-photo-note=''>
+                <InlineAlert>{loadError}</InlineAlert>
+                <InlineAlert>{actionError}</InlineAlert>
+              </div>
+            ) : null}
           </div>
 
           {/* Under the photo: Previous, where it is and Next on the left (at either end the
               button stays, switched off, so nothing moves), and its own buttons on the right */}
-          <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 [grid-area:controls]' data-photo-controls=''>
+          <div className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3' data-photo-controls=''>
             {count > 1 ? (
               <div className='grid grid-flow-col items-center gap-2' data-photo-steps=''>
                 <MapIconButton quiet label='Previous photo' onClick={() => step(-1)} disabled={index <= 0}>
                   <IoChevronBack aria-hidden='true' />
                 </MapIconButton>
                 <p className='min-w-14 text-center text-sm' aria-live='polite'>
-                  {`${index + 1} of ${count}${hasMore ? '+' : ''}`}
+                  {`${index + 1} of ${countWords}`}
                 </p>
                 <MapIconButton quiet label='Next photo' onClick={() => step(1)} disabled={index >= count - 1}>
                   <IoChevronForward aria-hidden='true' />
@@ -320,14 +340,18 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
             )}
             <span />
             <div className='grid grid-flow-col items-center gap-2' data-photo-actions=''>
-              {showActions && !locked ? (
-                <MapIconButton quiet label={`Edit this ${thing}`} onClick={() => setEditing(true)} data-photo-edit=''>
+              {canChange ? (
+                <MapIconButton quiet label={`Edit this ${thing}`} onClick={() => setDetailsOpen(true)} data-photo-edit=''>
                   <FaPen aria-hidden='true' />
                 </MapIconButton>
-              ) : null}
-              {showActions && !isVideo ? (
+              ) : (
+                <MapIconButton quiet label={`About this ${thing}`} onClick={() => setDetailsOpen(true)} data-photo-about=''>
+                  <FaInfo aria-hidden='true' />
+                </MapIconButton>
+              )}
+              {canEdit && !isVideo ? (
                 photo.originalUrl ? (
-                  <MapIconButton quiet href={photo.originalUrl} label={downloadLabel} data-photo-download=''>
+                  <MapIconButton quiet href={photo.originalUrl} download='' label={downloadLabel} data-photo-download=''>
                     <FaDownload aria-hidden='true' />
                   </MapIconButton>
                 ) : own ? null : (
@@ -336,77 +360,32 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   </MapIconButton>
                 )
               ) : null}
-              {showActions && !locked ? (
+              {canChange ? (
                 <MapIconButton danger busy={deleting} label={`Delete this ${thing}`} onClick={() => setConfirmingDelete(true)} data-photo-delete=''>
                   <FaTrashAlt aria-hidden='true' />
                 </MapIconButton>
               ) : null}
             </div>
           </div>
-
-          {/* One column the details keep to: an auto column grew to their widest row, and
-              its buttons ran 17px onto the dialog's edge (19 Nov 2026, the audit). From md it
-              starts under the close stamp, beside the photo */}
-          <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 [grid-area:details] md:pt-12' data-photo-details=''>
-            {photo.caption ? (
-              <p className='break-words font-semibold leading-snug' data-photo-caption=''>
-                {photo.caption}
-              </p>
-            ) : null}
-            <dl className='grid gap-1 text-sm'>
-              {photo.takenAt ? (
-                <div className='grid grid-cols-reg gap-2'>
-                  <dt className='font-medium'>Taken</dt>
-                  <dd>{formatDay(photo.takenAt)}</dd>
-                </div>
-              ) : null}
-              {isVideo && photo.durationS ? (
-                <div className='grid grid-cols-reg gap-2'>
-                  <dt className='font-medium'>Length</dt>
-                  <dd>{formatVideoLength(photo.durationS)}</dd>
-                </div>
-              ) : null}
-              {photo.countryCode ? (
-                <div className='grid grid-cols-reg gap-2'>
-                  <dt className='font-medium'>Country</dt>
-                  <dd>{countryName(photo.countryCode)}</dd>
-                </div>
-              ) : null}
-              {photo.hidden ? <p className='text-status-warning'>Hidden from viewers</p> : null}
-            </dl>
-            <InlineAlert>{loadError}</InlineAlert>
-
-            {editing ? (
-              <PhotoEditForm
-                photo={photo}
-                trips={trips}
-                onCancel={() => setEditing(false)}
-                onSaved={(saved) => {
-                  applyChange(saved);
-                  setEditing(false);
-                }}
-              />
-            ) : isVideo ? null : (
-              <PhotoLandmarkList photo={photo} canEdit={canEdit && !locked} onChanged={applyChange} />
-            )}
-            {/* Its tags (15 Dec 2026, the user's wish: "display any image tags and allow people
-                to add new tags"): from the photo's own reply, or its gallery's */}
-            {editing ? null : <PhotoTagList key={photo.id} photo={photo} canEdit={canEdit && !locked} onChanged={applyChange} />}
-            {/* The monthly themes it's in, and entering this month's (editors; docs/API.md
-                "Photo themes"): from the photo's own reply */}
-            {!PHOTO_THEMES_ON || editing || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={canEdit && !locked && !shareCode} onChanged={applyChange} />}
-            {/* The bucket list items it was ticked off with (10 Dec 2026, the user's wish: photos
-                "tagged as a bucket list item"): from the photo's own reply */}
-            {editing || !photo.bucketItems?.length ? null : (
-              <p className='text-sm' data-photo-bucket=''>
-                <span className='font-semibold'>Bucket list:</span> {photo.bucketItems.map((item) => item.title).join(', ')}
-              </p>
-            )}
-
-            <InlineAlert>{actionError}</InlineAlert>
-            {canEdit && locked ? <VerifyFirstNote action='change or delete photos' /> : null}
-          </div>
         </div>
+      ) : null}
+
+      {/* Everything about it, over the viewer: an editor's edit form, anyone's info */}
+      {detailsOpen && photo ? (
+        <PhotoDetailsDialog
+          photo={photo}
+          own={Boolean(own)}
+          canEdit={canEdit}
+          locked={locked}
+          shareCode={shareCode}
+          trips={trips}
+          onChanged={applyChange}
+          onSaved={(saved) => {
+            applyChange(saved);
+            setDetailsOpen(false);
+          }}
+          onClose={() => setDetailsOpen(false)}
+        />
       ) : null}
 
       {/* Deleting asks first, in the middle of the screen (as a moment's) */}
@@ -429,6 +408,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
           index={Math.max(index, 0)}
           onIndex={showAt}
           hasMore={hasMore}
+          total={total}
           onLoadMore={loadMore}
           onClose={() => setFullScreen(false)}
         />

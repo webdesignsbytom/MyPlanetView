@@ -91,7 +91,7 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
       </p>
 
       {tick ? (
-        <div className='grid gap-1 rounded-sm border-2 border-dashed border-poster-red/50 px-3 py-2' data-one-shot-tick=''>
+        <div className='paper-aged grid gap-1 rounded-sm border-2 border-dashed border-poster-red/50 px-3 py-2' data-one-shot-tick=''>
           <p className='font-semibold text-poster-red-deep'>
             {ONE_SHOT_TICK_WORDS[item.list]}
             {when ? `: ${when}` : ''}

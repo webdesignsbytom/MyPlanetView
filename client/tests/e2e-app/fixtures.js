@@ -187,6 +187,17 @@ export async function openMap(page, path = '/map') {
  */
 const MAP_READY_MS = 20_000;
 
+/**
+ * A share link's map ready to use. After goInApp from the same map's own page, that page stays
+ * on screen (same map, style and colours) until the share page's code is in, so mapReady alone
+ * could pass on it and a panel opened there was torn down as the share page took over (17 Dec
+ * 2026, CI: "element was detached from the DOM" until the test's 60 s ran out).
+ */
+export async function sharedMapReady(page) {
+  await expect(page.locator('[data-map-page][data-share-link]')).toBeAttached({ timeout: MAP_READY_MS });
+  await mapReady(page);
+}
+
 export async function mapReady(page) {
   await expect(page.getByRole('application', { name: /: world map$/ })).toBeVisible({ timeout: MAP_READY_MS });
   await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: MAP_READY_MS });
@@ -285,6 +296,20 @@ export async function toolButton(page, label) {
 /** Press one of the map's tools (through the phone's menu on a phone). */
 export async function pressTool(page, label) {
   await (await toolButton(page, label)).click();
+}
+
+/**
+ * Opens a row of the share dialog (17 Dec 2026, the user's design and wishes: Invite people,
+ * Manage access, Embed on your website and Slideshows each fold open under their row, one at a
+ * time), only if it's folded: the row left open stays open for the visit. Returns its section.
+ */
+export async function openShareRow(dialog, name) {
+  const section = dialog.getByRole('region', { name, exact: true });
+  const toggle = section.locator('[data-share-row-toggle]');
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  return section;
 }
 
 /** Press a toolbar stamp and return the panel it opens. */

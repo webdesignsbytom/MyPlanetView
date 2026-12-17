@@ -32,7 +32,8 @@ const albumTitle = (photo) => photo?.caption || (photo?.countryCode ? countryNam
  * the close stamp shuts it, focus back on the photo it opened from.
  * `photos` are the album's list items (with `displayUrl`: MAP_PHOTOS asks for it).
  */
-function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, onLoadMore, onClose }) {
+// `total`: the whole list's count when known (usePhotoPage's; 17 Dec 2026), said in place of "or more"
+function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = null, onLoadMore, onClose }) {
   const dialogRef = useModalA11y(onClose);
   const titleId = useId();
   const swipeRef = useRef(null);
@@ -87,6 +88,8 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, onLoadMore,
       aria-labelledby={titleId}
       className='fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] bg-photo-stage text-atlas-cream'
       data-photo-stage=''
+      // The atlas's cream and gold on the black in light or dark mode
+      data-keep-navy=''
     >
       {/* The photo's one row and column fill the whole screen, so its max-h-full and max-w-full
           have a size to keep to (an auto row grew to the photo: 19 Nov 2026, the audit) */}
@@ -147,7 +150,7 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, onLoadMore,
         </MapRoundButton>
       </div>
       {/* Where it is in the album, for screen readers only: the screen shows just the photo */}
-      <p role='status' className='sr-only'>{`Photo ${index + 1} of ${count}${hasMore ? ' or more' : ''}: ${title}`}</p>
+      <p role='status' className='sr-only'>{`Photo ${index + 1} of ${Number.isInteger(total) && total >= count ? total : `${count}${hasMore ? ' or more' : ''}`}: ${title}`}</p>
     </div>,
     document.body,
   );

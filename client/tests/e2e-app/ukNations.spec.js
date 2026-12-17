@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, expectStats, goInApp, openMap, openTool, openUploader, mapReady } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, expectStats, goInApp, openMap, openTool, openUploader, mapReady, sharedMapReady } from './fixtures.js';
 
 // The UK's nations (docs/API.md "The UK's nations"): the owner splits the map's UK into
 // England, Scotland, Wales and Northern Ireland in the settings, and back. The seed's map
@@ -97,6 +97,7 @@ test.describe('The UK’s nations', () => {
     // A share link of the map draws the nations too
     await openMap(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await sharedMapReady(page);
     await expect(page.locator('[data-code="XC"]')).toHaveCount(1);
     await expect(page.locator('[data-code="GB"]')).toHaveCount(0);
   });

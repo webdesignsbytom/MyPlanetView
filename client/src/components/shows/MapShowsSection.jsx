@@ -157,10 +157,10 @@ function ShowRow({ show, locked, onChanged, onDeleted }) {
  * over the page, as its link plays it), its link to copy, share or open, and Rename, New link
  * (the old one stops working) and Delete. They're made from the photo album, a country's ticket
  * or a trip's photos ("Make a slideshow"). `locked`: an unverified email address, so the changes
- * wait (the server refuses them). `headed`: its own "Slideshows" heading (not in a dialog that
- * has one).
+ * wait (the server refuses them). Its heading is whoever shows it: the share dialog's Slideshows
+ * row, which folds it away (17 Dec 2026, the user's wishes), or the "Saved slideshows" dialog.
  */
-function MapShowsSection({ mapId, locked = false, headed = true }) {
+function MapShowsSection({ mapId, locked = false }) {
   // The map page's copy, fetched behind its loading screen, or the one last seen here, shows at
   // once (14 Dec 2026, the user's wish: no spinner; utils/shows/showsCache.js)
   const [list, setList] = useState(() => keptPhotoShows(mapId));
@@ -205,16 +205,7 @@ function MapShowsSection({ mapId, locked = false, headed = true }) {
   const deleted = (id) => change((all) => all.filter((s) => s.id !== id));
 
   return (
-    <section
-      className='grid gap-3'
-      {...(headed ? { 'aria-labelledby': 'photo-shows-heading' } : { 'aria-label': 'Saved slideshows' })}
-      data-map-shows
-    >
-      {headed ? (
-        <h3 id='photo-shows-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-          Slideshows
-        </h3>
-      ) : null}
+    <section className='grid gap-3' aria-label='Saved slideshows' data-map-shows>
       {shows && limit !== null ? (
         <p className='text-sm' data-shows-count=''>
           {showsSavedWords(shows.length, limit)}

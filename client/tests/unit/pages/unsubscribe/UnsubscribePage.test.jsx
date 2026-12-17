@@ -47,6 +47,16 @@ describe('UnsubscribePage', () => {
     expect(unsubscribeFromEmails).toHaveBeenCalledWith({ u: 'user-1', t: 'sig-2', l: 'trips' });
   });
 
+  it('a special offers link (`l=offers`) names those emails and sends its list back', async () => {
+    unsubscribeFromEmails.mockResolvedValue({ offers: false });
+    open(`${UNSUBSCRIBE_PAGE_URL}?u=user-1&t=sig-4&l=offers`);
+    expect(headings()).toEqual(['Special offers']);
+    expect(onlyMain().main.textContent).toContain('Stop the special offers emails, the deals on a paid plan we send a few times a year?');
+    fireEvent.click(screen.getByText('Stop these emails'));
+    expect(await screen.findByText(/Done: no more special offers/)).toBeTruthy();
+    expect(unsubscribeFromEmails).toHaveBeenCalledWith({ u: 'user-1', t: 'sig-4', l: 'offers' });
+  });
+
   it('a list it doesn’t know reads as "On this day" but goes back as it came (the server refuses it)', async () => {
     unsubscribeFromEmails.mockRejectedValue(new Error('x'));
     open(`${UNSUBSCRIBE_PAGE_URL}?u=user-1&t=sig-3&l=news`);

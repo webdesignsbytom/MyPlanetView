@@ -8,6 +8,7 @@ import { formatPence, planOf } from '@/utils/constants/plans';
 import { monthsFreeWords, planCardLabel } from '@/utils/plans/billing';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { FOUNDING_NAME, foundingPrice } from '@/utils/plans/foundingPlaces';
+import { DEAL_NAME, dealPrice } from '@/utils/plans/dealOffers';
 // Components
 import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
@@ -21,14 +22,17 @@ import PricingFeature from '@/components/pricing/PricingFeature';
 // with a card (docs/API.md "Free trials"): signed out the card says so; signed in, `canTry`
 // (the account may try it) adds "Try free for 30 days", `onTry(planId)`, and `trying` its answer.
 // `founding` (the founding members' offer while places are left): a paid plan's fares are its
-// founding ones, the usual monthly one struck through beside them.
-function PricingPlanCard({ ticket, currentPlan = null, founding = null, canTry = false, trying = null, onTry }) {
+// founding ones, the usual monthly one struck through beside them. `deal` (a special offer the
+// signed-in account was sent, JOBS.md job 22) the same way, when there's no founding offer.
+function PricingPlanCard({ ticket, currentPlan = null, founding = null, deal = null, canTry = false, trying = null, onTry }) {
   const { user } = useAuth();
   const plan = planOf(ticket.id);
   const free = plan.price.MONTH === 0;
-  const offered = Boolean(founding) && !free;
-  const monthly = offered ? foundingPrice(founding, plan.id, 'MONTH') : plan.price.MONTH;
-  const yearly = offered ? foundingPrice(founding, plan.id, 'YEAR') : plan.price.YEAR;
+  const dealt = !founding && Boolean(deal) && !free;
+  const offered = (Boolean(founding) && !free) || dealt;
+  const priceOf = (interval) => (dealt ? dealPrice(deal, plan.id, interval) : offered ? foundingPrice(founding, plan.id, interval) : plan.price[interval]);
+  const monthly = priceOf('MONTH');
+  const yearly = priceOf('YEAR');
   const headingId = `plan-${plan.id.toLowerCase()}-heading`;
   const isCurrent = Boolean(user) && Boolean(currentPlan) && planOf(currentPlan).id === plan.id;
 
@@ -65,8 +69,12 @@ function PricingPlanCard({ ticket, currentPlan = null, founding = null, canTry =
               {free ? 'No card needed, for as long as you like' : `or ${formatPence(yearly)} a year: ${monthsFreeWords({ MONTH: monthly, YEAR: yearly })}`}
             </span>
             {offered ? (
-              <span className='text-sm font-semibold text-poster-red-deep' data-founding-price={plan.id}>
-                {FOUNDING_NAME}
+              <span
+                className='text-sm font-semibold text-poster-red-deep'
+                data-founding-price={dealt ? undefined : plan.id}
+                data-deal-price={dealt ? plan.id : undefined}
+              >
+                {dealt ? DEAL_NAME : FOUNDING_NAME}
                 <span className='sr-only'>
                   , usually {formatPence(plan.price.MONTH)} a month or {formatPence(plan.price.YEAR)} a year
                 </span>

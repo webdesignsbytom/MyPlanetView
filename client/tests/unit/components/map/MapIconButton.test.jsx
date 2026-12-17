@@ -50,6 +50,15 @@ describe('MapIconButton', () => {
     expect(link.className).toContain('rounded-full');
   });
 
+  // 17 Dec 2026, the user's report: the photo viewer's "Download original" only opened the photo
+  it('with `download` saves the file where it is, never in a new tab', () => {
+    render(<MapIconButton quiet href='/o.jpg' download='' label='Download original'>{icon}</MapIconButton>);
+    const link = screen.getByLabelText('Download original');
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('download')).toBe('');
+    expect(link.hasAttribute('target')).toBe(false);
+  });
+
   it('comes smaller for a list item’s buttons, and waits while busy', () => {
     render(<MapIconButton small busy label='Delete'>{icon}</MapIconButton>);
     const button = screen.getByLabelText('Delete');

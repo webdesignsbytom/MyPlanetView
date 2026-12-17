@@ -36,9 +36,10 @@ function PhotoUploadItem({ item }) {
           {item.stage === 'uploading' && big ? ` (${megabytes(item.sent)} of ${megabytes(item.total)} MB)` : ''}
         </span>
       </div>
+      {/* Filled in the video maker's colour (VideoProgressBar; 16 Dec 2026, the user's wish) */}
       {item.stage === 'uploading' ? (
-        <div className='h-1.5 overflow-hidden rounded-full bg-colour3' aria-hidden='true'>
-          <div className='h-full bg-colour6 transition-[width]' style={{ width: `${percent}%` }} />
+        <div className='h-1.5 overflow-hidden rounded-full bg-colour3' aria-hidden='true' data-upload-bar=''>
+          <div className='h-full bg-poster-red-deep transition-[width]' style={{ width: `${percent}%` }} />
         </div>
       ) : null}
       {item.stage === 'uploading' && item.video ? (

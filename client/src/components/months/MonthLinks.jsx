@@ -8,9 +8,15 @@ import { CHECKED_MONTH_PAGES } from '@/utils/months/monthPages';
 import AppLink from '@/components/common/AppLink';
 
 // As many to a row as the room it's in holds (never more than six), each box wide enough for
-// "September" in capitals: by the screen's width, a narrow panel on a wide screen (Where to go
-// next) squeezed six to a row and the month ran out of its box (15 Dec 2026, the user's report)
-const MONTH_COLUMNS = 'grid-cols-[repeat(auto-fill,minmax(max(8.5rem,calc((100%_-_2.5rem)/6)),1fr))]';
+// "September": by the screen's width, a narrow panel on a wide screen (Where to go next)
+// squeezed six to a row and the month ran out of its box (15 Dec 2026, the user's report). The
+// names small and as written, never in capitals (17 Dec 2026, the user's report: in capitals at
+// the body's size they ran out of their boxes on a phone, and were far too big), so three fit
+// to a row on a 360px phone ("September" is about 67px at text-sm: 80px less the edges' 4 and
+// the padding's 8 leaves room)
+const MONTH_COLUMNS = 'grid-cols-[repeat(auto-fill,minmax(max(5rem,calc((100%_-_2.5rem)/6)),1fr))]';
+export const MONTH_BOX = 'block whitespace-nowrap px-1 py-1.5 text-center font-travel text-sm leading-tight';
+const MONTH_LINK = `${MONTH_BOX} border-2 border-dashed border-poster-brown/60 text-colour6 hover:bg-paper-cream`;
 
 /**
  * Links to the published "Where to go in <month>" pages, as a line of month names: all of
@@ -32,7 +38,8 @@ function MonthLinks({ months = null, lead }) {
             <AppLink
               to={monthPagePath(slug)}
               label={MONTH_LABELS[month - 1]}
-              className='block border-2 border-dashed border-poster-brown/60 px-2 py-1.5 text-center font-travel uppercase tracking-wide text-colour6 hover:bg-paper-cream'
+              className={MONTH_LINK}
+              data-month-link={month}
             />
           </li>
         ))}

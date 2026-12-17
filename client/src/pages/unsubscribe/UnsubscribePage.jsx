@@ -25,6 +25,13 @@ const LISTS = {
     ask: 'Stop the “Welcome home” emails, the reminder to share a trip the day after it ends?',
     done: 'Done: no more “Welcome home” emails. You can switch them back on from your account page.',
   },
+  // Special offers (JOBS.md job 22): sent only to those who said yes
+  offers: {
+    title: 'Special offers',
+    stub: 'A few times a year',
+    ask: 'Stop the special offers emails, the deals on a paid plan we send a few times a year?',
+    done: 'Done: no more special offers. You can switch them back on from your account page.',
+  },
 };
 
 // An email's unsubscribe link (docs/API.md "Emails"): `?u=&t=&l=`, signed, so no sign-in is

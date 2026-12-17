@@ -40,15 +40,35 @@ describe('Modal', () => {
     expect(dialog.className).toContain('relative');
     expect(dialog.className).toContain('grid-rows-[minmax(0,1fr)]');
     const corner = dialog.querySelector('[data-modal-close]');
-    expect(corner.className).toContain('absolute right-4 top-4');
+    expect(corner.className).toContain('absolute');
+    expect(corner.className).toContain('right-4 top-4');
     expect(document.activeElement).toBe(corner.querySelector('button'));
     fireEvent.click(corner.querySelector('button'));
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('comes in three widths', () => {
+  // The photo viewer (17 Dec 2026, the user's wishes: "we need to stop having all this empty space",
+  // "the buttons are not evenly aligned vertically")
+  it('fit: no width of its own, as big as what is in it, 1rem inside all round, its close stamp in the photo area’s corner', () => {
+    const { dialog, backdrop } = open({ fit: true, bare: true });
+    expect(dialog.className.split(' ')).not.toContain('w-full');
+    expect(dialog.className).not.toMatch(/max-w-(lg|2xl|4xl|6xl)/);
+    expect(dialog.className).toContain('max-w-full');
+    expect(dialog.className).toContain('max-h-full');
+    // fill's room round it on a phone
+    expect(backdrop.className).toContain('p-3 nophone:px-4 nophone:py-6');
+    // As much room under the last row as over the first, and at the sides
+    const body = dialog.querySelector('[data-modal-body]').className.split(' ');
+    for (const name of ['px-4', 'pt-4', 'pb-4', 'sideways:pt-3', 'sideways:pb-3']) expect(body).toContain(name);
+    expect(body).not.toContain('pb-6');
+    // 0.5rem in from the photo area's corner (1rem in; 0.75rem down on a phone held sideways)
+    expect(dialog.querySelector('[data-modal-close]').className).toContain('right-6 top-6 sideways:top-5');
+  });
+
+  it('comes in four widths', () => {
     for (const [props, width] of [
       [{}, 'max-w-lg'],
+      [{ roomy: true }, 'max-w-2xl'],
       [{ wide: true }, 'max-w-4xl'],
       [{ widest: true }, 'max-w-6xl'],
     ]) {
@@ -70,6 +90,36 @@ describe('Modal', () => {
     expect(backdrop.className).not.toContain('overflow-y-auto');
     expect(backdrop.className).toContain('fixed');
     expect(backdrop.className).toContain('bg-scrim');
+  });
+
+  // 17 Dec 2026, the user's wish: opening a row of the share dialog scrolled its picture away
+  it('split: beyond a phone the first part stays and the second scrolls, never anchored; usual otherwise', () => {
+    const { dialog, unmount } = open({ split: true });
+    const body = dialog.querySelector('[data-modal-body]');
+    expect(body.hasAttribute('data-split')).toBe(true);
+    for (const name of ['nophone:grid-rows-[auto_minmax(0,1fr)]', 'nophone:overflow-hidden', 'nophone:content-stretch', '[overflow-anchor:none]']) {
+      expect(body.className).toContain(name);
+    }
+    // On a phone it scrolls as a whole, as any dialog
+    expect(body.className).toContain('overflow-y-auto');
+    unmount();
+    const plain = open().dialog.querySelector('[data-modal-body]');
+    expect(plain.hasAttribute('data-split')).toBe(false);
+    expect(plain.className).not.toContain('nophone:overflow-hidden');
+  });
+
+  // 17 Dec 2026, the user's wish: the share dialog's loading box as big as the open dialog
+  it('fixedBody: the body is one row of the given size that never scrolls', () => {
+    const { dialog, unmount } = open({ fixedBody: 'grid-rows-[minmax(0,20rem)]' });
+    const body = dialog.querySelector('[data-modal-body]');
+    expect(body.className).toContain('grid-rows-[minmax(0,20rem)]');
+    expect(body.className).toContain('overflow-hidden');
+    expect(body.className).not.toContain('overflow-y-auto');
+    expect(body.className).not.toContain('content-start');
+    unmount();
+    const plain = open().dialog.querySelector('[data-modal-body]');
+    expect(plain.className).toContain('overflow-y-auto');
+    expect(plain.className).toContain('content-start');
   });
 
   it('is narrow by default, wide when asked, and fills a phone with `fill`', () => {

@@ -5,6 +5,7 @@ import MakeOwnerDialog from '@/components/sharing/MakeOwnerDialog';
 import RemoveAccessDialog from '@/components/sharing/RemoveAccessDialog';
 import ShareAddPersonForm from '@/components/sharing/ShareAddPersonForm';
 import ShareGeneralAccess from '@/components/sharing/ShareGeneralAccess';
+import ShareFoldRow from '@/components/sharing/ShareFoldRow';
 import ShareInviteRow from '@/components/sharing/ShareInviteRow';
 import ShareMemberRow from '@/components/sharing/ShareMemberRow';
 import { MAP_SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
@@ -136,6 +137,44 @@ describe('ShareGeneralAccess', () => {
     rerender(<ShareGeneralAccess value='ANYONE_WITH_LINK' busy onChange={onChange} />);
     expect(screen.getByText('Anyone with the link can view it in their browser: no app or account needed')).toBeTruthy();
     expect(screen.getByLabelText('General access').disabled).toBe(true);
+  });
+});
+
+// 17 Dec 2026, the user's design and choice: the share dialog's rows fold open under themselves,
+// one at a time (the dialog keeps which: `open`, `onToggle`)
+describe('ShareFoldRow', () => {
+  it('is a heading’s button with its icon, name, summary and arrow, folding what it holds as it’s told', () => {
+    const onToggle = vi.fn();
+    const { container, rerender } = render(
+      <ShareFoldRow id='access' icon={<svg data-test-icon='' />} title='Manage access' summary='Owner · Restricted' open={false} onToggle={onToggle}>
+        <p>Inside</p>
+      </ShareFoldRow>,
+    );
+    const toggle = container.querySelector('h3 > button[data-share-row-toggle]');
+    expect(toggle.textContent).toBe('Manage accessOwner · Restricted');
+    // Its words can't be highlighted (17 Dec 2026, the user's wish)
+    expect(toggle.className).toContain('select-none');
+    expect(toggle.querySelector('[data-test-icon]').closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    const body = document.getElementById(toggle.getAttribute('aria-controls'));
+    expect(body.hidden).toBe(true);
+    expect(body.textContent).toBe('Inside');
+    expect(toggle.querySelector(':scope > svg').getAttribute('class')).not.toContain('rotate-180');
+    // Named by its name alone
+    expect(screen.getByRole('region', { name: 'Manage access' })).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(onToggle).toHaveBeenCalledWith('access');
+    rerender(
+      <ShareFoldRow id='access' icon={null} title='Manage access' open onToggle={onToggle}>
+        <p>Inside</p>
+      </ShareFoldRow>,
+    );
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(body.hidden).toBe(false);
+    expect(toggle.querySelector(':scope > svg').getAttribute('class')).toContain('rotate-180');
+    expect(container.querySelector('[data-share-row]').getAttribute('data-open')).toBe('true');
+    expect(container.querySelector('[data-share-row-summary]')).toBeNull();
   });
 });
 

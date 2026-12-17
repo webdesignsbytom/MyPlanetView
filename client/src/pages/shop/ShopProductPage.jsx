@@ -208,7 +208,7 @@ function ShopProductPage() {
           </div>
         )}
         <p>
-          <Link to={SHOP_PAGE_URL} className='text-colour6 underline underline-offset-2 hover:brightness-75'>
+          <Link to={SHOP_PAGE_URL} className='text-ground-ink underline underline-offset-2 hover:brightness-75'>
             Back to the print shop
           </Link>
         </p>

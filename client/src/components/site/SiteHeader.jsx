@@ -16,10 +16,12 @@ const linkClass =
   ({ isActive }) =>
     [(isActive || path === current) && 'current', path === SIGN_UP_PAGE_URL && 'sign-up'].filter(Boolean).join(' ') || undefined;
 
-function SiteNavLink({ path, label, current, onChoose }) {
+// `end`: the link is the page you're on only at its own address, not the pages under it (the
+// admin's Dashboard, /admin)
+function SiteNavLink({ path, label, current, end = false, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (
-    <NavLink to={path} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
+    <NavLink to={path} end={end} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
       {label}
     </NavLink>
   );
@@ -80,7 +82,7 @@ export default function SiteHeader({ current = null }) {
                   <ul>
                     {subpages.map((page) => (
                       <li key={page.path}>
-                        <SiteNavLink path={page.path} label={page.label} current={current} onChoose={close} />
+                        <SiteNavLink path={page.path} label={page.label} current={current} end={page.end} onChoose={close} />
                       </li>
                     ))}
                   </ul>

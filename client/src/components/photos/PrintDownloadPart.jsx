@@ -19,7 +19,7 @@ const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n =
 function PrintDownloadPart({ label, detail, run, result, disabled, onSave, onStop }) {
   if (run) {
     return (
-      <div className='grid gap-2 rounded-md border-2 border-dashed border-poster-brown/60 px-3 py-3'>
+      <div className='paper-aged grid gap-2 rounded-md border-2 border-dashed border-poster-brown/60 px-3 py-3'>
         <progress
           max={run.count}
           value={run.done}

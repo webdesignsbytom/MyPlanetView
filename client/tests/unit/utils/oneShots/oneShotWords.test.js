@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ONE_SHOT_LIST_LABELS,
+  listChoiceWords,
   oneShotGroupLabel,
   oneShotGroups,
   oneShotProgress,
@@ -36,6 +37,15 @@ describe('progress', () => {
   });
 });
 
+describe('listChoiceWords', () => {
+  // The list picker's choices (17 Dec 2026, the user's redesign: "Wildlife 28/80")
+  it('names a list and how many of it are ticked', () => {
+    expect(listChoiceWords('WILDLIFE', { have: 28, total: 80 })).toBe('Wildlife 28/80');
+    expect(listChoiceWords('WONDERS', { have: 0, total: 32 })).toBe('Nature’s wonders 0/32');
+    expect(listChoiceWords('JOURNEYS', { have: 17, total: 43 })).toBe('Journeys and feats 17/43');
+  });
+});
+
 describe('seenWords', () => {
   it('says when and where, as much as is known', () => {
     expect(seenWords({ seenOn: '2024-03-01', datePrecision: 'MONTH', countryCode: 'KE' })).toBe('March 2024, in Kenya');
@@ -51,6 +61,15 @@ describe('seenWords', () => {
     expect(seenWords({ seenOn: '2024-03-01', datePrecision: 'MONTH' }, { yearOnly: true })).toBe('2024');
     expect(seenWords({ seenOn: '2019', datePrecision: 'YEAR', countryCode: 'UG' }, { yearOnly: true })).toBe('2019, in Uganda');
     expect(seenWords({ seenOn: null, countryCode: 'KE' }, { yearOnly: true })).toBe('In Kenya');
+  });
+
+  // 17 Dec 2026, the user's redesign: "2016, Kenya" in gold under a card's name
+  it('gives the year and place alone, short, for a card', () => {
+    expect(seenWords({ seenOn: '2016-08-03', datePrecision: 'DAY', countryCode: 'KE' }, { short: true })).toBe('2016, Kenya');
+    expect(seenWords({ seenOn: '2016-08', datePrecision: 'MONTH' }, { short: true })).toBe('2016');
+    expect(seenWords({ seenOn: null, countryCode: 'TZ' }, { short: true })).toBe('Tanzania');
+    expect(seenWords({}, { short: true })).toBe('');
+    expect(seenWords(null, { short: true })).toBe('');
   });
 });
 

@@ -4,6 +4,7 @@ import {
   checkoutHandler,
   extraMapsHandler,
   getBillingHandler,
+  getDealHandler,
   getFoundingHandler,
   getTrialHandler,
   portalHandler,
@@ -30,6 +31,8 @@ router.use(validateAuthentication);
 router.get('/', getBillingHandler);
 // Free trials (docs/API.md "Free trials"): the running one, and starting one (with a card, through Stripe)
 router.get('/trial', getTrialHandler);
+// A special offer for a free member (JOBS.md job 22): the running one, for the map's note
+router.get('/deal', getDealHandler);
 router.post('/trials', verified, billingLimiter, startTrialHandler);
 router.post('/checkout', verified, billingLimiter, checkoutHandler);
 router.post('/change-plan', verified, billingLimiter, changePlanHandler);

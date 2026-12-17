@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, mapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
 
 const banner = (page) => page.getByRole('region', { name: 'Verify your email' });
 
@@ -16,6 +16,7 @@ test.describe('An unverified email address', () => {
   test('locks the map’s changes, each saying why, and leaves settings and set-up open', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     await setEmailVerified(page, false);
+    await mapReady(page);
     await expect(banner(page)).toBeVisible();
     await expect(banner(page)).toContainText('test@myplanetview.local');
     await banner(page).getByRole('button', { name: 'Send the link again' }).click();
@@ -53,10 +54,14 @@ test.describe('An unverified email address', () => {
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
     await expect(share.getByText(/need a verified email address/)).toBeVisible();
-    await expect(share.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
     await expect(share.getByRole('combobox', { name: 'General access' })).toBeDisabled();
-    await expect(share.getByRole('combobox', { name: 'Role for Alex Morgan' })).toBeDisabled();
-    await expect(share.getByRole('button', { name: 'Remove Alex Morgan' })).toBeDisabled();
+    // Its rows fold open (17 Dec 2026, the share dialog's redesign): no one to invite, and the
+    // people with access there but not to be changed
+    const invite = await openShareRow(share, 'Invite people');
+    await expect(invite.getByRole('textbox', { name: 'Email address' })).toHaveCount(0);
+    const access = await openShareRow(share, 'Manage access');
+    await expect(access.getByRole('combobox', { name: 'Role for Alex Morgan' })).toBeDisabled();
+    await expect(access.getByRole('button', { name: 'Remove Alex Morgan' })).toBeDisabled();
     await expect(share.getByRole('button', { name: 'Reset link' })).toHaveCount(0);
     await expect(share.getByRole('button', { name: 'Copy link' })).toBeEnabled();
     await share.getByRole('button', { name: 'Close', exact: true }).click();
@@ -73,6 +78,7 @@ test.describe('An unverified email address', () => {
 
     // Verified again: the banner goes and the controls come back
     await setEmailVerified(page, true);
+    await mapReady(page);
     await expectMapOpen(page, 'Our travels');
     await expect(banner(page)).toHaveCount(0);
     const unlocked = await openTool(page, 'Country list', 'Countries');
@@ -103,9 +109,11 @@ test.describe('An unverified email address', () => {
     // The photo: seen and downloadable, not changed
     await page.getByRole('region', { name: 'Photos' }).getByRole('button', { name: 'Open First morning in Rome' }).click();
     const viewer = page.getByRole('dialog', { name: 'First morning in Rome' });
-    await expect(viewer.getByText('Verify your email address to change or delete photos.')).toBeVisible();
     await expect(viewer.getByRole('link', { name: 'Download original' })).toBeVisible();
     await expect(viewer.getByRole('button', { name: 'Edit' })).toHaveCount(0);
     await expect(viewer.getByRole('button', { name: 'Delete' })).toHaveCount(0);
+    // Why, in the dialog its info button opens (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'About this photo' }).click();
+    await expect(page.getByRole('dialog', { name: 'About this photo' }).getByText('Verify your email address to change or delete photos.')).toBeVisible();
   });
 });

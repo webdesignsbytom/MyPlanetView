@@ -23,10 +23,63 @@ export const NO_TRIP = 'none';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** "March 2015" from a photo's `takenAt` (the day the camera says, as written), else "Date not known". */
+/**
+ * "March 2015" from a photo's `takenAt` (the day the camera says, as written), else the day it was
+ * added (`addedAt`), as the server keeps it in that month (`shotAt`; 17 Dec 2026: the album's
+ * years and months down the side count it there), else "Date not known".
+ */
 export function monthHeading(photo) {
-  const match = /^(\d{4})-(\d{2})/.exec(photo?.takenAt ?? '');
+  const match = /^(\d{4})-(\d{2})/.exec(photo?.takenAt ?? photo?.addedAt ?? '');
   return match ? `${MONTHS[Number(match[2]) - 1]} ${match[1]}` : 'Date not known';
+}
+
+const MONTH_KEY = /^(\d{4})-(\d{2})$/;
+const pad = (n) => String(n).padStart(2, '0');
+
+/** "February" from a month's key ("2024-02"), else "". */
+export function monthName(month) {
+  const match = MONTH_KEY.exec(month ?? '');
+  return match ? MONTHS[Number(match[2]) - 1] : '';
+}
+
+/** "February 2024" from a month's key ("2024-02"), else "". */
+export function monthTitle(month) {
+  const match = MONTH_KEY.exec(month ?? '');
+  return match ? `${MONTHS[Number(match[2]) - 1]} ${match[1]}` : '';
+}
+
+/** The days a month's photos were taken between, as the photo list takes them (`shotTo` not included). */
+export function monthRange(month) {
+  const match = MONTH_KEY.exec(month ?? '');
+  if (!match) return null;
+  const year = Number(match[1]);
+  const next = Number(match[2]) === 12 ? `${year + 1}-01` : `${year}-${pad(Number(match[2]) + 1)}`;
+  return { shotFrom: `${month}-01`, shotTo: `${next}-01` };
+}
+
+/** The days a year's photos were taken between ("2024"), as monthRange. */
+export function yearRange(year) {
+  return /^\d{4}$/.test(year ?? '') ? { shotFrom: `${year}-01-01`, shotTo: `${Number(year) + 1}-01-01` } : null;
+}
+
+/**
+ * The album's years, newest first, each with its months, newest first (the album's "By date taken"
+ * down the side; 17 Dec 2026, the user's redesign), from the photo folders' `months`
+ * (`[{ month: 'YYYY-MM', count, cover }]`): `[{ year, count, cover, months: [{ month, label, count, cover }] }]`,
+ * a year's cover its newest month's.
+ */
+export function albumYears(months = []) {
+  const years = new Map();
+  const newestFirst = [...(months ?? [])].filter((m) => MONTH_KEY.test(m?.month ?? '')).sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : 0));
+  for (const month of newestFirst) {
+    const year = month.month.slice(0, 4);
+    const entry = years.get(year) ?? { year, count: 0, cover: null, months: [] };
+    entry.count += month.count;
+    entry.cover = entry.cover ?? month.cover ?? null;
+    entry.months.push({ month: month.month, label: monthName(month.month), count: month.count, cover: month.cover ?? null });
+    years.set(year, entry);
+  }
+  return [...years.values()];
 }
 
 const yearOf = (iso) => (iso ? String(iso).slice(0, 4) : null);
@@ -46,6 +99,9 @@ export function folderLine(folder, when = folderYears(folder)) {
   return [photoCountWords(folder.count), when].filter(Boolean).join(' · ');
 }
 
+// When a folder's photos were taken, first and last (the album's cards sort by them)
+const shotDates = (folder) => ({ firstShotAt: folder?.firstShotAt ?? null, lastShotAt: folder?.lastShotAt ?? null });
+
 /**
  * The album's country folders, A to Z by name, then the unplaced photos ("No country yet"):
  * `[{ key, kind: 'country'|'unplaced', code, title, line, count, cover }]`.
@@ -53,10 +109,10 @@ export function folderLine(folder, when = folderYears(folder)) {
 export function countryFolders(groups) {
   if (!groups) return [];
   const folders = groups.countries
-    .map((folder) => ({ key: folder.countryCode, kind: 'country', code: folder.countryCode, title: countryName(folder.countryCode), line: folderLine(folder), count: folder.count, cover: folder.cover }))
+    .map((folder) => ({ key: folder.countryCode, kind: 'country', code: folder.countryCode, title: countryName(folder.countryCode), line: folderLine(folder), ...shotDates(folder), count: folder.count, cover: folder.cover }))
     .sort((a, b) => a.title.localeCompare(b.title));
   if (groups.unplaced) {
-    folders.push({ key: 'unplaced', kind: 'unplaced', code: null, title: 'No country yet', line: folderLine(groups.unplaced), count: groups.unplaced.count, cover: groups.unplaced.cover });
+    folders.push({ key: 'unplaced', kind: 'unplaced', code: null, title: 'No country yet', line: folderLine(groups.unplaced), ...shotDates(groups.unplaced), count: groups.unplaced.count, cover: groups.unplaced.cover });
   }
   return folders;
 }
@@ -64,6 +120,14 @@ export function countryFolders(groups) {
 // Newest trips first; one with no dates after those with them
 const byStartNewest = (a, b) => (b.trip?.startDate ?? '').localeCompare(a.trip?.startDate ?? '');
 const byStartOldest = (a, b) => (a.trip?.startDate ?? '9999').localeCompare(b.trip?.startDate ?? '9999');
+
+// A trip's years from its days: "2019", "2019 to 2020", or "" with none
+function tripYears(trip) {
+  const first = yearOf(trip?.startDate ?? trip?.endDate);
+  const last = yearOf(trip?.endDate ?? trip?.startDate);
+  if (!first) return '';
+  return first === last ? first : `${first} to ${last}`;
+}
 
 function tripFolder(folder, tripsById) {
   const trip = tripsById.get(folder.tripId) ?? null;
@@ -75,12 +139,25 @@ function tripFolder(folder, tripsById) {
     trip,
     title: trip?.title || 'A trip',
     line: folderLine(folder, dates || folderYears(folder)),
+    // On its card, the year alone: "3 photos · 2025"
+    cardLine: folderLine(folder, tripYears(trip) || folderYears(folder)),
+    ...shotDates(folder),
     count: folder.count,
     cover: folder.cover ?? (trip?.coverThumbUrl ? { id: `cover-${folder.tripId}`, thumbUrl: trip.coverThumbUrl } : null),
   };
 }
 
-const noTripFolder = (folder) => ({ key: NO_TRIP, kind: 'trip', tripId: NO_TRIP, trip: null, title: 'Not on a trip', line: folderLine(folder), count: folder.count, cover: folder.cover });
+const noTripFolder = (folder) => ({ key: NO_TRIP, kind: 'trip', tripId: NO_TRIP, trip: null, title: 'Not on a trip', line: folderLine(folder), ...shotDates(folder), count: folder.count, cover: folder.cover });
+
+/**
+ * The countries a trip's photos were taken in, A to Z: "Argentina · Chile" (the album's trip
+ * heading; 17 Dec 2026), from the photo folders' `groups`; "" with none.
+ */
+export function tripCountryWords(groups, tripId) {
+  if (!groups || !tripId || tripId === NO_TRIP) return '';
+  const names = groups.groups.filter((group) => group.tripId === tripId && group.countryCode).map((group) => countryName(group.countryCode));
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b)).join(' · ');
+}
 
 /**
  * The album's trip folders, newest trip first, then "Not on a trip": the trips with photos,

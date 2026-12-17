@@ -66,6 +66,23 @@ describe('photo folders', () => {
     expect(folders.trips[0].cover).toMatchObject({ tripId: trip2020.id, thumbUrl: expect.any(String) });
   });
 
+  // The album's years and months (17 Dec 2026, the user's redesign): by the day taken
+  it('counts the photos by the month taken, newest first, each month with its newest photo', async () => {
+    const { months } = data(await owner.agent.get(`/api/maps/${map.id}/photo-groups`));
+    expect(months.map((m) => [m.month, m.count])).toEqual([
+      ['2020-01', 2],
+      ['2019-01', 1],
+      ['2018-06', 1],
+      ['2017-06', 1],
+      ['2012-03', 2],
+    ]);
+    expect(months[0].cover).toMatchObject({ takenAt: '2020-01-14T09:00:00.000Z', thumbUrl: expect.any(String) });
+    expect(months.at(-1).cover.takenAt).toBe('2012-03-05T09:00:00.000Z');
+    // A viewer: no month for the hidden photo
+    const shown = data(await viewer.agent.get(`/api/maps/${map.id}/photo-groups`)).months;
+    expect(shown.map((m) => m.month)).not.toContain('2019-01');
+  });
+
   it('leaves hidden photos out for a viewer, and never names one as a cover', async () => {
     const folders = data(await viewer.agent.get(`/api/maps/${map.id}/photo-groups`));
     expect(folders.total).toBe(6);
@@ -97,6 +114,15 @@ describe('photo folders', () => {
     const taken = recent.photos.map((p) => p.takenAt);
     expect(taken).toEqual([...taken].sort().reverse());
     expect(taken[0]).toBe('2020-01-14T09:00:00.000Z');
+    // First added first, each with the day it was added (17 Dec 2026)
+    const added = data(await owner.agent.get(`/api/maps/${map.id}/photos?order=firstAdded`)).photos;
+    expect(added).toHaveLength(7);
+    expect(added.every((p) => typeof p.addedAt === 'string')).toBe(true);
+    expect(added.map((p) => p.addedAt)).toEqual([...added.map((p) => p.addedAt)].sort());
+    expect(added[0].takenAt).toBe('2012-03-02T09:00:00.000Z');
+    // A month's photos, by the day taken
+    const february = data(await owner.agent.get(`/api/maps/${map.id}/photos?shotFrom=2020-01-01&shotTo=2020-02-01`)).photos;
+    expect(february).toHaveLength(2);
     // A trip's own list keeps its trip whatever it's sent
     const tripList = data(await owner.agent.get(`/api/trips/${trip2012.id}/photos?tripId=none`));
     expect(tripList.photos).toHaveLength(2);

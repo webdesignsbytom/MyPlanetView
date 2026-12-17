@@ -5,6 +5,8 @@ import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { CompanyName, DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fakeContext, linesDrawn, textsDrawn, wordsInBands } from '../shareCard/fakeCanvas';
+import { stampLook } from '@/utils/passport/passportBook';
+import { STAMP_GEOMETRY } from '@/utils/passport/stampShapes';
 
 let contexts;
 beforeEach(() => {
@@ -80,6 +82,29 @@ describe('passportPainter', () => {
     const endCard = contexts[1];
     expect(frameAt(painter, plan.end.at + 0.5).calls.find((c) => c.name === 'drawImage').args[0]).toBe(endCard.canvas);
     expect(textsDrawn(endCard)).toEqual(expect.arrayContaining(['MY PASSPORT', '2', 'countries', '6', 'landmarks stamped', '1 World Heritage Site', 'Map your own travels at']));
+  });
+
+  // 17 Dec 2026, the user's wish: the diamond, hexagon and octagon on the video's pages too
+  it('draws a stamp in a new shape round its corners, with its words', async () => {
+    const idOf = (shape) => {
+      for (let i = 0; i < 500; i++) if (stampLook(`lm-${i}`).shape === shape) return `lm-${i}`;
+      throw new Error(shape);
+    };
+    const book = passport();
+    book.pages = [
+      { countryCode: 'JP', status: 'VISITED', enteredOn: '2022-10-05', stamps: ['diamond', 'hexagon', 'octagon'].map((shape) => stamp(idOf(shape), shape)) },
+    ];
+    const plan = passportPlan(book);
+    const painter = await passportPainter({ passport: book, plan });
+    const japan = plan.pages[0];
+    const ctx = frameAt(painter, japan.at + japan.seconds * 0.75);
+    for (const shape of ['diamond', 'hexagon', 'octagon']) {
+      const [first, ...rest] = STAMP_GEOMETRY[shape].outer.points.split(' ').map((pair) => pair.split(',').map(Number));
+      const from = ctx.calls.findIndex((c) => c.name === 'moveTo' && c.args[0] === first[0] && c.args[1] === first[1]);
+      expect(from).toBeGreaterThan(-1);
+      expect(ctx.calls.slice(from + 1, from + 1 + rest.length).map((c) => [c.name, ...c.args])).toEqual(rest.map(([x, y]) => ['lineTo', x, y]));
+    }
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['DIAMOND', 'HEXAGON', 'OCTAGON']));
   });
 
   it('lands a page’s stamps one after another', async () => {

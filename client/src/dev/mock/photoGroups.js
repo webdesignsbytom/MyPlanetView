@@ -29,8 +29,19 @@ function addTo(folders, key, fields, group) {
 const firstInGallery = (a, b) =>
   !a ? b : !b ? a : a.countryPosition < b.countryPosition || (a.countryPosition === b.countryPosition && a.id < b.id) ? a : b;
 
-/** The server's photoFolders: `{ total, countries, unplaced, trips, noTrip, groups }`. */
-export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }, splitUk = false }) {
+const MONTH = /^\d{4}-\d{2}$/;
+
+/** The server's photoMonths: `[{ month: 'YYYY-MM', count, coverId }]`, newest first. */
+export function photoMonths({ counts = [], covers = [] } = {}) {
+  const coverOf = new Map(covers.map((cover) => [cover.month, cover.id]));
+  return counts
+    .filter((row) => MONTH.test(row.month ?? ''))
+    .map((row) => ({ month: row.month, count: Number(row.count), coverId: coverOf.get(row.month) ?? null }))
+    .sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : 0));
+}
+
+/** The server's photoFolders: `{ total, countries, unplaced, trips, noTrip, groups, months }`. */
+export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }, months = {}, splitUk = false }) {
   const groups = new Map();
   const countries = new Map();
   const trips = new Map();
@@ -75,6 +86,7 @@ export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }
     trips: [...trips.values()].sort(newestFirst),
     noTrip,
     groups: [...groups.values()].sort((a, b) => byCode(a, b) || (a.tripId ?? '').localeCompare(b.tripId ?? '')),
+    months: photoMonths(months),
   };
 }
 
@@ -146,7 +158,22 @@ export function photoGroupsView(map, role) {
   });
   const tripIds = [...new Set(photos.map((p) => p.tripId).filter(Boolean))];
   const byTrip = tripIds.map((tripId) => ({ id: firstOf(photos.filter((p) => p.tripId === tripId), 'tripPosition').id, tripId }));
-  const folders = photoFolders({ counts: [...counts.values()], covers: { byGroup, byTrip }, splitUk: Boolean(map.splitUk) });
+  // The months taken in (shotAt, UTC, as the server's to_char), each with its newest photo
+  const monthOf = (photo) => iso(shotAtOf(photo)).slice(0, 7);
+  const monthCounts = new Map();
+  const monthCovers = new Map();
+  const newer = (a, b) => (time(shotAtOf(a)) - time(shotAtOf(b))) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  for (const photo of photos) {
+    const month = monthOf(photo);
+    monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+    const cover = monthCovers.get(month);
+    if (!cover || newer(photo, cover) > 0) monthCovers.set(month, photo);
+  }
+  const months = {
+    counts: [...monthCounts].map(([month, count]) => ({ month, count })),
+    covers: [...monthCovers].map(([month, photo]) => ({ id: photo.id, month })),
+  };
+  const folders = photoFolders({ counts: [...counts.values()], covers: { byGroup, byTrip }, months, splitUk: Boolean(map.splitUk) });
   const byId = new Map(photos.map((p) => [p.id, p]));
   const view = (folder) => folderView(folder, byId, role);
   return {
@@ -156,6 +183,7 @@ export function photoGroupsView(map, role) {
     trips: folders.trips.map(view),
     noTrip: view(folders.noTrip),
     groups: folders.groups.map(view),
+    months: folders.months.map((month) => ({ month: month.month, count: month.count, cover: month.coverId && byId.get(month.coverId) ? photoListItem(byId.get(month.coverId), role) : null })),
   };
 }
 

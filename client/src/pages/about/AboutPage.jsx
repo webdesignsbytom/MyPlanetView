@@ -3,16 +3,30 @@ import React from 'react';
 import { ABOUT_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
-import {
-  aboutPageAdditionalMeta,
-  aboutPageStructuredData,
-} from '@/utils/data/metaData';
+import { aboutPageAdditionalMeta, aboutPageStructuredData } from '@/utils/data/metaData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import AboutPageHeader from '@/components/about/AboutPageHeader';
-import AboutPageMainContainer from '@/components/about/AboutPageMainContainer';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
+import AboutHero from '@/components/about/AboutHero';
+import AboutStory from '@/components/about/AboutStory';
+import AboutFeatures from '@/components/about/AboutFeatures';
+import AboutGroups from '@/components/about/AboutGroups';
+import AboutSteps from '@/components/about/AboutSteps';
+import AboutPrivacy from '@/components/about/AboutPrivacy';
+import AboutWhoRuns from '@/components/about/AboutWhoRuns';
+import AboutCta from '@/components/about/AboutCta';
+// Styles: the page's own, on the cream paper
+import '@/styles/about.css';
 
+/**
+ * The About page (17 Dec 2026, the user's design and wish: "i need the about page improved ... we
+ * need a good amount of text explaining the site for seo"): on the bucket list's and FAQ's cream
+ * paper and as wide as their pages, its top across the whole width, then, three quarters of it
+ * from lg (UNDER_HERO_WIDTH): the story, what you can keep, who it is for, how it works
+ * (#how-it-works), privacy, who runs it, and a way to start. Every word is in the first render,
+ * so the pre-rendered page has it all (utils/data/aboutData.js).
+ */
 function AboutPage() {
   const pageHelmet = helmetData[ABOUT_PAGE_URL];
 
@@ -27,9 +41,17 @@ function AboutPage() {
         canonicalPath={ABOUT_PAGE_URL}
       />
 
-      <PublicPageLayout mainProps={{ 'aria-labelledby': 'about-title', 'aria-describedby': 'about-subtitle' }}>
-        <AboutPageHeader />
-        <AboutPageMainContainer />
+      <PublicPageLayout ground='paper' width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'about-title', 'aria-describedby': 'about-subtitle' }}>
+        <AboutHero />
+        <div className={`grid gap-16 pt-6 sm:gap-20 lg:pt-10 ${UNDER_HERO_WIDTH}`} data-about-content=''>
+          <AboutStory />
+          <AboutFeatures />
+          <AboutGroups />
+          <AboutSteps />
+          <AboutPrivacy />
+          <AboutWhoRuns />
+          <AboutCta />
+        </div>
       </PublicPageLayout>
     </>
   );

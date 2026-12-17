@@ -5,8 +5,9 @@ import { ACCOUNT_PAGE_URL, GIFTS_PAGE_URL, IMPORT_PAGE_URL, PRICING_PAGE_URL } f
 import { shortcutKey } from '../map/mapShortcuts';
 
 /**
- * The FAQ page's questions, in groups under small headings (3 Dec 2026, the user's wish; each
- * group a section with its own id, reached from the topics row under the pictures). Each
+ * The FAQ page's questions, in groups (3 Dec 2026, the user's wish; each group a section with its
+ * own id, its title and a line under it, `intro`; since 17 Dec 2026, the user's design, one group
+ * shown at a time, chosen from the topics beside it). Each
  * question has an `id` too, its element's (`/faq#faq-who-can-see-my-map` opens it). `links` go
  * under the answer, never in its text: the FAQ markup (faqSchemaItems) carries the answer alone.
  * Ids start with `faq-`: an ad blocker's page rules can hide an element by the start of its id.
@@ -15,6 +16,7 @@ export const faqGroups = [
   {
     id: 'faq-your-map',
     title: 'Your map',
+    intro: 'What your map keeps, who it’s for, and how to get round it.',
     faqs: [
       {
         id: 'faq-what-can-i-keep',
@@ -53,6 +55,7 @@ export const faqGroups = [
   {
     id: 'faq-privacy',
     title: 'Privacy and sharing',
+    intro: 'Who sees your map, and how to share all of it or just one trip.',
     faqs: [
       {
         id: 'faq-who-can-see-my-map',
@@ -82,6 +85,7 @@ export const faqGroups = [
   {
     id: 'faq-photos',
     title: 'Photos',
+    intro: 'How your photos are kept and sorted, and what happens to where they were taken.',
     faqs: [
       {
         id: 'faq-photo-folders',
@@ -118,6 +122,7 @@ export const faqGroups = [
   {
     id: 'faq-plans',
     title: 'Plans and prices',
+    intro: 'What each plan costs and gives, giving one as a present, and the travel offers.',
     faqs: [
       {
         id: 'faq-cost',
@@ -147,6 +152,7 @@ export const faqGroups = [
   {
     id: 'faq-account',
     title: 'Your account',
+    intro: 'Taking your photos and data with you, or leaving for good.',
     faqs: [
       {
         id: 'faq-download',
@@ -178,4 +184,11 @@ export const faqCta = {
   text: `Colour in every country you’ve been to, add your photos and plan the next trip. Economy is free, with ${FREE_MAPS} maps and ${PLANS.FREE.limits.photosPerCountry} photos of each country; ${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name} keep your originals and take more.`,
   signedInTitle: 'Back to your map',
   signedInText: `Your map is a click away. When it needs more room, ${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name} keep your originals and take more photos of each country.`,
+};
+
+// The card beside the questions for a question that isn't there (17 Dec 2026, the user's design)
+export const faqContact = {
+  title: 'Still have a question?',
+  text: 'Send us a message and we’ll get back to you.',
+  link: 'Contact us',
 };

@@ -2,8 +2,9 @@
 // landmark's pin, in a square box with room for the pin's head.
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PIN_ROOM, scrapDrawing } from '@/utils/wonders/mapScrap';
+import { PIN_ROOM, SCRAP_PAD, scrapDrawing } from '@/utils/wonders/mapScrap';
 import { countryOutline } from '@/utils/map/countryOutline';
+import BALI_DETAIL from '@/utils/map/detailShapes/XB.js';
 import { projectToMap } from '@/utils/map/projection';
 
 // The pin as MapScrap draws it, in shares of the box's side: its head 0.25 above its point, its
@@ -19,6 +20,14 @@ describe('a map scrap', () => {
     expect(width).toBe(height);
     expect(width).toBeCloseTo(drawing.size, 1);
     expect(drawing.pin).toBeNull();
+  });
+
+  // 17 Dec 2026, the user's report: Bali was a jagged polygon drawn big
+  it('is drawn from the outline given: a small place’s detailed one', () => {
+    const detailed = countryOutline('XB', { pad: SCRAP_PAD, shapes: BALI_DETAIL });
+    const drawing = scrapDrawing('XB', -8.4095, 115.1889, detailed);
+    expect(drawing.paths).toEqual(detailed.paths);
+    expect(drawing.paths).not.toEqual(countryOutline('XB', { pad: SCRAP_PAD }).paths);
   });
 
   it('has the pin where the landmark stands, its head and ring inside the box', () => {

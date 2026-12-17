@@ -85,6 +85,23 @@ describe('EventAdminItem', () => {
     expect(document.getElementById('event-status-e1').disabled).toBe(true);
     expect(screen.getByLabelText('Delete event updateUser').disabled).toBe(true);
   });
+
+  // 17 Dec 2026, the user's report from a phone: the tags ran into each other ("WARNINOPEN"), the
+  // time hid under a fancy close stamp, "dont need the fancy site close x in the admin pages"
+  it('wraps its tags like words, gives the time a line of its own, and deletes with a plain button', () => {
+    const { card } = draw();
+    const level = screen.getByText('ERROR');
+    expect(level.className).toContain('inline-block');
+    expect(level.parentElement.className).toContain('leading-7');
+    expect(level.parentElement.className).not.toContain('grid-row-wrap');
+    expect(card.querySelector('time').parentElement).not.toBe(level.parentElement);
+    const del = screen.getByLabelText('Delete event updateUser');
+    expect(del.textContent).toBe('Delete');
+    expect(del.className).toContain('btn-danger');
+    expect(card.querySelector('[class*="-rotate-12"]')).toBeNull();
+    expect(screen.getByText('Show details').className).toContain('btn-paper');
+    expect(card.className).not.toContain('border-dashed');
+  });
 });
 
 describe('EventFilters', () => {

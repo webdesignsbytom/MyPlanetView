@@ -49,7 +49,7 @@ describe('AlbumTagActions', () => {
     fireEvent.click(screen.getByText('Delete tag'));
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog.textContent).toContain('Delete this tag?');
-    expect(dialog.textContent).toContain('“sunset” comes off 3 photos. The photos themselves stay.');
+    expect(dialog.textContent).toContain('sunset comes off 3 photos. The photos themselves stay.');
     const confirm = [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Delete tag');
     await act(async () => fireEvent.click(confirm));
     expect(deletePhotoTag).toHaveBeenCalledWith('m1', 'sunset');

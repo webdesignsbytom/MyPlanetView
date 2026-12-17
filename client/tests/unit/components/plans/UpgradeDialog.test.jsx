@@ -314,3 +314,19 @@ describe('useUpgradeDialog', () => {
     });
   });
 });
+
+// A special offer the account was sent (JOBS.md job 22)
+describe('an owner at a limit, with a special offer running', () => {
+  const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+
+  it('shows each plan at it, the usual price struck through, and its last day', async () => {
+    getBilling.mockResolvedValue(billing({ deal: DEAL }));
+    open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
+    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
+    expect(dialog().querySelector('[data-deal-offer="25"]').textContent).toBe(
+      'Your special offer: 25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.',
+    );
+    expect(dialog().querySelector('[data-deal-price="REGULAR"]').textContent).toBe('£5.99 a month £4.49 a month, usually £5.99 a month');
+    expect(dialog().querySelector('[data-founding-price]')).toBe(null);
+  });
+});

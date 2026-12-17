@@ -16,9 +16,9 @@ import { trackDailyFinished, trackDailyStarted } from '@/utils/analytics/siteAct
  * Today's landmark: its number by the UTC date, its model (the models load once the page has
  * drawn: the first render, which the build saves, only says it's opening), the game, and once
  * it's over the landmark's own card. Guesses are kept in this browser; the first and the last
- * are counted (never which landmark, or a country).
+ * are counted (never which landmark, or a country). Distances are in the viewer's `unit`.
  */
-function DailyLandmark() {
+function DailyLandmark({ unit = 'km' }) {
   const number = useDailyNumber();
   const plays = useDailyPlays();
   const [models, setModels] = useState(null);
@@ -58,7 +58,7 @@ function DailyLandmark() {
             <Button onClick={load}>Try again</Button>
           </div>
         ) : model ? (
-          <DailyGame key={number} number={number} model={model} play={play} stats={dailyStats(plays, number)} onGuess={guess} />
+          <DailyGame key={number} number={number} model={model} play={play} stats={dailyStats(plays, number)} onGuess={guess} unit={unit} />
         ) : models && number !== null ? (
           <p role='alert'>Today’s landmark is missing. Please come back tomorrow.</p>
         ) : (

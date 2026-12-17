@@ -39,7 +39,7 @@ test.describe('The app’s error screen', () => {
 
     held.back = false;
     await page.getByRole('button', { name: 'Reload the page' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'About My Planet View' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
   });
 
   test('offline it says "Airplane mode", and opens the page by itself once back online', async ({ page, context }) => {
@@ -55,6 +55,6 @@ test.describe('The app’s error screen', () => {
 
     held.back = false;
     await context.setOffline(false);
-    await expect(page.getByRole('heading', { level: 1, name: 'About My Planet View' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
   });
 });

@@ -196,7 +196,8 @@ describe('SavedShows', () => {
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog.textContent).toContain('Saved slideshows');
     expect(dialog.querySelector('[aria-label="Saved slideshows"][data-map-shows]')).toBeTruthy();
-    expect(dialog.querySelector('#photo-shows-heading')).toBeNull();
+    // The dialog is the list: no heading of its own
+    expect(dialog.querySelector('[data-map-shows] h3')).toBeNull();
     expect(getMapPhotoShows).toHaveBeenCalledWith('map-1');
     expect(button('Rename').disabled).toBe(false);
   });

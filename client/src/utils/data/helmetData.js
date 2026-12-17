@@ -32,7 +32,7 @@ import {
   ERROR_404_PAGE_URL,
   FAQ_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
-  DEV_BUTTON_LAB_PAGE_URL,
+  DEV_DESIGN_LAB_PAGE_URL,
   DEV_HOME_DRAFT_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
@@ -82,7 +82,7 @@ export const helmetData = {
 
   [ABOUT_PAGE_URL]: {
     pageName: 'About',
-    desc: `Why ${CompanyName} exists, who it is for and who runs it: one private map for solo travellers, couples and families, with your photos where they belong.`,
+    desc: `What ${CompanyName} is and who runs it: a private travel map for solo travellers, couples and families, with your photos and 1,366 landmarks to stamp.`,
     indexing: 'index,follow',
   },
 
@@ -467,10 +467,10 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
     desc: 'Trials for fully styled dropdowns (customizable select).',
   },
-  [DEV_BUTTON_LAB_PAGE_URL]: {
-    pageName: 'Button Lab (Dev)',
+  [DEV_DESIGN_LAB_PAGE_URL]: {
+    pageName: 'Design Lab (Dev)',
     indexing: 'noindex,nofollow',
-    desc: 'The country ticket’s buttons drawn several ways, to pick a design from.',
+    desc: 'Buttons, loading looks and cards drawn several ways, to pick a design from.',
   },
   [DEV_HOME_DRAFT_PAGE_URL]: {
     pageName: 'Home Page Pictures (Dev)',

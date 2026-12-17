@@ -11,7 +11,7 @@ import { OWN_NAME_DOT, lettersJoin, notLatin } from '@/utils/passport/stampScrip
 const part = ({ tag, ...attrs }, extra = {}) => createElement(tag, { ...attrs, ...extra });
 
 /**
- * One landmark's stamp in the passport, drawn in SVG: one of four shapes, tilted and inked
+ * One landmark's stamp in the passport, drawn in SVG: one of seven shapes, tilted and inked
  * as the landmark's id decides (so it always looks the same), with the landmark's name set
  * on a curve, its photo in the middle and the date it was stamped, with its country's own
  * name after it (`countryCode`: "12 APR 2019 • 日本"; 16 Dec 2026, the user's wish) where that
@@ -109,6 +109,14 @@ function BeenHere({ box }) {
 // The photo's picture fills the box round its frame (the clip cuts it to the frame's shape)
 function photoBox(frame) {
   if (frame.tag === 'rect') return { x: frame.x, y: frame.y, width: frame.width, height: frame.height };
+  if (frame.tag === 'polygon') {
+    const pairs = frame.points.split(' ').map((pair) => pair.split(',').map(Number));
+    const xs = pairs.map(([x]) => x);
+    const ys = pairs.map(([, y]) => y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  }
   const rx = frame.rx ?? frame.r;
   const ry = frame.ry ?? frame.r;
   return { x: frame.cx - rx, y: frame.cy - ry, width: rx * 2, height: ry * 2 };

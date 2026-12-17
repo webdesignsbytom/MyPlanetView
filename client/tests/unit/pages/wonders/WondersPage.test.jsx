@@ -132,6 +132,13 @@ describe('WondersPage', () => {
     expect(document.querySelector('[data-wonders-count]').textContent).toBe('3 seen');
   });
 
+  // 16 Dec 2026, the user's wish: one map site wide
+  it('remembers the map whose wonders are open as the last map', async () => {
+    localStorage.clear();
+    openMap();
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('mpv:lastMap'))).toEqual({ userId: 'user-1', mapId: 'map-1' }));
+  });
+
   describe('your own map’s, at /wonders', () => {
     it('opens your map, found as /map finds it, back to /map', async () => {
       useDefaultMap.mockReturnValue({ mapId: 'map-1', noMap: false, error: null });

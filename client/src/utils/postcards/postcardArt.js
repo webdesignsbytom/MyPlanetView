@@ -12,7 +12,7 @@ import { postersFor, posterUrl } from '@/utils/map/posterData';
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { mediaUrlFrom } from '@/utils/media/mediaUrl';
 import { modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
-import { countryOutline } from '@/utils/map/countryOutline';
+import { bestCountryOutline, countryOutline, preloadOutlineDetail } from '@/utils/map/countryOutline';
 import { countryOf } from '@/utils/map/ukNations';
 import { COUNTRY_LANDMARKS } from '@/content/countries/landmarks.generated';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
@@ -32,8 +32,15 @@ export function placePoster(code) {
   return { url: forCanvas(posterUrl(poster.name, 'webp')), ratio: w && h ? w / h : 2 / 3 };
 }
 
-/** The place's outline as the map draws it (its country's when it has none of its own), or null. */
-export const placeOutline = (code) => countryOutline(code) ?? countryOutline(countryOf(code));
+// The place whose outline a card draws: its own, else its country's
+const outlinePlace = (code) => (countryOutline(code) ? code : countryOf(code));
+
+/**
+ * The place's outline as the map draws it (its country's when it has none of its own), or null:
+ * a small place's detailed one once fetched (17 Dec 2026, the user's report: Bali was a jagged
+ * polygon drawn big; withDetailedOutline fetches it).
+ */
+export const placeOutline = (code) => bestCountryOutline(outlinePlace(code));
 
 /** A model's picture to draw: its 320 px image, its shape and name. */
 const modelArt = (model) => (model ? { id: model.id, name: model.name, url: model.images[320], aspect: model.aspect } : null);
@@ -93,4 +100,23 @@ export function postcardArt(card, photos = null) {
     // The landmark's photographer, when their photo is on the front
     credit: landmark && info && (big || cover?.url === forCanvas(info.webp)) ? `Photo: ${info.author}, ${info.licence}` : null,
   };
+}
+
+/**
+ * Whether a card with this art and its loaded pictures (drawPostcard.js loadPostcardImages) draws
+ * its place's outline: its front with no picture, or its stamp with no model or poster. Every
+ * place has a photo or poster and a model, so only when they couldn't be fetched (offline, or a
+ * bucket a network blocks).
+ */
+export const drawsOutline = (art, images) => !images?.cover || (!(images.stampModel && art.stampModel) && !images.poster);
+
+/**
+ * The art, with a small place's detailed outline fetched first when the card draws its outline
+ * (drawsOutline; 17 Dec 2026, the user's report: Bali was a jagged polygon drawn big). Never
+ * fails over the outline: offline, it's the usual one.
+ */
+export async function withDetailedOutline(card, art, images) {
+  if (!drawsOutline(art, images)) return art;
+  await preloadOutlineDetail(outlinePlace(card.countryCode));
+  return { ...art, outline: placeOutline(card.countryCode) };
 }

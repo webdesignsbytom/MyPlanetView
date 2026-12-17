@@ -1,7 +1,7 @@
 // The photo album's folders and what you saw on a trip (docs/API.md "Photo folders", "Seen on a
 // trip"): the pure rules.
 import { describe, expect, it } from 'vitest';
-import { folderCountry, folderCoverIds, photoFolders } from '../src/utils/photoGroups.js';
+import { folderCountry, folderCoverIds, photoFolders, photoMonths } from '../src/utils/photoGroups.js';
 import { oneShotOnTrip, seenLandmarks, tripDays } from '../src/utils/tripSeen.js';
 
 const at = (iso) => new Date(iso);
@@ -13,6 +13,36 @@ describe('folderCountry', () => {
     expect(folderCountry('GB', false)).toBe('GB');
     expect(folderCountry('XE', true)).toBe('XE');
     expect(folderCountry(null, false)).toBeNull();
+  });
+});
+
+// The album's years and months down its side (17 Dec 2026, the user's redesign)
+describe('photoMonths', () => {
+  it('lists each month with photos, newest first, with its newest photo; never a bad month', () => {
+    const months = photoMonths({
+      counts: [
+        { month: '2012-03', count: 4 },
+        { month: '2020-01', count: '9' },
+        { month: '2020-1', count: 2 },
+        { month: null, count: 1 },
+      ],
+      covers: [
+        { id: 'b', month: '2020-01' },
+        { id: 'a', month: '2012-03' },
+      ],
+    });
+    expect(months).toEqual([
+      { month: '2020-01', count: 9, coverId: 'b' },
+      { month: '2012-03', count: 4, coverId: 'a' },
+    ]);
+    expect(photoMonths()).toEqual([]);
+  });
+
+  it('comes with the folders, its covers among theirs', () => {
+    const folders = photoFolders({ counts: [], months: { counts: [{ month: '2024-02', count: 3 }], covers: [{ id: 'm', month: '2024-02' }] } });
+    expect(folders.months).toEqual([{ month: '2024-02', count: 3, coverId: 'm' }]);
+    expect(folderCoverIds(folders)).toContain('m');
+    expect(photoFolders({ counts: [] }).months).toEqual([]);
   });
 });
 
@@ -83,7 +113,7 @@ describe('photoFolders', () => {
   });
 
   it('is empty for a map with no photos', () => {
-    expect(photoFolders({})).toEqual({ total: 0, countries: [], unplaced: null, trips: [], noTrip: null, groups: [] });
+    expect(photoFolders({})).toEqual({ total: 0, countries: [], unplaced: null, trips: [], noTrip: null, groups: [], months: [] });
   });
 
   it('lists every cover once', () => {

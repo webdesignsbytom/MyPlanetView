@@ -1,7 +1,8 @@
 // What a postcard is drawn from (utils/postcards/postcardArt.js): a photo covering its front (a
 // city's, the wilderness's, a landmark's or the sender's own), the place's poster when it has none
 import { describe, expect, it } from 'vitest';
-import { placeModel, placeOutline, placePoster, postcardArt, postcardPhotoGroup, postcardPhotoUrl } from '@/utils/postcards/postcardArt';
+import { placeModel, placeOutline, placePoster, postcardArt, postcardPhotoGroup, postcardPhotoUrl, drawsOutline, withDetailedOutline } from '@/utils/postcards/postcardArt';
+import { keptDetailedOutline } from '@/utils/map/detailedOutlines';
 import { SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 
@@ -114,5 +115,35 @@ describe('postcardArt', () => {
     // In the tests the media comes from /local-media (this site's own), left as it is
     expect(art.poster.url.startsWith('/local-media/') || art.poster.url.endsWith('?canvas=1')).toBe(true);
     expect(postcardArt({ kind: 'PHOTO', countryCode: 'FR', pictureUrl: 'https://b/x?X-Amz-Signature=1' }).cover.url).not.toContain('canvas=1');
+  });
+});
+
+// 17 Dec 2026, the user's report: Bali was a jagged polygon drawn big. A card draws its place's
+// outline only when its pictures couldn't be fetched (every place has a photo or poster and a
+// model): then a small place's is its detailed one.
+describe('a card’s outline', () => {
+  const card = (countryCode) => ({ kind: 'COUNTRY', countryCode, landmark: null, pictureUrl: null });
+  const picture = { width: 10, height: 10 };
+
+  it('is drawn when the front has no picture, or the stamp has no model or poster', () => {
+    const art = postcardArt(card('XB'));
+    expect(art.stampModel).not.toBeNull();
+    expect(drawsOutline(art, { cover: picture, poster: picture, stampModel: picture })).toBe(false);
+    expect(drawsOutline(art, { cover: picture, poster: picture, stampModel: null })).toBe(false);
+    expect(drawsOutline(art, { cover: picture, poster: null, stampModel: picture })).toBe(false);
+    expect(drawsOutline(art, { cover: null, poster: picture, stampModel: picture })).toBe(true);
+    expect(drawsOutline(art, { cover: picture, poster: null, stampModel: null })).toBe(true);
+  });
+
+  it('is a small place’s detailed outline, fetched only when it’s drawn', async () => {
+    const art = postcardArt(card('XB'));
+    const shown = { cover: picture, poster: picture, stampModel: picture };
+    await expect(withDetailedOutline(card('XB'), art, shown)).resolves.toBe(art);
+    expect(keptDetailedOutline('XB')).toBeNull();
+    const ready = await withDetailedOutline(card('XB'), art, { cover: null, poster: null, stampModel: null });
+    expect(keptDetailedOutline('XB')).not.toBeNull();
+    expect(ready.outline.detailed).toBe(true);
+    expect(ready.outline).toEqual(placeOutline('XB'));
+    expect(ready.cover).toEqual(art.cover);
   });
 });

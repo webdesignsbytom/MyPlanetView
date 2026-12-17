@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, SAM_MAP, SAM_SHARE_CODE, goInApp, openMap, openTool, playMyWorld, signOut } from './fixtures.js';
+import { test, expect, HOME_MAP, SAM_MAP, SAM_SHARE_CODE, goInApp, openMap, openTool, playMyWorld, signOut, sharedMapReady } from './fixtures.js';
 
 // The slideshows (docs/FEATURE-PLAN.md, "Slideshows"). The test user's map has 16 photos
 // (one hidden, which its owner sees); oldest taken first they start in the United States
@@ -154,6 +154,7 @@ test.describe('Slideshows', () => {
   test('a share link’s map plays for someone signed out', async ({ page }) => {
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await sharedMapReady(page);
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
     const show = await playMyWorld(page);
     await expect(show.getByText('First stop', { exact: true })).toBeVisible();

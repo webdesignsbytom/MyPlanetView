@@ -1,6 +1,6 @@
 // Emails people can stop (docs/API.md "Emails"; 21 Nov 2026): "On this day" and "Welcome
 // home" (23 Nov 2026), their daily run, the picture "On this day" shows, the unsubscribe link,
-// and the account's own settings.
+// and the account's own settings, special offers among them (17 Dec 2026; none sent yet).
 import crypto from 'node:crypto';
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import {
@@ -13,6 +13,10 @@ import {
   unsubscribeToken,
 } from '../utils/onThisDay.js';
 import { TRIP_SHARE_MAX_EMAILS } from '../utils/tripShare.js';
+import { OFFER_EMAILS_VIA } from '../utils/offerEmails.js';
+import { DEAL_MAX_EMAILS } from '../utils/dealOffers.js';
+import { saveOfferEmails } from '../domain/profiles.js';
+import { sendDealEmails } from '../services/billing/dealOffers.js';
 import { emailRunProblems } from '../utils/cronRuns.js';
 import { recordCronRun } from '../services/system/cronRuns.js';
 import { findEmailPreferences, findMemoryPhotoKey, saveEmailPreferences, turnOffOnThisDayInDB } from '../domain/onThisDay.js';
@@ -59,7 +63,16 @@ export const onThisDayCronHandler = async (req, res) => {
     console.error('[emails] welcome home failed:', err);
   }
   // What "Welcome home" sent comes off the day's limit; none once the quota's reached
-  const left = tripShare?.quotaReached ? 0 : Math.max(0, afterTrials - (tripShare?.sent ?? 0));
+  const afterTripShare = tripShare?.quotaReached ? 0 : Math.max(0, afterTrials - (tripShare?.sent ?? 0));
+  // Special offers for free members who said yes (JOBS.md job 22): a few a day, none while a
+  // founding place is left; null if they failed ("On this day" still goes)
+  let deals = null;
+  try {
+    deals = await sendDealEmails({ now: new Date(), maxEmails: Math.min(DEAL_MAX_EMAILS, afterTripShare) });
+  } catch (err) {
+    console.error('[emails] special offers failed:', err);
+  }
+  const left = deals?.quotaReached ? 0 : Math.max(0, afterTripShare - (deals?.sent ?? 0));
   let onThisDay = null;
   try {
     onThisDay = await sendOnThisDayEmails({
@@ -69,7 +82,7 @@ export const onThisDayCronHandler = async (req, res) => {
   } catch (err) {
     console.error('[emails] on this day failed:', err);
   }
-  const { problems, warnings } = emailRunProblems({ trials, tripShare, onThisDay });
+  const { problems, warnings } = emailRunProblems({ trials, tripShare, deals, onThisDay });
   await recordCronRun({
     job: 'emails',
     startedAt,
@@ -80,13 +93,15 @@ export const onThisDayCronHandler = async (req, res) => {
       trialRemindersSent: trials?.sent ?? null,
       welcomeHomeSent: tripShare?.sent ?? null,
       welcomeHomeAccounts: tripShare?.accounts ?? null,
+      dealsSent: deals?.sent ?? null,
+      dealsWaiting: deals?.waiting ?? null,
       onThisDaySent: onThisDay?.sent ?? null,
       onThisDayAccounts: onThisDay?.accounts ?? null,
-      quotaReached: Boolean(trials?.quotaReached || tripShare?.quotaReached || onThisDay?.quotaReached),
+      quotaReached: Boolean(trials?.quotaReached || tripShare?.quotaReached || deals?.quotaReached || onThisDay?.quotaReached),
     },
   });
   if (!onThisDay) return res.status(500).json({ status: 'error', message: 'On this day failed.' });
-  return res.json({ status: 'success', data: { ...onThisDay, tripShare, trials, limit } });
+  return res.json({ status: 'success', data: { ...onThisDay, tripShare, deals, trials, limit } });
 };
 
 // GET /api/emails/photos/:photoId?t= : the email's picture, a fresh signed link to its DISPLAY
@@ -101,15 +116,24 @@ export const memoryPhotoHandler = handler(D, 'Memory photo', async (req, res) =>
 
 // POST /api/emails/unsubscribe?u=&t=&l= (the email's one-click header; a mail client sends
 // "List-Unsubscribe=One-Click", which isn't read) or with `{ u, t, l }` (the /unsubscribe
-// page): that email off, "On this day" (no `l`, as the first emails' links have none) or
-// "Welcome home" (`l=trips`). No sign-in: the signed link, made for that email, is the proof.
+// page): that email off, "On this day" (no `l`, as the first emails' links have none),
+// "Welcome home" (`l=trips`) or special offers (`l=offers`). No sign-in: the signed link, made
+// for that email, is the proof.
 export const unsubscribeHandler = handler(D, 'Unsubscribe', async (req, res) => {
   const u = req.query?.u ?? req.body?.u;
   const t = req.query?.t ?? req.body?.t;
   const list = req.query?.l ?? req.body?.l ?? EMAIL_LISTS.onThisDay;
-  const known = list === EMAIL_LISTS.onThisDay || list === EMAIL_LISTS.tripShare;
+  const known = Object.values(EMAIL_LISTS).includes(list);
   if (!known || typeof u !== 'string' || !u || !tokenMatches(t, unsubscribeToken(u, secret(), list))) {
     return badRequest(req, res, D, EVENT_MESSAGES.unsubscribeInvalid);
+  }
+  // Special offers: off, kept with when and "unsubscribe" as where (the consent record)
+  if (list === EMAIL_LISTS.offers) {
+    await saveOfferEmails(u, false, OFFER_EMAILS_VIA.unsubscribe).catch((err) => {
+      // An account that's gone (its id in an old email): nothing to change
+      if (err?.code !== 'P2003' && err?.code !== 'P2025') throw err;
+    });
+    return sendDataResponse(res, 200, { offers: false });
   }
   if (list === EMAIL_LISTS.tripShare) {
     await turnOffTripShareInDB(u);
@@ -119,19 +143,21 @@ export const unsubscribeHandler = handler(D, 'Unsubscribe', async (req, res) => 
   return sendDataResponse(res, 200, { onThisDay: false });
 });
 
-// GET /api/users/email-preferences -> { onThisDay, tripShare }
+// GET /api/users/email-preferences -> { onThisDay, tripShare, offers }
 export const getEmailPreferencesHandler = handler(D, 'Get email preferences', async (req, res) =>
   sendDataResponse(res, 200, await findEmailPreferences(req.user.id)),
 );
 
-// PUT /api/users/email-preferences { onThisDay?, tripShare? } (at least one, each true or
-// false) -> { onThisDay, tripShare }
+// PUT /api/users/email-preferences { onThisDay?, tripShare?, offers? } (at least one, each true
+// or false; an answer on special offers is kept with when, and "account" as where, the
+// consent record: utils/offerEmails.js) -> { onThisDay, tripShare, offers }
 export const putEmailPreferencesHandler = handler(D, 'Save email preferences', async (req, res) => {
-  const { onThisDay, tripShare } = req.body || {};
+  const { onThisDay, tripShare, offers } = req.body || {};
+  const given = [onThisDay, tripShare, offers];
   const fine = (value) => value === undefined || typeof value === 'boolean';
-  if (!fine(onThisDay) || !fine(tripShare) || (onThisDay === undefined && tripShare === undefined)) {
+  if (!given.every(fine) || given.every((value) => value === undefined)) {
     return badRequest(req, res, D, EVENT_MESSAGES.invalidEmailPreferences);
   }
-  const saved = await saveEmailPreferences(req.user.id, { onThisDay, tripShare });
-  return sendDataResponse(res, 200, { onThisDay: saved.onThisDayEmails, tripShare: saved.tripShareEmails });
+  const saved = await saveEmailPreferences(req.user.id, { onThisDay, tripShare, offers }, { via: OFFER_EMAILS_VIA.account });
+  return sendDataResponse(res, 200, { onThisDay: saved.onThisDayEmails, tripShare: saved.tripShareEmails, offers: saved.offerEmails });
 });

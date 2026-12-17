@@ -61,10 +61,15 @@ test.describe('Monthly photo themes', () => {
     await expect(album.getByRole('button', { name: /^Open / })).toHaveCount(2);
     await album.getByRole('button', { name: 'Open Evening by the Seine' }).click();
     const viewer = page.getByRole('dialog', { name: 'Evening by the Seine' });
-    await expect(viewer.getByText(/In this month’s theme:\s*Worst weather/)).toBeVisible();
-    await viewer.getByRole('button', { name: 'Take it out of “Worst weather”' }).click();
-    await expect(viewer.getByRole('button', { name: 'Enter it in this month’s theme: Worst weather' })).toBeVisible();
-    // Escape closes the viewer first: the album has one photo left
+    // Its themes in the dialog its edit button opens (17 Dec 2026)
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+    await expect(edit.getByText(/In this month’s theme:\s*Worst weather/)).toBeVisible();
+    await edit.getByRole('button', { name: 'Take it out of “Worst weather”' }).click();
+    await expect(edit.getByRole('button', { name: 'Enter it in this month’s theme: Worst weather' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(edit).toBeHidden();
+    // Escape closes the viewer next: the album has one photo left
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(album.getByRole('button', { name: /^Open / })).toHaveCount(1);

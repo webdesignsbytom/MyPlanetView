@@ -1,12 +1,15 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { SiteLookContext } from '@/components/site/siteLook';
 import ShareDialog from '@/components/sharing/ShareDialog';
 import { addMember, cancelInvite, getSharing, removeMember, resetShareLink, transferMap, updateMember, updateSharing } from '@/api/travelApi';
 import { useAuth } from '@/auth/AuthContext';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { clearPanelCache, remember } from '@/utils/data/panelCache';
+import { getMapPhotoShows } from '@/api/photoShowsApi';
+import { keptPhotoShows, preloadPhotoShows } from '@/utils/shows/showsCache';
 
 vi.mock('@/api/travelApi', () => ({
   addMember: vi.fn(),
@@ -18,6 +21,7 @@ vi.mock('@/api/travelApi', () => ({
   updateMember: vi.fn(),
   updateSharing: vi.fn(),
 }));
+vi.mock('@/api/photoShowsApi', () => ({ getMapPhotoShows: vi.fn() }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
 // A map's slideshows are their own test's (MapShowsSection.test.jsx): here, where they show
@@ -36,6 +40,7 @@ const SHARING = {
   shareUrl: 'https://example.com/shared/ABCD',
   shareCode: 'ABCD-EFGH-JKMN',
 };
+const SHOWS = { shows: [], limit: 25, plan: 'REGULAR' };
 const TRAVELLERS = [
   { id: 'tr1', name: 'Charlie', userId: 'u1' },
   { id: 'tr2', name: 'Alex', userId: 'u3' },
@@ -45,8 +50,10 @@ const TRAVELLERS = [
 beforeEach(() => {
   vi.clearAllMocks();
   clearPanelCache();
+  sessionStorage.clear();
   useAuth.mockReturnValue({ user: { id: 'u1', emailVerified: true } });
   getSharing.mockResolvedValue(SHARING);
+  getMapPhotoShows.mockResolvedValue(SHOWS);
 });
 
 const open = (props = {}) => {
@@ -58,6 +65,12 @@ const open = (props = {}) => {
   return handlers;
 };
 const loaded = () => screen.findByText('People with access');
+// The dialog's folding rows (ShareFoldRow), by id
+const row = (id) => document.querySelector(`[data-share-row="${id}"]`);
+const rowIds = () => [...document.querySelectorAll('[data-share-row]')].map((el) => el.getAttribute('data-share-row'));
+const toggleOf = (id) => row(id).querySelector('[data-share-row-toggle]');
+// The loading stamp in the dialog's place (ShareLoading)
+const loader = () => document.querySelector('[data-share-loading]');
 // "General access" also names its section
 const generalAccess = () => document.getElementById('general-access');
 // The dialog opened over the share dialog
@@ -66,9 +79,9 @@ const topDialog = () => [...document.querySelectorAll('[role="dialog"]')].pop();
 describe('ShareDialog', () => {
   it('loads the sharing settings and lists who has access', async () => {
     open();
-    expect(screen.getByText('Share Our map')).toBeTruthy();
-    expect(screen.getByText('Loading sharing settings…')).toBeTruthy();
     await loaded();
+    expect(screen.getByText('Share Our map')).toBeTruthy();
+    expect(loader()).toBeNull();
     expect(getSharing).toHaveBeenCalledWith('maps', 'm1');
     expect(screen.getByText('You')).toBeTruthy();
     expect(screen.getByLabelText('Role for Jo').value).toBe('EDITOR');
@@ -77,11 +90,11 @@ describe('ShareDialog', () => {
     expect(generalAccess().value).toBe('RESTRICTED');
   });
 
-  it('a map’s "On your website" asks for link access first, then gives the code (23 Nov 2026)', async () => {
+  it('a map’s "Embed on your website" asks for link access first, then gives the code (23 Nov 2026)', async () => {
     open();
     await loaded();
-    expect(screen.getByText('On your website')).toBeTruthy();
-    expect(screen.getByText(/Choose “Anyone with the link” above/)).toBeTruthy();
+    expect(row('embed').textContent).toContain('Embed on your website');
+    expect(within(row('embed')).getByText(/Choose “Anyone with the link” above/)).toBeTruthy();
   });
 
   it('a map shared by link gives the code for a website; a trip has none', async () => {
@@ -91,24 +104,30 @@ describe('ShareDialog', () => {
     expect(screen.getByLabelText('Code for your website').value).toContain('/embed/ABCD-EFGH-JKMN');
   });
 
-  it('a trip’s dialog has no "On your website"', async () => {
+  it('a trip’s dialog has no "Embed on your website", nor slideshows', async () => {
     getSharing.mockResolvedValue({ ...SHARING, linkAccess: 'ANYONE_WITH_LINK' });
     open({ resource: 'trips', id: 't1', name: 'Rome' });
     await loaded();
-    expect(screen.queryByText('On your website')).toBeNull();
+    expect(row('embed')).toBeNull();
+    expect(row('slideshows')).toBeNull();
+    expect(rowIds()).toEqual(['invite', 'access']);
   });
 
-  it('shows the settings it already has at once', () => {
+  it('shows the settings and slideshows it already has at once', async () => {
     remember('sharing:maps:m1', SHARING);
+    await preloadPhotoShows('m1');
     getSharing.mockReturnValue(new Promise(() => {}));
     open();
+    expect(loader()).toBeNull();
     expect(screen.getByText('People with access')).toBeTruthy();
+    expect(document.querySelector('[data-test-shows]')).toBeTruthy();
   });
 
   it('says why the settings couldn’t be loaded', async () => {
     getSharing.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
     open();
     expect(await screen.findByText('Offline.')).toBeTruthy();
+    expect(loader()).toBeNull();
   });
 
   it('offers a map’s roles with Co-owner, asking which of the free travellers', async () => {
@@ -247,10 +266,10 @@ describe('ShareDialog', () => {
     });
   });
 
-  it('tells an editor their role, letting them leave, and loads nothing', async () => {
+  it('tells an editor their role, letting them leave, loading only the slideshows', async () => {
     removeMember.mockResolvedValue({});
     const { onLeft } = open({ role: 'EDITOR', currentUserId: 'u2' });
-    expect(screen.getByText(/You’re an editor on this map\. Only its owner and co-owners can change who has access\./)).toBeTruthy();
+    expect(await screen.findByText(/You’re an editor on this map\. Only its owner and co-owners can change who has access\./)).toBeTruthy();
     expect(getSharing).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Remove me from this map'));
     await waitFor(() => expect(onLeft).toHaveBeenCalled());
@@ -272,6 +291,235 @@ describe('ShareDialog', () => {
   });
 });
 
+// 17 Dec 2026, the user's design: a picture of the map beside its name and who can open it, the
+// link, then rows that each fold open under their row (the user's choice)
+describe('ShareDialog: the layout', () => {
+  it('shows the map’s picture with its name and the general access, then the link, then four folded rows', async () => {
+    open({ picture: { codes: ['FR', 'IT', 'XE'], pins: [{ id: 'p1', latitude: 48.86, longitude: 2.29 }] } });
+    await loaded();
+    expect(screen.getByRole('heading', { level: 2, name: 'Share Our map' })).toBeTruthy();
+    const preview = document.querySelector('[data-share-preview]');
+    expect(preview.querySelector('[data-share-name]').textContent).toBe('Our map');
+    // France, Italy and the UK (England's) in gold, the pin on it
+    expect(preview.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('3');
+    expect(preview.querySelectorAll('[data-picture-pin]')).toHaveLength(1);
+    expect(preview.contains(generalAccess())).toBe(true);
+    // The link under it, its main button Copy link
+    const link = document.querySelector('[data-share-link-feature]');
+    expect(screen.getByLabelText('Share link').value).toBe(`${window.location.origin}/shared/ABCD-EFGH-JKMN`);
+    expect(link.compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(screen.getByText('Reset link')).toBeTruthy();
+    // The rows in the design's order, each folded to start with
+    expect(rowIds()).toEqual(['invite', 'access', 'embed', 'slideshows']);
+    expect([...document.querySelectorAll('[data-share-row] h3')].map((h) => h.querySelector('[id$="-title"]').textContent)).toEqual([
+      'Invite people',
+      'Manage access',
+      'Embed on your website',
+      'Slideshows',
+    ]);
+    for (const id of rowIds()) {
+      expect(toggleOf(id).getAttribute('aria-expanded')).toBe('false');
+      expect(row(id).querySelector('[data-share-row-body]').hidden).toBe(true);
+    }
+    // Manage access says your role and who can open the link
+    expect(row('access').querySelector('[data-share-row-summary]').textContent).toBe('Owner · Restricted');
+    expect(within(row('access')).getByText('ABCD-EFGH-JKMN')).toBeTruthy();
+  });
+
+  it('each row folds open under itself, arrow up while open, one at a time, and stays as left for the visit', async () => {
+    const { onClose } = open();
+    await loaded();
+    const arrow = () => toggleOf('invite').querySelector(':scope > svg').getAttribute('class');
+    const openRows = () => rowIds().filter((id) => toggleOf(id).getAttribute('aria-expanded') === 'true');
+    expect(arrow()).not.toContain('rotate-180');
+    fireEvent.click(toggleOf('invite'));
+    expect(toggleOf('invite').getAttribute('aria-expanded')).toBe('true');
+    expect(row('invite').querySelector('[data-share-row-body]').hidden).toBe(false);
+    expect(arrow()).toContain('rotate-180');
+    expect(within(row('invite')).getByLabelText('Email address')).toBeTruthy();
+    expect(openRows()).toEqual(['invite']);
+    // 17 Dec 2026, the user's wish: "when i open 1 collapsable menu the others should close"
+    fireEvent.click(toggleOf('slideshows'));
+    expect(openRows()).toEqual(['slideshows']);
+    expect(row('invite').querySelector('[data-share-row-body]').hidden).toBe(true);
+    expect(arrow()).not.toContain('rotate-180');
+    fireEvent.click(toggleOf('access'));
+    expect(openRows()).toEqual(['access']);
+    // Pressed again, it closes, leaving none open
+    fireEvent.click(toggleOf('access'));
+    expect(openRows()).toEqual([]);
+    // Each row's section is named by the row's name alone
+    expect(screen.getByRole('region', { name: 'Slideshows' })).toBe(row('slideshows'));
+    expect(screen.getByRole('region', { name: 'Manage access' })).toBe(row('access'));
+    // Opened again in the visit, as it was left
+    fireEvent.click(toggleOf('embed'));
+    expect(onClose).not.toHaveBeenCalled();
+    cleanup();
+    open();
+    await loaded();
+    expect(openRows()).toEqual(['embed']);
+  });
+
+  // 17 Dec 2026, the user's wish: "why does opening the slideshow one lose the map part at the top"
+  it('keeps the picture, name and link at the top while the rows scroll on their own', async () => {
+    open({ picture: { codes: ['FR'] } });
+    await loaded();
+    const body = document.querySelector('[data-modal-body]');
+    expect(body.hasAttribute('data-split')).toBe(true);
+    const [top, scroller] = [...body.children].filter((el) => getComputedStyle(el).position !== 'fixed');
+    expect(top.hasAttribute('data-share-top')).toBe(true);
+    expect(top.querySelector('[data-share-preview]')).toBeTruthy();
+    expect(top.querySelector('[data-share-link-feature]')).toBeTruthy();
+    expect(scroller.hasAttribute('data-share-scroll')).toBe(true);
+    expect(scroller.className).toContain('nophone:overflow-y-auto');
+    expect(scroller.className).toContain('[overflow-anchor:none]');
+    expect(scroller.querySelectorAll('[data-share-row]')).toHaveLength(4);
+    fireEvent.click(toggleOf('slideshows'));
+    // Opening a row changes nothing above the rows
+    expect(top.querySelector('[data-share-preview]')).toBeTruthy();
+    expect(top.contains(row('slideshows'))).toBe(false);
+  });
+
+  it('keeps a half-typed address while its row is folded by another', async () => {
+    open();
+    await loaded();
+    fireEvent.click(toggleOf('invite'));
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'sam@exa' } });
+    // Folded by opening another row, then opened again
+    fireEvent.click(toggleOf('access'));
+    expect(row('invite').querySelector('[data-share-row-body]').hidden).toBe(true);
+    fireEvent.click(toggleOf('invite'));
+    expect(screen.getByLabelText('Email address').value).toBe('sam@exa');
+  });
+
+  it('shows someone who can’t manage it the picture, their role and the slideshows, with no link', async () => {
+    open({ role: 'EDITOR', currentUserId: 'u2', picture: { codes: ['FR'] } });
+    await waitFor(() => expect(row('slideshows')).toBeTruthy());
+    expect(document.querySelector('[data-share-role]').textContent).toBe('Your role: Editor');
+    expect(document.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('1');
+    expect(document.querySelector('[data-share-link-feature]')).toBeNull();
+    expect(generalAccess()).toBeNull();
+    expect(rowIds()).toEqual(['slideshows']);
+  });
+
+  it('in the atlas look, its title is big and as written, not in capitals', async () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <ShareDialog resource='maps' id='m1' name='Our map' role='OWNER' currentUserId='u1' onClose={() => {}} />
+      </SiteLookContext.Provider>,
+      { wrapper: MemoryRouter },
+    );
+    await loaded();
+    const title = document.querySelector('[data-plain-title]');
+    expect(title.textContent).toBe('Share Our map');
+    expect(title.className).toContain('text-3xl');
+    expect(title.className).not.toContain('uppercase');
+    expect(document.querySelector('[role="dialog"]').className).toContain('max-w-2xl');
+  });
+
+  it('a viewer gets no rows at all', () => {
+    open({ role: 'VIEWER', currentUserId: 'u5' });
+    expect(document.querySelector('[data-share-rows]')).toBeNull();
+    expect(screen.getByText('Remove me from this map')).toBeTruthy();
+  });
+
+  it('a trip’s picture lights its countries', async () => {
+    open({ resource: 'trips', id: 't1', name: 'Rome', picture: { codes: ['IT', 'VA'] } });
+    await loaded();
+    expect(document.querySelector('[data-share-name]').textContent).toBe('Rome');
+    // The Vatican has no shape of its own (a dot on the map): Italy alone
+    expect(document.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('1');
+  });
+});
+
+// 17 Dec 2026, the user's wish: "a custom loading spinner that runs and doesnt show the actual
+// container until everything has loaded. like the passport does on its page"
+describe('ShareDialog: loading', () => {
+  it('is the loading stamp, never the dialog, until the settings and the slideshows are in', async () => {
+    let settings;
+    let shows;
+    getSharing.mockReturnValue(new Promise((resolve) => (settings = resolve)));
+    getMapPhotoShows.mockReturnValue(new Promise((resolve) => (shows = resolve)));
+    open();
+    expect(loader()).toBeTruthy();
+    expect(loader().textContent).toContain('Opening sharing…');
+    expect(loader().querySelector('[data-panel-busy][role="status"]')).toBeTruthy();
+    expect(loader().querySelector('[data-busy-ring]')).toBeTruthy();
+    // The dialog's own frame and title, as big as it will open, and nothing of its contents
+    const shell = loader().closest('[role="dialog"]');
+    expect(shell.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(document.getElementById(shell.getAttribute('aria-labelledby')).textContent).toBe('Share Our map');
+    expect(shell.className).toContain('max-w-2xl');
+    // Its contents only laid out unseen underneath, to be as tall
+    expect(loader().querySelector('[data-share-unseen]').getAttribute('aria-hidden')).toBe('true');
+    expect(loader().querySelector('[data-share-unseen]').className).toContain('invisible');
+    expect(document.querySelector('[data-share-rows]')).toBeNull();
+
+    settings(SHARING);
+    // The settings alone aren't enough: the slideshows are still on their way
+    await waitFor(() => expect(getMapPhotoShows).toHaveBeenCalledWith('m1'));
+    await Promise.resolve();
+    expect(loader()).toBeTruthy();
+    expect(document.querySelector('[data-share-rows]')).toBeNull();
+
+    shows(SHOWS);
+    await loaded();
+    expect(loader()).toBeNull();
+    expect(screen.getByText('Share Our map')).toBeTruthy();
+    // Kept, so the slideshows' section shows them at once
+    expect(keptPhotoShows('m1')).toEqual(SHOWS);
+    expect(document.querySelector('[data-test-shows]')).toBeTruthy();
+  });
+
+  it('waits for the map page’s request for the slideshows instead of asking again', async () => {
+    let shows;
+    getMapPhotoShows.mockReturnValueOnce(new Promise((resolve) => (shows = resolve)));
+    preloadPhotoShows('m1');
+    open();
+    expect(loader()).toBeTruthy();
+    shows(SHOWS);
+    await loaded();
+    expect(getMapPhotoShows).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens even when the slideshows couldn’t be loaded (their section asks again)', async () => {
+    getMapPhotoShows.mockRejectedValue(new Error('offline'));
+    open();
+    await loaded();
+    expect(document.querySelector('[data-test-shows]')).toBeTruthy();
+  });
+
+  it('closes with Escape or a press on the dimmed page while it loads', () => {
+    getSharing.mockReturnValue(new Promise(() => {}));
+    const first = open();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(first.onClose).toHaveBeenCalledTimes(1);
+    const shell = loader().closest('[role="dialog"]');
+    fireEvent.mouseDown(shell.parentElement);
+    expect(first.onClose).toHaveBeenCalledTimes(2);
+    // A press on the card itself doesn't
+    fireEvent.mouseDown(loader());
+    expect(first.onClose).toHaveBeenCalledTimes(2);
+    // Its close stamp does
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(first.onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('waits for nothing it doesn’t show: a trip’s owner for the settings alone, a viewer for nothing', async () => {
+    const { unmount } = render(
+      <ShareDialog resource='trips' id='t1' name='Rome' role='OWNER' currentUserId='u1' onClose={() => {}} />,
+      { wrapper: MemoryRouter },
+    );
+    expect(loader()).toBeTruthy();
+    await loaded();
+    unmount();
+    render(<ShareDialog resource='maps' id='m1' name='Our map' role='VIEWER' currentUserId='u5' onClose={() => {}} />, { wrapper: MemoryRouter });
+    expect(loader()).toBeNull();
+    expect(screen.getByText('Share Our map')).toBeTruthy();
+    expect(getMapPhotoShows).not.toHaveBeenCalled();
+  });
+});
+
 // A map's slideshows of chosen photos, each with its own link (25 Nov 2026): its editors'
 describe('ShareDialog: the map’s slideshows', () => {
   const shows = () => document.querySelector('[data-test-shows]');
@@ -283,10 +531,12 @@ describe('ShareDialog: the map’s slideshows', () => {
     expect(shows().getAttribute('data-locked')).toBe('false');
   });
 
-  it('lists them for an editor, who can’t change who has access', () => {
+  it('lists them for an editor, who can’t change who has access', async () => {
     useAuth.mockReturnValue({ user: { id: 'u2', emailVerified: false } });
     open({ role: 'EDITOR', currentUserId: 'u2' });
+    await waitFor(() => expect(shows()).toBeTruthy());
     expect(shows().getAttribute('data-locked')).toBe('true');
+    expect(getSharing).not.toHaveBeenCalled();
   });
 
   it('not for a viewer, nor on a trip', async () => {

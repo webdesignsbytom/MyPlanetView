@@ -1,33 +1,32 @@
 import React, { useId, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-// Icons
-import { FaArrowDown, FaArrowUp, FaCheck } from 'react-icons/fa';
 // Constants
 import { BUCKET_LIST_PAGE_URL, MAP_BUCKET_LIST_PAGE_URL, MAP_PAGE_URL, WELCOME_PAGE_URL, mapPath } from '@/utils/constants/routes';
 // Hooks
 import useBucketList from '@/hooks/useBucketList';
 import useDefaultMap from '@/hooks/useDefaultMap';
+import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import BucketItemForm from '@/components/bucketList/BucketItemForm';
+import BoardingPass from '@/components/auth/BoardingPass';
 import BucketHero from '@/components/bucketList/BucketHero';
-import BucketStats from '@/components/bucketList/BucketStats';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
+import TicketsCard from '@/components/bucketList/cardOptions/TicketsCard';
+import BucketListSection from '@/components/bucketList/BucketListSection';
 // Utils
 import { BUCKET_ITEMS_MAX } from '@/utils/bucketList/bucketRules';
-import { bucketDoneWords, bucketPlaceWords } from '@/utils/bucketList/bucketWords';
 
 const LINK = 'font-medium underline underline-offset-2';
-// The page is wide for its hero and numbers card (the user's design, 16 Dec 2026); its other
-// cards keep the width they had
-const CARDS_WIDTH = 'w-full max-w-3xl justify-self-center';
+// Everything under the hero is as wide as the numbers card (16 Dec 2026, the user's wish)
+const CARDS_WIDTH = UNDER_HERO_WIDTH;
 
 /**
  * A map's bucket list, written and changed off the map (10 Dec 2026, the user's wish: "we need
@@ -36,8 +35,11 @@ const CARDS_WIDTH = 'w-full max-w-3xl justify-self-center';
  * /map finds it). The map's editors add things (what, where or anywhere, a landmark, a note),
  * change them, move them up and down and delete them (asked first); everyone on the map reads
  * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp).
- * Its top is the user's design (16 Dec 2026): BucketHero, then BucketStats (the numbers and the
- * buttons), the form and the list under them.
+ * Its top is the user's design (16 Dec 2026): BucketHero, then the numbers card (TicketsCard, the
+ * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the
+ * cream paper of their picture in light mode, and the navy leather with the tickets, the add form
+ * and the rows cream in dark mode (17 Dec 2026, the user's wish: its navy copy became dark mode,
+ * and the way every page is drawn in it; styles/bucketList.css).
  */
 function BucketListPage() {
   const { mapId: routeMapId } = useParams();
@@ -48,14 +50,12 @@ function BucketListPage() {
   const mustVerify = useMustVerifyEmail();
   const list = useBucketList(mapId, { enabled: Boolean(mapId) });
   const map = list.map;
+  // The map whose list is open is the one every page with no map in its address opens
+  useRememberLastMap(map?.id || null);
   const canEdit = Boolean(map?.canEdit);
   const editable = canEdit && !mustVerify;
-  const [editingId, setEditingId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
-  const [busyId, setBusyId] = useState(null);
-  const [error, setError] = useState('');
-  // Said to screen readers after a move or a delete
-  const [said, setSaid] = useState('');
+  // Said to screen readers once a thing is added
+  const [added, setAdded] = useState('');
   const full = list.items.length >= BUCKET_ITEMS_MAX;
   const mapHref = ownMap ? MAP_PAGE_URL : mapPath(mapId || '');
   const reducedMotion = usePrefersReducedMotion();
@@ -73,19 +73,6 @@ function BucketListPage() {
       target?.setAttribute('tabindex', '-1');
     }
     target?.focus({ preventScroll: true });
-  };
-
-  const run = async (itemId, work, words) => {
-    setBusyId(itemId);
-    setError('');
-    try {
-      await work();
-      if (words) setSaid(words);
-    } catch (err) {
-      setError(err?.friendlyMessage || 'That didn’t work. Please try again.');
-    } finally {
-      setBusyId(null);
-    }
   };
 
   const lookupError = ownMap && !map ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
@@ -113,7 +100,9 @@ function BucketListPage() {
           </div>
         ) : (
           <>
-            <BucketStats
+            {/* The numbers card: the design lab's Option 4 (16 Dec 2026, the user's wish), its tickets
+                cream in dark mode */}
+            <TicketsCard
               progress={list.progress}
               yours={canEdit}
               ownMap={ownMap}
@@ -121,135 +110,45 @@ function BucketListPage() {
               onAdd={canEdit ? () => goTo(addRef.current, { field: true }) : null}
               onShowList={() => goTo(listRef.current)}
             />
-            {/* The form and the list keep the page's old width: only its top is wide */}
-            <div className={`grid gap-6 ${CARDS_WIDTH}`}>
+            {/* The form and the list as wide as the numbers card, the list straight on the page */}
+            <div className={`grid gap-10 ${CARDS_WIDTH}`}>
               {canEdit ? (
-                <PaperCard ref={addRef} title='Add to the list' titleId={`${headingId}-add`}>
-                  {mustVerify ? (
-                    <VerifyFirstNote action='write the bucket list' />
-                  ) : full ? (
-                    <p className='text-sm'>The list has {BUCKET_ITEMS_MAX} things on it, the most it takes.</p>
-                  ) : (
-                    <BucketItemForm splitUk={map.splitUk} onSave={(body) => list.add(body).then((item) => setSaid(`${item.title} added.`))} />
-                  )}
-                </PaperCard>
+                // The site's boarding pass, as the sign-in and sign-up pages' (16 Dec 2026, the
+                // user's wish: the add form in the site's own look for forms)
+                <section ref={addRef} aria-labelledby={`${headingId}-add`} data-bucket-add-pass=''>
+                  <BoardingPass
+                    kicker='Bucket list'
+                    title='Add to the list'
+                    headingId={`${headingId}-add`}
+                    headingLevel={2}
+                    subtitle='Something you’d love to do one day: a place to see, a thing to try. Tick it off on the map once it’s done.'
+                    route={{ from: 'Someday', to: 'Done' }}
+                    stub={['Next adventure', 'Class: Explorer', 'Gate: Anywhere']}
+                    stamp={['One', 'day']}
+                    widthClassName=''
+                  >
+                    <p className='sr-only' role='status'>
+                      {added}
+                    </p>
+                    {mustVerify ? (
+                      <VerifyFirstNote action='write the bucket list' />
+                    ) : full ? (
+                      <p className='text-sm'>The list has {BUCKET_ITEMS_MAX} things on it, the most it takes.</p>
+                    ) : (
+                      <BucketItemForm splitUk={map.splitUk} onSave={(body) => list.add(body).then((item) => setAdded(`${item.title} added.`))} />
+                    )}
+                  </BoardingPass>
+                </section>
               ) : null}
 
-              <PaperCard ref={listRef} title={canEdit ? 'Your bucket list' : 'The bucket list'} titleId={`${headingId}-list`}>
-                <InlineAlert>{error}</InlineAlert>
-                <p className='sr-only' role='status'>
-                  {said}
-                </p>
-                {list.items.length ? (
-                  <ol className='grid gap-3' data-bucket-list=''>
-                    {list.items.map((item, index) => {
-                      const place = bucketPlaceWords(item);
-                      const doneWords = item.moment ? bucketDoneWords(item.moment) : '';
-                      const busy = busyId === item.id;
-                      return (
-                        <li
-                          key={item.id}
-                          className='grid gap-3 rounded-md border border-poster-brown/40 px-4 py-3'
-                          data-bucket-row={item.id}
-                          data-bucket-done={item.done ? 'true' : 'false'}
-                        >
-                          {editingId === item.id ? (
-                            <BucketItemForm
-                              item={item}
-                              splitUk={map.splitUk}
-                              onSave={async (body) => {
-                                await list.update(item.id, body);
-                                setEditingId(null);
-                                setSaid(`${body.title} saved.`);
-                              }}
-                              onCancel={() => setEditingId(null)}
-                            />
-                          ) : (
-                            <>
-                              <div className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3'>
-                                <span
-                                  aria-hidden='true'
-                                  className={`grid size-8 place-items-center rounded-full border-2 text-sm font-semibold ${
-                                    item.done ? 'border-poster-red-strong bg-poster-red-strong text-poster-cream' : 'border-poster-brown/60'
-                                  }`}
-                                >
-                                  {item.done ? <FaCheck /> : index + 1}
-                                </span>
-                                <div className='grid gap-0.5'>
-                                  <p className='font-semibold [overflow-wrap:anywhere]'>
-                                    {item.done ? <span className='sr-only'>Done: </span> : null}
-                                    {item.title}
-                                  </p>
-                                  {place ? <p className='text-sm opacity-80'>{place}</p> : null}
-                                  {item.notes ? <p className='whitespace-pre-line text-sm'>{item.notes}</p> : null}
-                                  {item.done ? <p className='text-sm font-medium text-poster-red-deep'>Done{doneWords ? `: ${doneWords}` : ''}</p> : null}
-                                </div>
-                              </div>
-                              {deletingId === item.id ? (
-                                <div className='grid gap-2' role='group' aria-label={`Delete ${item.title}?`}>
-                                  <p className='text-sm'>
-                                    Delete “{item.title}” from the list?{item.done ? ' Its tick goes too; its photos stay on the map.' : ''}
-                                  </p>
-                                  <div className='grid gap-2 sm:grid-cols-2'>
-                                    <Button
-                                      danger
-                                      busy={busy}
-                                      onClick={() =>
-                                        run(
-                                          item.id,
-                                          async () => {
-                                            await list.remove(item.id);
-                                            setDeletingId(null);
-                                          },
-                                          `${item.title} deleted.`,
-                                        )
-                                      }
-                                    >
-                                      Delete it
-                                    </Button>
-                                    <Button quiet onClick={() => setDeletingId(null)}>
-                                      Keep it
-                                    </Button>
-                                  </div>
-                                </div>
-                              ) : editable ? (
-                                <div className='grid grid-cols-2 gap-2 sm:grid-cols-[auto_auto_1fr_1fr]'>
-                                  <Button
-                                    small
-                                    quiet
-                                    disabled={index === 0 || busy}
-                                    ariaLabel={`Move ${item.title} up`}
-                                    onClick={() => run(item.id, () => list.move(item.id, -1), `${item.title} moved up.`)}
-                                  >
-                                    <FaArrowUp aria-hidden='true' className='self-center' />
-                                  </Button>
-                                  <Button
-                                    small
-                                    quiet
-                                    disabled={index === list.items.length - 1 || busy}
-                                    ariaLabel={`Move ${item.title} down`}
-                                    onClick={() => run(item.id, () => list.move(item.id, 1), `${item.title} moved down.`)}
-                                  >
-                                    <FaArrowDown aria-hidden='true' className='self-center' />
-                                  </Button>
-                                  <Button small quiet ariaLabel={`Change ${item.title}`} onClick={() => setEditingId(item.id)}>
-                                    Change
-                                  </Button>
-                                  <Button small quiet ariaLabel={`Delete ${item.title}`} onClick={() => setDeletingId(item.id)}>
-                                    Delete
-                                  </Button>
-                                </div>
-                              ) : null}
-                            </>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                ) : (
-                  <p className='text-sm'>{canEdit ? 'Nothing on it yet: add the first thing above.' : 'Nothing on it yet.'}</p>
-                )}
-              </PaperCard>
+              <BucketListSection
+                ref={listRef}
+                list={list}
+                canEdit={canEdit}
+                editable={editable}
+                splitUk={Boolean(map?.splitUk)}
+                titleId={`${headingId}-list`}
+              />
             </div>
           </>
         )}

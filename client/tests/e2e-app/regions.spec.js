@@ -77,6 +77,29 @@ test('marking a region visits its country, and only the country counts', async (
   await expect(indonesia.getByRole('heading', { name: 'Album' })).toBeVisible();
 });
 
+// 17 Dec 2026, the user's wish: on a phone, the "Region" stamp sits in the stub under the
+// poster; on a wider screen it heads the ticket's content
+test('a region’s stamp sits under its poster on a phone', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  await list.getByRole('button', { name: 'Bali', exact: true }).click();
+  const bali = page.getByRole('dialog', { name: 'Bali' });
+  const stamp = bali.locator('[data-region-stamp]');
+  await expect(stamp).toHaveCount(1);
+  await expect(stamp).toHaveText('Region');
+  await expect(stamp).toBeVisible();
+  const phone = page.viewportSize().width < 640;
+  await expect(bali.locator('aside [data-region-stamp]')).toHaveCount(phone ? 1 : 0);
+  if (phone) {
+    const poster = await bali.locator('aside figure').boundingBox();
+    const box = await stamp.boundingBox();
+    // Under the poster, in the middle of the stub
+    expect(box.y).toBeGreaterThan(poster.y + poster.height - 1);
+    expect(box.y - (poster.y + poster.height)).toBeLessThan(40);
+    expect(Math.abs(box.x + box.width / 2 - (poster.x + poster.width / 2))).toBeLessThan(6);
+  }
+});
+
 test('Goa is just part of India: no dot on the map and no place in the list', async ({ page }) => {
   await openMap(page);
   await expect(page.locator('[data-code="IN"]').first()).toBeAttached();

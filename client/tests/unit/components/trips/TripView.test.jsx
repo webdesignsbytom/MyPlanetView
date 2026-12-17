@@ -417,7 +417,7 @@ describe('TripView', () => {
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(dialog.parentElement.parentElement).toBe(document.body);
     expect(dialog.textContent).toContain('Delete this trip?');
-    expect(dialog.textContent).toContain('Delete “Italian summer” and its stops? Its photos stay on the map.');
+    expect(dialog.textContent).toContain('Delete Italian summer and its stops? Its photos stay on the map.');
     fireEvent.click(screen.getByText('Cancel'));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(onDelete).not.toHaveBeenCalled();

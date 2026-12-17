@@ -103,7 +103,7 @@ function AlbumTagActions({ mapId, tag, count = null, onChanged }) {
           portal
           danger
           header='Delete this tag?'
-          message={`“${tag}” comes off ${count ? photoCountWords(count) : 'every photo that has it'}. The photos themselves stay.`}
+          message={`${tag} comes off ${count ? photoCountWords(count) : 'every photo that has it'}. The photos themselves stay.`}
           confirmLabel='Delete tag'
           onConfirm={remove}
           onClose={() => setAsking(false)}

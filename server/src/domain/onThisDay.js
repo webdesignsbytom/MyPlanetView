@@ -80,23 +80,29 @@ export const findMemoryPhotoKey = async (photoId) =>
     })
   )?.media?.key ?? null;
 
-/** An account's email preferences: "On this day" and "Welcome home" (`tripShare`). */
+/** An account's email preferences: "On this day", "Welcome home" (`tripShare`) and special
+ * offers (`offers`, off unless they said yes: utils/offerEmails.js). */
 export const findEmailPreferences = async (userId) => {
-  const profile = await prisma.profile.findUnique({ where: { userId }, select: { onThisDayEmails: true, tripShareEmails: true } });
-  return { onThisDay: profile?.onThisDayEmails ?? true, tripShare: profile?.tripShareEmails ?? true };
+  const profile = await prisma.profile.findUnique({
+    where: { userId },
+    select: { onThisDayEmails: true, tripShareEmails: true, offerEmails: true },
+  });
+  return { onThisDay: profile?.onThisDayEmails ?? true, tripShare: profile?.tripShareEmails ?? true, offers: profile?.offerEmails ?? false };
 };
 
-/** Set the ones given (the profile made if it's missing). */
-export function saveEmailPreferences(userId, { onThisDay, tripShare }) {
+/** Set the ones given (the profile made if it's missing); an answer on special offers is kept
+ * with when and where (`via`, the account page's switch). */
+export function saveEmailPreferences(userId, { onThisDay, tripShare, offers }, { via, at = new Date() } = {}) {
   const data = {
     ...(onThisDay === undefined ? {} : { onThisDayEmails: onThisDay }),
     ...(tripShare === undefined ? {} : { tripShareEmails: tripShare }),
+    ...(offers === undefined ? {} : { offerEmails: offers, offerEmailsAt: at, offerEmailsVia: via }),
   };
   return prisma.profile.upsert({
     where: { userId },
     create: { userId, ...data },
     update: data,
-    select: { onThisDayEmails: true, tripShareEmails: true },
+    select: { onThisDayEmails: true, tripShareEmails: true, offerEmails: true },
   });
 }
 

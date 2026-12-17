@@ -11,6 +11,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import GiftAdminItem from './GiftAdminItem';
 // Utils
 import { referralWords, whenWords } from '@/utils/admin/adminWords';
+import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
 /** A list that may still be loading, may have failed, or may be empty */
 function ListBody({ items, error, empty, children }) {
@@ -120,7 +121,7 @@ function AdminGiftsMainContainer() {
         <ListBody items={rewards} error={rewardsError} empty='No referral rewards yet.'>
           <ul className='grid gap-2' aria-label='Referral rewards'>
             {(rewards || []).map((reward) => (
-              <li key={reward.id} className='grid gap-1 border-2 border-poster-brown bg-paper-cream p-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto]' data-admin-reward={reward.kind}>
+              <li key={reward.id} className={`${ADMIN_ROW} text-sm sm:grid-cols-[minmax(0,1fr)_auto]`} data-admin-reward={reward.kind}>
                 <p>
                   <span className='font-semibold'>{reward.referrer ? reward.referrer.name : 'An account since deleted'}</span>
                   {reward.referrer ? (

@@ -72,6 +72,21 @@ describe('AdminShopPage', () => {
     expect(document.querySelector('[data-admin-shop-filter="SHIPPED"]').getAttribute('aria-pressed')).toBe('true');
   });
 
+  // 17 Dec 2026, the user's report from a phone: the eight buttons squeezed into one row were
+  // circles with their words spilling out; a phone has the site's dropdown
+  it('on a phone, picks the status from a dropdown, “All paid” first', async () => {
+    open();
+    await waitFor(() => expect(item('paid1')).toBeTruthy());
+    const select = screen.getByLabelText('Show');
+    expect(select.closest('.sm\\:hidden')).not.toBeNull();
+    expect(select.value).toBe('ALL');
+    expect(select.options[0].textContent).toBe('All paid (2)');
+    fireEvent.change(select, { target: { value: 'REFUNDED' } });
+    await waitFor(() => expect(getAdminShopOrders).toHaveBeenLastCalledWith('REFUNDED'));
+    fireEvent.change(select, { target: { value: 'ALL' } });
+    await waitFor(() => expect(getAdminShopOrders).toHaveBeenLastCalledWith(null));
+  });
+
   it('sends a paid order to Printful again', async () => {
     sendAdminShopOrder.mockResolvedValue({ order: { ...PAID, status: 'SENT', sendAttempts: 3, lastError: null }, sent: true, error: null });
     open();

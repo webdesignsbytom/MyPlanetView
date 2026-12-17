@@ -628,6 +628,31 @@ describe('CountryPanel', () => {
     await waitFor(() => expect(getSubdivisions).toHaveBeenCalledWith({ mapId: 'map-1' }, 'ID'));
   });
 
+  // On a phone the "Region" stamp is in the stub, straight under the poster (17 Dec 2026, the
+  // user's wish); on a wider screen it heads the content
+  it('puts a region’s stamp under the poster on a phone, at the head of the content elsewhere', () => {
+    const wide = open({ code: 'XB', canEdit: true, visit: { status: 'LIVED' } });
+    const stamps = () => [...wide.ticket.querySelectorAll('[data-region-stamp]')];
+    expect(stamps()).toHaveLength(1);
+    expect(wide.stub().contains(stamps()[0])).toBe(false);
+    expect(stamps()[0].textContent).toBe('Region');
+    wide.unmount();
+
+    stubMatchMedia(() => false);
+    const { ticket, stub } = open({ code: 'XB', canEdit: true, visit: { status: 'LIVED' } });
+    const [stamp] = ticket.querySelectorAll('[data-region-stamp]');
+    expect(ticket.querySelectorAll('[data-region-stamp]')).toHaveLength(1);
+    expect(stub().contains(stamp)).toBe(true);
+    // Straight under the poster
+    expect(stamp.previousElementSibling.tagName).toBe('FIGURE');
+  });
+
+  it('gives a country no region stamp', () => {
+    stubMatchMedia(() => false);
+    const { ticket } = open({ code: 'ID', visit: { status: 'VISITED' } });
+    expect(ticket.querySelector('[data-region-stamp]')).toBeNull();
+  });
+
   it('marks a special place, and says a magnetic pole wanders', () => {
     const { ticket } = open({ code: 'QN' });
     expect(ticket.textContent).toContain('Special place');

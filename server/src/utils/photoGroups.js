@@ -30,15 +30,32 @@ function addTo(folders, key, fields, group) {
 const firstInGallery = (a, b) =>
   !a ? b : !b ? a : a.countryPosition < b.countryPosition || (a.countryPosition === b.countryPosition && a.id < b.id) ? a : b;
 
+const MONTH = /^\d{4}-\d{2}$/;
+
 /**
- * The folders: `{ total, countries, unplaced, trips, noTrip, groups }`, each folder
+ * The months the photos were taken in, newest first: the album's "By date taken", its years and
+ * months down the side (17 Dec 2026, the user's redesign). By `shotAt` (taken, else added), as the
+ * photo lists' `shotFrom` and `shotTo` keep them. `counts` `[{ month: 'YYYY-MM', count }]` and
+ * `covers` `[{ id, month }]` as domain/photoGroups.js reads them -> `[{ month, count, coverId }]`.
+ */
+export function photoMonths({ counts = [], covers = [] } = {}) {
+  const coverOf = new Map(covers.map((cover) => [cover.month, cover.id]));
+  return counts
+    .filter((row) => MONTH.test(row.month ?? ''))
+    .map((row) => ({ month: row.month, count: Number(row.count), coverId: coverOf.get(row.month) ?? null }))
+    .sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : 0));
+}
+
+/**
+ * The folders: `{ total, countries, unplaced, trips, noTrip, groups, months }`, each folder
  * `{ count, firstShotAt, lastShotAt, coverId }` (Dates, as read) with its `countryCode`, `tripId`
  * or both (`groups`: a country's trip folders, `tripId` null for its photos on no trip, and
  * `countryCode` null for the unplaced ones). `unplaced` and `noTrip` are null when empty.
  * Covers: a country's (and a group's) first photo in the country's gallery, a trip's first in
- * the trip's. Countries and groups by code, trips by their newest photo first.
+ * the trip's. Countries and groups by code, trips by their newest photo first. `months` (photoMonths)
+ * the months taken in, newest first, each with its newest photo as its cover.
  */
-export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }, splitUk = false }) {
+export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }, months = {}, splitUk = false }) {
   const groups = new Map();
   const countries = new Map();
   const trips = new Map();
@@ -90,6 +107,7 @@ export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }
     trips: [...trips.values()].sort(newestFirst),
     noTrip,
     groups: [...groups.values()].sort((a, b) => byCode(a, b) || (a.tripId ?? '').localeCompare(b.tripId ?? '')),
+    months: photoMonths(months),
   };
 }
 
@@ -100,6 +118,7 @@ export function folderCoverIds(folders) {
   folders.countries.forEach(add);
   folders.trips.forEach(add);
   folders.groups.forEach(add);
+  (folders.months ?? []).forEach(add);
   add(folders.unplaced);
   add(folders.noTrip);
   return [...ids];

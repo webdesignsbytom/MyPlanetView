@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
 
 // Paid plans (docs/API.md, "Plans and billing", "Map limits", "Transferring a map",
 // "Leaving") against mock mode, where Checkout applies at once and comes back to
@@ -264,16 +264,19 @@ test.describe('Plans', () => {
     await again.getByRole('button', { name: 'Netherlands', exact: true }).click();
     await page.getByRole('dialog', { name: 'Netherlands' }).getByRole('button', { name: 'Open Canals at dusk' }).click();
     const viewer = page.getByRole('dialog', { name: 'Canals at dusk' });
-    await viewer.getByRole('button', { name: 'Edit' }).click();
-    await viewer.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'France' });
-    await viewer.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(viewer.getByRole('alert')).toHaveText('30 of 30 photos of France on this map. Upgrade to add more.');
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+    await edit.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'France' });
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
+    // Refused: the edit dialog stays open, saying why
+    await expect(edit.getByRole('alert')).toHaveText('30 of 30 photos of France on this map. Upgrade to add more.');
   });
 
   test('the owner makes an editor the owner and stays on as an editor', async ({ page }) => {
     await openMap(page);
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    await openShareRow(share, 'Manage access');
     await expect(share.getByRole('region', { name: 'People with access' })).toBeVisible();
 
     // Escape closes the question only
@@ -307,6 +310,7 @@ test.describe('Plans', () => {
     });
     await pressTool(page, 'Share this map');
     const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+    await openShareRow(share, 'Manage access');
     await share.getByRole('combobox', { name: 'Role for Sam Rivers' }).selectOption('Editor');
     await expect(share.getByRole('alert')).toHaveText('A map can have up to 5 editors.');
     await expect(share.getByRole('combobox', { name: 'Role for Sam Rivers' })).toHaveValue('VIEWER');

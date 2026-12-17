@@ -1,6 +1,7 @@
-// The FAQ page's row of pictures under its title (3 Dec 2026, the user's wish: pictures of the
-// map before the questions; then "landscape images ... images that fit the container. 3 images
-// max"; then "even more landscape", the passport open on both pages with the page round it):
+// The FAQ page's pictures of the site (3 Dec 2026, the user's wish: pictures of the map before
+// the questions; then "landscape images ... images that fit the container. 3 images max"; then
+// "even more landscape", the passport open on both pages with the page round it; since 17 Dec
+// 2026, the user's wish, "3 images ... photos of the website", the three prints in its top):
 // three screenshots of mock mode (`npm run dev:mock`, the demo couple's map), each 2:1, the
 // thing itself, never a page shrunk. On the map, every menu is put away
 // with the toolbar's "Hide the menus" tab, and the tab, the "Mock mode" badge
@@ -10,13 +11,13 @@
 //   passport.png     the whole book open at France with the page's navy round it (a 2:1 frame
 //                    centred on the book, the page bar hidden)
 //   country-map.png  the United States on its own map, one step in, with its landmark models
-// Each is written as an AVIF and a WebP at 480 and 960 wide (the row's cards are about 22rem
+// Each is written as an AVIF and a WebP at 480 and 960 wide (the prints are about 32rem at most
 // on a wide screen, most of the screen's width on a phone).
 //
 // From the repo root (reads no env file):
 //   node images/src/tools/faq-pictures.mjs "<folder of the three PNGs>"
 // It replaces client/src/assets/faq/<name>-<width>.*. If a name or size changes, change the
-// imports in client/src/components/faq/FaqPictures.jsx.
+// imports in client/src/utils/faq/faqPictures.js.
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

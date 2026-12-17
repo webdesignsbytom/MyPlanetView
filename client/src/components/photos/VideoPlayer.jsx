@@ -9,6 +9,8 @@ import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 import { spokenVideoLength } from '@/utils/photos/videoLength';
 
 const FRAME = 'max-h-[70vh] w-full border-8 border-poster-cream bg-poster-cream object-contain shadow-paper';
+// `fill` (the photo viewer's black photo area, a fixed size: 17 Dec 2026): as big as the area allows
+const FILL_FRAME = 'size-full min-h-0 object-contain';
 const CARD = 'grid min-h-48 content-center justify-items-center gap-3 border-8 border-poster-cream bg-poster-cream p-6 text-center text-poster-ink shadow-paper';
 
 /** A video still being converted, or one Cloudflare couldn't convert (editors only see these). */
@@ -37,9 +39,11 @@ function VideoStateCard({ state, checking, onRefresh }) {
  * Stream's HLS link (useVideoSource: the browser's own HLS, else hls.js) over its poster
  * frame. One still converting, or that failed, shows a card saying so (`onRefresh` asks
  * again). If this browser can't play it after all, it says so; a plain file (mock mode)
- * is offered to download instead.
+ * is offered to download instead. `fill`: as big as the box it's in allows (the photo viewer's
+ * photo area), on its black, with no frame.
  */
-function VideoPlayer({ photo, checking = false, onRefresh }) {
+function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
+  const frame = fill ? FILL_FRAME : FRAME;
   const videoRef = useRef(null);
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = !photo.videoUrl || failedUrl === photo.videoUrl;
@@ -52,8 +56,8 @@ function VideoPlayer({ photo, checking = false, onRefresh }) {
 
   if (failed) {
     return (
-      <figure className='grid gap-2'>
-        {photo.displayUrl ? <img src={photo.displayUrl} alt='' className={FRAME} /> : null}
+      <figure className={fill ? 'grid size-full grid-rows-[minmax(0,1fr)_auto] gap-2 p-3' : 'grid gap-2'}>
+        {photo.displayUrl ? <img src={photo.displayUrl} alt='' className={frame} /> : null}
         <figcaption role='status' className='grid justify-items-start gap-2 text-sm'>
           <span className='font-medium'>This browser can’t play this video.</span>
           {photo.videoUrl && !isHlsUrl(photo.videoUrl) ? (
@@ -89,7 +93,7 @@ function VideoPlayer({ photo, checking = false, onRefresh }) {
       onLoadedMetadata={(e) => {
         if (!e.currentTarget.videoWidth) fail();
       }}
-      className={FRAME}
+      className={frame}
     />
   );
 }

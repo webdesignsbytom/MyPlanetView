@@ -71,6 +71,7 @@ export function loadStore() {
   if (!Array.isArray(db.planGrants)) db.planGrants = [];
   // Free trials (7 Dec 2026; docs/API.md "Free trials"): once per plan per account
   if (!Array.isArray(db.planTrials)) db.planTrials = [];
+  if (!Array.isArray(db.dealOffers)) db.dealOffers = [];
   // The founding members' price (docs/API.md "Founding members' price"): the accounts' places,
   // and how many other people have taken
   if (!Array.isArray(db.foundingPlaces)) db.foundingPlaces = [];

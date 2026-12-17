@@ -6,6 +6,7 @@ import { getPassport } from '@/api/travelApi';
 import { MAP_PAGE_URL, MAP_WONDERS_PAGE_URL, WELCOME_PAGE_URL, WONDERS_PAGE_URL, mapPassportPath, mapPath } from '@/utils/constants/routes';
 // Hooks
 import useDefaultMap from '@/hooks/useDefaultMap';
+import useRememberLastMap from '@/hooks/useRememberLastMap';
 import useLandmarks from '@/hooks/useLandmarks';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
@@ -24,7 +25,7 @@ import { wonderPapers } from '@/utils/wonders/scrapbook';
 // Styles
 import '@/styles/wonders.css';
 
-const SECTION_HEADING = 'text-xl uppercase tracking-wide text-atlas-title sm:text-2xl';
+const SECTION_HEADING = 'text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
 
 /**
  * The wonders seen on a map (15 Dec 2026, the user's wishes: "a page with a list of the wonders
@@ -78,6 +79,8 @@ function WondersPage() {
   const toSee = useMemo(() => (passport ? stillToSee(landmarks, seenIds, sort) : []), [passport, landmarks, seenIds, sort]);
 
   const map = passport?.map || null;
+  // The map whose wonders are open is the one every page with no map in its address opens
+  useRememberLastMap(map?.id || null);
   const lookupError = ownMap && !passport ? (defaultMap.noMap ? 'You don’t have a map yet.' : defaultMap.error) : null;
   const shownError = lookupError || error;
   const mapHref = ownMap ? MAP_PAGE_URL : mapPath(mapId || '');

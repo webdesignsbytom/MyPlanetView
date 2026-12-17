@@ -28,9 +28,22 @@ const open = (props = {}) => {
 describe('TimelinePanel', () => {
   beforeEach(() => useMomentPage.mockReturnValue(list()));
 
-  it('asks for the map’s moments 30 at a time', () => {
+  // 17 Dec 2026, the user's wish: every moment at once (up to 600), kept for the visit, so the
+  // trips and moments come in together
+  // 17 Dec 2026, the user's wish: filled as the tips' box is, as every dashed box on the map page
+  it('fills every row as the tips’ box is, a row that opens something showing it by its edge alone', () => {
+    const { container } = open();
+    const rows = [...container.querySelectorAll('ol > li > *')];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.classList.contains('paper-aged')).toBe(true);
+      expect(row.className).not.toMatch(/hover:bg-/);
+    }
+  });
+
+  it('asks for every one of the map’s moments at once, kept for the visit', () => {
     open();
-    expect(useMomentPage).toHaveBeenCalledWith({ mapId: 'map-1', limit: 30 });
+    expect(useMomentPage).toHaveBeenCalledWith({ mapId: 'map-1', limit: 60, pages: 10, showFor: Infinity });
   });
 
   it('puts moments and trips in date order under each year, a trip before its first day’s moments, undated last', () => {
@@ -79,10 +92,29 @@ describe('TimelinePanel', () => {
     expect(page.loadMore).toHaveBeenCalled();
   });
 
-  it('shows a spinner while loading, and an error', () => {
-    useMomentPage.mockReturnValue(list({ moments: [], loading: true, error: 'Offline.' }));
+  // 17 Dec 2026, the user's wish: it opened with the trips alone, then the moments slotted in
+  it('shows only its loading page while the moments are on their way, never the trips alone', () => {
+    useMomentPage.mockReturnValue(list({ moments: [], loading: true }));
+    const { container, items } = open({ travellers: [{ id: 't1', name: 'Charlie' }, { id: 't2', name: 'Alex' }] });
+    const busy = container.querySelector('[data-panel-busy]');
+    expect(busy.getAttribute('role')).toBe('status');
+    expect(busy.textContent).toContain('Opening the timeline…');
+    expect(items()).toEqual([]);
+    expect(screen.queryByText('Italian summer')).toBeNull();
+    expect(container.querySelector('select')).toBeNull();
+  });
+
+  it('keeps what it shows while more of the story loads, with a small spinner under it', () => {
+    useMomentPage.mockReturnValue(list({ moments: MOMENTS.slice(0, 1), nextCursor: 'c2', loading: true }));
+    const { container, items } = open();
+    expect(container.querySelector('[data-panel-busy]')).toBeNull();
+    expect(items()).toEqual(['Italian summer', 'Engaged']);
+    expect(screen.getByText('Loading more of the story…')).toBeTruthy();
+  });
+
+  it('says why the moments couldn’t be loaded', () => {
+    useMomentPage.mockReturnValue(list({ moments: [], error: 'Offline.' }));
     open({ trips: [] });
-    expect(screen.getByText('Loading the timeline…')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toBe('Offline.');
   });
 

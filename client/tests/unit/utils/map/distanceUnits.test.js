@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Kilometres or miles (24 Nov 2026, the user's wish: "we need americans in miles always", and a choice)
 import { describe, expect, it } from 'vitest';
-import { DISTANCE_CHOICES, DISTANCE_UNIT_IDS, MILES_PLACES, distanceUnitFor } from '@/utils/map/distanceUnits';
+import { DISTANCE_CHOICES, DISTANCE_UNIT_IDS, MILES_PLACES, distanceUnitFor, languageCountry } from '@/utils/map/distanceUnits';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { DEFAULT_MAP_SETTINGS, cleanMapSettings } from '@/utils/map/mapSettings';
 import { aboutDistance, aboutDistanceWords } from '@/utils/map/travelStatWords';
@@ -27,6 +27,27 @@ describe('distanceUnitFor', () => {
 
   it('names only places on the map', () => {
     for (const code of MILES_PLACES) expect(COUNTRY_BY_CODE[code]).toBeTruthy();
+  });
+});
+
+describe('languageCountry', () => {
+  it('is the country the browser’s first language names, for a page with no map', () => {
+    expect(languageCountry(['en-US', 'en'])).toBe('US');
+    expect(languageCountry(['en-GB'])).toBe('GB');
+    expect(languageCountry('fr-CA')).toBe('CA');
+    // Only the first: an Indonesian browser that also reads American English isn't American
+    expect(languageCountry(['id', 'en-US'])).toBeNull();
+    expect(languageCountry(['en'])).toBeNull();
+    expect(languageCountry([])).toBeNull();
+    expect(languageCountry(undefined)).toBeNull();
+    expect(languageCountry(['not a tag!'])).toBeNull();
+  });
+
+  it('gives miles in the United States and the UK while the setting is automatic', () => {
+    expect(distanceUnitFor('auto', languageCountry(['en-US']))).toBe('miles');
+    expect(distanceUnitFor('auto', languageCountry(['en-GB']))).toBe('miles');
+    expect(distanceUnitFor('auto', languageCountry(['de-DE']))).toBe('km');
+    expect(distanceUnitFor('km', languageCountry(['en-US']))).toBe('km');
   });
 });
 

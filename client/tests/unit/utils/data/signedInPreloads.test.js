@@ -51,6 +51,15 @@ describe('preloadSignedIn', () => {
     expect(myMaps.peek('u1')).toEqual(MAPS);
   });
 
+  // 16 Dec 2026, the user's wish: one map site wide
+  it('keeps the bucket list of the map last open, while the list has it, noting your main map', async () => {
+    localStorage.setItem('mpv:lastMap', JSON.stringify({ userId: 'u1', mapId: 'm-other' }));
+    await preloadSignedIn('u1');
+    expect(getBucketList).toHaveBeenCalledWith('m-other');
+    expect(getBucketList).not.toHaveBeenCalledWith('m-main');
+    expect(remembered()).toEqual({ userId: 'u1', mapId: 'm-main' });
+  });
+
   it('uses the map list kept for the visit instead of asking again', async () => {
     await myMaps.load('u1');
     getMyMaps.mockClear();

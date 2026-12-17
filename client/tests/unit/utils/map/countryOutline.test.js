@@ -1,9 +1,13 @@
 // @vitest-environment node
 // A place's outline on its own (src/utils/map/countryOutline.js; 24 Nov 2026, the user's wish:
 // the celebration shows the country's outline above its models).
-import { describe, expect, it } from 'vitest';
-import { countryOutline } from '@/utils/map/countryOutline';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { countryOutline, DETAIL_BELOW } from '@/utils/map/countryOutline';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
+import BALI_DETAIL from '@/utils/map/detailShapes/XB.js';
+
+// A path's points ("M x y x y … Z")
+const points = (paths) => paths.join(' ').match(/-?\d+(?:\.\d+)?/g).length / 2;
 
 const box = (viewBox) => {
   const [x, y, width, height] = viewBox.split(' ').map(Number);
@@ -63,5 +67,56 @@ describe('countryOutline', () => {
     expect(countryOutline('MC')).toBeNull();
     expect(countryOutline('XN')).toBeNull();
     expect(countryOutline('ZZ')).toBeNull();
+  });
+});
+
+// 17 Dec 2026, the user's report: Bali in the celebration was a jagged polygon of 9 points (41
+// on the map zoomed in). A small place is drawn from its detailed outline; a big one keeps the
+// usual (the user's decision: "big countries dont need a complex outline").
+describe('a small place’s detailed outline', () => {
+  it('is wanted by a place under DETAIL_BELOW map units across, never a big country', () => {
+    expect(DETAIL_BELOW).toBe(60);
+    for (const code of ['XB', 'CY', 'JM', 'MT', 'LK', 'XH', 'IS', 'GB']) expect(countryOutline(code).wantsDetail, code).toBe(true);
+    for (const code of ['FR', 'ES', 'IT', 'US', 'RU', 'CA', 'AU', 'ID']) expect(countryOutline(code).wantsDetail, code).toBe(false);
+  });
+
+  it('is drawn from the paths given, its main land picked as the usual outline’s is', () => {
+    const usual = countryOutline('XB');
+    const detailed = countryOutline('XB', { shapes: BALI_DETAIL });
+    expect(points(usual.paths)).toBe(9);
+    expect(points(detailed.paths)).toBeGreaterThan(30);
+    // Bali alone, not the little islands off it (Nusa Penida and the rest): the same box, near enough
+    const [a, b] = [box(usual.viewBox), box(detailed.viewBox)];
+    expect(Math.abs(a.x - b.x)).toBeLessThan(0.5);
+    expect(Math.abs(a.width - b.width)).toBeLessThan(1);
+  });
+});
+
+// The outlines fetched are kept for the visit (module variables): a fresh module each test
+describe('bestCountryOutline and preloadOutlineDetail', () => {
+  let outlines;
+  let detail;
+  beforeEach(async () => {
+    vi.resetModules();
+    outlines = await import('@/utils/map/countryOutline');
+    detail = await import('@/utils/map/detailedOutlines');
+  });
+
+  it('is the usual outline until the detailed one is fetched, then the detailed one', async () => {
+    const before = outlines.bestCountryOutline('XB');
+    expect(before.detailed).toBeUndefined();
+    expect(points(before.paths)).toBe(9);
+    await outlines.preloadOutlineDetail('XB');
+    const after = outlines.bestCountryOutline('XB');
+    expect(after.detailed).toBe(true);
+    expect(after.paths).toEqual(outlines.countryOutline('XB', { shapes: BALI_DETAIL }).paths);
+  });
+
+  it('never fetches a big country’s, nor a place with no shape', async () => {
+    await outlines.preloadOutlineDetail('FR');
+    await outlines.preloadOutlineDetail('MC');
+    expect(detail.keptDetailedOutline('FR')).toBeNull();
+    expect(detail.keptDetailedOutline('MC')).toBeNull();
+    expect(outlines.bestCountryOutline('FR').detailed).toBeUndefined();
   });
 });

@@ -65,9 +65,10 @@ function BadgeSuitcase({ badges, note = null, onShareCollection = null, onOpenBa
       <p className='text-sm'>
         {earned} of {badges.length} earned. {note || 'Each is a sticker on the suitcase once it’s yours.'}
       </p>
-      <div className='grid justify-items-center'>
+      {/* Room between the line and the handle, three times the section's gap (17 Dec 2026, the user's wish: at least twice) */}
+      <div className='grid justify-items-center pt-4'>
         {/* The handle */}
-        <span aria-hidden='true' className='h-5 w-24 rounded-t-2xl border-4 border-b-0 border-poster-brown' />
+        <span aria-hidden='true' className='h-5 w-24 rounded-t-2xl border-4 border-b-0 border-poster-brown' data-suitcase-handle='' />
         <div className='paper-aged grid w-full gap-6 rounded-2xl border-4 border-poster-brown px-3 py-4 text-poster-ink shadow-paper'>
           {groups.map((group) => {
             const open = !closed.includes(group.id);

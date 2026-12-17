@@ -1,22 +1,224 @@
-/* The bucket list page's hero (components/bucketList/BucketHero.jsx; 16 Dec 2026, the user's
-   design). Loaded with the page alone. */
+/* The bucket list page's styles (16 Dec 2026, the user's design). Loaded with the page alone.
+   Its hero's prints are styles/prints.css, shared with the FAQ's hero (components/common/PrintsHero.jsx),
+   and brought in here for the numbers cards' shadows (.deckle-shadow). */
+@import './prints.css';
 
-/* A print with a deckle edge, as an old photo's: a cream border cut in wide, shallow scallops all
-   round (the user's wish: few big bumps, as their design's, not many small ones). The mask's
-   circles, one per --bump square, tile the whole print (`round` fits a whole number along each
-   side), and its rectangle fills all but the outer --bump-depth, so only each circle's outer cap
-   reaches the edge: rounded bumps with a small notch between. A mask clips a shadow too, so the
-   print's shadow goes on the element round it (.deckle-shadow). */
-.deckle-print {
-  --bump: 16px;
-  --bump-depth: 4px;
-  padding: 14px;
-  background-color: var(--atlas-cream);
-  mask:
-    radial-gradient(closest-side, black 97%, transparent) 0 0 / var(--bump) var(--bump) round,
-    linear-gradient(black 0 0) center / calc(100% - var(--bump-depth) * 2) calc(100% - var(--bump-depth) * 2) no-repeat;
+/* The list (components/bucketList/BucketListSection.jsx, BucketRow.jsx; 16 Dec 2026, the user's
+   design): no card round it, straight on the page's ivory, its rows in the site's own look, as
+   the numbers card above them (the user's wish: cream rows "just dont go well with the site and
+   the new ivory background"): navy, a gold edge, cream words, gold icons.
+   "All", "To do" and "Completed" are the site's raised quiet buttons, the chosen one gold
+   (BucketListSection's FILTER_OFF and FILTER_ON) */
+
+/* The colours the rows and tickets share in dark mode (17 Dec 2026, the navy copy's: its cream) */
+:root {
+  /* Gold dark enough to read on the cream (3.5:1, the numbers and icons) */
+  --bucket-gold-ink: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+  /* The cream a shade darker, a card's gradient's far end */
+  --bucket-paper-shade: color-mix(in srgb, var(--atlas-paper) 88%, var(--atlas-gold-muted));
+  /* Quieter words on the cream (6:1): a row's place, day and note */
+  --bucket-ink-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-paper));
 }
 
-.deckle-shadow {
-  filter: drop-shadow(0 14px 18px var(--atlas-shadow));
+/* A thing on the list: a navy card with a gold edge, as the numbers card; once done, a gold edge
+   down its left inside it. Its focus ring the cards' (the paperwork set's: cream on the navy, navy
+   on dark mode's cream), the page's own round what's on the ground */
+.bucket-row {
+  --focus-ring: var(--set-focus);
+  --row-shadow: 0 8px 22px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+  border: 1px solid var(--atlas-gold-muted);
+  border-radius: 14px;
+  padding: 0.75rem 1rem 0.75rem 1.25rem;
+  background-image: linear-gradient(135deg, var(--atlas-raised), var(--atlas-deep));
+  background-color: var(--atlas-panel);
+  color: var(--atlas-cream);
+  box-shadow: var(--row-shadow);
+}
+.bucket-row[data-bucket-done='true'] {
+  border-color: var(--atlas-gold);
+  box-shadow:
+    inset 5px 0 0 var(--atlas-gold),
+    var(--row-shadow);
+}
+.bucket-row-meta {
+  color: var(--atlas-muted);
+}
+
+/* Its tick: a gold disc with a navy tick once done, else an empty gold ring */
+.bucket-tick {
+  border: 2px solid var(--atlas-gold-muted);
+  color: var(--atlas-deep);
+}
+.bucket-row[data-bucket-done='true'] .bucket-tick {
+  border-color: var(--atlas-gold);
+  background-color: var(--atlas-gold);
+}
+
+.bucket-row-icon {
+  color: var(--atlas-gold);
+}
+
+/* The Done stamp after its words, in the tick's gold */
+.bucket-stamp {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-gold);
+}
+
+/* Its picture, and the globe where it has none */
+.bucket-row-picture {
+  background-color: var(--atlas-field);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 60%, transparent);
+}
+.bucket-row-blank {
+  border: 1px dashed var(--atlas-gold-muted);
+  color: var(--atlas-gold-muted);
+}
+
+/* Its buttons: the site's raised quiet ones and its red delete, lifted further off the navy
+   row by a deeper shadow (the user's wish: "pop out a bit with some shading and shadow") */
+.bucket-row :is(.btn-paper, .btn-danger) {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--atlas-cream) 28%, transparent),
+    0 3px 8px color-mix(in srgb, var(--atlas-shadow) 90%, transparent);
+}
+
+/* Option 4 of the numbers card (cardOptions/TicketsCard.jsx; 16 Dec 2026, to pick from): a navy
+   ticket punched with a half-circle at each end (the mask; its shadow on the element round it,
+   .deckle-shadow, as a mask clips one), a fine dashed line inside its edge */
+.bucket-ticket {
+  --punch: 10px;
+  border-radius: 12px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(135deg, var(--atlas-raised), var(--atlas-deep));
+  outline: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+  outline-offset: -7px;
+  mask:
+    radial-gradient(circle var(--punch) at 0 50%, transparent 97%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--punch) at 100% 50%, transparent 97%, black) right / 51% 100% no-repeat;
+}
+
+/* The numbers card's Option 7 (cardOptions/PassportCard.jsx): a passport's visa page, cream with
+   the fine security lines of a passport's, rings round a point below the page */
+.bucket-visa-page {
+  background-color: var(--atlas-cream);
+  background-image:
+    repeating-radial-gradient(circle at 50% 135%, transparent 0 11px, color-mix(in srgb, var(--atlas-gold-muted) 24%, transparent) 11px 12px),
+    linear-gradient(color-mix(in srgb, var(--atlas-paper) 50%, transparent), transparent);
+}
+
+/* The numbers card's Options 9 to 12 (cardOptions/; 16 Dec 2026, the user's wish: "keep going and
+   do a few more"), in fixed colours: the atlas look's burgundy and navy, its leather brown, the
+   medals' metals, never the poster reds an atlas page points at its gold */
+/* Option 9's airmail edge: burgundy and navy stripes on cream */
+.bucket-airmail {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--atlas-red-top) 0 10px,
+    var(--atlas-cream) 10px 15px,
+    var(--atlas-night) 15px 25px,
+    var(--atlas-cream) 25px 30px
+  );
+}
+/* Option 10's wood: dark enough for cream words (6:1 at its lightest), with a faint grain */
+.bucket-wood {
+  background-color: var(--atlas-ring-dark);
+  background-image:
+    repeating-linear-gradient(176deg, transparent 0 7px, color-mix(in srgb, var(--atlas-ring-dark) 35%, transparent) 7px 8px),
+    linear-gradient(color-mix(in srgb, var(--atlas-ring) 55%, var(--atlas-ring-dark)), var(--atlas-ring-dark));
+}
+/* Its arrow boards, pointing right and left */
+.bucket-arrow-right {
+  clip-path: polygon(0 0, calc(100% - 1.75rem) 0, 100% 50%, calc(100% - 1.75rem) 100%, 0 100%);
+}
+.bucket-arrow-left {
+  clip-path: polygon(1.75rem 0, 100% 0, 100% 100%, 1.75rem 100%, 0 50%);
+}
+/* Option 12's ribbon: navy with gold stripes, narrowing to the medal's ring */
+.bucket-ribbon {
+  background-image: linear-gradient(
+    90deg,
+    var(--atlas-night) 0 30%,
+    var(--atlas-gold) 30% 40%,
+    var(--atlas-night) 40% 60%,
+    var(--atlas-gold) 60% 70%,
+    var(--atlas-night) 70%
+  );
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 32% 100%);
+}
+/* Its medals: each metal lit from the top left, its edge darker */
+.bucket-medal-gold {
+  border-color: var(--medal-gold-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-gold) 50%, var(--photo-white)), var(--medal-gold) 55%, var(--medal-gold-edge) 130%);
+}
+.bucket-medal-silver {
+  border-color: var(--medal-silver-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-silver) 50%, var(--photo-white)), var(--medal-silver) 55%, var(--medal-silver-edge) 130%);
+}
+.bucket-medal-bronze {
+  border-color: var(--medal-bronze-edge);
+  background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal-bronze) 50%, var(--photo-white)), var(--medal-bronze) 55%, var(--medal-bronze-edge) 130%);
+}
+
+/* Dark mode (the device's own setting; 17 Dec 2026, the user's wish: the page's navy copy, 16 Dec
+   2026, became dark mode, and the way every page is drawn in it): the navy leather round cream
+   tickets and rows (the add form's boarding pass and a row being changed are atlas cards, cream
+   with every card then: styles/index.css atlas-tokens-cream). On the cream, navy words and a
+   darker gold; the place and day icons and the Done stamp navy (the user's wish: the gold was
+   too faint on the cream); the filters cream pills, so they stand out on the navy as the navy
+   ones on the cream */
+@media (prefers-color-scheme: dark) {
+  .atlas-page .bucket-ticket {
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(135deg, var(--atlas-paper), var(--bucket-paper-shade));
+    outline-color: color-mix(in srgb, var(--bucket-gold-ink) 70%, transparent);
+  }
+  .atlas-page .bucket-row {
+    --row-shadow: 0 8px 22px var(--atlas-shadow);
+    border-color: var(--atlas-gold-muted);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(135deg, var(--atlas-paper), var(--bucket-paper-shade));
+    color: var(--atlas-deep);
+  }
+  .atlas-page .bucket-row[data-bucket-done='true'] {
+    border-color: var(--bucket-gold-ink);
+    box-shadow:
+      inset 5px 0 0 var(--atlas-gold-muted),
+      var(--row-shadow);
+  }
+  .atlas-page .bucket-row-meta {
+    color: var(--bucket-ink-muted);
+  }
+  .atlas-page .bucket-tick {
+    border-color: var(--bucket-gold-ink);
+  }
+  .atlas-page .bucket-row[data-bucket-done='true'] .bucket-tick {
+    border-color: var(--bucket-gold-ink);
+    background-color: var(--atlas-gold);
+  }
+  .atlas-page .bucket-row-blank {
+    border-color: var(--bucket-gold-ink);
+    color: var(--bucket-gold-ink);
+  }
+  .atlas-page .bucket-row-icon {
+    color: var(--atlas-deep);
+  }
+  .atlas-page .bucket-stamp {
+    border-color: var(--atlas-deep);
+    color: var(--atlas-deep);
+  }
+  .atlas-page .bucket-row-picture {
+    background-color: var(--bucket-paper-shade);
+  }
+  /* "All", "To do" and "Completed" when not chosen: cream pills with navy words */
+  .atlas-page .bucket-filter-off {
+    border: 1px solid var(--atlas-gold-muted);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(var(--atlas-paper), var(--bucket-paper-shade));
+    color: var(--atlas-deep);
+    box-shadow: 0 2px 5px var(--atlas-shadow);
+    &:hover:not(:disabled) {
+      border-color: var(--atlas-gold);
+      color: var(--atlas-deep);
+    }
+  }
 }

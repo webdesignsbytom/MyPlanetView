@@ -43,6 +43,8 @@ describe('ContactPageMainContainer', () => {
     expect(side.firstElementChild.querySelector('#contact-blurb-title')).toBeTruthy();
     expect(stamp.getAttribute('class')).toContain('text-atlas-gold');
     expect(stamp.getAttribute('class')).not.toContain('text-colour7');
+    // In the middle on a phone, at the right on a tablet, in the middle of its column from xl
+    expect(stamp.getAttribute('class')).toMatch(/(^| )justify-self-center sm:justify-self-end .*xl:justify-self-center/);
     expect([...stamp.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual([CompanyName.toUpperCase(), 'PASSPORT OFFICE']);
   });
 });

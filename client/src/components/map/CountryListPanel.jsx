@@ -69,6 +69,9 @@ function CountryListPanel({
   canEdit,
   locked = false,
   onChangeStatus,
+  // Told as a row's status dropdown opens, with its code (MapExperience: a small place's
+  // detailed outline, for its celebration; 17 Dec 2026)
+  onOpenStatus = null,
   onShowCountry,
   // "Where have you been?": tick several countries at once (QuickFillDialog; the owner and
   // co-owners; 22 Nov 2026)
@@ -145,6 +148,7 @@ function CountryListPanel({
       status={visitsByCode[place.code]}
       canEdit={canEdit}
       onChangeStatus={changeStatus}
+      onOpenStatus={onOpenStatus}
       onShow={onShowCountry}
     />
   );

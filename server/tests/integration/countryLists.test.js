@@ -22,7 +22,8 @@ describe('country lists', () => {
     const mine = data(await lists(owner.agent, `/api/maps/${map.id}`));
     expect(Object.keys(mine.photos).sort()).toEqual(['ES', 'FR', 'IT']);
     expect(mine.photos.FR.photos.map((p) => p.id).sort()).toEqual([france.id, hidden.id].sort());
-    expect(mine.photos.ES).toEqual({ photos: [], nextCursor: null });
+    // An empty first page says so (its total; 17 Dec 2026)
+    expect(mine.photos.ES).toEqual({ photos: [], nextCursor: null, total: 0 });
     expect(mine.moments.FR.moments.map((m) => m.title)).toEqual(['Up the Eiffel Tower']);
     // The same as the photo list's own first page
     const single = data(await owner.agent.get(`/api/maps/${map.id}/photos?country=FR&limit=12&display=1`));

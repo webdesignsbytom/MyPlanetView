@@ -52,6 +52,7 @@ describe('Navbar', () => {
   it('signed in: Home first, then My map, Bucket list and Challenges, Passport in Pricing’s place, Account and Logout last', () => {
     guides.checked = false;
     const { labels, desktop } = draw({ user: { email: 'sam@example.com', role: 'USER' } });
+    // The bucket list's navy copy (16 Dec 2026) went on 17 Dec 2026, when it became dark mode
     expect(labels()).toEqual(['Home', 'My map', 'Bucket list', 'Challenges', 'About', 'FAQ', 'Passport', 'Contact', 'Account', 'Logout']);
     expect(desktop.querySelector(`a[href="${PASSPORT_PAGE_URL}"]`)).toBeTruthy();
     expect(desktop.querySelector(`a[href="${MAP_PAGE_URL}"]`)).toBeTruthy();

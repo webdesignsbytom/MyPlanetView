@@ -10,6 +10,7 @@ import {
   money,
   payableBounties,
 } from '@/utils/admin/creatorPayouts';
+import { ADMIN_ROW, ADMIN_RULE } from '@/utils/layout/adminStyles';
 
 // What needs an admin first: held, then payable, then the rest by how far along
 const STATUS_ORDER = ['HELD', 'PAYABLE', 'WAITING', 'EARNING', 'PAID', 'CANCELLED'];
@@ -33,7 +34,7 @@ function CreatorPayoutItem({ creator, rules, busyId, onMarkPaid, onRelease, onCa
 
   return (
     <article
-      className='grid content-start gap-3 border-2 border-dashed border-poster-brown/60 bg-paper-cream px-4 py-4'
+      className={ADMIN_ROW}
       aria-labelledby={headingId}
       data-creator-payout={creator.code}
     >
@@ -52,7 +53,7 @@ function CreatorPayoutItem({ creator, rules, busyId, onMarkPaid, onRelease, onCa
         </span>
       </div>
 
-      <dl className='grid grid-cols-2 gap-2 border-t-2 border-dashed border-poster-brown/40 pt-3 text-center sm:grid-cols-4'>
+      <dl className={`grid grid-cols-2 gap-2 text-center sm:grid-cols-4 ${ADMIN_RULE}`}>
         {[
           ['Sign-ups', count(creator.signUps)],
           ['Paying', count(creator.paying)],
@@ -81,7 +82,7 @@ function CreatorPayoutItem({ creator, rules, busyId, onMarkPaid, onRelease, onCa
           {shown.map((bounty) => (
             <li
               key={bounty.id}
-              className='grid gap-2 border-t border-dashed border-poster-brown/40 pt-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'
+              className='grid gap-2 border-t border-atlas-gold-muted/40 pt-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'
               data-bounty-status={bounty.status}
             >
               <div className='grid min-w-0 gap-0.5'>

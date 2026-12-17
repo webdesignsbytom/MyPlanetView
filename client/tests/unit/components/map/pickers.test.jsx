@@ -301,6 +301,21 @@ describe('CountryStatusControl', () => {
     }
   });
 
+  // 17 Dec 2026: the map page fetches a small place's detailed outline then, so its celebration
+  // opens with it at once (Bali's was a jagged polygon)
+  it('says which place’s dropdown opened, before anything is chosen', () => {
+    const onOpen = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <ul>
+        <CountryListItem country={{ code: 'XB', name: 'Bali' }} canEdit onChangeStatus={onChange} onOpenStatus={onOpen} onShow={() => {}} />
+      </ul>,
+    );
+    fireEvent.click(screen.getByLabelText('Status for Bali: Not yet'));
+    expect(onOpen).toHaveBeenCalledWith('XB');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('still opens where showPicker throws (Safari)', () => {
     HTMLSelectElement.prototype.showPicker = () => {
       throw new Error('not allowed');

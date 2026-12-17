@@ -51,43 +51,48 @@ const STAR = Array.from({ length: 10 }, (_, i) => {
  * compass rose over a globe, in a laurel wreath crossed at the foot, with a star above. The
  * foil (--foil-light, --foil, --foil-dark from the cover) shines across it, and a lighting
  * filter raises it off the leather. Decoration: the cover's words say what it is.
+ * `printed`: printed in ink on an inside page instead (the bearer's request, 17 Dec 2026), in
+ * the text colour (currentColor), the compass points' shaded halves paler, with no foil or
+ * lighting.
  */
-function PassportCrest({ className = '' }) {
+function PassportCrest({ className = '', printed = false }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const foil = `url(#${id}-foil)`;
-  const darkFoil = { fill: 'var(--foil-dark)' };
+  const foil = printed ? 'currentColor' : `url(#${id}-foil)`;
+  const darkFoil = printed ? { fill: 'currentColor', fillOpacity: 0.4 } : { fill: 'var(--foil-dark)' };
 
   return (
-    <svg viewBox='0 0 240 240' aria-hidden='true' focusable='false' className={className}>
-      <defs>
-        <linearGradient id={`${id}-foil`} gradientUnits='userSpaceOnUse' x1='30' y1='10' x2='210' y2='230'>
-          <stop offset='0' style={{ stopColor: 'var(--foil-light)' }} />
-          <stop offset='0.3' style={{ stopColor: 'var(--foil)' }} />
-          <stop offset='0.5' style={{ stopColor: 'var(--foil-dark)' }} />
-          <stop offset='0.66' style={{ stopColor: 'var(--foil)' }} />
-          <stop offset='0.84' style={{ stopColor: 'var(--foil-light)' }} />
-          <stop offset='1' style={{ stopColor: 'var(--foil)' }} />
-        </linearGradient>
-        {/* Raised foil: a highlight where the light from the top left catches the edges, and
-            a shadow cast down and to the right */}
-        <filter id={`${id}-raise`} x='-5%' y='-5%' width='110%' height='110%'>
-          <feGaussianBlur in='SourceAlpha' stdDeviation='1.1' result='bevel' />
-          <feSpecularLighting in='bevel' surfaceScale='2.4' specularConstant='0.85' specularExponent='16' result='light'>
-            <feDistantLight azimuth='225' elevation='42' />
-          </feSpecularLighting>
-          <feComposite in='light' in2='SourceAlpha' operator='in' result='shine' />
-          <feComposite in='SourceGraphic' in2='shine' operator='arithmetic' k2='1' k3='0.55' result='lit' />
-          <feOffset in='SourceAlpha' dx='0.9' dy='1.3' result='offset' />
-          <feFlood style={{ floodColor: 'var(--cover-shade)' }} />
-          <feComposite in2='offset' operator='in' result='shadow' />
-          <feMerge>
-            <feMergeNode in='shadow' />
-            <feMergeNode in='lit' />
-          </feMerge>
-        </filter>
-      </defs>
+    <svg viewBox='0 0 240 240' aria-hidden='true' focusable='false' className={className} data-crest={printed ? 'printed' : 'foil'}>
+      {printed ? null : (
+        <defs>
+          <linearGradient id={`${id}-foil`} gradientUnits='userSpaceOnUse' x1='30' y1='10' x2='210' y2='230'>
+            <stop offset='0' style={{ stopColor: 'var(--foil-light)' }} />
+            <stop offset='0.3' style={{ stopColor: 'var(--foil)' }} />
+            <stop offset='0.5' style={{ stopColor: 'var(--foil-dark)' }} />
+            <stop offset='0.66' style={{ stopColor: 'var(--foil)' }} />
+            <stop offset='0.84' style={{ stopColor: 'var(--foil-light)' }} />
+            <stop offset='1' style={{ stopColor: 'var(--foil)' }} />
+          </linearGradient>
+          {/* Raised foil: a highlight where the light from the top left catches the edges, and
+              a shadow cast down and to the right */}
+          <filter id={`${id}-raise`} x='-5%' y='-5%' width='110%' height='110%'>
+            <feGaussianBlur in='SourceAlpha' stdDeviation='1.1' result='bevel' />
+            <feSpecularLighting in='bevel' surfaceScale='2.4' specularConstant='0.85' specularExponent='16' result='light'>
+              <feDistantLight azimuth='225' elevation='42' />
+            </feSpecularLighting>
+            <feComposite in='light' in2='SourceAlpha' operator='in' result='shine' />
+            <feComposite in='SourceGraphic' in2='shine' operator='arithmetic' k2='1' k3='0.55' result='lit' />
+            <feOffset in='SourceAlpha' dx='0.9' dy='1.3' result='offset' />
+            <feFlood style={{ floodColor: 'var(--cover-shade)' }} />
+            <feComposite in2='offset' operator='in' result='shadow' />
+            <feMerge>
+              <feMergeNode in='shadow' />
+              <feMergeNode in='lit' />
+            </feMerge>
+          </filter>
+        </defs>
+      )}
 
-      <g filter={`url(#${id}-raise)`} fill={foil} stroke={foil} strokeLinejoin='round' strokeLinecap='round'>
+      <g filter={printed ? undefined : `url(#${id}-raise)`} fill={foil} stroke={foil} strokeLinejoin='round' strokeLinecap='round'>
         {/* The wreath, mirrored for the right-hand branch */}
         {[false, true].map((mirrored) => (
           <g key={String(mirrored)} transform={mirrored ? 'translate(240 0) scale(-1 1)' : undefined}>

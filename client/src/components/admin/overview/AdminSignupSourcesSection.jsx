@@ -7,6 +7,8 @@ import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
 import { FUNNEL_STEPS, STEP_WORDS, shareOf, sourceWords } from '@/utils/admin/signupSources';
+import { PERIOD_OFF, PERIOD_ON } from '@/utils/layout/tabStyles';
+import { ADMIN_SMALL } from '@/utils/layout/adminStyles';
 
 const count = (n) => (Number(n) || 0).toLocaleString('en-GB');
 
@@ -83,7 +85,7 @@ function AdminSignupSourcesSection() {
                 type='button'
                 aria-pressed={period === p.id}
                 onClick={() => setPeriod(p.id)}
-                className={period === p.id ? 'btn-poster' : 'btn-paper'}
+                className={`${period === p.id ? PERIOD_ON : PERIOD_OFF} ${ADMIN_SMALL}`}
                 data-sources-period={p.id}
               >
                 {p.label}

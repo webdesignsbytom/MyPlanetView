@@ -1,4 +1,5 @@
 import { test, expect, goInApp, signOut } from './fixtures.js';
+import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 
 // The daily landmark (9 Dec 2026, the user's wish, docs/JOBS.md job 16): one 3D model a day,
 // its country guessed in six tries, a result in squares to paste into chats. Landmark #1 (9 Dec
@@ -16,6 +17,16 @@ const guess = async (page, name) => {
   await page.getByRole('button', { name: 'Guess', exact: true }).click();
 };
 
+// The unit chosen in the map's Settings, kept in this browser (the mock's profile has none)
+const chooseUnit = (page, distanceUnit) =>
+  page.addInitScript(
+    ([key, unit]) => {
+      const saved = JSON.parse(localStorage.getItem(key) || '{}') || {};
+      localStorage.setItem(key, JSON.stringify({ ...saved, distanceUnit: unit }));
+    },
+    [MAP_SETTINGS_STORAGE_KEY, distanceUnit],
+  );
+
 const openDaily = async (page) => {
   await page.goto('/daily');
   await expect(page.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
@@ -24,7 +35,11 @@ const openDaily = async (page) => {
 
 test('a day won: the guesses, the result to copy and share, and the landmark ticked on your map', { tag: '@phone' }, async ({ page }) => {
   await page.clock.setFixedTime(DAY_ONE);
+  await chooseUnit(page, 'km');
   await openDaily(page);
+  // No empty rows for the tries to come: the field says how many are left
+  await expect(page.locator('[data-daily-guess]')).toHaveCount(0);
+  await expect(page.getByText('6 guesses left')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Landmark #1' })).toBeVisible();
   // Never named while it's played
   await expect(page.locator('main')).not.toContainText('Verla Mill');
@@ -39,7 +54,10 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await page.getByRole('button', { name: 'Guess', exact: true }).click();
   const sweden = page.locator('[data-daily-guess="SE"]');
   await expect(sweden).toHaveAttribute('data-correct', 'false');
-  await expect(sweden).toContainText(/[\d,]+ km \([\d,]+ miles\) away/);
+  // In the unit chosen alone, the way an arrow (the landmark is east of Sweden)
+  await expect(sweden.locator('[data-daily-distance]')).toHaveText(/^[\d,]+ km away, to the east$/);
+  await expect(sweden).not.toContainText('miles');
+  await expect(sweden.locator('[data-daily-way]')).toHaveAttribute('data-daily-way', 'E');
   await expect(page.getByText('5 guesses left')).toBeVisible();
 
   await guess(page, 'Finland');
@@ -78,6 +96,7 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
 
 test('a day lost: the name as a hint after three misses, the answer, and the closest miss', { tag: '@phone' }, async ({ page }) => {
   await page.clock.setFixedTime(DAY_ONE);
+  await chooseUnit(page, 'km');
   await openDaily(page);
   for (const name of ['Sweden', 'Norway', 'Estonia']) await guess(page, name);
   await expect(page.locator('[data-daily-hint]')).toHaveAttribute('data-daily-hint', 'shown');
@@ -94,8 +113,23 @@ test('a day lost: the name as a hint after three misses, the answer, and the clo
   await expect(page.getByRole('heading', { name: 'Not this time' })).toBeVisible();
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
   await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: X/6');
-  await expect(page.locator('[data-daily-share-text]')).toContainText(/Closest: [\d,]+ km/);
+  await expect(page.locator('[data-daily-share-text]')).toContainText(/Closest: [\d,]+ km away/);
   await expect(page.locator('[data-daily-guess]')).toHaveCount(6);
+});
+
+test('in miles when that’s the unit chosen: never both, and a long name whole on a phone', { tag: '@phone' }, async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await chooseUnit(page, 'miles');
+  await openDaily(page);
+  await guess(page, 'Bosnia and Herzegovina');
+  const row = page.locator('[data-daily-guess="BA"]');
+  await expect(row.locator('[data-daily-distance]')).toHaveText(/^[\d,]+ miles away, to the /);
+  await expect(row).not.toContainText('km');
+  // The name isn't cut short: it fits its row, wrapping if it must
+  const name = row.locator('span').first();
+  expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(name).toContainText('Bosnia and Herzegovina');
+  await expect(page.locator('[data-daily-how] [data-daily-key] li').nth(1)).toHaveText('🟨Under 621 miles away');
 });
 
 test('the next day brings the next landmark, and the streak grows', async ({ page }) => {
@@ -130,6 +164,7 @@ test('signed out it plays the same, and offers a map of your own', async ({ page
 });
 
 test('the page is in the footer, with the rules and the squares’ key', async ({ page }) => {
+  await chooseUnit(page, 'km');
   await page.goto('/pricing');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Daily landmark' }).click();
   await expect(page).toHaveURL(/\/daily$/);

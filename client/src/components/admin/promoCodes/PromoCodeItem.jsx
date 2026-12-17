@@ -6,6 +6,7 @@ import CreatorLinks from './CreatorLinks';
 import { formatDay } from '@/utils/functions/dates';
 import { promoOfferWords } from '@/utils/plans/promoCodes';
 import { promoState } from '@/utils/plans/promoCodeForm';
+import { ADMIN_ROW, ADMIN_RULE } from '@/utils/layout/adminStyles';
 
 const STATE_TONES = { on: 'tone-good', off: 'tone-danger', ended: 'tone-warn', used: 'tone-warn' };
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
@@ -19,7 +20,7 @@ function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
 
   return (
     <article
-      className='grid content-start gap-3 border-2 border-dashed border-poster-brown/60 bg-paper-cream px-4 py-4'
+      className={ADMIN_ROW}
       aria-labelledby={headingId}
       aria-busy={busy ? 'true' : 'false'}
     >
@@ -52,7 +53,7 @@ function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
 
       <CreatorLinks code={promo.code} />
 
-      <dl className='grid grid-cols-2 gap-2 border-t-2 border-dashed border-poster-brown/40 pt-3 text-center sm:grid-cols-4'>
+      <dl className={`grid grid-cols-2 gap-2 text-center sm:grid-cols-4 ${ADMIN_RULE}`}>
         {[
           ['Sign-ups', promo.signUps],
           ['Verified', promo.verified],

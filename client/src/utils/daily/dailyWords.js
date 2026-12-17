@@ -1,11 +1,11 @@
 // The daily landmark's words: distances, directions, the result to paste into chats, and the
 // countdown to the next one (utils/daily/dailyRules.js has the rules).
-import { DAILY_GUESSES, squareFor } from './dailyRules';
+import { DAILY_GUESSES, SQUARE_CLOSE_KM, SQUARE_NEAR_KM, squareFor } from './dailyRules';
 import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { countryName } from '@/utils/map/countries';
+import { MILES_PER_KM } from '@/utils/map/distanceUnits';
 
-const MILES_PER_KM = 0.621371;
 const number = (n) => Math.round(n).toLocaleString('en-GB');
 
 export const DIRECTION_WORDS = Object.freeze({
@@ -30,20 +30,32 @@ export const DIRECTION_ARROWS = Object.freeze({
   NW: '↖️',
 });
 
-/** "640 km (398 miles)"; "1 km (1 mile)". */
-export function distanceWords(km) {
+/**
+ * A distance in the viewer's unit alone (17 Dec 2026, the user's wish: never both, as the map's
+ * Settings chooses it): "640 km", or "398 miles", "1 mile".
+ */
+export function distanceWords(km, unit = 'km') {
+  if (unit !== 'miles') return `${number(km)} km`;
   const miles = Math.max(1, Math.round(km * MILES_PER_KM));
-  return `${number(km)} km (${number(miles)} ${miles === 1 ? 'mile' : 'miles'})`;
+  return `${number(miles)} ${miles === 1 ? 'mile' : 'miles'}`;
 }
 
-/** A guess as a sentence: "France: right!", "Spain: 640 km (398 miles) away, to the north-east." */
-export function guessSentence(guess) {
+/** A guess as a sentence: "France: right!", "Spain: 640 km away, to the north-east." */
+export function guessSentence(guess, unit = 'km') {
   const name = countryName(guess.code);
   if (guess.correct) return `${name}: right!`;
   if (guess.km === null || guess.km === undefined) return `${name}: not it.`;
   const way = guess.direction ? `, to the ${DIRECTION_WORDS[guess.direction]}` : '';
-  return `${name}: ${distanceWords(guess.km)} away${way}.`;
+  return `${name}: ${distanceWords(guess.km, unit)} away${way}.`;
 }
+
+/** The squares' meanings, for the page's key, in the viewer's unit. */
+export const squareKey = (unit = 'km') => [
+  ['🟩', 'Right'],
+  ['🟨', `Under ${distanceWords(SQUARE_CLOSE_KM, unit)} away`],
+  ['🟧', `Under ${distanceWords(SQUARE_NEAR_KM, unit)} away`],
+  ['🟥', 'Further'],
+];
 
 /** "3/6", or "X/6" when it wasn't found. */
 export const scoreWords = (guesses, won) => `${won ? guesses.length : 'X'}/${DAILY_GUESSES}`;
@@ -53,17 +65,17 @@ export const DAILY_URL = `${FULL_BUSINESS_URL}${DAILY_LANDMARK_PAGE_URL}`;
 
 /**
  * The result to paste into chats, never the answer: the number and score, a square (and on a
- * miss its arrow) per guess, the closest miss on a lost day, and the address (`url` null leaves it
- * out, for the share dialog, which adds the link itself).
+ * miss its arrow) per guess, the closest miss on a lost day (in `unit`), and the address (`url`
+ * null leaves it out, for the share dialog, which adds the link itself).
  *   Daily landmark #12: 3/6
  *   🟥⬅️ 🟧↗️ 🟩
  *   https://myplanetview.com/daily
  */
-export function resultText({ number, guesses, won }, { url = DAILY_URL } = {}) {
+export function resultText({ number, guesses, won }, { url = DAILY_URL, unit = 'km' } = {}) {
   const marks = guesses.map((guess) => `${squareFor(guess)}${guess.correct || !guess.direction ? '' : DIRECTION_ARROWS[guess.direction]}`);
   const misses = guesses.filter((guess) => !guess.correct && Number.isFinite(guess.km)).map((guess) => guess.km);
   const lines = [`Daily landmark #${number}: ${scoreWords(guesses, won)}`, marks.join(' ')];
-  if (!won && misses.length) lines.push(`Closest: ${distanceWords(Math.min(...misses))} away`);
+  if (!won && misses.length) lines.push(`Closest: ${distanceWords(Math.min(...misses), unit)} away`);
   if (url) lines.push(url);
   return lines.join('\n');
 }

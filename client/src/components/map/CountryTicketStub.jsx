@@ -25,9 +25,11 @@ import { formatDay } from '@/utils/functions/dates';
 // bottom, a link to the country's guide, `/countries/<slug>` (a UK nation's is the UK's),
 // on every ticket: the guides are being written, and a guide not in this build yet opens
 // the site's "not found" page (the guides use the country list's slugs). A tap on the
-// poster shows it full screen (PosterViewer; 17 Nov 2026, the user's wish). In the atlas look,
-// the boarding pass's stub (BoardingPassStub): the card's own navy behind a dashed gold line.
-function CountryTicketStub({ code, countryName, status, firstVisitedOn, controls = null }) {
+// poster shows it full screen (PosterViewer; 17 Nov 2026, the user's wish). `tag`, straight
+// under the poster: a region's "Region" stamp on a phone (17 Dec 2026, the user's wish; the
+// content keeps it on wider screens). In the atlas look, the boarding pass's stub
+// (BoardingPassStub): the card's own navy behind a dashed gold line.
+function CountryTicketStub({ code, countryName, status, firstVisitedOn, controls = null, tag = null }) {
   const [poster] = postersFor(code);
   const [viewing, setViewing] = useState(false);
   const atlas = useAtlasLook();
@@ -72,6 +74,7 @@ function CountryTicketStub({ code, countryName, status, firstVisitedOn, controls
             <figcaption className='text-center font-travel text-xs uppercase tracking-wide text-poster-brown'>Somewhere to go next?</figcaption>
           )}
         </figure>
+        {tag}
         {controls || (
           <span
             aria-hidden='true'

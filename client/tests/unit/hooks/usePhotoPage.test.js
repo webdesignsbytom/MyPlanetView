@@ -57,6 +57,40 @@ describe('usePhotoPage: loading', () => {
     expect(getPhotoPage).toHaveBeenCalledTimes(2);
   });
 
+  // 17 Dec 2026, the user's report: the photo viewer said "24+" instead of the gallery's count
+  it('keeps the first page’s total, in step with photos added and deleted here, and kept for next time', async () => {
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1'), photo('p2'), photo('p3')], nextCursor: 'c1', total: 37 });
+    const { result, unmount } = renderHook(() => usePhotoPage(FILTERS));
+    await waitFor(() => expect(result.current.total).toBe(37));
+    // A later page has none: the total stays
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p4')], nextCursor: 'c2' });
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(ids(result)).toContain('p4'));
+    expect(result.current.total).toBe(37);
+    act(() => result.current.removePhoto('p2'));
+    expect(result.current.total).toBe(36);
+    // One it never had changes nothing
+    act(() => result.current.removePhoto('nope'));
+    expect(result.current.total).toBe(36);
+    act(() => result.current.addPhotos([photo('new'), photo('p1')]));
+    expect(result.current.total).toBe(37);
+    expect(recall(photoPageCacheEntry(FILTERS).key).total).toBe(37);
+    unmount();
+    // Opened again: the kept total at once
+    getPhotoPage.mockReturnValue(new Promise(() => {}));
+    const again = renderHook(() => usePhotoPage(FILTERS));
+    expect(again.result.current.total).toBe(37);
+  });
+
+  it('has no total until a first page says, nor from a reply without one', async () => {
+    const { result } = renderHook(() => usePhotoPage(FILTERS));
+    expect(result.current.total).toBeNull();
+    await waitFor(() => expect(ids(result)).toHaveLength(3));
+    expect(result.current.total).toBeNull();
+    rememberEmptyPhotoPage({ mapId: 'm1', country: 'JP' });
+    expect(recall(photoPageCacheEntry({ mapId: 'm1', country: 'JP' }).key).total).toBe(0);
+  });
+
   it('asks for the order given, and keeps that list apart from the one in the usual order', async () => {
     const recent = renderHook(() => usePhotoPage({ mapId: 'm1', order: 'recent' }));
     await waitFor(() => expect(ids(recent.result)).toEqual(['p1', 'p2', 'p3']));
@@ -78,6 +112,32 @@ describe('usePhotoPage: loading', () => {
     const other = renderHook(() => usePhotoPage({ mapId: 'm1', search: { tag: 'food' } }));
     await waitFor(() => expect(ids(other.result)).toEqual(['n1']));
     expect(getPhotoPage.mock.calls.at(-1)[0]).toMatchObject({ tag: 'food' });
+  });
+
+  // 17 Dec 2026, the user's report: the album said "No photos here yet" between its loading page
+  // and its photos, as the list's first render was empty and not loading
+  it('never draws an empty list that isn’t loading before its first page: loading, else the kept list', async () => {
+    const renders = [];
+    const watch = (filters) => () => {
+      const page = usePhotoPage(filters);
+      renders.push({ photos: page.photos.length, loading: page.loading });
+      return page;
+    };
+    const fresh = renderHook(watch(FILTERS));
+    expect(renders[0]).toEqual({ photos: 0, loading: true });
+    await waitFor(() => expect(fresh.result.current.photos).toHaveLength(3));
+    expect(renders.some((r) => r.photos === 0 && !r.loading)).toBe(false);
+    fresh.unmount();
+
+    // Kept from before (the map page's preload): the photos in the very first render
+    renders.length = 0;
+    renderHook(watch(FILTERS));
+    expect(renders[0]).toEqual({ photos: 3, loading: false });
+
+    // Switched off: neither
+    renders.length = 0;
+    renderHook(watch({ ...FILTERS, country: 'IT', enabled: false }));
+    expect(renders[0]).toEqual({ photos: 0, loading: false });
   });
 
   it('asks nothing while disabled', () => {

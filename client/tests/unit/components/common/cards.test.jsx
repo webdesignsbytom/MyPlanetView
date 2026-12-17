@@ -139,7 +139,8 @@ describe('PaperCard in the atlas look', () => {
 });
 
 describe('PageTitleCard in the atlas look', () => {
-  it('is the page’s title as the boarding pass has it: kicker, one h1, a gold rule and the subtitle; no stamp', () => {
+  // Its title over the About page's curved gold swash (17 Dec 2026, the user's wish), not a straight rule
+  it('is the page’s title as the boarding pass has it: kicker, one h1, the gold swash and the subtitle; no stamp', () => {
     const ref = React.createRef();
     const { container } = inAtlas(
       <PageTitleCard
@@ -164,7 +165,10 @@ describe('PageTitleCard in the atlas look', () => {
     expect(heading.getAttribute('tabindex')).toBe('-1');
     expect(ref.current).toBe(heading);
     expect(document.getElementById('s').textContent).toBe('Every map starts in Economy.');
-    expect(header.querySelector('.atlas-rule')).toBeTruthy();
+    expect(heading.nextElementSibling.hasAttribute('data-gold-swash')).toBe(true);
+    expect(header.querySelector('.atlas-rule')).toBeNull();
+    // On the page, in the ground's colours (light mode or dark)
+    expect(heading.className).toContain('text-ground-title');
     expect(header.querySelector('[data-extra]')).toBeTruthy();
     expect(header.textContent).not.toContain('Admit');
   });

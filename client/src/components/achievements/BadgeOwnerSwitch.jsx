@@ -1,4 +1,5 @@
 import React from 'react';
+import { DASHED_CHOICE, DASHED_CHOICE_OFF, DASHED_CHOICE_ON } from '@/utils/layout/tabStyles';
 
 /**
  * Whose badges the suitcase shows: the whole map's ("Everyone") or one traveller's (from
@@ -17,9 +18,7 @@ function BadgeOwnerSwitch({ travellers, value, onChange }) {
             type='button'
             aria-pressed={on}
             onClick={() => onChange(option.id)}
-            className={`truncate border-2 px-2 py-1 text-sm font-semibold ${
-              on ? 'border-poster-red bg-poster-paper text-poster-red-deep' : 'border-dashed border-poster-brown/60 hover:bg-paper-cream'
-            }`}
+            className={`${DASHED_CHOICE} ${on ? DASHED_CHOICE_ON : DASHED_CHOICE_OFF}`}
           >
             {option.name}
           </button>

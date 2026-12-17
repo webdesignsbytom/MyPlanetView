@@ -167,6 +167,9 @@ describe('GET /billing', () => {
       subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,
+      // A special offer (JOBS.md job 22): none sent, none kept
+      deal: null,
+      dealKept: null,
       // The founding members' price (docs/API.md "Founding members' price"): off here, as the
       // test settings have no founding prices
       founding: null,

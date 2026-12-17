@@ -8,6 +8,7 @@ import {
   burstStars,
   celebratesStamp,
   celebratesVisit,
+  celebrationOutlineCode,
   completesPlace,
   completionText,
   completionTitle,
@@ -73,6 +74,24 @@ describe('a place completed’s heading and words', () => {
     expect(completionText('Netherlands', 12)).toBe('All 12 of its landmarks are stamped in your passport: gold for the Netherlands.');
     expect(completionText('Lesotho', 1)).toBe('Its one landmark is stamped in your passport: gold for Lesotho.');
     expect(completionText('Estonia', 2)).toBe('Both its landmarks are stamped in your passport: gold for Estonia.');
+  });
+});
+
+// 17 Dec 2026, the user's report: Bali's outline was a jagged polygon. The place whose outline
+// is drawn is the one whose detailed outline the map page fetches before the screen opens.
+describe('celebrationOutlineCode', () => {
+  it('is a country’s, a place completed’s, and a bucket list tick’s place when it has no photo', () => {
+    expect(celebrationOutlineCode({ kind: 'country', code: 'XB', status: 'LIVED' })).toBe('XB');
+    expect(celebrationOutlineCode({ kind: 'complete', code: 'IS', total: 3 })).toBe('IS');
+    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: 'CY', photoUrl: null })).toBe('CY');
+  });
+
+  it('is nothing where no outline is drawn: a landmark, a One Shot, a bucket list tick with a photo or no place', () => {
+    expect(celebrationOutlineCode({ kind: 'landmark', landmarkId: 'l1' })).toBeNull();
+    expect(celebrationOutlineCode({ kind: 'oneShot', itemKey: 'lion', countryCode: 'KE' })).toBeNull();
+    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: 'CY', photoUrl: 'blob:x' })).toBeNull();
+    expect(celebrationOutlineCode({ kind: 'bucket', itemId: 'b1', countryCode: null, photoUrl: null })).toBeNull();
+    expect(celebrationOutlineCode(null)).toBeNull();
   });
 });
 

@@ -139,6 +139,27 @@ describe('BucketListPanel', () => {
     expect(within(kiss).queryByRole('button', { name: /^Tick off/ })).toBeNull();
   });
 
+  // 17 Dec 2026, the user's report: under the pointer only the part left of the bin lit up
+  it('lights a thing done up as a whole: its card’s button fills the row, the bin over its right', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    const kiss = row(container, 'bucket-eiffel');
+    expect(kiss.className).toContain('hover:bg-poster-paper');
+    const opener = kiss.querySelector('[data-bucket-open="bucket-eiffel"]');
+    expect(opener.className).toContain('col-span-full');
+    expect(opener.className).not.toContain('hover:');
+    // Room on its right for the bin, which shares its row
+    expect(opener.className).toContain('pr-14');
+    const binCell = within(kiss).getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }).parentElement;
+    expect(binCell.className).toContain('row-start-1');
+    expect(opener.compareDocumentPosition(binCell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A viewer's has no bin, so no room kept for one
+    clearPanelCache();
+    const viewer = open({ canEdit: false, mapId: 'm9' });
+    await waitFor(() => expect(row(viewer.container, 'bucket-eiffel')).toBeTruthy());
+    expect(row(viewer.container, 'bucket-eiffel').querySelector('[data-bucket-open]').className).toContain('pr-3');
+  });
+
   it('gives a viewer, and an editor still to verify, neither', async () => {
     const { container, unmount } = open({ canEdit: false });
     await waitFor(() => expect(row(container, 'bucket-dolphins')).toBeTruthy());
@@ -156,7 +177,7 @@ describe('BucketListPanel', () => {
     const ask = screen.getByRole('dialog', { name: 'Delete this from the list?' });
     // In the page's body, over the panel
     expect(ask.parentElement.parentElement).toBe(document.body);
-    expect(ask).toHaveProperty('textContent', expect.stringContaining('“Climb Kilimanjaro” will be deleted from your bucket list. It can’t be brought back.'));
+    expect(ask).toHaveProperty('textContent', expect.stringContaining('Climb Kilimanjaro will be deleted from your bucket list. It can’t be brought back.'));
     fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog', { name: 'Delete this from the list?' })).toBeNull();
     expect(deleteBucketItem).not.toHaveBeenCalled();
@@ -186,6 +207,16 @@ describe('BucketListPanel', () => {
     fireEvent.click(within(ask).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('No connection.')).toBeTruthy();
     expect(row(container, 'bucket-eiffel')).toBeTruthy();
+  });
+
+  // 17 Dec 2026, the user's wish: no quote marks round the thing's name
+  it('names the thing plainly when a delete fails with no words of its own', async () => {
+    const { container } = open();
+    await waitFor(() => expect(row(container, 'bucket-eiffel')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Kiss at the top of the Eiffel Tower' }));
+    deleteBucketItem.mockRejectedValue(new Error('x'));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Delete this from the list?' })).getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Kiss at the top of the Eiffel Tower couldn’t be deleted. Please try again.')).toBeTruthy();
   });
 
   it('ticks a thing off, then hands the map the answer and the country to mark', async () => {

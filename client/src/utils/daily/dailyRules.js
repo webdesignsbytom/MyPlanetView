@@ -111,22 +111,18 @@ export function judgeGuess(code, model) {
   return { code, correct: false, km: Math.round(distanceKm(from, to)), direction: compassPoint(bearingDegrees(from, to)) };
 }
 
+/** A miss under this many km is close (yellow), under the second nearish (orange). */
+export const SQUARE_CLOSE_KM = 1000;
+export const SQUARE_NEAR_KM = 3000;
+
 /** The square a guess gets in the result: right, under 1,000 km, under 3,000 km, or further. */
 export function squareFor(guess) {
   if (guess.correct) return '🟩';
   if (guess.km === null || guess.km === undefined) return '🟥';
-  if (guess.km < 1000) return '🟨';
-  if (guess.km < 3000) return '🟧';
+  if (guess.km < SQUARE_CLOSE_KM) return '🟨';
+  if (guess.km < SQUARE_NEAR_KM) return '🟧';
   return '🟥';
 }
-
-/** The squares' meanings, for the page's key. */
-export const SQUARE_KEY = Object.freeze([
-  ['🟩', 'Right'],
-  ['🟨', 'Under 1,000 km away'],
-  ['🟧', 'Under 3,000 km away'],
-  ['🟥', 'Further'],
-]);
 
 /**
  * One day's play as kept: `{ guesses, result }`, `result` 'won', 'lost' or null while it goes

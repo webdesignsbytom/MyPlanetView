@@ -10,7 +10,8 @@ import ContactBlurbSection from './ContactBlurbSection';
 // The contact page: the form on a postcard-style ticket (the page's h1 is its title),
 // then the other ways to reach us: stacked below xl, side by side from xl up. Under them the
 // site's own stamp (16 Dec 2026, the user's wish): from xl up in the middle of the room left
-// under the card, beside the ticket.
+// under the card, beside the ticket; below it at the right, but centred on phones (17 Dec 2026,
+// the user's wish).
 function ContactPageMainContainer() {
   return (
     <div className='grid w-full gap-4 lg:gap-2 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start'>
@@ -37,7 +38,7 @@ function ContactPageMainContainer() {
         <ContactBlurbSection />
         <PassportOfficeStamp
           ink='text-atlas-gold'
-          className='max-w-40 justify-self-end xl:max-w-52 xl:self-center xl:justify-self-center'
+          className='max-w-40 justify-self-center sm:justify-self-end xl:max-w-52 xl:self-center xl:justify-self-center'
         />
       </div>
     </div>

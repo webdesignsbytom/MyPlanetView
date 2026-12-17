@@ -5,8 +5,8 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
 import TornCorners from '@/components/site/TornCorners';
 import { useAtlasDocument, useAtlasLook } from '@/components/site/siteLook';
-import { ABOUT_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
-import { renderPage } from '../../pages/renderPage';
+import { ABOUT_PAGE_URL, ADMIN_OFFERS_PAGE_URL, ADMIN_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
+import { renderPage, signedIn } from '../../pages/renderPage';
 
 // The atlas look's page pieces (3 Dec 2026): the site's top bar (the home page's, which
 // pages/home/HomePage.test.jsx tests further), the page shell and the login page's torn photos
@@ -31,6 +31,17 @@ describe('SiteHeader', () => {
     renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
     expect(currentLinks()).toEqual(['About']);
   });
+
+  // 17 Dec 2026, the user's report: on Travel Offers the menu lit up Dashboard too, as every
+  // admin page's address starts with /admin
+  it('marks only the admin page you’re on, the Dashboard only at /admin itself', () => {
+    const admin = signedIn({ role: 'ADMIN' });
+    const { unmount } = renderPage(<SiteHeader />, { path: ADMIN_OFFERS_PAGE_URL, auth: admin });
+    expect(currentLinks()).toEqual(['Travel Offers']);
+    unmount();
+    renderPage(<SiteHeader />, { path: ADMIN_PAGE_URL, auth: admin });
+    expect(currentLinks()).toEqual(['Dashboard']);
+  });
 });
 
 describe('SitePage', () => {
@@ -51,6 +62,23 @@ describe('SitePage', () => {
     // the bar first, then the main
     expect(page.firstElementChild.hasAttribute('data-site-bar')).toBe(true);
     expect(mains[0].firstElementChild.hasAttribute('data-torn-corners')).toBe(true);
+  });
+
+  // 17 Dec 2026, the user's wish: one look for light mode (the cream paper, navy cards) and one
+  // for dark (the navy leather, cream cards), by the device's setting in the stylesheet, so a
+  // page has no ground of its own to choose; <html> is marked while one shows, for its dialogs
+  it('has no ground of its own, and marks <html> as a site page while it’s open', () => {
+    const { unmount } = renderPage(
+      <SitePage>
+        <p>Body</p>
+      </SitePage>,
+    );
+    const page = document.querySelector('[data-site-page]');
+    expect(page.hasAttribute('data-ground')).toBe(false);
+    expect(page.className).toContain('atlas-page');
+    expect(document.documentElement.dataset.sitePages).toBe('');
+    unmount();
+    expect(document.documentElement.dataset.sitePages).toBeUndefined();
   });
 
   it('has no backdrop unless given one', () => {

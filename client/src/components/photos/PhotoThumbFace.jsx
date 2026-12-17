@@ -13,8 +13,11 @@ import { formatVideoLength } from '@/utils/photos/videoLength';
 // says "Preparing…" (or "Couldn't prepare" when it failed), as its label does. The
 // thumbnail can't be dragged out of the page as an image.
 const VIDEO_STATE_MARKS = { PROCESSING: 'Preparing…', FAILED: 'Couldn’t prepare' };
+// The photo album's tiles have their place written along the foot (17 Dec 2026, the user's
+// redesign): `marksAtTop` puts a video's length and "Landmark?" in the top right instead, and
+// `quiet` leaves them off (a tile being chosen has its tick there)
 
-function PhotoThumbFace({ photo }) {
+function PhotoThumbFace({ photo, marksAtTop = false, quiet = false }) {
   const waiting = photo.landmarks?.some((l) => !l.confirmed);
   const video = photo.kind === 'VIDEO';
   const stateMark = video ? VIDEO_STATE_MARKS[photo.videoState] : null;
@@ -36,8 +39,8 @@ function PhotoThumbFace({ photo }) {
           >
             <FaPlay className='translate-x-px' />
           </span>
-          {photo.durationS ? (
-            <span aria-hidden='true' className='absolute bottom-1 left-1 rounded bg-poster-ink/75 px-1.5 text-2xs font-semibold tabular-nums text-poster-cream'>
+          {photo.durationS && !quiet ? (
+            <span aria-hidden='true' className={`absolute rounded bg-poster-ink/75 px-1.5 text-2xs font-semibold tabular-nums text-poster-cream ${marksAtTop ? 'right-1.5 top-1.5' : 'bottom-1 left-1'}`}>
               {formatVideoLength(photo.durationS)}
             </span>
           ) : null}
@@ -49,8 +52,8 @@ function PhotoThumbFace({ photo }) {
           <span className='sr-only'>Hidden from viewers</span>
         </span>
       ) : null}
-      {waiting ? (
-        <span className='absolute bottom-1 right-1 rounded-full bg-colour1 px-2 text-2xs font-medium text-colour6'>
+      {waiting && !quiet ? (
+        <span className={`absolute rounded-full bg-colour1 px-2 text-2xs font-medium text-colour6 ${marksAtTop ? 'right-1.5 top-1.5' : 'bottom-1 right-1'}`}>
           Landmark?
         </span>
       ) : null}

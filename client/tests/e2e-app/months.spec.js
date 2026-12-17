@@ -36,4 +36,38 @@ test.describe('Where to go, month by month', () => {
     await page.goto('/countries');
     await expect(page.getByRole('navigation', { name: 'Where to go, month by month' }).getByRole('link')).toHaveCount(12);
   });
+
+  // 17 Dec 2026, the user's report: on a phone the names, in capitals at the body's size, ran out
+  // of their boxes ("September", "November") and were far too big
+  test('every month’s name fits its box, small, on the country index and a month’s page', { tag: '@phone' }, async ({ page }) => {
+    const fits = async (boxes, count) => {
+      await expect(boxes).toHaveCount(count);
+      for (const box of await boxes.all()) {
+        const look = await box.evaluate((el) => ({
+          scroll: el.scrollWidth,
+          client: el.clientWidth,
+          size: parseFloat(getComputedStyle(el).fontSize),
+          caps: getComputedStyle(el).textTransform,
+        }));
+        expect(look.scroll, await box.textContent()).toBeLessThanOrEqual(look.client);
+        expect(look.size).toBeLessThanOrEqual(14);
+        expect(look.caps).toBe('none');
+      }
+    };
+    await page.goto('/countries');
+    const index = page.getByRole('navigation', { name: 'Where to go, month by month' });
+    await expect(index.getByRole('link', { name: 'September' })).toBeVisible();
+    await fits(index.getByRole('link'), 12);
+    if (page.viewportSize().width < 640) {
+      // Three to a row on a phone
+      const tops = await index.getByRole('link').evaluateAll((links) => links.slice(0, 4).map((a) => Math.round(a.getBoundingClientRect().top)));
+      expect(new Set(tops.slice(0, 3)).size).toBe(1);
+      expect(tops[3]).toBeGreaterThan(tops[0]);
+    }
+
+    await page.goto('/where-to-go/may');
+    const others = page.getByRole('list', { name: 'Where to go, month by month' });
+    await expect(others.getByRole('link', { name: 'September' })).toBeVisible();
+    await fits(others.locator('li > *'), 12);
+  });
 });

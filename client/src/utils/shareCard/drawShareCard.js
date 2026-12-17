@@ -21,6 +21,7 @@ import { SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { loadCountryMap } from '@/utils/map/countryMapGeo';
 import { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH, WORLD_VIEW, cardMapView } from './cardMapView';
+import { loadCropDetail } from './cropDetail';
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -93,6 +94,12 @@ const pathCache = new Map();
 function pathsOf(code) {
   if (!pathCache.has(code)) pathCache.set(code, shapesOf(code).map((d) => new Path2D(d)));
   return pathCache.get(code);
+}
+// A small place's detailed outline (a close-up's: cropDetail.js), its Path2Ds made once per outline
+const detailPathCache = new WeakMap();
+function detailPathsOf(paths) {
+  if (!detailPathCache.has(paths)) detailPathCache.set(paths, paths.map((d) => new Path2D(d)));
+  return detailPathCache.get(paths);
 }
 
 export async function loadFonts() {
@@ -220,7 +227,9 @@ function drawCover(ctx, picture, box) {
  * the poster draws it bigger in its own colours. `view` (`[x, y, width, height]` in map units:
  * a card's close-up crop) fits that part of the world in the box, whose height then stays as
  * given, centred, the land round it showing. `seaPicture` (a loaded image: a poster's map
- * style's own sea, 27 Nov 2026) covers the sea, under the land. -> the map's height in pixels
+ * style's own sea, 27 Nov 2026) covers the sea, under the land. `detail` (`{ code: paths }`, a
+ * close-up's small places: cropDetail.js) draws those places from their detailed outlines.
+ * -> the map's height in pixels
  */
 /**
  * Where drawMap puts the world in `box` (with `view`, a close-up's crop): `{ scale, x, y }`, a
@@ -234,7 +243,10 @@ export function mapTransform({ box, view = null }) {
     : { scale, x: box.x, y: box.y - MAP_TOP * scale };
 }
 
-export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica, view = null, palette = C, seaPicture = null, edgeWidth = 0.8, dotRadius = 5, frameWidth = 3 }) {
+export function drawMap(
+  ctx,
+  { box, highlight, splitUk, colours, withAntarctica, view = null, detail = null, palette = C, seaPicture = null, edgeWidth = 0.8, dotRadius = 5, frameWidth = 3 },
+) {
   const bottom = withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA;
   const { scale, x, y } = mapTransform({ box, view });
   ctx.save();
@@ -255,7 +267,7 @@ export function drawMap(ctx, { box, highlight, splitUk, colours, withAntarctica,
     const marked = highlight.has(place.code);
     ctx.fillStyle = marked ? fillFor(place.code, colours, palette) : antarctic ? palette.ice : palette.land;
     ctx.strokeStyle = antarctic ? palette.iceEdge : palette.landEdge;
-    for (const path of pathsOf(place.code)) {
+    for (const path of detail?.[place.code] ? detailPathsOf(detail[place.code]) : pathsOf(place.code)) {
       ctx.fill(path);
       ctx.stroke(path);
     }
@@ -366,11 +378,13 @@ export function drawCountryMap(ctx, { box, geo, palette = C, edgeWidth = 1.2, fr
 
 /**
  * The map a card shows (`mapView`: 'world', or 'fit' for its places close up, cardMapView.js),
- * with a country's own map loaded when that's the close-up: `{ kind, view?, geo? }`. A country
- * map that can't be loaded (offline) gives the world.
+ * with a country's own map loaded when that's the close-up, and a crop's small places' detailed
+ * outlines (cropDetail.js; 17 Dec 2026): `{ kind, view?, geo?, detail? }`. A country map that
+ * can't be loaded (offline) gives the world.
  */
-export async function cardMap(highlight, mapView) {
+export async function cardMap(highlight, mapView, { splitUk = false } = {}) {
   const view = mapView === 'fit' ? cardMapView(highlight) : WORLD_VIEW;
+  if (view.kind === 'crop') return { ...view, detail: await loadCropDetail(view.view, { splitUk }) };
   if (view.kind !== 'country') return view;
   try {
     return { ...view, geo: await loadCountryMap(view.code) };
@@ -574,7 +588,8 @@ export function drawCardMap(ctx, { layout, top, shownMap, marked, splitUk = fals
     box.height = clamp((box.width * shownMap.geo.view[3]) / shownMap.geo.view[2], layout.closeUpMin, layout.closeUpMax);
     return drawCountryMap(ctx, { box, geo: shownMap.geo });
   }
-  return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: shownMap.kind === 'crop' ? shownMap.view : null });
+  const crop = shownMap.kind === 'crop';
+  return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: crop ? shownMap.view : null, detail: crop ? shownMap.detail : null });
 }
 
 /**
@@ -663,7 +678,7 @@ export async function drawShareCard({
   const layout = cardLayout(format);
   const [, shownMap, picture] = await Promise.all([
     loadFonts(),
-    medal || badge ? WORLD_VIEW : cardMap(highlight, mapView),
+    medal || badge ? WORLD_VIEW : cardMap(highlight, mapView, { splitUk }),
     photo && !medal && !badge ? loadCardPhoto(photo) : null,
   ]);
   const { canvas, ctx } = cardCanvas(layout);

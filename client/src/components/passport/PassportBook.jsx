@@ -12,6 +12,7 @@ import PassportVisaPage from './PassportVisaPage';
 import PassportBackPage from './PassportBackPage';
 // Utils
 import { bookFitHeight, bookLeaves, coverBoard, passportCover, visaLeafIndex } from '@/utils/passport/passportBook';
+import { bookSerial } from '@/utils/passport/bearerRequest';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 
 const SWIPE_PX = 50;
@@ -267,6 +268,9 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
         return (
           <PassportPhotoPage
             travellers={leaf.travellers}
+            // Everyone on the map, for the bearer's request on a spread with one traveller
+            everyone={passport.travellers ?? []}
+            bookNumber={passport.map.id ? bookSerial(passport.map.id) : null}
             pageNumber={pageNumber}
             headingId={headingId || headingFor(leaf)}
             // The map's editors change each traveller's photo and signature here (25 Nov 2026)

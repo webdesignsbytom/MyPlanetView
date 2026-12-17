@@ -13,8 +13,8 @@ describe('BucketHero', () => {
     expect(h1s[0].textContent).toBe('Bucket list');
     expect(h1s[0].id).toBe('bucket-title');
     const hero = container.querySelector('[data-bucket-hero]');
-    expect(hero.textContent).toContain('Your next adventure');
-    expect(hero.textContent).toContain('Every adventure starts with an idea. Save the experiences you dream of having.');
+    expect(hero.textContent).toContain('One day, someday');
+    expect(hero.textContent).toContain('Life is full of extraordinary experiences. Make a list of the ones you want to make your own.');
   });
 
   it('shows its two photos on prints under the postmark, hidden from screen readers, with no credit line', () => {
@@ -23,7 +23,10 @@ describe('BucketHero', () => {
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     expect([...prints.querySelectorAll('[data-bucket-print]')].map((p) => p.getAttribute('data-bucket-print'))).toEqual(['alhambra', 'ha-long-bay']);
     for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
-    expect(prints.querySelector('[data-bucket-postmark] svg')).toBeTruthy();
+    // The user's own postmark, a picture built into the site, with nothing behind it
+    const postmark = prints.querySelector('img[data-bucket-postmark]');
+    expect(postmark.getAttribute('src')).toContain('travel-postmark-640');
+    expect(postmark.className).not.toMatch(/\bbg-/);
     // The user's wish: no photo credits in the hero (its photos need none)
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);

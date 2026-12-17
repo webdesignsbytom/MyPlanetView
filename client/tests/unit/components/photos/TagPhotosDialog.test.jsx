@@ -70,6 +70,17 @@ describe('TagPhotosDialog', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  // Photos chosen in the photo album first (17 Dec 2026, the user's redesign), hidden ones too
+  it('starts with the photos chosen in the album ticked', async () => {
+    render(<TagPhotosDialog mapId='m1' source={{ mapId: 'm1' }} tags={TAGS} startWith={PHOTOS} onDone={onDone} onClose={onClose} />);
+    expect(tile('p1').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('p2').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(document.querySelector('[data-tag-choices] button'));
+    expect(submit().textContent).toBe('Tag 2 photos');
+    await act(async () => fireEvent.click(submit()));
+    expect(tagPhotos).toHaveBeenCalledWith('m1', 'sunset', ['p1', 'p2']);
+  });
+
   it('says when tagging fails', async () => {
     tagPhotos.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Choose 1 to 500 photos and a tag of up to 30 characters.' }));
     open();
