@@ -6,6 +6,10 @@ import { quickFillVisits } from '@/api/travelApi';
 
 vi.mock('@/api/travelApi', () => ({ quickFillVisits: vi.fn() }));
 
+// A country's tick box and its label's words, by its code: no scan of every label
+const box = (dialog, code) => dialog.querySelector(`input[type="checkbox"][id$="-${code}"]`);
+const words = (dialog, code) => box(dialog, code).labels[0].textContent;
+
 const open = (props = {}) => {
   const onSaved = vi.fn();
   const onClose = vi.fn();
@@ -14,8 +18,9 @@ const open = (props = {}) => {
 };
 
 // Over 230 tick boxes: label lookups (never getByRole, which is far too slow on a page this
-// size in jsdom), and more time than the default
-describe('QuickFillDialog', { timeout: 30000 }, () => {
+// size in jsdom), a country's box by its id (`<uid>-<code>`) where there are many, and more time
+// than the default (17 Dec 2026: the longest test passed 30 s on CI's runner)
+describe('QuickFillDialog', { timeout: 60000 }, () => {
   it('lists every continent with a tick box per country', () => {
     const { dialog } = open();
     expect(dialog.querySelectorAll('[data-quick-fill-continent]').length).toBe(7);
@@ -68,20 +73,24 @@ describe('QuickFillDialog', { timeout: 30000 }, () => {
     expect(visited.checked).toBe(true);
     expect(lived.checked).toBe(false);
     expect(dialog.querySelector('[data-quick-fill-as]').dataset.quickFillAs).toBe('VISITED');
-    fireEvent.click(within(dialog).getByLabelText('France'));
+    fireEvent.click(box(dialog, 'FR'));
     fireEvent.click(lived);
     expect(lived.checked).toBe(true);
     expect(dialog.querySelector('[data-quick-fill-as]').dataset.quickFillAs).toBe('LIVED');
-    fireEvent.click(within(dialog).getByLabelText('Ireland'));
-    fireEvent.click(within(dialog).getByLabelText('Peru'));
+    fireEvent.click(box(dialog, 'IE'));
+    fireEvent.click(box(dialog, 'PE'));
     // A lived one says so by its name; France keeps the visited it was ticked with
-    expect(within(dialog).getByLabelText('Ireland (lived there)').checked).toBe(true);
-    expect(within(dialog).getByLabelText('France').checked).toBe(true);
+    expect(words(dialog, 'IE')).toBe('Ireland (lived there)');
+    expect(box(dialog, 'IE').checked).toBe(true);
+    expect(words(dialog, 'FR')).toBe('France');
+    expect(box(dialog, 'FR').checked).toBe(true);
     // Unticked and ticked again, a country takes the choice as it is then
-    fireEvent.click(within(dialog).getByLabelText('Peru (lived there)'));
-    fireEvent.click(within(dialog).getByLabelText('Visited'));
-    fireEvent.click(within(dialog).getByLabelText('Peru'));
-    expect(within(dialog).getByLabelText('Peru').checked).toBe(true);
+    expect(words(dialog, 'PE')).toBe('Peru (lived there)');
+    fireEvent.click(box(dialog, 'PE'));
+    fireEvent.click(visited);
+    fireEvent.click(box(dialog, 'PE'));
+    expect(words(dialog, 'PE')).toBe('Peru');
+    expect(box(dialog, 'PE').checked).toBe(true);
     fireEvent.click(within(dialog).getByText('Colour in 3 countries'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(quickFillVisits).toHaveBeenCalledWith('map-1', ['FR', 'IE', 'PE'], null, ['IE']);
