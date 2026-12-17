@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, mapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
 
 // The dialog with one of its rows open, Manage access unless told (17 Dec 2026, the user's design
 // and wishes: its rows fold open under themselves, one at a time)
@@ -305,6 +305,7 @@ test.describe('Sharing a map', () => {
     // Signed out, the link opens the map to view, without its hidden photo
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
+    await mapReady(page);
     await expect(page.getByRole('application', { name: `${HOME_MAP}: world map` })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Map banner' })).toContainText(HOME_MAP);
     await expectStats(page, '20 countries, 5 continents, 15 photos');
@@ -327,6 +328,7 @@ test.describe('Sharing a map', () => {
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Link not working' })).toBeVisible();
     await goInApp(page, `/shared/${newCode}`);
+    await mapReady(page);
     await expect(page.getByRole('application', { name: `${HOME_MAP}: world map` })).toBeVisible();
 
     await openMap(page);
@@ -341,6 +343,7 @@ test.describe('Sharing a map', () => {
   test('a shared link opens view-only for someone signed out', { tag: '@phone' }, async ({ page }) => {
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await mapReady(page);
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
     // The map's name on the banner (wide screens)
     if (showsBanner(page)) await expect(page.getByRole('region', { name: 'Map banner' })).toContainText(SAM_MAP);

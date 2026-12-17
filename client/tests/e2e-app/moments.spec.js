@@ -172,7 +172,7 @@ test.describe('Moments', () => {
     // Deleted, after asking in a pop-up in the middle of the screen (15 Dec 2026, the user's wish)
     await edited.getByRole('button', { name: 'Delete Christmas market by the Gate' }).click();
     const confirm = page.getByRole('dialog', { name: 'Delete this moment?' });
-    await expect(confirm).toContainText('“Christmas market by the Gate” will be deleted.');
+    await expect(confirm).toContainText('Christmas market by the Gate will be deleted.');
     await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toHaveCount(0);
     await expect(edited).toBeVisible();

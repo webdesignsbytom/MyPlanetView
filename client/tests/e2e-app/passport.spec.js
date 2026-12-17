@@ -593,16 +593,19 @@ test.describe('The passport', () => {
     await expect(book(page).locator('[data-passport-traveller]')).toHaveCount(2);
     await expect(request).toHaveCount(0);
 
-    // The Morgans, three of them: Nora's spread has it, naming all three
+    // The Morgans, three of them: Alex, then the oldest first, Nora (1962), then Charlie (1990),
+    // so Charlie's spread has it, naming all three
     await openPassport(page, '/maps/map-morgans/passport');
     await pageList(page).selectOption('1');
     await expect(request).toHaveCount(0);
     await pageList(page).selectOption('2');
-    await expect(pageStatus(page)).toHaveText(/^Page 3 of \d+: Nora$/);
+    await expect(pageStatus(page)).toHaveText(/^Page 3 of \d+: Charlie$/);
     await expect(request).toContainText('to let Alex, Charlie and Nora wander freely');
   });
 
   test('a phone has no empty page, so no bearer’s request', { tag: '@phone' }, async ({ page }) => {
+    // A phone's width in the desktop project too
+    await page.setViewportSize({ width: 412, height: 915 });
     await openPassport(page, '/maps/map-sam/passport');
     await pageList(page).selectOption('1');
     await expect(book(page).locator('[data-passport-traveller]')).toBeVisible();

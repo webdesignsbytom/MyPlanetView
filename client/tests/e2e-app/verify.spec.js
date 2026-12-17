@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, openMap, openShareRow, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, mapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
 
 const banner = (page) => page.getByRole('region', { name: 'Verify your email' });
 
@@ -16,6 +16,7 @@ test.describe('An unverified email address', () => {
   test('locks the map’s changes, each saying why, and leaves settings and set-up open', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     await setEmailVerified(page, false);
+    await mapReady(page);
     await expect(banner(page)).toBeVisible();
     await expect(banner(page)).toContainText('test@myplanetview.local');
     await banner(page).getByRole('button', { name: 'Send the link again' }).click();
@@ -77,6 +78,7 @@ test.describe('An unverified email address', () => {
 
     // Verified again: the banner goes and the controls come back
     await setEmailVerified(page, true);
+    await mapReady(page);
     await expectMapOpen(page, 'Our travels');
     await expect(banner(page)).toHaveCount(0);
     const unlocked = await openTool(page, 'Country list', 'Countries');
