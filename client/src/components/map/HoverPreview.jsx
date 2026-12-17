@@ -179,7 +179,7 @@ function HoverPreview({ code, status, showPoster }) {
         // printed border (17 Nov 2026, the user's wish; it was cropped square on a cream mat).
         // No loading stamp while it comes, only the blur (17 Dec 2026, the user's wish).
         posterCode === code ? (
-          <PosterImage poster={poster} alt='' loadingStamp={false} className='overflow-hidden shadow-paper' />
+          <PosterImage poster={poster} alt='' className='overflow-hidden shadow-paper' />
         ) : (
           <div aria-hidden='true' className='w-full shadow-paper' style={{ aspectRatio: poster.ratio }} />
         )

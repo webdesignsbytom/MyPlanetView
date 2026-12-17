@@ -316,7 +316,9 @@ export async function openShareRow(dialog, name) {
 export async function openTool(page, label, panelTitle) {
   await pressTool(page, label);
   const panel = page.getByRole('dialog', { name: panelTitle, exact: true });
-  await expect(panel).toBeVisible();
+  // The map's 20 s: every panel is lazy, so its first opening downloads its code too, which the
+  // dev server took past the suite's 10 on a busy machine (17 Dec 2026: Badges and goals)
+  await expect(panel).toBeVisible({ timeout: MAP_READY_MS });
   return panel;
 }
 

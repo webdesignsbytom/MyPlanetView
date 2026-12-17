@@ -73,6 +73,14 @@ describe('SlideTitleCard', () => {
     rerender(<SlideTitleCard countryCode='FR' />);
     expect(screen.getByText('Next stop')).toBeTruthy();
   });
+
+  // 17 Dec 2026, the user's wish: the only poster with the loading stamp while it comes
+  it('has the loading stamp over its poster until the poster loads', () => {
+    const { container } = render(<SlideTitleCard countryCode='FR' />);
+    expect(container.querySelector('[data-picture-loading] [data-busy-ring]')).not.toBeNull();
+    fireEvent.load(screen.getByAltText('Travel poster for France'));
+    expect(container.querySelector('[data-picture-loading]')).toBeNull();
+  });
 });
 
 describe('SlidePhoto', () => {

@@ -233,9 +233,10 @@ describe('PosterImage', () => {
     expect(container.querySelector('source').getAttribute('type')).toBe('image/avif');
   });
 
-  // 16 Dec 2026, the user's wish: the loading stamp with a map over a poster still loading
-  it('has the loading stamp, with a map, over it until it loads', () => {
-    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' />);
+  // The loading stamp with a map over a poster still loading, when asked for (the slideshow's
+  // title cards alone, 17 Dec 2026, the user's wish)
+  it('has the loading stamp, with a map, over it until it loads, when asked for', () => {
+    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' loadingStamp />);
     const loading = container.querySelector('[data-picture-loading]');
     expect(loading.querySelector('[data-busy-ring]')).not.toBeNull();
     expect(loading.querySelector('svg')).not.toBeNull();
@@ -243,9 +244,9 @@ describe('PosterImage', () => {
     expect(container.querySelector('[data-picture-loading]')).toBeNull();
   });
 
-  // 17 Dec 2026, the user's wish: the hover card's poster has the blur alone while it loads
-  it('draws no loading stamp when asked not to, only the blur', () => {
-    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' loadingStamp={false} />);
+  // 17 Dec 2026, the user's wish: every other poster has the blur alone while it loads
+  it('draws no loading stamp otherwise, only the blur', () => {
+    const { container } = render(<PosterImage poster={{ name: 'fr-paris', ratio: '1024/1536' }} alt='Paris' />);
     expect(container.querySelector('[data-picture-loading]')).toBeNull();
     expect(container.querySelector('img').className).toContain('blur-sm');
   });
