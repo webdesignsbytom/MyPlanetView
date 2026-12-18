@@ -10,8 +10,10 @@ import baseConfig from './vite.config.js';
 //   countries' own maps and the detailed outlines, 460 files, 10 MB), fetched one country
 //   at a time and only by the tests that open one or zoom in;
 // - no browser tab opened.
+// A run on a port of its own (E2E_PORT, playwright.app.config.js) names its own cache,
+// E2E_CACHE_DIR, so two runs at once never rewrite each other's.
 export default mergeConfig(baseConfig, {
-  cacheDir: 'node_modules/.vite-e2e-app',
+  cacheDir: process.env.E2E_CACHE_DIR || 'node_modules/.vite-e2e-app',
   server: {
     open: false,
     warmup: { clientFiles: ['./src/**/*.{js,jsx}', '!./src/utils/map/countryMaps/**', '!./src/utils/map/detailShapes/**'] },

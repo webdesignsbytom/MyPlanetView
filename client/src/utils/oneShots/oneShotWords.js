@@ -12,6 +12,9 @@ export const ONE_SHOT_LIST_LABELS = Object.freeze({ WILDLIFE: 'Wildlife', WONDER
 // A tick's word ("Seen", "Done"), and the form's "who" legend, by list
 export const ONE_SHOT_TICK_WORDS = Object.freeze({ WILDLIFE: 'Seen', WONDERS: 'Seen', JOURNEYS: 'Done' });
 export const ONE_SHOT_WHO_LEGENDS = Object.freeze({ WILDLIFE: 'Who saw it', WONDERS: 'Who saw it', JOURNEYS: 'Who did it' });
+// One not ticked yet, over its photo in its dialog (18 Dec 2026, the user's wish: "not ticked yet
+// should say not yet seen")
+export const ONE_SHOT_NOT_YET_WORDS = Object.freeze({ WILDLIFE: 'Not yet seen', WONDERS: 'Not yet seen', JOURNEYS: 'Not yet done' });
 
 // The photos of you with it (26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it),
 // one heading for every list (17 Dec 2026, the user's wish: "Photos of you with it" read badly)

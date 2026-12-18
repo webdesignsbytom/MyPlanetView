@@ -135,4 +135,34 @@ describe('TripStopForm', { timeout: 20000 }, () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Too many stops.');
     expect(screen.getByLabelText(/^Country/).value).toBe('FR');
   });
+
+  // 19 Dec 2026: the trip planner's stops look like the planner's own fields
+  it('in the planner, looks like the moment form: labels at their start, one field to a row, the days side by side, small buttons', async () => {
+    const onSubmit = vi.fn().mockResolvedValue();
+    const { container, unmount } = render(<TripStopForm planner idPrefix='plan-stop' onSubmit={onSubmit} onCancel={vi.fn()} />);
+    for (const label of container.querySelectorAll('label')) expect(label.className).toContain('text-left');
+    // Opened by a press, so the focus starts on its country
+    expect(document.activeElement.id).toBe('plan-stop-country');
+    expect(container.querySelector('form > div').className).not.toContain('grid-cols');
+    expect(container.querySelector('[data-stop-form-days]').className).toContain(' grid-cols-2');
+    expect(screen.getByText('Cancel').className).toContain('btn-danger');
+    expect(screen.getByText('Cancel').className).toContain('[--btn-size:1rem]');
+    expect(screen.getByText('Add stop').className).toContain('btn-paper');
+    expect([...container.querySelectorAll('[data-trip-date-placeholder]')].map((el) => el.textContent)).toEqual(['Arrive', 'Leave']);
+    set(/^Country/, 'FR');
+    set('Arrive', '2027-06-01');
+    expect(screen.getByLabelText('Leave').getAttribute('min')).toBe('2027-06-01');
+    set('Leave', '2027-06-03');
+    submit();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'FR', arriveOn: '2027-06-01', leaveOn: '2027-06-03' })));
+    unmount();
+    // The trip page's keeps its own
+    const page = render(<TripStopForm onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    expect(page.container.querySelector('label').className).toContain('text-center');
+    expect(page.container.querySelector('[data-trip-date]')).toBeNull();
+    expect(page.container.querySelector('form > div').className).toContain('sm:grid-cols-2');
+    expect(screen.getByText('Cancel').className).toContain('btn-paper');
+    expect(screen.getByText('Add stop').className).toContain('btn-poster');
+    expect(document.activeElement.id).not.toBe('stop-country');
+  });
 });

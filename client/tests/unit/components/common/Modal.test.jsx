@@ -47,6 +47,40 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  // Life's One Shots' dialog (18 Dec 2026, the user's design: the photo across the top, its name on it)
+  it('hero: no title strip, the body starts with the hero edge to edge, its title the dialog’s name, the close stamp over it, fixed in its corner, and focused first', () => {
+    const hero = vi.fn((titleId) => (
+      <div data-test-hero=''>
+        <h2 id={titleId}>On the photo</h2>
+      </div>
+    ));
+    const { dialog, onClose } = open({ hero });
+    expect(dialog.querySelector('header')).toBeNull();
+    expect(dialog.className).toContain('grid-rows-[minmax(0,1fr)]');
+    // The hero's own heading names the dialog, and there's no second, hidden title
+    expect(hero).toHaveBeenCalledWith(dialog.getAttribute('aria-labelledby'));
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')).textContent).toBe('On the photo');
+    expect(dialog.querySelectorAll('h2')).toHaveLength(1);
+    // First in the body, out over its padding at both sides, with no room above it
+    const body = dialog.querySelector('[data-modal-body]');
+    const wrap = body.firstElementChild;
+    expect(wrap.hasAttribute('data-modal-hero')).toBe(true);
+    expect(wrap.className.split(' ')).toContain('-mx-5');
+    expect(body.className.split(' ')).toEqual(expect.arrayContaining(['px-5', 'pt-0']));
+    expect(body.className).not.toContain('sideways:pt-3');
+    expect(wrap.querySelector('[data-test-hero]')).toBeTruthy();
+    // The close stamp in the dialog's top right corner, over the hero, never in the body that
+    // scrolls, so it stays put (18 Dec 2026, the user's wish); first in the dialog
+    expect(wrap.querySelector('[data-modal-close]')).toBeNull();
+    const corner = dialog.firstElementChild;
+    expect(corner.hasAttribute('data-modal-close')).toBe(true);
+    expect(corner.className).toContain('absolute right-3 top-3 z-10');
+    expect(body.contains(corner)).toBe(false);
+    expect(document.activeElement).toBe(corner.querySelector('button'));
+    fireEvent.click(corner.querySelector('button'));
+    expect(onClose).toHaveBeenCalled();
+  });
+
   // The photo viewer (17 Dec 2026, the user's wishes: "we need to stop having all this empty space",
   // "the buttons are not evenly aligned vertically")
   it('fit: no width of its own, as big as what is in it, 1rem inside all round, its close stamp in the photo area’s corner', () => {
@@ -65,8 +99,10 @@ describe('Modal', () => {
     expect(dialog.querySelector('[data-modal-close]').className).toContain('right-6 top-6 sideways:top-5');
   });
 
-  it('comes in four widths', () => {
+  it('comes in five widths', () => {
     for (const [props, width] of [
+      // The trip planner's narrow card (19 Dec 2026, the user's design)
+      [{ narrow: true }, 'max-w-md'],
       [{}, 'max-w-lg'],
       [{ roomy: true }, 'max-w-2xl'],
       [{ wide: true }, 'max-w-4xl'],

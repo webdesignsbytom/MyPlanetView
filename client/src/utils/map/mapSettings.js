@@ -78,6 +78,9 @@ export const DEFAULT_MAP_SETTINGS = {
   // Whether the map has offered "Where have you been?" (components/map/QuickFillDialog.jsx;
   // 22 Nov 2026): once per account. Not a switch in Settings
   countriesAsked: false,
+  // Whether the map has shown its welcome (components/map/WelcomeDialog.jsx; 19 Dec 2026): once
+  // per account, to someone new (utils/map/welcome.js). Not a switch in Settings
+  welcomeShown: false,
   // A paying member's own: their plan's badge on the banner of every map they own, for
   // everyone who opens them (utils/plans/supporterBadge.js; 24 Nov 2026). Its switch is
   // Settings' SupporterBadgeSection, shown to the owner of a paid account only
@@ -145,6 +148,7 @@ export function cleanMapSettings(value) {
     if (typeof input[key] === 'boolean') clean[key] = input[key];
   }
   if (typeof input.countriesAsked === 'boolean') clean.countriesAsked = input.countriesAsked;
+  if (typeof input.welcomeShown === 'boolean') clean.welcomeShown = input.welcomeShown;
   // The December the map last offered its Christmas style (ChristmasInviteDialog): once a season
   if (isAskedYear(input.christmasAsked)) clean.christmasAsked = input.christmasAsked;
   for (const key of SHOWN_YEAR_KEYS) if (isAskedYear(input[key])) clean[key] = input[key];

@@ -4,9 +4,9 @@ import { PANEL_TAB_LOOK, TAB_LAYERS, menuTabShapes, nextTabIndex, tabHeight } fr
 
 /**
  * A row of tabs along the top of a panel (17 Dec 2026, the user's pick from the design lab: "use
- * option 6 with burgandy selected tabs"): Settings' "How it looks" and "This map", the Strings
- * panel's "Visited" and "Planned" (Life's One Shots' three lists too, until its redesign the same
- * day: a dropdown and chapters). Each tab is the map's "Hide the menus" tab stood upright
+ * option 6 with burgandy selected tabs"): the Strings panel's "Visited" and "Planned" (Settings'
+ * "How it looks" and "This map" too until its redesign, 18 Dec 2026, a list down its side; Life's
+ * One Shots' three lists until its redesign the same day: a dropdown and chapters). Each tab is the map's "Hide the menus" tab stood upright
  * (utils/layout/panelTabs.js), all one height, a little apart, sharing the width, on a rule in the
  * tab's edge colour; the chosen one burgundy, its layers reaching down over the rule. Nothing
  * round what they show: the panel's parts go straight under them.

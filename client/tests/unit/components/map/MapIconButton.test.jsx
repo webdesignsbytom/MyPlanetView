@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import MapIconButton from '@/components/map/MapIconButton';
 
 // A round button with an icon alone (15 Dec 2026, the user's wishes: a country ticket's "Add
@@ -19,6 +20,24 @@ describe('MapIconButton', () => {
     expect(button.className).toContain('size-9');
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalled();
+  });
+
+  // 19 Dec 2026: a country ticket's "Country guide" on a phone held upright
+  it('is a link to one of the site’s pages with `to`, in the same tab', () => {
+    render(
+      <MemoryRouter>
+        <MapIconButton quiet label='Country guide' to='/countries/france' data-country-guide=''>
+          {icon}
+        </MapIconButton>
+      </MemoryRouter>,
+    );
+    const link = screen.getByLabelText('Country guide');
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.hasAttribute('target')).toBe(false);
+    expect(link.getAttribute('title')).toBe('Country guide');
+    expect(link.className).toContain('btn-paper');
+    expect(link.hasAttribute('data-country-guide')).toBe(true);
   });
 
   // Not mapActionClass: its side padding, set twice on one element, left the icon no room

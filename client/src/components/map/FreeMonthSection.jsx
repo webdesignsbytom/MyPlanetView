@@ -4,6 +4,7 @@ import SwitchInput from '@/components/ui/SwitchInput';
 // Utils
 import { PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
 import { FRIEND_TRIAL_DAYS, firstFreeWords } from '@/utils/plans/promoCodes';
+import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
 // "Business or First Class"
 const PLAN_NAMES = PAID_PLAN_IDS.map((id) => planOf(id).name).join(' or ');
@@ -18,24 +19,29 @@ const PLAN_NAMES = PAID_PLAN_IDS.map((id) => planOf(id).name).join(' or ');
 function FreeMonthSection({ checked, onChange }) {
   const noteId = useId();
   return (
-    // A dashed rule above it, as the sections round it have (15 Dec 2026, the user's wish: a line
-    // between all of Settings' sections), on a wrapper: a fieldset's legend sits on its top border
-    <div data-free-month-section='' className='grid border-t-2 border-dashed border-poster-brown/50 pt-4'>
+    // On a wrapper, so a dashed rule above it (Settings' columns draw them) never runs through
+    // the fieldset's legend, which sits on its top border
+    <div data-free-month-section='' className='grid'>
       <fieldset data-free-month-settings className='grid gap-3'>
         {/* A legend sits outside the fieldset's grid: its bottom padding gives the gap */}
-        <legend className='pb-3 font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>A free month from you</legend>
-        <p id={noteId} className='text-sm'>
+        <legend className={`pb-3 ${SETTINGS_HEADING}`}>A free month from you</legend>
+        <p id={noteId} className='text-sm text-atlas-muted'>
           When someone who isn’t signed in opens a link to one of your maps or trips, we invite them to make their own, with their{' '}
           {firstFreeWords(FRIEND_TRIAL_DAYS)} of {PLAN_NAMES} free from you. Once they pay, you get a month free too. It covers every map you own.
         </p>
-        <SwitchInput
-          id='setting-offerFreeMonth'
-          name='offerFreeMonth'
-          label='Offer people who see my map a free month from me'
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          ariaDescribedBy={noteId}
-        />
+        {/* Its words on the left, the switch on the right, as Settings' other switches (18 Dec 2026) */}
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1'>
+          <label htmlFor='setting-offerFreeMonth' className='cursor-pointer'>
+            Offer people who see my map a free month from me
+          </label>
+          <SwitchInput
+            id='setting-offerFreeMonth'
+            name='offerFreeMonth'
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+            ariaDescribedBy={noteId}
+          />
+        </div>
       </fieldset>
     </div>
   );

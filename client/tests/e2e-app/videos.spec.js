@@ -215,7 +215,7 @@ test.describe('Videos', () => {
     await expect.poll(() => slideVideo.evaluate((v) => v.muted)).toBe(true);
     await show.getByRole('button', { name: 'Turn the sound on' }).click();
     await expect(show.getByRole('button', { name: 'Turn the sound off' })).toBeVisible();
-    await expect(show.getByText('The end')).toBeVisible({ timeout: 6000 });
+    await expect(show.locator('[data-slide-end]')).toBeVisible({ timeout: 6000 });
     await show.getByRole('button', { name: 'Close the slideshow' }).click();
 
     // A browser that plays HLS itself (Safari, and this Chromium unpatched) is given the link

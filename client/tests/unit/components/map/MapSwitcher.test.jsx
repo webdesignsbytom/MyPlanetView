@@ -7,6 +7,7 @@ import MapSwitcherItem from '@/components/map/MapSwitcherItem';
 import NewMapForm from '@/components/map/NewMapForm';
 import { createMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps, sharedTrips } from '@/utils/map/mapListCache';
+import { SiteLookContext } from '@/components/site/siteLook';
 import { withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
@@ -82,15 +83,36 @@ describe('MapSwitcherItem', () => {
     expect(onPick).toHaveBeenCalled();
   });
 
-  // 14 Dec 2026, the user's report: a solid edge against dashed ones didn't show which was open
-  it('marks the open map, filled and tagged "Open now", and says nothing of whose for your own', () => {
+  // 14 Dec 2026, the user's report: a solid edge against dashed ones didn't show which was open;
+  // 19 Dec 2026, the user's design: a burgundy ticket (styles/mapTicket.css) with a gold tick
+  it('marks the open map with a tick, "Open now" to screen readers, and says nothing of whose for your own', () => {
     const { container } = render(withProviders(<ul><MapSwitcherItem map={MAPS[0]} current onPick={() => {}} /></ul>));
-    expect(container.querySelector('a').getAttribute('aria-current')).toBe('page');
-    expect(container.querySelector('a').getAttribute('data-map-item')).toBe('open');
-    expect(container.querySelector('a').className).toContain('bg-atlas-gold');
-    expect(container.querySelector('[data-open-now]').textContent).toBe('Open now');
-    expect(container.querySelector('a').textContent).toContain('1 country · 3 photos');
-    expect(container.querySelector('a').textContent).not.toContain('Owner');
+    const link = container.querySelector('a');
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(link.getAttribute('data-map-item')).toBe('open');
+    const tick = container.querySelector('[data-open-now]');
+    expect(tick.textContent).toBe('Open now');
+    expect(tick.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    expect(tick.querySelector('.sr-only').textContent).toBe('Open now');
+    expect(link.textContent).toContain('1 country · 3 photos');
+    expect(link.textContent).not.toContain('Owner');
+  });
+
+  // 19 Dec 2026, the user's design: a ticket with a gold world map, a line, then the name over what's on it
+  it('is a ticket: a world map, a line, then the name over what is on it', () => {
+    const { container } = render(withProviders(<ul><MapSwitcherItem map={MAPS[1]} current={false} onPick={() => {}} /></ul>));
+    const link = container.querySelector('a');
+    expect(link.classList.contains('map-ticket')).toBe(true);
+    const [icon, divider, words] = link.children;
+    expect(icon.hasAttribute('data-world-map-icon')).toBe(true);
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.className).toContain('text-atlas-gold');
+    expect(icon.style.maskImage).toContain('world-land');
+    expect(divider.hasAttribute('data-ticket-divider')).toBe(true);
+    expect(divider.getAttribute('aria-hidden')).toBe('true');
+    expect(words.children[0].textContent).toBe('The Morgans');
+    expect(words.children[0].className).toContain('font-bold');
+    expect(words.children[1].textContent).toBe('Viewer, Alex’s map · 4 countries · 1 photo');
   });
 });
 
@@ -175,6 +197,29 @@ describe('MapSwitcher', () => {
     expect(dialog.getAttribute('data-pending')).toBe('Extra');
     fireEvent.click(screen.getByText('Paid'));
     await waitFor(() => expect(where()).toBe('/maps/m8'));
+  });
+
+  // 19 Dec 2026, the user's design: the title as written, in cream, and "+ New map" as the burgundy button
+  it('has its title as written, and “+ New map” as the burgundy button', async () => {
+    const { container } = render(
+      withProviders(
+        <SiteLookContext.Provider value='atlas'>
+          <MapSwitcher currentMapId='m1' userId='u1' userName='Charlie' onClose={() => {}} />
+        </SiteLookContext.Provider>,
+        { route: '/maps/m1' },
+      ),
+    );
+    expect(container.querySelector('h2').textContent).toBe('Your maps');
+    expect(container.querySelector('h2').hasAttribute('data-plain-title')).toBe(true);
+    const button = await waitFor(() => {
+      const found = container.querySelector('[data-new-map]');
+      expect(found).not.toBeNull();
+      return found;
+    });
+    expect(button.textContent).toBe('New map');
+    expect(button.className).toContain('btn-poster');
+    expect(button.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelectorAll('.map-ticket')).toHaveLength(2);
   });
 
   it('tells an unverified user why they can’t make a map', async () => {

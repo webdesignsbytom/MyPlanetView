@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 // Hooks
 import useSplitUk from '@/hooks/useSplitUk';
 // Components
@@ -31,16 +31,19 @@ const ownIdsOf = (travellers) => {
  * map's own, never videos; the first on its card, any other put first with a press) and a
  * note. `uploader` (the map page's upload settings, for editors who may add photos; null hides
  * it) uploads new ones here, each chosen as it's saved. `onSave(body)` sends it (the caller
- * says what went wrong by throwing); `onRemove` takes the tick off. `start` fills a new tick
- * in (a flight's day, from a suggestion). Two to a row from `sm` (9 Dec 2026, the user's wish):
- * "When" and "Where", the photo picker's "Choose from your albums" and "Upload new photos", and
- * the save button with "Take it off" or `besideSave` (the Travel Desk, OneShotDialog's, on an
- * item not ticked). "Who saw it" offers only the map's other people: its own (`ownsMap`) saw it,
+ * says what went wrong by throwing). Changing a tick, `onCancel` goes back to it written out
+ * (OneShotTickDetails, which takes it off; 18 Dec 2026, the user's wish), and the first field has
+ * the focus as the form shows. `start` fills a new tick in (a flight's day, from a suggestion). "When" beside "Where", and the photo picker's two small
+ * buttons, "Albums" and "Upload", side by side on every screen (18 Dec 2026, the user's design);
+ * the save button with "Cancel" or `besideSave` (the Travel Desk, OneShotDialog's, on an
+ * item not ticked) two to a row from `sm` (9 Dec 2026, the user's wish), one above the other on a
+ * phone. "Who saw it" offers only the map's other people: its own (`ownsMap`) saw it,
  * it's their map, so they're on a new tick unseen (15 Dec 2026, the user's wish), as a moment's
  * "with" and a trip's "Who's going".
  */
-function OneShotForm({ item, tick = null, start = null, travellers = [], photoSource = null, uploader = null, onSave, onRemove = null, besideSave = null }) {
+function OneShotForm({ item, tick = null, start = null, travellers = [], photoSource = null, uploader = null, onSave, onCancel = null, besideSave = null }) {
   const uid = useId();
+  const formRef = useRef(null);
   const splitUk = useSplitUk();
   const from = tick || start || {};
   const [form, setForm] = useState(() => ({
@@ -50,8 +53,15 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
     photos: (tick?.photos || (tick?.photo ? [tick.photo] : [])).map((photo) => ({ id: photo.id, thumbUrl: photo.thumbUrl })),
     notes: tick?.notes || '',
   }));
-  const [busy, setBusy] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // Changing a tick, from its "Edit": straight into its first field
+  useEffect(() => {
+    if (onCancel) formRef.current?.querySelector('select, input, textarea')?.focus();
+    // On showing only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const setPhotos = (photos) => setForm((prev) => ({ ...prev, photos }));
 
   // Where it's usually seen first, then every place on the map
@@ -75,7 +85,7 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
       setError(date.error);
       return;
     }
-    setBusy('save');
+    setBusy(true);
     setError('');
     try {
       await onSave({
@@ -90,24 +100,13 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
     } catch (err) {
       setError(err?.friendlyMessage || 'That couldn’t be saved. Please try again.');
     } finally {
-      setBusy(null);
-    }
-  };
-
-  const remove = async () => {
-    setBusy('remove');
-    setError('');
-    try {
-      await onRemove();
-    } catch (err) {
-      setError(err?.friendlyMessage || 'That couldn’t be taken off. Please try again.');
-      setBusy(null);
+      setBusy(false);
     }
   };
 
   return (
-    <form className='grid gap-4' onSubmit={save} aria-label={tick ? `Change ${item.name}` : `Tick ${item.name}`} data-one-shot-form=''>
-      <div className='grid gap-4 sm:grid-cols-2' data-one-shot-when-where>
+    <form ref={formRef} className='grid gap-4' onSubmit={save} aria-label={tick ? `Change ${item.name}` : `Tick ${item.name}`} data-one-shot-form=''>
+      <div className='grid grid-cols-2 gap-x-3 gap-y-4' data-one-shot-when-where>
         <MomentDateFields inline idPrefix={`${uid}-date`} value={form.date} onChange={(date) => setForm((prev) => ({ ...prev, date }))} />
         <FormField id={`${uid}-country`} label='Where' align='start'>
           <GroupedOptionSelect value={form.countryCode} onChange={set('countryCode')} groups={groups} placeholder='Not saying' />
@@ -128,6 +127,8 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
             onChange={setPhotos}
             max={ONE_SHOT_PHOTOS_MAX}
             photosOnly
+            compact
+            trips={uploader?.trips || null}
             coverLabel='On the card'
             legend={ONE_SHOT_PHOTO_LEGEND}
             fullText={`That’s the most: ${ONE_SHOT_PHOTOS_MAX}. Untick one to choose another.`}
@@ -135,7 +136,13 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
               uploader ? (
                 <PhotoUploader
                   {...uploader}
-                  defaultCountryCode={form.countryCode}
+                  // The drop box alone: the photos go where "Where" says (18 Dec 2026, the user's wish)
+                  countryCode={form.countryCode}
+                  dropOnly
+                  photosOnly
+                  // In its own dialog: only as many as still fit, each a small preview (the user's wish)
+                  maxFiles={Math.max(0, ONE_SHOT_PHOTOS_MAX - form.photos.length)}
+                  previews
                   // Each new photo (never a video) joins the tick as it's saved, up to the 5
                   onUploaded={(photo) => {
                     if (photo && photo.kind !== 'VIDEO') {
@@ -159,12 +166,12 @@ function OneShotForm({ item, tick = null, start = null, travellers = [], photoSo
       </FormField>
       <InlineAlert>{error}</InlineAlert>
       <div className='grid gap-2 sm:grid-cols-2'>
-        <Button type='submit' busy={busy === 'save'}>
+        <Button type='submit' busy={busy}>
           {tick ? 'Save' : 'Tick it'}
         </Button>
-        {tick && onRemove ? (
-          <Button quiet busy={busy === 'remove'} onClick={remove}>
-            Take it off
+        {onCancel ? (
+          <Button quiet disabled={busy} onClick={onCancel}>
+            Cancel
           </Button>
         ) : (
           besideSave

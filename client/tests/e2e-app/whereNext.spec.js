@@ -49,7 +49,8 @@ test('links this month’s and next month’s ideas at its foot, each name insid
 test('opens the passport from Where to go next and from the country list', async ({ page }) => {
   await openMap(page);
   const next = await openTool(page, 'Where to go next', 'Where to go next');
-  await next.getByRole('link', { name: 'Open passport' }).click();
+  // Just "Passport" here (19 Dec 2026, the user's wish); the country list's says "Open passport"
+  await next.getByRole('link', { name: 'Passport', exact: true }).click();
   await expect(page).toHaveURL(/\/maps\/map-home\/passport$/);
   await expect(page.getByRole('region', { name: 'Passport book' })).toBeVisible();
 
@@ -68,7 +69,7 @@ test('opens the passport from Where to go next and from the country list', async
 });
 
 // 9 Dec 2026, the user's wish: the trips open from here, and the toolbar has no Trips stamp
-test('"Plan a trip" beside "Open passport" opens the trips, and the tools have no Trips', async ({ page }) => {
+test('"Plan a trip" beside "Passport" opens the trips, and the tools have no Trips', async ({ page }) => {
   await openMap(page);
   await showTools(page);
   await expect(toolbar(page).getByRole('button', { name: 'Where to go next', exact: true })).toBeVisible();
@@ -76,7 +77,7 @@ test('"Plan a trip" beside "Open passport" opens the trips, and the tools have n
   const next = await openTool(page, 'Where to go next', 'Where to go next');
   const plan = next.getByRole('button', { name: 'Plan a trip' });
   // Level with the passport link, the same height
-  const [a, b] = [await next.getByRole('link', { name: 'Open passport' }).boundingBox(), await plan.boundingBox()];
+  const [a, b] = [await next.getByRole('link', { name: 'Passport', exact: true }).boundingBox(), await plan.boundingBox()];
   expect(Math.abs(a.y - b.y)).toBeLessThan(1);
   expect(Math.abs(a.height - b.height)).toBeLessThan(1);
   await plan.click();
@@ -110,7 +111,7 @@ test('with nothing wanted, fills the panel with what to do, and opens the countr
   const sheet = panel.locator('section:has(h3)');
   const [box, link, body] = await Promise.all([
     sheet.boundingBox(),
-    panel.getByRole('link', { name: 'Open passport' }).boundingBox(),
+    panel.getByRole('link', { name: 'Passport', exact: true }).boundingBox(),
     panel.boundingBox(),
   ]);
   expect(box.y).toBeGreaterThan(link.y + link.height - 1);

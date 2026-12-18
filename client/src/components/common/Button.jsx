@@ -10,6 +10,8 @@ const SIZE_SMALL = '[--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0
 // button's red with white lettering (btn-danger), for removing things. `ariaLabel` names it when the visible
 // word alone is ambiguous (one "Edit" per list item); `ref` reaches the <button>.
 // `ariaExpanded` for a button that shows and hides something below it, `ariaControls` naming it.
+// `className` adds to its own (the trip planner's Cancel, sized as its burgundy neighbour).
+// `form` names the form a submit button outside it sends (the trip planner's, past its stops).
 function Button({
   children,
   onClick,
@@ -22,12 +24,15 @@ function Button({
   ariaLabel,
   ariaExpanded,
   ariaControls,
+  className = '',
+  form,
   ref,
 }) {
   return (
     <button
       ref={ref}
       type={type}
+      form={form}
       onClick={onClick}
       disabled={disabled || busy}
       aria-busy={busy ? 'true' : undefined}
@@ -36,7 +41,7 @@ function Button({
       aria-controls={ariaControls}
       className={`grid-row justify-center gap-2 ${small ? SIZE_SMALL : SIZE_DEFAULT} ${
         danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'
-      }`}
+      }${className ? ` ${className}` : ''}`}
     >
       {children}
     </button>

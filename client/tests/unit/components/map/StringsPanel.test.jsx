@@ -4,10 +4,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import StringsPanel from '@/components/map/StringsPanel';
 import useMapDesignEditor from '@/hooks/useMapDesignEditor';
 import { withProviders } from './helpers';
+import { STRING_COLOUR_HELP, STRING_WORDS, STRINGS_LIST_CLOSED_KEYS } from '@/utils/map/stringWords';
 
 vi.mock('@/hooks/useMapDesignEditor', () => ({ default: vi.fn() }));
 
-// The visited strings, and one planned (25 Nov 2026, the user's wish: their own tab)
+// The visited strings, and one planned (25 Nov 2026, the user's wish: apart)
 const STRINGS = [
   { id: 's1', kind: 'VISITED', from: 'FR', to: 'JP' },
   { id: 's2', from: 'BR', to: 'PE' },
@@ -31,148 +32,254 @@ function open(props = {}) {
   return { ...handlers, ...view };
 }
 
-// Each tab's own content (both stay on the page, the closed one hidden)
-const tab = (kind) => within(document.querySelector(`[data-strings-tab="${kind}"]`));
-const button = (kind, text) => tab(kind).getByText(text).closest('button');
-// The closed tab is hidden, so role queries look in it on purpose
-const status = (kind) => tab(kind).getByRole('status', { hidden: true }).textContent;
-const openTab = (name) => fireEvent.click(screen.getByRole('tab', { name }));
+// The chosen kind's controls (one kind at a time since the dropdown, 19 Dec 2026)
+const tab = () => within(document.querySelector('[data-strings-tab]'));
+const button = (text) => tab().getByText(text).closest('button');
+const status = () => tab().getByRole('status').textContent;
+const choose = (kind) => fireEvent.change(screen.getByLabelText('Which strings'), { target: { value: kind } });
 
 describe('StringsPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sessionStorage.clear();
     useMapDesignEditor.mockReturnValue(editor());
   });
 
-  it('has a tab for the visited strings and one for the planned, the visited open first', () => {
+  // 19 Dec 2026, the user's design: the tabs became a dropdown with each kind's count
+  it('chooses the visited or the planned strings from a dropdown with their counts, the visited first', () => {
     open();
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Visited', 'Planned']);
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false']);
-    expect(document.querySelector('[data-strings-tab="PLANNED"]').closest('[role="tabpanel"]').hidden).toBe(true);
-    // Never ringed when a press on its empty space focuses it (Settings' tab panels too)
-    for (const panel of document.querySelectorAll('[role="tabpanel"]')) expect(panel.getAttribute('class')).toBe('outline-none');
-    openTab('Planned');
-    expect(screen.getByRole('tab', { name: 'Planned' }).getAttribute('aria-selected')).toBe('true');
-    expect(document.querySelector('[data-strings-tab="VISITED"]').closest('[role="tabpanel"]').hidden).toBe(true);
-    // The arrow keys move between them
-    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowLeft' });
-    expect(screen.getByRole('tab', { name: 'Visited' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('tablist')).toBeNull();
+    const select = screen.getByLabelText('Which strings');
+    expect(select.tagName).toBe('SELECT');
+    expect(select.className).toContain('app-select');
+    expect([...select.options].map((o) => [o.value, o.textContent])).toEqual([
+      ['VISITED', 'Visited · 2'],
+      ['PLANNED', 'Planned · 1'],
+    ]);
+    expect(select.value).toBe('VISITED');
+    expect(document.querySelector('[data-strings-tab]').getAttribute('data-strings-tab')).toBe('VISITED');
+    choose('PLANNED');
+    expect(document.querySelector('[data-strings-tab]').getAttribute('data-strings-tab')).toBe('PLANNED');
+    // One kind's controls at a time
+    expect(document.querySelectorAll('[data-strings-tab]')).toHaveLength(1);
+    // The dropdown stays put, so it keeps the focus
+    expect(screen.getByLabelText('Which strings')).toBe(select);
   });
 
-  it('lists each kind’s strings in its own tab, with a way to take each off', () => {
+  // "it just needs to be a good looking image of a few countries joined by strings"
+  it('draws a picture of a few countries joined by strings beside the controls, in the chosen kind’s colours', () => {
+    open({ strings: [] });
+    const aside = document.querySelector('[data-map-panel] [data-panel-aside]');
+    const picture = aside.querySelector('[data-strings-picture]');
+    expect(picture.getAttribute('data-strings-picture')).toBe('VISITED');
+    // Whatever the map has: none here
+    expect(picture.querySelector('[data-picture-strings]')).not.toBeNull();
+    choose('PLANNED');
+    expect(aside.querySelector('[data-strings-picture]').getAttribute('data-strings-picture')).toBe('PLANNED');
+    // One size whichever kind shows
+    expect(document.querySelector('[data-map-panel]').className).toContain('nophone:h-[39rem]');
+  });
+
+  // The long words behind a "?" (19 Dec 2026, the user's design)
+  it('says what the strings are and how they work behind a “?”, for the kind chosen', () => {
     open();
-    expect(tab('VISITED').getByText('2 strings')).toBeTruthy();
-    const items = (kind) => [...document.querySelectorAll(`[data-strings-tab="${kind}"] [data-string-item]`)].map((li) => li.getAttribute('data-string-item'));
-    expect(items('VISITED')).toEqual(['FR-JP', 'BR-PE']);
-    expect(items('PLANNED')).toEqual(['IS-JP']);
-    expect(tab('PLANNED').getByText('1 planned string')).toBeTruthy();
-    // A small red delete button with a bin, named for the string (15 Dec 2026, the user's wish:
-    // it was a "Take off" button)
-    const untie = tab('VISITED').getByLabelText('Take off the string from Brazil to Peru');
+    const help = screen.getByRole('button', { name: 'How strings work' });
+    const note = document.getElementById(help.getAttribute('aria-controls'));
+    expect(help.getAttribute('aria-expanded')).toBe('false');
+    expect(note.hidden).toBe(true);
+    fireEvent.click(help);
+    expect(help.getAttribute('aria-expanded')).toBe('true');
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toContain(STRING_WORDS.VISITED.intro);
+    expect(note.textContent).toContain('click two countries');
+    choose('PLANNED');
+    expect(note.textContent).toContain(STRING_WORDS.PLANNED.intro);
+    fireEvent.click(help);
+    expect(note.hidden).toBe(true);
+  });
+
+  it('lists the chosen kind’s strings, from → to, with a way to take each off', () => {
+    open();
+    const heading = tab().getByRole('heading', { level: 3 });
+    expect(heading.textContent).toBe('Visited strings · 2');
+    expect(heading.querySelector('[aria-hidden="true"]').textContent).toBe('·');
+    const items = () => [...document.querySelectorAll('[data-strings-tab] [data-string-item]')].map((li) => li.getAttribute('data-string-item'));
+    expect(items()).toEqual(['FR-JP', 'BR-PE']);
+    // "France → Japan", read as "France to Japan"
+    const first = document.querySelector('[data-string-item="FR-JP"] span');
+    const shown = first.cloneNode(true);
+    shown.querySelector('.sr-only').remove();
+    expect(shown.textContent.replace(/\s+/g, ' ')).toBe('France → Japan');
+    const read = first.cloneNode(true);
+    read.querySelector('[aria-hidden="true"]').remove();
+    expect(read.textContent.replace(/\s+/g, ' ')).toBe('France to Japan');
+    expect(first.querySelector('[aria-hidden="true"]').textContent).toBe('→');
+    expect(first.querySelector('.sr-only').textContent).toBe('to');
+    choose('PLANNED');
+    expect(items()).toEqual(['IS-JP']);
+    expect(tab().getByRole('heading', { level: 3 }).textContent).toBe('Planned strings · 1');
+    // A small red delete button with a bin, named for the string (15 Dec 2026, the user's wish)
+    const untie = tab().getByLabelText('Take off the string from Iceland to Japan');
     expect(untie.tagName).toBe('BUTTON');
     expect(untie.className).toContain('btn-danger');
     expect(untie.className).toContain('rounded-full');
     expect(untie.textContent).toBe('');
     expect(untie.querySelector('svg')).not.toBeNull();
-    // "Take every string off" set well apart from the last string (15 Dec 2026, the user's wish)
-    const all = tab('VISITED').getByText('Take every string off').closest('[data-strings-untie-all]');
-    expect(all.className).toContain('pt-4');
+    // "Remove all", red, with its bin
+    const all = button('Remove all planned strings');
+    expect(all.className).toContain('btn-danger');
+    expect(all.querySelector('svg')).not.toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: "visited strings needs to be collapsable with open and close arrows"
+  it('folds each kind’s list away under its heading, the arrow on its right, kept for the visit', () => {
+    const { unmount } = open();
+    const toggle = () => tab().getByRole('button', { name: /^Visited strings\s+2$/ });
+    const list = () => document.querySelector('[data-strings-tab] [data-strings-list]');
+    expect(toggle().closest('h3')).not.toBeNull();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().querySelector('svg')).not.toBeNull();
+    expect(list().closest('[hidden]')).toBeNull();
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    // The list and its "Remove all" folded away together
+    expect(list().closest('[hidden]')).not.toBeNull();
+    expect(button('Remove all visited strings').closest('[hidden]')).not.toBeNull();
+    expect(sessionStorage.getItem(STRINGS_LIST_CLOSED_KEYS.VISITED)).toBe('1');
+    // The planned ones' list keeps its own
+    choose('PLANNED');
+    expect(tab().getByRole('button', { name: /^Planned strings\s+1$/ }).getAttribute('aria-expanded')).toBe('true');
+    // Opened again for the visit as it was left
+    unmount();
+    open();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle());
+    expect(list().closest('[hidden]')).toBeNull();
+    expect(sessionStorage.getItem(STRINGS_LIST_CLOSED_KEYS.VISITED)).toBeNull();
   });
 
   it('says so when there are none, with nothing to take off', () => {
     open({ strings: [] });
-    expect(tab('VISITED').getByText('No strings yet')).toBeTruthy();
-    expect(tab('PLANNED').getByText('No planned strings yet')).toBeTruthy();
-    expect(tab('VISITED').queryByText('Take every string off')).toBeNull();
+    expect(tab().getByText('No strings yet')).toBeTruthy();
+    expect(tab().queryByText('Remove all visited strings')).toBeNull();
+    choose('PLANNED');
+    expect(tab().getByText('No planned strings yet')).toBeTruthy();
   });
 
-  // 15 Dec 2026, the user's wish: more room between the words, the switch, the buttons and how they work
-  it('sets its opening words, switch, buttons and how they work 1.5rem apart', () => {
+  // Laid out as the user drew it (19 Dec 2026)
+  it('has its switch, then string mode and the automatic ones side by side, compact, with icons', () => {
     open();
-    const intro = document.querySelector('[data-strings-tab="VISITED"] [data-strings-intro]');
-    expect(intro.className).toContain('gap-6');
-    expect(intro.children).toHaveLength(4);
-    expect(intro.lastElementChild.textContent).toContain('click two countries');
-    // The switch in the middle of the panel (15 Dec 2026, the user's wish)
-    expect(intro.querySelector('input[type="checkbox"]').parentElement.className).toContain('justify-self-center');
+    const actions = document.querySelector('[data-strings-tab] [data-strings-actions]');
+    expect(actions.querySelector('input[type="checkbox"]').id).toBe(tab().getByLabelText('Show on map').id);
+    const [tie, auto] = [button('Tie strings on the map'), button('Add strings automatically')];
+    expect(tie.parentElement).toBe(auto.parentElement);
+    expect(tie.parentElement.className).toContain('grid-cols-2');
+    expect(tie.className).toContain('btn-poster');
+    expect(auto.className).toContain('btn-paper');
+    for (const b of [tie, auto]) {
+      // Big icons, small words (19 Dec 2026, the user's report: "icons too small, text too big")
+      expect(b.className).toContain('[--btn-size:0.8125rem]');
+      expect(b.className).toContain('grid-cols-[1.5rem_minmax(0,1fr)]');
+      expect(b.className).toContain('[&>svg]:size-6');
+      expect(b.firstElementChild.tagName.toLowerCase()).toBe('svg');
+    }
+    // From and To side by side on a phone too
+    expect(tab().getByLabelText('From').closest('form').querySelector('.grid-cols-2')).not.toBeNull();
   });
 
-  it('goes into string mode for the tab’s kind', () => {
+  it('goes into string mode for the chosen kind', () => {
     const { onStringMode } = open();
-    fireEvent.click(button('VISITED', 'Tie strings on the map'));
-    fireEvent.click(button('PLANNED', 'Tie strings on the map'));
+    fireEvent.click(button('Tie strings on the map'));
+    choose('PLANNED');
+    fireEvent.click(button('Tie strings on the map'));
     expect(onStringMode.mock.calls).toEqual([['VISITED'], ['PLANNED']]);
   });
 
-  it('ties a string of the tab’s kind between two places chosen from the lists', async () => {
+  it('ties a string of the chosen kind between two places chosen from the lists', async () => {
     const { onTie } = open();
-    expect(button('PLANNED', 'Tie this string').disabled).toBe(true);
-    fireEvent.change(tab('PLANNED').getByLabelText('From'), { target: { value: 'DE' } });
-    fireEvent.change(tab('PLANNED').getByLabelText('To'), { target: { value: 'IT' } });
-    fireEvent.click(button('PLANNED', 'Tie this string'));
-    await waitFor(() => expect(status('PLANNED')).toBe('Tied: Germany to Italy.'));
+    choose('PLANNED');
+    expect(button('Tie this string').disabled).toBe(true);
+    fireEvent.change(tab().getByLabelText('From'), { target: { value: 'DE' } });
+    fireEvent.change(tab().getByLabelText('To'), { target: { value: 'IT' } });
+    fireEvent.click(button('Tie this string'));
+    await waitFor(() => expect(status()).toBe('Tied: Germany to Italy.'));
     expect(onTie).toHaveBeenCalledWith('DE', 'IT', 'PLANNED');
+    // Said under the form it came from
+    expect(tab().getByRole('status').closest('form')).not.toBeNull();
+  });
+
+  it('starts afresh for each kind', () => {
+    open();
+    fireEvent.change(tab().getByLabelText('From'), { target: { value: 'DE' } });
+    choose('PLANNED');
+    expect(tab().getByLabelText('From').value).toBe('');
   });
 
   it('won’t tie a place to itself', () => {
     const { onTie } = open();
-    fireEvent.change(tab('VISITED').getByLabelText('From'), { target: { value: 'DE' } });
-    fireEvent.change(tab('VISITED').getByLabelText('To'), { target: { value: 'DE' } });
-    fireEvent.click(button('VISITED', 'Tie this string'));
-    expect(tab('VISITED').getByRole('alert').textContent).toBe('Choose two different places.');
+    fireEvent.change(tab().getByLabelText('From'), { target: { value: 'DE' } });
+    fireEvent.change(tab().getByLabelText('To'), { target: { value: 'DE' } });
+    fireEvent.click(button('Tie this string'));
+    expect(tab().getByRole('alert').textContent).toBe('Choose two different places.');
     expect(onTie).not.toHaveBeenCalled();
   });
 
-  it('adds each kind’s automatic ones and says how many, from what', async () => {
+  it('adds each kind’s automatic ones and says how many, from what, under the buttons', async () => {
     const { onTieAuto } = open();
-    fireEvent.click(button('VISITED', 'Add strings automatically'));
-    await waitFor(() => expect(status('VISITED')).toBe('Added 3 strings from your trips and first visits.'));
-    fireEvent.click(button('PLANNED', 'Add strings automatically'));
-    await waitFor(() => expect(status('PLANNED')).toBe('Added 3 strings from your planned trips and the places you want to go.'));
+    fireEvent.click(button('Add strings automatically'));
+    await waitFor(() => expect(status()).toBe('Added 3 strings from your trips and first visits.'));
+    expect(tab().getByRole('status').closest('[data-strings-actions]')).not.toBeNull();
+    choose('PLANNED');
+    fireEvent.click(button('Add strings automatically'));
+    await waitFor(() => expect(status()).toBe('Added 3 strings from your planned trips and the places you want to go.'));
     expect(onTieAuto.mock.calls).toEqual([['VISITED'], ['PLANNED']]);
   });
 
   it('says when there was nothing new, or no room left', async () => {
     const nothing = open({ onTieAuto: vi.fn().mockResolvedValue({ added: 0, full: false }) });
-    fireEvent.click(button('PLANNED', 'Add strings automatically'));
-    await waitFor(() => expect(status('PLANNED')).toBe('Nothing new to add: your plans are already strung.'));
+    choose('PLANNED');
+    fireEvent.click(button('Add strings automatically'));
+    await waitFor(() => expect(status()).toBe('Nothing new to add: your plans are already strung.'));
     nothing.unmount();
     open({ onTieAuto: vi.fn().mockResolvedValue({ added: 1, full: true }) });
-    fireEvent.click(button('VISITED', 'Add strings automatically'));
-    await waitFor(() => expect(status('VISITED')).toBe('Added 1 — the map holds no more of these strings.'));
+    fireEvent.click(button('Add strings automatically'));
+    await waitFor(() => expect(status()).toBe('Added 1 — the map holds no more of these strings.'));
   });
 
-  it('takes one off', async () => {
+  it('takes one off, and says so under the list', async () => {
     const { onUntie } = open();
-    fireEvent.click(tab('PLANNED').getByLabelText('Take off the string from Iceland to Japan'));
-    await waitFor(() => expect(status('PLANNED')).toBe('Taken off: Iceland to Japan.'));
+    choose('PLANNED');
+    fireEvent.click(tab().getByLabelText('Take off the string from Iceland to Japan'));
+    await waitFor(() => expect(status()).toBe('Taken off: Iceland to Japan.'));
     expect(onUntie).toHaveBeenCalledWith(STRINGS[2]);
+    expect(tab().getByRole('status').closest('section')).not.toBeNull();
   });
 
   it('asks before taking every string of a kind off', async () => {
     const { onUntieAll } = open();
-    fireEvent.click(button('PLANNED', 'Take every planned string off'));
-    expect(screen.getByText('Take every planned string off?')).toBeTruthy();
+    choose('PLANNED');
+    fireEvent.click(button('Remove all planned strings'));
+    expect(screen.getByText('Remove every planned string?')).toBeTruthy();
     expect(screen.getByText(/All 1 planned strings on this map come off/)).toBeTruthy();
     expect(onUntieAll).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Confirm').closest('button'));
     await waitFor(() => expect(onUntieAll).toHaveBeenCalledWith('PLANNED'));
+    await waitFor(() => expect(status()).toBe('Every planned string is off.'));
   });
 
   it('says why when the server refuses', async () => {
     open({ onTieAuto: vi.fn().mockRejectedValue(Object.assign(new Error('no'), { friendlyMessage: 'Not now.' })) });
-    fireEvent.click(button('VISITED', 'Add strings automatically'));
-    await waitFor(() => expect(tab('VISITED').getByRole('alert').textContent).toBe('Not now.'));
+    fireEvent.click(button('Add strings automatically'));
+    await waitFor(() => expect(tab().getByRole('alert').textContent).toBe('Not now.'));
   });
 
   it('switches the viewer’s own showing of each kind', () => {
     const { onShowStrings } = open({ shown: { VISITED: true, PLANNED: false } });
-    const visited = tab('VISITED').getByLabelText('Show visited strings on the map');
-    const planned = tab('PLANNED').getByLabelText('Show planned strings on the map');
-    expect([visited.checked, planned.checked]).toEqual([true, false]);
-    fireEvent.click(visited);
-    fireEvent.click(planned);
+    expect(tab().getByLabelText('Show on map').checked).toBe(true);
+    fireEvent.click(tab().getByLabelText('Show on map'));
+    choose('PLANNED');
+    expect(tab().getByLabelText('Show on map').checked).toBe(false);
+    fireEvent.click(tab().getByLabelText('Show on map'));
     expect(onShowStrings.mock.calls).toEqual([
       ['VISITED', false],
       ['PLANNED', true],
@@ -187,36 +294,49 @@ describe('StringsPanel', () => {
     const preview = { get: () => null, subscribe: () => () => {} };
     open({ onDesignChange, designPreview: preview });
     expect(useMapDesignEditor).toHaveBeenCalledWith({ mapId: 'm1', style: 'animated', design: MAP.designs.animated, onDesignChange, preview });
-    expect(tab('VISITED').getByLabelText('String colour').value).toBe('#c0ffee');
-    expect(tab('PLANNED').getByLabelText('String colour').value).toBe('#1d4ed8');
-    fireEvent.input(tab('PLANNED').getByLabelText('String colour'), { target: { value: '#0000ff' } });
-    fireEvent.click(tab('VISITED').getByLabelText('Two tone string'));
-    expect(e.change.mock.calls).toEqual([[{ plannedString: '#0000ff' }], [{ stringTwist: expect.stringMatching(/^#[0-9a-f]{6}$/) }]]);
+    expect(tab().getByLabelText('String colour').value).toBe('#c0ffee');
+    fireEvent.click(tab().getByLabelText('Two tone string'));
+    choose('PLANNED');
+    expect(tab().getByLabelText('String colour').value).toBe('#1d4ed8');
+    fireEvent.input(tab().getByLabelText('String colour'), { target: { value: '#0000ff' } });
+    expect(e.change.mock.calls).toEqual([[{ stringTwist: expect.stringMatching(/^#[0-9a-f]{6}$/) }], [{ plannedString: '#0000ff' }]]);
+  });
+
+  // 19 Dec 2026, the user's design: a "?" beside the colour's name
+  it('says whose the colours are behind a “?” beside the colour’s name', () => {
+    open({ onDesignChange: vi.fn() });
+    const help = tab().getByRole('button', { name: 'About the string colours' });
+    expect(help.closest('span').querySelector('label').textContent).toBe('String colour');
+    const note = document.getElementById(help.getAttribute('aria-controls'));
+    expect(note.hidden).toBe(true);
+    fireEvent.click(help);
+    expect(note.hidden).toBe(false);
+    expect(note.textContent).toBe(STRING_COLOUR_HELP);
   });
 
   it('says whose choice the colours are, for an editor who can’t change them', () => {
     const { container } = open({ onDesignChange: null });
-    expect(tab('VISITED').queryByLabelText('String colour')).toBeNull();
-    expect(container.querySelector('[data-strings-tab="PLANNED"] [data-string-colour-note]').textContent).toBe('Their colours are the map owner’s choice.');
+    expect(tab().queryByLabelText('String colour')).toBeNull();
+    expect(container.querySelector('[data-strings-tab] [data-string-colour-note]').textContent).toBe('Their colours are the map owner’s choice.');
   });
 
   // 25 Nov 2026, the user's wish: no "Saved." (a change shows on the map at once); a failure is said
   it('says nothing when the colours are saved, only when they couldn’t be', () => {
     useMapDesignEditor.mockReturnValue(editor({ status: { state: 'saved', error: '' } }));
     const saved = open({ onDesignChange: vi.fn() });
-    expect(tab('VISITED').queryByText('Saved.')).toBeNull();
-    expect(tab('VISITED').queryByRole('alert')).toBeNull();
+    expect(tab().queryByText('Saved.')).toBeNull();
+    expect(tab().queryByRole('alert')).toBeNull();
     saved.unmount();
     useMapDesignEditor.mockReturnValue(editor({ status: { state: 'idle', error: 'The design couldn’t be saved. Please try again.' } }));
     open({ onDesignChange: vi.fn() });
-    expect(tab('VISITED').getByRole('alert').textContent).toBe('The design couldn’t be saved. Please try again.');
+    expect(tab().getByRole('alert').textContent).toBe('The design couldn’t be saved. Please try again.');
   });
 
   it('locks every change until the email is verified', () => {
     open({ locked: true });
-    expect(tab('VISITED').getByText(/Verify your email address to tie strings/)).toBeTruthy();
-    for (const text of ['Tie strings on the map', 'Add strings automatically', 'Tie this string', 'Take every string off']) {
-      expect(button('VISITED', text).disabled).toBe(true);
+    expect(tab().getByText(/Verify your email address to tie strings/)).toBeTruthy();
+    for (const text of ['Tie strings on the map', 'Add strings automatically', 'Tie this string', 'Remove all visited strings']) {
+      expect(button(text).disabled).toBe(true);
     }
   });
 });

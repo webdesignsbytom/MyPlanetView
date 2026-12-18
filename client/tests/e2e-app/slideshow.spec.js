@@ -162,4 +162,84 @@ test.describe('Slideshows', () => {
     await expect(show.getByRole('img', { name: 'Temple roofs' })).toBeVisible();
     await expect(saidIn(show)).toContainText('Photo 1 of 1');
   });
+
+  // The end card (19 Dec 2026, the user's design): the passport office's stamp, then the show's
+  // first photo again, on an old print under two gold postmarks, a plane and the kind of place its
+  // landmark is; no "The end"
+  test('the end card shows the show’s first photo on a print under two postmarks', { tag: '@phone' }, async ({ page }) => {
+    // The seed's saved show: the Colosseum, the Eiffel Tower and Amsterdam
+    await page.goto('/show/SPN2-SHW8-TRP5');
+    const show = page.getByRole('dialog', { name: 'Our favourite photos' });
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    const stage = show.locator('[data-slide-id]');
+    await expect(stage).toHaveAttribute('data-slide-kind', 'intro');
+    await page.keyboard.press('ArrowRight');
+    await expect(stage).toHaveAttribute('data-slide-id', 'photo-colosseum');
+    for (const id of ['photo-eiffel', 'photo-dam', 'end']) {
+      await page.keyboard.press('ArrowRight');
+      await expect(stage).toHaveAttribute('data-slide-id', id);
+    }
+
+    const print = show.locator('[data-end-print]');
+    await expect(print).toHaveAttribute('data-end-print', 'photo-colosseum');
+    await expect(print).toBeVisible();
+    await expect.poll(() => print.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(show.locator('[data-end-postmark="plane"]')).toBeVisible();
+    await expect(show.locator('[data-end-postmark="landmark"]')).toHaveAttribute('data-landmark-kind', 'ancient-ruins');
+    await expect(show.getByText('The end', { exact: true })).toHaveCount(0);
+    // The passport office's stamp in the room above the photo, clear of it
+    const stamp = show.locator('[data-end-office-stamp]');
+    await expect(stamp).toBeVisible();
+    const stampBox = await stamp.boundingBox();
+    const printBox = await print.locator('.deckle-print').boundingBox();
+    expect(stampBox.height).toBeGreaterThanOrEqual(60);
+    expect(stampBox.y).toBeLessThan(printBox.y);
+    // The print stays in view on the card with its buttons and the shared show's invitation
+    await expect(show.getByRole('button', { name: 'Play again' })).toBeInViewport();
+    await expect(show.getByRole('link', { name: 'Make your own travel map, free' })).toBeVisible();
+
+    // Play again starts over, from the title
+    await show.getByRole('button', { name: 'Play again' }).click();
+    await expect(stage).toHaveAttribute('data-slide-index', '0');
+  });
+
+  // 19 Dec 2026, the user's report: with the page full screen (the phone menu's Full screen, the F
+  // key), leaving the show's full screen took the page's away too, a phone's bars coming back. So
+  // inside the page's the show only fills the screen, and never asks the browser
+  test('the show’s full screen leaves the page’s own full screen alone', async ({ page }) => {
+    const fullOne = () => page.evaluate(() => (document.fullscreenElement ? document.fullscreenElement.getAttribute('role') || document.fullscreenElement.tagName : 'none'));
+    await openMap(page);
+    await page.keyboard.press('f');
+    await expect.poll(fullOne).toBe('HTML');
+
+    let show = await playMyWorld(page);
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    await show.getByRole('button', { name: 'Full screen', exact: true }).click();
+    await expect(show).toHaveAttribute('data-fills-screen', '');
+    expect(await fullOne()).toBe('HTML');
+    await show.getByRole('button', { name: 'Leave full screen', exact: true }).click();
+    await expect(show).not.toHaveAttribute('data-fills-screen');
+    await expect(show.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible();
+    expect(await fullOne()).toBe('HTML');
+    // Filling it again, then closing the show: the page is still full screen
+    await show.getByRole('button', { name: 'Full screen', exact: true }).click();
+    await expect(show).toHaveAttribute('data-fills-screen', '');
+    await show.getByRole('button', { name: 'Close the slideshow' }).click();
+    await expect(show).toBeHidden();
+    expect(await fullOne()).toBe('HTML');
+
+    // With the page not full screen, the show's full screen is the browser's own, and leaving it
+    // leaves none
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(fullOne).toBe('none');
+    // The photo album is still open under where the show was
+    await page.getByRole('dialog', { name: 'Photo album', exact: true }).getByRole('button', { name: 'Play my world', exact: true }).click();
+    show = page.getByRole('dialog', { name: /^Slideshow: / });
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    await show.getByRole('button', { name: 'Full screen', exact: true }).click();
+    await expect.poll(fullOne).toBe('dialog');
+    await expect(show).not.toHaveAttribute('data-fills-screen');
+    await show.getByRole('button', { name: 'Leave full screen', exact: true }).click();
+    await expect.poll(fullOne).toBe('none');
+  });
 });

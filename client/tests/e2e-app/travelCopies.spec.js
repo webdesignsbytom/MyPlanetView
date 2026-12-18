@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool, watchForWords } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openSettings, watchForWords } from './fixtures.js';
 
 // Taking your travels with you (docs/API.md, "Travel copies") against mock mode, where an
 // approved copy is made at once. The seed (src/dev/mock/seed.js) has Alex's family map "The
@@ -8,10 +8,10 @@ import { test, expect, HOME_MAP, MOCK_STORE_KEY, mapReady, openMap, openTool, wa
 
 const FAMILY_MAP = 'The Morgans';
 
+// Settings' "Import and download", where the travel copies are (18 Dec 2026, the user's redesign of Settings)
 async function openThisMapSettings(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  return settings.getByRole('tabpanel', { name: 'This map' });
+  const { part } = await openSettings(page, 'Import and download');
+  return part;
 }
 
 /** The saved demo data. */

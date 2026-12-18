@@ -1,0 +1,59 @@
+/* The map switcher's maps as tickets (19 Dec 2026, the user's design for "Your maps"): a quarter
+   circle bitten out of every corner and a fine gold edge that follows the bites. Two layers under
+   the ticket's words: its edge (::before, the whole ticket, bitten by --bite) and its paper
+   (::after, inset by the edge's width and bitten by as much more, round the same corners, so the
+   edge is one width all round). Each corner's bite is its own quarter of the mask, so the bites
+   never meet. The shadow is a drop-shadow, which follows the bitten shape (a box-shadow would be
+   a rectangle). Fixed atlas colours: the map page is the same in light and dark mode, and Black
+   and white turns them grey. MapSwitcherItem. */
+.map-ticket {
+  --bite: 0.8rem;
+  --line: 1.5px;
+  --ticket-edge: color-mix(in srgb, var(--atlas-gold) 65%, var(--atlas-cream));
+  --ticket-paper: linear-gradient(135deg, var(--atlas-raised), var(--atlas-deep));
+  position: relative;
+  isolation: isolate;
+  color: var(--atlas-cream);
+  filter: drop-shadow(0 3px 5px var(--atlas-shadow));
+  outline-offset: 3px;
+}
+.map-ticket::before,
+.map-ticket::after {
+  --r: var(--bite);
+  --o: 0px;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  mask:
+    radial-gradient(circle at calc(0% - var(--o)) calc(0% - var(--o)), transparent var(--r), var(--atlas-night) calc(var(--r) + 0.5px)) left top / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% + var(--o)) calc(0% - var(--o)), transparent var(--r), var(--atlas-night) calc(var(--r) + 0.5px)) right top / 51% 51% no-repeat,
+    radial-gradient(circle at calc(0% - var(--o)) calc(100% + var(--o)), transparent var(--r), var(--atlas-night) calc(var(--r) + 0.5px)) left bottom / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% + var(--o)) calc(100% + var(--o)), transparent var(--r), var(--atlas-night) calc(var(--r) + 0.5px)) right bottom / 51% 51% no-repeat;
+}
+.map-ticket::before {
+  inset: 0;
+  background: var(--ticket-edge);
+}
+.map-ticket::after {
+  --r: calc(var(--bite) + var(--line));
+  --o: var(--line);
+  inset: var(--line);
+  background: var(--ticket-paper);
+}
+/* Another map: its edge turns gold and its paper lights a little when pointed at */
+.map-ticket:hover {
+  --ticket-edge: var(--atlas-gold-bright);
+  --ticket-paper: linear-gradient(135deg, var(--atlas-field), var(--atlas-raised));
+}
+/* The map that's open: a deep wine burgundy in a gold edge (the atlas button's reds, darker, as
+   the user drew it) */
+.map-ticket[data-map-item='open'] {
+  --ticket-edge: var(--atlas-gold);
+  --ticket-paper: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--atlas-red-top) 45%, var(--atlas-red)),
+    var(--atlas-red) 55%,
+    color-mix(in srgb, var(--atlas-red) 60%, var(--atlas-red-deep))
+  );
+}

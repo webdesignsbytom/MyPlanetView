@@ -6,16 +6,22 @@ import useDailyPlays, { recordDailyGuess } from '@/hooks/useDailyPlays';
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import DailyGame from './DailyGame';
+import DailyGameHeader from './DailyGameHeader';
+import DailyHistory from './DailyHistory';
 import DailyLandmarkAbout from './DailyLandmarkAbout';
 // Utils
 import { dailyModelId, dailyStats, playState, withGuess } from '@/utils/daily/dailyRules';
 import { loadDailyModels, modelById } from '@/utils/daily/dailyModels';
 import { trackDailyFinished, trackDailyStarted } from '@/utils/analytics/siteActions';
 
+const TITLE_ID = 'daily-game-title';
+
 /**
  * Today's landmark: its number by the UTC date, its model (the models load once the page has
  * drawn: the first render, which the build saves, only says it's opening), the game, and once
- * it's over the landmark's own card. Guesses are kept in this browser; the first and the last
+ * it's over the landmark's own card. The card's top is "Guess the country" beside the number
+ * (19 Dec 2026, the user's drawing); the game history is under it (the same day, the user's
+ * wish), before the landmark's card. Guesses are kept in this browser; the first and the last
  * are counted (never which landmark, or a country). Distances are in the viewer's `unit`.
  */
 function DailyLandmark({ unit = 'km' }) {
@@ -47,9 +53,9 @@ function DailyLandmark({ unit = 'km' }) {
   return (
     <>
       <PaperCard
-        title={number === null ? 'Today’s landmark' : `Landmark #${number}`}
-        titleId='daily-game-title'
-        kicker='Guess the country'
+        header={<DailyGameHeader number={number} titleId={TITLE_ID} />}
+        aria-labelledby={TITLE_ID}
+        bodyClassName='gap-6'
         data-daily-number={number ?? undefined}
       >
         {failed ? (
@@ -67,6 +73,7 @@ function DailyLandmark({ unit = 'km' }) {
           </p>
         )}
       </PaperCard>
+      <DailyHistory plays={plays} today={number} models={models} failed={failed} />
       {model && done ? <DailyLandmarkAbout model={model} /> : null}
     </>
   );

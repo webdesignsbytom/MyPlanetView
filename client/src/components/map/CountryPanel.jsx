@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay } from 'react-icons/fa';
+import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -11,10 +11,12 @@ import useSplitUk from '@/hooks/useSplitUk';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useOwnCountryNames from '@/hooks/useOwnCountryNames';
-import { NOT_PHONE_QUERY } from '@/utils/layout/phone';
+import { NOT_PHONE_QUERY, UPRIGHT_PHONE_QUERY } from '@/utils/layout/phone';
 // Components
 import CountryTicket from './CountryTicket';
 import CountryTicketStub from './CountryTicketStub';
+import CountryTicketPoster from './CountryTicketPoster';
+import CountryTicketStatus from './CountryTicketStatus';
 import CountryNotes from './CountryNotes';
 import MapActionButton from './MapActionButton';
 import MapIconButton from './MapIconButton';
@@ -52,6 +54,8 @@ import { getSubdivisions } from '@/api/travelApi';
 import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
+import { countryOf } from '@/utils/map/ukNations';
+import { countryPagePath } from '@/utils/constants/routes';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
@@ -73,10 +77,12 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 
 // One country on this map, as a boarding pass (CountryTicket): its poster always on the
 // stub to the left (CountryTicketStub), then a row of buttons (the slideshow, adding photos,
-// planning a trip, the note's pen) with the trip albums under it, its note, its status, when
+// planning a trip, the note's pen), its note, its status, when
 // you first went, its moments, your photos from there and its landmarks. An editor's "Been there?" and
 // "First went" sit in the stub under the poster from md up (17 Nov 2026, the user's wish);
-// on phones the stub is too narrow, so they head the ticket's content. A special place (Antarctica or a
+// on phones the stub is too narrow, so they head the ticket's content. A phone held upright has no
+// stub at all (19 Dec 2026, the user's design): the poster, status and first visit are in the
+// header, the guide among the round buttons. A special place (Antarctica or a
 // pole) says so with a stamp, and a magnetic pole that it moves. The map page centres it
 // on wide screens.
 // Moments: `mapId` (editors add them; `trips` are the map's own, `travellers` its people,
@@ -147,6 +153,7 @@ function CountryPanel({
   // The note's box, opened by the round pen (15 Dec 2026, the user's wish: it was always open);
   // kept with its country's code, so another country's ticket opens with it closed
   const [notesOpenFor, setNotesOpenFor] = useState(null);
+  const notesPenRef = useRef(null);
   const [momentsOpen, setMomentsOpen] = useState(() => !closedForVisit(MOMENTS_CLOSED_KEY));
   const toggleMoments = () => {
     setMomentsOpen(!momentsOpen);
@@ -179,6 +186,12 @@ function CountryPanel({
   const hasCapital = capitalsIn(code, splitUk).length > 0;
   // md and up: the status controls go in the stub (Tailwind's md, 48rem)
   const controlsInStub = useMediaQuery(NOT_PHONE_QUERY);
+  // A phone held upright has no stub (19 Dec 2026, the user's design: "move most of the stuff
+  // from the left hand col into the top part"): the poster sits beside the name, its status and
+  // first visit in a line under it, and the country guide joins the round buttons. A phone on its
+  // side keeps the stub, having room across and little down.
+  const upright = useMediaQuery(UPRIGHT_PHONE_QUERY);
+  const guideSlug = COUNTRY_BY_CODE[countryOf(code)]?.slug;
   // Its own map (a region's is its country's): how many of its states the map has been to
   const mapCode = countryMapCodeFor(code);
   const stateInfo = mapCode ? countryMapInfo(mapCode) : null;
@@ -314,14 +327,18 @@ function CountryPanel({
   const editsStatus = canEdit && !ukToPlace;
   // The dropdown and the date are a step slimmer than other fields (py-1, not py-2: 23 Nov
   // 2026, the user's wish, in the stub), on phones too (27 Nov 2026, the user's wish: there
-  // "Been there?" was taller than on wide screens)
+  // "Been there?" was taller than on wide screens). Each label sits half the usual gap above its
+  // box (18 Dec 2026, the user's wish: these two only, not every field on the site). Outside the
+  // stub, side by side on every screen once there's a date to ask (19 Dec 2026, the user's wish:
+  // on a phone they "can share a row"), the dropdown the whole width alone
+  const asksDate = Boolean(status) && status !== 'WANT_TO_GO';
   const statusControls = editsStatus ? (
     <div
-      className={`grid w-full items-start gap-3 [&_.app-select]:py-1 [&_input]:py-1 ${controlsInStub ? '' : 'sm:grid-cols-2'}`}
+      className={`grid w-full items-start gap-3 [&_.app-select]:py-1 [&_input]:py-1 ${controlsInStub || !asksDate ? '' : 'grid-cols-2'}`}
       aria-busy={saving ? 'true' : undefined}
       data-status-controls=''
     >
-      <FormField id={`visit-${code}`} label='Been there?'>
+      <FormField id={`visit-${code}`} label='Been there?' className='grid gap-y-1'>
         <VisitStatusSelect
           labelled
           countryName={country.name}
@@ -331,11 +348,11 @@ function CountryPanel({
           onChange={(next) => save(next)}
         />
       </FormField>
-      {status && status !== 'WANT_TO_GO' ? (
+      {asksDate ? (
         <FirstVisitDateField id={`first-visit-${code}`} value={visit?.firstVisitedOn || ''} onSave={(date) => save(status, { firstVisitedOn: date })} />
       ) : null}
       {error ? (
-        <p role='alert' className='rounded-lg border px-3 py-2 text-sm tone-danger sm:col-span-2'>
+        <p role='alert' className='col-span-full rounded-lg border px-3 py-2 text-sm tone-danger'>
           {error}
         </p>
       ) : null}
@@ -382,6 +399,7 @@ function CountryPanel({
               expanded={notesOpen}
               controls={notesOpen ? notesFormId : undefined}
               onClick={() => setNotesOpenFor(notesOpen ? null : code)}
+              buttonRef={notesPenRef}
               data-notes-toggle=''
             >
               <FaPen aria-hidden='true' />
@@ -400,13 +418,27 @@ function CountryPanel({
           ),
         }
       : null,
+    // The stub's "Country guide" on a phone held upright, which has no stub
+    upright && guideSlug
+      ? {
+          key: 'guide',
+          icon: true,
+          node: (
+            <MapIconButton quiet label='Country guide' to={countryPagePath(guideSlug)} data-country-guide=''>
+              <FaBookOpen aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
   ].filter(Boolean);
   const ownRow = onPhone && actions.length > 1 ? actions.find((action) => action.key === 'play') : null;
   const inRow = ownRow ? actions.filter((action) => action !== ownRow) : actions;
   if (onPhone) inRow.sort((a, b) => Number(Boolean(a.icon)) - Number(Boolean(b.icon)));
+  // Its rows as far apart as the ticket's own parts (19 Dec 2026, the user's wish: on a phone the
+  // slideshow's row sat closer to the next than the fields above and the note below did)
   const actionRow = actions.length ? (
     <div
-      className='grid items-center gap-2'
+      className='grid items-center gap-x-2 gap-y-4'
       style={{ gridTemplateColumns: inRow.map((action) => (action.icon ? 'auto' : 'minmax(0,1fr)')).join(' ') }}
       data-ticket-buttons=''
     >
@@ -455,15 +487,21 @@ function CountryPanel({
       }
       onClose={onClose}
       stub={
-        <CountryTicketStub
-          code={code}
-          countryName={country.name}
-          status={status}
-          firstVisitedOn={visit?.firstVisitedOn}
-          controls={controlsInStub ? statusControls : null}
-          tag={parent && onPhone ? regionStamp : null}
-        />
+        upright ? null : (
+          <CountryTicketStub
+            code={code}
+            countryName={country.name}
+            status={status}
+            firstVisitedOn={visit?.firstVisitedOn}
+            controls={controlsInStub ? statusControls : null}
+            tag={parent && onPhone ? regionStamp : null}
+          />
+        )
       }
+      // A phone held upright: the poster in the header, and how the map stands with it under the
+      // name (hidden from screen readers where an editor's controls say the same)
+      poster={upright ? <CountryTicketPoster code={code} countryName={country.name} small /> : null}
+      status={upright ? <CountryTicketStatus status={status} firstVisitedOn={visit?.firstVisitedOn} quiet={editsStatus} /> : null}
     >
       {special ? (
         <p className='grid justify-start'>
@@ -473,7 +511,7 @@ function CountryPanel({
           </span>
         </p>
       ) : null}
-      {parent && !onPhone ? regionStamp : null}
+      {parent && (!onPhone || upright) ? regionStamp : null}
       {isMagneticPole(code) ? (
         <p className='text-sm'>
           The magnetic poles wander, tens of kilometres a year. This is where NOAA’s World Magnetic Model puts it for 2025.
@@ -485,20 +523,6 @@ function CountryPanel({
       {editsStatus && !controlsInStub ? statusControls : null}
 
       {actionRow}
-      {/* The photos below by trip, when they're from more than one (15 Dec 2026) */}
-      {tripAlbums.length ? (
-        <PressedChoices
-          label={`${country.name}: photos by trip`}
-          name='country-trip'
-          className='grid grid-cols-2 gap-2'
-          value={chosenAlbum?.key ?? 'all'}
-          onChange={(key) => setTripAlbum({ code, key })}
-          options={[
-            { key: 'all', label: countryCount ? `Every photo (${countryCount})` : 'Every photo' },
-            ...tripAlbums.map((album) => ({ key: album.key, label: `${album.title} (${album.count})` })),
-          ]}
-        />
-      ) : null}
 
       <CountryNotes
         code={code}
@@ -507,11 +531,17 @@ function CountryPanel({
         open={notesOpen}
         formId={notesFormId}
         onSave={(notes) => onSetVisit(code, status, { notes })}
+        // Saved, the box closes and the focus goes back to its pen (19 Dec 2026, the user's wish)
+        onSaved={() => {
+          setNotesOpenFor(null);
+          requestAnimationFrame(() => notesPenRef.current?.focus());
+        }}
       />
 
       {ukToPlace && status ? <UkNationsPrompt ukStatus={status} visitOf={visitOf} canEdit={canEdit} onChoose={chooseNations} /> : null}
 
-      {editsStatus ? null : (
+      {/* A viewer's line (on a phone held upright the header's status line says it) */}
+      {editsStatus || upright ? null : (
         <p className='text-sm font-medium'>
           {status ? VISIT_STATUS_LABELS[status] : 'Not been yet'}
           {visit?.firstVisitedOn ? `, first on ${formatDay(visit.firstVisitedOn)}` : ''}
@@ -588,7 +618,23 @@ function CountryPanel({
           controls={`album-body-${code}`}
           data-album-toggle=''
         />
-        <div id={`album-body-${code}`} className='grid' hidden={!albumOpen} data-album-body=''>
+        <div id={`album-body-${code}`} className='grid gap-3' hidden={!albumOpen} data-album-body=''>
+        {/* Its photos by trip, when they're from more than one (15 Dec 2026), inside the album they
+            choose for, folding away with it (19 Dec 2026, the user's wishes: they were under the
+            row of buttons at the top, above the moments, on every screen) */}
+        {tripAlbums.length ? (
+          <PressedChoices
+            label={`${country.name}: photos by trip`}
+            name='country-trip'
+            className='grid grid-cols-2 gap-2'
+            value={chosenAlbum?.key ?? 'all'}
+            onChange={(key) => setTripAlbum({ code, key })}
+            options={[
+              { key: 'all', label: countryCount ? `Every photo (${countryCount})` : 'Every photo' },
+              ...tripAlbums.map((album) => ({ key: album.key, label: `${album.title} (${album.count})` })),
+            ]}
+          />
+        ) : null}
         {chosenAlbum ? (
           <CountryTripPhotos
             key={chosenAlbum.key}

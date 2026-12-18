@@ -22,6 +22,7 @@ import { MomentSpotIcon } from '@/components/map/MomentSpotPins';
 import StatePopover from './StatePopover';
 import LandmarkModelCard from './LandmarkModelCard';
 import CountryMapList from './CountryMapList';
+import CountryOutlineIcon from './CountryOutlineIcon';
 import CountryFlag from './CountryFlag';
 import CountryMapTrips from './CountryMapTrips';
 // Utils
@@ -285,7 +286,9 @@ function CountryMapView({
   // What the list holds: the states, the landmark models drawn (every country map has one or
   // more) and the pins
   const listWhat = `${many}${models.length ? ', landmarks' : ''} and pins`;
-  const listTitle = `${listWhat[0].toUpperCase()}${listWhat.slice(1)}`;
+  // The list's panel is headed by the country's outline and name, this under it (18 Dec 2026,
+  // the user's design: "Regions, landmarks & pins")
+  const listSubtitle = `${many[0].toUpperCase()}${many.slice(1)}${models.length ? ', landmarks' : ''} & pins`;
   const marked = geo ? geo.areas.filter((a) => a.code && ['VISITED', 'LIVED'].includes(statuses.get(a.code))).length : 0;
   const total = geo ? geo.areas.filter((a) => a.code).length : 0;
 
@@ -633,7 +636,13 @@ function CountryMapView({
       {/* The list, a panel in the middle of the screen (the whole screen less a margin on phones) */}
       {listOpen && geo ? (
         <div className='pointer-events-none absolute inset-3 z-30 grid nophone:inset-x-0 nophone:inset-y-6 nophone:place-items-center'>
-          <MapPanel title={listTitle} onClose={() => setListOpen(false)}>
+          <MapPanel
+            title={name}
+            subtitle={listSubtitle}
+            icon={<CountryOutlineIcon code={code} className='h-12 w-12 phone:h-10 phone:w-10' />}
+            closeLabel={`Close the list of ${listWhat}`}
+            onClose={() => setListOpen(false)}
+          >
             <CountryMapList
               areas={geo.areas}
               statuses={statuses}

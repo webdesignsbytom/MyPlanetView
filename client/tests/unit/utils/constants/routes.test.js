@@ -12,12 +12,27 @@ const startsUnder = (path, prefix) => path === prefix || path.startsWith(`${pref
 
 describe('PUBLIC_STATIC_ROUTES', () => {
   it('is the seven indexed pages', () => {
-    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/daily', '/contact', '/user-agreements']);
+    expect(PUBLIC_STATIC_ROUTES).toEqual(['/', '/about', '/faq', '/pricing', '/daily-landmark-game', '/contact', '/user-agreements']);
   });
 
   it('has no page that is browser-only', () => {
     for (const route of PUBLIC_STATIC_ROUTES) {
       expect(CLIENT_ONLY_ROUTE_PREFIXES.some((prefix) => startsUnder(route, prefix)), route).toBe(false);
+    }
+  });
+});
+
+describe('MOVED_PAGES', () => {
+  it('sends the daily landmark’s old address on to its new one', () => {
+    expect(routes.MOVED_PAGES).toEqual([{ from: '/daily', to: '/daily-landmark-game' }]);
+    expect(routes.DAILY_LANDMARK_PAGE_URL).toBe('/daily-landmark-game');
+  });
+
+  it('moves only to an indexed page, never from one', () => {
+    for (const { from, to } of routes.MOVED_PAGES) {
+      expect(PUBLIC_STATIC_ROUTES, to).toContain(to);
+      expect(PUBLIC_STATIC_ROUTES, from).not.toContain(from);
+      expect(CLIENT_ONLY_ROUTE_PREFIXES.some((prefix) => startsUnder(from, prefix)), from).toBe(false);
     }
   });
 });

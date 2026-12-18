@@ -1,14 +1,14 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, SAM_MAP, expectMapOpen, mapReady, openMap, openSwitcher, openTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, SAM_MAP, expectMapOpen, mapReady, openMap, openSettings, openSwitcher } from './fixtures.js';
 
 // The bin for deleted maps (docs/API.md "Deleting a map"; 14 Dec 2026, the user's wish: "can we do
 // a thing where we could restore a deleted map within x amount of days?", "30 days is fine"), in
 // mock mode: a deleted map waits in Your maps' "Recently deleted" for its owner to restore, or a
 // co-owner to keep, and the email's link (/map?open=maps) opens Your maps.
 
+// Settings' "This map" (18 Dec 2026, the user's redesign of Settings: a part of its own)
 async function openThisMapSettings(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  return settings.getByRole('tabpanel', { name: 'This map' });
+  const { part } = await openSettings(page, 'This map');
+  return part;
 }
 
 /** Change the saved demo data, then load the page again so mock mode reads it. */

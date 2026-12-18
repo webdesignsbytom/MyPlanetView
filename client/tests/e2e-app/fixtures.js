@@ -7,6 +7,7 @@ import { test as base, expect } from '@playwright/test';
 import { COOKIE_POLICY_NAME } from '../../src/utils/constants/constants.js';
 import { TIPS_SHOWN_KEY } from '../../src/utils/map/mapTips.js';
 import { QUICK_FILL_SHOWN_KEY } from '../../src/utils/map/quickFill.js';
+import { WELCOME_SHOWN_KEY } from '../../src/utils/map/welcome.js';
 import { LOOK_BACK_SHOWN_KEY } from '../../src/utils/recap/lookBacks.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 import { REGION_CODES } from '../../src/utils/map/regionPlaces.js';
@@ -31,6 +32,9 @@ export const test = base.extend({
   // "Where have you been?" (QuickFillDialog) opens over a new map once, so tests start as if
   // it had shown already this visit; quickFill.spec.js turns this on to see it
   quickFill: [false, { option: true }],
+  // The welcome (WelcomeDialog) opens over a new person's map once, so tests start as if it had
+  // shown already this visit; welcome.spec.js turns this on to see it
+  welcome: [false, { option: true }],
   // The celebration (CelebrationDialog) covers the map after a landmark's first tick or a
   // country's first visit, so tests start with the viewer's setting off (this browser's copy:
   // the mock's profile has none, so it stands); celebration.spec.js turns this on to see it
@@ -56,7 +60,7 @@ export const test = base.extend({
   // pages are as they are; membersSay.spec.js turns them on
   memberSamples: [false, { option: true }],
 
-  page: async ({ page, mapTips, quickFill, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples }, provide) => {
+  page: async ({ page, mapTips, quickFill, welcome, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -111,6 +115,15 @@ export const test = base.extend({
           // Storage blocked: it may show over a new map
         }
       }, QUICK_FILL_SHOWN_KEY);
+    }
+    if (!welcome) {
+      await page.addInitScript((key) => {
+        try {
+          sessionStorage.setItem(key, '1');
+        } catch {
+          // Storage blocked: it may show over the map
+        }
+      }, WELCOME_SHOWN_KEY);
     }
     // The mock's MOCK_FOUNDING_TAKEN_KEY (src/dev/mock/foundingPlaces.js, not importable here)
     await page.addInitScript(
@@ -184,8 +197,10 @@ export async function openMap(page, path = '/map') {
  * Each waits up to 20 s, the loading screen's own cap (MapExperience's LOADING_CAP_MS), not the
  * suite's 10: a map drawn in about 5 s on a laptop took over 10 on CI's runners, still on the
  * page's loading screen with every file downloaded (12 Dec 2026: seven tests in two runs).
+ * 30 s since 19 Dec 2026: the cap starts once the map's code and the session are in, and on a
+ * machine busy with something else (a model render) those took the rest of the 20 (capitals.spec.js).
  */
-const MAP_READY_MS = 20_000;
+const MAP_READY_MS = 30_000;
 
 /**
  * A share link's map ready to use. After goInApp from the same map's own page, that page stays
@@ -362,10 +377,35 @@ export async function playMyWorld(page) {
   return show;
 }
 
+/**
+ * One part of Settings, a region named as its row (18 Dec 2026, the user's redesign: a list down
+ * its side, each part a page of its own; two tabs before, "How it looks" and "This map"): pressed
+ * in the list, or, on a phone, where a part replaces the list, after "All settings". `settings` is
+ * the panel (openTool's). The parts: Map style, Visited places, Custom design, Map overlays (what
+ * the map shows, landmark pins, distances), Map details (lines, names, key, banner, sea and
+ * hover), Preferences (Travel class, looking back, Help), This map, Plan, Import and download.
+ */
+export async function settingsPart(settings, name) {
+  const part = settings.getByRole('region', { name, exact: true });
+  if (await part.isVisible()) return part;
+  const back = settings.locator('[data-settings-back]');
+  if (await back.isVisible()) await back.click();
+  await settings.locator('[data-settings-nav]').getByRole('button', { name, exact: true }).click();
+  await expect(part).toBeVisible();
+  return part;
+}
+
+/** Settings opened at one of its parts: the panel and the part. */
+export async function openSettings(page, name) {
+  const settings = await openTool(page, 'Map settings', 'Settings');
+  const part = name ? await settingsPart(settings, name) : null;
+  return { settings, part };
+}
+
 /** The tips, from Settings' Help ("Show the tips"; their own stamp until 24 Nov 2026). */
 export async function openTipsFromSettings(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('button', { name: 'Show the tips', exact: true }).click();
+  const { part } = await openSettings(page, 'Preferences');
+  await part.getByRole('button', { name: 'Show the tips', exact: true }).click();
   const tips = page.getByRole('dialog', { name: 'Tips', exact: true });
   await expect(tips).toBeVisible();
   return tips;

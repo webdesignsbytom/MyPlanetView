@@ -51,5 +51,19 @@ export const FALLBACK_LOADING = { Icon: FaCameraRetro, title: 'Opening…' };
 // is on its way).
 export const TALL_PANELS = new Set(['photos', 'oneShots']);
 
+// Settings on wide screens: 68rem wide and 39rem tall whatever part shows (18 Dec 2026, the
+// user's wishes: 76% of the screen was "way too wide", then "a little taller so this doesnt need
+// a scrollbar"), its loading card the same (MapPanelFallback), MapPanel's `broad fixedHeight`.
+export const SETTINGS_SIZE = 'nophone:h-[39rem] nophone:max-h-full nophone:w-[68rem] nophone:max-w-full';
+
+// The Strings panel on wide screens: its picture beside the controls, 56rem wide and 39rem tall
+// whichever strings show (19 Dec 2026, the user's design), its loading card the same
+// (MapPanelFallback), MapPanel's `aside fixedHeight`.
+export const STRINGS_SIZE = 'nophone:h-[39rem] nophone:max-h-full nophone:w-[56rem] nophone:max-w-full';
+
+// The panels with the tall ones' room above and below (MapExperience's panel wrapper): Settings
+// and the Strings panel too, so a short screen still has their 39rem.
+export const ROOMY_PANELS = new Set([...TALL_PANELS, 'settings', 'strings']);
+
 /** A panel's icon and words while it loads, the camera's for one with none of its own. */
 export const panelLoading = (panel) => PANEL_LOADING[panel] ?? FALLBACK_LOADING;

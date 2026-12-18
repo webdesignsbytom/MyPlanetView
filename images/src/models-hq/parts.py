@@ -395,6 +395,93 @@ class Kit:
         lathe(f'{name}LanternCap', mat, [((lr + 0.2) * S, 0.0), (lr * 0.4 * S, lr * 1.3 * S), (0.0, lr * 1.6 * S)], pl.p(x, y, lz + lr * 2.3), segs=16, smooth=True)
         self.spire(x, y, lz + lr * 3.9, 0.05, 0.3, mat, sides=6, finial=finial, finial_mat=finial_mat, name=f'{name}Finial')
 
+    @staticmethod
+    def east_roof_point(t, edge, u, w, d, ridge, h, kick, curve=1.5, gable=None):
+        """A point on an East Asian hipped roof about its middle, its eaves at height 0: t from the eave (0)
+        to the ridge (1); edge 0..3 (front -y, right +x, back +y, left -x); u along that edge, -1 to 1.
+        Its slopes curve hollow and its corners turn up by `kick` metres. With `gable` (a t) the ends stop
+        hipping there and rise as upright gables: a hip-and-gable roof."""
+        hw = w / 2 - (w / 2 - ridge / 2) * (min(t, gable) if gable else t)
+        hd = max(0.3, d / 2 * (1 - t))
+        z = h * t ** curve + kick * (1 - t) ** 3 * abs(u) ** 3
+        return ((u * hw, -hd, z), (hw, u * hd, z), (-u * hw, hd, z), (-hw, -u * hd, z))[edge]
+
+    def east_roof(self, name, mat, cx, cy, z0, w, d, ridge, h, kick, rolls=True, curve=1.5, ridge_h=1.4, ends=None, ends_mat=None,
+                  roll_r=0.22, roll_step=1.4, hips=True, gable=None, gable_mat=None):
+        """A hipped roof of China, Korea or Japan over w x d about (cx, cy), its eaves at z0: the tiled
+        surface curving hollow with its corners turned up, the tile rolls down its slopes, the main ridge,
+        the four hip ridges (none when hips is False: a stone pagoda's slab), and at the ridge's ends
+        `ends`: 'chiwen' (a dragon's tail) or 'shibi' (a fish's tail) in ends_mat. A pyramid when ridge
+        is 0 and w equals d. With `gable` (0..1, where the hips stop) a hip-and-gable roof, its gables
+        faced in gable_mat."""
+        pl, S = self.pl, self.S
+        NU, NT = 16, 14
+        pt = lambda t, e, u, w_=w, d_=d: Kit.east_roof_point(t, e, u, w_, d_, ridge, h, kick, curve, gable)
+        ts = [i / NT for i in range(NT + 1)]
+        if gable and gable not in ts:
+            ts = sorted(ts + [gable])
+        bm = bmesh.new()
+        rings = []
+        for t in ts:
+            ring = []
+            for e in range(4):
+                for j in range(NU):
+                    x, y, z = pt(t, e, -1 + 2 * j / NU)
+                    ring.append(bm.verts.new(pl.p(cx + x, cy + y, z0 + z)))
+            rings.append(ring)
+        n = len(rings[0])
+        for a, b in zip(rings, rings[1:]):
+            for k in range(n):
+                bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+        under = [bm.verts.new(pl.p(cx + x, cy + y, z0 - 0.35)) for x, y, _ in
+                 (pt(0.0, e, -1 + 2 * j / NU, w * 0.97, d * 0.97) for e in range(4) for j in range(NU))]
+        for k in range(n):                                                                        # the eave's thickness, then its underside
+            bm.faces.new((rings[0][(k + 1) % n], rings[0][k], under[k], under[(k + 1) % n]))
+        bm.faces.new(list(reversed(under)))
+        finish(name, bm, mat, smooth_all=True)
+        if rolls:
+            rb = bmesh.new()
+            for e in range(4):
+                count = int((w if e % 2 == 0 else d) / roll_step)
+                for j in range(count):
+                    u = -0.97 + 1.94 * (j + 0.5) / count
+                    top = gable if (gable and e % 2 == 1) else 1.0
+                    pts = [pt(top * i / 10, e, u) for i in range(11)]
+                    for p0, p1 in zip(pts, pts[1:]):
+                        if (e % 2 == 1 and abs(p0[1]) < 0.4 and ridge > 0 and not gable) or (e % 2 == 0 and p0[1] == p1[1]):
+                            continue
+                        a = pl.p(cx + p0[0], cy + p0[1], z0 + p0[2] + roll_r)
+                        b = pl.p(cx + p1[0], cy + p1[1], z0 + p1[2] + roll_r)
+                        dv = b - a
+                        if dv.length < 1e-6:
+                            continue
+                        rot = dv.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+                        bmesh.ops.create_cone(rb, cap_ends=True, segments=6, radius1=roll_r * S, radius2=roll_r * S, depth=dv.length,
+                                              matrix=Matrix.Translation((a + b) / 2) @ rot)
+            finish(name + 'Rolls', rb, mat, smooth_all=True)
+        top = z0 + h
+        half = (w / 2 - (w / 2 - ridge / 2) * gable) if gable else ridge / 2
+        if half > 0.3:
+            box_m(name + 'Ridge', mat, Matrix.Translation(pl.p(cx, cy, top + ridge_h * 0.3)), (2 * half * S, ridge_h * 0.75 * S, ridge_h * S))
+        for e in (1, 3):                                                                          # the hips (and a gable's raking ridges)
+            for u in ((-1, 1) if hips else ()):
+                tube(f'{name}Hip{e}{u}', mat, [pl.p(cx + q[0], cy + q[1], z0 + q[2] + ridge_h * 0.2) for q in (pt(k / 16, e, u) for k in range(17))],
+                     ridge_h * 0.3 * S)
+            if gable and gable_mat:                                                               # the gable's face
+                sx = 1 if e == 1 else -1
+                prof = [(pt(t, 1, 1)[1] * 0.985, pt(t, 1, 1)[2]) for t in (gable + (1 - gable) * k / 8 for k in range(9))]
+                prof = prof + [(-y, z) for y, z in reversed(prof)]
+                bmg = bmesh.new()
+                pl.prism_x(bmg, cx + sx * (half + 0.03), cx + sx * (half + 0.18), [(cy + y, z0 + z) for y, z in prof])
+                finish(f'{name}Gable{e}', bmg, gable_mat)
+        if ends and half > 0.3:
+            for sx in (-1, 1):
+                prof = ((0.9, 0.0), (1.0, 1.5), (0.7, 3.0), (1.1, 3.4), (0.0, 3.6)) if ends == 'chiwen' else \
+                       ((1.3, 0.0), (1.5, 1.2), (1.2, 2.6), (1.5, 3.6), (1.9, 4.3), (0.0, 4.6))
+                k = ridge_h / 1.6
+                lathe(f'{name}End{sx}', ends_mat or mat, [(r * k * S, z * k * S) for r, z in prof], pl.p(cx + sx * (half - 0.3), cy, top + ridge_h * 0.6),
+                      segs=10, smooth=True, sy=0.4)
+
     def polygon_roof(self, role, pts, apex, z):
         """A roof from a polygon's edge at z up to one apex (x, y, z): a cone, a pyramid, a half cone."""
         bm, pl = self.bm(role), self.pl

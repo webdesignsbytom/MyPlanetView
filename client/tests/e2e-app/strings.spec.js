@@ -3,7 +3,7 @@
 // the map and takes one off with a click; the Strings panel adds them automatically, ties them
 // from two lists and takes them off; the viewer can hide them; the map design sets their
 // colour; a share link shows them.
-import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, mapReady, openMap, openStringsPanel, openTool, pressCountry, pressTool, toolbar } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, MOCK_STORE_KEY, mapReady, openMap, openSettings, openStringsPanel, openTool, pressCountry, pressTool, toolbar } from './fixtures.js';
 
 // The visited strings (the red ones), and apart the planned ones (25 Nov 2026, the user's wish)
 const string = (page, pair) => page.locator(`[data-string="${pair}"][data-string-kind="VISITED"]`);
@@ -11,8 +11,9 @@ const strings = (page) => page.locator('[data-string][data-string-kind="VISITED"
 const plannedString = (page, pair) => page.locator(`[data-string="${pair}"][data-string-kind="PLANNED"]`);
 const plannedStrings = (page) => page.locator('[data-string][data-string-kind="PLANNED"]');
 const modeTag = (page) => page.locator('[data-string-mode]');
-// The Strings panel's open tab (the closed one is hidden, so only the open one is a tabpanel)
-const openTab = (panel) => panel.getByRole('tabpanel');
+// The Strings panel's controls for the kind chosen (one kind at a time: its dropdown, the tabs
+// until 19 Dec 2026)
+const openTab = (panel) => panel.locator('[data-strings-tab]');
 // What the mock's store keeps of the map's design (the panel says nothing once a colour is saved:
 // 25 Nov 2026, the user's wish), for waiting on a save before a reload
 const savedDesign = (page, field) =>
@@ -24,7 +25,8 @@ const savedDesign = (page, field) =>
     [MOCK_STORE_KEY, field],
   );
 async function showPlanned(panel) {
-  await panel.getByRole('tab', { name: 'Planned' }).click();
+  await panel.getByLabel('Which strings').selectOption('PLANNED');
+  await expect(openTab(panel)).toHaveAttribute('data-strings-tab', 'PLANNED');
   return openTab(panel);
 }
 // Two presses less than 300 ms apart are a double-tap (a zoom), so a person's pace between them
@@ -100,6 +102,7 @@ test.describe('Strings between countries', () => {
     await expect(modeTag(page)).toHaveCount(0);
     await expect(string(page, 'AU-BR')).toBeAttached();
     await page.reload();
+    await mapReady(page);
     await expect(string(page, 'AU-BR')).toBeAttached();
   });
 
@@ -116,20 +119,57 @@ test.describe('Strings between countries', () => {
     await expect(modeTag(page)).toHaveCount(0);
   });
 
-  // 15 Dec 2026, the user's wishes: each tab's switch in the middle of the panel, and its
-  // opening parts set further apart
-  test('each tab’s “Show … strings on the map” switch sits in the middle of the panel', { tag: '@phone' }, async ({ page }) => {
+  // 19 Dec 2026, the user's design: a picture of a few countries joined by strings beside the
+  // controls (under the title on a phone), the kind a dropdown, the long words behind a "?"
+  test('the panel: a picture beside its controls, the kind a dropdown, the words behind a “?”', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const panel = await openStrings(page);
-    const centred = async (tab, name) => {
-      const row = tab.locator('[data-strings-intro] > div:has(input[type="checkbox"])');
-      await expect(row.getByText(name, { exact: true })).toBeVisible();
-      const [rowBox, tabBox] = [await row.boundingBox(), await tab.boundingBox()];
-      expect(rowBox.width).toBeLessThan(tabBox.width - 20);
-      expect(Math.abs(rowBox.x + rowBox.width / 2 - (tabBox.x + tabBox.width / 2))).toBeLessThan(2);
-    };
-    await centred(openTab(panel), 'Show visited strings on the map');
-    await centred(await showPlanned(panel), 'Show planned strings on the map');
+    const picture = panel.locator('[data-strings-picture]');
+    await expect(picture).toBeVisible();
+    // Its own strings, none of them the map's
+    await expect(picture.locator('[data-picture-strings] > g')).not.toHaveCount(0);
+    await expect(picture.locator('[data-string]')).toHaveCount(0);
+    await expect(strings(page)).toHaveCount(19);
+    const [pictureBox, titleBox, kindBox] = await Promise.all([picture.boundingBox(), panel.getByRole('heading', { name: 'Strings', exact: true }).boundingBox(), panel.getByLabel('Which strings').boundingBox()]);
+    const phone = (page.viewportSize()?.width ?? 1280) < 768;
+    if (phone) {
+      // Under the title, the whole width, the controls under it
+      expect(pictureBox.y).toBeGreaterThan(titleBox.y + titleBox.height - 1);
+      expect(kindBox.y).toBeGreaterThan(pictureBox.y + pictureBox.height - 1);
+    } else {
+      // The panel's whole height on its left, the title and controls beside it
+      const panelBox = await panel.boundingBox();
+      expect(pictureBox.x).toBeLessThan(titleBox.x);
+      expect(pictureBox.x + pictureBox.width).toBeLessThanOrEqual(kindBox.x);
+      expect(pictureBox.height).toBeGreaterThan(panelBox.height - 4);
+    }
+    // The kinds and their counts
+    await expect(panel.getByLabel('Which strings').locator('option')).toHaveText(['Visited · 19', 'Planned · 0']);
+    await expect(picture).toHaveAttribute('data-strings-picture', 'VISITED');
+    // The list folds away under its heading (19 Dec 2026, the user's wish), and opens again
+    const fold = panel.getByRole('button', { name: /^Visited strings\s+19$/ });
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await fold.click();
+    await expect(panel.locator('[data-strings-list]')).toBeHidden();
+    await expect(panel.getByRole('button', { name: 'Remove all visited strings' })).toBeHidden();
+    await fold.click();
+    await expect(panel.locator('[data-strings-list]')).toBeVisible();
+    // The words behind the "?"
+    const help = panel.getByRole('button', { name: 'How strings work' });
+    await expect(panel.getByText(/like pins and thread on a corkboard map/)).toBeHidden();
+    await help.click();
+    await expect(help).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.getByText(/like pins and thread on a corkboard map/)).toBeVisible();
+    await showPlanned(panel);
+    await expect(picture).toHaveAttribute('data-strings-picture', 'PLANNED');
+    await expect(panel.getByText(/in a colour of its own/)).toBeVisible();
+    // The planned ones' string mode and the automatic ones side by side, as the picture drew them
+    const [tie, auto] = await Promise.all([
+      panel.getByRole('button', { name: 'Tie strings on the map' }).boundingBox(),
+      panel.getByRole('button', { name: 'Add strings automatically' }).boundingBox(),
+    ]);
+    expect(Math.abs(tie.y - auto.y)).toBeLessThan(2);
+    expect(tie.x + tie.width).toBeLessThan(auto.x);
   });
 
   test('the panel adds them automatically, ties one from the lists, and takes them all off', async ({ page }) => {
@@ -156,8 +196,8 @@ test.describe('Strings between countries', () => {
     // One off from the list, then all of them, after asking
     await panel.getByRole('button', { name: 'Take off the string from Germany to Italy' }).click();
     await expect(string(page, 'DE-IT')).toHaveCount(0);
-    await panel.getByRole('button', { name: 'Take every string off' }).click();
-    await page.getByRole('dialog', { name: 'Take every string off?' }).getByRole('button', { name: 'Confirm' }).click();
+    await panel.getByRole('button', { name: 'Remove all visited strings' }).click();
+    await page.getByRole('dialog', { name: 'Remove every visited string?' }).getByRole('button', { name: 'Confirm' }).click();
     await expect(panel.getByRole('heading', { name: 'No strings yet' })).toBeVisible();
     await expect(strings(page)).toHaveCount(0);
   });
@@ -169,7 +209,7 @@ test.describe('Strings between countries', () => {
     await panel.getByRole('button', { name: 'Add strings automatically' }).click();
     await expect(panel.getByText(/^Added \d+ strings/)).toBeVisible();
     const added = await strings(page).count();
-    await openTab(panel).getByLabel('Show visited strings on the map').uncheck();
+    await openTab(panel).getByLabel('Show on map').uncheck();
     await expect(strings(page)).toHaveCount(0);
     await panel.getByRole('button', { name: 'Tie strings on the map' }).click();
     await expect(strings(page)).toHaveCount(added);
@@ -177,7 +217,7 @@ test.describe('Strings between countries', () => {
     await expect(strings(page)).toHaveCount(0);
     // Kept as the viewer's setting
     await page.reload();
-    await expect(page.locator('main svg[role="application"]')).toBeVisible();
+    await mapReady(page);
     await expect(strings(page)).toHaveCount(0);
   });
 
@@ -193,9 +233,19 @@ test.describe('Strings between countries', () => {
     const thread = strings(page).first().locator('path').first();
     await expect.poll(() => thread.evaluate((el) => getComputedStyle(el).stroke)).toBe('rgb(29, 78, 216)');
     await expect.poll(() => savedDesign(page, 'string')).toBe('#1d4ed8');
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await expect(settings.locator('[data-string-colours-moved]')).toHaveText('The strings’ colours are in the Strings panel, opened from the country list.');
+    // Settings' Custom design says where they are, with a button straight there (18 Dec 2026, the
+    // user's redesign: "a proper button for the strings links"), and closing the Strings panel
+    // goes back to Settings
+    const { settings, part: design } = await openSettings(page, 'Custom design');
+    await expect(design.locator('[data-string-colours-moved]')).toHaveText('Visited and planned, in the Strings panel');
     await expect(settings.getByLabel('String colour', { exact: true })).toHaveCount(0);
+    await design.locator('[data-string-colours]').getByRole('button', { name: 'Open Strings', exact: true }).click();
+    const reopened = page.getByRole('dialog', { name: 'Strings', exact: true });
+    await expect(reopened).toBeVisible();
+    await expect(settings).toBeHidden();
+    await reopened.getByRole('button', { name: /^Close/ }).first().click();
+    await expect(settings).toBeVisible();
+    await expect(settings.getByRole('region', { name: 'Custom design', exact: true })).toBeVisible();
   });
 
   // See-through strings (25 Nov 2026, the user's wish): an opacity slider under the colour
@@ -245,7 +295,7 @@ test.describe('Strings between countries', () => {
     await editor.getByText('Two tone string', { exact: true }).click();
     await expect(editor.getByRole('checkbox', { name: 'Two tone string' })).toBeChecked();
     await expect(strand).toBeVisible();
-    await expect.poll(() => thread.evaluate((el) => getComputedStyle(el).strokeWidth)).toBe('3.6px');
+    await expect.poll(() => thread.evaluate((el) => getComputedStyle(el).strokeWidth)).toBe('3.2px');
     // Both colours from a picker
     await editor.getByLabel('String colour', { exact: true }).fill('#1d4ed8');
     await editor.getByLabel('Second string colour', { exact: true }).fill('#ffcc00');
@@ -339,9 +389,10 @@ test.describe('Strings between countries', () => {
     await egypt.getByRole('button', { name: /^Close/ }).first().click();
 
     // With the strings switched off, none is tied
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByText('Strings between places visited', { exact: true }).click();
-    await expect(settings.getByRole('switch', { name: 'Strings between places visited' })).not.toBeChecked();
+    // In Settings' "Map overlays" (18 Dec 2026, the user's redesign)
+    const { settings, part: overlays } = await openSettings(page, 'Map overlays');
+    await overlays.getByText('Strings between places visited', { exact: true }).click();
+    await expect(overlays.getByRole('switch', { name: 'Strings between places visited' })).not.toBeChecked();
     await settings.getByRole('button', { name: 'Close Settings' }).click();
     const again = await openTool(page, 'Country list', 'Countries');
     await again.getByRole('button', { name: 'Status for Kenya: Not yet' }).click();
@@ -351,8 +402,8 @@ test.describe('Strings between countries', () => {
     await again.getByRole('heading', { name: 'Countries' }).click();
     await expect(again.getByRole('button', { name: 'Status for Kenya: Visited' })).toBeVisible();
     await again.getByRole('button', { name: /^Close/ }).first().click();
-    const back = await openTool(page, 'Map settings', 'Settings');
-    await back.getByText('Strings between places visited', { exact: true }).click();
+    const { settings: back, part: backOverlays } = await openSettings(page, 'Map overlays');
+    await backOverlays.getByText('Strings between places visited', { exact: true }).click();
     await back.getByRole('button', { name: 'Close Settings' }).click();
     await expect(strings(page)).toHaveCount(21);
     await expect(string(page, 'EG-KE')).toHaveCount(0);
@@ -384,8 +435,8 @@ test.describe('Planned strings', () => {
     await expect(plannedString(page, 'DE-IT')).toBeAttached();
     await expect(string(page, 'DE-IT')).toHaveCount(0);
 
-    await planned.getByRole('button', { name: 'Take every planned string off' }).click();
-    await page.getByRole('dialog', { name: 'Take every planned string off?' }).getByRole('button', { name: 'Confirm' }).click();
+    await planned.getByRole('button', { name: 'Remove all planned strings' }).click();
+    await page.getByRole('dialog', { name: 'Remove every planned string?' }).getByRole('button', { name: 'Confirm' }).click();
     await expect(planned.getByRole('heading', { name: 'No planned strings yet' })).toBeVisible();
     await expect(plannedStrings(page)).toHaveCount(0);
     await expect(strings(page)).toHaveCount(19);
@@ -451,9 +502,9 @@ test.describe('Planned strings', () => {
     await panel.getByRole('button', { name: /^Close/ }).first().click();
 
     // Hidden with their own switch, the visited ones showing
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByText('Strings between places planned', { exact: true }).click();
-    await expect(settings.getByRole('switch', { name: 'Strings between places planned' })).not.toBeChecked();
+    const { part: overlays } = await openSettings(page, 'Map overlays');
+    await overlays.getByText('Strings between places planned', { exact: true }).click();
+    await expect(overlays.getByRole('switch', { name: 'Strings between places planned' })).not.toBeChecked();
     await expect(plannedStrings(page)).toHaveCount(0);
     await expect(strings(page)).toHaveCount(19);
   });

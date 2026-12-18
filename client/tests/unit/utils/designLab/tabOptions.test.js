@@ -30,7 +30,16 @@ describe('the design lab’s tabs', () => {
         return /role=['"]tablist['"]/.test(text) || text.includes("from '@/components/common/PanelTabs'");
       })
       .map(nameOf);
-    expect(withTabs).toEqual(expect.arrayContaining(['PanelTabs', 'SettingsPanel', 'StringsPanel']));
+    expect(withTabs).toEqual(expect.arrayContaining(['PanelTabs']));
+    // The Strings panel's Visited and Planned were these until 19 Dec 2026 (the user's redesign):
+    // a dropdown with each kind's count
+    expect(withTabs).not.toContain('StringsPanel');
+    // Settings' tabs were these until 18 Dec 2026 (the user's redesign): a list down its side,
+    // buttons pressed one at a time
+    expect(withTabs).not.toContain('SettingsPanel');
+    const settings = TAB_TYPES.find((type) => type.components.includes('SettingsNav'));
+    expect(settings.tabs).toBe(false);
+    expect(settings.components).toContain('SettingsPanel');
     // Life's One Shots' lists were tabs until 17 Dec 2026 (the user's redesign): a dropdown and
     // each list's chapters, buttons pressed one at a time
     expect(withTabs).not.toContain('OneShotsPanel');

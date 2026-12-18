@@ -26,7 +26,10 @@ describe('VisitedLookSection', () => {
     const { container } = open({ onSave, preview });
     expect(useVisitedLookEditor).toHaveBeenCalledWith({ map: MAP, onSave, preview });
     expect(container.querySelector('[data-visited-look-editor] h3').textContent).toBe('Places you’ve been');
-    expect(screen.getByText(/In every map style\. Everyone who opens “Our trips” sees them this way/)).toBeTruthy();
+    // The user's words (18 Dec 2026): the map's, seen by everyone it's shared with
+    expect(screen.getByText('Visible to everyone you share this map with.')).toBeTruthy();
+    // Each way drawn on France
+    expect([...container.querySelectorAll('[data-visited-preview]')].map((p) => p.getAttribute('data-visited-preview'))).toEqual(['BADGE', 'COLOUR', 'BOTH']);
   });
 
   it('chooses a badge, a colour or both, and the colour once there’s one to show', () => {
@@ -55,11 +58,24 @@ describe('VisitedLookSection', () => {
     const e = editor({ visitedLook: 'COLOUR', visitedFinish: 'SILVER' });
     useVisitedLookEditor.mockReturnValue(e);
     open();
-    expect(screen.getByText('Silver').closest('button').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByText('Gold').closest('button'));
+    const button = (name) => screen.getByRole('button', { name });
+    expect(button('Silver').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('Gold'));
     expect(e.change).toHaveBeenLastCalledWith({ visitedFinish: 'GOLD' });
-    fireEvent.click(screen.getByText('Silver').closest('button'));
+    fireEvent.click(button('Silver'));
     expect(e.change).toHaveBeenLastCalledWith({ visitedFinish: null });
+  });
+
+  // 19 Dec 2026, the user's report: squeezed beside the colour, "Bronze" ran out of the part
+  it('puts each name over its controls, the colour and the metals side by side only where both fit', () => {
+    useVisitedLookEditor.mockReturnValue(editor({ visitedLook: 'COLOUR' }));
+    const { container } = open();
+    const row = container.querySelector('[data-visited-colours]');
+    expect(row.className).toContain('xl:grid-cols-[auto_auto_minmax(0,1fr)]');
+    expect(row.className).not.toMatch(/(^|\s)(sm|md|lg):grid-cols/);
+    // The colour's name on a line of its own, over the colour and its reset
+    const name = screen.getByText('Visited country colour', { selector: 'label' });
+    expect(name.parentElement.className).toContain('col-span-2');
   });
 
   it('says only when it couldn’t be saved, never “Saved.”', () => {

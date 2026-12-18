@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import MapPanel from '@/components/map/MapPanel';
 import MapPanelFallback from '@/components/map/MapPanelFallback';
-import { FALLBACK_LOADING, PANEL_LOADING, TALL_PANELS } from '@/utils/map/panelLoading';
+import { FALLBACK_LOADING, PANEL_LOADING, ROOMY_PANELS, SETTINGS_SIZE, STRINGS_SIZE, TALL_PANELS } from '@/utils/map/panelLoading';
 import MapOverlayBoundary from '@/components/map/MapOverlayBoundary';
 import { SiteLookContext } from '@/components/site/siteLook';
 
@@ -23,6 +23,34 @@ describe('MapPanel', () => {
     expect(screen.getByText('Body')).toBeTruthy();
   });
 
+  // 18 Dec 2026, the user's design: a country map's list is headed by the country's outline, its
+  // name and a line in italics under it
+  it('puts an icon before the title and a subtitle under it, the subtitle describing the panel', () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <MapPanel title='Mali' subtitle='Regions, landmarks & pins' icon={<svg data-test-icon='' />} closeLabel='Close the list' onClose={() => {}} />
+      </SiteLookContext.Provider>,
+    );
+    const panel = document.querySelector('[data-map-panel]');
+    expect(document.getElementById(panel.getAttribute('aria-labelledby')).textContent).toBe('Mali');
+    const subtitle = document.getElementById(panel.getAttribute('aria-describedby'));
+    expect(subtitle.textContent).toBe('Regions, landmarks & pins');
+    expect(subtitle.className).toContain('italic');
+    const lead = document.querySelector('[data-panel-title-lead]');
+    expect(lead.firstElementChild.hasAttribute('data-test-icon')).toBe(true);
+    // The title as written, bold, not in capitals
+    const heading = screen.getByRole('heading', { name: 'Mali' });
+    expect(heading.className).toContain('font-bold');
+    expect(heading.className).not.toContain('uppercase');
+    expect(screen.getByLabelText('Close the list')).toBeTruthy();
+  });
+
+  it('has no description or lead without a subtitle or icon', () => {
+    render(<MapPanel title='Trips' onClose={() => {}} />);
+    expect(document.querySelector('[data-map-panel]').hasAttribute('aria-describedby')).toBe(false);
+    expect(document.querySelector('[data-panel-title-lead]')).toBeNull();
+  });
+
   it('closes with its stamp and with Escape', () => {
     const onClose = vi.fn();
     render(<MapPanel title='Trips' onClose={onClose} />);
@@ -31,7 +59,7 @@ describe('MapPanel', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('is 28.5rem wide, Settings 37.5rem and the photo album 76% of a large screen', () => {
+  it('is 28.5rem wide, the statistics 37.5rem, Settings 68rem and the photo album 76% of a large screen', () => {
     const width = (props) => {
       const { unmount } = render(<MapPanel title='X' onClose={() => {}} {...props} />);
       const cls = document.querySelector('[data-map-panel]').getAttribute('class');
@@ -41,6 +69,50 @@ describe('MapPanel', () => {
     expect(width({})).toContain('nophone:w-[28.5rem]');
     expect(width({ roomy: true })).toContain('nophone:w-[37.5rem]');
     expect(width({ wide: true })).toContain('lg:w-[76vw]');
+    // Settings (18 Dec 2026, the user: 76% was "way too wide"), 39rem tall whatever it shows
+    const settings = width({ broad: true, fixedHeight: true }).split(' ');
+    expect(settings).toEqual(expect.arrayContaining(['nophone:w-[68rem]', 'nophone:max-w-full', 'nophone:h-[39rem]', 'nophone:max-h-full']));
+    expect(settings).not.toContain('lg:w-[76vw]');
+    // The loading card's size is the same
+    for (const cls of SETTINGS_SIZE.split(' ')) expect(settings).toContain(cls);
+    // The Strings panel with its picture beside it (19 Dec 2026, the user's design), 39rem tall too
+    const strings = width({ aside: <span />, fixedHeight: true }).split(' ');
+    expect(strings).toEqual(expect.arrayContaining(['nophone:w-[56rem]', 'nophone:max-w-full', 'nophone:h-[39rem]']));
+    for (const cls of STRINGS_SIZE.split(' ')) expect(strings).toContain(cls);
+  });
+
+  // 19 Dec 2026, the user's design: "a image of a map with a few strings across it inside the
+  // panel on the left hand side", and on a phone "full screen, same layout"
+  it('puts a picture beside the title and body on wide screens, under the title on a phone held upright', () => {
+    render(
+      <MapPanel title='Strings' onClose={() => {}} aside={<p>The picture</p>}>
+        <p>Body</p>
+      </MapPanel>,
+    );
+    const panel = document.querySelector('[data-map-panel]');
+    const cls = panel.getAttribute('class').split(' ');
+    // Upright phone: title, picture, body (the room left), foot
+    expect(cls).toContain('grid-rows-[auto_auto_minmax(0,1fr)_auto]');
+    expect(cls).not.toContain('grid-rows-a1a');
+    // Wide and sideways: the picture's column, then a plain panel's
+    for (const at of ['nophone', 'sideways']) {
+      expect(cls).toContain(`${at}:grid-cols-[minmax(0,1fr)_minmax(0,28.5rem)]`);
+      expect(cls).toContain(`${at}:grid-rows-[auto_minmax(0,1fr)_auto]`);
+    }
+    const [head, aside, body] = panel.children;
+    expect(head.querySelector('h2').textContent).toBe('Strings');
+    expect(aside.hasAttribute('data-panel-aside')).toBe(true);
+    expect(aside.textContent).toBe('The picture');
+    expect(aside.className).toContain('nophone:row-span-3');
+    expect(aside.className).toContain('nophone:col-start-1');
+    expect(aside.className).toContain('h-40');
+    for (const part of [head, body]) expect(part.className).toContain('nophone:col-start-2');
+    // The body scrolls in its row
+    expect(body.className).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(body.querySelector('[data-panel-body]').className).toContain('overflow-y-auto');
+    // Still a dialog named by its title
+    expect(panel.getAttribute('role')).toBe('dialog');
+    expect(document.getElementById(panel.getAttribute('aria-labelledby')).textContent).toBe('Strings');
   });
 
   it('puts a footer under a perforation, and stretches one child with `fill`', () => {
@@ -104,6 +176,11 @@ describe('MapPanel: tall', () => {
 
   it('is the photo album and Life’s One Shots', () => {
     expect([...TALL_PANELS].sort()).toEqual(['oneShots', 'photos']);
+  });
+
+  // Settings has their room above and below too, for its 39rem on a short screen (18 Dec 2026)
+  it('gives the tall panels, Settings and the Strings panel the most room above and below', () => {
+    expect([...ROOMY_PANELS].sort()).toEqual(['oneShots', 'photos', 'settings', 'strings']);
   });
 });
 
@@ -170,9 +247,18 @@ describe('MapPanelFallback', () => {
       expect(card.querySelector('[data-panel-busy]').textContent).toContain(PANEL_LOADING[panel].title);
       unmount();
     }
-    const { container } = render(<MapPanelFallback panel='stats' />);
+    const { container, unmount } = render(<MapPanelFallback panel='stats' />);
     expect(container.firstChild.className).toContain('nophone:h-auto');
     expect(container.firstChild.className).toContain('nophone:w-[28.5rem]');
+    unmount();
+    // Settings' at its own size, so nothing moves as it takes over
+    const { container: settings } = render(<MapPanelFallback panel='settings' />);
+    for (const cls of SETTINGS_SIZE.split(' ')) expect(settings.firstChild.className.split(' ')).toContain(cls);
+    expect(settings.firstChild.className).not.toContain('nophone:h-auto');
+    // And the Strings panel's (19 Dec 2026)
+    const { container: strings } = render(<MapPanelFallback panel='strings' />);
+    for (const cls of STRINGS_SIZE.split(' ')) expect(strings.firstChild.className.split(' ')).toContain(cls);
+    expect(strings.firstChild.className).not.toContain('nophone:w-[28.5rem]');
   });
 
   // 16 Dec 2026, the user's wish: the photo album's loading page in a rounded container, the

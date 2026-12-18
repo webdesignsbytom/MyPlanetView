@@ -22,7 +22,8 @@ const usable = (date, today) => DATE_ONLY.test(date) && date >= EARLIEST && date
  * the date is complete (after a short pause) or when you leave the field. It's never
  * disabled while saving, so focus stays put (the caller marks the form aria-busy).
  * Clearing is deliberate: empty every part and leave the field (its "Clear date" link went on
- * 15 Dec 2026, the user's wish). `onSave(date | null)`.
+ * 15 Dec 2026, the user's wish). `onSave(date | null)`. Its label sits half the usual gap above
+ * the box, as the ticket's "Been there?" does (18 Dec 2026, the user's wish: these two only).
  */
 function FirstVisitDateField({ id, value, onSave }) {
   // null while not being edited: the field shows the saved value
@@ -69,7 +70,7 @@ function FirstVisitDateField({ id, value, onSave }) {
 
   return (
     <div className='grid content-start gap-1'>
-      <FormField id={id} label='First went' error={error}>
+      <FormField id={id} label='First went' error={error} className='grid gap-y-1'>
         <TextInput
           type='date'
           value={draft ?? value ?? ''}

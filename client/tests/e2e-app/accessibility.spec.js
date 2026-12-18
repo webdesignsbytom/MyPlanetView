@@ -54,7 +54,7 @@ test.describe('Accessibility', () => {
   // Finland); its models' list takes a while on the dev server
   test('the daily landmark has no WCAG AA problems, playing or finished', { tag: '@phone' }, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-09T12:00:00Z'));
-    await page.goto('/daily');
+    await page.goto('/daily-landmark-game');
     await expect(page.locator('[data-daily-guess-form]')).toBeVisible({ timeout: 60_000 });
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);

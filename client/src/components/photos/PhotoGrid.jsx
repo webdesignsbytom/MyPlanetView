@@ -7,6 +7,8 @@ import PhotoHeadedGrid from './PhotoHeadedGrid';
 import OfferTile from '@/components/offers/OfferTile';
 import NoAdsLink from '@/components/plans/NoAdsLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+// Utils
+import { photoGridGap } from '@/utils/photos/photoTile';
 
 // The drag-to-rearrange grid (and dnd-kit) download only when an editor rearranges;
 // pointing at or focusing the button starts it early
@@ -40,7 +42,8 @@ function photosAround(photos, index, reach) {
 // `loadOnScroll` (the photo album; 15 Dec 2026, the user's wish): no "Show more photos" button,
 // the next page loads by itself as the grid's end comes near (useLoadNearEnd); after a failure,
 // "Try again". A browser that can't tell keeps the button.
-// `plain` (a country's ticket; 16 Dec 2026, the user's wish): the photos with no cream frame.
+// `plain` (a country's ticket; 16 Dec 2026, the user's wish): the photos with no cream frame, and
+// no gap between them across or down (18 Dec 2026, the user's wish).
 // `loadingPage` (the photo album's lists, AlbumLoading): shown in the grid's place while its first
 // page loads, in place of the small spinner, which stays for the pages after it. The grid keeps to
 // the top of a taller space (the album's room under its buttons).
@@ -108,12 +111,13 @@ function PhotoGrid({
     }
   });
 
+  const gap = photoGridGap(plain);
   const plainGrid = heading ? (
     <PhotoHeadedGrid photos={photos} tiles={tiles} heading={heading} columnsClass={columnsClass} />
   ) : (
-    <ul className={`grid gap-2 ${columnsClass}`}>{tiles}</ul>
+    <ul className={`grid ${gap} ${columnsClass}`}>{tiles}</ul>
   );
-  const arrangingFallback = <ul className={`grid gap-2 ${columnsClass}`}>{tilesBeforeArranging}</ul>;
+  const arrangingFallback = <ul className={`grid ${gap} ${columnsClass}`}>{tilesBeforeArranging}</ul>;
 
   if (loadingPage && loading && !photos.length && !error) return loadingPage;
   if (emptyPage && !loading && !photos.length && !error) return emptyPage;

@@ -7,6 +7,7 @@ import {
   expectStats,
   goInApp,
   openMap,
+  openSettings,
   openTool,
   pressTool,
   signOut, sharedMapReady} from './fixtures.js';
@@ -75,11 +76,14 @@ test.describe('Country notes', () => {
     await expect(notes).toHaveValue('Cherry blossom season');
     await expect(japan.getByRole('button', { name: 'Save note' })).toBeDisabled();
 
-    // Tags and spaces at the ends go, as on the server
+    // Tags and spaces at the ends go, as on the server; saved, the box closes and a green stamp
+    // says so (19 Dec 2026, the user's wishes)
     await notes.fill('  Cherry blossom is in <b>early</b> April  ');
     await japan.getByRole('button', { name: 'Save note' }).click();
-    await expect(japan.getByRole('status').filter({ hasText: 'Note saved.' })).toBeVisible();
-    await expect(notes).toHaveValue('Cherry blossom is in early April');
+    await expect(japan.getByRole('status').filter({ hasText: 'Note saved' })).toBeVisible();
+    await expect(notes).toHaveCount(0);
+    await expect(japan.getByRole('region', { name: 'Notes' })).toHaveText(/Cherry blossom is in early April$/);
+    await expect(japan.getByRole('button', { name: 'Notes', exact: true })).toBeFocused();
 
     // Kept
     await page.reload();
@@ -95,11 +99,14 @@ test.describe('Country notes', () => {
     await germany.getByRole('button', { name: 'Notes', exact: true }).click();
     await germany.getByRole('textbox', { name: 'Notes' }).fill('Christmas markets in December');
     await germany.getByRole('button', { name: 'Save note' }).click();
-    await expect(germany.getByRole('status').filter({ hasText: 'Note saved.' })).toBeVisible();
-    // Cleared
+    await expect(germany.getByRole('status').filter({ hasText: 'Note saved' })).toBeVisible();
+    // Cleared: opened again (the stamp goes), emptied and saved
+    await germany.getByRole('button', { name: 'Notes', exact: true }).click();
+    await expect(germany.getByRole('status').filter({ hasText: 'Note saved' })).toHaveCount(0);
     await germany.getByRole('textbox', { name: 'Notes' }).fill('');
     await germany.getByRole('button', { name: 'Save note' }).click();
-    await expect(germany.getByRole('status').filter({ hasText: 'Note cleared.' })).toBeVisible();
+    await expect(germany.getByRole('status').filter({ hasText: 'Note cleared' })).toBeVisible();
+    await expect(germany.getByRole('region', { name: 'Notes' })).toHaveCount(0);
 
     // A viewer (Sam's map) reads the note, with nothing to write in
     await openMap(page, '/maps/map-sam');
@@ -369,9 +376,7 @@ test.describe('Moments', () => {
     await expect(form.getByRole('checkbox', { name: /^Add the baby/ })).toHaveCount(0);
 
     // Nor another traveller in Settings, until it's a family's map
-    const setup = await openTool(page, 'Map settings', 'Settings');
-    await setup.getByRole('tab', { name: 'This map' }).click();
-    const thisMap = setup.getByRole('tabpanel', { name: 'This map' });
+    const { part: thisMap } = await openSettings(page, 'This map');
     await expect(thisMap.getByRole('button', { name: 'Add another traveller' })).toHaveCount(0);
     // Who it's for is behind "Change map type" (27 Nov 2026, the user's wish)
     await thisMap.getByRole('button', { name: 'Change map type' }).click();
@@ -403,8 +408,7 @@ test.describe('Moments', () => {
     await expectStats(page, '21 countries, 5 continents, 16 photos');
 
     // Robin is the map's third traveller, born in Canada
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
+    const { part: settings } = await openSettings(page, 'This map');
     const robin = settings.getByRole('group', { name: 'Traveller 3' });
     await expect(robin.getByRole('textbox', { name: 'First name' })).toHaveValue('Robin');
     await expect(robin.getByRole('combobox', { name: 'Born in' })).toHaveValue('CA');

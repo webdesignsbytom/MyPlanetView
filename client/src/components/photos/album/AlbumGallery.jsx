@@ -11,6 +11,7 @@ import AlbumGalleryBar from './AlbumGalleryBar';
 import AlbumSelectionBar from './AlbumSelectionBar';
 import AlbumPhotoTile from './AlbumPhotoTile';
 import AlbumPhotoRow from './AlbumPhotoRow';
+import { useAlbumPick } from './albumPick';
 // Utils
 import { ALBUM_CHOOSE_MAX, keepAlbumLayout, keepAlbumSort, keptAlbumLayout, keptAlbumSort, sortChoices, sortFilters } from '@/utils/photos/albumLayout';
 import { photoCountWords } from '@/utils/photos/photoSearch';
@@ -38,7 +39,8 @@ const ROWS = 'grid gap-2';
  * editors: `canTag`, `tags` the map's, `onTagged(reply)`). `beforeGrid` goes between the bar and
  * the photos (a country's trips); `empty` fills the room with no photos (an AlbumEmpty), the
  * album's loading page while the first page comes. `version` going up fetches it again. The bar
- * stays put while the photos scroll under it.
+ * stays put while the photos scroll under it. In the album opened to choose photos (AlbumPickContext)
+ * it's always choosing, the choice the dialog's, so it lasts from one view to the next.
  */
 function AlbumGallery({
   filters,
@@ -72,6 +74,7 @@ function AlbumGallery({
   // The day it opened: the newest added's "Today" and "Yesterday" stay put while it's open
   const [now] = useState(() => Date.now());
   const heading = headingFor ? headingFor(sort, now) : null;
+  const pick = useAlbumPick();
 
   // Choosing photos: those chosen by id, in the album's order when used
   const [selecting, setSelecting] = useState(false);
@@ -101,7 +104,9 @@ function AlbumGallery({
   // The photo showing in the viewer, by id (its place moves if the list reloads)
   const [viewingId, setViewingId] = useState(null);
   const viewing = viewingId ? photos.photos.findIndex((photo) => photo.id === viewingId) : -1;
-  const press = selecting ? toggle : (photo) => setViewingId(photo.id);
+  const press = pick ? pick.toggle : selecting ? toggle : (photo) => setViewingId(photo.id);
+  const choosing = Boolean(pick) || selecting;
+  const isChosen = (photo) => (pick ? pick.isChosen(photo.id) : chosen.has(photo.id));
 
   const autoMore = canObserve();
   const nearEndRef = useLoadNearEnd({ enabled: autoMore && Boolean(photos.nextCursor) && !photos.loading && !photos.error, onLoad: photos.loadMore });
@@ -110,13 +115,13 @@ function AlbumGallery({
 
   const item = (photo) => {
     const place = caption ? caption(photo) : null;
-    const on = chosen.has(photo.id);
+    const on = isChosen(photo);
     return (
       <li key={photo.id} className='grid'>
         {layout === 'list' ? (
-          <AlbumPhotoRow photo={photo} place={place} selecting={selecting} chosen={on} onPress={press} />
+          <AlbumPhotoRow photo={photo} place={place} selecting={choosing} chosen={on} onPress={press} />
         ) : (
-          <AlbumPhotoTile photo={photo} caption={place} selecting={selecting} chosen={on} onPress={press} />
+          <AlbumPhotoTile photo={photo} caption={place} selecting={choosing} chosen={on} onPress={press} />
         )}
       </li>
     );
@@ -154,14 +159,15 @@ function AlbumGallery({
           sorts={sortChoices(sortKind)}
           sort={sort}
           onSort={changeSort}
-          selecting={selecting}
-          onSelecting={(on) => (on ? setSelecting(true) : stopChoosing())}
+          selecting={choosing}
+          // Choosing for the dialog: no button to start or stop it
+          onSelecting={pick ? null : (on) => (on ? setSelecting(true) : stopChoosing())}
           layout={layout}
           onLayout={changeLayout}
         >
           {children}
         </AlbumGalleryBar>
-        {selecting ? (
+        {selecting && !pick ? (
           <AlbumSelectionBar
             count={chosen.size}
             note={chooseNote}

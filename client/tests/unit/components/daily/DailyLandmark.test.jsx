@@ -43,6 +43,25 @@ describe('the day’s game', () => {
     expect(hint()).toBe('hidden');
   });
 
+  it('heads the card “Guess the country” beside the number, and shows the record while it’s played', async () => {
+    // Yesterday won, so today's record is already one day in
+    localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify({ days: { 1: { guesses: [{ code: 'FI', correct: true, km: 0, direction: null }], result: 'won' } } }));
+    renderPage(<DailyLandmark />);
+    await screen.findByLabelText('Which country is it in?');
+    const card = document.querySelector('[data-daily-number]');
+    expect(card.getAttribute('aria-labelledby')).toBe('daily-game-title');
+    expect(card.querySelector('[data-daily-header]').textContent).toBe('Guess the countryLandmark #2');
+    // The record from the first look, beside the guess box: no headline, score or countdown yet
+    const play = card.querySelector('[data-daily-side="play"]');
+    expect(play.querySelector('[data-daily-guess-form]')).toBeTruthy();
+    expect([...play.querySelectorAll('[data-daily-stats] dd')].map((dd) => dd.textContent)).toEqual(['1', '1', '1', '1']);
+    expect(card.querySelector('[data-daily-headline]')).toBeNull();
+    expect(card.querySelector('[data-daily-score]')).toBeNull();
+    expect(card.querySelector('[data-daily-countdown]')).toBeNull();
+    guess('Sweden');
+    expect(document.querySelector('[data-daily-stats]')).toBeTruthy();
+  });
+
   it('is won with the right country, kept and counted', async () => {
     renderPage(<DailyLandmark />);
     await screen.findByLabelText('Which country is it in?');
@@ -58,6 +77,31 @@ describe('the day’s game', () => {
     expect(document.querySelector('[data-about-stub]').getAttribute('data-about-stub')).toBe(MODEL.id);
     expect(screen.getByAltText('Test Castle, a little 3D model')).toBeTruthy();
     expect(screen.queryByLabelText('Which country is it in?')).toBeNull();
+  });
+
+  it('once won, lays the card out as the user drew it: the headline, then the landmark and the result', async () => {
+    renderPage(<DailyLandmark />);
+    await screen.findByLabelText('Which country is it in?');
+    guess('Sweden');
+    guess('Finland');
+    const game = document.querySelector('[data-daily-game]');
+    // The headline first, across the card, then the two sides
+    const order = [...game.querySelectorAll('[data-daily-headline], [data-daily-side]')].map((part) => part.getAttribute('data-daily-side') ?? 'headline');
+    expect(order).toEqual(['headline', 'landmark', 'play']);
+    // Under the model its name and country with the country's flag (unread: the name is beside it)
+    const landmark = game.querySelector('[data-daily-side="landmark"]');
+    expect(landmark.querySelector('[data-daily-place]').textContent).toBe('Test Castle, Finland');
+    const flag = landmark.querySelector('figcaption img');
+    expect(flag.getAttribute('src')).toBe('/flags/fi.svg');
+    expect(flag.getAttribute('alt')).toBe('');
+    // The guesses, then the score
+    expect([...landmark.querySelectorAll('[data-daily-guess]')].map((row) => row.getAttribute('data-daily-guess'))).toEqual(['SE', 'FI']);
+    expect(landmark.querySelector('[data-daily-score]').textContent).toBe('Your score: 2/6');
+    // The result to share, the record (today counted) and the countdown
+    const play = game.querySelector('[data-daily-side="play"]');
+    expect(play.querySelector('[data-daily-share-text]').textContent).toContain('Daily landmark #2: 2/6');
+    expect([...play.querySelectorAll('[data-daily-stats] dd')].map((dd) => dd.textContent)).toEqual(['1', '1', '1', '1']);
+    expect(play.querySelector('[data-daily-countdown]').textContent).toMatch(/^Next landmark in \d\d:\d\d:\d\d/);
   });
 
   it('says each guess, shows the name after three misses and is lost after six', async () => {
@@ -77,6 +121,20 @@ describe('the day’s game', () => {
     expect(document.querySelector('[data-daily-result]').getAttribute('data-daily-result')).toBe('lost');
     expect(screen.getByText('Not this time')).toBeTruthy();
     expect(trackDailyFinished).toHaveBeenCalledWith({ won: false, guesses: 6 });
+  });
+
+  it('lists the games played under the game, today’s once it’s over', async () => {
+    localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify({ days: { 1: { guesses: [{ code: 'FI', correct: true, km: 0, direction: null }], result: 'won' } } }));
+    renderPage(<DailyLandmark />);
+    await screen.findByLabelText('Which country is it in?');
+    const history = document.querySelector('[data-daily-history]');
+    // Right under the game's card
+    expect(document.querySelector('[data-daily-number]').nextElementSibling).toBe(history);
+    // Yesterday's game; its landmark isn't in this test's models, so its number alone
+    expect([...history.querySelectorAll('[data-daily-history-item]')].map((li) => li.getAttribute('data-daily-history-item'))).toEqual(['1']);
+    guess('Finland');
+    expect([...history.querySelectorAll('[data-daily-history-item]')].map((li) => li.getAttribute('data-daily-history-item'))).toEqual(['2', '1']);
+    expect(history.querySelector('[data-daily-history-item="2"] [data-daily-history-place]').textContent).toBe('Test Castle, Finland');
   });
 
   it('shows a day already played as it ended', async () => {

@@ -15,8 +15,21 @@ export const TAB_TYPES = Object.freeze([
     name: 'Panel tabs',
     tabs: true,
     about: 'The menu tab stood up, sharing the width on a gold rule: the chosen one burgundy, joined to what it shows. Capitals in the book serif. Component: PanelTabs.',
-    usedOn: ['Settings: How it looks, This map', 'The Strings panel (from the country list): Visited, Planned'],
-    components: ['PanelTabs', 'SettingsPanel', 'StringsPanel'],
+    // Settings' "How it looks" and "This map" were these until 18 Dec 2026 (the user's redesign): a
+    // list down its side; the Strings panel's Visited and Planned until 19 Dec 2026 (the user's
+    // redesign): a dropdown with each kind's count
+    usedOn: ['Nowhere on the site just now: the Strings panel’s Visited and Planned were these until 19 Dec 2026, a dropdown since'],
+    components: ['PanelTabs'],
+    ground: 'card',
+  },
+  {
+    // 18 Dec 2026, the user's redesign of Settings
+    id: 'settingsSide',
+    name: 'Settings’ list',
+    tabs: false,
+    about: 'A list down the side, each part its gold icon and name; the one showing burgundy with a gold edge, a dashed line between how the map looks and the map itself. On a phone the list is all there is until one is pressed. Component: SettingsNav.',
+    usedOn: ['Settings: Map style, Visited places, Custom design, Map overlays, Map details, Preferences, then This map, Plan, Import and download'],
+    components: ['SettingsNav', 'SettingsPanel'],
     ground: 'card',
   },
   {
@@ -145,7 +158,7 @@ export const SIDE_TAB_DESIGNS = Object.freeze([
   {
     id: 'site',
     name: 'Filling the width, burgundy for the chosen one (now)',
-    about: 'The sixth with the fourth’s burgundy for the chosen one, joined to what it shows: on the site now, in Settings, the Strings panel and Life’s One Shots.',
+    about: 'The sixth with the fourth’s burgundy for the chosen one, joined to what it shows: the site’s PanelTabs (the Strings panel’s, Settings’ and Life’s One Shots’ until their redesigns).',
   },
 ]);
 
@@ -219,7 +232,8 @@ export const MORE_TAB_DESIGNS = Object.freeze([
   },
 ]);
 
-// What the new designs are drawn with: Settings' two tabs and Life's One Shots' three, with counts
+// What the new designs are drawn with: Settings' two tabs and Life's One Shots' three, with counts,
+// as they were when the designs were drawn (both are lists down the side now)
 export const TAB_SAMPLE_SETS = Object.freeze({
   settings: Object.freeze({
     name: 'Settings',

@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, REGION_COUNT, expectStats, openMap, openStats, openTool, pressCountry, showsBanner, showTools, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, REGION_COUNT, expectStats, openMap, openSettings, openStats, openTool, pressCountry, showsBanner, settingsPart, showTools, toolbar } from './fixtures.js';
 
 test.describe('The map page', () => {
   test('opens the default map with its stats', { tag: '@phone' }, async ({ page }) => {
@@ -57,23 +57,24 @@ test.describe('The map page', () => {
     await openStats(page);
     const stats = page.getByRole('dialog', { name: 'Travel statistics' });
     await expect(stats).toBeVisible();
-    // Countries, continents (of 7), special places (of 5), regions (of every region), photos, landmarks (stamped: confirmed
-    // matches, the owner counting the one on a hidden photo too), trips
-    // Then how far (docs/API.md "Stats"): the share of the world, the days away on the demo
-    // couple's 11 completed trips, the longest trip (23 Nov 2026), the distance home and back,
-    // the furthest place from the UK
+    // In the order the user drew them (18 Dec 2026): the share of the world in its postmark, then
+    // countries, continents (of 7), regions (of every region), special places (of 5), photos,
+    // landmarks (stamped: confirmed matches, the owner counting the one on a hidden photo too),
+    // World Heritage Sites, trips, then how far (docs/API.md "Stats"): the days away on the demo
+    // couple's 11 completed trips, the longest trip (23 Nov 2026), the furthest place from the
+    // UK, the distance home and back
     await expect(stats.getByRole('definition')).toHaveText([
-      '20',
       '8.8%',
       '20 of 226 countries',
+      '20',
       '5 of 7',
-      '0 of 5',
       `0 of ${REGION_COUNT}`,
+      '0 of 5',
       '16',
       '25 of 1,366',
       '22 of 1,273',
       '15',
-      '282', 'On completed trips', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      '282', '(completed trips)', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
       // Distance travelled last, in the map's unit alone (15 Dec 2026, the user's wishes)
       '62,900 miles',
     ]);
@@ -89,9 +90,11 @@ test.describe('The map page', () => {
     const germany = page.locator('[data-code="DE"]');
     await expect(germany).toHaveAttribute('data-been', 'false');
     // The goal tag comes with the badges, under the title (on a phone, folded behind its flag,
-    // still over the map): press once it's there, or the press can land on it
+    // still over the map): press once it's there, or the press can land on it. On a phone the
+    // flag steps aside while a note shows in its place (19 Dec 2026), so it's only in the page
     const wide = page.viewportSize().width >= 768;
-    await expect(page.getByRole('button', wide ? { name: /^Next goal:/ } : { name: 'Next goal', exact: true })).toBeVisible();
+    if (wide) await expect(page.getByRole('button', { name: /^Next goal:/ })).toBeVisible();
+    else await expect(page.getByRole('button', { name: 'Next goal', exact: true, includeHidden: true })).toBeAttached();
 
     await pressCountry(page, 'DE', { touch: hasTouch });
     const panel = page.getByRole('dialog', { name: 'Germany' });
@@ -281,19 +284,22 @@ test.describe('Map settings', () => {
     const mapFrame = page.locator('[data-map-style]:has(#main-content)');
     await expect(mapFrame).toHaveAttribute('data-map-style', 'animated');
 
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await expect(settings.getByRole('tab', { name: 'How it looks' })).toHaveAttribute('aria-selected', 'true');
+    // Settings opens on its first part, Map style (18 Dec 2026, the user's redesign)
+    const { settings } = await openSettings(page);
+    await expect(settings.locator('[data-settings-nav]').getByRole('button', { name: 'Map style', exact: true })).toHaveAttribute('aria-current', 'true');
+    const style = settings.getByRole('region', { name: 'Map style', exact: true });
     // The radios are hidden inside picture cards: press the card's name
-    await settings.getByText('Old map', { exact: true }).click();
-    await expect(settings.getByRole('radio', { name: 'Old map' })).toBeChecked();
+    await style.getByText('Old map', { exact: true }).click();
+    await expect(style.getByRole('radio', { name: 'Old map' })).toBeChecked();
     await expect(mapFrame).toHaveAttribute('data-map-style', 'old-map');
 
-    const grid = settings.getByRole('switch', { name: 'Latitude and longitude lines' });
+    const details = await settingsPart(settings, 'Map details');
+    const grid = details.getByRole('switch', { name: 'Latitude and longitude lines' });
     await expect(grid).toBeChecked();
-    await settings.getByText('Latitude and longitude lines', { exact: true }).click();
+    await details.getByText('Latitude and longitude lines', { exact: true }).click();
     await expect(grid).not.toBeChecked();
     // Its labels need the lines
-    await expect(settings.getByRole('switch', { name: 'Label the lines' })).toBeDisabled();
+    await expect(details.getByRole('switch', { name: 'Label the lines' })).toBeDisabled();
 
     // Saved to the profile a moment later (the mock's store), then this browser's own copy
     // is dropped, so the reload can only get them from the profile
@@ -304,9 +310,9 @@ test.describe('Map settings', () => {
     await page.reload();
 
     await expect(mapFrame).toHaveAttribute('data-map-style', 'old-map');
-    const reopened = await openTool(page, 'Map settings', 'Settings');
-    await expect(reopened.getByRole('radio', { name: 'Old map' })).toBeChecked();
-    await expect(reopened.getByRole('switch', { name: 'Latitude and longitude lines' })).not.toBeChecked();
+    const { settings: reopened } = await openSettings(page);
+    await expect((await settingsPart(reopened, 'Map style')).getByRole('radio', { name: 'Old map' })).toBeChecked();
+    await expect((await settingsPart(reopened, 'Map details')).getByRole('switch', { name: 'Latitude and longitude lines' })).not.toBeChecked();
   });
 });
 
@@ -366,18 +372,22 @@ test.describe('Keyboard', () => {
     await expect(list).toBeHidden();
   });
 
-  test('the settings tabs follow the arrow keys', async ({ page }) => {
+  // Settings' list down its side (18 Dec 2026, the user's redesign; two tabs before)
+  test('Settings’ list shows each part from the keyboard, focus staying on its row', async ({ page }) => {
     await openMap(page);
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    const looks = settings.getByRole('tab', { name: 'How it looks' });
-    const thisMap = settings.getByRole('tab', { name: 'This map' });
-    await looks.focus();
-    await page.keyboard.press('ArrowRight');
+    const { settings } = await openSettings(page);
+    const nav = settings.locator('[data-settings-nav]');
+    const thisMap = nav.getByRole('button', { name: 'This map', exact: true });
+    await thisMap.focus();
+    await page.keyboard.press('Enter');
     await expect(thisMap).toBeFocused();
-    await expect(thisMap).toHaveAttribute('aria-selected', 'true');
-    await expect(settings.getByRole('tabpanel', { name: 'This map' }).getByRole('textbox', { name: 'Map name' })).toHaveValue(HOME_MAP);
-    await page.keyboard.press('Home');
-    await expect(looks).toBeFocused();
-    await expect(settings.getByRole('tabpanel', { name: 'How it looks' })).toBeVisible();
+    await expect(thisMap).toHaveAttribute('aria-current', 'true');
+    await expect(settings.getByRole('region', { name: 'This map', exact: true }).getByRole('textbox', { name: 'Map name' })).toHaveValue(HOME_MAP);
+    await expect(settings.getByRole('region', { name: 'Map style', exact: true })).toBeHidden();
+    const style = nav.getByRole('button', { name: 'Map style', exact: true });
+    await style.focus();
+    await page.keyboard.press('Space');
+    await expect(style).toHaveAttribute('aria-current', 'true');
+    await expect(settings.getByRole('region', { name: 'Map style', exact: true })).toBeVisible();
   });
 });

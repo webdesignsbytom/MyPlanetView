@@ -62,6 +62,16 @@ describe('the day', () => {
   });
 });
 
+describe('a landmark’s day', () => {
+  it('is the UTC day it was today’s landmark', async () => {
+    const { dailyDay, dailyNumber } = await import('@/utils/daily/dailyRules');
+    expect(dailyDay(1)).toBe('2026-12-09');
+    expect(dailyDay(10)).toBe('2026-12-18');
+    expect(dailyDay(24)).toBe('2027-01-01');
+    expect(dailyNumber(new Date(`${dailyDay(57)}T23:59:59Z`))).toBe(57);
+  });
+});
+
 describe('the countries a guess can be', () => {
   it('are the map’s countries A to Z, never a nation, region, Antarctica or a pole', () => {
     const names = DAILY_COUNTRIES.map((country) => country.name);

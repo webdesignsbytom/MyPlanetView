@@ -28,7 +28,7 @@ const chooseUnit = (page, distanceUnit) =>
   );
 
 const openDaily = async (page) => {
-  await page.goto('/daily');
+  await page.goto('/daily-landmark-game');
   await expect(page.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
   await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
 };
@@ -43,6 +43,12 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await expect(page.getByRole('heading', { name: 'Landmark #1' })).toBeVisible();
   // Never named while it's played
   await expect(page.locator('main')).not.toContainText('Verla Mill');
+  // The card's top (the user's drawing): "Guess the country" beside the number; the record shows
+  // from the first look, beside the guess box on a wide screen and under it on a phone
+  await expect(page.locator('[data-daily-header]')).toHaveText('Guess the countryLandmark #1');
+  const playSide = page.locator('[data-daily-side="play"]');
+  await expect(playSide.locator('[data-daily-stats] dd')).toHaveText(['0', '0', '0', '0']);
+  await expect(playSide.locator('[data-daily-guess-form]')).toBeVisible();
 
   // Chosen from the list with the keyboard, then guessed
   const box = page.getByRole('combobox', { name: 'Which country is it in?' });
@@ -67,14 +73,56 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
   await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: 2/6');
   await expect(page.locator('[data-daily-stats]')).toContainText('Played1');
+  // The record two by two (the user's drawing), on a phone too: Played and Won side by side,
+  // Streak and Best streak under them, each number on its figure's line, never cut off, and
+  // never run into by its name
+  const cells = await page.locator('[data-daily-stat]').evaluateAll((all) =>
+    all.map((cell) => {
+      const box = cell.getBoundingClientRect();
+      const [dt, dd] = [cell.querySelector('dt'), cell.querySelector('dd')];
+      const fits = [dt, dd, cell].every((part) => part.scrollWidth <= part.clientWidth);
+      const clear = dt.querySelector('span').getBoundingClientRect().right <= dd.getBoundingClientRect().left;
+      return { top: Math.round(box.top), left: Math.round(box.left), fits: fits && clear };
+    }),
+  );
+  expect(cells).toHaveLength(4);
+  expect(cells[0].top).toBe(cells[1].top);
+  expect(cells[2].top).toBe(cells[3].top);
+  expect(cells[2].top).toBeGreaterThan(cells[0].top);
+  expect(cells[1].left).toBeGreaterThan(cells[0].left);
+  expect(cells.every((cell) => cell.fits)).toBe(true);
   await expect(page.locator('[data-daily-countdown]')).toContainText(/Next landmark in \d\d:\d\d:\d\d/);
+  // The headline across the card, then under the model its flag, name and country, the guesses
+  // and the score; the result beside them on a wide screen, under them on a phone
+  const landmarkSide = page.locator('[data-daily-side="landmark"]');
+  await expect(landmarkSide.locator('[data-daily-place]')).toHaveText('Verla Mill, Finland');
+  const flag = landmarkSide.locator('figcaption img');
+  await expect(flag).toHaveAttribute('src', '/flags/fi.svg');
+  await expect(flag).toBeVisible();
+  await expect(landmarkSide.locator('[data-daily-score]')).toHaveText('Your score: 2/6');
+  const [headline, landmarkBox, playBox] = await Promise.all(
+    [page.locator('[data-daily-headline]'), landmarkSide, playSide].map((part) => part.boundingBox()),
+  );
+  expect(landmarkBox.y).toBeGreaterThan(headline.y + headline.height - 1);
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  if (wide) {
+    expect(Math.abs(playBox.y - landmarkBox.y)).toBeLessThan(2);
+    expect(playBox.x).toBeGreaterThan(landmarkBox.x + landmarkBox.width - 1);
+  } else {
+    expect(playBox.y).toBeGreaterThan(landmarkBox.y + landmarkBox.height - 1);
+  }
+  // The buttons' words fit them (on a phone they're one over the other)
+  for (const name of ['Copy the result', 'Share your result']) {
+    const button = page.getByRole('button', { name, exact: true });
+    expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
 
   // The result to paste, never the answer
   await page.getByRole('button', { name: 'Copy the result' }).click();
   await expect(page.getByText('The result is copied: paste it into a chat.')).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   // Sweden is under 1,000 km west of it: a yellow square, the arrow east
-  expect(copied.replace(/\r\n/g, '\n')).toMatch(/^Daily landmark #1: 2\/6\n🟨➡️ 🟩\nhttps:\/\/[^\s]+\/daily$/u);
+  expect(copied.replace(/\r\n/g, '\n')).toMatch(/^Daily landmark #1: 2\/6\n🟨➡️ 🟩\nhttps:\/\/[^\s]+\/daily-landmark-game$/u);
   expect(copied).not.toContain('Finland');
 
   await page.getByRole('button', { name: 'Share your result' }).click();
@@ -132,12 +180,16 @@ test('in miles when that’s the unit chosen: never both, and a long name whole 
   await expect(page.locator('[data-daily-how] [data-daily-key] li').nth(1)).toHaveText('🟨Under 621 miles away');
 });
 
-test('the next day brings the next landmark, and the streak grows', async ({ page }) => {
+test('the next day brings the next landmark, the streak grows, and the history lists both', { tag: '@phone' }, async ({ page }) => {
   await page.clock.setFixedTime(DAY_ONE);
   await openDaily(page);
+  // Nothing in the history before a game is played
+  const history = page.locator('[data-daily-history]');
+  await expect(history.locator('[data-daily-history-empty]')).toBeVisible();
   await guess(page, 'Finland');
   await expect(page.getByRole('heading', { name: 'First time!' })).toBeVisible();
   await expect(page.locator('[data-daily-stats] dd')).toHaveText(['1', '1', '1', '1']);
+  await expect(history.locator('[data-daily-history-item]')).toHaveCount(1);
 
   await page.clock.setFixedTime(DAY_TWO);
   await openDaily(page);
@@ -148,13 +200,36 @@ test('the next day brings the next landmark, and the streak grows', async ({ pag
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Orkhon Valley, in Mongolia.');
   // Played 2, won 2, a streak of 2, the best 2
   await expect(page.locator('[data-daily-stats] dd')).toHaveText(['2', '2', '2', '2']);
+
+  // The history under the game's card (the user's wish, 19 Dec 2026): newest first, each with
+  // its number and day, its landmark and country's flag, and how it went
+  const gameBox = await page.locator('[data-daily-number]').boundingBox();
+  const historyBox = await history.boundingBox();
+  expect(historyBox.y).toBeGreaterThan(gameBox.y + gameBox.height - 1);
+  const items = history.locator('[data-daily-history-item]');
+  await expect(items).toHaveCount(2);
+  await expect(items.nth(0).locator('[data-daily-history-day]')).toContainText('Thu 10 Dec 2026');
+  await expect(items.nth(0).locator('[data-daily-history-place]')).toHaveText('Orkhon Valley, Mongolia');
+  await expect(items.nth(0).locator('[data-daily-history-place] img')).toHaveAttribute('src', '/flags/mn.svg');
+  await expect(items.nth(0).locator('[data-daily-history-result]')).toContainText('2/6');
+  await expect(items.nth(1).locator('[data-daily-history-place]')).toHaveText('Verla Mill, Finland');
+  await expect(items.nth(1).locator('[data-daily-history-result]')).toContainText('1/6');
+  await expect(history.locator('[data-daily-history-count]')).toHaveText('2 games, kept in this browser.');
+  // Nothing in a row runs past its edge, on a phone too
+  for (const row of await items.all()) expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('the old address goes on to the new one, keeping a link’s tags', async ({ page }) => {
+  await page.goto('/daily?utm_source=chat');
+  await expect(page).toHaveURL(/\/daily-landmark-game\?utm_source=chat$/, LOADS);
+  await expect(page.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
 });
 
 test('signed out it plays the same, and offers a map of your own', async ({ page }) => {
   await page.clock.setFixedTime(DAY_ONE);
   // Signed out in the page (a new page load would sign the mock's test user in again)
   await signOut(page);
-  await goInApp(page, '/daily');
+  await goInApp(page, '/daily-landmark-game');
   await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
   await guess(page, 'Finland');
   const about = page.locator('[data-daily-about="verla"]');
@@ -166,8 +241,8 @@ test('signed out it plays the same, and offers a map of your own', async ({ page
 test('the page is in the footer, with the rules and the squares’ key', async ({ page }) => {
   await chooseUnit(page, 'km');
   await page.goto('/pricing');
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Daily landmark' }).click();
-  await expect(page).toHaveURL(/\/daily$/);
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Landmark game' }).click();
+  await expect(page).toHaveURL(/\/daily-landmark-game$/);
   const how = page.locator('[data-daily-how]');
   await expect(how.getByRole('heading', { name: 'How to play' })).toBeVisible(LOADS);
   await expect(how.locator('[data-daily-key] li')).toHaveText(['🟩Right', '🟨Under 1,000 km away', '🟧Under 3,000 km away', '🟥Further']);

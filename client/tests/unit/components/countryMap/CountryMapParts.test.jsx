@@ -21,6 +21,13 @@ describe('CountryFlag', () => {
     render(<CountryFlag code='XC' name='Scotland' />);
     expect(screen.getByAltText('Flag of Scotland').getAttribute('src')).toBe('/flags/xc.svg');
   });
+
+  it('is decorative with no name, for a flag beside its country’s name', () => {
+    const { container } = render(<CountryFlag code='SE' />);
+    const img = container.querySelector('img');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('src')).toBe('/flags/se.svg');
+  });
 });
 
 describe('CountryMapList', () => {
@@ -42,6 +49,29 @@ describe('CountryMapList', () => {
     expect(screen.getByText('No pins yet.')).toBeTruthy();
   });
 
+  // 18 Dec 2026, the user's design: rows with a ring on the right, the count beside the heading
+  it('marks each state with a ring, filled for a visit or a home, and counts those been to', () => {
+    const areas = [...AREAS, { code: 'LU-G', name: 'Grevenmacher' }, { code: 'LU-R', name: 'Remich' }];
+    const marks = new Map([
+      ['LU-D', 'VISITED'],
+      ['LU-G', 'LIVED'],
+      ['LU-R', 'WANT_TO_GO'],
+    ]);
+    render(<CountryMapList areas={areas} statuses={marks} pins={[]} word={['district', 'districts']} onOpenState={() => {}} onOpenPin={() => {}} />);
+    const ring = (name) => screen.getByText(name).closest('button').querySelector('[data-state-mark]');
+    expect(ring('Diekirch').getAttribute('data-state-mark')).toBe('VISITED');
+    expect(ring('Diekirch').className).toContain('bg-atlas-gold');
+    expect(ring('Grevenmacher').getAttribute('data-state-mark')).toBe('LIVED');
+    expect(ring('Grevenmacher').querySelector('svg')).toBeTruthy();
+    expect(ring('Remich').className).toContain('border-dashed');
+    expect(ring('Luxembourg').getAttribute('data-state-mark')).toBe('none');
+    expect(ring('Luxembourg').querySelector('svg')).toBeNull();
+    // Shown "2/4 visited", read "2 of 4 districts visited"
+    const count = document.querySelector('[data-list-state-count]');
+    expect(count.querySelector('[aria-hidden="true"]').textContent).toBe('2/4 visited');
+    expect(count.querySelector('.sr-only').textContent).toBe('2 of 4 districts visited');
+  });
+
   it('lists the landmark models A to Z between the states and the pins, each opening its card', () => {
     const onOpenModel = vi.fn();
     const models = [
@@ -52,8 +82,24 @@ describe('CountryMapList', () => {
     expect([...document.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['States', 'Landmarks', 'Pins']);
     const buttons = [...document.querySelectorAll('[data-list-model]')];
     expect(buttons.map((b) => b.textContent)).toEqual(['Abbey', 'Tower']);
+    // Each with its kind's icon before the name (an abbey a cathedral, the user's picture as a
+    // mask) and an arrow after it
+    const icon = buttons[0].querySelector('[data-landmark-kind]');
+    expect(icon.getAttribute('data-landmark-kind')).toBe('cathedral');
+    expect(icon.getAttribute('data-kind-icon')).toBe('picture');
+    expect(icon.style.maskImage).toContain('cathedral.webp');
+    expect(buttons[1].querySelector('[data-landmark-kind]').getAttribute('data-landmark-kind')).toBe('tower');
+    expect(buttons[0].lastElementChild.tagName.toLowerCase()).toBe('svg');
     fireEvent.click(buttons[1]);
     expect(onOpenModel).toHaveBeenCalledWith('tower', buttons[1]);
+  });
+
+  it('shows a classical building for a landmark of no known kind', () => {
+    render(<CountryMapList areas={AREAS} statuses={statuses} pins={[]} models={[{ id: 'x', name: 'Qwerty' }]} onOpenState={() => {}} onOpenModel={() => {}} onOpenPin={() => {}} />);
+    const icon = document.querySelector('[data-list-model] [data-landmark-kind]');
+    expect(icon.getAttribute('data-landmark-kind')).toBe('landmark');
+    expect(icon.getAttribute('data-kind-icon')).toBe('stand-in');
+    expect(icon.querySelector('svg')).toBeTruthy();
   });
 
   it('has no landmarks section on a map with no models', () => {

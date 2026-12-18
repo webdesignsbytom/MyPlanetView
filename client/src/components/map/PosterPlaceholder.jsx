@@ -17,7 +17,21 @@ const compactPhoneSize = (name) => {
   return longest <= 9 ? 'text-sm' : longest <= 11 ? 'text-xs' : 'text-[0.625rem]';
 };
 
-function PosterPlaceholder({ countryName, compact = false }) {
+// `small` (the country ticket's header on a phone held upright, 5.5rem wide, beside the name):
+// a poster's shape, the plane and "Poster coming soon" alone (19 Dec 2026)
+function PosterPlaceholder({ countryName, compact = false, small = false }) {
+  if (small) {
+    return (
+      <div
+        role='img'
+        aria-label={`${countryName}: travel poster coming soon`}
+        className='grid aspect-[2/3] w-full min-w-0 content-center justify-items-center gap-1 rounded-lg border-4 border-double border-poster-brown bg-poster-paper p-1 text-center text-poster-ink'
+      >
+        <FaPlane aria-hidden='true' className='-rotate-12 text-xl text-poster-red' />
+        <span className='text-[0.625rem] uppercase leading-tight tracking-wide'>Poster coming soon</span>
+      </div>
+    );
+  }
   return (
     <div
       role='img'

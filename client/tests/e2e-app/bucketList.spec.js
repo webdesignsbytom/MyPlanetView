@@ -176,14 +176,17 @@ test.describe('The bucket list', () => {
       await expect(progressOf(panel)).toContainText('2 of 8 done');
       await panel.getByRole('button', { name: 'Tick off Swim with dolphins' }).click();
 
-      // The form names the thing; it had no place, so one is chosen, and Egypt (not on the
+      // The title names the thing; it had no place, so one is chosen, and Egypt (not on the
       // map) is offered as visited, ticked to start with
-      const tick = page.getByRole('dialog', { name: 'Tick it off' });
-      await expect(tick).toContainText('Bucket list: Swim with dolphins');
+      const tick = page.getByRole('dialog', { name: 'Tick it off: Swim with dolphins' });
+      await expect(tick.locator('[data-tick-item]')).toHaveText('Swim with dolphins');
+      await expect(tick.locator('[data-tick-map="empty"]')).toBeVisible();
       await tick.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'Egypt' });
+      // The small map shows it, named in capitals
+      await expect(tick.locator('[data-tick-map="EG"] [data-tick-map-label]')).toHaveText('EGYPT');
       await tick.getByRole('combobox', { name: 'When' }).selectOption({ label: 'A day' });
       await tick.getByLabel('Day', { exact: true }).fill('2024-03-03');
-      await expect(tick.getByRole('checkbox', { name: 'Mark Egypt as visited on the map' })).toBeChecked();
+      await expect(tick.getByRole('checkbox', { name: 'Mark Egypt as visited' })).toBeChecked();
       await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
 
       const party = celebrationOf(page, 'Swim with dolphins');
@@ -213,11 +216,20 @@ test.describe('The bucket list', () => {
       const panel = await openTool(page, 'Bucket list', 'Bucket list');
       await panel.getByRole('button', { name: 'Tick off Swim with dolphins' }).click();
       const tick = page.getByRole('dialog', { name: 'Tick it off' });
+      // The upload opens in a dialog of its own over the form (19 Dec 2026, the user's wish, as
+      // Life's One Shots' tick), each photo a small preview
       await tick.getByRole('button', { name: 'Upload new photos' }).click();
-      await tick.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'dolphins.jpg' }));
-      await expect(tick.getByRole('listitem').filter({ hasText: 'dolphins.jpg' })).toContainText('Added');
-      await expect(tick.getByText('1 of 20 chosen')).toBeVisible();
-      await tick.getByLabel('Country *').selectOption({ label: 'Egypt' });
+      const uploads = page.getByRole('dialog', { name: 'Upload photos' });
+      await expect(uploads.locator('[data-upload-count]')).toHaveText('0 of 20 chosen');
+      await uploads.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'dolphins.jpg' }));
+      await expect(uploads.locator('[data-upload-preview="done"]')).toHaveCount(1);
+      await expect(uploads.getByRole('list', { name: 'Your uploads' }).getByRole('listitem')).toHaveText(['dolphins.jpg: Added']);
+      await expect(uploads.locator('[data-upload-count]')).toHaveText('1 of 20 chosen');
+      await uploads.getByRole('button', { name: 'Done' }).click();
+      await expect(uploads).toBeHidden();
+      await expect(tick.locator('[data-tick-photo-count]')).toHaveText('1 / 20');
+      await expect(tick.locator('[data-tick-photo]')).toHaveCount(1);
+      await tick.getByRole('combobox', { name: 'Country' }).selectOption({ label: 'Egypt' });
       await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
       const party = celebrationOf(page, 'Swim with dolphins');
       await expect(party).toBeVisible();
@@ -244,14 +256,73 @@ test.describe('The bucket list', () => {
       await expect(tick).toBeHidden();
     });
 
+    // 18 Dec 2026, the user's design: the tick's own form, two columns on a wide screen, the
+    // country on a small map under the pin's three ways, the big map to choose the spot
+    test('the tick form: two columns on a wide screen, one on a phone, and a pin chosen on the big map shows on the small one', { tag: '@phone' }, async ({ page }) => {
+      await openMap(page);
+      const panel = await openTool(page, 'Bucket list', 'Bucket list');
+      await panel.getByRole('button', { name: 'Tick off See the Northern Lights' }).click();
+      const tick = page.getByRole('dialog', { name: 'Tick it off: See the Northern Lights' });
+      await expect(tick.locator('[data-tick-item]')).toHaveText('See the Northern Lights');
+
+      const story = await tick.locator('[data-tick-column="story"]').boundingBox();
+      const place = await tick.locator('[data-tick-column="place"]').boundingBox();
+      if (page.viewportSize().width >= 1024) {
+        // Side by side, level at the top
+        expect(place.x).toBeGreaterThan(story.x + story.width);
+        expect(Math.abs(place.y - story.y)).toBeLessThan(2);
+      } else {
+        // The place under the story, as wide as it
+        expect(place.y).toBeGreaterThan(story.y + story.height);
+        expect(Math.abs(place.width - story.width)).toBeLessThan(2);
+      }
+
+      // The item's place, Iceland, on the small map, with no pin yet
+      const small = tick.locator('[data-tick-map="IS"]');
+      if (page.viewportSize().width >= 1024) {
+        // The left grows (people met there), and the map grows with it, its foot level with the
+        // left's (19 Dec 2026, the user's wish)
+        const before = await small.boundingBox();
+        const who = tick.getByRole('textbox', { name: 'People met there' });
+        for (const name of ['Ingrid', 'Sigurdur', 'Bjork', 'Gudrun', 'Einar', 'Kristin', 'Olafur']) {
+          await who.fill(name);
+          await who.press('Enter');
+        }
+        await expect(tick.locator('[data-person-met]')).toHaveCount(7);
+        const grown = await small.boundingBox();
+        const left = await tick.locator('[data-tick-column="story"]').boundingBox();
+        expect(grown.height).toBeGreaterThan(before.height);
+        expect(Math.abs(grown.y + grown.height - (left.y + left.height))).toBeLessThan(2);
+      }
+      await expect(small.locator('[data-tick-map-label]')).toHaveText('ICELAND');
+      await expect(small.locator('[data-tick-map-pin]')).toHaveCount(0);
+      const pin = tick.getByRole('group', { name: 'Pin it on the map' });
+      await expect(pin.getByRole('button', { name: 'Photo location' })).toBeDisabled();
+      await pin.getByRole('button', { name: 'Choose on map' }).click();
+
+      const picker = page.getByRole('dialog', { name: 'Pin it in Iceland' });
+      const box = await picker.locator('[data-map-style]').boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(picker.locator('[data-moment-spot="draft"]')).toBeAttached();
+      await picker.getByRole('button', { name: 'Use this spot' }).click();
+      await expect(picker).toBeHidden();
+
+      await expect(small.locator('[data-tick-map-pin]')).toHaveCount(1);
+      await expect(pin).toContainText('Pinned at');
+      await pin.getByRole('button', { name: 'Take the pin off' }).click();
+      await expect(small.locator('[data-tick-map-pin]')).toHaveCount(0);
+      await tick.getByRole('button', { name: 'Cancel' }).click();
+      await expect(tick).toBeHidden();
+    });
+
     test('a place only wished for is offered as visited, and the tick shares as a picture', async ({ page }) => {
       await openMap(page);
       const panel = await openTool(page, 'Bucket list', 'Bucket list');
       await panel.getByRole('button', { name: 'Tick off See the Northern Lights' }).click();
       const tick = page.getByRole('dialog', { name: 'Tick it off' });
       // Iceland is on the map as "want to go": doing the thing means going
-      await expect(tick.getByRole('checkbox', { name: 'Mark Iceland as visited on the map' })).toBeChecked();
-      await tick.getByRole('checkbox', { name: 'Mark Iceland as visited on the map' }).uncheck();
+      await expect(tick.getByRole('checkbox', { name: 'Mark Iceland as visited' })).toBeChecked();
+      await tick.getByRole('checkbox', { name: 'Mark Iceland as visited' }).uncheck();
       await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
 
       const party = celebrationOf(page, 'See the Northern Lights');
@@ -436,6 +507,8 @@ test.describe('The bucket list', () => {
   });
 
   test('its photos say so, and its badges count the things done', async ({ page }) => {
+    // Two maps opened, two badge cards, a photo in each: past 60 s on a busy machine (19 Dec 2026)
+    test.slow();
     await openMap(page);
     const badges = await openTool(page, 'Badges and goals', 'Badges and goals');
     await expect(badges.locator('[data-badge-group="bucket"]')).toBeVisible();

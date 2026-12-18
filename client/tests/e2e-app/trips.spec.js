@@ -29,7 +29,7 @@ test.describe('Trips', () => {
     const fieldCorner = await plan.getByRole('textbox', { name: 'Title' }).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
     await plan.getByLabel(/^From/).fill('2027-06-01');
     await plan.getByLabel(/^To\b/).fill('2027-06-12');
-    await plan.getByRole('button', { name: 'Create', exact: true }).click();
+    await plan.getByRole('button', { name: 'Create trip', exact: true }).click();
 
     // The trip's own page
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
@@ -110,12 +110,14 @@ test.describe('Trips', () => {
     const [from, to] = [await plan.getByLabel(/^From/).boundingBox(), await plan.getByLabel(/^To\b/).boundingBox()];
     if (test.info().project.name !== 'phone') expect(Math.abs(from.y - to.y)).toBeLessThan(1);
     expect(Math.abs(from.height - to.height)).toBeLessThan(1);
-    // The moment form's buttons: Cancel red and "Create" side by side, one size
+    // The planner's buttons (19 Dec 2026, the user's design): Cancel and "Create trip" side by
+    // side, one size (the navy's lettering a little smaller, as every quiet button's)
     const cancel = plan.getByRole('button', { name: 'Cancel', exact: true });
-    const create = plan.getByRole('button', { name: 'Create', exact: true });
+    const create = plan.getByRole('button', { name: 'Create trip', exact: true });
     const [c, k] = [await cancel.boundingBox(), await create.boundingBox()];
     expect(Math.abs(c.y - k.y)).toBeLessThan(1);
-    await expect(cancel).toHaveCSS('font-size', await create.evaluate((el) => getComputedStyle(el).fontSize));
+    expect(Math.abs(c.height - k.height)).toBeLessThan(1);
+    expect(Math.abs(c.width - k.width)).toBeLessThan(1);
     await create.click();
     await expect(page).toHaveURL(/\/trips\/[^/]+$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Someday in Peru' })).toBeVisible();
@@ -371,21 +373,21 @@ test.describe('Trips', () => {
     await expect(trips.getByRole('link', { name: /Italian summer/ })).toBeVisible();
     await expect(trips.getByRole('link', { name: /Japan in spring/ })).toHaveCount(0);
     await openStats(page);
-    // Countries, continents, special places, photos, landmarks, trips
+    // The world's share, countries, continents, regions, special places, photos, landmarks, trips
     await expect(page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('definition')).toHaveText([
-      '20',
       '8.8%',
       '20 of 226 countries',
+      '20',
       '5 of 7',
-      '0 of 5',
       `0 of ${REGION_COUNT}`,
+      '0 of 5',
       '16',
       '25 of 1,366',
       '22 of 1,273',
       // Japan in spring gone: the other 13 and the stag do
       '14',
       // The longest trip (23 Nov 2026)
-      '282', 'On completed trips', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
+      '282', '(completed trips)', '190 days', 'A year off: around the world', 'New Zealand', 'About 11,700 miles from the United Kingdom',
       // Distance travelled last, in the map's unit alone (15 Dec 2026, the user's wishes)
       '62,900 miles',
     ]);

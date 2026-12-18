@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { firstStopFor, plannedOutlineCodes, plannedTripsByPlace, plannedTripsFor } from '@/utils/trips/plannedTrips';
-import { COUNTDOWN_DAYS, countdownWords, daysUntil, titleWords, whenWords } from '@/utils/trips/tripCountdown';
+import {
+  CLOSED_FOR_DAYS,
+  COUNTDOWN_DAYS,
+  EVERY_DAY_WITHIN,
+  closedMark,
+  countdownClosed,
+  countdownWords,
+  daysUntil,
+  titleWords,
+  whenWords,
+} from '@/utils/trips/tripCountdown';
 import { TRIP_STATUSES, TRIP_STATUS_LABELS, tripPeopleLabel } from '@/utils/trips/tripStatus';
 
 const trip = (id, status, startDate, countryCodes, title = id) => ({ id, status, startDate, countryCodes, title });
@@ -104,6 +114,33 @@ describe('tripCountdown', () => {
     expect(whenWords(null, '2027-01-01')).toBe('');
     expect(whenWords({ name: 'X', months: [] }, '2027-01-01')).toBe('');
     expect(whenWords(japan, null)).toBe('');
+  });
+
+  // 19 Dec 2026, the user's wish: closed, a week away while the trip is further off; in its last
+  // week, back every day
+  it('keeps a closed countdown away a week, then only for the day in the trip’s last week', () => {
+    const mark = closedMark('trip-jp', '2027-03-01');
+    expect(mark).toBe('trip-jp:2027-03-01');
+    // Closed with 55 days to go: away that day and the six after it, back on the seventh
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-01', 55)).toBe(true);
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-07', 49)).toBe(true);
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-08', 48)).toBe(false);
+    // Eight days to go: still the week
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-02', 8)).toBe(true);
+    // The trip's last week: back the day after closing, whenever it was closed
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-02', 7)).toBe(false);
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-01', 7)).toBe(true);
+    expect(countdownClosed(mark, 'trip-jp', '2027-03-01', 0)).toBe(true);
+    expect(countdownClosed(closedMark('trip-jp', '2027-03-10'), 'trip-jp', '2027-03-11', 2)).toBe(false);
+    // Another trip, nothing kept, or a mark that can't be read: shown
+    expect(countdownClosed(mark, 'trip-2', '2027-03-01', 55)).toBe(false);
+    expect(countdownClosed(mark, 'trip-j', '2027-03-01', 55)).toBe(false);
+    expect(countdownClosed(null, 'trip-jp', '2027-03-01', 55)).toBe(false);
+    expect(countdownClosed('trip-jp:soon', 'trip-jp', '2027-03-01', 55)).toBe(false);
+    // A day after today (the clock moved back): still closed
+    expect(countdownClosed(mark, 'trip-jp', '2027-02-27', 3)).toBe(true);
+    expect(CLOSED_FOR_DAYS).toBe(7);
+    expect(EVERY_DAY_WITHIN).toBe(7);
   });
 });
 

@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect } from './fixtures.js';
 
 // The design lab (dev server only, /dev/design-lab; 15 Dec 2026, the user's wish: "make a new
 // test page with a bunch of different options"; the button lab until 16 Dec 2026): the country
@@ -73,8 +73,8 @@ test.describe('The design lab', () => {
   test('the tabs, between the buttons and the loading, drawn as on the site, nothing running off a phone', { tag: '@phone' }, async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
-    // The Settings panel's chosen and other tab, as the map draws them: each layer's colour and
-    // outline, the words' colour and face
+    // No panel has these tabs since the Strings panel's redesign (19 Dec 2026: a dropdown), so the
+    // lab's are looked at alone: the chosen one's layers differ from the other's
     const looksOf = (tab) =>
       tab.evaluate((el) => {
         const s = getComputedStyle(el);
@@ -82,9 +82,6 @@ test.describe('The design lab', () => {
         const paper = getComputedStyle(el.querySelector('[data-tab-paper]'));
         return [edge.backgroundColor, edge.clipPath, paper.backgroundColor, paper.backgroundImage, s.color, s.fontFamily, s.textTransform, s.height];
       });
-    await openMap(page);
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    const mapTabs = [await looksOf(settings.getByRole('tab', { name: 'How it looks' })), await looksOf(settings.getByRole('tab', { name: 'This map' }))];
 
     await page.goto('/dev/design-lab');
     await expect(page.getByRole('heading', { level: 2, name: 'Tabs', exact: true })).toBeVisible();
@@ -93,26 +90,31 @@ test.describe('The design lab', () => {
     const section = page.locator('section[aria-labelledby="lab-tabs"]');
     await expect(section.getByRole('heading', { level: 2 })).toHaveText('Tabs');
     const types = section.locator('[data-lab-tab]');
-    await expect(types).toHaveCount(9);
+    await expect(types).toHaveCount(10);
     await expect(types.first().getByRole('heading', { level: 3 })).toHaveText('1. Panel tabs');
-    await expect(types.nth(1).getByRole('heading', { level: 3 })).toHaveText('2. Life’s One Shots’ chapters');
-    for (let i = 0; i < 8; i++) expect(await types.nth(i).locator('[data-lab-used-on] li').count()).toBeGreaterThan(0);
+    await expect(types.nth(1).getByRole('heading', { level: 3 })).toHaveText('2. Settings’ list');
+    await expect(types.nth(2).getByRole('heading', { level: 3 })).toHaveText('3. Life’s One Shots’ chapters');
+    for (let i = 0; i < 10; i++) expect(await types.nth(i).locator('[data-lab-used-on] li').count()).toBeGreaterThan(0);
 
-    // Settings' tabs look as they do on the map
+    // The site's PanelTabs: one height, the chosen one in its own colours
     const panel = types.first();
-    const labTabs = [await looksOf(panel.getByRole('tab', { name: 'How it looks' })), await looksOf(panel.getByRole('tab', { name: 'This map' }))];
-    expect(labTabs).toEqual(mapTabs);
+    const [chosen, other] = [await looksOf(panel.getByRole('tab', { name: 'Visited' })), await looksOf(panel.getByRole('tab', { name: 'Planned' }))];
+    expect(chosen[7]).toBe(other[7]);
+    expect(chosen[2]).not.toBe(other[2]);
     // And work as tabs
-    await panel.getByRole('tab', { name: 'How it looks' }).focus();
+    await panel.getByRole('tab', { name: 'Visited' }).focus();
     await page.keyboard.press('ArrowRight');
-    await expect(panel.getByRole('tab', { name: 'This map' })).toHaveAttribute('aria-selected', 'true');
-    await expect(panel.getByRole('tab', { name: 'This map' })).toBeFocused();
+    await expect(panel.getByRole('tab', { name: 'Planned' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.getByRole('tab', { name: 'Planned' })).toBeFocused();
+    // Settings' list down its side (18 Dec 2026)
+    await types.nth(1).getByRole('button', { name: 'Plan', exact: true }).click();
+    await expect(types.nth(1).getByRole('button', { name: 'Plan', exact: true })).toHaveAttribute('aria-current', 'true');
     // A country's trip albums (the photo album's views until 17 Dec 2026, a dropdown since)
-    await types.nth(2).getByRole('button', { name: 'Italian summer (7)' }).click();
-    await expect(types.nth(2).getByRole('button', { name: 'Italian summer (7)' })).toHaveAttribute('aria-pressed', 'true');
+    await types.nth(3).getByRole('button', { name: 'Italian summer (7)' }).click();
+    await expect(types.nth(3).getByRole('button', { name: 'Italian summer (7)' })).toHaveAttribute('aria-pressed', 'true');
     // The photo album's list down its side
-    await types.nth(3).locator('[data-album-sidebar] button').nth(3).click();
-    await expect(types.nth(3).locator('[data-album-sidebar] button').nth(3)).toHaveAttribute('aria-current', 'true');
+    await types.nth(4).locator('[data-album-sidebar] button').nth(3).click();
+    await expect(types.nth(4).locator('[data-album-sidebar] button').nth(3)).toHaveAttribute('aria-current', 'true');
 
     // A gold rule between every two sections, with room either side
     const dividers = page.locator('main [data-lab-divider]');

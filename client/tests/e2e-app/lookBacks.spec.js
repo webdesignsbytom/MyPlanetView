@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, mapReady } from './fixtures.js';
+import { test, expect, openMap, openSettings, mapReady } from './fixtures.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 import { LOOK_BACK_SHOWN_KEY } from '../../src/utils/recap/lookBacks.js';
 
@@ -93,8 +93,8 @@ test('each has its switch in Settings', async ({ page }) => {
   await dialog(page).getByRole('button', { name: 'Close' }).click();
   await expect(dialog(page)).toHaveCount(0);
 
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const lookingBack = settings.getByRole('group', { name: 'Looking back' });
+  const { settings, part: preferences } = await openSettings(page, 'Preferences');
+  const lookingBack = preferences.getByRole('group', { name: 'Looking back' });
   await expect(lookingBack.getByRole('switch', { name: 'Your last year of travel, at New Year' })).toBeChecked();
   const birthdays = lookingBack.getByRole('switch', { name: 'Your year of travel, on your birthday' });
   await expect(birthdays).toBeChecked();

@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, toolbar } from './fixtures.js';
+import { test, expect, openMap, openSettings, openTool, toolbar } from './fixtures.js';
 
 // The map's keyboard shortcuts (13 Dec 2026, the user's idea; utils/map/mapShortcuts.js): single
 // keys, no Ctrl, while nothing is being typed and no dialog is open. ? lists them, and so does
@@ -118,7 +118,8 @@ test('the arrows, + and − move the map with the focus nowhere in particular', 
 
 test('Settings lists them and turns them off', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  // In Settings' Preferences, Help (18 Dec 2026, the user's redesign of Settings)
+  const { settings } = await openSettings(page, 'Preferences');
   const keys = settings.getByRole('switch', { name: 'Keyboard shortcuts' });
   await expect(keys).toBeChecked();
 
@@ -144,7 +145,7 @@ test('Settings lists them and turns them off', async ({ page }) => {
   await expect(album(page)).toHaveCount(0);
 
   // On again
-  const again = await openTool(page, 'Map settings', 'Settings');
+  const { settings: again } = await openSettings(page, 'Preferences');
   await again.locator('label[for="setting-keyboardShortcuts"][data-switch]').click();
   await expect(again.getByRole('switch', { name: 'Keyboard shortcuts' })).toBeChecked();
   await again.getByRole('button', { name: 'Close Settings' }).click();

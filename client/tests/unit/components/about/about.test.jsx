@@ -92,7 +92,7 @@ describe('AboutFeatures', () => {
   it('ends "Find where to go next" with the daily landmark, and the guides once one is published', () => {
     const { container } = renderPage(<AboutFeatures />);
     const links = container.querySelector('[data-about-feature="next"] [data-about-feature-links]');
-    expect(linkNamed(links, 'Play the daily landmark').getAttribute('href')).toBe('/daily');
+    expect(linkNamed(links, 'Play the daily landmark').getAttribute('href')).toBe('/daily-landmark-game');
     const guides = linkNamed(links, 'Read the country guides');
     if (HAS_CHECKED_COUNTRY_PAGES) expect(guides.getAttribute('href')).toBe('/countries');
     else expect(guides).toBeUndefined();

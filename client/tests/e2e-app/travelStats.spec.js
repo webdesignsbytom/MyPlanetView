@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, openMap, openSettings, openTool } from './fixtures.js';
 
 // How far they've gone (docs/API.md "Stats"; 21 Nov 2026, the user's wish): the share of the
 // world's countries, the days away and the distance on completed trips, and the place
@@ -11,8 +11,8 @@ const tile = (stats, label) => stats.locator('div').filter({ has: stats.page().g
 test('the statistics say how much of the world, the days away, the distance and the furthest place', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  await expect(tile(stats, 'Of the world')).toContainText(/\d+(\.\d)?%/);
-  await expect(tile(stats, 'Of the world')).toContainText(/of 22[69] countries/);
+  await expect(tile(stats, 'World coverage')).toContainText(/\d+(\.\d)?%/);
+  await expect(tile(stats, 'World coverage')).toContainText(/of 22[69] countries/);
   await expect(tile(stats, 'Days away')).toContainText('282');
   // In miles, the map's home being in the UK (25 Nov 2026, the user's wish), never kilometres too
   // (15 Dec 2026, the user's wish: Settings chooses the unit)
@@ -21,19 +21,45 @@ test('the statistics say how much of the world, the days away, the distance and 
   await expect(tile(stats, 'Furthest from home')).toContainText(/miles from the United Kingdom/);
 });
 
-// 15 Dec 2026, the user's wish: three tiles across where the screen allows (tablets and
-// desktops), two on a phone
-test('the statistics’ tiles are three across on a wide screen and two on a phone', { tag: '@phone' }, async ({ page }, testInfo) => {
+// 18 Dec 2026, the user's drawing: the world's share as a postmark, then the figures three to a
+// row on every screen, phones too, each part lined up across its row, gold lines between the
+// rows, and the distance travelled in the middle at the foot
+test('the statistics are a postmark, then rows of three, then the distance in the middle', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  const tiles = stats.locator('[data-stat-tiles] > div');
-  await expect(tiles.first()).toBeVisible();
-  const tops = await tiles.evaluateAll((all) => all.map((t) => Math.round(t.getBoundingClientRect().top)));
-  const firstRow = tops.filter((top) => top === tops[0]).length;
-  expect(firstRow).toBe(testInfo.project.name === 'phone' ? 2 : 3);
-  // Nothing sticks out of its tile
-  const overflowing = await tiles.evaluateAll((all) => all.filter((t) => t.scrollWidth > t.clientWidth).length);
-  expect(overflowing).toBe(0);
+  // Every figure there first: the World Heritage Sites come last, once the landmarks are known
+  await expect(stats.locator('[data-world-coverage]')).toBeVisible();
+  await expect(stats.getByText('Heritage sites', { exact: true })).toBeVisible();
+  // Then everything measured together, in one go, so nothing moves between two measurements
+  const layout = await stats.evaluate((panel) => {
+    const box = (el) => el.getBoundingClientRect();
+    const block = panel.querySelector('[data-stat-tiles]');
+    const cells = [...block.querySelectorAll(':scope > dl:not([data-stats-distance]) [data-stat-tile]')];
+    const distance = box(block.querySelector('[data-stats-distance] [data-stat-tile]'));
+    const whole = box(panel);
+    return {
+      stampFoot: box(block.querySelector('[data-world-coverage] svg')).bottom,
+      firstTop: box(cells[0]).top,
+      tops: cells.map((cell) => Math.round(box(cell).top)),
+      valueTops: cells.slice(3, 6).map((cell) => Math.round(box(cell.querySelector('dd')).top)),
+      // The rows and the distance are the list's own; the postmark's words are inside its picture
+      lists: block.querySelectorAll(':scope > dl').length,
+      rules: block.querySelectorAll(':scope > [data-stats-rule]').length,
+      distanceOff: Math.abs(distance.left + distance.width / 2 - (whole.left + whole.width / 2)),
+      overflowing: [...panel.querySelectorAll('[data-stat-tile]')].filter((cell) => cell.scrollWidth > cell.clientWidth).length,
+    };
+  });
+  // The postmark over the figures
+  expect(layout.stampFoot).toBeLessThanOrEqual(layout.firstTop + 1);
+  // Three across, the second row's values level, whichever name runs to two lines
+  expect(layout.tops.filter((top) => top === layout.tops[0])).toHaveLength(3);
+  expect(new Set(layout.valueTops).size).toBe(1);
+  // A gold line between each row, and over the distance
+  expect(layout.rules).toBe(layout.lists - 1);
+  // The distance last, in the middle
+  expect(layout.distanceOff).toBeLessThan(24);
+  // Nothing sticks out of its place
+  expect(layout.overflowing).toBe(0);
 });
 
 // Time away in more detail (23 Nov 2026, the user's wish): the longest trip, the days each
@@ -104,8 +130,8 @@ test('the days away fold under their headings, every country shown, and the butt
 // map (Settings), never at sign-up (the welcome page)
 test('a date of birth set in Settings gives a traveller the share of their life away; sign-up never asks', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
+  // Settings' "This map" (18 Dec 2026, the user's redesign of Settings)
+  const { settings } = await openSettings(page, 'This map');
   const born = settings.locator('#traveller-0-born-on');
   await expect(born).toHaveAttribute('type', 'date');
   // The seed's (data/demoTravels.js), changed
@@ -129,11 +155,10 @@ test('a date of birth set in Settings gives a traveller the share of their life 
 
 test('the map’s home, set in Settings, is where the distances start', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  const home = settings.getByRole('region', { name: 'Home' });
+  const { settings } = await openSettings(page, 'This map');
+  const home = settings.getByRole('region', { name: 'Home country', exact: true });
   await expect(home.getByText(/Not set, home is the United Kingdom/)).toBeVisible();
-  await home.getByLabel('Where you live').selectOption({ label: 'Australia' });
+  await home.getByLabel('Home country').selectOption({ label: 'Australia' });
   await expect(home.getByRole('status')).toContainText('Saved');
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 
@@ -152,10 +177,9 @@ test('the distance travelled says what it’s like', { tag: '@phone' }, async ({
 
 test('a map whose home is in the United States shows miles; Settings can choose either', async ({ page }) => {
   await openMap(page);
-  let settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  const home = settings.getByRole('region', { name: 'Home' });
-  await home.getByLabel('Where you live').selectOption({ label: 'United States' });
+  let { settings } = await openSettings(page, 'This map');
+  const home = settings.getByRole('region', { name: 'Home country', exact: true });
+  await home.getByLabel('Home country').selectOption({ label: 'United States' });
   await expect(home.getByRole('status')).toContainText('Saved');
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 
@@ -167,7 +191,8 @@ test('a map whose home is in the United States shows miles; Settings can choose 
   await stats.getByRole('button', { name: /^Close/ }).first().click();
 
   // Just kilometres or miles (25 Nov 2026, the user's wish), the home's ticked until one's chosen
-  settings = await openTool(page, 'Map settings', 'Settings');
+  // In "Map overlays"
+  ({ settings } = await openSettings(page, 'Map overlays'));
   const distances = settings.getByRole('group', { name: 'Distances' });
   await expect(distances.getByRole('radio')).toHaveCount(2);
   await expect(distances.getByLabel('Miles', { exact: true })).toBeChecked();

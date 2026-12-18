@@ -10,6 +10,7 @@ import { countryName } from '@/utils/map/countries';
 import { postersFor } from '@/utils/map/posterData';
 import { joinNames } from '@/utils/map/travellerNames';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 const count = (n) => Number(n || 0).toLocaleString('en-GB');
 const word = (n, one, many) => (n === 1 ? one : many);
@@ -109,7 +110,7 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
               <li key={photo.id} className='grid gap-1 text-center text-xs'>
                 <img
                   src={photo.displayUrl || photo.thumbUrl}
-                  alt={photo.caption || `A photo from ${countryName(photo.countryCode)}`}
+                  alt={photoCaption(photo) || `A photo from ${countryName(photo.countryCode)}`}
                   loading='lazy'
                   className='aspect-square w-full border-2 border-poster-brown object-cover'
                 />

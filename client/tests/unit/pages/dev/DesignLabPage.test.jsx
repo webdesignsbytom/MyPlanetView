@@ -97,9 +97,11 @@ describe('DesignLabPage (dev server only)', () => {
       expect(document.getElementById('lab-tabs').textContent).toBe('Tabs');
       const types = [...document.querySelectorAll('section[aria-labelledby="lab-tabs"] [data-lab-tab]')];
       expect(types.map((el) => el.getAttribute('data-lab-tab'))).toEqual(TAB_TYPES.map((t) => t.id));
-      // The two the user found first: Settings' and Life's One Shots'
-      expect(TAB_TYPES[0].usedOn[0]).toContain('Settings');
-      expect(TAB_TYPES[1].usedOn[0]).toContain('Life’s One Shots');
+      // The real tabs first (the Strings panel's from Settings' redesign, 18 Dec 2026, until its
+      // own, 19 Dec 2026), then Settings' list and Life's One Shots' chapters
+      expect(TAB_TYPES[0].usedOn[0]).toContain('Nowhere on the site just now');
+      expect(TAB_TYPES[1].usedOn[0]).toContain('Settings');
+      expect(TAB_TYPES[2].usedOn[0]).toContain('Life’s One Shots');
       types.forEach((el, i) => {
         expect(el.querySelector('h3').textContent).toBe(`${i + 1}. ${TAB_TYPES[i].name}`);
         expect(el.textContent).toContain(TAB_TYPES[i].about);
@@ -113,19 +115,38 @@ describe('DesignLabPage (dev server only)', () => {
         const tabs = [...tabType(type.id).querySelectorAll('[role="tab"]')];
         expect(tabs.length > 0).toBe(type.tabs);
       }
-      // Settings' two, drawn by the site's own PanelTabs: the chosen one burgundy
-      const settings = tabType('panel');
-      const [looks, thisMap] = settings.querySelectorAll('[role="tab"]');
-      expect([looks.textContent, thisMap.textContent]).toEqual(['How it looks', 'This map']);
-      expect(settings.querySelector('[role="tablist"]').hasAttribute('data-panel-tabs')).toBe(true);
-      expect(looks.getAttribute('data-panel-tab')).toBe('chosen');
-      expect(looks.querySelector('[data-tab-paper]').className).toContain('bg-(--atlas-red-top)');
-      expect(thisMap.querySelector('[data-tab-paper]').className).toContain('paper-aged-side');
-      fireEvent.click(thisMap);
-      expect(thisMap.getAttribute('aria-selected')).toBe('true');
-      expect(looks.getAttribute('aria-selected')).toBe('false');
-      expect(settings.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(thisMap.id);
-      expect(showing('panel')).toContain('This map');
+      // The site's own PanelTabs, with the Strings panel's two of until 19 Dec 2026: the chosen one burgundy
+      const strings = tabType('panel');
+      const [visited, planned] = strings.querySelectorAll('[role="tab"]');
+      expect([visited.textContent, planned.textContent]).toEqual(['Visited', 'Planned']);
+      expect(strings.querySelector('[role="tablist"]').hasAttribute('data-panel-tabs')).toBe(true);
+      expect(visited.getAttribute('data-panel-tab')).toBe('chosen');
+      expect(visited.querySelector('[data-tab-paper]').className).toContain('bg-(--atlas-red-top)');
+      expect(planned.querySelector('[data-tab-paper]').className).toContain('paper-aged-side');
+      fireEvent.click(planned);
+      expect(planned.getAttribute('aria-selected')).toBe('true');
+      expect(visited.getAttribute('aria-selected')).toBe('false');
+      expect(strings.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe(planned.id);
+      expect(showing('panel')).toContain('Planned');
+
+      // Settings' list (18 Dec 2026, the user's redesign), drawn by the site's own SettingsNav
+      const parts = [...tabType('settingsSide').querySelectorAll('[data-settings-nav] button')];
+      expect(parts.map((b) => b.textContent)).toEqual([
+        'Map style',
+        'Visited places',
+        'Custom design',
+        'Map overlays',
+        'Map details',
+        'Preferences',
+        'This map',
+        'Plan',
+        'Import and download',
+      ]);
+      expect(parts[0].getAttribute('aria-current')).toBe('true');
+      fireEvent.click(parts[7]);
+      expect(parts[7].getAttribute('aria-current')).toBe('true');
+      expect(parts[0].hasAttribute('aria-current')).toBe(false);
+      expect(showing('settingsSide')).toBe('Showing: Plan');
 
       // Life's One Shots' chapters (17 Dec 2026, the user's redesign; its lists' tabs until then),
       // drawn by the site's own OneShotChapters: a press shows another

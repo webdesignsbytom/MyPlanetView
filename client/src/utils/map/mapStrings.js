@@ -57,10 +57,11 @@ export function drawnStrings(strings, { showAntarctica = true } = {}) {
 // little further along than the one beside it (TWIST_SHIFT_PX per pixel across): the second
 // colour's bands lie slanted across the string, as twisted plies do. Each strand is the
 // string's own path moved sideways, so all four are exactly as long and stay in step.
-// Sized for a 3.6px twine (mapDesign.js TWINED_STRING_PX; 10% thinner than at first, 25 Nov
-// 2026, the user's wish), the slant kept
-export const TWIST_STRAND_OFFSETS_PX = Object.freeze([-1.35, -0.45, 0.45, 1.35]);
-export const TWIST_STRAND_PX = 1.125;
+// Sized for a 3.2px twine (mapDesign.js TWINED_STRING_PX; 10% thinner than at first, 25 Nov
+// 2026, the user's wish, and thinner again, 19 Dec 2026: "a little thinner"), the strands as far
+// apart and as wide for its width as before, the slant kept
+export const TWIST_STRAND_OFFSETS_PX = Object.freeze([-1.2, -0.4, 0.4, 1.2]);
+export const TWIST_STRAND_PX = 1;
 export const TWIST_DASH_PX = 3;
 export const TWIST_SHIFT_PX = 0.9;
 

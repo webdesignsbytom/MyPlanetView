@@ -47,8 +47,10 @@ const DRAW_ORDER = ['PLANNED', 'VISITED'];
  * in string mode, marked in its kind's colour (`startKind`) until the second is chosen.
  * A map design can twist a second colour in, as baker's twine (25 Nov 2026, the user's wish):
  * its strands (twistStrands) sit a few pixels apart at any `zoom` (WorldMap's, in steps).
+ * `picture`: drawn in the Strings panel's picture (StringsPicture; 19 Dec 2026), the same look
+ * with none of the map's own `data-*` marks, so nothing finds its strings as the map's.
  */
-function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null, startKind = 'VISITED', onRemove = null, removeKind = 'VISITED', afterTap }) {
+function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null, startKind = 'VISITED', onRemove = null, removeKind = 'VISITED', afterTap, picture = false }) {
   const drawn = useMemo(() => drawnStrings(strings, { showAntarctica }), [strings, showAntarctica]);
   const kinds = useMemo(
     () =>
@@ -63,11 +65,13 @@ function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null
   if (!drawn.length && !start) return null;
 
   const remove = (string) => (afterTap ? afterTap(() => onRemove(string)) : onRemove(string));
+  // The map's marks (its tests and string mode find them), none in a picture
+  const mark = (attributes) => (picture ? {} : attributes);
   return (
-    <g data-map-strings='' className='pointer-events-none'>
+    <g {...mark({ 'data-map-strings': '' })} data-picture-strings={picture ? '' : undefined} className='pointer-events-none'>
       {kinds.map(({ kind, strings: ofKind }) =>
         ofKind.map((string) => (
-          <g key={string.id} data-string={`${string.from}-${string.to}`} data-string-kind={kind} className={LOOKS[kind].seeThrough}>
+          <g key={string.id} {...mark({ 'data-string': `${string.from}-${string.to}`, 'data-string-kind': kind })} className={LOOKS[kind].seeThrough}>
             <path d={string.d} fill='none' strokeWidth={THREAD_PX} strokeLinecap='round' className={LOOKS[kind].thread} />
             {strands.get(string.id).map((strand, index) => (
               <path
@@ -78,11 +82,11 @@ function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null
                 strokeWidth={TWIST_STRAND_PX}
                 strokeDasharray={TWIST_DASHES}
                 strokeDashoffset={strand.dashOffset}
-                data-string-strand=''
+                {...mark({ 'data-string-strand': '' })}
                 className={LOOKS[kind].strand}
               />
             ))}
-            {onRemove && kind === removeKind ? (
+            {onRemove && kind === removeKind && !picture ? (
               <path
                 d={string.d}
                 fill='none'
@@ -102,7 +106,7 @@ function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null
         )),
       )}
       {kinds.map(({ kind, pins }) => (
-        <g key={kind} data-string-pins={kind} className={LOOKS[kind].seeThrough}>
+        <g key={kind} {...mark({ 'data-string-pins': kind })} className={LOOKS[kind].seeThrough}>
           <path d={pins.map(dot).join('')} strokeWidth={RIM_PX} strokeLinecap='round' className='stroke-map-edge' />
           <path d={pins.map(dot).join('')} strokeWidth={HEAD_PX} strokeLinecap='round' className={LOOKS[kind].head} />
         </g>

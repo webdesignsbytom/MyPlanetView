@@ -189,8 +189,8 @@ describe('avatars and generic uploads', () => {
 
 describe('map settings', () => {
   it('keeps the viewer’s known settings, refusing an unknown value', async () => {
-    const { data } = await put('/api/users/map-settings', { mapSettings: { style: 'starry', showGrid: false, countriesAsked: true, extra: 1 } });
-    expect(data.mapSettings).toEqual({ style: 'starry', showGrid: false, countriesAsked: true });
+    const { data } = await put('/api/users/map-settings', { mapSettings: { style: 'starry', showGrid: false, countriesAsked: true, welcomeShown: true, extra: 1 } });
+    expect(data.mapSettings).toEqual({ style: 'starry', showGrid: false, countriesAsked: true, welcomeShown: true });
     expect((await get('/api/users/map-settings')).data.mapSettings).toEqual(data.mapSettings);
     expect((await put('/api/users/map-settings', { mapSettings: { style: 'jupiter' } })).status).toBe(400);
     // The engraved ocean (25 Nov 2026)

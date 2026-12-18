@@ -10,6 +10,7 @@ import { getSubdivisions } from '@/api/travelApi';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import { formatDay } from '@/utils/functions/dates';
+import { UPRIGHT_PHONE_QUERY } from '@/utils/layout/phone';
 import { stubMatchMedia, withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({ getSubdivisions: vi.fn() }));
@@ -173,6 +174,33 @@ describe('CountryPanel', () => {
     expect(ticket.querySelector('[data-status-controls]').className).toContain('[&_.app-select]:py-1 [&_input]:py-1');
   });
 
+  // 18 Dec 2026, the user's wish: half the gap between "Been there?" and "First went" and their
+  // boxes, these two only, not every field on the site
+  it('sets "Been there?" and "First went" half the usual gap above their boxes', () => {
+    const { stub } = open({ canEdit: true, visit: { status: 'VISITED' } });
+    const fieldOf = (label) => [...stub().querySelectorAll('label')].find((l) => l.textContent === label).parentElement;
+    for (const label of ['Been there?', 'First went']) {
+      expect(fieldOf(label).className).toContain('gap-y-1');
+      expect(fieldOf(label).className).not.toContain('gap-y-2');
+    }
+  });
+
+  // 19 Dec 2026, the user's wish: on a phone "these two inputs ... can share a row"
+  it('sets "Been there?" and "First went" side by side outside the stub, the dropdown alone the whole width', () => {
+    const columns = (ticket) => ticket.querySelector('[data-status-controls]').className.split(' ');
+    const wide = open({ canEdit: true, visit: { status: 'VISITED' } });
+    expect(columns(wide.ticket)).not.toContain('grid-cols-2');
+    wide.unmount();
+
+    stubMatchMedia(() => false);
+    const dated = open({ canEdit: true, visit: { status: 'VISITED' } });
+    expect(columns(dated.ticket)).toContain('grid-cols-2');
+    expect(dated.ticket.querySelector('[data-status-controls] input[type="date"]')).not.toBeNull();
+    dated.unmount();
+    const { ticket } = open({ canEdit: true, visit: { status: 'WANT_TO_GO' } });
+    expect(columns(ticket)).not.toContain('grid-cols-2');
+  });
+
   it('puts the controls at the head of the content on phones', () => {
     stubMatchMedia(() => false);
     const { stub, ticket } = open({ canEdit: true });
@@ -251,6 +279,20 @@ describe('CountryPanel', () => {
     fireEvent.change(ticket.querySelector('textarea'), { target: { value: 'Cherry blossom' } });
     fireEvent.click(screen.getByText('Save note'));
     await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'WANT_TO_GO', { notes: 'Cherry blossom' }));
+  });
+
+  // 19 Dec 2026, the user's wish: "close the input once saved"
+  it('closes the note’s box once saved, the focus back on its pen, with a “Note saved” stamp', async () => {
+    const { ticket, onSetVisit } = open({ canEdit: true, visit: { status: 'WANT_TO_GO' } });
+    onSetVisit.mockResolvedValue({});
+    const pen = ticket.querySelector('[data-notes-toggle]');
+    fireEvent.click(pen);
+    fireEvent.change(ticket.querySelector('textarea'), { target: { value: 'Cherry blossom' } });
+    fireEvent.click(screen.getByText('Save note'));
+    await waitFor(() => expect(ticket.querySelector('textarea')).toBeNull());
+    expect(pen.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('Note saved')).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(pen));
   });
 
   it('shows moments only once the country is visited, or has some already', () => {
@@ -412,9 +454,14 @@ describe('CountryPanel', () => {
     stubMatchMedia(() => false);
     photos = list([{ id: 'p1' }]);
     const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' }, onPlay: vi.fn(), onAddPhotos: vi.fn(), onPlanTrip: vi.fn() });
-    const cells = [...ticket.querySelector('[data-ticket-buttons]').children];
+    const row = ticket.querySelector('[data-ticket-buttons]');
+    const cells = [...row.children];
     expect(cells[0].textContent).toBe('Play slideshow');
     expect(cells[0].style.gridColumn).toBe('1 / -1');
+    // Its two rows as far apart as the ticket's parts (gap-4), so every row is evenly spaced (19
+    // Dec 2026, the user's wish)
+    expect(row.className.split(' ')).toContain('gap-y-4');
+    expect(ticket.querySelector('[data-ticket-scroll]').className.split(' ')).toContain('gap-4');
     expect(cells.slice(1).map((cell) => cell.querySelector('button')).map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Plan a trip', 'Add photos', 'Notes']);
   });
 
@@ -629,8 +676,9 @@ describe('CountryPanel', () => {
   });
 
   // On a phone the "Region" stamp is in the stub, straight under the poster (17 Dec 2026, the
-  // user's wish); on a wider screen it heads the content
-  it('puts a region’s stamp under the poster on a phone, at the head of the content elsewhere', () => {
+  // user's wish); on a wider screen it heads the content. Since 19 Dec 2026 only a phone on its
+  // side has a stub (the upright one's below)
+  it('puts a region’s stamp under the poster on a phone on its side, at the head of the content elsewhere', () => {
     const wide = open({ code: 'XB', canEdit: true, visit: { status: 'LIVED' } });
     const stamps = () => [...wide.ticket.querySelectorAll('[data-region-stamp]')];
     expect(stamps()).toHaveLength(1);
@@ -645,6 +693,61 @@ describe('CountryPanel', () => {
     expect(stub().contains(stamp)).toBe(true);
     // Straight under the poster
     expect(stamp.previousElementSibling.tagName).toBe('FIGURE');
+  });
+
+  // 19 Dec 2026, the user's design: "move most of the stuff from the left hand col into the top
+  // part". A phone held upright has no stub: the poster, status and first visit are in the header,
+  // the country guide among the round buttons
+  describe('on a phone held upright', () => {
+    beforeEach(() => stubMatchMedia((query) => query === UPRIGHT_PHONE_QUERY));
+
+    it('has no stub: the poster, how the map stands with it and the first visit are in the header', () => {
+      const { ticket, stub } = open({ visit: { status: 'VISITED', firstVisitedOn: '2018-07-14' } });
+      expect(stub()).toBeNull();
+      const header = ticket.querySelector('header[data-ticket-header-poster]');
+      expect(header.querySelector('[data-ticket-poster]')).not.toBeNull();
+      const line = header.querySelector('[data-ticket-status]');
+      expect(line.textContent).toBe(`Visited, First went ${formatDay('2018-07-14')}`);
+      // A viewer reads it there, so the content's own line goes
+      expect(line.hasAttribute('aria-hidden')).toBe(false);
+      expect(ticket.textContent).not.toContain('Visited, first on');
+    });
+
+    it('asks "Somewhere to go next?" before a visit', () => {
+      const { ticket } = open();
+      expect(ticket.querySelector('header [data-ticket-status]').textContent).toBe('Not been yet, Somewhere to go next?');
+    });
+
+    it('keeps an editor’s controls in the content, the header’s line hidden from screen readers', () => {
+      const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' } });
+      expect(ticket.querySelector('[data-ticket-scroll] [data-status-controls] select')).not.toBeNull();
+      expect(ticket.querySelector('header [data-ticket-status]').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('puts the country guide last among the round buttons', () => {
+      photos = list([{ id: 'p1' }]);
+      const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' }, onPlay: vi.fn(), onAddPhotos: vi.fn(), onPlanTrip: vi.fn() });
+      const cells = [...ticket.querySelector('[data-ticket-buttons]').children];
+      const names = cells.map((cell) => cell.querySelector('a, button')).map((b) => b.getAttribute('aria-label') || b.textContent);
+      expect(names).toEqual(['Play slideshow', 'Plan a trip', 'Add photos', 'Notes', 'Country guide']);
+      const guide = cells.at(-1).querySelector('a');
+      expect(guide.getAttribute('href')).toBe('/countries/france');
+      expect(guide.hasAttribute('data-country-guide')).toBe(true);
+    });
+
+    it('gives a viewer the guide alone, and a UK nation the UK’s', () => {
+      const { ticket } = open({ code: 'XC' }, { splitUk: true });
+      const cells = [...ticket.querySelector('[data-ticket-buttons]').children];
+      expect(cells).toHaveLength(1);
+      expect(cells[0].querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
+    });
+
+    it('puts a region’s stamp at the head of the content', () => {
+      const { ticket } = open({ code: 'XB', canEdit: true, visit: { status: 'LIVED' } });
+      const stamps = ticket.querySelectorAll('[data-region-stamp]');
+      expect(stamps).toHaveLength(1);
+      expect(ticket.querySelector('[data-ticket-scroll]').contains(stamps[0])).toBe(true);
+    });
   });
 
   it('gives a country no region stamp', () => {
@@ -725,11 +828,17 @@ describe('CountryPanel: its trips’ albums', () => {
     const { container } = open({ code: 'VN', trips, visit: { status: 'VISITED' }, canEdit: true, onPlanTrip: vi.fn() });
     const choices = [...container.querySelectorAll('[data-country-trip]')].map((b) => b.textContent);
     expect(choices).toEqual(['Every photo (9)', 'Vietnam 2012 (3)', 'Vietnam 2020 (4)', 'Not on a trip (2)']);
-    // Under the row of buttons at the top (15 Dec 2026, the user's wish), above the moments
+    // Inside the album they choose for, first under its heading, folding away with it, on every
+    // screen (19 Dec 2026, the user's wishes: they were under the row of buttons at the top, above
+    // the moments)
     const albums = container.querySelector('[data-country-trip]').parentElement;
-    expect(container.querySelector('[data-ticket-buttons]')).not.toBeNull();
-    expect(albums.previousElementSibling).toBe(container.querySelector('[data-ticket-buttons]'));
-    expect(Boolean(albums.compareDocumentPosition(container.querySelector('[data-moment-list]')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    const body = container.querySelector('[data-album-body]');
+    expect(albums.parentElement).toBe(body);
+    expect(body.firstElementChild).toBe(albums);
+    expect(Boolean(albums.compareDocumentPosition(container.querySelector('[data-moment-list]')) & Node.DOCUMENT_POSITION_PRECEDING)).toBe(true);
+    fireEvent.click(container.querySelector('[data-album-toggle]'));
+    expect(body.hidden).toBe(true);
+    fireEvent.click(container.querySelector('[data-album-toggle]'));
     expect(container.querySelector('[data-country-trip="all"]').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(container.querySelector('[data-country-trip="t2012"]'));
     expect(container.querySelector('[data-country-trip="t2012"]').getAttribute('aria-pressed')).toBe('true');

@@ -1,20 +1,6 @@
 import React from 'react';
-
-const STAGE_LABELS = {
-  waiting: 'Waiting',
-  reading: 'Reading the date and place',
-  resizing: 'Making the copies',
-  uploading: 'Uploading',
-  saving: 'Saving',
-  done: 'Added',
-  failed: 'Not added',
-};
-// A video's own steps (utils/photos/uploadVideo.js)
-const VIDEO_STAGE_LABELS = {
-  ...STAGE_LABELS,
-  reading: 'Reading the video',
-  cleaning: 'Taking out the location',
-};
+// Utils
+import { STAGE_LABELS, VIDEO_STAGE_LABELS } from '@/utils/photos/uploadStages';
 
 const MB = 1024 * 1024;
 // Big uploads (videos) also say how far they've got in megabytes

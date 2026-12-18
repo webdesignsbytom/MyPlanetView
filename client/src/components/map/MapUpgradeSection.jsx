@@ -10,6 +10,7 @@ import VerifyFirstNote from './VerifyFirstNote';
 // Utils
 import { extraMapPriceText, planOf } from '@/utils/constants/plans';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
 /**
  * Which plan this map runs on, for its owner, on a map that isn't their main one (19 Nov 2026,
@@ -66,8 +67,8 @@ function MapUpgradeSection({ map, locked = false, onChanged, onPay }) {
   }
 
   return (
-    <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='map-upgrade-heading'>
-      <h3 id='map-upgrade-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+    <section className='grid gap-2' aria-labelledby='map-upgrade-heading'>
+      <h3 id='map-upgrade-heading' className={SETTINGS_HEADING}>
         This map’s plan
       </h3>
       <p className='text-sm opacity-80'>{text}</p>

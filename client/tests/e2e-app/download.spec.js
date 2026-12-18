@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, HOME_MAP, openMap, openTool } from './fixtures.js';
+import { test, expect, HOME_MAP, openMap, openSettings, openTool } from './fixtures.js';
 
 // "Print or download" (docs/API.md, "Downloads"): an editor gets a country's, a trip's or
 // the whole map's best copies as a zip made in the browser, then the print partners. The
@@ -112,9 +112,9 @@ test.describe('Print or download', () => {
   test('the whole map comes in a folder per country, hidden photos too', async ({ page }) => {
     await withoutSavePicker(page);
     await openMap(page);
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    await settings.getByRole('button', { name: 'Download or print photos' }).click();
+    // Settings' "Import and download" (18 Dec 2026, the user's redesign)
+    const { part } = await openSettings(page, 'Import and download');
+    await part.getByRole('button', { name: 'Download or print photos' }).click();
     const dialog = page.getByRole('dialog', { name: `Print or download: ${HOME_MAP}` });
     await expect(dialog.getByText('16 photos', { exact: true })).toBeVisible();
 

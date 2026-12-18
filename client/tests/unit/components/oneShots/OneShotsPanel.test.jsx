@@ -15,11 +15,45 @@ vi.mock('@/hooks/useOneShotPhotos', () => ({
 // The map's photos to choose from, and an uploader that saves one photo when pressed
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 vi.mock('@/components/photos/PhotoUploader', () => ({
-  default: ({ onUploaded, defaultCountryCode }) => (
-    <button type='button' onClick={() => onUploaded({ id: 'new-1', kind: 'PHOTO', thumbUrl: '/new.webp' })}>
-      {`Upload (${defaultCountryCode || 'no country'})`}
+  default: ({ onUploaded, countryCode, dropOnly, photosOnly, maxFiles, previews }) => (
+    <button
+      type='button'
+      onClick={() => onUploaded({ id: 'new-1', kind: 'PHOTO', thumbUrl: '/new.webp' })}
+      data-drop-only={dropOnly && photosOnly ? '' : undefined}
+      data-max-files={maxFiles}
+      data-previews={previews ? '' : undefined}
+    >
+      {`Upload (${countryCode || 'no country'})`}
     </button>
   ),
+}));
+
+// The photo album opened to choose from (its own tests: tests/unit/components/photos/album/): the
+// map's photos to press, up to the most
+vi.mock('@/components/photos/album/AlbumPickerDialog', () => ({
+  default: ({ chosen, onChange, max, fullText, onClose }) => {
+    const all = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `p${n}`, thumbUrl: `/p${n}.webp`, name: `Photo ${n}` }));
+    const on = (photo) => chosen.some((p) => p.id === photo.id);
+    return (
+      <div role='dialog' aria-label='Choose your photos'>
+        {all.map((photo) => (
+          <button
+            key={photo.id}
+            type='button'
+            aria-pressed={on(photo)}
+            disabled={!on(photo) && chosen.length >= max}
+            onClick={() => onChange(on(photo) ? chosen.filter((p) => p.id !== photo.id) : [...chosen, { id: photo.id, thumbUrl: photo.thumbUrl }])}
+          >
+            {photo.name}
+          </button>
+        ))}
+        {chosen.length >= max ? <p>{fullText}</p> : null}
+        <button type='button' onClick={onClose}>
+          Done
+        </button>
+      </div>
+    );
+  },
 }));
 
 const TRAVELLERS = [
@@ -326,8 +360,17 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     const { container, onSave } = open({ canEdit: true });
     fireEvent.click(within(card(container, 'lion')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Lion' });
-    expect(dialog.textContent).toContain('Wildlife · On safari');
-    expect(dialog.textContent).toContain('Not ticked yet on this map.');
+    // Laid out as the user drew it (18 Dec 2026): the photo across the top with its name, list and
+    // group and whether it's ticked over it; on a phone the panel's own box
+    const hero = dialog.querySelector('[data-modal-body]').firstElementChild.querySelector('[data-one-shot-hero]');
+    expect(within(hero).getByRole('heading', { level: 2, name: 'Lion' })).toBeTruthy();
+    expect(hero.textContent).toContain('Wildlife · On safari');
+    // 18 Dec 2026, the user's wish: "not ticked yet should say not yet seen"
+    expect(hero.querySelector('[data-one-shot-not-ticked]').textContent).toBe('Not yet seen');
+    // A new tick is the form at once: nothing to write out yet
+    expect(dialog.querySelector('[data-one-shot-details]')).toBeNull();
+    expect(dialog.className).toContain('phone:h-full');
+    expect(dialog.parentElement.className).toContain('p-3 nophone:px-4 nophone:py-6');
     fireEvent.change(within(dialog).getByRole('combobox', { name: /Where/ }), { target: { value: 'KE' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Charlie' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tick it' }));
@@ -347,9 +390,11 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     chapter('Birds');
     fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
     const puffin = screen.getByRole('dialog', { name: 'Atlantic puffin' });
-    const tick = puffin.querySelector('[data-one-shot-tick]');
-    expect(tick.textContent).toContain('Lena');
-    expect(tick.textContent).not.toContain('Maya');
+    expect(puffin.querySelector('[data-one-shot-tick]').textContent).not.toContain('Maya');
+    expect(puffin.querySelector('[data-one-shot-detail="who"]').textContent).toBe('Who saw itLena');
+    fireEvent.click(within(puffin).getByRole('button', { name: 'Edit' }));
+    expect(within(puffin).getByRole('button', { name: 'Lena' }).getAttribute('aria-pressed')).toBe('true');
+    expect(within(puffin).queryByRole('button', { name: 'Maya' })).toBeNull();
     fireEvent.click(within(puffin).getByRole('button', { name: /^Close/ }));
     chapter('On safari');
 
@@ -369,18 +414,23 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(screen.queryByText('Who saw it')).toBeNull();
   });
 
-  it('pairs “When” with “Where”, the two photo actions, and “Tick it” with the Travel Desk', () => {
+  // 18 Dec 2026, the user's design: "When" beside "Where" and "Albums" beside "Upload" on a phone too
+  it('pairs “When” with “Where” and the two photo buttons everywhere, “Tick it” with the Travel Desk where there’s room', () => {
     const { container } = open({ canEdit: true, photoSource: { mapId: 'm1' }, uploader: { mapId: 'm1', onUploaded: vi.fn() } });
     fireEvent.click(within(card(container, 'lion')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Lion' });
     const whenWhere = dialog.querySelector('[data-one-shot-when-where]');
-    expect(whenWhere.className).toContain('sm:grid-cols-2');
+    expect(whenWhere.className.split(' ')).toContain('grid-cols-2');
+    expect(whenWhere.className).not.toContain('sm:grid-cols-2');
     // The date's fields join its grid, so "Where" sits beside "When"
     expect(whenWhere.firstElementChild.className).toBe('contents');
     expect(within(whenWhere).getByRole('combobox', { name: /When/ })).toBeTruthy();
     expect(within(whenWhere).getByRole('combobox', { name: /Where/ })).toBeTruthy();
     const photoRow = dialog.querySelector('[data-photo-picker-actions]');
+    expect(photoRow.className.split(' ')).toContain('grid-cols-2');
     expect([...photoRow.children].map((el) => el.getAttribute('data-photo-source'))).toEqual(['albums', 'upload']);
+    expect(within(photoRow).getByRole('button', { name: 'Choose from your albums' }).textContent).toBe('Albums');
+    expect(within(dialog).getByRole('group', { name: 'Your photos' }).querySelector('legend').textContent).toBe('Your photos · 0/5');
     const save = within(dialog).getByRole('button', { name: 'Tick it' });
     const desk = within(dialog).getByRole('button', { name: 'Travel Desk' });
     const row = save.parentElement;
@@ -401,12 +451,82 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(within(screen.getByRole('dialog', { name: 'Atlantic puffin' })).queryByRole('button', { name: 'Travel Desk' })).toBeNull();
   });
 
+  // 18 Dec 2026, the user's wish: "if they have already marked it as seen and added dates on and
+  // locations. we can hide all the inputs. print the info and have a edit button"
+  it('writes a tick out with an Edit button, which swaps in the form; Cancel goes back', () => {
+    const { container } = open({ canEdit: true });
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    expect(dialog.querySelector('[data-one-shot-form]')).toBeNull();
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
+    expect(within(dialog).queryByRole('textbox')).toBeNull();
+    const details = dialog.querySelector('[data-one-shot-details]');
+    const rows = Object.fromEntries([...details.querySelectorAll('[data-one-shot-detail]')].map((row) => [row.getAttribute('data-one-shot-detail'), row.querySelector('dd').textContent]));
+    expect(rows).toEqual({ when: 'June 2013', where: 'Ireland', who: 'Charlie', note: 'On the Skelligs' });
+    // When beside Where, as the form has them
+    expect(details.querySelector('dl').className.split(' ')).toContain('grid-cols-2');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Edit' }));
+    expect(dialog.querySelector('[data-one-shot-details]')).toBeNull();
+    const when = within(dialog).getByRole('combobox', { name: 'When' });
+    expect(document.activeElement).toBe(when);
+    expect(within(dialog).queryByRole('button', { name: 'Take it off' })).toBeNull();
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'A note' }), { target: { value: 'Not kept' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(dialog.querySelector('[data-one-shot-form]')).toBeNull();
+    expect(dialog.querySelector('[data-one-shot-detail="note"] dd').textContent).toBe('On the Skelligs');
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Edit' }));
+  });
+
+  // 18 Dec 2026, the user's wish: "we still have space for the persons images to be on the ticked items"
+  it('writes a tick’s own photos out under it, three to a row; with none, an editor is offered to add some', () => {
+    const photos = [1, 2, 3, 4].map((n) => ({ id: `o${n}`, thumbUrl: `/o${n}.webp`, displayUrl: `/o${n}d.webp` }));
+    const { container, unmount } = open({ canEdit: true, oneShots: { oneShots: [{ ...PUFFIN, photos, photo: photos[0] }], suggestions: [] } });
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    let dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    const list = dialog.querySelector('[data-one-shot-details] [data-one-shot-own-photo-list]');
+    expect(list.querySelector('p').textContent).toBe('Your photos · 4/5');
+    expect(within(list).getByRole('list', { name: 'Your photos of it' }).className).toContain('grid-cols-3');
+    fireEvent.click(within(list).getByRole('button', { name: 'Show photo 3' }));
+    expect(within(dialog).getByRole('img', { name: 'Photo 3 of 4: Atlantic puffin' }).getAttribute('src')).toBe('/o3d.webp');
+    // Before the buttons
+    expect(list.compareDocumentPosition(within(dialog).getByRole('button', { name: 'Edit' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    unmount();
+
+    const none = open({ canEdit: true, photoSource: { mapId: 'm1' } });
+    chapter('Birds');
+    fireEvent.click(within(card(none.container, 'puffin')).getByRole('button'));
+    dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    expect(dialog.querySelector('[data-one-shot-no-photos]').textContent).toContain('None yet: add up to 5 of your photos.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add photos' }));
+    expect(dialog.querySelector('[data-one-shot-form]')).toBeTruthy();
+  });
+
+  it('shows a viewer no photos box when the tick has none', () => {
+    const { container } = open();
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    expect(dialog.querySelector('[data-one-shot-own-photo-list]')).toBeNull();
+  });
+
+  it('writes out only what a tick has', () => {
+    const { container } = open({ canEdit: true, oneShots: { oneShots: [{ ...PUFFIN, seenOn: null, datePrecision: null, notes: null, travellerIds: [] }], suggestions: [] } });
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    const details = screen.getByRole('dialog', { name: 'Atlantic puffin' }).querySelector('[data-one-shot-details]');
+    expect([...details.querySelectorAll('[data-one-shot-detail]')].map((row) => row.getAttribute('data-one-shot-detail'))).toEqual(['where']);
+  });
+
   it('changes and takes off a tick', async () => {
     const { container, onSave, onRemove } = open({ canEdit: true });
     chapter('Birds');
     fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
     expect(dialog.querySelector('[data-one-shot-tick]').textContent).toContain('Seen: June 2013, in Ireland');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Edit' }));
     expect(within(dialog).getByRole('textbox', { name: 'A note' }).value).toBe('On the Skelligs');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith('puffin', expect.objectContaining({ seenOn: '2013-06-01', datePrecision: 'MONTH', countryCode: 'IE', notes: 'On the Skelligs' })));
@@ -414,6 +534,18 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Atlantic puffin' })).getByRole('button', { name: 'Take it off' }));
     await waitFor(() => expect(onRemove).toHaveBeenCalledWith('puffin'));
+  });
+
+  it('says why a tick wasn’t taken off, and keeps it', async () => {
+    const { container, onRemove } = open({ canEdit: true });
+    onRemove.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
+    chapter('Birds');
+    fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
+    const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Take it off' }));
+    await waitFor(() => expect(within(dialog).getByRole('alert').textContent).toBe('Offline.'));
+    expect(within(dialog).getByRole('button', { name: 'Take it off' }).disabled).toBe(false);
+    expect(dialog.querySelector('[data-one-shot-details]')).toBeTruthy();
   });
 
   it('says why a tick didn’t save', async () => {
@@ -442,8 +574,12 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
     expect(dialog.querySelector('[data-one-shot-form]')).toBeNull();
-    expect(dialog.textContent).toContain('Charlie');
-    expect(dialog.textContent).toContain('On the Skelligs');
+    expect(dialog.querySelector('[data-one-shot-tick]').textContent).toBe('Seen: June 2013, in Ireland');
+    const details = dialog.querySelector('[data-one-shot-details]');
+    expect(details.textContent).toContain('Charlie');
+    expect(details.textContent).toContain('On the Skelligs');
+    // Nothing to change: no buttons
+    expect(within(details).queryByRole('button')).toBeNull();
   });
 
   it('tells an unverified editor why it’s locked', () => {
@@ -494,20 +630,36 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     fireEvent.click(within(card(container, 'lion')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Lion' });
     expect(within(dialog).getByRole('group', { name: 'Your photos' })).toBeTruthy();
+    // The photo album opens over it to choose in (18 Dec 2026, the user's wish)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Choose from your albums' }));
-    for (const n of [1, 2, 3, 4, 5]) fireEvent.click(within(dialog).getByRole('button', { name: `Photo ${n}` }));
-    expect(within(dialog).getByRole('button', { name: 'Photo 6' }).disabled).toBe(true);
-    expect(dialog.textContent).toContain('That’s the most: 5.');
-    for (const n of [3, 4, 5]) fireEvent.click(within(dialog).getByRole('button', { name: `Photo ${n}` }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Choose from your albums' }));
+    const picker = await screen.findByRole('dialog', { name: 'Choose your photos' });
+    for (const n of [1, 2, 3, 4, 5]) fireEvent.click(within(picker).getByRole('button', { name: `Photo ${n}` }));
+    expect(within(picker).getByRole('button', { name: 'Photo 6' }).disabled).toBe(true);
+    expect(picker.textContent).toContain('That’s the most: 5.');
+    for (const n of [3, 4, 5]) fireEvent.click(within(picker).getByRole('button', { name: `Photo ${n}` }));
+    fireEvent.click(within(picker).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog', { name: 'Choose your photos' })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Put photo 2 on the card' }));
     expect(dialog.textContent).toContain('The first is on its card');
 
     // A new photo uploaded here joins the tick, never a video
     fireEvent.change(within(dialog).getByRole('combobox', { name: /Where/ }), { target: { value: 'KE' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Upload new photos' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Upload (KE)' }));
+    // In a dialog of its own over the form: the drop box alone, its photos going where "Where"
+    // says, only as many as still fit, each a small preview (18 Dec 2026, the user's wishes)
+    const uploads = screen.getByRole('dialog', { name: 'Upload photos' });
+    expect(dialog.contains(uploads)).toBe(false);
+    expect(within(uploads).getByRole('status').textContent).toBe('2 of 5 chosen');
+    const uploader = within(uploads).getByRole('button', { name: 'Upload (KE)' });
+    expect(uploader.hasAttribute('data-drop-only')).toBe(true);
+    expect(uploader.hasAttribute('data-previews')).toBe(true);
+    expect(uploader.getAttribute('data-max-files')).toBe('3');
+    fireEvent.click(uploader);
     expect(uploaded).toHaveBeenCalledWith(expect.objectContaining({ id: 'new-1' }));
+    expect(within(uploads).getByRole('status').textContent).toBe('3 of 5 chosen');
+    expect(within(uploads).getByRole('button', { name: 'Upload (KE)' }).getAttribute('data-max-files')).toBe('2');
+    fireEvent.click(within(uploads).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog', { name: 'Upload photos' })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tick it' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith('lion', expect.objectContaining({ countryCode: 'KE', photoIds: ['p2', 'p1', 'new-1'] })));
   });
@@ -518,6 +670,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     chapter('Birds');
     fireEvent.click(within(card(container, 'puffin')).getByRole('button'));
     const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Edit' }));
     expect(within(dialog).queryByRole('button', { name: 'Upload new photos' })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith('puffin', expect.objectContaining({ photoIds: ['p4'] })));

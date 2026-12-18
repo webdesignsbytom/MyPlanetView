@@ -18,6 +18,14 @@ describe('FirstVisitDateField', () => {
     return { onSave, input: container.querySelector('input#first'), container };
   };
 
+  // 18 Dec 2026, the user's wish: half the usual gap between the label and the box
+  it('sits its label half the usual gap above the box', () => {
+    const { container } = field();
+    const wrapper = container.querySelector('label[for="first"]').parentElement;
+    expect(wrapper.className).toContain('gap-y-1');
+    expect(wrapper.className).not.toContain('gap-y-2');
+  });
+
   it('shows the saved date, from 1900 to today', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 23, 12));
@@ -94,17 +102,77 @@ describe('CountryNotes', () => {
     expect(render(<CountryNotes code='FR' notes={null} canEdit={false} />).container.firstChild).toBeNull();
   });
 
+  // 19 Dec 2026, the user's wish: "notes should have a rounded border"
+  it('shows the note in a card with rounded corners', () => {
+    const { container } = render(<CountryNotes code='JP' notes='Cherry blossom' canEdit={false} />);
+    expect(container.querySelector('[data-notes-card]').className.split(' ')).toEqual(expect.arrayContaining(['rounded-lg', 'border-2']));
+  });
+
   it('saves an editor’s note, cleaned, and says so', async () => {
     const onSave = vi.fn().mockResolvedValue({});
-    const { container } = render(<CountryNotes code='JP' notes='' canEdit onSave={onSave} />);
+    const onSaved = vi.fn();
+    const { container } = render(<CountryNotes code='JP' notes='' canEdit onSave={onSave} onSaved={onSaved} />);
     const save = screen.getByText('Save note');
     expect(save.disabled).toBe(true);
     fireEvent.change(container.querySelector('textarea'), { target: { value: '  Go in spring  ' } });
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Note saved.'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Note saved'));
     expect(onSave).toHaveBeenCalledWith('Go in spring');
+    // The ticket's cue to close the box
+    expect(onSaved).toHaveBeenCalledTimes(1);
     expect(container.querySelector('textarea').value).toBe('Go in spring');
+  });
+
+  // 19 Dec 2026, the user's wishes: "close the input once saved", and a "Note saved" no one misses
+  it('shows a green “Note saved” stamp under the note once its box closes, gone when it opens again', async () => {
+    const onSave = vi.fn().mockResolvedValue({});
+    const props = { code: 'JP', canEdit: true, onSave };
+    const { container, rerender } = render(<CountryNotes {...props} notes='' open />);
+    fireEvent.change(container.querySelector('textarea'), { target: { value: 'Go in spring' } });
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText('Note saved');
+    // Closed by the ticket, with the note saved: the note as text, the stamp under it
+    rerender(<CountryNotes {...props} notes='Go in spring' open={false} />);
+    expect(container.querySelector('textarea')).toBeNull();
+    expect(container.querySelector('section p').textContent).toBe('Go in spring');
+    const stamp = screen.getByRole('status');
+    expect(stamp.textContent).toBe('Note saved');
+    expect(stamp.querySelector('p').className).toContain('text-status-good');
+    expect(container.querySelector('section').nextElementSibling).toBe(stamp);
+    // Opened again, it's gone, and stays gone once closed without a save
+    rerender(<CountryNotes {...props} notes='Go in spring' open />);
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<CountryNotes {...props} notes='Go in spring' open={false} />);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('keeps no stamp from one place on the next', async () => {
+    const onSave = vi.fn().mockResolvedValue({});
+    const { container, rerender } = render(<CountryNotes code='JP' notes='' canEdit onSave={onSave} open />);
+    fireEvent.change(container.querySelector('textarea'), { target: { value: 'Go in spring' } });
+    fireEvent.submit(container.querySelector('form'));
+    await screen.findByText('Note saved');
+    rerender(<CountryNotes code='FR' notes='Paris' canEdit onSave={onSave} open={false} />);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: a small spinner in the button while it saves
+  it('turns a small spinner in "Save note" while it saves, gone once saved', async () => {
+    let finish;
+    const onSave = vi.fn(() => new Promise((resolve) => (finish = resolve)));
+    const { container } = render(<CountryNotes code='JP' notes='' canEdit onSave={onSave} />);
+    const save = screen.getByText('Save note');
+    expect(save.querySelector('[data-saving]')).toBeNull();
+    fireEvent.change(container.querySelector('textarea'), { target: { value: 'Go in spring' } });
+    fireEvent.submit(container.querySelector('form'));
+    await vi.waitFor(() => expect(save.querySelector('[data-saving]')).not.toBeNull());
+    expect(save.querySelector('[data-saving]').getAttribute('aria-hidden')).toBe('true');
+    expect(save.getAttribute('aria-busy')).toBe('true');
+    expect(save.textContent).toBe('Save note');
+    finish();
+    await vi.waitFor(() => expect(save.querySelector('[data-saving]')).toBeNull());
+    expect(screen.getByText('Note saved')).toBeTruthy();
   });
 
   it('clears a note emptied out', async () => {
@@ -112,7 +180,7 @@ describe('CountryNotes', () => {
     const { container } = render(<CountryNotes code='JP' notes='Old' canEdit onSave={onSave} />);
     fireEvent.change(container.querySelector('textarea'), { target: { value: '   ' } });
     fireEvent.submit(container.querySelector('form'));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Note cleared.'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Note cleared'));
     expect(onSave).toHaveBeenCalledWith(null);
   });
 

@@ -40,8 +40,9 @@ test('a panel opens over the dimmed map, which closes it when pressed', async ({
   await expect(scrim(page)).toHaveCount(0);
   const settings = await openTool(page, 'Map settings', 'Settings');
   await expect(scrim(page)).toBeVisible();
-  // 10% wider: Settings 37.5rem, the rest 28.5rem (16px each)
-  expect(Math.round((await settings.boundingBox()).width)).toBe(600);
+  // Settings 68rem (18 Dec 2026, the user's redesign), or the room there is: the 1280-pixel
+  // screen less the toolbar's room either side, 1088; the rest 28.5rem (16px each)
+  expect(Math.round((await settings.boundingBox()).width)).toBe(Math.min(1088, page.viewportSize().width - 192));
 
   // The toolbar stays above it, so another tool is one press away
   const switcher = await openTool(page, 'Your maps', 'Your maps');
@@ -105,7 +106,8 @@ test('a country ticket’s buttons share the continent’s row on a phone, and s
 // adding photos and planning a trip above its photos, side by side on a wide screen; "Print or
 // download" and the Travel Desk under them
 // 15 Dec 2026, the user's wishes: the slideshow, adding photos (a round camera), planning a trip
-// and the note's pen in a row at the top of the ticket, its trip albums under it, the note's box
+// and the note's pen in a row at the top of the ticket (its trip albums under it until 19 Dec
+// 2026, now above the album), the note's box
 // opened by the pen; then a round landmark button down to the landmarks
 test('a country ticket’s slideshow, add photos, plan a trip, note pen and landmarks button sit in a row at its top', async ({ page }) => {
   await openMap(page);
@@ -116,11 +118,16 @@ test('a country ticket’s slideshow, add photos, plan a trip, note pen and land
   const below = [france.getByRole('button', { name: 'Print or download' }), france.getByRole('button', { name: /Travel Desk/ })];
   const albums = await france.getByRole('group', { name: 'France: photos by trip' }).boundingBox();
   const moments = await france.getByRole('heading', { name: 'Moments' }).boundingBox();
+  const albumHeading = await france.getByRole('heading', { name: 'Album' }).boundingBox();
   const photoBox = await firstPhoto.boundingBox();
   const topBoxes = await Promise.all(top.map((button) => button.boundingBox()));
   const belowBoxes = await Promise.all(below.map((button) => button.boundingBox()));
-  for (const box of topBoxes) expect(box.y + box.height).toBeLessThanOrEqual(albums.y);
-  expect(albums.y + albums.height).toBeLessThanOrEqual(moments.y);
+  for (const box of topBoxes) expect(box.y + box.height).toBeLessThanOrEqual(moments.y);
+  // The trip albums inside the album they choose for, under its heading and above its photos (19
+  // Dec 2026, the user's wishes: they were under this row, above the moments)
+  expect(albums.y).toBeGreaterThan(moments.y + moments.height);
+  expect(albums.y).toBeGreaterThanOrEqual(albumHeading.y + albumHeading.height);
+  expect(albums.y + albums.height).toBeLessThanOrEqual(photoBox.y);
   for (const box of belowBoxes) expect(box.y).toBeGreaterThanOrEqual(photoBox.y + photoBox.height);
   // One row of five, the round ones as wide as they're tall; and one row under the photos
   const middle = (box) => box.y + box.height / 2;
@@ -152,6 +159,125 @@ test('a country ticket’s album and moments show their photos with no frame, it
   const landmark = france.locator('[data-landmark-open]').first().locator('div').first();
   await landmark.scrollIntoViewIfNeeded();
   expect(await border(landmark)).toBe('4px');
+});
+
+// 18 Dec 2026, the user's wish: half the usual gap (8px) between "Been there?" and "First went" and
+// their boxes, these two only
+test('a country ticket’s “Been there?” and “First went” sit half the usual gap above their boxes', async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  for (const name of [/^Been there\?$/, /^First went$/]) {
+    const label = france.locator('label').filter({ hasText: name });
+    await expect(label).toBeVisible();
+    const gap = await label.evaluate((el) => el.nextElementSibling.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+    expect(Math.abs(gap - 4)).toBeLessThan(1);
+  }
+});
+
+// 19 Dec 2026, the user's design: "move most of the stuff from the left hand col into the top
+// part". On a phone held upright the ticket has no stub: the poster (a little bigger, the user's
+// wish) beside the name, the round stamp and first visit under it, the guide among the round
+// buttons; and "Been there?" and "First went" share a row
+test('on a phone a country ticket has its poster, stamp and first visit at the top', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  if (page.viewportSize().width >= 768) {
+    await expect(france.locator('aside')).toHaveCount(1);
+    await expect(france.locator('[data-ticket-header-poster]')).toHaveCount(0);
+    return;
+  }
+  await expect(france.locator('aside')).toHaveCount(0);
+  const header = france.locator('header[data-ticket-header-poster]');
+  const poster = header.locator('[data-ticket-poster]');
+  const stamp = header.locator('[data-ticket-stamp]');
+  await expect(stamp).toHaveText('Visited');
+  await expect(header.locator('[data-ticket-status]')).toContainText('First went');
+  const [posterBox, nameBox, stampBox] = await Promise.all([poster, france.getByRole('heading', { name: 'France' }), stamp].map((item) => item.boundingBox()));
+  expect(posterBox.width).toBeCloseTo(88, 0);
+  expect(nameBox.x).toBeGreaterThan(posterBox.x + posterBox.width);
+  expect(stampBox.x).toBeGreaterThan(posterBox.x + posterBox.width);
+  expect(stampBox.y).toBeGreaterThan(nameBox.y + nameBox.height);
+  // A round stamp (its box squared by the tilt), small enough that the header is no taller than
+  // the poster beside it (the user's wish: "so the container doesnt stretch so much")
+  expect(Math.abs(stampBox.width - stampBox.height)).toBeLessThan(1);
+  // (the ring itself, not its tilted box: a turned circle is no bigger)
+  const ring = await stamp.evaluate((el) => el.offsetHeight);
+  const headerBox = await header.boundingBox();
+  expect(stampBox.y + stampBox.height / 2 + ring / 2).toBeLessThanOrEqual(posterBox.y + posterBox.height + 2);
+  expect(headerBox.height).toBeLessThan(posterBox.height + 40);
+
+  const [statusBox, dateBox] = await Promise.all([france.getByRole('combobox', { name: 'Been there?' }), france.getByLabel('First went')].map((item) => item.boundingBox()));
+  expect(Math.abs(statusBox.y - dateBox.y)).toBeLessThan(2);
+  expect(dateBox.x).toBeGreaterThan(statusBox.x + statusBox.width);
+
+  const guide = france.locator('[data-ticket-buttons] a[data-country-guide]');
+  await expect(guide).toHaveAttribute('href', '/countries/france');
+  await expect(guide).toHaveAccessibleName('Country guide');
+});
+
+// 19 Dec 2026, the user's wish: a moment's photos "edge to edge", not starting right of its stamp
+test('a moment’s photos run the card’s whole width, from under its stamp', async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const photos = france.getByRole('list', { name: 'Photos of Got engaged at the Eiffel Tower' });
+  await photos.scrollIntoViewIfNeeded();
+  await expect(photos.locator('li').first()).toBeVisible();
+  // Against the card's inside edges (the stamp's own box is a little wider for its shadow and ring)
+  const edges = await photos.evaluate((ul) => {
+    const card = ul.closest('article');
+    const box = card.getBoundingClientRect();
+    const style = getComputedStyle(card);
+    const words = card.firstElementChild.nextElementSibling.getBoundingClientRect();
+    const list = ul.getBoundingClientRect();
+    return {
+      insideLeft: box.left + card.clientLeft + parseFloat(style.paddingLeft),
+      insideRight: box.right - card.clientLeft - parseFloat(style.paddingRight),
+      wordsLeft: words.left,
+      wordsBottom: words.bottom,
+      left: list.left,
+      right: list.right,
+      top: list.top,
+    };
+  });
+  expect(Math.abs(edges.left - edges.insideLeft)).toBeLessThan(1);
+  expect(Math.abs(edges.right - edges.insideRight)).toBeLessThan(1);
+  expect(edges.left).toBeLessThan(edges.wordsLeft - 20);
+  expect(edges.top).toBeGreaterThanOrEqual(edges.wordsBottom);
+});
+
+// 18 Dec 2026, the user's wish: no gap between a country ticket's photos, across or down
+test('a country ticket’s album and moments set their photos edge to edge, with no gaps', async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  // Each tile against the one before it: on its row, touching its left edge; else starting a new
+  // row right under the row before
+  const gaps = (list) =>
+    list.evaluate((ul) => {
+      const boxes = [...ul.children].map((li) => li.getBoundingClientRect());
+      const across = [];
+      const down = [];
+      boxes.slice(1).forEach((box, i) => {
+        const before = boxes[i];
+        if (Math.abs(box.top - before.top) < 1) across.push(box.left - before.right);
+        else down.push(box.top - before.bottom);
+      });
+      return { count: boxes.length, across, down, gridGap: [getComputedStyle(ul).columnGap, getComputedStyle(ul).rowGap] };
+    });
+
+  const album = france.getByRole('region', { name: 'Album' }).locator('ul').first();
+  await expect(album.getByRole('button', { name: /^Open / }).first()).toBeVisible();
+  const albumGaps = await gaps(album);
+  expect(albumGaps.count).toBeGreaterThan(1);
+  expect(albumGaps.gridGap).toEqual(['0px', '0px']);
+  for (const gap of [...albumGaps.across, ...albumGaps.down]) expect(Math.abs(gap)).toBeLessThan(1);
+
+  const moment = france.getByRole('list', { name: 'Photos of Got engaged at the Eiffel Tower' });
+  await moment.scrollIntoViewIfNeeded();
+  // The demo moments have a photo each, so its grid is checked to leave none
+  const momentGaps = await gaps(moment);
+  expect(momentGaps.count).toBeGreaterThan(0);
+  expect(momentGaps.gridGap).toEqual(['0px', '0px']);
+  for (const gap of [...momentGaps.across, ...momentGaps.down]) expect(Math.abs(gap)).toBeLessThan(1);
 });
 
 // 15 Dec 2026, the user's wishes: the landmark button goes down to the landmarks; the photos are
@@ -219,17 +345,20 @@ test('closing what a ticket’s "Add photos" or "Plan a trip" opened brings the 
 });
 
 // 15 Dec 2026, the user's wish: "the plan a trip section should open in a new container so we
-// can fit stuff in better"; closing it brings the trips back
-test('the trips’ “Plan a new trip” opens a wider panel of its own, and closing it brings the trips back', { tag: '@phone' }, async ({ page }) => {
+// can fit stuff in better"; closing it brings the trips back. Since 19 Dec 2026 (the user's
+// design) a dialog as Life's One Shots' is, with the world across its top for a trip planned to
+// nowhere yet (the user: "a picture of the world … but lots of countries")
+test('the trips’ “Plan a new trip” opens a dialog of its own, and closing it brings the trips back', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const trips = await openTrips(page);
-  const tripsBox = await trips.boundingBox();
   await trips.getByRole('button', { name: 'Plan a new trip' }).click();
   const plan = page.getByRole('dialog', { name: 'Plan a trip', exact: true });
   await expect(plan).toBeVisible();
   await expect(trips).toHaveCount(0);
-  // Settings' width beside the trips' (phones fill the screen with both)
-  if (test.info().project.name !== 'phone') expect((await plan.boundingBox()).width).toBeGreaterThan(tripsBox.width + 50);
+  await expect(plan.locator('[data-plan-trip-picture]')).toHaveAttribute('data-plan-trip-picture', 'world');
+  await expect(plan.locator('[data-plan-trip-world]')).toBeVisible();
+  await expect(plan.locator('[data-plan-trip-credit]')).toHaveCount(0);
+  await expect(plan.locator('[data-plan-trip-first-stop]')).toHaveCount(0);
   await plan.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Trips', exact: true })).toBeVisible();
 });

@@ -72,7 +72,7 @@ test('a state’s card lists its landmarks, the ones been to marked, its name le
   await openMap(page);
   const map = await openCountryMap(page, 'France');
   await map.getByRole('button', { name: 'List the departments, landmarks and pins' }).click();
-  const list = page.getByRole('dialog', { name: 'Departments, landmarks and pins' });
+  const list = page.getByRole('dialog', { name: 'France' });
   await list.getByRole('button', { name: /^Paris\s*(Not been yet|Visited|Lived there|Want to go)$/ }).click();
   const card = page.locator('[data-state-popover]');
   await expect(card).toHaveAttribute('aria-label', 'Paris');
@@ -97,7 +97,7 @@ test('a state’s card grows to fit a long word of its name, on one line', { tag
   await openMap(page);
   const map = await openCountryMap(page, 'Iceland');
   await map.getByRole('button', { name: 'List the regions, landmarks and pins' }).click();
-  const list = page.getByRole('dialog', { name: 'Regions, landmarks and pins' });
+  const list = page.getByRole('dialog', { name: 'Iceland' });
   await list.getByRole('button', { name: /^Höfuðborgarsvæði\s*(Not been yet|Visited|Lived there|Want to go)$/ }).click();
   const card = page.locator('[data-state-popover]');
   await expect(card).toHaveAttribute('aria-label', 'Höfuðborgarsvæði');
@@ -108,6 +108,28 @@ test('a state’s card grows to fit a long word of its name, on one line', { tag
   const [box, cardBox] = await Promise.all([name.boundingBox(), card.boundingBox()]);
   expect(box.x + box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
   expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
+// 18 Dec 2026, the user's design: the list headed by the country's outline and name, with what it
+// lists in italics under it; each state a row with a ring on the right (filled for a visit), the
+// count beside the heading; each landmark a row with its icon and an arrow
+test('the list is headed by the country’s outline and name, its states marked with rings', async ({ page }) => {
+  await openMap(page);
+  const map = await openCountryMap(page, 'United States');
+  await map.getByRole('button', { name: 'List the states, landmarks and pins' }).click();
+  const list = page.getByRole('dialog', { name: 'United States' });
+  await expect(list).toHaveAccessibleDescription('States, landmarks & pins');
+  await expect(list.locator('svg[data-list-outline="US"]')).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Close the list of states, landmarks and pins' })).toBeVisible();
+  // The same count as the map's header
+  const [, done, all] = (await map.locator('[data-state-count]').textContent()).match(/(\d+) of (\d+)/);
+  await expect(list.locator('[data-list-state-count] [aria-hidden="true"]')).toHaveText(`${done}/${all} visited`);
+  await expect(list.getByRole('button', { name: /^New York\s*Visited$/ }).locator('[data-state-mark]')).toHaveAttribute('data-state-mark', 'VISITED');
+  await expect(list.getByRole('button', { name: /^Texas\s*Not been yet$/ }).locator('[data-state-mark]')).toHaveAttribute('data-state-mark', 'none');
+  // Each landmark with its kind's icon, the Statue of Liberty a monument's
+  const liberty = list.locator('[data-list-model="statue-of-liberty"]');
+  await expect(liberty.locator('[data-landmark-kind]')).toHaveAttribute('data-landmark-kind', 'monument');
+  await expect(liberty.locator('[data-landmark-kind]')).toHaveAttribute('data-kind-icon', 'picture');
 });
 
 // The little 3D landmark models (22 Nov 2026, the user's wish): on the country maps only, each
@@ -1146,7 +1168,7 @@ test.describe('a landmark model’s card', () => {
     // From the keyboard, as its stamp is the keyboard's way in
     await map.getByRole('button', { name: 'List the departments, landmarks and pins' }).focus();
     await page.keyboard.press('Enter');
-    const list = page.getByRole('dialog', { name: 'Departments, landmarks and pins' });
+    const list = page.getByRole('dialog', { name: 'France' });
     const eiffel = list.getByRole('button', { name: 'Eiffel Tower', exact: true });
     await eiffel.focus();
     await page.keyboard.press('Enter');

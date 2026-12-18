@@ -103,11 +103,11 @@ describe('WhereNextPanel', () => {
     expect(onShowCountry).toHaveBeenCalledWith('JP');
   });
 
-  // 24 Nov 2026, the user's wish
-  it('opens with "Open passport", the list or not', () => {
+  // 24 Nov 2026, the user's wish; just "Passport" since 19 Dec 2026, the user's wish
+  it('opens with "Passport", the list or not', () => {
     const { container, unmount } = open({ visits: visits(['JP']), passportHref: '/maps/m1/passport' });
     const link = container.querySelector('[data-passport-link]');
-    expect(link.textContent).toBe('Open passport');
+    expect(link.textContent).toBe('Passport');
     expect(link.getAttribute('href')).toBe('/maps/m1/passport');
     expect(container.querySelector('[data-map-panel] a')).toBe(link);
     unmount();
@@ -117,12 +117,14 @@ describe('WhereNextPanel', () => {
   });
 
   // 9 Dec 2026, the user's wish: the trips' way in, their toolbar stamp gone
-  it('has "Plan a trip" beside "Open passport", opening the trips', () => {
+  it('has "Plan a trip" beside "Passport", opening the trips', () => {
     const onOpenTrips = vi.fn();
     const { container } = open({ visits: visits(['JP']), passportHref: '/maps/m1/passport', canEdit: true, onOpenTrips });
     const row = container.querySelector('[data-where-next-actions]');
     expect(row.className).toContain('grid-cols-2');
-    expect([...row.children].map((el) => el.textContent)).toEqual(['Open passport', 'Plan a trip']);
+    expect([...row.children].map((el) => el.textContent)).toEqual(['Passport', 'Plan a trip']);
+    // Both a size smaller on a phone (19 Dec 2026, the user's wish)
+    for (const control of row.children) expect(control.className).toContain('phone:[--btn-size:0.9375rem]');
     fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
     expect(onOpenTrips).toHaveBeenCalledTimes(1);
   });

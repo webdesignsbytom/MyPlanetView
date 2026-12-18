@@ -10,7 +10,7 @@ const TravelCopyReviewDialog = lazy(() => import('./TravelCopyReviewDialog'));
 /**
  * On a map, for its owner or a co-owner: a luggage tag when someone asks for copies of their
  * travels from it (docs/API.md, "Travel copies"), opening the request to approve or decline.
- * Every request is also in Settings, "This map". The map page loads them behind its loading
+ * Every request is also in Settings, "Import and download". The map page loads them behind its loading
  * screen and keeps them (utils/travelCopies/travelCopyCache.js; 8 Dec 2026), so the tag is there
  * as the map shows, and the request opens at once.
  */

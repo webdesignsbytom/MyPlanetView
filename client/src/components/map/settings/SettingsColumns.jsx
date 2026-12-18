@@ -2,8 +2,10 @@ import React from 'react';
 // Utils
 import { COLUMN_RULE, DASHED_STACK } from './settingsLook';
 
-// Whether a column has anything to show (its parts may each be null: one for the owner only)
-const hasContent = (children) => React.Children.toArray(children).length > 0;
+// Whether a column has anything to show (its parts may each be null: one for the owner only),
+// looking inside a fragment of them
+const hasContent = (children) =>
+  React.Children.toArray(children).some((child) => (child?.type === React.Fragment ? hasContent(child.props.children) : true));
 
 /**
  * A Settings part's two columns (18 Dec 2026, the user's design), a dashed line down between
@@ -14,6 +16,7 @@ const hasContent = (children) => React.Children.toArray(children).length > 0;
 function SettingsColumns({ left, right = null }) {
   const leftShown = hasContent(left);
   const rightShown = hasContent(right);
+  if (!leftShown && !rightShown) return null;
   if (!leftShown || !rightShown) {
     return <div className={DASHED_STACK}>{leftShown ? left : right}</div>;
   }

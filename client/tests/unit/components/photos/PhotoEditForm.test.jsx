@@ -2,9 +2,10 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PhotoEditForm from '@/components/photos/PhotoEditForm';
-import PhotoLandmarkList from '@/components/photos/PhotoLandmarkList';
+import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { addPhotoLandmark, confirmPhotoLandmark, removePhotoLandmark, updatePhoto } from '@/api/travelApi';
 import useLandmarks from '@/hooks/useLandmarks';
+import { trackLandmarkMarked } from '@/utils/analytics/siteActions';
 
 vi.mock('@/api/travelApi', () => ({
   updatePhoto: vi.fn(),
@@ -13,6 +14,7 @@ vi.mock('@/api/travelApi', () => ({
   removePhotoLandmark: vi.fn(),
 }));
 vi.mock('@/hooks/useLandmarks', () => ({ default: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackLandmarkMarked: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -35,6 +37,13 @@ describe('PhotoEditForm', () => {
     expect(screen.getByLabelText('Hide from viewers (only you and the editors see it)').checked).toBe(false);
   });
 
+  // 19 Dec 2026, the user's wish: "center the checkbox", as the moment form's
+  it('centres “Hide from viewers” in the form', () => {
+    render(<PhotoEditForm photo={PHOTO} trips={TRIPS} onSaved={() => {}} onCancel={() => {}} />);
+    const box = screen.getByLabelText('Hide from viewers (only you and the editors see it)');
+    expect(box.parentElement.className).toContain('justify-self-center');
+  });
+
   it('saves the changes, an empty caption as none and the day at noon', async () => {
     const saved = { ...PHOTO, caption: null };
     updatePhoto.mockResolvedValue({ photo: saved });
@@ -46,6 +55,7 @@ describe('PhotoEditForm', () => {
     fireEvent.click(screen.getByLabelText('Hide from viewers (only you and the editors see it)'));
     fireEvent.click(screen.getByText('Save'));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved));
+    // Its tags untouched, so none sent: a list not loaded yet would wipe them
     expect(updatePhoto).toHaveBeenCalledWith('p1', {
       caption: null,
       countryCode: 'FR',
@@ -71,91 +81,131 @@ describe('PhotoEditForm', () => {
     expect(await screen.findByText('Too many photos of France.')).toBeTruthy();
   });
 
-  it('cancels', () => {
+  it('cancels, saving nothing', () => {
     const onCancel = vi.fn();
-    render(<PhotoEditForm photo={PHOTO} onSaved={() => {}} onCancel={onCancel} />);
+    render(<PhotoEditForm photo={{ ...PHOTO, tags: ['sunset'] }} onSaved={() => {}} onCancel={onCancel} />);
+    fireEvent.click(screen.getByLabelText('Take the tag sunset off'));
     fireEvent.click(screen.getByText('Cancel'));
     expect(onCancel).toHaveBeenCalled();
+    expect(updatePhoto).not.toHaveBeenCalled();
   });
 });
 
-describe('PhotoLandmarkList', () => {
+// 19 Dec 2026, the user's wish: "having to press the + icon to save a landmark makes no sense. move
+// the save and cancel buttons to the bottom and have the save button do all the saving", and "tags
+// should be able to be made all at once with comma seperation for each tag"
+describe('PhotoEditForm: Save does all the saving', () => {
   const MATCHED = {
-    id: 'p1',
-    countryCode: 'FR',
+    ...PHOTO,
+    tags: ['sunset'],
     landmarks: [
       { id: 'eiffel', name: 'Eiffel Tower', confirmed: false, distanceM: 120 },
-      { id: 'louvre', name: 'Louvre', confirmed: true },
       { id: 'versailles', name: 'Versailles', confirmed: false, distanceM: 2400 },
     ],
   };
 
-  it('shows nothing to a viewer when there are no matches', () => {
-    const { container } = render(<PhotoLandmarkList photo={{ id: 'p1', landmarks: [] }} canEdit={false} onChanged={() => {}} />);
-    expect(container.innerHTML).toBe('');
+  const open = (photo = MATCHED, props = {}) => {
+    const handlers = { onSaved: vi.fn(), onChanged: vi.fn(), onCancel: vi.fn(), onPhotoStamped: vi.fn() };
+    render(
+      <LandmarkMarksContext.Provider value={{ stamped: new Set(), ticked: new Set(), onToggle: null, onPhotoStamped: handlers.onPhotoStamped }}>
+        <PhotoEditForm photo={photo} onSaved={handlers.onSaved} onChanged={handlers.onChanged} onCancel={handlers.onCancel} {...props} />
+      </LandmarkMarksContext.Provider>,
+    );
+    return handlers;
+  };
+
+  it('puts the landmarks and tags in the form, and Cancel and Save at its foot', () => {
+    open();
+    const form = document.querySelector('form');
+    const parts = [...form.children];
+    const at = (selector) => parts.findIndex((el) => el.matches(selector));
+    expect(at('[data-photo-landmark-fields]')).toBeGreaterThan(-1);
+    expect(at('[data-photo-tag-fields]')).toBeGreaterThan(at('[data-photo-landmark-fields]'));
+    expect(parts.at(-1).hasAttribute('data-photo-edit-buttons')).toBe(true);
+    expect([...parts.at(-1).querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Cancel', 'Save']);
   });
 
-  it('lists the matches, suggestions with their distance', () => {
-    render(<PhotoLandmarkList photo={MATCHED} canEdit={false} onChanged={() => {}} />);
-    expect(screen.getByText('Eiffel Tower — suggested (120 m away)')).toBeTruthy();
-    expect(screen.getByText('Versailles — suggested (2.4 km away)')).toBeTruthy();
-    expect(screen.getByText('Louvre')).toBeTruthy();
-    expect(screen.queryByLabelText('Remove Louvre')).toBeNull();
-    expect(useLandmarks).toHaveBeenCalledWith('FR', { enabled: false });
-  });
+  it('saves nothing until Save: a tick, a cross and the tags typed wait for it', async () => {
+    const saved = { ...MATCHED, tags: ['sunset', 'beach', 'boat trip'], landmarks: MATCHED.landmarks };
+    updatePhoto.mockResolvedValue({ photo: saved });
+    const afterRemove = { ...saved, landmarks: [MATCHED.landmarks[0]] };
+    const afterConfirm = { ...saved, landmarks: [{ id: 'eiffel', name: 'Eiffel Tower', confirmed: true }] };
+    removePhotoLandmark.mockResolvedValue({ photo: afterRemove });
+    confirmPhotoLandmark.mockResolvedValue({ photo: afterConfirm });
+    const { onSaved, onPhotoStamped } = open();
 
-  it('lets an editor confirm a suggestion and remove a match', async () => {
-    const updated = { ...MATCHED, landmarks: [] };
-    confirmPhotoLandmark.mockResolvedValue({ photo: updated });
-    removePhotoLandmark.mockResolvedValue({ photo: updated });
-    const onChanged = vi.fn();
-    render(<PhotoLandmarkList photo={MATCHED} canEdit onChanged={onChanged} />);
-    expect(screen.queryByLabelText('That\'s right: Louvre')).toBeNull();
-    fireEvent.click(screen.getByLabelText('That\'s right: Eiffel Tower'));
-    await waitFor(() => expect(onChanged).toHaveBeenCalledWith(updated));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Versailles' }));
+    fireEvent.click(screen.getByRole('button', { name: "That's right: Eiffel Tower" }));
+    fireEvent.change(screen.getByLabelText('Add tags, separated by commas'), { target: { value: 'beach, boat trip' } });
+    expect(updatePhoto).not.toHaveBeenCalled();
+    expect(removePhotoLandmark).not.toHaveBeenCalled();
+    expect(confirmPhotoLandmark).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(afterConfirm));
+    // The details and every tag in one request, the one still being typed too
+    expect(updatePhoto).toHaveBeenCalledWith('p1', expect.objectContaining({ tags: ['sunset', 'beach', 'boat trip'] }));
+    // Then the landmarks, in turn
+    expect(removePhotoLandmark).toHaveBeenCalledWith('p1', 'versailles');
     expect(confirmPhotoLandmark).toHaveBeenCalledWith('p1', 'eiffel');
-    fireEvent.click(screen.getByLabelText('Remove Louvre'));
-    await waitFor(() => expect(removePhotoLandmark).toHaveBeenCalledWith('p1', 'louvre'));
+    expect(removePhotoLandmark.mock.invocationCallOrder[0]).toBeGreaterThan(updatePhoto.mock.invocationCallOrder[0]);
+    expect(confirmPhotoLandmark.mock.invocationCallOrder[0]).toBeGreaterThan(removePhotoLandmark.mock.invocationCallOrder[0]);
+    // The stamp it made told to the map page (its celebration), once saved, and counted once
+    expect(onPhotoStamped).toHaveBeenCalledWith('eiffel', afterConfirm);
+    expect(onPhotoStamped.mock.invocationCallOrder[0]).toBeGreaterThan(onSaved.mock.invocationCallOrder[0]);
+    expect(trackLandmarkMarked).toHaveBeenCalledTimes(1);
+    expect(trackLandmarkMarked).toHaveBeenCalledWith('photo');
   });
 
-  it('lets an editor add one of the country’s other landmarks', async () => {
-    useLandmarks.mockReturnValue({ landmarks: [{ id: 'louvre', name: 'Louvre' }, { id: 'arc', name: 'Arc de Triomphe' }] });
-    addPhotoLandmark.mockResolvedValue({ photo: MATCHED });
-    render(<PhotoLandmarkList photo={MATCHED} canEdit onChanged={() => {}} />);
-    const select = screen.getByLabelText('Add a landmark');
-    // Only the ones not matched already
-    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).toContain('Arc de Triomphe');
-    expect([...select.querySelectorAll('option')].map((o) => o.textContent)).not.toContain('Louvre');
-    expect(screen.getByLabelText('Add').disabled).toBe(true);
-    fireEvent.change(select, { target: { value: 'arc' } });
-    fireEvent.click(screen.getByLabelText('Add'));
-    await waitFor(() => expect(addPhotoLandmark).toHaveBeenCalledWith('p1', 'arc'));
-  });
-
-  // 15 Dec 2026, the user's wish: the photo viewer's buttons were huge
-  it('gives its buttons as small round icons, named for screen readers, its heading in a ticket’s style', () => {
+  it('adds a landmark chosen in the box with Save, no plus button', async () => {
     useLandmarks.mockReturnValue({ landmarks: [{ id: 'arc', name: 'Arc de Triomphe' }] });
-    render(<PhotoLandmarkList photo={MATCHED} canEdit onChanged={() => {}} />);
-    for (const label of ["That's right: Eiffel Tower", 'Remove Louvre']) {
-      const button = screen.getByLabelText(label);
-      expect(button.textContent).toBe('');
-      expect(button.className).toContain('size-8');
-      expect(button.className).toContain('btn-paper');
-    }
-    expect(screen.getByLabelText('Add').className).toContain('rounded-full');
-    const heading = screen.getByText('Landmarks');
-    expect(heading.className).not.toContain('uppercase');
+    updatePhoto.mockResolvedValue({ photo: { ...PHOTO, landmarks: [] } });
+    const added = { ...PHOTO, landmarks: [{ id: 'arc', name: 'Arc de Triomphe', confirmed: true }] };
+    addPhotoLandmark.mockResolvedValue({ photo: added });
+    const { onSaved, onPhotoStamped } = open({ ...PHOTO, landmarks: [] });
+    expect(screen.queryByRole('button', { name: 'Add' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Add a landmark'), { target: { value: 'arc' } });
+    expect(addPhotoLandmark).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(added));
+    expect(addPhotoLandmark).toHaveBeenCalledWith('p1', 'arc');
+    expect(onPhotoStamped).toHaveBeenCalledWith('arc', added);
   });
 
-  it('says why a change failed', async () => {
-    removePhotoLandmark.mockRejectedValue(new Error('x'));
-    render(<PhotoLandmarkList photo={MATCHED} canEdit onChanged={() => {}} />);
-    fireEvent.click(screen.getByLabelText('Remove Louvre'));
-    expect(await screen.findByText('That change could not be saved.')).toBeTruthy();
+  it('drops a landmark chosen in one country when the country changes', async () => {
+    useLandmarks.mockReturnValue({ landmarks: [{ id: 'arc', name: 'Arc de Triomphe' }] });
+    updatePhoto.mockResolvedValue({ photo: { ...PHOTO, countryCode: 'IT', landmarks: [] } });
+    const { onSaved } = open({ ...PHOTO, landmarks: [] });
+    fireEvent.change(screen.getByLabelText('Add a landmark'), { target: { value: 'arc' } });
+    fireEvent.change(screen.getByLabelText('Country'), { target: { value: 'IT' } });
+    expect(useLandmarks).toHaveBeenLastCalledWith('IT', { enabled: true });
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(addPhotoLandmark).not.toHaveBeenCalled();
   });
 
-  it('says so when an editor’s photo has no matches yet', () => {
-    render(<PhotoLandmarkList photo={{ id: 'p1', countryCode: 'FR' }} canEdit onChanged={() => {}} />);
-    expect(screen.getByText('No landmarks matched yet.')).toBeTruthy();
+  it('keeps what went through when a landmark change fails, and Save again does only what’s left', async () => {
+    const saved = { ...MATCHED, landmarks: MATCHED.landmarks };
+    updatePhoto.mockResolvedValue({ photo: saved });
+    confirmPhotoLandmark.mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
+    const { onSaved, onChanged, onPhotoStamped } = open();
+    fireEvent.click(screen.getByRole('button', { name: "That's right: Eiffel Tower" }));
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Offline.')).toBeTruthy();
+    expect(onChanged).toHaveBeenCalledWith(saved);
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(onPhotoStamped).not.toHaveBeenCalled();
+    // Again: the confirm, never a second of anything done
+    const afterConfirm = { ...saved, landmarks: [{ id: 'eiffel', name: 'Eiffel Tower', confirmed: true }, MATCHED.landmarks[1]] };
+    confirmPhotoLandmark.mockResolvedValue({ photo: afterConfirm });
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(afterConfirm));
+    expect(confirmPhotoLandmark).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives a video no landmarks', () => {
+    open({ id: 'v1', kind: 'VIDEO' }, { landmarks: false });
+    expect(document.querySelector('[data-photo-landmark-fields]')).toBeNull();
+    expect(document.querySelector('[data-photo-tag-fields]')).toBeTruthy();
   });
 });

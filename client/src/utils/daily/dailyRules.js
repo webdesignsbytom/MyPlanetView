@@ -21,6 +21,9 @@ const time = (now) => (now instanceof Date ? now.getTime() : Number(now));
 /** Today's landmark number, by the UTC date: 1 on the first day (and before it). */
 export const dailyNumber = (now = Date.now()) => Math.max(1, Math.floor((time(now) - FIRST_DAY_MS) / DAY_MS) + 1);
 
+/** Landmark `number`'s day (UTC), "2026-12-18". */
+export const dailyDay = (number) => new Date(FIRST_DAY_MS + (Math.max(1, Math.floor(number)) - 1) * DAY_MS).toISOString().slice(0, 10);
+
 /** The model id of landmark `number`, round the order again after its last. */
 export const dailyModelId = (number) => DAILY_ORDER[(Math.max(1, Math.floor(number)) - 1) % DAILY_ORDER.length];
 

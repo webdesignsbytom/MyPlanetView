@@ -1,4 +1,4 @@
-import { test, expect, closeLandmark, openLandmark, openMap, openTool, tickLandmark } from './fixtures.js';
+import { test, expect, closeLandmark, openLandmark, openMap, openSettings, openTool, tickLandmark } from './fixtures.js';
 
 // Collecting (docs/API.md "Collecting"; 21 Nov 2026, the user's wish): each country's ticket is
 // a checklist of its landmarks (stamped in the passport, or ticked "been here", photo or not,
@@ -16,7 +16,7 @@ const progressOf = async (ticket) => Number(await ticket.locator('[data-landmark
 
 async function heritageCount(page) {
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  const tile = stats.locator('div').filter({ has: page.getByText('World Heritage Sites', { exact: true }) }).last();
+  const tile = stats.locator('div').filter({ has: page.getByText('Heritage sites', { exact: true }) }).last();
   await expect(tile).toContainText(/of 1,\d{3}/);
   const count = Number((await tile.locator('dd').innerText()).split(' ')[0]);
   await stats.getByRole('button', { name: 'Close Travel statistics' }).click();
@@ -139,8 +139,8 @@ test('on the starry night, a ticked box is the atlas’s gold with a navy tick, 
   // night's pale blue; since 4 Dec 2026 the containers over the map are the atlas's in every
   // style, the tick navy on gold
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByText('Starry night', { exact: true }).click();
+  const { settings, part: style } = await openSettings(page, 'Map style');
+  await style.getByText('Starry night', { exact: true }).click();
   await expect(page.locator('[data-map-style="starry"]').first()).toBeAttached();
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 

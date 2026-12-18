@@ -42,11 +42,28 @@ describe('the atlas serif', () => {
     expect(fs.existsSync(path.resolve(STYLES, '../assets/fonts/Gelasio/OFL.txt'))).toBe(true);
   });
 
-  it('covers the same characters as Poppins', () => {
+  it('covers the same characters as Poppins, and Vietnamese', () => {
     const range = (body) => prop(body, 'unicode-range');
     const poppins = new Set(faces('Poppins').map(range));
     expect(poppins.size).toBe(1);
-    for (const body of faces('Gelasio')) expect(range(body)).toBe([...poppins][0]);
+    const latin = [...poppins][0].split(', ');
+    // 18 Dec 2026, the user's report: "Bắc Giang" was drawn "Bă´c Giang", ắ built from Gelasio's ă
+    // and another font's accent
+    const vietnamese = ['U+01A0-01A1', 'U+01AF-01B0', 'U+0300-0301', 'U+0303-0304', 'U+0308-0309', 'U+0323', 'U+0329', 'U+1EA0-1EF9', 'U+20AB'];
+    for (const body of faces('Gelasio')) {
+      const ranges = range(body).split(', ');
+      expect(ranges).toEqual(expect.arrayContaining([...latin, ...vietnamese]));
+      expect(ranges).toHaveLength(latin.length + vietnamese.length);
+    }
+  });
+
+  it('has the Vietnamese letters in its files', () => {
+    for (const body of faces('Gelasio')) {
+      const url = body.match(/url\('([^']+)'\) format\('woff2'\)/)[1];
+      const bytes = fs.readFileSync(path.resolve(STYLES, url));
+      // Bigger than the Latin alone (38 and 44 KB): the 103 Vietnamese letters and marks
+      expect(bytes.length).toBeGreaterThan(44_000);
+    }
   });
 
   it('is the one font every page preloads, not TravelFont or Poppins', () => {

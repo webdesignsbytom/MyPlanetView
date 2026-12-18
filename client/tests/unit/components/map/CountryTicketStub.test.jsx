@@ -2,7 +2,10 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CountryTicketStub from '@/components/map/CountryTicketStub';
+import CountryTicketPoster from '@/components/map/CountryTicketPoster';
+import CountryTicketStatus from '@/components/map/CountryTicketStatus';
 import PosterViewer from '@/components/map/PosterViewer';
+import { formatDay } from '@/utils/functions/dates';
 import { withProviders } from './helpers';
 
 const stub = (props) => render(withProviders(<CountryTicketStub code='FR' countryName='France' {...props} />));
@@ -44,6 +47,56 @@ describe('CountryTicketStub', () => {
     const { container } = render(withProviders(<CountryTicketStub code='ZZ' countryName='Nowhere' />));
     expect(container.querySelector('[role="img"]').getAttribute('aria-label')).toBe('Nowhere: travel poster coming soon');
     expect(container.querySelector('a')).toBeNull();
+  });
+});
+
+// 19 Dec 2026, the user's design: on a phone held upright the poster sits in the ticket's header
+describe('CountryTicketPoster', () => {
+  it('shows the poster, which opens full screen', () => {
+    render(<CountryTicketPoster code='FR' countryName='France' small />);
+    const button = screen.getByLabelText('Show the travel poster for France full screen');
+    expect(button.hasAttribute('data-ticket-poster')).toBe(true);
+    fireEvent.click(button);
+    expect(document.querySelector('[role="dialog"][aria-label="Travel poster for France"]')).not.toBeNull();
+  });
+
+  it('gives a place with no poster a small card in a poster’s shape, without its name', () => {
+    const { container } = render(<CountryTicketPoster code='ZZ' countryName='Nowhere' small />);
+    const card = container.querySelector('[role="img"]');
+    expect(card.getAttribute('aria-label')).toBe('Nowhere: travel poster coming soon');
+    expect(card.className).toContain('aspect-[2/3]');
+    expect(card.textContent).toBe('Poster coming soon');
+  });
+});
+
+describe('CountryTicketStatus', () => {
+  // The round rubber stamp, as the stub's (the user's wish, "i want my rounded visited stamp
+  // back"), smaller, and no line between it and the date
+  it('says a visit with the round stamp, then when they first went', () => {
+    const { container } = render(<CountryTicketStatus status='VISITED' firstVisitedOn='2019-04-02' />);
+    const line = container.querySelector('[data-ticket-status]');
+    expect(line.getAttribute('data-ticket-status')).toBe('VISITED');
+    const stamp = line.querySelector('[data-ticket-stamp]');
+    expect(stamp.textContent).toBe('Visited');
+    // Smaller than the stub's, so the header is no taller than its poster (the user's wish)
+    expect(stamp.className.split(' ')).toEqual(expect.arrayContaining(['rounded-full', 'border-double', '-rotate-12', 'h-[3.25rem]', 'w-[3.25rem]', 'border-poster-red']));
+    expect(line.textContent).toBe(`Visited, First went ${formatDay('2019-04-02')}`);
+    expect(line.hasAttribute('aria-hidden')).toBe(false);
+    // Nothing drawn between them
+    expect(line.children).toHaveLength(3);
+  });
+
+  it('says the status alone for a visit with no date, and asks "Somewhere to go next?" before one', () => {
+    expect(render(<CountryTicketStatus status='LIVED' />).container.textContent).toBe('Lived there');
+    const { container } = render(<CountryTicketStatus status={null} />);
+    expect(screen.getByText('Not been yet').className).toContain('border-poster-brown');
+    expect(container.textContent).toContain('Somewhere to go next?');
+    expect(container.querySelector('[data-ticket-status]').getAttribute('data-ticket-status')).toBe('NONE');
+  });
+
+  it('is hidden from screen readers when the ticket’s controls say the same', () => {
+    const { container } = render(<CountryTicketStatus status='VISITED' quiet />);
+    expect(container.querySelector('[data-ticket-status]').getAttribute('aria-hidden')).toBe('true');
   });
 });
 

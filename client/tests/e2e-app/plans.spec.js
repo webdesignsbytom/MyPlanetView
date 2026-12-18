@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openSettings, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
 
 // Paid plans (docs/API.md, "Plans and billing", "Map limits", "Transferring a map",
 // "Leaving") against mock mode, where Checkout applies at once and comes back to
@@ -192,9 +192,9 @@ test.describe('Plans', () => {
     await newMap(page, 'Road trips', 'Weekends');
     await expectMapOpen(page, 'Weekends');
 
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    const plan = settings.getByRole('tabpanel', { name: 'This map' }).getByRole('region', { name: 'This map’s plan' });
+    // Settings' "Plan" (18 Dec 2026, the user's redesign of Settings)
+    const { part } = await openSettings(page, 'Plan');
+    const plan = part.getByRole('region', { name: 'This map’s plan' });
     await expect(plan).toContainText('“Weekends” is one of your 3 free maps, on Economy');
     await plan.getByRole('button', { name: 'Upgrade this map to Business' }).click();
     await expect(plan).toContainText('“Weekends” runs on your Business plan, as one of your extra maps.');

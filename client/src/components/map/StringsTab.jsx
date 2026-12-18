@@ -1,8 +1,10 @@
 import React, { useId, useState } from 'react';
-import { FaTrashAlt } from 'react-icons/fa';
+import { FaMagic, FaMapPin, FaTrashAlt } from 'react-icons/fa';
 // Components
+import HelpButton from './HelpButton';
 import MapActionButton from './MapActionButton';
 import MapIconButton from './MapIconButton';
+import PanelFoldSection from './PanelFoldSection';
 import VerifyFirstNote from './VerifyFirstNote';
 import StringColourFields from './design/StringColourFields';
 import FormField from '@/components/ui/FormField';
@@ -13,125 +15,128 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 import useSplitUk from '@/hooks/useSplitUk';
 import useConfirmAction from '@/hooks/useConfirmAction';
 // Utils
-import { countryOptionGroupsFor } from '@/utils/map/countries';
+import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { stringEnds, stringLabel } from '@/utils/map/mapStrings';
+import { STRING_COLOUR_HELP, STRING_WORDS, STRINGS_LIST_CLOSED_KEYS } from '@/utils/map/stringWords';
 
 const failed = (err, fallback) => err?.friendlyMessage || fallback;
 
-// Each kind's words (25 Nov 2026, the user's wish: the visited and the planned strings apart)
-const WORDS = {
-  VISITED: {
-    intro: 'Tie string between the places you’ve been, like pins and thread on a corkboard map. Each place you mark visited joins the one you went to before it.',
-    show: 'Show visited strings on the map',
-    how: 'On the map, click two countries to tie a string between them; click a string to take it off. Automatically follows each trip’s route, then joins the other places in the order you first went.',
-    from: 'your trips and first visits',
-    none: 'Nothing new to add: your trips and first visits are already strung.',
-  },
-  PLANNED: {
-    intro: 'Tie string between the places you plan to go, in a colour of its own. Each place you mark “Want to go” joins the one you marked before it.',
-    show: 'Show planned strings on the map',
-    how: 'On the map, click two countries to tie a planned string between them; click one to take it off. Automatically follows each planned trip’s route, then joins your “want to go” places in the order you marked them.',
-    from: 'your planned trips and the places you want to go',
-    none: 'Nothing new to add: your plans are already strung.',
-  },
-};
+// The thin gold line over each part after the first, as the user's picture draws them
+const PART = 'grid gap-3 border-t border-atlas-gold/25 pt-4';
+// The list's heading: gold capitals, a size smaller than a panel's
+const LIST_HEADING = 'text-base uppercase leading-tight tracking-wide text-atlas-gold';
 
 /**
- * One kind of string in the Strings panel (StringsPanel): its own switch on the map (`shown`,
- * the viewer's setting), string mode for it (`onStringMode`), the automatic ones, its colours in
- * the map's design (`colours`: StringColourFields' props and the editor's `status`, for the owner
- * and co-owners; null for anyone else), two places to tie from the keyboard, and the list with
- * a red delete button on each and "Take every string off". `locked` while the email isn't verified.
+ * One kind of string in the Strings panel (StringsPanel, which picks the kind), laid out as the
+ * user drew it (19 Dec 2026): its own switch on the map (`shown`, the viewer's setting), string
+ * mode for it (`onStringMode`) and the automatic ones side by side; its colours in the map's
+ * design (`colours`: StringColourFields' props and the editor's `status`, for the owner and
+ * co-owners; null for anyone else), with a "?" saying whose they are; two places to tie from
+ * the keyboard; and the list, a red delete button on each, then "Remove all …". What an action
+ * did is said under it. `locked` while the email isn't verified.
  */
 function StringsTab({ kind, strings, shown, onShow, locked = false, colours = null, onTie, onTieAuto, onUntie, onUntieAll, onStringMode }) {
   const uid = useId();
   const splitUk = useSplitUk();
-  const words = WORDS[kind];
+  const words = STRING_WORDS[kind];
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState({ text: '', error: false });
+  // What the last action did, said under its part: the buttons, the form or the list
+  const [note, setNote] = useState({ text: '', error: false, at: null });
+  const [colourHelp, setColourHelp] = useState(false);
 
-  const run = async (work, done) => {
+  const run = async (at, work, done) => {
     setBusy(true);
-    setNote({ text: '', error: false });
+    setNote({ text: '', error: false, at: null });
     try {
       const answer = await work();
-      setNote({ text: done(answer), error: false });
+      setNote({ text: done(answer), error: false, at });
     } catch (err) {
-      setNote({ text: failed(err, 'That didn’t save. Please try again.'), error: true });
+      setNote({ text: failed(err, 'That didn’t save. Please try again.'), error: true, at });
     } finally {
       setBusy(false);
     }
   };
+  const noteAt = (at) =>
+    note.text && note.at === at ? (
+      <p role={note.error ? 'alert' : 'status'} className={`text-sm ${note.error ? 'font-medium text-status-critical' : ''}`}>
+        {note.text}
+      </p>
+    ) : null;
 
   const tie = (e) => {
     e.preventDefault();
     if (!stringEnds(from, to)) {
-      setNote({ text: 'Choose two different places.', error: true });
+      setNote({ text: 'Choose two different places.', error: true, at: 'form' });
       return;
     }
     run(
+      'form',
       () => onTie(from, to, kind),
       (string) => `Tied: ${stringLabel(string)}.`,
     );
   };
   const tieAuto = () =>
     run(
+      'buttons',
       () => onTieAuto(kind),
       ({ added, full }) =>
-        full
-          ? `Added ${added} — the map holds no more of these strings.`
-          : added
-            ? `Added ${added} ${added === 1 ? 'string' : 'strings'} from ${words.from}.`
-            : words.none,
+        full ? `Added ${added} — the map holds no more of these strings.` : added ? `Added ${added} ${added === 1 ? 'string' : 'strings'} from ${words.from}.` : words.nothingNew,
     );
   const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } = useConfirmAction();
   const untieAll = () =>
     confirmAction({
-      header: kind === 'PLANNED' ? 'Take every planned string off?' : 'Take every string off?',
-      message: `All ${strings.length} ${kind === 'PLANNED' ? 'planned strings' : 'strings'} on this map come off. You can tie them again any time.`,
-      action: () => run(() => onUntieAll(kind), () => (kind === 'PLANNED' ? 'Every planned string is off.' : 'Every string is off.')),
+      header: words.removeAsk,
+      message: `All ${strings.length} ${words.plural} on this map come off. You can tie them again any time.`,
+      action: () => run('list', () => onUntieAll(kind), () => words.removed),
     });
 
   const groups = countryOptionGroupsFor(splitUk);
-  const count = `${strings.length} ${kind === 'PLANNED' ? 'planned ' : ''}${strings.length === 1 ? 'string' : 'strings'}`;
+  const colourHelpId = `${uid}-colour-help`;
   return (
     <div className='grid gap-4' data-strings-tab={kind}>
-      {/* The words, the switch, the two buttons and how they work, further apart than the rest
-          (15 Dec 2026, the user's wish) */}
-      <div className='grid gap-6' data-strings-intro>
-        <p className='text-sm'>{words.intro}</p>
-        {/* In the middle of the panel (15 Dec 2026, the user's wish) */}
-        <CheckboxInput
-          id={`${uid}-show`}
-          checked={shown}
-          onChange={(e) => onShow(e.target.checked)}
-          label={words.show}
-          wrapperClassName='justify-self-center'
-        />
+      <div className='grid gap-3' data-strings-actions>
+        <CheckboxInput id={`${uid}-show`} checked={shown} onChange={(e) => onShow(e.target.checked)} label='Show on map' />
         {locked ? <VerifyFirstNote action='tie strings' /> : null}
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2'>
-          <MapActionButton onClick={() => onStringMode(kind)} disabled={locked || busy}>
-            Tie strings on the map
+        <div className='grid grid-cols-2 gap-2'>
+          <MapActionButton small iconStart bigIcon onClick={() => onStringMode(kind)} disabled={locked || busy}>
+            <FaMapPin aria-hidden='true' />
+            <span>Tie strings on the map</span>
           </MapActionButton>
-          <MapActionButton quiet onClick={tieAuto} disabled={locked} busy={busy}>
-            Add strings automatically
+          <MapActionButton small iconStart bigIcon quiet onClick={tieAuto} disabled={locked} busy={busy}>
+            <FaMagic aria-hidden='true' />
+            <span>Add strings automatically</span>
           </MapActionButton>
         </div>
-        <p className='text-xs'>{words.how}</p>
+        {noteAt('buttons')}
       </div>
 
       {/* Their colours, here with the strings (25 Nov 2026, the user's wish: "all in one place") */}
-      <section className='grid gap-3 border-t-2 border-dashed border-poster-brown/50 pt-3' aria-labelledby={`${uid}-colours`}>
-        <h3 id={`${uid}-colours`} className='font-travel text-lg uppercase tracking-wide'>
-          Colours
-        </h3>
+      <section className={PART} aria-label='String colours' data-strings-colours>
         {colours ? (
           <>
-            <StringColourFields id={`${uid}-design`} kind={kind} design={colours.design} usual={colours.usual} onChange={colours.onChange} />
+            <StringColourFields
+              id={`${uid}-design`}
+              kind={kind}
+              design={colours.design}
+              usual={colours.usual}
+              onChange={colours.onChange}
+              help={
+                <HelpButton
+                  label='About the string colours'
+                  open={colourHelp}
+                  controls={colourHelpId}
+                  onToggle={() => setColourHelp((open) => !open)}
+                  data-strings-help='colour'
+                />
+              }
+            />
+            <p id={colourHelpId} hidden={!colourHelp} className='rounded-md bg-atlas-raised/70 px-3 py-2 text-sm' data-strings-help-note='colour'>
+              {STRING_COLOUR_HELP}
+            </p>
             {/* Only a failure is said (25 Nov 2026, the user's wish: no "Saved."): a change shows
-                on the map at once */}
+                on the map and in the picture at once */}
             {colours.status.error ? (
               <p role='alert' className='text-sm font-medium text-status-critical'>
                 {colours.status.error}
@@ -139,14 +144,15 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
             ) : null}
           </>
         ) : (
-          <p className='text-xs' data-string-colour-note>
+          <p className='text-sm' data-string-colour-note>
             Their colours are the map owner’s choice.
           </p>
         )}
       </section>
 
-      <form onSubmit={tie} className='grid gap-3 border-t-2 border-dashed border-poster-brown/50 pt-3' aria-label='Tie a string'>
-        <div className='grid gap-3 sm:grid-cols-2'>
+      <form onSubmit={tie} className={PART} aria-label='Tie a string'>
+        {/* Side by side on a phone too, as the picture drew them */}
+        <div className='grid grid-cols-2 gap-3'>
           <FormField id={`${uid}-from`} label='From' align='start'>
             <GroupedOptionSelect value={from} onChange={(e) => setFrom(e.target.value)} groups={groups} placeholder='Choose a place' disabled={locked} />
           </FormField>
@@ -154,33 +160,40 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
             <GroupedOptionSelect value={to} onChange={(e) => setTo(e.target.value)} groups={groups} placeholder='Choose a place' disabled={locked} />
           </FormField>
         </div>
-        <MapActionButton type='submit' disabled={locked || !from || !to} busy={busy}>
+        <MapActionButton small type='submit' disabled={locked || !from || !to} busy={busy}>
           Tie this string
         </MapActionButton>
+        {noteAt('form')}
       </form>
 
-      {note.text ? (
-        <p role={note.error ? 'alert' : 'status'} className={`text-sm ${note.error ? 'font-medium text-status-critical' : ''}`}>
-          {note.text}
-        </p>
-      ) : null}
-
-      <section className='grid gap-2' aria-labelledby={`${uid}-list`}>
-        <h3 id={`${uid}-list`} className='font-travel text-lg uppercase tracking-wide'>
-          {strings.length ? count : kind === 'PLANNED' ? 'No planned strings yet' : 'No strings yet'}
-        </h3>
-        {strings.length ? (
-          <ul className='grid gap-1.5' data-strings-list>
+      {strings.length ? (
+        // The list folds away under its heading, the arrow on its right (19 Dec 2026, the user's wish)
+        <PanelFoldSection
+          title={
+            <>
+              {words.list} <span aria-hidden='true'>·</span> {strings.length}
+            </>
+          }
+          storageKey={STRINGS_LIST_CLOSED_KEYS[kind]}
+          ruled={false}
+          className={PART}
+          bodyClassName='grid gap-3'
+          headingClassName={LIST_HEADING}
+          data-strings-list-section=''
+        >
+          <ul className='grid divide-y divide-atlas-gold/20' data-strings-list>
             {strings.map((string) => (
-              <li key={string.id} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm' data-string-item={`${string.from}-${string.to}`}>
-                <span>{stringLabel(string)}</span>
-                {/* A small red delete button, as a moment's (15 Dec 2026, the user's wish: it was a
-                    "Take off" button) */}
+              <li key={string.id} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-sm' data-string-item={`${string.from}-${string.to}`}>
+                <span>
+                  {countryName(string.from)} <span aria-hidden='true'>→</span>
+                  <span className='sr-only'>to</span> {countryName(string.to)}
+                </span>
+                {/* A small red delete button, as a moment's (15 Dec 2026, the user's wish) */}
                 <MapIconButton
                   danger
                   small
                   label={`Take off the string from ${stringLabel(string)}`}
-                  onClick={() => run(() => onUntie(string), () => `Taken off: ${stringLabel(string)}.`)}
+                  onClick={() => run('list', () => onUntie(string), () => `Taken off: ${stringLabel(string)}.`)}
                   disabled={locked}
                   data-string-untie=''
                 >
@@ -189,16 +202,22 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
               </li>
             ))}
           </ul>
-        ) : null}
-        {/* Set well apart from the last string's own button (15 Dec 2026, the user's wish) */}
-        {strings.length ? (
-          <div className='grid pt-4' data-strings-untie-all>
-            <MapActionButton danger onClick={untieAll} disabled={locked} busy={busy}>
-              {kind === 'PLANNED' ? 'Take every planned string off' : 'Take every string off'}
+          {noteAt('list')}
+          <div className='grid pt-1' data-strings-untie-all>
+            <MapActionButton small danger onClick={untieAll} disabled={locked} busy={busy}>
+              <FaTrashAlt aria-hidden='true' />
+              <span>{words.removeAll}</span>
             </MapActionButton>
           </div>
-        ) : null}
-      </section>
+        </PanelFoldSection>
+      ) : (
+        <section className={PART} aria-labelledby={`${uid}-list`}>
+          <h3 id={`${uid}-list`} className={LIST_HEADING}>
+            {words.none}
+          </h3>
+          {noteAt('list')}
+        </section>
+      )}
       {modalOpen ? (
         <ConfirmModal header={modalContent.header} message={modalContent.message} onConfirm={handleModalConfirm} onClose={() => setModalOpen(false)} />
       ) : null}

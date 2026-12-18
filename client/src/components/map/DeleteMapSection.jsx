@@ -10,6 +10,7 @@ import TextInput from '@/components/ui/TextInput';
 import { recall } from '@/utils/data/panelCache';
 import { preloadSharing, sharingKey } from '@/utils/sharing/sharingCache';
 import { DELETE_MAP_WORDS, coOwnersOf, deleteMapWords, typedDeleteWords } from '@/utils/map/mapBin';
+import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
 // Deleting a map you own (not your default one): it goes in the bin for 30 days (docs/API.md
 // "Deleting a map"; 14 Dec 2026, the user's wish), out of sight of everyone, for you to restore from
@@ -58,11 +59,11 @@ function DeleteMapSection({ map, locked = false, onDeleted }) {
 
   return (
     <section
-      className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4'
+      className='grid gap-2'
       aria-labelledby='delete-map-heading'
       data-delete-map
     >
-      <h3 id='delete-map-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+      <h3 id='delete-map-heading' className={SETTINGS_HEADING}>
         Delete this map
       </h3>
       {deleteMapWords(

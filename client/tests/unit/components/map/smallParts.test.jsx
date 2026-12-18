@@ -113,6 +113,15 @@ describe('UnplacedPhotosButton', () => {
     render(<UnplacedPhotosButton count={2} onOpen={onOpen} />);
     expect(screen.getByText('Unplaced photos (2)')).toBeTruthy();
   });
+
+  // 19 Dec 2026, the user's wish: a photo's icon before its words
+  it('has a photo’s icon before its words', () => {
+    render(<UnplacedPhotosButton count={2} onOpen={() => {}} iconStart />);
+    const button = screen.getByText('Unplaced photos (2)').closest('button');
+    expect(button.firstElementChild.tagName.toLowerCase()).toBe('svg');
+    expect(button.firstElementChild.getAttribute('aria-hidden')).toBe('true');
+    expect(button.className).toContain('grid-cols-[1.25rem_minmax(0,1fr)]');
+  });
 });
 
 describe('PanelEmptyState', () => {

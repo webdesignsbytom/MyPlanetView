@@ -111,11 +111,15 @@ describe('TripCountdownTag', () => {
     expect(useCountryGuides).toHaveBeenCalledWith([], { enabled: false });
   });
 
-  it('closes for the day, and comes back on another day or for another trip', () => {
+  // 19 Dec 2026, the user's wish: "dont show it to me every time i login if its 55 days away. show
+  // it once a week. then in the last 7 days show it every day"
+  it('closed with more than a week to go, stays away a week, across visits, but not for another trip', () => {
     const { container, unmount } = show([trip()]);
     fireEvent.click(screen.getByLabelText('Close: your next trip'));
     expect(container.querySelector('[data-trip-countdown]')).toBeNull();
-    expect(sessionStorage.getItem('mpv:tripCountdownClosed')).toBe('trip-jp:2027-03-01');
+    // Kept past the tab: localStorage, not sessionStorage
+    expect(localStorage.getItem('mpv:tripCountdownClosed')).toBe('trip-jp:2027-03-01');
+    expect(sessionStorage.getItem('mpv:tripCountdownClosed')).toBeNull();
     unmount();
 
     // The same trip the same day: still closed, and its place isn't asked for
@@ -130,9 +134,43 @@ describe('TripCountdownTag', () => {
     expect(other.container.querySelector('[data-trip-countdown]')).toBeTruthy();
     other.unmount();
 
-    // The next day
+    // The next day, 11 days to go: still away
     vi.setSystemTime(new Date(2027, 2, 2, 9));
+    const nextDay = show([trip()]);
+    expect(nextDay.container.querySelector('[data-trip-countdown]')).toBeNull();
+    nextDay.unmount();
+
+    // A week on, in the trip's last week: back
+    vi.setSystemTime(new Date(2027, 2, 8, 9));
     show([trip()]);
-    expect(screen.getByText('11 days until Japan In Spring')).toBeTruthy();
+    expect(screen.getByText('5 days until Japan In Spring')).toBeTruthy();
+  });
+
+  it('closed in the trip’s last week, is back the next day', () => {
+    vi.setSystemTime(new Date(2027, 2, 8, 9));
+    const { container, unmount } = show([trip()]);
+    fireEvent.click(screen.getByLabelText('Close: your next trip'));
+    expect(container.querySelector('[data-trip-countdown]')).toBeNull();
+    unmount();
+    const sameDay = show([trip()]);
+    expect(sameDay.container.querySelector('[data-trip-countdown]')).toBeNull();
+    sameDay.unmount();
+
+    vi.setSystemTime(new Date(2027, 2, 9, 9));
+    show([trip()]);
+    expect(screen.getByText('4 days until Japan In Spring')).toBeTruthy();
+  });
+
+  // 19 Dec 2026, the user's report: "really badly designed for phones. make it smaller"
+  it('is smaller on a phone: narrower, closer lettering and a small Travel Desk on one line', () => {
+    const { container } = show([trip()]);
+    const classes = (el) => el.className.split(/\s+/);
+    const tag = container.querySelector('[data-trip-countdown]');
+    expect(classes(tag)).toEqual(expect.arrayContaining(['phone:max-w-[min(17rem,100%)]', 'phone:px-2.5', 'phone:py-1']));
+    expect(classes(screen.getByText('12 days until Japan In Spring'))).toContain('phone:text-[0.8125rem]');
+    const desk = container.querySelector('[data-trip-countdown-desk]');
+    expect(classes(desk)).toEqual(
+      expect.arrayContaining(['phone:[&_button]:whitespace-nowrap', 'phone:[&_button]:[--btn-size:0.875rem]', 'phone:[&_button]:[--btn-pad-y:0.25rem]']),
+    );
   });
 });

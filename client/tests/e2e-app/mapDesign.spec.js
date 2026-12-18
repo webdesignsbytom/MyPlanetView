@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, makeJpeg, sharedMapReady, openMap, openTool, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, goInApp, makeJpeg, sharedMapReady, openMap, openSettings, openTool, pressTool, settingsPart } from './fixtures.js';
 
 // A map's own design (docs/API.md "Map designs"; 21 Nov 2026, the user's wish): the owner
 // colours countries, the names and the grid, and puts a picture of theirs on the sea, in
@@ -8,24 +8,57 @@ import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, makeJpeg, sharedMapRe
 
 const designed = (page) => page.locator('[data-map-design]');
 const mapFrame = (page) => page.locator('[data-map-style]:has(#main-content)');
+// The sea's picture on the map (MapBackground); Settings' field is data-design-picture-field
 const seaPicture = (page) => page.locator('[data-design-picture] img');
+// A country's colour as saved (the mock's store), for the World map's design
+const savedCountry = (page, code) =>
+  page.evaluate(
+    ([key, place]) => JSON.parse(localStorage.getItem(key)).maps.find((m) => m.id === 'map-home')?.designs?.animated?.countries?.[place] ?? null,
+    [MOCK_STORE_KEY, code],
+  );
+// The visited look's cards: the radio is hidden under its card, so the card is what's pressed
+async function chooseLook(look, value) {
+  await look.locator(`[data-visited-look-card="${value}"]`).click();
+  await expect(look.locator(`[data-visited-look-card="${value}"] input`)).toBeChecked();
+}
 const fillOf = (page, code) =>
   page.locator(`[data-map-design] svg g[data-code="${code}"]`).first().evaluate((el) => getComputedStyle(el).fill);
 const tokenOnMap = (page, name) => designed(page).evaluate((el, token) => getComputedStyle(el).getPropertyValue(token).trim(), name);
 
+// Settings' "Custom design" (18 Dec 2026, the user's redesign of Settings: a part of its own)
 async function openDesign(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const editor = settings.locator('[data-map-design-editor]');
+  const { settings, part } = await openSettings(page, 'Custom design');
+  const editor = part.locator('[data-map-design-editor]');
   await expect(editor.getByRole('heading', { name: 'This map’s design' })).toBeVisible();
   return { settings, editor };
 }
 
-// How the places been to show: the map's own, in every style (docs/API.md "The visited look")
+// How the places been to show: the map's own, in every style (docs/API.md "The visited look"),
+// Settings' "Visited places"
 async function openVisitedLook(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const look = settings.locator('[data-visited-look-editor]');
+  const { settings, part } = await openSettings(page, 'Visited places');
+  const look = part.locator('[data-visited-look-editor]');
   await expect(look.getByRole('heading', { name: 'Places you’ve been' })).toBeVisible();
   return { settings, look };
+}
+
+// The style cards, in Settings' "Map style"
+async function chooseStyle(settings, name) {
+  const style = await settingsPart(settings, 'Map style');
+  await style.getByText(name, { exact: true }).click();
+  return style;
+}
+
+// Every place's colour, in a dialog over Settings (18 Dec 2026, the user's choice)
+async function openCountryColours(page, editor) {
+  await editor.getByRole('button', { name: 'Choose colours' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Country colours', exact: true });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+async function closeCountryColours(dialog) {
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toBeHidden();
 }
 // A place's fill on the map page, whatever its style and whether or not it has a design
 const placeFill = (page, code) =>
@@ -41,23 +74,21 @@ test('the owner colours a country, the names and the grid; the map keeps them', 
   await expect(designed(page)).toHaveCount(0);
 
   const { settings, editor } = await openDesign(page);
-  // Under the map style, above the map type (23 Nov 2026, the user's wish)
-  const top = async (locator) => (await locator.boundingBox()).y;
-  const styleTop = await top(settings.getByRole('group', { name: 'Map style' }));
-  const designTop = await top(editor);
-  expect(designTop).toBeGreaterThan(styleTop);
-  expect(await top(settings.getByRole('group', { name: 'Map type' }))).toBeGreaterThan(designTop);
+  // A part of its own, beside the map style's (18 Dec 2026, the user's redesign)
+  await expect(settings.getByRole('region', { name: 'Map style', exact: true })).toBeHidden();
+  await expect(editor.getByText('Customise the World map style. Each style keeps its own design.')).toBeVisible();
   await editor.getByLabel('Country names', { exact: true }).fill('#ffffff');
   // The first change switches the design on, on the map's own style
   await expect(designed(page)).toHaveCount(1);
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'animated');
   await editor.getByLabel('Grid lines', { exact: true }).fill('#ffcc00');
 
-  await editor.getByRole('button', { name: 'Choose colours' }).click();
-  await editor.getByRole('searchbox', { name: 'Find a country' }).fill('fran');
-  await editor.getByLabel('Colour of France', { exact: true }).fill('#aa0000');
+  const colours = await openCountryColours(page, editor);
+  await colours.getByRole('searchbox', { name: 'Find a country' }).fill('fran');
+  await colours.getByLabel('Colour of France', { exact: true }).fill('#aa0000');
   await expect(editor.getByText('1 of')).toBeVisible();
   await expect(editor).toHaveAttribute('data-design-status', 'saved');
+  await closeCountryColours(colours);
   // Saved: no spinner left by any line, and no "Saved." line on the panel (14 Dec 2026)
   await expect(editor.locator('[data-saving]')).toHaveCount(0);
   await expect(editor.locator('p:not(.sr-only)', { hasText: 'Saved.' })).toHaveCount(0);
@@ -71,19 +102,27 @@ test('the owner colours a country, the names and the grid; the map keeps them', 
   // A region wears its country's colour (New Caledonia is France's)
   await expect.poll(() => fillOf(page, 'NC')).toBe('rgb(170, 0, 0)');
 
-  // Kept, and back to the usual colour on request
+  // Kept (saved before the reload, as closing Settings sends what's waiting), and back to the
+  // usual colour on request
+  await expect.poll(() => savedCountry(page, 'FR')).toBe('#aa0000');
   await page.reload();
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
   const again = await openDesign(page);
-  await again.editor.getByRole('button', { name: 'Choose colours' }).click();
-  await again.editor.getByRole('button', { name: 'France: reset to the default colour' }).click();
+  const list = await openCountryColours(page, again.editor);
+  await list.getByRole('button', { name: 'France: reset to the default colour' }).click();
+  await expect(again.editor.getByText('The map style’s own colours')).toBeAttached();
+  await closeCountryColours(list);
   await expect(again.editor.getByText('The map style’s own colours')).toBeVisible();
 
   // Switched off, the map is in the viewer's own style again, the design kept
-  await again.editor.getByRole('checkbox', { name: 'Show this map in its own design' }).uncheck();
+  // A switch, its words beside it what's pressed (18 Dec 2026, the user's redesign)
+  const shown = again.editor.getByRole('switch', { name: 'Show this map in its own design' });
+  await again.editor.getByText('Show this map in its own design', { exact: true }).click();
+  await expect(shown).not.toBeChecked();
   await expect(designed(page)).toHaveCount(0);
   await expect(again.editor).toHaveAttribute('data-design-status', 'saved');
-  await again.editor.getByRole('checkbox', { name: 'Show this map in its own design' }).check();
+  await again.editor.getByText('Show this map in its own design', { exact: true }).click();
+  await expect(shown).toBeChecked();
   await expect(designed(page)).toHaveCount(1);
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#ffffff');
 });
@@ -116,10 +155,11 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(seaPicture(page)).toBeVisible();
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#ffffff');
-  // A visitor can't change it, nor the map's style
-  const shared = await openTool(page, 'Map settings', 'Settings');
+  // A visitor can't change it, nor the map's style: no Custom design in their list
+  const { settings: shared } = await openSettings(page);
+  await expect(shared.locator('[data-settings-item="design"]')).toHaveCount(0);
   await expect(shared.locator('[data-map-design-editor]')).toHaveCount(0);
-  await expect(shared.getByText('Everyone who opens this map sees it in this style')).toHaveCount(0);
+  await expect(shared.getByText('Visible to everyone you share this map with.')).toHaveCount(0);
   await closeSettings(shared);
 
   // Removed, the sea is the usual one again
@@ -127,23 +167,25 @@ test('a picture of the owner’s fills the sea, replaced or removed; a share lin
   const back = await openDesign(page);
   await back.editor.getByRole('button', { name: 'Remove the picture' }).click();
   await expect(seaPicture(page)).toHaveCount(0);
-  await expect(back.editor.getByText('No picture yet.')).toBeVisible();
+  await expect(back.editor.getByText('No picture selected')).toBeVisible();
 });
 
 test('the owner’s map style is everyone’s, and the design’s colours start from it', async ({ page }) => {
   await openMap(page);
-  const { settings, editor } = await openDesign(page);
-  await expect(settings.getByText('Everyone who opens this map sees it in this style')).toBeVisible();
+  const { settings } = await openSettings(page);
   // The radios are hidden inside picture cards: press the card's name
-  await settings.getByText('Starry night', { exact: true }).click();
+  const style = await chooseStyle(settings, 'Starry night');
+  await expect(style.getByText('Visible to everyone you share this map with.')).toBeVisible();
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
 
   // The pickers start from the starry night's own colours: every country its pale blue
-  await editor.getByRole('button', { name: 'Choose colours' }).click();
-  await editor.getByRole('searchbox', { name: 'Find a country' }).fill('fran');
-  const france = editor.getByLabel('Colour of France', { exact: true });
-  await expect(france).toHaveValue('#8ec3e6');
+  const editor = (await settingsPart(settings, 'Custom design')).locator('[data-map-design-editor]');
+  await expect(editor.getByText('Customise the Starry night style. Each style keeps its own design.')).toBeVisible();
   await expect(editor.getByLabel('Country names', { exact: true })).toHaveValue('#0b2240');
+  const colours = await openCountryColours(page, editor);
+  await colours.getByRole('searchbox', { name: 'Find a country' }).fill('fran');
+  const france = colours.getByLabel('Colour of France', { exact: true });
+  await expect(france).toHaveValue('#8ec3e6');
 
   // Colouring a country keeps the map in its style
   await france.fill('#aa0000');
@@ -151,6 +193,7 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
   await expect(editor).toHaveAttribute('data-design-status', 'saved');
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
+  await closeCountryColours(colours);
   await closeSettings(settings);
 
   // Everyone who opens the map sees it so: here through its share link, where a visitor's own
@@ -165,10 +208,10 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
   await expect(page).toHaveURL(new RegExp(`/shared/${HOME_SHARE_CODE}$`));
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
   await expect.poll(() => fillOf(page, 'FR')).toBe('rgb(170, 0, 0)');
-  const shared = await openTool(page, 'Map settings', 'Settings');
-  await shared.getByText('Old map', { exact: true }).click();
-  await expect(shared.getByRole('radio', { name: 'Old map' })).toBeChecked();
-  await expect(shared.getByText('This map is shown in the style its owner chose')).toBeVisible();
+  const { settings: shared } = await openSettings(page);
+  const sharedStyle = await chooseStyle(shared, 'Old map');
+  await expect(sharedStyle.getByRole('radio', { name: 'Old map' })).toBeChecked();
+  await expect(sharedStyle.getByText('This map is shown in the style its owner chose')).toBeVisible();
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
 });
 
@@ -177,12 +220,13 @@ test('the owner’s map style is everyone’s, and the design’s colours start 
 // Black and white shows the colours chosen for it.
 test('each map style keeps its own design, and Black and white shows its colours', async ({ page }) => {
   await openMap(page);
-  const { settings } = await openDesign(page);
-  await settings.getByText('Black and white', { exact: true }).click();
+  const { settings } = await openSettings(page);
+  await chooseStyle(settings, 'Black and white');
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'mono');
   // The section is Black and white's own (a new one for each style)
-  const editor = settings.locator('[data-map-design-editor]');
-  await expect(editor.getByText('for the Black and white style')).toBeVisible();
+  const design = await settingsPart(settings, 'Custom design');
+  const editor = design.locator('[data-map-design-editor]');
+  await expect(editor.getByText('Customise the Black and white style. Each style keeps its own design.')).toBeVisible();
 
   await editor.getByLabel('Country names', { exact: true }).fill('#e92525');
   await editor.getByLabel('Grid lines', { exact: true }).fill('#2563eb');
@@ -203,15 +247,17 @@ test('each map style keeps its own design, and Black and white shows its colours
   await expect.poll(toolbarFilter).toBe('grayscale(1)');
 
   // The World map keeps its own (none here): the usual colours, on the map and in the pickers
-  await settings.getByText('World map', { exact: true }).click();
+  await chooseStyle(settings, 'World map');
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'animated');
   await expect(designed(page)).toHaveCount(0);
-  await expect(editor.getByText('for the World map style')).toBeVisible();
+  await settingsPart(settings, 'Custom design');
+  await expect(editor.getByText('Customise the World map style. Each style keeps its own design.')).toBeVisible();
   await expect(editor.getByLabel('Country names', { exact: true })).toHaveValue('#000000');
 
   // Back on Black and white, its colours are there, and stay after a reload
-  await settings.getByText('Black and white', { exact: true }).click();
+  await chooseStyle(settings, 'Black and white');
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#e92525');
+  await settingsPart(settings, 'Custom design');
   await expect(editor.getByLabel('Grid lines', { exact: true })).toHaveValue('#2563eb');
   await closeSettings(settings);
   await page.reload();
@@ -255,23 +301,23 @@ test('the owner shows the places been to in one colour, over their own, in every
   await openMap(page);
   const { settings, editor } = await openDesign(page);
   // Portugal (been to) and Germany (not yet) red by hand
-  await editor.getByRole('button', { name: 'Choose colours' }).click();
-  const find = editor.getByRole('searchbox', { name: 'Find a country' });
+  const colours = await openCountryColours(page, editor);
+  const find = colours.getByRole('searchbox', { name: 'Find a country' });
   await find.fill('portugal');
-  await editor.getByLabel('Colour of Portugal', { exact: true }).fill('#ff0000');
+  await colours.getByLabel('Colour of Portugal', { exact: true }).fill('#ff0000');
   await find.fill('germany');
-  await editor.getByLabel('Colour of Germany', { exact: true }).fill('#ff0000');
+  await colours.getByLabel('Colour of Germany', { exact: true }).fill('#ff0000');
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(255, 0, 0)');
-  // The style's design says nothing of the places been to: the map's own section, above it
+  await closeCountryColours(colours);
+  // The style's design says nothing of the places been to: the map's own part, Visited places
   await expect(editor.locator('[data-visited-look]')).toHaveCount(0);
-  const look = settings.locator('[data-visited-look-editor]');
-  expect((await look.boundingBox()).y).toBeLessThan((await editor.boundingBox()).y);
+  const look = (await settingsPart(settings, 'Visited places')).locator('[data-visited-look-editor]');
 
   // Badges to start with; then a colour, the map style's own purple until one is chosen
   const looks = look.getByRole('group', { name: 'Places you’ve been show as' });
   await expect(looks.getByLabel('A badge', { exact: true })).toBeChecked();
   await expect(look.getByLabel('Visited country colour', { exact: true })).toHaveCount(0);
-  await looks.getByLabel('A colour', { exact: true }).check();
+  await chooseLook(look, 'COLOUR');
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(124, 58, 237)');
   await expect.poll(() => placeFill(page, 'DE')).toBe('rgb(255, 0, 0)');
   // The badges of the places it fills go
@@ -297,12 +343,13 @@ test('the owner shows the places been to in one colour, over their own, in every
 
   // In every style (25 Nov 2026, the user's wish): the starry night, with no design of its own
   const again = await openVisitedLook(page);
-  await again.settings.getByText('Starry night', { exact: true }).click();
+  await chooseStyle(again.settings, 'Starry night');
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'starry');
   await expect(designed(page)).toHaveCount(0);
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
   // A colour and a badge: the badges back, the colour kept
-  await again.look.getByRole('group', { name: 'Places you’ve been show as' }).getByLabel('A colour and a badge', { exact: true }).check();
+  await settingsPart(again.settings, 'Visited places');
+  await chooseLook(again.look, 'BOTH');
   await expect(page.locator('[data-visit-badge="fill"]').first()).toBeVisible();
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
   await closeSettings(again.settings);
@@ -322,7 +369,7 @@ test('the owner shows the places been to in one colour, over their own, in every
 test('a country’s own map shows its states visited in the visited colour too', async ({ page }) => {
   await openMap(page);
   const { settings, look } = await openVisitedLook(page);
-  await look.getByRole('group', { name: 'Places you’ve been show as' }).getByLabel('A colour', { exact: true }).check();
+  await chooseLook(look, 'COLOUR');
   await look.getByLabel('Visited country colour', { exact: true }).fill('#aa00aa');
   await expect.poll(() => placeFill(page, 'US')).toBe('rgb(170, 0, 170)');
   await closeSettings(settings);
@@ -347,9 +394,11 @@ test('a country’s own map shows its states visited in the visited colour too',
 test('the places been to can wear gold, silver or bronze foil, in every style, kept, and a colour again', async ({ page }) => {
   await openMap(page);
   const { settings, look } = await openVisitedLook(page);
-  await look.getByRole('group', { name: 'Places you’ve been show as' }).getByLabel('A colour', { exact: true }).check();
-  const finishes = look.getByRole('group', { name: 'Or a metallic finish' });
-  await expect(finishes.getByRole('button')).toHaveText(['Gold', 'Silver', 'Bronze']);
+  await chooseLook(look, 'COLOUR');
+  const finishes = look.getByRole('group', { name: 'Metallic finish' });
+  // Each named as shown (a hidden bold copy under each name keeps its room: 19 Dec 2026)
+  await expect(finishes.locator('[data-finish-name] > span:not([aria-hidden])')).toHaveText(['Gold', 'Silver', 'Bronze']);
+  for (const name of ['Gold', 'Silver', 'Bronze']) await expect(finishes.getByRole('button', { name, exact: true })).toHaveCount(1);
 
   // Gold: a sheet of polished gold under the map, showing through the places been to (their own
   // fill see-through), its edges lit while the map is still
@@ -366,7 +415,7 @@ test('the places been to can wear gold, silver or bronze foil, in every style, k
   await expect(foil.locator('image')).toHaveAttribute('href', /foil-silver/);
   await expect(finishes.getByRole('button', { name: 'Gold' })).toHaveAttribute('aria-pressed', 'false');
   // In another style too: the old map
-  await settings.getByText('Old map', { exact: true }).click();
+  await chooseStyle(settings, 'Old map');
   await expect(mapFrame(page)).toHaveAttribute('data-map-style', 'old-map');
   await expect(foil).toHaveAttribute('data-visited-foil', 'SILVER');
   await closeSettings(settings);
@@ -421,6 +470,6 @@ test('the places been to can wear gold, silver or bronze foil, in every style, k
   const again = await openVisitedLook(page);
   await again.look.getByLabel('Visited country colour', { exact: true }).fill('#aa00aa');
   await expect.poll(() => placeFill(page, 'PT')).toBe('rgb(170, 0, 170)');
-  await expect(again.look.getByRole('group', { name: 'Or a metallic finish' }).getByRole('button', { name: 'Silver' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(again.look.getByRole('group', { name: 'Metallic finish' }).getByRole('button', { name: 'Silver' })).toHaveAttribute('aria-pressed', 'false');
   await expect(foil).toHaveCount(0);
 });

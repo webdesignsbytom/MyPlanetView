@@ -7,7 +7,6 @@ import useSlideshowPhotos from '@/hooks/useSlideshowPhotos';
 import useSlideshowMoments from '@/hooks/useSlideshowMoments';
 // Components
 import PaperStripHeader from '@/components/common/PaperStripHeader';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import SlidePhoto from './SlidePhoto';
@@ -16,6 +15,7 @@ import SlideTitleCard from './SlideTitleCard';
 import SlideIntroCard from './SlideIntroCard';
 import SlideMomentCard from './SlideMomentCard';
 import SlideCaption from './SlideCaption';
+import SlideEndCard from './SlideEndCard';
 import SlideshowControls from './SlideshowControls';
 import SlideshowOffer from './SlideshowOffer';
 // Utils
@@ -32,6 +32,7 @@ import {
   photoPlace,
 } from '@/utils/photos/slideshow';
 import { formatDay } from '@/utils/functions/dates';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 const SWIPE_PX = 40;
 const PRELOAD_AHEAD = 2;
@@ -43,9 +44,9 @@ function storedSpeed(fallback = DEFAULT_SLIDE_SPEED) {
   return SLIDE_SPEEDS.includes(fallback) ? fallback : DEFAULT_SLIDE_SPEED;
 }
 
-// What a photo is, for its alt text: its caption, else its place and day
+// What a photo is, for its alt text: its caption (a capital first letter), else its place and day
 const altFor = (photo) =>
-  photo.caption || [photoPlace(photo), photo.takenAt ? formatDay(photo.takenAt) : null].filter(Boolean).join(', ') || 'Photo';
+  photoCaption(photo) || [photoPlace(photo), photo.takenAt ? formatDay(photo.takenAt) : null].filter(Boolean).join(', ') || 'Photo';
 
 // Keys that belong to what has focus (typing, a button pressed with Space)
 const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, [contenteditable="true"]'));
@@ -109,7 +110,10 @@ function Slideshow({
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState(() => storedSpeed(startSpeed));
   const [readyId, setReadyId] = useState(null);
+  // Full screen: the browser's, with the show's own frame in it; or `filled`, the show filling a
+  // page already full screen (below)
   const [fullscreen, setFullscreen] = useState(false);
+  const [filled, setFilled] = useState(false);
   const [notice, setNotice] = useState(null);
   // Videos: muted until asked (then for the rest of the show), the one that couldn't play
   // (it shows its poster on the timer), and one that ended before the next page arrived
@@ -142,6 +146,8 @@ function Slideshow({
     [list.photos, titleCards, list.complete, moments, intro],
   );
   const slide = slides[index] || null;
+  // The show's first photo, which its end card shows again (19 Dec 2026, the user's design)
+  const firstPhoto = useMemo(() => slides.find((s) => s.type === 'photo')?.photo ?? null, [slides]);
   const photoNumber = useMemo(() => slides.slice(0, index + 1).filter((s) => s.type === 'photo').length, [slides, index]);
   const canFullscreen = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
 
@@ -251,12 +257,17 @@ function Slideshow({
   // The screen stays awake while it plays
   useWakeLock(playing && slides.length > 0);
 
-  // Full screen: the show's own frame, followed as the browser enters and leaves it. Only
-  // the show's own: the map page may be full screen itself (the phone menu's "Full screen"),
-  // and leaving the show's returns to that.
+  // Full screen: the show's own frame, followed as the browser enters and leaves it. When the
+  // page is full screen already (the phone menu's "Full screen", the F key), the show never asks
+  // the browser: leaving a show's full screen inside the page's took the page's away too on a
+  // phone, its bars coming back (19 Dec 2026, the user's report). There the show just fills the
+  // screen (`filled`), and stops when the page leaves full screen.
   useEffect(() => {
     const dialog = dialogRef.current;
-    const onChange = () => setFullscreen(Boolean(dialog) && document.fullscreenElement === dialog);
+    const onChange = () => {
+      setFullscreen(Boolean(dialog) && document.fullscreenElement === dialog);
+      if (!document.fullscreenElement) setFilled(false);
+    };
     document.addEventListener('fullscreenchange', onChange);
     return () => {
       document.removeEventListener('fullscreenchange', onChange);
@@ -264,8 +275,12 @@ function Slideshow({
     };
   }, [dialogRef]);
   const toggleFullscreen = () => {
-    if (dialogRef.current && document.fullscreenElement === dialogRef.current) document.exitFullscreen().catch(() => {});
-    else dialogRef.current?.requestFullscreen?.().catch(() => {});
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (document.fullscreenElement === dialog) document.exitFullscreen().catch(() => {});
+    else if (filled) setFilled(false);
+    else if (document.fullscreenElement) setFilled(true);
+    else dialog.requestFullscreen?.().catch(() => {});
   };
 
   // The speed is remembered in this browser
@@ -324,18 +339,21 @@ function Slideshow({
   const counter = slide?.type === 'photo' ? `Photo ${photoNumber}${list.complete ? ` of ${list.photos.length}` : ''}` : '';
 
   return (
-    <div className='fixed inset-0 z-50 grid bg-scrim sm:p-4' onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'sm:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
+        data-fills-screen={filled ? '' : undefined}
         // Navy on every page, light or dark mode: a player, its photos on the dark
         data-keep-navy=''
         // A plain brown edge, not ticket-edge: its dashed inner frame ran just under the top
         // edge, the stage covered it, and the header's and footer's perforations cut across
         // it (16 Nov 2026, the user: the dashed border merged with the real one)
-        className='paper-fields grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-2 border-poster-brown bg-paper-cream text-colour4 shadow-paper sm:mx-auto sm:max-w-6xl'
+        className={`paper-fields grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-2 border-poster-brown bg-paper-cream text-colour4 shadow-paper ${
+          filled ? '' : 'sm:mx-auto sm:max-w-6xl'
+        }`}
       >
         <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close the slideshow' />
 
@@ -378,15 +396,7 @@ function Slideshow({
           ) : slide.type === 'moment' ? (
             <SlideMomentCard key={slide.id} moment={slide.moment} />
           ) : (
-            <div className='grid max-h-full justify-items-center gap-4 overflow-y-auto p-1 text-center'>
-              <p className='-rotate-2 border-4 border-double border-poster-red px-4 py-2 font-travel text-4xl uppercase text-poster-red'>The end</p>
-              {/* Side by side at their own widths (a wrapping row sized to fit squeezed them together) */}
-              <div className='grid grid-row justify-center gap-2'>
-                <Button onClick={() => playAgain(false)}>Play again</Button>
-                <Button quiet onClick={() => playAgain(true)}>
-                  Shuffle and play
-                </Button>
-              </div>
+            <SlideEndCard photo={firstPhoto} onPlayAgain={() => playAgain(false)} onShuffleAndPlay={() => playAgain(true)}>
               {endNote}
               {adEvery ? (
                 <SlideshowOffer
@@ -399,7 +409,7 @@ function Slideshow({
                   onLeave={onClose}
                 />
               ) : null}
-            </div>
+            </SlideEndCard>
           )}
         </div>
 
@@ -422,7 +432,7 @@ function Slideshow({
             onShuffle={() => restart(!shuffle)}
             speed={speed}
             onSpeed={chooseSpeed}
-            fullscreen={fullscreen}
+            fullscreen={fullscreen || filled}
             canFullscreen={canFullscreen}
             onFullscreen={toggleFullscreen}
             playRef={playRef}

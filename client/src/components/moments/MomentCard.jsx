@@ -16,9 +16,10 @@ import { countryName } from '@/utils/map/countries';
 import { googleMapsUrl, spotAudience } from '@/utils/moments/momentSpots';
 import { listNames, momentCompany } from '@/utils/moments/peopleMet';
 
-// A photo's tile: a cream frame, or the photo alone (`plainPhotos`)
+// A photo's tile: a cream frame, or the photo alone (`plainPhotos`), the tiles touching with no gap
+// across or down (18 Dec 2026, the user's wish), a focused one raised so its ring isn't covered
 const FRAMED_PHOTO = 'border-2 border-poster-cream bg-poster-cream';
-const PLAIN_PHOTO = 'bg-poster-ink/10';
+const PLAIN_PHOTO = 'relative bg-poster-ink/10 focus-visible:z-10';
 
 /**
  * One moment, as a note in the list: its kind's stamp, the title, the kind, when and where,
@@ -78,7 +79,7 @@ function MomentCard({
     <li>
       <article
         aria-labelledby={titleId}
-        className='paper-aged relative grid grid-cols-reg items-start gap-3 border-2 border-dashed border-poster-brown/60 p-3'
+        className='paper-aged relative grid grid-cols-reg items-start gap-x-3 gap-y-2.5 border-2 border-dashed border-poster-brown/60 p-3'
       >
         <MomentStamp kind={moment.kind} />
         <div className='grid min-w-0 gap-1.5'>
@@ -114,30 +115,33 @@ function MomentCard({
           ) : null}
           {moment.text ? <p className='whitespace-pre-line break-words text-sm'>{moment.text}</p> : null}
           {names.length ? <p className='text-sm'>With {listNames(names)}</p> : null}
-          {moment.photos.length ? (
-            <ul className='grid grid-cols-4 gap-1.5' aria-label={`Photos of ${moment.title}`}>
-              {moment.photos.map((photo, i) => (
-                <li key={photo.id}>
-                  {onOpenPhoto ? (
-                    <button
-                      type='button'
-                      onClick={() => onOpenPhoto(photo, { photos: moment.photos })}
-                      aria-label={`Open photo ${i + 1} of ${moment.title}`}
-                      className={`grid aspect-square w-full overflow-hidden shadow-paper ${photoLook}`}
-                      data-plain-photo={plainPhotos ? '' : undefined}
-                    >
-                      {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
-                    </button>
-                  ) : (
-                    <span className={`grid aspect-square overflow-hidden shadow-paper ${photoLook}`} data-plain-photo={plainPhotos ? '' : undefined}>
-                      {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
+        </div>
+        {/* The photos the card's whole width, from under the stamp (19 Dec 2026, the user's wish:
+            "not have to start to the right of the icon") */}
+        {moment.photos.length ? (
+          <ul className={`col-span-full grid grid-cols-4 ${plainPhotos ? 'gap-0' : 'gap-1.5'}`} aria-label={`Photos of ${moment.title}`} data-moment-photos=''>
+            {moment.photos.map((photo, i) => (
+              <li key={photo.id}>
+                {onOpenPhoto ? (
+                  <button
+                    type='button'
+                    onClick={() => onOpenPhoto(photo, { photos: moment.photos })}
+                    aria-label={`Open photo ${i + 1} of ${moment.title}`}
+                    className={`grid aspect-square w-full overflow-hidden shadow-paper ${photoLook}`}
+                    data-plain-photo={plainPhotos ? '' : undefined}
+                  >
+                    {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
+                  </button>
+                ) : (
+                  <span className={`grid aspect-square overflow-hidden shadow-paper ${photoLook}`} data-plain-photo={plainPhotos ? '' : undefined}>
+                    {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className='col-span-full grid empty:hidden'>
           <InlineAlert>{error}</InlineAlert>
         </div>
         {canEdit ? (

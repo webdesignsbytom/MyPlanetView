@@ -57,8 +57,9 @@ describe('MapStrings', () => {
       expect(strand.getAttribute('class')).toContain('[display:var(--map-string-twist,none)]');
       expect(strand.getAttribute('stroke-dasharray')).toBe('3 3');
     }
-    // Side by side across the string, each a little further along than the one before
-    expect(strands.map((s) => Number(s.getAttribute('stroke-dashoffset')))).toEqual([-1.215, -0.405, 0.405, 1.215]);
+    // Side by side across the string, each a little further along than the one before (a 3.2px
+    // twine's strands since 19 Dec 2026, the user's wish: "a little thinner")
+    expect(strands.map((s) => Number(s.getAttribute('stroke-dashoffset')))).toEqual([-1.08, -0.36, 0.36, 1.08]);
     expect(strands[0].getAttribute('transform')).not.toBe(strands[3].getAttribute('transform'));
     // Pins wear the strings' opacity too
     expect(svg.querySelector('[data-string-pins]').getAttribute('class')).toContain('[opacity:var(--map-string-alpha,1)]');
@@ -134,6 +135,19 @@ describe('MapStrings', () => {
     expect(start.getAttribute('data-string-start')).toBe('BR');
     const { x, y } = pinOf('BR');
     expect(start.getAttribute('d')).toBe(`M${x} ${y}h0`);
+  });
+
+  // 19 Dec 2026: the Strings panel's picture draws them with MapStrings too
+  it('in a picture, draws them the same with none of the map’s marks and nothing to press', () => {
+    const svg = draw({ picture: true, onRemove: vi.fn(), zoom: 0.5 });
+    const picture = svg.querySelector('[data-picture-strings]');
+    expect(picture).not.toBeNull();
+    for (const mark of ['data-map-strings', 'data-string', 'data-string-kind', 'data-string-pins', 'data-string-strand', 'data-string-press']) {
+      expect(svg.querySelector(`[${mark}]`)).toBeNull();
+    }
+    // The same threads and pins as the map's
+    expect(picture.querySelectorAll('path.stroke-map-string')).not.toHaveLength(0);
+    expect(picture.querySelectorAll('path[stroke-dasharray]')).toHaveLength(4 * 3);
   });
 
   it('draws nothing with no strings and no start', () => {
