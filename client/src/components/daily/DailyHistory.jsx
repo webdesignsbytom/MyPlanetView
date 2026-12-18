@@ -1,0 +1,53 @@
+import React, { useMemo, useState } from 'react';
+// Components
+import PaperCard from '@/components/common/PaperCard';
+import Button from '@/components/common/Button';
+import DailyHistoryItem from './DailyHistoryItem';
+// Utils
+import { HISTORY_SHOWN, historyEntries } from '@/utils/daily/dailyHistory';
+import { modelById } from '@/utils/daily/dailyModels';
+import { gamesWords } from '@/utils/daily/dailyWords';
+
+/**
+ * The game history under the game (19 Dec 2026, the user's wish): every game kept in this
+ * browser, newest first (utils/daily/dailyHistory.js), a week of them until "Show all". The
+ * landmarks' names wait for the models (`models`, null while they load; `failed` when they
+ * couldn't, then the numbers alone). `today` is today's landmark number, null in the first
+ * render, which shows only the note for no games yet.
+ */
+function DailyHistory({ plays, today, models, failed = false }) {
+  const [showAll, setShowAll] = useState(false);
+  const entries = useMemo(() => historyEntries(plays, today), [plays, today]);
+  const ready = models !== null || failed;
+  const shown = showAll ? entries : entries.slice(0, HISTORY_SHOWN);
+
+  return (
+    <PaperCard title='Your game history' titleId='daily-history-title' kicker='Past landmarks' data-daily-history=''>
+      {!entries.length ? (
+        <p data-daily-history-empty=''>Once you’ve played, your past landmarks are listed here: what each one was, and how you did.</p>
+      ) : !ready ? (
+        <p role='status' data-daily-history-loading=''>
+          Opening your past landmarks…
+        </p>
+      ) : (
+        <>
+          <p className='text-sm text-atlas-muted' data-daily-history-count=''>
+            {gamesWords(entries.length)}, kept in this browser.
+          </p>
+          <ol id='daily-history-games' className='grid gap-2' aria-label='Your games'>
+            {shown.map((entry) => (
+              <DailyHistoryItem key={entry.number} entry={entry} model={modelById(models, entry.modelId)} />
+            ))}
+          </ol>
+          {entries.length > HISTORY_SHOWN ? (
+            <Button quiet small className='justify-self-center' onClick={() => setShowAll((all) => !all)} ariaExpanded={showAll} ariaControls='daily-history-games'>
+              {showAll ? 'Show fewer' : `Show all ${gamesWords(entries.length)}`}
+            </Button>
+          ) : null}
+        </>
+      )}
+    </PaperCard>
+  );
+}
+
+export default DailyHistory;

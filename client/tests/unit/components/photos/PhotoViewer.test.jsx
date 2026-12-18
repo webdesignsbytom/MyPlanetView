@@ -10,9 +10,11 @@ vi.mock('@/api/travelApi', () => ({ deletePhoto: vi.fn(), getPhoto: vi.fn() }));
 const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
 vi.mock('@/utils/constants/features', () => features);
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// The edit form holds the landmarks and tags (19 Dec 2026): `landmarks` false for a video
 vi.mock('@/components/photos/PhotoEditForm', () => ({
-  default: ({ onSaved, onCancel }) => (
-    <div data-edit-form>
+  default: ({ photo, landmarks, onSaved, onCancel, children }) => (
+    <div data-edit-form data-tags={(photo.tags || []).join(',')} data-landmarks={String(landmarks)}>
+      {children}
       <button type='button' onClick={() => onSaved({ id: 'p2', caption: 'Renamed' })}>
         Save edit
       </button>
@@ -22,11 +24,12 @@ vi.mock('@/components/photos/PhotoEditForm', () => ({
     </div>
   ),
 }));
+// To read, for anyone who can't edit
 vi.mock('@/components/photos/PhotoLandmarkList', () => ({
-  default: ({ canEdit }) => <div data-landmark-list={canEdit ? 'edit' : 'view'} />,
+  default: () => <div data-landmark-list='view' />,
 }));
 vi.mock('@/components/photos/PhotoTagList', () => ({
-  default: ({ photo, canEdit }) => <div data-tag-list={canEdit ? 'edit' : 'view'} data-tags={(photo.tags || []).join(',')} />,
+  default: ({ photo }) => <div data-tag-list='view' data-tags={(photo.tags || []).join(',')} />,
 }));
 vi.mock('@/components/themes/PhotoThemeLine', () => ({ default: ({ canEdit }) => <div data-theme-line={canEdit ? 'edit' : 'view'} /> }));
 vi.mock('@/components/photos/VideoPlayer', () => ({
@@ -213,8 +216,10 @@ describe('PhotoViewer', () => {
     // The viewer's dialog stays underneath, the details dialog inside it, over it
     expect(screen.getAllByRole('dialog')).toHaveLength(2);
     expect(edit.querySelector('[data-edit-form]')).toBeTruthy();
-    expect(edit.querySelector('[data-landmark-list]').getAttribute('data-landmark-list')).toBe('edit');
-    expect(edit.querySelector('[data-tag-list]').getAttribute('data-tag-list')).toBe('edit');
+    // Its landmarks and tags are in the form, saved with it (19 Dec 2026), not lists of their own
+    expect(edit.querySelector('[data-edit-form]').getAttribute('data-landmarks')).toBe('true');
+    expect(edit.querySelector('[data-landmark-list]')).toBeNull();
+    expect(edit.querySelector('[data-tag-list]')).toBeNull();
     // The arrow keys don't step the photo under it
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(screen.getByText('2 of 12')).toBeTruthy();
@@ -372,6 +377,43 @@ describe('PhotoViewer', () => {
     expect(document.querySelector('[data-photo-viewer]').children).toHaveLength(2);
   });
 
+  // 19 Dec 2026, the user's wish: "on large screens where we have space add the caption if there is one"
+  it('puts its caption in the row under the photo, between the steps and its buttons, from lg only', () => {
+    getPhoto.mockReturnValue(new Promise(() => {}));
+    open({ canEdit: true });
+    const controls = document.querySelector('[data-photo-controls]');
+    const caption = controls.children[1];
+    expect(caption.hasAttribute('data-photo-row-caption')).toBe(true);
+    expect(caption.textContent).toBe('Photo 2');
+    expect(caption.getAttribute('title')).toBe('Photo 2');
+    // Unseen below lg but still the middle cell (display: none moved the buttons out of their
+    // column), on one line cut short when long; read out once, as the dialog's name
+    for (const name of ['invisible', 'lg:visible', 'truncate']) expect(caption.className).toContain(name);
+    expect(caption.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(controls.lastElementChild.hasAttribute('data-photo-actions')).toBe(true);
+    expect(caption.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByRole('dialog', { name: 'Photo 2' })).toBeTruthy();
+    // The next photo's caption in its place
+    fireEvent.click(screen.getByLabelText('Next photo'));
+    expect(document.querySelector('[data-photo-row-caption]').textContent).toBe('Photo 3');
+  });
+
+  // 19 Dec 2026, the user's wish: "always capitalise the first letter of the caption"
+  it('shows a caption typed in lower case with a capital first letter', () => {
+    getPhoto.mockReturnValue(new Promise(() => {}));
+    open({ photo: { id: 'p2', displayUrl: '/d/2.jpg', caption: 'saffs sadasd' }, list: { photos: [] } });
+    expect(document.querySelector('[data-photo-row-caption]').textContent).toBe('Saffs sadasd');
+    expect(screen.getByRole('dialog', { name: 'Saffs sadasd' })).toBeTruthy();
+    expect(document.querySelector('[data-photo-picture]').getAttribute('alt')).toBe('Saffs sadasd');
+  });
+
+  it('leaves the row’s middle empty for a photo with no caption', () => {
+    getPhoto.mockReturnValue(new Promise(() => {}));
+    open({ photo: { id: 'p2', displayUrl: '/d/2.jpg' }, list: { photos: [] } });
+    expect(document.querySelector('[data-photo-row-caption]')).toBeNull();
+    expect(document.querySelector('[data-photo-controls]').children).toHaveLength(3);
+  });
+
   it('keeps its own buttons on the right with one photo, no steps', () => {
     open({ canEdit: true, list: { photos: [] } });
     const controls = document.querySelector('[data-photo-controls]');
@@ -386,12 +428,9 @@ describe('PhotoViewer', () => {
     await waitFor(() => expect(getPhoto).toHaveBeenCalled());
     expect(document.querySelector('[data-tag-list]')).toBeNull();
     openDetails('Edit this photo');
-    const tags = await waitFor(() => {
-      const list = document.querySelector('[data-photo-details] [data-tag-list]');
-      expect(list.getAttribute('data-tags')).toBe('sunset');
-      return list;
-    });
-    expect(tags.getAttribute('data-tag-list')).toBe('edit');
+    // In its edit form, which has them from the photo's own reply
+    await waitFor(() => expect(document.querySelector('[data-photo-details] [data-edit-form]').getAttribute('data-tags')).toBe('sunset'));
+    expect(document.querySelector('[data-tag-list]')).toBeNull();
   });
 
   it('shows a viewer the tags without changing them', () => {

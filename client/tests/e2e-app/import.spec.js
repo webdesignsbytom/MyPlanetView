@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { test, expect, goInApp, makeJpeg, openMap, openTool, openTrips } from './fixtures.js';
+import { test, expect, goInApp, makeJpeg, openMap, openSettings, openTrips } from './fixtures.js';
 
 // Importing from Polarsteps (docs/API.md "Importing from Polarsteps"; 21 Nov 2026, the user's
 // wish). A download shaped as Polarsteps' is (every trip a folder with trip.json, every step a
@@ -164,8 +164,8 @@ test('the unzipped folder works as the zip does', async ({ page }, testInfo) => 
 
 test('Settings links a map to the import', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
+  // Settings' "Import and download" (18 Dec 2026, the user's redesign)
+  const { part: settings } = await openSettings(page, 'Import and download');
   const link = settings.getByRole('link', { name: 'Bring trips from Polarsteps' });
   // The same size as the buttons around it (24 Nov 2026, the user's report: it was bigger)
   const height = async (control) => (await control.boundingBox()).height;

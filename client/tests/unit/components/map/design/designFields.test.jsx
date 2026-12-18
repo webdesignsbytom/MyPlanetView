@@ -9,6 +9,27 @@ import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { colourablePlaces } from '@/utils/map/mapDesign';
 
 describe('DesignColourField', () => {
+  it('puts its name on a line of its own over the colour when stacked', () => {
+    const { container, rerender } = render(<DesignColourField id='v' label='Visited country colour' value={null} usual='#334455' onChange={vi.fn()} />);
+    const box = () => container.firstElementChild;
+    expect(box().className).toContain('grid-cols-[minmax(0,1fr)_auto_auto]');
+    rerender(<DesignColourField id='v' label='Visited country colour' value={null} usual='#334455' onChange={vi.fn()} stacked />);
+    // The reset right beside the colour, the name's width going to the last column
+    expect(box().className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+    expect(box().className).toContain('justify-items-start');
+    expect(screen.getByText('Visited country colour', { selector: 'label' }).parentElement.className).toContain('col-span-2');
+  });
+
+  // 19 Dec 2026: the Strings panel's "?" beside "String colour"
+  it('puts something beside its name, before the saving spinner', () => {
+    const { container } = render(
+      <DesignColourField id='s' label='String colour' value={null} usual='#334455' onChange={vi.fn()} help={<button type='button'>?</button>} />,
+    );
+    const name = container.querySelector('label').parentElement;
+    expect([...name.children].map((el) => el.tagName)).toEqual(['LABEL', 'BUTTON', expect.any(String)]);
+    expect(name.children[1].textContent).toBe('?');
+  });
+
   it('shows the usual colour until one is chosen, and goes back to it', () => {
     const onChange = vi.fn();
     const { rerender } = render(<DesignColourField id='names' label='Country names' value={null} usual='#334455' onChange={onChange} />);
@@ -122,44 +143,54 @@ describe('DesignCountryColours', { timeout: 20000 }, () => {
     );
     return { ...result, onChange, onResetAll };
   };
-  const rows = (container) => container.querySelectorAll('[data-design-place]');
+  // The list is a dialog over Settings, put in <body> (18 Dec 2026, the user's choice)
+  const rows = () => document.body.querySelectorAll('[data-design-place]');
+  const place = (code) => document.body.querySelector(`[data-design-place="${code}"]`);
 
-  it('keeps the countries behind a button, saying how many are coloured', () => {
+  it('keeps the countries behind a button, in a dialog, saying how many are coloured', () => {
     const { container } = open();
     expect(screen.getByText('The map style’s own colours')).toBeTruthy();
     const button = screen.getByText('Choose colours');
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(rows(container).length).toBe(0);
+    expect(rows().length).toBe(0);
     fireEvent.click(button);
-    expect(rows(container).length).toBe(colourablePlaces(false).length);
-    expect(screen.getByText('Hide the countries').getAttribute('aria-expanded')).toBe('true');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const dialog = screen.getByRole('dialog', { name: 'Country colours' });
+    // In <body>, not inside the panel
+    expect(container.contains(dialog)).toBe(false);
+    expect(dialog.querySelector('[data-country-colours-dialog]')).not.toBeNull();
+    expect(rows().length).toBe(colourablePlaces(false).length);
     // Antarctica, never a pole
-    expect(container.querySelector('[data-design-place="AQ"]')).not.toBeNull();
-    expect(container.querySelector('[data-design-place="XN"]')).toBeNull();
+    expect(place('AQ')).not.toBeNull();
+    expect(place('XN')).toBeNull();
+    // Closed with its close stamp
+    fireEvent.click(screen.getByLabelText('Close', { selector: 'button' }));
+    expect(rows().length).toBe(0);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('lists the UK’s nations on a map that splits it', () => {
-    const { container } = open({}, true);
+    open({}, true);
     fireEvent.click(screen.getByText('Choose colours'));
-    expect(container.querySelector('[data-design-place="XC"]')).not.toBeNull();
-    expect(container.querySelector('[data-design-place="GB"]')).toBeNull();
+    expect(place('XC')).not.toBeNull();
+    expect(place('GB')).toBeNull();
   });
 
   it('finds a place by name, accents and case aside', () => {
-    const { container } = open();
+    open();
     fireEvent.click(screen.getByText('Choose colours'));
     fireEvent.change(screen.getByLabelText('Find a country'), { target: { value: 'SAO TOME' } });
-    expect([...rows(container)].map((r) => r.getAttribute('data-design-place'))).toEqual(['ST']);
+    expect([...rows()].map((r) => r.getAttribute('data-design-place'))).toEqual(['ST']);
     fireEvent.change(screen.getByLabelText('Find a country'), { target: { value: 'zzz' } });
     expect(screen.getByText('No country is called that.')).toBeTruthy();
   });
 
   it('counts the places coloured, and puts them all back', () => {
-    const { container, onResetAll, onChange } = open({ countries: { FR: '#ff0000', JP: '#00ff00' } });
+    const { onResetAll, onChange } = open({ countries: { FR: '#ff0000', JP: '#00ff00' } });
     expect(screen.getByText(`2 of ${colourablePlaces(false).length} coloured your way`)).toBeTruthy();
     fireEvent.click(screen.getByText('Choose colours'));
-    expect(container.querySelector('[data-design-place="FR"] input').value).toBe('#ff0000');
-    fireEvent.input(container.querySelector('[data-design-place="PE"] input'), { target: { value: '#0000ff' } });
+    expect(place('FR').querySelector('input').value).toBe('#ff0000');
+    fireEvent.input(place('PE').querySelector('input'), { target: { value: '#0000ff' } });
     expect(onChange).toHaveBeenCalledWith('PE', '#0000ff');
     fireEvent.click(screen.getByText('Reset every country').closest('button'));
     expect(onResetAll).toHaveBeenCalled();
@@ -174,11 +205,12 @@ describe('DesignPictureField', () => {
     return { ...result, onChoose, onRemove, input: result.container.querySelector('[data-design-picture-input]') };
   };
 
-  it('offers to choose a picture for the sea, with room round the button', () => {
+  // "The sea", a dashed box with a picture icon (18 Dec 2026, the user's design)
+  it('offers to choose a picture for the sea', () => {
     const { input, container } = field();
-    // Room above and below the buttons (14 Dec 2026, the user's wish)
-    expect(container.querySelector('[data-design-picture-buttons]').className).toContain('py-2');
-    expect(screen.getByText(/No picture yet/)).toBeTruthy();
+    expect(screen.getByText('The sea')).toBeTruthy();
+    expect(screen.getByText('No picture selected')).toBeTruthy();
+    expect(container.querySelector('[data-design-picture-buttons]')).not.toBeNull();
     expect(input.getAttribute('accept')).toBe('image/*');
     expect(input.getAttribute('aria-label')).toBe('Choose a picture for the sea');
     const click = vi.spyOn(input, 'click');

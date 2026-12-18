@@ -1,76 +1,110 @@
-import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import React, { useState } from 'react';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import PhotoTagList from '@/components/photos/PhotoTagList';
-import { updatePhoto } from '@/api/travelApi';
+import PhotoTagFields from '@/components/photos/PhotoTagFields';
 
-vi.mock('@/api/travelApi', () => ({ updatePhoto: vi.fn() }));
-
-const photo = (tags = []) => ({ id: 'p1', tags });
 const tagNames = () => [...document.querySelectorAll('[data-photo-tag]')].map((li) => li.getAttribute('data-photo-tag'));
 
 // 15 Dec 2026, the user's wish: in the photo viewer, "display and image tags and allow people to add new tags"
-describe('PhotoTagList', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it('shows a viewer the tags, with nothing to change, and nothing at all when there are none', () => {
-    const { container, rerender } = render(<PhotoTagList photo={photo(['sunset', 'boat trip'])} />);
+describe('PhotoTagList (to read)', () => {
+  it('shows the tags with nothing to change, and nothing at all when there are none', () => {
+    const { container, rerender } = render(<PhotoTagList photo={{ id: 'p1', tags: ['sunset', 'boat trip'] }} />);
     expect(screen.getByRole('heading', { name: 'Tags' })).toBeTruthy();
     expect(tagNames()).toEqual(['sunset', 'boat trip']);
     expect(container.querySelector('input')).toBeNull();
     expect(container.querySelector('button')).toBeNull();
-    rerender(<PhotoTagList photo={photo([])} />);
+    rerender(<PhotoTagList photo={{ id: 'p1', tags: [] }} />);
     expect(container.querySelector('[data-photo-tags]')).toBeNull();
   });
+});
 
-  it('lets an editor add a tag with the plus, saved at once as the whole list, the box emptied', async () => {
-    const onChanged = vi.fn();
-    updatePhoto.mockResolvedValue({ photo: { id: 'p1', tags: ['sunset', 'harbour'] } });
-    render(<PhotoTagList photo={photo(['sunset'])} canEdit onChanged={onChanged} />);
-    const box = screen.getByLabelText('A new tag');
-    expect(box.getAttribute('placeholder')).toBe('Add a tag');
-    expect(screen.getByLabelText('Add this tag').disabled).toBe(true);
-    fireEvent.change(box, { target: { value: '  #harbour ' } });
-    fireEvent.click(screen.getByLabelText('Add this tag'));
-    await waitFor(() => expect(onChanged).toHaveBeenCalledWith({ id: 'p1', tags: ['sunset', 'harbour'] }));
-    expect(updatePhoto).toHaveBeenCalledWith('p1', { tags: ['sunset', 'harbour'] });
-    expect(box.value).toBe('');
+// The edit form's tags (19 Dec 2026, the user's wishes): nothing saved here, Save sends them; several
+// typed at once, parted by commas
+describe('PhotoTagFields', () => {
+  // The form keeps the list and what's being typed
+  function Fields({ start = [] }) {
+    const [tags, setTags] = useState(start);
+    const [typing, setTyping] = useState('');
+    return (
+      <>
+        <PhotoTagFields photoId='p1' tags={tags} onTags={setTags} typing={typing} onTyping={setTyping} />
+        <output data-kept={tags.join('|')} data-typing={typing} />
+      </>
+    );
+  }
+  const kept = () => document.querySelector('[data-kept]');
+  const box = () => screen.getByLabelText('Add tags, separated by commas');
+
+  it('turns each comma into a tag as it’s typed, the rest still being typed', () => {
+    render(<Fields />);
+    expect(box().getAttribute('placeholder')).toBe('Add tags, separated by commas');
+    fireEvent.change(box(), { target: { value: 'beach' } });
+    expect(kept().getAttribute('data-kept')).toBe('');
+    fireEvent.change(box(), { target: { value: 'beach,' } });
+    expect(kept().getAttribute('data-kept')).toBe('beach');
+    expect(box().value).toBe('');
+    // A list pasted in one go
+    fireEvent.change(box(), { target: { value: 'tag, #othertag,  boat trip, sun' } });
+    expect(kept().getAttribute('data-kept')).toBe('beach|tag|othertag|boat trip');
+    expect(box().value).toBe('sun');
+    expect(tagNames()).toEqual(['beach', 'tag', 'othertag', 'boat trip']);
   });
 
-  it('adds one with Enter too, and never twice (whatever its capitals)', async () => {
-    updatePhoto.mockResolvedValue({ photo: { id: 'p1', tags: ['sunset', 'beach'] } });
-    render(<PhotoTagList photo={photo(['sunset'])} canEdit />);
-    const box = screen.getByLabelText('A new tag');
-    fireEvent.change(box, { target: { value: 'beach' } });
-    fireEvent.keyDown(box, { key: 'Enter' });
-    await waitFor(() => expect(updatePhoto).toHaveBeenCalledWith('p1', { tags: ['sunset', 'beach'] }));
-    updatePhoto.mockClear();
-    fireEvent.change(box, { target: { value: 'SUNSET' } });
-    fireEvent.keyDown(box, { key: 'Enter' });
-    expect(updatePhoto).not.toHaveBeenCalled();
-    expect(box.value).toBe('');
+  it('drops the space typed after a comma, keeping the ones inside a tag', () => {
+    render(<Fields />);
+    fireEvent.change(box(), { target: { value: 'sunset,' } });
+    fireEvent.change(box(), { target: { value: ' ' } });
+    expect(box().value).toBe('');
+    fireEvent.change(box(), { target: { value: ' boat trip' } });
+    expect(box().value).toBe('boat trip');
+    expect(kept().getAttribute('data-typing')).toBe('boat trip');
   });
 
-  it('takes a tag off with its cross', async () => {
-    updatePhoto.mockResolvedValue({ photo: { id: 'p1', tags: ['boat trip'] } });
-    render(<PhotoTagList photo={photo(['sunset', 'boat trip'])} canEdit />);
+  it('makes the rest a tag with Enter, never twice whatever its capitals, and never sends the form', () => {
+    let sent = 0;
+    render(
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          sent += 1;
+        }}
+      >
+        <Fields start={['Sunset']} />
+      </form>,
+    );
+    fireEvent.change(box(), { target: { value: 'sunset, harbour' } });
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    expect(kept().getAttribute('data-kept')).toBe('Sunset|harbour');
+    expect(box().value).toBe('');
+    expect(sent).toBe(0);
+  });
+
+  it('takes a tag off with its cross, saving nothing', () => {
+    render(<Fields start={['sunset', 'boat trip']} />);
     fireEvent.click(screen.getByLabelText('Take the tag sunset off'));
-    await waitFor(() => expect(updatePhoto).toHaveBeenCalledWith('p1', { tags: ['boat trip'] }));
+    expect(kept().getAttribute('data-kept')).toBe('boat trip');
   });
 
-  it('says why a save failed, and keeps what was typed', async () => {
-    updatePhoto.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'A photo can have up to 20 tags, each a short line of text.' }));
-    render(<PhotoTagList photo={photo([])} canEdit />);
-    expect(screen.getByText('No tags yet.')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('A new tag'), { target: { value: 'sunset' } });
-    fireEvent.click(screen.getByLabelText('Add this tag'));
-    expect((await screen.findByRole('alert')).textContent).toBe('A photo can have up to 20 tags, each a short line of text.');
-    expect(screen.getByLabelText('A new tag').value).toBe('sunset');
+  it('says “No tags yet.” on the heading’s row, at its far right, and nothing there once it has some', () => {
+    const { container } = render(<Fields />);
+    const note = container.querySelector('[data-no-photo-tags]');
+    expect(note.textContent).toBe('No tags yet.');
+    expect(note.className).toContain('text-right');
+    expect(note.parentElement).toBe(screen.getByRole('heading', { name: 'Tags' }).parentElement);
+    fireEvent.change(box(), { target: { value: 'sunset,' } });
+    expect(container.querySelector('[data-no-photo-tags]')).toBeNull();
   });
 
   it('takes no more once it has 20', () => {
-    render(<PhotoTagList photo={photo(Array.from({ length: 20 }, (_, i) => `t${i}`))} canEdit />);
-    expect(screen.queryByLabelText('A new tag')).toBeNull();
+    render(<Fields start={Array.from({ length: 20 }, (_, i) => `t${i}`)} />);
+    expect(screen.queryByLabelText('Add tags, separated by commas')).toBeNull();
     expect(screen.getByText('That’s 20, the most one photo can have.')).toBeTruthy();
+  });
+
+  it('has no plus button: the form’s Save adds them', () => {
+    render(<Fields />);
+    expect(screen.queryByLabelText('Add this tag')).toBeNull();
+    expect(document.querySelectorAll('button')).toHaveLength(0);
   });
 });

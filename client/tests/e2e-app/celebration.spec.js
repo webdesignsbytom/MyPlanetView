@@ -1,4 +1,4 @@
-import { test, expect, closeLandmark, openMap, openTool, tickLandmark } from './fixtures.js';
+import { test, expect, closeLandmark, openMap, openSettings, openTool, tickLandmark } from './fixtures.js';
 
 // The celebration (24 Nov 2026, the user's wish): stars, the landmark's little 3D model and its
 // passport stamp when a landmark is stamped for the first time (a tick, or a photo's landmark
@@ -129,6 +129,10 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
   await viewer.getByRole('button', { name: 'Edit this photo' }).click();
   const edit = page.getByRole('dialog', { name: 'Edit this photo' });
   await edit.getByRole('button', { name: "That's right: Alhambra" }).click();
+  // Nothing saved until Save, which saves it all (19 Dec 2026, the user's wish)
+  await expect(celebrationOf(page, 'Alhambra')).toBeHidden();
+  await edit.getByRole('button', { name: 'Save' }).click();
+  await expect(edit).toBeHidden();
 
   const party = celebrationOf(page, 'Alhambra');
   await expect(party).toBeVisible();
@@ -139,9 +143,11 @@ test('a landmark confirmed on a photo is celebrated with that photo in its stamp
   await expect(party.locator('[data-celebration-stamp]')).toContainText('5 AUG 2018');
   await page.keyboard.press('Escape');
   await expect(party).toBeHidden();
-  // The edit dialog's still there over the viewer, the match confirmed
-  await expect(edit.getByRole('button', { name: 'Remove Alhambra' })).toBeVisible();
+  // The viewer's still there, and the match was saved: confirmed when the edit dialog opens again
   await expect(viewer).toBeVisible();
+  await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+  await expect(edit.getByRole('button', { name: 'Remove Alhambra' })).toBeVisible();
+  await expect(edit.getByRole('button', { name: "That's right: Alhambra" })).toHaveCount(0);
 });
 
 // 24 Nov 2026, the user's wishes: "You visited Egypt!", the words naming it, its outline above
@@ -336,10 +342,11 @@ test('marking a country visited from the country list celebrates it too, and dat
 
 test('Settings turns the celebrations off and back on; the screen has no box of its own', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const celebrations = settings.getByRole('switch', { name: 'Celebrations for new stamps and countries' });
+  // In Preferences' Help (18 Dec 2026, the user's redesign of Settings)
+  const { settings, part: preferences } = await openSettings(page, 'Preferences');
+  const celebrations = preferences.getByRole('switch', { name: 'Celebrations for new stamps and countries' });
   await expect(celebrations).toBeChecked();
-  await settings.getByText('Celebrations for new stamps and countries', { exact: true }).click();
+  await preferences.getByText('Celebrations for new stamps and countries', { exact: true }).click();
   await expect(celebrations).not.toBeChecked();
   await settings.getByRole('button', { name: 'Close Settings' }).click();
 
@@ -351,7 +358,8 @@ test('Settings turns the celebrations off and back on; the screen has no box of 
   await expect(page.locator('[data-celebration]')).toHaveCount(0);
   await ticket.getByRole('button', { name: /^Close/ }).first().click();
 
-  const again = await openTool(page, 'Map settings', 'Settings');
+  // Settings opens again where it was left, for the visit
+  const { part: again } = await openSettings(page, 'Preferences');
   await again.getByText('Celebrations for new stamps and countries', { exact: true }).click();
   await expect(again.getByRole('switch', { name: 'Celebrations for new stamps and countries' })).toBeChecked();
 });

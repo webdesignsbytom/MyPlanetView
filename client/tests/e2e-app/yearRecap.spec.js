@@ -150,16 +150,27 @@ test.describe('on a phone the tag sits at the top left, level with the Menu stam
     expect(Math.abs(tag.x - 12)).toBeLessThan(2);
   });
 
-  test('with a goal flag, the flag takes the top row and the tag comes under it', { tag: '@phone' }, async ({ page }) => {
+  // 19 Dec 2026, the user's wish: the note is "supposed to be in the top left over the top of the
+  // flag icon": it takes the flag's place, and the flag is back once the notes are closed
+  test('with a goal flag, the tag takes the flag’s place and the flag comes back once it’s closed', { tag: '@phone' }, async ({ page }) => {
     test.skip(page.viewportSize().width > 760, 'phone only');
     await page.clock.setFixedTime(new Date('2025-12-10T12:00:00'));
     await openMap(page);
-    await expect(page.locator('[data-recap-tag]')).toContainText('Your 2025 in travel is ready.');
-    const flag = await page.getByRole('button', { name: 'Next goal' }).boundingBox();
-    expect(Math.abs(flag.y - 12)).toBeLessThan(3);
+    const recap = page.locator('[data-recap-tag]');
+    await expect(recap).toContainText('Your 2025 in travel is ready.');
+    const flag = page.getByRole('button', { name: 'Next goal', exact: true });
+    // The flag is there, stepped aside while the note shows
+    await expect(page.getByRole('button', { name: 'Next goal', exact: true, includeHidden: true })).toBeAttached();
+    await expect(flag).toBeHidden();
     const { tag } = await boxes(page);
-    // The column's gap (0.5rem) under the flag, no more
-    expect(tag.y - (flag.y + flag.height)).toBeGreaterThan(4);
-    expect(tag.y - (flag.y + flag.height)).toBeLessThan(12);
+    expect(Math.abs(tag.y - 12)).toBeLessThan(2);
+    expect(Math.abs(tag.x - 12)).toBeLessThan(2);
+
+    await recap.getByRole('button', { name: 'Close: your 2025 in travel' }).click();
+    await expect(recap).toHaveCount(0);
+    await expect(flag).toBeVisible();
+    const back = await flag.boundingBox();
+    expect(Math.abs(back.y - 12)).toBeLessThan(3);
+    expect(Math.abs(back.x - 12)).toBeLessThan(3);
   });
 });

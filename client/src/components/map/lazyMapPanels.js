@@ -75,6 +75,8 @@ export const ShareCardDialog = lazyPanel(() => import('@/components/shareCard/Sh
 export const AwardShareDialog = lazyPanel(() => import('@/components/achievements/AwardShareDialog'));
 // "Where have you been?": ticking many countries at once (the first time a map loads, or the country list)
 export const QuickFillDialog = lazyPanel(() => import('./QuickFillDialog'));
+// The welcome, the first time a new person's map loads (utils/map/welcome.js; 19 Dec 2026)
+export const WelcomeDialog = lazyPanel(() => import('./WelcomeDialog'));
 // "Try the Christmas theme", the map's pop-up in December (docs/API.md "Seasonal map styles")
 export const ChristmasInviteDialog = lazyPanel(() => import('./christmas/ChristmasInviteDialog'));
 // The map as a printed poster (utils/poster/)

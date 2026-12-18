@@ -15,16 +15,16 @@ import { STRING_DESIGNS } from '@/utils/map/mapDesign';
  * `onChange(patch)` the editor's `change`. Ticked, the twist starts as the style's usual one;
  * its reset button goes back to that, and unticking makes the strings one colour again. The opacity
  * slider sits under the colour, and under the second colour once there is one (25 Nov 2026, the
- * user's wish): it's the whole twine's.
+ * user's wish): it's the whole twine's. `help`: beside the colour's name (the Strings panel's "?").
  */
-function StringColourFields({ id, kind = 'VISITED', design, usual, onChange }) {
+function StringColourFields({ id, kind = 'VISITED', design, usual, onChange, help = null }) {
   const { colour, twist } = STRING_DESIGNS[kind];
   const value = design?.[colour] ?? null;
   const twisted = design?.[twist] ?? null;
   const setColour = (next) => onChange({ [colour]: next });
   return (
     <div className='grid gap-3' data-string-colours={kind}>
-      <DesignColourField id={`${id}-colour`} label='String colour' value={value} usual={usual.colour} onChange={setColour} alpha opacityBelow={!twisted} />
+      <DesignColourField id={`${id}-colour`} label='String colour' value={value} usual={usual.colour} onChange={setColour} alpha opacityBelow={!twisted} help={help} />
       <CheckboxInput
         id={`${id}-twist`}
         checked={Boolean(twisted)}

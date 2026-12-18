@@ -63,6 +63,24 @@ export const scoreWords = (guesses, won) => `${won ? guesses.length : 'X'}/${DAI
 /** The daily landmark's address in full. */
 export const DAILY_URL = `${FULL_BUSINESS_URL}${DAILY_LANDMARK_PAGE_URL}`;
 
+/** A square per guess, and on a miss its arrow: "🟥⬅️ 🟧↗️ 🟩". */
+export const resultMarks = (guesses) =>
+  guesses.map((guess) => `${squareFor(guess)}${guess.correct || !guess.direction ? '' : DIRECTION_ARROWS[guess.direction]}`).join(' ');
+
+/** A past landmark's day in the game history: "Thu 18 Dec 2026". */
+export const historyDayWords = (day) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
+
+/** How a past game ended, for screen readers: "Found in 3 of 6 guesses", "Not found", "Not finished". */
+export function historyResultWords({ guesses, done, won }) {
+  if (!done) return 'Not finished';
+  if (!won) return 'Not found';
+  return `Found in ${guesses.length} of ${DAILY_GUESSES} guesses`;
+}
+
+/** The game history's count: "1 game", "12 games". */
+export const gamesWords = (count) => `${count} ${count === 1 ? 'game' : 'games'}`;
+
 /**
  * The result to paste into chats, never the answer: the number and score, a square (and on a
  * miss its arrow) per guess, the closest miss on a lost day (in `unit`), and the address (`url`
@@ -72,9 +90,8 @@ export const DAILY_URL = `${FULL_BUSINESS_URL}${DAILY_LANDMARK_PAGE_URL}`;
  *   https://myplanetview.com/daily
  */
 export function resultText({ number, guesses, won }, { url = DAILY_URL, unit = 'km' } = {}) {
-  const marks = guesses.map((guess) => `${squareFor(guess)}${guess.correct || !guess.direction ? '' : DIRECTION_ARROWS[guess.direction]}`);
   const misses = guesses.filter((guess) => !guess.correct && Number.isFinite(guess.km)).map((guess) => guess.km);
-  const lines = [`Daily landmark #${number}: ${scoreWords(guesses, won)}`, marks.join(' ')];
+  const lines = [`Daily landmark #${number}: ${scoreWords(guesses, won)}`, resultMarks(guesses)];
   if (!won && misses.length) lines.push(`Closest: ${distanceWords(Math.min(...misses), unit)} away`);
   if (url) lines.push(url);
   return lines.join('\n');

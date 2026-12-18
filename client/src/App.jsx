@@ -8,6 +8,7 @@ import MapLoading from './components/map/MapLoading';
 import useScrollToTopOnRouteChange from './utils/functions/scrollToTop';
 import useFocusMainOnRouteChange from './hooks/FocusMainOnRouteChange';
 import OfflineNotice from './components/utils/OfflineNotice';
+import MovedPage from './components/utils/MovedPage';
 import UpgradeDialogHost from './components/plans/UpgradeDialogHost';
 import useRememberPromoCode from './hooks/useRememberPromoCode';
 import useRememberVisitSource from './hooks/useRememberVisitSource';
@@ -33,6 +34,7 @@ import {
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
+  MOVED_PAGES,
   FORGOT_PASS_PAGE_URL,
   HOME_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
@@ -75,6 +77,7 @@ import {
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
+  CREDITS_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
@@ -153,6 +156,7 @@ import {
   ImportPage,
   ScanPage,
   UnsubscribePage,
+  CreditsPage,
   PassportPage,
   BucketListPage,
   WondersPage,
@@ -297,6 +301,10 @@ function App() {
             <Route path={FAQ_PAGE_URL} element={<FaqPage />} />
             <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
             <Route path={DAILY_LANDMARK_PAGE_URL} element={<DailyLandmarkPage />} />
+            {/* Public pages that moved: on to the new address (the hosts send a 301 first) */}
+            {MOVED_PAGES.map(({ from, to }) => (
+              <Route key={from} path={from} element={<MovedPage to={to} />} />
+            ))}
             <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
 
             {/* Country guides: built from the checked content files (drafts too in development).
@@ -561,6 +569,9 @@ function App() {
 
             {/* An email's unsubscribe link (anyone) */}
             <Route path={UNSUBSCRIBE_PAGE_URL} element={<UnsubscribePage />} />
+
+            {/* Who took the site's photos, and their licences (anyone) */}
+            <Route path={CREDITS_PAGE_URL} element={<CreditsPage />} />
 
             {/* Bringing your travels from Polarsteps (signed in) */}
             <Route

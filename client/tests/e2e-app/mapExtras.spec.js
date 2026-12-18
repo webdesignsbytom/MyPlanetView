@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, openMap, openSwitcher, openTool, openUploader, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, openMap, openSettings, openSwitcher, openTool, openUploader, toolbar } from './fixtures.js';
 
 // Map features no other test reaches: the keyboard hint (the map's focus indicator, shown only
 // when Tab brings focus to it), the Black and white style, the country list's A–Z letters,
@@ -31,10 +31,10 @@ const seaPoint = (page) =>
     return null;
   });
 
+// Settings' "This map" (18 Dec 2026, the user's redesign of Settings: a part of its own)
 async function openThisMapSettings(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  return settings.getByRole('tabpanel', { name: 'This map' });
+  const { part } = await openSettings(page, 'This map');
+  return part;
 }
 
 test('reached by Tab, the map shows how to move it from the keyboard; a click hides that', async ({ page }) => {
@@ -70,7 +70,7 @@ test('Black and white turns the page grey, stays after a reload, and the World m
   await openMap(page);
   const html = page.locator('html');
   await expect(html).not.toHaveAttribute('data-mono', /.*/);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { settings } = await openSettings(page, 'Map style');
   await settings.getByText('Black and white', { exact: true }).click();
   await expect(settings.getByRole('radio', { name: 'Black and white' })).toBeChecked();
   await expect(page.locator('[data-map-style]:has(#main-content)')).toHaveAttribute('data-map-style', 'mono');
@@ -102,7 +102,7 @@ test('Black and white turns the page grey, stays after a reload, and the World m
   await expect(worldMap(page)).toBeVisible();
   await expect(html).toHaveAttribute('data-mono', '');
 
-  const again = await openTool(page, 'Map settings', 'Settings');
+  const { part: again } = await openSettings(page, 'Map style');
   await again.getByText('World map', { exact: true }).click();
   await expect(html).not.toHaveAttribute('data-mono', /.*/);
   await expect(page.locator('[data-map-style]:has(#main-content)')).toHaveAttribute('data-map-style', 'animated');
@@ -113,7 +113,7 @@ test('Black and white turns the page grey, stays after a reload, and the World m
 test('the Engraved ocean draws the World map’s countries on its waves, and stays after a reload', async ({ page }) => {
   await openMap(page);
   const frame = page.locator('[data-map-style]:has(#main-content)');
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { settings } = await openSettings(page, 'Map style');
   // (the year-round five: in December and January the owner is offered the Christmas map too)
   await expect(settings.locator('label[data-map-style]:not([data-map-style="christmas"])')).toHaveCount(5);
   await settings.getByText('Engraved ocean', { exact: true }).click();
@@ -138,8 +138,9 @@ test('the Engraved ocean draws the World map’s countries on its waves, and sta
 test('the map key can be switched off in the map settings; phones have neither', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const key = page.getByRole('list', { name: 'Map key' });
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const keySwitch = settings.getByRole('switch', { name: 'Map key' });
+  // In Settings' "Map details" (18 Dec 2026, the user's redesign)
+  const { settings, part: details } = await openSettings(page, 'Map details');
+  const keySwitch = details.getByRole('switch', { name: 'Map key' });
   if (page.viewportSize().width < 768) {
     await expect(key).toBeHidden();
     await expect(keySwitch).toBeHidden();
@@ -151,9 +152,9 @@ test('the map key can be switched off in the map settings; phones have neither',
   await expect(key.evaluate((el) => getComputedStyle(el).userSelect)).resolves.toBe('none');
   await key.getByText('Want to go').dblclick();
   await expect.poll(() => page.evaluate(() => String(getSelection()))).toBe('');
-  await openTool(page, 'Map settings', 'Settings');
+  await openSettings(page, 'Map details');
   // The switch is drawn over its input: press its name
-  await settings.getByText('Map key', { exact: true }).click();
+  await details.getByText('Map key', { exact: true }).click();
   await expect(keySwitch).not.toBeChecked();
   await settings.getByRole('button', { name: /^Close/ }).first().click();
   await expect(worldMap(page)).toBeVisible();
@@ -162,8 +163,8 @@ test('the map key can be switched off in the map settings; phones have neither',
   await expect(worldMap(page)).toBeVisible();
   await expect(key).toHaveCount(0);
 
-  const again = await openTool(page, 'Map settings', 'Settings');
-  await again.getByText('Map key', { exact: true }).click();
+  const { settings: again, part: againDetails } = await openSettings(page, 'Map details');
+  await againDetails.getByText('Map key', { exact: true }).click();
   await again.getByRole('button', { name: /^Close/ }).first().click();
   await expect(key).toBeVisible();
 });
@@ -178,8 +179,8 @@ test('the World map has no sun or moon, nor a switch for them', async ({ page })
   });
   await openMap(page);
   await expect(worldMap(page).locator('[data-sky-body]')).toHaveCount(0);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const group = settings.getByRole('group', { name: 'Sea and hover' });
+  const { settings, part: details } = await openSettings(page, 'Map details');
+  const group = details.getByRole('group', { name: 'Sea and hover' });
   await expect(group.getByRole('switch', { name: 'Animated sea' })).toBeVisible();
   await expect(group.getByRole('switch', { name: 'Country posters on hover' })).toBeVisible();
   await expect(settings.getByRole('switch', { name: 'Sun and moon' })).toHaveCount(0);
@@ -247,8 +248,9 @@ test('another map is made the main map, and /map opens it', async ({ page }) => 
   await switcher.getByRole('button', { name: 'Create map' }).click();
   await expectMapOpen(page, 'Road trips');
 
-  const settings = await openThisMapSettings(page);
-  const main = settings.getByRole('region', { name: 'Main map' });
+  // In Settings' "Plan" (18 Dec 2026, the user's redesign of Settings)
+  const { settings, part: plan } = await openSettings(page, 'Plan');
+  const main = plan.getByRole('region', { name: 'Main map' });
   await expect(main).toContainText('Make “Road trips” your main map, and your current main map takes its place.');
   await main.getByRole('button', { name: 'Make this my main map' }).click();
   // Now the main map: no such choice, and it can't be deleted
@@ -260,7 +262,7 @@ test('another map is made the main map, and /map opens it', async ({ page }) => 
   // The old main map can be made the main one again
   await openMap(page, '/maps/map-home');
   await expectMapOpen(page, HOME_MAP);
-  const old = await openThisMapSettings(page);
+  const { part: old } = await openSettings(page, 'Plan');
   await expect(old.getByRole('button', { name: 'Make this my main map' })).toBeVisible();
 });
 
@@ -290,7 +292,7 @@ test('Settings’ style and type cards load small strips, never the styles’ fu
     if (request.resourceType() === 'image' && /\/map-styles\//.test(request.url())) loaded.push(request.url().split('/').pop().split('?')[0]);
   });
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { settings } = await openSettings(page, 'Map style');
   for (const name of ['World map', 'Old map', 'Starry night', 'Engraved ocean', 'Regular', 'Detailed']) {
     const card = settings.locator('label:has(picture)').filter({ hasText: name }).first();
     await card.scrollIntoViewIfNeeded();

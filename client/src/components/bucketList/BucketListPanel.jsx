@@ -23,8 +23,8 @@ const HEADING = 'font-travel text-lg uppercase leading-tight tracking-wide text-
 /**
  * The map's bucket list (10 Dec 2026, the user's wish; docs/API.md "Bucket list"), a map panel:
  * how far it is and its next badge, the things still to do in the list's order, each ticked off
- * here by the map's editors (`canEdit`; BucketTickDialog, the moment form: when, where, a pin on
- * the exact spot, who, photos, the story), then the things done, each opening its card
+ * here by the map's editors (`canEdit`; BucketTickDialog, its own form: the story, when, the
+ * trip, who, photos, where and a pin on the exact spot), then the things done, each opening its card
  * (BucketDoneDialog: its photos, "Share a picture", change it, take it off). Each has small round
  * buttons on its right for the editors (15 Dec 2026, the user's wish: "a tick and bin icons on
  * them to complete or delete. deleting should have a are you sure modal pop up over the top"): a
@@ -234,7 +234,6 @@ function BucketListPanel({
         <BucketTickDialog
           key={ticking.id}
           item={ticking}
-          mapId={mapId}
           travellers={travellers}
           trips={trips}
           photoSource={photoSource}

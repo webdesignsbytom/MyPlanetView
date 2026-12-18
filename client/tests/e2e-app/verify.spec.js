@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, expectMapOpen, mapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
+import { test, expect, HOME_MAP, expectMapOpen, mapReady, openMap, openSettings, settingsPart, openShareRow, openSwitcher, openTool, openTrips, openUploader, pressTool, openTrip } from './fixtures.js';
 
 const banner = (page) => page.getByRole('region', { name: 'Verify your email' });
 
@@ -67,11 +67,10 @@ test.describe('An unverified email address', () => {
     await share.getByRole('button', { name: 'Close', exact: true }).click();
 
     // Settings stay open: how it looks, and the map's set-up
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByText('Old map', { exact: true }).click();
+    const { settings, part: style } = await openSettings(page, 'Map style');
+    await style.getByText('Old map', { exact: true }).click();
     await expect(page.locator('[data-map-style]:has(#main-content)')).toHaveAttribute('data-map-style', 'old-map');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    const thisMap = settings.getByRole('tabpanel', { name: 'This map' });
+    const thisMap = await settingsPart(settings, 'This map');
     await thisMap.getByRole('textbox', { name: 'Map name' }).fill('Our travels');
     await thisMap.getByRole('button', { name: 'Save map' }).click();
     await expectMapOpen(page, 'Our travels');

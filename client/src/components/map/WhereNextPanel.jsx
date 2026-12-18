@@ -55,12 +55,13 @@ const Heading = ({ id, children }) => (
  * "want to go" places matched to the best time for each, from the country guides: those good
  * this month, then the rest at their next best month, then the ones with no guide yet. A
  * place opens its ticket on the map. For everyone who can see the map (share links too).
- * `passportHref` puts "Open passport" at the top (24 Nov 2026, the user's wish).
+ * `passportHref` puts "Passport" at the top (24 Nov 2026, the user's wish; "Open passport"
+ * until 19 Dec 2026).
  * With nothing marked "want to go", a passport page waiting for its first stamp fills the panel
  * (PanelEmptyState, as the trips' and the timeline's; 27 Nov 2026, the user's wish: a line of
  * text at the top looked bare): a plane, what the panel does, and for an editor (`canEdit`) how
  * to start, with "Open the country list" (`onOpenCountries`).
- * `onOpenTrips` puts "Plan a trip" beside "Open passport", opening the trips panel (9 Dec
+ * `onOpenTrips` puts "Plan a trip" beside "Passport", opening the trips panel (9 Dec
  * 2026, the user's wish: the trips' way in, its toolbar stamp gone); "See the trips" for
  * someone who can't edit (a share link's viewer), whose only way to the trips' list it is.
  */
@@ -81,9 +82,10 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
       <div className={`grid gap-4 ${empty ? (topRow ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
       {topRow ? (
         <div className={`grid gap-2 ${passportHref && onOpenTrips ? 'grid-cols-2' : ''}`} data-where-next-actions>
-          {passportHref ? <PassportLink href={passportHref} /> : null}
+          {/* "Passport", and both a size smaller on a phone (19 Dec 2026, the user's wishes) */}
+          {passportHref ? <PassportLink href={passportHref} label='Passport' smallOnPhone /> : null}
           {onOpenTrips ? (
-            <MapActionButton quiet onClick={onOpenTrips}>
+            <MapActionButton quiet onClick={onOpenTrips} smallOnPhone>
               <FaRoute aria-hidden='true' className='self-center' />
               <span>{canEdit ? 'Plan a trip' : 'See the trips'}</span>
             </MapActionButton>

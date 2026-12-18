@@ -65,22 +65,77 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await openChapter(panel, 'Volcanoes');
   await card(panel, 'erupting-volcano').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'A volcano erupting' });
-  await expect(dialog).toContainText('Nature’s wonders · Volcanoes');
-  // Two to a row where the screen has room (9 Dec 2026, the user's wish): "When" beside
-  // "Where", "Choose from your albums" beside "Upload new photos" (two boxes drawn the same,
-  // 15 Dec 2026), "Tick it" beside the Travel Desk
+  // Laid out as the user drew it (18 Dec 2026): the photo across the top, its name, list and
+  // group and "Not yet seen" over it, a gold line along its foot
+  const hero = dialog.locator('[data-one-shot-hero]');
+  await expect(hero.getByRole('heading', { level: 2, name: 'A volcano erupting' })).toBeVisible();
+  await expect(hero).toContainText('Nature’s wonders · Volcanoes');
+  await expect(hero.locator('[data-one-shot-not-ticked]')).toHaveText('Not yet seen');
+  const [heroBox, ruleBox] = [await hero.boundingBox(), await hero.locator('[data-one-shot-hero-rule]').boundingBox()];
+  expect(Math.abs(ruleBox.y + ruleBox.height - (heroBox.y + heroBox.height))).toBeLessThan(1);
+  // "When" beside "Where" and "Albums" beside "Upload" on every screen (18 Dec 2026, the user's
+  // design); "Tick it" beside the Travel Desk where the screen has room (9 Dec 2026, the user's
+  // wish), one above the other on a phone
   const side = async (a, b) => {
     const [x, y] = [await a.boundingBox(), await b.boundingBox()];
     return Math.abs(x.y - y.y) < 2 && y.x > x.x + x.width - 1;
   };
   const wide = page.viewportSize().width >= 640;
-  const pairs = [
-    [dialog.getByRole('combobox', { name: 'When' }), dialog.getByRole('combobox', { name: 'Where' })],
-    [dialog.getByRole('button', { name: 'Choose from your albums' }), dialog.getByRole('button', { name: 'Upload new photos' })],
-    [dialog.getByRole('button', { name: 'Tick it' }), dialog.getByRole('button', { name: 'Travel Desk' })],
-  ];
-  // Side by side from sm up, one above the other on a phone
-  for (const [a, b] of pairs) expect(await side(a, b)).toBe(wide);
+  const albums = dialog.getByRole('button', { name: 'Choose from your albums' });
+  for (const [a, b, together] of [
+    [dialog.getByRole('combobox', { name: 'When' }), dialog.getByRole('combobox', { name: 'Where' }), true],
+    [albums, dialog.getByRole('button', { name: 'Upload new photos' }), true],
+    [dialog.getByRole('button', { name: 'Tick it' }), dialog.getByRole('button', { name: 'Travel Desk' }), wide],
+  ]) {
+    expect(await side(a, b)).toBe(together);
+  }
+  // "Your photos · 0/5", a label as "When" is, centred over the two buttons, which are shaped
+  // and sized as the fields are (the user's wishes)
+  const legend = dialog.getByRole('group', { name: 'Your photos' }).locator('legend');
+  await expect(legend).toHaveText('Your photos · 0/5');
+  const label = dialog.getByText('When', { exact: true });
+  for (const prop of ['color', 'font-size', 'font-family']) {
+    expect(await legend.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop)).toBe(await label.evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop));
+  }
+  await expect(legend).toHaveCSS('text-align', 'center');
+  const where = dialog.getByRole('combobox', { name: 'Where' });
+  await expect(albums).toHaveText('Albums');
+  await expect(albums).toHaveCSS('border-radius', await where.evaluate((el) => getComputedStyle(el).borderRadius));
+  expect(Math.abs((await albums.boundingBox()).height - (await where.boundingBox()).height)).toBeLessThan(1.5);
+  // Upload: a dialog of its own over the form (18 Dec 2026, the user's wish: "a new container over
+  // the top"), the drop box alone, the photos going where "Where" says
+  const uploadButton = dialog.getByRole('button', { name: 'Upload new photos' });
+  await uploadButton.click();
+  const uploads = page.getByRole('dialog', { name: 'Upload photos' });
+  await expect(uploads.locator('[data-upload-count]')).toHaveText('0 of 5 chosen');
+  await expect(uploads.getByText('Choose photos', { exact: true })).toBeVisible();
+  await expect(uploads.getByRole('combobox')).toHaveCount(0);
+  await expect(dialog.locator('[data-photo-source-part]')).toHaveCount(0);
+  await uploads.getByRole('button', { name: 'Done' }).click();
+  await expect(uploads).toBeHidden();
+  await expect(uploadButton).toBeFocused();
+  // The close stamp stays in the dialog's corner while the rest scrolls under it (18 Dec 2026,
+  // the user's wish: "fixed at the top in that position so it stays when we scroll"); room to
+  // scroll made below the form, as a tall phone fits it all
+  const close = dialog.getByRole('button', { name: 'Close' });
+  const body = dialog.locator('[data-modal-body]');
+  const stampBefore = await close.boundingBox();
+  const heroBefore = await hero.boundingBox();
+  await body.evaluate((el) => {
+    const room = document.createElement('div');
+    room.style.height = '1200px';
+    room.dataset.testRoom = '';
+    el.append(room);
+    el.scrollTo(0, el.scrollHeight);
+  });
+  await expect.poll(async () => (await hero.boundingBox()).y).toBeLessThan(heroBefore.y - 20);
+  const stampAfter = await close.boundingBox();
+  expect(Math.abs(stampAfter.y - stampBefore.y) + Math.abs(stampAfter.x - stampBefore.x)).toBeLessThan(1);
+  await expect(close).toBeInViewport();
+  await body.evaluate((el) => {
+    el.querySelector('[data-test-room]').remove();
+    el.scrollTo(0, 0);
+  });
   await dialog.getByRole('combobox', { name: 'Where' }).selectOption('IT');
   // A couple's map: both are the map's own, who saw it, so nobody to choose (15 Dec 2026, the
   // user's wish: "we know they saw it, its their map")
@@ -97,7 +152,26 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   const seen = italy.getByRole('list', { name: 'Seen or done in Italy' });
   await expect(seen).toContainText('A volcano erupting');
   await seen.getByRole('button', { name: 'A volcano erupting' }).click();
-  await expect(page.getByRole('dialog', { name: 'A volcano erupting' })).toContainText('Seen: In Italy');
+  // Ticked, it's written out with an Edit button, no fields (18 Dec 2026, the user's wish)
+  const ticked = page.getByRole('dialog', { name: 'A volcano erupting' });
+  await expect(ticked.locator('[data-one-shot-tick]')).toHaveText('Seen: In Italy');
+  await expect(ticked.locator('[data-one-shot-detail="where"] dd')).toHaveText('Italy');
+  await expect(ticked.getByRole('combobox')).toHaveCount(0);
+  await expect(ticked.getByRole('button', { name: 'Edit' })).toBeVisible();
+});
+
+// 18 Dec 2026, the user's report: on a phone the dialog was a little smaller than the panel under
+// it, which looked bad
+test('on a phone the dialog is the One Shots panel’s own size, exactly over it', { tag: '@phone' }, async ({ page }) => {
+  test.skip(page.viewportSize().width >= 640, 'a phone’s');
+  await openMap(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'On safari');
+  await card(panel, 'leopard').getByRole('button').click();
+  const dialog = page.getByRole('dialog', { name: 'Leopard' });
+  await expect(dialog.locator('[data-one-shot-hero]')).toBeVisible();
+  const [under, over] = [await panel.boundingBox(), await dialog.boundingBox()];
+  for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(over[side] - under[side])).toBeLessThan(1.5);
 });
 
 // 15 Dec 2026, the user's wish: "the one shots list on a country in rows of 2 on screen sizes
@@ -255,21 +329,25 @@ test('its lists: a button each beside Share where they fit, else the site’s dr
   expect(spills).toBe(false);
 });
 
-// 17 Dec 2026, the user's wish: the gap between the rows of cards 80% less
-test('keeps its rows of cards close together', { tag: '@phone' }, async ({ page }) => {
+// 17 Dec 2026, the user's wish: the gap between the rows of cards 80% less; 19 Dec 2026, the
+// user's wish: the pictures as far apart across as the photo album's (its gap-3, a phone's gap-2.5)
+test('keeps its cards close together, the pictures as far apart across as the album’s', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const phone = test.info().project.name === 'phone';
   const panel = await oneShots(page);
   if (phone) await panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button', { name: 'On safari' }).click();
   await expect(card(panel, 'lion')).toBeVisible();
-  const gap = await panel.locator('[data-one-shot-group]').evaluate((grid) => {
+  const { rows, across } = await panel.locator('[data-one-shot-group]').evaluate((grid) => {
     const boxes = [...grid.querySelectorAll('[data-one-shot]')].map((el) => el.getBoundingClientRect());
     const top = boxes[0].top;
     const firstRowBottom = Math.max(...boxes.filter((b) => Math.abs(b.top - top) < 1).map((b) => b.bottom));
     const nextTop = Math.min(...boxes.filter((b) => b.top > top + 1).map((b) => b.top));
-    return nextTop - firstRowBottom;
+    // The first two pictures side by side
+    const pictures = [...grid.querySelectorAll('[data-one-shot] button > span:first-child')].slice(0, 2).map((el) => el.getBoundingClientRect());
+    return { rows: nextTop - firstRowBottom, across: pictures[1].left - pictures[0].right };
   });
-  expect(gap).toBeCloseTo(phone ? 3.2 : 4, 0);
+  expect(rows).toBeCloseTo(phone ? 3.2 : 4, 0);
+  expect(across).toBeCloseTo(phone ? 10 : 12, 0);
 });
 
 test('stands as tall and wide as the photo album, a tick’s seal never cut off', async ({ page }) => {
@@ -353,36 +431,73 @@ test('shows the album’s loading page round its binoculars, at its whole height
   expect(Math.round(after.height)).toBe(Math.round(box.height));
 });
 
-test('a tick takes photos of you with it: chosen, one put on the card, one uploaded from its dialog', async ({ page }) => {
+test('a tick takes photos of you with it: chosen, one put on the card, more uploaded in a dialog over it', async ({ page }) => {
   await openMap(page);
   const panel = await oneShots(page);
   await expect(card(panel, 'lion').locator('[data-own-photo]')).toHaveCount(0);
   await card(panel, 'lion').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'Lion' });
+  // Ticked with no photos: written out, with a box offering to add some, which opens the form
+  // (18 Dec 2026, the user's wish: "we still have space for the persons images")
+  const none = dialog.locator('[data-one-shot-no-photos]');
+  await expect(none).toContainText('None yet: add up to 5 of your photos.');
+  await none.getByRole('button', { name: 'Add photos' }).click();
+  await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();
   const photos = dialog.getByRole('group', { name: 'Your photos' });
+  // "Albums" opens the photo album over it to choose in (18 Dec 2026, the user's wish: "if it can
+  // open the album container we already have in the menu bar that would be great")
   await photos.getByRole('button', { name: 'Choose from your albums' }).click();
-  const offered = photos.locator('button[aria-pressed]');
+  const picker = page.getByRole('dialog', { name: 'Choose your photos' });
+  await expect(picker.getByRole('combobox', { name: /show the photos/i })).toBeVisible();
+  const offered = picker.locator('[data-album-photo]');
   await offered.nth(0).click();
   await offered.nth(1).click();
-  await photos.getByRole('button', { name: 'Choose from your albums' }).click();
+  await expect(picker.locator('[data-album-pick-count]')).toHaveText('2 of 5 chosen');
+  await expect(offered.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // A photo chosen in one view is chosen in the others
+  await picker.getByRole('combobox', { name: /show the photos/i }).selectOption('taken');
+  await expect(picker.locator('[data-album-photo][aria-pressed="true"]').first()).toBeVisible();
+  await picker.getByRole('button', { name: 'Done' }).click();
+  await expect(picker).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await expect(photos.locator('legend')).toHaveText('Your photos · 2/5');
   await photos.getByRole('button', { name: 'Put photo 2 on the card' }).click();
   const onCard = await photos.locator('[data-cover-photo] img').getAttribute('src');
 
-  // One more, uploaded here, joins it
+  // More, uploaded in a dialog over it, join it: only as many as fit, each a small preview
+  // (18 Dec 2026, the user's wish: "upload 1 or 5 images at once … a very small preview below")
   await dialog.getByRole('button', { name: 'Upload new photos' }).click();
-  await dialog.getByLabel(/choose photos/i).setInputFiles(await makeJpeg(page, { name: 'with-the-lion.jpg' }));
-  await expect(dialog.getByRole('listitem').filter({ hasText: 'with-the-lion.jpg' })).toContainText('Added');
-  await expect(photos.getByRole('list', { name: 'Chosen photos' }).getByRole('listitem')).toHaveCount(3);
+  const uploads = page.getByRole('dialog', { name: 'Upload photos' });
+  await expect(uploads.locator('[data-upload-count]')).toHaveText('2 of 5 chosen');
+  const files = [];
+  for (const n of [1, 2, 3, 4]) files.push(await makeJpeg(page, { name: `with-the-lion-${n}.jpg` }));
+  await uploads.getByLabel(/choose photos/i).setInputFiles(files);
+  await expect(uploads.locator('[data-upload-room-note]')).toHaveText('Only 3 more fit, so the first 3 were taken.');
+  const previews = uploads.getByRole('list', { name: 'Your uploads' }).getByRole('listitem');
+  await expect(previews).toHaveCount(3);
+  await expect(uploads.locator('[data-upload-preview="done"]')).toHaveCount(3);
+  await expect(previews).toHaveText(['with-the-lion-1.jpg: Added', 'with-the-lion-2.jpg: Added', 'with-the-lion-3.jpg: Added']);
+  for (const img of await previews.locator('img').all()) expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+  const tile = await previews.first().boundingBox();
+  expect(Math.round(tile.width)).toBe(64);
+  await expect(uploads.locator('[data-upload-count]')).toHaveText('5 of 5 chosen');
+  await expect(uploads.getByText('That’s the most: 5. Untick one to choose another.')).toBeVisible();
+  await expect(uploads.locator('input[type="file"]')).toBeDisabled();
+  await uploads.getByRole('button', { name: 'Done' }).click();
+  await expect(uploads).toBeHidden();
+  await expect(photos.locator('legend')).toHaveText('Your photos · 5/5');
+  await expect(photos.getByRole('list', { name: 'Chosen photos' }).getByRole('listitem')).toHaveCount(5);
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
 
-  // Your photo on its card, and all three in its dialog
+  // Your photo on its card, and all three in its dialog, written out under the tick
   await expect(card(panel, 'lion').locator('[data-own-photo] img')).toHaveAttribute('src', onCard);
   await card(panel, 'lion').getByRole('button').click();
-  await expect(dialog.locator('[data-one-shot-own-photos="3"]')).toBeVisible();
-  await expect(dialog.getByRole('img', { name: 'Photo 1 of 3: Lion' })).toBeVisible();
-  await dialog.getByRole('button', { name: 'Show photo 3' }).click();
-  await expect(dialog.getByRole('img', { name: 'Photo 3 of 3: Lion' })).toBeVisible();
+  await expect(dialog.locator('[data-one-shot-own-photos="5"]')).toBeVisible();
+  await expect(dialog.locator('[data-one-shot-own-photo-list] p')).toHaveText('Your photos · 5/5');
+  await expect(dialog.getByRole('img', { name: 'Photo 1 of 5: Lion' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Show photo 5' }).click();
+  await expect(dialog.getByRole('img', { name: 'Photo 5 of 5: Lion' })).toBeVisible();
 });
 
 test('a tick is changed, and taken off', async ({ page }) => {
@@ -391,6 +506,14 @@ test('a tick is changed, and taken off', async ({ page }) => {
   await openChapter(panel, 'Birds');
   await card(panel, 'puffin').getByRole('button').click();
   const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  // Written out, no fields, until Edit (18 Dec 2026, the user's wish); Cancel goes back
+  await expect(dialog.locator('[data-one-shot-detail="note"] dd')).toHaveText('On the Skelligs');
+  await expect(dialog.getByRole('textbox')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Edit' }).click();
+  await expect(dialog.getByRole('combobox', { name: 'When' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog.getByRole('button', { name: 'Edit' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Edit' }).click();
   await expect(dialog.getByRole('textbox', { name: 'A note' })).toHaveValue('On the Skelligs');
   await dialog.getByRole('textbox', { name: 'A note' }).fill('On Skellig Michael, at dawn');
   await dialog.getByRole('button', { name: 'Save' }).click();

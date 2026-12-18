@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, mapReady, openMap, openSettings, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
 
 // Paid plans (docs/API.md, "Plans and billing", "Map limits", "Transferring a map",
 // "Leaving") against mock mode, where Checkout applies at once and comes back to
@@ -14,6 +14,8 @@ async function chooseInBadge(page, name, label) {
   await badge.getByRole('combobox', { name }).selectOption({ label });
   await page.waitForLoadState();
   await expect(badge.getByRole('combobox', { name })).toHaveCount(0);
+  // On a map, the reloaded map's own wait (past the suite's 10 s on a busy machine: 19 Dec 2026)
+  if (/^\/maps?(\/|$)/.test(new URL(page.url()).pathname)) await mapReady(page);
 }
 
 /** Change the saved demo data, then load the page again so mock mode reads it. */
@@ -192,9 +194,9 @@ test.describe('Plans', () => {
     await newMap(page, 'Road trips', 'Weekends');
     await expectMapOpen(page, 'Weekends');
 
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    const plan = settings.getByRole('tabpanel', { name: 'This map' }).getByRole('region', { name: 'This map’s plan' });
+    // Settings' "Plan" (18 Dec 2026, the user's redesign of Settings)
+    const { part } = await openSettings(page, 'Plan');
+    const plan = part.getByRole('region', { name: 'This map’s plan' });
     await expect(plan).toContainText('“Weekends” is one of your 3 free maps, on Economy');
     await plan.getByRole('button', { name: 'Upgrade this map to Business' }).click();
     await expect(plan).toContainText('“Weekends” runs on your Business plan, as one of your extra maps.');

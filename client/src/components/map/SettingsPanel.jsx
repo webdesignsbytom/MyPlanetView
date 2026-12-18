@@ -1,56 +1,44 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+// Icons
+import { FaChevronLeft } from 'react-icons/fa';
 // Components
 import MapPanel from './MapPanel';
-import PanelTabs from '@/components/common/PanelTabs';
 import MapStylePicker from './MapStylePicker';
 import MapTypePicker from './MapTypePicker';
-import LandmarkPinsPicker from './LandmarkPinsPicker';
-import DistanceUnitPicker from './DistanceUnitPicker';
-import MapSettingsToggles, { DASHED_BETWEEN } from './MapSettingsToggles';
-import DeleteMapSection from './DeleteMapSection';
-import MainMapSection from './MainMapSection';
-import MapUpgradeSection from './MapUpgradeSection';
-import MapDownloadSection from './MapDownloadSection';
-import MapImportSection from './MapImportSection';
-import MapHomeSection from './MapHomeSection';
-import TravelCopySection from '@/components/travelCopies/TravelCopySection';
 import MapDesignSection from './design/MapDesignSection';
 import VisitedLookSection from './design/VisitedLookSection';
-import SupporterBadgeSection from './SupporterBadgeSection';
-import FreeMonthSection from './FreeMonthSection';
 import ChristmasSection from './christmas/ChristmasSection';
-import MapSetupForm from '@/components/onboarding/MapSetupForm';
+import SettingsNav from './settings/SettingsNav';
+import LookSettings from './settings/LookSettings';
+import MapPartSettings from './settings/MapPartSettings';
+// Hooks
+import useMediaQuery from '@/hooks/useMediaQuery';
 // Utils
-import { saveMapSetup } from '@/utils/map/saveMapSetup';
-import { distanceUnitFor } from '@/utils/map/distanceUnits';
+import { PHONE_QUERY } from '@/utils/layout/phone';
 import { isSeasonStyle } from '@/utils/map/mapStyles';
+import { keepSettingsSection, openingSection, settingsSectionsFor } from '@/utils/map/settingsSections';
+import { DASHED_STACK, SETTINGS_HEADING, SETTINGS_NOTE } from './settings/settingsLook';
 
-const TABS = [
-  { id: 'view', label: 'How it looks' },
-  { id: 'map', label: 'This map' },
-];
-
-// Settings: how the map looks. Its style is the map's (docs/API.md "Map styles"; 22 Nov 2026,
-// the user's wish): the owner and co-owners choose it (`onMapStyleChange`, also kept as their
-// own for maps without one) and everyone who opens the map sees it, share links too; anyone
-// else's choice is for their own maps. The rest is yours alone, on every map. The owner and
-// co-owners also set how the places been to show, the map's own in every style
-// (VisitedLookSection, docs/API.md "The visited look"), and the map's own design under the map
-// style (MapDesignSection,
-// docs/API.md "Map designs"): one per map style, so the section is the map style's own; the
-// owner of a paid account, their supporter badge's switch (SupporterBadgeSection). In December
-// and January the owner and co-owners are offered the Christmas map too (`seasonalStyles`;
-// docs/API.md "Seasonal map styles"): while the map wears it, ChristmasSection takes the place of
-// the visited look and the design, which the Christmas paper covers (kept for after), with its
-// switch round (`onChristmasSwap`); and,
-// for editors,
-// this map's travellers and its photos as a zip ("Print or download"); for the owner and
-// co-owners, bringing travels from another map and the requests to copy from this one
-// (TravelCopySection); for the owner, its
-// name, group, making it the main map (the one the plan includes) and deletion. The two tabs are
-// ticket tabs: the open one is parchment and sits on the panel's brown rule. They follow
-// the ARIA tabs pattern: only the open tab is in the tab order, the arrow keys (and Home,
-// End) move between tabs and open them, and each tab names its panel.
+/**
+ * Settings (18 Dec 2026, the user's design): a list down the side (SettingsNav) and the part
+ * chosen beside it, in two columns, the panel 68rem wide (the user: 76% of the screen was "way
+ * too wide") and one height whatever part shows. On a phone the list is all there is until a part is pressed, which then takes its
+ * place under "All settings", the way back. The parts (utils/map/settingsSections.js):
+ * - how the map looks: its style and type; for the owner and co-owners how the places been to
+ *   show (VisitedLookSection, the map's own in every style: docs/API.md "The visited look") and
+ *   the style's own design (MapDesignSection, one per map style, so keyed by it: docs/API.md
+ *   "Map designs"); what the map shows; its details; and the viewer's preferences;
+ * - for the map's editors, the map itself: its details and travellers, its plan (its owner),
+ *   import and download (MapPartSettings).
+ * Its style is the map's (docs/API.md "Map styles"; 22 Nov 2026, the user's wish): the owner and
+ * co-owners choose it (`onMapStyleChange`, also kept as their own for maps without one) and
+ * everyone who opens the map sees it, share links too; anyone else's choice is for their own maps.
+ * In December and January the owner and co-owners are offered the Christmas map too
+ * (`seasonalStyles`; docs/API.md "Seasonal map styles"): while the map wears it, "Visited places"
+ * holds ChristmasSection, with its switch round (`onChristmasSwap`), and "Custom design" says the
+ * design is kept for after. Every part stays on the page, the others hidden, so a half-filled map
+ * form survives a look at another part. The part last shown is kept for the visit.
+ */
 function SettingsPanel({
   settings,
   onChangeSetting,
@@ -71,115 +59,176 @@ function SettingsPanel({
   onShowTips = null,
   // The keyboard shortcuts' list, from Help (13 Dec 2026)
   onShowShortcuts = null,
+  // The Strings panel, where the strings' colours are (Custom design's link)
+  onOpenStrings = null,
   seasonalStyles = undefined,
   onChristmasSwap = null,
   onClose,
 }) {
   // Someone else's choice of style is what this map shows (their own applies to their maps)
   const ownersStyle = !onMapStyleChange && mapStyle !== settings.style;
-  const [tab, setTab] = useState('view');
-  // "Saved" outlives the form, which starts afresh after a save that changes the map
+  const christmas = isSeasonStyle(mapStyle);
+  const onPhone = useMediaQuery(PHONE_QUERY);
+  const sections = settingsSectionsFor({
+    hasMap: Boolean(map),
+    canEdit,
+    canManage,
+    isOwner,
+    visited: christmas || Boolean(onVisitedLookChange),
+    design: Boolean(onDesignChange),
+  });
+  const [chosen, setChosen] = useState(() => openingSection(sections));
+  const current = sections.some((section) => section.id === chosen) ? chosen : sections[0].id;
+  // On a phone: whether a part is open in the list's place
+  const [phonePart, setPhonePart] = useState(false);
+  // "Saved" outlives the map's form, which starts afresh after a save that changes the map
   const [mapSaved, setMapSaved] = useState(false);
-  const showTabs = Boolean(map) && canEdit;
   const uid = useId();
-  const tabId = (id) => `${uid}-tab-${id}`;
-  const panelId = (id) => `${uid}-panel-${id}`;
+  const buttonId = (id) => `${uid}-item-${id}`;
+  const sectionId = (id) => `${uid}-part-${id}`;
+  const contentRef = useRef(null);
+  // Where focus goes once the part or the phone's view has changed: the part, or back to its row
+  const focusNext = useRef(null);
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    const next = focusNext.current;
+    focusNext.current = null;
+    if (next) document.getElementById(next)?.focus();
+  }, [current, phonePart]);
 
-  // The open panel, labelled by its tab (no tab semantics when there's only one). Focusable, as
-  // a tab panel is, but never ringed: a press on its empty space focuses it, and any key after
-  // (a screenshot's) drew a gold box round everything (14 Dec 2026, the user's report: "people
-  // dont need to know they have selected this container"); its controls keep their own rings
-  const panelProps = (id) =>
-    showTabs ? { role: 'tabpanel', id: panelId(id), 'aria-labelledby': tabId(id), tabIndex: 0 } : {};
-  const PANEL = `grid gap-5${showTabs ? ' outline-none' : ''}`;
+  const choose = (id) => {
+    setChosen(id);
+    keepSettingsSection(id);
+    if (onPhone) {
+      focusNext.current = sectionId(id);
+      setPhonePart(true);
+    }
+  };
+  const backToList = () => {
+    focusNext.current = buttonId(current);
+    setPhonePart(false);
+  };
+
+  const showsPart = !onPhone || phonePart;
+
+  const part = (id) => {
+    switch (id) {
+      case 'style':
+        return (
+          <div className={DASHED_STACK}>
+            {onMapStyleChange ? (
+              <MapStylePicker value={mapStyle} note='Visible to everyone you share this map with.' onChange={onMapStyleChange} seasonal={seasonalStyles} />
+            ) : (
+              <MapStylePicker
+                value={settings.style}
+                note={ownersStyle ? 'This map is shown in the style its owner chose, so the one you pick here is for your own maps.' : null}
+                onChange={(style) => onChangeSetting('style', style)}
+              />
+            )}
+            <MapTypePicker value={settings.mapType} onChange={(type) => onChangeSetting('mapType', type)} />
+          </div>
+        );
+      case 'visited':
+        return christmas ? (
+          <ChristmasSection map={map} onSwap={onChristmasSwap} />
+        ) : (
+          <VisitedLookSection map={map} styleId={mapStyle} onSave={onVisitedLookChange} preview={visitedPreview} />
+        );
+      case 'design':
+        return christmas ? (
+          <div className='grid gap-1' data-design-christmas=''>
+            <h3 className={SETTINGS_HEADING}>This map’s design</h3>
+            <p className={SETTINGS_NOTE}>While “{map.name}” wears its Christmas style, its own design is kept, unseen, for after the season.</p>
+          </div>
+        ) : (
+          <MapDesignSection key={mapStyle} map={map} styleId={mapStyle} onDesignChange={onDesignChange} preview={designPreview} onOpenStrings={onOpenStrings} />
+        );
+      case 'overlays':
+      case 'details':
+      case 'preferences':
+        return (
+          <LookSettings
+            part={id}
+            settings={settings}
+            onChangeSetting={onChangeSetting}
+            map={map}
+            isOwner={isOwner}
+            onShowTips={onShowTips}
+            onShowShortcuts={onShowShortcuts}
+          />
+        );
+      default:
+        return (
+          <MapPartSettings
+            part={id}
+            map={map}
+            settings={settings}
+            onChangeSetting={onChangeSetting}
+            isOwner={isOwner}
+            canManage={canManage}
+            locked={locked}
+            onMapSaved={onMapSaved}
+            onMapDeleted={onMapDeleted}
+            onUpgradePay={onUpgradePay}
+            mapSaved={mapSaved}
+            onMapSavedChange={setMapSaved}
+          />
+        );
+    }
+  };
+
+  const nav = <SettingsNav sections={sections} value={current} onChoose={choose} buttonId={buttonId} sectionId={sectionId} phone={onPhone} />;
+  // Every part on the page, the one shown its own region named by its row
+  const parts = sections.map((section) => (
+    <section
+      key={section.id}
+      id={sectionId(section.id)}
+      aria-label={section.label}
+      tabIndex={-1}
+      hidden={!showsPart || section.id !== current}
+      data-settings-section={section.id}
+      className='grid content-start outline-none'
+    >
+      {part(section.id)}
+    </section>
+  ));
 
   return (
-    <MapPanel roomy title='Settings' onClose={onClose}>
-      {showTabs ? (
-        <PanelTabs label='Settings' tabs={TABS} value={tab} onChange={setTab} tabId={tabId} panelId={panelId} />
-      ) : null}
-
-      {/* Both panels stay on the page (the closed one hidden), so every tab's
-          aria-controls has its panel, and a half-filled map form survives a look at the other tab */}
-      {/* A dashed rule between each of its sections (DASHED_BETWEEN; 15 Dec 2026, the user's wish) */}
-      <div {...panelProps('view')} hidden={showTabs && tab !== 'view'} data-settings-view='' className={`${PANEL} ${DASHED_BETWEEN}`}>
-        {onMapStyleChange ? (
-          <MapStylePicker
-            value={mapStyle}
-            note='Everyone who opens this map sees it in this style, people you share it with too.'
-            onChange={onMapStyleChange}
-            seasonal={seasonalStyles}
-          />
-        ) : (
-          <MapStylePicker
-            value={settings.style}
-            note={ownersStyle ? 'This map is shown in the style its owner chose, so the one you pick here is for your own maps.' : null}
-            onChange={(style) => onChangeSetting('style', style)}
-          />
-        )}
-        {/* How the places been to show, in every style (25 Nov 2026, the user's wish), so above the
-            style's own design */}
-        {map && canManage && isSeasonStyle(mapStyle) ? <ChristmasSection map={map} onSwap={onChristmasSwap} /> : null}
-        {map && canManage && onVisitedLookChange && !isSeasonStyle(mapStyle) ? (
-          <VisitedLookSection map={map} styleId={mapStyle} onSave={onVisitedLookChange} preview={visitedPreview} />
-        ) : null}
-        {/* Under the style it belongs to (23 Nov 2026, the user's wish: it was at the top) */}
-        {map && canManage && onDesignChange && !isSeasonStyle(mapStyle) ? (
-          <MapDesignSection key={mapStyle} map={map} styleId={mapStyle} onDesignChange={onDesignChange} preview={designPreview} />
-        ) : null}
-        {/* A paying owner's badge on their maps' banner, and its switch (24 Nov 2026, the user's wish) */}
-        {map?.supporter && isOwner ? (
-          <SupporterBadgeSection
-            supporter={map.supporter}
-            checked={settings.showSupporterBadge !== false}
-            onChange={(on) => onChangeSetting('showSupporterBadge', on)}
-          />
-        ) : null}
-        <MapTypePicker value={settings.mapType} onChange={(type) => onChangeSetting('mapType', type)} />
-        <LandmarkPinsPicker value={settings.landmarkPins} onChange={(mode) => onChangeSetting('landmarkPins', mode)} />
-        <DistanceUnitPicker
-          value={distanceUnitFor(settings.distanceUnit, map?.stats?.homeCountryCode)}
-          onChange={(unit) => onChangeSetting('distanceUnit', unit)}
-        />
-        <MapSettingsToggles settings={settings} onChange={onChangeSetting} onShowTips={onShowTips} onShowShortcuts={onShowShortcuts} />
-      </div>
-      {showTabs ? (
-        <div {...panelProps('map')} hidden={tab !== 'map'} className={PANEL}>
-          <MapSetupForm
-            // Fresh after each save, so new travellers carry their ids
-            key={`${map.name}|${map.groupType}|${map.travellers.map((t) => `${t.id}:${t.name}`).join(',')}`}
-            initial={map}
-            canRename={canManage}
-            splitUkNote
-            // Each traveller's optional date of birth: asked here, never at sign-up (23 Nov 2026)
-            askBirthDate
-            // Who it's for behind "Change map type" (27 Nov 2026, the user's wish)
-            typeBehindButton
-            submitLabel='Save map'
-            saved={mapSaved}
-            onSavedChange={setMapSaved}
-            wideSubmit
-            onSubmit={async (form) => {
-              await saveMapSetup(map.id, map, form, { canRename: canManage });
-              await onMapSaved();
-            }}
-          />
-          {/* Where the map's people live, for the statistics' distances (docs/API.md "Stats") */}
-          {canManage ? <MapHomeSection map={map} onChanged={onMapSaved} /> : null}
-          <MapDownloadSection map={map} />
-          {/* Trips, photos and stories from Polarsteps (docs/API.md, "Importing from Polarsteps") */}
-          <MapImportSection map={map} />
-          {/* Bringing travels from another map, and the requests to copy from this one (docs/API.md, "Travel copies") */}
-          {canManage ? <TravelCopySection map={map} /> : null}
-          {/* A free month from the owner for whoever opens their links (docs/API.md "Where sign-ups come from") */}
-          {isOwner ? (
-            <FreeMonthSection checked={settings.offerFreeMonth !== false} onChange={(on) => onChangeSetting('offerFreeMonth', on)} />
+    <MapPanel broad fixedHeight plainTitle scroll={false} title='Settings' onClose={onClose}>
+      {onPhone ? (
+        // A phone: the list, or a part under the way back to it, scrolling
+        <div className={`grid min-h-0 gap-3 pt-4 ${phonePart ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]'}`} data-settings-view={phonePart ? 'part' : 'list'}>
+          {phonePart ? (
+            <button
+              type='button'
+              onClick={backToList}
+              className='grid cursor-pointer grid-cols-[auto_auto] items-center justify-start gap-2 text-base text-atlas-gold transition hover:text-atlas-gold-bright'
+              data-settings-back=''
+            >
+              <FaChevronLeft aria-hidden='true' className='text-sm' />
+              All settings
+            </button>
           ) : null}
-          {isOwner && !map.isDefault ? <MapUpgradeSection map={map} locked={locked} onChanged={onMapSaved} onPay={onUpgradePay} /> : null}
-          {isOwner && !map.isDefault ? <MainMapSection map={map} locked={locked} onChanged={onMapSaved} /> : null}
-          {isOwner && !map.isDefault ? <DeleteMapSection map={map} locked={locked} onDeleted={onMapDeleted} /> : null}
+          <div ref={contentRef} className='grid min-h-0 content-start overflow-y-auto overflow-x-hidden pb-4'>
+            {phonePart ? null : nav}
+            {parts}
+          </div>
         </div>
-      ) : null}
+      ) : (
+        // Wide: the list down the left, the part beside it, each scrolling on its own, the line
+        // between them from the header's rule to the panel's foot. Neither ever scrolls sideways
+        // (19 Dec 2026, the user's wish: a few letters past the edge gave the part a scrollbar),
+        // and the part keeps a little room between its words and its scrollbar (the same day,
+        // the user's wish: the fields ran right up to it)
+        <div className='grid min-h-0 grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)] gap-6' data-settings-view='wide'>
+          <div className='grid min-h-0 content-start overflow-y-auto overflow-x-hidden border-r border-poster-brown/50 py-4 pr-4' data-settings-list=''>
+            {nav}
+          </div>
+          <div ref={contentRef} className='grid min-h-0 content-start overflow-y-auto overflow-x-hidden py-4 pr-4' data-settings-part=''>
+            {parts}
+          </div>
+        </div>
+      )}
     </MapPanel>
   );
 }

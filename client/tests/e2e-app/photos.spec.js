@@ -82,6 +82,12 @@ test.describe('Photos', () => {
     await expect(details.getByText(/^Museum Island — suggested \(1\.3 km away\)$/)).toBeVisible();
     await details.getByRole('button', { name: 'That\'s right: Brandenburg Gate' }).click();
     await expect(details.getByText('Brandenburg Gate', { exact: true })).toBeVisible();
+    // Kept by Save, which saves it all (19 Dec 2026, the user's wish): opened again, it's the photo's
+    await details.getByRole('button', { name: 'Save' }).click();
+    await expect(details).toBeHidden();
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    await expect(details.getByText('Brandenburg Gate', { exact: true })).toBeVisible();
+    await expect(details.getByRole('button', { name: 'That\'s right: Brandenburg Gate' })).toHaveCount(0);
     // Escape closes the details first, then the viewer only: the country's panel stays, with
     // focus back on the photo
     await page.keyboard.press('Escape');
@@ -95,18 +101,18 @@ test.describe('Photos', () => {
     // A confirmed landmark counts (the seeded map has 25 stamps)
     await openStats(page);
     await expect(page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('definition')).toHaveText([
-      '21',
       '9.3%',
       '21 of 226 countries',
+      '21',
       '5 of 7',
-      '0 of 5',
       `0 of ${REGION_COUNT}`,
+      '0 of 5',
       '17',
       '26 of 1,366',
       /^2[23] of 1,273$/,
       '15',
       '282',
-      'On completed trips',
+      '(completed trips)',
       // The longest trip (23 Nov 2026)
       '190 days',
       'A year off: around the world',
@@ -294,29 +300,97 @@ test.describe('Photos', () => {
     await expect(viewer).toBeVisible();
 
     // The edit button: everything about it in a dialog over the viewer, the form open at once, its
-    // tags there too: the seed's two, then one added with Enter and one taken off
+    // tags there too: the seed's two, then two typed at once, parted by a comma, and one taken off,
+    // all kept by Save (19 Dec 2026, the user's wishes)
     await viewer.getByRole('button', { name: 'Edit this photo' }).click();
     const edit = page.getByRole('dialog', { name: 'Edit this photo' });
     await expect(edit.getByRole('textbox', { name: 'Caption' })).toHaveValue('First morning in Rome');
     // Nothing runs off its side
     expect(await edit.evaluate((node) => [...node.querySelectorAll('input, select, textarea, button')].every((el) => el.getBoundingClientRect().right <= node.getBoundingClientRect().right + 0.5))).toBe(true);
     const tags = edit.getByRole('region', { name: 'Tags' });
+    const tagBox = tags.getByRole('textbox', { name: 'Add tags, separated by commas' });
     await expect(tags.locator('[data-photo-tag]')).toHaveText(['sunrise', 'ancient Rome']);
-    await tags.getByRole('textbox', { name: 'A new tag' }).fill('#gladiators');
-    await tags.getByRole('textbox', { name: 'A new tag' }).press('Enter');
+    // Each comma makes a tag as it's typed; what's after the last is still being typed
+    await tagBox.pressSequentially('#gladiators, colosseum');
     await expect(tags.locator('[data-photo-tag]')).toHaveText(['sunrise', 'ancient Rome', 'gladiators']);
-    await expect(tags.getByRole('textbox', { name: 'A new tag' })).toHaveValue('');
+    await expect(tagBox).toHaveValue('colosseum');
     await tags.getByRole('button', { name: 'Take the tag sunrise off' }).click();
     await expect(tags.locator('[data-photo-tag]')).toHaveText(['ancient Rome', 'gladiators']);
-    // Cancel closes it, the viewer still there
-    await edit.getByRole('button', { name: 'Cancel' }).click();
+    // Save and Cancel at the foot: Cancel would drop it all, Save keeps it all, the tag still
+    // being typed too, and closes it, the viewer still there
+    const buttons = edit.locator('[data-photo-edit-buttons]');
+    const [buttonsBox, tagsBox] = [await buttons.boundingBox(), await tags.boundingBox()];
+    expect(buttonsBox.y).toBeGreaterThan(tagsBox.y + tagsBox.height - 1);
+    await buttons.getByRole('button', { name: 'Save' }).click();
     await expect(edit).toBeHidden();
     await expect(viewer).toBeVisible();
     // Kept: open it again after a reload
     await page.reload();
     await page.getByRole('region', { name: 'Photos' }).getByRole('button', { name: 'Open First morning in Rome' }).click();
     await page.getByRole('dialog', { name: 'First morning in Rome' }).getByRole('button', { name: 'Edit this photo' }).click();
-    await expect(page.getByRole('dialog', { name: 'Edit this photo' }).getByRole('region', { name: 'Tags' }).locator('[data-photo-tag]')).toHaveText(['ancient Rome', 'gladiators']);
+    await expect(page.getByRole('dialog', { name: 'Edit this photo' }).getByRole('region', { name: 'Tags' }).locator('[data-photo-tag]')).toHaveText([
+      'ancient Rome',
+      'gladiators',
+      'colosseum',
+    ]);
+  });
+
+  // 19 Dec 2026, the user's wishes: the caption in the row under the photo where there's room;
+  // in the edit dialog "No tags yet." on the Tags heading's row at its right, no box to add a
+  // landmark once the photo has one, and "Hide from viewers" centred
+  test('the caption under the photo, and the edit dialog’s tags note, one landmark and centred box', async ({ page }) => {
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('netherlands');
+    await list.getByRole('button', { name: 'Netherlands', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Netherlands' }).getByRole('button', { name: 'Open Canals at dusk' }).click();
+    const viewer = page.getByRole('dialog', { name: 'Canals at dusk' });
+
+    // A desktop screen has the room: the caption between the steps and the buttons, level with them
+    const caption = viewer.locator('[data-photo-row-caption]');
+    await expect(caption).toBeVisible();
+    await expect(caption).toHaveText('Canals at dusk');
+    const [captionBox, actionsBox] = [await caption.boundingBox(), await viewer.locator('[data-photo-actions]').boundingBox()];
+    expect(Math.abs(captionBox.y + captionBox.height / 2 - (actionsBox.y + actionsBox.height / 2))).toBeLessThan(2);
+    expect(captionBox.x + captionBox.width).toBeLessThanOrEqual(actionsBox.x);
+
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    const edit = page.getByRole('dialog', { name: 'Edit this photo' });
+
+    // "Hide from viewers" in the middle of the form
+    const hide = edit.locator('#photo-hidden').locator('..');
+    const [hideBox, formBox] = [await hide.boundingBox(), await edit.locator('form').boundingBox()];
+    expect(Math.abs(hideBox.x + hideBox.width / 2 - (formBox.x + formBox.width / 2))).toBeLessThan(2);
+
+    // "No tags yet." on the heading's row, at its right edge
+    const tags = edit.getByRole('region', { name: 'Tags' });
+    const [heading, note] = [await tags.getByRole('heading', { name: 'Tags' }).boundingBox(), await tags.getByText('No tags yet.').boundingBox()];
+    expect(Math.abs(heading.y + heading.height / 2 - (note.y + note.height / 2))).toBeLessThan(4);
+    const tagsBox = await tags.boundingBox();
+    expect(Math.abs(note.x + note.width - (tagsBox.x + tagsBox.width))).toBeLessThan(2);
+
+    // Its landmark there, so nothing to add; taken off, the box comes back, with no plus: Save adds
+    // the one chosen there
+    const landmarks = edit.getByRole('region', { name: 'Landmarks' });
+    await expect(landmarks.getByRole('listitem')).toHaveCount(1);
+    await expect(landmarks.getByRole('combobox', { name: 'Add a landmark' })).toHaveCount(0);
+    await landmarks.getByRole('button', { name: /^Remove / }).click();
+    await expect(landmarks.getByRole('combobox', { name: 'Add a landmark' })).toBeVisible();
+    // (the dropdown's own box is a button inside the select)
+    await expect(landmarks.locator('button:not(select button)')).toHaveCount(0);
+
+    // Cancel drops it: nothing was saved until Save (19 Dec 2026, the user's wish)
+    await edit.getByRole('button', { name: 'Cancel' }).click();
+    await expect(edit).toBeHidden();
+    await viewer.getByRole('button', { name: 'Edit this photo' }).click();
+    await expect(landmarks.getByRole('listitem')).toHaveCount(1);
+
+    // A caption typed in lower case shows with a capital first letter
+    await edit.getByRole('textbox', { name: 'Caption' }).fill('night on the canals');
+    await edit.getByRole('button', { name: 'Save' }).click();
+    await expect(edit).toBeHidden();
+    const renamed = page.getByRole('dialog', { name: 'Night on the canals' });
+    await expect(renamed.locator('[data-photo-row-caption]')).toHaveText('Night on the canals');
   });
 
   test('a photo is deleted from the viewer, after asking in the middle of the screen', async ({ page }) => {

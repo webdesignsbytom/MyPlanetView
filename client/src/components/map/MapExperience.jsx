@@ -16,6 +16,7 @@ import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
+import useMapPageDocument from '@/hooks/useMapPageDocument';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
@@ -66,6 +67,7 @@ import {
   GuessGameDialog,
   FlightLogDialog,
   QuickFillDialog,
+  WelcomeDialog,
   ChristmasInviteDialog,
   YearRecapDialog,
   MapSwitcher,
@@ -107,7 +109,7 @@ import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { forgetLastMap } from '@/utils/map/lastMap';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
-import { TALL_PANELS } from '@/utils/map/panelLoading';
+import { ROOMY_PANELS } from '@/utils/map/panelLoading';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { beenToCodes } from '@/utils/sharing/sharePicture';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
@@ -149,6 +151,7 @@ import { preloadOutlineDetail } from '@/utils/map/countryOutline';
 import { landmarkPlace } from '@/utils/map/ukNations';
 import { goldCollection } from '@/utils/achievements/collections';
 import { QUICK_FILL_MAX_VISITS, QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
+import { WELCOME_SHOWN_KEY, welcomeDue } from '@/utils/map/welcome';
 import { seaPausedFor } from '@/utils/map/seaPause';
 import { MAP_SHORTCUTS, shortcutKey } from '@/utils/map/mapShortcuts';
 import { nextPlannedTrip, todayString } from '@/utils/offers/offerContext';
@@ -184,8 +187,9 @@ const initialUi = {
   // The panel to open again when the one opened from it closes (15 Dec 2026, the user's wishes:
   // it went back to the bare map), rather than leaving it open under it, for less on the screen:
   // { panel: 'country', code } for a ticket's "Add photos" and "Plan a trip" (BACK_FROM),
-  // { panel: 'countries' } for the country list's Strings and Capital cities, and
-  // { panel: 'trips' } for the trips panel's "Plan a new trip"
+  // { panel: 'countries' } for the country list's Strings and Capital cities, { panel:
+  // 'settings' } for Settings' link to Strings, and { panel: 'trips' } for the trips panel's
+  // "Plan a new trip"
   back: null,
 };
 
@@ -193,6 +197,7 @@ const initialUi = {
 const BACK_FROM = {
   country: ['upload', 'planTrip'],
   countries: ['strings', 'capitals'],
+  settings: ['strings'],
   trips: ['planTrip'],
 };
 
@@ -229,8 +234,15 @@ function uiReducer(state, action) {
     case 'open':
       return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: null };
     case 'fromList':
-      // Strings or Capital cities from the country list: closing it opens the list again
-      return { ...state, panel: action.panel, uploadCountry: null, planCountry: null, back: state.panel === 'countries' ? { panel: 'countries' } : null };
+      // Strings or Capital cities from the country list, or Strings from Settings' Custom design
+      // (18 Dec 2026): closing it opens the list or Settings again
+      return {
+        ...state,
+        panel: action.panel,
+        uploadCountry: null,
+        planCountry: null,
+        back: state.panel === 'countries' || state.panel === 'settings' ? { panel: state.panel } : null,
+      };
     case 'planTrip':
       // Planning a trip, in a panel of its own (15 Dec 2026, the user's wish), from a place's
       // ticket (`code`) or the trips panel: closing it opens that again
@@ -560,6 +572,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // the grey tokens on <html> (useMapTheme), the atlas's included.
   useAtlasDocument();
   useMapTheme(styleId);
+  // No scrollbars on a touch screen anywhere on the map page (index.css, :root[data-map-open])
+  useMapPageDocument();
   const blackAndWhite = isMonoStyle(styleId);
 
   // Badges and goals (docs/API.md, "Badges and goals"): loaded with the map, and asked
@@ -604,17 +618,56 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
   }, [dataReady]);
+  // The welcome (WelcomeDialog; 19 Dec 2026, the user's wish: "a welcome panel that shows up after
+  // the map loads for the first time for new people"): once per account (the viewer's setting
+  // `welcomeShown`, set as it opens) and once a visit, for anyone signed in off a share link whose
+  // account is new to the map (utils/map/welcome.js), once the loading screen has lifted and the
+  // cookie pop-up is answered (it would cover it on a phone). First of the first-load dialogs:
+  // "Where have you been?" and the rest wait for it, so "Start exploring" leads into them.
+  const cookiesAnswered = useCookieChoiceMade();
+  const welcomeWanted = welcomeDue({ signedIn, shareCode, settings });
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcomeChecked, setWelcomeChecked] = useState(false);
+  useEffect(() => {
+    if (!dataReady || welcomeChecked) return;
+    let shown = !welcomeWanted;
+    try {
+      shown = shown || sessionStorage.getItem(WELCOME_SHOWN_KEY) === '1';
+    } catch {
+      // Storage blocked: the setting alone keeps it to once
+    }
+    if (shown) {
+      setWelcomeChecked(true);
+      return;
+    }
+    if (!cookiesAnswered) return;
+    try {
+      sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
+    } catch {
+      // Storage blocked: the setting alone keeps it to once
+    }
+    WelcomeDialog.preload().then(
+      () => {
+        setWelcomeOpen(true);
+        onChangeSetting('welcomeShown', true);
+        setWelcomeChecked(true);
+      },
+      () => setWelcomeChecked(true),
+    );
+  }, [dataReady, welcomeWanted, welcomeChecked, cookiesAnswered, onChangeSetting]);
+
   // "Where have you been?" (QuickFillDialog; 22 Nov 2026, the user's wish: optional, once the
   // map first loads, never on the sign-up pages): once per account (the viewer's setting
   // `countriesAsked`, set as it opens) and once a visit, for the owner or a co-owner, on a map
   // with no more than QUICK_FILL_MAX_VISITS countries on it (a new map: its birthplaces), so a
-  // full map never asks. The tips wait for it. The country list opens it any time ('later').
+  // full map never asks. After the welcome; the tips wait for it. The country list opens it any
+  // time ('later').
   const countedVisits = useMemo(() => map.visits.filter((v) => countsAsVisited(v.status)).length, [map.visits]);
   const askCountries = canManage && settings.countriesAsked !== true && countedVisits <= QUICK_FILL_MAX_VISITS;
   const [quickFill, setQuickFill] = useState(null); // 'first' | 'later' | null
   const [quickFillChecked, setQuickFillChecked] = useState(false);
   useEffect(() => {
-    if (!dataReady || quickFillChecked) return;
+    if (!dataReady || !welcomeChecked || welcomeOpen || quickFillChecked) return;
     let shown = !askCountries;
     if (!shown) {
       try {
@@ -636,7 +689,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       },
       () => setQuickFillChecked(true),
     );
-  }, [dataReady, askCountries, quickFillChecked, onChangeSetting]);
+  }, [dataReady, welcomeChecked, welcomeOpen, askCountries, quickFillChecked, onChangeSetting]);
   const refreshAfterQuickFill = actions?.refresh;
   const quickFillSaved = useCallback(async () => {
     await refreshAfterQuickFill?.();
@@ -649,7 +702,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // and once the cookie pop-up is answered, which would otherwise cover them on a phone
   // (26 Nov 2026, the audit).
   const tipsWanted = settings.showTips !== false;
-  const cookiesAnswered = useCookieChoiceMade();
   const [tipsOpen, setTipsOpen] = useState(false);
   // Whether the tips have had their turn (shown, or not to show), for the Christmas pop-up below
   const [tipsSettled, setTipsSettled] = useState(false);
@@ -1364,6 +1416,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onShowTips={() => handleToggle('tips')}
             // The keyboard shortcuts' list, over Settings (13 Dec 2026)
             onShowShortcuts={() => setShortcutsOpen(true)}
+            // The strings' colours, from Custom design (18 Dec 2026): closing Strings comes back here
+            onOpenStrings={canEdit ? () => dispatch({ type: 'fromList', panel: 'strings' }) : null}
             onClose={close}
           />
         );
@@ -1610,16 +1664,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           />
         );
       case 'planTrip':
-        return canChange && actions?.addTrip ? (
-          <PlanTripPanel
-            // Fresh for each place a trip is planned to
-            key={ui.planCountry || 'new'}
-            travellers={map.travellers}
-            planCountry={ui.planCountry}
-            onCreate={actions.addTrip}
-            onClose={close}
-          />
-        ) : null;
+        // A dialog over the map, as Life's One Shots' (19 Dec 2026, the user's design): drawn
+        // with the other dialogs below, so the map isn't dimmed twice
+        return null;
       case 'next':
         return (
           <WhereNextPanel
@@ -1644,7 +1691,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             shown={{ VISITED: settings.showStrings !== false, PLANNED: settings.showPlannedStrings !== false }}
             onShowStrings={(kind, on) => onChangeSetting(kind === 'PLANNED' ? 'showPlannedStrings' : 'showStrings', on)}
             locked={locked}
-            // Their colours are the map design's, for the map's style (as Settings' "How it looks")
+            // Their colours are the map design's, for the map's style (as Settings' "Custom design")
             styleId={styleId}
             onDesignChange={canManage ? actions?.setDesign : null}
             designPreview={designPreview}
@@ -1842,8 +1889,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               pressing first. Put away while a country is open on its own, as the goal tag is:
               its header is there (5 Dec 2026: "Welcome home" covered its "World map" button
               beside a long name, Bosnia and Herzegovina's) */}
+          {/* On a phone a note takes the goal flag's place at the top left, and the flag steps
+              aside until the notes are closed (19 Dec 2026, the user's wish: "it's supposed to be
+              in the top left over the top of the flag icon") */}
           {shareCode ? null : (
-            <MapTagStack hidden={Boolean(ui.countryMap)}>
+            <MapTagStack hidden={Boolean(ui.countryMap)} className='phone:order-first'>
               {/* A free trial running, on the maps the viewer owns: days left, and keeping it
                   (docs/API.md "Free trials"; 7 Dec 2026) */}
               {isOwner && signedIn ? <TrialTag key='trial' /> : null}
@@ -1872,11 +1922,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           {/* Last in the column, so the banners above keep their place (the map switcher opens
               below them). On phones first (17 Nov 2026): its flag sits level with the Menu
               stamp, and the banners come below it. With no flag, nothing of it on a phone, so
-              the first banner takes the top row (14 Dec 2026) */}
+              the first banner takes the top row (14 Dec 2026). While a note shows, a phone has
+              the note there instead (MapTagStack's `data-notes-showing`, before it; 19 Dec 2026) */}
           {/* Not while a country is open on its own: its map has the room (18 Nov 2026, the
               user's wish) */}
           {settings.showGoalTag !== false && !ui.countryMap ? (
-            <div className={`grid phone:order-first ${phoneFlag ? '' : 'phone:hidden'}`} data-goal-tag-slot=''>
+            <div className={`grid phone:order-first phone:[[data-notes-showing]~&]:hidden ${phoneFlag ? '' : 'phone:hidden'}`} data-goal-tag-slot=''>
               <GoalTag
                 goals={achievements.goals}
                 badges={achievements.badges}
@@ -1977,7 +2028,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             above and below (15 Dec 2026, the user's wish: taller), over the dimmed banner and
             zoom stamps, and so does Life's One Shots (the same day, the user's wish: "the same
             size as the album container"; TALL_PANELS), each always that whole height (MapPanel
-            `tall`; 17 Dec 2026, the user's wish: they changed size with what they showed). */}
+            `tall`; 17 Dec 2026, the user's wish: they changed size with what they showed), and so
+            does Settings (ROOMY_PANELS), so a short screen has room for its 39rem (18 Dec 2026). */}
         {/* Every panel opens over the dimmed map, as the dialogs do (22 Nov 2026, the user's
             wish), and a press on it closes the panel. On wide screens it sits under the toolbar
             (z-20), which stays bright and works, so another tool is one press away. */}
@@ -1990,14 +2042,17 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             className={`absolute inset-0 z-30 bg-scrim motion-safe:transition-opacity motion-safe:duration-500 nophone:z-10 ${menusHidden ? 'pointer-events-none opacity-0' : ''}`}
           />
         ) : null}
+        {/* One column as wide as the room between the screen's sides (beside the toolbar), so a
+            panel asking for more (Settings' 68rem on a smaller screen) is held to it rather than
+            running off the screen: 19 Dec 2026 */}
         {panel ? (
           <SlideAway
             measure='[data-map-panel]'
             data-map-panels=''
-            className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:place-items-center ${
+            className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:grid-cols-[minmax(0,1fr)] nophone:place-items-center ${
               ui.panel === 'country' ? 'inset-0' : 'inset-3'
             } ${
-              TALL_PANELS.has(ui.panel)
+              ROOMY_PANELS.has(ui.panel)
                 ? bannerShows
                   ? 'nophone:bottom-9 nophone:top-12'
                   : 'nophone:inset-y-9'
@@ -2062,6 +2117,28 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               }}
               onClose={() => dispatch({ type: 'share', open: false })}
             />
+          </MapOverlayBoundary>
+        ) : null}
+
+        {/* Planning a trip (the `planTrip` panel): a dialog with the place's picture across its
+            top (19 Dec 2026, the user's design: "it should work a lot like the one shot
+            container"); closing it still goes back to the trips or the ticket that opened it */}
+        {ui.panel === 'planTrip' && canChange && actions?.addTrip ? (
+          <MapOverlayBoundary onClose={close}>
+            <PlanTripPanel
+              // Fresh for each place a trip is planned to
+              key={ui.planCountry || 'new'}
+              travellers={map.travellers}
+              planCountry={ui.planCountry}
+              onCreate={actions.addTrip}
+              onClose={close}
+            />
+          </MapOverlayBoundary>
+        ) : null}
+
+        {welcomeOpen ? (
+          <MapOverlayBoundary onClose={() => setWelcomeOpen(false)}>
+            <WelcomeDialog map={map} onClose={() => setWelcomeOpen(false)} />
           </MapOverlayBoundary>
         ) : null}
 

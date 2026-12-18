@@ -1,5 +1,5 @@
 import { devices } from '@playwright/test';
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, openMap, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, openMap, openStats, toolbar } from './fixtures.js';
 
 // Phone-only behaviour, on a Pixel 7 in this file whichever project runs it (the phone
 // project runs only @phone tests, so these run once, in the desktop project): a long press
@@ -211,6 +211,61 @@ test.describe('The tips on a phone', () => {
       await expect(tips.getByRole('heading', { name: 'Add it to your home screen', exact: true })).toBeVisible();
       await expect(tips).toContainText('Tap Share, then Add to Home Screen');
       await expect(tips.getByRole('button', { name: 'Add to home screen', exact: true })).toHaveCount(0);
+    });
+  });
+});
+
+// No scrollbars on the map page on a touch screen, a phone or a tablet (18 Dec 2026, the user's
+// wish: "People know to use their fingers to scroll. Hide them all on the map page only."):
+// Android's browser drew the site's 8px scrollbar on every panel and dialog. Headless Chrome
+// hides every scrollbar itself, so the tests read the style the page gives them (Chrome draws
+// none for `scrollbar-width: none`, whatever ::-webkit-scrollbar says).
+test.describe('Scrollbars on the map page', () => {
+  /** The scrollbar style a box scrolling in <body> gets, as a dialog portalled there does. */
+  const bodyScrollbar = (page) =>
+    page.evaluate(() => {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;top:0;left:0;width:200px;height:100px;overflow-y:auto;z-index:100';
+      box.innerHTML = '<div style="height:600px"></div>';
+      document.body.append(box);
+      const width = getComputedStyle(box).scrollbarWidth;
+      box.remove();
+      return width;
+    });
+
+  test('are hidden on a touch screen, in the panels and the dialogs, and back off the map page', async ({ page }) => {
+    await openMap(page);
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'a touch screen').toBe(true);
+    await openStats(page);
+    const stats = page.getByRole('dialog', { name: 'Travel statistics', exact: true });
+    await expect(stats).toBeVisible();
+    // Every box in the panel that scrolls (the statistics are longer than a phone's screen)
+    const bars = await stats.evaluate((panel) =>
+      [panel, ...panel.querySelectorAll('*')]
+        .filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)
+        .map((el) => getComputedStyle(el).scrollbarWidth),
+    );
+    expect(bars.length, 'a box that scrolls').toBeGreaterThan(0);
+    expect(bars.every((width) => width === 'none'), `scrollbars ${bars.join(', ')}`).toBe(true);
+    // ...and a dialog portalled into <body> has none either, nor the page itself
+    expect(await bodyScrollbar(page)).toBe('none');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe('none');
+
+    // Off the map page the site's own scrollbar is back
+    await goInApp(page, '/account');
+    await expect(page.locator('html')).not.toHaveAttribute('data-map-open');
+    expect(await bodyScrollbar(page)).toBe('auto');
+  });
+
+  test.describe('on a computer', () => {
+    const { defaultBrowserType: _desktopBrowser, ...desktop } = devices['Desktop Chrome'];
+    test.use(desktop);
+
+    test('keep theirs', async ({ page }) => {
+      await openMap(page);
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(false);
+      await expect(page.locator('html')).toHaveAttribute('data-map-open', '');
+      expect(await bodyScrollbar(page)).toBe('auto');
     });
   });
 });

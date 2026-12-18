@@ -68,8 +68,9 @@ const whereOnCard = () => document.querySelector('[data-landmark-about] dd')?.te
 const mapData = vi.hoisted(() => ({ value: null }));
 vi.mock('@/hooks/useCountryMapData', () => ({ default: () => mapData.value }));
 vi.mock('@/components/map/MapPanel', () => ({
-  default: ({ title, onClose, children }) => (
-    <section role='dialog' aria-label={title} data-map-panel={title}>
+  default: ({ title, subtitle, icon, onClose, children }) => (
+    <section role='dialog' aria-label={title} data-map-panel={title} data-subtitle={subtitle}>
+      {icon}
       <h2>{title}</h2>
       <button type='button' aria-label={`Close ${title}`} onClick={onClose} />
       {children}
@@ -325,7 +326,10 @@ describe('CountryMapView', () => {
   it('lists the states, landmarks and pins in a panel from the list stamp', () => {
     const { onOpenPin } = draw();
     fireEvent.click(screen.getByLabelText('List the districts, landmarks and pins'));
-    expect(document.querySelector('[data-map-panel]').getAttribute('data-map-panel')).toBe('Districts, landmarks and pins');
+    // Headed by the country's name, its outline and what it lists (18 Dec 2026, the user's design)
+    expect(document.querySelector('[data-map-panel]').getAttribute('data-map-panel')).toBe('Luxembourg');
+    expect(document.querySelector('[data-map-panel]').getAttribute('data-subtitle')).toBe('Districts, landmarks & pins');
+    expect(document.querySelector('[data-map-panel] svg[data-list-outline="LU"] path')).toBeTruthy();
     fireEvent.click(screen.getByText('Diekirch', { selector: 'button span' }));
     expect(document.querySelector('[data-state-popover]').getAttribute('aria-label')).toBe('Diekirch');
     // A landmark's card beside its button, in the state's place

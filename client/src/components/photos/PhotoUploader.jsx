@@ -4,6 +4,7 @@ import { FaImages, FaPhotoVideo } from 'react-icons/fa';
 import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import PhotoUploadItem from './PhotoUploadItem';
+import PhotoUploadPreview from './PhotoUploadPreview';
 import UploadTripReview from './UploadTripReview';
 import LockedMapNote from '@/components/plans/LockedMapNote';
 import Button from '@/components/common/Button';
@@ -20,6 +21,7 @@ import { isVideoFile } from '@/utils/photos/videoFile';
 import { photoTripChoices } from '@/utils/photos/photoTripChoices';
 import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
+import { isPending } from '@/utils/photos/uploadStages';
 
 const AT_ONCE = 2;
 const MB = 1024 * 1024;
@@ -76,6 +78,16 @@ function placeNote(photo, { video, hadLocation, chosen }) {
 // shown, ticked, with "Upload", so the person can untick one before anything is sent; when
 // none do, the photos upload at once, as before. Not with `tripId` (the trip's own page), where
 // every photo goes on that trip.
+// In a form that already asks where (Life's One Shots' tick; 18 Dec 2026, the user's wish: "we
+// dont need to add a location to the photo because we already have a location input in the form
+// called 'where'"): `countryCode` is that answer, used in place of the uploader's own country
+// field, which goes; `dropOnly` leaves just the drop box and what's uploading (and the note when
+// the country is full); `photosOnly` takes no videos, whatever the plan. In its own dialog over
+// that form (PhotoUploadDialog; the user's wish: "a new container over the top, where you can
+// upload 1 or 5 images at once … and they have a very small preview below"): `maxFiles` is how
+// many more fit (those on their way counted against it; a pick of more takes the first that fit
+// and says so, none left turns the drop box off), and `previews` shows each one as a small
+// preview, in the order chosen, in place of the list of names.
 function PhotoUploader({
   mapId,
   tripId,
@@ -87,10 +99,17 @@ function PhotoUploader({
   photoCounts = null,
   videoCounts = null,
   isOwner = false,
+  countryCode = undefined,
+  dropOnly = false,
+  photosOnly = false,
+  maxFiles = null,
+  previews = false,
 }) {
   const inputId = useId();
   const inputRef = useRef(null);
-  const [country, setCountry] = useState(defaultCountryCode || '');
+  const [ownCountry, setCountry] = useState(defaultCountryCode || '');
+  const fixedCountry = countryCode !== undefined;
+  const country = fixedCountry ? countryCode || '' : ownCountry;
   const [items, setItems] = useState([]);
   const [dragging, setDragging] = useState(false);
   // The photos chosen, waiting while their dates are read (`reading`), or for the trips'
@@ -100,14 +119,27 @@ function PhotoUploader({
   // The map's places: the UK's nations instead of it on a map that splits it
   const splitUk = useSplitUk();
   const upgrade = useUpgradeDialog();
-  const busy = items.some((i) => !['done', 'failed'].includes(i.stage));
+  const busy = items.some(isPending);
+  // `maxFiles`: how many more may go up, less those on their way; a pick or drop of more takes
+  // the first that fit, and says so
+  const room = maxFiles === null ? null : Math.max(0, maxFiles - items.filter(isPending).length);
+  const noRoom = room === 0;
+  const [roomNote, setRoomNote] = useState(null);
+  // The previews' pictures, the files' own, let go when the uploader goes
+  const previewUrls = useRef([]);
+  useEffect(
+    () => () => {
+      for (const url of previewUrls.current) URL.revokeObjectURL(url);
+    },
+    [],
+  );
   const sendingVideo = items.some((i) => i.video && !['done', 'failed', 'waiting'].includes(i.stage));
 
   const cap = uploadRules?.photosPerCountry ?? null;
   const count = country && photoCounts && cap !== null ? photoCounts[country] || 0 : null;
   const full = count !== null && count >= cap;
   const keepsPrintCopy = uploadRules?.keepsOriginals === false;
-  const videoRules = uploadRules?.videos || null;
+  const videoRules = photosOnly ? null : uploadRules?.videos || null;
   const videoCap = videoRules?.perCountry ?? null;
   const videoCount = country && videoCounts && videoCap !== null ? videoCounts[country] || 0 : null;
   const videoMinutes = Math.round((videoRules?.maxSeconds || VIDEO_MAX_SECONDS) / 60);
@@ -124,6 +156,14 @@ function PhotoUploader({
     return () => window.removeEventListener('beforeunload', ask);
   }, [sendingVideo]);
 
+  // A file's own picture for its preview (none where the browser can't make one)
+  const previewOf = (file) => {
+    if (typeof URL.createObjectURL !== 'function') return null;
+    const url = URL.createObjectURL(file);
+    previewUrls.current.push(url);
+    return url;
+  };
+
   const update = (id, patch) => setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
 
   // The chosen country is full: the dialog, with its numbers (never past the cap, as the
@@ -132,7 +172,20 @@ function PhotoUploader({
 
   const start = async (fileList) => {
     let files = Array.from(fileList || []);
+    // No videos here: any dropped with the photos are left out
+    if (photosOnly) files = files.filter((file) => !isVideoFile(file));
     if (!files.length) return;
+    if (room !== null) {
+      if (files.length > room) {
+        setRoomNote(
+          room === 0
+            ? 'There’s no room for more.'
+            : `Only ${room} more ${room === 1 ? 'fits' : 'fit'}, so the first ${room === 1 ? 'one was' : `${room} were`} taken.`,
+        );
+        files = files.slice(0, room);
+      } else setRoomNote(null);
+      if (!files.length) return;
+    }
     if (full) {
       openCountryFull();
       return;
@@ -189,8 +242,10 @@ function PhotoUploader({
       total: 0,
       error: null,
       note: null,
+      preview: previews && !isVideoFile(file) ? previewOf(file) : null,
     }));
-    setItems((prev) => [...added, ...prev]);
+    // Small previews go in the order chosen; the list, newest first
+    setItems((prev) => (previews ? [...prev, ...added] : [...added, ...prev]));
 
     let saved = 0;
     // The first refusal at a plan's limit (a country filled up mid-batch, the storage): the
@@ -242,21 +297,23 @@ function PhotoUploader({
 
   return (
     <div className='grid gap-4'>
-      <FormField
-        id={`${inputId}-country`}
-        label='Country for photos with no location'
-        hint={
-          videoRules
-            ? 'Phones usually save the place; this is for the ones that don’t, whose place is out at sea, and for every video (videos keep no location).'
-            : 'Phones usually save the place; this is for the ones that don’t, or whose place is out at sea.'
-        }
-      >
-        <PlainOptionSelect
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-          options={[{ value: '', label: 'Leave unset' }, ...countryOptionsFor(splitUk)]}
-        />
-      </FormField>
+      {fixedCountry ? null : (
+        <FormField
+          id={`${inputId}-country`}
+          label='Country for photos with no location'
+          hint={
+            videoRules
+              ? 'Phones usually save the place; this is for the ones that don’t, whose place is out at sea, and for every video (videos keep no location).'
+              : 'Phones usually save the place; this is for the ones that don’t, or whose place is out at sea.'
+          }
+        >
+          <PlainOptionSelect
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            options={[{ value: '', label: 'Leave unset' }, ...countryOptionsFor(splitUk)]}
+          />
+        </FormField>
+      )}
 
       {/* The chosen country against the map's cap (the map page knows the counts) */}
       {full ? (
@@ -276,7 +333,7 @@ function PhotoUploader({
             </div>
           ) : null}
         </div>
-      ) : count !== null ? (
+      ) : dropOnly ? null : count !== null ? (
         <p className='text-sm' role='status'>
           {number(count)} of {number(cap)} photos of {countryName(country)} on this map.
         </p>
@@ -284,7 +341,7 @@ function PhotoUploader({
         <p className='text-sm'>This map keeps up to {number(cap)} photos of each country.</p>
       ) : null}
       {/* First Class: the chosen country's videos against their own cap */}
-      {videoCount !== null ? (
+      {dropOnly ? null : videoCount !== null ? (
         <p className={`text-sm ${videoCount >= videoCap ? 'font-semibold text-status-critical' : ''}`} role='status'>
           {number(Math.min(videoCount, videoCap))} of {number(videoCap)} videos of {countryName(country)} on this map.
         </p>
@@ -307,16 +364,17 @@ function PhotoUploader({
       <label
         hidden={Boolean(review)}
         htmlFor={inputId}
-        aria-disabled={full ? 'true' : undefined}
+        aria-disabled={full || noRoom ? 'true' : undefined}
         // Full: pressing it says what gives more room instead of opening the file picker
         onClick={(e) => {
+          if (noRoom) e.preventDefault();
           if (!full) return;
           e.preventDefault();
           openCountryFull();
         }}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!full) setDragging(true);
+          if (!full && !noRoom) setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
@@ -325,7 +383,7 @@ function PhotoUploader({
           start(e.dataTransfer.files);
         }}
         className={`grid place-items-center gap-1 border-2 border-dashed px-4 py-8 text-center text-sm transition ${
-          full
+          full || noRoom
             ? 'cursor-not-allowed border-poster-brown/40 opacity-60'
             : dragging
               ? 'cursor-pointer border-poster-red bg-poster-paper/40'
@@ -349,8 +407,9 @@ function PhotoUploader({
         id={inputId}
         type='file'
         accept={videoRules ? `${PHOTO_ACCEPT},${VIDEO_ACCEPT}` : PHOTO_ACCEPT}
-        multiple
-        disabled={full || Boolean(review)}
+        // One at a time when only one more fits
+        multiple={room === null || room > 1}
+        disabled={full || noRoom || Boolean(review)}
         className='sr-only'
         onChange={(e) => {
           start(e.target.files);
@@ -358,7 +417,7 @@ function PhotoUploader({
         }}
       />
 
-      {keepsPrintCopy ? (
+      {keepsPrintCopy && !dropOnly ? (
         <p className='text-sm'>
           Economy keeps a print-quality copy (good up to A4). Business keeps your full-size originals.
           {upgrade.available ? (
@@ -377,7 +436,7 @@ function PhotoUploader({
       ) : null}
       {/* Videos on a map that isn't First Class: the upgrade dialog says what takes them, and
           tells anyone but the owner the plan is the owner's (7 Dec 2026) */}
-      {videoRules ? null : (
+      {videoRules || dropOnly ? null : (
         <div className='grid justify-items-start gap-2 text-sm'>
           <p>{VIDEOS_ARE_FIRST_CLASS}</p>
           {upgrade.available ? (
@@ -387,14 +446,40 @@ function PhotoUploader({
           ) : null}
         </div>
       )}
-      <p className='text-xs opacity-80'>
-        {keepsPrintCopy
-          ? 'Every copy has the location taken out. Only you and your editors see where each photo was taken.'
-          : 'The copies people see have the location taken out. The original keeps it, and only you and your editors can download it.'}
-        {videoRules ? ' A video’s location is taken out before it uploads, as everyone who can see it can play it.' : ''}
-      </p>
+      {dropOnly ? null : (
+        <p className='text-xs opacity-80'>
+          {keepsPrintCopy
+            ? 'Every copy has the location taken out. Only you and your editors see where each photo was taken.'
+            : 'The copies people see have the location taken out. The original keeps it, and only you and your editors can download it.'}
+          {videoRules ? ' A video’s location is taken out before it uploads, as everyone who can see it can play it.' : ''}
+        </p>
+      )}
 
-      {items.length ? (
+      {roomNote ? (
+        <p className='text-sm' role='status' data-upload-room-note=''>
+          {roomNote}
+        </p>
+      ) : null}
+      {items.length && previews ? (
+        <>
+          <ul
+            className='grid grid-cols-[repeat(auto-fill,4rem)] justify-center gap-2'
+            aria-label='Your uploads'
+            aria-live='polite'
+            aria-busy={busy ? 'true' : 'false'}
+            data-upload-previews=''
+          >
+            {items.map((item) => (
+              <PhotoUploadPreview key={item.id} item={item} />
+            ))}
+          </ul>
+          {items
+            .filter((item) => item.error)
+            .map((item) => (
+              <p key={item.id} className='text-xs text-status-critical'>{`${item.name}: ${item.error}`}</p>
+            ))}
+        </>
+      ) : items.length ? (
         <ul className='grid gap-3' aria-live='polite' aria-busy={busy ? 'true' : 'false'}>
           {items.map((item) => (
             <PhotoUploadItem key={item.id} item={item} />

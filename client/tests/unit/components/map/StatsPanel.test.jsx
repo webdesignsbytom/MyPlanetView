@@ -58,24 +58,88 @@ describe('StatsPanel', () => {
     const { container } = open();
     const t = tiles(container);
     expect(t.Countries).toEqual(['12']);
-    expect(t['Of the world']).toEqual([worldShare(12, 226), '12 of 226 countries']);
+    expect(t['World coverage']).toEqual([worldShare(12, 226), '12 of 226 countries']);
     expect(t.Continents).toEqual(['4 of 7']);
     expect(t['Special places']).toEqual(['1 of 5']);
     expect(t.Regions[0]).toMatch(/^2 of \d+$/);
     expect(t.Photos).toEqual(['40']);
     expect(t.Landmarks).toEqual(['9']);
-    expect(t['Days away']).toEqual(['1,200', 'On completed trips']);
+    expect(t['Days away']).toEqual(['1,200', '(completed trips)']);
     expect(t['Distance travelled']).toEqual([`${aboutKm(23456)} km`]);
     expect(t['Furthest from home'][0]).toBe('New Zealand');
     expect(t['Furthest from home'][1]).toBe(`About ${aboutKm(18000)} km from the United Kingdom`);
   });
 
-  // 15 Dec 2026, the user's wish: three tiles across on tablets and desktops, in Settings' width
-  it('lays the tiles three across beyond a phone, in the wider panel, and two across on a phone', () => {
-    const { container } = open();
-    const grid = container.querySelector('[data-stat-tiles]');
-    expect(grid.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-2', 'nophone:grid-cols-3']));
+  // 18 Dec 2026, the user's drawing: the world's share as a postmark, then the figures three to a
+  // row with an icon each, gold lines between the rows, the distance travelled at the foot
+  it('lays the figures out as drawn: the postmark, rows of three in order, the distance last', () => {
+    useLandmarks.mockReturnValue({ landmarks: [{ id: 'a', isUnesco: true }] });
+    const { container } = open({ stats: { ...STATS, ...TIME }, collected: { stamped: new Set(['a']), ticked: new Set() } });
+    const block = container.querySelector('[data-stat-tiles]');
+    // The postmark first, its arcs' words in its picture, hidden from screen readers
+    const stamp = block.firstElementChild;
+    expect(stamp.hasAttribute('data-world-coverage')).toBe(true);
+    expect(stamp.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.querySelector('svg').textContent).toContain('TRAVEL PASSPORT');
+    expect(stamp.querySelector('svg').textContent).toContain('WORLD COVERAGE');
+    expect(stamp.querySelector('dd').textContent).toBe(worldShare(12, 226));
+    // Four wavy lines either side, the left ones the right ones turned over, each starting just
+    // outside the ring (its outside edge 95.5 from its middle at 100, 100), never across it
+    const waves = [...stamp.querySelectorAll('[data-stamp-waves]')];
+    expect(waves).toHaveLength(2);
+    expect(waves[0].getAttribute('transform')).toBeNull();
+    expect(waves[1].getAttribute('transform')).toBe('translate(200 0) scale(-1 1)');
+    for (const group of waves) {
+      const starts = [...group.querySelectorAll('path')].map((path) => path.getAttribute('d').match(/^M ([\d.]+) ([\d.]+)/).slice(1).map(Number));
+      expect(starts).toHaveLength(4);
+      for (const [x, y] of starts) expect(Math.hypot(x - 100, y - 100)).toBeGreaterThan(95.5);
+      for (const [x, y] of starts) expect(Math.hypot(x - 100, y - 100)).toBeLessThan(99);
+    }
+
+    // The rows: three, three, three, then the longest trip and the furthest place; each a list
+    const rows = [...block.querySelectorAll(':scope > dl:not([data-stats-distance])')];
+    const labels = rows.map((row) => [...row.querySelectorAll('dt')].map((dt) => dt.textContent));
+    expect(labels).toEqual([
+      ['Countries', 'Continents', 'Regions'],
+      ['Special places', 'Photos', 'Landmarks'],
+      ['Heritage sites', 'Trips', 'Days away'],
+      ['Longest trip', 'Furthest from home'],
+    ]);
+    expect(rows.map((row) => row.className.split(' ').find((c) => c.startsWith('grid-cols-')))).toEqual(['grid-cols-3', 'grid-cols-3', 'grid-cols-3', 'grid-cols-2']);
+    // Every figure has its icon, hidden from screen readers; a line before each but the first
+    for (const row of rows) {
+      const cells = [...row.querySelectorAll('[data-stat-tile]')];
+      for (const cell of cells) expect(cell.querySelector('dt svg').getAttribute('aria-hidden')).toBe('true');
+      expect(cells.map((cell) => cell.className.includes('before:w-px'))).toEqual(cells.map((_, i) => i > 0));
+    }
+    // A gold line between the rows, and one over the distance, which is last
+    expect(block.querySelectorAll(':scope > [data-stats-rule]')).toHaveLength(rows.length);
+    expect(block.lastElementChild.hasAttribute('data-stats-distance')).toBe(true);
+    expect(block.lastElementChild.querySelector('dt').textContent).toBe('Distance travelled');
+    // In Settings' width on wide screens
     expect(container.querySelector('[data-map-panel]').className).toContain('nophone:w-[37.5rem]');
+  });
+
+  // Until the landmarks have loaded, the server's count, and no World Heritage Sites
+  it('leaves the World Heritage Sites out until the landmarks are known, the rest moving up', () => {
+    const { container } = open({ stats: { ...STATS, ...TIME } });
+    const rows = [...container.querySelectorAll('[data-stat-tiles] > dl:not([data-stats-distance])')];
+    expect(rows.map((row) => [...row.querySelectorAll('dt')].map((dt) => dt.textContent))).toEqual([
+      ['Countries', 'Continents', 'Regions'],
+      ['Special places', 'Photos', 'Landmarks'],
+      ['Trips', 'Days away', 'Longest trip'],
+      ['Furthest from home'],
+    ]);
+  });
+
+  // On a narrow phone a long figure breaks before its "of", never inside "of 1,366"
+  it('keeps "of" and the most there can be together', () => {
+    useLandmarks.mockReturnValue({ landmarks: [{ id: 'a', isUnesco: false }] });
+    const { container } = open({ collected: { stamped: new Set(), ticked: new Set() } });
+    const landmarks = [...container.querySelectorAll('[data-stat-tile]')].find((cell) => cell.querySelector('dt').textContent === 'Landmarks');
+    const outOf = landmarks.querySelector('dd span');
+    expect(outOf.textContent).toBe('of 1');
+    expect(outOf.className).toContain('whitespace-nowrap');
   });
 
   // 15 Dec 2026, the user's wish: the distance travelled is the last tile
@@ -88,9 +152,10 @@ describe('StatsPanel', () => {
   it('leaves out the world share and the furthest place when it has none, and explains no distance', () => {
     const { container } = open({ stats: { ...STATS, countriesInWorld: 0, furthest: null, distanceKm: 0, daysAway: undefined, regions: undefined } });
     const t = tiles(container);
-    expect(t['Of the world']).toBeUndefined();
+    expect(t['World coverage']).toBeUndefined();
+    expect(container.querySelector('[data-world-coverage]')).toBeNull();
     expect(t['Furthest from home']).toBeUndefined();
-    expect(t['Distance travelled'][1]).toBe('Home and back, to everywhere you’ve been');
+    expect(t['Distance travelled']).toEqual(['0 km (home and back)']);
     expect(t['Days away'][0]).toBe('0');
     expect(t.Regions[0]).toMatch(/^0 of/);
   });
@@ -131,9 +196,8 @@ describe('StatsPanel', () => {
     const { container } = open({ collected: { stamped: new Set(['a']), ticked: new Set(['b']) } });
     expect(useLandmarks).toHaveBeenCalledWith(null, { enabled: true });
     const t = tiles(container);
-    expect(t['Landmarks been to']).toEqual(['2 of 3']);
-    expect(t['World Heritage Sites']).toEqual(['1 of 2']);
-    expect(t.Landmarks).toBeUndefined();
+    expect(t.Landmarks).toEqual(['2 of 3']);
+    expect(t['Heritage sites']).toEqual(['1 of 2']);
   });
 
   it('offers each way on that it is given', () => {
@@ -164,10 +228,24 @@ describe('StatsPanel', () => {
     const inGrid = ['A poster of my map', 'Make a video', 'Flight log', 'Your year in travel', 'Unplaced photos (4)', 'Badges and goals', 'Compare map', 'VS mode', 'Passport'];
     for (const words of inGrid) expect(grid.contains(screen.getByText(words))).toBe(true);
     // The unplaced photos' button isn't held to its words' width there
-    expect(screen.getByText('Unplaced photos (4)').parentElement.className).toBe('grid');
+    expect(screen.getByText('Unplaced photos (4)').closest('button').parentElement.className).toBe('grid');
     // The links look as the buttons beside them
     const button = screen.getByText('Make a video').closest('button').className;
     expect(screen.getByText('Compare map').closest('a').className).toBe(button);
+    // 19 Dec 2026, the user's wishes: every one's icon fixed at its left, the words beside it, the
+    // lettering a size smaller on a phone, and a photo's icon for the unplaced photos
+    for (const words of inGrid) {
+      const control = screen.getByText(words).closest('button, a');
+      expect(control.className).toContain('grid-cols-[1.25rem_minmax(0,1fr)]');
+      expect(control.className).toContain('phone:[--btn-size:0.9375rem]');
+      expect(control.firstElementChild.tagName.toLowerCase()).toBe('svg');
+      expect(control.firstElementChild.getAttribute('aria-hidden')).toBe('true');
+      expect(control.children[1].textContent).toBe(words);
+    }
+    // The share button above them is as it was
+    const share = screen.getByText('Share a picture of my map').closest('button').className;
+    expect(share).toContain('justify-center');
+    expect(share).not.toContain('phone:[--btn-size');
   });
 
   it('offers none of them through a share link', () => {

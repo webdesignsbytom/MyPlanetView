@@ -26,4 +26,29 @@ describe('mapActionClass', () => {
     expect(size(mapActionClass({ quiet: true }))).toBe(size(mapActionClass()));
     expect(size(mapActionClass({ danger: true }))).toBe(size(mapActionClass()));
   });
+
+  // 19 Dec 2026, the user's wishes for the statistics panel's grid of buttons
+  it('can fix the icon at the left and make the lettering a size smaller on a phone', () => {
+    const classes = mapActionClass({ quiet: true, iconStart: true, smallOnPhone: true });
+    expect(classes).toContain('grid-cols-[1.25rem_minmax(0,1fr)]');
+    expect(classes).not.toContain('justify-center');
+    expect(classes).toContain('[--btn-size:1.0625rem] phone:[--btn-size:0.9375rem]');
+    // Without them, as before
+    expect(mapActionClass({ quiet: true })).toContain('grid-flow-col justify-center');
+    expect(mapActionClass({ quiet: true })).not.toContain('phone:');
+  });
+
+  // 19 Dec 2026, the user's design of the Strings panel: its buttons compact on every screen
+  // and "icons too small, text too big"
+  it('can make the lettering small on every screen, and the icon at the start bigger than it', () => {
+    const classes = mapActionClass({ small: true });
+    expect(classes).toContain('[--btn-size:0.8125rem]');
+    expect(classes).not.toContain('1.0625rem');
+    expect(classes).not.toContain('phone:');
+    const big = mapActionClass({ small: true, iconStart: true, bigIcon: true });
+    expect(big).toContain('grid-cols-[1.5rem_minmax(0,1fr)]');
+    expect(big).toContain('[&>svg]:size-6');
+    // Only with the icon at the start
+    expect(mapActionClass({ bigIcon: true })).not.toContain('size-6');
+  });
 });

@@ -41,9 +41,9 @@ describe('FooterComponent', () => {
     const footer = document.querySelector('footer');
     expect(footer.getAttribute('role')).toBe('contentinfo');
     expect(footer.getAttribute('aria-label')).toBe(`${CompanyName} site footer`);
-    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Print shop', 'Contact']);
+    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Landmark game', 'Print shop', 'Contact']);
     expect(linksOf('footer-account')).toEqual(['Sign up', 'Log in']);
-    expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Cookie settings']);
+    expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Credits', 'Cookie settings']);
   });
 
   it('links My map, Bucket list, Challenges and Account for someone signed in', { timeout: 20000 }, async () => {
@@ -55,7 +55,7 @@ describe('FooterComponent', () => {
   it('adds Travel once a country guide is checked', { timeout: 20000 }, async () => {
     const show = await loadFooter(true);
     show();
-    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Print shop', 'Travel', 'Contact']);
+    expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Landmark game', 'Print shop', 'Travel', 'Contact']);
   });
 });
 

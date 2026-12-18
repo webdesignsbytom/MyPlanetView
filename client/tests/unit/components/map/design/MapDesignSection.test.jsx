@@ -38,15 +38,22 @@ describe('MapDesignSection', () => {
     const { container } = open({ preview, onDesignChange });
     expect(useMapDesignEditor).toHaveBeenCalledWith({ mapId: 'map-1', style: 'starry', design: DESIGN, onDesignChange, preview });
     expect(container.querySelector('[data-map-design-editor]')).not.toBeNull();
-    expect(screen.getByText(/for the Starry night style: each style keeps its own/)).toBeTruthy();
-    expect(screen.getByText(/Everyone who opens “Our trips” sees it this way/)).toBeTruthy();
+    // The user's words (18 Dec 2026)
+    expect(screen.getByText('Customise the Starry night style. Each style keeps its own design.')).toBeTruthy();
+    expect(screen.getByText('This map’s design').tagName).toBe('H3');
   });
 
-  it('gives another style its own design, or none', () => {
-    useMapDesignEditor.mockReturnValue(editor({ design: null }));
+  // The switch is there with no design yet, off: switching it on makes one (18 Dec 2026, the user's design)
+  it('gives another style its own design, or none, its switch off', () => {
+    const e = editor({ design: null });
+    useMapDesignEditor.mockReturnValue(e);
     open({ styleId: 'mono' });
     expect(useMapDesignEditor.mock.calls[0][0]).toMatchObject({ style: 'mono', design: null });
-    expect(screen.queryByLabelText('Show this map in its own design')).toBeNull();
+    expect(screen.getByText('Customise the Black and white style. Each style keeps its own design.')).toBeTruthy();
+    const box = screen.getByLabelText('Show this map in its own design');
+    expect(box.checked).toBe(false);
+    fireEvent.click(box);
+    expect(e.change).toHaveBeenCalledWith({ shown: true });
   });
 
   it('switches the design on and off', () => {
@@ -85,16 +92,39 @@ describe('MapDesignSection', () => {
     useMapDesignEditor.mockReturnValue(editor({ design: { ...DESIGN, string: '#c0ffee' } }));
     const { container } = open();
     expect(screen.queryByLabelText('String colour')).toBeNull();
-    expect(container.querySelector('[data-string-colours-moved]').textContent).toBe('The strings’ colours are in the Strings panel, opened from the country list.');
+    expect(container.querySelector('[data-string-colours] span').textContent).toBe('String colours');
+    expect(container.querySelector('[data-string-colours-moved]').textContent).toBe('In the Strings panel, opened from the country list');
+    // Nothing to press for someone who can't open it
+    expect(container.querySelector('[data-string-colours] button')).toBeNull();
+  });
+
+  // 18 Dec 2026, the user's wishes: the way straight to the Strings panel, "a proper button"
+  it('opens the Strings panel with its own button, for someone who can', () => {
+    useMapDesignEditor.mockReturnValue(editor());
+    const onOpenStrings = vi.fn();
+    const { container } = open({ onOpenStrings });
+    const strings = container.querySelector('[data-string-colours]');
+    // Beside the country colours, as the sea is beside the colours above
+    expect(strings.closest('[data-settings-column]').getAttribute('data-settings-column')).toBe('right');
+    expect(container.querySelector('[data-country-colours]').closest('[data-settings-column]').getAttribute('data-settings-column')).toBe('left');
+    expect(strings.querySelector('[data-string-colours-moved]').textContent).toBe('Visited and planned, in the Strings panel');
+    const button = strings.querySelector('button');
+    expect(button.textContent).toBe('Open Strings');
+    // The site's quiet button, as "Choose colours"
+    expect(button.className).toContain('btn-paper');
+    expect(button.className).toBe(screen.getByText('Choose colours').className);
+    fireEvent.click(button);
+    expect(onOpenStrings).toHaveBeenCalled();
   });
 
   it('colours a country, and puts every one back', () => {
     const e = editor();
     useMapDesignEditor.mockReturnValue(e);
-    const { container } = open();
+    open();
     expect(screen.getByText(/^1 of \d+ coloured your way$/)).toBeTruthy();
     fireEvent.click(screen.getByText('Choose colours'));
-    fireEvent.input(container.querySelector('[data-design-place="JP"] input'), { target: { value: '#444444' } });
+    // The list is a dialog in <body>
+    fireEvent.input(document.body.querySelector('[data-design-place="JP"] input'), { target: { value: '#444444' } });
     expect(e.setCountryColour).toHaveBeenCalledWith('JP', '#444444');
     fireEvent.click(screen.getByText('Reset every country').closest('button'));
     expect(e.change).toHaveBeenCalledWith({ countries: {} });

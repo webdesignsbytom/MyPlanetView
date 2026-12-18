@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
 // Api
 import { createMap } from '@/api/travelApi';
 // Constants
 import { mapPath } from '@/utils/constants/routes';
 // Components
 import MapPanel from './MapPanel';
-import MapActionButton from './MapActionButton';
 import MapSwitcherItem from './MapSwitcherItem';
 import MapBinSection from './MapBinSection';
 import NewMapForm from './NewMapForm';
@@ -23,6 +23,8 @@ import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/m
 // A new map needs a free map slot: when every one is used (402), the extra-map dialog
 // offers to pay for another, then makes the map (or, after Stripe's checkout, the
 // account page does).
+// Laid out as the user drew it (19 Dec 2026): the title as written, in cream, each map a ticket
+// (MapSwitcherItem), then "+ New map" as the burgundy button.
 function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }) {
   const navigate = useNavigate();
   const [maps, setMaps] = useState(() => myMaps.peek(userId));
@@ -69,7 +71,7 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
   const own = (maps || []).filter((m) => m.role === 'OWNER');
   const shared = (maps || []).filter((m) => m.role !== 'OWNER');
   const list = (items) => (
-    <ul className='grid gap-2'>
+    <ul className='grid gap-3'>
       {items.map((map) => (
         <MapSwitcherItem key={map.id} map={map} current={map.id === currentMapId} onPick={onClose} />
       ))}
@@ -77,7 +79,7 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
   );
 
   return (
-    <MapPanel title='Your maps' onClose={onClose}>
+    <MapPanel title='Your maps' plainTitle onClose={onClose}>
       {error ? (
         <p role='alert' className='text-sm text-status-critical'>
           {error}
@@ -97,7 +99,10 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
       ) : creating ? (
         <NewMapForm firstTraveller={userName} onCancel={() => setCreating(false)} onCreate={createOrPay} />
       ) : maps ? (
-        <MapActionButton onClick={() => setCreating(true)}>New map</MapActionButton>
+        <button type='button' onClick={() => setCreating(true)} data-new-map='' className='btn-poster grid-flow-col items-center justify-center gap-2.5'>
+          <FaPlus aria-hidden='true' className='size-4' />
+          New map
+        </button>
       ) : null}
 
       {shared.length ? (

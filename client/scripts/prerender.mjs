@@ -18,6 +18,8 @@ import { publishedCountryRoutes } from './country-pages.mjs';
 import { publishedMonthRoutes } from './month-pages.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules } from '../src/utils/seo/linkPreviewBots.js';
+// Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026)
+import { htaccessMoveRules, netlifyMoveRules } from '../src/utils/seo/movedPages.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -26,6 +28,7 @@ const PORT = 4175;
 const NOT_FOUND_PROBE = '/__prerender-404__';
 const APP_SHELL = 'app-shell.html';
 const HTACCESS_MARKER = '#__CLIENT_ONLY_REWRITES__';
+const HTACCESS_MOVED_MARKER = '#__MOVED_PAGES__';
 const LINK_PREVIEW_PHP = 'link-preview.php';
 
 // The API, passed through by the Netlify site at its own /api and /go (the first rules in
@@ -59,22 +62,26 @@ async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
   const prefixes = CLIENT_ONLY_ROUTE_PREFIXES.map((prefix) => prefix.replace(/^\//, ''));
   const spaOnly = shell === 'index.html';
 
-  // The API first (forced: these paths are never files), then the pages
+  // The API first (forced: these paths are never files), then the pages that moved (no file
+  // answers an old address), then the pages
   const proxies = API_PROXY_PATHS.map((path) => `${path}/*  ${API_PROXY_TARGET}${path}/:splat  200!`);
   const pages = spaOnly
     ? ['/*  /index.html  200']
     : prefixes.flatMap((prefix) => [`/${prefix}  /${shell}  200`, `/${prefix}/*  /${shell}  200`]);
-  const redirects = [...proxies, ...pages];
+  const redirects = [...proxies, ...netlifyMoveRules(), ...pages];
   await writeFile(resolve(dist, '_redirects'), `# Written by scripts/prerender.mjs\n${redirects.join('\n')}\n`);
 
   const htaccessPath = resolve(dist, '.htaccess');
   if (!existsSync(htaccessPath)) return;
   const htaccess = await readFile(htaccessPath, 'utf8');
   if (!htaccess.includes(HTACCESS_MARKER)) throw new Error(`.htaccess is missing ${HTACCESS_MARKER}`);
+  if (!htaccess.includes(HTACCESS_MOVED_MARKER)) throw new Error(`.htaccess is missing ${HTACCESS_MOVED_MARKER}`);
   const rule = spaOnly
     ? 'RewriteRule . /index.html [L]'
     : `${htaccessPreviewRules(LINK_PREVIEW_PHP)}\n\n  RewriteRule ^(${prefixes.map(escapeRegex).join('|')})(/.*)?$ /${shell} [L]`;
-  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MARKER, rule));
+  // The moved pages' 301s go before the page rules, so an old page file left on the host by an
+  // earlier upload (cPanel keeps what isn't replaced) is never served in their place
+  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules() || '# (none)').replace(HTACCESS_MARKER, rule));
   if (!spaOnly) {
     const php = await readFile(resolve(root, 'scripts', LINK_PREVIEW_PHP), 'utf8');
     await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', (apiOrigin || API_PROXY_TARGET).replace(/\/+$/, '').replace(/'/g, '')));

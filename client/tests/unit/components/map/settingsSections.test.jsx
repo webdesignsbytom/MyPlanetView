@@ -221,6 +221,15 @@ describe('MapUpgradeSection', () => {
 });
 
 describe('MapHomeSection', () => {
+  it('is headed “Home country”, which names its dropdown, with no label over it', () => {
+    const { container } = render(<MapHomeSection map={{ ...MAP }} />);
+    expect(screen.getByRole('heading', { name: 'Home country' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Home country' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Home country' }).id).toBe('map-home-country');
+    expect(container.querySelector('label')).toBeNull();
+    expect(screen.queryByText('Where you live')).toBeNull();
+  });
+
   it('names the birthplace it falls back to, and saves the home chosen', async () => {
     updateMap.mockResolvedValue({});
     const onChanged = vi.fn();

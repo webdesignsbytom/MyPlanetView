@@ -4,8 +4,16 @@ export const ABOUT_PAGE_URL = '/about';
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';
-// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser
-export const DAILY_LANDMARK_PAGE_URL = '/daily';
+// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser.
+// At /daily until 19 Dec 2026 (the user's wish: an address that says what the page is, for
+// search); MOVED_PAGES sends the old one on
+export const DAILY_LANDMARK_PAGE_URL = '/daily-landmark-game';
+export const OLD_DAILY_LANDMARK_PAGE_URL = '/daily';
+
+// Public pages that moved: each old address goes on to the new one with a permanent redirect,
+// from the hosts (utils/seo/movedPages.js, written into the build by scripts/prerender.mjs) and
+// in the app (App.jsx, as on the dev server). Every link of ours names the new one.
+export const MOVED_PAGES = Object.freeze([Object.freeze({ from: OLD_DAILY_LANDMARK_PAGE_URL, to: DAILY_LANDMARK_PAGE_URL })]);
 
 // Country guides (public, pre-rendered). Not in PUBLIC_STATIC_ROUTES: they're built from
 // the checked files in src/content/countries/ (scripts/country-pages.mjs), and with none
@@ -23,6 +31,8 @@ export const monthPagePath = (slug) => `${WHERE_TO_GO_URL}/${slug}`;
 export const LEGAL_AGREEMENTS_PAGE_URL = '/user-agreements';
 export const TERMS_AND_CONDITIONS_PAGE_URL = '/user-agreements#terms-and-conditions';
 export const PRIVACY_POLICIES_PAGE_URL = '/user-agreements#privacy-policy';
+// Who took the site's photos and their licences (18 Dec 2026, the user's wish): public, browser-only
+export const CREDITS_PAGE_URL = '/credits';
 
 // Maintainance
 export const MAINTENANCE_PAGE_URL = '/down-for-maintenance';
@@ -195,6 +205,8 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   COMPARE_PAGE_URL,
+  // The credits, browser-only: built from the photo credits and the landmark list as it opens
+  CREDITS_PAGE_URL,
 ];
 
 // Pages whose address carries a secret (share code, invite token, password-reset or

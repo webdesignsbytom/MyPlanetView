@@ -231,12 +231,14 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
   // The chapter's cards, big on a wide screen (the user's wish: "plenty of space to make the
   // images bigger"), two across on a phone; room round them for a seal over a card's corner and
   // the focus ring; the rows close together (the same day, the user's wish: the gap between them
-  // 80% less, 1.25rem to 0.25rem, a phone's 1rem to 0.2rem)
+  // 80% less, 1.25rem to 0.25rem, a phone's 1rem to 0.2rem); the pictures as far apart across as
+  // the photo album's (19 Dec 2026, the user's wish): its 0.75rem (a phone's 0.625rem) less the
+  // 0.25rem each card's button keeps either side (OneShotCard's p-1)
   const cards = (
     <ul
       id={chapterId}
       aria-labelledby={headingId}
-      className='grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-4 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-3 phone:gap-y-[0.2rem]'
+      className='grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-1 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-0.5 phone:gap-y-[0.2rem]'
       data-one-shot-group={`${chapter.list}:${group.group}`}
     >
       {group.items.map((item) => (

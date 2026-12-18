@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, mapReady } from './fixtures.js';
+import { test, expect, openMap, openSettings, openTool, mapReady, settingsPart } from './fixtures.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 
 // The Christmas map (3 Dec 2026, the user's wish): every country snow on a dark winter sea, the
@@ -61,8 +61,9 @@ test('switches it round in Settings, and another style ends it', async ({ page }
   await openMap(page);
   await invite(page).getByRole('button', { name: 'Try it', exact: true }).click();
 
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const section = settings.locator('[data-christmas-settings]');
+  // In Visited places, in the visited look's place (18 Dec 2026, the user's redesign of Settings)
+  const { settings, part: visited } = await openSettings(page, 'Visited places');
+  const section = visited.locator('[data-christmas-settings]');
   await expect(section).toContainText('Until 31 January');
   // Its own colours and finish wait for February: their sections aren't shown meanwhile
   await expect(settings.locator('[data-visited-look-editor]')).toHaveCount(0);
@@ -72,7 +73,7 @@ test('switches it round in Settings, and another style ends it', async ({ page }
   expect(await fillOf(page, 'FR')).not.toContain('mpv-xmas');
 
   // Another style ends it at once
-  await settings.getByText('World map', { exact: true }).click();
+  await (await settingsPart(settings, 'Map style')).getByText('World map', { exact: true }).click();
   await expect(frame(page)).toHaveAttribute('data-map-style', 'animated');
   await expect(frame(page)).not.toHaveAttribute('data-christmas', /.*/);
   await expect(section).toHaveCount(0);

@@ -29,7 +29,7 @@ describe('the defaults', () => {
     const off = Object.entries(DEFAULT_MAP_SETTINGS)
       .filter(([, value]) => value === false)
       .map(([key]) => key);
-    expect(off.sort()).toEqual(['countriesAsked', 'ownCountryNames', 'showCountryNames', 'showGridLabels']);
+    expect(off.sort()).toEqual(['countriesAsked', 'ownCountryNames', 'showCountryNames', 'showGridLabels', 'welcomeShown']);
   });
 
   it('keep the browser’s copy under one key', () => {
@@ -47,10 +47,10 @@ describe('the switches', () => {
     }
   });
 
-  it('are every true-or-false setting but countriesAsked, which isn’t a switch, and the supporter badge and the free month, which have their own sections', () => {
+  it('are every true-or-false setting but countriesAsked and welcomeShown, which aren’t switches, and the supporter badge and the free month, which have their own sections', () => {
     const booleans = Object.keys(DEFAULT_MAP_SETTINGS).filter((key) => typeof DEFAULT_MAP_SETTINGS[key] === 'boolean');
     const toggles = MAP_SETTING_TOGGLES.map((toggle) => toggle.key);
-    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'showSupporterBadge', 'offerFreeMonth']);
+    expect(booleans.filter((key) => !toggles.includes(key))).toEqual(['countriesAsked', 'welcomeShown', 'showSupporterBadge', 'offerFreeMonth']);
     expect(new Set(toggles).size).toBe(toggles.length);
   });
 
@@ -165,6 +165,7 @@ describe('cleanMapSettings', () => {
       showNewYearReview: false,
       showBirthdayReview: false,
       countriesAsked: true,
+      welcomeShown: true,
       showSupporterBadge: false,
       offerFreeMonth: false,
       newYearReviewShown: 2027,
@@ -255,6 +256,14 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ countriesAsked: true }).countriesAsked).toBe(true);
     expect(cleanMapSettings({ countriesAsked: false }).countriesAsked).toBe(false);
     expect(cleanMapSettings({}).countriesAsked).toBe(false);
+  });
+
+  // The welcome (19 Dec 2026): once per account
+  it('keeps whether the welcome has shown, false to start with', () => {
+    expect(cleanMapSettings({ welcomeShown: true }).welcomeShown).toBe(true);
+    expect(cleanMapSettings({ welcomeShown: false }).welcomeShown).toBe(false);
+    expect(cleanMapSettings({}).welcomeShown).toBe(false);
+    expect(cleanMapSettings({ welcomeShown: 'yes' }).welcomeShown).toBe(false);
   });
 
   // The December pop-up "Try the Christmas theme" (3 Dec 2026): the year it last asked

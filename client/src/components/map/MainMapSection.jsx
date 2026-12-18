@@ -6,6 +6,7 @@ import MapActionButton from './MapActionButton';
 import VerifyFirstNote from './VerifyFirstNote';
 // Utils
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
 // The owner's choice of main map (POST /maps/:mapId/main): the main map always runs on the
 // account's plan; the others are free maps on Economy, or extra maps paid for (19 Nov 2026).
@@ -30,8 +31,8 @@ function MainMapSection({ map, locked = false, onChanged }) {
   };
 
   return (
-    <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='main-map-heading'>
-      <h3 id='main-map-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+    <section className='grid gap-2' aria-labelledby='main-map-heading'>
+      <h3 id='main-map-heading' className={SETTINGS_HEADING}>
         Main map
       </h3>
       <p className='text-sm opacity-80'>

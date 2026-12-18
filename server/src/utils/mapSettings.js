@@ -54,6 +54,9 @@ export const MAP_SETTING_FLAGS = Object.freeze([
   // Whether the map has offered "Where have you been?" (ticking countries; 22 Nov 2026): once
   // per account, the first time a map of theirs with few countries opens
   'countriesAsked',
+  // Whether the map has shown its welcome (19 Dec 2026, the user's wish): once per account, the
+  // first time a new person's map loads
+  'welcomeShown',
   // The strings tied between places (docs/API.md "Strings"; on unless turned off): the visited
   // places' and, apart, the planned ones' (25 Nov 2026)
   'showStrings',

@@ -14,6 +14,33 @@ const dayNumber = (ymd) => {
 /** Whole days from `today` to `startDate` (both "YYYY-MM-DD"). */
 export const daysUntil = (startDate, today) => dayNumber(startDate) - dayNumber(today);
 
+// Closed, it stays away a week while the trip is further off than that, and only for the day in
+// its last week (19 Dec 2026, the user's wish: "dont show it to me every time i login if its 55
+// days away. show it once a week. then in the last 7 days show it every day")
+export const CLOSED_FOR_DAYS = 7;
+export const EVERY_DAY_WITHIN = 7;
+
+/** What's kept when it's closed: the trip and the day, "trip-jp:2027-03-01". */
+export const closedMark = (tripId, today) => `${tripId}:${today}`;
+
+/**
+ * Whether the countdown to `tripId`, `days` away, stays closed `today` by `mark` (closedMark's,
+ * or null): a mark for another trip, or one that can't be read, closes nothing. In the trip's
+ * last week, closed only on the day it was closed; before then, for CLOSED_FOR_DAYS from it.
+ */
+export function countdownClosed(mark, tripId, today, days) {
+  const text = typeof mark === 'string' ? mark : '';
+  const prefix = `${tripId}:`;
+  if (!text.startsWith(prefix)) return false;
+  const day = text.slice(prefix.length);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const since = dayNumber(today) - dayNumber(day);
+  // A day ahead of today (the clock moved back) counts as today
+  if (since < 0) return true;
+  if (days <= EVERY_DAY_WITHIN) return since === 0;
+  return since < CLOSED_FOR_DAYS;
+}
+
 /**
  * Every word of a trip's title starting with a capital, the rest as typed: "trip test" →
  * "Trip Test", "Japan in spring" → "Japan In Spring" (25 Nov 2026, the user's wish), "USA

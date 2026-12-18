@@ -7,6 +7,7 @@ import BadgeOwnerSwitch from '@/components/achievements/BadgeOwnerSwitch';
 import PanelTabs from '@/components/common/PanelTabs';
 import OneShotChapters from '@/components/oneShots/OneShotChapters';
 import AlbumSidebar from '@/components/photos/album/AlbumSidebar';
+import SettingsNav from '@/components/map/settings/SettingsNav';
 // Utils
 import {
   ADMIN_FILTER,
@@ -24,6 +25,7 @@ import {
 import { oneShotGroups } from '@/utils/oneShots/oneShotWords';
 import { POSTCARD_PHOTO_TABS } from '@/utils/postcards/postcardRules';
 import { statusFilters } from '@/utils/feedback/feedbackForm';
+import { settingsSectionsFor } from '@/utils/map/settingsSections';
 
 // Made-up numbers for the samples
 const POSTCARD_COUNTS = { c: 6, w: 4, l: 12 };
@@ -40,11 +42,13 @@ const BUCKET_COUNTS = [
 const FEEDBACK_FILTERS = statusFilters({ NEW: 3, IN_PROGRESS: 1, DONE: 5, WONT_DO: 1 });
 const PERIODS = ['Last 30 days', 'All time'];
 
-// What's on Settings' tabs
-const SETTINGS_TABS = [
-  { id: 'view', label: 'How it looks' },
-  { id: 'map', label: 'This map' },
+// The site's PanelTabs, with the two the Strings panel had until 19 Dec 2026
+const STRINGS_TABS = [
+  { id: 'VISITED', label: 'Visited' },
+  { id: 'PLANNED', label: 'Planned' },
 ];
+// Settings' parts, as the map's owner has them
+const SETTINGS_PARTS = settingsSectionsFor({ hasMap: true, canEdit: true, canManage: true, isOwner: true, visited: true, design: true });
 // Wildlife's chapters, for Life's One Shots' index
 const WILDLIFE_CHAPTERS = oneShotGroups('WILDLIFE');
 // A country's trip albums, as its ticket and the photo album show them
@@ -73,15 +77,16 @@ function TabSample({ type, width }) {
   const [owner, setOwner] = useState(null);
   const [view, setView] = useState(TRIP_ALBUMS[0].key);
   const [albumRow, setAlbumRow] = useState('2024-February');
+  const [settingsPart, setSettingsPart] = useState(SETTINGS_PARTS[0].id);
   const panelId = `${uid}-panel`;
 
   // A real row of tabs, the site's own (PanelTabs), and the part it shows
   if (type === 'panel') {
-    const tabs = SETTINGS_TABS;
+    const tabs = STRINGS_TABS;
     return (
       <div className={`atlas-card grid w-full gap-3 p-5 ${width}`}>
         <PanelTabs
-          label='Settings'
+          label='Strings'
           tabs={tabs}
           value={tabs[at].id}
           onChange={(id) => setAt(tabs.findIndex((tab) => tab.id === id))}
@@ -147,6 +152,24 @@ function TabSample({ type, width }) {
           <AlbumSidebar label='The years' name='lab' rows={rows} />
         </div>
         {showing(albumRow.replace('-', ' '))}
+      </div>
+    );
+  }
+
+  // Settings' list, the site's own (SettingsNav), at its width in the panel
+  if (type === 'settingsSide') {
+    return (
+      <div className={`atlas-card grid w-full gap-4 p-5 ${width}`}>
+        <div className='grid w-full max-w-[16rem]'>
+          <SettingsNav
+            sections={SETTINGS_PARTS}
+            value={settingsPart}
+            onChoose={setSettingsPart}
+            buttonId={(id) => `${uid}-settings-${id}`}
+            sectionId={(id) => `${uid}-settings-part-${id}`}
+          />
+        </div>
+        {showing(SETTINGS_PARTS.find((part) => part.id === settingsPart).label)}
       </div>
     );
   }

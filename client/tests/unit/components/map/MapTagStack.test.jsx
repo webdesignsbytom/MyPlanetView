@@ -174,4 +174,48 @@ describe('MapTagStack', () => {
     );
     expect(container.querySelector('[data-map-tag-stack]').className.split(/\s+/)).toContain('gap-2');
   });
+
+  // 19 Dec 2026, the user's wish: on a phone a note takes the goal flag's place, which steps aside
+  // while the stack says it shows
+  it('says when it shows, and takes its place only then', async () => {
+    const closed = [];
+    const { container, rerender } = render(
+      <MapTagStack className='phone:order-first'>
+        <Note key='recap' name='Your year' closeable closed={closed} />
+      </MapTagStack>,
+    );
+    const stack = container.querySelector('[data-map-tag-stack]');
+    expect(stack.hasAttribute('data-notes-showing')).toBe(true);
+    expect(stack.className.split(/\s+/)).toContain('phone:order-first');
+    // Put away (a country's own map open): not showing
+    rerender(
+      <MapTagStack className='phone:order-first' hidden>
+        <Note key='recap' name='Your year' closeable closed={closed} />
+      </MapTagStack>,
+    );
+    expect(stack.hasAttribute('data-notes-showing')).toBe(false);
+    expect(stack.className).toBe('hidden');
+    rerender(
+      <MapTagStack className='phone:order-first'>
+        <Note key='recap' name='Your year' closeable closed={closed} />
+      </MapTagStack>,
+    );
+    expect(stack.hasAttribute('data-notes-showing')).toBe(true);
+    // Closed: not showing, so the flag comes back
+    pressClose(container, 'Your year');
+    await act(async () => {});
+    expect(stack.hasAttribute('data-notes-showing')).toBe(false);
+    expect(stack.className).toBe('hidden');
+  });
+
+  it('never says it shows with no note in it', () => {
+    const { container } = render(
+      <MapTagStack className='phone:order-first'>
+        <Note key='recap' name='Your year' show={false} />
+      </MapTagStack>,
+    );
+    const stack = container.querySelector('[data-map-tag-stack]');
+    expect(stack.hasAttribute('data-notes-showing')).toBe(false);
+    expect(stack.className).toBe('hidden');
+  });
 });

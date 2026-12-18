@@ -23,14 +23,15 @@ test('two notes share one place: the first shows, the arrows show the other', { 
   await expect(stepper).toContainText('2 of 2');
 
   // Round again, then closing one closes them both (16 Dec 2026, the user's wish: closing one
-  // showed the next), each kept closed in its own way (both for the day)
+  // showed the next), each kept closed in its own way (the day's anniversary for the visit, the
+  // countdown past it: 19 Dec 2026, a week while the trip is more than a week off)
   await stepper.getByRole('button', { name: 'Next note' }).click();
   await expect(anniversary).toBeVisible();
   await anniversary.getByRole('button', { name: 'Close: on this day' }).click();
   await expect(anniversary).toHaveCount(0);
   await expect(countdown).toHaveCount(0);
   await expect(stepper).toHaveCount(0);
-  const kept = await page.evaluate(() => [sessionStorage.getItem('mpv:anniversaryTagClosed'), sessionStorage.getItem('mpv:tripCountdownClosed')]);
+  const kept = await page.evaluate(() => [sessionStorage.getItem('mpv:anniversaryTagClosed'), localStorage.getItem('mpv:tripCountdownClosed')]);
   expect(kept.every((value) => value && value.endsWith(':2026-11-26'))).toBe(true);
 });
 

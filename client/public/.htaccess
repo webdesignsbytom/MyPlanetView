@@ -38,6 +38,10 @@ Options -Indexes
 
   RewriteRule ^(index|404|app-shell)\.html$ - [L]
 
+  # Public pages that moved, a 301 each (filled in at build from MOVED_PAGES), before the page
+  # rules so an old page file left here by an earlier upload is never served in their place
+  #__MOVED_PAGES__
+
   # Never rewrite static assets
   RewriteRule ^assets/ - [L]
   RewriteRule \.(js|mjs|css|map|json|txt|xml|png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|eot|mp4|mov|webm)$ - [L,NC]

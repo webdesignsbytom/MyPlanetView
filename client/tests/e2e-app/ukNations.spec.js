@@ -1,4 +1,4 @@
-import { test, expect, HOME_SHARE_CODE, expectStats, goInApp, openMap, openTool, openUploader, mapReady, sharedMapReady } from './fixtures.js';
+import { test, expect, HOME_SHARE_CODE, expectStats, goInApp, openMap, openSettings, openTool, openUploader, mapReady, sharedMapReady } from './fixtures.js';
 
 // The UK's nations (docs/API.md "The UK's nations"): the owner splits the map's UK into
 // England, Scotland, Wales and Northern Ireland in the settings, and back. The seed's map
@@ -7,9 +7,8 @@ import { test, expect, HOME_SHARE_CODE, expectStats, goInApp, openMap, openTool,
 const SPLIT = 'Show the UK as England, Scotland, Wales and Northern Ireland';
 
 async function setSplit(page, on) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  const panel = settings.getByRole('tabpanel', { name: 'This map' });
+  // Settings' "This map" (18 Dec 2026, the user's redesign of Settings)
+  const { settings, part: panel } = await openSettings(page, 'This map');
   const toggle = panel.getByRole('switch', { name: SPLIT });
   // The switch's own box is visually hidden: its label is what's pressed
   if (on) await expect(toggle).not.toBeChecked();

@@ -11,12 +11,13 @@ import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { formatVideoLength } from '@/utils/photos/videoLength';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 // Everything about one photo, in a dialog over the photo viewer (17 Dec 2026, the user's wish: "get
 // rid of all the stuff on the right hand side. have all the info open when you press the edit button
-// in a new modal over the top"). An editor's ("Edit this photo"): the edit form open at once (its
-// Cancel closes the dialog, its Save saves and closes it), then the landmarks and the tags, which
-// save as they're changed, the themes and the bucket list. Anyone else's ("About this photo"), from
+// in a new modal over the top"). An editor's ("Edit this photo"): the edit form open at once, its
+// landmarks and tags in it, the themes and the bucket list, then Cancel (closes the dialog) and
+// Save (saves it all and closes it; 19 Dec 2026, the user's wish). Anyone else's ("About this photo"), from
 // the viewer's info button: the caption, when and where, the landmarks and the tags, nothing to
 // change; an editor whose email address isn't verified yet is told why. `own` is the photo's own
 // reply (its themes come only with it).
@@ -24,13 +25,26 @@ function PhotoDetailsDialog({ photo, own = false, canEdit = false, locked = fals
   const isVideo = photo.kind === 'VIDEO';
   const thing = isVideo ? 'video' : 'photo';
   const editing = canEdit && !locked;
+  // The rest about it: the monthly themes it's in, and entering this month's (editors; docs/API.md
+  // "Photo themes"), and the bucket list items it was ticked off with (10 Dec 2026), both from the
+  // photo's own reply
+  const more = (
+    <>
+      {!PHOTO_THEMES_ON || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={editing && !shareCode} onChanged={onChanged} />}
+      {photo.bucketItems?.length ? (
+        <p className='text-sm' data-photo-bucket=''>
+          <span className='font-semibold'>Bucket list:</span> {photo.bucketItems.map((item) => item.title).join(', ')}
+        </p>
+      ) : null}
+    </>
+  );
 
   return (
     <Modal title={editing ? `Edit this ${thing}` : `About this ${thing}`} onClose={onClose}>
       <div className='grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4' data-photo-details=''>
-        {!editing && photo.caption ? (
+        {!editing && photoCaption(photo) ? (
           <p className='break-words font-semibold leading-snug' data-photo-caption=''>
-            {photo.caption}
+            {photoCaption(photo)}
           </p>
         ) : null}
         {/* The form says when and where for an editor; a video's length is no field */}
@@ -58,22 +72,21 @@ function PhotoDetailsDialog({ photo, own = false, canEdit = false, locked = fals
           </dl>
         )}
 
-        {editing ? <PhotoEditForm photo={photo} trips={trips} onCancel={onClose} onSaved={onSaved} /> : null}
-        {editing ? <span aria-hidden='true' className='atlas-rule h-px' /> : null}
-
-        {/* Landmark stamps come from photos: a video has none */}
-        {isVideo ? null : <PhotoLandmarkList photo={photo} canEdit={editing} onChanged={onChanged} />}
-        {/* Its tags (15 Dec 2026, the user's wish), from the photo's own reply, or its gallery's */}
-        <PhotoTagList key={photo.id} photo={photo} canEdit={editing} onChanged={onChanged} />
-        {/* The monthly themes it's in, and entering this month's (editors; docs/API.md "Photo
-            themes"): from the photo's own reply */}
-        {!PHOTO_THEMES_ON || isVideo || !own ? null : <PhotoThemeLine photo={photo} canEdit={editing && !shareCode} onChanged={onChanged} />}
-        {/* The bucket list items it was ticked off with (10 Dec 2026): from the photo's own reply */}
-        {photo.bucketItems?.length ? (
-          <p className='text-sm' data-photo-bucket=''>
-            <span className='font-semibold'>Bucket list:</span> {photo.bucketItems.map((item) => item.title).join(', ')}
-          </p>
-        ) : null}
+        {/* An editor's form holds its landmarks and tags too, with Save and Cancel at its foot
+            (19 Dec 2026, the user's wish: Save does all the saving); anyone else reads them */}
+        {editing ? (
+          <PhotoEditForm key={photo.id} photo={photo} trips={trips} landmarks={!isVideo} onChanged={onChanged} onCancel={onClose} onSaved={onSaved}>
+            {more}
+          </PhotoEditForm>
+        ) : (
+          <>
+            {/* Landmark stamps come from photos: a video has none */}
+            {isVideo ? null : <PhotoLandmarkList photo={photo} />}
+            {/* Its tags (15 Dec 2026, the user's wish), from the photo's own reply, or its gallery's */}
+            <PhotoTagList photo={photo} />
+            {more}
+          </>
+        )}
         {canEdit && locked ? <VerifyFirstNote action='change or delete photos' /> : null}
       </div>
     </Modal>

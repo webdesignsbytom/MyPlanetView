@@ -170,8 +170,9 @@ export function visitedCss(visited) {
 }
 
 // A twined string's width on screen (MapStrings): wide enough for the twist to show; a
-// string of one colour is 1.8px (4 and 2 until 25 Nov 2026, the user's wish: 10% thinner)
-export const TWINED_STRING_PX = 3.6;
+// string of one colour is 1.8px (4 and 2 until 25 Nov 2026, the user's wish: 10% thinner; the
+// twine 3.6 until 19 Dec 2026, the user's wish: "two tone strings need to be a little thinner")
+export const TWINED_STRING_PX = 3.2;
 
 /**
  * Each kind of string's design fields and tokens (25 Nov 2026, the user's wish: the planned

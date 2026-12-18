@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openTool, pressTool, toolbar, sharedMapReady } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, goInApp, mapReady, openMap, openSettings, openTool, pressTool, toolbar, sharedMapReady } from './fixtures.js';
 
 // The supporter badge (docs/API.md "The supporter badge"; 24 Nov 2026, the user's wish): a paying
 // member's plan is part of their map's banner, stitched into its band under the name (27 Nov
@@ -37,7 +37,8 @@ test('a paying member’s badge is in their banner, for everyone, until Settings
   // Settings show the owner their badge and its switch: off, it goes from the banner at once
   await goInApp(page, '/map');
   await mapReady(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  // In Settings' Preferences, "Travel class" (18 Dec 2026, the user's redesign)
+  const { settings } = await openSettings(page, 'Preferences');
   await expect(settings.locator('[data-supporter-settings] [data-supporter-badge]')).toHaveText(/Business Class member/);
   const box = settings.getByRole('switch', { name: 'Show my Business Class badge' });
   await expect(box).toBeChecked();
@@ -112,7 +113,7 @@ test('the badge’s lettering sits in the middle of its tag', async ({ page }) =
   await openMap(page);
   const inBanner = await letteringGaps(page, banner(page).locator('[data-supporter-badge]'));
   expect(Math.abs(inBanner.above - inBanner.below)).toBeLessThanOrEqual(1.5);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { settings } = await openSettings(page, 'Preferences');
   const inSettings = await letteringGaps(page, settings.locator('[data-supporter-settings] [data-supporter-badge]'));
   expect(Math.abs(inSettings.above - inSettings.below)).toBeLessThanOrEqual(1.5);
 });

@@ -8,6 +8,7 @@ import SavedStamp from '@/components/common/SavedStamp';
 // Utils
 import { HOME_COUNTRY_OPTIONS, countryName } from '@/utils/map/countries';
 import { withThe } from '@/utils/map/travelStatWords';
+import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
 // The map's home (docs/API.md "Stats"; 21 Nov 2026), for the owner and co-owners: where its
 // people live, so the statistics' distance travelled (home, the trip, home again) and the
@@ -39,13 +40,16 @@ function MapHomeSection({ map, onChanged }) {
     ? `The statistics measure distances from home. Not set, home is ${withThe(countryName(fallback))}, where a traveller was born.`
     : 'The statistics measure distances from home. Not set, home is where a traveller was born.';
 
+  // The heading names the dropdown, so it has no label of its own over it (19 Dec 2026, the
+  // user's wish: "Where you live" went, and the heading says "Home country")
   return (
-    <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='map-home-heading'>
-      <h3 id='map-home-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-        Home
+    <section className='grid gap-2' aria-labelledby='map-home-heading'>
+      <h3 id='map-home-heading' className={SETTINGS_HEADING}>
+        Home country
       </h3>
-      <FormField id='map-home-country' label='Where you live' hint={hint} error={error || undefined}>
+      <FormField id='map-home-country' hint={hint} error={error || undefined}>
         <PlainOptionSelect
+          ariaLabel='Home country'
           value={map.homeCountryCode || ''}
           onChange={choose}
           disabled={busy}

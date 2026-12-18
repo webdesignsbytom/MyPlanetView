@@ -100,6 +100,31 @@ describe('CountryTicket', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  // 19 Dec 2026, the user's design: on a phone held upright, no stub; the poster at the header's
+  // left, the rows beside it, and a status line under the subtitle
+  it('puts a poster at the header’s left with the rows beside it, and the status line under them', () => {
+    const { container } = ticket({ poster: <img data-poster='' alt='' />, status: <p data-status=''>Visited</p> });
+    const header = container.querySelector('header');
+    expect(header.hasAttribute('data-ticket-header-poster')).toBe(true);
+    expect(header.className).toContain('grid-cols-[5.5rem_minmax(0,1fr)]');
+    const [posterCell, rows] = header.children;
+    expect(posterCell.querySelector('[data-poster]')).not.toBeNull();
+    expect(areas(rows)).toEqual({ '': "'kicker actions' 'title title' 'subtitle subtitle' 'status status'" });
+    expect(rows.contains(screen.getByText('Philippines'))).toBe(true);
+    const status = container.querySelector('[data-ticket-status-row]');
+    expect(status.className).toContain('[grid-area:status]');
+    expect(status.querySelector('[data-status]')).not.toBeNull();
+    // No stub, so no perforation's punches
+    expect(container.querySelector('aside')).toBeNull();
+    expect(container.querySelector('section').className).toContain('grid-cols-1');
+  });
+
+  it('shows the status line only beside a poster', () => {
+    const { container } = ticket({ status: <p data-status=''>Visited</p> });
+    expect(container.querySelector('[data-status]')).toBeNull();
+    expect(container.querySelector('[data-ticket-header-poster]')).toBeNull();
+  });
+
   it('leaves out the kicker and subtitle when it has none', () => {
     const { container } = ticket({ kicker: null, subtitle: null });
     const header = container.querySelector('header');

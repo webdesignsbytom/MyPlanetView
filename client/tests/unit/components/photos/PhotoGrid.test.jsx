@@ -197,12 +197,23 @@ describe('PhotoGrid', () => {
     expect(container.querySelectorAll('[data-plain-photo]')).toHaveLength(2);
   });
 
+  // 18 Dec 2026, the user's wish: a country ticket's photos touch, with no gap across or down
+  it('sets plain photos with no gap between them, framed ones a little apart', () => {
+    const { container, rerender } = render(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} />);
+    expect(container.querySelector('ul').className).toContain('gap-2');
+    rerender(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} plain />);
+    const list = container.querySelector('ul');
+    expect(list.className).toContain('gap-0');
+    expect(list.className).not.toContain('gap-2');
+  });
+
   it('keeps `plain` while rearranging', { timeout: 20000 }, async () => {
     const { container } = render(<PhotoGrid photos={photosOf(2)} onOpen={() => {}} onMove={vi.fn()} plain />);
     fireEvent.click(screen.getByText('Rearrange photos'));
     await waitFor(() => expect(container.querySelector('[aria-roledescription="movable photo"]')).toBeTruthy(), { timeout: 10000 });
     const tiles = container.querySelectorAll('[aria-roledescription="movable photo"]');
     expect([...tiles].every((t) => t.hasAttribute('data-plain-photo') && !t.className.includes('border'))).toBe(true);
+    expect(tiles[0].closest('ul').className).toContain('gap-0');
   });
 
   it('puts a caption under each photo', () => {
@@ -285,6 +296,7 @@ describe('SortablePhotoGrid', () => {
     const { container } = render(<SortablePhotoGrid photos={photosOf(2)} onMove={vi.fn()} columnsClass='grid-cols-3' plain />);
     const tiles = container.querySelectorAll('[aria-roledescription="movable photo"]');
     expect([...tiles].every((t) => t.hasAttribute('data-plain-photo') && !t.className.includes('border'))).toBe(true);
+    expect(container.querySelector('ul').className).toContain('gap-0');
   });
 });
 

@@ -8,6 +8,7 @@ import Tape from './art/Tape';
 import { WONDER_PRINTS, printTilt } from '@/utils/wonders/wonders';
 import { formatDay } from '@/utils/functions/dates';
 import { hashOf } from '@/utils/passport/passportBook';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 const PhotoAlbumViewer = lazy(() => import('@/components/photos/PhotoAlbumViewer'));
 
@@ -54,7 +55,7 @@ function WonderPrints({ mapId, wonder, near, look = 'kraft', tapes = [] }) {
             const style = { '--tilt': `${TILTED.has(look) ? printTilt(wonder.landmarkId, i) : 0}deg` };
             const tape = tapes[i % Math.max(tapes.length, 1)] || { tone: 'mustard', pattern: 'plain' };
             const heart = look === 'chalk' && hashOf(`heart:${wonder.landmarkId}:${i}`) % 3 === 0;
-            const caption = look === 'kraft' && photo ? photo.caption || formatDay(photo.takenAt || '') : '';
+            const caption = look === 'kraft' && photo ? photoCaption(photo) || formatDay(photo.takenAt || '') : '';
             const print = (
               <span className='scrap-print' data-look={look} style={style}>
                 {look === 'kraft' || look === 'postcard' ? <Tape {...tape} className='scrap-print-tape' /> : null}
@@ -73,7 +74,7 @@ function WonderPrints({ mapId, wonder, near, look = 'kraft', tapes = [] }) {
                   <button
                     type='button'
                     className='scrap-print-button'
-                    aria-label={`Open photo ${i + 1} of ${count} of ${wonder.name}${photo.caption ? `: ${photo.caption}` : ''}`}
+                    aria-label={`Open photo ${i + 1} of ${count} of ${wonder.name}${photoCaption(photo) ? `: ${photoCaption(photo)}` : ''}`}
                     onClick={() => setIndex(i)}
                     data-wonder-print={photo.id}
                   >

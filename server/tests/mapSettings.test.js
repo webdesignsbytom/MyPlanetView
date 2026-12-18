@@ -41,6 +41,14 @@ describe('cleanMapSettings', () => {
     expect(cleanMapSettings({ showCelebrations: 'off' }).ok).toBe(false);
   });
 
+  // Whether the map has shown its welcome (19 Dec 2026): true or false, nothing else
+  it('keeps whether the welcome has shown, refusing a value that isn’t true or false', () => {
+    expect(cleanMapSettings({ welcomeShown: true })).toEqual({ ok: true, value: { welcomeShown: true } });
+    expect(cleanMapSettings({ welcomeShown: false })).toEqual({ ok: true, value: { welcomeShown: false } });
+    expect(cleanMapSettings({ welcomeShown: 'yes' }).ok).toBe(false);
+    expect(cleanMapSettings({ welcomeShown: 1 }).ok).toBe(false);
+  });
+
   // The map's keyboard shortcuts' switch (13 Dec 2026, the user's idea): true or false, nothing else
   it('keeps the keyboard shortcuts’ switch, refusing a value that isn’t true or false', () => {
     expect(cleanMapSettings({ keyboardShortcuts: false })).toEqual({ ok: true, value: { keyboardShortcuts: false } });

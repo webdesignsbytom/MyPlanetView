@@ -59,7 +59,7 @@ export const LOADER_TYPES = [
     id: 'saving',
     name: 'A small saving spinner',
     about: 'A tiny ring beside a line’s name while its change saves; its room is always kept, so nothing moves. Component: SavingSpinner.',
-    usedOn: ['Settings, “How it looks”, the map style’s design: “Use my design”, names, grid, the hover colour and each country’s colour'],
+    usedOn: ['Settings, “Custom design”: “Show this map in its own design”, names, grid, the hover colour, country colours'],
   },
   {
     id: 'upload',

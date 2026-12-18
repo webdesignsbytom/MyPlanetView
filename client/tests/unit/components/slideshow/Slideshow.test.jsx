@@ -82,7 +82,18 @@ describe('Slideshow', () => {
       fireEvent.keyDown(document, { key: 'ArrowRight' });
     }
     expect(seen).toEqual(['card-p1', 'p1', 'p2', 'card-p3', 'p3', 'end']);
-    expect(screen.getByText('The end')).toBeTruthy();
+    expect(document.querySelector('[data-slide-end]')).toBeTruthy();
+  });
+
+  // 19 Dec 2026, the user's design: the end card shows the show's first photo again, and no "The end"
+  it('shows the show’s first photo on its end card, after its title and cards', () => {
+    open({ titleCards: true, intro: 'Our trip' });
+    for (let i = 0; i < 6; i++) fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(kind()).toBe('end');
+    const print = document.querySelector('[data-end-print]');
+    expect(print.getAttribute('data-end-print')).toBe('p1');
+    expect(print.querySelector('img').getAttribute('src')).toBe('/1.jpg');
+    expect(screen.queryByText('The end')).toBeNull();
   });
 
   it('puts the dated moments in as cards, and waits for them before its first slide', () => {
@@ -295,6 +306,45 @@ describe('Slideshow', () => {
       expect(requestFullscreen).toHaveBeenCalled();
     } finally {
       delete document.fullscreenEnabled;
+      delete HTMLElement.prototype.requestFullscreen;
+    }
+  });
+
+  // 19 Dec 2026, the user's report: leaving the show's full screen inside the page's took the
+  // page's away too on a phone. Inside it, the show only fills the screen
+  it('fills the screen without asking the browser when the page is full screen already', () => {
+    Object.defineProperty(document, 'fullscreenEnabled', { value: true, configurable: true });
+    let pageFull = true;
+    Object.defineProperty(document, 'fullscreenElement', { get: () => (pageFull ? document.documentElement : null), configurable: true });
+    const requestFullscreen = vi.fn(() => Promise.resolve());
+    const exitFullscreen = vi.fn(() => Promise.resolve());
+    HTMLElement.prototype.requestFullscreen = requestFullscreen;
+    document.exitFullscreen = exitFullscreen;
+    try {
+      open();
+      const dialog = document.querySelector('[role="dialog"]');
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      expect(dialog.hasAttribute('data-fills-screen')).toBe(true);
+      expect(dialog.className).not.toContain('sm:max-w-6xl');
+      fireEvent.click(screen.getByLabelText('Leave full screen'));
+      expect(dialog.hasAttribute('data-fills-screen')).toBe(false);
+      expect(dialog.className).toContain('sm:max-w-6xl');
+      expect(requestFullscreen).not.toHaveBeenCalled();
+      expect(exitFullscreen).not.toHaveBeenCalled();
+
+      // Filling it, then the page leaves full screen (the phone's back gesture): back to its frame
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      pageFull = false;
+      act(() => {
+        document.dispatchEvent(new Event('fullscreenchange'));
+      });
+      expect(dialog.hasAttribute('data-fills-screen')).toBe(false);
+      expect(screen.getByLabelText('Full screen')).toBeTruthy();
+      expect(exitFullscreen).not.toHaveBeenCalled();
+    } finally {
+      delete document.fullscreenEnabled;
+      delete document.fullscreenElement;
+      delete document.exitFullscreen;
       delete HTMLElement.prototype.requestFullscreen;
     }
   });

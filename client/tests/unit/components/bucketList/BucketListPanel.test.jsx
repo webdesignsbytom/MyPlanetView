@@ -15,7 +15,24 @@ vi.mock('@/api/travelApi', () => ({
   createMoment: vi.fn(),
   deleteMoment: vi.fn(),
 }));
-// The moment form has its own tests: here it names the item, offers to mark Mexico, and saves
+// The tick form has its own tests: here it offers to mark Mexico, and saves
+vi.mock('@/components/bucketList/BucketTickForm', () => ({
+  default: ({ item, create, onMarkVisit, onSaved }) => (
+    <div data-stub-form={item.id}>
+      <button
+        type='button'
+        onClick={async () => {
+          onMarkVisit?.('VISITED', 'MX');
+          const answer = await create({ countryCode: 'MX', happenedOn: '2024-12-01', datePrecision: 'DAY' });
+          onSaved(answer);
+        }}
+      >
+        Tick it off
+      </button>
+    </div>
+  ),
+}));
+// The moment form (a thing done's "Change") has its own tests too
 vi.mock('@/components/moments/MomentForm', () => ({
   default: ({ bucketItem, moment, create, onMarkVisit, onSaved, submitLabel }) => (
     <div data-stub-form={bucketItem?.id || moment?.id}>
@@ -222,7 +239,7 @@ describe('BucketListPanel', () => {
   it('ticks a thing off, then hands the map the answer and the country to mark', async () => {
     const { onTicked } = open();
     fireEvent.click(await screen.findByRole('button', { name: 'Tick off Swim with dolphins' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Tick it off' });
+    const dialog = await screen.findByRole('dialog', { name: 'Tick it off: Swim with dolphins' });
     createMoment.mockResolvedValue({ moment: { id: 'mo-dolphins', bucketItemId: 'bucket-dolphins' } });
     getBucketList.mockResolvedValue(reply([KISS, { ...DOLPHINS, done: true, moment: { id: 'mo-dolphins', photos: [] } }, KILI]));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tick it off' }));
@@ -231,18 +248,18 @@ describe('BucketListPanel', () => {
     const [answer, mark] = onTicked.mock.calls[0];
     expect(answer).toMatchObject({ moment: { id: 'mo-dolphins' }, item: { id: 'bucket-dolphins', done: true }, progress: { items: 3, done: 2 } });
     expect(mark).toEqual({ status: 'VISITED', code: 'MX' });
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off: Swim with dolphins' })).toBeNull());
   });
 
   // 14 Dec 2026, the user's wish: reaching for the scrollbar, a press just outside lost the form
   it('keeps the tick form open when the dimmed page round it is pressed', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Tick off Swim with dolphins' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Tick it off' });
+    const dialog = await screen.findByRole('dialog', { name: 'Tick it off: Swim with dolphins' });
     fireEvent.mouseDown(dialog.parentElement);
-    expect(screen.getByRole('dialog', { name: 'Tick it off' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Tick it off: Swim with dolphins' })).toBeTruthy();
     fireEvent.click(within(dialog).getByLabelText('Close'));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Tick it off: Swim with dolphins' })).toBeNull());
   });
 
   // 15 Dec 2026, the user's wishes: never "with" the map's own people, and the people met there

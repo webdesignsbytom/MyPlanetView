@@ -5,13 +5,14 @@ import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordi
 import SortablePhotoTile from './SortablePhotoTile';
 // Utils
 import { photoLabel } from '@/utils/photos/photoLabel';
+import { photoGridGap } from '@/utils/photos/photoTile';
 
 // A gallery being rearranged (PhotoGrid's "Rearrange photos"; loaded only then, with
 // dnd-kit). A photo is picked up by dragging it with the mouse, by pressing and holding
 // it on a touch screen (a quick swipe still scrolls), or with Space/Enter from the
 // keyboard, then the arrow keys and Space/Enter to drop it (Escape puts it back).
 // Dropping calls `onMove(photoId, afterId)`: the photo now straight before it, or null
-// when it went first. `plain`: the tiles with no cream frame (PhotoThumb's).
+// when it went first. `plain`: the tiles with no cream frame and no gap between them (PhotoThumb's).
 function SortablePhotoGrid({ photos, onMove, columnsClass, plain = false }) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -59,7 +60,7 @@ function SortablePhotoGrid({ photos, onMove, columnsClass, plain = false }) {
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dropped} accessibility={accessibility}>
       <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <ul className={`grid gap-2 ${columnsClass}`}>
+        <ul className={`grid ${photoGridGap(plain)} ${columnsClass}`}>
           {photos.map((photo) => (
             <SortablePhotoTile key={photo.id} photo={photo} plain={plain} />
           ))}

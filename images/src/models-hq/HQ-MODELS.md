@@ -65,7 +65,9 @@ adds parts by role (a name for a material: `'stone'`, `'trim'`, `'glass'` ...), 
 - structure: `buttress` (stepped, weathered), `flying_buttress`, `pilasters`, `colonnade`, `pediment`;
 - skyline: `spire` (crockets, bands, ball, cross), `pinnacle`, `parapet`, `merlons` (with caps), `dome`
   (drum, windows between pilasters, ribs, lantern), `dormer`, `balcony`, `chimney`, `hip`,
-  `stepped_gable`;
+  `stepped_gable`, `east_roof` (the curved roofs of China, Korea and Japan: hipped, a pyramid, or
+  hip-and-gable with `gable`, tile rolls, ridges, dragon or fish-tail ends; with `hips=False` and no
+  rolls a stone pagoda's slab, or with a negative `kick` Bengal's hut roof);
 - scenery: `house`, `palm`, `orange_tree`, `railway` and `road` (cut together at the base's edge),
   `clipped`, `boat`, `lamp`, `people`.
 A new part goes in `parts.py` when a second model could use it.
@@ -356,6 +358,7 @@ The user's wish, 17 Dec 2026: no more mountains, natural sites or whole towns, w
 buildings took over an hour each. Every one below is a building, a monument or a structure with its
 own ground, and each one's ground is the base's top, flush to its edge with no lip (the same day).
 Statues are left off unless a scan stands in for them.
+The models on no batch yet, still in the cartoon look, are listed in `NOT-PLANNED.md`.
 
 40. [x] voronet, [x] mafra, [x] roskilde, [x] noto, [x] sibenik, [x] lonja-valencia, [x] fagus-factory, [x] villa-tugendhat, [x] rietveld-schroder, [x] nice
 41. [x] centennial-hall, [x] darmstadt, [x] zollverein, [x] stralsund, [x] torun, [x] tournai, [x] vezelay, [x] st-gall, [x] pannonhalma, [x] poblet
@@ -363,9 +366,9 @@ Statues are left off unless a scan stands in for them.
 43. [x] vall-de-boi, [x] mustair, [x] le-havre, [x] chernivtsi, [x] boyana, [x] horezu, [x] studenica, [x] gracanica, [x] gelati, [x] mtskheta
 44. [x] haghpat, [x] patmos, [x] triple-bridge, [x] boat-lifts, [x] verla, [x] wouda, [x] grimeton, [x] endless-column, [x] elvas, [x] fiat-tagliero
 45. [x] bursa, [x] divrigi, [x] ani, [x] st-thaddeus, [x] soltaniyeh, [x] gonbad-e-qabus, [x] sheikh-safi, [x] sheki, [x] yasawi, [x] kunya-urgench
-46. [ ] merv, [ ] bahla-fort, [ ] al-zubarah, [ ] qalat-al-bahrain, [ ] quseir-amra, [ ] bosra, [ ] byblos, [ ] hatra, [ ] saint-simeon, [ ] muliaage-palace
-47. [ ] chusonji, [ ] mireuksa, [ ] temple-of-confucius, [ ] jiangjun-tomb, [ ] anuradhapura, [ ] bagerhat, [ ] paharpur, [ ] lumbini, [ ] ramappa, [ ] pattadakal
-48. [ ] sarnath, [ ] koh-ker, [ ] sambor-prei-kuk, [ ] nakhon-si-thammarat, [ ] paoay-church, [ ] port-arthur, [ ] kourou-space-centre, [ ] california-lighthouse, [ ] hospicio-cabanas, [ ] trinidad-mission
+46. [x] merv, [x] bahla-fort, [x] al-zubarah, [x] qalat-al-bahrain, [x] quseir-amra, [x] bosra, [x] byblos, [x] hatra, [x] saint-simeon, [x] muliaage-palace
+47. [x] chusonji, [x] mireuksa, [x] temple-of-confucius, [x] jiangjun-tomb, [x] anuradhapura, [x] bagerhat, [x] paharpur, [x] lumbini, [x] ramappa, [x] pattadakal
+48. [x] sarnath, [x] koh-ker, [x] sambor-prei-kuk, [x] nakhon-si-thammarat, [x] paoay-church, [x] port-arthur, [x] kourou-space-centre, [x] california-lighthouse, [x] hospicio-cabanas, [x] trinidad-mission
 49. [ ] gondar, [ ] tomb-of-askia, [ ] kasubi-tombs, [ ] malabo-cathedral, [ ] timgad, [ ] sabratha, [ ] pile-dwellings, [ ] ouro-preto, [ ] lanse-aux-meadows, [ ] ggantija
 
 Batch 40 is laid out in metres with `hq.py`'s `Plan` (boxes, prisms and windows placed in metres).
@@ -428,3 +431,39 @@ eight minarets whole. Gonbad-e Qabus stands on a low mound in its park. Sheikh S
 the Dar al-Huffaz, the Allah-Allah tower and Shah Ismail's tomb, the Chini Khaneh, the Jannat Sara and the
 other courts left out. Sheki's fortress is one stretch of wall and a tower. Kunya-Urgench's three
 monuments stand much nearer each other than they do, the other mausoleums left out.
+
+Batch 46 is laid out the same way. Merv's Sultan Sanjar mausoleum and Great Kyz Kala stand side by side,
+though they are far apart in the oasis, the other monuments left out. Bahla Fort is drawn more compact
+than it is, its outer walls brought in round the keep, and the oasis is a few palms. Qal'at al-Bahrain's
+fort is drawn larger against its tell than it is, the tell's top a level terrace with two of the dig's
+trenches, and the Gulf a strip behind it. Quseir Amra is the hall, its bath house and the well with
+its wheel, the wadi a strip of gravel. Bosra's citadel is drawn as seven of its towers round the theatre, the seats' near side kept
+low enough that the stage shows over it. Byblos is the castle with the Roman colonnade and the Obelisk
+Temple brought next to it, the harbour and the rest of the city left out. Hatra is the great temple's
+facade of iwans, a stretch of its court and the small temple, with a short stretch of the city wall.
+Saint Simeon's four basilicas are drawn shorter than they are, and the monastery and the baptistery are
+left out. Muliaage is the palace in its garden alone, without the Friday Mosque and the town round it.
+
+Batch 47 is laid out the same way, and brought `parts.py` its East Asian roof. Chūson-ji's Golden Hall is
+drawn in the open, out of the hall built round it to shelter it, so it shows. Mireuksa's rebuilt east
+pagoda is drawn nearer the west one than it stands, the temple's halls left out. The Temple of
+Confucius is the Dacheng Hall with the Apricot Altar drawn to one side of the way up to it, the stele
+pavilions and the courtyard's galleries left out. The Jiangjun Tomb's attendant tomb is drawn nearer
+than it stands, the hills along the Yalu left out. Anuradhapura's Ruwanwelisaya stands on a terrace drawn
+smaller than it is, its elephant wall with fewer elephants. Paharpur's square of monks' cells is drawn much
+smaller than it is round the temple. Pattadakal is the Virupaksha temple and two of the smaller temples,
+drawn nearer to it than they stand, the rest of the group left out.
+
+Batch 48 is laid out the same way. Sarnath's Dhamek Stupa stands with the monastery ruins, the Dharmarajika's
+rings, the Mulagandhakuti's walls and the stump of Ashoka's pillar drawn round it, nearer than they are. Koh Ker's
+Prasat Thom is drawn with its enclosure wall and a little of the forest. Sambor Prei Kuk is three of its towers,
+drawn nearer each other than they stand. Nakhon Si Thammarat's chedi has its cloister drawn smaller than it is,
+with fewer of the little chedis. Paoay Church is drawn a little shorter than it is. Port Arthur's church stands
+far nearer the Penitentiary than it does, and the Penitentiary is drawn much shorter. At Kourou the water tower
+and the propellant tanks stand far nearer the pad than they do, and the water tower and lightning masts are drawn
+shorter, so the Ariane 5 stays the tallest thing. The California Lighthouse's house and the sea are drawn nearer
+the tower. Hospicio Cabañas has five courtyards of its twenty-three, the whole building drawn much smaller. At
+Trinidad the church is drawn much shorter and the plaza much smaller, with two rows of the Guaraní houses.
+
+Zamość (19 Dec 2026) is the first model made outside these batches: ChatGPT built it with `hq.py` and `parts.py`
+unchanged, the user chose it for the site, and it was rendered here on Blender 5.2 with the denoiser.

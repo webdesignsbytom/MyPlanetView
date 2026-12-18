@@ -36,17 +36,17 @@ describe('a second colour twisted into the strings', () => {
 
   it('shows the twine: the second colour, its width and strands', () => {
     expect(designCss({ string: '#c8102e', stringTwist: '#ffffff' })).toBe(
-      '[data-map-design]{--map-string:#c8102e;--map-string-2:#ffffff;--map-string-width:3.6px;--map-string-twist:inline}',
+      '[data-map-design]{--map-string:#c8102e;--map-string-2:#ffffff;--map-string-width:3.2px;--map-string-twist:inline}',
     );
     // With the style's usual first colour, only the twine's own
     expect(designCss({ string: null, stringTwist: '#ffffff' })).toBe(
-      '[data-map-design]{--map-string-2:#ffffff;--map-string-width:3.6px;--map-string-twist:inline}',
+      '[data-map-design]{--map-string-2:#ffffff;--map-string-width:3.2px;--map-string-twist:inline}',
     );
   });
 
   it('keeps a see-through twine’s colours opaque, its opacity on the string as a whole', () => {
     expect(designCss({ string: '#c8102e66', stringTwist: '#ffffff' })).toBe(
-      '[data-map-design]{--map-string:#c8102e;--map-string-alpha:0.4;--map-string-2:#ffffff;--map-string-width:3.6px;--map-string-twist:inline}',
+      '[data-map-design]{--map-string:#c8102e;--map-string-alpha:0.4;--map-string-2:#ffffff;--map-string-width:3.2px;--map-string-twist:inline}',
     );
   });
 
@@ -68,7 +68,7 @@ describe('the planned strings’ colours in a design', () => {
   it('set the planned tokens, apart from the visited ones', () => {
     expect(designCss({ string: '#c8102e', plannedString: '#1d4ed866' })).toBe('[data-map-design]{--map-string:#c8102e;--map-plan-string:#1d4ed866}');
     expect(designCss({ plannedString: '#1d4ed866', plannedStringTwist: '#ffffff' })).toBe(
-      '[data-map-design]{--map-plan-string:#1d4ed8;--map-plan-string-alpha:0.4;--map-plan-string-2:#ffffff;--map-plan-string-width:3.6px;--map-plan-string-twist:inline}',
+      '[data-map-design]{--map-plan-string:#1d4ed8;--map-plan-string-alpha:0.4;--map-plan-string-2:#ffffff;--map-plan-string-width:3.2px;--map-plan-string-twist:inline}',
     );
   });
 

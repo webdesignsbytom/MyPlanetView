@@ -3,6 +3,7 @@ import {
   ACCOUNT_PAGE_URL,
   CONTACT_PAGE_URL,
   COUNTRIES_PAGE_URL,
+  CREDITS_PAGE_URL,
   FAQ_PAGE_URL,
   HOME_PAGE_URL,
   LOGIN_PAGE_URL,
@@ -32,7 +33,7 @@ export const FooterLinkGroups = [
       { name: 'About', route: ABOUT_PAGE_URL },
       { name: 'FAQ', route: FAQ_PAGE_URL },
       { name: 'Pricing', route: PRICING_PAGE_URL },
-      { name: 'Daily landmark', route: DAILY_LANDMARK_PAGE_URL },
+      { name: 'Landmark game', route: DAILY_LANDMARK_PAGE_URL },
       // The print shop (JOBS.md job 20): your photos as posters, canvases, mugs and postcards
       { name: 'Print shop', route: SHOP_PAGE_URL },
       // Only once a country guide is checked (before that, /countries doesn't exist)
@@ -60,6 +61,8 @@ export const FooterLinkGroups = [
     links: [
       { name: 'Terms', route: TERMS_AND_CONDITIONS_PAGE_URL },
       { name: 'Privacy', route: PRIVACY_POLICIES_PAGE_URL },
+      // Who took the site's photos, and their licences
+      { name: 'Credits', route: CREDITS_PAGE_URL },
       { name: 'Cookie settings', action: 'cookie-settings' },
     ],
   },

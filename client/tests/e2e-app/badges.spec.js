@@ -1,4 +1,4 @@
-import { test, expect, SAM_MAP, closeLandmark, openMap, openTool, toolButton, toolbar } from './fixtures.js';
+import { test, expect, SAM_MAP, closeLandmark, openMap, openSettings, openTool, toolButton, toolbar } from './fixtures.js';
 
 // Badges and goals (docs/API.md, "Badges and goals"). The seed (src/dev/mock/seed.js) gives
 // the test user's map three goals: twenty-five countries by the end of 2027 (20 of 25: the
@@ -14,9 +14,14 @@ const sticker = (panel, description) => panel.getByRole('listitem').filter({ has
 
 test.describe('Badges and goals', () => {
   test('the owner sees the badges, adds a goal, and a new badge is announced', { tag: '@phone' }, async ({ page }) => {
+    const phone = page.viewportSize().width < 768;
+    // On a phone a note at the top left takes the flag's place until closed (19 Dec 2026, the
+    // user's wish): on this day the only note is the countdown to Japan
+    if (phone) await page.clock.setFixedTime(new Date('2027-03-20T12:00:00'));
     await openMap(page);
     // On a phone the tag is folded behind its flag stamp until asked for
-    if (page.viewportSize().width < 768) {
+    if (phone) {
+      await page.getByRole('button', { name: 'Close: your next trip' }).click();
       const flag = page.getByRole('button', { name: 'Next goal', exact: true });
       await expect(flag).toHaveAttribute('aria-pressed', 'false');
       await expect(goalTag(page)).toBeHidden();
@@ -384,10 +389,10 @@ test.describe('Badges and goals', () => {
   test('the goal tag can be hidden in the map settings', async ({ page }) => {
     await openMap(page);
     await expect(goalTag(page)).toBeVisible();
-    const settings = await openTool(page, 'Map settings', 'Settings');
+    const { part: overlays } = await openSettings(page, 'Map overlays');
     // The switch is drawn over its input: press its name
-    await settings.getByText('Goal progress tag', { exact: true }).click();
-    await expect(settings.getByRole('switch', { name: 'Goal progress tag' })).not.toBeChecked();
+    await overlays.getByText('Goal progress tag', { exact: true }).click();
+    await expect(overlays.getByRole('switch', { name: 'Goal progress tag' })).not.toBeChecked();
     await expect(goalTag(page)).toHaveCount(0);
     // The panel is still a stamp away, and the stats link to it
     await expect(await toolButton(page, 'Badges and goals')).toBeVisible();
@@ -402,9 +407,7 @@ test.describe('Badges and goals', () => {
     let panel = await openTool(page, 'Badges and goals', 'Badges and goals');
     await expect(panel.getByRole('group', { name: 'Whose badges' })).toHaveCount(0);
 
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    const thisMap = settings.getByRole('tabpanel', { name: 'This map' });
+    const { part: thisMap } = await openSettings(page, 'This map');
     // Who it's for is behind "Change map type" (27 Nov 2026, the user's wish)
     await thisMap.getByRole('button', { name: 'Change map type' }).click();
     await thisMap.getByText('A family', { exact: true }).click();

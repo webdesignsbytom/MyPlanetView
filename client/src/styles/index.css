@@ -1291,6 +1291,23 @@ textarea:-webkit-autofill {
     background: var(--colour6);
   }
 
+  /* No scrollbars on the map page on a touch screen, a phone or a tablet (18 Dec 2026, the
+     user's wish: "People know to use their fingers to scroll. Hide them all on the map page
+     only."): its panels, tickets and the dialogs it portals into <body> still scroll by finger.
+     The rules above gave Android's browser a scrollbar always drawn, 8px wide. The attribute is
+     on <html> while the map page is open (useMapPageDocument). */
+  @media (pointer: coarse) {
+    :root[data-map-open],
+    :root[data-map-open] * {
+      scrollbar-width: none;
+    }
+
+    :root[data-map-open]::-webkit-scrollbar,
+    :root[data-map-open] ::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   /* Disable transitions and animations for reduced-motion users */
   @media (prefers-reduced-motion: reduce) {
     html:focus-within {

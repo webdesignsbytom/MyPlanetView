@@ -1,0 +1,226 @@
+// The credits page (18 Dec 2026, the user's wish: "build the credits page with all the credits",
+// every credit staying where it's shown too): each photo the site shows, where it shows, who took
+// it, its licence and where it's from. Pure: the generated credit lists come in as data
+// (loadCredits.js fetches them).
+// Utils
+import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
+import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
+import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
+import { countryName } from '@/utils/map/countries';
+import { countryPagePath } from '@/utils/constants/routes';
+import { GLOBE_CREDIT, HOME_PLACES } from '@/utils/home/destinations';
+import { ABOUT_HERO_SLUGS, TRAVELLER_PHOTOS, aboutHeroPictures, travellerPicture } from '@/utils/about/aboutPictures';
+import { FAQ_BANNER_SLUG, faqBannerPicture } from '@/utils/faq/faqPictures';
+import { HERO_PHOTO_SLUGS, heroPictures } from '@/utils/bucketList/bucketHero';
+import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
+import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
+
+// The licences' own pages where a credit names one without (the About page's photos)
+const LICENCE_PAGES = { CC0: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+
+// Said of a photo the site shows cut to another shape (Creative Commons 4.0 asks for it)
+export const CROPPED_WORDS = 'Cropped.';
+export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
+
+// Each section's id, title and where its photos show
+export const CREDIT_SECTIONS = Object.freeze([
+  { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
+  { id: 'pages', title: 'The About, FAQ and bucket list pages', where: 'The photos at the top and in the banners of these pages.' },
+  {
+    id: 'landmarks',
+    title: 'Landmarks',
+    where:
+      'On the map’s landmark cards, in the country guides, on the Wonders page and in the daily landmark. Some are also on postcard fronts, cropped.',
+  },
+  { id: 'festivals', title: 'Festivals', where: 'In the country guides’ “When to go”.' },
+  { id: 'one-shots', title: ONE_SHOTS_NAME, where: `In ${ONE_SHOTS_NAME} on the map, until a photo of your own takes its place.` },
+]);
+
+// A landmark's name made from its slug, for one the landmark list doesn't have (or when the list
+// couldn't load): "angkor-wat" → "Angkor wat"
+export const nameFromSlug = (slug) => {
+  const words = String(slug).replace(/-/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : '';
+};
+
+// A credit's `{ author, licence, licenceUrl, source }`, the licence's page filled in where one is known
+const credit = ({ author, licence, licenceUrl, source }) => ({
+  author: author || '',
+  licence: licence || '',
+  licenceUrl: licenceUrl || LICENCE_PAGES[licence] || '',
+  source: source || '',
+});
+
+// A picture as a row draws it: `{ avif, webp, src }`, each source a srcset (one address is one too)
+const pictureOf = (info) => (info ? { avif: info.avif || '', webp: info.webp || '', src: info.src || info.webp || '' } : null);
+
+// `place`: where it shows, when its group's title doesn't say (the home page's, the pages')
+// `word`: what the credit calls it ("Photo: …", the globe's "Picture: …")
+const entry = (id, name, place, from, { picture = null, note = null, link = null, word = 'Photo' } = {}) => ({
+  id,
+  name,
+  place,
+  word,
+  ...credit(from),
+  picture,
+  note,
+  link,
+});
+
+const byName = (a, b) => a.name.localeCompare(b.name, 'en');
+
+// Entries grouped by country, the countries A to Z, each group's entries A to Z
+function byCountry(entries, prefix) {
+  const groups = new Map();
+  for (const item of entries) {
+    const key = item.code || '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item.entry);
+  }
+  return [...groups]
+    .map(([code, list]) => ({ id: `${prefix}-${code ? code.toLowerCase() : 'other'}`, title: code ? countryName(code) : 'Other landmarks', entries: list.sort(byName) }))
+    .sort((a, b) => (a.id.endsWith('-other') ? 1 : b.id.endsWith('-other') ? -1 : a.title.localeCompare(b.title, 'en')));
+}
+
+function homeSection() {
+  const globe = entry('home:globe', 'The Earth on the home page’s globe', 'The home page', GLOBE_CREDIT, {
+    note: 'Made into a globe and colour graded.',
+    word: 'Picture',
+  });
+  const places = HOME_PLACES.map((place) =>
+    entry(`home:${place.id}`, `${place.site}, ${place.country}`, 'The home page’s globe cards', place.credit, {
+      picture: { avif: '', webp: '', src: place.cardImage || place.image },
+    }),
+  );
+  return [{ id: 'home-page', title: null, entries: [globe, ...places] }];
+}
+
+function pagesSection({ photos, nameOf }) {
+  // A page's photo cut from a landmark's (its credit is the landmark photo's)
+  const fromLandmark = (slug, page, picture) => {
+    const info = landmarkPhotoInfo(photos, slug);
+    return info ? entry(`${page.id}:${slug}`, nameOf(slug), page.place, info, { picture: pictureOf(picture), note: CROPPED_WORDS }) : null;
+  };
+  const about = [
+    ...ABOUT_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'about', place: 'At the top of the page' }, aboutHeroPictures()[at])),
+    ...Object.entries(TRAVELLER_PHOTOS).map(([id, photo]) =>
+      entry(`about:${id}`, photo.title, '“Who it is for”', photo, { picture: pictureOf(travellerPicture(id)), note: CROPPED_WORDS }),
+    ),
+  ];
+  const faq = [fromLandmark(FAQ_BANNER_SLUG, { id: 'faq', place: 'The banner at the foot of the page' }, faqBannerPicture())];
+  const bucket = HERO_PHOTO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'bucket', place: 'At the top of the page' }, heroPictures()[at]));
+  return [
+    { id: 'pages-about', title: 'About', entries: about.filter(Boolean) },
+    { id: 'pages-faq', title: 'FAQ', entries: faq.filter(Boolean) },
+    { id: 'pages-bucket', title: 'Bucket list', entries: bucket.filter(Boolean) },
+  ].filter((group) => group.entries.length);
+}
+
+function landmarksSection({ photos, landmarkBySlug, postcards }) {
+  const items = Object.keys(photos?.LANDMARK_PHOTOS || {}).map((slug) => {
+    const landmark = landmarkBySlug.get(slug);
+    const info = landmarkPhotoInfo(photos, slug);
+    return {
+      code: landmark?.countryCode || '',
+      entry: entry(`landmark:${slug}`, landmark?.name || nameFromSlug(slug), '', info, {
+        picture: pictureOf(info),
+        note: postcards?.[slug] ? POSTCARD_WORDS : null,
+      }),
+    };
+  });
+  return byCountry(items, 'landmarks');
+}
+
+function festivalsSection(festivals) {
+  const items = (festivals || []).map((festival) => {
+    const info = festivalGuidePhoto(festival);
+    const country = countryName(festival.code);
+    return {
+      code: festival.code,
+      entry: entry(`festival:${festival.key}`, festival.name, '', info, {
+        picture: pictureOf(info),
+        link: { to: countryPagePath(festival.slug), label: `${country} guide` },
+      }),
+    };
+  });
+  return byCountry(items, 'festivals');
+}
+
+function oneShotsSection(oneShotPhotos) {
+  return ONE_SHOT_LISTS.map((list) => ({
+    id: `one-shots-${list.toLowerCase()}`,
+    title: ONE_SHOT_LIST_LABELS[list],
+    entries: ONE_SHOTS.filter((item) => item.list === list)
+      .map((item) => {
+        const info = oneShotPhotoInfo(oneShotPhotos, item.key);
+        return info ? entry(`one-shot:${item.key}`, item.name, '', info, { picture: pictureOf(info) }) : null;
+      })
+      .filter(Boolean),
+  })).filter((group) => group.entries.length);
+}
+
+/**
+ * Every section of the credits page, in order, each `{ id, title, where, groups }`, a group
+ * `{ id, title, entries }` and an entry `{ id, name, place, word, author, licence, licenceUrl,
+ * source, picture, note, link }`. Its data: `landmarkPhotos` (utils/map/landmarkPhotos.js), `landmarks`
+ * (the API's list, for their names and countries; null when it couldn't load, so the photos are
+ * named from their slugs), `postcards` (utils/postcards/postcardPhotos.js POSTCARD_PHOTOS),
+ * `festivals` (virtual:country-festival-photos) and `oneShotPhotos` (utils/oneShots/oneShotPhotos.js).
+ */
+export function creditSections({ landmarkPhotos = null, landmarks = null, postcards = null, festivals = [], oneShotPhotos = null } = {}) {
+  const landmarkBySlug = new Map((landmarks || []).map((landmark) => [landmark.slug, landmark]));
+  const nameOf = (slug) => landmarkBySlug.get(slug)?.name || nameFromSlug(slug);
+  const groups = {
+    home: homeSection(),
+    pages: pagesSection({ photos: landmarkPhotos, nameOf }),
+    landmarks: landmarksSection({ photos: landmarkPhotos, landmarkBySlug, postcards }),
+    festivals: festivalsSection(festivals),
+    'one-shots': oneShotsSection(oneShotPhotos),
+  };
+  return CREDIT_SECTIONS.map((section) => ({ ...section, groups: groups[section.id] })).filter((section) => section.groups.length);
+}
+
+// Lower case without accents, so "eiffel" finds "Eiffel" and "chichen" "Chichén"
+const plain = (text) =>
+  String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+/** Does this entry (in this group) match the search? Every word must be in its name, place, group, author or licence. */
+export function matchesCredit(item, words, groupTitle = '') {
+  if (!words.length) return true;
+  const text = plain([item.name, item.place, groupTitle, item.author, item.licence].join(' '));
+  return words.every((word) => text.includes(word));
+}
+
+/** The search's words, plain: empty when there's nothing to search for. */
+export const searchWords = (query) => plain(query).split(/\s+/).filter(Boolean);
+
+/** The sections with only the entries the search matches; a group or section with none left out. */
+export function filterCredits(sections, query) {
+  const words = searchWords(query);
+  if (!words.length) return sections;
+  return sections
+    .map((section) => ({
+      ...section,
+      groups: section.groups
+        .map((group) => ({ ...group, entries: group.entries.filter((item) => matchesCredit(item, words, group.title || '')) }))
+        .filter((group) => group.entries.length),
+    }))
+    .filter((section) => section.groups.length);
+}
+
+/** An element id from a credit's id ("landmark:angkor-wat" → "credit-landmark-angkor-wat"). */
+export const creditElementId = (id) => `credit-${String(id).replace(/[^a-z0-9-]+/gi, '-')}`;
+
+/** How many photos the sections hold. */
+export const creditCount = (sections) => sections.reduce((sum, section) => sum + section.groups.reduce((n, group) => n + group.entries.length, 0), 0);
+
+/** What the search shows, said: "All 1,753 photos", "3 of 1,753 photos", "No photo matches “x”". */
+export function creditCountWords(shown, total, query) {
+  const all = total.toLocaleString('en-GB');
+  if (!searchWords(query).length) return `All ${all} photos`;
+  if (!shown) return `No photo matches “${String(query).trim()}”.`;
+  return `${shown.toLocaleString('en-GB')} of ${all} ${total === 1 ? 'photo' : 'photos'}`;
+}

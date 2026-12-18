@@ -4,6 +4,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import AlbumGallery from '@/components/photos/album/AlbumGallery';
+import { AlbumPickContext } from '@/components/photos/album/albumPick';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import { ALBUM_LAYOUT_KEY, ALBUM_SORT_KEY, addedHeading } from '@/utils/photos/albumLayout';
 
@@ -187,5 +188,25 @@ describe('AlbumGallery', () => {
     const more = screen.getByRole('button', { name: /Try again|Show more photos/ });
     fireEvent.click(more);
     expect(loadMore).toHaveBeenCalled();
+  });
+
+  // The album opened to choose a form's photos (AlbumPickerDialog; 18 Dec 2026, the user's wish)
+  it('in the album opened to choose photos, is always choosing, the choice the dialog’s, and opens nothing', () => {
+    const toggle = vi.fn();
+    const pick = { isChosen: (id) => id === 'p2', toggle };
+    const { container } = render(
+      <AlbumPickContext.Provider value={pick}>
+        <AlbumGallery filters={filters} onPlay={vi.fn()} canTag showMapId='m1' />
+      </AlbumPickContext.Provider>,
+    );
+    expect(tile('p1').getAttribute('aria-pressed')).toBe('false');
+    expect(tile('p2').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('p1').getAttribute('aria-label')).toMatch(/^Choose /);
+    // No button to start or stop choosing, and none of the album's own things to do with them
+    expect(screen.queryByRole('button', { name: 'Choose photos' })).toBeNull();
+    expect(container.querySelector('[data-album-selection]')).toBeNull();
+    fireEvent.click(tile('p1'));
+    expect(toggle).toHaveBeenCalledWith(photos[0]);
+    expect(container.querySelector('[data-viewer]')).toBeNull();
   });
 });

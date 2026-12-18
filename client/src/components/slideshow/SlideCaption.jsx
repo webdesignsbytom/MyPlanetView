@@ -2,6 +2,7 @@
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { photoPlace } from '@/utils/photos/slideshow';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 /**
  * What's on screen, in words, for screen readers only: the slideshow's footer shows just
@@ -22,7 +23,7 @@ function SlideCaption({ slide, photoCount, counter = '' }) {
     photoPlace(photo) || 'Somewhere unplaced',
     photo.takenAt ? formatDay(photo.takenAt) : null,
     photo.hidden ? 'Hidden from viewers' : null,
-    photo.caption,
+    photoCaption(photo),
   ]
     .filter(Boolean)
     .join('. ');

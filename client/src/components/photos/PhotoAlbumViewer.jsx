@@ -10,13 +10,14 @@ import MapRoundButton from '@/components/map/MapRoundButton';
 import VideoPlayer from './VideoPlayer';
 // Utils
 import { countryName } from '@/utils/map/countries';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 const SWIPE_PX = 50;
 // Fetch the next page this close to the end of what's loaded
 const LOAD_AHEAD = 3;
 
-/** A photo's title in the album: its caption, else its country. */
-const albumTitle = (photo) => photo?.caption || (photo?.countryCode ? countryName(photo.countryCode) : 'Photo');
+/** A photo's title in the album: its caption (a capital first letter), else its country. */
+const albumTitle = (photo) => photoCaption(photo) || (photo?.countryCode ? countryName(photo.countryCode) : 'Photo');
 
 /**
  * The photo album's viewer (16 Nov 2026, the user's wish: "just the image and the title in

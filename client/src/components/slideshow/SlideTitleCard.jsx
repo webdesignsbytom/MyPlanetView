@@ -27,6 +27,9 @@ function SlideTitleCard({ countryCode, first = false }) {
         <PosterImage
           poster={poster}
           alt={`Travel poster for ${name}`}
+          // The loading stamp over it while it comes: the only poster with it (17 Dec 2026,
+          // the user's wish)
+          loadingStamp
           // No cream border: the posters have their own printed one (17 Nov 2026)
           className={`-rotate-2 overflow-hidden shadow-paper ${POSTER_SIZE}`}
         />

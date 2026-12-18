@@ -6,6 +6,19 @@ import MomentPhotoPicker from '@/components/moments/MomentPhotoPicker';
 import usePhotoPage from '@/hooks/usePhotoPage';
 
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// The photo album opened to choose from (its own tests: tests/unit/components/photos/album/)
+vi.mock('@/components/photos/album/AlbumPickerDialog', () => ({
+  default: (props) => (
+    <div data-stub-picker={JSON.stringify({ source: props.source, max: props.max, photosOnly: props.photosOnly, fullText: props.fullText, trips: props.trips })}>
+      <button type='button' onClick={() => props.onChange([...props.chosen, { id: 'p3', thumbUrl: '/p3.webp' }])}>
+        Choose Third
+      </button>
+      <button type='button' onClick={props.onClose}>
+        Done choosing
+      </button>
+    </div>
+  ),
+}));
 
 const PHOTOS = [
   { id: 'p1', kind: 'PHOTO', caption: 'First', thumbUrl: '/p1.webp' },
@@ -92,6 +105,80 @@ describe('MomentPhotoPicker', () => {
     expect(part.hidden).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
     expect(part.hidden).toBe(false);
+  });
+
+  // Life's One Shots' dialog (18 Dec 2026, the user's design: "Your photos · 0/5", then "Albums"
+  // and "Upload" side by side)
+  it('compact: two buttons side by side on every screen, blue, the count by the legend', () => {
+    const { container } = render(<Held compact max={5} legend='Your photos' upload={<p>The uploader</p>} />);
+    const group = screen.getByRole('group', { name: 'Your photos' });
+    expect(group.querySelector('legend').textContent).toBe('Your photos · 0/5');
+    expect(within(group).getByText('0 of 5 chosen').getAttribute('aria-live')).toBe('polite');
+    const row = container.querySelector('[data-photo-picker-actions]');
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['grid', 'grid-cols-2']));
+    expect(row.className).not.toContain('sm:grid-cols-2');
+    expect([...row.children].map((el) => el.getAttribute('data-photo-source'))).toEqual(['albums', 'upload']);
+    // No boxes: the site's buttons, named in full, their words short
+    expect(container.querySelector('[aria-describedby]')).toBeNull();
+    const albums = screen.getByRole('button', { name: 'Choose from your albums' });
+    const upload = screen.getByRole('button', { name: 'Upload new photos' });
+    expect(albums.textContent).toBe('Albums');
+    expect(upload.textContent).toBe('Upload');
+    for (const button of [albums, upload]) expect(button.className).toContain('btn-paper');
+    // Shaped as the form's fields: rounded rectangles, as tall (the user's wish)
+    for (const box of row.children) expect(box.className).toContain('[&>button]:rounded-md! [&>button]:[--btn-pad-y:0.5rem]');
+
+  });
+
+  // 18 Dec 2026, the user's wish: "when i click upload instead of opening it below. can we have a
+  // new container over the top, where you can upload 1 or 5 images at once"
+  it('compact: “Upload” opens the uploader in a dialog of its own over the form, saying how many are chosen', () => {
+    const { container } = render(
+      <Held compact max={5} legend='Your photos' fullText='Five at most.' start={[{ id: 'p1', thumbUrl: '/p1.webp' }]} upload={<p>The uploader</p>} />,
+    );
+    const upload = screen.getByRole('button', { name: 'Upload new photos' });
+    expect(upload.hasAttribute('aria-expanded')).toBe(false);
+    fireEvent.click(upload);
+    const dialog = screen.getByRole('dialog', { name: 'Upload photos' });
+    expect(container.contains(dialog)).toBe(false);
+    expect(container.querySelector('[data-photo-source-part]')).toBeNull();
+    expect(within(dialog).getByText('The uploader')).toBeTruthy();
+    expect(within(dialog).getByRole('status').textContent).toBe('1 of 5 chosen');
+    expect(within(dialog).queryByText('Five at most.')).toBeNull();
+    // Still blue: a dialog, not a part that opens below
+    expect(upload.className).toContain('btn-paper');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog', { name: 'Upload photos' })).toBeNull();
+  });
+
+  it('compact: the upload dialog says so once every photo it can have is chosen', () => {
+    const five = [1, 2, 3, 4, 5].map((n) => ({ id: `p${n}`, thumbUrl: `/p${n}.webp` }));
+    render(<Held compact max={5} legend='Your photos' fullText='Five at most.' start={five} upload={<p>The uploader</p>} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Upload new photos' }));
+    const dialog = screen.getByRole('dialog', { name: 'Upload photos' });
+    expect(within(dialog).getByRole('status').textContent).toBe('5 of 5 chosen');
+    expect(within(dialog).getByText('Five at most.')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog', { name: 'Upload photos' })).toBeNull();
+  });
+
+  // 18 Dec 2026, the user's wish: "can it open albums in a new container. if it can open the album
+  // container we already have in the menu bar that would be great"
+  it('compact: “Albums” opens the photo album over the form to choose in, never a list of its own', async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <Held compact max={5} legend='Your photos' photosOnly fullText='Five at most.' trips={[{ id: 't1' }]} onChange={onChange} upload={<p>The uploader</p>} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Choose from your albums' }));
+    const picker = await screen.findByRole('button', { name: 'Choose Third' });
+    expect(JSON.parse(picker.parentElement.getAttribute('data-stub-picker'))).toEqual({ source: { mapId: 'm1' }, max: 5, photosOnly: true, fullText: 'Five at most.', trips: [{ id: 't1' }] });
+    expect(container.querySelector('#pick-albums')).toBeNull();
+    expect(usePhotoPage).not.toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
+    fireEvent.click(picker);
+    expect(onChange).toHaveBeenLastCalledWith([{ id: 'p3', thumbUrl: '/p3.webp' }]);
+    expect(screen.getByRole('group', { name: 'Your photos' }).querySelector('legend').textContent).toBe('Your photos · 1/5');
+    fireEvent.click(screen.getByRole('button', { name: 'Done choosing' }));
+    expect(screen.queryByRole('button', { name: 'Choose Third' })).toBeNull();
   });
 
   it('has only the albums’ box without an uploader', () => {

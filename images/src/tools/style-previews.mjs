@@ -1,6 +1,7 @@
 // The pictures on Settings' map style and map type cards (MapStylePicker, MapTypePicker): a
-// strip cut from the middle of each style's picture, the shape of a card (about 4:1, 64 px
-// tall), 320 and 640 wide, as AVIF and WebP. The cards loaded the 800 to 949 pixel copies
+// strip cut from the middle of each style's picture, the shape of a card's picture (5:2 since
+// 18 Dec 2026, the user's wish: Settings' redesign, "these map images are not tall enough"; 4:1
+// before), 320 and 640 wide, as AVIF and WebP. The cards loaded the 800 to 949 pixel copies
 // before (26 Nov 2026, the audit).
 //
 // From the repo root, after a style's picture changes or a style is added:
@@ -19,7 +20,7 @@ const DIR = path.join(ROOT, 'client/src/assets/images/map-styles');
 // and the map types' (utils/map/mapTypes.js)
 const NAMES = ['old-map', 'starry-night', 'engraved-ocean', 'regular', 'detailed', 'christmas'];
 const WIDTHS = [320, 640];
-const ASPECT = 4; // width over height
+const ASPECT = 2.5; // width over height
 const FORMATS = [
   ['avif', { quality: 55, effort: 5, chromaSubsampling: '4:2:0' }],
   ['webp', { quality: 72 }],

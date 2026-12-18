@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool, pressCountry } from './fixtures.js';
+import { test, expect, openMap, openSettings, pressCountry } from './fixtures.js';
 
 // Country names in their own language and script (13 Dec 2026, the user's wish: "Option for country
 // names in their own name and character set"): a switch in Settings' Map details, each viewer's
@@ -29,13 +29,13 @@ const mapNames = (page) => page.locator('[data-map-page] svg text');
 
 test('the countries can be named in their own language and script, on the map, its hover card and a ticket', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const own = settings.getByRole('switch', { name: 'Country names in their own language' });
+  // In Settings' "Map details" (18 Dec 2026, the user's redesign)
+  const { settings, part: details } = await openSettings(page, 'Map details');
+  const own = details.getByRole('switch', { name: 'Country names in their own language' });
   await expect(own).not.toBeChecked();
-  // The switches are drawn over their inputs: press their names (the map design's own "Country
-  // names" colour has the words too)
-  await settings.locator('label[for="setting-showCountryNames"]', { hasText: 'Country names' }).click();
-  await settings.getByText('Country names in their own language', { exact: true }).click();
+  // The switches are drawn over their inputs: press their names
+  await details.locator('label[for="setting-showCountryNames"]', { hasText: 'Country names' }).click();
+  await details.getByText('Country names in their own language', { exact: true }).click();
   await expect(own).toBeChecked();
   await settings.getByRole('button', { name: /^Close/ }).first().click();
 
@@ -73,8 +73,8 @@ test('the countries can be named in their own language and script, on the map, i
   await expect(mapNames(page).filter({ hasText: /^Россия$/ })).toHaveCount(1);
 
   // Off again, the English names come back
-  const again = await openTool(page, 'Map settings', 'Settings');
-  await again.getByText('Country names in their own language', { exact: true }).click();
+  const { settings: again, part: againDetails } = await openSettings(page, 'Map details');
+  await againDetails.getByText('Country names in their own language', { exact: true }).click();
   await again.getByRole('button', { name: /^Close/ }).first().click();
   await expect(mapNames(page).filter({ hasText: /^Russia$/ })).toHaveCount(1);
   await expect(mapNames(page).filter({ hasText: /^Россия$/ })).toHaveCount(0);

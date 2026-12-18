@@ -14,7 +14,9 @@ import { NoteCloseContext } from '@/hooks/useNoteClose';
 // Closing any note closes them all (16 Dec 2026, the user's wish: closing one showed the next):
 // each note's close stamp goes through `useNoteClose`, which runs every note's own close, and
 // the stack stays away for the rest of the page's life, so a note arriving later doesn't pop up.
-function MapTagStack({ children, hidden = false }) {
+// `className` places it while it shows (MapExperience: first on a phone). While it shows it's
+// marked `data-notes-showing`, so what comes after it can step aside (the goal flag on a phone).
+function MapTagStack({ children, hidden = false, className = '' }) {
   const boxRef = useRef(null);
   const notes = Children.toArray(children);
   // The slots (each note's key) with a note in them, in order
@@ -55,6 +57,7 @@ function MapTagStack({ children, hidden = false }) {
   const shown = present.includes(chosen) ? chosen : (present[0] ?? null);
   const place = present.indexOf(shown);
   const step = (by) => setChosen(present[(place + by + present.length) % present.length]);
+  const showing = present.length > 0 && !hidden && !allClosed;
 
   return (
     // Hidden while it has none, so it adds no gap to the column. Its gap is the column's
@@ -62,8 +65,9 @@ function MapTagStack({ children, hidden = false }) {
     // spaced (16 Dec 2026, the user's report: the arrows sat closer to the note above)
     <div
       ref={boxRef}
-      className={present.length && !hidden && !allClosed ? 'grid justify-items-start gap-2' : 'hidden'}
+      className={showing ? `grid justify-items-start gap-2 ${className}` : 'hidden'}
       data-map-tag-stack={present.length}
+      data-notes-showing={showing ? '' : undefined}
       data-notes-closed={allClosed ? '' : undefined}
     >
       <NoteCloseContext.Provider value={closing}>

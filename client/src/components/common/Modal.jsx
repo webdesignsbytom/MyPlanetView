@@ -39,7 +39,12 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // phone held sideways), so the row of buttons under the photo has as much room under it as over it
 // ("the buttons are not evenly aligned vertically"); its close stamp sits inside the photo area's
 // top right corner, 0.5rem in from it.
-const WIDTHS = { usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
+// `hero` (Life's One Shots' dialog; 18 Dec 2026, the user's design): a function given the title's
+// id that draws the dialog's top, a picture across its whole width with the title in it (an h2
+// with that id). No title strip: the body starts with it, edge to edge, and it scrolls away with
+// the body; the close stamp stays in the dialog's top right corner over it.
+// `narrow` (the trip planner; 19 Dec 2026, the user's design): 28rem, a tall card as drawn.
+const WIDTHS = { narrow: 'max-w-md', usual: 'max-w-lg', roomy: 'max-w-2xl', wide: 'max-w-4xl', widest: 'max-w-6xl' };
 
 function Modal({
   title,
@@ -48,6 +53,7 @@ function Modal({
   wide = false,
   widest = false,
   roomy = false,
+  narrow = false,
   plainTitle = false,
   split = false,
   fixedBody = null,
@@ -55,6 +61,7 @@ function Modal({
   fit = false,
   closeOutside = true,
   bare = false,
+  hero = null,
 }) {
   const titleId = useId();
   const dialogRef = useModalA11y(onClose);
@@ -73,11 +80,18 @@ function Modal({
         aria-modal='true'
         aria-labelledby={titleId}
         data-atlas-card={atlas ? '' : undefined}
-        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full ${bare ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
-          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : 'usual']}`
+        className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge paper-fields rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
+          fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : narrow ? 'narrow' : 'usual']}`
         } ${fill ? 'phone:h-full' : ''}`}
       >
-        {bare ? (
+        {hero ? (
+          // On the dialog, not in the body, so it stays in its corner while the body scrolls
+          // (18 Dec 2026, the user's wish: "the close button should be fixed at the top in that
+          // position so it stays when we scroll"); first in the dialog, so it takes the focus
+          <div className='absolute right-3 top-3 z-10 grid' data-modal-close=''>
+            <CloseStamp label='Close' onClick={onClose} />
+          </div>
+        ) : bare ? (
           <>
             {/* First in the dialog, so it's what takes the focus as it opens */}
             <div className={`absolute z-10 grid ${fit ? 'right-6 top-6 sideways:top-5' : 'right-4 top-4'}`} data-modal-close=''>
@@ -95,7 +109,7 @@ function Modal({
         {/* A bare one's top as far down as its close stamp's (top-4): the photo viewer's picture
             starts level with it (15 Dec 2026, the user's wish) */}
         <div
-          className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'} ${
+          className={`grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] gap-4 ${fit ? 'px-4 pb-4' : 'px-5 pb-6'} sideways:pb-3 ${hero ? 'pt-0' : `sideways:pt-3 ${bare ? 'pt-4' : 'pt-5'}`} ${
             fixedBody
               ? `overflow-hidden ${fixedBody}`
               : `content-start overflow-y-auto overscroll-contain ${
@@ -105,6 +119,12 @@ function Modal({
           data-modal-body=''
           data-split={split ? '' : undefined}
         >
+          {hero ? (
+            // Edge to edge: out over the body's padding at both sides
+            <div className='relative -mx-5 grid' data-modal-hero=''>
+              {hero(titleId)}
+            </div>
+          ) : null}
           {children}
         </div>
       </div>

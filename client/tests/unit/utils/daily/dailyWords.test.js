@@ -67,7 +67,8 @@ describe('the result to share', () => {
   });
 
   it('gives the squares and arrows, and the page’s address, never the answer', () => {
-    expect(DAILY_URL).toBe(`${FULL_BUSINESS_URL}/daily`);
+    // The page's own address, never its old one (/daily, which redirects)
+    expect(DAILY_URL).toBe(`${FULL_BUSINESS_URL}/daily-landmark-game`);
     const text = resultText({ number: 12, guesses: [miss('DE', 4000, 'W'), miss('ES', 1500, 'NE'), right('FR')], won: true });
     expect(text).toBe(['Daily landmark #12: 3/6', '🟥⬅️ 🟧↗️ 🟩', DAILY_URL].join('\n'));
     expect(text).not.toMatch(/France|Spain|Germany/);
@@ -94,5 +95,26 @@ describe('the countdown', () => {
     expect(countdownWords(3600 * 1000)).toBe('1 hour');
     expect(countdownWords(61 * 1000)).toBe('1 minute');
     expect(countdownWords(30 * 1000)).toBe('under a minute');
+  });
+});
+
+describe('the game history’s words', () => {
+  const miss = (code, direction) => ({ code, correct: false, km: 900, direction });
+  const right = (code) => ({ code, correct: true, km: 0, direction: null });
+
+  it('gives a square per guess and a miss’s arrow, as the shared result does', async () => {
+    const { resultMarks } = await import('@/utils/daily/dailyWords');
+    expect(resultMarks([miss('ES', 'W'), miss('DE', null), right('FR')])).toBe('🟨⬅️ 🟨 🟩');
+    expect(resultMarks([])).toBe('');
+  });
+
+  it('names a past landmark’s day, and how its game ended', async () => {
+    const { historyDayWords, historyResultWords, gamesWords } = await import('@/utils/daily/dailyWords');
+    expect(historyDayWords('2026-12-18')).toBe('Fri 18 Dec 2026');
+    expect(historyResultWords({ guesses: [miss('ES', 'N'), right('FR')], done: true, won: true })).toBe('Found in 2 of 6 guesses');
+    expect(historyResultWords({ guesses: [right('FR')], done: true, won: true })).toBe('Found in 1 of 6 guesses');
+    expect(historyResultWords({ guesses: [], done: true, won: false })).toBe('Not found');
+    expect(historyResultWords({ guesses: [miss('ES', 'N')], done: false, won: false })).toBe('Not finished');
+    expect([gamesWords(1), gamesWords(12)]).toEqual(['1 game', '12 games']);
   });
 });

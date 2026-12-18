@@ -17,6 +17,7 @@ import PhotoDetailsDialog from './PhotoDetailsDialog';
 import VideoPlayer from './VideoPlayer';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
+import { photoCaption } from '@/utils/photos/photoCaption';
 
 // One photo, large. Editors can change it, confirm landmark matches, download the best
 // copy kept (the original, which keeps its location, or on an Economy map the print copy:
@@ -60,7 +61,8 @@ import { formatDay } from '@/utils/functions/dates';
 // `fit`). Everything else, the caption, when and where, the landmarks, the tags, the edit form, is
 // PhotoDetailsDialog, over the viewer: an editor's from the edit button, anyone else's from an info
 // button in its place. "6 of 37" is the whole gallery's count (usePhotoPage's `total`), not the
-// pages loaded so far.
+// pages loaded so far. From lg its caption shows in that row too, between the two (19 Dec 2026, the
+// user's wish: "on large screens where we have space add the caption if there is one").
 //
 // The photo area's size: the screen less the dialog's room round it (Modal `fit`: 0.75rem on a
 // phone, 1rem and 1.5rem beyond), its edge (1px each side), its body's padding (1rem; 0.75rem over
@@ -228,7 +230,9 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
 
   const isVideo = photo?.kind === 'VIDEO';
   const noun = isVideo ? 'Video' : 'Photo';
-  const title = photo?.caption || (photo?.takenAt ? `${noun} from ${formatDay(photo.takenAt)}` : noun);
+  // Its caption with a capital first letter, however it was typed (photoCaption)
+  const caption = photoCaption(photo);
+  const title = caption || (photo?.takenAt ? `${noun} from ${formatDay(photo.takenAt)}` : noun);
   const thing = isVideo ? 'video' : 'photo';
   // The whole gallery's count once its first page has said (a fixed list's own length), else what's
   // loaded, with a "+" while more is to come
@@ -301,7 +305,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                 <img
                   key={photo.id}
                   src={photo.displayUrl || photo.thumbUrl}
-                  alt={photo.caption || ''}
+                  alt={caption}
                   width={photo.width || undefined}
                   height={photo.height || undefined}
                   style={thumbBehind}
@@ -338,7 +342,17 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
             ) : (
               <span />
             )}
-            <span />
+            {/* Its caption between them where there's room (19 Dec 2026, the user's wish): from lg,
+                one line, cut short with … (the whole of it its tooltip). Screen readers have it as
+                the dialog's name already. Below lg it's unseen but still the middle cell (never
+                display: none, which moved the buttons out of their column) */}
+            {caption ? (
+              <p className='invisible truncate text-center text-sm lg:visible' title={caption} aria-hidden='true' data-photo-row-caption=''>
+                {caption}
+              </p>
+            ) : (
+              <span />
+            )}
             <div className='grid grid-flow-col items-center gap-2' data-photo-actions=''>
               {canChange ? (
                 <MapIconButton quiet label={`Edit this ${thing}`} onClick={() => setDetailsOpen(true)} data-photo-edit=''>

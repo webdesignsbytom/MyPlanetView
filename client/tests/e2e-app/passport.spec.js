@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, goInApp, makeJpeg, openMap, openStats, openTool, signOut } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, goInApp, makeJpeg, openMap, openSettings, openStats, openTool, signOut } from './fixtures.js';
 import { COUNTRIES } from '../../src/utils/map/countries.js';
 import { LOCAL_NAMES } from '../../src/utils/map/countryLocalNames.js';
 
@@ -252,9 +252,7 @@ test.describe('The passport', () => {
   // 27 Nov 2026, the user's wishes: "Passport needs first name last name", "Passport also needs nationality"
   test('a traveller’s last name and nationality, set in Settings, are their surname and nationality in the passport', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    await settings.getByRole('tab', { name: 'This map' }).click();
-    const thisMap = settings.getByRole('tabpanel', { name: 'This map' });
+    const { part: thisMap } = await openSettings(page, 'This map');
     const charlieForm = thisMap.getByRole('group', { name: 'Traveller 1' });
     await expect(charlieForm.getByRole('textbox', { name: 'First name' })).toHaveValue('Charlie');
     await charlieForm.getByRole('textbox', { name: 'Last name (optional)' }).fill('Reid');

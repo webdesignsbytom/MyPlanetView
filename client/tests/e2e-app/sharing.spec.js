@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, sharedMapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, mapReady, sharedMapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, settingsPart, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
 
 // The dialog with one of its rows open, Manage access unless told (17 Dec 2026, the user's design
 // and wishes: its rows fold open under themselves, one at a time)
@@ -370,7 +370,14 @@ test.describe('Sharing a map', () => {
     await list.getByRole('button', { name: 'Thailand', exact: true }).click();
 
     const thailand = page.getByRole('dialog', { name: 'Thailand' });
-    await expect(thailand.getByText(/^Visited, first on /)).toBeVisible();
+    // On a phone held upright, its stamp and first visit in the header (no stub since 19 Dec 2026)
+    if (page.viewportSize().width < 768) {
+      const status = thailand.locator('[data-ticket-status]');
+      await expect(status).toContainText('Visited');
+      await expect(status).toContainText(/First went \d+ \w+ \d{4}/);
+    } else {
+      await expect(thailand.getByText(/^Visited, first on /)).toBeVisible();
+    }
     await expect(thailand.getByRole('combobox')).toHaveCount(0);
     await expect(thailand.getByRole('button', { name: 'Add photos', exact: true })).toHaveCount(0);
 
@@ -394,10 +401,12 @@ test.describe('Sharing a map', () => {
     await expect(trips.getByRole('link')).toHaveCount(0);
     await expect(trips.getByRole('button', { name: 'Plan a new trip' })).toHaveCount(0);
 
-    // Settings: only how it looks
+    // Settings: only how it looks (18 Dec 2026, the user's redesign: none of the map's own parts)
     const settings = await openTool(page, 'Map settings', 'Settings');
-    await expect(settings.getByRole('tab')).toHaveCount(0);
-    await expect(settings.getByRole('radio', { name: 'Old map' })).toBeAttached();
+    await expect(settings.locator('[data-settings-item]')).toHaveCount(4);
+    for (const part of ['style', 'overlays', 'details', 'preferences']) await expect(settings.locator(`[data-settings-item="${part}"]`)).toHaveCount(1);
+    const style = await settingsPart(settings, 'Map style');
+    await expect(style.getByRole('radio', { name: 'Old map' })).toBeAttached();
   });
 
   test('a restricted link, or a code that can’t be one, opens nothing', async ({ page }) => {
@@ -452,6 +461,7 @@ test.describe('Co-owners', () => {
       { key: MOCK_STORE_KEY, name: HOME_MAP },
     );
     await page.reload();
+    await mapReady(page);
     await expectMapOpen(page, HOME_MAP);
 
     const dialog = await openShareDialog(page, 'Invite people');

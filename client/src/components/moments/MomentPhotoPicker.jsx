@@ -1,17 +1,24 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 // Icons
 import { FaCheck, FaImages, FaUpload } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
+import Button from '@/components/common/Button';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import PhotoSourceCard from './PhotoSourceCard';
+import PhotoUploadDialog from '@/components/photos/PhotoUploadDialog';
+// The photo album, opened to choose from, when it's first wanted
+const AlbumPickerDialog = lazy(() => import('@/components/photos/album/AlbumPickerDialog'));
 // Utils
 import { MOMENT_PHOTOS_MAX } from '@/utils/moments/momentKinds';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
 const TILE = 'relative grid aspect-square overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Compact, each button shaped as the form's fields are: their rounded corners and their height
+// (18 Dec 2026, the user's wish: "shape the buttons like the inputs as a rounded rectangle")
+const FIELD_SHAPED = 'grid [&>button]:rounded-md! [&>button]:[--btn-pad-y:0.5rem]';
 
 // A chosen photo's tile: its thumbnail, and a red check stamp in the corner
 function ChosenMark() {
@@ -36,6 +43,14 @@ function ChosenMark() {
  * "Choose from your albums", the map's photos to tick, and, when `upload` is given (the
  * form's PhotoUploader, whose new photos the form adds as they're saved), "Upload new photos".
  * One is open at a time, under them; side by side from sm, one above the other on a phone.
+ * `compact` (Life's One Shots' dialog, 18 Dec 2026, the user's design): instead, two buttons side
+ * by side on every screen, "Albums" and "Upload" (the site's blue ones), shaped as the form's fields
+ * are (rounded rectangles, as tall), and the count beside the legend ("Your photos · 0/5"), which is
+ * a label as the form's others are, centred over the buttons. Its "Albums" opens the map's photo
+ * album over the form to choose in (AlbumPickerDialog: the toolbar's album's own views; the user's
+ * wish: "if it can open the album container we already have in the menu bar that would be great"),
+ * `trips` the map's own for its trips' folders; its "Upload" opens `upload` in a dialog of its own
+ * over the form (PhotoUploadDialog; the user's wish: "a new container over the top").
  */
 function MomentPhotoPicker({
   idPrefix,
@@ -49,7 +64,12 @@ function MomentPhotoPicker({
   coverLabel = null,
   legend = 'Photos',
   upload = null,
+  compact = false,
+  trips = null,
 }) {
+  // Compact: the photo album open over the form to choose from, or the upload
+  const [picking, setPicking] = useState(false);
+  const [uploading, setUploading] = useState(false);
   // Which part is open under the boxes: the albums, the upload, or neither
   const [opened, setOpened] = useState(null);
   // The uploader stays mounted once opened, hidden while the albums show, so a photo on its
@@ -75,7 +95,18 @@ function MomentPhotoPicker({
 
   return (
     <fieldset className='grid gap-2'>
-      <legend className='font-travel text-base uppercase tracking-wide text-poster-brown'>{legend}</legend>
+      {/* Compact, a label as the form's others are, centred over its two buttons (18 Dec 2026,
+          the user's wish) */}
+      <legend className={compact ? 'w-full pb-2 text-center text-sm font-medium' : 'font-travel text-base uppercase tracking-wide text-poster-brown'}>
+        {legend}
+        {/* Out of the group's name; read out as it changes below */}
+        {compact ? <span aria-hidden='true'>{` · ${chosen.length}/${max}`}</span> : null}
+      </legend>
+      {compact ? (
+        <span className='sr-only' aria-live='polite'>
+          {`${chosen.length} of ${max} chosen`}
+        </span>
+      ) : null}
       {!open && chosen.length ? (
         <ul className='grid grid-cols-5 gap-1.5' aria-label='Chosen photos'>
           {chosen.map((photo, i) =>
@@ -97,31 +128,50 @@ function MomentPhotoPicker({
           )}
         </ul>
       ) : null}
-      <div className={`grid gap-2 ${upload ? 'sm:grid-cols-2' : ''}`} data-photo-picker-actions=''>
-        <PhotoSourceCard
-          icon={<FaImages />}
-          title='Choose from your albums'
-          line={`${chosen.length} of ${max} chosen`}
-          live
-          expanded={open}
-          controls={`${idPrefix}-albums`}
-          onClick={() => toggleOpened('albums')}
-          data-photo-source='albums'
-        />
-        {upload ? (
+      {compact ? (
+        <div className='grid grid-cols-2 gap-2' data-photo-picker-actions=''>
+          <span className={FIELD_SHAPED} data-photo-source='albums'>
+            <Button quiet ariaLabel='Choose from your albums' onClick={() => setPicking(true)}>
+              <FaImages aria-hidden='true' className='self-center text-sm' />
+              <span>Albums</span>
+            </Button>
+          </span>
+          {upload ? (
+            <span className={FIELD_SHAPED} data-photo-source='upload'>
+              <Button quiet ariaLabel='Upload new photos' onClick={() => setUploading(true)}>
+                <FaUpload aria-hidden='true' className='self-center text-sm' />
+                <span>Upload</span>
+              </Button>
+            </span>
+          ) : null}
+        </div>
+      ) : (
+        <div className={`grid gap-2 ${upload ? 'sm:grid-cols-2' : ''}`} data-photo-picker-actions=''>
           <PhotoSourceCard
-            icon={<FaUpload />}
-            title='Upload new photos'
-            line='From your phone or computer'
-            expanded={opened === 'upload'}
-            controls={`${idPrefix}-upload`}
-            onClick={() => toggleOpened('upload')}
-            data-photo-source='upload'
+            icon={<FaImages />}
+            title='Choose from your albums'
+            line={`${chosen.length} of ${max} chosen`}
+            live
+            expanded={open}
+            controls={`${idPrefix}-albums`}
+            onClick={() => toggleOpened('albums')}
+            data-photo-source='albums'
           />
-        ) : null}
-      </div>
+          {upload ? (
+            <PhotoSourceCard
+              icon={<FaUpload />}
+              title='Upload new photos'
+              line='From your phone or computer'
+              expanded={opened === 'upload'}
+              controls={`${idPrefix}-upload`}
+              onClick={() => toggleOpened('upload')}
+              data-photo-source='upload'
+            />
+          ) : null}
+        </div>
+      )}
 
-      {uploadShown && upload ? (
+      {uploadShown && upload && !compact ? (
         <div
           id={`${idPrefix}-upload`}
           hidden={opened !== 'upload'}
@@ -179,6 +229,25 @@ function MomentPhotoPicker({
           ) : null}
           {full ? <p className='text-xs'>{fullText}</p> : null}
         </div>
+      ) : null}
+      {uploading && upload ? (
+        <PhotoUploadDialog count={chosen.length} max={max} fullText={fullText} onClose={() => setUploading(false)}>
+          {upload}
+        </PhotoUploadDialog>
+      ) : null}
+      {picking ? (
+        <Suspense fallback={null}>
+          <AlbumPickerDialog
+            source={source}
+            chosen={chosen}
+            onChange={onChange}
+            max={max}
+            photosOnly={photosOnly}
+            fullText={fullText}
+            trips={trips || undefined}
+            onClose={() => setPicking(false)}
+          />
+        </Suspense>
       ) : null}
     </fieldset>
   );

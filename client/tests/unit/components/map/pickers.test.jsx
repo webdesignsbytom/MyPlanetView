@@ -4,7 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import MapStylePicker from '@/components/map/MapStylePicker';
 import MapTypePicker from '@/components/map/MapTypePicker';
 import LandmarkPinsPicker from '@/components/map/LandmarkPinsPicker';
-import MapSettingsToggles, { DASHED_BETWEEN } from '@/components/map/MapSettingsToggles';
+import SettingsSwitchList from '@/components/map/settings/SettingsSwitchList';
+import LookSettings from '@/components/map/settings/LookSettings';
+import { DASHED_ROWS } from '@/components/map/settings/settingsLook';
 import FreeMonthSection from '@/components/map/FreeMonthSection';
 import VisitStatusSelect from '@/components/map/VisitStatusSelect';
 import CountryStatusControl from '@/components/map/CountryStatusControl';
@@ -100,150 +102,209 @@ describe('LandmarkPinsPicker', () => {
     expect(onChange).toHaveBeenCalledWith('off');
   });
 
-  // 14 Dec 2026, the user's wish: two to a row on large screens, each column as wide as its choices
-  it('puts two to a row on large screens only, the columns sized to their choices', () => {
+  // 18 Dec 2026, the user's design: one choice a row, under its heading, beside the switches
+  it('puts one choice to a row', () => {
     const { container } = render(<LandmarkPinsPicker value='zoomed' onChange={() => {}} />);
     const classes = container.querySelector('fieldset[data-landmark-pins-picker]').getAttribute('class').split(' ');
-    expect(classes).toEqual(expect.arrayContaining(['grid', 'lg:grid-cols-[auto_auto]', 'lg:justify-start']));
-    expect(classes.some((c) => /^(sm|md):grid-cols/.test(c) || c === 'grid-cols-2')).toBe(false);
+    expect(classes).toContain('grid');
+    expect(classes.some((c) => /grid-cols/.test(c))).toBe(false);
   });
 });
 
-describe('MapSettingsToggles', () => {
-  it('lists the switches in their five groups, each on or off as set', () => {
-    const { container } = render(<MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, showMoments: false, showBirthdayReview: false }} onChange={() => {}} />);
-    expect([...container.querySelectorAll('legend')].map((l) => l.textContent)).toEqual([
-      'Show on the map',
-      'Map details',
-      // The sun and moon went on 14 Dec 2026, and with them the sky
-      'Sea and hover',
-      // The looks back at a year (8 Dec 2026)
-      'Looking back',
-      'Help',
-    ]);
+// Settings' switches (18 Dec 2026, the user's design): one group a list, each row the words on
+// the left and the switch on the right, a dashed line between each two
+describe('SettingsSwitchList', () => {
+  const group = (name, settings = DEFAULT_MAP_SETTINGS, props = {}) => {
+    const onChange = vi.fn();
+    const result = render(<SettingsSwitchList group={name} settings={settings} onChange={onChange} {...props} />);
+    return { ...result, onChange };
+  };
+
+  it('heads each group with its legend, a switch a row, each on or off as set', () => {
+    const legends = ['countries', 'map', 'sky', 'lookBack', 'help'].map((name) => {
+      const { container, unmount } = group(name);
+      const legend = container.querySelector('legend').textContent;
+      unmount();
+      return legend;
+    });
+    // The sun and moon went on 14 Dec 2026, and with them the sky; the looks back 8 Dec 2026
+    expect(legends).toEqual(['Show on the map', 'Map details', 'Sea and hover', 'Looking back', 'Help']);
+    const { container } = group('countries', { ...DEFAULT_MAP_SETTINGS, showMoments: false });
     expect(container.querySelector('#setting-showMoments').checked).toBe(false);
     expect(container.querySelector('#setting-showVisited').checked).toBe(true);
-    expect(container.querySelector('#setting-showNewYearReview').checked).toBe(true);
-    expect(container.querySelector('#setting-showBirthdayReview').checked).toBe(false);
+    const { container: back } = group('lookBack', { ...DEFAULT_MAP_SETTINGS, showBirthdayReview: false });
+    expect(back.querySelector('#setting-showNewYearReview').checked).toBe(true);
+    expect(back.querySelector('#setting-showBirthdayReview').checked).toBe(false);
   });
 
-  // 15 Dec 2026, the user's wishes: a dashed line between the groups (as between Settings' other
-  // sections), and Help's buttons set further below its switches
-  it('parts its groups with a dashed line, and sets Help’s buttons apart from its switches', () => {
-    const { container } = render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} onShowTips={() => {}} />);
-    const groups = container.querySelector('[data-setting-groups]');
-    for (const rule of DASHED_BETWEEN.split(' ')) expect(groups.classList.contains(rule)).toBe(true);
-    expect(DASHED_BETWEEN).toContain('[&>*:not(:last-child)]:border-dashed');
-    expect(container.querySelector('[data-help-buttons]').classList.contains('pt-3')).toBe(true);
-  });
-
-  it('the free month’s section has a dashed line above it, on a wrapper round its fieldset', () => {
-    const { container } = render(<FreeMonthSection checked onChange={() => {}} />);
-    const section = container.querySelector('[data-free-month-section]');
-    expect(section.className).toContain('border-t-2 border-dashed');
-    expect(section.firstElementChild.matches('fieldset[data-free-month-settings]')).toBe(true);
-  });
-
-  // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here
-  it('ends Help with “Show the tips”, where it’s given', () => {
-    const onShowTips = vi.fn();
-    const { container, unmount } = render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} onShowTips={onShowTips} />);
-    const help = [...container.querySelectorAll('fieldset')].find((f) => f.querySelector('legend').textContent === 'Help');
-    fireEvent.click(help.querySelector('button'));
-    expect(help.querySelector('button').textContent).toBe('Show the tips');
-    expect(onShowTips).toHaveBeenCalled();
-    unmount();
-    render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} />);
-    expect(screen.queryByText('Show the tips')).toBeNull();
-  });
-
-  // 13 Dec 2026, the user's idea: the map's keyboard shortcuts, a switch to turn them off (WCAG
-  // 2.1.4) and their list, in Help; phones have no keyboard, so neither shows there
-  it('switches the keyboard shortcuts in Help, with their list beside the tips, never on phones', () => {
-    const onChange = vi.fn();
-    const onShowShortcuts = vi.fn();
-    const ui = (settings) => <MapSettingsToggles settings={settings} onChange={onChange} onShowTips={() => {}} onShowShortcuts={onShowShortcuts} />;
-    const { container, rerender } = render(ui(DEFAULT_MAP_SETTINGS));
-    const help = () => [...container.querySelectorAll('fieldset')].find((f) => f.querySelector('legend').textContent === 'Help');
-    const box = help().querySelector('#setting-keyboardShortcuts');
-    expect(box.checked).toBe(true);
-    expect(box.closest('.phone\\:hidden')).not.toBeNull();
-    const buttons = () => [...help().querySelectorAll('button')];
-    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips', 'Keyboard shortcuts']);
-    expect(buttons()[1].closest('.phone\\:hidden')).not.toBeNull();
-    fireEvent.click(buttons()[1]);
-    expect(onShowShortcuts).toHaveBeenCalled();
-    fireEvent.click(box);
-    expect(onChange).toHaveBeenCalledWith('keyboardShortcuts', false);
-    // Turned off, there's no list to show
-    rerender(ui({ ...DEFAULT_MAP_SETTINGS, keyboardShortcuts: false }));
-    expect(help().querySelector('#setting-keyboardShortcuts').checked).toBe(false);
-    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips']);
+  it('puts the words on the left and the switch on the right, a dashed line between rows', () => {
+    const { container } = group('map');
+    const row = container.querySelector('[data-setting-row="showGrid"]');
+    expect(row.className).toContain('grid-cols-[minmax(0,1fr)_auto]');
+    const [label, box] = row.children;
+    expect(label.tagName).toBe('LABEL');
+    expect(label.getAttribute('for')).toBe('setting-showGrid');
+    expect(box.querySelector('#setting-showGrid')).not.toBeNull();
+    const rows = row.parentElement;
+    for (const rule of DASHED_ROWS.split(' ')) expect(rows.classList.contains(rule)).toBe(true);
+    expect(screen.getByLabelText('Latitude and longitude lines').id).toBe('setting-showGrid');
   });
 
   it('says which setting changed and how', () => {
-    const onChange = vi.fn();
-    const { container } = render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={onChange} />);
+    const { container, onChange } = group('sky');
     fireEvent.click(container.querySelector('#setting-animatedSea'));
     expect(onChange).toHaveBeenCalledWith('animatedSea', false);
   });
 
   it('locks the label switch while the lines are off', () => {
-    const { container } = render(<MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, showGrid: false }} onChange={() => {}} />);
+    const { container } = group('map', { ...DEFAULT_MAP_SETTINGS, showGrid: false });
     expect(container.querySelector('#setting-showGridLabels').disabled).toBe(true);
   });
 
   it('locks the Detailed map’s lines and names on, with a note saying why', () => {
-    const { container } = render(
-      <MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, mapType: 'detailed', showGrid: false, showCountryNames: false }} onChange={() => {}} />,
-    );
+    const { container } = group('map', { ...DEFAULT_MAP_SETTINGS, mapType: 'detailed', showGrid: false, showCountryNames: false });
     const names = container.querySelector('#setting-showCountryNames');
     expect(names.checked).toBe(true);
     expect(names.disabled).toBe(true);
     const note = document.getElementById(names.getAttribute('aria-describedby'));
     expect(note.textContent).toContain('The Detailed map always shows these');
     expect(container.querySelector('#setting-showGrid').checked).toBe(true);
+    // No note where nothing's locked
+    const { container: sky } = group('sky', { ...DEFAULT_MAP_SETTINGS, mapType: 'detailed' });
+    expect(sky.textContent).not.toContain('The Detailed map always shows these');
   });
 
   // 13 Dec 2026, the user's wish: the places' names in their own language and script. It changes
   // the hover card and the ticket's title too, so it stays free while the map's names are off,
   // and the Detailed map, which locks the names on, leaves it to the viewer
   it('switches the names to their own language under Map details, after the names, never locked', () => {
-    const onChange = vi.fn();
-    const { container } = render(
-      <MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, mapType: 'detailed', showCountryNames: false }} onChange={onChange} />,
-    );
-    const details = [...container.querySelectorAll('fieldset')].find((f) => f.querySelector('legend').textContent === 'Map details');
-    const boxes = [...details.querySelectorAll('input[type="checkbox"]')].map((box) => box.id);
+    const { container, onChange } = group('map', { ...DEFAULT_MAP_SETTINGS, mapType: 'detailed', showCountryNames: false });
+    const boxes = [...container.querySelectorAll('input[type="checkbox"]')].map((box) => box.id);
     expect(boxes.indexOf('setting-ownCountryNames')).toBe(boxes.indexOf('setting-showCountryNames') + 1);
-    const own = container.querySelector('#setting-ownCountryNames');
+    const own = screen.getByLabelText('Country names in their own language');
     expect(own.checked).toBe(false);
     expect(own.disabled).toBe(false);
-    expect(own.getAttribute('aria-label')).toBe('Country names in their own language');
     fireEvent.click(own);
     expect(onChange).toHaveBeenCalledWith('ownCountryNames', true);
   });
 
   it('hides the banner’s switch below wide screens', () => {
-    const { container } = render(<MapSettingsToggles settings={DEFAULT_MAP_SETTINGS} onChange={() => {}} />);
+    const { container } = group('map');
     expect(container.querySelector('#setting-showUserBanner').closest('.max-lg\\:hidden')).not.toBeNull();
   });
 
   // 25 Nov 2026, the user's wish: switches for the next trip's countdown and the map key,
   // which phones never show, so its switch isn't there either
   it('switches the next trip’s countdown and the map key, the key’s hidden on phones', () => {
-    const onChange = vi.fn();
-    const { container } = render(<MapSettingsToggles settings={{ ...DEFAULT_MAP_SETTINGS, showMapKey: false }} onChange={onChange} />);
-    const countdown = container.querySelector('#setting-showTripCountdown');
-    const key = container.querySelector('#setting-showMapKey');
+    const { container: countries, onChange } = group('countries');
+    const countdown = countries.querySelector('#setting-showTripCountdown');
     expect(countdown.checked).toBe(true);
-    expect(key.checked).toBe(false);
     expect(countdown.closest('.phone\\:hidden')).toBeNull();
-    expect(key.closest('.phone\\:hidden')).not.toBeNull();
     fireEvent.click(countdown);
     expect(onChange).toHaveBeenCalledWith('showTripCountdown', false);
+    const { container: details, onChange: onDetails } = group('map', { ...DEFAULT_MAP_SETTINGS, showMapKey: false });
+    const key = details.querySelector('#setting-showMapKey');
+    expect(key.checked).toBe(false);
+    expect(key.closest('.phone\\:hidden')).not.toBeNull();
     fireEvent.click(key);
-    expect(onChange).toHaveBeenCalledWith('showMapKey', true);
+    expect(onDetails).toHaveBeenCalledWith('showMapKey', true);
+  });
+
+  it('puts what it’s given under its rows', () => {
+    const { container } = group('help', DEFAULT_MAP_SETTINGS, { children: <button type='button'>Under</button> });
+    expect(container.querySelector('fieldset').lastElementChild.textContent).toBe('Under');
+  });
+});
+
+// Map overlays, Map details and Preferences, each in two columns (18 Dec 2026, the user's design)
+describe('LookSettings', () => {
+  const part = (name, props = {}) => {
+    const onChangeSetting = vi.fn();
+    const result = render(<LookSettings part={name} settings={DEFAULT_MAP_SETTINGS} onChangeSetting={onChangeSetting} {...props} />);
+    return { ...result, onChangeSetting };
+  };
+  const legends = (column) => [...column.querySelectorAll('legend')].map((l) => l.textContent);
+  const column = (container, side) => container.querySelector(`[data-settings-column="${side}"]`);
+
+  it('puts what the map shows beside the landmark pins and the distances', () => {
+    const { container } = part('overlays');
+    expect(legends(column(container, 'left'))).toEqual(['Show on the map']);
+    expect(legends(column(container, 'right'))).toEqual(['Landmark pins', 'Distances']);
+  });
+
+  it('puts the map’s details beside the sea and hover', () => {
+    const { container } = part('details');
+    expect(legends(column(container, 'left'))).toEqual(['Map details']);
+    expect(legends(column(container, 'right'))).toEqual(['Sea and hover']);
+  });
+
+  it('puts the looks back beside Help, a paying owner’s Travel class above them', () => {
+    const { container, unmount } = part('preferences');
+    expect(legends(column(container, 'left'))).toEqual(['Looking back']);
+    expect(legends(column(container, 'right'))).toEqual(['Help']);
+    unmount();
+    const supporter = { plan: 'PREMIUM', name: 'First Class', shown: true };
+    const { container: owner, unmount: done } = part('preferences', { map: { supporter }, isOwner: true });
+    expect(legends(column(owner, 'left'))).toEqual(['Travel class', 'Looking back']);
+    done();
+    // Never for anyone but the owner
+    const { container: other } = part('preferences', { map: { supporter } });
+    expect(legends(column(other, 'left'))).toEqual(['Looking back']);
+  });
+
+  // 24 Nov 2026, the user's wish: the tips' own toolbar stamp moved here
+  it('ends Help with “Show the tips”, where it’s given, set apart from its switches', () => {
+    const onShowTips = vi.fn();
+    const { container, unmount } = part('preferences', { onShowTips });
+    const buttons = container.querySelector('[data-help-buttons]');
+    expect(buttons.classList.contains('pt-3')).toBe(true);
+    expect(buttons.closest('fieldset').querySelector('legend').textContent).toBe('Help');
+    fireEvent.click(screen.getByText('Show the tips'));
+    expect(onShowTips).toHaveBeenCalled();
+    unmount();
+    part('preferences');
+    expect(screen.queryByText('Show the tips')).toBeNull();
+  });
+
+  // 13 Dec 2026, the user's idea: the map's keyboard shortcuts, a switch to turn them off (WCAG
+  // 2.1.4) and their list, in Help; phones have no keyboard, so neither shows there
+  it('switches the keyboard shortcuts in Help, with their list beside the tips, never on phones', () => {
+    const onChangeSetting = vi.fn();
+    const onShowShortcuts = vi.fn();
+    const ui = (settings) => (
+      <LookSettings part='preferences' settings={settings} onChangeSetting={onChangeSetting} onShowTips={() => {}} onShowShortcuts={onShowShortcuts} />
+    );
+    const { container, rerender } = render(ui(DEFAULT_MAP_SETTINGS));
+    const box = container.querySelector('#setting-keyboardShortcuts');
+    expect(box.checked).toBe(true);
+    expect(box.closest('.phone\\:hidden')).not.toBeNull();
+    const buttons = () => [...container.querySelectorAll('[data-help-buttons] button')];
+    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips', 'Keyboard shortcuts']);
+    expect(buttons()[1].closest('.phone\\:hidden')).not.toBeNull();
+    fireEvent.click(buttons()[1]);
+    expect(onShowShortcuts).toHaveBeenCalled();
+    fireEvent.click(box);
+    expect(onChangeSetting).toHaveBeenCalledWith('keyboardShortcuts', false);
+    // Turned off, there's no list to show
+    rerender(ui({ ...DEFAULT_MAP_SETTINGS, keyboardShortcuts: false }));
+    expect(container.querySelector('#setting-keyboardShortcuts').checked).toBe(false);
+    expect(buttons().map((b) => b.textContent)).toEqual(['Show the tips']);
+  });
+});
+
+describe('FreeMonthSection', () => {
+  // 18 Dec 2026, the user's design: no line above it (the Plan part's columns part it), its
+  // switch on the right as every other
+  it('is a fieldset in a plain wrapper, its words on the left and the switch on the right', () => {
+    const onChange = vi.fn();
+    const { container } = render(<FreeMonthSection checked onChange={onChange} />);
+    const section = container.querySelector('[data-free-month-section]');
+    expect(section.className).not.toContain('border-t');
+    expect(section.firstElementChild.matches('fieldset[data-free-month-settings]')).toBe(true);
+    const box = screen.getByLabelText('Offer people who see my map a free month from me');
+    expect(container.querySelector('label[for="setting-offerFreeMonth"]').nextElementSibling.contains(box)).toBe(true);
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith(false);
   });
 });
 

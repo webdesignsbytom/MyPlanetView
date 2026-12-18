@@ -8,6 +8,7 @@ import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
 import { myMaps } from '@/utils/map/mapListCache';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
+import { WELCOME_SHOWN_KEY } from '@/utils/map/welcome';
 import { QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
 import { TIPS_SHOWN_KEY } from '@/utils/map/mapTips';
 import { saveConsent } from '@/utils/analytics/consent';
@@ -150,7 +151,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
     'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
-    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog',
+    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
 });
@@ -164,6 +165,8 @@ const MAP = {
   travellers: [{ id: 't1', name: 'Charlie' }],
   stats: { countries: 1, continents: 1, photos: 0, specialPlaces: 0 },
 };
+// An account the map has greeted already (the welcome, 19 Dec 2026, is tested on its own below)
+const SETTINGS = { ...DEFAULT_MAP_SETTINGS, welcomeShown: true };
 const actions = () => ({ setVisit: vi.fn(), refresh: vi.fn(), reload: vi.fn(), setMapStyle: vi.fn(), setDesign: vi.fn(), addTrip: vi.fn() });
 
 const open = ({ as = MapExperience, ...props } = {}) => {
@@ -178,7 +181,7 @@ const open = ({ as = MapExperience, ...props } = {}) => {
         role='OWNER'
         actions={actions()}
         currentUser={{ id: 'user-1', name: 'Charlie' }}
-        settings={DEFAULT_MAP_SETTINGS}
+        settings={SETTINGS}
         onChangeSetting={onChangeSetting}
         {...props}
       />,
@@ -193,6 +196,7 @@ const open = ({ as = MapExperience, ...props } = {}) => {
 
 // The ones that open the first time a map loads, as if they'd shown this visit already
 const seenDialogs = () => {
+  sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
   sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
   sessionStorage.setItem(TIPS_SHOWN_KEY, '1');
 };
@@ -265,15 +269,22 @@ describe('MapExperience', () => {
     // The cookie pop-up answered on an earlier visit (the tips wait for it)
     beforeEach(() => localStorage.setItem(COOKIE_POLICY_NAME, JSON.stringify({ analytics: 'denied', version: '1.1.0' })));
 
-    it('waits for the cookie pop-up to be answered before showing the tips, which it would cover on a phone', async () => {
+    // The answer is kept for the rest of the file once given (consent.js), so this is the one test
+    // without it: a new account's welcome (19 Dec 2026) and the tips both wait for it
+    it('waits for the cookie pop-up to be answered before the welcome and the tips, which it would cover on a phone', async () => {
       localStorage.removeItem(COOKIE_POLICY_NAME);
       sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
-      const { q, panel } = open();
+      const { q, panel, click } = open({ settings: DEFAULT_MAP_SETTINGS });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       await act(async () => {});
+      expect(panel('WelcomeDialog')).toBeNull();
       expect(panel('MapTipsDialog')).toBeNull();
+      expect(sessionStorage.getItem(WELCOME_SHOWN_KEY)).toBeNull();
       expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBeNull();
       act(() => saveConsent('denied'));
+      await waitFor(() => expect(panel('WelcomeDialog')).not.toBeNull());
+      expect(panel('MapTipsDialog')).toBeNull();
+      click('close WelcomeDialog');
       await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
       expect(sessionStorage.getItem(TIPS_SHOWN_KEY)).toBe('1');
     });
@@ -293,7 +304,7 @@ describe('MapExperience', () => {
 
     it('never asks a map with countries on it, or an account asked before, or twice a visit', async () => {
       const full = { ...MAP, visits: ['FR', 'ES', 'IT', 'PT'].map((countryCode) => ({ countryCode, status: 'VISITED' })) };
-      for (const props of [{ map: full }, { settings: { ...DEFAULT_MAP_SETTINGS, countriesAsked: true } }, { role: 'VIEWER' }]) {
+      for (const props of [{ map: full }, { settings: { ...SETTINGS, countriesAsked: true } }, { role: 'VIEWER' }]) {
         sessionStorage.clear();
         const { panel, unmount } = open(props);
         await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
@@ -307,6 +318,56 @@ describe('MapExperience', () => {
       expect(panel('QuickFillDialog')).toBeNull();
     });
 
+    // The welcome (19 Dec 2026, the user's wish: "a welcome panel that shows up after the map loads
+    // for the first time for new people"): first of them, once per account
+    it('welcomes a new account first, once, then asks "Where have you been?", then the tips', async () => {
+      const { panel, q, onChangeSetting, click } = open({ settings: DEFAULT_MAP_SETTINGS });
+      await waitFor(() => expect(panel('WelcomeDialog')).not.toBeNull());
+      expect(q('[data-map-loading]')).toBeNull();
+      expect(onChangeSetting).toHaveBeenCalledWith('welcomeShown', true);
+      expect(sessionStorage.getItem(WELCOME_SHOWN_KEY)).toBe('1');
+      // It's handed the map, for its passport
+      expect(panelProps.WelcomeDialog.map.id).toBe('map-1');
+      expect(panel('QuickFillDialog')).toBeNull();
+      expect(panel('MapTipsDialog')).toBeNull();
+      click('close WelcomeDialog');
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      expect(panel('WelcomeDialog')).toBeNull();
+      click('close QuickFillDialog');
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+    });
+
+    it('welcomes someone new on a map shared with them too, then the tips', async () => {
+      const { panel, click } = open({ settings: DEFAULT_MAP_SETTINGS, role: 'VIEWER' });
+      await waitFor(() => expect(panel('WelcomeDialog')).not.toBeNull());
+      click('close WelcomeDialog');
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('QuickFillDialog')).toBeNull();
+    });
+
+    it('never welcomes an account welcomed or asked before, a share link, or twice a visit', async () => {
+      const cases = [
+        { settings: { ...DEFAULT_MAP_SETTINGS, welcomeShown: true } },
+        { settings: { ...DEFAULT_MAP_SETTINGS, countriesAsked: true } },
+        { settings: DEFAULT_MAP_SETTINGS, shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null },
+      ];
+      for (const props of cases) {
+        sessionStorage.clear();
+        sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
+        const { panel, onChangeSetting, unmount } = open(props);
+        await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+        expect(panel('WelcomeDialog')).toBeNull();
+        expect(onChangeSetting).not.toHaveBeenCalledWith('welcomeShown', true);
+        unmount();
+      }
+      sessionStorage.clear();
+      sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
+      sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
+      const { panel } = open({ settings: DEFAULT_MAP_SETTINGS });
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
+      expect(panel('WelcomeDialog')).toBeNull();
+    });
+
     it('shows the tips once a visit, and not when they’re switched off', async () => {
       sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
       sessionStorage.setItem(TIPS_SHOWN_KEY, '1');
@@ -315,7 +376,7 @@ describe('MapExperience', () => {
       expect(seen.panel('MapTipsDialog')).toBeNull();
       seen.unmount();
       sessionStorage.removeItem(TIPS_SHOWN_KEY);
-      const off = open({ settings: { ...DEFAULT_MAP_SETTINGS, showTips: false } });
+      const off = open({ settings: { ...SETTINGS, showTips: false } });
       await waitFor(() => expect(off.q('[data-map-loading]')).toBeNull());
       expect(off.panel('MapTipsDialog')).toBeNull();
     });
@@ -351,7 +412,7 @@ describe('MapExperience', () => {
     it('never asks a viewer, an account asked this season, in January, or a map already in it', async () => {
       const cases = [
         [new Date(2026, 11, 3, 10), { role: 'VIEWER' }],
-        [new Date(2026, 11, 3, 10), { settings: { ...DEFAULT_MAP_SETTINGS, christmasAsked: 2026 } }],
+        [new Date(2026, 11, 3, 10), { settings: { ...SETTINGS, christmasAsked: 2026 } }],
         [new Date(2027, 0, 10, 10), {}],
         [new Date(2026, 11, 3, 10), { map: CHRISTMAS_MAP }],
       ];
@@ -375,7 +436,7 @@ describe('MapExperience', () => {
       expect(swapped.q('[data-map-page]').getAttribute('data-christmas')).toBe('unvisited');
       expect(swapped.q('[data-snowfall]')).not.toBeNull();
       swapped.unmount();
-      const still = open({ map: CHRISTMAS_MAP, settings: { ...DEFAULT_MAP_SETTINGS, animatedSea: false } });
+      const still = open({ map: CHRISTMAS_MAP, settings: { ...SETTINGS, animatedSea: false } });
       expect(still.q('[data-map-page]').getAttribute('data-christmas')).toBe('visited');
       expect(still.q('[data-snowfall]')).toBeNull();
       still.unmount();
@@ -457,7 +518,7 @@ describe('MapExperience', () => {
       seenDialogs();
       // Settings that keep what's changed, as the page's own do
       function KeepsSettings(props) {
-        const [settings, setSettings] = React.useState(DEFAULT_MAP_SETTINGS);
+        const [settings, setSettings] = React.useState(SETTINGS);
         return <MapExperience {...props} settings={settings} onChangeSetting={(key, value) => setSettings((now) => ({ ...now, [key]: value }))} />;
       }
       const { panel, click } = open({
@@ -476,14 +537,14 @@ describe('MapExperience', () => {
     it('stays away with its switch off, once shown this year or this visit, on a share link, signed out, or with nothing to show', async () => {
       const january = new Date(2027, 0, 6, 10);
       const cases = [
-        [january, { settings: { ...DEFAULT_MAP_SETTINGS, showNewYearReview: false } }],
-        [january, { settings: { ...DEFAULT_MAP_SETTINGS, newYearReviewShown: 2027 } }],
+        [january, { settings: { ...SETTINGS, showNewYearReview: false } }],
+        [january, { settings: { ...SETTINGS, newYearReviewShown: 2027 } }],
         [january, {}, () => sessionStorage.setItem(LOOK_BACK_SHOWN_KEY, '1')],
         [january, { shareCode: 'ABCD-EFGH-JKLM', role: 'VIEWER', actions: null }],
         [january, { currentUser: null, role: 'VIEWER', actions: null }],
         [january, {}, () => loadYearRecap.mockResolvedValue(NOTHING)],
-        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...DEFAULT_MAP_SETTINGS, showBirthdayReview: false } }],
-        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...DEFAULT_MAP_SETTINGS, birthdayReviewShown: 2026 } }],
+        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...SETTINGS, showBirthdayReview: false } }],
+        [new Date(2026, 5, 5, 10), { map: BIRTHDAY_MAP, settings: { ...SETTINGS, birthdayReviewShown: 2026 } }],
         // Someone else's birthday on the map isn't yours
         [new Date(2026, 5, 5, 10), { map: { ...BIRTHDAY_MAP, travellers: [{ ...BIRTHDAY_MAP.travellers[0], userId: 'user-2' }] } }],
       ];
@@ -614,7 +675,7 @@ describe('MapExperience', () => {
       const two = open({ map: home('US') });
       expect(unitSeen.value).toBe('miles');
       two.unmount();
-      open({ map: home('US'), settings: { ...DEFAULT_MAP_SETTINGS, distanceUnit: 'km' } });
+      open({ map: home('US'), settings: { ...SETTINGS, distanceUnit: 'km' } });
       expect(unitSeen.value).toBe('km');
     });
 
@@ -673,7 +734,7 @@ describe('MapExperience', () => {
 
       it('ties none while the strings are switched off, or when one joins them already', async () => {
         const acts = { ...actions(), tieString: vi.fn().mockResolvedValue({ id: 's1' }) };
-        const off = open({ actions: acts, map: VISITED, settings: { ...DEFAULT_MAP_SETTINGS, showStrings: false } });
+        const off = open({ actions: acts, map: VISITED, settings: { ...SETTINGS, showStrings: false } });
         off.click('tool countries');
         await markFromList('DE');
         expect(acts.tieString).not.toHaveBeenCalled();
@@ -710,7 +771,7 @@ describe('MapExperience', () => {
 
       it('ties no planned string while they’re switched off, or when one joins them already', async () => {
         const acts = { ...actions(), tieString: vi.fn().mockResolvedValue({ id: 'p1' }) };
-        const off = open({ actions: acts, map: WANTED, settings: { ...DEFAULT_MAP_SETTINGS, showPlannedStrings: false } });
+        const off = open({ actions: acts, map: WANTED, settings: { ...SETTINGS, showPlannedStrings: false } });
         off.click('pick France');
         await waitFor(() => expect(panelProps.CountryPanel).toBeTruthy());
         act(() => panelProps.CountryPanel.onVisitMarked('JP', null, 'WANT_TO_GO', null));
@@ -759,7 +820,7 @@ describe('MapExperience', () => {
 
     // 24 Nov 2026, the user's wish: Settings shows the tips, not a stamp of their own
     it('opens the tips from Settings any time, even switched off, closing Settings', async () => {
-      const { panel, click, q } = open({ settings: { ...DEFAULT_MAP_SETTINGS, showTips: false } });
+      const { panel, click, q } = open({ settings: { ...SETTINGS, showTips: false } });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(panel('MapTipsDialog')).toBeNull();
       click('tool settings');
@@ -796,7 +857,7 @@ describe('MapExperience', () => {
       expect(shown.q('[data-countdown-tag]')).not.toBeNull();
       expect(shown.q('ul[aria-label="Map key"]')).not.toBeNull();
       shown.unmount();
-      const off = open({ settings: { ...DEFAULT_MAP_SETTINGS, showTripCountdown: false, showMapKey: false } });
+      const off = open({ settings: { ...SETTINGS, showTripCountdown: false, showMapKey: false } });
       expect(off.q('[data-countdown-tag]')).toBeNull();
       expect(off.q('ul[aria-label="Map key"]')).toBeNull();
     });
@@ -890,7 +951,7 @@ describe('MapExperience', () => {
       expect(loading.panel('MapPhotosPanel')).toBeNull();
       await act(async () => finish());
       loading.unmount();
-      const { panel, q } = await ready({ settings: { ...DEFAULT_MAP_SETTINGS, keyboardShortcuts: false } });
+      const { panel, q } = await ready({ settings: { ...SETTINGS, keyboardShortcuts: false } });
       key('g');
       key('/');
       expect(panel('MapPhotosPanel')).toBeNull();
@@ -937,7 +998,7 @@ describe('MapExperience', () => {
       const own = open({ map: { ...MAP, style: 'starry' } });
       expect(own.q('[data-map-style]').getAttribute('data-map-style')).toBe('starry');
       own.unmount();
-      const viewer = open({ settings: { ...DEFAULT_MAP_SETTINGS, style: 'old-map' } });
+      const viewer = open({ settings: { ...SETTINGS, style: 'old-map' } });
       expect(viewer.q('[data-map-style]').getAttribute('data-map-style')).toBe('old-map');
     });
 
@@ -960,7 +1021,7 @@ describe('MapExperience', () => {
       expect(on.q('section[aria-label="Map banner"] [data-banner-band] [data-supporter-badge]').getAttribute('data-supporter-badge')).toBe('PREMIUM');
       on.unmount();
       // Turned off in their Settings: gone from their banner straight away
-      const off = open({ map: { ...MAP, supporter }, settings: { ...DEFAULT_MAP_SETTINGS, showSupporterBadge: false } });
+      const off = open({ map: { ...MAP, supporter }, settings: { ...SETTINGS, showSupporterBadge: false } });
       expect(off.q('section[aria-label="Map banner"]')).not.toBeNull();
       expect(off.q('[data-supporter-badge]')).toBeNull();
     });
@@ -1260,7 +1321,7 @@ describe('MapExperience', () => {
       view.unmount();
 
       delete panelProps.CelebrationDialog;
-      const off = await withMarks({ settings: { ...DEFAULT_MAP_SETTINGS, showCelebrations: false }, actions: { ...actions(), setLandmarkBeen } });
+      const off = await withMarks({ settings: { ...SETTINGS, showCelebrations: false }, actions: { ...actions(), setLandmarkBeen } });
       await act(async () => {
         await panelProps.StatsPanel.collected.onToggle('lm-louvre', true);
       });

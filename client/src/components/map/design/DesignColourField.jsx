@@ -24,14 +24,31 @@ export const COLOUR_INPUT =
 // `opacityBelow` is false: then the caller puts the slider where it belongs (a two tone string's
 // goes under its second colour: 25 Nov 2026, the user's wish).
 // `saving`: its change is on its way, a small spinner by its name (SavingSpinner).
-function DesignColourField({ id, label, value, usual, onChange, alpha = false, opacityBelow = true, saving = false }) {
+// `labelClassName`: the name's look (Settings' "Visited country colour" is a gold heading).
+// `stacked`: the name on a line of its own over the colour and its reset (Settings' "Visited
+// places", as "Metallic finish" sits over its metals: 19 Dec 2026).
+// `help`: something beside the name (the Strings panel's "?" button, 19 Dec 2026, the user's design).
+function DesignColourField({
+  id,
+  label,
+  value,
+  usual,
+  onChange,
+  alpha = false,
+  opacityBelow = true,
+  saving = false,
+  labelClassName = 'text-sm font-medium',
+  stacked = false,
+  help = null,
+}) {
   const { hex, opacity } = splitOpacity(value || usual);
   return (
-    <div className='grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2'>
-      <span className='grid grid-cols-[minmax(0,auto)_auto] items-center justify-start gap-2'>
-        <label htmlFor={id} className='text-sm font-medium'>
+    <div className={stacked ? 'grid grid-cols-[auto_minmax(0,1fr)] items-center justify-items-start gap-2' : 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2'}>
+      <span className={`grid grid-flow-col items-center justify-start gap-2 [grid-auto-columns:minmax(0,auto)] ${stacked ? 'col-span-2' : ''}`}>
+        <label htmlFor={id} className={labelClassName}>
           {label}
         </label>
+        {help}
         <SavingSpinner saving={saving} />
       </span>
       <input
@@ -43,7 +60,7 @@ function DesignColourField({ id, label, value, usual, onChange, alpha = false, o
       />
       <ResetColourButton name={label} disabled={!value} onClick={() => onChange(null)} />
       {alpha && opacityBelow ? (
-        <div className='col-span-3 grid'>
+        <div className={`${stacked ? 'col-span-2' : 'col-span-3'} grid`}>
           <DesignOpacityField id={id} label={label} value={value} usual={usual} onChange={onChange} />
         </div>
       ) : null}

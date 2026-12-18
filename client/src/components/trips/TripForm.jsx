@@ -7,6 +7,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import TripTravellerChips from './TripTravellerChips';
+import TripDateInput from './TripDateInput';
 // Utils
 import { TRIP_STATUSES } from '@/utils/trips/tripStatus';
 import { othersOnMap } from '@/utils/map/mapPeople';
@@ -20,7 +21,22 @@ import { othersOnMap } from '@/utils/map/mapPeople';
 // (`ownsMap`, as a moment's "with") are obviously going, so they're on a new trip unseen (15 Dec
 // 2026, the user's wish); the trip's page can still change who went. Its buttons are the moment
 // form's: small, Cancel red, the save navy, a new one's "Create".
-function TripForm({ initial = {}, travellers = [], onSubmit, onCancel, submitLabel = 'Create', showTravellers = true }) {
+// `planner` (the trip planner, 19 Dec 2026, the user's design): each label at its field's start,
+// the title and status one under the other, the days each with a calendar and "Start date" or
+// "End date" while empty (TripDateInput), "Notes (optional)", and the buttons as Life's One Shots'
+// form's: full size, side by side, Cancel the navy and the save the burgundy. `beforeButtons` (the
+// planner's stops, which have forms of their own) goes between the fields and the buttons, outside
+// the trip's <form>: the save button names it (`form`), as forms can't sit inside one another.
+function TripForm({
+  initial = {},
+  travellers = [],
+  onSubmit,
+  onCancel,
+  submitLabel = 'Create',
+  showTravellers = true,
+  planner = false,
+  beforeButtons = null,
+}) {
   const uid = useId();
   const [form, setForm] = useState({
     title: initial.title || '',
@@ -55,28 +71,45 @@ function TripForm({ initial = {}, travellers = [], onSubmit, onCancel, submitLab
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} className='grid gap-3' noValidate>
-      {/* The title and status side by side where there's room (the planning panel is roomy) */}
-      <div className='grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' data-trip-form-top=''>
-        <FormField id={`${uid}-title`} label='Title' required className='grid grid-cols-1 gap-y-2'>
+  const align = planner ? 'start' : 'center';
+  const formId = `${uid}-form`;
+  const fields = (
+    <>
+      {/* The title and status side by side where there's room; the planner's one under the other */}
+      <div className={`grid gap-3 ${planner ? '' : 'sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'}`} data-trip-form-top=''>
+        <FormField id={`${uid}-title`} label='Title' required align={align} className='grid grid-cols-1 gap-y-2'>
           <TextInput value={form.title} onChange={set('title')} maxLength={120} required />
         </FormField>
-        <FormField id={`${uid}-status`} label='Status' className='grid grid-cols-1 gap-y-2'>
+        <FormField id={`${uid}-status`} label='Status' align={align} className='grid grid-cols-1 gap-y-2'>
           <PlainOptionSelect value={form.status} onChange={set('status')} options={TRIP_STATUSES} />
         </FormField>
       </div>
-      {/* Two columns at most, the map panel is narrow; grid-cols-1 lets a date field shrink to its column */}
-      <div className='grid gap-3 sm:grid-cols-2'>
-        <FormField id={`${uid}-start`} label='From' className='grid grid-cols-1 gap-y-2'>
-          <TextInput type='date' value={form.startDate} onChange={set('startDate')} />
+      {/* Two columns at most, the map panel is narrow (the planner's two on every screen, as drawn);
+          grid-cols-1 lets a date field shrink to its column */}
+      <div className={`grid gap-3 ${planner ? 'grid-cols-2' : 'sm:grid-cols-2'}`} data-trip-form-days=''>
+        <FormField id={`${uid}-start`} label='From' align={align} className='grid grid-cols-1 gap-y-2'>
+          {planner ? (
+            <TripDateInput value={form.startDate} onChange={set('startDate')} placeholder='Start date' />
+          ) : (
+            <TextInput type='date' value={form.startDate} onChange={set('startDate')} />
+          )}
         </FormField>
-        <FormField id={`${uid}-end`} label='To' className='grid grid-cols-1 gap-y-2'>
-          <TextInput type='date' value={form.endDate} onChange={set('endDate')} min={form.startDate || undefined} />
+        <FormField id={`${uid}-end`} label='To' align={align} className='grid grid-cols-1 gap-y-2'>
+          {planner ? (
+            <TripDateInput value={form.endDate} onChange={set('endDate')} min={form.startDate || undefined} placeholder='End date' />
+          ) : (
+            <TextInput type='date' value={form.endDate} onChange={set('endDate')} min={form.startDate || undefined} />
+          )}
         </FormField>
       </div>
-      <FormField id={`${uid}-description`} label='Notes'>
-        <TextAreaInput value={form.description} onChange={set('description')} rows={3} maxLength={2000} />
+      <FormField id={`${uid}-description`} label='Notes' align={align}>
+        <TextAreaInput
+          value={form.description}
+          onChange={set('description')}
+          rows={3}
+          maxLength={2000}
+          placeholder={planner ? 'Notes (optional)' : undefined}
+        />
       </FormField>
       {showTravellers ? (
         <TripTravellerChips
@@ -85,6 +118,36 @@ function TripForm({ initial = {}, travellers = [], onSubmit, onCancel, submitLab
           onChange={(travellerIds) => setForm((prev) => ({ ...prev, travellerIds }))}
         />
       ) : null}
+    </>
+  );
+
+  if (planner) {
+    return (
+      <div className='grid gap-3'>
+        <form id={formId} onSubmit={handleSubmit} className='grid gap-3' noValidate>
+          {fields}
+        </form>
+        {beforeButtons}
+        <InlineAlert>{error}</InlineAlert>
+        <div className={`grid gap-3 ${onCancel ? 'grid-cols-2' : ''}`} data-trip-form-buttons=''>
+          {onCancel ? (
+            // Its lettering the burgundy's size, as drawn: the atlas look draws a quiet button's
+            // at 0.9 of --btn-size (1.25rem × 0.9 is the burgundy's 1.125rem)
+            <Button quiet disabled={saving} onClick={onCancel} className='[--btn-size:1.25rem]!'>
+              Cancel
+            </Button>
+          ) : null}
+          <Button type='submit' form={formId} busy={saving}>
+            {submitLabel}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className='grid gap-3' noValidate>
+      {fields}
       <InlineAlert>{error}</InlineAlert>
       <div className='grid grid-row justify-end gap-2' data-trip-form-buttons=''>
         {onCancel ? (

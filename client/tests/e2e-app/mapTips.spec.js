@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, openMap, openTool, openTipsFromSettings } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, openMap, openSettings, openTool, openTipsFromSettings } from './fixtures.js';
 import { COOKIE_POLICY_NAME, COOKIE_TIMER } from '../../src/utils/constants/constants.js';
 
 // The tips the map opens with (MapTipsDialog, 17 Nov 2026): once a visit while the viewer's
@@ -83,18 +83,20 @@ test.describe('Map tips', () => {
     await expect(tipsDialog(page)).toHaveCount(0);
 
     // Settings turns them back on
-    const settings = await openTool(page, 'Map settings', 'Settings');
-    const tipsSwitch = settings.getByRole('switch', { name: 'Tips when the map opens' });
+    const { part: preferences } = await openSettings(page, 'Preferences');
+    const tipsSwitch = preferences.getByRole('switch', { name: 'Tips when the map opens' });
     await expect(tipsSwitch).not.toBeChecked();
-    await settings.getByText('Tips when the map opens', { exact: true }).click();
+    await preferences.getByText('Tips when the map opens', { exact: true }).click();
     await expect(tipsSwitch).toBeChecked();
   });
 
   // 26 Nov 2026, the audit: on a phone's first visit the cookie pop-up covered the tips and
   // their Next button. The tips now wait until it's answered.
   // 17 Dec 2026, the user's wish: "anything on the map page inside the dashed border boxes have
-  // the same thing. like stats, timeline": the tips' box is the pattern (paper-aged)
-  test('the statistics’ tiles and the timeline’s rows are filled as the tips’ box is', async ({ page }) => {
+  // the same thing. like stats, timeline": the tips' box is the pattern (paper-aged). The
+  // statistics have no boxes since their redesign (18 Dec 2026, the user's drawing: figures under
+  // gold lines), so only the timeline's rows are checked
+  test('the timeline’s rows are filled as the tips’ box is', async ({ page }) => {
     await openMap(page);
     const tips = tipsDialog(page);
     await expect(tips).toBeVisible();
@@ -106,12 +108,6 @@ test.describe('Map tips', () => {
     expect(tipFill).toContain('radial-gradient');
     await tips.getByRole('button', { name: /^Close/ }).first().click();
     await expect(tips).toBeHidden();
-
-    const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-    const tiles = stats.locator('[data-stat-tile]');
-    await expect(tiles.first()).toBeVisible();
-    expect(await fillOf(tiles.first())).toBe(tipFill);
-    expect(await fillOf(tiles.last())).toBe(tipFill);
 
     const timeline = await openTool(page, 'Timeline', 'Timeline');
     const row = timeline.locator('ol > li > *').first();

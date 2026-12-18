@@ -3,6 +3,7 @@
 // the visit (sessionStorage). The views and folders are utils/photos/photoFolders.js.
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
+import { photoCaption } from './photoCaption';
 
 // How a gallery can be sorted: each its words and the photo list's `order` (docs/API.md
 // "Reading and changing"; null is the list's own: the whole map newest added first, a country's
@@ -152,9 +153,9 @@ export function photoPlace(photo, { country = true } = {}) {
   return landmark ?? place ?? 'No country yet';
 }
 
-/** A photo's own name in the list: its caption, else where it was taken, else "Photo" (or "Video"). */
+/** A photo's own name in the list: its caption (a capital first letter), else where it was taken, else "Photo" (or "Video"). */
 export function photoName(photo, place = photoPlace(photo)) {
-  return photo?.caption?.trim() || place || (photo?.kind === 'VIDEO' ? 'Video' : 'Photo');
+  return photoCaption(photo) || place || (photo?.kind === 'VIDEO' ? 'Video' : 'Photo');
 }
 
 /** The list's line under a photo's name: where (when not its name) and when it was taken: "Petra, Jordan · 4 Jul 2023". */

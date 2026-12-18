@@ -139,6 +139,19 @@ describe('HoverPreview', () => {
     expect(card().querySelector('img').getAttribute('src')).toMatch(/fr-.+-800\.webp$/);
   });
 
+  // 17 Dec 2026, the user's wish: the loading stamp is the photo album's, never the hover card's
+  it('shows its poster loading with the blur alone, no loading stamp', () => {
+    vi.useFakeTimers();
+    setHoverPoint({ x: 300, y: 400 });
+    render(<HoverPreview code='FR' showPoster />);
+    act(() => {
+      vi.advanceTimersByTime(180);
+    });
+    expect(card().querySelector('img').className).toContain('blur-sm');
+    expect(card().querySelector('[data-picture-loading]')).toBeNull();
+    expect(card().querySelector('[data-busy-ring]')).toBeNull();
+  });
+
   it('shows the placeholder card for a place with no poster', () => {
     setHoverPoint({ x: 300, y: 400 });
     render(<HoverPreview code='ZZ' showPoster />);

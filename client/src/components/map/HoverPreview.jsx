@@ -176,7 +176,8 @@ function HoverPreview({ code, status, showPoster }) {
       </div>
       {showPoster && poster ? (
         // The whole poster at its own shape, with no mat: the posters have their own
-        // printed border (17 Nov 2026, the user's wish; it was cropped square on a cream mat)
+        // printed border (17 Nov 2026, the user's wish; it was cropped square on a cream mat).
+        // No loading stamp while it comes, only the blur (17 Dec 2026, the user's wish).
         posterCode === code ? (
           <PosterImage poster={poster} alt='' className='overflow-hidden shadow-paper' />
         ) : (

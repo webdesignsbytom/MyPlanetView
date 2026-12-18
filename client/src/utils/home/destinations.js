@@ -62,6 +62,16 @@ export const LICENCES = {
 
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 
+// The globe's picture of the Earth (assets/home/earth.jpg, hooks/useHomeGlobe.js): Solar System
+// Scope's Earth textures, put together and colour graded (assets/home/CREDITS.txt). Credited on the
+// credits page (utils/credits/creditSections.js), as the home page has no footer.
+export const GLOBE_CREDIT = Object.freeze({
+  author: 'Solar System Scope',
+  licence: 'CC BY 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  source: 'https://www.solarsystemscope.com/textures/',
+});
+
 // Each photo's author, licence and page (Wikimedia Commons; Apia's is on English Wikipedia)
 const CREDITS = {
   '036': ['Ek2030372672', 'CC BY-SA 4.0', `${COMMONS}ULURU.jpg`],

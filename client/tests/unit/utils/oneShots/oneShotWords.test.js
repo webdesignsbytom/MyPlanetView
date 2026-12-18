@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ONE_SHOT_LIST_LABELS,
+  ONE_SHOT_NOT_YET_WORDS,
   listChoiceWords,
   oneShotGroupLabel,
   oneShotGroups,
@@ -18,6 +19,11 @@ describe('the lists and groups', () => {
     expect(oneShotGroupLabel('WONDERS', 'water')).toBe('Water and ice');
     expect(oneShotGroupLabel('JOURNEYS', 'water')).toBe('On the water');
     expect(oneShotGroupLabel('WONDERS', 'volcanoes')).toBe('Volcanoes');
+  });
+
+  // 18 Dec 2026, the user's wish: "not ticked yet should say not yet seen"
+  it('say one not ticked is not yet seen, a journey not yet done', () => {
+    expect(ONE_SHOT_NOT_YET_WORDS).toEqual({ WILDLIFE: 'Not yet seen', WONDERS: 'Not yet seen', JOURNEYS: 'Not yet done' });
   });
 
   it('give a list’s items in their groups, in order', () => {

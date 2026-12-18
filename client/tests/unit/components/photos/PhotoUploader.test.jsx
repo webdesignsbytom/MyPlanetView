@@ -189,6 +189,93 @@ describe('PhotoUploader', () => {
     expect(onBatchDone).not.toHaveBeenCalled();
   });
 
+  // Life's One Shots' tick (18 Dec 2026, the user's wish: "we dont need to add a location to the
+  // photo because we already have a location input in the form called 'where'")
+  it('in a form that asks where: the drop box alone, its photos going in the form’s country, never a video', async () => {
+    uploadPhoto.mockImplementation(async ({ file }) => ({ photo: { id: file.name, countryCode: 'KE' }, hadLocation: false }));
+    const { rerender } = renderUploader({ countryCode: 'TZ', dropOnly: true, photosOnly: true, uploadRules: { ...VIDEO_RULES, keepsOriginals: false }, photoCounts: { TZ: 3 }, videoCounts: { TZ: 1 } });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByText(/photos of Tanzania on this map/)).toBeNull();
+    expect(screen.queryByText(/videos of Tanzania/)).toBeNull();
+    expect(screen.queryByText(/print-quality copy/)).toBeNull();
+    expect(screen.queryByText(/location taken out/)).toBeNull();
+    expect(screen.queryByText('Videos come with First Class.')).toBeNull();
+    // Photos only, whatever the plan
+    expect(screen.getByText('Choose photos')).toBeTruthy();
+    expect(fileInput().getAttribute('accept')).not.toContain('video');
+    // The form's answer changes, and the next photos go there; a video dropped with them is left out
+    rerender(<PhotoUploader mapId='m1' countryCode='KE' dropOnly photosOnly uploadRules={VIDEO_RULES} />);
+    fireEvent.drop(document.querySelector('label[for]'), { dataTransfer: { files: [jpeg('a.jpg'), new File(['x'], 'clip.mp4', { type: 'video/mp4' })] } });
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(uploadPhoto.mock.calls[0][0]).toMatchObject({ countryCode: 'KE' });
+    expect(uploadVideo).not.toHaveBeenCalled();
+    expect(show).not.toHaveBeenCalled();
+    expect(await screen.findByText('Added')).toBeTruthy();
+  });
+
+  // 18 Dec 2026, the user's wish: "a new container over the top, where you can upload 1 or 5 images
+  // at once … and they have a very small preview below"
+  it('in its own dialog: takes only as many as fit, each a small preview in the order chosen', async () => {
+    // jsdom has no object URLs: stand-ins that say which file each was made for
+    const urls = [];
+    const had = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = vi.fn((file) => {
+      urls.push(file.name);
+      return `blob:${file.name}`;
+    });
+    const freed = vi.fn();
+    URL.revokeObjectURL = freed;
+    let finish;
+    uploadPhoto.mockImplementation(({ file }) =>
+      file.name === 'c.jpg' ? new Promise((resolve) => (finish = resolve)) : Promise.resolve({ photo: { id: file.name, countryCode: 'KE' }, hadLocation: false }),
+    );
+    const { rerender, unmount } = renderUploader({ countryCode: 'KE', dropOnly: true, photosOnly: true, maxFiles: 3, previews: true, uploadRules: RULES });
+    expect(fileInput().multiple).toBe(true);
+    fireEvent.drop(document.querySelector('label[for]'), { dataTransfer: { files: ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg', 'e.jpg'].map((n) => jpeg(n)) } });
+    expect(screen.getByRole('status').textContent).toBe('Only 3 more fit, so the first 3 were taken.');
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(3));
+    expect(uploadPhoto.mock.calls.map((call) => call[0].file.name)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
+    // Small previews, in the order chosen, no list of names
+    const list = screen.getByRole('list', { name: 'Your uploads' });
+    expect(list.className).toContain('grid-cols-[repeat(auto-fill,4rem)]');
+    await waitFor(() => expect(list.querySelectorAll('[data-upload-preview="done"]')).toHaveLength(2));
+    const tiles = [...list.querySelectorAll('li')];
+    expect(tiles.map((li) => li.querySelector('img').getAttribute('src'))).toEqual(['blob:a.jpg', 'blob:b.jpg', 'blob:c.jpg']);
+    expect(tiles.map((li) => li.textContent)).toEqual(['a.jpg: Added', 'b.jpg: Added', 'c.jpg: Waiting']);
+    expect(tiles[2].querySelector('[data-upload-bar]')).toBeTruthy();
+    expect(tiles[0].querySelector('[data-upload-bar]')).toBeNull();
+    // The form took the two added (maxFiles 1 now); the one still on its way counts, so none fit
+    rerender(<PhotoUploader mapId='m1' countryCode='KE' dropOnly photosOnly maxFiles={1} previews uploadRules={RULES} />);
+    expect(fileInput().disabled).toBe(true);
+    expect(document.querySelector('label[for]').getAttribute('aria-disabled')).toBe('true');
+    fireEvent.drop(document.querySelector('label[for]'), { dataTransfer: { files: [jpeg('f.jpg')] } });
+    expect(screen.getByRole('status').textContent).toBe('There’s no room for more.');
+    // Once it's added, one more fits: one at a time
+    finish({ photo: { id: 'c.jpg', countryCode: 'KE' }, hadLocation: false });
+    await waitFor(() => expect(fileInput().disabled).toBe(false));
+    expect(fileInput().multiple).toBe(false);
+    fireEvent.drop(document.querySelector('label[for]'), { dataTransfer: { files: [jpeg('g.jpg'), jpeg('h.jpg')] } });
+    expect(screen.getByRole('status').textContent).toBe('Only 1 more fits, so the first one was taken.');
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(4));
+    expect(uploadPhoto.mock.calls[3][0].file.name).toBe('g.jpg');
+    // The pictures are let go with the uploader
+    unmount();
+    expect(freed.mock.calls.map((call) => call[0])).toEqual(['blob:a.jpg', 'blob:b.jpg', 'blob:c.jpg', 'blob:g.jpg']);
+    expect(urls).toEqual(['a.jpg', 'b.jpg', 'c.jpg', 'g.jpg']);
+    URL.createObjectURL = had.create;
+    URL.revokeObjectURL = had.revoke;
+  });
+
+  it('says under its previews why one wasn’t added', async () => {
+    uploadPhoto.mockRejectedValue({ friendlyMessage: 'That file is too big.' });
+    renderUploader({ countryCode: '', dropOnly: true, photosOnly: true, maxFiles: 5, previews: true, uploadRules: RULES });
+    fireEvent.drop(document.querySelector('label[for]'), { dataTransfer: { files: [jpeg('big.jpg')] } });
+    expect(await screen.findByText('big.jpg: That file is too big.')).toBeTruthy();
+    const tile = screen.getByRole('list', { name: 'Your uploads' }).querySelector('li');
+    expect(tile.getAttribute('data-upload-preview')).toBe('failed');
+    expect(tile.textContent).toBe('big.jpg: Not added');
+  });
+
   it('takes dropped files too', async () => {
     uploadPhoto.mockResolvedValue({ photo: { id: 'x', countryCode: null }, hadLocation: false });
     renderUploader({ uploadRules: RULES });

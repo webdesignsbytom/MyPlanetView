@@ -155,6 +155,30 @@ describe('MomentCard', () => {
     expect([...tiles].every((t) => !t.className.includes('border'))).toBe(true);
   });
 
+  // 19 Dec 2026, the user's wish: the photos "edge to edge", not starting right of the stamp
+  it('sets its photos across the card’s whole width, under the stamp too', () => {
+    const { container } = card({ onOpenPhoto: vi.fn(), plainPhotos: true });
+    const list = screen.getByLabelText('Photos of Engaged');
+    const article = container.querySelector('article');
+    expect(list.parentElement).toBe(article);
+    expect(list.className.split(' ')).toContain('col-span-full');
+    expect(list.hasAttribute('data-moment-photos')).toBe(true);
+  });
+
+  // 18 Dec 2026, the user's wish: no gap between a country ticket's photos, across or down
+  it('sets plain photos side by side with no gap, framed ones a little apart', () => {
+    const framed = card({ onOpenPhoto: vi.fn() });
+    expect(screen.getByLabelText('Photos of Engaged').className).toContain('gap-1.5');
+    framed.unmount();
+
+    card({ onOpenPhoto: vi.fn(), plainPhotos: true });
+    const list = screen.getByLabelText('Photos of Engaged');
+    expect(list.className).toContain('gap-0');
+    expect(list.className).not.toContain('gap-1.5');
+    // A focused photo sits over its neighbours, so its ring shows
+    expect(screen.getByLabelText('Open photo 1 of Engaged').className).toContain('focus-visible:z-10');
+  });
+
   // 15 Dec 2026, the user's wish: small icons in the card's top right, and a pop-up in the middle
   // of the screen to confirm a delete
   it('gives editors Edit and Delete as round icons in its corner, Delete asking first in a pop-up', async () => {

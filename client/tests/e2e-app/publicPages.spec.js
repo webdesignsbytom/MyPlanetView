@@ -51,7 +51,7 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { name: 'Why My Planet View exists' })).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
     const policy = page.getByRole('link', { name: 'Read the privacy policy' });
     await expect(policy).toHaveCSS('color', 'rgb(3, 29, 55)');
-    await expect(page.getByRole('link', { name: 'Play the daily landmark' })).toHaveAttribute('href', '/daily');
+    await expect(page.getByRole('link', { name: 'Play the daily landmark' })).toHaveAttribute('href', '/daily-landmark-game');
 
     // Signed in, the call to action opens the map
     const cta = page.getByRole('region', { name: 'Back to your map' });
@@ -578,6 +578,8 @@ test.describe('The atlas look', () => {
     await page.goto('/map');
     await expect(page.locator('[data-map-loading]')).toHaveCount(0, { timeout: 30_000 });
     await page.getByRole('navigation', { name: 'Map tools' }).getByRole('button', { name: 'Map settings', exact: true }).click();
+    // In Settings' Preferences (18 Dec 2026, the user's redesign of Settings)
+    await page.locator('[data-settings-nav]').getByRole('button', { name: 'Preferences', exact: true }).click();
     const tips = page.getByRole('button', { name: 'Show the tips', exact: true });
     await tips.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);

@@ -9,6 +9,7 @@ import MapActionButton from '@/components/map/MapActionButton';
 import InlineAlert from '@/components/common/InlineAlert';
 // Utils
 import { copyContents, copyStatusText } from '@/utils/travelCopies/travelCopyWords';
+import { SETTINGS_HEADING, SETTINGS_SUBHEADING } from '@/components/map/settings/settingsLook';
 
 // The dialogs download when they're first opened
 const TravelCopyDialog = lazy(() => import('./TravelCopyDialog'));
@@ -27,7 +28,7 @@ function RequestLine({ title, status }) {
 }
 
 /**
- * Settings, "This map", for its owner or a co-owner (docs/API.md, "Travel copies"): "Bring
+ * Settings, "Import and download" ("This map" until 18 Dec 2026), for its owner or a co-owner (docs/API.md, "Travel copies"): "Bring
  * your travels" from another map they're on (TravelCopyDialog), their requests and how each
  * stands (a waiting one can be withdrawn), and the requests to copy from this map, each
  * opening TravelCopyReviewDialog. Approved copies are carried on while it's open
@@ -50,8 +51,8 @@ function TravelCopySection({ map }) {
   };
 
   return (
-    <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='travel-copy-heading'>
-      <h3 id='travel-copy-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+    <section className='grid gap-2' aria-labelledby='travel-copy-heading'>
+      <h3 id='travel-copy-heading' className={SETTINGS_HEADING}>
         Bring your travels
       </h3>
       <p className='text-sm opacity-80'>
@@ -81,7 +82,7 @@ function TravelCopySection({ map }) {
 
       {copies.incoming.length ? (
         <div className='grid gap-2'>
-          <h4 className='font-travel text-base uppercase tracking-wide text-poster-brown'>Requests to copy from this map</h4>
+          <h4 className={SETTINGS_SUBHEADING}>Requests to copy from this map</h4>
           <ul className='grid gap-2' aria-label='Requests to copy from this map'>
             {copies.incoming.map((r) => (
               <li key={r.id} className={ROW}>

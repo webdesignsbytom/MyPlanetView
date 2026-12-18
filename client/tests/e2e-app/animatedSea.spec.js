@@ -4,8 +4,14 @@ import { test, expect, HOME_MAP, openMap, openTool, pressCountry, pressTool } fr
 // docs/launch/_SiteChecks/Scroll-freeze-on-map-panels.md): it changes in small steps a few
 // times a second instead of on every frame, and stands still while a menu from the menu bar is
 // open ("not little things like popups or badge achieved modals or progress menus").
-// The other tests run with reduced motion, which leaves the sea still, so these don't.
-test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+// The other tests run with reduced motion, which leaves the sea still, so these turn motion on,
+// once the map has loaded: loading it with the sea moving, four browsers at once kept headless
+// Chromium drawing every frame, and the map took over 20 s (17 Dec 2026). The sea's animation
+// follows the setting as it changes (motion-reduce:animate-none).
+async function openMapWithMotion(page) {
+  await openMap(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
 
 // The sea's two layers' animations, as the browser runs them
 const seaAnimations = (page) =>
@@ -22,7 +28,7 @@ const expectSea = async (page, state) => {
 };
 
 test('the sea changes in steps, a few dozen colours a part, not on every frame', async ({ page }) => {
-  await openMap(page);
+  await openMapWithMotion(page);
   const animations = await seaAnimations(page);
   expect(animations.map((a) => a.name).sort()).toEqual(['ocean-deep', 'ocean-mid']);
   // Each part's ease is a staircase (CSS linear()), sea-mid dropping at once at 75%
@@ -52,7 +58,7 @@ test('the sea changes in steps, a few dozen colours a part, not on every frame',
 });
 
 test('the sea stands still while a menu from the menu bar is open, and moves under a country’s ticket', async ({ page }) => {
-  await openMap(page);
+  await openMapWithMotion(page);
   await expectSea(page, 'running');
 
   // A menu from the menu bar, then another, then none

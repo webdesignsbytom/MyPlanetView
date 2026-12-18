@@ -14,15 +14,22 @@ import { passportCover } from '@/utils/passport/passportBook';
  * travels in and the electronic passport's mark. A crease runs beside the spine. Business adds
  * a frame pressed blind into the leather, First Class a double one in foil. The leather and foil
  * colours come from the book's passport-* class. On wide screens it's one page wide, the shape
- * of a passport, and opens on its own spine.
+ * of a passport, and opens on its own spine. `picture` (the map's welcome, 19 Dec 2026): a closed
+ * passport on its own, hidden from screen readers, the shape of a passport at every width with
+ * a book's rounded corners, its title no heading.
  */
-function PassportCover({ map, headingId }) {
+function PassportCover({ map, headingId, picture = false }) {
   const cover = passportCover(map.plan);
+  const Root = picture ? 'div' : 'section';
+  const Title = picture ? 'p' : 'h2';
   return (
-    <section
-      aria-labelledby={headingId}
+    <Root
+      aria-labelledby={picture ? undefined : headingId}
+      aria-hidden={picture ? 'true' : undefined}
       data-cover={map.plan?.id || 'FREE'}
-      className='passport-board relative grid aspect-[88/125] w-full grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center pb-7 pl-11 pr-8 pt-10 text-center font-passport md:aspect-auto md:h-full md:w-1/2'
+      className={`passport-board relative grid aspect-[88/125] w-full grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center pb-7 pl-11 pr-8 pt-10 text-center font-passport ${
+        picture ? 'rounded-l-[0.25rem] rounded-r-[0.75rem]' : 'md:aspect-auto md:h-full md:w-1/2'
+      }`}
     >
       {/* The spine's rounded edge, and the hinge crease pressed in beside it */}
       <span aria-hidden='true' className='pointer-events-none absolute inset-y-0 left-0 w-5 bg-[linear-gradient(to_right,var(--cover-shade),transparent)]' />
@@ -44,9 +51,9 @@ function PassportCover({ map, headingId }) {
 
       <div className='grid content-center justify-items-center gap-5'>
         <PassportCrest className='w-[min(66%,14rem)]' />
-        <h2 id={headingId} className='foil-text pl-[0.3em] text-3xl font-bold uppercase leading-none tracking-2xl sm:text-4xl'>
+        <Title id={picture ? undefined : headingId} className='foil-text pl-[0.3em] text-3xl font-bold uppercase leading-none tracking-2xl sm:text-4xl'>
           Passport
-        </h2>
+        </Title>
       </div>
 
       <div className='grid justify-items-center gap-2.5'>
@@ -54,7 +61,7 @@ function PassportCover({ map, headingId }) {
         <p className='foil-text pl-[0.45em] text-2xs font-bold uppercase tracking-3xl'>{cover.label}</p>
         <PassportChipMark className='foil-raise w-10 text-[var(--foil)]' />
       </div>
-    </section>
+    </Root>
   );
 }
 

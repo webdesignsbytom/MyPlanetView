@@ -4,7 +4,7 @@ import MapPanel from './MapPanel';
 import PanelEmptyState from './PanelEmptyState';
 import { useAtlasLook } from '@/components/site/siteLook';
 // Utils
-import { TALL_PANELS, panelLoading } from '@/utils/map/panelLoading';
+import { SETTINGS_SIZE, STRINGS_SIZE, TALL_PANELS, panelLoading } from '@/utils/map/panelLoading';
 
 /**
  * Stands in for a map panel whose code is still on its way (a slow connection), or couldn't be
@@ -15,7 +15,8 @@ import { TALL_PANELS, panelLoading } from '@/utils/map/panelLoading';
  * a panel on wide screens and filling a phone's. Loading takes no focus, so the real panel
  * still knows what opened it. The photo album's and Life's One Shots' (TALL_PANELS) are their
  * panel's own size, as wide and as tall as the map page lets them be, so nothing changes size as
- * the panel takes over (17 Dec 2026, the user's wish).
+ * the panel takes over (17 Dec 2026, the user's wish), and so are Settings' (SETTINGS_SIZE) and
+ * the Strings panel's (STRINGS_SIZE).
  */
 function MapPanelFallback({ failed = false, panel = null, onClose }) {
   const atlas = useAtlasLook();
@@ -29,8 +30,16 @@ function MapPanelFallback({ failed = false, panel = null, onClose }) {
     );
   }
   const { Icon, title } = panelLoading(panel);
-  // The same size as MapPanel's `wide tall`, or a plain panel's width and as tall as its page
-  const size = TALL_PANELS.has(panel) ? 'nophone:w-full lg:w-[76vw] lg:max-w-full' : 'nophone:h-auto nophone:w-[28.5rem] nophone:max-w-full';
+  // The same size as MapPanel's `wide tall`, Settings' `broad fixedHeight`, the Strings panel's
+  // `aside fixedHeight`, or a plain panel's
+  // width and as tall as its page
+  const size = TALL_PANELS.has(panel)
+    ? 'nophone:w-full lg:w-[76vw] lg:max-w-full'
+    : panel === 'settings'
+      ? SETTINGS_SIZE
+      : panel === 'strings'
+        ? STRINGS_SIZE
+        : 'nophone:h-auto nophone:w-[28.5rem] nophone:max-w-full';
   return (
     <div
       data-panel-loading={panel ?? ''}

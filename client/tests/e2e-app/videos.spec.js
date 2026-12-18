@@ -90,6 +90,8 @@ async function chooseInBadge(page, name, label) {
   await badge.getByRole('combobox', { name }).selectOption({ label });
   await page.waitForLoadState();
   await expect(badge.getByRole('combobox', { name })).toHaveCount(0);
+  // On a map, the reloaded map's own wait (past the suite's 10 s on a busy machine: 19 Dec 2026)
+  if (/^\/maps?(\/|$)/.test(new URL(page.url()).pathname)) await mapReady(page);
 }
 
 const fileInput = (panel) => panel.getByLabel(/choose photos/i);
@@ -215,7 +217,7 @@ test.describe('Videos', () => {
     await expect.poll(() => slideVideo.evaluate((v) => v.muted)).toBe(true);
     await show.getByRole('button', { name: 'Turn the sound on' }).click();
     await expect(show.getByRole('button', { name: 'Turn the sound off' })).toBeVisible();
-    await expect(show.getByText('The end')).toBeVisible({ timeout: 6000 });
+    await expect(show.locator('[data-slide-end]')).toBeVisible({ timeout: 6000 });
     await show.getByRole('button', { name: 'Close the slideshow' }).click();
 
     // A browser that plays HLS itself (Safari, and this Chromium unpatched) is given the link

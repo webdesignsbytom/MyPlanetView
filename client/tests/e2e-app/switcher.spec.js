@@ -1,9 +1,9 @@
-import { test, expect, HOME_MAP, SAM_MAP, expectMapOpen, expectStats, openMap, openSwitcher, openTool } from './fixtures.js';
+import { test, expect, HOME_MAP, SAM_MAP, expectMapOpen, expectStats, openMap, openSettings, openSwitcher, openTool } from './fixtures.js';
 
+// Settings' "This map" (18 Dec 2026, the user's redesign of Settings: a part of its own)
 async function openThisMapSettings(page) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  return settings.getByRole('tabpanel', { name: 'This map' });
+  const { part } = await openSettings(page, 'This map');
+  return part;
 }
 
 test.describe('The map switcher', () => {
@@ -86,5 +86,52 @@ test.describe('The map switcher', () => {
     const after = await openSwitcher(page);
     await expect(after.getByRole('link', { name: new RegExp(`^${HOME_MAP}`) })).toBeVisible();
     await expect(after.getByRole('link', { name: /^Road trips/ })).toHaveCount(0);
+  });
+
+  // The user's design (19 Dec 2026): each map a ticket with its corners bitten out and a gold edge,
+  // a gold world map, a line, the name in bold over what's on it; the open map burgundy with a
+  // gold tick; then "+ New map"
+  test('each map is a ticket: a gold world map and its name, the open one burgundy with a tick', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const switcher = await openSwitcher(page);
+    // The title as written, in cream
+    await expect(switcher.getByRole('heading', { name: 'Your maps', exact: true })).toHaveAttribute('data-plain-title', '');
+
+    const open = switcher.getByRole('link', { name: new RegExp(`^${HOME_MAP}`) });
+    const other = switcher.getByRole('link', { name: new RegExp(`^${SAM_MAP}`) });
+    for (const ticket of [open, other]) {
+      await expect(ticket.locator('[data-world-map-icon]')).toBeVisible();
+      await expect(ticket.locator('[data-ticket-divider]')).toBeVisible();
+    }
+    await expect(open.locator('[data-open-now]')).toBeVisible();
+    await expect(other.locator('[data-open-now]')).toHaveCount(0);
+
+    // The edge and the paper each have a bite at every corner, and the open map's paper is its own
+    const look = (ticket) =>
+      ticket.evaluate((el) => {
+        const edge = getComputedStyle(el, '::before');
+        const paper = getComputedStyle(el, '::after');
+        return { bites: (edge.maskImage || edge.webkitMaskImage).match(/radial-gradient/g)?.length, paper: paper.backgroundImage };
+      });
+    const openLook = await look(open);
+    const otherLook = await look(other);
+    expect(openLook.bites).toBe(4);
+    expect(otherLook.bites).toBe(4);
+    expect(openLook.paper).toContain('linear-gradient');
+    expect(openLook.paper).not.toBe(otherLook.paper);
+    // The world map is the land's picture, drawn as a mask in gold
+    expect(await open.locator('[data-world-map-icon]').evaluate((el) => getComputedStyle(el).maskImage)).toContain('url(');
+
+    // Every ticket within the panel, a long name wrapping rather than widening it
+    const panel = await switcher.boundingBox();
+    for (const ticket of [open, other]) {
+      const box = await ticket.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(panel.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width);
+    }
+
+    const newMap = switcher.getByRole('button', { name: 'New map', exact: true });
+    await expect(newMap).toHaveAttribute('data-new-map', '');
+    await expect(newMap.locator('svg')).toHaveCount(1);
   });
 });

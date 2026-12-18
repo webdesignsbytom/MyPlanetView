@@ -85,6 +85,8 @@ test.describe('The print shop', () => {
   });
 
   test('a member prices a present for Gran, pays, and follows the order to the post', { tag: '@phone' }, async ({ page }) => {
+    // Pricing, paying, the post's few seconds and the admin's page: past 60 s on a busy machine
+    test.slow();
     await tryPhoto(page, 'framed-poster', 2400, 3200);
     await page.locator('[data-shop-frame="oak"]').click();
     await expect(page.locator('[data-shop-frame="oak"] input')).toBeChecked();
@@ -103,15 +105,19 @@ test.describe('The print shop', () => {
     await expect(page).toHaveURL(/\/shop\/orders\/[^/?]+\?paid=1$/);
     await expect(page.locator('[data-shop-thanks]')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: /^Framed poster, .+, oak frame$/ })).toBeVisible();
-    await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SENT');
+    // Sent to the printer, or posted already: the mock posts it 5 s after paying (MOCK_POST_MS),
+    // which a busy machine's page could take to show (19 Dec 2026)
+    await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', /^(SENT|SHIPPED)$/);
     await expect(page.getByRole('main')).toContainText('For your wall. Love, Charlie');
     await expect(page.getByRole('main')).toContainText(total);
 
     // A few seconds later the printer has posted it
+    // (each reload draws the page from scratch: 2 s per try was too short for a phone on a busy
+    // machine, 19 Dec 2026)
     await expect(async () => {
       await page.reload();
-      await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SHIPPED', { timeout: 2_000 });
-    }).toPass({ timeout: 20_000 });
+      await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SHIPPED', { timeout: 10_000 });
+    }).toPass({ timeout: 40_000 });
     await expect(page.locator('[data-shop-tracking]')).toContainText('Royal Mail');
 
     await page.getByRole('link', { name: 'All your orders' }).click();

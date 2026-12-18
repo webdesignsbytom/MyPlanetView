@@ -1,4 +1,4 @@
-import { test, expect, openMap, openTool } from './fixtures.js';
+import { test, expect, openMap, openSettings, settingsPart } from './fixtures.js';
 
 // The landmark pins setting (17 Nov 2026, the user's wish: finer control of the dots) and the
 // traveller dropdowns in Settings, which stay the same height whatever country is chosen.
@@ -6,9 +6,10 @@ import { test, expect, openMap, openTool } from './fixtures.js';
 
 const pins = (page) => page.locator('[data-landmark-pins]');
 
+// In Settings' "Map overlays" (18 Dec 2026, the user's redesign of Settings)
 async function choosePins(page, label) {
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('radio', { name: label, exact: true }).check();
+  const { settings, part } = await openSettings(page, 'Map overlays');
+  await part.getByRole('radio', { name: label, exact: true }).check();
   await settings.getByRole('button', { name: 'Close Settings' }).click();
   await expect(settings).toBeHidden();
 }
@@ -32,45 +33,38 @@ test('the landmark pins show only the passport’s, when zoomed in, always, or n
   await expect(pins(page)).toHaveCount(0);
 });
 
-// 14 Dec 2026, the user's wish: two to a row on large screens, one under another on phones
-test('the landmark pins’ choices are two to a row on a large screen, each on one line', { tag: '@phone' }, async ({ page }) => {
+// 18 Dec 2026, the user's design: one choice to a row, under its heading, beside the switches
+// (two to a row on large screens from 14 Dec 2026 until then)
+test('the landmark pins’ choices are one to a row, each on one line', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  const choices = settings.locator('[data-landmark-pins-picker] label');
+  const { part } = await openSettings(page, 'Map overlays');
+  const choices = part.locator('[data-landmark-pins-picker] label');
   await expect(choices).toHaveCount(4);
   const boxes = await choices.evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().toJSON()));
   const tops = boxes.map((box) => Math.round(box.top));
-  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
-  if (wide) {
-    // When zoomed in | Always, at every zoom; Only the landmarks in your passport | Off
-    expect(tops[0]).toBe(tops[1]);
-    expect(tops[2]).toBe(tops[3]);
-    expect(tops[2]).toBeGreaterThan(tops[0]);
-    // The long one on one line, as tall as the others
-    expect(Math.round(boxes[2].height)).toBe(Math.round(boxes[3].height));
-  } else {
-    expect(new Set(tops).size).toBe(4);
-  }
+  expect(new Set(tops).size).toBe(4);
+  for (let i = 1; i < 4; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1]);
+  // Each on one line, all one height, the long one too
+  expect(new Set(boxes.map((box) => Math.round(box.height))).size).toBe(1);
 });
 
 // 14 Dec 2026, the user's report: a press on Settings' empty space, then a key (a screenshot's),
-// drew a gold box round everything: the tab panel's focus ring
+// drew a gold box round everything: the part's focus ring (the tab panel's until 18 Dec 2026)
 test('a press on Settings’ text, then a key, rings nothing', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByText('Everyone who opens this map sees it in this style', { exact: false }).click();
+  const { part } = await openSettings(page, 'Map style');
+  await part.getByText('Visible to everyone you share this map with.', { exact: true }).click();
   await page.keyboard.press('Shift');
   const focused = await page.evaluate(() => {
     const el = document.activeElement;
-    return { role: el.getAttribute('role'), ringed: el.matches(':focus-visible'), outline: getComputedStyle(el).outlineStyle };
+    return { part: el.getAttribute('data-settings-section'), outline: getComputedStyle(el).outlineStyle };
   });
-  expect(focused).toEqual({ role: 'tabpanel', ringed: true, outline: 'none' });
+  expect(focused).toEqual({ part: 'style', outline: 'none' });
 });
 
 test('a traveller’s two country dropdowns are the same height, even with a long name chosen', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
-  await settings.getByRole('tab', { name: 'This map' }).click();
+  await openSettings(page, 'This map');
   const born = page.locator('#traveller-0-birth');
   const favourite = page.locator('#traveller-0-favourite');
   await favourite.selectOption('VC');
@@ -86,7 +80,7 @@ test('a traveller’s two country dropdowns are the same height, even with a lon
 // far below the scrolled panel, so focusing it scrolled the page to show it.
 test('choosing a style or a map type low in Settings leaves the map page where it is', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { part: settings } = await openSettings(page, 'Map style');
   const frame = page.locator('[data-map-style]:has(#main-content)');
   const pageMoved = () =>
     frame.evaluate((el) => Math.round(el.scrollTop + document.scrollingElement.scrollTop + el.getBoundingClientRect().top));
@@ -102,43 +96,106 @@ test('choosing a style or a map type low in Settings leaves the map page where i
   }
 });
 
-// 15 Dec 2026, the user's wishes: a dashed line between all of Settings' sections, and more room
-// between Help's buttons and the switches above them
-test('a dashed line parts every section of Settings, and Help’s buttons sit apart from its switches', async ({ page }) => {
+// 18 Dec 2026, the user's design: dashed lines between Settings' parts' sections, down between its
+// two columns, and between each two switches; Help's buttons apart from its switches (15 Dec 2026)
+test('dashed lines part Settings’ sections, its columns and its switches, and Help’s buttons sit apart', async ({ page }) => {
   await openMap(page);
-  const settings = await openTool(page, 'Map settings', 'Settings');
+  const { settings, part: style } = await openSettings(page, 'Map style');
+  const borders = (locator, side) =>
+    locator.evaluate((box, edge) => {
+      const s = getComputedStyle(box);
+      return { style: s[`border${edge}Style`], width: s[`border${edge}Width`] };
+    }, side);
 
-  // Each section's foot (each group of switches too): dashed but the last, which ends the panel
-  const feet = (selector) =>
-    settings.locator(selector).evaluate((box) =>
-      [...box.children].map((section) => {
-        const style = getComputedStyle(section);
-        return { style: style.borderBottomStyle, width: style.borderBottomWidth };
-      }),
-    );
-  const sections = await feet('[data-settings-view]');
-  expect(sections.length).toBeGreaterThan(6);
-  expect(sections.slice(0, -1).every((foot) => foot.style === 'dashed' && foot.width === '2px')).toBe(true);
-  // No line under the last (its style is the reset's solid, at no width)
-  expect(sections.at(-1).width).toBe('0px');
-  const groups = await feet('[data-setting-groups]');
-  expect(groups.length).toBe(5);
-  expect(groups.slice(0, -1).every((foot) => foot.style === 'dashed')).toBe(true);
-  expect(groups.at(-1).width).toBe('0px');
+  // Map style: a line under the styles, none under the map type, which ends the part
+  expect(await borders(style.locator('[data-map-style-picker]'), 'Bottom')).toEqual({ style: 'dashed', width: '2px' });
+  expect((await borders(style.locator('[data-map-type-picker]'), 'Bottom')).width).toBe('0px');
+
+  // Map details: two columns, a line down between them, and one between each two switches
+  const details = await settingsPart(settings, 'Map details');
+  expect(await borders(details.locator('[data-settings-column="right"]'), 'Left')).toEqual({ style: 'dashed', width: '2px' });
+  const rows = details.locator('[data-setting-group="map"] [data-setting-row]');
+  expect((await borders(rows.first(), 'Top')).width).toBe('0px');
+  expect((await borders(rows.nth(1), 'Top')).style).toBe('dashed');
 
   // Help's buttons: further below the last switch than the switches are from each other
-  const room = await settings.locator('[data-help-buttons]').evaluate((buttons) => {
+  const preferences = await settingsPart(settings, 'Preferences');
+  const room = await preferences.locator('[data-help-buttons]').evaluate((buttons) => {
     const help = buttons.closest('fieldset');
-    // Each switch's row (its track and its words)
-    const switches = [...help.querySelectorAll('[data-switch]')].map((track) => track.parentElement);
+    const switches = [...help.querySelectorAll('[data-setting-row]')].filter((row) => row.offsetParent);
     const last = switches.at(-1).getBoundingClientRect();
     const before = switches.at(-2).getBoundingClientRect();
     return { above: buttons.querySelector('button').getBoundingClientRect().top - last.bottom, between: last.top - before.bottom };
   });
   expect(room.above).toBeGreaterThanOrEqual(room.between + 10);
+});
 
-  // This map's last section, the free month, has its line above it as the rest do
-  await settings.getByRole('tab', { name: 'This map' }).click();
-  const top = await settings.locator('[data-free-month-section]').evaluate((section) => getComputedStyle(section).borderTopStyle);
-  expect(top).toBe('dashed');
+// 19 Dec 2026, the user's reports: "Bronze" ran past the part's edge and gave it a sideways
+// scrollbar, and Gold's ring was cut off at its edge; and on a smaller screen the 68rem panel ran
+// off it. On a laptop's screen and a big one: the panel on the screen, every part as wide as its
+// box, and choosing a metal moving nothing
+for (const size of [
+  { width: 1024, height: 768 },
+  { width: 1536, height: 864 },
+]) {
+  test(`Settings fits a ${size.width}px screen, no part scrolls sideways, and a metal’s ring moves nothing`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openMap(page);
+    const { settings, part: style } = await openSettings(page, 'Map style');
+    await expect(style).toBeVisible();
+    const box = await settings.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    // Beside the toolbar, never under it
+    const tools = await page.locator('nav[aria-label="Map tools"]').boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(tools.x + 1);
+
+    const sideways = () =>
+      settings.locator('[data-settings-part]').evaluate((part) => ({ content: part.scrollWidth, box: part.clientWidth, scroll: getComputedStyle(part).overflowX }));
+    for (const name of ['Map style', 'Visited places', 'Custom design', 'Map overlays', 'Map details', 'Preferences', 'This map', 'Plan', 'Import and download']) {
+      await settingsPart(settings, name);
+      const shown = await sideways();
+      expect(shown.content, name).toBeLessThanOrEqual(shown.box);
+      expect(shown.scroll).toBe('hidden');
+    }
+
+    // The metals: each name over its controls, all three on one line, nothing moving for Gold's ring
+    const visited = await settingsPart(settings, 'Visited places');
+    await visited.locator('[data-visited-look-card="BOTH"]').click();
+    const metals = visited.locator('[data-finish]');
+    await expect(metals).toHaveCount(3);
+    const places = () => metals.evaluateAll((buttons) => buttons.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
+    const before = await places();
+    expect(new Set(before.map(([, top]) => top)).size).toBe(1);
+    await visited.getByRole('button', { name: 'Gold' }).click();
+    await expect(visited.getByRole('button', { name: 'Gold' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await places()).toEqual(before);
+    // Its ring inside the part
+    const part = await visited.locator('xpath=ancestor::*[@data-settings-part]').boundingBox();
+    const frame = await visited.locator('[data-finish="GOLD"] [data-finish-frame]').boundingBox();
+    expect(frame.x).toBeGreaterThanOrEqual(part.x);
+    const shown = await sideways();
+    expect(shown.content).toBeLessThanOrEqual(shown.box);
+  });
+}
+
+// 19 Dec 2026, the user's wish: "a stamp for your plan level. a cool stamp like we have in the
+// stats panel". The test user's main map, on their Business plan
+test('Settings’ Plan shows the map’s class as a stamp, and why it travels in it', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const { part } = await openSettings(page, 'Plan');
+  const stamp = part.locator('[data-plan-stamp]');
+  await expect(stamp).toBeVisible();
+  await expect(stamp).toHaveAttribute('data-plan-stamp', 'REGULAR');
+  await expect(part.getByRole('img', { name: 'Travel class: Business Class' })).toBeVisible();
+  await expect(stamp.locator('[data-plan-word]')).toHaveText('BUSINESS');
+  await expect(stamp.locator('[data-plan-stars] polygon')).toHaveCount(2);
+  await expect(part.getByRole('heading', { name: 'This map travels Business Class' })).toBeVisible();
+  await expect(part.getByText('Your main map, so it travels on your Business plan.')).toBeVisible();
+  await expect(part.getByRole('link', { name: /Your plan and billing/ })).toHaveAttribute('href', '/account#account-plan-heading');
+  // Its words in the part, never past its edge
+  const box = await part.boundingBox();
+  const drawn = await stamp.boundingBox();
+  expect(drawn.x).toBeGreaterThanOrEqual(box.x - 1);
+  expect(drawn.x + drawn.width).toBeLessThanOrEqual(box.x + box.width + 1);
 });

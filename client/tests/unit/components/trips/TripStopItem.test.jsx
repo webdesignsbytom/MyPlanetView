@@ -138,4 +138,22 @@ describe('TripStopItem', { timeout: 20000 }, () => {
     expect(document.activeElement.getAttribute('aria-label')).toBe('Edit stop 2, France');
     expect(onFocused).toHaveBeenCalled();
   });
+
+  it('edits the trip planner’s stop in the moment form’s look, in its own box with no title strip', async () => {
+    const onSave = vi.fn().mockResolvedValue();
+    const { container } = render(item({ planner: true, onSave }));
+    fireEvent.click(screen.getByLabelText('Edit stop 2, France'));
+    const place = await screen.findByLabelText('Town or place', {}, { timeout: 10000 });
+    const editing = container.querySelector('[data-stop-editing]');
+    expect(editing.getAttribute('aria-label')).toBe('Edit stop 2');
+    expect(editing.contains(place)).toBe(true);
+    expect(container.querySelector('h3')).toBeNull();
+    expect(document.querySelector(`label[for="${place.id}"]`).className).toContain('text-left');
+    expect(document.querySelectorAll('[data-trip-date]').length).toBe(2);
+    expect(document.activeElement.id).toBe('stop-s1-country');
+    fireEvent.click(screen.getByText('Save stop'));
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'FR', placeName: 'Paris' })));
+    await waitFor(() => expect(container.querySelector('[data-stop-editing]')).toBeNull());
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Edit stop 2, France');
+  });
 });

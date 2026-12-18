@@ -21,8 +21,9 @@ const TripStopForm = lazy(() => import('./TripStopForm'));
 // Keyboard focus survives the changes: nothing focused is disabled while saving (a click
 // then is ignored), a moved stop's arrow keeps focus in its new place (or its other
 // arrow, once at an end of the list), and `focusEdit` (after a neighbouring stop is
-// removed) puts focus on its pencil.
-function TripStopItem({ stop, index, count, canEdit, busy, onMove, onSave, onRemove, focusEdit = false, onFocused }) {
+// removed) puts focus on its pencil. `planner`: the trip planner's stop, edited in the moment
+// form's look with no title strip (TripStopForm `planner`), under a dashed rule in the stop's box.
+function TripStopItem({ stop, index, count, canEdit, busy, onMove, onSave, onRemove, focusEdit = false, onFocused, planner = false }) {
   const [editing, setEditing] = useState(false);
   const where = [stop.landmarkName, stop.placeName].filter(Boolean).join(', ');
   const name = countryName(stop.countryCode);
@@ -113,7 +114,24 @@ function TripStopItem({ stop, index, count, canEdit, busy, onMove, onSave, onRem
         ) : null}
       </div>
 
-      {editing ? (
+      {editing && planner ? (
+        // In the stop's own dashed box, under a dashed rule: a box of its own there was one too many
+        <section aria-label={`Edit stop ${index + 1}`} className='grid border-t-2 border-dashed border-poster-brown/40 pt-3' data-stop-editing=''>
+          <Suspense fallback={null}>
+            <TripStopForm
+              idPrefix={`stop-${stop.id}`}
+              planner
+              initial={stop}
+              submitLabel='Save stop'
+              onCancel={closeEditing}
+              onSubmit={async (body) => {
+                await onSave(body);
+                closeEditing();
+              }}
+            />
+          </Suspense>
+        </section>
+      ) : editing ? (
         <TripStopFormCard title={`Edit stop ${index + 1}`} closeLabel={`Stop editing ${label}`} onClose={closeEditing} autoFocus>
           <Suspense fallback={null}>
             <TripStopForm

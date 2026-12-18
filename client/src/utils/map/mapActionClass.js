@@ -4,8 +4,18 @@
 // Polarsteps"), so it's the same size as the buttons beside it. A label on two lines sits close
 // (15 Dec 2026, the user's report: "Print or download" and its row had too much leading): 1.25rem
 // lines with 0.375rem above and below, so a one-line button is as tall as before (2rem inside).
-export function mapActionClass({ quiet = false, danger = false } = {}) {
-  return `grid-flow-col justify-center gap-2 text-center [grid-auto-columns:minmax(0,max-content)] [--btn-leading:1.25rem] [--btn-pad-x:1rem] [--btn-pad-y:0.375rem] [--btn-size:1.0625rem] ${
-    danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'
-  }`;
+// `iconStart`: the icon fixed at the button's left, the words centred in the room beside it, and
+// `smallOnPhone`: the lettering a size smaller on a phone (19 Dec 2026, the user's wishes, for the
+// statistics panel's grid of buttons). The button's first child is the icon, its second the words.
+// `small`: 13px lettering on every screen, and `bigIcon` an icon at the start 1.5rem across,
+// bigger than the words (the Strings panel's, 19 Dec 2026, the user's design and report: "icons
+// too small, text too big").
+export function mapActionClass({ quiet = false, danger = false, iconStart = false, smallOnPhone = false, small = false, bigIcon = false } = {}) {
+  const layout = iconStart
+    ? bigIcon
+      ? 'grid-cols-[1.5rem_minmax(0,1fr)] gap-2 [&>svg]:size-6'
+      : 'grid-cols-[1.25rem_minmax(0,1fr)] gap-1.5'
+    : 'grid-flow-col justify-center gap-2 [grid-auto-columns:minmax(0,max-content)]';
+  const size = small ? '[--btn-size:0.8125rem]' : smallOnPhone ? '[--btn-size:1.0625rem] phone:[--btn-size:0.9375rem]' : '[--btn-size:1.0625rem]';
+  return `${layout} text-center [--btn-leading:1.25rem] [--btn-pad-x:1rem] [--btn-pad-y:0.375rem] ${size} ${danger ? 'btn-danger' : quiet ? 'btn-paper' : 'btn-poster'}`;
 }
