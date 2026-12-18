@@ -1,10 +1,10 @@
 # Not planned yet: the models with no high-quality version
 
 Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md, as of 19 Dec 2026
-(387 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
+(386 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (281)
+## Drawn on the country maps (280)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
 - `abomey`: Royal Palaces of Abomey (BJ)
@@ -285,7 +285,6 @@ for a batch, they come off this list.
 - `xanthos`: Xanthos (TR)
 - `xixia-tombs`: Xixia Imperial Tombs (CN)
 - `zabid`: Zabid (YE)
-- `zamosc`: Zamość (PL)
 - `zhangjiajie`: Zhangjiajie (CN)
 
 ## Not drawn on the maps (106)

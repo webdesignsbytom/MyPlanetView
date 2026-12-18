@@ -216,7 +216,9 @@ test.describe('The design lab', () => {
     await expect(page.locator('[data-lab-side]')).toHaveCount(7);
 
     // Every tab in each row one height, side by side, never overlapping (laid out, as the chosen
-    // stamp is tilted)
+    // stamp is tilted). A pixel's give: tabs sharing a row's width are 368.66px each, and
+    // offsetLeft and offsetWidth, each rounded on its own, made two that touch overlap by one
+    // (19 Dec 2026)
     for (let i = 0; i < 12; i++) {
       for (const name of ['Settings', 'Life’s One Shots']) {
         const boxes = await designs
@@ -225,7 +227,7 @@ test.describe('The design lab', () => {
           .getByRole('tab')
           .evaluateAll((els) => els.map((el) => ({ height: el.offsetHeight, left: el.offsetLeft, right: el.offsetLeft + el.offsetWidth })));
         expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
-        for (let j = 1; j < boxes.length; j++) expect(boxes[j].left).toBeGreaterThanOrEqual(boxes[j - 1].right);
+        for (let j = 1; j < boxes.length; j++) expect(boxes[j].left).toBeGreaterThanOrEqual(boxes[j - 1].right - 1);
       }
     }
 

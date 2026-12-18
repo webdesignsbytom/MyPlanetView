@@ -368,7 +368,7 @@ The models on no batch yet, still in the cartoon look, are listed in `NOT-PLANNE
 45. [x] bursa, [x] divrigi, [x] ani, [x] st-thaddeus, [x] soltaniyeh, [x] gonbad-e-qabus, [x] sheikh-safi, [x] sheki, [x] yasawi, [x] kunya-urgench
 46. [x] merv, [x] bahla-fort, [x] al-zubarah, [x] qalat-al-bahrain, [x] quseir-amra, [x] bosra, [x] byblos, [x] hatra, [x] saint-simeon, [x] muliaage-palace
 47. [x] chusonji, [x] mireuksa, [x] temple-of-confucius, [x] jiangjun-tomb, [x] anuradhapura, [x] bagerhat, [x] paharpur, [x] lumbini, [x] ramappa, [x] pattadakal
-48. [ ] sarnath, [ ] koh-ker, [ ] sambor-prei-kuk, [ ] nakhon-si-thammarat, [ ] paoay-church, [ ] port-arthur, [ ] kourou-space-centre, [ ] california-lighthouse, [ ] hospicio-cabanas, [ ] trinidad-mission
+48. [x] sarnath, [x] koh-ker, [x] sambor-prei-kuk, [x] nakhon-si-thammarat, [x] paoay-church, [x] port-arthur, [x] kourou-space-centre, [x] california-lighthouse, [x] hospicio-cabanas, [x] trinidad-mission
 49. [ ] gondar, [ ] tomb-of-askia, [ ] kasubi-tombs, [ ] malabo-cathedral, [ ] timgad, [ ] sabratha, [ ] pile-dwellings, [ ] ouro-preto, [ ] lanse-aux-meadows, [ ] ggantija
 
 Batch 40 is laid out in metres with `hq.py`'s `Plan` (boxes, prisms and windows placed in metres).
@@ -453,3 +453,17 @@ than it stands, the hills along the Yalu left out. Anuradhapura's Ruwanwelisaya 
 smaller than it is, its elephant wall with fewer elephants. Paharpur's square of monks' cells is drawn much
 smaller than it is round the temple. Pattadakal is the Virupaksha temple and two of the smaller temples,
 drawn nearer to it than they stand, the rest of the group left out.
+
+Batch 48 is laid out the same way. Sarnath's Dhamek Stupa stands with the monastery ruins, the Dharmarajika's
+rings, the Mulagandhakuti's walls and the stump of Ashoka's pillar drawn round it, nearer than they are. Koh Ker's
+Prasat Thom is drawn with its enclosure wall and a little of the forest. Sambor Prei Kuk is three of its towers,
+drawn nearer each other than they stand. Nakhon Si Thammarat's chedi has its cloister drawn smaller than it is,
+with fewer of the little chedis. Paoay Church is drawn a little shorter than it is. Port Arthur's church stands
+far nearer the Penitentiary than it does, and the Penitentiary is drawn much shorter. At Kourou the water tower
+and the propellant tanks stand far nearer the pad than they do, and the water tower and lightning masts are drawn
+shorter, so the Ariane 5 stays the tallest thing. The California Lighthouse's house and the sea are drawn nearer
+the tower. Hospicio Cabañas has five courtyards of its twenty-three, the whole building drawn much smaller. At
+Trinidad the church is drawn much shorter and the plaza much smaller, with two rows of the Guaraní houses.
+
+Zamość (19 Dec 2026) is the first model made outside these batches: ChatGPT built it with `hq.py` and `parts.py`
+unchanged, the user chose it for the site, and it was rendered here on Blender 5.2 with the denoiser.
