@@ -40,22 +40,29 @@ const HERO_FILES = {
 export const aboutHeroPictures = () => ABOUT_HERO_SLUGS.map((slug) => printPicture(slug, HERO_FILES[slug]));
 
 /**
- * "Who it is for": each kind of map's photo, its licence (public domain or CC0 only) and where
- * it's from. People seen from behind, as they're on a page selling the site.
+ * "Who it is for": each kind of map's photo, its licence (public domain or CC0 only), where it's
+ * from, and its title and author (the credits page lists them). People seen from behind, as
+ * they're on a page selling the site.
  */
 export const TRAVELLER_PHOTOS = Object.freeze({
   solo: {
     files: { 480: [solo480Avif, solo480Webp], 960: [solo960Avif, solo960Webp] },
+    title: 'A hiker over the Soda Butte Creek and the Lamar River',
+    author: 'Yellowstone National Park',
     licence: 'Public domain',
     source: 'https://commons.wikimedia.org/wiki/File:Hiker_overlooking_the_Soda_Butte_Creek_and_Lamar_River_confluence_with_map_(42282681931).jpg',
   },
   couple: {
     files: { 480: [couple480Avif, couple480Webp], 960: [couple960Avif, couple960Webp] },
+    title: 'Tranquility',
+    author: 'Christopher Burns',
     licence: 'CC0',
     source: 'https://commons.wikimedia.org/wiki/File:Tranquility_(Unsplash).jpg',
   },
   family: {
     files: { 480: [family480Avif, family480Webp], 960: [family960Avif, family960Webp] },
+    title: 'A family on the Valle Grande Exploration Trail',
+    author: 'National Park Service',
     licence: 'Public domain',
     source: 'https://commons.wikimedia.org/wiki/File:A_family_hiking_the_Valle_Grande_Exploration_Trail._(bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG',
   },

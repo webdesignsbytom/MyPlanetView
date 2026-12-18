@@ -135,8 +135,11 @@ export function draftLeaksIn(dir) {
 //                          slug and status, plus loaders for the two below
 // virtual:country-page/xx  one country's whole page (content, name, landmarks)
 // virtual:country-index    the rows of the /countries index
+// virtual:country-festival-photos  every festival with a photo on these guides, with its
+//                          guide and the photo's credit (the credits page)
 const PAGES_ID = 'virtual:country-pages';
 const INDEX_ID = 'virtual:country-index';
+const FESTIVAL_PHOTOS_ID = 'virtual:country-festival-photos';
 const PAGE_PREFIX = 'virtual:country-page/';
 const RESOLVED = '\0';
 
@@ -177,6 +180,21 @@ const pageData = (content) => {
   const ownName = ownNameBeside(content.code, country.name);
   return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, landmarks };
 };
+
+/**
+ * The festivals with a photo on these guides, in the guides' order, each `{ key, name, code,
+ * slug, photo }` (`slug` its guide's, `photo` as the page data's): the credits page lists them
+ * (18 Dec 2026, the user's wish), only those of guides this build has.
+ */
+export function festivalPhotoCredits(pages) {
+  return pages.flatMap((content) =>
+    (content.whenToGo.festivals || []).flatMap((festival) => {
+      const key = festivalKey(content.code, festival.name);
+      const photo = photoOf(FESTIVAL_PHOTOS[key], FESTIVAL_LICENCES);
+      return photo ? [{ key, name: festival.name, code: content.code, slug: content.slug, photo }] : [];
+    }),
+  );
+}
 
 const indexRow = (content) => {
   const country = COUNTRY_BY_CODE[content.code];
@@ -220,7 +238,7 @@ export function countryPagesPlugin() {
       logger = config.logger;
     },
     resolveId(id) {
-      if (id === PAGES_ID || id === INDEX_ID || id.startsWith(PAGE_PREFIX)) return `${RESOLVED}${id}`;
+      if (id === PAGES_ID || id === INDEX_ID || id === FESTIVAL_PHOTOS_ID || id.startsWith(PAGE_PREFIX)) return `${RESOLVED}${id}`;
       return null;
     },
     load(id) {
@@ -229,6 +247,7 @@ export function countryPagesPlugin() {
       const all = pages();
       if (virtualId === PAGES_ID) return pagesModule(all);
       if (virtualId === INDEX_ID) return `export default ${JSON.stringify(all.map(indexRow))};`;
+      if (virtualId === FESTIVAL_PHOTOS_ID) return `export default ${JSON.stringify(festivalPhotoCredits(all))};`;
       const code = virtualId.slice(PAGE_PREFIX.length).toUpperCase();
       const content = all.find((page) => page.code === code);
       if (!content) this.error(`No country page for ${code}`);

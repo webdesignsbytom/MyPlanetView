@@ -19,6 +19,7 @@ import {
   COMPARE_PAGE_URL,
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
+  CREDITS_PAGE_URL,
   ADMIN_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
@@ -117,6 +118,8 @@ export const ImportPage = lazyPage(() => import('@/pages/import/ImportPage'));
 export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
 // An email's unsubscribe link (docs/API.md "Emails")
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
+// Who took the site's photos, and their licences (/credits)
+export const CreditsPage = lazyPage(() => import('@/pages/credits/CreditsPage'));
 // A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
@@ -187,6 +190,7 @@ const PAGES_BY_PATH = {
   [COMPARE_PAGE_URL]: ComparePage,
   [IMPORT_PAGE_URL]: ImportPage,
   [SCAN_PAGE_URL]: ScanPage,
+  [CREDITS_PAGE_URL]: CreditsPage,
   [ACCOUNT_PAGE_URL]: AccountPage,
   [LOGIN_PAGE_URL]: LoginPage,
   [SIGN_UP_PAGE_URL]: RegisterPage,

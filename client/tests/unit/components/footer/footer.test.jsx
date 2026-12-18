@@ -43,7 +43,7 @@ describe('FooterComponent', () => {
     expect(footer.getAttribute('aria-label')).toBe(`${CompanyName} site footer`);
     expect(linksOf('footer-explore')).toEqual(['Home', 'About', 'FAQ', 'Pricing', 'Daily landmark', 'Print shop', 'Contact']);
     expect(linksOf('footer-account')).toEqual(['Sign up', 'Log in']);
-    expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Cookie settings']);
+    expect(linksOf('footer-legal')).toEqual(['Terms', 'Privacy', 'Credits', 'Cookie settings']);
   });
 
   it('links My map, Bucket list, Challenges and Account for someone signed in', { timeout: 20000 }, async () => {

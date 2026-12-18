@@ -75,6 +75,7 @@ import {
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
+  CREDITS_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
@@ -153,6 +154,7 @@ import {
   ImportPage,
   ScanPage,
   UnsubscribePage,
+  CreditsPage,
   PassportPage,
   BucketListPage,
   WondersPage,
@@ -561,6 +563,9 @@ function App() {
 
             {/* An email's unsubscribe link (anyone) */}
             <Route path={UNSUBSCRIBE_PAGE_URL} element={<UnsubscribePage />} />
+
+            {/* Who took the site's photos, and their licences (anyone) */}
+            <Route path={CREDITS_PAGE_URL} element={<CreditsPage />} />
 
             {/* Bringing your travels from Polarsteps (signed in) */}
             <Route

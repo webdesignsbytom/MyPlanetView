@@ -23,6 +23,8 @@ export const monthPagePath = (slug) => `${WHERE_TO_GO_URL}/${slug}`;
 export const LEGAL_AGREEMENTS_PAGE_URL = '/user-agreements';
 export const TERMS_AND_CONDITIONS_PAGE_URL = '/user-agreements#terms-and-conditions';
 export const PRIVACY_POLICIES_PAGE_URL = '/user-agreements#privacy-policy';
+// Who took the site's photos and their licences (18 Dec 2026, the user's wish): public, browser-only
+export const CREDITS_PAGE_URL = '/credits';
 
 // Maintainance
 export const MAINTENANCE_PAGE_URL = '/down-for-maintenance';
@@ -195,6 +197,8 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   COMPARE_PAGE_URL,
+  // The credits, browser-only: built from the photo credits and the landmark list as it opens
+  CREDITS_PAGE_URL,
 ];
 
 // Pages whose address carries a secret (share code, invite token, password-reset or

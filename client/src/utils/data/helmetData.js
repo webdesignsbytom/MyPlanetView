@@ -62,6 +62,7 @@ import {
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
+  CREDITS_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
@@ -290,6 +291,12 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  // Who took the site's photos, and their licences (browser-only, not indexed)
+  [CREDITS_PAGE_URL]: {
+    pageName: 'Credits',
+    desc: `Who took the photos on ${CompanyName}, the licences they share them under, and where the words about each landmark come from.`,
+    indexing: 'noindex,follow',
+  },
   [UNSUBSCRIBE_PAGE_URL]: {
     pageName: 'Stop emails',
     desc: `Stop ${CompanyName}'s "On this day" emails.`,

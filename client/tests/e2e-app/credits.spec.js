@@ -1,0 +1,121 @@
+import { createRequire } from 'node:module';
+import { test, expect } from './fixtures.js';
+
+// The credits page (/credits; 18 Dec 2026, the user's wish: "build the credits page with all the
+// credits", every credit staying where it's shown too): every photo on the site with who took it,
+// its licence and where it's from, by where it shows, with a search. Linked from the footer.
+
+const AXE_SCRIPT = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+
+// The credits list is more than a thousand rows, its chunks big on the dev server
+const LOADED = { timeout: 30_000 };
+
+const credit = (page, id) => page.locator(`[data-credit="${id}"]`);
+const searchFor = (page, words) => page.getByRole('searchbox', { name: 'Search by place, photo or photographer' }).fill(words);
+
+async function openCredits(page) {
+  await page.goto('/about');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Credits', exact: true }).click();
+  await expect(page).toHaveURL(/\/credits$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Credits' })).toBeVisible();
+  await expect(page.locator('[data-credit]').first()).toBeVisible(LOADED);
+}
+
+// A card's colour, as one pixel
+const fill = (locator) =>
+  locator.evaluate((element) => {
+    const context = document.createElement('canvas').getContext('2d');
+    context.fillStyle = getComputedStyle(element).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  });
+const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
+const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+
+/** Every WCAG A and AA problem axe finds in the page's main. */
+async function problems(page) {
+  if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ path: AXE_SCRIPT });
+  return page.evaluate(async () => {
+    // eslint-disable-next-line no-undef
+    const result = await axe.run(document.querySelector('main'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
+    return result.violations.flatMap((v) => v.nodes.map((node) => `${v.id}: ${node.target.join(' ')} (${node.failureSummary?.split('\n')[1]?.trim() ?? ''})`));
+  });
+}
+
+test.describe('The credits page', () => {
+  test('the footer opens it: every photo, by where it shows, each credited as under the photo', { tag: '@phone' }, async ({ page }) => {
+    await openCredits(page);
+    const sections = page.locator('main [data-credit-section]');
+    await expect(sections).toHaveCount(6);
+    expect(await sections.evaluateAll((els) => els.map((el) => el.getAttribute('data-credit-section')))).toEqual([
+      'home',
+      'pages',
+      'landmarks',
+      'festivals',
+      'one-shots',
+      'words',
+    ]);
+    const count = await page.locator('[data-credit-count]').textContent();
+    expect(count).toMatch(/^All [\d,]+ photos$/);
+    expect(Number(count.replace(/\D/g, ''))).toBeGreaterThan(1700);
+
+    // A landmark's photo: named as the map names it, under its country, its author linked to its
+    // Commons page and its licence to the licence, and its picture there
+    await searchFor(page, 'colosseum');
+    const colosseum = credit(page, 'landmark:colosseum');
+    await expect(colosseum).toBeVisible();
+    await expect(page.locator('[data-credit-count]')).toHaveText(/^\d+ of [\d,]+ photos$/);
+    await expect(page.locator('[data-credit-group="landmarks-it"] h3')).toHaveText('Italy');
+    await expect(colosseum.locator('p').first()).toHaveText('Colosseum');
+    await expect(colosseum.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics, CC BY-SA 4.0');
+    await expect(colosseum.getByRole('link', { name: 'FeaturedPics' })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg');
+    await expect(colosseum.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', /^https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0/);
+    await expect.poll(() => colosseum.locator('img').evaluate((img) => img.complete && img.naturalWidth), LOADED).toBeGreaterThan(0);
+
+    // A festival's, linking to its guide
+    await searchFor(page, 'avignon');
+    const avignon = credit(page, 'festival:fr-festival-d-avignon');
+    await expect(avignon).toBeVisible();
+    await expect(avignon.locator('p').first()).toHaveText('Festival d\'Avignon');
+
+    // A One Shot's, the home page's and its globe's
+    await searchFor(page, 'giraffe');
+    await expect(credit(page, 'one-shot:giraffe')).toBeVisible();
+    await searchFor(page, 'mount fuji japan');
+    await expect(credit(page, 'home:392')).toBeVisible();
+    await searchFor(page, 'solar system scope');
+    await expect(credit(page, 'home:globe').locator('[data-credit-line]')).toHaveText('Picture: Solar System Scope, CC BY 4.0');
+
+    // Nothing found, said
+    await searchFor(page, 'nowhere at all');
+    await expect(page.locator('[data-credit]')).toHaveCount(0);
+    await expect(page.locator('[data-credit-count]')).toHaveText('No photo matches “nowhere at all”.');
+
+    // The festival's guide, from its credit
+    await searchFor(page, 'avignon');
+    await avignon.getByRole('link', { name: 'France guide' }).click();
+    await expect(page).toHaveURL(/\/countries\/france$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('France');
+  });
+
+  test('a section’s link at the top takes you to it', async ({ page }) => {
+    await openCredits(page);
+    await page.getByRole('navigation', { name: 'Sections of the credits' }).getByRole('link', { name: 'Festivals' }).click();
+    await expect(page).toHaveURL(/\/credits#credits-festivals$/);
+    await expect(page.locator('#credits-festivals')).toBeInViewport();
+  });
+
+  for (const colorScheme of ['light', 'dark']) {
+    test(`in ${colorScheme} mode its cards are ${colorScheme === 'light' ? 'navy' : 'cream'}, with no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await openCredits(page);
+      // A short list, so axe reads every row of it
+      await searchFor(page, 'france');
+      await expect(credit(page, 'festival:fr-festival-d-avignon')).toBeVisible();
+      const looksRight = colorScheme === 'light' ? isNavy : isCream;
+      await expect.poll(async () => looksRight(await fill(page.locator('[data-credit-section="landmarks"]')))).toBe(true);
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+});

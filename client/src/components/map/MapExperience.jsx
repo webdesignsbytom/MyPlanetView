@@ -16,6 +16,7 @@ import { OwnCountryNamesProvider } from '@/hooks/useOwnCountryNames';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useMapTheme from '@/hooks/useMapTheme';
+import useMapPageDocument from '@/hooks/useMapPageDocument';
 import useAchievements from '@/hooks/useAchievements';
 import useCookieChoiceMade from '@/hooks/useCookieChoiceMade';
 import useSignUpInvite from '@/hooks/useSignUpInvite';
@@ -560,6 +561,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // the grey tokens on <html> (useMapTheme), the atlas's included.
   useAtlasDocument();
   useMapTheme(styleId);
+  // No scrollbars on a touch screen anywhere on the map page (index.css, :root[data-map-open])
+  useMapPageDocument();
   const blackAndWhite = isMonoStyle(styleId);
 
   // Badges and goals (docs/API.md, "Badges and goals"): loaded with the map, and asked
