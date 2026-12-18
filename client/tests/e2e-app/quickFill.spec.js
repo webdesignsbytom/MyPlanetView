@@ -1,4 +1,4 @@
-import { test, expect, expectMapOpen, expectStats, openMap, openSwitcher, openTool } from './fixtures.js';
+import { test, expect, expectMapOpen, expectStats, mapReady, openMap, openSwitcher, openTool } from './fixtures.js';
 
 // "Where have you been?" (22 Nov 2026, the user's wish): optional, once, the first time a new
 // map loads (never on the sign-up or welcome pages), and from the country list any time after.
@@ -33,6 +33,7 @@ test('a new map offers to tick its countries at once, and only once', async ({ p
 
   // Asked once: not again on this map, or the next new one
   await page.reload();
+  await mapReady(page);
   await expectMapOpen(page, 'Ticked trips');
   await expect(dialog(page)).toHaveCount(0);
 

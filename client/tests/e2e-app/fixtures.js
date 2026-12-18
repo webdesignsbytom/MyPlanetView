@@ -364,7 +364,9 @@ export async function openStringsPanel(page) {
   const list = await openTool(page, 'Country list', 'Countries');
   await list.getByRole('button', { name: 'Strings', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Strings', exact: true });
-  await expect(panel).toBeVisible();
+  // The map's wait, as openTool's: its code downloads on the first opening ("Opening the
+  // strings…" past the suite's 10 s on a busy machine, 19 Dec 2026)
+  await expect(panel).toBeVisible({ timeout: MAP_READY_MS });
   return panel;
 }
 

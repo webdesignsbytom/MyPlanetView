@@ -103,7 +103,9 @@ test.describe('The print shop', () => {
     await expect(page).toHaveURL(/\/shop\/orders\/[^/?]+\?paid=1$/);
     await expect(page.locator('[data-shop-thanks]')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: /^Framed poster, .+, oak frame$/ })).toBeVisible();
-    await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', 'SENT');
+    // Sent to the printer, or posted already: the mock posts it 5 s after paying (MOCK_POST_MS),
+    // which a busy machine's page could take to show (19 Dec 2026)
+    await expect(page.locator('[data-shop-status]')).toHaveAttribute('data-shop-status', /^(SENT|SHIPPED)$/);
     await expect(page.getByRole('main')).toContainText('For your wall. Love, Charlie');
     await expect(page.getByRole('main')).toContainText(total);
 

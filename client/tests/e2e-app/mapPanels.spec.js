@@ -370,14 +370,15 @@ test('closing the Strings or Capital cities the country list opened brings the l
 
   await list.getByRole('button', { name: 'Strings', exact: true }).click();
   const strings = page.getByRole('dialog', { name: 'Strings', exact: true });
-  await expect(strings).toBeVisible();
+  // Each panel's code downloads on its first opening: the map's wait, as openTool's (19 Dec 2026)
+  await expect(strings).toBeVisible({ timeout: 30_000 });
   await expect(list).toHaveCount(0);
   await strings.getByRole('button', { name: /^Close/ }).first().click();
   await expect(list).toBeVisible();
 
   await list.getByRole('button', { name: 'Capital cities', exact: true }).click();
   const capitals = page.getByRole('dialog', { name: 'Capital cities', exact: true });
-  await expect(capitals).toBeVisible();
+  await expect(capitals).toBeVisible({ timeout: 30_000 });
   await expect(list).toHaveCount(0);
   await capitals.getByRole('button', { name: /^Close/ }).first().click();
   await expect(list).toBeVisible();

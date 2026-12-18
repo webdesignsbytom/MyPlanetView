@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, sharedMapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, settingsPart, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
+import { test, expect, HOME_MAP, HOME_SHARE_CODE, MOCK_STORE_KEY, SAM_MAP, SAM_SHARE_CODE, expectMapOpen, expectStats, goInApp, mapReady, sharedMapReady, openMap, openShareRow, openSwitcher, openTool, openTrips, pressTool, settingsPart, showsBanner, showTools, signOut, toolbar } from './fixtures.js';
 
 // The dialog with one of its rows open, Manage access unless told (17 Dec 2026, the user's design
 // and wishes: its rows fold open under themselves, one at a time)
@@ -454,6 +454,7 @@ test.describe('Co-owners', () => {
       { key: MOCK_STORE_KEY, name: HOME_MAP },
     );
     await page.reload();
+    await mapReady(page);
     await expectMapOpen(page, HOME_MAP);
 
     const dialog = await openShareDialog(page, 'Invite people');
