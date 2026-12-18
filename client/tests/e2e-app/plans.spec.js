@@ -1,4 +1,4 @@
-import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, openMap, openSettings, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
+import { test, expect, HOME_MAP, MOCK_STORE_KEY, expectMapOpen, makeJpeg, mapReady, openMap, openSettings, openShareRow, openSwitcher, openTool, openUploader, pressTool } from './fixtures.js';
 
 // Paid plans (docs/API.md, "Plans and billing", "Map limits", "Transferring a map",
 // "Leaving") against mock mode, where Checkout applies at once and comes back to
@@ -14,6 +14,8 @@ async function chooseInBadge(page, name, label) {
   await badge.getByRole('combobox', { name }).selectOption({ label });
   await page.waitForLoadState();
   await expect(badge.getByRole('combobox', { name })).toHaveCount(0);
+  // On a map, the reloaded map's own wait (past the suite's 10 s on a busy machine: 19 Dec 2026)
+  if (/^\/maps?(\/|$)/.test(new URL(page.url()).pathname)) await mapReady(page);
 }
 
 /** Change the saved demo data, then load the page again so mock mode reads it. */

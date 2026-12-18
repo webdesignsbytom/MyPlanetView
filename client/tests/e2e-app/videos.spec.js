@@ -90,6 +90,8 @@ async function chooseInBadge(page, name, label) {
   await badge.getByRole('combobox', { name }).selectOption({ label });
   await page.waitForLoadState();
   await expect(badge.getByRole('combobox', { name })).toHaveCount(0);
+  // On a map, the reloaded map's own wait (past the suite's 10 s on a busy machine: 19 Dec 2026)
+  if (/^\/maps?(\/|$)/.test(new URL(page.url()).pathname)) await mapReady(page);
 }
 
 const fileInput = (panel) => panel.getByLabel(/choose photos/i);
