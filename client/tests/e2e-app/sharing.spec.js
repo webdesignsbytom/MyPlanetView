@@ -370,7 +370,14 @@ test.describe('Sharing a map', () => {
     await list.getByRole('button', { name: 'Thailand', exact: true }).click();
 
     const thailand = page.getByRole('dialog', { name: 'Thailand' });
-    await expect(thailand.getByText(/^Visited, first on /)).toBeVisible();
+    // On a phone held upright, its stamp and first visit in the header (no stub since 19 Dec 2026)
+    if (page.viewportSize().width < 768) {
+      const status = thailand.locator('[data-ticket-status]');
+      await expect(status).toContainText('Visited');
+      await expect(status).toContainText(/First went \d+ \w+ \d{4}/);
+    } else {
+      await expect(thailand.getByText(/^Visited, first on /)).toBeVisible();
+    }
     await expect(thailand.getByRole('combobox')).toHaveCount(0);
     await expect(thailand.getByRole('button', { name: 'Add photos', exact: true })).toHaveCount(0);
 

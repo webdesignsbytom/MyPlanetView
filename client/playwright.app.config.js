@@ -16,9 +16,6 @@ const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './tests/e2e-app',
-  // The design lab is development only: its spec never runs in CI (17 Dec 2026, the user's
-  // decision), only locally. Its unit tests are left out the same way (vitest.config.js).
-  testIgnore: process.env.CI ? ['**/designLab.spec.js'] : undefined,
   // Waits out the dev server's cold start before the first test (warm-up.js)
   globalSetup: './tests/e2e-app/warm-up.js',
   fullyParallel: true,

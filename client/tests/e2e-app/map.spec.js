@@ -174,17 +174,36 @@ test.describe('The map page', () => {
     const landmarks = ticket.locator('#landmarks-FR');
     const oneShots = ticket.locator('[data-one-shots-here="FR"]');
     await expect(capital).toContainText('Capital: Paris');
-    const top = async (locator) => (await locator.boundingBox()).y;
-    const [first, second, third] = [await rules.nth(0).boundingBox(), await rules.nth(1).boundingBox(), await rules.nth(2).boundingBox()];
+    await expect(landmarks).toBeVisible();
+    await expect(oneShots).toBeAttached();
+    // Every place in one reading: one by one, the ticket's lists still filling in moved what
+    // came after a line between two readings (19 Dec 2026, a phone: the capital read 87px lower)
+    const at = await ticket.evaluate((el) => {
+      // Plain numbers: a DOMRect's are getters, which don't cross back to the test
+      const box = (node) => {
+        const { y, width, height } = node.getBoundingClientRect();
+        return { y, width, height };
+      };
+      const [first, second, third] = [...el.querySelectorAll('[data-ticket-rule]')].map(box);
+      return {
+        first,
+        second,
+        third,
+        capital: box(el.querySelector('[data-country-capitals]')).y,
+        landmarks: box(el.querySelector('#landmarks-FR')).y,
+        oneShots: box(el.querySelector('[data-one-shots-here="FR"]')).y,
+      };
+    });
+    const { first, second, third } = at;
     // A line you can see, across the content
     expect(first.height).toBeGreaterThan(0);
     expect(first.width).toBeGreaterThan(200);
-    expect(first.y).toBeLessThan(await top(capital));
-    expect(second.y).toBeGreaterThan(await top(capital));
-    expect(second.y).toBeLessThan(await top(landmarks));
+    expect(first.y).toBeLessThan(at.capital);
+    expect(second.y).toBeGreaterThan(at.capital);
+    expect(second.y).toBeLessThan(at.landmarks);
     // The last above Life's One Shots, below the landmarks, as wide as the others
-    expect(third.y).toBeGreaterThan(await top(landmarks));
-    expect(third.y).toBeLessThan(await top(oneShots));
+    expect(third.y).toBeGreaterThan(at.landmarks);
+    expect(third.y).toBeLessThan(at.oneShots);
     expect(Math.round(third.width)).toBe(Math.round(first.width));
   });
 
