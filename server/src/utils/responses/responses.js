@@ -264,6 +264,8 @@ export const EVENT_MESSAGES = {
   offerKeyTaken: `An offer with that key already exists.`,
   offerInvalid: `Check the offer's details: a key, partner, kind, title, at least one placement and an https link.`,
   offersImportInvalid: `Nothing was imported: fix the offers listed and try again.`,
+  offerViewsInvalid: `Send the cards seen as a list of up to 50, each with an offer's id and placement.`,
+  offerResultsRangeInvalid: `Choose a span of days that ends today or earlier, starts on or before its end, and is at most 400 days long.`,
   promoCodeDetailsInvalid: `Check the code's details: a label, and limits that are whole numbers or empty.`,
   invalidMomentKind: `Choose what kind of moment it is from the list.`,
   invalidMomentTitle: `Give the moment a title of 1 to 120 characters.`,

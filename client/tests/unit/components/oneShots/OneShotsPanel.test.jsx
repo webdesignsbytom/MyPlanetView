@@ -176,6 +176,15 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(grid.className).not.toMatch(/gap-y-5|phone:gap-y-4/);
   });
 
+  // 19 Dec 2026, the user's report: on a phone the photos sat inside the dropdown above them. The
+  // room round the cards (for a seal and the focus ring) reaches out past the column's edges
+  it('lets the room round its cards reach out past the column, so the pictures line up with it', () => {
+    const { container } = open();
+    const grid = container.querySelector('[data-one-shot-group]');
+    expect(grid.className.split(' ')).toEqual(expect.arrayContaining(['-mx-3', 'p-2']));
+    expect(grid.parentElement.className.split(' ')).toEqual(expect.arrayContaining(['-mx-3', 'px-3', 'overflow-y-auto']));
+  });
+
   it('lists a list’s chapters with their icons, the first showing beside them', () => {
     const { container } = open();
     const index = within(screen.getByRole('navigation', { name: 'Chapters' }));

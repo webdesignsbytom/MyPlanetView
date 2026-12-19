@@ -78,6 +78,7 @@ export function tripCardOptions(trip, map, design = null) {
     fileName: 'my-planet-view-trip.png',
     shareText: counted.length ? `Just back from ${trip.title}: ${counted.join(' in ')}.` : `Just back from ${trip.title}.`,
     dialogTitle: 'Share a picture of your trip',
+    dialogIntro: 'Your trip’s countries and counts for Instagram, WhatsApp or anywhere. Never your photos.',
   };
 }
 
@@ -106,6 +107,7 @@ export function collectionCardOptions(collection) {
           ? `Gold for ${collection.name}: its landmark, stamped in my travel passport.`
           : `Every one of ${collection.name}’s ${collection.total} landmarks, stamped in my travel passport.`,
     dialogTitle: 'Share your medal',
+    dialogIntro: 'Share your travel medal on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -129,6 +131,7 @@ export function oneShotsCardOptions(map, ticks = []) {
     fileName: 'my-planet-view-one-shots.png',
     shareText: `Life’s One Shots so far: ${counts.WILDLIFE} ${word(counts.WILDLIFE, 'animal', 'animals')}, ${counts.WONDERS} ${word(counts.WONDERS, 'wonder', 'wonders')} and ${counts.JOURNEYS} ${word(counts.JOURNEYS, 'journey', 'journeys')}.`,
     dialogTitle: 'Share Life’s One Shots',
+    dialogIntro: 'What you’ve seen and done so far, for Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -161,6 +164,7 @@ export function bucketCardOptions(item, progress = null, map = null) {
     fileName: 'my-planet-view-bucket-list.png',
     shareText: bucketShareText(item, progress || {}),
     dialogTitle: 'Share what you ticked off',
+    dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -186,6 +190,7 @@ export function badgeCardOptions(badge, map = null) {
     fileName: `my-planet-view-badge-${String(badge.key).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
     shareText: `New badge on my travel map: ${words.name}! ${countries} ${word(countries, 'country', 'countries')} so far.`,
     dialogTitle: 'Share your badge',
+    dialogIntro: 'Share your new badge on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -226,6 +231,7 @@ export function goalCardOptions(goal, map = null, design = null) {
     fileName: 'my-planet-view-goal.png',
     shareText: `Goal reached on my travel map: ${name}!`,
     dialogTitle: 'Share your goal',
+    dialogIntro: 'Share your goal on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -268,5 +274,6 @@ export function vsCardOptions(group) {
     fileName: 'my-planet-view-vs.png',
     shareText: `${ordinal ? `${ordinal} place` : 'Medals'} in “${group.title}”: ${medalsWords(me)}. Compare your travels with mine on My Planet View.`,
     dialogTitle: 'Share your medals',
+    dialogIntro: 'Share your medals on Instagram, WhatsApp or anywhere.',
   };
 }

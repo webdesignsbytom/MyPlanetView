@@ -9,7 +9,7 @@ export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 // The protocol takes up to 10,000 addresses a request
 export const INDEXNOW_MAX_URLS = 10000;
 
-/** The key file's address on a site ("https://myplanetview.com/<key>.txt"). */
+/** The key file's address on a site ("https://myplanetview.me/<key>.txt"). */
 export const keyLocation = (origin) => `${String(origin).replace(/\/+$/, '')}/${INDEXNOW_KEY}.txt`;
 
 /** A sitemap's pages: `[{ loc, lastmod }]` (lastmod null where the sitemap gives none). */

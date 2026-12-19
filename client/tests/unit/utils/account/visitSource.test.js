@@ -15,7 +15,7 @@ import {
   sourceFor,
 } from '@/utils/account/visitSource';
 
-const ORIGIN = 'https://myplanetview.com';
+const ORIGIN = 'https://myplanetview.me';
 const page = (pathname, search = '', referrer = '') => ({ pathname, search, referrer, origin: ORIGIN });
 
 describe('the lists', () => {

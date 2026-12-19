@@ -2,12 +2,12 @@
 
 > **Agreed 16 Nov 2026, with payment for paying followers added 9 Dec 2026; not yet checked by a lawyer.** For each creator, fill in the [square brackets], then delete this box before sending.
 
-This agreement is between **Byte Toast Studio**, which runs My Planet View (myplanetview.com), 70 Monksmead, Tavistock, Devon PL19 8ER, United Kingdom ("we"), and **[creator's name]**, who posts as **[channel or handle]** ("you").
+This agreement is between **Byte Toast Studio**, which runs My Planet View (myplanetview.me), 70 Monksmead, Tavistock, Devon PL19 8ER, United Kingdom ("we"), and **[creator's name]**, who posts as **[channel or handle]** ("you").
 
 ## 1. What you get
 
 - **First Class free for 24 months**, from the day we set it up on your account ([date]). There's no card and nothing to pay, and it doesn't renew on its own.
-- **Your own code**, [CODE], and a sign-up link for each place you post: TikTok, Instagram, YouTube, and one for anywhere else. Each is myplanetview.com/sign-up?code=[CODE] with a tag for the place on the end (for TikTok, `&utm_source=creator&utm_medium=tiktok`). Use the one for the place you're posting, so we can see which platform people come from.
+- **Your own code**, [CODE], and a sign-up link for each place you post: TikTok, Instagram, YouTube, and one for anywhere else. Each is myplanetview.me/sign-up?code=[CODE] with a tag for the place on the end (for TikTok, `&utm_source=creator&utm_medium=tiktok`). Use the one for the place you're posting, so we can see which platform people come from.
 - **$5 or $10 for each follower who pays**, as section 8 explains.
 - **An offer for your followers:** anyone who signs up with your code gets their first two months free on Business or First Class, whichever they choose (everyone else gets a 30-day trial).
 - **Your numbers**, whenever you ask: how many people signed up with your code, verified their email, started their free months and now pay, and what they've earned you. These are totals only, never names or email addresses.
@@ -77,4 +77,4 @@ Your membership is given in return for your post, and we pay you for your paying
 
 ## 11. Contact and agreeing
 
-Write to us at hello@myplanetview.com. Replying "I agree" to the email this came with counts as agreeing to it.
+Write to us at hello@myplanetview.me. Replying "I agree" to the email this came with counts as agreeing to it.

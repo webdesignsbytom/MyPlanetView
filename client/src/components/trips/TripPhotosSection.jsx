@@ -146,6 +146,9 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
             adEvery={adEvery}
             nextTrip={upcoming ? trip : null}
             mapKey={`trip:${trip.id}`}
+            // The end card's Share (19 Dec 2026, the user's wish): "Make a slideshow" with the
+            // trip's photos ticked, for those who can make one here (as "Make a slideshow" above)
+            makeShow={canEdit && trip.canDelete && !shareCode ? { mapId: trip.mapId, source, defaultTitle: trip.title } : null}
             onEnd={onSlideshowEnd}
             onClose={() => setPlaying(false)}
           />

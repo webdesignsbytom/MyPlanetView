@@ -92,7 +92,7 @@ describe('ComparePage', () => {
     const link = await screen.findByLabelText('Their share link');
     const compare = screen.getByText('Compare').closest('button');
     expect(compare.disabled).toBe(true);
-    fireEvent.change(link, { target: { value: 'https://myplanetview.com/shared/abcd-efgh-jkmn' } });
+    fireEvent.change(link, { target: { value: 'https://myplanetview.me/shared/abcd-efgh-jkmn' } });
     expect(compare.disabled).toBe(false);
     fireEvent.click(compare);
     await waitFor(() => expect(results()).toBeTruthy());

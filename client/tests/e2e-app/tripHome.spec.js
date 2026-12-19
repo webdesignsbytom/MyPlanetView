@@ -45,7 +45,7 @@ test('the day after a trip, the map welcomes them home: a picture of the trip an
   // One country: its own map with its regions, not a speck on the world (24 Nov 2026, the user's wish)
   await expect(card).toHaveAttribute('data-map-view', 'country');
   const download = page.waitForEvent('download');
-  await dialog.getByRole('button', { name: 'Save the picture' }).click();
+  await dialog.getByRole('button', { name: 'Save picture' }).click();
   expect((await download).suggestedFilename()).toBe('my-planet-view-trip.png');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

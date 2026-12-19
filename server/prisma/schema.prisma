@@ -1873,6 +1873,7 @@ model AffiliateOffer {
   endsAt   DateTime?
 
   clicks OfferClickDaily[]
+  views  OfferViewDaily[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1891,6 +1892,21 @@ model OfferClickDaily {
 
   @@id([offerId, day, placement])
   @@map("offer_click_daily")
+}
+
+// Times a card was seen (at least half of it on screen for a second), counted per offer,
+// UTC day and placement as the clicks are, and nothing else: no person, map, share code or
+// time of day (docs/API.md, "Travel offers"; docs/business/ADS-AND-AFFILIATES.md)
+model OfferViewDaily {
+  offerId   String
+  offer     AffiliateOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  day       DateTime       @db.Date
+  placement OfferPlacement
+  count     Int            @default(0)
+
+  @@id([offerId, day, placement])
+  @@index([day])
+  @@map("offer_view_daily")
 }
 
 // ── Plans and payments (docs/API.md, "Plans and billing") ────────────────────

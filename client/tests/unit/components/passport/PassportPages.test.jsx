@@ -32,6 +32,39 @@ describe('PassportLeaf', () => {
     expect(head.textContent).toContain('My Planet View');
     // The fold down the middle, drawn on wide screens
     expect(section.querySelector('.passport-fold').getAttribute('aria-hidden')).toBe('true');
+    // At full size: nothing drawn smaller or laid out for it
+    const content = section.querySelector('[data-leaf-content]');
+    expect(content.hasAttribute('data-page-zoom')).toBe(false);
+    expect(content.getAttribute('style')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: a phone's first page fits the screen, drawn smaller if need be
+  it('draws its content smaller with a zoom, the running head and number at full size', () => {
+    const { container } = render(
+      <PassportLeaf pageNumber={2} labelledBy='page-heading' zoom={0.85}>
+        <h2 id='page-heading'>Travellers</h2>
+      </PassportLeaf>,
+    );
+    const section = container.querySelector('section');
+    const content = section.querySelector('[data-leaf-content]');
+    expect(content.getAttribute('data-page-zoom')).toBe('0.85');
+    expect(content.style.zoom).toBe('0.85');
+    expect(content.textContent).toBe('Travellers');
+    expect(section.firstElementChild.closest('[data-page-zoom]')).toBeNull();
+    expect(section.lastElementChild.previousElementSibling.closest('[data-page-zoom]')).toBeNull();
+  });
+
+  it('a hidden copy laid out for a zoom: as wide as the zoom gives it room for, at full size', () => {
+    const { container } = render(
+      <PassportLeaf pageNumber={2} labelledBy='page-heading' measureZoom={0.8}>
+        <h2 id='page-heading'>Travellers</h2>
+      </PassportLeaf>,
+    );
+    const content = container.querySelector('[data-leaf-content]');
+    // 100% / 0.8, as the browser writes it
+    expect(content.style.width).toBe('calc(125%)');
+    expect(content.getAttribute('style')).not.toContain('zoom');
+    expect(content.hasAttribute('data-page-zoom')).toBe(false);
   });
 });
 

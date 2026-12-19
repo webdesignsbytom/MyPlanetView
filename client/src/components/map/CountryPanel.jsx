@@ -666,8 +666,10 @@ function CountryPanel({
       {/* The country's photos as a zip, and partner offers for it (every plan, only when
           asked for), before the landmarks, whose list can be long: side by side from lg, in
           equal columns that fill the row (18 Nov 2026, the user's wish), one to a row below,
-          evenly spaced; the labels name no country. */}
-      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col'>
+          evenly spaced; the labels name no country. Their lettering a size smaller than the map's
+          buttons, 15px (19 Dec 2026, the user's wish): each is a button in a span, the dialogs
+          they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons). */}
+      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem]' data-ticket-more-buttons=''>
         {!parent && (canEdit || locked) && photoSource?.mapId && photos.photos.length ? (
           <PrintDownload inMapPanel fill scope={{ mapId: photoSource.mapId, country: code }} title={country.name} />
         ) : null}

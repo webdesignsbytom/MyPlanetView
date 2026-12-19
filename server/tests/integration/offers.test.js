@@ -127,3 +127,92 @@ describe('how often a viewer sees a card', () => {
     expect(data(await owner.agent.get(`/api/trips/${trip.id}`)).trip.ads).toEqual({ every: 12 });
   });
 });
+
+describe('card views', () => {
+  const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const seen = (seenList, userAgent = BROWSER) => anon().post('/api/offers/seen').set('User-Agent', userAgent).send({ seen: seenList });
+  const viewsOf = async (offerId) =>
+    (await prisma.offerViewDaily.findMany({ where: { offerId }, orderBy: { placement: 'asc' } })).map((t) => [t.placement, t.count]);
+  let admin;
+
+  beforeAll(async () => {
+    admin = await signUp('OfferViewsAdmin');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    // The example offers, in case this block runs on its own
+    await admin.agent.post('/api/users/admin/offers/import').send(example);
+  });
+
+  it('counts the cards a browser saw, per placement, for live offers where they show', async () => {
+    const jp = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-tours-jp' } });
+    const off = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-summer-sale' } });
+    const res = await seen([
+      { offerId: jp.id, placement: 'GALLERY' },
+      { offerId: jp.id, placement: 'GALLERY', count: 2 },
+      { offerId: jp.id, placement: 'COUNTRY_PAGE' },
+      // Tours never show at a slideshow's end, an offer that's off shows nowhere, and an
+      // offer that doesn't exist: none counted, and the answer is the same
+      { offerId: jp.id, placement: 'SLIDESHOW' },
+      { offerId: off.id, placement: 'GALLERY' },
+      { offerId: '33333333-3333-4333-8333-333333333333', placement: 'GALLERY' },
+    ]);
+    expect(res.status).toBe(204);
+    expect(res.headers['cache-control']).toBe('no-store');
+    await seen([{ offerId: jp.id, placement: 'GALLERY' }]);
+    expect(await viewsOf(jp.id)).toEqual([['GALLERY', 4], ['COUNTRY_PAGE', 1]]);
+    expect(await viewsOf(off.id)).toEqual([]);
+  });
+
+  it('never counts a robot, and refuses a report it can’t read', async () => {
+    const fr = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-tours-fr' } });
+    const one = [{ offerId: fr.id, placement: 'GALLERY' }];
+    expect((await seen(one, 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).status).toBe(204);
+    expect((await seen(one, 'Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/131.0.0.0')).status).toBe(204);
+    expect(await viewsOf(fr.id)).toEqual([]);
+
+    expect((await seen([])).status).toBe(400);
+    expect((await seen([{ offerId: fr.id, placement: 'POPUP' }])).status).toBe(400);
+    expect((await anon().post('/api/offers/seen').set('User-Agent', BROWSER).send({})).status).toBe(400);
+    // From another site: refused before anything is read
+    const crossSite = await anon().post('/api/offers/seen').set('Origin', 'https://elsewhere.example').set('User-Agent', BROWSER).send({ seen: one });
+    expect(crossSite.status).toBe(403);
+    expect(await viewsOf(fr.id)).toEqual([]);
+  });
+
+  it('gives an admin the views and clicks for a span of days', async () => {
+    const es = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-es' } });
+    await seen([{ offerId: es.id, placement: 'GALLERY', count: 3 }, { offerId: es.id, placement: 'SLIDESHOW' }]);
+    await anon().get(`/go/${es.id}?p=GALLERY`).redirects(0);
+
+    const user = await signUp('OfferViewsNotAdmin');
+    expect((await user.agent.get('/api/users/admin/offer-results')).status).toBe(403);
+    expect((await anon().get('/api/users/admin/offer-results')).status).toBe(401);
+    expect((await admin.agent.get('/api/users/admin/offer-results?from=2026-13-01')).status).toBe(400);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const res = await admin.agent.get(`/api/users/admin/offer-results?from=${today}&to=${today}`);
+    expect(res.status).toBe(200);
+    const results = data(res);
+    expect(results).toMatchObject({ from: today, to: today });
+    expect(results.byDay).toEqual([{ day: today, views: results.totals.views, clicks: results.totals.clicks }]);
+    const row = results.offers.find((o) => o.key === 'example-stays-es');
+    expect(row).toMatchObject({
+      partner: 'Example Stays',
+      views: 4,
+      clicks: 1,
+      byPlacement: { GALLERY: { views: 3, clicks: 1 }, SLIDESHOW: { views: 1, clicks: 0 } },
+      byDay: [{ day: today, views: 4, clicks: 1 }],
+    });
+    expect(row).not.toHaveProperty('url');
+    // The last 30 days by default
+    expect(data(await admin.agent.get('/api/users/admin/offer-results')).byDay).toHaveLength(30);
+  });
+
+  it('deletes an offer’s views with it', async () => {
+    const body = { key: 'it-offer-views', partner: 'Example Tours', kind: 'TOUR', title: 'Tours in Chile', placements: ['GALLERY'], url: 'https://www.example.com/chile' };
+    const { offer } = data(await admin.agent.post('/api/users/admin/offers').send(body));
+    await seen([{ offerId: offer.id, placement: 'GALLERY' }]);
+    expect(await viewsOf(offer.id)).toEqual([['GALLERY', 1]]);
+    await admin.agent.delete(`/api/users/admin/offers/${offer.id}`);
+    expect(await viewsOf(offer.id)).toEqual([]);
+  });
+});

@@ -818,6 +818,31 @@ describe('MapExperience', () => {
       expect(panel('MapPhotosPanel')).not.toBeNull();
     });
 
+    // 19 Dec 2026, the user's wish: the end card's Share opens "Make a slideshow" for the map's
+    // editors with a verified email, its photos to choose from as the album's or the country's
+    it('gives the slideshow “Make a slideshow” for its end card, for verified editors only', async () => {
+      const mine = open();
+      mine.click('tool photos');
+      act(() => panelProps.MapPhotosPanel.onPlay());
+      expect(panelProps.Slideshow.makeShow).toEqual({ mapId: 'map-1', source: { mapId: 'map-1', limit: 60, display: true }, defaultTitle: 'Our trips' });
+      act(() => panelProps.Slideshow.onClose());
+      mine.unmount();
+
+      const verify = (await import('@/hooks/useMustVerifyEmail')).default;
+      verify.mockReturnValue(true);
+      const unverified = open();
+      unverified.click('tool photos');
+      act(() => panelProps.MapPhotosPanel.onPlay());
+      expect(panelProps.Slideshow.makeShow).toBeNull();
+      unverified.unmount();
+      verify.mockReturnValue(false);
+
+      const viewer = open({ role: 'VIEWER' });
+      viewer.click('tool photos');
+      act(() => panelProps.MapPhotosPanel.onPlay());
+      expect(panelProps.Slideshow.makeShow).toBeNull();
+    });
+
     // 24 Nov 2026, the user's wish: Settings shows the tips, not a stamp of their own
     it('opens the tips from Settings any time, even switched off, closing Settings', async () => {
       const { panel, click, q } = open({ settings: { ...SETTINGS, showTips: false } });

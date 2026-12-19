@@ -38,6 +38,7 @@ import {
   deleteOfferHandler,
   importOffersHandler,
   listAdminOffersHandler,
+  offerResultsHandler,
   updateOfferHandler,
 } from '../controllers/offers.js';
 // Middleware
@@ -154,6 +155,7 @@ router.post('/admin/creator-bounties/:bountyId/cancel', validateAuthentication, 
 
 // Travel offers (docs/API.md, "Travel offers"): the ad cards and the Travel Desk
 router.get('/admin/offers', validateAuthentication, validateAdminRole, listAdminOffersHandler);
+router.get('/admin/offer-results', validateAuthentication, validateAdminRole, offerResultsHandler);
 router.post('/admin/offers', validateAuthentication, validateAdminRole, createOfferHandler);
 router.post('/admin/offers/import', validateAuthentication, validateAdminRole, importOffersHandler);
 router.patch('/admin/offers/:offerId', validateAuthentication, validateAdminRole, updateOfferHandler);

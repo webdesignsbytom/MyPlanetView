@@ -1,7 +1,7 @@
 // Tells Cloudflare Stream where to send its notices (a video converted, or failed), and
 // prints the secret they're signed with (docs/API.md "Videos"). Run once by the user, from
 // server/, with the API's public address:
-//   node src/services/stream/setWebhook.js https://api.myplanetview.com/api/videos/stream-webhook
+//   node src/services/stream/setWebhook.js https://api.myplanetview.me/api/videos/stream-webhook
 // Then set CLOUDFLARE_STREAM_WEBHOOK_SECRET to the printed secret. An account has one
 // webhook: running it again replaces the address and the secret.
 import 'dotenv/config';

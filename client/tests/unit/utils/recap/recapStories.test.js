@@ -126,7 +126,7 @@ describe('each story', () => {
     const texts = textsDrawn(ctx);
     expect(texts.slice(0, 3)).toEqual(['CHARLIE & ALEX’S TRAVELS', '2025', 'My year in travel']);
     expect(texts).toContain('2 countries · 1 new country · 4 photos');
-    expect(texts.at(-1)).toBe('myplanetview.com');
+    expect(texts.at(-1)).toBe('myplanetview.me');
     expect(fillsOf(ctx, COUNTRY_SHAPES.FR)).toEqual(COUNTRY_SHAPES.FR.map(() => C.visits[pastelNumberFor('FR') - 1]));
     expect(new Set(fillsOf(ctx, COUNTRY_SHAPES.DE))).toEqual(new Set([C.land]));
   });
@@ -162,7 +162,7 @@ describe('each story', () => {
     expect(bars.map((bar) => bar.fillStyle)).toEqual([C.visits[pastelNumberFor('FR') - 1], C.visits[pastelNumberFor('IT') - 1]]);
     // As long as its share of the most: France's the whole width, Italy's a third
     expect(bars[1].args[2]).toBeCloseTo(bars[0].args[2] / 3, 5);
-    expect(textsDrawn(await draw('photos', { recap: year({ photos: 0, videos: 1, topCountries: [] }) }))).toEqual(['CHARLIE & ALEX’S TRAVELS', '0 photos', 'And 1 video.', 'myplanetview.com']);
+    expect(textsDrawn(await draw('photos', { recap: year({ photos: 0, videos: 1, topCountries: [] }) }))).toEqual(['CHARLIE & ALEX’S TRAVELS', '0 photos', 'And 1 video.', 'myplanetview.me']);
   });
 
   it('the stamps: how many, each landmark and its country, and how many more', async () => {
@@ -188,6 +188,6 @@ describe('each story', () => {
   it('the year’s card: the share card as a story', async () => {
     const ctx = await draw('share');
     expect([ctx.canvas.width, ctx.canvas.height]).toEqual([1080, 1920]);
-    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['CHARLIE & ALEX’S TRAVELS', '2025 in travel', 'France · Italy', 'myplanetview.com']));
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['CHARLIE & ALEX’S TRAVELS', '2025 in travel', 'France · Italy', 'myplanetview.me']));
   });
 });

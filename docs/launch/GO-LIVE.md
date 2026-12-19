@@ -11,13 +11,13 @@ Written 7 Dec 2026. This is the plan for launch day and the year after it. **The
 
 ## 1. The name first
 
-The name isn't settled, and nearly everything below waits on it. On the day you choose it, check all of these together:
-- **The domain.** The .com, or a short alternative.
+The name is **My Planet View**, at **myplanetview.me** (the user's decision, 19 Dec 2026). The site uses both already: the domain is in `constants.js` and `siteConstants.js`. What's left, together:
+- **The domain.** Register myplanetview.me, with `www.` redirecting to it.
 - **The handles,** the same everywhere if possible: TikTok, Instagram, YouTube, Pinterest, Facebook, Threads, X, and a subreddit name.
-- **Trademarks.** Search the UK IPO, the USPTO and the EUIPO in the travel and software classes.
+- **Trademarks.** Search the UK IPO, the USPTO and the EUIPO in the travel and software classes. What registering means, the classes, the costs and a first check of "My Planet View": `docs/business/TRADE-MARK.md`.
 - **Rivals.** No travel app or site with a similar name.
 
-Reserve every handle that day, even the ones you won't use yet. Then follow `docs/launch/LAUNCH-CHECKLIST.md`: the domain in `constants.js` and `siteConstants.js`, the CSP, and the email domain in Resend.
+Reserve every handle at once, even the ones you won't use yet. Then follow `docs/launch/LAUNCH-CHECKLIST.md`: the CSP and the email domain in Resend.
 
 ## 2. How we get to 1,000
 
@@ -71,7 +71,7 @@ The same week:
 
 ## 5. Social media plan
 
-**Accounts**, made on the day the name is chosen:
+**Accounts**, made now the name is chosen:
 - **TikTok, Instagram and YouTube (Shorts):** the main three. The same video goes on all of them.
 - **Pinterest:** the country guides, the months, the posters. Pins keep bringing visitors for months.
 - **Facebook:** a page, mainly for groups, and for ads later if ever wanted.

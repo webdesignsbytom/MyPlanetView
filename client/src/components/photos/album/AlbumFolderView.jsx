@@ -178,7 +178,10 @@ function AlbumFolderView({ kind, groups, loading = false, error = null, trips = 
           keepAlbumSort(cardKind, id);
         }}
       />
-      <div className='grid min-h-0 content-start overflow-y-auto overscroll-contain p-1 pb-4'>
+      {/* Room round the cards for their focus ring and shadow, reaching out past the bar's edges
+          (-mx-1), so the cards line up with the bar and the controls above (19 Dec 2026, the
+          user's report: on a phone they sat a little inside them) */}
+      <div className='-mx-1 grid min-h-0 content-start overflow-y-auto overscroll-contain p-1 pb-4' data-album-cards-scroll=''>
         <AlbumFolderCards label={label} folders={cards} onOpen={open} />
       </div>
     </div>

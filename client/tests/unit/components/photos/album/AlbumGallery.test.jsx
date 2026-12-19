@@ -146,6 +146,15 @@ describe('AlbumGallery', () => {
     expect(document.querySelector('[data-album-selection]')).toBeNull();
   });
 
+  // 19 Dec 2026, the user's report: the photos' right side sat a little inside the bar above them.
+  // The room either side (for the focus ring) reaches out past the bar's edges, the same both sides
+  it('lets the room either side of its photos reach out past the bar’s edges, so they line up with it', () => {
+    const { container } = render(<AlbumGallery filters={filters} />);
+    const classes = container.querySelector('[data-album-scroll]').className.split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['-mx-1', 'px-1']));
+    expect(classes).not.toContain('pr-1');
+  });
+
   it('fills its room with the loading page, then its empty page with no photos', () => {
     usePhotoPage.mockReturnValue(page({ photos: [], loading: true }));
     const { container, rerender } = render(<AlbumGallery filters={filters} />);

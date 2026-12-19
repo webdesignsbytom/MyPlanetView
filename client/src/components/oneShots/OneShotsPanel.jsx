@@ -64,6 +64,11 @@ export const LIST_BUTTONS_QUERY = '(min-width: 1280px) and (min-height: 500px)';
 const SMALL = '[--btn-size:0.95rem] [--btn-leading:1.25rem] [--btn-pad-y:0.4rem] [--btn-pad-x:0.95rem]';
 const PILL = `btn-atlas grid-flow-col gap-2 ${SMALL}`;
 
+// What scrolls the chapter (or a phone's index): 0.75rem of room either side reaching out past
+// the column's edges (-mx-3 px-3, into the panel's own padding), so what's in it keeps to the
+// column while the cards' room round them (for a seal over a corner and the focus ring) lies in it
+const CHAPTER_SCROLL = '-mx-3 grid min-h-0 content-start overflow-y-auto px-3';
+
 /**
  * Life's One Shots (24 Nov 2026, the user's wish and name; docs/API.md "Life's One Shots"), a
  * wide map panel, laid out as the user drew it (17 Dec 2026): the three lists in a dropdown,
@@ -233,12 +238,14 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
   // the focus ring; the rows close together (the same day, the user's wish: the gap between them
   // 80% less, 1.25rem to 0.25rem, a phone's 1rem to 0.2rem); the pictures as far apart across as
   // the photo album's (19 Dec 2026, the user's wish): its 0.75rem (a phone's 0.625rem) less the
-  // 0.25rem each card's button keeps either side (OneShotCard's p-1)
+  // 0.25rem each card's button keeps either side (OneShotCard's p-1). The room round them reaches
+  // out past the column's edges (-mx-3, into CHAPTER_SCROLL's px-3), so the pictures line up with
+  // what's above them (the same day, the user's report: on a phone they sat inside the dropdown)
   const cards = (
     <ul
       id={chapterId}
       aria-labelledby={headingId}
-      className='grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-1 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-0.5 phone:gap-y-[0.2rem]'
+      className='-mx-3 grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-1 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-0.5 phone:gap-y-[0.2rem]'
       data-one-shot-group={`${chapter.list}:${group.group}`}
     >
       {group.items.map((item) => (
@@ -279,7 +286,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
             </div>
           ) : null}
         </div>
-        <div ref={gridRef} className='grid min-h-0 content-start gap-4 overflow-y-auto pb-4'>
+        <div ref={gridRef} className={`${CHAPTER_SCROLL} gap-4 pb-4`}>
           <InlineAlert>{oneShots.error}</InlineAlert>
           {showChapter ? (
             cards
@@ -302,7 +309,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
           {index}
           {intro}
         </div>
-        <div ref={gridRef} className='grid min-h-0 content-start gap-3 overflow-y-auto py-4'>
+        <div ref={gridRef} className={`${CHAPTER_SCROLL} gap-3 py-4`}>
           <InlineAlert>{oneShots.error}</InlineAlert>
           {suggested}
           {heading}

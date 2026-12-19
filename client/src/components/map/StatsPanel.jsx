@@ -173,13 +173,14 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
               <span>Share a picture of my map</span>
             </MapActionButton>
           ) : null}
-          {/* The rest two across, the share button above them on its own (15 Dec 2026, the user's wish) */}
+          {/* The rest two across, the share button above them on its own (15 Dec 2026, the user's
+              wish); the gap between the two columns half the rows' (19 Dec 2026, the user's wish) */}
           {hasMoreActions ? (
-            <div data-stats-actions className='grid grid-cols-2 gap-3'>
+            <div data-stats-actions className='grid grid-cols-2 gap-x-1.5 gap-y-3'>
               {onPoster ? (
                 <MapActionButton {...GRID_BUTTON} onClick={onPoster}>
                   <FaPrint aria-hidden='true' />
-                  <span>A poster of my map</span>
+                  <span>Map Poster</span>
                 </MapActionButton>
               ) : null}
               {/* Videos for TikTok, Reels and Shorts (10 Dec 2026, job 8) */}
@@ -200,20 +201,20 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
               {onGuessGame ? (
                 <MapActionButton {...GRID_BUTTON} onClick={onGuessGame}>
                   <FaQuestionCircle aria-hidden='true' />
-                  <span>Guessing Game</span>
+                  <span>Travel Game</span>
                 </MapActionButton>
               ) : null}
               {onYearRecap ? (
                 <MapActionButton {...GRID_BUTTON} onClick={onYearRecap}>
                   <FaCalendarAlt aria-hidden='true' />
-                  <span>Your year in travel</span>
+                  <span>Year of Travel</span>
                 </MapActionButton>
               ) : null}
               {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} stretch iconStart smallOnPhone /> : null}
               {onShowBadges ? (
                 <MapActionButton {...GRID_BUTTON} onClick={onShowBadges}>
                   <FaSuitcase aria-hidden='true' />
-                  <span>Badges and goals</span>
+                  <span>Badges &amp; Goals</span>
                 </MapActionButton>
               ) : null}
               {compareHref ? (

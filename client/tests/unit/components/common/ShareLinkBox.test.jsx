@@ -7,7 +7,7 @@ import { trackShare } from '@/utils/analytics/siteActions';
 
 vi.mock('@/utils/analytics/siteActions', () => ({ trackShare: vi.fn() }));
 
-const LINK = 'https://myplanetview.com/shared/ABCD-EFGH-JKMN';
+const LINK = 'https://myplanetview.me/shared/ABCD-EFGH-JKMN';
 let writeText;
 
 beforeEach(() => {

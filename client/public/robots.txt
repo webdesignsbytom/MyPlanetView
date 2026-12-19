@@ -19,4 +19,4 @@ Disallow: /shared
 Disallow: /invite
 Disallow: /challenges
 
-Sitemap: https://myplanetview.com/sitemap.xml
+Sitemap: https://myplanetview.me/sitemap.xml

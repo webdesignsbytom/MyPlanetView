@@ -325,4 +325,31 @@ test.describe('The photo album', () => {
     expect(Math.abs(boxes[pair].width - boxes[pair - 1].width)).toBeLessThan(1);
     expect(boxes[pair - 1].x + boxes[pair - 1].width * 2).toBeLessThan(page.viewportSize().width);
   });
+
+  // 19 Dec 2026, the user's report: on a phone the albums sat a little inside the controls above
+  // them ("even this out"). The photos and the albums keep to the bar's edges on every screen, on
+  // a phone exactly under the views and the search
+  test('its photos and albums line up with the edges of the bar and the controls above them', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.locator('[data-album-photo]').first()).toBeVisible();
+    const near = (a, b) => expect(Math.abs(a - b)).toBeLessThan(1);
+    const lineUp = async (grid, item) => {
+      const [bar, list, first] = await Promise.all([album.locator('[data-album-bar]').boundingBox(), album.locator(grid).first().boundingBox(), album.locator(item).first().boundingBox()]);
+      near(list.x, bar.x);
+      near(list.x + list.width, bar.x + bar.width);
+      near(first.x, list.x);
+      if (onPhone(page)) {
+        const [select, search] = await Promise.all([viewSelect(album).boundingBox(), album.getByRole('searchbox', { name: 'Search the photos' }).boundingBox()]);
+        near(list.x, select.x);
+        near(list.x + list.width, search.x + search.width);
+      }
+    };
+    // Newest added's photos
+    await lineUp('[data-album-scroll] ul', '[data-album-photo]');
+    // The albums by country
+    await viewSelect(album).selectOption({ label: 'By country' });
+    await expect(album.locator('[data-photo-folder]').first()).toBeVisible();
+    await lineUp('[data-album-cards]', '[data-photo-folder]');
+  });
 });

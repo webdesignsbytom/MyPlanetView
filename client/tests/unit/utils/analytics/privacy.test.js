@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isAnalyticsExcluded, redactUrl } from '@/utils/analytics/privacy';
 
-const SITE = 'https://myplanetview.com';
+const SITE = 'https://myplanetview.me';
 const redact = (href) => redactUrl(href, SITE);
 
 describe('isAnalyticsExcluded', () => {

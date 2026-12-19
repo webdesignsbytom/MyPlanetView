@@ -6,7 +6,7 @@ import { compilePattern, makeMatcher, parseList, parseRule, requestTypeOf } from
 // (27 Nov 2026, the user's wish: an ad blocker blocked /src/utils/analytics/events.js and the
 // dev site stayed blank; scripts/check-blocker-names.mjs)
 
-const OURS = ['localhost', 'myplanetview.com'];
+const OURS = ['localhost', 'myplanetview.me'];
 const matcherOf = (text) => makeMatcher(parseList(text, { list: 'test', ourHosts: OURS }));
 const DEV = 'http://localhost:5173';
 
@@ -18,11 +18,11 @@ describe('the blockers’ rules', () => {
   });
 
   it('matches wildcards, the separator ^ and the | anchors, any case unless match-case', () => {
-    const matcher = matcherOf(['/cookieconsent*.js', '/tracker^', '|https://myplanetview.com/beacon', 'pixel.gif|', '/Exact$match-case'].join('\n'));
+    const matcher = matcherOf(['/cookieconsent*.js', '/tracker^', '|https://myplanetview.me/beacon', 'pixel.gif|', '/Exact$match-case'].join('\n'));
     expect(matcher.blockedBy(`${DEV}/assets/CookieConsent.min.js`)).not.toBeNull();
     expect(matcher.blockedBy(`${DEV}/tracker?x=1`)).not.toBeNull();
     expect(matcher.blockedBy(`${DEV}/trackers/a.js`)).toBeNull();
-    expect(matcher.blockedBy('https://myplanetview.com/beacon/1')).not.toBeNull();
+    expect(matcher.blockedBy('https://myplanetview.me/beacon/1')).not.toBeNull();
     expect(matcher.blockedBy(`${DEV}/x/beacon`)).toBeNull();
     expect(matcher.blockedBy(`${DEV}/a/pixel.gif`, 'image')).not.toBeNull();
     expect(matcher.blockedBy(`${DEV}/a/pixel.gif?v=1`, 'image')).toBeNull();
@@ -52,7 +52,7 @@ describe('the blockers’ rules', () => {
     expect(keep('/stats.js$domain=example.org')).toBeNull();
     expect(keep('/stats.js$domain=~example.org')).not.toBeNull();
     expect(keep('||tracker.example^')).toBeNull();
-    expect(keep('||myplanetview.com/go/')).not.toBeNull();
+    expect(keep('||myplanetview.me/go/')).not.toBeNull();
     expect(keep('||com^$doc,ipaddress=206.82.7.123')).toBeNull();
     // Not blocking rules, exceptions, cosmetic rules, comments
     expect(keep('/stats.js$removeparam=utm')).toBeNull();

@@ -109,6 +109,7 @@ describe('collectionCardOptions', () => {
       fileName: 'my-planet-view-it-silver.png',
       shareText: 'Silver for Italy: 30 of its 58 landmarks stamped in my travel passport.',
       dialogTitle: 'Share your medal',
+      dialogIntro: 'Share your travel medal on Instagram, WhatsApp or anywhere.',
     });
   });
 
@@ -147,6 +148,7 @@ describe('vsCardOptions', () => {
       fileName: 'my-planet-view-vs.png',
       shareText: '2nd place in “The gang”: 2 gold, 3 silver, 1 bronze. Compare your travels with mine on My Planet View.',
       dialogTitle: 'Share your medals',
+      dialogIntro: 'Share your medals on Instagram, WhatsApp or anywhere.',
     });
   });
 
@@ -179,6 +181,7 @@ describe('oneShotsCardOptions', () => {
       fileName: 'my-planet-view-one-shots.png',
       shareText: 'Life’s One Shots so far: 2 animals, 1 wonder and 1 journey.',
       dialogTitle: 'Share Life’s One Shots',
+      dialogIntro: 'What you’ve seen and done so far, for Instagram, WhatsApp or anywhere.',
     });
   });
 });
@@ -328,6 +331,7 @@ describe('bucketCardOptions', () => {
       fileName: 'my-planet-view-bucket-list.png',
       shareText: 'Ticked off my bucket list: Ride a gondola in Venice! That’s 3 of 8 things on my list.',
       dialogTitle: 'Share what you ticked off',
+      dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
     });
   });
 

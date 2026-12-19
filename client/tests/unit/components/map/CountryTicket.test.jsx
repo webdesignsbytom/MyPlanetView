@@ -150,8 +150,10 @@ describe('CountryTicket in the atlas look', () => {
     expect(section.hasAttribute('data-atlas-card')).toBe(true);
     expect(section.className).toContain('atlas-card');
     expect(section.className).not.toContain('ticket-edge');
+    // On the lighter paper at every size, as the phone's header with its poster (19 Dec 2026, the
+    // user's wish)
     const header = container.querySelector('header');
-    expect(header.className).not.toContain('paper-aged');
+    expect(header.className).toContain('paper-aged');
     const name = screen.getByText('Philippines');
     expect(name.className).toContain('text-atlas-title');
     expect(name.className).not.toContain('font-travel');
@@ -169,5 +171,10 @@ describe('CountryTicket in the atlas look', () => {
     expect(section.className).toContain('ticket-edge');
     expect(container.querySelector('.atlas-rule')).toBeNull();
     expect(container.querySelectorAll('.bg-poster-red')).toHaveLength(2);
+  });
+
+  it('leaves the country list’s header (no stub) on the card’s navy', () => {
+    const { container } = atlasTicket({ stub: null });
+    expect(container.querySelector('header').className).not.toContain('paper-aged');
   });
 });

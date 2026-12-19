@@ -628,6 +628,58 @@ test.describe('The passport', () => {
     await expect(list.locator('option').first()).toHaveCSS('text-align', 'center');
   });
 
+  // 19 Dec 2026, the user's wish: "the passports first page needs to fit in the screen on the
+  // phones, this could be taller and still fit on the screen and not have a scrollbar. if we need
+  // to make stuff smaller on very small phones we can do that also. other pages can scroll but
+  // the cover and this first page need to fit on screen"
+  test('on a phone the cover and the first page fit on the screen, the page drawn smaller only on a small phone', { tag: '@phone' }, async ({ page }) => {
+    const bar = page.getByRole('navigation', { name: 'Passport pages' });
+    const leaves = page.locator('[data-book-height]');
+    // The user's phone (a Samsung's screen with both of its browser's bars), then a small one
+    for (const { width, height, small } of [
+      { width: 411, height: 711, small: false },
+      { width: 360, height: 560, small: true },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await openPassport(page);
+      const cover = book(page).locator('[data-cover]');
+      await expect(cover).toBeVisible();
+      await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      const bookBox = await leaves.boundingBox();
+      const coverBox = await cover.boundingBox();
+      // Taller than a passport's shape at the screen's width (the first page needs more)
+      expect(bookBox.height).toBeGreaterThan(bookBox.width * (125 / 88) + 20);
+      // The whole book on the screen, the cover filling it, nothing past its foot (a pixel for
+      // the scroll's rounding)
+      expect(bookBox.y).toBeGreaterThanOrEqual(-1);
+      expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(height + 1);
+      expect(Math.abs(coverBox.height - bookBox.height)).toBeLessThanOrEqual(1);
+      expect(coverBox.width).toBeLessThanOrEqual(bookBox.width + 1);
+      expect(await cover.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      // The user's phone: the page bar on the screen too. A small one: a scroll below
+      const barBox = await bar.boundingBox();
+      if (small) expect(barBox.y + barBox.height).toBeGreaterThan(height);
+      else expect(barBox.y + barBox.height).toBeLessThanOrEqual(height);
+
+      await pageList(page).selectOption('1');
+      const traveller = book(page).locator('[data-passport-traveller]').first();
+      await expect(traveller).toBeVisible();
+      const shown = await traveller.evaluate((el) => {
+        const scroller = el.closest('.overflow-y-auto');
+        return { scrolls: scroller.scrollHeight - scroller.clientHeight, zoom: el.closest('[data-leaf-content]').getAttribute('data-page-zoom') };
+      });
+      expect(shown.scrolls).toBe(0);
+      // At full size (or as near as makes no difference) on the user's phone; smaller on a small one
+      if (small) {
+        expect(Number(shown.zoom)).toBeGreaterThanOrEqual(0.6);
+        expect(Number(shown.zoom)).toBeLessThan(0.95);
+      } else {
+        expect(shown.zoom === null || Number(shown.zoom) >= 0.95).toBe(true);
+      }
+      await expect(page.locator('[data-measuring-leaves]')).toHaveCount(0);
+    }
+  });
+
   test('the page bar sits under the book, never over its foot, on a phone too', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });

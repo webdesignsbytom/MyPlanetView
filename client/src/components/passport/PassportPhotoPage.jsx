@@ -56,9 +56,10 @@ const hasOwnPhoto = (traveller) => ['MAP', 'UPLOAD'].includes(traveller.photo?.s
  * request beside them on a wide screen (17 Dec 2026, the user's pick for the empty right-hand
  * page: a solo map, or a family's last spread with an odd number): PassportBearerRequest. On a
  * phone each traveller has a page alone, so there's no empty page and no request. `bookNumber`:
- * the book's own number, printed with the request.
+ * the book's own number, printed with the request. `zoom`: drawn smaller to fit a phone's
+ * screen (19 Dec 2026, PassportBook); `measureZoom`: the book's hidden copy, laid out for one.
  */
-function PassportPhotoPage({ travellers, pageNumber, headingId, everyone = null, bookNumber = null, onEditPhoto = null, onEditSignature = null, locked = false }) {
+function PassportPhotoPage({ travellers, pageNumber, headingId, everyone = null, bookNumber = null, onEditPhoto = null, onEditSignature = null, locked = false, zoom = 1, measureZoom = 1 }) {
   const request = everyone && travellers.length === 1 ? bearerRequestLines(everyone) : null;
   // What's still to add, per traveller: a photo of their own, a drawn signature
   const toAdd = (traveller) => ({
@@ -67,10 +68,10 @@ function PassportPhotoPage({ travellers, pageNumber, headingId, everyone = null,
   });
   const anyToAdd = travellers.some((traveller) => toAdd(traveller).photo || toAdd(traveller).signature);
   return (
-    <PassportLeaf pageNumber={pageNumber} labelledBy={headingId}>
+    <PassportLeaf pageNumber={pageNumber} labelledBy={headingId} zoom={zoom} measureZoom={measureZoom}>
       {/* Wide screens: the travellers two by two, a page each, clear of the fold; the
           machine-readable line on the left-hand page */}
-      <div className='grid content-start gap-5'>
+      <div className='grid content-start gap-3 md:gap-5'>
         {/* For screen readers only (27 Nov 2026, the user's wish: the page needn't say it) */}
         <h2 id={headingId} className='sr-only'>
           Travellers

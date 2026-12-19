@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useWakeLock from '@/hooks/useWakeLock';
@@ -33,6 +33,12 @@ import {
 } from '@/utils/photos/slideshow';
 import { formatDay } from '@/utils/functions/dates';
 import { photoCaption } from '@/utils/photos/photoCaption';
+import { showLink } from '@/utils/shows/showRules';
+import { showShare } from '@/utils/sharing/shareLinks';
+
+// The end card's "Share" opens one of these, fetched on the first press
+const ShareCardDialog = lazy(() => import('@/components/shareCard/ShareCardDialog'));
+const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'));
 
 const SWIPE_PX = 40;
 const PRELOAD_AHEAD = 2;
@@ -81,6 +87,12 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
  *   has a speed of its own; `endNote` goes on the end card (the page's "Make your own map").
  * - `onEnd` is called each time the show reaches its end card (a shared map's "Make your own
  *   map" card comes after it: docs/API.md "Where sign-ups come from").
+ * - **Share** on the end card (19 Dec 2026, the user's wish): a saved show (`showCode`) its own
+ *   link, in the share dialog; any other show, for the map's editors (`makeShow`: `{ mapId,
+ *   source, defaultTitle }`, ShowMakerDialog's), "Make a slideshow" with the show's photos ticked,
+ *   to save it and get its link. Neither for anyone else. The dialog goes over the show, outside
+ *   its stage (whose swipes and keys would move the show behind it), the show's own full screen
+ *   left first, as a dialog over the page can't show over it.
  */
 function Slideshow({
   source,
@@ -95,6 +107,7 @@ function Slideshow({
   photoCount = null,
   startSpeed = DEFAULT_SLIDE_SPEED,
   endNote = null,
+  makeShow = null,
   onEnd,
   onClose,
 }) {
@@ -120,6 +133,8 @@ function Slideshow({
   const [muted, setMuted] = useState(true);
   const [videoFailedId, setVideoFailedId] = useState(null);
   const [videoEndedId, setVideoEndedId] = useState(null);
+  // The end card's share dialog (or "Make a slideshow") is open
+  const [sharing, setSharing] = useState(false);
 
   const list = useSlideshowPhotos({
     mapId: source.mapId,
@@ -290,8 +305,10 @@ function Slideshow({
   };
 
   // Keys anywhere while it's open: arrows step, Space plays and pauses (a focused button
-  // takes its own Space press). Escape is useModalA11y's (it closes the show).
+  // takes its own Space press). Escape is useModalA11y's (it closes the show). None while the
+  // share dialog is over it (its own fields and buttons take them).
   useEffect(() => {
+    if (sharing) return undefined;
     const onKeyDown = (e) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || ownsKey(e.target)) return;
       if (e.key === 'ArrowRight') {
@@ -307,7 +324,19 @@ function Slideshow({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [next, previous, togglePlay]);
+  }, [next, previous, togglePlay, sharing]);
+
+  // Sharing from the end card: out of the show's own full screen first
+  const canShare = Boolean(source.showCode || makeShow);
+  const openShare = () => {
+    const dialog = dialogRef.current;
+    if (dialog && document.fullscreenElement === dialog) document.exitFullscreen().catch(() => {});
+    setSharing(true);
+  };
+  const showTitle = intro || title;
+  const shareWords = source.showCode
+    ? showShare({ link: showLink(window.location.origin, source.showCode), title: showTitle, own: false })
+    : null;
 
   // Opening: focus goes to Play (useModalA11y put it on the first control, the close stamp)
   useEffect(() => {
@@ -339,6 +368,7 @@ function Slideshow({
   const counter = slide?.type === 'photo' ? `Photo ${photoNumber}${list.complete ? ` of ${list.photos.length}` : ''}` : '';
 
   return (
+    <>
     <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'sm:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
@@ -396,7 +426,12 @@ function Slideshow({
           ) : slide.type === 'moment' ? (
             <SlideMomentCard key={slide.id} moment={slide.moment} />
           ) : (
-            <SlideEndCard photo={firstPhoto} onPlayAgain={() => playAgain(false)} onShuffleAndPlay={() => playAgain(true)}>
+            <SlideEndCard
+              photo={firstPhoto}
+              onPlayAgain={() => playAgain(false)}
+              onShuffleAndPlay={() => playAgain(true)}
+              onShare={canShare ? openShare : null}
+            >
               {endNote}
               {adEvery ? (
                 <SlideshowOffer
@@ -440,6 +475,26 @@ function Slideshow({
         </footer>
       </div>
     </div>
+    {sharing ? (
+      <Suspense fallback={null}>
+        {shareWords ? (
+          <ShareCardDialog
+            link={{ url: shareWords.link, message: shareWords.message, subject: shareWords.subject, contentType: shareWords.contentType }}
+            title={`Share ${shareWords.name}`}
+            onClose={() => setSharing(false)}
+          />
+        ) : (
+          <ShowMakerDialog
+            mapId={makeShow.mapId}
+            source={makeShow.source}
+            defaultTitle={makeShow.defaultTitle}
+            startWith={list.photos}
+            onClose={() => setSharing(false)}
+          />
+        )}
+      </Suspense>
+    ) : null}
+    </>
   );
 }
 

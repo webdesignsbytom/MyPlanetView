@@ -9,9 +9,16 @@ import { CompanyName } from '@/utils/constants/constants';
  * fixed height) and its number at the foot. On wide screens it's an open spread: the fold
  * shades the middle, the running head is split between the two pages and the number sits
  * in the outer corner; the pages' content keeps clear of the fold (two columns, a 4rem gap).
- * `labelledBy` is the id of the page's own h2.
+ * `labelledBy` is the id of the page's own h2. `zoom` (under 1) draws the page's content smaller,
+ * so a travellers' page fits a phone's screen (PassportBook, phoneBookFit); its running head and
+ * number keep their size. `measureZoom` (under 1, the book's hidden copies only) lays the content
+ * out as that zoom would, as wide as it would have room for, at full size, to be measured. On a
+ * phone the head, content and number have a little less room above and below them than on a
+ * wide screen (19 Dec 2026, the same wish).
  */
-function PassportLeaf({ pageNumber, labelledBy, children }) {
+function PassportLeaf({ pageNumber, labelledBy, zoom = 1, measureZoom = 1, children }) {
+  const smaller = zoom < 1;
+  const contentStyle = smaller ? { zoom } : measureZoom < 1 ? { width: `calc(100% / ${measureZoom})` } : undefined;
   return (
     <section
       aria-labelledby={labelledBy}
@@ -19,7 +26,7 @@ function PassportLeaf({ pageNumber, labelledBy, children }) {
     >
       <p
         aria-hidden='true'
-        className='grid border-b border-dashed border-colour9/50 px-5 py-2 text-center font-travel text-xs uppercase tracking-2xl text-colour9 md:grid-cols-2'
+        className='grid border-b border-dashed border-colour9/50 px-5 py-1.5 text-center font-travel text-xs uppercase tracking-2xl text-colour9 md:grid-cols-2 md:py-2'
       >
         <span>
           {CompanyName}
@@ -28,8 +35,13 @@ function PassportLeaf({ pageNumber, labelledBy, children }) {
         <span className='hidden md:block'>Passport</span>
       </p>
       {/* A scrollbar's room kept on both sides, so the two pages stay either side of the fold */}
-      <div className='grid min-h-0 content-start overflow-y-auto px-5 py-5 sm:px-8 md:[scrollbar-gutter:stable_both-edges]'>{children}</div>
-      <p className='px-5 py-2 text-center font-travel text-sm text-colour9 md:px-8 md:text-right'>
+      <div className='grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto px-5 py-3 sm:px-8 md:py-5 md:[scrollbar-gutter:stable_both-edges]'>
+        {/* The part drawn smaller (and measured by the book) */}
+        <div className='grid content-start' data-leaf-content='' data-page-zoom={smaller ? zoom : undefined} style={contentStyle}>
+          {children}
+        </div>
+      </div>
+      <p className='px-5 py-1 text-center font-travel text-sm text-colour9 md:px-8 md:py-2 md:text-right'>
         <span className='sr-only'>Page </span>
         {pageNumber}
       </p>

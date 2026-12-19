@@ -174,6 +174,36 @@ test('a country ticket’s “Been there?” and “First went” sit half the u
   }
 });
 
+// 19 Dec 2026, the user's wish: "Print or download", "Make a slideshow", "Send a postcard" and the
+// Travel Desk a size smaller than the map's buttons (15px, not 17px), on every screen
+test('a country ticket’s row of four buttons has lettering a size smaller', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const size = (button) => button.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const usual = await size(france.getByRole('button', { name: 'Play slideshow', exact: true }));
+  const row = france.locator('[data-ticket-more-buttons]');
+  const names = ['Print or download', 'Make a slideshow', 'Send a postcard', /Travel Desk/];
+  for (const name of names) {
+    const button = row.getByRole('button', { name });
+    await expect(button).toBeVisible();
+    expect(await size(button)).toBeCloseTo((usual * 15) / 17, 1);
+  }
+});
+
+// 19 Dec 2026, the user's wish: the lighter paper of the phone's header at every size
+test('a country ticket’s header is on the lighter paper at every size', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const header = france.locator('header').first();
+  await expect(header.getByRole('heading', { name: 'France' })).toBeVisible();
+  const look = await header.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { image: style.backgroundImage, colour: style.backgroundColor };
+  });
+  expect(look.image).toContain('radial-gradient');
+  expect(look.colour).not.toBe('rgba(0, 0, 0, 0)');
+});
+
 // 19 Dec 2026, the user's design: "move most of the stuff from the left hand col into the top
 // part". On a phone held upright the ticket has no stub: the poster (a little bigger, the user's
 // wish) beside the name, the round stamp and first visit under it, the guide among the round

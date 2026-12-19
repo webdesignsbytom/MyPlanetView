@@ -26,7 +26,7 @@ export const paymentsEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
 export async function stripeClient() {
   if (!paymentsEnabled()) throw new Error('STRIPE_SECRET_KEY is not set');
   const Stripe = await loadSdk();
-  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { maxNetworkRetries: 2, appInfo: { name: 'MyPlanetView' } });
+  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { maxNetworkRetries: 2, appInfo: { name: 'My Planet View' } });
   return client;
 }
 

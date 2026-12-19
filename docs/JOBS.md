@@ -31,17 +31,27 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 **Today:** pounds only, everywhere: `CURRENCY = 'GBP'` in both `plans.js` files, and the Stripe prices from the `STRIPE_PRICE_*` keys.
 
 **How:**
-- **The price list.** `PRICES` in `plans.js` (both copies) gives each currency's amounts for every plan and extra map, monthly and yearly. Pounds are as now. Suggested, for you to set:
+- **The price list.** `PRICES` in `plans.js` (both copies) gives each currency's amounts for every plan and extra map, monthly and yearly. **Approved by the user on 19 Dec 2026**, and needed before launch ("it would look bad for people in the US to be charged pounds"):
 
   | | Business month | Business year | First Class month | First Class year |
   | --- | --- | --- | --- | --- |
   | GBP | £5.99 | £47.99 | £7.99 | £63.99 |
-  | USD | $5.99 | $59 | $11.99 | $119 |
-  | EUR | €5.99 | €59 | €11.99 | €119 |
-  | CAD | C$7.99 | C$79 | C$15.99 | C$159 |
-  | AUD | A$8.99 | A$89 | A$17.99 | A$179 |
+  | USD | $7.99 | $59.99 | $9.99 | $79.99 |
+  | EUR | €6.99 | €54.99 | €8.99 | €74.99 |
+  | CAD | C$9.99 | C$79.99 | C$13.99 | C$109.99 |
+  | AUD | A$11.99 | A$89.99 | A$15.99 | A$119.99 |
 
-  The pounds changed on 15 Dec 2026; the other currencies were suggested for the old ones (£4.99, £49, £9.99, £99) and need suggesting again, with founding prices a quarter off each.
+  The founding members' prices are a quarter off each, to the penny below, as the pounds are (`foundingPlaces.test.js` checks it):
+
+  | | Business month | Business year | First Class month | First Class year |
+  | --- | --- | --- | --- | --- |
+  | GBP | £4.49 | £35.99 | £5.99 | £47.99 |
+  | USD | $5.99 | $44.99 | $7.49 | $59.99 |
+  | EUR | €5.24 | €41.24 | €6.74 | €56.24 |
+  | CAD | C$7.49 | C$59.99 | C$10.49 | C$82.49 |
+  | AUD | A$8.99 | A$67.49 | A$11.99 | A$89.99 |
+
+  Still to set: the extra maps' prices in each currency (£3.99 / £39 and £5.99 / £59 in pounds).
 
   EU VAT is still open (`docs/business/VAT.md`), and it decides whether the euro prices include it.
 - **Stripe:** each existing Price gains `currency_options` for every currency, so the `STRIPE_PRICE_*` keys stay as they are. Checkout shows the customer's local currency when the Price has it, and the Session's `currency` sets the one chosen with the picker. Not Adaptive Pricing, which converts automatically, adds 2 to 4% for the customer, and doesn't go with our own prices per currency.
@@ -57,7 +67,8 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
   - extra maps, and `pricesView()` and `GET /billing` (prices per currency);
   - `formatPence`, which becomes `formatPrice(amount, currency)` with `Intl.NumberFormat`;
   - the Pricing page, the FAQ's price answer, the plan dialogs and the terms' prices;
-  - GA's currency: `begin_checkout` and `purchase` already say `GET /billing`'s `prices.currency` (job 4), so they follow once the server sends the visitor's.
+  - GA's currency: `begin_checkout` and `purchase` already say `GET /billing`'s `prices.currency` (job 4), so they follow once the server sends the visitor's;
+  - the print shop (`SHOP_BASE_CURRENCY`, its prices, quotes and Checkout, `utils/shop.js` `displayPricePence`): its prices in the visitor's currency too.
 - **Pre-rendering:** the Pricing page is pre-rendered, so its first render can't depend on where the visitor is. The build draws one currency (to decide: US dollars, as most visitors will be outside the UK), and the page switches after hydration, as the footer's year does.
 
 **Tests:**
@@ -165,7 +176,7 @@ Its "What to build" and order are this job's.
 - **No samples** (the user has used Printful a lot); the wallet is set up.
 
 **Left: joining it to the map** (when you say):
-- **The map's poster** (the statistics panel's "A poster of my map") ordered as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so about 175 dpi): the server could draw the print file instead, or phones get fewer sizes.
+- **The map's poster** (the statistics panel's "Map Poster") ordered as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so about 175 dpi): the server could draw the print file instead, or phones get fewer sizes.
 - **Printed postcards from the postcard maker:** its card (3:2) as the front, 1800 × 1200 at 300 dpi.
 - **A photo on the map ordered from the map:** the photo viewer and a country's "Print or download" opening the shop with that photo (its original on a paid plan).
 - **Jigsaws**, not among the first products.

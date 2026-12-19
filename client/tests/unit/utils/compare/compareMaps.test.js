@@ -31,7 +31,7 @@ describe('compareMaps', () => {
 
 describe('shareCodeFrom', () => {
   it('takes the code out of a share link', () => {
-    expect(shareCodeFrom('https://myplanetview.com/shared/K7QX-M2PA-9RTW?x=1')).toBe('K7QX-M2PA-9RTW');
+    expect(shareCodeFrom('https://myplanetview.me/shared/K7QX-M2PA-9RTW?x=1')).toBe('K7QX-M2PA-9RTW');
   });
 
   it('keeps a typed code without its spaces', () => {

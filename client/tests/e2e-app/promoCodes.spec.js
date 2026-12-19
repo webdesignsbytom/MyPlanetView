@@ -147,7 +147,7 @@ test.describe('Promo codes', () => {
       ['anywhere else', 'other'],
     ]) {
       await expect(links.locator(`[data-creator-link="${medium}"]`)).toContainText(
-        `myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=${medium}`,
+        `myplanetview.me/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=${medium}`,
       );
       await expect(links.getByRole('button', { name: `Copy SAMTRAVELS’s link for ${place}` })).toBeVisible();
     }
@@ -190,7 +190,7 @@ test.describe('Promo codes', () => {
     const row = codeRow(page, 'ADAADVENTURES');
     await expect(row).toContainText('First two months free on Business or First Class');
     await expect(row).toContainText('No limit');
-    await expect(row).toContainText('myplanetview.com/sign-up?code=ADAADVENTURES');
+    await expect(row).toContainText('myplanetview.me/sign-up?code=ADAADVENTURES');
     await expect(row.getByText('On', { exact: true })).toBeVisible();
 
     // A code that's taken is refused

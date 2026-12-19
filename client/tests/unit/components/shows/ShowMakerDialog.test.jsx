@@ -70,6 +70,22 @@ describe('ShowMakerDialog', () => {
     expect(more).toHaveBeenCalled();
   });
 
+  // 19 Dec 2026, the user's wish: the photos side by side, no frames and no gaps
+  it('lays the photos edge to edge with no frame, a chosen one shown by its tick', () => {
+    open();
+    const list = document.querySelector('[data-show-photos]');
+    expect(list.className).not.toMatch(/\bgap-/);
+    expect(tile('p-new').className).not.toMatch(/\bborder/);
+    expect(tile('p-new').querySelector('svg')).toBeNull();
+    fireEvent.click(tile('p-new'));
+    expect(tile('p-new').getAttribute('aria-pressed')).toBe('true');
+    expect(tile('p-new').className).not.toMatch(/\bborder/);
+    expect(tile('p-new').querySelector('svg')).not.toBeNull();
+    // "Hidden" lies over its photo's foot, so every row is as tall as the next
+    const hiddenWord = [...tile('p-hidden').parentElement.children].find((el) => el.textContent === 'Hidden');
+    expect(hiddenWord.className).toContain('absolute');
+  });
+
   // docs/JOBS.md job 11: a slideshow of a tag's photos
   it('narrows the photos to one of the map’s tags, and shows no filter on a map without tags', () => {
     const { unmount } = render(

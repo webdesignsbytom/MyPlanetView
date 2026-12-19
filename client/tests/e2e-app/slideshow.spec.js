@@ -65,7 +65,10 @@ test.describe('Slideshows', () => {
     await next.click();
     await expect(show.getByRole('article', { name: 'Moment: Our first trip together' })).toBeVisible();
     await next.click();
-    await expect(show.getByRole('img', { name: 'Lower Manhattan from Jersey City' })).toBeVisible();
+    const firstPhoto = show.getByRole('img', { name: 'Lower Manhattan from Jersey City' });
+    await expect(firstPhoto).toBeVisible();
+    // No frame round the photo (19 Dec 2026, the user's wish: it had a cream border)
+    expect(await firstPhoto.evaluate((img) => getComputedStyle(img).borderTopWidth)).toBe('0px');
     await expect(saidIn(show)).toContainText('Photo 1 of 16. United States');
     await expect(saidIn(show)).toContainText('21 Jun 2014');
 

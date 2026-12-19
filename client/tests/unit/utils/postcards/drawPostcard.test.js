@@ -232,7 +232,7 @@ describe('the back', () => {
     const ctx = fakeContext();
     drawBack(ctx, CARD, ART, IMAGES);
     const texts = textsDrawn(ctx);
-    expect(texts).toEqual(expect.arrayContaining(['POST CARD', 'Bonjour Gran!', 'Paris is lovely.', 'Charlie', 'To:', 'Gran', '26 NOV', '2026', 'Photo: A. B., CC BY-SA 4.0  ·  myplanetview.com']));
+    expect(texts).toEqual(expect.arrayContaining(['POST CARD', 'Bonjour Gran!', 'Paris is lovely.', 'Charlie', 'To:', 'Gran', '26 NOV', '2026', 'Photo: A. B., CC BY-SA 4.0  ·  myplanetview.me']));
     // The stamp's model, and the place round the postmark a letter at a time
     expect(drawnImages(ctx)).toEqual(['model']);
     expect(texts).toEqual(expect.arrayContaining(['F', 'R', 'A', 'N', 'C', 'E']));
@@ -243,7 +243,7 @@ describe('the back', () => {
     drawBack(ctx, { ...CARD, style: 'airmail', toName: null, fromName: null }, { ...ART, credit: 'Photo: A. B., CC BY-SA 4.0' }, IMAGES);
     const texts = textsDrawn(ctx);
     expect(texts).toContain('BY AIR MAIL');
-    expect(texts).toContain('Photo: A. B., CC BY-SA 4.0  ·  myplanetview.com');
+    expect(texts).toContain('Photo: A. B., CC BY-SA 4.0  ·  myplanetview.me');
     expect(texts).not.toContain('Gran');
   });
 

@@ -14,6 +14,11 @@ describe('PassportCover', () => {
     expect(container.querySelector('h2#cover-title').textContent).toBe('Passport');
     expect(cover.className).toContain('md:w-1/2');
     expect(cover.getAttribute('aria-hidden')).toBeNull();
+    // On a phone, as tall as the book, a passport's shape where the book is shorter than that
+    // (19 Dec 2026: the book grows to fit its first page)
+    expect(cover.className).toContain('h-full');
+    expect(cover.className).toContain('max-w-full');
+    expect(cover.className).toContain('aspect-[88/125]');
   });
 
   // The map's welcome (19 Dec 2026): a closed passport on its own
@@ -27,6 +32,8 @@ describe('PassportCover', () => {
     expect(cover.textContent).toContain('Passport');
     expect(cover.textContent).toContain('First Class');
     expect(cover.className).toContain('aspect-[88/125]');
+    expect(cover.className).toContain('w-full');
+    expect(cover.className).not.toContain('h-full');
     expect(cover.className).not.toContain('md:');
   });
 });

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHARE_TARGETS, openAddress, opensInTab, targetsFor, withLink } from '@/utils/sharing/shareTargets';
 
-const URL_ = 'https://myplanetview.com/challenges/join/CHA2-YR5R-DTRP';
+const URL_ = 'https://myplanetview.me/challenges/join/CHA2-YR5R-DTRP';
 const WORDS = 'Charlie challenges you to Most new countries this year. Try and beat Charlie on My Planet View:';
 const hrefOf = (id, words = WORDS, subject = 'Charlie challenges you') => SHARE_TARGETS.find((t) => t.id === id).href({ words, url: URL_, subject });
 

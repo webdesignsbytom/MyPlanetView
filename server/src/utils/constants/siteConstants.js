@@ -1,7 +1,7 @@
 // General
 export const BusinessName = 'My Planet View';
-// Must match the client FULL_BUSINESS_URL host. The intended domain, not registered yet.
-export const BusinessUrl = 'myplanetview.com';
+// Must match the client FULL_BUSINESS_URL host. The chosen domain (19 Dec 2026), not registered yet.
+export const BusinessUrl = 'myplanetview.me';
 // The live site's full address: the link under the name in every email's footer
 export const BusinessSiteUrl = `https://${BusinessUrl}`;
 

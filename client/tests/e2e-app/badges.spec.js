@@ -157,7 +157,7 @@ test.describe('Badges and goals', () => {
     await expect.poll(() => picture.evaluate((img) => [img.naturalWidth, img.naturalHeight].join('×'))).toBe('1080×1350');
     await expect(post.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^New badge on my travel map: Ten countries! \d+ countries so far\.$/);
     const download = page.waitForEvent('download');
-    await share.getByRole('button', { name: 'Save the picture' }).click();
+    await share.getByRole('button', { name: 'Save picture' }).click();
     expect((await download).suggestedFilename()).toBe('my-planet-view-badge-countries-10.png');
     await share.getByRole('button', { name: 'Close' }).click();
     await expect(share).toBeHidden();
@@ -210,10 +210,10 @@ test.describe('Badges and goals', () => {
     await expect(card).toHaveAccessibleName(/^Your share card: Six continents,/);
     await expect(words).toHaveValue(/^New badge on my travel map: Six continents! /);
     await words.fill('Every continent people live on!');
-    await expect(dialog.getByRole('button', { name: 'Copy the words' })).toBeEnabled();
+    await expect(words).toHaveValue('Every continent people live on!');
 
     const download = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Save the picture' }).click();
+    await dialog.getByRole('button', { name: 'Save picture' }).click();
     expect((await download).suggestedFilename()).toBe('my-planet-view-badge-continents-all.png');
     await expect(dialog.getByText('Saved to your downloads.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -256,7 +256,12 @@ test.describe('Badges and goals', () => {
     await row.getByRole('button', { name: 'Share your silver medal for Malta' }).click();
     const card = page.getByRole('dialog', { name: 'Share your medal' });
     await expect(card.locator('[data-share-card]')).toHaveAccessibleName('Your share card: Malta, 2 landmarks stamped, 3 landmarks in Malta');
-    await expect(card.getByRole('button', { name: /^(Share|Save the picture)$/ }).first()).toBeEnabled();
+    await expect(card.getByRole('button', { name: /^(Share|Save picture)$/ }).first()).toBeEnabled();
+    // Laid out as the user designed it (19 Dec 2026): headed as a country's ticket is, its title and
+    // own line, and all of it on the screen, down to its last button
+    await expect(card.getByRole('heading', { name: 'Share your medal' })).toBeVisible();
+    await expect(card.locator('[data-share-heading]')).toContainText('Share your travel medal on Instagram, WhatsApp or anywhere.');
+    await expect(card.locator('[data-share-actions] button').last()).toBeInViewport({ ratio: 1 });
   });
 
   // Each group of badges folds away under its heading's arrow (24 Nov 2026, the user's wish:
@@ -397,7 +402,7 @@ test.describe('Badges and goals', () => {
     // The panel is still a stamp away, and the stats link to it
     await expect(await toolButton(page, 'Badges and goals')).toBeVisible();
     await openTool(page, 'Travel statistics', 'Travel statistics');
-    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Badges and goals' }).click();
+    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Badges & Goals' }).click();
     await expect(page.getByRole('dialog', { name: 'Badges and goals' })).toBeVisible();
   });
 

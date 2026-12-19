@@ -419,6 +419,17 @@ describe('CountryPanel', () => {
     expect(postcard.getAttribute('data-photos')).toBe('FR');
   });
 
+  // 19 Dec 2026, the user's wish: the row under the photos a size smaller (15px), its buttons alone
+  it('sets the download, slideshow, postcard and desk row’s lettering a size smaller', () => {
+    photos = list([{ id: 'p1' }]);
+    const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' } });
+    const row = ticket.querySelector('[data-ticket-more-buttons]');
+    expect(row.className.split(' ')).toContain('[&>span>button]:[--btn-size:0.9375rem]');
+    for (const part of ['[data-print-download]', '[data-share-show]', '[data-send-postcard]', '[data-travel-desk]']) {
+      expect(row.contains(ticket.querySelector(part))).toBe(true);
+    }
+  });
+
   // 27 Nov 2026, the user's wish: a place not been to loaded its photos behind a spinner, for nothing
   it('fetches no photos or moments where the map says there are none', () => {
     open({ canEdit: true, lists: { photos: 'none', moments: 'none' } });

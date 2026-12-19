@@ -60,7 +60,7 @@ describe('ShareCardPreview', () => {
   it('a browser that can’t share files gets Save only, which downloads the PNG by its name', async () => {
     render(<ShareCardPreview card={CARD} />);
     expect(screen.queryByText('Share')).toBeNull();
-    const save = screen.getByText('Save the picture').closest('button');
+    const save = screen.getByText('Save picture').closest('button');
     expect(save.disabled).toBe(true);
     await waitFor(() => expect(save.disabled).toBe(false));
     fireEvent.click(save);
@@ -111,7 +111,7 @@ describe('ShareCardPreview', () => {
     drawShareCard.mockRejectedValue(new Error('No canvas here.'));
     render(<ShareCardPreview card={CARD} />);
     expect((await screen.findByText('No canvas here.')).getAttribute('role')).toBe('alert');
-    expect(screen.getByText('Save the picture').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Save picture').closest('button').disabled).toBe(true);
   });
 
   // 25 Nov 2026, the user's wish: "a preview of the post"
@@ -137,27 +137,17 @@ describe('ShareCardPreview', () => {
     expect(navigator.share.mock.calls[0][0].text).toBe('Twelve and counting!');
   });
 
-  it('copies the words, for apps that leave them out, and says so', async () => {
-    const writeText = vi.fn().mockResolvedValue();
-    setNavigator('clipboard', { writeText });
+  it('has no Copy words: the words go with Share (19 Dec 2026, the user’s wish)', () => {
     render(<ShareCardPreview card={CARD} />);
-    fireEvent.click(screen.getByText('Copy the words').closest('button'));
-    expect(await screen.findByText('The words are copied: paste them under your post.')).toBeTruthy();
-    expect(writeText).toHaveBeenCalledWith('My 2026 in travel: 12 countries.');
-
-    writeText.mockRejectedValue(new Error('denied'));
-    fireEvent.click(screen.getByText('Copy the words').closest('button'));
-    expect(await screen.findByText(/couldn’t be copied here/)).toBeTruthy();
-    delete navigator.clipboard;
+    expect(screen.queryByText('Copy words')).toBeNull();
+    expect(screen.queryByText(/Copy/)).toBeNull();
   });
 
-  it('has nothing to copy with no words, and a new card starts with its own', () => {
+  it('a new card starts with its own words', () => {
     const { rerender } = render(<ShareCardPreview card={CARD} />);
-    fireEvent.change(screen.getByLabelText('Words to go with it'), { target: { value: '   ' } });
-    expect(screen.getByText('Copy the words').closest('button').disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Words to go with it'), { target: { value: 'Changed.' } });
     rerender(<ShareCardPreview card={{ ...CARD, shareText: 'Another card.' }} />);
     expect(screen.getByLabelText('Words to go with it').value).toBe('Another card.');
-    expect(screen.getByText('Copy the words').closest('button').disabled).toBe(false);
   });
 
   it('lets the old picture go when it unmounts', async () => {
@@ -185,8 +175,33 @@ describe('ShareCardPreview’s shape', () => {
     const story = screen.getByLabelText(/^Story/);
     expect(post.checked).toBe(true);
     expect(story.checked).toBe(false);
-    expect(choice.textContent).toContain('Stories, Reels, TikTok and WhatsApp status');
+    // Just the two names: nothing said about what each is for (19 Dec 2026, the user's wish)
+    expect(choice.textContent).toBe('ShapePostStory');
     expect((await shownCard()).getAttribute('data-card-format')).toBe('post');
+  });
+
+  // 19 Dec 2026, the user's design: the site's choice buttons, blue, the chosen one burgundy
+  it('draws Post and Story as the site’s buttons, the chosen one burgundy', () => {
+    render(<ShareCardPreview card={CARD} />);
+    const option = (id) => document.querySelector(`[data-card-format-option="${id}"]`);
+    expect(option('post').className).toContain('btn-poster');
+    expect(option('story').className).toContain('btn-paper');
+    // The radio is hidden in its button: the button is what's pressed
+    expect(option('post').querySelector('input[type="radio"]').className).toContain('sr-only');
+    fireEvent.click(screen.getByLabelText(/^Story/));
+    expect(option('story').className).toContain('btn-poster');
+    expect(option('post').className).toContain('btn-paper');
+  });
+
+  it('keeps the picture’s frame in its shape while it’s drawn, so nothing moves as it arrives', async () => {
+    render(<ShareCardPreview card={CARD} />);
+    const frame = document.querySelector('[data-share-frame]');
+    expect(frame.getAttribute('data-share-frame')).toBe('post');
+    expect(frame.className).toContain('aspect-[4/5]');
+    expect(frame.textContent).toBe('Making your picture…');
+    await shownCard();
+    fireEvent.click(screen.getByLabelText(/^Story/));
+    expect(document.querySelector('[data-share-frame]').className).toContain('aspect-[9/16]');
   });
 
   it('draws a story when chosen, saves it under its own name, and keeps the choice for the visit', async () => {
@@ -195,11 +210,11 @@ describe('ShareCardPreview’s shape', () => {
     fireEvent.click(screen.getByLabelText(/^Story/));
     // The post's picture goes at once: nothing to save until the story is drawn
     expect(document.querySelector('[data-share-card]')).toBeNull();
-    expect(screen.getByText('Save the picture').closest('button').disabled).toBe(true);
+    expect(screen.getByText('Save picture').closest('button').disabled).toBe(true);
     const img = await shownCard();
     expect(img.getAttribute('data-card-format')).toBe('story');
     expect(drawShareCard).toHaveBeenLastCalledWith({ ...CARD, format: 'story' });
-    fireEvent.click(screen.getByText('Save the picture'));
+    fireEvent.click(screen.getByText('Save picture'));
     expect(saved.at(-1)).toEqual({ href: 'blob:share-card', download: 'my-planet-view-2026-story.png' });
     expect(window.sessionStorage.getItem('mpv:shareCardFormat')).toBe('story');
     unmount();
@@ -230,12 +245,66 @@ describe('ShareCardDialog', () => {
     render(<ShareCardDialog card={CARD} onClose={onClose} />);
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog.textContent).toContain('Share a picture of your map');
-    expect(dialog.textContent).toContain('never your photos');
+    expect(dialog.textContent).toContain('Never your photos');
     await waitFor(() => expect(dialog.querySelector('[data-share-card]')).toBeTruthy());
   });
 
   it('takes its own title', () => {
     render(<ShareCardDialog card={CARD} title='Share your year' onClose={() => {}} />);
     expect(document.querySelector('[role="dialog"]').textContent).toContain('Share your year');
+  });
+
+  // 19 Dec 2026, the user's design: "do like we do on the country page with the lighter blue"
+  it('heads a picture as a country’s ticket is headed: a lighter strip with its title and line, the gold rule under it', () => {
+    const medal = { ...CARD, dialogTitle: 'Share your medal', dialogIntro: 'Share your travel medal on Instagram, WhatsApp or anywhere.' };
+    render(<ShareCardDialog card={medal} onClose={() => {}} />);
+    const dialog = document.querySelector('[role="dialog"]');
+    const heading = dialog.querySelector('[data-share-heading]');
+    const title = heading.querySelector('h2');
+    expect(title.textContent).toBe('Share your medal');
+    expect(dialog.getAttribute('aria-labelledby')).toBe(title.id);
+    expect(heading.textContent).toContain('Share your travel medal on Instagram, WhatsApp or anywhere.');
+    expect(heading.querySelector('header').className).toContain('paper-aged');
+    expect(title.className).toContain('uppercase');
+    expect(heading.querySelector('[data-share-heading-rule]').className).toContain('atlas-rule');
+    // No compass star between two lines
+    expect(heading.querySelector('svg')).toBeNull();
+    // No title strip: the close stamp alone in the corner
+    expect(dialog.querySelector('[data-modal-close]')).toBeTruthy();
+    expect(dialog.className).toContain('max-w-md');
+  });
+
+  it('a link keeps its title strip and words', () => {
+    render(<ShareCardDialog link={{ url: 'https://example.com/x', message: 'Look' }} onClose={() => {}} />);
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.querySelector('[data-share-heading]')).toBeNull();
+    expect(dialog.textContent).toContain('Share the link');
+    expect(dialog.textContent).toContain('Choose how to send it.');
+  });
+});
+
+// 19 Dec 2026, the user's design: Share across, Save picture under it
+describe('ShareCardPreview’s buttons', () => {
+  it('with a share sheet: Share across the card, the blue Save picture under it', () => {
+    setNavigator('canShare', vi.fn(() => true));
+    setNavigator('share', vi.fn().mockResolvedValue());
+    render(<ShareCardPreview card={CARD} />);
+    const buttons = [...document.querySelector('[data-share-actions]').querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent)).toEqual(['Share', 'Save picture']);
+    expect(buttons[0].className).toContain('btn-poster');
+    expect(buttons[1].className).toContain('btn-paper');
+  });
+
+  it('without one, Save picture alone, the burgundy one', () => {
+    render(<ShareCardPreview card={CARD} />);
+    const buttons = [...document.querySelector('[data-share-actions]').querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent)).toEqual(['Save picture']);
+    expect(buttons[0].className).toContain('btn-poster');
+  });
+
+  it('the words have a pencil to say they can be changed, and are named for screen readers', () => {
+    render(<ShareCardPreview card={CARD} />);
+    const words = screen.getByLabelText('Words to go with it');
+    expect(words.parentElement.querySelector('[data-words-pencil]').getAttribute('aria-hidden')).toBe('true');
   });
 });

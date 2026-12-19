@@ -122,6 +122,15 @@ describe('AlbumFolderView', () => {
     expect(cards()).toEqual(['VN', 'FR']);
   });
 
+  // 19 Dec 2026, the user's report: on a phone the cards sat a little inside the controls above
+  // them. The room round them (for the focus ring and shadow) reaches out past the bar's edges
+  it('lets the room round its cards reach out past the bar’s edges, so they line up with it', () => {
+    const { container } = render(<AlbumFolderView kind='country' groups={groups} trips={trips} source={source} gallery={{}} onPhone />);
+    const scroll = container.querySelector('[data-album-cards-scroll]');
+    expect(scroll.contains(container.querySelector('[data-album-cards]'))).toBe(true);
+    expect(scroll.className.split(' ')).toEqual(expect.arrayContaining(['-mx-1', 'p-1']));
+  });
+
   it('opens a country’s album, its trips’ smaller albums to choose from, and back to the cards', () => {
     const { container } = render(<AlbumFolderView kind='country' groups={groups} trips={trips} source={source} gallery={{}} />);
     fireEvent.click(container.querySelector('[data-photo-folder="VN"]'));

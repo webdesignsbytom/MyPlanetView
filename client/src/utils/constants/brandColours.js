@@ -45,6 +45,34 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   printShadow: '#000000',
 });
 
+// The share card's own look since 19 Dec 2026 (the user's redesign: "we dont need this burgandy
+// border", "have a blue water colour background", the site's name not in "a colour we dont
+// use"): the site's atlas colours on its cream paper (index.css's --atlas-paper, --atlas-raised
+// as the navy lettering, --atlas-gold and a darker gold for words on the cream), a watercolour
+// sea of washes from `water`, and the medal's ribbon in the site's burgundy and navy. The year's
+// stories and the travel videos keep SHARE_CARD_COLOURS' poster look.
+export const SHARE_CARD_ATLAS = Object.freeze({
+  paper: '#fbf3e3',
+  paperShade: '#f1e1c3',
+  navy: '#0a2c50',
+  muted: '#4b5b6c',
+  gold: '#c9a35c',
+  goldInk: '#8a6a2c',
+  land: '#fdf9f1',
+  landEdge: '#6f8399',
+  ice: '#f4f9ff',
+  iceEdge: '#8fb3d1',
+  // The watercolour sea: its first wash, the washes over it (each a soft blot, some darker
+  // where the paint pooled), and the darker line it dries to at its edge
+  water: Object.freeze({
+    base: '#bcdcea',
+    washes: Object.freeze(['#8ec3dc', '#6aa9cf', '#a7d2e4', '#4f8fbd', '#93c7d6']),
+    edge: '#3f7fae',
+    grain: '#ffffff',
+  }),
+  ribbon: Object.freeze(['#742015', '#0a2c50']),
+});
+
 // The map poster's looks (utils/poster/drawMapPoster.js), fixed for print as the share card's
 // are: one per map style (27 Nov 2026, the user's wish: "all the map types as the look
 // options"), keyed by its id, each the style's own map colours (index.css's [data-map-style]

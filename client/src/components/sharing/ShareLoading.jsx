@@ -9,6 +9,8 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ShareFoldRow from './ShareFoldRow';
 import ShareGeneralAccess from './ShareGeneralAccess';
 import SharePreview from './SharePreview';
+// Constants
+import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 // Utils
 import { FOR_THE_VISIT, recall } from '@/utils/data/panelCache';
 import { sharingKey } from '@/utils/sharing/sharingCache';
@@ -40,7 +42,7 @@ function UnseenLayout({ id, name, role, resource, picture }) {
           )}
         </SharePreview>
         {manages ? (
-          <ShareLinkBox feature link='https://myplanetview.com/shared/XXXX-XXXX-XXXX' reset={{ label: 'Reset link', question: '', onConfirm: nothing }} />
+          <ShareLinkBox feature link={`${FULL_BUSINESS_URL}/shared/XXXX-XXXX-XXXX`} reset={{ label: 'Reset link', question: '', onConfirm: nothing }} />
         ) : (
           <div className='grid gap-3 text-sm'>
             <p>

@@ -851,6 +851,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const adEvery = map.ads?.every ?? null;
   const nextTrip = useMemo(() => nextPlannedTrip(trips, todayString()), [trips]);
   const offerProps = { adEvery, nextTrip, canFetchTrips: !shareCode, mapKey: `map:${map.id}` };
+  // What the slideshow playing is of: the album's search, a country or the whole map
+  const slideshowName = ui.slideshow
+    ? ui.slideshow.search
+      ? ui.slideshow.search.title
+      : ui.slideshow.country
+        ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country
+        : map.name
+    : '';
   // Planned trips on the map (utils/trips/plannedTrips.js; 22 Nov 2026, the user's wish): the
   // places they go to, outlined unless already visited, and listed on their tickets. Never
   // through a share link, which would tell anyone with it when the map's people are away.
@@ -2319,7 +2327,19 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             country={ui.slideshow.country}
             titleCards={!ui.slideshow.country && !ui.slideshow.search}
             {...offerProps}
-            title={`Slideshow: ${ui.slideshow.search ? ui.slideshow.search.title : ui.slideshow.country ? COUNTRY_BY_CODE[ui.slideshow.country]?.name || ui.slideshow.country : map.name}`}
+            title={`Slideshow: ${slideshowName}`}
+            // The end card's Share (19 Dec 2026, the user's wish): "Make a slideshow" with these
+            // photos ticked, for the map's editors with a verified email; the photos to choose more
+            // from as the country's ticket or the photo album has them
+            makeShow={
+              canChange
+                ? {
+                    mapId: map.id,
+                    source: ui.slideshow.country ? countryPhotoFilters(photoSource, ui.slideshow.country) : { ...photoSource, ...MAP_PHOTOS },
+                    defaultTitle: slideshowName,
+                  }
+                : null
+            }
             onEnd={inviteVisitor ? inviteSlideshowEnded : undefined}
             onClose={() => dispatch({ type: 'stopPlaying' })}
           />

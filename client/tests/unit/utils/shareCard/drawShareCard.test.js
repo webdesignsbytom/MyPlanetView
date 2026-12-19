@@ -25,7 +25,7 @@ import {
 import { FaGlobeAsia } from 'react-icons/fa';
 import { iconShape } from '@/utils/shareCard/iconShape';
 import { mapCardOptions, mapCardStats } from '@/utils/shareCard/cardOptions';
-import { SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
+import { SHARE_CARD_ATLAS as A, SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
@@ -177,6 +177,9 @@ describe('drawMap', () => {
   });
 });
 
+// The map's own scale (the same both ways), past the paper's and the watercolour's stretches
+const mapScale = (ctx) => ctx.calls.find((c) => c.name === 'scale' && c.args.length === 2 && c.args[0] === c.args[1]).args[0];
+
 describe('drawShareCard', () => {
   it('draws a 1080 × 1350 PNG with the kicker, title, numbers, names and the site', async () => {
     const blob = await drawShareCard({
@@ -195,8 +198,40 @@ describe('drawShareCard', () => {
     expect([ctx.canvas.width, ctx.canvas.height]).toEqual([CARD_WIDTH, CARD_HEIGHT]);
     const texts = textsDrawn(ctx);
     expect(texts.slice(0, 2)).toEqual(['MY TRAVEL MAP', 'Our map']);
-    expect(texts).toEqual(expect.arrayContaining(['12', 'countries', '1,500', 'photos', 'x', 'France · Japan', 'myplanetview.com']));
-    expect(texts).not.toContain('never shown');
+    expect(texts).toEqual(expect.arrayContaining(['12', 'COUNTRIES', '1,500', 'PHOTOS', 'x', 'EXTRA', 'France · Japan', 'myplanetview.me']));
+    expect(texts).not.toContain('NEVER SHOWN');
+  });
+
+  // 19 Dec 2026, the user's redesign: "we dont need this burgandy border", "have a blue water colour
+  // background instead", the site's name not in "a colour we dont use"
+  it('is drawn in the site’s look: cream paper in a fine gold double edge, a watercolour sea, the site in gold', async () => {
+    await drawShareCard({ kicker: 'My travel map', title: 'Our map', highlight: ['FR'], stats: [{ value: 12, label: 'countries' }] });
+    const ctx = contexts.at(-1);
+    // The paper over the whole card, never the poster's red frame or the site's tan strip
+    expect(ctx.calls[0]).toMatchObject({ name: 'fillRect', args: [0, 0, CARD_WIDTH, CARD_HEIGHT], fillStyle: A.paper });
+    const fills = ctx.calls.filter((c) => c.name === 'fillRect').map((c) => c.fillStyle);
+    expect(fills).not.toContain(C.frame);
+    expect(fills).not.toContain(C.strip);
+    // The gold double edge, rounded (two stroked paths in gold)
+    expect(ctx.calls.filter((c) => c.name === 'stroke' && c.strokeStyle === A.gold).length).toBeGreaterThanOrEqual(2);
+    // The sea: the watercolour's first wash, then its washes as soft gradients, and no hard frame round the map
+    expect(fills).toContain(A.water.base);
+    expect(ctx.createRadialGradient.mock.calls.length).toBeGreaterThan(10);
+    expect(ctx.calls.some((c) => c.name === 'strokeRect')).toBe(false);
+    // Its corners rounded
+    expect(ctx.calls.some((c) => c.name === 'quadraticCurveTo')).toBe(true);
+    // The title in navy, the site's address in the darker gold
+    expect(ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'Our map').fillStyle).toBe(A.navy);
+    expect(ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'myplanetview.me').fillStyle).toBe(A.goldInk);
+    // In the site's serif
+    expect(ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'Our map').font).toMatch(/Gelasio$/);
+  });
+
+  it('draws the same watercolour every time', async () => {
+    await drawShareCard({ title: 'Our map', highlight: ['FR'] });
+    await drawShareCard({ title: 'Our map', highlight: ['FR'] });
+    const washes = (ctx) => ctx.createRadialGradient.mock.calls.map((args) => args.map((n) => Math.round(n)).join(','));
+    expect(washes(contexts.at(-1))).toEqual(washes(contexts.at(-2)));
   });
 
   // A country collection's card (24 Nov 2026): the medal in its metal where the map goes
@@ -204,12 +239,41 @@ describe('drawShareCard', () => {
     await drawShareCard({ kicker: 'Gold medal', title: 'Malta', medal: 'gold', stats: [{ value: 3, label: 'landmarks stamped' }] });
     const ctx = contexts.at(-1);
     const texts = textsDrawn(ctx);
-    expect(texts).toEqual(expect.arrayContaining(['GOLD MEDAL', 'Malta', 'GOLD', '3', 'landmarks stamped', 'myplanetview.com']));
+    expect(texts).toEqual(expect.arrayContaining(['GOLD MEDAL', 'Malta', 'GOLD', '3', 'LANDMARKS STAMPED', 'myplanetview.me']));
     // No map: no place's shape filled
     expect(fillsOf(ctx, COUNTRY_SHAPES.FR)).toEqual([]);
     const arcs = ctx.calls.filter((c) => c.name === 'arc');
     expect(arcs).toHaveLength(2);
-    expect(ctx.calls.filter((c) => c.name === 'fill').map((c) => c.fillStyle)).toEqual(expect.arrayContaining([C.medals.gold.face, C.medals.gold.rim, ...C.ribbon]));
+    // The ribbon in the site's burgundy and navy
+    expect(ctx.calls.filter((c) => c.name === 'fill').map((c) => c.fillStyle)).toEqual(expect.arrayContaining([C.medals.gold.face, C.medals.gold.rim, ...A.ribbon]));
+  });
+
+  // 19 Dec 2026, the user's report: a medal stood high with an empty band under it, and a story's
+  // site name sat a third of the way up. The room left over is shared evenly over the medal,
+  // between it and its numbers, and under them, on either shape
+  it('spaces a medal and its numbers evenly between the title’s rule and the site, on a post and a story', async () => {
+    for (const format of ['post', 'story']) {
+      const layout = cardLayout(format);
+      await drawShareCard({ kicker: 'Silver medal', title: 'Tanzania', medal: 'silver', stats: [{ value: 4, label: 'landmarks stamped' }, { value: 7, label: 'landmarks in Tanzania' }], format });
+      const ctx = contexts.at(-1);
+      // The ribbon's first corner, the first point drawn after the title (the paper's edge comes before)
+      const afterTitle = ctx.calls.findIndex((c) => c.name === 'fillText' && c.args[0] === 'Tanzania');
+      const medalTop = ctx.calls.slice(afterTitle).find((c) => c.name === 'moveTo').args[1];
+      const label = ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'LANDMARKS STAMPED');
+      const number = ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === '4');
+      const blockBottom = label.at[1] + 22;
+      const above = medalTop - (layout.ruleY + 48);
+      const below = layout.contentBottom - blockBottom;
+      // The numbers' top (their box starts 100 above the figures' baseline), less the medal's foot
+      const medalHeight = format === 'story' ? 640 : 520;
+      const between = number.at[1] - 100 - (medalTop + medalHeight) - 50;
+      expect(Math.abs(above - below), format).toBeLessThan(2);
+      expect(Math.abs(above - between), format).toBeLessThan(2);
+      // The site's address at the foot of the room, above a story's bottom band
+      const site = ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'myplanetview.me');
+      expect(site.at[1], format).toBe(layout.siteLineY);
+      expect(site.at[1] + SITE_SIZE / 3, format).toBeLessThanOrEqual(layout.height - layout.clearBottom - (format === 'post' ? 40 : 0));
+    }
   });
 
   // A badge's card (25 Nov 2026): its sticker where the map goes, and what it's for under the numbers
@@ -224,7 +288,7 @@ describe('drawShareCard', () => {
     });
     const ctx = contexts.at(-1);
     const texts = textsDrawn(ctx);
-    expect(texts).toEqual(expect.arrayContaining(['NEW BADGE', 'Ten countries', '10', '12', 'countries', '10 countries visited or lived in.', 'myplanetview.com']));
+    expect(texts).toEqual(expect.arrayContaining(['NEW BADGE', 'Ten countries', '10', '12', 'COUNTRIES', '10 countries visited or lived in.', 'myplanetview.me']));
     // No map
     expect(fillsOf(ctx, COUNTRY_SHAPES.FR)).toEqual([]);
     // The parchment disc in its red rings, the tick's disc, tilted
@@ -241,7 +305,7 @@ describe('drawShareCard', () => {
 
   it('draws a sticker with no icon or number, and names a card’s places rather than its note', async () => {
     await drawShareCard({ title: 'A badge', badge: { icon: null, short: '' } });
-    expect(textsDrawn(contexts.at(-1))).toEqual(['A badge', 'myplanetview.com']);
+    expect(textsDrawn(contexts.at(-1))).toEqual(['A badge', 'myplanetview.me']);
     await drawShareCard({ title: 'Map', highlight: ['FR'], note: 'Never drawn with places' });
     const texts = textsDrawn(contexts.at(-1));
     expect(texts).toContain('France');
@@ -250,8 +314,8 @@ describe('drawShareCard', () => {
 
   // 24 Nov 2026, the user's wish: a one-country trip on that country's own map with its regions
   describe('close up (mapView: fit)', () => {
-    // The card's map box: the clip rectangle drawn for the map
-    const mapBox = (ctx) => ctx.calls.find((c) => c.name === 'rect' && c.args[0] === 70 && c.args[1] === 262)?.args;
+    // The card's map box: where the watercolour's first wash is laid
+    const mapBox = (ctx) => ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === A.water.base)?.args;
 
     it('draws one country on its own map: every region in its pastel, no world', async () => {
       const { default: italy } = await import('@/utils/map/countryMaps/IT.js');
@@ -266,7 +330,7 @@ describe('drawShareCard', () => {
       // Taller than the world map's box: Italy's shape asks for it, within the limit
       expect(mapBox(ctx)[3]).toBeGreaterThan(400);
       expect(mapBox(ctx)[3]).toBeLessThanOrEqual(600);
-      expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['Italy', 'myplanetview.com']));
+      expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['Italy', 'myplanetview.me']));
     });
 
     it('crops the world round neighbours', async () => {
@@ -274,7 +338,7 @@ describe('drawShareCard', () => {
       const ctx = contexts.at(-1);
       // The world's shapes, Spain in its pastel, scaled up well past the whole world's
       expect(fillsOf(ctx, COUNTRY_SHAPES.ES)[0]).toBe(C.visits[pastelNumberFor('ES') - 1]);
-      const scale = ctx.calls.find((c) => c.name === 'scale').args[0];
+      const scale = mapScale(ctx);
       expect(scale).toBeGreaterThan(((CARD_WIDTH - 140) / MAP_WIDTH) * 4);
     });
 
@@ -298,11 +362,11 @@ describe('drawShareCard', () => {
     it('keeps the whole world for places far apart, and for a card that doesn’t ask', async () => {
       await drawShareCard({ title: 'Far', highlight: ['US', 'JP'], mapView: 'fit' });
       const far = contexts.at(-1);
-      expect(far.calls.find((c) => c.name === 'scale').args[0]).toBeCloseTo((CARD_WIDTH - 140) / MAP_WIDTH, 9);
+      expect(mapScale(far)).toBeCloseTo((CARD_WIDTH - 140) / MAP_WIDTH, 9);
       await drawShareCard({ title: 'Italy', highlight: ['IT'] });
       const world = contexts.at(-1);
       expect(fillsOf(world, COUNTRY_SHAPES.IT).length).toBeGreaterThan(0);
-      expect(world.calls.find((c) => c.name === 'scale').args[0]).toBeCloseTo((CARD_WIDTH - 140) / MAP_WIDTH, 9);
+      expect(mapScale(world)).toBeCloseTo((CARD_WIDTH - 140) / MAP_WIDTH, 9);
     });
   });
 
@@ -375,13 +439,13 @@ describe('card formats', () => {
     // Enough places for the names to run to every line the room has
     const many = ['FR', 'JP', 'DE', 'ES', 'IT', 'PT', 'GR', 'TR', 'EG', 'MA', 'KE', 'TZ', 'ZA', 'IN', 'TH', 'VN', 'AU', 'NZ', 'BR', 'AR', 'CL', 'PE', 'MX', 'US', 'CA', 'IS', 'NO'];
 
-    it('is 1080 × 1920, the paper and frame over all of it', async () => {
+    it('is 1080 × 1920, the paper over all of it', async () => {
       const blob = await drawShareCard({ kicker: 'My travel map', title: 'Our map', highlight: ['FR'], stats, format: 'story' });
       expect(blob.type).toBe('image/png');
       const ctx = contexts.at(-1);
       expect([ctx.canvas.width, ctx.canvas.height]).toEqual([1080, 1920]);
       expect(ctx.calls[0]).toMatchObject({ name: 'fillRect', args: [0, 0, 1080, 1920] });
-      expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['MY TRAVEL MAP', 'Our map', '26', 'countries', 'France', 'myplanetview.com']));
+      expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['MY TRAVEL MAP', 'Our map', '26', 'COUNTRIES', 'France', 'myplanetview.me']));
     });
 
     it('keeps every word of a map card out of the bands, with many places and Antarctica', async () => {
@@ -393,7 +457,7 @@ describe('card formats', () => {
       await drawShareCard({ title: 'Italian summer', highlight: ['IT'], stats, mapView: 'fit', format: 'story' });
       const ctx = contexts.at(-1);
       expect(wordsInBands(ctx, story)).toEqual([]);
-      const box = ctx.calls.find((c) => c.name === 'rect' && c.args[0] === 70 && c.args[1] === story.mapTop).args;
+      const box = ctx.calls.find((c) => c.name === 'fillRect' && c.fillStyle === A.water.base).args;
       expect(box[3]).toBeGreaterThan(600);
       expect(box[3]).toBeLessThanOrEqual(story.closeUpMax);
     });
@@ -477,7 +541,7 @@ describe('a card with a photo', () => {
     expect(image.args[0]).toBe(PICTURE);
     expect(ctx.calls.some((c) => c.name === 'fillRect' && c.fillStyle === C.print)).toBe(true);
     expect(fillsOf(ctx, COUNTRY_SHAPES.IT)).toEqual([]);
-    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['TICKED OFF MY BUCKET LIST', 'Ride a gondola in Venice', '3', 'done']));
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['TICKED OFF MY BUCKET LIST', 'Ride a gondola in Venice', '3', 'DONE']));
   });
 
   it('draws the map instead when the photo can’t be fetched', async () => {

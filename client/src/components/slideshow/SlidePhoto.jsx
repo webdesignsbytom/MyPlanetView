@@ -5,7 +5,8 @@ import React, { useState } from 'react';
 const MOTION = { transition: 'opacity 600ms ease-out, transform 9s linear' };
 
 /**
- * One photo of a slideshow, as large as the stage allows, on its white photo border.
+ * One photo of a slideshow, as large as the stage allows, with no frame round it (19 Dec 2026,
+ * the user's wish: it had a cream photo border).
  * `onReady` runs once it has loaded (or failed), so its time on screen starts then.
  * Keyed by the photo by its parent, so each photo starts from its own fade.
  */
@@ -30,7 +31,7 @@ function SlidePhoto({ photo, alt, reducedMotion, onReady }) {
         if (node?.complete && node.naturalWidth > 0 && !loaded) done();
       }}
       style={motion ? MOTION : undefined}
-      className={`max-h-full max-w-full select-none border-4 border-poster-cream bg-poster-cream object-contain shadow-paper sm:border-8 ${
+      className={`max-h-full max-w-full select-none object-contain shadow-paper ${
         loaded ? `opacity-100 ${motion ? 'scale-[1.04]' : ''}` : motion ? 'opacity-0' : 'opacity-100'
       }`}
     />

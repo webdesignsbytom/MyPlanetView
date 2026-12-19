@@ -107,7 +107,7 @@ describe('metaData', () => {
       const [og, twitter] = meta;
       expect(og, name).toMatchObject({ property: 'og:image' });
       expect(twitter, name).toMatchObject({ name: 'twitter:image', content: og.content });
-      expect(og.content, name).toMatch(/^https:\/\/myplanetview\.com\//);
+      expect(og.content, name).toMatch(/^https:\/\/myplanetview\.me\//);
     }
   });
 

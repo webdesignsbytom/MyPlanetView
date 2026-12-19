@@ -9,7 +9,7 @@ import { BusinessName } from '../../utils/constants/siteConstants.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Email goes out through Resend (resend.com). It needs RESEND_API_KEY and EMAIL_FROM, an
-// address on a domain verified in Resend. Until myplanetview.com is verified there,
+// address on a domain verified in Resend. Until myplanetview.me is verified there,
 // EMAIL_FROM=onboarding@resend.dev works, but only delivers to the Resend account's own address.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const EMAIL_FROM = process.env.EMAIL_FROM;

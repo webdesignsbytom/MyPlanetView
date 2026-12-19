@@ -471,3 +471,9 @@ Wallblake House, the White City and Zabid (19 Dec 2026) came the same way, the t
 user passed. Wallblake House is the main house without the rest of the plantation. The White City is one
 International Style block standing for all of them, not a particular building. Zabid is the Asha'ir Mosque alone,
 without the town round it.
+
+Twelve more (19 Dec 2026) came the same way, ChatGPT's second round, which the user passed: Wat Phou, Xanthos,
+the Xixia Imperial Tombs and Zhangjiajie, remade, then Vatnajökull, Vigan, the Viñales Valley, Virunga, Vlkolínec,
+Volcanoes National Park, Volunteer Point and Wadi Rum. Wat Phou is the Khmer brick shrine. Xanthos is two pillar
+tombs in front of the theatre. The Xixia tomb is one stepped, eight-sided tower with its beam holes. Zhangjiajie is a
+few sandstone pillars with the Bailong lift.

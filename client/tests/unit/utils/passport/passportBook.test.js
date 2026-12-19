@@ -4,7 +4,14 @@ import {
   BOOK_MIN_PX,
   STAMP_SHAPES,
   BOOK_TALLER,
+  PAGE_ZOOM_MIN,
+  PAGE_ZOOM_STEPS,
+  PAGE_ZOOM_WITH_BAR,
+  PASSPORT_SHAPE,
+  PHONE_BOOK_MIN_PX,
   bookFitHeight,
+  pageZoom,
+  phoneBookFit,
   bookLeaves,
   hashOf,
   passportCover,
@@ -287,5 +294,83 @@ describe('bookFitHeight', () => {
       // A phone held sideways keeps 28rem
       expect(bookFitHeight({ viewport: 412, top: 324, bar: 76, need: 648 })).toBe(BOOK_MIN_PX);
     });
+  });
+});
+
+// 19 Dec 2026, the user's wish: "the passports first page needs to fit in the screen on the
+// phones, this could be taller and still fit on the screen and not have a scrollbar. if we need
+// to make stuff smaller on very small phones we can do that also. other pages can scroll but the
+// cover and this first page need to fit on screen"
+describe('pageZoom', () => {
+  it('is 1 for a page that fits, or one not measured', () => {
+    expect(pageZoom({ need: 600, content: 500 }, 600)).toBe(1);
+    expect(pageZoom({ need: 0, content: 0 }, 400)).toBe(1);
+  });
+
+  it('scales the full-size page down exactly to fit, less a pixel for rounding', () => {
+    // 100 of head, number and edges; 639 left for 600 of content
+    expect(pageZoom({ need: 700, content: 600 }, 740)).toBe(1);
+    expect(pageZoom({ need: 700, content: 600 }, 640)).toBe(0.898);
+  });
+
+  it('takes a larger step where its content, laid out for it, fits', () => {
+    const steps = [
+      { zoom: 0.95, content: 590 },
+      { zoom: 0.9, content: 560 },
+    ];
+    // 0.95: 560.5 > 539; 0.9: 504 fits
+    expect(pageZoom({ need: 700, content: 600, steps }, 640)).toBe(0.9);
+    // A step that doesn't fit never beats the exact scale
+    expect(pageZoom({ need: 700, content: 600, steps: [{ zoom: 0.95, content: 590 }] }, 640)).toBe(0.898);
+  });
+
+  it('never draws a page smaller than the last step: below it, it scrolls', () => {
+    expect(PAGE_ZOOM_MIN).toBe(PAGE_ZOOM_STEPS.at(-1));
+    expect(pageZoom({ need: 1000, content: 900 }, 400)).toBe(PAGE_ZOOM_MIN);
+  });
+});
+
+describe('phoneBookFit', () => {
+  const page = (need, content, steps = []) => ({ key: 'travellers-t1', need, content, steps });
+
+  it('is a passport’s shape at the screen’s width when the first page needs no more', () => {
+    expect(PASSPORT_SHAPE).toBe(125 / 88);
+    expect(phoneBookFit({ viewport: 900, bar: 68, width: 400, pages: [page(500, 400)] })).toEqual({ height: 568, zooms: {} });
+  });
+
+  it('is taller where the first page needs it, as far as book and bar fit the screen (the user’s phone)', () => {
+    // 711 less the bar (68), the gap (16), 8 over the book and 8 under the bar: 611
+    expect(phoneBookFit({ viewport: 711, bar: 68, width: 379, pages: [page(608, 535)] })).toEqual({ height: 608, zooms: {} });
+    expect(phoneBookFit({ viewport: 711, bar: 68, width: 379, pages: [page(650, 577)] })).toEqual({ height: 611, zooms: { 'travellers-t1': 0.93 } });
+  });
+
+  it('draws a page still too tall smaller, its bar staying on the screen', () => {
+    const steps = [
+      { zoom: 0.95, content: 520 },
+      { zoom: 0.9, content: 505 },
+    ];
+    // 564 tall with the bar: 490 left for the content; 0.915 scaled, 0.9 the step that fits
+    expect(phoneBookFit({ viewport: 664, bar: 68, width: 358, pages: [page(608, 535, steps)] })).toEqual({ height: 564, zooms: { 'travellers-t1': 0.915 } });
+  });
+
+  it('on a small phone, takes the whole screen before a page is drawn smaller than 0.85, the bar a scroll below', () => {
+    expect(PAGE_ZOOM_WITH_BAR).toBe(0.85);
+    // With the bar, 460 tall: 386 for 567, 0.68. The whole screen less 8 above and below: 544
+    expect(phoneBookFit({ viewport: 560, bar: 68, width: 328, pages: [page(640, 567)] })).toEqual({ height: 544, zooms: { 'travellers-t1': 0.828 } });
+  });
+
+  it('is shorter than a passport’s shape where the screen is (the cover narrower, in the middle)', () => {
+    expect(phoneBookFit({ viewport: 560, bar: 68, width: 375, pages: [page(450, 380)] })).toEqual({ height: 460, zooms: {} });
+  });
+
+  it('gives every travellers’ page its own zoom, and keeps the bar while each is 0.85 or more', () => {
+    const pages = [page(650, 577), { key: 'travellers-t2', need: 600, content: 527 }];
+    expect(phoneBookFit({ viewport: 711, bar: 68, width: 379, pages })).toEqual({ height: 611, zooms: { 'travellers-t1': 0.93 } });
+  });
+
+  // 8 Dec 2026, the user's report: on a phone held sideways the cover ran past the book's foot
+  it('held sideways, never under the cover’s room, and its pages not drawn smaller as the book can’t fit the screen anyway', () => {
+    expect(PHONE_BOOK_MIN_PX).toBe(420);
+    expect(phoneBookFit({ viewport: 375, bar: 68, width: 603, pages: [page(600, 520)] })).toEqual({ height: PHONE_BOOK_MIN_PX, zooms: {} });
   });
 });

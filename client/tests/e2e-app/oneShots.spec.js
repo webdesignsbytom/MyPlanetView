@@ -350,6 +350,41 @@ test('keeps its cards close together, the pictures as far apart across as the al
   expect(across).toBeCloseTo(phone ? 10 : 12, 0);
 });
 
+// 19 Dec 2026, the user's report: on a phone the photos sat a little inside the dropdown above
+// them ("even this out"). The pictures keep to the chapter's column on every screen, on a phone
+// exactly under the dropdown
+test('its pictures line up with the edges of what’s above them', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const phone = test.info().project.name === 'phone';
+  const panel = await oneShots(page);
+  if (phone) await panel.getByRole('navigation', { name: 'Chapters' }).getByRole('button', { name: 'On safari' }).click();
+  await expect(card(panel, 'lion')).toBeVisible();
+  const edges = await panel.locator('[data-one-shot-group]').evaluate((grid) => {
+    const pictures = [...grid.querySelectorAll('[data-one-shot] button > span:first-child')].map((el) => el.getBoundingClientRect());
+    const firstRow = pictures.filter((b) => Math.abs(b.top - pictures[0].top) < 1);
+    let scroller = grid.parentElement;
+    while (getComputedStyle(scroller).overflowY !== 'auto') scroller = scroller.parentElement;
+    const box = scroller.getBoundingClientRect();
+    const style = getComputedStyle(scroller);
+    return {
+      across: firstRow.length,
+      left: Math.min(...firstRow.map((b) => b.left)),
+      right: Math.max(...firstRow.map((b) => b.right)),
+      columnLeft: box.left + parseFloat(style.paddingLeft),
+      columnRight: box.right - parseFloat(style.paddingRight),
+    };
+  });
+  const near = (a, b) => expect(Math.abs(a - b)).toBeLessThan(1);
+  expect(edges.across).toBeGreaterThan(1);
+  near(edges.left, edges.columnLeft);
+  near(edges.right, edges.columnRight);
+  if (phone) {
+    const picker = await listPicker(panel).boundingBox();
+    near(edges.left, picker.x);
+    near(edges.right, picker.x + picker.width);
+  }
+});
+
 test('stands as tall and wide as the photo album, a tick’s seal never cut off', async ({ page }) => {
   await openMap(page);
   const viewport = page.viewportSize();

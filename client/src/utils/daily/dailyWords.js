@@ -87,7 +87,7 @@ export const gamesWords = (count) => `${count} ${count === 1 ? 'game' : 'games'}
  * null leaves it out, for the share dialog, which adds the link itself).
  *   Daily landmark #12: 3/6
  *   🟥⬅️ 🟧↗️ 🟩
- *   https://myplanetview.com/daily
+ *   https://myplanetview.me/daily-landmark-game
  */
 export function resultText({ number, guesses, won }, { url = DAILY_URL, unit = 'km' } = {}) {
   const misses = guesses.filter((guess) => !guess.correct && Number.isFinite(guess.km)).map((guess) => guess.km);
