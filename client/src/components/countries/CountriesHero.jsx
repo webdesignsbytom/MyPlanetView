@@ -10,14 +10,16 @@ import PageHero from '@/components/common/PageHero';
 // shape have them random layout"): each its own size, height and tilt, each overlapping the next
 // at a corner. From sm: Westminster low on the left, Paraty smaller and high, Ayutthaya the biggest
 // on the right; on a phone Westminster at the top left, Paraty to its right a little lower,
-// Ayutthaya under them both. Left to right, as PageHero draws them (the middle one on top)
+// Ayutthaya under them both, its top over both their feet (the same day, the user's wish: "Need to
+// make sure the photos overlap slightly": it hung clear of them). Left to right, as PageHero draws
+// them (the middle one on top)
 const SCATTERED_PRINTS = [
   'left-0 top-[3%] w-[60%] -rotate-[7deg] sm:left-[4%] sm:top-[26%] sm:w-[33%] sm:-rotate-[9deg]',
   'right-[1%] top-[13%] w-[50%] rotate-[6deg] sm:left-[32%] sm:right-auto sm:top-[2%] sm:w-[27%] sm:rotate-[5deg]',
-  'left-[9%] top-[50%] w-[58%] -rotate-[3deg] sm:left-[53%] sm:top-[24%] sm:w-[37%] sm:-rotate-[4deg]',
+  'left-[9%] top-[45%] w-[58%] -rotate-[3deg] sm:left-[53%] sm:top-[24%] sm:w-[37%] sm:-rotate-[4deg]',
 ];
 // Their box: taller on a phone, where they're stacked more
-const SCATTERED_BOX = 'aspect-[1/1.05] max-w-6xl sm:aspect-[5/2]';
+const SCATTERED_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 
 // The four postmarks, each its own size and tilt, round the prints' edges (the same day, the
 // user's wish: "a couple more stamps randomly placed"): the site's name on Westminster's foot,
@@ -27,7 +29,7 @@ const SCATTERED_BOX = 'aspect-[1/1.05] max-w-6xl sm:aspect-[5/2]';
 // mode where the red would vanish
 const NAME_MARK = 'absolute bottom-0 left-[1%] block h-auto w-[19%] -rotate-6 sm:bottom-[1%] sm:left-[1%] sm:w-[11%]';
 const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[13%] sm:w-[21%]';
-const AIR_MAIL = 'absolute right-[5%] top-[50%] block h-auto w-[17%] rotate-12 sm:left-[16%] sm:right-auto sm:top-[3%] sm:w-[9%] sm:-rotate-12';
+const AIR_MAIL = 'absolute right-[5%] top-[57%] block h-auto w-[17%] rotate-12 sm:left-[16%] sm:right-auto sm:top-[3%] sm:w-[9%] sm:-rotate-12';
 const BON_VOYAGE = 'absolute bottom-[1%] right-[1%] block h-auto w-[30%] rotate-[8deg] sm:bottom-0 sm:right-[2%] sm:w-[19%]';
 
 /**

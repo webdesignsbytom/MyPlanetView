@@ -195,6 +195,10 @@ test('a map whose home is in the United States shows miles; Settings can choose 
   ({ settings } = await openSettings(page, 'Map overlays'));
   const distances = settings.getByRole('group', { name: 'Distances' });
   await expect(distances.getByRole('radio')).toHaveCount(2);
+  // Side by side on one row, on a phone too (19 Dec 2026, the user's wish)
+  const [km, miles] = await Promise.all(['Kilometres', 'Miles'].map((name) => distances.getByText(name, { exact: true }).boundingBox()));
+  expect(Math.abs(km.y - miles.y)).toBeLessThan(2);
+  expect(miles.x).toBeGreaterThan(km.x + km.width);
   await expect(distances.getByLabel('Miles', { exact: true })).toBeChecked();
   await distances.getByText('Kilometres', { exact: true }).click();
   await expect(distances.getByLabel('Kilometres', { exact: true })).toBeChecked();

@@ -231,4 +231,42 @@ describe('MomentPhotoPicker', () => {
     expect(screen.queryByRole('button', { name: /A clip/ })).toBeNull();
     expect(screen.getAllByRole('button', { pressed: true })).toHaveLength(3);
   });
+
+  // 19 Dec 2026, the user's report: "The image added is tiny. Has the wrong colour background. And
+  // i dont see why we need that text saying on the card"
+  it('compact (Life’s One Shots), shows the chosen photos bigger in white frames, “On the card” for screen readers only', () => {
+    const onChange = vi.fn();
+    render(
+      <Held
+        onChange={onChange}
+        start={[
+          { id: 'p1', thumbUrl: '/p1.webp' },
+          { id: 'p2', thumbUrl: '/p2.webp' },
+        ]}
+        photosOnly
+        coverLabel='On the card'
+        legend='Your photos'
+        compact
+        max={5}
+      />,
+    );
+    const strip = screen.getByRole('list', { name: 'Chosen photos' });
+    // Three to a row, as the dialog's own list of them
+    expect(strip.className).toContain('grid-cols-3');
+    expect(strip.className).not.toContain('grid-cols-5');
+    const cover = strip.querySelector('[data-cover-photo]');
+    const other = screen.getByRole('button', { name: 'Put photo 2 on the card' });
+    for (const tile of [cover, other]) {
+      expect(tile.className).toContain('border-photo-white');
+      expect(tile.className).not.toContain('bg-poster-cream');
+      expect(tile.className).not.toContain('border-poster-red');
+    }
+    // The words are there, but not to see
+    const words = within(cover).getByText('On the card');
+    expect(words.className).toBe('sr-only');
+    expect(strip.querySelector('.bg-poster-red')).toBeNull();
+    // A press still puts another first
+    fireEvent.click(other);
+    expect(onChange).toHaveBeenLastCalledWith([{ id: 'p2', thumbUrl: '/p2.webp' }, { id: 'p1', thumbUrl: '/p1.webp' }]);
+  });
 });

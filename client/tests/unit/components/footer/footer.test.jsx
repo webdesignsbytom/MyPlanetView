@@ -142,7 +142,19 @@ describe('the footer in the atlas look', () => {
     expect(footer.getAttribute('role')).toBe('contentinfo');
     expect(footer.hasAttribute('data-atlas-footer')).toBe(true);
     expect(footer.className).not.toContain('ticket-edge');
-    expect(footer.firstElementChild.className).toContain('max-w-6xl');
+    // The company's stamp at the top in the middle, in gold (19 Dec 2026, the user's wish: "Put the
+    // company stamp in the top center of the footer. The stamp from the contact page")
+    const stamp = footer.firstElementChild;
+    expect(stamp.hasAttribute('data-footer-stamp')).toBe(true);
+    expect(stamp.className).toContain('justify-items-center');
+    const office = stamp.querySelector('[data-passport-office-stamp]');
+    expect(office.getAttribute('aria-hidden')).toBe('true');
+    expect(office.getAttribute('class')).toContain('text-atlas-gold');
+    // A thin dashed line all round just inside its edge (the user's wish: "a dashed thin border all
+    // around the outside of the footer ... with px-1 from the sides")
+    expect(footer.hasAttribute('data-footer-dashed')).toBe(true);
+    for (const part of ['outline-dashed', 'outline-1', '-outline-offset-4']) expect(footer.className.split(' ')).toContain(part);
+    expect(stamp.nextElementSibling.className).toContain('max-w-6xl');
     expect(footer.lastElementChild.className).toContain('max-w-6xl');
     expect(footer.lastElementChild.querySelector('section').className).toContain('border-t');
   });

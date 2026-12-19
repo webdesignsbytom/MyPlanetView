@@ -1608,6 +1608,23 @@ textarea:-webkit-autofill {
   --focus-ring: var(--set-focus, var(--atlas-focus));
 }
 
+/* Words drawn straight on a page's ground, in no card, in from the page's edge as far as the words
+   in its cards are, below lg (19 Dec 2026, the user's wish: "All these plain text sections on any
+   page need ... more padding ... Not on large screens. But on all below. So the text start and
+   ends at the same line position as the text in the blue areas"): a card's edge and padding,
+   1.5rem on a phone and 2.5rem from sm (an atlas card's px-6 sm:px-10, a ticket's); from lg as the
+   page lays them out. On the block that holds only words (a section's kicker, heading and
+   paragraphs, a hero's words), never round a card or a row of cards */
+@utility ground-inset {
+  padding-inline: calc(1.5rem + 1px);
+  @media (width >= 40rem) {
+    padding-inline: calc(2.5rem + 1px);
+  }
+  @media (width >= 64rem) {
+    padding-inline: 0;
+  }
+}
+
 /* A gold line that fades out at both ends (the home page's line over its tagline); give it a
    height (h-px, h-0.5) */
 @utility atlas-rule {

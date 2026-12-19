@@ -14,19 +14,21 @@ const PRINT_PLACES = [
 
 // Three (the challenges pages', 19 Dec 2026, the user's wish: "i want 3 photos"), left to right:
 // from sm in a row, tilted apart, the middle one a little higher and over the other two, each
-// just overlapping the next; on phones two side by side and the middle one lower, between them.
-// The box is taller on phones and wider from sm, so all three keep About's size. The postmarks
-// keep their places: one on the left print's bottom corner, one on the right print's top corner
+// just overlapping the next; on phones two side by side and the middle one lower, between them,
+// its top over both their feet (19 Dec 2026, the user's wish: "Need to make sure the photos overlap
+// slightly": it hung just clear of the left one). The box is taller on phones and wider from sm, so
+// all three keep About's size. The postmarks keep their places: one on the left print's bottom
+// corner, one on the right print's top corner
 const THREE_PRINT_PLACES = [
   'left-0 top-[2%] w-[54%] -rotate-[5deg] sm:left-[5%] sm:top-[12%] sm:w-[35%] sm:-rotate-6',
-  'left-[22%] top-[44%] w-[56%] -rotate-1 sm:left-[33%] sm:top-[2%] sm:w-[36%] sm:rotate-2',
+  'left-[22%] top-[41%] w-[56%] -rotate-1 sm:left-[33%] sm:top-[2%] sm:w-[36%] sm:rotate-2',
   'right-0 top-[6%] w-[54%] rotate-[4deg] sm:right-[1%] sm:top-[14%] sm:w-[35%] sm:rotate-[5deg]',
 ];
 
 // The prints' box by how many there are: three's wider, and taller on phones
 const PRINTS_BOX = {
   2: 'aspect-[4/3] max-w-5xl sm:aspect-[5/2]',
-  3: 'aspect-[1/1] max-w-6xl sm:aspect-[5/2]',
+  3: 'aspect-[6/5] max-w-6xl sm:aspect-[5/2]',
 };
 
 // Where its postmarks go, inside the prints' box: one on the left one's bottom corner, one on
@@ -66,19 +68,20 @@ function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline
   const drawn = three ? [0, 2, 1] : [0, 1];
   return (
     // One column never wider than the page, so a title of someone's own with a long word wraps
-    // it rather than widening the page
+    // it rather than widening the page. Its words in from the page's edge as a card's are below lg
+    // (ground-inset)
     <header {...{ [`data-${name}-hero`]: '' }} className={`grid grid-cols-[minmax(0,1fr)] justify-items-center gap-5 pb-2 text-center text-ground-ink ${className}`}>
       <LinedKicker>{kicker}</LinedKicker>
       <h1
         id={headingId}
-        className={`${TITLE_SIZES[titleSize] || TITLE_SIZES.large} max-w-full text-balance break-words font-bold uppercase leading-none tracking-wide focus:outline-none`}
+        className={`${TITLE_SIZES[titleSize] || TITLE_SIZES.large} ground-inset max-w-full text-balance break-words font-bold uppercase leading-none tracking-wide focus:outline-none`}
       >
         {title}
       </h1>
       <GoldSwash className='h-4 w-48 text-ground-gold sm:w-64' />
-      {tagline ? <p className='max-w-4xl text-2xl font-bold italic leading-snug sm:text-3xl'>{tagline}</p> : null}
+      {tagline ? <p className='ground-inset max-w-4xl text-2xl font-bold italic leading-snug sm:text-3xl'>{tagline}</p> : null}
       {intro ? (
-        <p id={introId} className='max-w-3xl text-lg italic leading-relaxed text-ground-muted sm:text-xl'>
+        <p id={introId} className='ground-inset max-w-3xl text-lg italic leading-relaxed text-ground-muted sm:text-xl'>
           {intro}
         </p>
       ) : null}

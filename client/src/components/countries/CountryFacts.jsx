@@ -29,7 +29,7 @@ function CountryFacts({ name, facts }) {
 
   return (
     <GuideSection id='country-facts-heading' kicker='Before you go' title='Practical facts'>
-      <div className='guide-card grid gap-6 px-5 py-7 sm:px-8 sm:py-8' data-guide-facts=''>
+      <div className='guide-card grid gap-6 px-6 py-7 sm:px-10 sm:py-8 lg:px-8' data-guide-facts=''>
         <dl className='grid gap-x-10 gap-y-6 md:grid-cols-2'>
           {FACT_FIELDS.map(({ key, label }) => {
             const Icon = FACT_ICONS[key] || FaPlusCircle;

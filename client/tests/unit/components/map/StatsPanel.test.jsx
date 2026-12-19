@@ -208,7 +208,7 @@ describe('StatsPanel', () => {
     fireEvent.click(screen.getByText('Make a video'));
     fireEvent.click(screen.getByText('Year of Travel'));
     fireEvent.click(screen.getByText('Badges & Goals'));
-    fireEvent.click(screen.getByText('Unplaced photos (3)'));
+    fireEvent.click(screen.getByText('Unplaced (3)'));
     for (const fn of Object.values(calls)) expect(fn).toHaveBeenCalled();
     const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
@@ -227,10 +227,10 @@ describe('StatsPanel', () => {
     // 19 Dec 2026, the user's wish: the gap between the columns half the rows'
     expect(grid.className.split(' ')).toEqual(expect.arrayContaining(['gap-x-1.5', 'gap-y-3']));
     expect(grid.contains(screen.getByText('Share a picture of my map'))).toBe(false);
-    const inGrid = ['Map Poster', 'Make a video', 'Flight log', 'Year of Travel', 'Unplaced photos (4)', 'Badges & Goals', 'Compare map', 'VS mode', 'Passport'];
+    const inGrid = ['Map Poster', 'Make a video', 'Flight log', 'Year of Travel', 'Unplaced (4)', 'Badges & Goals', 'Compare map', 'VS mode', 'Passport'];
     for (const words of inGrid) expect(grid.contains(screen.getByText(words))).toBe(true);
     // The unplaced photos' button isn't held to its words' width there
-    expect(screen.getByText('Unplaced photos (4)').closest('button').parentElement.className).toBe('grid');
+    expect(screen.getByText('Unplaced (4)').closest('button').parentElement.className).toBe('grid');
     // The links look as the buttons beside them
     const button = screen.getByText('Make a video').closest('button').className;
     expect(screen.getByText('Compare map').closest('a').className).toBe(button);

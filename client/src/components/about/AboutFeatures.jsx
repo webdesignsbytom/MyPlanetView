@@ -42,7 +42,7 @@ const FEATURE_LINKS = {
 function AboutFeatures() {
   return (
     <section aria-labelledby='about-features-title' className='grid gap-8' data-about-features=''>
-      <header className='about-paper grid justify-items-center gap-3 text-center'>
+      <header className='about-paper ground-inset grid justify-items-center gap-3 text-center'>
         <LinedKicker size='small'>{aboutFeatures.kicker}</LinedKicker>
         <h2 id='about-features-title' className='max-w-3xl text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl'>
           {aboutFeatures.title}

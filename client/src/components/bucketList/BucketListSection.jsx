@@ -62,7 +62,8 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
   return (
     <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 text-ground-ink ${className}`} data-bucket-section=''>
       <header className='grid items-center gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]'>
-        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='text-3xl font-bold leading-tight text-ground-title focus:outline-none sm:text-4xl'>
+        {/* In as a card's words are below lg (ground-inset); its filters keep the row's width */}
+        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='ground-inset text-3xl font-bold leading-tight text-ground-title focus:outline-none sm:text-4xl'>
           {canEdit ? 'Your bucket list' : 'The bucket list'}
         </h2>
         {list.items.length ? (

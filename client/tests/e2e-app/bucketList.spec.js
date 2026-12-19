@@ -105,6 +105,63 @@ test.describe('The bucket list', () => {
     await expect(page.getByRole('dialog', { name: 'Photo album', exact: true })).toBeVisible({ timeout: 20_000 });
   });
 
+  // 19 Dec 2026, the user's reports: "The bucket list page items loose their style on phones",
+  // then "Theres not space for the photo. And it looks squashed". On a phone each row's picture is
+  // a big print across the top of the ticket, torn off along a dashed perforation across the row,
+  // punched where it meets the row's sides, and its words have the row's width under it; from sm
+  // one line, the tick's stub having its own perforation, top to bottom
+  test('on a phone each row is a ticket with its picture across the top, torn off along a punched perforation', { tag: '@phone' }, async ({ page, isMobile }) => {
+    await page.goto('/bucket-list');
+    const kiss = row(page, 'Kiss at the top of the Eiffel Tower');
+    await expect(kiss).toBeVisible();
+    const tearLine = kiss.locator('[data-bucket-tear-line]');
+    const stubLine = kiss.locator('[data-bucket-perforation]');
+    const picture = kiss.locator('[data-bucket-picture]');
+    if (!isMobile) {
+      await expect(tearLine).toBeHidden();
+      await expect(stubLine).toBeVisible();
+      expect((await picture.boundingBox()).width).toBeLessThan(110);
+      return;
+    }
+    await expect(tearLine).toBeVisible();
+    await expect(stubLine).toBeHidden();
+    const box = await kiss.boundingBox();
+    const print = await picture.boundingBox();
+    const line = await tearLine.boundingBox();
+    const title = await kiss.getByText('Kiss at the top of the Eiffel Tower').boundingBox();
+    const actions = await kiss.locator('[data-bucket-actions]').boundingBox();
+    const stamp = await kiss.locator('[data-bucket-stamp]').boundingBox();
+    // The print most of the ticket's width, above the perforation; the words and buttons under it
+    expect(print.width).toBeGreaterThan(box.width * 0.75);
+    expect(print.y + print.height).toBeLessThan(line.y);
+    expect(line.y + line.height).toBeLessThan(title.y);
+    expect(title.y + title.height).toBeLessThan(Math.min(actions.y, stamp.y));
+    // The title has the row's width but the tick's
+    expect(title.x - box.x).toBeLessThan(80);
+    // The perforation across the whole row
+    expect(Math.abs(line.x - box.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(line.x + line.width - (box.x + box.width))).toBeLessThanOrEqual(2);
+    // The stamp and buttons fit inside the row
+    expect(stamp.x).toBeGreaterThanOrEqual(box.x);
+    expect(actions.x + actions.width).toBeLessThanOrEqual(box.x + box.width);
+    // Punched where it meets the row's sides: each notch's middle on an edge, level with the line
+    const notches = kiss.locator('[data-bucket-tear] .atlas-leather');
+    await expect(notches).toHaveCount(2);
+    const lineMiddle = line.y + line.height / 2;
+    const middles = [];
+    for (const notch of await notches.all()) {
+      const round = await notch.boundingBox();
+      middles.push(round.x + round.width / 2);
+      expect(Math.abs(round.y + round.height / 2 - lineMiddle)).toBeLessThanOrEqual(1.5);
+    }
+    expect(Math.abs(middles[0] - box.x)).toBeLessThanOrEqual(2);
+    expect(Math.abs(middles[1] - (box.x + box.width))).toBeLessThanOrEqual(2);
+    // The photo's display copy, sharp at that size
+    await expect.poll(() => picture.locator('img').evaluate((img) => img.currentSrc)).toContain('display');
+    // Every row has one, things still to do too
+    await expect(page.locator('[data-bucket-row] [data-bucket-tear-line]:visible')).toHaveCount(await rows(page).count());
+  });
+
   // 19 Dec 2026, the user's wish: "a bit boring when you have nothing in your bucket list. how
   // about a empty ticket"
   test('an empty list is a blank ticket, the rows’ own look, whose button goes to the form', { tag: '@phone' }, async ({ page }) => {

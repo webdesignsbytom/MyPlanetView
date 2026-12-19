@@ -37,12 +37,12 @@ describe('widestWordEms', () => {
 describe('guideTitleSizes', () => {
   it('gives each width its usual size at most, else its line over the widest word, the number written in', () => {
     expect(guideTitleSizes('Germany', 'Deutschland')).toEqual({
-      '--title-xs': 'min(3rem, calc((100vw - 3.5rem) / 8.25))',
-      '--title-sm': 'min(4rem, calc((100vw - 5.5rem) / 8.25))',
-      '--title-md': 'min(4.5rem, calc((100vw - 5.5rem) / 8.25))',
+      '--title-xs': 'min(3rem, calc((100vw - 6.5rem - 2px) / 8.25))',
+      '--title-sm': 'min(4rem, calc((100vw - 10.5rem - 2px) / 8.25))',
+      '--title-md': 'min(4.5rem, calc((100vw - 10.5rem - 2px) / 8.25))',
       '--title-lg': 'min(4.5rem, calc(((min(100vw - 1.5rem, 104rem) - 10rem) / 2) / 8.25))',
     });
-    expect(guideTitleSizes('Japan', '日本')['--title-xs']).toBe('min(3rem, calc((100vw - 3.5rem) / 3.75))');
+    expect(guideTitleSizes('Japan', '日本')['--title-xs']).toBe('min(3rem, calc((100vw - 6.5rem - 2px) / 3.75))');
   });
 
   it('never divides by nothing', () => {

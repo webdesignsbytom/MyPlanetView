@@ -132,7 +132,8 @@ describe('TripMiniMap', () => {
     // Each stop placed and labelled (no landmark or place named: no landmarks fetched)
     expect(props.stopMarks).toEqual(tripStopMarks(TRIP.stops));
     expect(props.stopMarks.map((mark) => mark.label)).toEqual(['Italy', 'France']);
-    expect(container.querySelector('[data-map-style="animated"]').className).toContain('aspect-[2000/1037.2]');
+    // A bit taller than the world's shape (19 Dec 2026, the user's wish): 3:2 on a phone, 16:9 from sm
+    expect(container.querySelector('[data-map-style="animated"]').className).toContain('aspect-[3/2] sm:aspect-[16/9]');
   });
 
   // 15 Dec 2026, the user's wishes: it was a still picture of the whole world, its stops tiny
@@ -150,8 +151,11 @@ describe('TripMiniMap', () => {
     expect(zoom.querySelector('[aria-label="Zoom in"]')).toBeTruthy();
     expect(zoom.querySelector('[aria-label="Zoom out"]')).toBeTruthy();
     expect(zoom.querySelector('[aria-label="Show the whole trip"]')).toBeTruthy();
-    // Over the map's corner, under it on a phone
-    expect(zoom.className).toContain('sm:absolute');
+    // Over the map's corner on every screen (19 Dec 2026, the user's wish), a fifth smaller on a phone
+    expect(zoom.className).toContain('absolute bottom-2 right-2');
+    expect(zoom.className).not.toContain('sm:absolute');
+    expect(zoom.className).toContain('max-sm:[zoom:0.8]');
+    expect(zoom.parentElement.contains(container.querySelector('[data-map-style]'))).toBe(true);
   });
 
   it('opens on the world with no stops', () => {
@@ -184,7 +188,7 @@ describe('TripMiniMap', () => {
   it('follows the viewer’s Antarctica setting unless the trip stops there', () => {
     const { container, rerender } = render(<TripMiniMap trip={TRIP} showAntarctica={false} />);
     expect(WorldMap.mock.lastCall[0].showAntarctica).toBe(false);
-    expect(container.querySelector('[data-map-style]').className).toContain('aspect-[2000/873.6]');
+    expect(container.querySelector('[data-map-style]').className).toContain('aspect-[3/2]');
     rerender(<TripMiniMap trip={{ ...TRIP, stops: [{ id: 's', countryCode: 'AQ' }] }} showAntarctica={false} />);
     expect(WorldMap.mock.lastCall[0].showAntarctica).toBe(true);
   });

@@ -510,6 +510,62 @@ test.describe('Public pages', () => {
     }
   });
 
+  // 19 Dec 2026, the user's wishes: "The white border on the hero images on phones needs to be
+  // thinner. On all pages", then "Need to make sure the photos overlap slightly" (Vs mode's sat
+  // apart, and the lower print on the challenges and the guides' index hung clear of the others)
+  test('a hero’s prints have a thinner white edge on a phone, and overlap there', { tag: '@phone' }, async ({ page }) => {
+    const phone = page.viewportSize().width < 768 || page.viewportSize().height < 500;
+    const pages = ['/faq', '/about', '/pricing', '/countries', '/countries/cambodia', '/bucket-list', '/challenges', '/travel-showdown', '/passport'];
+    for (const address of pages) {
+      await page.goto(address);
+      const prints = page.locator('.deckle-print-hero');
+      await expect(prints.first()).toBeAttached({ timeout: 30_000 });
+      const edges = await prints.evaluateAll((all) => all.map((print) => getComputedStyle(print).paddingTop));
+      expect(edges.length, address).toBeGreaterThan(1);
+      for (const edge of edges) expect(edge, address).toBe(phone ? '7px' : '14px');
+      if (page.viewportSize().width >= 640) continue;
+      // On a phone each print overlaps another, all joined: the overlap of two prints as the tilted
+      // rectangles they are (the smallest along any edge's normal), past the scallops' 3px
+      const apart = await prints.evaluateAll((all) => {
+        const corners = (el) => {
+          const r = el.getBoundingClientRect();
+          const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+          const rotate = getComputedStyle(el).rotate;
+          const a = ((rotate && rotate !== 'none' ? parseFloat(rotate) : 0) * Math.PI) / 180;
+          const [hw, hh] = [el.offsetWidth / 2, el.offsetHeight / 2];
+          return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
+        };
+        const overlap = (p, q) => {
+          let least = Infinity;
+          for (const poly of [p, q]) {
+            poly.forEach(([x1, y1], i) => {
+              const [x2, y2] = poly[(i + 1) % 4];
+              const length = Math.hypot(x2 - x1, y2 - y1);
+              const [nx, ny] = [-(y2 - y1) / length, (x2 - x1) / length];
+              const along = (points) => points.map(([x, y]) => x * nx + y * ny);
+              const [a, b] = [along(p), along(q)];
+              least = Math.min(least, Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)));
+            });
+          }
+          return least;
+        };
+        const shapes = all.map((print) => corners(print.parentElement));
+        const joined = new Set([0]);
+        for (let grown = true; grown; ) {
+          grown = false;
+          shapes.forEach((shape, i) => {
+            if (!joined.has(i) && [...joined].some((j) => overlap(shape, shapes[j]) >= 8)) {
+              joined.add(i);
+              grown = true;
+            }
+          });
+        }
+        return shapes.length - joined.size;
+      });
+      expect(apart, `${address}: prints not overlapping the others`).toBe(0);
+    }
+  });
+
   // 19 Dec 2026, the user's wish: the 404 in the look of the map's "can't be opened" screens
   test('an address that is no page shows the wrong-gate 404, with the ways back', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/no-such-page-here');

@@ -40,7 +40,7 @@ function PricingHero() {
           </>
         }
       />
-      <ul className='pricing-paper grid justify-center gap-3 sm:grid-cols-[repeat(3,auto)] sm:gap-12' data-pricing-highlights=''>
+      <ul className='pricing-paper ground-inset grid justify-center gap-3 sm:grid-cols-[repeat(3,auto)] sm:gap-12' data-pricing-highlights=''>
         {pricingHero.highlights.map(({ id, text }) => {
           const Icon = HIGHLIGHT_ICONS[id];
           return (

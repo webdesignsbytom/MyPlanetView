@@ -7,9 +7,22 @@ import { CHALLENGES_PAGE } from '@/utils/challenges/challengeWords';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 // The cards load and save through the challenges API: the page decides their order and the lock
-vi.mock('@/components/challenges/ChallengeListCard', () => ({ default: () => <section data-card='list' /> }));
+vi.mock('@/components/challenges/ChallengeListCard', () => ({
+  default: ({ onStart }) => (
+    <section data-card='list'>
+      <button type='button' onClick={onStart}>
+        Start a challenge
+      </button>
+    </section>
+  ),
+}));
 vi.mock('@/components/challenges/ChallengeCreateCard', () => ({
-  default: ({ locked }) => <section data-card='create' data-locked={String(locked)} />,
+  default: ({ locked }) => (
+    <section data-card='create' data-locked={String(locked)}>
+      <h2>Start a challenge</h2>
+      {locked ? null : <input aria-label='Title' />}
+    </section>
+  ),
 }));
 
 describe('ChallengesPage', () => {
@@ -68,6 +81,25 @@ describe('ChallengesPage', () => {
     const open = card.querySelector('a[href="/travel-showdown"]');
     expect(open.textContent).toBe('Open Vs mode');
     expect(open.className).toContain('btn-atlas');
+  });
+
+  // 19 Dec 2026: the empty list's blank ticket has "Start a challenge"
+  it('takes the empty list’s “Start a challenge” to the start form’s first field', () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
+    const scrolled = vi.fn();
+    const card = document.querySelector('[data-card="create"]').parentElement;
+    card.scrollIntoView = scrolled;
+    document.querySelector('[data-card="list"] button').click();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.querySelector('[data-card="create"] input'));
+  });
+
+  it('takes it to the start form’s heading while the email address isn’t verified', () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn({ emailVerified: false }) });
+    document.querySelector('[data-card="list"] button').click();
+    const heading = document.querySelector('[data-card="create"] h2');
+    expect(document.activeElement).toBe(heading);
+    expect(heading.getAttribute('tabindex')).toBe('-1');
   });
 
   it('locks starting one until the email address is verified', () => {

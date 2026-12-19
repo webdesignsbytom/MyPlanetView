@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useRef } from 'react';
 // Constants
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 // Utils
 import { CHALLENGES_PAGE } from '@/utils/challenges/challengeWords';
 // Components
@@ -20,6 +21,23 @@ import VsModeCard from '@/components/challenges/VsModeCard';
 // the ones you're in, starting one on the boarding pass, and Vs mode.
 function ChallengesPage() {
   const mustVerify = useMustVerifyEmail();
+  const reducedMotion = usePrefersReducedMotion();
+  const startRef = useRef(null);
+
+  // The empty list's "Start a challenge": down to the start form, focus in its first field (its
+  // heading while the email address isn't verified and it has none), as the bucket list's
+  const goToStart = () => {
+    const card = startRef.current;
+    if (!card) return;
+    card.scrollIntoView?.({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+    let target = card.querySelector('input, textarea, select');
+    if (!target) {
+      target = card.querySelector('h2');
+      target?.setAttribute('tabindex', '-1');
+    }
+    target?.focus({ preventScroll: true });
+  };
+
   return (
     <>
       <AppPageHead route={CHALLENGES_PAGE_URL} />
@@ -34,8 +52,10 @@ function ChallengesPage() {
           introId='challenges-page-intro'
         />
         <div className={`grid gap-12 pt-4 lg:pt-8 ${UNDER_HERO_WIDTH}`} data-challenges-content=''>
-          <ChallengeListCard />
-          <ChallengeCreateCard locked={mustVerify} />
+          <ChallengeListCard onStart={goToStart} />
+          <div ref={startRef} className='grid'>
+            <ChallengeCreateCard locked={mustVerify} />
+          </div>
           <VsModeCard />
         </div>
       </AppPageShell>

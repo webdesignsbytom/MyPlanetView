@@ -57,7 +57,7 @@ describe('CountryPageHeader', () => {
   it('draws the title at each width small enough for its widest word, English or own, never splitting one', () => {
     const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
     const h1 = container.querySelector('h1');
-    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 3.5rem) / 8.25))');
+    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 6.5rem - 2px) / 8.25))');
     expect(h1.style.getPropertyValue('--title-lg')).toBe('min(4.5rem, calc(((min(100vw - 1.5rem, 104rem) - 10rem) / 2) / 8.25))');
     for (const band of ['text-[length:var(--title-xs)]', 'sm:text-[length:var(--title-sm)]', 'md:text-[length:var(--title-md)]', 'lg:text-[length:var(--title-lg)]']) {
       expect(h1.className.split(' ')).toContain(band);
@@ -130,6 +130,8 @@ describe('CountryPageHeader', () => {
     expect(photo.getAttribute('alt')).toBe('Eiffel Tower, France');
     expect(photo.getAttribute('src')).toMatch(/landmarkPhotos\/eiffel-tower-480\.webp$/);
     expect(hero.querySelector('[data-guide-print="poster"] img').getAttribute('alt')).toBe('Travel poster of France');
+    // Both a hero's prints, whose white edge is thinner on a phone (styles/prints.css)
+    expect(hero.querySelectorAll('[data-guide-print] > .deckle-print.deckle-print-hero')).toHaveLength(2);
     expect(hero.querySelector('figcaption')).toBeNull();
     expect(hero.textContent).not.toContain('Jane Doe');
   });

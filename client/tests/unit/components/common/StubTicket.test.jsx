@@ -42,6 +42,18 @@ describe('StubTicket', () => {
     expect(body.textContent).toContain('Its words.');
   });
 
+  it('is another element when asked, for a ticket on its own', () => {
+    const { container } = render(
+      <StubTicket as='div' icon={FiMap} number={1} data-thing='alone'>
+        <p>Its words.</p>
+      </StubTicket>,
+    );
+    expect(container.querySelector('li')).toBeNull();
+    const card = container.querySelector('div[data-thing="alone"]');
+    expect(card.className).toContain('stub-ticket');
+    expect(card.querySelector('[data-tear-off]').textContent).toBe('No. 01');
+  });
+
   it('draws the stub with no icon when given none', () => {
     const { container } = show({ icon: null });
     expect(container.querySelector('[data-tear-off] svg')).toBeNull();

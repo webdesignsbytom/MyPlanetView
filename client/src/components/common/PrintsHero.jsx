@@ -43,8 +43,13 @@ const WORDS_AT = {
 };
 
 // A print either side of the words (`printsAt` 'sides'), left then right: tilted apart, the right
-// a little lower, as two photos dropped on a desk
-const SIDE_PRINTS = ['w-full -rotate-6 lg:col-start-1', 'w-full rotate-[5deg] lg:col-start-3 lg:translate-y-[8%]'];
+// a little lower, as two photos dropped on a desk. Under the words (before lg) side by side with no
+// gap, each 4% wider than its half and reaching into the other's, so they overlap slightly (19 Dec
+// 2026, the user's wish: "Need to make sure the photos overlap slightly")
+const SIDE_PRINTS = [
+  'w-[104%] -rotate-6 lg:col-start-1 lg:w-full',
+  '-ml-[4%] w-[104%] rotate-[5deg] lg:col-start-3 lg:ml-0 lg:w-full lg:translate-y-[8%]',
+];
 
 // The h1's size: a page's own name, large on one line (the bucket list's), or a name of
 // someone's own (a map's, the passport's), smaller and wrapping, never wider than the page
@@ -102,7 +107,8 @@ function PrintsHero({
   const drawn = [...pictures].reverse();
   const at = WORDS_AT[wordsAt] || WORDS_AT.middle;
   const words = (
-    <div className={`grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
+    // In from the page's edge as a card's words are, below lg (ground-inset)
+    <div className={`ground-inset grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
       <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
       <h1 id={headingId} className={`${TITLE_SIZES[titleSize] || TITLE_SIZES.large} font-bold leading-none text-ground-title focus:outline-none`}>
         {title}
@@ -154,7 +160,7 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
       {...{ [`data-${name}-hero`]: '' }}
       className='grid grid-cols-[minmax(0,1fr)] items-center gap-10 pb-2 text-ground-ink lg:grid-cols-[minmax(0,1fr)_minmax(min-content,1.15fr)_minmax(0,1fr)] lg:gap-x-10 lg:pt-6 xl:gap-x-14'
     >
-      <div className='grid justify-items-center gap-5 text-center lg:col-start-2 lg:row-start-1 lg:gap-6'>
+      <div className='ground-inset grid justify-items-center gap-5 text-center lg:col-start-2 lg:row-start-1 lg:gap-6'>
         <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
         <h1
           id={headingId}
@@ -175,7 +181,7 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
       <div
         aria-hidden='true'
         {...{ [`data-${name}-prints`]: '' }}
-        className='pointer-events-none relative grid grid-cols-2 items-center gap-6 px-2 sm:gap-12 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:px-0'
+        className='pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0'
       >
         {[left, right].filter(Boolean).map((picture, index) => (
           <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
@@ -192,7 +198,7 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
 export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute' }) {
   return (
     <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
-      <div className='deckle-print'>
+      <div className='deckle-print deckle-print-hero'>
         <div className={`${PHOTO_ASPECTS[photoAspect] || PHOTO_ASPECTS['3/2']} overflow-hidden bg-atlas-deep`}>
           <picture>
             <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />

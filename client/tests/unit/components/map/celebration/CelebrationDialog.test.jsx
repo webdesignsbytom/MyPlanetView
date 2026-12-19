@@ -192,6 +192,18 @@ describe('CelebrationDialog', () => {
       expect(dialog.textContent).toContain('Done it!');
       expect(dialog.querySelector('img').getAttribute('src')).toBe('https://photos.example/p1.webp');
     });
+
+    // 19 Dec 2026, the user's report: the photo "should have a white border and not be hidden by
+    // the blue container, there is space for both"
+    it('shows its photo as a print in a white frame, in a box tall enough for it on a phone', () => {
+      const { dialog } = open(shot({ photoUrl: 'https://photos.example/p1.webp' }));
+      const print = dialog.querySelector('[data-celebration-print]');
+      expect(print.className).toContain('bg-photo-white');
+      expect(print.className).not.toContain('bg-poster-cream');
+      const box = dialog.querySelector('[data-celebration-picture]');
+      expect(box.className).toMatch(/(^| )h-56( |$)/);
+      expect(box.className).not.toMatch(/(^| )h-44( |$)/);
+    });
   });
 
   // A bucket list item ticked off (10 Dec 2026, the user's wish): its photo, how far the list

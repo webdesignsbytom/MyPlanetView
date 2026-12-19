@@ -346,6 +346,8 @@ describe('SettingsPanel', () => {
     choose('Map overlays');
     expect(screen.getByText('Distances')).toBeTruthy();
     expect([...document.querySelectorAll('input[name="distanceUnit"]')].map((r) => r.value)).toEqual(['km', 'miles']);
+    // Side by side on one row (19 Dec 2026, the user's wish)
+    expect(document.querySelector('[data-distance-choices]').className).toContain('grid-flow-col');
     expect(screen.getByLabelText('Kilometres').checked).toBe(true);
     fireEvent.click(screen.getByLabelText('Miles'));
     expect(onChangeSetting).toHaveBeenCalledWith('distanceUnit', 'miles');

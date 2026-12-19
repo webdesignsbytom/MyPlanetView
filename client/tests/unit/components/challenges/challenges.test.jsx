@@ -198,10 +198,41 @@ describe('ChallengeListCard', () => {
     await waitFor(() => expect(container.querySelector('li h3 a')?.textContent).toBe('Sdacs'));
   });
 
-  it('says when there are none', async () => {
+  // 19 Dec 2026, the user's wish: the plain card "needs some better styling to match the sites
+  // theme": a blank ticket in the rows' look
+  it('says when there are none on a blank ticket in the rows’ look, with a way to start one', async () => {
     getMyChallenges.mockResolvedValue({ challenges: [] });
-    inPage(<ChallengeListCard />);
+    const onStart = vi.fn();
+    const { container } = inPage(<ChallengeListCard onStart={onStart} />);
     expect(await screen.findByText(/None yet\. Start one below/)).toBeTruthy();
+    const ticket = container.querySelector('[data-challenge-none]');
+    // A ticket on its own, not a list of one
+    expect(ticket.tagName).toBe('DIV');
+    expect(container.querySelector('ul, li')).toBeNull();
+    expect(ticket.className).toContain('stub-ticket');
+    expect(ticket.className).not.toContain('stub-ticket-link');
+    const stub = ticket.querySelector('[data-tear-off]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.textContent).toBe('No. 01');
+    expect(ticket.querySelector('h3').textContent).toBe('Your first challenge goes here');
+    // The faded stamp and the blank fields are only a picture
+    const stamp = ticket.querySelector('[data-challenge-none-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.textContent).toBe('On your marks');
+    expect(stamp.className).toContain('border-double');
+    const blanks = ticket.querySelector('[data-challenge-none-blanks]');
+    expect(blanks.getAttribute('aria-hidden')).toBe('true');
+    expect(blanks.textContent).toBe('CountsDatesTarget');
+    expect(blanks.querySelectorAll('.border-dashed')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Start a challenge' }));
+    expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('has no button on the blank ticket when there’s nowhere to start one', async () => {
+    getMyChallenges.mockResolvedValue({ challenges: [] });
+    const { container } = inPage(<ChallengeListCard />);
+    await screen.findByText(/None yet\. Start one below/);
+    expect(container.querySelector('[data-challenge-none] button')).toBeNull();
   });
 
   it('shows why the list failed', async () => {

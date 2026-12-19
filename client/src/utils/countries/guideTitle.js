@@ -36,13 +36,14 @@ export function widestWordEms(...texts) {
 
 // The title's line at each width (CountryPageHeader, the guides' top in the bucket list's look
 // since 19 Dec 2026, in SitePage's column, max-w-[104rem]): the screen less the page's padding
-// (1rem a side, 2rem from sm); from lg the words' column, half of what's left once the column's
-// left padding (3rem) and the gap to the prints (3rem) are taken out. Each takes about 1.5rem
-// more, for a desktop browser's scrollbar, which 100vw counts.
+// (1rem a side, 2rem from sm) and the words' own inset below lg (ground-inset, 1.5rem and a pixel
+// a side, 2.5rem and a pixel from sm; 19 Dec 2026); from lg the words' column, half of what's left
+// once the column's left padding (3rem) and the gap to the prints (3rem) are taken out. Each takes
+// about 1.5rem more, for a desktop browser's scrollbar, which 100vw counts.
 const TITLE_LINES = {
-  xs: { size: 3, line: '100vw - 3.5rem' },
-  sm: { size: 4, line: '100vw - 5.5rem' },
-  md: { size: 4.5, line: '100vw - 5.5rem' },
+  xs: { size: 3, line: '100vw - 6.5rem - 2px' },
+  sm: { size: 4, line: '100vw - 10.5rem - 2px' },
+  md: { size: 4.5, line: '100vw - 10.5rem - 2px' },
   lg: { size: 4.5, line: '(min(100vw - 1.5rem, 104rem) - 10rem) / 2' },
 };
 

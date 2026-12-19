@@ -40,7 +40,7 @@ function AboutSteps() {
       className='about-card grid scroll-mt-6 gap-10 px-5 py-10 sm:px-12 sm:py-12'
       data-about-steps=''
     >
-      <header className='grid justify-items-center gap-3 text-center'>
+      <header className='ground-inset grid justify-items-center gap-3 text-center'>
         <LinedKicker size='small' className='text-atlas-gold'>
           {`${NUMBER_WORDS[items.length - 1] || items.length} steps to your map`}
         </LinedKicker>

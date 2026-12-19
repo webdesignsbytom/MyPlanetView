@@ -7,7 +7,7 @@ import React from 'react';
  */
 function PricingHeading({ id, title, intro = null }) {
   return (
-    <header className='pricing-paper grid justify-items-center gap-3 text-center'>
+    <header className='pricing-paper ground-inset grid justify-items-center gap-3 text-center'>
       <h2
         id={id}
         className='grid w-full grid-cols-[1.25rem_auto_1.25rem] items-center justify-center gap-3 text-3xl font-bold leading-tight text-ground-title sm:grid-cols-[minmax(1rem,4.5rem)_auto_minmax(1rem,4.5rem)] sm:gap-4 sm:text-4xl'

@@ -24,7 +24,7 @@ function CountryLandmarks({ named, landmarks }) {
 
   return (
     <GuideSection id='country-landmarks-heading' kicker='Places to see' title={`Landmarks in ${named}`}>
-      <ul className='grid gap-x-10 gap-y-14 md:grid-cols-2 xl:grid-cols-3'>
+      <ul className='ground-inset grid gap-x-10 gap-y-14 md:grid-cols-2 xl:grid-cols-3'>
         {landmarks.map((landmark, index) => {
           const photo = landmarkGuidePhoto(landmark);
           return (

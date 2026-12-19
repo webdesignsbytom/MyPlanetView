@@ -12,7 +12,7 @@ function AboutColumns({ id, kicker, title, children, ...rest }) {
   return (
     <section
       aria-labelledby={id}
-      className='about-paper grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_1px_minmax(0,1.2fr)] lg:gap-x-12'
+      className='about-paper ground-inset grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_1px_minmax(0,1.2fr)] lg:gap-x-12'
       {...rest}
     >
       <header className='grid content-start justify-items-start gap-3'>

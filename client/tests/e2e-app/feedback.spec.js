@@ -34,6 +34,18 @@ test('someone sends a problem with a screenshot from the map, and is given its r
   await expect(panel).toBeHidden();
 });
 
+// 19 Dec 2026, the user's wish: on a phone "Just as high as it needs to be", in the middle
+test('on a phone the panel is only as tall as its form, in the middle of the screen', { tag: '@phone' }, async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'A phone’s layout');
+  await openMap(page);
+  const panel = await openTool(page, 'Feedback', 'Feedback');
+  const send = await panel.getByRole('button', { name: 'Send' }).boundingBox();
+  const box = await panel.boundingBox();
+  const screen = page.viewportSize();
+  expect(box.y + box.height - (send.y + send.height)).toBeLessThan(60);
+  expect(Math.abs(box.y - (screen.height - box.y - box.height))).toBeLessThanOrEqual(4);
+});
+
 test('a question needs its words before it can be sent, and nothing more', async ({ page }) => {
   await openMap(page);
   const panel = await openTool(page, 'Feedback', 'Feedback');

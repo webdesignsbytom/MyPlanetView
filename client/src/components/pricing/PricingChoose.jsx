@@ -21,7 +21,7 @@ function PricingChoose() {
         {choosePlan.items.map(({ id, title, text }) => {
           const Icon = PLAN_ICONS[id];
           return (
-            <li key={id} data-choose-plan={id} className='ticket-edge grid content-start gap-3 rounded-2xl bg-atlas-panel p-6 text-atlas-cream sm:p-8'>
+            <li key={id} data-choose-plan={id} className='ticket-edge grid content-start gap-3 rounded-2xl bg-atlas-panel p-6 text-atlas-cream sm:px-10 sm:py-8 lg:p-8'>
               <span aria-hidden='true' className='grid size-12 place-items-center rounded-full border border-atlas-gold text-xl text-atlas-gold'>
                 {Icon ? <Icon /> : null}
               </span>

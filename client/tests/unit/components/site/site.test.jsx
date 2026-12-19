@@ -44,6 +44,44 @@ describe('SiteHeader', () => {
   });
 });
 
+// 19 Dec 2026, the user's wishes: the name "a rectangular stamp. A fancy ish one. Like a
+// rectangular version of the one on the contact page", and the menu "like the selectors on the
+// account page. And the box should be like our standard containers"
+describe('SiteHeader’s stamp and menu', () => {
+  it('draws the name as a rectangular stamp, the link named for screen readers', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
+    const link = document.querySelector('[data-site-bar] a.wordmark');
+    expect(link.getAttribute('aria-label')).toBe('My Planet View homepage');
+    const stamp = link.querySelector('svg[data-site-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    // Two frames, a star at either end, and a band with the name cut out of it
+    expect(stamp.querySelectorAll('g > rect[fill="none"]')).toHaveLength(2);
+    expect(stamp.querySelectorAll('g > path')).toHaveLength(2);
+    const band = stamp.querySelector('g > rect[mask]');
+    const maskId = band.getAttribute('mask').match(/url\(#(.+)\)/)[1];
+    expect(stamp.querySelector(`mask[id="${maskId}"] text`).textContent).toBe('MY PLANET VIEW');
+  });
+
+  it('gives each way on in the menu its icon in a ring and an arrow, its words its own', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL, auth: signedIn({ role: 'ADMIN' }) });
+    const links = [...document.querySelectorAll('#site-nav > ul > li > a')];
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) {
+      expect(link.querySelector('.nav-icon svg')).toBeTruthy();
+      expect(link.querySelector('.nav-icon').getAttribute('aria-hidden')).toBe('true');
+      expect(link.lastElementChild.getAttribute('class')).toBe('nav-arrow');
+      // Named by its words alone
+      expect(link.textContent.trim()).toBe(link.textContent);
+    }
+    expect(nav().getByText('About').getAttribute('aria-current')).toBe('page');
+    // Admin's pill has its icon; its pages under it have none
+    const summary = document.querySelector('#site-nav summary');
+    expect(summary.querySelector('.nav-icon svg')).toBeTruthy();
+    for (const page of document.querySelectorAll('#site-nav details ul a')) expect(page.querySelector('.nav-icon')).toBeNull();
+    expect(nav().getByText('Logout').querySelector('.nav-icon svg')).toBeTruthy();
+  });
+});
+
 describe('SitePage', () => {
   it('has the bar, then the page’s one main with its props, over its backdrop', () => {
     renderPage(

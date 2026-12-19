@@ -32,7 +32,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
   return (
     <div className='grid gap-8'>
       {colouredIn !== null ? (
-        <p data-community-count='' className='text-center text-lg tracking-wide text-ground-title sm:text-xl'>
+        <p data-community-count='' className='ground-inset text-center text-lg tracking-wide text-ground-title sm:text-xl'>
           {colouredInText(colouredIn)}
         </p>
       ) : null}
@@ -40,7 +40,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
         <section aria-labelledby='pricing-members-heading' className='grid gap-8' data-members-say=''>
           <PricingHeading id='pricing-members-heading' title='What members say' />
           {site ? (
-            <p data-review-site='' className='pricing-paper text-center'>
+            <p data-review-site='' className='pricing-paper ground-inset text-center'>
               <AppAnchor href={site.url} target='_blank' className='underline hover:brightness-125'>
                 {reviewSiteLine(site)}
                 <span className='sr-only'> (opens in a new tab)</span>

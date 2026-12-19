@@ -79,7 +79,7 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
   );
 
   return (
-    <MapPanel title='Your maps' plainTitle onClose={onClose}>
+    <MapPanel title='Your maps' plainTitle fit onClose={onClose}>
       {error ? (
         <p role='alert' className='text-sm text-status-critical'>
           {error}

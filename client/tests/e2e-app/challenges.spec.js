@@ -164,7 +164,13 @@ test.describe('Friends challenges', () => {
     await page.getByRole('link', { name: SEEDED }).click();
     await page.getByRole('button', { name: 'Leave the challenge' }).click();
     await expect(page).toHaveURL(/\/challenges$/);
-    await expect(page.getByRole('region', { name: 'Your challenges' })).toContainText('None yet.');
+    const list = page.getByRole('region', { name: 'Your challenges' });
+    await expect(list).toContainText('None yet.');
+    // In none, a blank ticket in the rows' look, whose button goes to the start form's first field
+    await expect(list.locator('[data-challenge-none].stub-ticket')).toBeVisible();
+    await expect(list.getByRole('heading', { level: 3, name: 'Your first challenge goes here' })).toBeVisible();
+    await list.getByRole('button', { name: 'Start a challenge' }).click();
+    await expect(page.locator('[data-challenge-start]').getByRole('textbox', { name: 'Title' })).toBeFocused();
 
     await page.goto(SEEDED_LINK);
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();

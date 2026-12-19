@@ -30,7 +30,7 @@ describe('the guides’ index', () => {
     // Three prints and four postmarks (19 Dec 2026, the user's wish), scattered rather than the
     // other pages' row ("have them random layout"): their own box, each its own tilt
     expect(hero.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
-    expect(hero.querySelector('[data-countries-prints]').className).toContain('aspect-[1/1.05]');
+    expect(hero.querySelector('[data-countries-prints]').className).toContain('aspect-[8/7]');
     const tilts = [...hero.querySelectorAll('[data-countries-print]')].map((print) => print.className.match(/sm:-?rotate-\[-?\d+deg\]/)?.[0]);
     expect(new Set(tilts).size).toBe(3);
     expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['name', 'next', 'air', 'voyage']);

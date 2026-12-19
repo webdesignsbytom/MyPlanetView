@@ -1,10 +1,44 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
-import { HOME_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+import {
+  ABOUT_PAGE_URL,
+  ACCOUNT_PAGE_URL,
+  BUCKET_LIST_PAGE_URL,
+  CHALLENGES_PAGE_URL,
+  CONTACT_PAGE_URL,
+  FAQ_PAGE_URL,
+  HOME_PAGE_URL,
+  LOGIN_PAGE_URL,
+  MAP_PAGE_URL,
+  PASSPORT_PAGE_URL,
+  PRICING_PAGE_URL,
+  SIGN_UP_PAGE_URL,
+} from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
+import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
+import {
+  CHEVRON_RIGHT_ICON,
+  CLIPBOARD_CHECK_ICON,
+  ENVELOPE_ICON,
+  FLAG_CHECKERED_ICON,
+  GLOBE_ICON,
+  HOME_ICON,
+  INFO_CIRCLE_ICON,
+  MAP_MARKED_ICON,
+  PASSPORT_ICON,
+  QUESTION_CIRCLE_ICON,
+  SIGN_IN_ICON,
+  SIGN_OUT_ICON,
+  TAGS_ICON,
+  USER_CIRCLE_ICON,
+  USER_PLUS_ICON,
+  USER_SHIELD_ICON,
+} from '@/utils/data/svgIcons';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
+import SvgIcon from '@/components/common/SvgIcon';
+import SiteStamp from './SiteStamp';
 // The bar's look, scoped to [data-site-bar]
 import '@/styles/siteBar.css';
 
@@ -16,13 +50,46 @@ const linkClass =
   ({ isActive }) =>
     [(isActive || path === current) && 'current', path === SIGN_UP_PAGE_URL && 'sign-up'].filter(Boolean).join(' ') || undefined;
 
+// Each way on's icon in the menu (below 1200px), as the account page's index has one for each
+// section. From svgIcons.js, never react-icons: the bar is on every page. The Admin pages' own
+// links have none, as the smaller pills under it
+const NAV_ICONS = {
+  [HOME_PAGE_URL]: HOME_ICON,
+  [MAP_PAGE_URL]: MAP_MARKED_ICON,
+  [BUCKET_LIST_PAGE_URL]: CLIPBOARD_CHECK_ICON,
+  [CHALLENGES_PAGE_URL]: FLAG_CHECKERED_ICON,
+  [ABOUT_PAGE_URL]: INFO_CIRCLE_ICON,
+  [COUNTRIES_SECTION.href]: GLOBE_ICON,
+  [FAQ_PAGE_URL]: QUESTION_CIRCLE_ICON,
+  [PASSPORT_PAGE_URL]: PASSPORT_ICON,
+  [PRICING_PAGE_URL]: TAGS_ICON,
+  [CONTACT_PAGE_URL]: ENVELOPE_ICON,
+  [ACCOUNT_PAGE_URL]: USER_CIRCLE_ICON,
+  [LOGIN_PAGE_URL]: SIGN_IN_ICON,
+  [SIGN_UP_PAGE_URL]: USER_PLUS_ICON,
+};
+
+// A pill's parts in the menu: its icon in a ring before its words, an arrow after them; hidden in
+// the row of links on a wide screen. The words stay the link's own text, so it's named by them
+function NavIcon({ icon }) {
+  if (!icon) return null;
+  return (
+    <span aria-hidden='true' className='nav-icon'>
+      <SvgIcon icon={icon} />
+    </span>
+  );
+}
+const NavArrow = () => <SvgIcon icon={CHEVRON_RIGHT_ICON} className='nav-arrow' />;
+
 // `end`: the link is the page you're on only at its own address, not the pages under it (the
-// admin's Dashboard, /admin)
-function SiteNavLink({ path, label, current, end = false, onChoose }) {
+// admin's Dashboard, /admin). `icon`: the menu's ring before its words (none for the Admin pages)
+function SiteNavLink({ path, label, current, end = false, icon = null, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (
     <NavLink to={path} end={end} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
+      <NavIcon icon={icon} />
       {label}
+      <NavArrow />
     </NavLink>
   );
 }
@@ -34,6 +101,9 @@ function SiteNavLink({ path, label, current, end = false, onChoose }) {
  * as the main nav has them: the account's links signed in, Login and Sign Up signed out,
  * Admin's pages for admins) in a row on wide screens and behind a Menu button below 1200px.
  * `current` marks a link as the page you're on whatever the address.
+ * Since 19 Dec 2026 (the user's wishes): the name a rectangular rubber stamp (SiteStamp), and the
+ * menu below 1200px one of the site's cards, its ways on the account page's index's pills (cream,
+ * each its icon in a ring and an arrow, the page you're on burgundy with a gold edge).
  */
 export default function SiteHeader({ current = null }) {
   const { user, logout } = useAuth();
@@ -67,7 +137,7 @@ export default function SiteHeader({ current = null }) {
         Skip to main content
       </a>
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
-        My Planet View
+        <SiteStamp />
       </Link>
       <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='site-nav' onClick={() => setOpen((was) => !was)}>
         {open ? 'Close' : 'Menu'}
@@ -78,7 +148,11 @@ export default function SiteHeader({ current = null }) {
             subpages ? (
               <li key={label}>
                 <details>
-                  <summary>{label}</summary>
+                  <summary>
+                    <NavIcon icon={USER_SHIELD_ICON} />
+                    {label}
+                    <NavArrow />
+                  </summary>
                   <ul>
                     {subpages.map((page) => (
                       <li key={page.path}>
@@ -90,14 +164,16 @@ export default function SiteHeader({ current = null }) {
               </li>
             ) : (
               <li key={path}>
-                <SiteNavLink path={path} label={label} current={current} onChoose={close} />
+                <SiteNavLink path={path} label={label} current={current} icon={NAV_ICONS[path]} onChoose={close} />
               </li>
             ),
           )}
           {user ? (
             <li>
               <button type='button' onClick={handleLogout} aria-busy={loggingOut} aria-label={`Log out ${user.email} from ${CompanyName}`}>
+                <NavIcon icon={SIGN_OUT_ICON} />
                 {loggingOut ? 'Logging out…' : 'Logout'}
+                <NavArrow />
               </button>
             </li>
           ) : null}

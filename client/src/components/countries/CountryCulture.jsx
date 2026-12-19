@@ -30,7 +30,7 @@ function CountryCulture({ culture, named = null }) {
       title='Culture and customs'
       gap='gap-12'
     >
-      <div className='grid gap-x-10 gap-y-8 lg:grid-cols-3'>
+      <div className='ground-inset grid gap-x-10 gap-y-8 lg:grid-cols-3'>
         {CUSTOMS.map((custom) => {
           const { key, title, Icon } = custom;
           return (
@@ -47,7 +47,7 @@ function CountryCulture({ culture, named = null }) {
         })}
       </div>
 
-      <section aria-labelledby='country-etiquette-heading' className='guide-subsection grid gap-5'>
+      <section aria-labelledby='country-etiquette-heading' className='guide-subsection ground-inset grid gap-5'>
         <h3 id='country-etiquette-heading' className={GUIDE_SUBHEADING}>
           Etiquette
         </h3>
@@ -62,7 +62,7 @@ function CountryCulture({ culture, named = null }) {
       </section>
 
       {/* What to eat, as a menu on a navy card */}
-      <section aria-labelledby='country-food-heading' className='guide-card grid gap-6 px-5 py-8 sm:px-10 sm:py-10' data-guide-menu=''>
+      <section aria-labelledby='country-food-heading' className='guide-card grid gap-6 px-6 py-8 sm:px-10 sm:py-10' data-guide-menu=''>
         <header className='grid justify-items-center gap-2 text-center'>
           <span aria-hidden='true' className='guide-card-gold text-2xl'>
             <FaUtensils />
@@ -86,7 +86,7 @@ function CountryCulture({ culture, named = null }) {
         </dl>
       </section>
 
-      <section aria-labelledby='country-phrases-heading' className='guide-subsection grid gap-5'>
+      <section aria-labelledby='country-phrases-heading' className='guide-subsection ground-inset grid gap-5'>
         <h3 id='country-phrases-heading' className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 ${GUIDE_SUBHEADING}`}>
           <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
             <FaComments />

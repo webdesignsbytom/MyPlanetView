@@ -178,6 +178,14 @@ describe('MapPanel: tall', () => {
     expect(tall.split(' ')).toContain('h-full');
   });
 
+  // 19 Dec 2026, the user's wishes: "Your maps" and Feedback "can just be the height it needs to
+  // be and centered" on a phone too
+  it('with fit is as tall as its content on a phone too, in the middle of the screen', () => {
+    render(<MapPanel title='Your maps' fit onClose={() => {}} />);
+    const classes = document.querySelector('[data-map-panel]').className.split(' ');
+    for (const part of ['phone:h-auto', 'phone:max-h-full', 'phone:self-center', 'nophone:h-auto']) expect(classes).toContain(part);
+  });
+
   it('is the photo album and Life’s One Shots', () => {
     expect([...TALL_PANELS].sort()).toEqual(['oneShots', 'photos']);
   });

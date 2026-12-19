@@ -30,7 +30,39 @@ describe('TripStopItem', { timeout: 20000 }, () => {
 
   it('leaves out what a stop doesn’t have', () => {
     const { container } = render(item({ stop: { id: 's', countryCode: 'JP' }, canEdit: false }));
-    expect(container.textContent).toBe('2Stop 2: Japan');
+    // The stub's number and "Stop" (hidden from screen readers), then the words
+    expect(container.textContent).toBe('2StopStop 2: Japan');
+  });
+
+  // 19 Dec 2026, the user's wish: "Stops need restyling in the ticket theme"
+  it('is a slim ticket: its number stamped on a stub behind a punched perforation, then the words', () => {
+    const { container } = render(item());
+    const ticket = container.querySelector('li[data-trip-stop]');
+    expect(ticket.className).toContain('stub-ticket');
+    expect(ticket.className).toContain('stub-ticket-slim');
+    const stub = ticket.querySelector('[data-stop-stub]');
+    expect(ticket.firstElementChild).toBe(stub);
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.textContent).toBe('2Stop');
+    expect(stub.querySelector('.border-double').textContent).toBe('2');
+    expect(stub.querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    expect(ticket.querySelector('[data-stop-country]').textContent).toBe('France');
+    const days = ticket.querySelector('[data-stop-days]');
+    expect(days.textContent).toBe('1 Jun 2027 – 4 Jun 2027');
+    expect(days.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('keeps the trip planner’s stop in its dashed box, with no stub', () => {
+    const { container } = render(item({ planner: true }));
+    const row = container.querySelector('li[data-trip-stop]');
+    expect(row.className).not.toContain('stub-ticket');
+    expect(row.className).toContain('border-dashed');
+    expect(row.querySelector('[data-stop-stub]')).toBeNull();
+    // Its buttons under the words on a phone, beside them from sm
+    const buttons = row.querySelector('[data-stop-actions]');
+    expect(buttons.className).toContain('col-span-2');
+    expect(buttons.className).toContain('sm:col-span-1');
   });
 
   it('has no controls for a viewer', () => {
@@ -42,9 +74,8 @@ describe('TripStopItem', { timeout: 20000 }, () => {
     const { container } = render(item());
     const row = container.querySelector('[data-stop-actions]');
     expect(row.className).toContain('grid-flow-col');
-    // Under the words on a phone, beside them from sm
-    expect(row.className).toContain('col-span-2');
-    expect(row.className).toContain('sm:col-span-1');
+    // Under the words on a phone, beside them from sm: the ticket's body is one column, two from sm
+    expect(row.parentElement.className).toContain('sm:grid-cols-[minmax(0,1fr)_auto]');
     const buttons = [...row.querySelectorAll('button')];
     expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Move stop 2, France up',

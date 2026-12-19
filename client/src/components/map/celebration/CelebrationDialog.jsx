@@ -29,6 +29,10 @@ import { ONE_SHOTS_NAME, oneShotProgress, progressWords } from '@/utils/oneShots
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
+// A photo on the dimmed page (a One Shot's, a bucket list tick's): a print in a white frame (19 Dec
+// 2026, the user's wish: it was the atlas look's cream), popping up as it shows
+const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72';
+
 /**
  * The celebration (24 Nov 2026, the user's wish): stars bursting out, the place's little 3D
  * model popping up, and its passport stamp coming down on a ticket that says so. MapExperience
@@ -150,10 +154,12 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
             size: 1.2 × 55rem is 66rem, with the screen's padding 68rem, so from 70rem wide.
             A phone held sideways has them side by side too (8 Dec 2026, the user's wish: stacked,
             the ticket's buttons ran past the screen's foot), the picture's column 20rem */}
-        {/* One cell as tall as the box (not its content), so the picture fits it */}
+        {/* One cell as tall as the box (not its content), so the picture fits it. On a phone held
+            upright 14rem (19 Dec 2026, the user's report: at 11rem a photo's print ran under the
+            ticket, "there is space for both"): a print (PHOTO_PRINT) is about 12.75rem tall */}
         <div
           aria-hidden='true'
-          className='relative grid h-44 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
+          className='relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >
           {/* A place completed bursts its own way, not as its visit did */}
@@ -163,7 +169,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
           {isBucket && (celebration.photoUrl || !bucketCode) ? (
             <div className='relative grid h-full place-items-center'>
               {celebration.photoUrl ? (
-                <span className='grid w-60 max-w-full rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72'>
+                <span className={`${PHOTO_PRINT} rotate-2`} data-celebration-print=''>
                   <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
                 </span>
               ) : (
@@ -178,7 +184,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
             </div>
           ) : isOneShot ? (
             <div className='relative grid h-full place-items-center'>
-              <span className='grid w-60 max-w-full -rotate-2 bg-poster-cream p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72'>
+              <span className={`${PHOTO_PRINT} -rotate-2`} data-celebration-print=''>
                 {/* The map's own photo of it, when the tick has one; else its photo from Commons */}
                 {celebration.photoUrl ? (
                   <img src={celebration.photoUrl} alt='' className='block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
@@ -192,7 +198,9 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
               <LandmarkModelImage model={model} height={11} className='relative h-full! max-w-full! object-contain motion-safe:animate-model-pop' />
             ) : landmark ? (
               <div className='relative grid h-full place-items-center'>
-                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} />
+                {/* Smaller below lg (but a phone held upright), so the print and its credit fit
+                    the picture's box whole */}
+                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} white width='w-52 sideways:w-48 nophone:w-48 lg:nophone:w-72' />
               </div>
             ) : null
           ) : (

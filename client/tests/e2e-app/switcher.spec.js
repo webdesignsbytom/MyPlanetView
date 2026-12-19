@@ -91,6 +91,21 @@ test.describe('The map switcher', () => {
   // The user's design (19 Dec 2026): each map a ticket with its corners bitten out and a gold edge,
   // a gold world map, a line, the name in bold over what's on it; the open map burgundy with a
   // gold tick; then "+ New map"
+  // 19 Dec 2026, the user's wish: on a phone "can just be the height it needs to be and centered"
+  test('on a phone it is only as tall as its maps, in the middle of the screen', { tag: '@phone' }, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'A phone’s layout');
+    await openMap(page);
+    const switcher = await openSwitcher(page);
+    const panel = await switcher.boundingBox();
+    const screen = page.viewportSize();
+    const last = await switcher.locator('[data-new-map]').boundingBox();
+    // Its foot just under "+ New map", far shorter than the screen
+    expect(panel.y + panel.height - (last.y + last.height)).toBeLessThan(60);
+    expect(panel.height).toBeLessThan(screen.height * 0.8);
+    // As much room above it as below
+    expect(Math.abs(panel.y - (screen.height - panel.y - panel.height))).toBeLessThanOrEqual(4);
+  });
+
   test('each map is a ticket: a gold world map and its name, the open one burgundy with a tick', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const switcher = await openSwitcher(page);

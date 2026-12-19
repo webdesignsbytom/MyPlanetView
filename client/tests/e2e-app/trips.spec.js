@@ -222,14 +222,14 @@ test.describe('Trips', () => {
       await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2, { steps: 6 });
       await page.mouse.up();
       await expect.poll(async () => Number((await map.getAttribute('viewBox')).split(' ')[0])).toBeGreaterThan(before[0]);
-      // Over the map's bottom right corner on a wide screen
-      const zoomBox = await zoom.boundingBox();
-      expect(zoomBox.y + zoomBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
-    } else {
-      // Under the map on a phone, so it covers none of it
-      const zoomBox = await zoom.boundingBox();
-      expect(zoomBox.y).toBeGreaterThanOrEqual(box.y + box.height);
     }
+    // Over the map's bottom right corner on every screen (19 Dec 2026, the user's wish: it was under
+    // the map on a phone), and the map taller than the world's shape: 3:2 on a phone, 16:9 wider
+    const zoomBox = await zoom.boundingBox();
+    expect(zoomBox.y).toBeGreaterThan(box.y);
+    expect(zoomBox.y + zoomBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
+    expect(zoomBox.x + zoomBox.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    expect(box.width / box.height).toBeCloseTo(page.viewportSize().width < 640 ? 1.5 : 16 / 9, 1);
   });
 
   // 15 Dec 2026, the user's report: "the red dots look terrible", and "why have we only got steps 2
@@ -279,6 +279,19 @@ test.describe('Trips', () => {
     await expect(page.getByText('Who’s going')).toHaveCount(0);
   });
 
+  // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
+  // the other pages": its top on the page's own paper, who's on it on a card under it
+  test('the trip’s top is on the page’s paper, as the other pages’ tops, who went on a card under it', { tag: '@phone' }, async ({ page }) => {
+    await openTrip(page, 'trip-italy');
+    const header = page.locator('[data-trip-header]');
+    await expect(header.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
+    expect(await header.evaluate((el) => Boolean(el.closest('[data-atlas-card]')))).toBe(false);
+    await expect(header.locator('[data-gold-swash]')).toBeVisible();
+    const people = page.locator('[data-trip-people]');
+    await expect(people.getByRole('group', { name: 'Who went' })).toBeVisible();
+    expect((await people.boundingBox()).y).toBeGreaterThan((await header.boundingBox()).y + (await header.boundingBox()).height - 1);
+  });
+
   // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
   test('“All trips” lists the map’s trips, coming up and past, and opens another', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-italy');
@@ -306,10 +319,17 @@ test.describe('Trips', () => {
   // 15 Dec 2026, the user's wish: a stop's arrows stood one above the other and "Edit" and
   // "Remove" took a row of their own, so each stop was tall. Now one slim row, the buttons small
   // round icons side by side (under the words on a phone)
+  // …then (19 Dec 2026, the user's wish: "Stops need restyling in the ticket theme") each a slim
+  // ticket, its number stamped on a stub behind a punched perforation
   test('a stop is one slim row, its buttons small round icons side by side', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-japan');
     await expect(stopItems(page)).toHaveText([/Japan — Tokyo/, /Japan — .*Fuji/, /Japan — Kyoto/]);
     const stop = stopItems(page).first();
+    await expect(stop).toHaveClass(/stub-ticket-slim/);
+    const stub = stop.locator('[data-stop-stub]');
+    await expect(stub).toBeVisible();
+    await expect(stub).toHaveText('1Stop');
+    expect((await stub.boundingBox()).x).toBeLessThan((await stop.locator('[data-stop-country]').boundingBox()).x);
     const buttons = stop.locator('[data-stop-actions] button');
     await expect(buttons).toHaveCount(4);
     const boxes = await Promise.all([0, 1, 2, 3].map((i) => buttons.nth(i).boundingBox()));
@@ -322,7 +342,7 @@ test.describe('Trips', () => {
     await expect(stop.getByRole('button', { name: 'Edit stop 1, Japan' })).toHaveText('');
     await expect(stop.getByRole('button', { name: 'Remove stop 1, Japan' })).toHaveText('');
     const height = (await stop.boundingBox()).height;
-    expect(height).toBeLessThan(page.viewportSize().width < 640 ? 120 : 80);
+    expect(height).toBeLessThan(page.viewportSize().width < 640 ? 140 : 100);
   });
 
   test('from the keyboard, focus follows a moved stop and lands on a neighbour after a removal', async ({ page }) => {

@@ -80,6 +80,33 @@ describe('TripHeader', () => {
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Travel Desk', 'Share']);
   });
 
+  // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
+  // the other pages"
+  it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {
+    const { container } = show({ onShowTrips: vi.fn() });
+    const header = container.querySelector('[data-trip-header]');
+    // No card round it; its words the ground's
+    expect(header.closest('[data-atlas-card], .ticket-edge')).toBeNull();
+    expect(header.className).toContain('text-ground-ink');
+    const kicker = header.querySelector('[data-trip-status]').closest('p');
+    expect(kicker.querySelectorAll('span[aria-hidden="true"].bg-ground-gold')).toHaveLength(2);
+    const h1 = header.querySelector('h1');
+    expect(h1.className).toContain('text-ground-title');
+    expect(h1.className).toContain('font-bold');
+    expect(h1.nextElementSibling.getAttribute('data-gold-swash')).toBe('');
+    // The way back and "All trips" as navy pills
+    for (const link of header.querySelectorAll('[data-trip-nav] > *')) expect(link.className).toContain('rounded-full');
+    // Who's on it, on a card of its own under the top
+    const people = container.querySelector('[data-trip-people]');
+    expect(people.previousElementSibling).toBe(header);
+    expect(people.querySelector('[data-traveller-chips]')).toBeTruthy();
+  });
+
+  it('has no card under the top with no one to list, nothing to edit and nothing to say', () => {
+    const { container } = show({ trip: { ...TRIP, travellers: [] } });
+    expect(container.querySelector('[data-trip-people]')).toBeNull();
+  });
+
   // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
   it('puts “All trips” beside the way back, for someone who can open the map', () => {
     const onShowTrips = vi.fn();

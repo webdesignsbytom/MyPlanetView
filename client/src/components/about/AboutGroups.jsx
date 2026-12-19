@@ -27,7 +27,7 @@ const PHOTO_SIZES = '(min-width: 768px) 30vw, 100vw';
 function AboutGroups() {
   return (
     <section aria-labelledby='about-groups-title' className='grid gap-8' data-about-groups=''>
-      <header className='about-paper grid justify-items-center gap-3 text-center'>
+      <header className='about-paper ground-inset grid justify-items-center gap-3 text-center'>
         <LinedKicker size='small'>{aboutGroups.kicker}</LinedKicker>
         <h2 id='about-groups-title' className='max-w-3xl text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl'>
           {aboutGroups.title}

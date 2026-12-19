@@ -496,6 +496,23 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   await expect(photos.locator('legend')).toHaveText('Your photos · 2/5');
   await photos.getByRole('button', { name: 'Put photo 2 on the card' }).click();
   const onCard = await photos.locator('[data-cover-photo] img').getAttribute('src');
+  // Three to a row in the site's white photo frame, no words over the one on the card (19 Dec
+  // 2026, the user's report: "The image added is tiny. Has the wrong colour background. And i dont
+  // see why we need that text saying on the card")
+  const tiles = photos.locator('[data-chosen-photos] > li');
+  const strip = await photos.locator('[data-chosen-photos]').boundingBox();
+  expect((await tiles.first().boundingBox()).width).toBeGreaterThan(strip.width / 3 - 12);
+  const white = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--photo-white)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+  await expect(photos.locator('[data-cover-photo]')).toHaveCSS('border-top-color', white);
+  await expect(photos.locator('[data-cover-photo] .sr-only')).toHaveText('On the card');
+  expect(await photos.locator('[data-cover-photo]').evaluate((tile) => [...tile.querySelectorAll('span')].every((s) => s.className === 'sr-only'))).toBe(true);
 
   // More, uploaded in a dialog over it, join it: only as many as fit, each a small preview
   // (18 Dec 2026, the user's wish: "upload 1 or 5 images at once … a very small preview below")
@@ -612,15 +629,31 @@ test('a flight across the equator offers to tick it, with the flight’s day', a
 test.describe('with the celebration on', () => {
   test.use({ celebrations: true });
 
-  test('a first tick is celebrated with its photo and how far along its list is', async ({ page }) => {
+  test('a first tick is celebrated with its photo and how far along its list is', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const panel = await oneShots(page);
     // The lion is ticked already (the seed's safari)
+    await openChapter(panel, 'On safari');
     await card(panel, 'leopard').getByRole('button').click();
     await page.getByRole('dialog', { name: 'Leopard' }).getByRole('button', { name: 'Tick it' }).click();
     const party = page.getByRole('dialog', { name: 'Leopard' }).and(page.locator('[data-celebration]'));
     await expect(party).toBeVisible();
     await expect(party.getByText('Seen it!')).toBeVisible();
+    // Its photo a print in a white frame, whole above the ticket on every screen (19 Dec 2026, the
+    // user's report: "should have a white border and not be hidden by the blue container")
+    const print = party.locator('[data-celebration-print]');
+    const white = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--photo-white)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+    await expect(print).toHaveCSS('background-color', white);
+    const [printBox, ticket] = [await print.boundingBox(), await party.locator('[data-celebration-ticket]').boundingBox()];
+    if (page.viewportSize().width < 1024 && page.viewportSize().height >= 500) expect(printBox.y + printBox.height).toBeLessThanOrEqual(ticket.y + 1);
+    else expect(printBox.x + printBox.width <= ticket.x + 1 || printBox.y + printBox.height <= ticket.y + 1).toBe(true);
     await expect(party).toHaveAccessibleDescription('Ticked in Life’s One Shots.');
     await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 80 animals ticked.');
     // Nothing of the passport's (24 Nov 2026, the user: not yet)

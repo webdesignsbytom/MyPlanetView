@@ -19,7 +19,7 @@ const ICONS = { when: FiCalendar, festivals: FiMusic, culture: FiUsers, landmark
 function CountriesGuideContents() {
   return (
     <section aria-labelledby='countries-contents-title' className='grid gap-8' data-countries-contents=''>
-      <header className='grid justify-items-center gap-3 text-center text-ground-ink'>
+      <header className='ground-inset grid justify-items-center gap-3 text-center text-ground-ink'>
         <LinedKicker size='small'>{guideContents.kicker}</LinedKicker>
         <h2 id='countries-contents-title' className='max-w-3xl text-3xl font-bold uppercase leading-tight tracking-wide text-ground-title sm:text-4xl'>
           {guideContents.title}

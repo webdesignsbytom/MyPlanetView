@@ -41,7 +41,7 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
       {/* The card in three parts parted by dashed lines (19 Dec 2026, the user's wish: "more
           clearly laid out"): its heading with what the strip covers, the strip; what each rating
           means, each beside a tile drawn as the strip draws it; the month pages */}
-      <section aria-labelledby='country-months-heading' className='guide-card grid gap-6 px-5 py-6 sm:px-8 sm:py-8' data-guide-months=''>
+      <section aria-labelledby='country-months-heading' className='guide-card grid gap-6 px-6 py-6 sm:px-10 sm:py-8 lg:px-8' data-guide-months=''>
         <header className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:items-center' data-guide-months-head=''>
           <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
             <FaCalendarAlt />
@@ -75,7 +75,7 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
         </div>
       </section>
 
-      <section aria-labelledby='country-seasons-heading' className='guide-subsection grid gap-6'>
+      <section aria-labelledby='country-seasons-heading' className='guide-subsection ground-inset grid gap-6'>
         <h3 id='country-seasons-heading' className={GUIDE_SUBHEADING}>
           Season by season
         </h3>
@@ -95,7 +95,7 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
         </ul>
       </section>
 
-      <section aria-labelledby='country-weather-heading' className='guide-subsection grid gap-5'>
+      <section aria-labelledby='country-weather-heading' className='guide-subsection ground-inset grid gap-5'>
         <h3 id='country-weather-heading' className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 ${GUIDE_SUBHEADING}`}>
           <FaCloudSun aria-hidden='true' className='text-ground-gold' />
           The weather
@@ -103,7 +103,7 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
         <p className='guide-rule max-w-4xl pl-6 text-lg leading-relaxed sm:text-xl sm:leading-relaxed'>{weather}</p>
       </section>
 
-      <section aria-labelledby='country-festivals-heading' className='guide-subsection grid gap-6'>
+      <section aria-labelledby='country-festivals-heading' className='guide-subsection ground-inset grid gap-6'>
         <h3 id='country-festivals-heading' className={GUIDE_SUBHEADING}>
           Festivals and holidays
         </h3>
@@ -133,7 +133,7 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
       </section>
 
       {regions.length ? (
-        <section aria-labelledby='country-regions-heading' className='guide-subsection grid gap-6'>
+        <section aria-labelledby='country-regions-heading' className='guide-subsection ground-inset grid gap-6'>
           <h3 id='country-regions-heading' className={GUIDE_SUBHEADING}>
             How regions differ
           </h3>

@@ -24,6 +24,21 @@ describe('BucketEmptyTicket', () => {
     expect(ticket.querySelectorAll('[data-bucket-empty-lines] .bucket-empty-line')).toHaveLength(2);
     expect(ticket.querySelector('[data-bucket-empty-stamp]').textContent).toBe('Someday');
     expect(ticket.querySelector('.bucket-empty-kicker').textContent).toBe('Next adventure');
+    // On a phone its blank print is across the top, torn off along a punched perforation, as a row's
+    const print = ticket.querySelector('[data-bucket-print-stub] [data-bucket-empty-print]');
+    expect(print.className).toContain('w-full');
+    expect(print.className).toContain('aspect-[4/1]');
+    const tear = ticket.querySelector('[data-bucket-print-stub] [data-bucket-tear]');
+    expect(tear.className).toBe('contents sm:hidden');
+    expect(tear.querySelectorAll('.atlas-leather')).toHaveLength(2);
+  });
+
+  // Beside the button the stamp goes under 360px; alone, it stays
+  it('keeps the Someday stamp on the narrowest phones only when it has the strip to itself', () => {
+    const editor = render(<BucketEmptyTicket onAdd={() => {}} />);
+    expect(editor.container.querySelector('[data-bucket-empty-stamp]').className).toContain('max-[360px]:hidden');
+    const viewer = render(<BucketEmptyTicket />);
+    expect(viewer.container.querySelector('[data-bucket-empty-stamp]').className).not.toContain('max-[360px]:hidden');
   });
 
   it('tells an editor what to do and takes them to the form', () => {

@@ -45,6 +45,8 @@ describe('PrintsHero', () => {
     expect(prints.className).toContain('aspect-[2/1]');
     expect([...prints.querySelectorAll('[data-test-print]')].map((p) => p.getAttribute('data-test-print'))).toEqual(['back', 'front']);
     expect(prints.querySelectorAll('.deckle-print .aspect-\\[3\\/2\\]')).toHaveLength(2);
+    // Each a hero's print, whose white edge is thinner on a phone (styles/prints.css)
+    expect(prints.querySelectorAll('.deckle-print.deckle-print-hero')).toHaveLength(2);
     expect(prints.lastElementChild.hasAttribute('data-test-postmark')).toBe(true);
     for (const img of prints.querySelectorAll('[data-test-print] img')) expect(img.getAttribute('alt')).toBe('');
   });
@@ -118,6 +120,15 @@ describe('PrintsHero', () => {
       expect(print.className).toContain('relative');
       expect(print.className).not.toContain('absolute');
     }
+    // Under the words, side by side with no gap and each reaching into the other's half, so they
+    // overlap slightly (19 Dec 2026, the user's wish); from lg each fills its own column
+    expect(prints.className).toMatch(/(^| )gap-0( |$)/);
+    expect(prints.className).toContain('lg:gap-12');
+    expect(left.className).toContain('w-[104%]');
+    expect(right.className).toContain('w-[104%]');
+    expect(right.className).toContain('-ml-[4%]');
+    for (const print of [left, right]) expect(print.className).toContain('lg:w-full');
+    expect(right.className).toContain('lg:ml-0');
   });
 
   // The passport's (19 Dec 2026): a map's own name for a title, and its switch under the lines

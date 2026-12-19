@@ -16,6 +16,9 @@ import { MOMENT_PHOTOS_MAX } from '@/utils/moments/momentKinds';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
 const TILE = 'relative grid aspect-square overflow-hidden border-4 bg-poster-cream shadow-paper';
+// A chosen photo, compact (Life's One Shots' form): in the white frame the site's photos have
+// (the landmark cards', the album's)
+const CHOSEN_TILE = 'relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white shadow-paper';
 // Compact, each button shaped as the form's fields are: their rounded corners and their height
 // (18 Dec 2026, the user's wish: "shape the buttons like the inputs as a rounded rectangle")
 const FIELD_SHAPED = 'grid [&>button]:rounded-md! [&>button]:[--btn-pad-y:0.5rem]';
@@ -36,7 +39,8 @@ function ChosenMark() {
  * the map. Chosen photos stay chosen whatever is listed. `max` is a pin's visit's 50
  * (components/countryMap/PinVisitForm.jsx), with `fullText` saying so. `photosOnly` leaves
  * videos out; `coverLabel` ("On the card": Life's One Shots, 26 Nov 2026) marks the first
- * chosen photo so, every other one a button that puts it first. `legend` names the set.
+ * chosen photo so (compact, for screen readers only), every other one a button that puts it
+ * first. `legend` names the set.
  *
  * Two boxes drawn the same open its two ways in (15 Dec 2026, the user's wish: "2 containers
  * designed the same for choose from albums and one for upload images"; PhotoSourceCard):
@@ -108,20 +112,37 @@ function MomentPhotoPicker({
         </span>
       ) : null}
       {!open && chosen.length ? (
-        <ul className='grid grid-cols-5 gap-1.5' aria-label='Chosen photos'>
+        // Compact, the photos bigger, three to a row as the dialog's own list of them, in the site's
+        // white photo frame, and the first one's "On the card" said to screen readers only (19 Dec
+        // 2026, the user's report: "The image added is tiny. Has the wrong colour background. And i
+        // dont see why we need that text saying on the card"); a press on another still puts it first
+        <ul className={compact ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-5 gap-1.5'} aria-label='Chosen photos' data-chosen-photos=''>
           {chosen.map((photo, i) =>
             coverLabel && i > 0 ? (
               <li key={photo.id}>
-                <button type='button' onClick={() => putFirst(photo)} title={`Put it ${coverLabel.toLowerCase()}`} className={`${TILE} w-full border-poster-cream hover:border-poster-red`}>
+                <button
+                  type='button'
+                  onClick={() => putFirst(photo)}
+                  title={`Put it ${coverLabel.toLowerCase()}`}
+                  className={`${compact ? CHOSEN_TILE : `${TILE} border-poster-cream hover:border-poster-red`} w-full`}
+                >
                   {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                   <span className='sr-only'>{`Put photo ${i + 1} ${coverLabel.toLowerCase()}`}</span>
                 </button>
               </li>
             ) : (
-              <li key={photo.id} className={`${TILE} ${coverLabel ? 'border-poster-red' : 'border-poster-cream'}`} data-cover-photo={coverLabel ? '' : undefined}>
+              <li
+                key={photo.id}
+                className={compact ? CHOSEN_TILE : `${TILE} ${coverLabel ? 'border-poster-red' : 'border-poster-cream'}`}
+                data-cover-photo={coverLabel ? '' : undefined}
+              >
                 {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' className='h-full w-full object-cover' /> : null}
                 {coverLabel ? (
-                  <span className='absolute inset-x-0 bottom-0 bg-poster-red px-1 text-center text-2xs font-semibold leading-tight text-poster-red-ink'>{coverLabel}</span>
+                  compact ? (
+                    <span className='sr-only'>{coverLabel}</span>
+                  ) : (
+                    <span className='absolute inset-x-0 bottom-0 bg-poster-red px-1 text-center text-2xs font-semibold leading-tight text-poster-red-ink'>{coverLabel}</span>
+                  )
                 ) : null}
               </li>
             ),
