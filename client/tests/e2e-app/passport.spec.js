@@ -65,7 +65,8 @@ test.describe('The passport', () => {
     // The prints beside the words on a wide screen, under them on a phone; the book under the top
     const [titleBox, pickerBox, printBox, bookBox] = await Promise.all([title.boundingBox(), picker.boundingBox(), prints.first().boundingBox(), book(page).boundingBox()]);
     if (test.info().project.name === 'phone') expect(printBox.y).toBeGreaterThan(pickerBox.y + pickerBox.height);
-    else expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+    // (a pixel's room: the print is tilted, and CI's fonts left it 0.25 px into the title's box)
+    else expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width - 1);
     expect(bookBox.y).toBeGreaterThan(pickerBox.y + pickerBox.height);
     // Switching from the top: the h1 follows
     await picker.selectOption('map-sam');
