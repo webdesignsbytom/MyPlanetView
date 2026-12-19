@@ -15,7 +15,7 @@ The detail docs:
 - the guides' doubtful facts: [WAITING-ON-YOU.md](WAITING-ON-YOU.md);
 - what's been built: [HISTORY.md](HISTORY.md).
 
-Last updated: 19 Dec 2026.
+Last updated: 20 Dec 2026.
 
 
 ## 1. Going live, in order
@@ -24,7 +24,7 @@ Last updated: 19 Dec 2026.
 1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
 
 ### The domain and the name
-2. Register myplanetview.me (already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it.
+2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it.
 3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
 4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
 
@@ -33,7 +33,7 @@ Last updated: 19 Dec 2026.
 6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
 7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
 8. Confirm the posters, map style pictures and logo are yours to publish.
-9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1).
+9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: see [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
 10. Check the operator details the legal page prints (`constants.js`).
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
@@ -85,6 +85,7 @@ Last updated: 19 Dec 2026.
 
 ### Promo material and the weeks before launch
 42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
+   - For the showcase account's photos of every page (planned 20 Dec 2026: Hannah's three maps), four passport photos, made with an image generator or found: Hannah (about 34), Ben (about 36), Joel (about 8) and Claire (about 5). Head and shoulders, facing the camera, plain light background, even light, upright, at least 900 × 1200 pixels, named `hannah.jpg`, `ben.jpg`, `joel.jpg` and `claire.jpg`, in `Design Files\MyPlanetView\showcase-photos\passport\`.
 43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
 44. Submit to BetaList 4 to 6 weeks before launch.
 45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
@@ -116,7 +117,7 @@ None of these holds the launch up: each has a default in the code.
 
 ## 4. Build after launch, or before if there's time
 
-1. **A link-in-bio address** (job 9): `myplanetview.me/@name` for a map shared by link. Waits on the domain being registered.
+1. **A link-in-bio address** (job 9): `myplanetview.me/@name` for a map shared by link. Waits on the domain being live.
 2. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the legal review's email questions ([launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md) section 2).
 3. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
 4. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.

@@ -261,6 +261,14 @@ test.describe('Public pages', () => {
     const hero = page.locator('header[data-guide-hero]');
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cambodia – កម្ពុជា');
     await expect(hero.locator('[data-guide-glance] dd').first()).toHaveText('Nov–Feb');
+    // Who writes and checks the guides (19 Dec 2026, the user's wish), and the same in its
+    // structured data
+    await expect(hero.locator('[data-guide-byline]')).toHaveText('Written and checked by Tom Harrison');
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
+    // The practical facts link the UK's and Canada's official travel advice (20 Dec 2026, the SEO review)
+    await expect(page.locator('[data-guide-facts] [data-guide-advice] a').first()).toHaveAttribute('href', 'https://www.gov.uk/foreign-travel-advice/cambodia');
+    await expect(page.locator('[data-guide-advice] a').nth(1)).toHaveAttribute('href', 'https://travel.gc.ca/destinations/cambodia');
     // The best months on the burgundy of the site's main buttons (the user's report: the red-brown
     // wasn't one of its colours)
     const ribbon = hero.locator('[data-guide-glance] dd').first();

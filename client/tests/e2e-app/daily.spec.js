@@ -31,6 +31,10 @@ const openDaily = async (page) => {
   await page.goto('/daily-landmark-game');
   await expect(page.getByRole('heading', { level: 1, name: 'The daily landmark' })).toBeVisible(LOADS);
   await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
+  // The loading stamp stands in for the model until its picture has loaded, then goes (20 Dec 2026,
+  // the user's wish)
+  await expect(page.locator('[data-daily-model-picture]')).toHaveAttribute('data-daily-model-picture', 'loaded', LOADS);
+  await expect(page.locator('[data-daily-model-picture] [data-picture-loading]')).toHaveCount(0);
 };
 
 test('a day won: the guesses, the result to copy and share, and the landmark ticked on your map', { tag: '@phone' }, async ({ page }) => {

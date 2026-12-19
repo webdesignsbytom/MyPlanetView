@@ -69,7 +69,7 @@ function CountryPage({ page }) {
           <CountryCulture culture={page.culture} named={named} />
           <CountryLandmarks named={named} landmarks={page.landmarks} />
           <GuideDivider />
-          <CountryFacts name={page.name} facts={page.facts} />
+          <CountryFacts name={page.name} facts={page.facts} advice={page.travelAdvice} />
 
           <CountryTravelOffers
             guide={{ code: page.code, name: page.name, slug: page.slug, months: page.whenToGo.months }}

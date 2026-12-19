@@ -227,6 +227,25 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   CREDITS_PAGE_URL,
 ];
 
+// Browser-only pages robots.txt leaves open (19 Dec 2026, the SEO review: playbook S5). The
+// public pages link to them, so blocked they could be listed in Google with no content; open,
+// Google reads the app shell's noindex and leaves them out. None has a secret in its address.
+// Every other browser-only page stays blocked (scripts/lib/robotsTxt.mjs).
+export const ROBOTS_CRAWLED_PAGES = [
+  LOGIN_PAGE_URL,
+  SIGN_UP_PAGE_URL,
+  FORGOT_PASS_PAGE_URL,
+  ACCOUNT_PAGE_URL,
+  GIFTS_PAGE_URL,
+  SHOP_PAGE_URL,
+  IMPORT_PAGE_URL,
+  CREDITS_PAGE_URL,
+];
+
+// Not pages, but kept out of the crawl too: an offer card's link (`/go/<id>`), which counts a
+// click and sends on to the partner (docs/API.md "Travel offers")
+export const ROBOTS_BLOCKED_PATHS = ['/go/'];
+
 // Pages whose address carries a secret (share code, invite token, password-reset or
 // email-verification link): analytics is paused there (utils/analytics/privacy.js)
 export const ANALYTICS_EXCLUDED_PREFIXES = [
@@ -278,5 +297,17 @@ export const ANALYTICS_REDACTED_ROUTES = [
   TRIP_PAGE_URL,
 ];
 
-// Sitemap lastmod per page (YYYY-MM-DD); set only when the content really changes
-export const ROUTE_SITEMAP_META = {};
+// Sitemap lastmod per page (YYYY-MM-DD): the day its words last changed, never the build's, so
+// move a page's date forward only when its writing changes (playbook S2; filled in 19 Dec 2026,
+// the SEO review, from each page's history). The guides' index takes the later of its own date
+// and its newest guide's check (scripts/lib/sitemapEntries.mjs).
+export const ROUTE_SITEMAP_META = {
+  [HOME_PAGE_URL]: { lastmod: '2026-11-29' },
+  [ABOUT_PAGE_URL]: { lastmod: '2026-12-19' },
+  [FAQ_PAGE_URL]: { lastmod: '2026-12-19' },
+  [PRICING_PAGE_URL]: { lastmod: '2026-12-19' },
+  [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
+  [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-19' },
+  [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
+};

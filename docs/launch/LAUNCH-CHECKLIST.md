@@ -4,7 +4,7 @@ Work through this before My Planet View goes live. Items marked **[block]** stop
 
 ## 1. Identity and content
 
-- [ ] **[block]** Register `myplanetview.me` (not registered yet). It is already the domain in the client and server constants; use the bare domain, with `www.` redirecting to it.
+- [ ] **[block]** Point `myplanetview.me` at the site (bought on 20 Dec 2026). It is already the domain in the client and server constants; use the bare domain, with `www.` redirecting to it.
   - `client/src/utils/constants/constants.js`: `FULL_BUSINESS_URL`, `SHORT_BUSINESS_URL`, `DISPLAY_BUSINESS_URL`, `CompanyEmailAddress`.
   - `server/src/utils/constants/siteConstants.js`: `BusinessUrl`, which must be the same host (`server/tests/siteUrl.test.js` checks it).
 - [ ] **[block]** The operator details in `constants.js` (`OperatorName`, director, address lines) are the ones you want published. The legal page and the structured data print them.

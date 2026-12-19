@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
 import CountryPagePoster from '@/components/countries/CountryPagePoster';
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 
 const MONTHS = ['good', 'good', 'good', 'best', 'best', 'best', 'avoid', 'avoid', 'best', 'best', 'good', 'good'];
 
@@ -35,6 +35,15 @@ describe('CountryPageHeader', () => {
     expect(headings[0].textContent).toBe('France');
     expect(screen.getByText(`${CompanyName} · Country guide`)).toBeTruthy();
     expect(container.querySelector('#country-summary').textContent).toBe('Cafés, castles and coast.');
+  });
+
+  // 19 Dec 2026, the user's wish: "i write the guides so add my name"
+  it('names who writes and checks the guides, under the best months and the day last checked', () => {
+    const { container } = show();
+    expect(GUIDE_AUTHOR).toBe('Tom Harrison');
+    const byline = container.querySelector('header[data-guide-hero] [data-guide-byline]');
+    expect(byline.textContent).toBe('Written and checked by Tom Harrison');
+    expect(byline.previousElementSibling.matches('[data-guide-glance]')).toBe(true);
   });
 
   // 13 Dec 2026, the user's wishes: "Germany - Deutschland", on two rows

@@ -7,6 +7,12 @@ import { FACT_FIELDS, formatDay } from '@/utils/countries/countryContent';
 import AppAnchor from '@/components/common/AppAnchor';
 import GuideSection from './GuideSection';
 
+// The official travel advice linked under the facts, in this order
+const ADVICE_SOURCES = [
+  { key: 'uk', label: 'UK government (FCDO)' },
+  { key: 'ca', label: 'Government of Canada' },
+];
+
 // Each fact's icon
 const FACT_ICONS = {
   currency: FaCoins,
@@ -22,9 +28,12 @@ const FACT_ICONS = {
  * Practical facts (currency, languages, plugs, driving side, time, emergency number,
  * calling code) on a navy card (19 Dec 2026, the guides' new look: the things to check before
  * going), each with its icon in a gold ring, as a list of terms, then their source: Wikidata
- * (CC0), the country's item and the day it was queried.
+ * (CC0), the country's item and the day it was queried; then the official travel advice for it,
+ * the UK government's and Canada's (`advice`, `{ uk, ca }`, either may be missing; 20 Dec 2026, the
+ * SEO review: scripts/generate-travel-advice.mjs), each opening in a new tab.
  */
-function CountryFacts({ name, facts }) {
+function CountryFacts({ name, facts, advice = null }) {
+  const adviceLinks = ADVICE_SOURCES.filter(({ key }) => advice?.[key]);
   const byKey = Object.fromEntries(facts.items.map((item) => [item.key, item]));
 
   return (
@@ -46,13 +55,29 @@ function CountryFacts({ name, facts }) {
             );
           })}
         </dl>
-        <p className='guide-card-rule border-t border-dashed pt-5 text-sm leading-relaxed opacity-85'>
-          From{' '}
-          <AppAnchor href={`https://www.wikidata.org/wiki/${facts.wikidata}`} target='_blank' className='underline underline-offset-2 hover:opacity-80'>
-            {name} on Wikidata
-          </AppAnchor>{' '}
-          (free to reuse, CC0), queried on {formatDay(facts.queried)}. Rules and numbers change: check before you travel.
-        </p>
+        <div className='guide-card-rule grid gap-y-2 border-t border-dashed pt-5 text-sm leading-relaxed opacity-85'>
+          <p>
+            From{' '}
+            <AppAnchor href={`https://www.wikidata.org/wiki/${facts.wikidata}`} target='_blank' className='underline underline-offset-2 hover:opacity-80'>
+              {name} on Wikidata
+            </AppAnchor>{' '}
+            (free to reuse, CC0), queried on {formatDay(facts.queried)}. Rules and numbers change: check before you travel.
+          </p>
+          {adviceLinks.length ? (
+            <p data-guide-advice=''>
+              {`Official travel advice for ${name}: `}
+              {adviceLinks.map(({ key, label }, i) => (
+                <React.Fragment key={key}>
+                  {i ? ' and ' : ''}
+                  <AppAnchor href={advice[key]} target='_blank' className='underline underline-offset-2 hover:opacity-80'>
+                    {label}
+                  </AppAnchor>
+                </React.Fragment>
+              ))}
+              .
+            </p>
+          ) : null}
+        </div>
       </div>
     </GuideSection>
   );

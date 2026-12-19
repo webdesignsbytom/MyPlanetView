@@ -35,6 +35,10 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
     Cross-Origin-Opener-Policy = "same-origin"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # The test site stays out of search until launch (20 Dec 2026, the user's wish; the SEO review,
+    # docs/seo/reports/2026-12-19.md 1.5): the real site is myplanetview.me on InMotion, whose
+    # .htaccess has no such line. Take it off if the launch is ever on Netlify.
+    X-Robots-Tag = "noindex"
 
 # A map on someone's own website (/embed/:code, 23 Nov 2026): the only page that may be framed,
 # by any site: the same CSP but frame-ancestors. Netlify doesn't document which of two matching

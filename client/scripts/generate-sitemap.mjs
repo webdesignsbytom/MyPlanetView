@@ -10,6 +10,7 @@ import {
 import { publishedCountrySitemap } from './country-pages.mjs';
 // "Where to go in <month>": the checked months the checked guides fill
 import { publishedMonthSitemap } from './month-pages.mjs';
+import { sitemapEntries } from './lib/sitemapEntries.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);
@@ -22,11 +23,12 @@ const urlEntry = (loc, { lastmod } = {}) => `
 
 const origin = SITE_ORIGIN.replace(/\/$/, '');
 
-const entries = [
-  ...PUBLIC_STATIC_ROUTES.map((route) => ({ route, lastmod: ROUTE_SITEMAP_META[route]?.lastmod })),
-  ...publishedCountrySitemap(),
-  ...publishedMonthSitemap(),
-];
+// Each page dated by the day its writing last changed (scripts/lib/sitemapEntries.mjs)
+const entries = sitemapEntries({
+  staticRoutes: PUBLIC_STATIC_ROUTES,
+  meta: ROUTE_SITEMAP_META,
+  sections: [publishedCountrySitemap(), publishedMonthSitemap()],
+});
 
 const urlsXml = entries.map(({ route, lastmod }) => urlEntry(`${origin}${route}`, { lastmod })).join('\n');
 

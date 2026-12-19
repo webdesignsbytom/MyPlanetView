@@ -2,7 +2,7 @@
 // the cool new style and probably needs some more text info to help with seo"). Pure. Every claim
 // is something each guide has (its format: utils/countries/countryContent.js; the SEO playbook's
 // C8 and C10: a list page earns its place with writing of its own), and no em or en dashes.
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 import { RATING_LABELS, RATING_MEANINGS } from './countryContent.js';
 
 /** The most landmarks a guide shows (scripts/generate-country-landmarks.mjs; a test checks). */
@@ -82,7 +82,8 @@ export function guideQuestions({ published, months = false }) {
     {
       id: 'written',
       question: 'Who writes the guides?',
-      answer: `They're written for ${CompanyName}, not copied from other guide books or websites, and each one is checked line by line before it's published. The day of its last check is at the top of the guide.`,
+      // The writer named (19 Dec 2026, the user's wish), as under each guide's title
+      answer: `${GUIDE_AUTHOR} writes them for ${CompanyName}, not copied from other guide books or websites, and checks each one line by line before it's published. The day of its last check is at the top of the guide.`,
     },
     {
       id: 'facts',

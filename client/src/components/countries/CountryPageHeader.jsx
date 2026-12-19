@@ -2,7 +2,7 @@ import React from 'react';
 // Icons
 import { FaStar } from 'react-icons/fa';
 // Constants
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 // Utils
 import { bestMonthsText, formatDay } from '@/utils/countries/countryContent';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
@@ -26,8 +26,8 @@ const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-s
  * list page"), the bucket list's: on the page's ground, the trail back to the index, "My Planet
  * View · Country guide" between gold lines, the country's name as the page's one h1, a gold
  * swash, its summary (#country-summary, the page's description), and its best months on a
- * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked;
- * beside it from lg (under it before), the country's travel poster and its best-known landmark's
+ * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked,
+ * then who writes and checks the guides (GUIDE_AUTHOR, 19 Dec 2026, the user's wish); beside it from lg (under it before), the country's travel poster and its best-known landmark's
  * photo as deckle-edged prints, tilted apart. No stamp or credit there (19 Dec 2026, the user's
  * wish: the stamp moved to the room under the Overview heading, CountryStamp; the photo is
  * credited on the credits page, with every landmark's).
@@ -88,6 +88,10 @@ function CountryPageHeader({ page }) {
             <dd className='py-1.5 text-lg font-semibold'>{checked || 'Not yet'}</dd>
           </div>
         </dl>
+        {/* Who writes and checks the guides (19 Dec 2026, the user's wish; SEO playbook C7) */}
+        <p className='guide-muted text-base' data-guide-byline=''>
+          Written and checked by <span className='font-semibold'>{GUIDE_AUTHOR}</span>
+        </p>
       </div>
 
       <CountryHeroPrints code={page.code} name={page.name} featured={featured} />
