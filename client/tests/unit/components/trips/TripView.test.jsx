@@ -58,8 +58,9 @@ vi.mock('@/components/map/lazyMapPanels', () => ({
 vi.mock('@/components/offers/TravelDesk', () => ({ default: ({ countryCodes }) => <div data-travel-desk={countryCodes.join(',')} /> }));
 // TripView's own children are tested on their own; here, what it gives each
 vi.mock('@/components/trips/TripHeader', () => ({
-  default: ({ canEdit, locked, onShare, onDelete, onShowTrips, travelDesk }) => (
+  default: ({ canEdit, locked, onShare, onDelete, onShowTrips, travelDesk, myMaps }) => (
     <header data-trip-header data-can-edit={String(canEdit)} data-locked={String(locked)}>
+      {myMaps}
       {onShowTrips ? (
         <button type='button' onClick={onShowTrips}>
           All trips
@@ -207,6 +208,8 @@ describe('TripMoments', () => {
     const props = MomentList.mock.lastCall[0];
     expect(props.canEdit).toBe(true);
     expect(props.showCountry).toBe(true);
+    // The moments' photos edge to edge, no frame (20 Dec 2026, the user's wish)
+    expect(props.plainPhotos).toBe(true);
     expect(props.form).toMatchObject({ mapId: 'm1', tripId: 't1', defaultCountryCode: 'IT', photoSource: { tripId: 't1' } });
     expect(typeof props.form.onAddTraveller).toBe('function');
   });
@@ -275,6 +278,21 @@ describe('TripPhotosSection', () => {
     const viewer = document.querySelector('[data-photo-viewer="p2"]');
     expect(viewer.getAttribute('data-can-edit')).toBe('true');
     expect(viewer.getAttribute('data-list')).toBe('{"filters":{"tripId":"t1","display":true}}');
+  });
+
+  // 20 Dec 2026, the user's wish: "none of the images on this page should have this yellow border
+  // colour. the images should be edge to edge with no border"
+  it('shows the photos edge to edge with no frame, under a title on the lighter paper', () => {
+    render(
+      <SiteLookContext.Provider value='atlas'>
+        <TripPhotosSection trip={TRIP} canEdit />
+      </SiteLookContext.Provider>,
+      { wrapper: MemoryRouter },
+    );
+    const tiles = document.querySelectorAll('[data-plain-photo]');
+    expect(tiles).toHaveLength(2);
+    const strip = document.querySelector('[data-card-strip]');
+    expect(strip.querySelector('.paper-aged').textContent).toContain('Photos');
   });
 
   it('gives editors Add photos, the uploader starting on the first stop’s country', { timeout: 20000 }, async () => {
@@ -389,6 +407,19 @@ describe('TripView', () => {
     view({ shareCode: 'ABCD', currentUser: null });
     expect(document.querySelector('[data-trip-header]').getAttribute('data-can-edit')).toBe('false');
     expect(screen.queryByText('Share the trip')).toBeNull();
+    // No way back to a map that isn't theirs
+    expect(document.querySelector('[data-call-to-action]')).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's wish: "we need a return to map cta at the bottom of a trip page"
+  it('ends with the way back to its map, About’s banner, last on the page', () => {
+    const { container } = view({ trip: { ...TRIP, canOpenMap: true, mapName: 'Charlie & Alex' } });
+    const banner = container.querySelector('[data-call-to-action]');
+    expect(banner.parentElement.lastElementChild).toBe(banner);
+    expect(banner.querySelector('h2').textContent).toBe('Back to the map');
+    expect(banner.textContent).toContain('See this trip among the rest of Charlie & Alex.');
+    expect(banner.querySelector('a').getAttribute('href')).toBe('/maps/m1');
+    expect(banner.querySelector('[data-call-to-action-art]')).toBeTruthy();
   });
 
   // Job 3 (10 Dec 2026): "Make your own travel map, free" for someone signed out on a share link

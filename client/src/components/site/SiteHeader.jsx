@@ -19,6 +19,7 @@ import { CompanyName } from '@/utils/constants/constants';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
 import {
+  BARS_ICON,
   CHEVRON_RIGHT_ICON,
   CLIPBOARD_CHECK_ICON,
   ENVELOPE_ICON,
@@ -32,6 +33,7 @@ import {
   SIGN_IN_ICON,
   SIGN_OUT_ICON,
   TAGS_ICON,
+  TIMES_ICON,
   USER_CIRCLE_ICON,
   USER_PLUS_ICON,
   USER_SHIELD_ICON,
@@ -42,7 +44,8 @@ import SiteStamp from './SiteStamp';
 // The bar's look, scoped to [data-site-bar]
 import '@/styles/siteBar.css';
 
-// The page you're on sits in a soft gold pill: the link the address matches, or `current`
+// The page you're on is in gold words alone on a wide screen (20 Dec 2026, the user's wish; a
+// burgundy pill in the menu below 1200px): the link the address matches, or `current`
 // whatever the address (the home page's draft at /dev/home draws Home as the page you're on).
 // Sign Up is the bar's one call to action, a gold-edged pill (`sign-up`).
 const linkClass =
@@ -69,8 +72,10 @@ const NAV_ICONS = {
   [SIGN_UP_PAGE_URL]: USER_PLUS_ICON,
 };
 
-// A pill's parts in the menu: its icon in a ring before its words, an arrow after them; hidden in
-// the row of links on a wide screen. The words stay the link's own text, so it's named by them
+// A pill's parts in the menu: its icon in a ring before its words, an arrow after them (none on
+// Logout, which goes nowhere: 20 Dec 2026, the user's wish); hidden in the row of links on a wide
+// screen. The words stay the link's own text, so it's named by them; they're in a span of their
+// own (nav-words), so the menu can centre their capitals as it does the icons (20 Dec 2026)
 function NavIcon({ icon }) {
   if (!icon) return null;
   return (
@@ -88,7 +93,7 @@ function SiteNavLink({ path, label, current, end = false, icon = null, onChoose 
   return (
     <NavLink to={path} end={end} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
       <NavIcon icon={icon} />
-      {label}
+      <span className='nav-words'>{label}</span>
       <NavArrow />
     </NavLink>
   );
@@ -104,6 +109,8 @@ function SiteNavLink({ path, label, current, end = false, icon = null, onChoose 
  * Since 19 Dec 2026 (the user's wishes): the name a rectangular rubber stamp (SiteStamp), and the
  * menu below 1200px one of the site's cards, its ways on the account page's index's pills (cream,
  * each its icon in a ring and an arrow, the page you're on burgundy with a gold edge).
+ * Since 20 Dec 2026 (the user's wishes): the menu button a gold burger or cross alone, no words or
+ * pill; the chosen pill's icon with no ring, its arrow its edge's gold; no arrow on Logout.
  */
 export default function SiteHeader({ current = null }) {
   const { user, logout } = useAuth();
@@ -139,8 +146,18 @@ export default function SiteHeader({ current = null }) {
       <Link to={HOME_PAGE_URL} className='wordmark' aria-label={`${CompanyName} homepage`}>
         <SiteStamp />
       </Link>
-      <button type='button' className='menu-toggle' aria-expanded={open} aria-controls='site-nav' onClick={() => setOpen((was) => !was)}>
-        {open ? 'Close' : 'Menu'}
+      {/* A burger while the menu is shut, a cross while it's open, no words (20 Dec 2026, the
+          user's wish); named "Menu" for screen readers, aria-expanded saying which */}
+      <button
+        type='button'
+        className='menu-toggle'
+        aria-label='Menu'
+        aria-expanded={open}
+        aria-controls='site-nav'
+        data-menu-icon={open ? 'cross' : 'burger'}
+        onClick={() => setOpen((was) => !was)}
+      >
+        <SvgIcon icon={open ? TIMES_ICON : BARS_ICON} />
       </button>
       <nav id='site-nav' aria-label='Main' data-open={open || undefined}>
         <ul>
@@ -150,7 +167,7 @@ export default function SiteHeader({ current = null }) {
                 <details>
                   <summary>
                     <NavIcon icon={USER_SHIELD_ICON} />
-                    {label}
+                    <span className='nav-words'>{label}</span>
                     <NavArrow />
                   </summary>
                   <ul>
@@ -172,8 +189,7 @@ export default function SiteHeader({ current = null }) {
             <li>
               <button type='button' onClick={handleLogout} aria-busy={loggingOut} aria-label={`Log out ${user.email} from ${CompanyName}`}>
                 <NavIcon icon={SIGN_OUT_ICON} />
-                {loggingOut ? 'Logging out…' : 'Logout'}
-                <NavArrow />
+                <span className='nav-words'>{loggingOut ? 'Logging out…' : 'Logout'}</span>
               </button>
             </li>
           ) : null}

@@ -45,7 +45,7 @@ test.describe('What members say', () => {
     await page.goto('/pricing');
     const card = page.getByRole('region', { name: 'What members say' });
     await expect(card.locator('[data-member-quote] blockquote')).toHaveText(['“I finally have every trip in one place.”', '“My kids love the passport.”']);
-    await expect(card.locator('[data-member-quote] figcaption')).toHaveText(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
+    await expect(card.locator('[data-member-quote] [data-member-byline]')).toHaveText(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
     await expect(card.locator('[data-member-review]')).toContainText('The map looks lovely on our wall.');
     await expect(card.getByRole('link', { name: 'Jo on Trustpilot, 3 February 2027 (opens in a new tab)' })).toHaveAttribute(
       'href',
@@ -114,7 +114,7 @@ test.describe('What members say', () => {
       await expect(card.locator('[data-member-quote]')).toHaveCount(6);
       await expect(card.locator('[data-member-review]')).toHaveCount(3);
       await expect(card.locator('[data-review-site]')).toHaveText(/^Rated 4\.8 out of 5 from 126 reviews on Trustpilot \(December 2026\)/);
-      await expect(card.locator('[data-member-quote] figcaption').first()).toHaveText('Hannah from Leeds, First Class member');
+      await expect(card.locator('[data-member-quote] [data-member-byline]').first()).toHaveText('Hannah from Leeds, First Class member');
       await page.goto('/');
       await expect(page.locator('.home-quote blockquote')).toHaveText('“My kids love the passport. We fill it in after every holiday.”');
       await expect(page.locator('[data-community-count]')).toHaveText(COUNT);
@@ -128,7 +128,7 @@ test.describe('What members say', () => {
       await page.reload();
       const card = page.getByRole('region', { name: 'What members say' });
       await expect(card.locator('[data-member-quote]')).toHaveCount(2);
-      await expect(card.locator('[data-member-quote] figcaption')).toHaveText(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
+      await expect(card.locator('[data-member-quote] [data-member-byline]')).toHaveText(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
     });
   });
 });

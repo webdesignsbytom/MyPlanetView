@@ -3,12 +3,15 @@ import React, { useRef, useState } from 'react';
 import { useAuth } from '@/auth/AuthContext';
 // Components
 import FormField from '@/components/ui/FormField';
-import FormAlert from '@/components/forms/FormAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import TextInput from '@/components/ui/TextInput';
+import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS } from '@/components/account/accountParts';
 // Utils
 import { EMAIL_MAX_LENGTH, isValidEmail } from '@/utils/regex/regex';
 
+// The account page's new address (its Email card, which shows the current one above it): the
+// field and its note from the start of the row, the button under them at its own size (20 Dec
+// 2026, the account page in the site's style)
 function ChangeEmailForm() {
   const { user, changeEmail } = useAuth();
   // better-auth emails a verified account's current address before the new one
@@ -71,12 +74,9 @@ function ChangeEmailForm() {
       aria-busy={inProgress ? 'true' : 'false'}
       noValidate
     >
-      <p className='text-sm text-center'>
-        Current email: <span className='font-semibold'>{user?.email}</span>
-      </p>
-
       <FormField
         id='newEmail'
+        align='start'
         label='New email address'
         hint={
           confirmsFromCurrent
@@ -105,23 +105,20 @@ function ChangeEmailForm() {
         />
       </FormField>
 
-      <button
-        type='submit'
-        // Its own size, under the field (19 Dec 2026: the account page's buttons were all the card's width)
-        className='btn-poster justify-self-center sm:min-w-56'
-        disabled={inProgress}
-      >
-        {inProgress ? (
-          <span className='grid grid-row place-content-center items-center gap-2' aria-live='polite'>
-            <LoadingSpinner xs />
-            <span className='sr-only'>Sending confirmation…</span>
-          </span>
-        ) : (
-          'Change email'
-        )}
-      </button>
+      <div className={FORM_BUTTONS}>
+        <button type='submit' className={`btn-poster ${BUTTON_SIZE}`} disabled={inProgress}>
+          {inProgress ? (
+            <span className='grid grid-row place-content-center items-center gap-2' aria-live='polite'>
+              <LoadingSpinner xs />
+              <span className='sr-only'>Sending confirmation…</span>
+            </span>
+          ) : (
+            'Change email'
+          )}
+        </button>
+      </div>
 
-      <FormAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
     </form>
   );
 }

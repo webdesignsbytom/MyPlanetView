@@ -34,7 +34,8 @@ const CARDS_WIDTH = UNDER_HERO_WIDTH;
  * complete something"): /maps/:mapId/bucket-list, and your own map's at /bucket-list (found as
  * /map finds it). The map's editors add things (what, where or anywhere, a landmark, a note),
  * change them, move them up and down and delete them (asked first); everyone on the map reads
- * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp).
+ * it, with how far it is and what's done. Ticking off is on the map (its "Bucket list" stamp),
+ * and since 20 Dec 2026 (the user's wish) here too: a row's ring opens the same dialog.
  * Its top is the user's design (16 Dec 2026): BucketHero, then the numbers card (TicketsCard, the
  * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the
  * cream paper of their picture in light mode, and the navy leather with the tickets, the add form
@@ -121,7 +122,7 @@ function BucketListPage() {
                     title='Add to the list'
                     headingId={`${headingId}-add`}
                     headingLevel={2}
-                    subtitle='Something you’d love to do one day: a place to see, a thing to try. Tick it off on the map once it’s done.'
+                    subtitle='Something you’d love to do one day: a place to see, a thing to try. Tick it off here or on the map once it’s done.'
                     route={{ from: 'Someday', to: 'Done' }}
                     stub={['Next adventure', 'Class: Explorer', 'Gate: Anywhere']}
                     stamp={['One', 'day']}
@@ -144,6 +145,7 @@ function BucketListPage() {
               <BucketListSection
                 ref={listRef}
                 list={list}
+                mapId={map?.id || mapId}
                 canEdit={canEdit}
                 editable={editable}
                 splitUk={Boolean(map?.splitUk)}

@@ -21,6 +21,12 @@ describe('AccountEmailsSection', () => {
     await waitFor(() => expect(box().disabled).toBe(false));
     expect(box().checked).toBe(true);
     expect(screen.getByText(/always come/)).toBeTruthy();
+    // A switch on its row's right, as Settings' (20 Dec 2026), described by its line
+    expect(box().getAttribute('role')).toBe('switch');
+    expect(box().closest('[data-email-row]').dataset.emailRow).toBe('onThisDay');
+    expect(document.getElementById(box().getAttribute('aria-describedby')).textContent).toBe(
+      'A photo of yours from this day in an earlier year, at most once a week.',
+    );
   });
 
   it('says so when the settings couldn’t be loaded, and stays locked', async () => {

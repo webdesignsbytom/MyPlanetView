@@ -27,10 +27,13 @@ describe('AccountPage', () => {
     renderPage(<AccountPage />, { path: ACCOUNT_PAGE_URL, auth: signedIn() });
     const main = document.getElementById('main-content');
     expect(main.closest('[data-site-page]').className).toContain('atlas-page');
-    expect(main.className).toContain('max-w-6xl');
+    // As wide as the bucket list's and the FAQ's (20 Dec 2026, the user's wish): the 104rem frame,
+    // the index and cards three quarters of it from lg
+    expect(main.className).toContain('max-w-[104rem]');
     expect(document.querySelector('pattern')).toBeNull();
     const layout = main.querySelector('[data-account-layout]');
     expect(layout.className).toContain('lg:grid-cols-[16rem_minmax(0,1fr)]');
+    expect(layout.className).toContain('lg:w-3/4');
     // The top first, then the index, then the cards, as they're read
     const parts = [...layout.children];
     expect(parts[0].matches('header[data-account-header]')).toBe(true);

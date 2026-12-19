@@ -8,6 +8,7 @@ import { LOADER_TYPES } from '@/utils/designLab/loaderOptions';
 import { MORE_TAB_DESIGNS, SIDE_TAB_DESIGNS, TAB_SAMPLE_SETS, TAB_TYPES } from '@/utils/designLab/tabOptions';
 import { CARD_OPTIONS } from '@/components/bucketList/cardOptions/cardOptionList';
 import { CTA_LOOKS, CTA_TYPES } from '@/utils/designLab/ctaOptions';
+import { SIGN_UP_LOOKS } from '@/utils/designLab/signUpOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -18,6 +19,7 @@ import TabSample from '@/components/designLab/TabSample';
 import SideTabsSample from '@/components/designLab/SideTabsSample';
 import MoreTabsSample from '@/components/designLab/MoreTabsSample';
 import CtaSample from '@/components/designLab/CtaSample';
+import SignUpSample from '@/components/designLab/SignUpSample';
 import AppLink from '@/components/common/AppLink';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 
@@ -121,6 +123,29 @@ function DesignLabPage() {
           <CheckboxInput id='design-lab-phone' checked={phone} onChange={(e) => setPhone(e.target.checked)} label='As wide as a phone' />
         </div>
       </header>
+
+      {/* 20 Dec 2026, the user's wish: "show me all 3 at once" */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-sign-up'>
+        <h2 id='lab-sign-up' className='font-atlas text-2xl text-ground-title'>
+          The bar’s Sign Up
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The site bar as a visitor sees it, its Sign Up drawn three ways. Point at each to see it change. The bar shows its links only on a window at least 1200 pixels wide.
+        </p>
+        <ol className='grid gap-8'>
+          {SIGN_UP_LOOKS.map((look, i) => (
+            <li key={look.id} className='grid content-start gap-3' data-lab-sign-up={look.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {look.name}
+              </h3>
+              <p className='text-sm text-ground-muted'>{look.about}</p>
+              <SignUpSample look={look} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
 
       <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-albums'>
         <h2 id='lab-albums' className='font-atlas text-2xl text-ground-title'>

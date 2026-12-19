@@ -1,0 +1,48 @@
+/* The design lab's Sign Up looks (components/designLab/SignUpSample.jsx; 20 Dec 2026, the user's
+   wish: "show me all 3 at once"): each drawn on a copy of the site bar's row of links on a wide
+   screen, over the bar's own rules (styles/siteBar.css). Loaded with the lab alone. */
+
+@media (min-width: 1200px) {
+  /* 1. A solid gold pill with navy words, lighter under the pointer */
+  [data-site-bar] nav a.sign-up[data-sign-up-look='solid'] {
+    color: var(--atlas-deep);
+    background: var(--atlas-gold);
+    box-shadow: none;
+    font-weight: 700;
+  }
+  [data-site-bar] nav a.sign-up[data-sign-up-look='solid']:hover {
+    background: var(--atlas-gold-bright);
+  }
+
+  /* 2. Bold gold words alone with a small arrow after them, which moves on under the pointer */
+  [data-site-bar] nav a.sign-up[data-sign-up-look='words'] {
+    color: var(--atlas-gold-bright);
+    background: none;
+    box-shadow: none;
+    font-weight: 700;
+  }
+  [data-site-bar] nav a.sign-up[data-sign-up-look='words'] .nav-arrow {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-left: 0.4em;
+    vertical-align: -0.02em;
+    transition: translate 150ms;
+  }
+  [data-site-bar] nav a.sign-up[data-sign-up-look='words']:hover .nav-arrow {
+    translate: 3px 0;
+  }
+
+  /* 3. The gold-edged pill the bar had before, its edge thicker and a faint gold inside it;
+     filled gold under the pointer */
+  [data-site-bar] nav a.sign-up[data-sign-up-look='edge'] {
+    color: var(--atlas-gold-bright);
+    background: color-mix(in srgb, var(--atlas-gold) 14%, transparent);
+    box-shadow: inset 0 0 0 2px var(--atlas-gold);
+    font-weight: 400;
+  }
+  [data-site-bar] nav a.sign-up[data-sign-up-look='edge']:hover {
+    color: var(--atlas-deep);
+    background: var(--atlas-gold);
+  }
+}

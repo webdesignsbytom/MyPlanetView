@@ -11,7 +11,7 @@ import AboutSteps from '@/components/about/AboutSteps';
 import AboutStory from '@/components/about/AboutStory';
 import AboutWhoRuns from '@/components/about/AboutWhoRuns';
 import { aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
-import { ABOUT_HERO_SLUGS } from '@/utils/about/aboutPictures';
+import { ABOUT_HERO_PHOTOS } from '@/utils/about/aboutPictures';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { CompanyName, OperatorName } from '@/utils/constants/constants';
 import { renderPage, signedIn } from '../../pages/renderPage';
@@ -36,7 +36,7 @@ describe('AboutHero', () => {
     const { container } = renderPage(<AboutHero />);
     const prints = container.querySelector('[data-about-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
-    expect([...prints.querySelectorAll('[data-about-print]')].map((p) => p.getAttribute('data-about-print'))).toEqual([...ABOUT_HERO_SLUGS]);
+    expect([...prints.querySelectorAll('[data-about-print]')].map((p) => p.getAttribute('data-about-print'))).toEqual(ABOUT_HERO_PHOTOS.map((photo) => photo.key));
     for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
     const stories = prints.querySelector('[data-about-postmark="stories"]');
     expect(stories.textContent).toContain('TRAVEL');
@@ -72,6 +72,20 @@ describe('AboutStory', () => {
     const { container } = renderPage(<AboutStory />);
     expect(container.querySelector('h2#about-story').textContent).toBe(aboutStory.title);
     for (const paragraph of aboutStory.paragraphs) expect(container.textContent).toContain(paragraph);
+  });
+
+  // 20 Dec 2026, the user's wish: the contact page's My Planet View stamp under the text on the left
+  it('has the contact page’s stamp under its heading on the left from lg, after its words before', () => {
+    const { container } = renderPage(<AboutStory />);
+    const stamp = container.querySelector('[data-about-story] [data-passport-office-stamp]');
+    expect(stamp.getAttribute('class')).toContain('text-ground-gold');
+    expect(stamp.textContent).toContain('PASSPORT OFFICE');
+    const slot = stamp.parentElement;
+    expect(slot.className).toContain('lg:col-start-1 lg:row-start-2');
+    // After the words in the page's order, so phones show it under them
+    const words = container.querySelector('[data-about-story] p.max-w-prose').parentElement;
+    expect(words.compareDocumentPosition(slot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(words.className).toContain('lg:row-span-2');
   });
 });
 
@@ -136,37 +150,61 @@ describe('AboutGroups', () => {
     });
   });
 
-  // 19 Dec 2026, the user's wishes: the icon on a navy disc, and the words under it from the
-  // card's left, with no empty strip beside them
-  it('puts each icon on its disc and the words under it, lined up with its left edge', () => {
+  // 20 Dec 2026, the user's wish: the site's ticket in place of the cream photo cards
+  it('makes each a ticket: its photo inside, a perforation punched at both ends, its own trails at its foot', () => {
     const { container } = renderPage(<AboutGroups />);
     for (const card of container.querySelectorAll('[data-about-group]')) {
-      expect(card.querySelector('.about-badge svg')).toBeTruthy();
-      const words = card.querySelector('[data-about-group-words]');
-      expect(words.querySelector('h3')).toBeTruthy();
-      expect(words.className).toContain('px-5');
-      expect(words.className).not.toMatch(/\bpl-/);
+      expect(card.classList.contains('stub-ticket')).toBe(true);
+      expect(card.querySelector('[data-about-group-photo] img')).toBeTruthy();
+      const perforation = card.querySelector('[data-about-group-perforation]');
+      expect(perforation.getAttribute('aria-hidden')).toBe('true');
+      expect(perforation.className).toContain('border-dashed');
+      expect(perforation.querySelectorAll('.atlas-leather')).toHaveLength(2);
+      // The photo above the perforation, the words below it
+      expect(perforation.previousElementSibling.querySelector('[data-about-group-photo]')).toBeTruthy();
+      expect(perforation.nextElementSibling.matches('[data-about-group-words]')).toBe(true);
+      // At its foot gold trails to a drawing, different for each, no barcode (20 Dec 2026, the
+      // user's wish): one winding to a compass, two and three meeting and going on together
+      const trail = card.querySelector('[data-about-group-words] > [data-about-group-trail]');
+      expect(trail.getAttribute('aria-hidden')).toBe('true');
+      expect(trail.dataset.aboutGroupTrail).toBe(card.dataset.aboutGroup);
+      expect(card.querySelector('[data-barcode]')).toBeNull();
     }
+    const trails = [...container.querySelectorAll('[data-about-group-trail]')];
+    expect(trails.map((trail) => trail.querySelectorAll('[data-trail]').length)).toEqual([1, 2, 3]);
+    expect(trails.map((trail) => trail.querySelectorAll('[data-trail-together]').length)).toEqual([0, 1, 1]);
+    // Each ends at a drawing of its own
+    const ends = trails.map((trail) => trail.lastElementChild.innerHTML);
+    expect(new Set(ends).size).toBe(3);
   });
 
-  // 19 Dec 2026, the user's wish: "a little more style on the text sections"
-  it('says who each map is for beside the disc, and puts a gold swash under each title', () => {
+  // 19 Dec 2026, the user's wishes: who each is for beside the icon, the words under them from the
+  // card's left, and a gold swash under each title; since 20 Dec 2026 the icon a rubber stamp
+  it('says who each map is for beside its stamp, and puts a gold swash under each title', () => {
     const { container } = renderPage(<AboutGroups />);
     aboutGroups.items.forEach((item) => {
       const words = container.querySelector(`[data-about-group="${item.id}"] [data-about-group-words]`);
-      expect(words.firstElementChild.matches('[data-about-group-who]')).toBe(true);
-      expect(words.firstElementChild.textContent).toBe(item.who);
+      const head = words.firstElementChild;
+      expect(head.matches('[data-about-group-head]')).toBe(true);
+      const stamp = head.querySelector('[data-about-group-stamp]');
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      expect(stamp.className).toContain('border-double');
+      expect(stamp.querySelector('svg')).toBeTruthy();
+      expect(head.querySelector('[data-about-group-who]').textContent).toBe(item.who);
       expect(words.querySelector('h3 + [data-gold-swash]')).not.toBeNull();
+      expect(words.className).not.toMatch(/\bpl-/);
     });
   });
 });
 
 describe('AboutPlansBanner', () => {
-  it('sends you to the plans from a navy banner with a photo that is only decoration', () => {
+  it('sends you to the plans from a ticket with a photo that is only decoration', () => {
     const { container } = renderPage(<AboutPlansBanner />);
     const banner = container.querySelector('[data-about-plans]');
     expect(banner.getAttribute('aria-labelledby')).toBe('about-plans-title');
-    expect(banner.hasAttribute('data-keep-navy')).toBe(true);
+    // A ticket since 20 Dec 2026 (the user's wish), so cream in dark mode as the page's others
+    expect(banner.classList.contains('stub-ticket')).toBe(true);
+    expect(banner.hasAttribute('data-keep-navy')).toBe(false);
     expect(container.querySelector('h2#about-plans-title').textContent).toBe(aboutPlans.title);
     expect(banner.textContent).toContain(aboutPlans.kicker);
     expect(banner.textContent).toContain(aboutPlans.text);
@@ -175,10 +213,28 @@ describe('AboutPlansBanner', () => {
     expect(link.className).toContain('btn-atlas');
     expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
     const photo = banner.querySelector('[data-about-plans-photo]');
-    expect(photo.getAttribute('aria-hidden')).toBe('true');
+    expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(photo.querySelector('img').getAttribute('alt')).toBe('');
     expect(photo.querySelector('img').getAttribute('loading')).toBe('lazy');
-    expect(photo.querySelector('source').getAttribute('srcset')).toContain('silver-rock-sunrise-960.avif');
+    expect(photo.querySelector('source').getAttribute('srcset')).toContain('airport-departures-960.avif');
+  });
+
+  // 20 Dec 2026, the user's wish: "make it match the style more", laid out as Vs mode's and the
+  // Pricing page's ticket banners
+  it('runs a dashed line under the title across to the photo’s perforation, punched at both ends', () => {
+    const { container } = renderPage(<AboutPlansBanner />);
+    const banner = container.querySelector('[data-about-plans]');
+    const across = banner.querySelector('[data-about-plans-line="across"]');
+    expect(across.getAttribute('aria-hidden')).toBe('true');
+    expect(across.className).toContain('border-dashed');
+    // The line comes after the title and before the words
+    expect(across.previousElementSibling.querySelector('#about-plans-title')).not.toBeNull();
+    expect(across.nextElementSibling.textContent).toContain(aboutPlans.text);
+    const down = banner.querySelector('[data-about-plans-line="down"]');
+    expect(down.className).toContain('lg:border-l-2');
+    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(down.querySelector('[data-about-plans-photo]')).not.toBeNull();
+    expect(banner.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
   });
 });
 
@@ -207,9 +263,16 @@ describe('AboutSteps', () => {
       expect(step.querySelector('[data-about-step-card]').textContent).toContain(`Step 0${index + 1}`);
     });
     // 19 Dec 2026, the user's wish ("a little more style to these container"): each card a
-    // ticket, "Step 01" and a barcode, a perforation punched at both ends, then the step
-    for (const card of section.querySelectorAll('[data-about-step-card]')) {
-      expect(card.querySelector('[data-barcode]')).not.toBeNull();
+    // ticket, "Step 01" and its own mark (20 Dec 2026, the user's wish: no barcodes), a
+    // perforation punched at both ends, then the step
+    const cards = [...section.querySelectorAll('[data-about-step-card]')];
+    expect(cards.map((card) => card.querySelector('[data-about-step-mark]').dataset.aboutStepMark)).toEqual(['start', 'colour', 'photos', 'share']);
+    const marks = cards.map((card) => card.querySelector('[data-about-step-mark]').innerHTML);
+    expect(new Set(marks).size).toBe(4);
+    expect(cards[0].querySelector('[data-about-step-mark] text').textContent).toBe('FREE');
+    for (const card of cards) {
+      expect(card.querySelector('[data-barcode]')).toBeNull();
+      expect(card.querySelector('[data-about-step-mark]').closest('[aria-hidden="true"]')).not.toBeNull();
       const perforation = card.querySelector('[data-about-step-perforation]');
       expect(perforation.getAttribute('aria-hidden')).toBe('true');
       expect(perforation.querySelectorAll('.about-step-notch')).toHaveLength(2);
@@ -233,6 +296,18 @@ describe('AboutPrivacy', () => {
     for (const point of aboutPrivacy.points) expect(container.textContent).toContain(point);
     expect(linkNamed(container, 'Questions about privacy and sharing').getAttribute('href')).toBe('/faq#faq-privacy');
     expect(linkNamed(container, 'Read the privacy policy').getAttribute('href')).toBe('/user-agreements#privacy-policy');
+  });
+
+  // 20 Dec 2026, the user's wish: "a new private stamp like the last one, under the text on the left"
+  it('has its own Private stamp, the story’s look with a padlock, under its heading on the left from lg', () => {
+    const { container } = renderPage(<AboutPrivacy />);
+    const stamp = container.querySelector('[data-about-privacy] [data-private-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.getAttribute('class')).toContain('text-ground-gold');
+    expect(stamp.textContent).toContain('MY PLANET VIEW');
+    expect(stamp.textContent).toContain('UNTIL YOU SHARE');
+    expect(stamp.querySelector('mask text').textContent).toBe('PRIVATE');
+    expect(stamp.parentElement.className).toContain('lg:col-start-1 lg:row-start-2');
   });
 });
 

@@ -9,11 +9,12 @@ import SitePage from '@/components/site/SitePage';
  * the map): the site's top bar, the page's one <main> as a column of cards on the cream paper
  * or the navy leather (light or dark mode), then the footer.
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy, and `width`
- * its column's widest.
+ * its column's widest. `layout` 'middle' puts one card in the middle of the room between the bar
+ * and the footer instead (the 404).
  */
-function PublicPageLayout({ children, mainProps = {}, footer = true, width }) {
+function PublicPageLayout({ children, mainProps = {}, footer = true, width, layout = 'column' }) {
   return (
-    <SitePage layout='column' footer={footer} mainProps={mainProps} {...(width ? { width } : {})}>
+    <SitePage layout={layout} footer={footer} mainProps={mainProps} {...(width ? { width } : {})}>
       {children}
     </SitePage>
   );

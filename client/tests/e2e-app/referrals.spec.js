@@ -10,9 +10,12 @@ test('the account page gives an invite link, which tells a friend who invited th
   await card.getByRole('button', { name: 'Get my invite link' }).click();
   const link = card.getByRole('textbox', { name: 'Your invite link' });
   await expect(link).toHaveValue(/\/sign-up\?code=CHARLIE[2-9A-Z]{4}$/);
-  await expect(card.locator('[data-referral-counts]')).toHaveText(
-    '0 friends joined, 0 went on to pay. You’ve earned 0 free months, with 12 more months to earn this year.',
-  );
+  // What it has brought, as a boarding pass's fields (20 Dec 2026)
+  const counts = card.locator('[data-referral-counts]');
+  await expect(counts.locator('[data-account-fact="joined"] dd')).toHaveText('0');
+  await expect(counts.locator('[data-account-fact="paid"] dd')).toHaveText('0');
+  await expect(counts.locator('[data-account-fact="earned"] dd')).toHaveText('0');
+  await expect(counts.locator('[data-account-fact="left"] dd')).toHaveText('12');
   // Kept: the same link next time
   const url = await link.inputValue();
   await page.reload();

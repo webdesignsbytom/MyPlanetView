@@ -67,13 +67,16 @@ const ticketFields = (planId) => {
   ];
 };
 
-// The three tickets, side by side. Each with its fare class, as an airline's ticket writes it:
-// Y economy, J business, F first (for the look; no plan is recommended over another, the user's
-// word, 19 Dec 2026)
+// Each plan's fare class, as an airline's ticket writes it: Y economy, J business, F first (for
+// the look; no plan is recommended over another, the user's word, 19 Dec 2026). The plans'
+// tickets, "Which plan is right for you?" and members' quotes print it
+export const FARE_CLASSES = Object.freeze({ FREE: 'Y', REGULAR: 'J', PREMIUM: 'F' });
+
+// The three tickets, side by side, each with its fare class
 export const planTickets = [
   {
     id: 'FREE',
-    fareClass: 'Y',
+    fareClass: FARE_CLASSES.FREE,
     fields: ticketFields('FREE'),
     tagline: 'Start your map',
     features: [
@@ -88,7 +91,7 @@ export const planTickets = [
   },
   {
     id: 'REGULAR',
-    fareClass: 'J',
+    fareClass: FARE_CLASSES.REGULAR,
     fields: ticketFields('REGULAR'),
     tagline: 'For the photos you keep',
     features: [
@@ -107,7 +110,7 @@ export const planTickets = [
   },
   {
     id: 'PREMIUM',
-    fareClass: 'F',
+    fareClass: FARE_CLASSES.PREMIUM,
     fields: ticketFields('PREMIUM'),
     tagline: 'The whole journey',
     features: [

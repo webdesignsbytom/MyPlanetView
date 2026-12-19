@@ -16,6 +16,7 @@ import IntervalPicker from '@/components/plans/IntervalPicker';
 import PlanSummary from './PlanSummary';
 import PlanChoices from './PlanChoices';
 import ExtraMapsSummary from './ExtraMapsSummary';
+import { AccountRow, PARTS, PART_HEADING } from './accountParts';
 // Utils
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
@@ -49,6 +50,9 @@ const PENDING_MAP_GAP_MS = 2500;
 // maps owned against the slots with a way to add an extra map, and Stripe's billing page.
 // Back from Checkout (`?billing=success|cancelled`) it says how it went, and makes the
 // new map that was waiting for its extra map (the map switcher's 402 dialog).
+// Its parts (20 Dec 2026, the account page in the site's style) under dashed gold lines: the plan
+// as its stamp and fields, changing it (yearly or monthly as the site's choice buttons, each plan a
+// small ticket), the maps, and billing as a row with its button on the right.
 function AccountPlanSection() {
   const { user } = useAuth();
   const userId = user?.id || null;
@@ -252,7 +256,7 @@ function AccountPlanSection() {
           <InlineAlert tone='info'>
             Stripe hasn’t confirmed the extra map yet, so “{pending.body.name}” isn’t made. Try again in a minute.
           </InlineAlert>
-          <Button quiet onClick={() => makePendingMap(pending.body)}>
+          <Button small quiet onClick={() => makePendingMap(pending.body)}>
             Make “{pending.body.name}” now
           </Button>
         </div>
@@ -273,11 +277,11 @@ function AccountPlanSection() {
       ) : null}
 
       {billing ? (
-        <>
+        <div className={PARTS}>
           <PlanSummary billing={billing} />
 
-          <section className='grid gap-3 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='change-plan-heading'>
-            <h3 id='change-plan-heading' className='font-travel text-xl uppercase leading-tight tracking-wide text-colour9'>
+          <section className='grid gap-4' aria-labelledby='change-plan-heading' data-plan-part='change'>
+            <h3 id='change-plan-heading' className={PART_HEADING}>
               Change plan
             </h3>
             {billing.paymentsEnabled ? (
@@ -288,6 +292,7 @@ function AccountPlanSection() {
                 onChange={setChosenInterval}
                 yearlyHint={plansMonthsFreeWords(billing)}
                 disabled={busy}
+                look='buttons'
               />
             ) : (
               <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
@@ -305,19 +310,22 @@ function AccountPlanSection() {
           />
 
           {billing.status ? (
-            <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='manage-billing-heading'>
-              <h3 id='manage-billing-heading' className='font-travel text-xl uppercase leading-tight tracking-wide text-colour9'>
-                Billing
-              </h3>
-              <p className='text-sm'>Your card, invoices and cancelling are on Stripe’s billing page.</p>
-              <div className='grid justify-items-start'>
-                <Button quiet busy={busy} disabled={!billing.paymentsEnabled} onClick={manageBilling}>
-                  Manage billing
-                </Button>
-              </div>
+            <section aria-labelledby='manage-billing-heading' data-plan-part='billing'>
+              <AccountRow
+                id='billing'
+                title='Billing'
+                headingId='manage-billing-heading'
+                action={
+                  <Button small quiet busy={busy} disabled={!billing.paymentsEnabled} onClick={manageBilling}>
+                    Manage billing
+                  </Button>
+                }
+              >
+                <p>Your card, invoices and cancelling are on Stripe’s billing page.</p>
+              </AccountRow>
             </section>
           ) : null}
-        </>
+        </div>
       ) : null}
     </div>
   );

@@ -15,6 +15,10 @@ import { useAtlasLook } from '@/components/site/siteLook';
  * - `bodyClassName` replaces the body's default `gap-4` (pass a gap of your own).
  * On a page in the atlas look (SitePage) it's the atlas look's card: the gold-edged navy panel,
  * the title in gold capitals over a gold rule.
+ * `strip` (the trip page's cards; 20 Dec 2026, the user's wish: "the headers of each section like
+ * photos, and on your maps. should have this lighter colour like the share modal"): in the atlas
+ * look the title's row is on the lighter paper (`paper-aged`), the gold rule under it, as a
+ * dialog's title strip (PaperStripHeader).
  */
 function PaperCard({
   as = 'section',
@@ -26,6 +30,7 @@ function PaperCard({
   header,
   className = '',
   bodyClassName = '',
+  strip = false,
   children,
   ...rest
 }) {
@@ -41,7 +46,20 @@ function PaperCard({
         {...rest}
       >
         {header ||
-          (title ? (
+          (title && strip ? (
+            <header className='grid' data-card-strip=''>
+              <div className={`paper-aged grid items-center gap-x-4 px-6 py-4 sm:px-8 ${action ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+                <div className='grid min-w-0 gap-1.5'>
+                  {kicker ? <p className='text-2xs uppercase tracking-xl text-atlas-gold'>{kicker}</p> : null}
+                  <Heading id={titleId} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title sm:text-[1.75rem]'>
+                    {title}
+                  </Heading>
+                </div>
+                {action}
+              </div>
+              <span aria-hidden='true' className='atlas-rule h-px' />
+            </header>
+          ) : title ? (
             <header className={`grid items-center gap-x-4 gap-y-3 px-6 pt-6 sm:px-8 ${action ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
               <div className='grid min-w-0 gap-1.5'>
                 {kicker ? <p className='text-2xs uppercase tracking-xl text-atlas-gold'>{kicker}</p> : null}

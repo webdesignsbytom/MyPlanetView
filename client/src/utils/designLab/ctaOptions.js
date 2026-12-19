@@ -9,6 +9,7 @@ import {
   COUNTRIES_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
   FAQ_PAGE_URL,
+  MAP_PAGE_URL,
   PRICING_PAGE_URL,
   countryPagePath,
   monthPagePath,
@@ -77,5 +78,13 @@ export const CTA_TYPES = [
     about:
       'The same plain look. “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.',
     places: [{ label: 'The daily landmark game', to: `${DAILY_LANDMARK_PAGE_URL}#daily-cta-heading` }],
+  },
+  {
+    id: 'trip',
+    look: 'centred',
+    name: 'A trip’s page',
+    about:
+      'About’s look, at the foot of every trip’s page (20 Dec 2026, the user’s wish: “a return to map cta at the bottom of a trip page”). “Back to the map”, to the trip’s own map; someone added to the trip alone gets “Back to your map”, “Open your map”. Never through a share link. Component: TripBackToMap.',
+    places: [{ label: 'Every trip’s page: open one from your map’s trips', to: MAP_PAGE_URL }],
   },
 ];

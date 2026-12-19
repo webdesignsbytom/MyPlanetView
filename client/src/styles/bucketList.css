@@ -66,6 +66,24 @@
   border-color: var(--atlas-gold);
   background-color: var(--atlas-gold);
 }
+/* The ring as a button on a thing still to do (components/bucketList/BucketRow.jsx TickStub; 20
+   Dec 2026, the user's wish: press it to tick it off): pointed at or focused, its edge the bright
+   gold, a faint gold wash in it and its tick showing */
+.bucket-tick-button {
+  cursor: pointer;
+}
+.bucket-tick-hint {
+  color: var(--atlas-gold);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.bucket-tick-button:is(:hover, :focus-visible) .bucket-tick {
+  border-color: var(--atlas-gold);
+  background-color: color-mix(in srgb, var(--atlas-gold) 18%, transparent);
+}
+.bucket-tick-button:is(:hover, :focus-visible) .bucket-tick-hint {
+  opacity: 1;
+}
 
 .bucket-row-icon {
   color: var(--atlas-gold);
@@ -223,6 +241,13 @@
   .atlas-page .bucket-row[data-bucket-done='true'] .bucket-tick {
     border-color: var(--bucket-gold-ink);
     background-color: var(--atlas-gold);
+  }
+  .atlas-page .bucket-tick-hint {
+    color: var(--bucket-gold-ink);
+  }
+  .atlas-page .bucket-tick-button:is(:hover, :focus-visible) .bucket-tick {
+    border-color: var(--bucket-gold-ink);
+    background-color: color-mix(in srgb, var(--atlas-gold) 25%, transparent);
   }
   .atlas-page .bucket-row-blank {
     border-color: var(--bucket-gold-ink);

@@ -69,6 +69,9 @@ describe('creditSections', () => {
     const eiffel = find(sections, 'landmark:eiffel-tower');
     expect(eiffel.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     expect(eiffel.picture.webp).toMatch(/landmarkPhotos\/eiffel-tower-\d+\.webp$/);
+    // Its own size, so the full-screen view draws it at most twice that
+    const [width, height] = landmarkPhotos.LANDMARK_PHOTOS['eiffel-tower'];
+    expect(eiffel.picture).toMatchObject({ width, height });
     expect(eiffel.word).toBe('Photo');
   });
 
@@ -119,6 +122,10 @@ describe('creditSections', () => {
     expect(globe).toMatchObject({ author: 'Solar System Scope', licence: 'CC BY 4.0', word: 'Picture', picture: null });
     expect(find(sections, 'home:392').name).toBe('Mount Fuji, Japan');
     expect(find(sections, 'home:392').picture.src).toBeTruthy();
+    // The card's small copy beside the credit, the whole photo full screen
+    const fuji = find(sections, 'home:392').picture;
+    expect(fuji.src).toMatch(/392-card\.webp$/);
+    expect(fuji.full).toMatch(/392\.jpg$/);
   });
 
   it('credits the About, FAQ, Pricing, bucket list, challenges, Vs mode and passport pages’ photos, each cut to its shape', () => {
@@ -126,25 +133,79 @@ describe('creditSections', () => {
     expect(groups.map((group) => [group.title, group.entries.length])).toEqual([
       ['About', 6],
       ['FAQ', 1],
-      ['Pricing', 3],
-      ['Bucket list', 2],
+      ['Pricing', 6],
+      ['Bucket list', 3],
       ['Challenges', 3],
       ['Vs mode', 2],
       ['Passport', 3],
       ['Country guides', 4],
     ]);
     // The country guides' index (19 Dec 2026): the top's two prints and the banner
-    expect(find(sections, 'countries:westminster-palace-and-abbey').place).toBe('At the top of the page');
+    // Giza in Big Ben's place (20 Dec 2026, the user's wish): the home page's globe card's photo, CC BY-SA
+    expect(find(sections, 'countries:pyramids-of-giza')).toMatchObject({ place: 'At the top of the page', author: 'KennyOMG', licence: 'CC BY-SA 4.0' });
+    expect(find(sections, 'countries:pyramids-of-giza').picture.src).toContain('giza-1200.webp');
     expect(find(sections, 'countries:nahanni-national-park')).toMatchObject({ place: 'The banner at the foot of the page', licence: 'Public domain' });
-    expect(find(sections, 'countries:historic-city-of-ayutthaya').picture.src).toContain('ayutthaya-1200.webp');
-    expect(find(sections, 'countries:paraty-and-ilha-grande')).toMatchObject({ place: 'At the top of the page', licence: 'Public domain' });
+    // Tokyo at night in Ayutthaya's place (20 Dec 2026, the user's wish): the user's Pixabay
+    // download, whole, with its own credit
+    expect(find(sections, 'countries:tokyo-taxi')).toMatchObject({
+      name: 'A taxi in Tokyo at night',
+      place: 'At the top of the page',
+      author: 'jlb1988',
+      licence: 'Pixabay Content License',
+      licenceUrl: 'https://pixabay.com/service/license-summary/',
+      source: 'https://pixabay.com/photos/tokyo-1849173/',
+      note: null,
+    });
+    expect(find(sections, 'countries:tokyo-taxi').picture.src).toContain('tokyo-taxi-1200.webp');
+    // Paharpur in Paraty's place (20 Dec 2026, the user's wish), CC BY-SA
+    expect(find(sections, 'countries:paharpur-buddhist-vihara')).toMatchObject({ place: 'At the top of the page', author: 'Abdulmominbd', licence: 'CC BY-SA 4.0' });
+    // The bucket list's top (20 Dec 2026, the user's wish: the user's Pixabay downloads), each with its own credit
+    expect(find(sections, 'bucket:tiger-in-snow')).toMatchObject({
+      name: 'A tiger in the snow',
+      place: 'At the top of the page',
+      author: 'pixel-mixer',
+      licence: 'Pixabay Content License',
+      source: 'https://pixabay.com/photos/tiger-1975790/',
+    });
+    // Machu Picchu in the dolphins' place (20 Dec 2026, the user's wish), CC BY-SA, credited here only
+    expect(find(sections, 'bucket:machu-picchu')).toMatchObject({
+      name: 'Machu Picchu',
+      place: 'At the top of the page',
+      author: 'Draceane',
+      licence: 'CC BY-SA 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg',
+      note: null,
+    });
+    expect(find(sections, 'bucket:machu-picchu').picture.src).toContain('machu-picchu-1200.webp');
+    expect(find(sections, 'bucket:dolphins')).toBeFalsy();
+    expect(find(sections, 'bucket:tandem-skydive').picture.src).toContain('tandem-skydive-1200.webp');
+    expect(find(sections, 'bucket:alhambra')).toBeFalsy();
     // The challenges pages' top (19 Dec 2026)
     expect(find(sections, 'challenges:uluru-kata-tjuta-national-park').place).toBe('At the top of the challenges pages');
-    expect(find(sections, 'challenges:okavango-delta').place).toBe('At the top of the challenges pages');
+    // The balloons over Cappadocia in the Okavango's place (20 Dec 2026, the user's pick), with their own credit
+    expect(find(sections, 'challenges:cappadocia-balloons')).toMatchObject({
+      name: 'Hot air balloons over Cappadocia',
+      place: 'At the top of the challenges pages',
+      author: 'seminpaek',
+      licence: 'Pixabay Content License',
+      source: 'https://pixabay.com/photos/hot-air-balloon-7217175/',
+      note: null,
+    });
+    expect(find(sections, 'challenges:okavango-delta')).toBeFalsy();
     for (const item of groups.flatMap((group) => group.entries)) {
-      expect(['Public domain', 'CC0']).toContain(item.licence);
-      // Vs mode's two keep their whole frame (both 3:2 already)
-      expect(item.note).toBe(item.id.startsWith('vs:') ? null : CROPPED_WORDS);
+      // The pages' photos need no credit beside them, but Giza's and Paharpur's on the guides' index
+      // and Machu Picchu on the bucket list (the user's picks), credited here
+      if (!['countries:pyramids-of-giza', 'countries:paharpur-buddhist-vihara', 'bucket:machu-picchu'].includes(item.id)) {
+        expect(['Public domain', 'CC0', 'Pixabay Content License']).toContain(item.licence);
+      }
+      // Vs mode's two keep their whole frame (both 3:2 already), and so do About's top two, Tokyo and the bucket list's three
+      expect(item.note).toBe(
+        item.id.startsWith('vs:') ||
+          ['about:friends-sunset', 'about:mountain-river', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id)
+          ? null
+          : CROPPED_WORDS,
+      );
       expect(item.place).toBeTruthy();
     }
     // Vs mode's top (19 Dec 2026)
@@ -153,18 +214,39 @@ describe('creditSections', () => {
     // The passport page's top (19 Dec 2026)
     expect(find(sections, 'passport:eiffel-tower').place).toBe('At the top of the passport page');
     expect(find(sections, 'passport:nubian-monuments-abu-simbel').picture.src).toContain('abu-simbel-1200.webp');
-    expect(find(sections, 'about:palaces-of-ludwig-ii-neuschwanstein').name).toBe('Neuschwanstein Castle');
+    // About's top (20 Dec 2026, the user's wishes: the sunset and the mountain river in
+    // Neuschwanstein's and Humayun's Tomb's places), each with its own credit
+    expect(find(sections, 'about:friends-sunset')).toMatchObject({ name: 'Orange sunset celebration', place: 'At the top of the page', author: 'Levi Guzman', licence: 'CC0' });
+    expect(find(sections, 'about:friends-sunset').picture.src).toContain('friends-sunset-1200.webp');
+    expect(find(sections, 'about:mountain-river')).toMatchObject({
+      name: 'Traveller above a mountain river',
+      place: 'At the top of the page',
+      author: 'SOFCOR',
+      licence: 'Pixabay Content License',
+      licenceUrl: 'https://pixabay.com/service/license-summary/',
+      source: 'https://pixabay.com/photos/nature-outdoors-travel-exploration-2990060/',
+    });
+    expect(find(sections, 'about:mountain-river').picture.src).toContain('mountain-river-1200.webp');
+    expect(find(sections, 'about:palaces-of-ludwig-ii-neuschwanstein')).toBeFalsy();
+    expect(find(sections, 'about:humayun-s-tomb')).toBeFalsy();
     expect(find(sections, 'about:couple')).toMatchObject({ author: 'Christopher Burns', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' });
-    // About's banner to the plans (19 Dec 2026)
-    expect(find(sections, 'about:plans')).toMatchObject({ place: 'The banner to the plans', author: 'Tim Bogdanov', licence: 'CC0' });
-    expect(find(sections, 'about:plans').picture.src).toContain('silver-rock-sunrise-1600.webp');
-    // About's banner to the plans (19 Dec 2026)
-    expect(find(sections, 'about:plans')).toMatchObject({ place: 'The banner to the plans', author: 'Tim Bogdanov', licence: 'CC0' });
-    expect(find(sections, 'about:plans').picture.src).toContain('silver-rock-sunrise-1600.webp');
+    // About's banner to the plans (19 Dec 2026; the airport since 20 Dec 2026, the user's wish)
+    expect(find(sections, 'about:plans')).toMatchObject({
+      place: 'The banner to the plans',
+      author: 'JESHOOTS-com',
+      licence: 'Pixabay Content License',
+      licenceUrl: 'https://pixabay.com/service/license-summary/',
+      source: 'https://pixabay.com/photos/airport-woman-flight-boarding-2373727/',
+    });
+    expect(find(sections, 'about:plans').picture.src).toContain('airport-departures-1600.webp');
     // The Pricing page's (19 Dec 2026): the top's two prints and the banner
     expect(find(sections, 'pricing-heroleft:fanjingshan')).toMatchObject({ place: 'The left print at the top of the page', licence: 'CC0' });
     expect(find(sections, 'pricing-heroright:trunk-bay').picture.src).toContain('hero-trunk-bay-1200.webp');
     expect(find(sections, 'pricing-banner:ha-long-bay').place).toBe('The banner at the foot of the page');
+    // The three under the gifts (20 Dec 2026, the user's wish)
+    expect(find(sections, 'pricing-bandmiddle:las-medulas')).toMatchObject({ place: 'The middle print under the gifts', licence: 'Public domain' });
+    expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
+    expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
     // The FAQ's banner (19 Dec 2026: Cradle Mountain is never to be used on the site again)
     expect(find(sections, 'faq:papahanaumokuakea').picture.src).toContain('papahanaumokuakea-1200.webp');
   });

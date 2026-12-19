@@ -1,6 +1,6 @@
 import React from 'react';
 // Data
-import { PLANE_ICON } from '@/utils/data/svgIcons';
+import { PLANE_ICON, SHIP_ICON, TRAIN_ICON } from '@/utils/data/svgIcons';
 
 // Its wavy cancellation lines, running off to the right of the ring, or to its left
 const WAVE_ROWS = [70, 88, 106, 124];
@@ -11,7 +11,17 @@ const WAVES = {
 // The drawing's box: the ring alone, or with its lines on one side
 const VIEW_BOXES = { none: '0 0 200 200', right: '0 0 300 200', left: '-100 0 300 200' };
 
-// What's in the middle: a plane climbing, or mountains under a sun
+// An icon drawn upright in the ring's middle, `width` by `height`, round 100, 100
+const upright = (icon, width, height) => (
+  <svg x={100 - width / 2} y={100 - height / 2} width={width} height={height} viewBox={icon.viewBox} fill='currentColor'>
+    {icon.paths.map((d) => (
+      <path key={d} d={d} />
+    ))}
+  </svg>
+);
+
+// What's in the middle: a plane climbing, mountains under a sun, a ship on the waves or a train
+// (the last two 20 Dec 2026, the user's wish)
 const MIDDLES = {
   plane: (
     <g transform='rotate(-35 100 100)'>
@@ -28,12 +38,15 @@ const MIDDLES = {
       <circle cx='80' cy='80' r='6' />
     </g>
   ),
+  ship: upright(SHIP_ICON, 58, 46),
+  train: upright(TRAIN_ICON, 40, 46),
 };
 
 /**
  * A postmark on a page's hero prints (the FAQ's "Travel guide", 17 Dec 2026, the user's design;
  * About's "Travel stories" and "My Planet View" the same day): a double ring with `top` over its
- * top and `bottom` under it, a star either side, a plane or mountains in the middle (`middle`),
+ * top and `bottom` under it, a star either side, a plane, mountains, a ship or a train in the
+ * middle (`middle`: 'plane', 'mountains', 'ship', 'train'),
  * and with `waves` wavy lines running off to its right (`waves` true or 'right') or its left
  * ('left'). With no words (the slideshow's end card, 19 Dec 2026, the user's design) the rings
  * sit close and the middle is drawn half as big again. `middle` may be a drawing of its own,

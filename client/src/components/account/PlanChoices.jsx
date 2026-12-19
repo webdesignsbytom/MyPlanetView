@@ -4,6 +4,9 @@ import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
+import { ClassStamp } from '@/components/pricing/TicketParts';
+// Data
+import { FARE_CLASSES } from '@/utils/data/pricingData';
 // Utils
 import { PAID_PLAN_IDS, formatPrice, planOf } from '@/utils/constants/plans';
 import { INTERVAL_NAMES, billingCurrency, choicePrice, dealApplies, hasSubscription, intervalPriceText, perMonthPrice, planPrice, priceText, yearlyMonthText } from '@/utils/plans/billing';
@@ -12,6 +15,11 @@ import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } f
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
+
+// An offer's notice (a code's free days, the founding members' price, a special offer, the invite
+// offer): a gold-edged box on the card, a star in its corner
+const NOTICE =
+  "relative rounded-lg border border-atlas-gold/70 bg-atlas-raised/60 py-3 pl-10 pr-4 text-sm before:absolute before:left-4 before:top-3 before:text-atlas-gold before:content-['★'_/_'']";
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -30,6 +38,9 @@ import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 // what it is and its last day. Every price is in the account's currency (GET /billing's `currency`).
 // A yearly price shows as its month with the year's total ("£4.00 a month, paid yearly (£47.99 a
 // year)"; 19 Dec 2026, the user's wish: the yearly price first).
+// Drawn as the Pricing page's tickets (20 Dec 2026, the account page in the site's style): each
+// plan a small ticket with its fare class's stamp (Y, J, F) and its buttons on a stub under a
+// dashed tear line; an offer a notice with a gold edge and star.
 function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const current = planOf(billing.plan);
   const currency = billingCurrency(billing);
@@ -58,25 +69,25 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   return (
     <div className='grid gap-3'>
       {trial ? (
-        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-testid='promo-trial'>
+        <p className={NOTICE} data-testid='promo-trial'>
           {promoTrialText(trial)}
         </p>
       ) : null}
       {foundingMember ? (
-        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-founding-offer='member'>
+        <p className={NOTICE} data-founding-offer='member'>
           As a founding member, you keep the founding members’ price on any plan for as long as you keep paying.
         </p>
       ) : founding && foundingOffered(founding) ? (
-        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-founding-offer={founding.left}>
+        <p className={NOTICE} data-founding-offer={founding.left}>
           <strong>Founding members’ price: {placesLeftText(founding)}.</strong> {FOUNDING_PROMISE}
         </p>
       ) : deal ? (
-        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-deal-offer={deal.percentOff}>
+        <p className={NOTICE} data-deal-offer={deal.percentOff}>
           <strong>{DEAL_NAME}:</strong> {dealNoteText(deal)}
         </p>
       ) : null}
       {offer ? (
-        <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-testid='invite-offer'>
+        <p className={NOTICE} data-testid='invite-offer'>
           {inviteOfferText(offer, currency)}
         </p>
       ) : null}
@@ -93,49 +104,57 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
                   ? `Upgrade to ${plan.name}`
                   : `Change to ${plan.name}`;
           return (
-            <li key={plan.id} className='grid content-between gap-2 border-2 border-dashed border-poster-brown/60 p-3'>
-              <span className='grid gap-1'>
-                <span className='font-travel text-lg uppercase leading-tight tracking-wide'>{plan.name}</span>
-                <span className='text-sm'>
-                  {trial ? `Free for ${trial.days} days, then ` : ''}
-                  {offerCovers(offer, plan.id)
-                    ? interval === 'YEAR'
-                      ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
-                      : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
-                    : ''}
-                  {price < usual ? (
-                    <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
-                      <s className='opacity-70' aria-hidden='true'>
-                        {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
-                      </s>{' '}
-                      {interval === 'YEAR' ? (
-                        <>
-                          {yearlyMonthText(price, currency)} ({priceText(price, 'YEAR', currency)}
-                          <span className='sr-only'>, usually {money(usual)}</span>)
-                        </>
-                      ) : (
-                        <>
-                          {priceText(price, interval, currency)}
-                          <span className='sr-only'> (usually {money(usual)})</span>
-                        </>
-                      )}
-                      {deal ? ', for as long as you keep it' : ', the founding members’ price'}
-                    </span>
-                  ) : (
-                    intervalPriceText(price, interval, currency)
-                  )}
-                  .{' '}
-                  {plan.limits.photosPerCountry.toLocaleString('en-GB')} photos of each country, originals kept
-                  {plan.limits.videos ? ', videos' : ''}.
+            <li
+              key={plan.id}
+              className='grid content-between gap-3 rounded-xl border border-atlas-gold-muted bg-atlas-raised/60 px-4 pb-4 pt-3 shadow-[0_6px_16px_color-mix(in_srgb,var(--atlas-shadow)_35%,transparent)]'
+              data-plan-choice={plan.id}
+            >
+              <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3'>
+                <span className='grid gap-1'>
+                  <span className='text-lg font-bold uppercase leading-tight tracking-wider text-atlas-title'>{plan.name}</span>
+                  <span className='text-sm'>
+                    {trial ? `Free for ${trial.days} days, then ` : ''}
+                    {offerCovers(offer, plan.id)
+                      ? interval === 'YEAR'
+                        ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
+                        : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
+                      : ''}
+                    {price < usual ? (
+                      <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
+                        <s className='opacity-70' aria-hidden='true'>
+                          {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
+                        </s>{' '}
+                        {interval === 'YEAR' ? (
+                          <>
+                            {yearlyMonthText(price, currency)} ({priceText(price, 'YEAR', currency)}
+                            <span className='sr-only'>, usually {money(usual)}</span>)
+                          </>
+                        ) : (
+                          <>
+                            {priceText(price, interval, currency)}
+                            <span className='sr-only'> (usually {money(usual)})</span>
+                          </>
+                        )}
+                        {deal ? ', for as long as you keep it' : ', the founding members’ price'}
+                      </span>
+                    ) : (
+                      intervalPriceText(price, interval, currency)
+                    )}
+                    .{' '}
+                    {plan.limits.photosPerCountry.toLocaleString('en-GB')} photos of each country, originals kept
+                    {plan.limits.videos ? ', videos' : ''}.
+                  </span>
                 </span>
+                <ClassStamp fareClass={FARE_CLASSES[plan.id]} small />
               </span>
-              <span className='grid gap-2'>
+              {/* The ticket's stub: its buttons under a dashed tear line */}
+              <span className='grid gap-2 border-t border-dashed border-atlas-gold-muted pt-3'>
                 {tries.includes(plan.id) ? (
-                  <Button busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
+                  <Button small busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onTry(plan.id, interval)}>
                     {tryLabel(plan.id)}
                   </Button>
                 ) : null}
-                <Button quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
+                <Button small quiet={tries.includes(plan.id)} busy={busy} disabled={!billing.paymentsEnabled} onClick={() => onChoose(plan.id)}>
                   {label}
                 </Button>
               </span>

@@ -101,8 +101,10 @@ test.describe('The home page', () => {
     await expect(page.getByRole('link', { name: /Open Your Travel Map/ })).toHaveAttribute('href', '/map');
   });
 
-  test('signed out, the bar’s Sign Up is a small pill like its other links', async ({ page }) => {
-    // 3 Dec 2026: named `cta`, it took the home page's own big button style
+  test('signed out, the bar’s Sign Up is a small solid gold pill as tall as its other links', async ({ page }) => {
+    // 3 Dec 2026: named `cta`, it took the home page's own big button style. 20 Dec 2026, the
+    // user's pick from the design lab: solid gold with bold navy words, lighter under the pointer
+    await page.setViewportSize({ width: 1400, height: 900 });
     await signOut(page);
     const nav = page.getByRole('navigation', { name: 'Main' });
     const [login, signUp] = [nav.getByRole('link', { name: 'Login', exact: true }), nav.getByRole('link', { name: 'Sign Up', exact: true })];
@@ -114,6 +116,38 @@ test.describe('The home page', () => {
     expect(Math.abs(signUpBox.height - loginBox.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(signUpBox.y - loginBox.y)).toBeLessThanOrEqual(1);
     expect(await signUp.evaluate((el) => getComputedStyle(el).fontSize)).toBe(await login.evaluate((el) => getComputedStyle(el).fontSize));
+    // Solid gold with bold navy words, no ring; a lighter gold under the pointer
+    const look = (locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        const colourOf = (token) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${token})`;
+          document.body.append(probe);
+          const colour = getComputedStyle(probe).color;
+          probe.remove();
+          return colour;
+        };
+        return {
+          fill: style.backgroundColor,
+          colour: style.color,
+          weight: style.fontWeight,
+          shadow: style.boxShadow,
+          gold: colourOf('--atlas-gold'),
+          bright: colourOf('--atlas-gold-bright'),
+          navy: colourOf('--atlas-deep'),
+        };
+      });
+    await page.mouse.move(2, 890);
+    const still = await look(signUp);
+    expect(still.fill).toBe(still.gold);
+    expect(still.colour).toBe(still.navy);
+    expect(still.weight).toBe('700');
+    expect(still.shadow).toBe('none');
+    await signUp.hover();
+    await expect.poll(async () => (await look(signUp)).fill).toBe(still.bright);
+    // Login stays plain words
+    expect(await login.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
   test('opens a destination from its card, its photo credited, and Escape closes it', async ({ page }) => {

@@ -32,12 +32,16 @@ describe('PageHero', () => {
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     // Three (the challenges pages', 19 Dec 2026): the middle one drawn last, so over the others
     const drawn = [...prints.querySelectorAll('[data-test-print]')].map((print) => print.getAttribute('data-test-print'));
-    expect(drawn).toEqual(['great-wall-of-china-badaling', 'uluru-kata-tjuta-national-park', 'okavango-delta']);
+    expect(drawn).toEqual(['great-wall-of-china-badaling', 'uluru-kata-tjuta-national-park', 'cappadocia-balloons']);
     expect(prints.className).toContain('max-w-6xl');
     expect(prints.querySelector('[data-postmark]')).toBeTruthy();
-    // Never wider than the page: one column, a long word wrapped
+    // Never wider than the page: one column; a page's name never split mid-word, drawn small
+    // enough for its widest word instead (20 Dec 2026, the user's report: "CHALLENGE / S")
     expect(header.className).toContain('grid-cols-[minmax(0,1fr)]');
-    expect(header.querySelector('h1').className).toContain('break-words');
+    const h1 = header.querySelector('h1');
+    expect(h1.className).not.toContain('break-words');
+    expect(h1.className).toContain('text-[length:var(--hero-title-xs)]');
+    expect(h1.style.getPropertyValue('--hero-title-xs')).toBe('min(3.25rem, calc((100vw - 6.5rem - 2px) / 8.05))');
   });
 
   it('lays out two prints as About’s', () => {
@@ -65,12 +69,17 @@ describe('PageHero', () => {
     const { container } = render(<PageHero name='test' headingId='t' kicker='On now' title='A long title of my own' titleSize='medium' />);
     expect(container.querySelector('[data-test-prints]')).toBeNull();
     expect(container.querySelectorAll('p')).toHaveLength(1);
-    expect(container.querySelector('h1').className).toContain('text-4xl');
+    // A name someone wrote: smaller, never under 1.5rem, past which a word too long for any phone wraps
+    const h1 = container.querySelector('h1');
+    expect(h1.style.getPropertyValue('--hero-title-xs')).toMatch(/^max\(1\.5rem, min\(2\.25rem, /);
+    expect(h1.className).toContain('break-words');
   });
 
-  it('keeps a long one-word name within a phone’s width', () => {
+  it('keeps a long one-word name within a phone’s width, whole', () => {
     const { container } = render(<PageHero name='test' headingId='t' kicker='Friends' title='Challenges' titleSize='wide' />);
-    expect(container.querySelector('h1').className).toContain('text-[min(3.25rem,11vw)]');
+    const h1 = container.querySelector('h1');
+    expect(h1.style.getPropertyValue('--hero-title-sm')).toBe('min(4.5rem, calc((100vw - 10.5rem - 2px) / 8.05))');
+    expect(h1.style.getPropertyValue('--hero-title-xl')).toBe('min(6rem, calc((min(100vw - 1.5rem, 104rem) - 4rem) / 8.05))');
   });
 });
 

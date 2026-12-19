@@ -33,7 +33,21 @@ describe('the guides’ index', () => {
     expect(hero.querySelector('[data-countries-prints]').className).toContain('aspect-[8/7]');
     const tilts = [...hero.querySelectorAll('[data-countries-print]')].map((print) => print.className.match(/sm:-?rotate-\[-?\d+deg\]/)?.[0]);
     expect(new Set(tilts).size).toBe(3);
-    expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['name', 'next', 'air', 'voyage']);
+    expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['name', 'next', 'air', 'voyage', 'train']);
+    // 20 Dec 2026, the user's wishes: "Bon voyage" a ship, and "All aboard" a train under the
+    // middle print, only where the prints are in a row (from sm)
+    expect(hero.querySelector('[data-countries-postmark="voyage"] svg').getAttribute('viewBox')).toBe('0 0 640 512');
+    const train = hero.querySelector('[data-countries-postmark="train"]');
+    expect(train.textContent).toBe('ALLABOARD');
+    expect(train.querySelector('svg').getAttribute('viewBox')).toBe('0 0 448 512');
+    expect(train.getAttribute('class')).toMatch(/(^| )hidden( |$)/);
+    expect(train.getAttribute('class')).toContain('sm:block');
+    // 20 Dec 2026, the user's wishes: the site's name green; on a phone "Air mail" half on
+    // Westminster's print and half over its top edge
+    expect(hero.querySelector('[data-countries-postmark="name"]').getAttribute('class')).toContain('postmark-green');
+    const air = hero.querySelector('[data-countries-postmark="air"]').getAttribute('class');
+    expect(air).toContain('left-[14%] top-[-5%]');
+    expect(air).toContain('sm:left-[16%] sm:top-[3%]');
   });
 
   it('says what a guide tells you, a ticket for each part', () => {
@@ -57,6 +71,33 @@ describe('the guides’ index', () => {
     expect(rows[0].querySelector('svg')).toBeTruthy();
     expect(rows[2].firstElementChild.className).toContain('line-through');
     rows.forEach((row) => expect(row.nextElementSibling.textContent).toBe(RATING_MEANINGS[row.dataset.monthRating]));
+  });
+
+  // 20 Dec 2026, the user's wish: "this needs restyling on the country page"
+  it('is a ticket as the finder is: its stamped heading, then the ratings behind a punched perforation', () => {
+    const { container } = show(<CountriesMonthKey />);
+    const key = container.querySelector('[data-countries-month-key]');
+    expect(key.tagName).toBe('SECTION');
+    expect(key.className).toContain('stub-ticket');
+    expect(key.querySelector('h2').id).toBe('countries-key-heading');
+    expect(key.getAttribute('aria-labelledby')).toBe('countries-key-heading');
+    expect(key.querySelector('header .border-double').getAttribute('aria-hidden')).toBe('true');
+    // The list holds only its terms and meanings; the notches are on the part round it
+    const list = key.querySelector('[data-countries-month-ratings]');
+    expect(list.tagName).toBe('DL');
+    for (const child of list.children) expect(child.tagName).toBe('DIV');
+    const part = list.parentElement;
+    expect(part.className).toContain('border-dashed');
+    expect(part.querySelectorAll(':scope > .atlas-leather')).toHaveLength(2);
+    // Each rating a column with its large tile, the second and third parted by dashed lines
+    const columns = [...list.children];
+    expect(columns.map((column) => column.dataset.monthKeyRating)).toEqual(['best', 'good', 'avoid']);
+    columns.forEach((column, index) => {
+      const tile = column.querySelector('[data-key-tile]');
+      expect(tile.getAttribute('aria-hidden')).toBe('true');
+      expect(tile.className).toContain(`month-${column.dataset.monthKeyRating}`);
+      expect(column.className.includes('border-dashed')).toBe(index > 0);
+    });
   });
 
   it('answers the questions about the guides, every answer in the page while closed, one open at a time', () => {

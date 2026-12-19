@@ -1,11 +1,13 @@
 import React, { useId } from 'react';
 import { createPortal } from 'react-dom';
+// Icons
+import { FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
 import useMapTripList from '@/hooks/useMapTripList';
 // Components
 import Modal from '@/components/common/Modal';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import ListLoading from '@/components/common/ListLoading';
 import TripCard from './TripCard';
 // Utils
 import { tripListGroups } from '@/utils/trips/tripList';
@@ -49,10 +51,8 @@ function TripListDialog({ mapId, mapName, currentId, onClose }) {
       <div className='grid gap-5' onClick={closeOnLink} data-trip-list=''>
         {error ? <InlineAlert>{error}</InlineAlert> : null}
         {!trips && !error ? (
-          <div className='grid place-items-center py-6' role='status'>
-            <LoadingSpinner md />
-            <span className='sr-only'>Loading the trips…</span>
-          </div>
+          // The site's list loader, never a plain spinner (20 Dec 2026, the user's report)
+          <ListLoading icon={<FaSuitcaseRolling />} words='Loading the trips…' />
         ) : null}
         {groups.map((group) => (
           <TripGroup key={group.key} group={group} currentId={currentId} />

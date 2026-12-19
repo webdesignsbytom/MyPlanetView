@@ -1,38 +1,55 @@
 // The country guides' index photos (/countries; 19 Dec 2026, the user's wish: "match the cool new
-// style"): Westminster (Big Ben), Paraty and Ayutthaya, in Europe, South America and Asia, as
-// the header's three prints (the same day, the user's wish: "3 images ... all at different
-// angles"), and Virginia Falls in Nahanni on the closing banner. Plain files built into the site
-// with the page, never fetched from the bucket, converted once from their postcard copies
-// (assets/media/postcardPhotos/<slug>-1200.webp) to AVIF (4:2:0) and WebP at 640 and 1200 wide.
-// All public domain (utils/map/landmarkPhotos.js holds each one's licence; a test checks), so the
-// page needs no credit line; the credits page lists them.
-import westminster640Avif from '@/assets/countries/westminster-640.avif';
-import westminster640Webp from '@/assets/countries/westminster-640.webp';
-import westminster1200Avif from '@/assets/countries/westminster-1200.avif';
-import westminster1200Webp from '@/assets/countries/westminster-1200.webp';
-import paraty640Avif from '@/assets/countries/paraty-640.avif';
-import paraty640Webp from '@/assets/countries/paraty-640.webp';
-import paraty1200Avif from '@/assets/countries/paraty-1200.avif';
-import paraty1200Webp from '@/assets/countries/paraty-1200.webp';
-import ayutthaya640Avif from '@/assets/countries/ayutthaya-640.avif';
-import ayutthaya640Webp from '@/assets/countries/ayutthaya-640.webp';
-import ayutthaya1200Avif from '@/assets/countries/ayutthaya-1200.avif';
-import ayutthaya1200Webp from '@/assets/countries/ayutthaya-1200.webp';
+// style"): the Pyramids of Giza, the Paharpur Buddhist Vihara and a taxi in Tokyo at night (20 Dec
+// 2026, the user's wishes, in Big Ben's, Paraty's and Ayutthaya's places), as the header's three
+// prints (19 Dec 2026, the user's wish: "3 images ... all at different angles"), and Virginia Falls
+// in Nahanni on the closing banner. Plain files built into the site with the page, never fetched
+// from the bucket, converted once to AVIF (4:2:0) and WebP at 640 and 1200 wide: Paharpur and
+// Nahanni from their postcard copies (assets/media/postcardPhotos/<slug>-1200.webp), Giza from
+// Commons' 3840-wide copy of its panorama, cut to 3:2 round the pyramids, Tokyo from the user's
+// Pixabay download (1920 × 1280, already 3:2). Giza is KennyOMG's (the photo the home page's globe
+// card credits) and Paharpur Abdulmominbd's, both CC BY-SA 4.0; Tokyo jlb1988's under Pixabay's
+// licence, which asks for no credit; Nahanni is public domain. A test checks each licence. The
+// page has no credit line: the credits page credits each, Giza, Paharpur and Nahanni by their
+// landmark photos' slugs (utils/map/landmarkPhotos.js), Tokyo by its own (COUNTRIES_OWN_PHOTOS).
+import giza640Avif from '@/assets/countries/giza-640.avif';
+import giza640Webp from '@/assets/countries/giza-640.webp';
+import giza1200Avif from '@/assets/countries/giza-1200.avif';
+import giza1200Webp from '@/assets/countries/giza-1200.webp';
+import paharpur640Avif from '@/assets/countries/paharpur-640.avif';
+import paharpur640Webp from '@/assets/countries/paharpur-640.webp';
+import paharpur1200Avif from '@/assets/countries/paharpur-1200.avif';
+import paharpur1200Webp from '@/assets/countries/paharpur-1200.webp';
+import tokyo640Avif from '@/assets/countries/tokyo-taxi-640.avif';
+import tokyo640Webp from '@/assets/countries/tokyo-taxi-640.webp';
+import tokyo1200Avif from '@/assets/countries/tokyo-taxi-1200.avif';
+import tokyo1200Webp from '@/assets/countries/tokyo-taxi-1200.webp';
 import nahanni640Avif from '@/assets/countries/nahanni-640.avif';
 import nahanni640Webp from '@/assets/countries/nahanni-640.webp';
 import nahanni1200Avif from '@/assets/countries/nahanni-1200.avif';
 import nahanni1200Webp from '@/assets/countries/nahanni-1200.webp';
 import { printPicture } from '@/utils/layout/heroPrints';
 
-/** The header's three prints, left to right (the middle one in front), by their landmark photos' slugs. */
-export const COUNTRIES_HERO_SLUGS = Object.freeze(['westminster-palace-and-abbey', 'paraty-and-ilha-grande', 'historic-city-of-ayutthaya']);
+/**
+ * The header's three prints, left to right (the middle one in front): each by its landmark photo's
+ * slug, or by a key of its own where its photo is no landmark's (COUNTRIES_OWN_PHOTOS).
+ */
+export const COUNTRIES_HERO_SLUGS = Object.freeze(['pyramids-of-giza', 'paharpur-buddhist-vihara', 'tokyo-taxi']);
+/** The prints whose photo is no landmark's, each with its own credit (the credits page's): key → { title, author, licence, source }. */
+export const COUNTRIES_OWN_PHOTOS = Object.freeze({
+  'tokyo-taxi': Object.freeze({
+    title: 'A taxi in Tokyo at night',
+    author: 'jlb1988',
+    licence: 'Pixabay Content License',
+    source: 'https://pixabay.com/photos/tokyo-1849173/',
+  }),
+});
 /** The closing banner's photo, by its landmark photo's slug. */
 export const COUNTRIES_BANNER_SLUG = 'nahanni-national-park';
 
 const FILES = {
-  'westminster-palace-and-abbey': { 640: [westminster640Avif, westminster640Webp], 1200: [westminster1200Avif, westminster1200Webp] },
-  'paraty-and-ilha-grande': { 640: [paraty640Avif, paraty640Webp], 1200: [paraty1200Avif, paraty1200Webp] },
-  'historic-city-of-ayutthaya': { 640: [ayutthaya640Avif, ayutthaya640Webp], 1200: [ayutthaya1200Avif, ayutthaya1200Webp] },
+  'pyramids-of-giza': { 640: [giza640Avif, giza640Webp], 1200: [giza1200Avif, giza1200Webp] },
+  'paharpur-buddhist-vihara': { 640: [paharpur640Avif, paharpur640Webp], 1200: [paharpur1200Avif, paharpur1200Webp] },
+  'tokyo-taxi': { 640: [tokyo640Avif, tokyo640Webp], 1200: [tokyo1200Avif, tokyo1200Webp] },
   'nahanni-national-park': { 640: [nahanni640Avif, nahanni640Webp], 1200: [nahanni1200Avif, nahanni1200Webp] },
 };
 

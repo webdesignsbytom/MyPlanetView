@@ -1,10 +1,13 @@
 import React, { forwardRef, useRef, useState } from 'react';
+// Hooks
+import useBucketTickMap from '@/hooks/useBucketTickMap';
 // Components
 import InlineAlert from '@/components/common/InlineAlert';
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import BucketEmptyTicket from './BucketEmptyTicket';
 import BucketItemForm from './BucketItemForm';
 import BucketRow from './BucketRow';
+import BucketPageTick from './BucketPageTick';
 // Utils
 import { BUCKET_FILTERS, emptyFilterWords, filterCounts, itemsShown } from '@/utils/bucketList/bucketRows';
 import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
@@ -19,7 +22,12 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
  * asking (ConfirmModal, in the middle of the screen; a done one's tick goes too, its photos stay
  * on the map), the focus then on the heading. `list` is useBucketList's; `canEdit` whether the
  * caller writes the list (its words); `splitUk` the map's places. With nothing on it, an empty
- * ticket (BucketEmptyTicket), whose "Add the first thing" is `onAdd` (the page's, to its form).
+ * ticket (BucketEmptyTicket), whose "Create" is `onAdd` (the page's, to its form). Since 20 Dec
+ * 2026 (the user's wish: "i should be able to click the circle on the left to mark it as done. and
+ * a modal will open like on the map page to add any images or info") the editors tick a thing off
+ * here too: its ring opens the map's "Tick it off" dialog (BucketPageTick), with what it needs of
+ * the map (`mapId`; useBucketTickMap) read in the background as the list shows, so it opens at
+ * once. Once ticked, the row is done, said to screen readers, the focus on the list's heading.
  */
 // The filters: the site's raised quiet button (btn-paper) on light mode's ivory (the user's wish:
 // they stand out on it), cream pills on dark mode's navy (its navy copy's, 16 Dec 2026), the one
@@ -27,7 +35,7 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
 // utils/layout/tabStyles.js, which the design lab's "Tabs" draws too; styles/bucketList.css)
 const FILTER_OFF = BUCKET_FILTER_OFF;
 
-const BucketListSection = forwardRef(function BucketListSection({ list, canEdit = false, editable = false, splitUk = false, onAdd = null, titleId, className = '' }, ref) {
+const BucketListSection = forwardRef(function BucketListSection({ list, mapId = null, canEdit = false, editable = false, splitUk = false, onAdd = null, titleId, className = '' }, ref) {
   const [filter, setFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -36,7 +44,11 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
   // Said to screen readers after a change, a move or a delete
   const [said, setSaid] = useState('');
   const headingRef = useRef(null);
+  // The thing whose ring was pressed, being ticked off
+  const [ticking, setTicking] = useState(null);
   const counts = filterCounts(list.items);
+  // What the tick's dialog needs of the map, read while something's still to do
+  const tickMap = useBucketTickMap(mapId, { enabled: Boolean(editable && mapId && counts.todo > 0) });
   const shown = itemsShown(list.items, filter);
   const whole = filter === 'all';
 
@@ -121,6 +133,7 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
                     onMove={(by) => run(item.id, () => list.move(item.id, by), `${item.title} moved ${by < 0 ? 'up' : 'down'}.`)}
                     onEdit={() => setEditingId(item.id)}
                     onDelete={() => setDeleting(item)}
+                    onTick={editable && mapId ? () => setTicking(item) : null}
                   />
                 )}
               </li>
@@ -132,6 +145,21 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
       ) : (
         <BucketEmptyTicket onAdd={canEdit ? onAdd : null} />
       )}
+      {ticking ? (
+        <BucketPageTick
+          key={ticking.id}
+          item={ticking}
+          mapId={mapId}
+          mapData={tickMap}
+          onTick={list.tick}
+          onTicked={() => {
+            setSaid(`${ticking.title} ticked off.`);
+            setTicking(null);
+            headingRef.current?.focus();
+          }}
+          onClose={() => setTicking(null)}
+        />
+      ) : null}
       {deleting ? (
         <ConfirmModal
           portal

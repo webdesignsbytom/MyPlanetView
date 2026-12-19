@@ -2,8 +2,8 @@ import React, { useRef, useState } from 'react';
 // Icons
 import { FaDownload } from 'react-icons/fa';
 // Components
-import FormAlert from '@/components/forms/FormAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import { AccountAlert, AccountRow, BUTTON_SIZE } from './accountParts';
 // Utils
 import { buildDataExport, dataExportFileName, saveJsonFile } from '@/utils/account/dataExport';
 
@@ -39,20 +39,27 @@ function AccountDataSection() {
   };
 
   return (
-    <div className='grid gap-4 justify-items-center text-center'>
-      <p className='text-sm'>
-        A copy of everything your account holds, free on every plan: your maps, countries, trips, moments, goals and
-        badges, who they’re shared with, and every photo’s details with a link to download it (the links work for{' '}
-        {LINK_DAYS} days). It’s one JSON file that other apps can read.
-      </p>
-      <button type='button' className='btn-poster grid grid-cols-reg items-center gap-2' onClick={onDownload} aria-busy={busy} disabled={busy}>
-        {busy ? <LoadingSpinner xs /> : <FaDownload aria-hidden='true' />}
-        Download my data
-      </button>
-      <p role='status' className='text-sm'>
-        {busy && progress ? `Gathering: ${progress}…` : ''}
-      </p>
-      <FormAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+    <div className='grid gap-4'>
+      <AccountRow
+        id='download'
+        title='Download a copy'
+        action={
+          <button type='button' className={`btn-poster ${BUTTON_SIZE}`} onClick={onDownload} aria-busy={busy} disabled={busy}>
+            {busy ? <LoadingSpinner xs /> : <FaDownload aria-hidden='true' />}
+            Download my data
+          </button>
+        }
+      >
+        <p>
+          Everything your account holds, free on every plan: your maps, countries, trips, moments, goals and badges, who
+          they’re shared with, and every photo’s details with a link to download it (the links work for {LINK_DAYS} days).
+          It’s one JSON file that other apps can read.
+        </p>
+        <p role='status' className='font-semibold text-atlas-cream'>
+          {busy && progress ? `Gathering: ${progress}…` : ''}
+        </p>
+      </AccountRow>
+      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
     </div>
   );
 }

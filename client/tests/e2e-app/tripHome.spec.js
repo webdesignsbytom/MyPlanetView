@@ -84,16 +84,19 @@ test('nothing while the trip is still going, or two weeks after it', async ({ pa
 test('the account page switches the “Welcome home” email off, and so does its own unsubscribe link', async ({ page }) => {
   await page.goto('/account');
   const card = page.getByRole('region', { name: 'Emails we send' });
-  const box = card.getByRole('checkbox', { name: /Welcome home/ });
+  const box = card.getByRole('switch', { name: /Welcome home/ });
   await expect(box).toBeChecked();
-  await box.uncheck();
+  // A switch, pressed by its words as Settings' are (20 Dec 2026)
+  await card.getByText('Welcome home', { exact: true }).click();
+  await expect(box).not.toBeChecked();
   await expect(card.getByText('Saved.')).toBeVisible();
   await page.reload();
   const again = page.getByRole('region', { name: 'Emails we send' });
-  await expect(again.getByRole('checkbox', { name: /Welcome home/ })).not.toBeChecked();
+  await expect(again.getByRole('switch', { name: /Welcome home/ })).not.toBeChecked();
   // "On this day" is its own
-  await expect(again.getByRole('checkbox', { name: /On this day/ })).toBeChecked();
-  await again.getByRole('checkbox', { name: /Welcome home/ }).check();
+  await expect(again.getByRole('switch', { name: /On this day/ })).toBeChecked();
+  await again.getByText('Welcome home', { exact: true }).click();
+  await expect(again.getByRole('switch', { name: /Welcome home/ })).toBeChecked();
   await expect(again.getByText('Saved.')).toBeVisible();
 
   await page.goto('/unsubscribe?u=mock-user&t=signed&l=trips');
@@ -102,6 +105,6 @@ test('the account page switches the “Welcome home” email off, and so does it
   await expect(page.getByRole('status').filter({ hasText: 'no more “Welcome home” emails' })).toBeVisible();
   await page.goto('/account');
   const after = page.getByRole('region', { name: 'Emails we send' });
-  await expect(after.getByRole('checkbox', { name: /Welcome home/ })).not.toBeChecked();
-  await expect(after.getByRole('checkbox', { name: /On this day/ })).toBeChecked();
+  await expect(after.getByRole('switch', { name: /Welcome home/ })).not.toBeChecked();
+  await expect(after.getByRole('switch', { name: /On this day/ })).toBeChecked();
 });

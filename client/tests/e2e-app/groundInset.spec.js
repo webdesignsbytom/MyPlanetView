@@ -64,7 +64,31 @@ test.describe('Words on the page’s ground', () => {
 });
 
 test.describe('The footer', () => {
+  test('on a wide screen has the company’s stamp in the left column under the name and tagline', async ({ page }) => {
+    // 20 Dec 2026, the user's wish: "the logo on large screens is supposed to go on the left hand
+    // column under the text"
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/about');
+    const footer = page.locator('footer[data-atlas-footer]');
+    const stamp = footer.locator('[data-footer-stamp] [data-passport-office-stamp]');
+    await stamp.scrollIntoViewIfNeeded();
+    await expect(stamp).toBeVisible();
+    // The stamp's box (its ring is drawn a little inside it, room for the tilt)
+    const mark = await footer.locator('[data-footer-stamp]').boundingBox();
+    const name = await footer.locator('#footer-brand').boundingBox();
+    const tagline = await footer.locator('section[aria-labelledby="footer-brand"] p').boundingBox();
+    // Under the words, its left edge theirs, and clear of the first column of links beside it
+    expect(mark.y).toBeGreaterThan(tagline.y + tagline.height);
+    expect(Math.abs(mark.x - name.x)).toBeLessThanOrEqual(2);
+    const explore = await footer.locator('nav').first().boundingBox();
+    expect(mark.x + mark.width).toBeLessThan(explore.x);
+    // Nothing of the footer above the columns: the name and the links' headings start level
+    expect(Math.abs(name.y - explore.y)).toBeLessThanOrEqual(8);
+  });
+
   test('has the company’s stamp at the top in the middle and a thin dashed line just inside its edge', { tag: '@phone' }, async ({ page }) => {
+    // Below xl the name's column runs across the footer, so the stamp sits above it in the middle
+    await page.setViewportSize({ width: 412, height: 915 });
     await page.goto('/about');
     const footer = page.locator('footer[data-atlas-footer]');
     const stamp = footer.locator('[data-footer-stamp] [data-passport-office-stamp]');

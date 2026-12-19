@@ -13,7 +13,8 @@ import { rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
 /**
  * One thing on the bucket list page's list (16 Dec 2026, the user's design): a navy card with a
  * gold edge on the ivory page, as the numbers card, a gold edge down its left once done; its tick
- * (a gold disc with a tick, else an empty ring: ticking off is on the map), its picture (rowPictures: the tick's photo,
+ * (a gold disc with a tick, else an empty ring, which the map's editors press to tick it off:
+ * `onTick`, since 20 Dec 2026), its picture (rowPictures: the tick's photo,
  * then its place's poster, the next tried when one won't load, else a globe), its name, where
  * it is and the day it was done, and its note, then once done a gold Done stamp before the
  * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's editors (`editable`):
@@ -21,7 +22,7 @@ import { rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
  * and Edit (`onEdit`), the site's raised quiet buttons, and the site's red delete button
  * (`onDelete`, which asks first). Colours in styles/bucketList.css (.bucket-row and its parts).
  */
-function BucketRow({ item, editable = false, canMove = false, first = false, last = false, busy = false, onMove, onEdit, onDelete }) {
+function BucketRow({ item, editable = false, canMove = false, first = false, last = false, busy = false, onMove, onEdit, onDelete, onTick = null }) {
   const place = rowPlace(item);
   const day = rowDay(item);
   return (
@@ -30,7 +31,7 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
     // (PrintStub), then the tick beside the words, which have the row's whole width, then the
     // stamp and buttons. From sm one line: tick on its stub, picture, words, stamp and buttons
     <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-4 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-x-4'>
-      <TickStub done={item.done} />
+      <TickStub done={item.done} onTick={!item.done && onTick ? onTick : null} label={`Tick off ${item.title}`} />
       <PrintStub>
         <RowPicture item={item} />
       </PrintStub>
@@ -83,14 +84,33 @@ const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas
 // row's whole height (out through its padding, 0.75rem: styles/bucketList.css .bucket-row),
 // punched where it meets the top and bottom edges; from sm. On a phone the tick sits beside the
 // title's first line, the perforation being the picture's (PrintStub). Hidden from screen
-// readers, which hear "Done:" with the name. The empty list's ticket has one too (BucketEmptyTicket)
-export function TickStub({ done }) {
+// readers, which hear "Done:" with the name. The empty list's ticket has one too (BucketEmptyTicket),
+// over two rows until xl (`className`). Given `onTick` (a thing still to do, for the map's editors;
+// 20 Dec 2026, the user's wish: "i should be able to click the circle on the left to mark it as
+// done"), the ring is a button named `label`, a faint tick in it when pointed at or focused, its
+// pressable area a little bigger than the ring (styles/bucketList.css .bucket-tick-button)
+export function TickStub({ done, className = '', onTick = null, label = '' }) {
   return (
-    <span aria-hidden='true' className='relative grid place-items-center self-start sm:self-stretch sm:pr-4' data-bucket-stub=''>
-      <span className='bucket-tick grid size-7 place-items-center rounded-full'>{done ? <FiCheck className='size-4' strokeWidth={3} /> : null}</span>
-      <span data-bucket-perforation='' className='bucket-perforation absolute -inset-y-3 right-0 hidden border-r-2 border-dashed sm:block' />
-      <span className={`${NOTCH} -right-[0.5625rem] -top-[1.375rem] hidden sm:block`} />
-      <span className={`${NOTCH} -right-[0.5625rem] -bottom-[1.375rem] hidden sm:block`} />
+    <span aria-hidden={onTick ? undefined : 'true'} className={`relative grid place-items-center self-start sm:self-stretch sm:pr-4 ${className}`} data-bucket-stub=''>
+      {onTick ? (
+        <button
+          type='button'
+          onClick={onTick}
+          aria-label={label}
+          title='Tick it off'
+          className='bucket-tick-button relative grid place-items-center rounded-full before:absolute before:-inset-2'
+          data-bucket-tick-button=''
+        >
+          <span className='bucket-tick grid size-7 place-items-center rounded-full'>
+            <FiCheck aria-hidden='true' className='bucket-tick-hint size-4' strokeWidth={3} />
+          </span>
+        </button>
+      ) : (
+        <span className='bucket-tick grid size-7 place-items-center rounded-full'>{done ? <FiCheck className='size-4' strokeWidth={3} /> : null}</span>
+      )}
+      <span aria-hidden='true' data-bucket-perforation='' className='bucket-perforation absolute -inset-y-3 right-0 hidden border-r-2 border-dashed sm:block' />
+      <span aria-hidden='true' className={`${NOTCH} -right-[0.5625rem] -top-[1.375rem] hidden sm:block`} />
+      <span aria-hidden='true' className={`${NOTCH} -right-[0.5625rem] -bottom-[1.375rem] hidden sm:block`} />
     </span>
   );
 }

@@ -38,7 +38,7 @@ function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUp
     : undefined;
 
   return (
-    <PaperCard title='Moments' titleId='trip-moments-heading'>
+    <PaperCard strip title='Moments' titleId='trip-moments-heading'>
       <MomentList
         list={list}
         canEdit={canEdit && !shareCode}
@@ -47,6 +47,8 @@ function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUp
         groupMoments={byDay ? (moments) => tripMomentDays(trip, moments) : null}
         travellers={trip.travellers}
         showCountry
+        // The moments' photos edge to edge, no frame (20 Dec 2026, the user's wish)
+        plainPhotos
         onOpenPhoto={(photo, photoList) => setOpen({ photo, list: photoList })}
         emptyText='No moments on this trip yet. Add the days to remember: a safari, a hike, a meal.'
         form={{

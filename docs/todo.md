@@ -24,7 +24,7 @@ Last updated: 20 Dec 2026.
 1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
 
 ### The domain and the name
-2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it.
+2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).
 3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
 4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
 

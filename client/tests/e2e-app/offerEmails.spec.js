@@ -20,7 +20,7 @@ async function signUp(page, { offers }) {
   await expect(page).toHaveURL(/\/welcome$/);
 }
 
-const offersSwitch = (page) => page.getByRole('region', { name: 'Emails we send' }).getByRole('checkbox', { name: /Special offers/ });
+const offersSwitch = (page) => page.getByRole('region', { name: 'Emails we send' }).getByRole('switch', { name: /Special offers/ });
 
 test('a sign-up that ticks special offers has them on, with when and where', async ({ page }) => {
   await signUp(page, { offers: true });
@@ -37,7 +37,9 @@ test('a sign-up that doesn’t has them off, and the account page turns them on'
   const card = page.getByRole('region', { name: 'Emails we send' });
   await expect(offersSwitch(page)).not.toBeChecked();
   await expect(offersSwitch(page)).toBeEnabled();
-  await offersSwitch(page).check();
+  // A switch, pressed by its words as Settings' are (20 Dec 2026)
+  await card.getByText('Special offers', { exact: true }).click();
+  await expect(offersSwitch(page)).toBeChecked();
   await expect(card.getByText('Saved.')).toBeVisible();
   await page.reload();
   await expect(offersSwitch(page)).toBeChecked();

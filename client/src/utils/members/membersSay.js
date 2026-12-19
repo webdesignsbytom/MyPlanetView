@@ -72,8 +72,14 @@ export function memberWordsProblems({ quotes = [], reviews = [], site = null } =
 /** The quote the home page shows: the one marked `home`, else the first, else null. */
 export const homeQuote = (quotes = []) => quotes.find((quote) => quote.home) ?? quotes[0] ?? null;
 
+/** Who said a quote: "Sam from Manchester". */
+export const quoteWho = (quote) => `${quote.name} from ${quote.from}`;
+
+/** Their plan: "First Class member". */
+export const quotePlanWords = (quote) => `${PLANS[quote.plan].name} member`;
+
 /** Under a quote: "Sam from Manchester, First Class member". */
-export const quoteByline = (quote) => `${quote.name} from ${quote.from}, ${PLANS[quote.plan].name} member`;
+export const quoteByline = (quote) => `${quoteWho(quote)}, ${quotePlanWords(quote)}`;
 
 const dayWords = (day, options) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
 

@@ -7,13 +7,16 @@ import { MAX_IMAGE_SIZE_MB } from '@/utils/media/mediaConstants';
 // Components
 import AppImage from '@/components/common/AppImage';
 import FormField from '@/components/ui/FormField';
-import FormAlert from '@/components/forms/FormAlert';
 import TextInput from '@/components/ui/TextInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import { AccountAlert, FORM_BUTTONS, PART_NOTE, BUTTON_SIZE } from './accountParts';
 
 // Raster images only (no SVG)
 const AVATAR_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
 
+// The profile (20 Dec 2026, the user's wish: the account page's sections in the site's style, not
+// "lazily designed"): laid out as a passport's details page, the photo in a gold-edged print on the
+// left with its buttons, the name beside it, labels and buttons from the start of the row.
 
 function AccountProfileSection() {
   const { user, updateName, updateAvatar, removeAvatar } = useAuth();
@@ -79,92 +82,94 @@ function AccountProfileSection() {
 
   return (
     <div className='grid gap-6'>
-      {/* Avatar */}
-      <div className='grid justify-items-center gap-3'>
-        {/* A round stamp on the paper, like the nav's MENU stamp */}
-        <div className='grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-double border-poster-brown bg-poster-paper text-poster-ink shadow-paper'>
-          {user?.image ? (
-            <AppImage
-              src={mediaUrlFrom({ objectKey: user.image })}
-              alt={`${user.name || 'Your'} avatar`}
-              ratio='1/1'
-              className='w-24 h-24'
-              imgClassName='object-cover'
+      <div className='grid gap-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8'>
+        {/* The photo, as a passport's: a gold-edged print, its buttons and note beside it on a
+            phone and under it from sm */}
+        <div className='grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-1 sm:items-start' data-profile-photo=''>
+          <div className='rounded-md border border-atlas-gold bg-atlas-raised p-1 shadow-[0_6px_16px_var(--atlas-shadow)]' data-profile-photo-frame=''>
+            <div className='grid aspect-[3/4] place-items-center overflow-hidden rounded-sm bg-atlas-field'>
+              {user?.image ? (
+                <AppImage
+                  src={mediaUrlFrom({ objectKey: user.image })}
+                  alt={`${user.name || 'Your'} avatar`}
+                  ratio='3/4'
+                  className='size-full'
+                  imgClassName='object-cover'
+                />
+              ) : (
+                <span className='text-5xl font-bold text-atlas-gold' aria-hidden='true'>
+                  {initial}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className='grid content-start gap-2'>
+            <input
+              ref={fileRef}
+              type='file'
+              accept={AVATAR_ACCEPT}
+              className='sr-only'
+              id='avatar-file'
+              // The button beside it opens it, so Tab skips it; named for anything that finds it
+              tabIndex={-1}
+              aria-label='Choose an avatar picture'
+              onChange={onPickFile}
+              disabled={busy === 'avatar' || uploadLocked}
             />
-          ) : (
-            <span className='font-travel text-4xl' aria-hidden='true'>
-              {initial}
-            </span>
-          )}
+            <div className='grid justify-items-start gap-2'>
+              <button
+                type='button'
+                className={`btn-poster ${BUTTON_SIZE} aria-disabled:cursor-not-allowed aria-disabled:opacity-60`}
+                onClick={() => {
+                  if (!uploadLocked) fileRef.current?.click();
+                }}
+                disabled={busy === 'avatar'}
+                aria-disabled={uploadLocked || undefined}
+                aria-describedby={uploadLocked ? 'avatar-verify-note' : undefined}
+              >
+                {busy === 'avatar' ? <LoadingSpinner xs /> : user?.image ? 'Change avatar' : 'Upload avatar'}
+              </button>
+              {user?.image ? (
+                <button type='button' className={`btn-paper ${BUTTON_SIZE}`} onClick={onRemoveAvatar} disabled={busy === 'avatar'}>
+                  Remove
+                </button>
+              ) : null}
+            </div>
+            {uploadLocked ? (
+              <p id='avatar-verify-note' className='text-sm font-semibold'>
+                Verify your email to add a photo.
+              </p>
+            ) : (
+              <p className={PART_NOTE}>PNG, JPEG, WebP or GIF, up to {MAX_IMAGE_SIZE_MB} MB.</p>
+            )}
+          </div>
         </div>
 
-        <div className='grid justify-center gap-3 sm:grid-flow-col sm:auto-cols-max'>
-          <input
-            ref={fileRef}
-            type='file'
-            accept={AVATAR_ACCEPT}
-            className='sr-only'
-            id='avatar-file'
-            // The button beside it opens it, so Tab skips it; named for anything that finds it
-            tabIndex={-1}
-            aria-label='Choose an avatar picture'
-            onChange={onPickFile}
-            disabled={busy === 'avatar' || uploadLocked}
-          />
-          <button
-            type='button'
-            className='btn-poster aria-disabled:cursor-not-allowed aria-disabled:opacity-60'
-            onClick={() => {
-              if (!uploadLocked) fileRef.current?.click();
-            }}
-            disabled={busy === 'avatar'}
-            aria-disabled={uploadLocked || undefined}
-            aria-describedby={uploadLocked ? 'avatar-verify-note' : undefined}
-          >
-            {busy === 'avatar' ? <LoadingSpinner xs /> : user?.image ? 'Change avatar' : 'Upload avatar'}
-          </button>
-          {user?.image ? (
-            <button
-              type='button'
-              className='btn-paper'
-              onClick={onRemoveAvatar}
-              disabled={busy === 'avatar'}
-            >
-              Remove
+        {/* Display name */}
+        <form className='grid content-start gap-4' onSubmit={onSaveName} noValidate>
+          <FormField id='displayName' label='Display name' error={nameError} required align='start'>
+            <TextInput
+              name='displayName'
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameError('');
+              }}
+              autoComplete='name'
+              maxLength={80}
+              required
+            />
+          </FormField>
+          <div className={FORM_BUTTONS}>
+            <button type='submit' className={`btn-poster ${BUTTON_SIZE}`} disabled={busy === 'name'}>
+              {busy === 'name' ? <LoadingSpinner xs /> : 'Save name'}
             </button>
-          ) : null}
-        </div>
-        {uploadLocked ? (
-          <p id='avatar-verify-note' className='text-sm font-semibold text-center'>
-            Verify your email to add a photo.
-          </p>
-        ) : (
-          <p className='text-xs opacity-70'>PNG, JPEG, WebP or GIF, up to {MAX_IMAGE_SIZE_MB} MB.</p>
-        )}
+          </div>
+        </form>
       </div>
 
-      {/* Display name */}
-      <form className='grid gap-y-4' onSubmit={onSaveName} noValidate>
-        <FormField id='displayName' label='Display name' error={nameError} required>
-          <TextInput
-            name='displayName'
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setNameError('');
-            }}
-            autoComplete='name'
-            maxLength={80}
-            required
-          />
-        </FormField>
-        {/* Its own size, under the field (19 Dec 2026: the page's buttons were all the card's width) */}
-        <button type='submit' className='btn-poster justify-self-center sm:min-w-56' disabled={busy === 'name'}>
-          {busy === 'name' ? <LoadingSpinner xs /> : 'Save name'}
-        </button>
-      </form>
-
-      <FormAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
     </div>
   );
 }

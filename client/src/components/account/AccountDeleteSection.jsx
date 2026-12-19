@@ -8,10 +8,10 @@ import useConfirmAction from '@/hooks/useConfirmAction';
 // Components
 import ConfirmModal from '@/components/modals/ConfirmModal';
 import FormField from '@/components/ui/FormField';
-import FormAlert from '@/components/forms/FormAlert';
 import PasswordInput from '@/components/ui/PasswordInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import LeavingChoices from './LeavingChoices';
+import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS, PARTS } from './accountParts';
 // Utils
 import { DELETE_MAP, defaultChoiceFor, leavingPlanFrom } from '@/utils/plans/leaving';
 
@@ -20,6 +20,8 @@ const quoted = (names) => names.map((name) => `“${name}”`).join(', ');
 // Deleting the account: first what happens to each map it owns and to the photos it added
 // to other people's maps (LeavingChoices), saved as the leaving plan (PUT
 // /users/leaving-plan), then better-auth's delete with the password, which uses that plan.
+// Laid out (20 Dec 2026, the account page in the site's style) as the other cards: what happens
+// and the choices, then under a dashed line the password and the red button at its own size.
 function AccountDeleteSection() {
   const { deleteAccount } = useAuth();
   const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } =
@@ -100,68 +102,69 @@ function AccountDeleteSection() {
   };
 
   return (
-    <form className='grid gap-y-4' onSubmit={onSubmit} noValidate>
-      <p className='text-sm text-center'>
-        Permanently delete your account, profile and avatar. First choose what happens to each map you own: give it to
-        someone on it, or delete it with its trips and photos. If you pay for a plan, it’s cancelled straight away and
-        nothing more is charged. This cannot be undone.
-      </p>
-
-      {options ? (
-        <LeavingChoices
-          options={options}
-          choices={choices}
-          onChoose={(mapId, value) => setChoices((prev) => ({ ...prev, [mapId]: value }))}
-          leavePhotos={leavePhotos}
-          onLeavePhotosChange={setLeavePhotos}
-          disabled={busy}
-        />
-      ) : optionsError ? (
-        <p role='alert' className='text-sm text-center text-status-critical'>
-          {optionsError}
+    <form className={PARTS} onSubmit={onSubmit} noValidate>
+      <div className='grid gap-4'>
+        <p className='text-sm'>
+          Permanently delete your account, profile and avatar. First choose what happens to each map you own: give it to
+          someone on it, or delete it with its trips and photos. If you pay for a plan, it’s cancelled straight away and
+          nothing more is charged. This cannot be undone.
         </p>
-      ) : (
-        <div className='grid place-items-center' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading your maps…</span>
+
+        {options ? (
+          <LeavingChoices
+            options={options}
+            choices={choices}
+            onChoose={(mapId, value) => setChoices((prev) => ({ ...prev, [mapId]: value }))}
+            leavePhotos={leavePhotos}
+            onLeavePhotosChange={setLeavePhotos}
+            disabled={busy}
+          />
+        ) : optionsError ? (
+          <p role='alert' className='text-sm text-status-critical'>
+            {optionsError}
+          </p>
+        ) : (
+          <div className='grid place-items-center' role='status'>
+            <LoadingSpinner />
+            <span className='sr-only'>Loading your maps…</span>
+          </div>
+        )}
+      </div>
+
+      <div className='grid gap-4'>
+        <FormField id='deletePassword' label='Your password' error={fieldError} required align='start' className='grid gap-y-2 sm:max-w-md'>
+          <PasswordInput
+            refProp={passwordRef}
+            name='deletePassword'
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setFieldError('');
+              setErrorMsg('');
+            }}
+            autoComplete='current-password'
+            required
+          />
+        </FormField>
+
+        <div className={FORM_BUTTONS}>
+          {/* The delete button's red (components/common/Button's `danger`) */}
+          <button type='submit' className={`btn-danger ${BUTTON_SIZE}`} disabled={busy || !options}>
+            {busy ? <LoadingSpinner xs /> : 'Delete my account'}
+          </button>
         </div>
-      )}
 
-      <FormField id='deletePassword' label='Your password' error={fieldError} required>
-        <PasswordInput
-          refProp={passwordRef}
-          name='deletePassword'
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setFieldError('');
-            setErrorMsg('');
-          }}
-          autoComplete='current-password'
-          required
-        />
-      </FormField>
+        <AccountAlert innerRef={alertRef} message={errorMsg} />
 
-      <button
-        type='submit'
-        // The danger button (components/common/Button's `danger`): a delete button's red, its own
-        // size under the field (19 Dec 2026)
-        className='btn-danger justify-self-center sm:min-w-56'
-        disabled={busy || !options}
-      >
-        {busy ? <LoadingSpinner xs /> : 'Delete my account'}
-      </button>
-
-      <FormAlert innerRef={alertRef} message={errorMsg} />
-
-      {modalOpen ? (
-        <ConfirmModal
-          header={modalContent.header}
-          message={modalContent.message}
-          onConfirm={handleModalConfirm}
-          onClose={() => setModalOpen(false)}
-        />
-      ) : null}
+        {modalOpen ? (
+          <ConfirmModal
+            header={modalContent.header}
+            message={modalContent.message}
+            onConfirm={handleModalConfirm}
+            onClose={() => setModalOpen(false)}
+          />
+        ) : null}
+      </div>
     </form>
   );
 }

@@ -98,6 +98,42 @@ test.describe('The credits page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('France');
   });
 
+  test('a photo is bigger beside its credit, and a press opens it full screen with its credit', { tag: '@phone' }, async ({ page }) => {
+    await openCredits(page);
+    await searchFor(page, 'colosseum');
+    const colosseum = credit(page, 'landmark:colosseum');
+    const open = colosseum.getByRole('button', { name: 'Show the photo of Colosseum full screen' });
+    // 7rem wide, a photo's shape
+    const thumb = await open.boundingBox();
+    expect(Math.round(thumb.width)).toBe(112);
+    expect(Math.round(thumb.height)).toBeCloseTo(75, -1);
+
+    await open.click();
+    const viewer = page.getByRole('dialog', { name: 'Colosseum' });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics, CC BY-SA 4.0');
+    const photo = viewer.locator('[data-credit-viewer-photo]');
+    await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth), LOADED).toBeGreaterThan(0);
+    // Far bigger than beside its credit, never past twice its own size, and on black
+    const shown = await photo.evaluate((img) => {
+      const box = img.getBoundingClientRect();
+      const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+      return { width: img.naturalWidth * scale, scale };
+    });
+    expect(shown.width).toBeGreaterThan(thumb.width * 3);
+    expect(shown.scale).toBeLessThanOrEqual(2.01);
+    expect(await viewer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 0, 0)');
+
+    // Escape closes it, the focus back on the photo
+    await page.keyboard.press('Escape');
+    await expect(viewer).toHaveCount(0);
+    await expect(open).toBeFocused();
+    // So does a press on the photo
+    await open.click();
+    await viewer.locator('[data-credit-viewer-photo]').click();
+    await expect(viewer).toHaveCount(0);
+  });
+
   test('a section’s link at the top takes you to it', async ({ page }) => {
     await openCredits(page);
     await page.getByRole('navigation', { name: 'Sections of the credits' }).getByRole('link', { name: 'Festivals' }).click();

@@ -8,6 +8,9 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
+import { FORM_BUTTONS, PART_NOTE } from './accountParts';
+// Icons
+import { FaStamp } from 'react-icons/fa';
 // Utils
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { postcardLink, postcardTitle, sentOnWords } from '@/utils/postcards/postcardRules';
@@ -15,7 +18,9 @@ import { postcardShare } from '@/utils/sharing/shareLinks';
 
 const titleOf = (card) => postcardTitle(COUNTRY_BY_CODE[card.countryCode]?.name ?? card.countryCode, card.kind === 'LANDMARK' ? card.landmark?.name : null);
 
-// One card sent: what it is, its link, and a new link or deleting it, each asked first
+// One card sent, as a small ticket (20 Dec 2026, the account page in the site's style): what it is
+// beside a postage stamp, its link, and a new link or deleting it under a dashed line, each asked
+// first
 function PostcardRow({ card, locked, onChanged, onDeleted }) {
   const [asking, setAsking] = useState(null); // 'reset' | 'delete'
   const [busy, setBusy] = useState(false);
@@ -51,44 +56,51 @@ function PostcardRow({ card, locked, onChanged, onDeleted }) {
     });
 
   return (
-    <li className='grid gap-2 border-b border-dashed border-poster-brown/40 pb-4' data-postcard-row={card.id}>
-      <p className='grid'>
-        <span className='font-semibold'>{titleOf(card)}</span>
-        <span className='text-xs'>{[card.toName ? `To ${card.toName}` : null, `sent ${sentOnWords(card.sentAt)}`].filter(Boolean).join(' · ')}</span>
-      </p>
+    <li
+      className='grid min-w-0 gap-3 rounded-xl border border-atlas-gold-muted bg-atlas-raised/50 p-4 shadow-[0_6px_16px_color-mix(in_srgb,var(--atlas-shadow)_35%,transparent)]'
+      data-postcard-row={card.id}
+    >
+      <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
+        {/* A postage stamp: its icon in a dotted, perforated edge */}
+        <span aria-hidden='true' className='grid size-11 -rotate-6 place-items-center rounded-sm border-2 border-dotted border-atlas-gold text-lg text-atlas-gold'>
+          <FaStamp />
+        </span>
+        <p className='grid min-w-0'>
+          <span className='break-words font-semibold'>{titleOf(card)}</span>
+          <span className={PART_NOTE}>{[card.toName ? `To ${card.toName}` : null, `sent ${sentOnWords(card.sentAt)}`].filter(Boolean).join(' · ')}</span>
+        </p>
+      </div>
       <ShareLinkBox
         {...postcardShare({ link: postcardLink(window.location.origin, card.code), name, place: COUNTRY_BY_CODE[card.countryCode]?.name ?? '' })}
       />
       {asking ? (
-        <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm tone-warn' role='group' aria-label={asking === 'reset' ? 'Make a new link?' : 'Delete this postcard?'}>
+        <div
+          className='grid gap-3 rounded-lg border border-atlas-gold/70 bg-atlas-panel/60 px-4 py-3 text-sm'
+          role='group'
+          aria-label={asking === 'reset' ? 'Make a new link?' : 'Delete this postcard?'}
+        >
           <p>
             {asking === 'reset'
               ? 'Make a new link? Anyone using the old one won’t be able to open the card any more.'
               : 'Delete this postcard? Its link stops working. Anyone who downloaded it keeps their copy.'}
           </p>
-          <div className='grid grid-row gap-2'>
-            <Button danger busy={busy} onClick={asking === 'reset' ? relink : remove}>
+          <div className={FORM_BUTTONS}>
+            <Button small danger busy={busy} onClick={asking === 'reset' ? relink : remove}>
               {asking === 'reset' ? 'Make a new link' : 'Delete it'}
             </Button>
-            <Button quiet onClick={() => setAsking(null)}>
+            <Button small quiet onClick={() => setAsking(null)}>
               Keep it as it is
             </Button>
           </div>
         </div>
       ) : (
-        <div className='grid grid-row justify-start gap-4 text-sm'>
-          <button
-            type='button'
-            disabled={locked}
-            onClick={() => setAsking('reset')}
-            aria-label={`New link for ${name}`}
-            className='underline underline-offset-2 disabled:opacity-50'
-          >
+        <div className='grid grid-flow-col justify-start gap-3 border-t border-dashed border-atlas-gold-muted/60 pt-3'>
+          <Button small quiet disabled={locked} onClick={() => setAsking('reset')} ariaLabel={`New link for ${name}`}>
             New link
-          </button>
-          <button type='button' disabled={locked} onClick={() => setAsking('delete')} aria-label={`Delete ${name}`} className='underline underline-offset-2 disabled:opacity-50'>
+          </Button>
+          <Button small danger disabled={locked} onClick={() => setAsking('delete')} ariaLabel={`Delete ${name}`}>
             Delete
-          </button>
+          </Button>
         </div>
       )}
       <InlineAlert>{error}</InlineAlert>
@@ -140,7 +152,7 @@ function AccountPostcardsSection() {
           ))}
         </ul>
       ) : (
-        <p className='text-sm'>
+        <p className={PART_NOTE}>
           You haven’t sent a postcard yet. Open a country on your map and press “Send a postcard”: it goes by a link of its own, and isn’t part of your map.
         </p>
       )}

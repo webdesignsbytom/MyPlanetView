@@ -81,7 +81,7 @@ function TripStopList({ trip, canEdit, onChanged }) {
   };
 
   return (
-    <PaperCard title='Stops' titleId='trip-stops-heading' bodyClassName='gap-3'>
+    <PaperCard strip title='Stops' titleId='trip-stops-heading' bodyClassName='gap-3'>
       {stops.length ? (
         <ol className='grid gap-3'>
           {stops.map((stop, index) => (

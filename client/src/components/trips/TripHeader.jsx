@@ -2,13 +2,16 @@ import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaPen, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiList, FiNavigation } from 'react-icons/fi';
+import { FiArrowLeft, FiCalendar, FiCheck, FiClock, FiList, FiNavigation, FiUsers } from 'react-icons/fi';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
 // Constants
 import { mapPath } from '@/utils/constants/routes';
+// Styles: the people ticket's (stub-ticket)
+import '@/styles/stubTicket.css';
 // Components
 import TripTravellerChips from './TripTravellerChips';
+import TicketPartHeading from './TicketPartHeading';
 import Button from '@/components/common/Button';
 import GoldSwash from '@/components/common/GoldSwash';
 import InlineAlert from '@/components/common/InlineAlert';
@@ -32,6 +35,9 @@ const ROLE_SUMMARY = { EDITOR: 'You can edit', VIEWER: 'You can view' };
 const TOP_LINK = `${NAVY_PILL} px-4! py-2! text-sm!`;
 const TOP_ICON = `${NAVY_PILL_ICON} h-4!`;
 
+// A notch punched in the people ticket's edge where its perforation meets it
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+
 // The status's tag above the title, each with its mark
 const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiCheck };
 
@@ -43,14 +49,17 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // far right; the status between gold lines (LinedKicker); the title (the page's h1) large in bold
 // capitals; the gold swash; the dates with a calendar; the notes; then, beside the title from sm
 // (under it on a phone), the Travel Desk and Share. Its words are the ground's: navy on light
-// mode's paper, cream on dark mode's leather. Under it, on a card of its own (`data-trip-people`):
-// who's on it, in the trip's tense ("Who went"), its words and names on one row (15 Dec 2026, the
-// user's wishes); editors edit the trip there, so the h1 stays; the buttons go while the form shows.
+// mode's paper, cream on dark mode's leather. Under it, a ticket (`data-trip-people`; 20 Dec 2026,
+// the user's wish: "merge these two and style them better"): who's on it, in the trip's tense
+// ("Who went"), then beside it from lg (under it before), behind a dashed perforation punched at
+// both ends, `myMaps` (TripMyMaps: the trip on your own maps), each half headed by its icon on a
+// gold rubber stamp. Editors edit the trip on a card of its own in the ticket's place
+// (`data-trip-edit-card`), so the h1 stays; the buttons go while the form shows.
 // Every change hands back the whole trip. Beside the way back, "All trips" (`onShowTrips`) lists
 // the map's other trips (15 Dec 2026, the user's report: "im stuck on this one page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
 // `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null }) {
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, onShowTrips = null, travelDesk = null, myMaps = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
@@ -77,7 +86,9 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
   const role = ROLE_SUMMARY[trip.role] || null;
   const StatusIcon = STATUS_ICONS[trip.status] || FiCheck;
 
-  const people = editing || trip.travellers?.length || error || locked;
+  // Who's on it, while not editing; the ticket also holds the trip on your own maps (`myMaps`)
+  const who = !editing && Boolean(trip.travellers?.length || error || locked);
+  const ticket = who || Boolean(myMaps);
 
   return (
     <div className='grid gap-6' data-trip-top=''>
@@ -154,42 +165,74 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
         </div>
       </header>
 
-      {people ? (
-        <PaperCard as='div' className='paper-fields' bodyClassName='gap-5' data-trip-people=''>
-          {editing ? (
-            <section className='grid gap-3' aria-labelledby='trip-edit-heading'>
-              <h2 id='trip-edit-heading' className='text-xl uppercase tracking-wide text-atlas-title'>
-                Edit trip
-              </h2>
-              <Suspense fallback={null}>
-                <TripForm
-                  initial={trip}
-                  showTravellers={false}
-                  submitLabel='Save trip'
-                  onCancel={() => setEditing(false)}
-                  onSubmit={async (body) => {
-                    const { trip: updated } = await updateTrip(trip.id, body);
-                    onChanged(updated);
-                    setEditing(false);
-                  }}
-                />
-              </Suspense>
-            </section>
-          ) : (
-            <>
+      {editing ? (
+        <PaperCard as='div' className='paper-fields' bodyClassName='gap-5' data-trip-edit-card=''>
+          <section className='grid gap-3' aria-labelledby='trip-edit-heading'>
+            <h2 id='trip-edit-heading' className='text-xl uppercase tracking-wide text-atlas-title'>
+              Edit trip
+            </h2>
+            <Suspense fallback={null}>
+              <TripForm
+                initial={trip}
+                showTravellers={false}
+                submitLabel='Save trip'
+                onCancel={() => setEditing(false)}
+                onSubmit={async (body) => {
+                  const { trip: updated } = await updateTrip(trip.id, body);
+                  onChanged(updated);
+                  setEditing(false);
+                }}
+              />
+            </Suspense>
+          </section>
+        </PaperCard>
+      ) : null}
+
+      {ticket ? (
+        <div
+          className={`stub-ticket relative grid overflow-hidden ${who && myMaps ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : ''}`}
+          data-trip-people=''
+        >
+          {who ? (
+            <div className='grid content-start gap-4 px-6 py-6 sm:px-8' data-trip-people-part='who'>
+              {/* The chips' own legend names them; this is its picture */}
+              {trip.travellers?.length ? (
+                <TicketPartHeading aria-hidden='true' icon={<FiUsers />}>
+                  {tripPeopleLabel(trip.status)}
+                </TicketPartHeading>
+              ) : null}
               <TripTravellerChips
                 travellers={trip.travellers}
                 selectedIds={trip.travellerIds || []}
                 onChange={canEdit ? changeTravellers : undefined}
                 disabled={savingTravellers}
                 legend={tripPeopleLabel(trip.status)}
-                inline
+                legendClassName='sr-only'
               />
               <InlineAlert>{error}</InlineAlert>
               {locked ? <VerifyFirstNote action='change this trip, its stops, moments or photos' /> : null}
-            </>
-          )}
-        </PaperCard>
+            </div>
+          ) : null}
+          {myMaps ? (
+            <div
+              className={`relative grid px-6 py-6 sm:px-8 ${who ? 'border-t-2 border-dashed border-atlas-gold-muted lg:border-l-2 lg:border-t-0' : ''}`}
+              data-trip-people-maps=''
+            >
+              {who ? (
+                <>
+                  {/* Punched where the perforation meets the ticket's edge, showing the page's ground */}
+                  <span aria-hidden='true' className={`${NOTCH} -left-2.5 -top-2.5`} data-ticket-notch='' />
+                  <span
+                    aria-hidden='true'
+                    className={`${NOTCH} -right-2.5 -top-2.5 lg:-bottom-2.5 lg:-left-2.5 lg:right-auto lg:top-auto`}
+                    data-ticket-notch=''
+                  />
+                </>
+              ) : null}
+              {myMaps}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

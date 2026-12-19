@@ -53,7 +53,7 @@ Before launch, check **C1 to C9** (pages with something of their own; claims tha
 
 ## At launch: access and tools
 
-1. **Search Console.** Add the domain property for `myplanetview.me`. To read it by script, add the service account from `C:\Users\User\.secrets\memento-seo.json` (its `client_email`) as a Restricted user. Keys never go in a repository.
+1. **Search Console.** Add the domain property for `myplanetview.me` (possible before launch, once the coming-soon page is up: `coming-soon/README.md`). To read it by script, add the service account from `C:\Users\User\.secrets\memento-seo.json` (its `client_email`) as a Restricted user. Keys never go in a repository.
 2. **Google Analytics 4.** A new property, consent-gated. Turn off "page changes based on browser history events" (the site sends its own page views; share addresses must never be recorded). Mark `sign_up`, `start_trial` and `purchase` as key events.
 3. **Bing Webmaster Tools** (A1). Import from Search Console.
 4. **IndexNow** (A2). Check the key file answers on the live domain, then `npm run indexnow -- --all` once; the weekly Action does the rest.

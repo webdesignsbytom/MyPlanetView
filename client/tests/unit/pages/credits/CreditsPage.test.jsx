@@ -156,6 +156,40 @@ describe('CreditsPage', () => {
     expect(document.querySelector('[data-credit-section="words"]').textContent).toContain('CC BY-SA 4.0');
   });
 
+  it('makes each photo bigger beside its credit, and a press opens it full screen with its name and credit', async () => {
+    open();
+    await waitFor(() => expect(row('landmark:eiffel-tower')).toBeTruthy());
+    const button = screen.getByLabelText('Show the photo of Eiffel Tower full screen');
+    expect(button.className).toContain('w-28');
+    expect(row('landmark:eiffel-tower').className).toContain('grid-cols-[7rem_minmax(0,1fr)]');
+    // The globe has no copy to show, so nothing to open
+    expect(row('home:globe').querySelector('[data-credit-open]')).toBeNull();
+
+    button.focus();
+    fireEvent.click(button);
+    const viewer = screen.getByRole('dialog', { name: 'Eiffel Tower' });
+    expect(viewer.getAttribute('data-credit-viewer')).toBe('landmark:eiffel-tower');
+    const photo = viewer.querySelector('[data-credit-viewer-photo]');
+    expect(photo.getAttribute('alt')).toBe('Eiffel Tower');
+    expect(photo.getAttribute('src')).toBe('/local-media/landmark:eiffel-tower.webp');
+    expect(viewer.querySelector('[data-credit-line]').textContent).toBe('Photo: Eiffel Tower photographer, CC BY-SA 4.0');
+    // The close stamp takes the focus first
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Close the photo');
+
+    // Escape closes it, the focus back on the photo it opened from
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(button);
+
+    // A press on the photo closes it too, and so does the close stamp
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('dialog').querySelector('[data-credit-viewer-photo]'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    fireEvent.click(button);
+    fireEvent.click(screen.getByLabelText('Close the photo'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
   it('says when the credits couldn’t be loaded, and tries again', async () => {
     loadCredits.mockRejectedValueOnce(new Error('offline'));
     open();

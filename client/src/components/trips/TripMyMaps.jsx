@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
+// Icons
+import { FaMapMarkedAlt, FaPlus } from 'react-icons/fa';
 // Api
 import { addTripToMap, getTrip, removeTripFromMap } from '@/api/travelApi';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
-import PaperCard from '@/components/common/PaperCard';
+import TicketPartHeading from './TicketPartHeading';
 import VerifyFirstNote from '@/components/map/VerifyFirstNote';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import ListLoading from '@/components/common/ListLoading';
 // Utils
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
+
+// A map in its lists: a dashed gold row, its name in capitals and its button at the end
+const MAP_ROW = 'grid grid-cols-rev items-center gap-3 rounded-md border border-dashed border-atlas-gold-muted px-3 py-2';
 
 const canAddTo = (map) => map.role === 'OWNER' || map.role === 'CO_OWNER' || map.role === 'EDITOR';
 
@@ -18,8 +23,11 @@ const canAddTo = (map) => map.role === 'OWNER' || map.role === 'CO_OWNER' || map
  * map), and "Add to my map", which lists the maps you own or edit. Nothing is copied: the
  * trip and its photos stay here; once it's done, its countries are marked on those maps
  * too. `locked`: an unverified email address (adding and taking off need a verified one).
+ * Since 20 Dec 2026 (the user's wish: "merge these two and style them better") it's a half of the
+ * trip's people ticket (TripHeader's `data-trip-people`), beside who went: a region named by its
+ * heading, the ticket giving its frame and the perforation (`className`).
  */
-function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
+function TripMyMaps({ trip, userId, locked = false, onTripChange, className = '' }) {
   const [open, setOpen] = useState(false);
   const [maps, setMaps] = useState(() => myMaps.peek(userId));
   const [busyId, setBusyId] = useState(null);
@@ -85,8 +93,11 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
   };
 
   return (
-    <PaperCard title='On your maps' titleId='trip-my-maps-heading'>
-      <p className='max-w-prose text-sm'>
+    <section aria-labelledby='trip-my-maps-heading' className={`grid content-start gap-4 ${className}`} data-trip-people-part='maps'>
+      <TicketPartHeading as='h2' id='trip-my-maps-heading' icon={<FaMapMarkedAlt />}>
+        On your maps
+      </TicketPartHeading>
+      <p className='max-w-prose text-sm leading-relaxed'>
         Add this trip to a map of your own: it shows in that map’s trips, and once it’s done its countries are marked there
         too. The trip and its photos stay here.
       </p>
@@ -94,8 +105,8 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
       {onMyMaps.length ? (
         <ul aria-label='Your maps showing this trip' className='grid gap-2'>
           {onMyMaps.map((link) => (
-            <li key={link.mapId} className='grid grid-cols-rev items-center gap-3 border-2 border-dashed border-poster-brown/60 px-3 py-2'>
-              <span className='font-travel text-base uppercase tracking-wide'>{link.name}</span>
+            <li key={link.mapId} className={MAP_ROW}>
+              <span className='font-bold uppercase tracking-wide text-atlas-title'>{link.name}</span>
               {link.canRemove && !locked ? (
                 <Button small quiet busy={busyId === link.mapId} onClick={() => remove(link)} ariaLabel={`Take it off ${link.name}`}>
                   Take it off
@@ -114,6 +125,7 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
         <div className='grid gap-3'>
           <div className='grid justify-items-start'>
             <Button quiet ariaExpanded={open} onClick={() => setOpen((on) => !on)}>
+              <FaPlus aria-hidden='true' />
               Add to my map
             </Button>
           </div>
@@ -121,8 +133,8 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
             maps ? (
               <ul aria-label='Your maps' className='grid gap-2'>
                 {choices.map((map) => (
-                  <li key={map.id} className='grid grid-cols-rev items-center gap-3 border-2 border-dashed border-poster-brown/60 px-3 py-2'>
-                    <span className='font-travel text-base uppercase tracking-wide'>{map.name}</span>
+                  <li key={map.id} className={MAP_ROW}>
+                    <span className='font-bold uppercase tracking-wide text-atlas-title'>{map.name}</span>
                     {showing.has(map.id) ? (
                       <span className='text-xs'>Already on it</span>
                     ) : (
@@ -134,10 +146,8 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
                 ))}
               </ul>
             ) : error ? null : (
-              <div className='grid place-items-center py-2' role='status'>
-                <LoadingSpinner />
-                <span className='sr-only'>Loading your maps…</span>
-              </div>
+              // The site's list loader, never a plain spinner (20 Dec 2026, the user's report)
+              <ListLoading icon={<FaMapMarkedAlt />} words='Loading your maps…' />
             )
           ) : null}
         </div>
@@ -145,7 +155,7 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange }) {
 
       <InlineAlert>{error}</InlineAlert>
       <InlineAlert tone='good'>{done}</InlineAlert>
-    </PaperCard>
+    </section>
   );
 }
 

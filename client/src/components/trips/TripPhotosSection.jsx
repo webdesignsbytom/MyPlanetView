@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 // Icons
-import { FaPlay } from 'react-icons/fa';
+import { FaCamera, FaPlay } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useGalleryOffers from '@/hooks/useGalleryOffers';
@@ -10,7 +10,7 @@ import { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import PhotoGrid from '@/components/photos/PhotoGrid';
 import PhotoViewer from '@/components/photos/PhotoViewer';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import ListLoading from '@/components/common/ListLoading';
 import PrintDownload from '@/components/photos/PrintDownload';
 import ShareShow from '@/components/shows/ShareShow';
 import Modal from '@/components/common/Modal';
@@ -78,7 +78,7 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
 
   return (
     <UpgradeMapContext.Provider value={upgradeMap}>
-    <PaperCard title='Photos' titleId='trip-photos-heading' action={play}>
+    <PaperCard strip title='Photos' titleId='trip-photos-heading' action={play}>
       {canEdit && uploadRules?.locked ? (
         <LockedMapNote isOwner={isOwner} />
       ) : canEdit ? (
@@ -102,16 +102,16 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
         onMove={canEdit && !shareCode ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'trip') : undefined}
         offerSlots={offerSlots}
         emptyText='No photos from this trip yet.'
+        // Edge to edge, no frame (20 Dec 2026, the user's wish), as a country's ticket's
+        plain
       />
 
       {uploading ? (
         <Modal title={`Add photos to ${trip.title}`} onClose={() => setUploading(false)}>
           <Suspense
-            fallback={
-              <div className='grid place-items-center py-6' role='status'>
-                <LoadingSpinner />
-              </div>
-            }
+            // The site's list loader while the uploader's code arrives, never a plain spinner
+            // (20 Dec 2026, the user's report)
+            fallback={<ListLoading icon={<FaCamera />} words='Opening the uploader…' />}
           >
             <PhotoUploader
               mapId={trip.mapId}

@@ -2,16 +2,19 @@ import React, { useRef, useState } from 'react';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Components
-import FormAlert from '@/components/forms/FormAlert';
 import FormField from '@/components/ui/FormField';
 import PasswordInput from '@/components/ui/PasswordInput';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS } from '@/components/account/accountParts';
 // Regex
 import { PASSWORD_REGEX, PASSWORD_RULE } from '@/utils/regex/regex';
 
 const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
+// The account page's password (20 Dec 2026, the account page in the site's style): the current
+// password on its own row, the new one and its copy side by side from sm, labels from the start of
+// the row, then whether to sign out elsewhere and the button at its own size
 function ChangePasswordForm() {
   const { changePassword } = useAuth();
 
@@ -89,54 +92,61 @@ function ChangePasswordForm() {
         Enter your current password, then enter and confirm a new password.
       </p>
 
-      <FormField
-        id='currentPassword'
-        label='Current password'
-        error={fieldErrors.currentPassword}
-        required
-      >
-        <PasswordInput
-          refProp={refs.currentPassword}
-          name='currentPassword'
-          value={formData.currentPassword}
-          onChange={onChange}
+      <div className='grid gap-4 sm:grid-cols-2' data-password-fields=''>
+        <FormField
+          id='currentPassword'
+          align='start'
+          label='Current password'
+          error={fieldErrors.currentPassword}
           required
-          autoComplete='current-password'
-        />
-      </FormField>
+        >
+          <PasswordInput
+            refProp={refs.currentPassword}
+            name='currentPassword'
+            value={formData.currentPassword}
+            onChange={onChange}
+            required
+            autoComplete='current-password'
+          />
+        </FormField>
 
-      <FormField
-        id='newPassword'
-        label='New password'
-        hint={PASSWORD_RULE}
-        error={fieldErrors.newPassword}
-        required
-      >
-        <PasswordInput
-          refProp={refs.newPassword}
-          name='newPassword'
-          value={formData.newPassword}
-          onChange={onChange}
+        <FormField
+          id='newPassword'
+          align='start'
+          className='grid content-start gap-y-2 sm:col-start-1'
+          label='New password'
+          hint={PASSWORD_RULE}
+          error={fieldErrors.newPassword}
           required
-          autoComplete='new-password'
-        />
-      </FormField>
+        >
+          <PasswordInput
+            refProp={refs.newPassword}
+            name='newPassword'
+            value={formData.newPassword}
+            onChange={onChange}
+            required
+            autoComplete='new-password'
+          />
+        </FormField>
 
-      <FormField
-        id='confirmPassword'
-        label='Confirm new password'
-        error={fieldErrors.confirmPassword}
-        required
-      >
-        <PasswordInput
-          refProp={refs.confirmPassword}
-          name='confirmPassword'
-          value={formData.confirmPassword}
-          onChange={onChange}
+        <FormField
+          id='confirmPassword'
+          align='start'
+          className='grid content-start gap-y-2'
+          label='Confirm new password'
+          error={fieldErrors.confirmPassword}
           required
-          autoComplete='new-password'
-        />
-      </FormField>
+        >
+          <PasswordInput
+            refProp={refs.confirmPassword}
+            name='confirmPassword'
+            value={formData.confirmPassword}
+            onChange={onChange}
+            required
+            autoComplete='new-password'
+          />
+        </FormField>
+      </div>
 
       <CheckboxInput
         id='revokeOtherSessions'
@@ -146,23 +156,20 @@ function ChangePasswordForm() {
         label='Sign out of my other devices'
       />
 
-      <button
-        type='submit'
-        // Its own size, under the fields (19 Dec 2026: the account page's buttons were all the card's width)
-        className='btn-poster justify-self-center sm:min-w-56'
-        disabled={inProgress}
-      >
-        {inProgress ? (
-          <span className='grid grid-row place-content-center items-center gap-2' aria-live='polite'>
-            <LoadingSpinner xs />
-            <span className='sr-only'>Updating password…</span>
-          </span>
-        ) : (
-          'Change password'
-        )}
-      </button>
+      <div className={FORM_BUTTONS}>
+        <button type='submit' className={`btn-poster ${BUTTON_SIZE}`} disabled={inProgress}>
+          {inProgress ? (
+            <span className='grid grid-row place-content-center items-center gap-2' aria-live='polite'>
+              <LoadingSpinner xs />
+              <span className='sr-only'>Updating password…</span>
+            </span>
+          ) : (
+            'Change password'
+          )}
+        </button>
+      </div>
 
-      <FormAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
     </form>
   );
 }

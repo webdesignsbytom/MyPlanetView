@@ -82,19 +82,47 @@ test.describe('The bucket list', () => {
   });
 
   // 16 Dec 2026, the user's design: the page's top, "One day, someday" with two photos on
-  // deckle-edged prints (no credit line: they need none) and the numbers card with its buttons
+  // deckle-edged prints (no credit line: they need none; three since 20 Dec 2026) and the numbers
+  // card with its buttons
   test('opens with its hero and numbers card, whose buttons go down the page and to the photo album', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/bucket-list');
     const hero = page.locator('[data-bucket-hero]');
     await expect(hero.getByRole('heading', { level: 1, name: 'Bucket list' })).toBeVisible();
     await expect(hero).toContainText('One day, someday');
-    await expect(hero.locator('[data-bucket-print] img')).toHaveCount(2);
+    await expect(hero.locator('[data-bucket-print] img')).toHaveCount(3);
+    // Machu Picchu at the back, in the dolphins' place (20 Dec 2026, the user's wish)
+    await expect(hero.locator('[data-bucket-print]').first()).toHaveAttribute('data-bucket-print', 'machu-picchu');
+    // The third in front of the other two (20 Dec 2026, the user's wish), drawn last
+    await expect(hero.locator('[data-bucket-print]').last()).toHaveAttribute('data-bucket-print', 'tandem-skydive');
     await expect(hero.locator('[data-bucket-postmark]')).toBeVisible();
+    // A green one on the prints' left, beside the skydive's print and clear of the words, with
+    // nothing past the page's sides (20 Dec 2026, the user's wish)
+    const green = hero.locator('[data-bucket-postmark-third]');
+    await expect(green).toBeVisible();
+    const greenBox = await green.boundingBox();
+    const skydive = await hero.locator('[data-bucket-print]').last().boundingBox();
+    expect(greenBox.x).toBeLessThan(skydive.x);
+    expect(greenBox.y + greenBox.height).toBeGreaterThan(skydive.y);
+    expect(greenBox.x).toBeGreaterThanOrEqual(0);
+    const words = await hero.locator('h1 ~ p').boundingBox();
+    const clear = greenBox.x >= words.x + words.width || greenBox.y >= words.y + words.height;
+    expect(clear, 'the green postmark clear of the words').toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await expect(hero).not.toContainText('Photo');
     await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
 
+    // "Add an experience" a gold pill like the navy ones under it, with a navy edge (20 Dec 2026,
+    // the user's wish: "round this yellow button like the others and give it a blue border")
+    const add = page.getByRole('button', { name: 'Add an experience' });
+    const pill = await add.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { radius: parseFloat(style.borderTopLeftRadius), height: el.getBoundingClientRect().height, edge: style.borderTopWidth };
+    });
+    expect(pill.radius).toBeGreaterThanOrEqual(pill.height / 2 - 0.5);
+    expect(pill.edge).toBe('2px');
+
     // Down to the form's first field, then to the list
-    await page.getByRole('button', { name: 'Add an experience' }).click();
+    await add.click();
     await expect(page.getByRole('form', { name: 'Add to the bucket list' }).getByRole('textbox', { name: 'What is it?' })).toBeFocused();
     await page.getByRole('button', { name: 'Manage list' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Your bucket list' })).toBeFocused();
@@ -185,14 +213,19 @@ test.describe('The bucket list', () => {
     });
     expect(look.image).toContain('linear-gradient');
     expect(look.outline).toBe('dashed');
-    // Its lines and stamp fit inside it, on a phone too
+    // Its lines and stamp fit inside it, on a phone too, and the stamp never over its words (20 Dec
+    // 2026, the user's report: "doesnt fit properly")
     const box = await ticket.boundingBox();
-    for (const part of ['[data-bucket-empty-lines]', 'button']) {
+    for (const part of ['[data-bucket-empty-lines]', '[data-bucket-empty-stamp]', 'button']) {
       const inner = await ticket.locator(part).boundingBox();
       expect(inner.x).toBeGreaterThanOrEqual(box.x);
       expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
     }
-    await ticket.getByRole('button', { name: 'Add the first thing' }).click();
+    const words = await ticket.locator('[data-bucket-empty-words]').boundingBox();
+    const stamp = await ticket.locator('[data-bucket-empty-stamp]').boundingBox();
+    const overlaps = stamp.x < words.x + words.width && words.x < stamp.x + stamp.width && stamp.y < words.y + words.height && words.y < stamp.y + stamp.height;
+    expect(overlaps).toBe(false);
+    await ticket.getByRole('button', { name: 'Create your first adventure' }).click();
     await expect(page.getByRole('form', { name: 'Add to the bucket list' }).getByRole('textbox', { name: 'What is it?' })).toBeFocused();
   });
 
@@ -469,6 +502,44 @@ test.describe('The bucket list', () => {
 
   // 14 Dec 2026, the user's wish: loaded in the background once signed in, remembered for the
   // visit, no spinner every time the page opens, but a quiet check for changes
+  // 20 Dec 2026, the user's wish: "i should be able to click the circle on the left to mark it as
+  // done. and a modal will open like on the map page to add any images or info"
+  test('a thing is ticked off from its ring on the list’s own page, in the map’s own dialog', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    const lights = row(page, 'See the Northern Lights');
+    await expect(lights).toHaveAttribute('data-bucket-done', 'false');
+    // A done thing's tick is no button
+    await expect(page.locator('[data-bucket-row][data-bucket-done="true"] [data-bucket-tick-button]')).toHaveCount(0);
+    await lights.getByRole('button', { name: 'Tick off See the Northern Lights' }).click();
+
+    // The map's own dialog: the story, when, photos from the albums or uploaded, where, and
+    // Iceland (only wished for) offered as visited, ticked to start with
+    const tick = page.getByRole('dialog', { name: 'Tick it off: See the Northern Lights' });
+    await expect(tick.locator('[data-tick-item]')).toHaveText('See the Northern Lights');
+    await expect(tick.getByRole('button', { name: 'Choose from your albums' })).toBeVisible();
+    await expect(tick.getByRole('button', { name: 'Upload new photos' })).toBeVisible();
+    await expect(tick.locator('[data-tick-map="IS"]')).toBeVisible();
+    await expect(tick.getByRole('checkbox', { name: 'Mark Iceland as visited' })).toBeChecked();
+    await tick.getByRole('combobox', { name: 'When' }).selectOption({ label: 'A day' });
+    await tick.getByLabel('Day', { exact: true }).fill('2025-02-10');
+    await tick.getByRole('button', { name: 'Tick it off', exact: true }).click();
+
+    await expect(tick).toBeHidden();
+    await expect(lights).toHaveAttribute('data-bucket-done', 'true');
+    await expect(lights.locator('[data-bucket-day]')).toHaveText('Done on 10 Feb 2025');
+    await expect(statOf(page, 'done')).toHaveText('3 Completed adventures');
+    await expect(page.getByRole('heading', { name: 'Your bucket list' })).toBeFocused();
+    // Iceland marked visited on the map, dated by the tick's day
+    await expect
+      .poll(() =>
+        page.evaluate((key) => {
+          const db = JSON.parse(localStorage.getItem(key));
+          return db.visits.some((v) => v.countryCode === 'IS' && v.status === 'VISITED' && v.firstVisitedOn === '2025-02-10');
+        }, MOCK_STORE_KEY),
+      )
+      .toBe(true);
+  });
+
   test('your list loads in the background once signed in, and its page opens with it, no spinner', async ({ page }) => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

@@ -142,11 +142,16 @@ describe('the footer in the atlas look', () => {
     expect(footer.getAttribute('role')).toBe('contentinfo');
     expect(footer.hasAttribute('data-atlas-footer')).toBe(true);
     expect(footer.className).not.toContain('ticket-edge');
-    // The company's stamp at the top in the middle, in gold (19 Dec 2026, the user's wish: "Put the
-    // company stamp in the top center of the footer. The stamp from the contact page")
-    const stamp = footer.firstElementChild;
+    // The company's stamp, in gold (19 Dec 2026, the user's wish: "Put the company stamp in the top
+    // center of the footer. The stamp from the contact page"), in the name's column: after the
+    // words, under them from xl (20 Dec 2026, the user's wish: "the logo on large screens is
+    // supposed to go on the left hand column under the text"), moved to the top in the middle below
+    const brand = footer.querySelector('section[aria-labelledby="footer-brand"]');
+    const stamp = brand.lastElementChild;
     expect(stamp.hasAttribute('data-footer-stamp')).toBe(true);
-    expect(stamp.className).toContain('justify-items-center');
+    expect(footer.querySelectorAll('[data-footer-stamp]')).toHaveLength(1);
+    const place = stamp.className.split(' ');
+    for (const part of ['max-xl:order-first', 'justify-self-center', 'xl:justify-self-start']) expect(place).toContain(part);
     const office = stamp.querySelector('[data-passport-office-stamp]');
     expect(office.getAttribute('aria-hidden')).toBe('true');
     expect(office.getAttribute('class')).toContain('text-atlas-gold');
@@ -154,7 +159,8 @@ describe('the footer in the atlas look', () => {
     // around the outside of the footer ... with px-1 from the sides")
     expect(footer.hasAttribute('data-footer-dashed')).toBe(true);
     for (const part of ['outline-dashed', 'outline-1', '-outline-offset-4']) expect(footer.className.split(' ')).toContain(part);
-    expect(stamp.nextElementSibling.className).toContain('max-w-6xl');
+    expect(footer.firstElementChild.className).toContain('max-w-6xl');
+    expect(footer.firstElementChild.contains(stamp)).toBe(true);
     expect(footer.lastElementChild.className).toContain('max-w-6xl');
     expect(footer.lastElementChild.querySelector('section').className).toContain('border-t');
   });

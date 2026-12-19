@@ -161,4 +161,28 @@ describe('BucketRow', () => {
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit Swim with dolphins' })).toBeTruthy();
   });
+
+  // 20 Dec 2026, the user's wish: "i should be able to click the circle on the left to mark it as
+  // done"
+  it('makes a thing still to do’s ring a button that ticks it off, its perforation still hidden', () => {
+    const onTick = vi.fn();
+    const { container } = render(<BucketRow item={DOLPHINS} editable onTick={onTick} onEdit={() => {}} onDelete={() => {}} />);
+    const ring = screen.getByRole('button', { name: 'Tick off Swim with dolphins' });
+    expect(ring.hasAttribute('data-bucket-tick-button')).toBe(true);
+    expect(ring.querySelector('.bucket-tick .bucket-tick-hint')).toBeTruthy();
+    const stub = container.querySelector('[data-bucket-stub]');
+    expect(stub.hasAttribute('aria-hidden')).toBe(false);
+    expect(stub.querySelector('[data-bucket-perforation]').getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(ring);
+    expect(onTick).toHaveBeenCalledTimes(1);
+  });
+
+  it('never makes a done thing’s tick a button, nor a ring with nothing to tick it', () => {
+    const { container, rerender } = render(<BucketRow item={KISS} editable onTick={() => {}} />);
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+    expect(container.querySelector('[data-bucket-stub]').getAttribute('aria-hidden')).toBe('true');
+    rerender(<BucketRow item={DOLPHINS} editable />);
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+    expect(container.querySelector('[data-bucket-stub]').getAttribute('aria-hidden')).toBe('true');
+  });
 });
