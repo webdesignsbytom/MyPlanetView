@@ -14,7 +14,6 @@ const PAGES = [
   ['FAQ', '/faq', 'h1'],
   ['pricing', '/pricing', '[data-current-plan]'],
   ['forgot password', '/forgot-password', 'h1'],
-  ['account', '/account', 'h1'],
   ['countries', '/countries', '[data-country-finder]'],
   ['a country guide', '/countries/japan', 'h1'],
   ['a month', '/where-to-go/january', 'h1'],
@@ -57,6 +56,30 @@ test.describe('Accessibility', () => {
       await page.emulateMedia({ colorScheme });
       await page.goto('/no-such-page-here');
       await expect(page.locator('[data-gate-sign]')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
+  // A country guide (19 Dec 2026, its new look: its words straight on the page's ground, a few
+  // things on cards), in dark mode too (the light one is in PAGES)
+  test('a country guide in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/countries/japan');
+    await expect(page.locator('[data-guide-hero] h1')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // The account page (19 Dec 2026, its redesign): its top on the page's paper, the index down the
+  // side (navy on light mode's cream, cream on dark mode's leather; a dropdown on a phone) and the
+  // cards, in both modes
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the account page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/account');
+      await expect(page.locator('[data-account-header]')).toBeVisible();
+      await expect(page.locator('[data-section-icon]').first()).toBeVisible();
       await page.waitForLoadState('networkidle');
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
     });

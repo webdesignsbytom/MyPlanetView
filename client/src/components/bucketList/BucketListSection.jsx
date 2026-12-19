@@ -2,6 +2,7 @@ import React, { forwardRef, useRef, useState } from 'react';
 // Components
 import InlineAlert from '@/components/common/InlineAlert';
 import ConfirmModal from '@/components/modals/ConfirmModal';
+import BucketEmptyTicket from './BucketEmptyTicket';
 import BucketItemForm from './BucketItemForm';
 import BucketRow from './BucketRow';
 // Utils
@@ -17,7 +18,8 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
  * changes in place (BucketItemForm, on the atlas card as the add form's) and is deleted after
  * asking (ConfirmModal, in the middle of the screen; a done one's tick goes too, its photos stay
  * on the map), the focus then on the heading. `list` is useBucketList's; `canEdit` whether the
- * caller writes the list (its words); `splitUk` the map's places.
+ * caller writes the list (its words); `splitUk` the map's places. With nothing on it, an empty
+ * ticket (BucketEmptyTicket), whose "Add the first thing" is `onAdd` (the page's, to its form).
  */
 // The filters: the site's raised quiet button (btn-paper) on light mode's ivory (the user's wish:
 // they stand out on it), cream pills on dark mode's navy (its navy copy's, 16 Dec 2026), the one
@@ -25,7 +27,7 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
 // utils/layout/tabStyles.js, which the design lab's "Tabs" draws too; styles/bucketList.css)
 const FILTER_OFF = BUCKET_FILTER_OFF;
 
-const BucketListSection = forwardRef(function BucketListSection({ list, canEdit = false, editable = false, splitUk = false, titleId, className = '' }, ref) {
+const BucketListSection = forwardRef(function BucketListSection({ list, canEdit = false, editable = false, splitUk = false, onAdd = null, titleId, className = '' }, ref) {
   const [filter, setFilter] = useState('all');
   const [editingId, setEditingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
@@ -85,7 +87,7 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
         {said}
       </p>
       {shown.length ? (
-        <ol className='grid gap-1.5' data-bucket-list={filter}>
+        <ol className='grid gap-3' data-bucket-list={filter}>
           {shown.map((item) => {
             const at = list.items.indexOf(item);
             const editing = editingId === item.id;
@@ -124,10 +126,10 @@ const BucketListSection = forwardRef(function BucketListSection({ list, canEdit 
             );
           })}
         </ol>
+      ) : list.items.length ? (
+        <p data-bucket-empty={filter}>{emptyFilterWords(filter)}</p>
       ) : (
-        <p data-bucket-empty={filter}>
-          {list.items.length ? emptyFilterWords(filter) : canEdit ? 'Nothing on it yet: add the first thing above.' : 'Nothing on it yet.'}
-        </p>
+        <BucketEmptyTicket onAdd={canEdit ? onAdd : null} />
       )}
       {deleting ? (
         <ConfirmModal

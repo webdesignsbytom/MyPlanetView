@@ -65,6 +65,57 @@ test.describe('The print shop', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Canvas' })).toBeVisible();
   });
 
+  // 19 Dec 2026, the user's wish: "cards for items in the print shop need a better layout so they
+  // are always matching. not having stuff at different heights on different products"
+  test('the product cards line up: pictures one size, buttons, words and prices level across a row', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/shop');
+    await expect(page.locator('[data-shop-from]')).toHaveCount(5);
+    await expect(page.locator('[data-shop-preview="drawn"]')).toHaveCount(5, DRAWN);
+    const cards = await page.locator('[data-shop-product]').evaluateAll((items) =>
+      items.map((item) => {
+        const at = (selector) => {
+          const box = item.querySelector(selector).getBoundingClientRect();
+          return { top: Math.round(box.top), height: Math.round(box.height), width: Math.round(box.width) };
+        };
+        return {
+          card: at('article'),
+          picture: at('[data-shop-picture-box]'),
+          button: at('.btn-poster'),
+          blurb: at('p[id$="-blurb"]'),
+          price: at('[data-shop-from]'),
+          stub: at('[data-shop-stub]'),
+        };
+      }),
+    );
+    // Every picture the same size, whatever the product's shape
+    for (const card of cards) {
+      expect(card.picture.height).toBe(cards[0].picture.height);
+      expect(card.picture.width).toBe(cards[0].picture.width);
+    }
+    // Three to a row at this width: each row's parts level
+    for (const row of [cards.slice(0, 3), cards.slice(3)]) {
+      for (const part of ['card', 'picture', 'button', 'blurb', 'price', 'stub']) {
+        expect(new Set(row.map((card) => card[part].top)).size, part).toBe(1);
+      }
+      expect(new Set(row.map((card) => card.card.height)).size).toBe(1);
+    }
+    // The price's stub runs the card's whole width, a punch on each edge where its tear line meets it
+    // (19 Dec 2026, the user's wish: "just needs a tiny bit of the sites style")
+    // (inside the card's 1px edge on each side)
+    for (const card of cards) expect(card.stub.width).toBeGreaterThanOrEqual(card.card.width - 2);
+    const punches = await page.locator('[data-shop-product="mug"]').evaluate((item) => {
+      const card = item.querySelector('article').getBoundingClientRect();
+      return [...item.querySelectorAll('[data-shop-notch]')].map((notch) => {
+        const box = notch.getBoundingClientRect();
+        return { middle: Math.round(box.left + box.width / 2), left: Math.round(card.left), right: Math.round(card.right) };
+      });
+    });
+    expect(punches).toHaveLength(2);
+    expect(Math.abs(punches[0].middle - punches[0].left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(punches[1].middle - punches[1].right)).toBeLessThanOrEqual(1);
+  });
+
   test('offers only the sizes a photo prints well enough at, and warns when one may look soft', async ({ page }) => {
     await tryPhoto(page, 'poster', 3000, 2000);
     // A landscape photo: the poster lies on its side

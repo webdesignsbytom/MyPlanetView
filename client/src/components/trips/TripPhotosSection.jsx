@@ -50,7 +50,8 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
   // A client-only page, so today can be read here
   const upcoming = useMemo(() => isUpcomingPlannedTrip(trip, todayString()), [trip]);
   const plannedTrip = usePlannedTripPlace(upcoming ? trip : null);
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip });
+  // The founding members' card only for the map's owner, never through a share link
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip, isOwner: !shareCode && trip.role === 'OWNER' });
   const [uploading, setUploading] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [playing, setPlaying] = useState(false);

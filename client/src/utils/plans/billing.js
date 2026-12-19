@@ -1,9 +1,18 @@
 // What the plan screens need to say about an account's billing (GET /api/billing,
 // docs/API.md "Plans and billing"), and the new map waiting for an extra-map payment.
-import { PAID_PLAN_IDS, formatPence, planOf } from '@/utils/constants/plans';
+import {
+  DEFAULT_CURRENCY,
+  PAID_PLAN_IDS,
+  currencyOf,
+  extraMapPrice as extraMapPriceIn,
+  formatPrice,
+  planOf,
+  planPrice as planPriceIn,
+} from '@/utils/constants/plans';
 import { foundingPrice, hasFoundingPrice } from '@/utils/plans/foundingPlaces';
 import { dealPrice, dealPricePence } from '@/utils/plans/dealOffers';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
+import { visitorCurrency } from '@/utils/plans/currency';
 
 // A subscription that hasn't ended is changed (change-plan, extra-maps), never bought again
 const ENDED_STATUSES = ['canceled', 'incomplete_expired'];
@@ -17,8 +26,54 @@ export const hasSubscription = (billing) => Boolean(billing?.status) && !ENDED_S
 export const INTERVAL_WORDS = { MONTH: 'a month', YEAR: 'a year' };
 export const INTERVAL_NAMES = { MONTH: 'monthly', YEAR: 'yearly' };
 
-/** "£5.99 a month" */
-export const priceText = (pence, interval) => `${formatPence(pence)} ${INTERVAL_WORDS[interval] || ''}`.trim();
+/**
+ * The currency an account's prices are in (docs/API.md "Prices in your currency"): GET /billing's
+ * `currency` (fixed once it's billed, else the one it chose or was shown), else this browser's
+ * (its pick, else its guess), else US dollars.
+ */
+export const billingCurrency = (billing) =>
+  currencyOf(billing?.currency) ?? currencyOf(billing?.prices?.currency) ?? visitorCurrency() ?? DEFAULT_CURRENCY;
+
+/**
+ * A price the server sent (GET /billing's `prices`, its `founding` or `deal`), when it's in
+ * `currency` (or names none): the server's copy of the prices wins over this one. Else undefined.
+ */
+export const sentPrice = (source, currency, pick) => {
+  if (!source) return undefined;
+  if (source.currency && currencyOf(source.currency) !== (currencyOf(currency) ?? DEFAULT_CURRENCY)) return undefined;
+  const amount = pick(source);
+  return Number.isFinite(amount) ? amount : undefined;
+};
+
+/** "£5.99 a month", "$7.99 a month" */
+export const priceText = (amount, interval, currency) => `${formatPrice(amount, currency)} ${INTERVAL_WORDS[interval] || ''}`.trim();
+
+/**
+ * The yearly price first (19 Dec 2026, the user's wish: "The yearly price shown first, as a monthly
+ * figure (£4.00 a month, paid yearly)"): every plan choice starts on yearly (the account page,
+ * the upgrade dialog), and a yearly price shows as its month, with the year's total beside it.
+ */
+export const FIRST_INTERVAL = 'YEAR';
+
+/** A yearly price's month, rounded up to the penny so it's never less than it is: 4799 -> 400. */
+export const yearlyPerMonth = (yearly) => Math.ceil(yearly / 12);
+
+/** A yearly price's month, always with its pence: "£4.00", "£5.34". */
+export function perMonthPrice(yearly, currency) {
+  const amount = yearlyPerMonth(yearly);
+  const text = formatPrice(amount, currency);
+  return amount % 100 === 0 ? `${text}.00` : text;
+}
+
+/** "£4.00 a month, paid yearly" for £47.99 a year. */
+export const yearlyMonthText = (yearly, currency) => `${perMonthPrice(yearly, currency)} a month, paid yearly`;
+
+/**
+ * A price on `interval`, a yearly one as its month with the year's total: "£5.99 a month",
+ * "£4.00 a month, paid yearly (£47.99 a year)".
+ */
+export const intervalPriceText = (amount, interval, currency) =>
+  interval === 'YEAR' ? `${yearlyMonthText(amount, currency)} (${priceText(amount, 'YEAR', currency)})` : priceText(amount, interval, currency);
 
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 
@@ -36,8 +91,11 @@ export function monthsFreeWords(prices) {
   return `about ${COUNT_WORDS[months]} month${months === 1 ? '' : 's'} free`;
 }
 
-/** A plan's price, from the server's prices when it sent them, else the constants. */
-export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.[planId]?.[interval] ?? planOf(planId).price[interval];
+/** A plan's price in the account's currency, from the price table (the server's own). */
+export const planPrice = (billing, planId, interval) => {
+  const currency = billingCurrency(billing);
+  return sentPrice(billing?.prices, currency, (prices) => prices.plans?.[planId]?.[interval]) ?? planPriceIn(planId, interval, currency);
+};
 
 /**
  * The price the account's next plan is at (a Checkout, a trial, a change of plan): the founding
@@ -46,8 +104,8 @@ export const planPrice = (billing, planId, interval) => billing?.prices?.plans?.
  * one with a subscription), else the usual one.
  */
 export const choicePrice = (billing, planId, interval) =>
-  (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval)) ||
-  (billing?.deal && dealPrice(billing.deal, planId, interval)) ||
+  (billing?.founding?.applies && foundingPrice(billing.founding, planId, interval, billingCurrency(billing))) ||
+  (billing?.deal && dealPrice(billing.deal, planId, interval, billingCurrency(billing))) ||
   planPrice(billing, planId, interval);
 
 /** Is a special offer what the account's next plan is priced at (not the founding price)? */
@@ -67,17 +125,22 @@ export function plansMonthsFreeWords(billing) {
  * a special offer's it took (GET /billing's `dealKept`, JOBS.md job 22), else the usual one.
  */
 export const currentPrice = (billing, interval = billing?.interval || 'MONTH') =>
-  (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval)) ||
-  (billing?.dealKept && dealPricePence(billing.plan, interval, billing.dealKept.percentOff)) ||
+  (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval, billingCurrency(billing))) ||
+  (billing?.dealKept && dealPricePence(billing.plan, interval, billing.dealKept.percentOff, billingCurrency(billing))) ||
   planPrice(billing, billing?.plan, interval);
 
-/** What one extra map costs on the account's plan. */
-export const extraMapPrice = (billing, interval) =>
-  billing?.prices?.extraMap?.[billing?.plan]?.[interval] ?? planOf(billing?.plan).extraMap[interval];
+/** What one extra map costs on the account's plan, in its currency. */
+export const extraMapPrice = (billing, interval) => {
+  const currency = billingCurrency(billing);
+  const plan = planOf(billing?.plan).id;
+  return sentPrice(billing?.prices, currency, (prices) => prices.extraMap?.[plan]?.[interval]) ?? extraMapPriceIn(plan, interval, currency);
+};
 
 /** "An extra map is £3.99 a month or £39 a year." for the account's plan. */
-export const extraMapSentence = (billing) =>
-  `An extra map is ${priceText(extraMapPrice(billing, 'MONTH'), 'MONTH')} or ${priceText(extraMapPrice(billing, 'YEAR'), 'YEAR')}.`;
+export const extraMapSentence = (billing) => {
+  const currency = billingCurrency(billing);
+  return `An extra map is ${priceText(extraMapPrice(billing, 'MONTH'), 'MONTH', currency)} or ${priceText(extraMapPrice(billing, 'YEAR'), 'YEAR', currency)}.`;
+};
 
 /** A change-plan or extra-maps answer: the new billing state, else null (a URL to go to instead). */
 export const billingFrom = (answer) => answer?.billing ?? null;
@@ -87,7 +150,7 @@ export const billingFrom = (answer) => answer?.billing ?? null;
 // "Move to …", the rest "Choose …" (and every card "Choose …" until the plan is known).
 export function planCardLabel({ planId, signedIn, currentPlan = null }) {
   const plan = planOf(planId);
-  const free = plan.price.MONTH === 0;
+  const free = plan.id === 'FREE';
   if (!signedIn) return free ? 'Start your map' : `Start with ${plan.name}`;
   if (!currentPlan) return `Choose ${plan.name}`;
   if (planOf(currentPlan).id === plan.id) return 'Your plan';

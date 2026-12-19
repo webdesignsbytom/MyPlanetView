@@ -8,9 +8,20 @@ import { HelmetItem } from '@/components/utils/HelmetItem';
 import AppPageShell from '@/components/common/AppPageShell';
 import AccountPageHeader from '@/components/account/AccountPageHeader';
 import AccountPageMainContainer from '@/components/account/AccountPageMainContainer';
+import AccountSectionNav from '@/components/account/AccountSectionNav';
+// Hooks
+import useAccountSection from '@/hooks/useAccountSection';
 
+/**
+ * The account page (19 Dec 2026, the user's wish: "a full redesign to match the cool styles we have
+ * been doing elsewhere. but we dont want to go over the top cos its more of a data page"): its top
+ * on the page's paper, then from lg an index down the side (AccountSectionNav, staying in view)
+ * beside the cards, grouped as utils/account/accountSections.js lists them; below lg the top, a
+ * "Go to" dropdown and the cards.
+ */
 function AccountPage() {
   const pageHelmet = helmetData[ACCOUNT_PAGE_URL];
+  const current = useAccountSection();
 
   return (
     <>
@@ -23,9 +34,17 @@ function AccountPage() {
         canonicalPath={ACCOUNT_PAGE_URL}
       />
 
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'account-title', 'aria-describedby': 'account-subtitle' }}>
-        <AccountPageHeader />
-        <AccountPageMainContainer />
+      <AppPageShell width='max-w-6xl' mainProps={{ 'aria-labelledby': 'account-title', 'aria-describedby': 'account-subtitle' }}>
+        <div className='grid min-w-0 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8' data-account-layout=''>
+          <AccountPageHeader className='lg:col-start-2' />
+          {/* Down the side from lg, beside the top and the cards */}
+          <div className='grid min-w-0 content-start lg:col-start-1 lg:row-span-2 lg:row-start-1'>
+            <AccountSectionNav current={current} />
+          </div>
+          <div className='grid min-w-0 lg:col-start-2'>
+            <AccountPageMainContainer />
+          </div>
+        </div>
       </AppPageShell>
     </>
   );

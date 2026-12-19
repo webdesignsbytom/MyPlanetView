@@ -22,4 +22,17 @@ describe('MovedPage', () => {
     );
     expect(document.querySelector('[data-where]').textContent).toBe('/daily-landmark-game?utm_source=chat#how');
   });
+
+  // 19 Dec 2026: Vs mode moved from /vs, a join link sent before included
+  it('without `to`, goes on to the same page under a moved page’s new address', () => {
+    render(
+      <MemoryRouter initialEntries={['/vs/join/VS22-FRND-8MAX?utm_source=chat']}>
+        <Routes>
+          <Route path='/vs/*' element={<MovedPage />} />
+          <Route path='/travel-showdown/*' element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(document.querySelector('[data-where]').textContent).toBe('/travel-showdown/join/VS22-FRND-8MAX?utm_source=chat');
+  });
 });

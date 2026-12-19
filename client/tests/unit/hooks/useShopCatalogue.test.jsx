@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import useShopCatalogue, { catalogueProduct, catalogueVariant, forgetShopCatalogue, loadShopCatalogue } from '@/hooks/useShopCatalogue';
 import { getShopProducts } from '@/api/shopApi';
+import { pickCurrency } from '@/utils/plans/currency';
 
 vi.mock('@/api/shopApi', () => ({ getShopProducts: vi.fn() }));
 
@@ -13,7 +14,11 @@ beforeEach(() => {
   forgetShopCatalogue();
   getShopProducts.mockReset();
 });
-afterEach(() => forgetShopCatalogue());
+afterEach(() => {
+  forgetShopCatalogue();
+  // The unit tests start with pounds picked (tests/unit/setup.js)
+  pickCurrency('GBP');
+});
 
 describe('useShopCatalogue', () => {
   it('asks once, however many pages want it', async () => {
@@ -45,6 +50,24 @@ describe('useShopCatalogue', () => {
     const first = await loadShopCatalogue();
     expect(first.products[0].variants[0].printFile.face).toEqual({ x: 450, y: 450, width: 3000, height: 2400 });
     expect(await loadShopCatalogue()).toBe(first);
+  });
+
+  // JOBS.md job 5: its prices are the visitor's currency's
+  it('asks again for another account or another currency picked', async () => {
+    getShopProducts.mockResolvedValue(CATALOGUE);
+    await loadShopCatalogue();
+    await loadShopCatalogue({ userId: null });
+    expect(getShopProducts).toHaveBeenCalledTimes(1);
+    await loadShopCatalogue({ userId: 'u1' });
+    expect(getShopProducts).toHaveBeenCalledTimes(2);
+    pickCurrency('USD');
+    await loadShopCatalogue({ userId: 'u1' });
+    expect(getShopProducts).toHaveBeenCalledTimes(3);
+    const { result, rerender } = renderHook(({ userId }) => useShopCatalogue(userId), { initialProps: { userId: 'u1' } });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(getShopProducts).toHaveBeenCalledTimes(3);
+    rerender({ userId: 'u2' });
+    await waitFor(() => expect(getShopProducts).toHaveBeenCalledTimes(4));
   });
 
   it('finds a product and a variant in it', () => {

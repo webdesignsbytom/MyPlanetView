@@ -352,4 +352,20 @@ test.describe('The photo album', () => {
     await expect(album.locator('[data-photo-folder]').first()).toBeVisible();
     await lineUp('[data-album-cards]', '[data-photo-folder]');
   });
+
+  // 19 Dec 2026, the user's wish: "the same white border style as the landmarks. But not at an angle"
+  test('its photos and albums are prints in the landmark cards’ white frame, straight and square', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const isPrint = async (item) => {
+      await expect(item).toHaveCSS('border-top-width', '4px');
+      await expect(item).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+      await expect(item).toHaveCSS('border-top-left-radius', '0px');
+      await expect(item).toHaveCSS('transform', 'none');
+      await expect(item).toHaveCSS('rotate', 'none');
+    };
+    await isPrint(album.locator('[data-album-photo]').first());
+    await viewSelect(album).selectOption({ label: 'By country' });
+    await isPrint(album.locator('[data-photo-folder]').first());
+  });
 });

@@ -20,7 +20,18 @@ import ExtraMapsSummary from './ExtraMapsSummary';
 import { planOf } from '@/utils/constants/plans';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { plural } from '@/utils/functions/plural';
-import { INTERVAL_NAMES, billingFrom, choicePrice, forgetPendingMap, goToUrl, hasSubscription, plansMonthsFreeWords, readPendingMap } from '@/utils/plans/billing';
+import {
+  FIRST_INTERVAL,
+  INTERVAL_NAMES,
+  billingCurrency,
+  billingFrom,
+  choicePrice,
+  forgetPendingMap,
+  goToUrl,
+  hasSubscription,
+  plansMonthsFreeWords,
+  readPendingMap,
+} from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
 import { trialStartedText } from '@/utils/plans/trials';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
@@ -33,7 +44,8 @@ const PENDING_MAP_TRIES = 4;
 const PENDING_MAP_GAP_MS = 2500;
 
 // "Your plan" on the account page (GET /api/billing): the plan and where it comes from,
-// renewal, upgrades (Checkout, or a change to the subscription), monthly or yearly, the
+// renewal, upgrades (Checkout, or a change to the subscription), yearly or monthly (yearly to
+// start with unless the account pays monthly: 19 Dec 2026, the user's wish), the
 // maps owned against the slots with a way to add an extra map, and Stripe's billing page.
 // Back from Checkout (`?billing=success|cancelled`) it says how it went, and makes the
 // new map that was waiting for its extra map (the map switcher's 402 dialog).
@@ -44,7 +56,7 @@ function AccountPlanSection() {
   const billingReturn = searchParams.get('billing');
   const [billing, setBilling] = useState(null);
   const [loadError, setLoadError] = useState(null);
-  const [interval, setChosenInterval] = useState('MONTH');
+  const [interval, setChosenInterval] = useState(FIRST_INTERVAL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -170,7 +182,7 @@ function AccountPlanSection() {
         const answer = await startCheckout({ plan: planId, interval });
         // What Checkout asks: a founding member's price where it applies, in the prices' currency
         if (answer?.url) {
-          trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: choicePrice(billing, planId, interval), currency: billing?.prices?.currency });
+          trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: choicePrice(billing, planId, interval), currency: billingCurrency(billing) });
         }
         return answer;
       },
@@ -183,14 +195,15 @@ function AccountPlanSection() {
     act(
       async () => {
         const answer = await startTrial(planId, trialInterval);
-        if (answer?.url) trackTrialCheckout(planId, 'account');
+        if (answer?.url) trackTrialCheckout(planId, 'account', trialInterval);
         else {
-          trackTrialStarted(planId, 'account');
+          trackTrialStarted(planId, 'account', trialInterval);
           announcePlanChanged();
         }
         return answer;
       },
-      (next) => trialStartedText(next?.trial || { plan: planId }),
+      // The trial names its currency; one that doesn't is in the account's
+      (next) => trialStartedText({ plan: planId, currency: billingCurrency(next ?? billing), ...next?.trial }),
     );
 
   const addExtraMap = () =>

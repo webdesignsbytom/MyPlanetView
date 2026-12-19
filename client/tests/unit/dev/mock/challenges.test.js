@@ -105,12 +105,10 @@ describe('countedDates', () => {
     expect(counted('NEW_COUNTRIES', HOME_MAP, { startsOn: '2000-01-01', endsOn: '2001-01-01' })).toBe(0);
   });
 
-  it('counts the landmarks first stamped, and the theme photos entered, inside the dates', () => {
+  it('counts the landmarks first stamped inside the dates, and nothing for a measure it doesn’t know', () => {
     expect(counted('LANDMARKS', HOME_MAP)).toBeGreaterThan(0);
     expect(counted('LANDMARKS', HOME_MAP, { startsOn: '1990-01-01', endsOn: '1990-12-31' })).toBe(0);
-    const now = new Date();
-    const window = { startsOn: new Date(now.getTime() - 400 * 86400000).toISOString().slice(0, 10), endsOn: now.toISOString().slice(0, 10) };
-    expect(counted('THEME_PHOTOS', HOME_MAP, window)).toBe(db().themeEntries.filter((e) => e.mapId === HOME_MAP && new Date(e.enteredAt) <= now).length);
+    expect(counted('THEME_PHOTOS', HOME_MAP)).toBe(0);
     expect(countedDates(db(), 'TRIPS', HOME_MAP, challengeWindow(twoYears))).toEqual([]);
   });
 

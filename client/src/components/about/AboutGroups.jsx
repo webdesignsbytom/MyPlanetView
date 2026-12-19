@@ -5,6 +5,7 @@ import { FiHeart, FiUser, FiUsers } from 'react-icons/fi';
 import { aboutGroups } from '@/utils/data/aboutData';
 import { travellerPicture } from '@/utils/about/aboutPictures';
 // Components
+import GoldSwash from '@/components/common/GoldSwash';
 import LinedKicker from '@/components/common/LinedKicker';
 
 const GROUP_ICONS = {
@@ -19,8 +20,9 @@ const PHOTO_SIZES = '(min-width: 768px) 30vw, 100vw';
 /**
  * "Who it is for" (17 Dec 2026, the user's design): its heading on the paper, then a card of
  * lighter paper for each kind of map, its photo across the top (people seen from behind, public
- * domain or CC0: utils/about/aboutPictures.js), its icon on a gold-brown disc over the photo's
- * lower edge, its h3 beside the disc and its words under; three in a row from md.
+ * domain or CC0: utils/about/aboutPictures.js), its icon on a navy disc over the photo's lower
+ * edge, then its h3 and words under the disc, from the card's left (19 Dec 2026, the user's
+ * wishes: a blue disc, and no empty strip down the left beside the words); three in a row from md.
  */
 function AboutGroups() {
   return (
@@ -32,7 +34,7 @@ function AboutGroups() {
         </h2>
       </header>
       <ul className='grid gap-6 md:grid-cols-3'>
-        {aboutGroups.items.map(({ id, title, text }) => {
+        {aboutGroups.items.map(({ id, who, title, text }) => {
           const Icon = GROUP_ICONS[id];
           const picture = travellerPicture(id);
           return (
@@ -50,9 +52,16 @@ function AboutGroups() {
               >
                 {Icon ? <Icon /> : null}
               </span>
-              {/* Beside the disc: its title, then its words */}
-              <div className='grid gap-2 pb-6 pl-[5.75rem] pr-5 pt-2'>
-                <h3 className='text-xl font-bold leading-snug'>{title}</h3>
+              {/* Who it's for in spaced gold capitals beside the disc (in the 1.75rem it hangs
+                  below the photo, clear of it), then under the disc, lined up with its left edge,
+                  its title over a small gold swash, then its words (19 Dec 2026, the user's wish:
+                  "a little more style on the text sections") */}
+              <div className='grid gap-2 px-5 pb-6 pt-2' data-about-group-words=''>
+                <span className='about-group-who grid min-h-9 items-center pl-16 text-2xs font-semibold uppercase leading-tight tracking-xl' data-about-group-who=''>
+                  {who}
+                </span>
+                <h3 className='pt-1 text-xl font-bold leading-snug'>{title}</h3>
+                <GoldSwash className='about-group-swash h-3.5 w-24' />
                 <p className='leading-relaxed'>{text}</p>
               </div>
             </li>

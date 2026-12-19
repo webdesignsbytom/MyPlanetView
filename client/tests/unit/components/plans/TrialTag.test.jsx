@@ -13,7 +13,8 @@ import { todayString } from '@/utils/offers/offerContext';
 
 vi.mock('@/api/plansApi', () => ({ getTrial: vi.fn() }));
 
-const TRIAL = { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12, interval: 'MONTH', cancelling: false };
+// GET /billing/trial's trial names the currency it's billed in
+const TRIAL = { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 12, interval: 'MONTH', cancelling: false, currency: 'GBP' };
 const show = () => render(<MemoryRouter><TrialTag /></MemoryRouter>);
 const tag = () => document.querySelector('[data-trial-tag]');
 

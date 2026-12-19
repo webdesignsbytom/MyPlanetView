@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import client from '@/api/client';
 import { getGift, getMyGifts, redeemGift, startGiftCheckout } from '@/api/giftsApi';
 
@@ -7,20 +7,25 @@ vi.mock('@/api/client', async () => {
   return { default: makeFakeClient(), apiHost: '' };
 });
 
-beforeEach(() => client.reset());
+// The setup picks pounds; a browser in Toronto guesses Canadian dollars
+beforeEach(() => {
+  client.reset();
+  vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'America/Toronto' });
+});
+afterEach(() => vi.restoreAllMocks());
 
 describe('giftsApi', () => {
-  it('lists the gifts you bought and the offers', async () => {
+  it('lists the gifts you bought and the offers, priced in the currency asked', async () => {
     client.answerWith({ gifts: [], offers: [] });
     await expect(getMyGifts()).resolves.toEqual({ gifts: [], offers: [] });
-    expect(client.get).toHaveBeenCalledWith('/api/gifts');
+    expect(client.get).toHaveBeenCalledWith('/api/gifts', true, { params: { currency: 'GBP', guess: 'CAD' } });
   });
 
-  it('starts a gift’s Checkout on the billing routes', async () => {
+  it('starts a gift’s Checkout on the billing routes, in the currency asked', async () => {
     client.answerWith({ url: 'https://checkout.example.com' });
     const body = { plan: 'PREMIUM', toName: 'Jo', message: 'Enjoy' };
     await expect(startGiftCheckout(body)).resolves.toEqual({ url: 'https://checkout.example.com' });
-    expect(client.post).toHaveBeenCalledWith('/api/billing/gift-checkout', body);
+    expect(client.post).toHaveBeenCalledWith('/api/billing/gift-checkout', { ...body, currency: 'GBP', currencyGuess: 'CAD' });
   });
 
   it('opens a gift by its code, encoded', async () => {

@@ -21,7 +21,7 @@ describe('parsePreviewPath', () => {
   it('knows each link with a preview, its code normalised', () => {
     expect(parsePreviewPath(`/shared/${CODE}`)).toEqual({ path: `/shared/${CODE}`, code: 'K7QXM2PA9RTW', kind: 'shared' });
     expect(parsePreviewPath(`/challenges/join/${CODE}/`)).toMatchObject({ path: `/challenges/join/${CODE}`, kind: 'challenge' });
-    expect(parsePreviewPath(`/vs/join/${CODE}`)).toMatchObject({ kind: 'vs' });
+    expect(parsePreviewPath(`/travel-showdown/join/${CODE}`)).toMatchObject({ path: `/travel-showdown/join/${CODE}`, kind: 'vs' });
     expect(parsePreviewPath(`/show/${CODE}?x=1#top`)).toMatchObject({ path: `/show/${CODE}`, kind: 'show' });
     expect(parsePreviewPath(`/postcard/${CODE.toLowerCase()}`)).toMatchObject({ kind: 'postcard', code: 'K7QXM2PA9RTW' });
     expect(parsePreviewPath(`/guess/${CODE}`)).toMatchObject({ kind: 'guess' });
@@ -37,6 +37,8 @@ describe('parsePreviewPath', () => {
       '/shared/not-a-code',
       '/shared/%E0%A4%A',
       `/challenges/${CODE}`,
+      // Vs mode's old address (until 19 Dec 2026): the site's host sends it on with a 301 first
+      `/vs/join/${CODE}`,
       null,
       undefined,
       42,

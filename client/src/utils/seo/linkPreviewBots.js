@@ -36,7 +36,7 @@ export const LINK_PREVIEW_BOTS = Object.freeze([
 ]);
 
 /** The pages with a preview: a share link and the join, slideshow, postcard and game links. */
-export const LINK_PREVIEW_PREFIXES = Object.freeze(['shared', 'challenges/join', 'vs/join', 'show', 'postcard', 'guess']);
+export const LINK_PREVIEW_PREFIXES = Object.freeze(['shared', 'challenges/join', 'travel-showdown/join', 'show', 'postcard', 'guess']);
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const BOT_PATTERN = new RegExp(LINK_PREVIEW_BOTS.map(escapeRegex).join('|'), 'i');

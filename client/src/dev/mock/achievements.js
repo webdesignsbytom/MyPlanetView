@@ -18,7 +18,6 @@ import { tickedCapitalKeys } from './capitals';
 import { sanitizeText } from './moments';
 import { bucketAllNeed, bucketHalfNeed, bucketYears } from '@/utils/bucketList/bucketRules';
 import { parseBucketYearKey } from '@/utils/achievements/badges';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 
 // The server's EVENT_MESSAGES
 export const GOAL_MESSAGES = {
@@ -67,8 +66,6 @@ export const BADGES = Object.freeze([
   // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities")
   ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
-  // The monthly themes entered, while they're on (utils/constants/features.js)
-  ...(PHOTO_THEMES_ON ? [3, 6, 12].map((need) => ({ key: `themes-${need}`, group: 'themes', measure: 'themes', need })) : []),
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026): things ticked off, then half and
   // all of a list of at least 10 (their `need` follows the list). Listed only once the map has a list
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
@@ -153,7 +150,6 @@ export function badgeProgress({
   visited = new Set(),
   stamps = [],
   photos = 0,
-  themes = 0,
   splitUk = false,
   keepPlaces = [],
   oneShots = [],
@@ -188,7 +184,6 @@ export function badgeProgress({
     landmarks: stamps.length,
     unesco: stamps.filter((stamp) => stamp.isUnesco).length,
     photos,
-    themes,
     allCountries: countries.filter((code) => everyCountry.has(code)).length,
   };
   const haveFor = (badge) => {
@@ -401,9 +396,6 @@ export function loadMapFacts(mapId, { includeHidden }) {
     const seen = firstPhotoAt.get(photo.countryCode);
     if (!seen || shot < seen) firstPhotoAt.set(photo.countryCode, shot);
   }
-  // Monthly themes with one of the map's (visible) photos in (the theme badges)
-  const shown = new Set(photos.map((p) => p.id));
-  const themes = new Set((db.themeEntries || []).filter((e) => e.mapId === mapId && shown.has(e.photoId)).map((e) => e.themeId)).size;
   const splitUk = Boolean(db.maps.find((m) => m.id === mapId)?.splitUk);
   // Life's One Shots ticked (their keys): the badges count them
   const oneShots = (db.oneShots || []).filter((t) => t.mapId === mapId).map((t) => t.itemKey);
@@ -413,7 +405,7 @@ export function loadMapFacts(mapId, { includeHidden }) {
   // and the years with a tick (a hidden one's only for editors)
   const ticks = db.moments.filter((m) => m.mapId === mapId && m.bucketItemId);
   const bucket = { ...bucketCounts(mapId), years: bucketYears(ticks, { includeHidden }) };
-  return { visited, firstVisitAt, firstPhotoAt, stamps: findStamps(mapId, photos), photos: photos.length, themes, splitUk, oneShots, capitals, bucket };
+  return { visited, firstVisitAt, firstPhotoAt, stamps: findStamps(mapId, photos), photos: photos.length, splitUk, oneShots, capitals, bucket };
 }
 
 /**

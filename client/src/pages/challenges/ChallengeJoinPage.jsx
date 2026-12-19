@@ -21,7 +21,7 @@ import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
-import { CHALLENGE_MEASURES, STATUS_WORDS, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
+import { CHALLENGE_MEASURES, STATUS_WORDS, challengeName, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
 // A friends challenge's join link (docs/API.md, "Friends challenges"): what it counts, the
@@ -81,7 +81,7 @@ function ChallengeJoinPage() {
       <AppPageShell width='max-w-2xl' mainProps={{ 'aria-labelledby': 'challenge-join-heading' }}>
         <TravelTicket
           kicker='Friends challenge'
-          title={challenge ? challenge.title : 'You’ve been challenged'}
+          title={challenge ? challengeName(challenge.title) : 'You’ve been challenged'}
           headingId='challenge-join-heading'
           stub={['Race ticket', challenge ? STATUS_WORDS[challenge.status] : 'Friends only', 'Seat: Start line']}
           widthClassName=''

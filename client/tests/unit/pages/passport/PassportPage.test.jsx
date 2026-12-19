@@ -6,6 +6,7 @@ import { getPassport, updateMap } from '@/api/travelApi';
 import { myMaps } from '@/utils/map/mapListCache';
 import { MAP_PASSPORT_PAGE_URL, PASSPORT_PAGE_URL, SHARED_PASSPORT_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
+import { NAVY_PILL } from '@/utils/layout/navyPill';
 
 vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), updateMap: vi.fn() }));
 // The map list, for /passport (your own map's) and "Switch passport"
@@ -142,6 +143,11 @@ describe('PassportPage', () => {
     expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/maps/map-1');
     // The map's wonders: a page of their own, linked from here, nothing of them in the book (15 Dec 2026)
     expect(document.querySelector('[data-wonders-link]').getAttribute('href')).toBe('/maps/map-1/wonders');
+    // Both the bucket list's navy pills, each with its icon (19 Dec 2026, the user's wish)
+    for (const link of document.querySelectorAll('[data-back-to-map], [data-wonders-link]')) {
+      expect(link.className).toBe(NAVY_PILL);
+      expect(link.querySelectorAll('svg')).toHaveLength(1);
+    }
     // Nobody picks a stamp's photo here (24 Nov 2026, the user's wish)
     expect(book().getAttribute('data-props')).toBe('');
     expect(screen.queryByText(/choose/i)).toBeNull();
@@ -239,6 +245,39 @@ describe('PassportPage', () => {
       // A map shared with you has its passport too
       fireEvent.change(picker(), { target: { value: 'map-3' } });
       await waitFor(() => expect(book()?.getAttribute('data-book')).toBe(MORGANS.name));
+    });
+
+    // 19 Dec 2026, the user's wish: "a hero like the bucket list page but with the drop down menu in the hero"
+    it('opens with the bucket list’s top: the map’s name, its lines, “Switch passport” and the links in it, two prints beside them', async () => {
+      myMaps.load.mockResolvedValue([SOLO, COUPLE]);
+      getPassport.mockImplementation(({ mapId }) => Promise.resolve(named(mapId)));
+      openMine();
+      await waitFor(() => expect(book()).toBeTruthy());
+      const { main } = onlyMain();
+      const hero = main.querySelector('header[data-passport-hero]');
+      expect(hero.querySelector('h1').textContent).toBe(SOLO.name);
+      expect(document.getElementById(main.getAttribute('aria-describedby')).textContent).toBe(
+        'A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.',
+      );
+      expect(hero.contains(picker())).toBe(true);
+      expect(hero.querySelector('[data-back-to-map]')).not.toBeNull();
+      expect(hero.querySelector('[data-wonders-link]')).not.toBeNull();
+      expect([...hero.querySelectorAll('[data-passport-print]')].map((print) => print.getAttribute('data-passport-print'))).toEqual([
+        'seville-cathedral-and-alcazar',
+        'nubian-monuments-abu-simbel',
+        'eiffel-tower',
+      ]);
+      // Seven of the map's loading screen's country stamps (19 Dec 2026, the user's wishes), no
+      // postmarks: three along the top, Spain's, France's and Egypt's for the prints' landmarks, and Japan's, in the poster look
+      const stamps = [...hero.querySelectorAll('[data-passport-stamp]')];
+      expect(stamps.map((stamp) => stamp.getAttribute('data-passport-stamp'))).toEqual(['MA', 'SG', 'AU', 'ES', 'FR', 'EG', 'JP']);
+      for (const stamp of stamps) expect(stamp.getAttribute('class')).toContain('poster-look');
+      expect(hero.querySelector('[data-passport-stamp="FR"]').textContent).toContain('PARIS');
+      expect(hero.querySelector('[data-passport-stamp="EG"]').textContent).toContain('CAIRO');
+      expect(hero.querySelector('[data-passport-postmark]')).toBeNull();
+      // The book under it, as wide as before
+      expect(main.querySelector('[data-passport-content]').className).toContain('max-w-4xl');
+      expect(main.querySelector('[data-passport-content]').contains(book())).toBe(true);
     });
 
     it('offers no switch with only one map', async () => {
@@ -449,6 +488,9 @@ describe('PassportPage', () => {
       updateMap.mockResolvedValue({ map: {} });
       openOwn();
       await waitFor(() => expect(swatch('BURGUNDY').checked).toBe(true));
+      // Its own card, never inside another (19 Dec 2026)
+      const card = document.querySelector('[data-passport-cover-card]');
+      expect(card.parentElement.hasAttribute('data-passport-content')).toBe(true);
       fireEvent.click(swatch('GREEN'));
       expect(book().getAttribute('data-cover')).toBe('GREEN');
       expect(updateMap).toHaveBeenCalledWith('map-1', { passportColour: 'GREEN' });

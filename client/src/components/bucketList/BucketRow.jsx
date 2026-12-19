@@ -26,9 +26,7 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
   const day = rowDay(item);
   return (
     <div className='grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto] sm:gap-x-4'>
-      <span aria-hidden='true' className='bucket-tick grid size-7 place-items-center rounded-full'>
-        {item.done ? <FiCheck className='size-4' strokeWidth={3} /> : null}
-      </span>
+      <TickStub done={item.done} />
       <RowPicture item={item} />
       <div className='grid min-w-0 gap-1'>
         <p className='text-lg font-bold leading-snug [overflow-wrap:anywhere]'>
@@ -67,6 +65,27 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
         </div>
       ) : null}
     </div>
+  );
+}
+
+// A punched notch where the perforation meets the row's edge, showing the page's ground (the
+// tickets', common/StubTicket.jsx): half of it cut off by the row
+const NOTCH = 'absolute -right-[0.5625rem] hidden size-5 rounded-full border border-atlas-gold-muted atlas-leather sm:block';
+
+// Its tick on a stub (19 Dec 2026, the user's wish: "just a tiny bit more style"): the tick (a
+// gold disc with a tick once done, else an empty ring), then a dashed perforation running the
+// row's whole height (out through its padding, 0.75rem: styles/bucketList.css .bucket-row),
+// punched where it meets the top and bottom edges; from sm, as on a phone the buttons are a row
+// of their own under the words, which the perforation would squeeze. Hidden from screen readers,
+// which hear "Done:" with the name. The empty list's ticket has one too (BucketEmptyTicket)
+export function TickStub({ done }) {
+  return (
+    <span aria-hidden='true' className='relative grid place-items-center self-stretch sm:pr-4' data-bucket-stub=''>
+      <span className='bucket-tick grid size-7 place-items-center rounded-full'>{done ? <FiCheck className='size-4' strokeWidth={3} /> : null}</span>
+      <span data-bucket-perforation='' className='bucket-perforation absolute -inset-y-3 right-0 hidden border-r-2 border-dashed sm:block' />
+      <span className={`${NOTCH} -top-[1.375rem]`} />
+      <span className={`${NOTCH} -bottom-[1.375rem]`} />
+    </span>
   );
 }
 
@@ -118,7 +137,8 @@ function RowPicture({ item }) {
   const [failed, setFailed] = useState(0);
   const picture = pictures[failed] || null;
   const next = () => setFailed((n) => n + 1);
-  const box = 'grid aspect-[16/10] w-16 overflow-hidden rounded-md sm:w-24';
+  // A small print, tilted one way on odd rows and the other on even ones (19 Dec 2026)
+  const box = 'grid aspect-[16/10] w-16 -rotate-2 overflow-hidden rounded-sm sm:w-24 [li:nth-child(even)_&]:rotate-2';
   if (!picture) {
     return (
       <span aria-hidden='true' className={`${box} bucket-row-blank place-items-center`} data-bucket-picture='none'>

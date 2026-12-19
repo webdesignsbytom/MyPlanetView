@@ -69,6 +69,8 @@ test.describe('Promo codes', () => {
     );
     await expect(plan).not.toContainText('complimentary');
     await expect(plan.getByRole('button', { name: /^Try / })).toHaveCount(0);
+    // Yearly comes first (19 Dec 2026); these free months then pay monthly
+    await plan.getByText('Monthly', { exact: true }).click();
     await plan.getByRole('button', { name: 'Start two free months of Business' }).click();
 
     // Back from Checkout: Business in its free months, and the offer is used
@@ -165,7 +167,7 @@ test.describe('Promo codes', () => {
 
   test('a code from a link on another page is kept for the sign-up form', async ({ page }) => {
     await page.goto('/pricing?code=traveltalk');
-    await expect(page.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose your travel plan' })).toBeVisible();
     await openSignUp(page, '/sign-up');
     await expect(promoField(page)).toHaveValue('traveltalk');
     await expect(promoStatus(page)).toHaveText(OFFER('TRAVELTALK'));

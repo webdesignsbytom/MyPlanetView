@@ -45,13 +45,16 @@ async function newMap(page, currentName, name) {
 test.describe('Plans', () => {
   test('the pricing page shows the three plans, their prices and the extra maps', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/pricing');
-    await expect(page.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose your travel plan' })).toBeVisible();
     for (const name of ['Economy', 'Business', 'First Class']) {
-      await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 3, name, exact: true })).toBeVisible();
     }
     const business = page.getByRole('article', { name: 'Business' });
     await expect(business).toContainText('£5.99');
-    await expect(business).toContainText('or £47.99 a year: about four months free');
+    // The yearly price first, as a month (19 Dec 2026, the user's wish)
+    await expect(business.locator('[data-ticket-per-month]')).toContainText('£4.00');
+    await expect(business).toContainText('Billed £47.99 a year: about four months free');
+    await expect(business).toContainText('or £5.99 paid monthly');
     await expect(business).toContainText('200 photos of each country, on each map');
     await expect(page.getByRole('article', { name: 'First Class' })).toContainText('£7.99');
     // Each paid plan's list starts with "Ad free" (29 Nov 2026, the user's wish)
@@ -64,8 +67,8 @@ test.describe('Plans', () => {
     await expect(page.getByRole('article', { name: 'Economy' }).getByRole('link', { name: 'Move to Economy' })).toBeVisible();
     await expect(page.getByRole('article', { name: 'First Class' }).getByRole('link', { name: 'Choose First Class' })).toBeVisible();
     await expect(page.getByText('Business and First Class members never see ad cards on a map.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'More than one map' })).toContainText('£5.99 a month');
-    await expect(page.getByRole('region', { name: 'On every plan' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Create extra maps' })).toContainText('£5.99 a month');
+    await expect(page.getByRole('region', { name: 'What every plan includes' })).toBeVisible();
     // In the footer's Explore links
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Pricing' })).toBeVisible();
   });
@@ -182,6 +185,8 @@ test.describe('Plans', () => {
     }, new Date(Date.now() + 5 * 86400000).toISOString());
     const card = planCard(page);
     await expect(card.getByTestId('invite-offer')).toContainText('First Class or Business at half price for your first 3 months, or £11.99 off a year of First Class.');
+    // Yearly comes first: the monthly half prices once monthly is chosen
+    await card.getByText('Monthly', { exact: true }).click();
     await expect(card).toContainText('£3.99 a month for 3 months, then £7.99 a month');
     await expect(card).toContainText('£2.99 a month for 3 months, then £5.99 a month');
   });

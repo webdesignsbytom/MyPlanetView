@@ -28,6 +28,6 @@ describe('Vs mode’s words', () => {
   });
 
   it('builds the join link on this site', () => {
-    expect(vsJoinLink('https://example.test', 'VS22-FRND-8MAX')).toBe('https://example.test/vs/join/VS22-FRND-8MAX');
+    expect(vsJoinLink('https://example.test', 'VS22-FRND-8MAX')).toBe('https://example.test/travel-showdown/join/VS22-FRND-8MAX');
   });
 });

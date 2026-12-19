@@ -2,26 +2,33 @@ import React from 'react';
 // Components
 import Postmark from '@/components/common/Postmark';
 
+// Where each goes in the prints' box (components/common/PrintsHero.jsx PRINT_LAYOUTS[4]: the world
+// map top left, a country's map top right, the passport bottom left, the whole world bottom
+// right), each its own size and tilt, clear of the passport's own stamps, all inside the hero (the user's report: one over the top
+// print ran out over the bar)
+const GUIDE = 'absolute bottom-[4%] right-[8%] block h-auto w-[22%]';
+const NAME = 'absolute left-[1%] top-[4%] block h-auto w-[12%] -rotate-[8deg]';
+const AIR_MAIL = 'absolute right-[3%] top-[5%] block h-auto w-[10%] rotate-12';
+const ANSWERED = 'absolute left-[31%] top-[24%] block h-auto w-[19%] -rotate-[6deg]';
+
 /**
- * The FAQ hero's postmark (17 Dec 2026, the user's design: a red "Travel guide" postmark; on the
- * front print's corner, the user's wish): components/common/Postmark.jsx with TRAVEL over its top,
- * GUIDE under it, a plane in the middle and wavy lines running off to its right, in the red ink
- * that lets the print show through (styles/prints.css .postmark-red). Drawn, as the user has no
- * picture of one yet (the bucket list's is theirs).
+ * The FAQ hero's postmarks (components/common/Postmark.jsx), on its prints of the site: the red
+ * "Travel guide" with its plane and lines to the right, on the front print's corner (17 Dec 2026,
+ * the user's design and wish), then three more (19 Dec 2026, the user's wish: "add some more stamps
+ * on the faq hero"), as the countries index's: the site's name with its mountains on the world
+ * map's corner, "Air mail" on the country map's, and a red "Questions answered" with its lines to
+ * the left on the world map's open sea, clear of the passport's own stamps. Red or brown, letting the prints show through (styles/
+ * prints.css; the brown turns gold in dark mode). Decorative, inside the hero's hidden prints.
  */
-function FaqPostmark() {
+function FaqPostmarks() {
   return (
-    // On the front print's bottom right corner, its lines running off onto the page, all inside
-    // the prints' box (the user's wish: over the top print it ran out of the hero)
-    <Postmark
-      id='faq-postmark'
-      top='TRAVEL'
-      bottom='GUIDE'
-      waves
-      className='postmark-red absolute bottom-[4%] right-[8%] block h-auto w-[22%]'
-      data-faq-postmark=''
-    />
+    <>
+      <Postmark id='faq-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-brown ${NAME}`} data-faq-postmark='name' />
+      <Postmark id='faq-postmark-air' top='AIR' bottom='MAIL' className={`postmark-brown ${AIR_MAIL}`} data-faq-postmark='air' />
+      <Postmark id='faq-postmark-answered' top='QUESTIONS' bottom='ANSWERED' waves='left' className={`postmark-red ${ANSWERED}`} data-faq-postmark='answered' />
+      <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' waves className={`postmark-red ${GUIDE}`} data-faq-postmark='guide' />
+    </>
   );
 }
 
-export default FaqPostmark;
+export default FaqPostmarks;

@@ -46,7 +46,8 @@ import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
 import { cleanSignupSource } from './utils/signupSources.js';
-import { saveOfferEmails, saveSignupSource } from './domain/profiles.js';
+import { saveOfferEmails, saveProfileCurrency, saveSignupSource } from './domain/profiles.js';
+import { currencyOf } from './utils/constants/plans.js';
 import { OFFER_EMAILS_VIA, offerEmailsIn } from './utils/offerEmails.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
 import { dropInviteOffer } from './services/billing/inviteOffer.js';
@@ -175,6 +176,12 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   const signupSource = ctx.path === '/sign-up/email' && newUser ? cleanSignupSource(ctx.body?.signupSource) : null;
   if (signupSource) {
     await saveSignupSource(newUser.id, signupSource).catch((err) => console.error('[AUTH] sign-up source not recorded:', err.message));
+  }
+  // The currency its sign-up page showed prices in (docs/API.md "Prices in your currency"): kept
+  // if it's one of ours, so its emails name prices in it until it's billed; never a reason to refuse
+  const currency = ctx.path === '/sign-up/email' && newUser ? currencyOf(ctx.body?.currency) : null;
+  if (currency) {
+    await saveProfileCurrency(newUser.id, currency.toLowerCase()).catch((err) => console.error('[AUTH] currency not recorded:', err.message));
   }
   // The sign-up form's "special offers" box, ticked (utils/offerEmails.js): kept with when and
   // where. Unticked leaves the account's default, no

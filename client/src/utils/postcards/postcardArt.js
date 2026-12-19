@@ -20,9 +20,7 @@ import { SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
 import { shownKind } from './postcardRules';
 import { POSTCARD_PHOTOS } from './postcardPhotos';
 
-// A public file the canvas reads (a poster, a landmark's photo) is asked for under its own address
-// with a mark, so a copy the browser cached for an <img> without CORS is never the one it reuses
-const forCanvas = (url) => (url && /^https?:\/\//i.test(url) && !/X-Amz-/i.test(url) ? `${url}${url.includes('?') ? '&' : '?'}canvas=1` : url);
+import { forCanvas } from '@/utils/media/canvasUrl';
 
 /** The place's main poster (a UK nation's or a region's, else its country's), or null. */
 export function placePoster(code) {

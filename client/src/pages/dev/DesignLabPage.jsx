@@ -7,6 +7,7 @@ import { ACTION_DESIGNS, ALBUM_DESIGNS } from '@/utils/designLab/buttonOptions';
 import { LOADER_TYPES } from '@/utils/designLab/loaderOptions';
 import { MORE_TAB_DESIGNS, SIDE_TAB_DESIGNS, TAB_SAMPLE_SETS, TAB_TYPES } from '@/utils/designLab/tabOptions';
 import { CARD_OPTIONS } from '@/components/bucketList/cardOptions/cardOptionList';
+import { CTA_LOOKS, CTA_TYPES } from '@/utils/designLab/ctaOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -16,6 +17,8 @@ import LoaderSample from '@/components/designLab/LoaderSample';
 import TabSample from '@/components/designLab/TabSample';
 import SideTabsSample from '@/components/designLab/SideTabsSample';
 import MoreTabsSample from '@/components/designLab/MoreTabsSample';
+import CtaSample from '@/components/designLab/CtaSample';
+import AppLink from '@/components/common/AppLink';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 
 // The bucket list the numbers cards show: 8 things, 2 ticked off
@@ -43,7 +46,10 @@ const FIRST_WIDTH = 'w-full max-w-6xl';
  * others and label them") is every row of tabs, and of buttons that work like tabs, as the site
  * draws it now, with where it's used (utils/designLab/tabOptions.js). The sections are parted by a
  * gold rule with room either side (the same day, the user's wish: "give these sections more of a
- * clear gap").
+ * clear gap"). Last, "Closing banners" (19 Dec 2026, the user's wish: "add each one to the
+ * design-lab page with a link to where each of them are"): every page's call to action at its
+ * foot, by that page's own component at its width there, with links to it
+ * (utils/designLab/ctaOptions.js).
  */
 function DesignLabPage() {
   const pageHelmet = helmetData[DEV_DESIGN_LAB_PAGE_URL];
@@ -247,6 +253,40 @@ function DesignLabPage() {
               </li>
             );
           })}
+        </ol>
+      </section>
+
+      {divider()}
+
+      <section className='grid gap-4' aria-labelledby='lab-ctas'>
+        <h2 id='lab-ctas' className='font-atlas text-2xl text-ground-title'>
+          Closing banners
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The banner at the foot of a page, one for each page that has it, in four looks: {Object.values(CTA_LOOKS).join(', ').toLowerCase()}. Each is the page’s own, at the width it has there, so its words are the signed-in or signed-out ones as you are now. They follow the window’s width: make the window narrow to see them on a phone.
+        </p>
+        <ol className='grid gap-10'>
+          {CTA_TYPES.map((type, i) => (
+            <li key={type.id} className='grid content-start gap-3' data-lab-cta={type.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {type.name}
+              </h3>
+              <p className='text-sm text-ground-gold'>Look: {CTA_LOOKS[type.look]}</p>
+              <p className='max-w-3xl text-sm text-ground-muted'>{type.about}</p>
+              <div className='grid w-full py-4' data-lab-cta-ground=''>
+                <CtaSample type={type.id} />
+              </div>
+              <h4 className='text-sm font-semibold'>Where it’s used</h4>
+              <ul className='grid list-disc gap-1 pl-5 text-sm' data-lab-used-on=''>
+                {type.places.map((place) => (
+                  <li key={place.to}>
+                    {/* In the ground's ink: the paperwork's link gold doesn't show on the cream */}
+                    <AppLink to={place.to} label={place.label} className='text-ground-ink underline underline-offset-2 hover:brightness-75' />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ol>
       </section>
     </SitePage>

@@ -83,7 +83,7 @@ An example of the sums, not a forecast: 100,000 card views a month at £5 per th
 
 ### What has to be built first
 
-1. **Counting views:** each time a card is shown, counted by offer, day and placement, nothing about the person, the same way clicks are. **Worth building before launch,** so there are real numbers to show the first advertiser.
+1. **Counting views:** built (19 Dec 2026). A card counts once it has been half on screen for a second, by offer, day and placement, nothing about the person, the same way clicks are; robots aren't counted. The admin's **Ad Analytics** page (`/admin/offer-results`) shows views, clicks and the click rate for 7, 30 or 90 days or 12 months, per day, per placement and per offer, with spreadsheets to download.
 2. **A report for each advertiser:** their card's views, clicks and click rate by month, to download from the admin's offers page.
 3. **A page or a PDF for advertisers** (a "media kit"): who sees the cards, how many views a month, the prices, what's allowed.
 4. **An agreement** for advertisers: what they get, the price, that we may refuse or take down a card, and that no data about the site's people is shared.
@@ -102,15 +102,14 @@ Invoicing needs no building: Stripe's dashboard sends one-off invoices.
 
 ## 5. In order
 
-1. **Before launch:** decide whether to build view counting now (section 4).
+1. **Before launch:** nothing more to build: view counting is in (section 4). Run `npx prisma migrate deploy` for `20261219120000_offer_views` with the rest.
 2. **Once live on the domain:** apply to Travelpayouts, GetYourGuide, Viator, Airalo and SafetyWing; import their offers.
 3. **Once there's steady traffic:** apply to the stricter brands (Booking.com, and those Travelpayouts holds back).
 4. **After a month or two of view counts:** the media kit, then contact advertisers, starting with flat monthly deals.
-5. **Each month:** look at the clicks and views on `/admin/offers`, drop cards nobody clicks, and give the best more weight.
+5. **Each month:** look at the views and clicks on `/admin/offer-results`, drop cards nobody clicks, and give the best more weight.
 
 ## 6. Your decisions
 
-- Build view counting before launch, or after.
 - Anything else you'd never advertise, beyond section 4's list.
 
 ## Where the partner terms came from

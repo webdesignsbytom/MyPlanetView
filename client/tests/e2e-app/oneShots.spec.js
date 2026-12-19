@@ -58,6 +58,14 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await expect(seal).toHaveCSS('background-color', 'rgb(76, 11, 9)'); // --atlas-red
   await expect(seal).toHaveCSS('color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
   await expect(card(panel, 'bald-eagle').locator('[data-one-shot-seal]')).toHaveCount(0);
+  // Each photo a print in the landmark cards' white frame, never at an angle (19 Dec 2026, the user's wish)
+  for (const key of ['puffin', 'bald-eagle']) {
+    const print = card(panel, key).locator('button > span').first().locator(':scope > *').first();
+    await expect(print).toHaveCSS('border-top-width', '4px');
+    await expect(print).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    await expect(print).toHaveCSS('border-top-left-radius', '0px');
+    await expect(print).toHaveCSS('transform', 'none');
+  }
 
   // Nature's wonders: a volcano erupting, in Italy
   await expect(listChoice(panel, 'WONDERS')).toHaveText('Nature’s wonders 0/32');
@@ -265,22 +273,16 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
 });
 
 // 17 Dec 2026, the user's redesign: "Wildlife 28/80" in the header (on a phone over the chapters),
-// Share beside it: where they fit a button each, the site's blue secondary buttons with the chosen
-// one burgundy, else the site's own dropdown (the same day, the user's wishes: a burgundy pill
-// "looks terrible")
-test('its lists: a button each beside Share where they fit, else the site’s dropdown, each with its count, and the panel never spills', { tag: '@phone' }, async ({ page }) => {
+// where they fit a button each, the site's blue secondary buttons with the chosen one burgundy, else
+// the site's own dropdown (the same day, the user's wishes: a burgundy pill "looks terrible"). No
+// Share in the header since 19 Dec 2026 (the user's wish: it showed the world; each tick shares itself)
+test('its lists: a button each where they fit, else the site’s dropdown, each with its count, and the panel never spills', { tag: '@phone' }, async ({ page }) => {
   await openMap(page);
   const phone = test.info().project.name === 'phone';
   const panel = await oneShots(page);
   const header = panel.locator('header');
-  const share = header.getByRole('button', { name: 'Share a picture' });
-  await expect(share).toBeVisible();
+  await expect(header.getByRole('button', { name: /Share/ })).toHaveCount(0);
   const lists = ['Wildlife 5/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43'];
-  const levelThenRight = async (a, b) => {
-    const [x, y] = await Promise.all([a.boundingBox(), b.boundingBox()]);
-    expect(Math.abs(x.y + x.height / 2 - (y.y + y.height / 2))).toBeLessThan(3);
-    expect(y.x).toBeGreaterThan(x.x + x.width - 1);
-  };
   const theDropdown = async () => {
     const picker = listPicker(panel);
     await expect(picker).toHaveCSS('background-color', 'rgb(12, 55, 98)'); // --atlas-field
@@ -289,11 +291,10 @@ test('its lists: a button each beside Share where they fit, else the site’s dr
   };
 
   if (phone) {
-    // Over the chapters, the whole width; Share alone in the header, an icon
+    // Over the chapters, the whole width; nothing in the header
     const picker = await theDropdown();
     await expect(picker.locator('option')).toHaveText(lists);
     await expect(header.getByRole('combobox', { name: 'Which list' })).toHaveCount(0);
-    await expect(share.getByText('Share')).toBeHidden();
   } else {
     // 1280px wide: a button each in the header, the chosen one burgundy, the title on one line
     const buttons = header.getByRole('group', { name: 'Which list' }).getByRole('button');
@@ -302,8 +303,6 @@ test('its lists: a button each beside Share where they fit, else the site’s dr
     await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true');
     await expect(buttons.first()).toHaveClass(/\bbtn-poster\b/);
     await expect(buttons.nth(1)).toHaveClass(/\bbtn-paper\b/);
-    await expect(share).toHaveText('Share');
-    await levelThenRight(buttons.last(), share);
     const title = await header.getByRole('heading', { level: 2, name: 'Life’s One Shots' }).boundingBox();
     expect(title.height).toBeLessThan(40);
     await chooseList(panel, 'WONDERS');
@@ -311,13 +310,12 @@ test('its lists: a button each beside Share where they fit, else the site’s dr
     await expect(buttons.nth(1)).toHaveClass(/\bbtn-poster\b/);
     await expect(buttons.first()).toHaveClass(/\bbtn-paper\b/);
 
-    // A narrower window: the dropdown in the header beside Share
+    // A narrower window: the dropdown in the header
     await page.setViewportSize({ width: 1100, height: 720 });
     await expect(header.getByRole('group', { name: 'Which list' })).toHaveCount(0);
     const picker = await theDropdown();
     await expect(header.getByRole('combobox', { name: 'Which list' })).toHaveCount(1);
     await expect(picker).toHaveValue('WONDERS');
-    await levelThenRight(picker, share);
   }
 
   // Another list: its first chapter, or on a phone its chapters
@@ -533,6 +531,27 @@ test('a tick takes photos of you with it: chosen, one put on the card, more uplo
   await expect(dialog.getByRole('img', { name: 'Photo 1 of 5: Lion' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Show photo 5' }).click();
   await expect(dialog.getByRole('img', { name: 'Photo 5 of 5: Lion' })).toBeVisible();
+});
+
+// 19 Dec 2026, the user's wish: "This share button on the one shots container doesnt open a share
+// of a one shot. It just shows the world … add it to the one shot item. And actually share the one
+// shot image": a tick's dialog shares that one, its photo as a print with the credit its licence asks for
+test('a tick shares a picture of itself from its dialog', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const panel = await oneShots(page);
+  await openChapter(panel, 'Birds');
+  await card(panel, 'puffin').getByRole('button').click();
+  const dialog = page.getByRole('dialog', { name: 'Atlantic puffin' });
+  await expect(dialog.locator('[data-one-shot-actions]').getByRole('button')).toHaveText(['Edit', 'Share', 'Take it off']);
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+  const share = page.getByRole('dialog', { name: 'Share your One Shot' });
+  await expect(share).toBeVisible();
+  await expect(share.locator('[data-share-frame] img')).toBeVisible({ timeout: 20_000 });
+  await expect(share.getByRole('textbox')).toHaveValue('Seen it: Atlantic puffin, in Ireland! 5 of 80 animals on my Life’s One Shots.');
+  // Closing it goes back to the One Shot
+  await share.getByRole('button', { name: /^Close/ }).click();
+  await expect(share).toBeHidden();
+  await expect(dialog).toBeVisible();
 });
 
 test('a tick is changed, and taken off', async ({ page }) => {

@@ -7,7 +7,7 @@
 // already counts (utils/plans.js), so the plan in force needs no new rule. Each plan is tried
 // once per account (the `PlanTrial` rows). Pure: callers load the account's plan, its trials
 // and its subscription row. The client keeps a copy (utils/plans/trials.js), compared by a test.
-import { PAID_PLAN_IDS, formatPence, planOf, planPricePence } from './constants/plans.js';
+import { PAID_PLAN_IDS, formatPrice, planOf, planPrice } from './constants/plans.js';
 
 export const TRIAL_DAYS = 30;
 // The reminders before a trial's first payment (the daily emails run)
@@ -78,12 +78,13 @@ export function trialNoticeDue(trial, now = new Date()) {
 }
 
 /**
- * A plan's price as the trial's end charges it: "£7.99 a month", "£63.99 a year"; the founding
- * members' price when `founding` (a trial started while places were left: "£7.99 a month").
+ * A plan's price as the trial's end charges it, in the trial's `currency`: "£7.99 a month",
+ * "$79.99 a year"; the founding members' price when `founding` (a trial started while places
+ * were left: "£5.99 a month").
  */
-export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
-  const amount = PAID_PLAN_IDS.includes(plan) ? planPricePence(plan, interval, { founding }) : planOf(plan).price?.[interval];
-  return amount == null ? null : `${formatPence(amount)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
+export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP') => {
+  const amount = planPrice(plan, interval, currency, { founding });
+  return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
 const dayWords = (date) =>
@@ -95,10 +96,10 @@ const dayWords = (date) =>
  * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
  * member's price for as long as you keep paying, paid with the card you gave."
  */
-export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false }) {
+export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP' }) {
   const name = planOf(plan).name;
   const when = kind === 'day' ? 'tomorrow' : `in ${TRIAL_NOTICE_DAYS.week} days`;
-  const price = trialPriceText(plan, interval, founding);
+  const price = trialPriceText(plan, interval, founding, currency);
   const kept = founding ? ', your founding member’s price for as long as you keep paying' : '';
   return {
     subject: `Your ${name} trial ends ${when}`,

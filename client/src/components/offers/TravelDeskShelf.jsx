@@ -28,7 +28,11 @@ function TravelDeskShelf({ kind, offers, countryCodes, trip }) {
       <ul className={`grid gap-3 border-b-4 border-double border-poster-brown pb-4 ${SHELF_COLUMNS[width]}`}>
         {offers.map((offer) => (
           <li key={offer.id} className='grid'>
-            <OfferBrochure offer={offer} href={offerClickUrl(offer, { placement: 'TRAVEL_DESK', ...deskLink(offer, { countryCodes, trip }) })} />
+            <OfferBrochure
+              offer={offer}
+              placement='TRAVEL_DESK'
+              href={offerClickUrl(offer, { placement: 'TRAVEL_DESK', ...deskLink(offer, { countryCodes, trip }) })}
+            />
           </li>
         ))}
       </ul>

@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useState } from 'react';
+// Icons
+import { FaCameraRetro } from 'react-icons/fa';
 // Hooks
 import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
 // Components
@@ -6,7 +8,8 @@ import PhotoThumb from './PhotoThumb';
 import PhotoHeadedGrid from './PhotoHeadedGrid';
 import OfferTile from '@/components/offers/OfferTile';
 import NoAdsLink from '@/components/plans/NoAdsLink';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import FoundingCardTile from '@/components/plans/FoundingCardTile';
+import ListLoading from '@/components/common/ListLoading';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
 
@@ -35,7 +38,8 @@ function photosAround(photos, index, reach) {
 // `offerSlots` (useGalleryOffers): a travel offer card after every `every` photos (docs/API.md,
 // "Travel offers"), each one grid cell like a photo, in reading and keyboard order, with "No ads
 // with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
-// rearranging, and the `photos` themselves never include them.
+// rearranging, and the `photos` themselves never include them. While no offer is live, the first
+// slot may be our own card instead (`card.house`: FoundingCardTile, utils/plans/houseCards.js).
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
 // `heading(photo)`: the photos split under headings where it changes (the album by date taken:
 // "March 2015"; 15 Dec 2026), each its own list; no offer cards or rearranging then.
@@ -101,10 +105,16 @@ function PhotoGrid({
     if (!every || (index + 1) % every !== 0) return;
     const slot = (index + 1) / every - 1;
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
-    if (card) {
+    if (card?.house === 'founding') {
+      tiles.push(
+        <li key={`house-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
+          <FoundingCardTile founding={card.founding} />
+        </li>,
+      );
+    } else if (card) {
       tiles.push(
         <li key={`offer-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
-          <OfferTile offer={card.offer} href={card.href} />
+          <OfferTile offer={card.offer} href={card.href} placement={card.placement} />
           <NoAdsLink className='justify-self-center text-center' />
         </li>,
       );
@@ -161,11 +171,10 @@ function PhotoGrid({
         </p>
       ) : null}
 
+      {/* The photos' own loading stamp, the camera in its turning ring (19 Dec 2026, the user's
+          wish: never a plain spinner) */}
       {loading ? (
-        <div className='grid place-items-center py-2' role='status'>
-          <LoadingSpinner />
-          <span className='sr-only'>Loading photos…</span>
-        </div>
+        <ListLoading icon={<FaCameraRetro />} words='Loading photos…' data-list-loading='photos' />
       ) : hasMore && autoMore && !error ? (
         <div ref={nearEndRef} aria-hidden='true' data-load-more-marker='' className='h-px' />
       ) : hasMore ? (

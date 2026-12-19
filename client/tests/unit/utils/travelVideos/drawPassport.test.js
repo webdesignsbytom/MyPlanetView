@@ -5,7 +5,7 @@ import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { CompanyName, DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fakeContext, linesDrawn, textsDrawn, wordsInBands } from '../shareCard/fakeCanvas';
-import { stampLook } from '@/utils/passport/passportBook';
+import { COVER_COLOURS, stampLook } from '@/utils/passport/passportBook';
 import { STAMP_GEOMETRY } from '@/utils/passport/stampShapes';
 
 let contexts;
@@ -40,6 +40,13 @@ describe('the cover and its inks', () => {
     expect(coverLook({ plan: { id: 'PREMIUM' } })).toEqual({ colour: V.covers.BLACK, foil: V.foils.GOLD });
     expect(coverLook({ plan: { id: 'FREE' }, passportColour: 'TAN', passportLettering: 'SILVER' })).toEqual({ colour: V.covers.TAN, foil: V.foils.SILVER });
     expect(coverLook(null)).toEqual({ colour: V.covers.BURGUNDY, foil: V.foils.GOLD });
+    // Pink (19 Dec 2026, the user's wish), the same leather as the page's --cover-pink
+    expect(coverLook({ plan: { id: 'PREMIUM' }, passportColour: 'PINK' })).toEqual({ colour: V.covers.PINK, foil: V.foils.GOLD });
+    expect(V.covers.PINK).toBe('#b3456f');
+  });
+
+  it('has the video’s leather for every cover colour the passport offers', () => {
+    for (const colour of COVER_COLOURS) expect(V.covers[colour.id], colour.id).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('prints a stamp in its own ink, red for one it doesn’t know, and never in brown', () => {
@@ -81,7 +88,7 @@ describe('passportPainter', () => {
     // The end card, made once
     const endCard = contexts[1];
     expect(frameAt(painter, plan.end.at + 0.5).calls.find((c) => c.name === 'drawImage').args[0]).toBe(endCard.canvas);
-    expect(textsDrawn(endCard)).toEqual(expect.arrayContaining(['MY PASSPORT', '2', 'countries', '6', 'landmarks stamped', '1 World Heritage Site', 'Map your own travels at']));
+    expect(textsDrawn(endCard)).toEqual(expect.arrayContaining(['MY PASSPORT', '2', 'COUNTRIES', '6', 'LANDMARKS STAMPED', '1 World Heritage Site', 'Map your own travels at']));
   });
 
   // 17 Dec 2026, the user's wish: the diamond, hexagon and octagon on the video's pages too
@@ -157,6 +164,6 @@ describe('passportPainter', () => {
     const painter = await passportPainter({ passport: book, plan });
     // The cover stays shut: there's no page to open onto
     for (const t of [0.5, 3, plan.end.at - 0.1]) expect(textsDrawn(frameAt(painter, t))).toContain('PASSPORT');
-    expect(textsDrawn(contexts[1])).toEqual(expect.arrayContaining(['0', 'countries', '0', 'landmarks stamped']));
+    expect(textsDrawn(contexts[1])).toEqual(expect.arrayContaining(['0', 'COUNTRIES', '0', 'LANDMARKS STAMPED']));
   });
 });

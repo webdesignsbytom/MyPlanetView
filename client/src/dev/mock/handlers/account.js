@@ -19,6 +19,7 @@ import { PASSWORD_REGEX } from '@/utils/regex/regex';
 import { isAskedYear } from '@/utils/map/seasonStyles';
 import { cleanSource } from '@/utils/account/visitSource';
 import { SHOWN_YEAR_KEYS } from '@/utils/map/mapSettings';
+import { currencyOf } from '@/utils/constants/plans';
 import { LANDMARK_ROWS } from '../views';
 
 const publicUser = () => {
@@ -117,6 +118,8 @@ export function registerAccountRoutes() {
     me().promoCodeId = promo ? promo.id : null;
     // Where the visit started (docs/API.md "Where sign-ups come from"), cleaned as the server does
     me().signupSource = cleanSource(body.signupSource);
+    // The currency the sign-up page showed (docs/API.md "Prices in your currency"), if it's one of ours
+    me().currency = currencyOf(body.currency)?.toLowerCase() ?? null;
     // The "special offers" box (docs/API.md "Emails"): a yes only when sent as true, kept with
     // when and where, as the server's
     const offers = body.offerEmails === true;

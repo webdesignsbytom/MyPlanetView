@@ -134,6 +134,8 @@
   --cover-green: #1e3b2a;
   --cover-blue: #1b3f86;
   --cover-tan: #6a4528;
+  /* Pink (19 Dec 2026, the user's wish: "add a pink passport option"): a rose leather */
+  --cover-pink: #b3456f;
   --foil-gold-light: #fff0c2;
   --foil-gold: #d6aa4c;
   --foil-gold-dark: #85601a;
@@ -200,7 +202,8 @@
   --atlas-gold-bright: #ffda84; /* links, the page you're on, a hover */
   --atlas-title: #ffdc98; /* headings */
   --atlas-cream: #ffedc9; /* text */
-  --atlas-paper: #fbedd8; /* a cream page (the bucket list's, from the user's picture, 16 Dec 2026) */
+  --atlas-paper: #fbedd8; /* the cream: dark mode's cards, the cream pills and rows (the bucket list's, from the user's picture, 16 Dec 2026) */
+  --atlas-ground: #faf5ee; /* light mode's page ground, paler than the cream (the user's Pricing picture, 19 Dec 2026) */
   --atlas-focus: #fff4ca; /* the keyboard's focus ring */
   --atlas-alert: #ffb6a3; /* a problem, said on the panel (9.6:1) */
   --atlas-good: #a8e6bf; /* done, said on the panel */
@@ -540,6 +543,7 @@
   --cover-green: #343434;
   --cover-blue: #3c3c3c;
   --cover-tan: #4b4b4b;
+  --cover-pink: #5f5f5f;
   --foil-gold-light: #f0f0f0;
   --foil-gold: #adadad;
   --foil-gold-dark: #636363;
@@ -570,6 +574,7 @@
   --atlas-title: #dfdfdf;
   --atlas-cream: #eeeeee;
   --atlas-paper: #eeeeee;
+  --atlas-ground: #f6f6f6;
   --atlas-focus: #f3f3f3;
   --atlas-alert: #c4c4c4;
   --atlas-good: #d6d6d6;
@@ -1386,6 +1391,28 @@ textarea:-webkit-autofill {
   color: var(--colour1);
 }
 
+/* A month's rating (utils/countries/monthTones.js; 19 Dec 2026, the user's wish: no green, the
+   site's own colours): best the burgundy of the site's main buttons (btn-atlas) with cream words;
+   good a tile in the card's own colours (raised navy on a navy card, a deeper cream on a cream
+   one); avoid only a dashed edge round quieter words. Every strip says the rating in words too */
+@utility month-best {
+  border-color: var(--atlas-red-edge);
+  background-color: var(--atlas-red);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  color: var(--atlas-cream);
+}
+@utility month-good {
+  border-color: color-mix(in srgb, var(--colour9) 75%, transparent);
+  background-color: var(--colour3);
+  color: var(--colour4);
+}
+@utility month-avoid {
+  border-style: dashed;
+  border-color: var(--colour9);
+  background-color: transparent;
+  color: var(--colour5);
+}
+
 /* ── my_planet's poster look ── */
 
 /* The black outline round the poster headline letters (my_planet's text__stroke) */
@@ -1535,16 +1562,16 @@ textarea:-webkit-autofill {
   --ground-ink: var(--atlas-deep);
   --ground-title: var(--atlas-deep);
   --ground-gold: var(--atlas-gold-muted);
-  --ground-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-paper));
+  --ground-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-ground));
   --ground-focus: var(--atlas-deep);
   --ground-title-shadow: none;
   --focus-ring: var(--ground-focus);
-  background-color: var(--atlas-paper);
+  background-color: var(--atlas-ground);
   color: var(--ground-ink);
   font-family: var(--font-atlas);
   /* What shows the page through it (a boarding pass's punched notches) shows the page's ground */
   & .atlas-leather {
-    background-color: var(--atlas-paper);
+    background-color: var(--atlas-ground);
     background-image: none;
   }
   @media (prefers-color-scheme: dark) {

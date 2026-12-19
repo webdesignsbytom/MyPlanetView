@@ -12,6 +12,7 @@ import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from
 import { planOf } from '../utils/constants/plans.js';
 import { formatShareCode, normaliseShareCode } from '../utils/shareCodes.js';
 import { GIFT_MONTHS, giftOffers, giftPricePence, giftStatus, parseGiftOrder } from '../utils/gifts.js';
+import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import {
   createGiftInDB,
   deleteUnpaidGiftInDB,
@@ -42,6 +43,8 @@ const boughtView = (gift) => ({
   planName: planOf(gift.plan).name,
   months: gift.months,
   amountPence: gift.amountPence,
+  // Upper case, as the price table's (docs/API.md "Prices in your currency")
+  currency: String(gift.currency || 'gbp').toUpperCase(),
   toName: gift.toName,
   message: gift.message,
   status: giftStatus(gift),
@@ -62,26 +65,30 @@ const pageView = (gift) => ({
   status: giftStatus(gift),
 });
 
-// GET /api/gifts (signed in): the gifts on offer and those you've bought
+// GET /api/gifts?currency=&guess= (signed in): the gifts on offer, priced in the account's
+// currency (docs/API.md "Prices in your currency"), and those you've bought
 export const getMyGiftsHandler = handler(D, 'Get gifts', async (req, res) => {
-  const gifts = await findGiftsBoughtBy(req.user.id);
-  return sendDataResponse(res, 200, { offers: giftOffers(), gifts: gifts.map(boughtView), paymentsEnabled: paymentsEnabled() });
+  const [gifts, { currency }] = await Promise.all([findGiftsBoughtBy(req.user.id), accountCurrency(req.user.id, currencyAsked(req))]);
+  return sendDataResponse(res, 200, { offers: giftOffers(currency), gifts: gifts.map(boughtView), paymentsEnabled: paymentsEnabled() });
 });
 
-// POST /api/billing/gift-checkout (signed in, verified): `{ plan, toName?, message? }` ->
-// `{ url }`, a one-off Checkout for a year of the plan at its yearly price. The gift is made
-// now, unpaid; the webhook makes it usable.
+// POST /api/billing/gift-checkout (signed in, verified): `{ plan, toName?, message?, currency? }`
+// -> `{ url }`, a one-off Checkout for a year of the plan at its yearly price in the account's
+// currency (docs/API.md "Prices in your currency"). The gift is made now, unpaid; the webhook
+// makes it usable.
 export const giftCheckoutHandler = handler(D, 'Gift checkout', async (req, res) => {
   if (!paymentsEnabled()) return paymentsOff(req, res);
   const order = parseGiftOrder(req.body);
   if (order.error) return badRequest(req, res, D, EVENT_MESSAGES[order.error]);
 
-  const amountPence = giftPricePence(order.plan);
-  const gift = await createGiftInDB({ ...order, months: GIFT_MONTHS, amountPence, buyerId: req.user.id });
+  const sub = await findSubscription(req.user.id);
+  const { currency } = await accountCurrency(req.user.id, { ...currencyAsked(req), subscription: sub });
+  const amountPence = giftPricePence(order.plan, currency);
+  const gift = await createGiftInDB({ ...order, months: GIFT_MONTHS, amountPence, currency: currency.toLowerCase(), buyerId: req.user.id });
   let session;
   try {
     const stripe = await stripeClient();
-    const customer = await ensureStripeCustomer(stripe, req.user, (await findSubscription(req.user.id))?.stripeCustomerId);
+    const customer = await ensureStripeCustomer(stripe, req.user, sub?.stripeCustomerId);
     session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer,
@@ -90,7 +97,7 @@ export const giftCheckoutHandler = handler(D, 'Gift checkout', async (req, res) 
         {
           quantity: 1,
           price_data: {
-            currency: 'gbp',
+            currency: currency.toLowerCase(),
             unit_amount: amountPence,
             product_data: { name: `A year of ${planOf(order.plan).name}, a gift` },
           },
@@ -107,7 +114,7 @@ export const giftCheckoutHandler = handler(D, 'Gift checkout', async (req, res) 
     throw err;
   }
   await setGiftSessionInDB(gift.id, session.id);
-  logEvent(createBillingEvent({ user: req.user, action: 'Gift Checkout Started', detail: `plan=${order.plan} gift=${gift.id}` }));
+  logEvent(createBillingEvent({ user: req.user, action: 'Gift Checkout Started', detail: `plan=${order.plan} currency=${currency} gift=${gift.id}` }));
   return sendDataResponse(res, 200, { url: session.url });
 });
 

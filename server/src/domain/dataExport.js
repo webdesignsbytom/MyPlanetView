@@ -9,11 +9,11 @@ export async function findAccountForExport(userId) {
     prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true } }),
     prisma.profile.findUnique({
       where: { userId },
-      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, promoTrialUsedAt: true, promoCode: { select: { code: true } } },
+      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },
     }),
     prisma.subscription.findUnique({
       where: { userId },
-      select: { plan: true, interval: true, status: true, extraMaps: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, createdAt: true },
+      select: { plan: true, interval: true, status: true, extraMaps: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, currency: true, createdAt: true },
     }),
     prisma.planGrant.findMany({ where: { userId }, select: { plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true }, orderBy: { startsAt: 'asc' } }),
     prisma.travelMap.findMany({
@@ -36,14 +36,14 @@ export async function findAccountForExport(userId) {
     // Gifts they bought (docs/API.md "Gifts"), paid for
     prisma.giftCode.findMany({
       where: { buyerId: userId, paidAt: { not: null } },
-      select: { code: true, plan: true, months: true, amountPence: true, toName: true, message: true, paidAt: true, redeemedAt: true, refundedAt: true },
+      select: { code: true, plan: true, months: true, amountPence: true, currency: true, toName: true, message: true, paidAt: true, redeemedAt: true, refundedAt: true },
       orderBy: { paidAt: 'asc' },
     }),
     // Their own invite code and the months it brought (docs/API.md "Give a month, get a month")
     prisma.promoCode.findUnique({ where: { ownerId: userId }, select: { code: true, createdAt: true } }),
     prisma.referralReward.findMany({
       where: { referrerId: userId },
-      select: { kind: true, amountPence: true, appliedAt: true, createdAt: true },
+      select: { kind: true, amountPence: true, currency: true, appliedAt: true, createdAt: true },
       orderBy: { createdAt: 'asc' },
     }),
     // Special offers they were sent (JOBS.md job 22)

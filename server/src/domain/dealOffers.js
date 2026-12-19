@@ -10,7 +10,7 @@ import { prisma } from '../prisma.js';
  */
 export const findDealCandidates = ({ now, signedUpBefore, gapStart, limit = 500 }) =>
   prisma.$queryRaw`
-    SELECT u."id" AS "userId", u."email", u."name"
+    SELECT u."id" AS "userId", u."email", u."name", pr."currency"
     FROM "user" u
     JOIN "profile" pr ON pr."userId" = u."id" AND pr."offerEmails" = true
     WHERE u."emailVerified" = true AND u."isActive" = true AND u."createdAt" <= ${signedUpBefore}

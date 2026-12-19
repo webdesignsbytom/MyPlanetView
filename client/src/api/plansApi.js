@@ -2,6 +2,7 @@
 // billing", "Leaving", "Transferring a map"). Each returns the payload (`res.data.data`);
 // errors keep the client's `friendlyMessage`.
 import client from './client';
+import { currencyParams } from '@/utils/plans/currency';
 import {
   ADMIN_END_PLAN_GRANT_API,
   ADMIN_PLAN_GRANTS_API,
@@ -14,29 +15,44 @@ import {
 const data = (promise) => promise.then((res) => res.data?.data ?? {});
 const enc = encodeURIComponent;
 
-// The account's plan, extra maps and prices
-export const getBilling = () => data(client.get(BILLING_API));
+// Every billing request says this browser's currency pick and guess (docs/API.md "Prices in your
+// currency"), so the server prices it, and a Checkout charges it, as GET /billing showed it
+const withCurrency = (body) => ({ ...body, ...currencyParams({ post: true }) });
+
+// The account's plan, extra maps and prices, in its currency. Asked for by two parts of a page at
+// once (the Pricing page's plans and its currency), it's one request: the second shares the first's.
+let billingOnItsWay = null;
+export const getBilling = () => {
+  billingOnItsWay ??= data(client.get(BILLING_API, true, { params: currencyParams() })).finally(() => {
+    billingOnItsWay = null;
+  });
+  return billingOnItsWay;
+};
 // A new subscription -> { url } (Stripe Checkout). `plan: 'FREE'` buys extra maps only.
 export const startCheckout = ({ plan, interval, extraMaps = 0 }) =>
-  data(client.post(`${BILLING_API}/checkout`, { plan, interval, extraMaps }));
+  data(client.post(`${BILLING_API}/checkout`, withCurrency({ plan, interval, extraMaps })));
 // The live subscription's plan line -> { billing }
-export const changePlan = ({ plan, interval }) => data(client.post(`${BILLING_API}/change-plan`, { plan, interval }));
+export const changePlan = ({ plan, interval }) => data(client.post(`${BILLING_API}/change-plan`, withCurrency({ plan, interval })));
 // How many extra maps to pay for -> { billing } (a subscription changed), or { url } (a Checkout)
 export const setExtraMaps = ({ quantity, interval }) =>
-  data(client.post(`${BILLING_API}/extra-maps`, { quantity, ...(interval ? { interval } : {}) }));
+  data(client.post(`${BILLING_API}/extra-maps`, withCurrency({ quantity, ...(interval ? { interval } : {}) })));
+// The currency the account sees prices in, kept on it (docs/API.md "Prices in your currency") ->
+// { currency, fixed }: once it's billed in one, that one stays
+export const saveCurrency = (currency) => data(client.put(`${BILLING_API}/currency`, { currency }));
 // Stripe's customer portal -> { url }
 export const openBillingPortal = () => data(client.post(`${BILLING_API}/portal`, {}));
 // A free trial of a paid plan, 30 days with a card (docs/API.md "Free trials"): `{ url }`,
 // Stripe's Checkout to go to, or `{ billing }` when a Business subscription moved to it at once
-export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILLING_API}/trials`, { plan, interval }));
+export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILLING_API}/trials`, withCurrency({ plan, interval })));
 // The account's running trial -> { trial }: `{ plan, planName, endsAt, daysLeft, interval,
 // cancelling, founding }` or null
-export const getTrial = () => data(client.get(`${BILLING_API}/trial`));
+export const getTrial = () => data(client.get(`${BILLING_API}/trial`, true, { params: currencyParams() }));
 
-// A special offer running (JOBS.md job 22): `{ deal }`, `{ id, percentOff, endsAt, prices }` or null
-export const getDeal = () => data(client.get(`${BILLING_API}/deal`));
+// A special offer running (JOBS.md job 22): `{ deal }`, `{ id, percentOff, endsAt, currency, prices }` or null
+export const getDeal = () => data(client.get(`${BILLING_API}/deal`, true, { params: currencyParams() }));
 // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
-// members' price") -> { founding }: `{ places, left, prices }`, or null while it's off
+// members' price") -> { founding }: `{ places, left, currency, prices }`, or null while it's off.
+// The page works its prices out in the currency it shows, so this asks for the count alone.
 export const getFoundingOffer = () => data(client.get(`${BILLING_API}/founding`));
 
 // Leaving: the maps you own (with everyone on them) and the photos you added elsewhere

@@ -13,7 +13,8 @@ import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { markDealOfferTakenInDB } from '../../domain/dealOffers.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
 import { rewardReferrerFor } from './referrals.js';
-import { recordTrialFromStripe } from './trials.js';
+import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
+import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
 
 /**
@@ -40,6 +41,9 @@ export async function endSubscriptionOfDeletedAccount(userId) {
     if (err?.code === 'resource_missing') return false;
     throw err;
   }
+  // A member leaving, for the admin's numbers (docs/JOBS.md job 21): Stripe's notice that it
+  // ended finds no account to write it on
+  await endSubscriptionRun(sub.stripeSubscriptionId);
   return true;
 }
 
@@ -127,7 +131,11 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   let row = await findSubscriptionByCustomer(stripeCustomerId);
   if (!row) {
     const userId = sub.metadata?.userId;
-    if (!(await userExists(userId))) return null;
+    if (!(await userExists(userId))) {
+      // Its account is gone: an ending still ends its record (docs/JOBS.md job 21)
+      if (deleted) await endSubscriptionRun(sub.id);
+      return null;
+    }
     // A row tracking a live subscription keeps its customer: this one (another customer's,
     // from two Checkouts at once) is judged against it, and cancelled as a duplicate
     const tracked = await findSubscription(userId);
@@ -140,13 +148,22 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   if (sub.trial_end && sub.metadata?.promoCode) await markPromoTrialUsedInDB(row.userId);
   // A Checkout with the invite offer (its coupon): used, once
   if (sub.metadata?.inviteOffer) await markInviteOfferUsedInDB(row.userId);
-  if (!shouldApplySubscriptionEvent(row, sub, { deleted })) return null;
+  if (!shouldApplySubscriptionEvent(row, sub, { deleted })) {
+    // A late ending of an older subscription: its own record still ends
+    if (deleted) await endSubscriptionRun(sub.id);
+    return null;
+  }
   const state = subscriptionStateFrom(sub, priceKind, { deleted });
   // A Checkout with a special offer (JOBS.md job 22): taken, once, on the plan it started
   if (!deleted && sub.metadata?.deal && state.plan !== 'FREE') {
     await markDealOfferTakenInDB({ id: String(sub.metadata.deal), userId: row.userId, plan: state.plan, subscriptionRef: sub.id });
   }
   const subscription = await saveSubscriptionState(row.userId, state);
+  // Its start, first payment and end, and how a trial on it ended (docs/JOBS.md job 21: the
+  // admin overview's price numbers)
+  const now = new Date();
+  await recordSubscriptionRun(row.userId, sub, state, { deleted, now });
+  await closeTrialsFromStripe(row.userId, state, { deleted, now });
   // A free trial, from Checkout, a move to First Class or a promo code's month (docs/API.md
   // "Free trials"): its plan recorded as tried, and its end for the reminders
   if (!deleted) await recordTrialFromStripe(row.userId, sub, state);

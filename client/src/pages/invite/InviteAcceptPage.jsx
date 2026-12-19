@@ -11,6 +11,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { ROLE_WITH_ARTICLE } from '@/utils/sharing/shareRoles';
 import { invitePageOfferText } from '@/utils/plans/inviteOffer';
+import { visitorCurrency } from '@/utils/plans/currency';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
@@ -103,7 +104,7 @@ function InviteAcceptPage() {
                 {whatFor ? <p className='font-medium leading-relaxed'>{whatFor}</p> : null}
                 {preview?.offer ? (
                   <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-testid='invite-offer'>
-                    {invitePageOfferText(preview.offer)}
+                    {invitePageOfferText(preview.offer, visitorCurrency())}
                   </p>
                 ) : null}
                 {preview === false ? (

@@ -56,6 +56,9 @@ test.describe('The upgrade dialog and free trials', () => {
     await expect(dialog.getByText(/^\d+ of 30 photos of France on this map\.$/)).toBeVisible();
     await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(2);
     await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('200 photos of each country');
+    // Yearly first, as a month (19 Dec 2026, the user's wish); this trial is monthly
+    await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('£4.00 a month, paid yearly (£47.99 a year)');
+    await dialog.getByText('Monthly', { exact: true }).click();
     await expect(dialog.locator('[data-upgrade-plan="REGULAR"]')).toContainText('£5.99 a month');
     await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('1,000 photos of each country');
     await expect(dialog.getByRole('button', { name: 'Choose Business' })).toBeVisible();

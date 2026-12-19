@@ -10,14 +10,17 @@ const KEY_STEP = 0.04;
  * The print shop's preview (docs/API.md "The print shop"): the buyer's photo (`source`, drawn
  * small) on Printful's photo of the product, redrawn as the choices change. With `onCropChange`,
  * the photo can be moved in its print by dragging it or with the arrow keys (+ and − zoom).
- * Without a photo it shows the blank product.
+ * Without a photo it shows the blank product. With `fill` it fills the box it's in, whole and
+ * centred (the shop page's cards: every product in a box of one shape, 19 Dec 2026, the user's
+ * wish: "always matching ... not having stuff at different heights").
  */
-function ShopPreview({ source, product, variant, printFile, orientation, layout, crop = FULL_CROP, onCropChange, label, className = '' }) {
+function ShopPreview({ source, product, variant, printFile, orientation, layout, crop = FULL_CROP, onCropChange, label, fill = false, className = '' }) {
   const canvasRef = useRef(null);
   const spanRef = useRef(null);
   const dragRef = useRef(null);
   const [drawn, setDrawn] = useState(false);
   const picture = shopPictureFor(product, variant);
+  const size = fill ? 'absolute inset-0 h-full w-full object-contain' : 'h-auto w-full';
 
   useEffect(() => {
     if (!source || !picture || !printFile) return undefined;
@@ -43,7 +46,7 @@ function ShopPreview({ source, product, variant, printFile, orientation, layout,
 
   if (!picture) return null;
   if (!source || !printFile) {
-    return <img src={picture.url} alt={label} width={picture.width} height={picture.height} className={`h-auto w-full ${className}`} />;
+    return <img src={picture.url} alt={label} width={picture.width} height={picture.height} className={`${size} ${className}`} />;
   }
 
   // How far a move on the screen moves the photo: the print's span on the canvas against the
@@ -98,7 +101,7 @@ function ShopPreview({ source, product, variant, printFile, orientation, layout,
       role='img'
       aria-label={label}
       data-shop-preview={drawn ? 'drawn' : 'drawing'}
-      className={`h-auto w-full ${onCropChange ? 'cursor-grab touch-none active:cursor-grabbing' : ''} ${className}`}
+      className={`${size} ${onCropChange ? 'cursor-grab touch-none active:cursor-grabbing' : ''} ${className}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

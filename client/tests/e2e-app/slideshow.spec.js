@@ -206,6 +206,71 @@ test.describe('Slideshows', () => {
     await expect(stage).toHaveAttribute('data-slide-index', '0');
   });
 
+  // 19 Dec 2026, the user's wish: a Share button on the end card. A saved show shares its own link
+  // (for anyone watching it), on a row of its own under the other two on a phone
+  test('the end card shares a saved slideshow’s own link', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/show/SPN2-SHW8-TRP5');
+    const show = page.getByRole('dialog', { name: 'Our favourite photos' });
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    const stage = show.locator('[data-slide-id]');
+    await expect(stage).toHaveAttribute('data-slide-kind', 'intro');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await expect(stage).toHaveAttribute('data-slide-id', 'end');
+
+    const share = show.getByRole('button', { name: 'Share this slideshow' });
+    await expect(share).toBeInViewport();
+    const playBox = await show.getByRole('button', { name: 'Play again' }).boundingBox();
+    const shareBox = await share.boundingBox();
+    const phone = (page.viewportSize()?.width ?? 1280) < 640;
+    if (phone) expect(shareBox.y).toBeGreaterThan(playBox.y + playBox.height - 1);
+    else expect(Math.abs(shareBox.y - playBox.y)).toBeLessThan(2);
+
+    await share.click();
+    const dialog = page.getByRole('dialog', { name: 'Share Our favourite photos' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('The link goes after it')).toHaveValue(/\/show\/SPN2-SHW8-TRP5$/);
+    await expect(dialog.getByLabel('Your message')).toHaveValue('Watch the slideshow “Our favourite photos” on My Planet View:');
+    // The arrow keys belong to the dialog while it's open, not the show behind it
+    await page.keyboard.press('ArrowLeft');
+    await expect(stage).toHaveAttribute('data-slide-id', 'end');
+    // Escape closes the share dialog alone, the focus back on Share
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(show).toBeVisible();
+    await expect(share).toBeFocused();
+  });
+
+  // The trip's editors get "Make a slideshow" with the trip's photos ticked, to save it and share
+  // its link; a viewer of the map gets no Share
+  test('the end card of a trip’s slideshow makes it a saved slideshow, for its editors', async ({ page }) => {
+    await page.goto('/trips/trip-italy');
+    await page.getByRole('button', { name: 'Slideshow of Italian summer' }).click();
+    const show = page.getByRole('dialog', { name: 'Slideshow: Italian summer' });
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    const stage = show.locator('[data-slide-id]');
+    await expect(stage).not.toHaveAttribute('data-slide-id', '');
+    for (let i = 0; i < 20 && (await stage.getAttribute('data-slide-kind')) !== 'end'; i++) {
+      const id = await stage.getAttribute('data-slide-id');
+      await page.keyboard.press('ArrowRight');
+      await expect(stage).not.toHaveAttribute('data-slide-id', id);
+    }
+    await expect(stage).toHaveAttribute('data-slide-kind', 'end');
+
+    await show.getByRole('button', { name: 'Share this slideshow' }).click();
+    const maker = page.getByRole('dialog', { name: 'Make a slideshow' });
+    await expect(maker).toBeVisible();
+    await expect(maker.getByLabel('Title')).toHaveValue('Italian summer');
+    await expect(maker.locator('[data-show-chosen]')).toHaveAttribute('data-show-chosen', '3');
+    await maker.getByRole('button', { name: 'Save the slideshow' }).click();
+    await expect(maker.getByRole('status').first()).toContainText('“Italian summer” is saved: 3 photos');
+    await expect(maker.getByRole('textbox', { name: 'Link to Italian summer' })).toHaveValue(/\/show\/[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+    await maker.getByRole('button', { name: 'Done' }).click();
+    await expect(maker).toHaveCount(0);
+    // Back on the end card, the show still open
+    await expect(show).toBeVisible();
+    await expect(stage).toHaveAttribute('data-slide-kind', 'end');
+  });
+
   // 19 Dec 2026, the user's report: with the page full screen (the phone menu's Full screen, the F
   // key), leaving the show's full screen took the page's away too, a phone's bars coming back. So
   // inside the page's the show only fills the screen, and never asks the browser

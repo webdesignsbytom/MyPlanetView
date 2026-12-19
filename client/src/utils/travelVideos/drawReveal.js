@@ -1,11 +1,12 @@
 // The map reveal (job 8; "build this first: it's the strongest of the three"): the share card's
-// look as a story, the map filling in country by country in the order visited. Each place fades
+// look as a story (its new one since 19 Dec 2026: cream paper, navy Gelasio, the watercolour
+// map), the map filling in country by country in the order visited. Each place fades
 // into its pastel (or the map design's colour) as a gold star is pressed on its pin, the count
 // under the map climbs, the place and the year it was first visited show under it, the map's own
 // strings between places been to draw from one to the next, and it ends on the total with the
 // site's address. The map is redrawn only when a place has finished fading in: every other frame
 // is that picture with the moving parts over it.
-import { SHARE_CARD_COLOURS as C, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
+import { SHARE_CARD_ATLAS as A, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { countryName } from '@/utils/map/countries';
 import { pinOf } from '@/utils/map/mapStrings';
 import { cleanCountryColours } from '@/utils/map/mapDesign';
@@ -15,18 +16,19 @@ import {
   MAP_BOTTOM_WITH_ANTARCTICA,
   MAP_TOP,
   MAP_WIDTH,
+  CARD_MAP_LOOK,
   cardCanvas,
-  drawCardFrame,
-  drawKicker,
+  drawCardHeading,
+  drawCardPaper,
+  drawCardSite,
   drawMap,
-  drawSiteStrip,
-  drawTitle,
   fillPlaces,
   fittedText,
   loadFonts,
   mapTransform,
+  roundedRectPath,
 } from '@/utils/shareCard/drawShareCard';
-import { STAR_PRESS_SECONDS, VIDEO_LAYOUT, drawPressedStar, drawStringPart, easeOut, word } from './videoDrawing';
+import { STAR_PRESS_SECONDS, VIDEO_LAYOUT, drawInvite, drawPressedStar, drawStringPart, easeOut, word } from './videoDrawing';
 import { progressOf } from './videoRules';
 
 // How long a place takes to fade in, a string to draw, the count to settle after it climbs, and
@@ -38,8 +40,9 @@ const NAME_SECONDS = 0.2;
 // A close-up's tallest on a video frame: room under it for the count and the place's name
 export const REVEAL_CLOSE_UP_MAX = 680;
 const STAR_RADIUS = 16;
-// The count, its word and the place's name, as one block under the map
-const BLOCK_HEIGHT = 290;
+// The count, its word and the place's name, as one block under the map (the word clear of a
+// figure dipping below the line: Gelasio's are old style)
+const BLOCK_HEIGHT = 330;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const COLOUR = /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i;
@@ -54,9 +57,9 @@ export function revealView(codes) {
   return view.kind === 'country' ? cropAround(codes) : view;
 }
 
-/** The map's box on the frame for a view, its height following the view's shape within limits. */
+/** The map's box on the frame for a view (under the title's rule), its height following the view's shape within limits. */
 export function revealBox(view, withAntarctica, layout = VIDEO_LAYOUT) {
-  const box = { x: 70, y: layout.mapTop, width: layout.width - 140, height: 0 };
+  const box = { x: 70, y: layout.contentTop, width: layout.width - 140, height: 0 };
   box.height =
     view.kind === 'crop'
       ? clamp((box.width * view.view[3]) / view.view[2], layout.closeUpMin, REVEAL_CLOSE_UP_MAX)
@@ -93,18 +96,17 @@ export async function revealPainter({ map, design = null, timeline, strings = []
   // The count's block, in the middle of the room between the map and the line over the address
   // (bigger when the map leaves the room: the world's map is short)
   const roomTop = box.y + box.height + 30;
-  const roomBottom = layout.stripTop - 80;
+  const roomBottom = layout.siteLineY - 120;
   const k = clamp((roomBottom - roomTop) / (BLOCK_HEIGHT * 1.25), 1, 1.4);
   const blockTop = roomTop + Math.max(0, (roomBottom - roomTop - BLOCK_HEIGHT * k) / 2);
 
-  // The still parts: the frame, the kicker and title, the site's strip
+  // The still parts: the paper, the kicker and title, the site's address
   const still = cardCanvas(layout);
-  drawCardFrame(still.ctx, layout);
+  drawCardPaper(still.ctx, layout);
   still.ctx.textAlign = 'center';
   still.ctx.textBaseline = 'alphabetic';
-  drawKicker(still.ctx, layout, 'My travels');
-  drawTitle(still.ctx, layout, map.name);
-  drawSiteStrip(still.ctx, layout);
+  drawCardHeading(still.ctx, layout, 'My travels', map.name);
+  drawCardSite(still.ctx, layout);
 
   // The map with the first `count` places coloured in, redrawn only when that changes
   const layer = cardCanvas(layout);
@@ -112,7 +114,7 @@ export async function revealPainter({ map, design = null, timeline, strings = []
   const mapWith = (count) => {
     if (count !== layerCount) {
       layer.ctx.drawImage(still.canvas, 0, 0);
-      drawMap(layer.ctx, { box, highlight: new Set(codes.slice(0, count)), splitUk: Boolean(map.splitUk), colours, withAntarctica, view });
+      drawMap(layer.ctx, { box, highlight: new Set(codes.slice(0, count)), splitUk: Boolean(map.splitUk), colours, withAntarctica, view, ...CARD_MAP_LOOK });
       layerCount = count;
     }
     return layer.canvas;
@@ -124,11 +126,10 @@ export async function revealPainter({ map, design = null, timeline, strings = []
     while (settled < events.length && events[settled].at + FADE_SECONDS <= t) settled += 1;
     ctx.drawImage(mapWith(settled), 0, 0);
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.width, box.height);
+    roundedRectPath(ctx, box.x, box.y, box.width, box.height, CARD_MAP_LOOK.radius);
     ctx.clip();
     for (let i = settled; i < events.length && events[i].at <= t; i++) {
-      fillPlaces(ctx, { box, codes: [events[i].code], colours, view, alpha: easeOut(progressOf(t, events[i].at, FADE_SECONDS)) });
+      fillPlaces(ctx, { box, codes: [events[i].code], colours, view, palette: CARD_MAP_LOOK.palette, alpha: easeOut(progressOf(t, events[i].at, FADE_SECONDS)) });
     }
     for (const string of strings) {
       const a = pins.get(string.from);
@@ -152,30 +153,31 @@ export async function revealPainter({ map, design = null, timeline, strings = []
     ctx.textBaseline = 'alphabetic';
     ctx.translate(middle, blockTop + 150 * k);
     ctx.scale(pop, pop);
-    ctx.fillStyle = C.title;
-    fittedText(ctx, count.toLocaleString('en-GB'), { x: 0, y: 0, width: 700, max: Math.round(170 * k), min: 80, family: 'TravelFont' });
+    ctx.fillStyle = A.navy;
+    fittedText(ctx, count.toLocaleString('en-GB'), { x: 0, y: 0, width: 700, max: Math.round(170 * k), min: 80, family: 'Gelasio', weight: '700' });
     ctx.restore();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.ink;
-    fittedText(ctx, word(count, 'country', 'countries'), { x: middle, y: blockTop + 205 * k, width: layout.width - 200, max: Math.round(44 * k), min: 26, family: 'Poppins', weight: '600' });
+    ctx.fillStyle = A.muted;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
+    fittedText(ctx, word(count, 'country', 'countries').toUpperCase(), { x: middle, y: blockTop + 235 * k, width: layout.width - 200, max: Math.round(36 * k), min: 22, family: 'Gelasio', weight: '700' });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
     // The place just reached, then at the end the continents and where to make your own
     const ending = progressOf(t, timeline.outroAt, 0.4);
     ctx.save();
     if (reached && ending < 1) {
       ctx.globalAlpha = (1 - ending) * easeOut(progressOf(t, reached.at, NAME_SECONDS));
-      ctx.fillStyle = C.title;
-      fittedText(ctx, placeLine(reached), { x: middle, y: blockTop + 275 * k, width: layout.width - 200, max: Math.round(56 * k), min: 30, family: 'TravelFont' });
+      ctx.fillStyle = A.goldInk;
+      fittedText(ctx, placeLine(reached), { x: middle, y: blockTop + 315 * k, width: layout.width - 200, max: Math.round(52 * k), min: 30, family: 'Gelasio', weight: 'italic 400' });
     }
     if (ending > 0) {
       ctx.globalAlpha = ending;
       if (continents) {
-        ctx.fillStyle = C.title;
-        fittedText(ctx, `${continents} ${word(continents, 'continent', 'continents')}`, { x: middle, y: blockTop + 275 * k, width: layout.width - 200, max: Math.round(56 * k), min: 30, family: 'TravelFont' });
+        ctx.fillStyle = A.goldInk;
+        fittedText(ctx, `${continents} ${word(continents, 'continent', 'continents')}`, { x: middle, y: blockTop + 315 * k, width: layout.width - 200, max: Math.round(52 * k), min: 30, family: 'Gelasio', weight: 'italic 400' });
       }
-      ctx.fillStyle = C.brown;
-      fittedText(ctx, 'Map your own travels at', { x: middle, y: layout.stripTop - 30, width: layout.width - 200, max: 38, min: 24, family: 'Poppins', weight: '500' });
+      drawInvite(ctx, layout);
     }
     ctx.restore();
   }

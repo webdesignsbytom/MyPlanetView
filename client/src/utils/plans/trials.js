@@ -5,7 +5,7 @@
 // subscription moves to First Class in a trial of its own. The rules are a copy of the server's
 // (server/src/utils/trials.js; the mock answers with them), compared by a test; the words are
 // the site's.
-import { PAID_PLAN_IDS, formatPence, planOf, planPricePence } from '@/utils/constants/plans';
+import { DEFAULT_CURRENCY, PAID_PLAN_IDS, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
 
 export const TRIAL_DAYS = 30;
@@ -56,12 +56,13 @@ export function trialNoticeDue(trial, now = new Date()) {
 }
 
 /**
- * A plan's price as the trial's end charges it: "£7.99 a month", "£63.99 a year"; the founding
- * members' price when `founding` (a trial started while places were left: "£7.99 a month").
+ * A plan's price as the trial's end charges it, in the trial's `currency`: "£7.99 a month",
+ * "$79.99 a year"; the founding members' price when `founding` (a trial started while places
+ * were left: "£5.99 a month").
  */
-export const trialPriceText = (plan, interval = 'MONTH', founding = false) => {
-  const amount = PAID_PLAN_IDS.includes(plan) ? planPricePence(plan, interval, { founding }) : planOf(plan).price?.[interval];
-  return amount == null ? null : `${formatPence(amount)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
+export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP') => {
+  const amount = planPrice(plan, interval, currency, { founding });
+  return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
 // The site's words
@@ -83,7 +84,7 @@ export const trialNoteText = (trial) => `${planOf(trial.plan).name} trial: ${day
 export const trialThenText = (trial) => {
   const day = trial.endsAt ? formatDay(trial.endsAt) : null;
   if (trial.cancelling) return `It ends${day ? ` on ${day}` : ''}, and nothing will be charged.`;
-  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding);
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY);
   const kept = trial.founding && price ? ', your founding member’s price' : '';
   return `Then ${price ?? 'its usual price'}${day ? ` from ${day}` : ''}${kept}.`;
 };
@@ -96,13 +97,13 @@ export const trialThenText = (trial) => {
 export const trialStartedText = (trial) => {
   const name = planOf(trial.plan).name;
   const until = trial.endsAt ? ` until ${formatDay(trial.endsAt)}` : ` for ${TRIAL_DAYS} days`;
-  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding);
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY);
   return `${name} is yours free${until}. Then ${price ?? 'its usual price'}, unless you change plan or cancel before then.`;
 };
 
 /** A plan's trial, said where it's offered: "30 days free, then £5.99 a month. Cancel any time before then." */
-export const trialPromise = (planId, interval = 'MONTH') =>
-  `${TRIAL_DAYS} days free, then ${trialPriceText(planId, interval) ?? 'its usual price'}. Cancel any time before then.`;
+export const trialPromise = (planId, interval = 'MONTH', currency = DEFAULT_CURRENCY) =>
+  `${TRIAL_DAYS} days free, then ${trialPriceText(planId, interval, false, currency) ?? 'its usual price'}. Cancel any time before then.`;
 
 /**
  * The free days a trial started now gives: a promo code's not yet used (GET /billing's

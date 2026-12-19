@@ -114,8 +114,6 @@ import { preloadSharing } from '@/utils/sharing/sharingCache';
 import { beenToCodes } from '@/utils/sharing/sharePicture';
 import { preloadPhotoShows } from '@/utils/shows/showsCache';
 import { earnedBadgeKeys, ensureBadgeStories, preloadBadgeStories, refreshBadgeStories } from '@/utils/achievements/badgeStoryCache';
-import { preloadMapThemes } from '@/hooks/useMapThemes';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 import { preloadBucketList } from '@/hooks/useBucketList';
 import { preloadPinDetails } from '@/utils/map/pinDetailCache';
 import { preloadFlightLog } from '@/utils/flights/flightLogCache';
@@ -127,7 +125,7 @@ import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
 import { designFor, shownDesign, visitedLookFrom, visitedLookOf } from '@/utils/map/mapDesign';
-import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOptions, oneShotsCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
+import { awardCardOptions, bucketCardOptions, collectionCardOptions, mapCardOptions, oneShotCardOptions, tripCardOptions } from '@/utils/shareCard/cardOptions';
 import { mapPosterOptions } from '@/utils/poster/posterOptions';
 import { loadRangeRecap, loadYearRecap, recapHasAnything, recapYearFor } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY, lookBackDue, ownTraveller, shownSettingFor } from '@/utils/recap/lookBacks';
@@ -410,9 +408,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // the user's wish: the loading screen covers all of the person's travel data, so nothing
   // inside the map loads afterwards): the share settings (the owner's), the photo album's
   // and the timeline's first pages, every landmark (the country tickets' lists and the
-  // pins), your map lists, every earned badge's story and the monthly photo themes (8 Dec 2026,
-  // the user's wish: a badge's card, and the badges panel's theme, loaded every time they
-  // opened; utils/achievements/badgeStoryCache.js, hooks/useMapThemes.js), every pin on a
+  // pins), your map lists, every earned badge's story (8 Dec 2026, the user's wish: a badge's
+  // card loaded every time it opened; utils/achievements/badgeStoryCache.js), every pin on a
   // country's own map with its visits, the flight log (with the airports when it has flights)
   // and the requests to copy travels with each one waiting on an answer (8 Dec 2026, the user's
   // choice; utils/map/pinDetailCache.js, utils/flights/flightLogCache.js,
@@ -450,8 +447,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       preloadMomentPage({ ...photoSource, ...TIMELINE_MOMENTS }),
       preloadLandmarks(),
       preloadBadgeStories(photoSource),
-      // The monthly themes, while they're on (utils/constants/features.js)
-      PHOTO_THEMES_ON ? preloadMapThemes(photoSource) : null,
       // The bucket list (10 Dec 2026): never through a share link
       shareCode ? null : preloadBucketList(map.id),
       // A country map's pins, the flight log, and the requests to copy travels (8 Dec 2026)
@@ -1477,8 +1472,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             focusKey={oneShotFocus}
             onSave={saveOneShot}
             onRemove={removeOneShot}
-            // A picture of the lists to post: the map's own people, never a share link
-            onShareCard={canEdit && !shareCode ? () => setShareCard(oneShotsCardOptions(map, oneShots.oneShots)) : null}
+            // A picture of one tick to post, from its dialog: the map's own people, never a share link
+            onShare={
+              canEdit && !shareCode ? (item, tick, photo) => setShareCard(oneShotCardOptions(item, tick, { photo, ticks: oneShots.oneShots, map })) : null
+            }
             onClose={close}
           />
         );

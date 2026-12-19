@@ -240,6 +240,34 @@ describe('BucketListPage', () => {
     expect(document.querySelector('[data-bucket-empty="done"]').textContent).toBe('Nothing ticked off yet.');
   });
 
+  // 19 Dec 2026, the user's wish: "a bit boring when you have nothing in your bucket list. how
+  // about a empty ticket"
+  it('shows an empty list as a blank ticket whose button goes to the add form’s first field', async () => {
+    getBucketList.mockResolvedValue(reply([]));
+    open();
+    const ticket = await waitFor(() => {
+      const found = document.querySelector('[data-bucket-empty="all"]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    expect(ticket.className).toContain('bucket-row');
+    expect(document.querySelector('[data-bucket-filter]')).toBeNull();
+    fireEvent.click(within(ticket).getByRole('button', { name: 'Add the first thing' }));
+    expect(document.activeElement).toBe(screen.getByLabelText(/What is it\?/));
+  });
+
+  it('shows a viewer an empty list as a blank ticket with nothing to press', async () => {
+    getBucketList.mockResolvedValue(reply([], { ...MAP, canEdit: false }));
+    open();
+    const ticket = await waitFor(() => {
+      const found = document.querySelector('[data-bucket-empty="all"]');
+      expect(found).toBeTruthy();
+      return found;
+    });
+    expect(ticket.textContent).toContain('Nothing on the list yet');
+    expect(within(ticket).queryByRole('button')).toBeNull();
+  });
+
   it('shows a viewer the list alone, with nothing to add or change', async () => {
     getBucketList.mockResolvedValue(reply([KISS, DOLPHINS], { ...MAP, canEdit: false }));
     open();

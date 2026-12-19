@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { exampleOfferId } from '@/dev/mock/seed';
-import { db, del, freshStore, get, patch, post, registerAllRoutes, signOut, testUser } from '../mockApi';
+import { db, del, freshStore, get, patch, post, registerAllRoutes, signIn, signOut, testUser } from '../mockApi';
 
 beforeAll(() => registerAllRoutes());
 beforeEach(() => {
@@ -73,5 +73,42 @@ describe('the admin’s travel offers', () => {
     ]);
     expect(db().offers).toHaveLength(before);
     expect((await post('/api/users/admin/offers/import', { offers: [] })).body.data.problems).toEqual([{ index: null, key: null, field: 'offers' }]);
+  });
+});
+
+describe('the admin’s offer results', () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('are for admins only, and refuse a span that ends after today', async () => {
+    testUser().role = 'USER';
+    expect((await get('/api/users/admin/offer-results')).status).toBe(403);
+    signOut();
+    expect((await get('/api/users/admin/offer-results')).status).toBe(401);
+    signIn();
+    testUser().role = 'ADMIN';
+    expect((await get('/api/users/admin/offer-results', { to: '2999-01-01' })).status).toBe(400);
+    expect((await get('/api/users/admin/offer-results', { from: '2026-02-30' })).status).toBe(400);
+  });
+
+  it('give 30 days of the seed’s views and clicks, in all, by placement, by day and by offer', async () => {
+    const { status, data } = await get('/api/users/admin/offer-results');
+    expect(status).toBe(200);
+    expect(data.to).toBe(today);
+    expect(data.byDay).toHaveLength(30);
+    expect(data.byPlacement.map((p) => p.placement)).toEqual(['GALLERY', 'SLIDESHOW', 'COUNTRY_PAGE', 'TRAVEL_DESK', 'PRINT']);
+    const views = db().offerViews.reduce((sum, r) => sum + r.count, 0);
+    expect(data.totals).toEqual({ views, clicks: 7 });
+    const busiest = data.offers[0];
+    expect(busiest.id).toBe(exampleOfferId(0));
+    expect(busiest.clicks).toBe(4);
+    expect(busiest.byPlacement.TRAVEL_DESK).toEqual({ views: expect.any(Number), clicks: 1 });
+    expect(data.offers.every((o) => !('url' in o))).toBe(true);
+  });
+
+  it('go with an offer deleted', async () => {
+    const id = exampleOfferId(5);
+    expect(db().offerViews.some((r) => r.offerId === id)).toBe(true);
+    await del(`/api/users/admin/offers/${id}`);
+    expect(db().offerViews.some((r) => r.offerId === id)).toBe(false);
   });
 });

@@ -11,6 +11,7 @@ import {
   guessSentence,
   guessesLeftWords,
   resultText,
+  resultTitle,
   scoreWords,
   squareKey,
 } from '@/utils/daily/dailyWords';
@@ -70,14 +71,20 @@ describe('the result to share', () => {
     // The page's own address, never its old one (/daily, which redirects)
     expect(DAILY_URL).toBe(`${FULL_BUSINESS_URL}/daily-landmark-game`);
     const text = resultText({ number: 12, guesses: [miss('DE', 4000, 'W'), miss('ES', 1500, 'NE'), right('FR')], won: true });
-    expect(text).toBe(['Daily landmark #12: 3/6', '🟥⬅️ 🟧↗️ 🟩', DAILY_URL].join('\n'));
+    expect(text).toBe(['Daily landmark, 20 Dec 2026: 3/6', '🟥⬅️ 🟧↗️ 🟩', DAILY_URL].join('\n'));
     expect(text).not.toMatch(/France|Spain|Germany/);
+  });
+
+  it('titles a result by its day, never a number', () => {
+    expect(resultTitle(1)).toBe('Daily landmark, 9 Dec 2026');
+    expect(resultTitle(24)).toBe('Daily landmark, 1 Jan 2027');
+    expect(resultText({ number: 12, guesses: [right('FR')], won: true })).not.toContain('#');
   });
 
   it('says the closest miss on a day not found, and leaves the address out when asked', () => {
     const guesses = [miss('DE', 4000, 'W'), miss('ES', 640, 'NE'), miss('IT', 900, 'NW'), miss('PT', 1500, 'NE'), miss('BE', 260, 'S'), miss('CH', 480, 'NW')];
     expect(resultText({ number: 3, guesses, won: false }, { url: null })).toBe(
-      ['Daily landmark #3: X/6', '🟥⬅️ 🟨↗️ 🟨↖️ 🟧↗️ 🟨⬇️ 🟨↖️', 'Closest: 260 km away'].join('\n'),
+      ['Daily landmark, 11 Dec 2026: X/6', '🟥⬅️ 🟨↗️ 🟨↖️ 🟧↗️ 🟨⬇️ 🟨↖️', 'Closest: 260 km away'].join('\n'),
     );
     expect(resultText({ number: 3, guesses, won: false }, { url: null, unit: 'miles' })).toContain('Closest: 162 miles away');
   });

@@ -6,8 +6,9 @@ import AppImage from '@/components/common/AppImage';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
 
 // The country's travel poster at the top of its page, loaded first (it's the largest thing
-// on screen), or the "poster coming soon" card for a country without one
-function CountryPagePoster({ code, name }) {
+// on screen), or the "poster coming soon" card for a country without one. `className` is the
+// picture's (a card's edge before the guides' new look, none on its print since)
+function CountryPagePoster({ code, name, className = 'ticket-edge overflow-hidden rounded-lg' }) {
   const [poster] = postersFor(code);
   if (!poster) return <PosterPlaceholder countryName={name} />;
 
@@ -18,7 +19,7 @@ function CountryPagePoster({ code, name }) {
       ratio={poster.ratio}
       alt={`Travel poster of ${name}`}
       priority
-      className='ticket-edge overflow-hidden rounded-lg'
+      className={className}
     />
   );
 }

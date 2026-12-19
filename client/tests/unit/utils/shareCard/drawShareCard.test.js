@@ -31,9 +31,22 @@ import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { FakePath2D, fakeContext, fillsOf, textsDrawn, wordsInBands } from './fakeCanvas';
 import { photoAsBlob } from '@/utils/postcards/uploadPostcardPicture';
+import { medalAspect, medalUrl } from '@/utils/achievements/medalArt';
 
 // A card's photo is fetched as the postcards' are (a bucket list tick's: 10 Dec 2026)
 vi.mock('@/utils/postcards/uploadPostcardPicture', () => ({ photoAsBlob: vi.fn() }));
+
+// The medal's picture as a browser makes it (jsdom decodes no pictures), and one that won't
+class MedalImage {
+  decode() {
+    return Promise.resolve();
+  }
+}
+class BrokenImage {
+  decode() {
+    return Promise.reject(new Error('no'));
+  }
+}
 
 let contexts;
 let blobFor;
@@ -234,38 +247,53 @@ describe('drawShareCard', () => {
     expect(washes(contexts.at(-1))).toEqual(washes(contexts.at(-2)));
   });
 
-  // A country collection's card (24 Nov 2026): the medal in its metal where the map goes
-  it('draws a medal instead of the map, in its metal, with the metal’s name', async () => {
+  // A country collection's card (24 Nov 2026): the medal where the map goes, since 19 Dec 2026
+  // the site's own (the user: "these medals are terrible"), a picture of it on its ribbon
+  it('draws the site’s medal on its ribbon instead of the map, in its metal', async () => {
+    vi.stubGlobal('Image', MedalImage);
     await drawShareCard({ kicker: 'Gold medal', title: 'Malta', medal: 'gold', stats: [{ value: 3, label: 'landmarks stamped' }] });
     const ctx = contexts.at(-1);
     const texts = textsDrawn(ctx);
-    expect(texts).toEqual(expect.arrayContaining(['GOLD MEDAL', 'Malta', 'GOLD', '3', 'LANDMARKS STAMPED', 'myplanetview.me']));
+    expect(texts).toEqual(expect.arrayContaining(['GOLD MEDAL', 'Malta', '3', 'LANDMARKS STAMPED', 'myplanetview.me']));
+    // The metal's name isn't written on it any more: the kicker says it
+    expect(texts).not.toContain('GOLD');
     // No map: no place's shape filled
     expect(fillsOf(ctx, COUNTRY_SHAPES.FR)).toEqual([]);
-    const arcs = ctx.calls.filter((c) => c.name === 'arc');
-    expect(arcs).toHaveLength(2);
-    // The ribbon in the site's burgundy and navy
-    expect(ctx.calls.filter((c) => c.name === 'fill').map((c) => c.fillStyle)).toEqual(expect.arrayContaining([C.medals.gold.face, C.medals.gold.rim, ...A.ribbon]));
+    const images = ctx.calls.filter((c) => c.name === 'drawImage');
+    expect(images).toHaveLength(1);
+    const [picture, x, , width, height] = images[0].args;
+    expect(picture.src).toBe(medalUrl('gold'));
+    // As tall as its room, its own shape, in the middle of the card
+    expect(height).toBe(610);
+    expect(width / height).toBeCloseTo(medalAspect({ ribbon: true }), 5);
+    expect(x + width / 2).toBeCloseTo(CARD_WIDTH / 2, 5);
+  });
+
+  it('leaves the medal out, and draws the rest, when its picture can’t be made', async () => {
+    vi.stubGlobal('Image', BrokenImage);
+    await drawShareCard({ kicker: 'Gold medal', title: 'Malta', medal: 'gold', stats: [{ value: 3, label: 'landmarks stamped' }] });
+    const ctx = contexts.at(-1);
+    expect(ctx.calls.some((c) => c.name === 'drawImage')).toBe(false);
+    expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['GOLD MEDAL', 'Malta', '3', 'myplanetview.me']));
   });
 
   // 19 Dec 2026, the user's report: a medal stood high with an empty band under it, and a story's
   // site name sat a third of the way up. The room left over is shared evenly over the medal,
   // between it and its numbers, and under them, on either shape
   it('spaces a medal and its numbers evenly between the title’s rule and the site, on a post and a story', async () => {
+    vi.stubGlobal('Image', MedalImage);
     for (const format of ['post', 'story']) {
       const layout = cardLayout(format);
       await drawShareCard({ kicker: 'Silver medal', title: 'Tanzania', medal: 'silver', stats: [{ value: 4, label: 'landmarks stamped' }, { value: 7, label: 'landmarks in Tanzania' }], format });
       const ctx = contexts.at(-1);
-      // The ribbon's first corner, the first point drawn after the title (the paper's edge comes before)
-      const afterTitle = ctx.calls.findIndex((c) => c.name === 'fillText' && c.args[0] === 'Tanzania');
-      const medalTop = ctx.calls.slice(afterTitle).find((c) => c.name === 'moveTo').args[1];
+      const [, , medalTop, , medalHeight] = ctx.calls.find((c) => c.name === 'drawImage').args;
+      expect(medalHeight, format).toBe(format === 'story' ? 740 : 610);
       const label = ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === 'LANDMARKS STAMPED');
       const number = ctx.calls.find((c) => c.name === 'fillText' && c.args[0] === '4');
       const blockBottom = label.at[1] + 22;
       const above = medalTop - (layout.ruleY + 48);
       const below = layout.contentBottom - blockBottom;
       // The numbers' top (their box starts 100 above the figures' baseline), less the medal's foot
-      const medalHeight = format === 'story' ? 640 : 520;
       const between = number.at[1] - 100 - (medalTop + medalHeight) - 50;
       expect(Math.abs(above - below), format).toBeLessThan(2);
       expect(Math.abs(above - between), format).toBeLessThan(2);
@@ -463,6 +491,7 @@ describe('card formats', () => {
     });
 
     it('keeps a medal’s and a badge’s words out of the bands', async () => {
+      vi.stubGlobal('Image', MedalImage);
       await drawShareCard({ kicker: 'Gold medal', title: 'Malta', medal: 'gold', stats: [{ value: 3, label: 'landmarks stamped' }], format: 'story' });
       expect(wordsInBands(contexts.at(-1), story)).toEqual([]);
       await drawShareCard({
@@ -542,6 +571,23 @@ describe('a card with a photo', () => {
     expect(ctx.calls.some((c) => c.name === 'fillRect' && c.fillStyle === C.print)).toBe(true);
     expect(fillsOf(ctx, COUNTRY_SHAPES.IT)).toEqual([]);
     expect(textsDrawn(ctx)).toEqual(expect.arrayContaining(['TICKED OFF MY BUCKET LIST', 'Ride a gondola in Venice', '3', 'DONE']));
+  });
+
+  // A One Shot's Commons photo (19 Dec 2026): its credit under the print, and a public file
+  // fetched under its canvas mark, as the postcards fetch theirs
+  it('writes a photo’s credit under the print, and asks for a public file under its canvas mark', async () => {
+    photoAsBlob.mockResolvedValue(new Blob(['jpeg'], { type: 'image/jpeg' }));
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(PICTURE));
+    const url = 'https://media.example/oneShotPhotos/route-66-1200.webp';
+    await drawShareCard({ kicker: 'Life’s One Shots', title: 'Route 66', highlight: ['US'], photo: url, photoCredit: 'Photo: Dietmar Rabich, CC BY-SA 4.0' });
+    expect(photoAsBlob).toHaveBeenCalledWith(`${url}?canvas=1`);
+    expect(textsDrawn(contexts.at(-1))).toContain('Photo: Dietmar Rabich, CC BY-SA 4.0');
+  });
+
+  it('writes no credit when the photo can’t be fetched, the map in its place', async () => {
+    photoAsBlob.mockRejectedValue(new Error('offline'));
+    await drawShareCard({ title: 'Route 66', highlight: ['US'], photo: '/route-66.webp', photoCredit: 'Photo: Dietmar Rabich, CC BY-SA 4.0' });
+    expect(textsDrawn(contexts.at(-1))).not.toContain('Photo: Dietmar Rabich, CC BY-SA 4.0');
   });
 
   it('draws the map instead when the photo can’t be fetched', async () => {

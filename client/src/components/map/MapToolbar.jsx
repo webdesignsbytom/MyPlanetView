@@ -217,8 +217,8 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
               <span aria-hidden='true' className='grid grid-cols-4 gap-1 text-center'>
                 {summary.figures.map(([value, word]) => (
                   <span key={word} className='grid content-start gap-0.5'>
-                    <span className='font-travel text-2xl leading-none'>{value}</span>
-                    <span className='text-[0.65rem] font-medium uppercase leading-tight tracking-wide opacity-80'>{word}</span>
+                    <span className='font-travel text-xl leading-none'>{value}</span>
+                    <span className='text-[0.6rem] font-medium uppercase leading-tight tracking-wide opacity-80'>{word}</span>
                   </span>
                 ))}
               </span>
@@ -312,7 +312,7 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
     // Strings between places (23 Nov 2026) open from the country list since 24 Nov 2026 (the
     // user's wish: a shorter bar)
     { id: 'timeline', label: 'Timeline', icon: <FaHistory aria-hidden='true' /> },
-    { id: 'badges', label: 'Badges and goals', icon: <FaSuitcase aria-hidden='true' /> },
+    { id: 'badges', label: 'Badges & Goals', icon: <FaSuitcase aria-hidden='true' /> },
     // The map's bucket list, ticked off as things are done (10 Dec 2026, the user's wish), before
     // Life's One Shots since 17 Dec 2026 (the user's wish: the two swapped)
     ...(showBucket ? [{ id: 'bucket', label: 'Bucket list', icon: <FaClipboardCheck aria-hidden='true' /> }] : []),

@@ -1,11 +1,7 @@
 // What earned a badge (docs/API.md "Badges and goals"; 27 Nov 2026, the user's wish): the things
 // a badge counts, in the order they happened, and the one that earned it, as the caller may see
 // the map, through its link too, and one traveller's from their trips.
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
-// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
-// them as they work when on (photoThemesOff.test.js tests them off)
-vi.mock('../../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 
 afterAll(cleanUp);
@@ -101,33 +97,18 @@ describe('a badge’s story', () => {
     expect(animals).toMatchObject({ have: 2, need: 10, earnedWith: null });
   });
 
-  it('lists the themes entered', async () => {
-    const uploaded = await uploadPhoto(owner.agent, map.id, { countryCode: 'FR' });
-    expect(uploaded.status, JSON.stringify(uploaded.body)).toBe(201);
-    const { photo } = data(uploaded);
-    const theme = await prisma.photoTheme.create({ data: { month: new Date('1999-03-01T00:00:00Z'), title: 'Story test doors' } });
-    try {
-      await prisma.photoThemeEntry.create({ data: { themeId: theme.id, photoId: photo.id, mapId: map.id, enteredById: owner.user.id } });
-      const themes = await story(owner, 'themes-3');
-      expect(themes).toMatchObject({ kind: 'themes', have: 1, need: 3, earnedWith: null });
-      expect(themes.items).toEqual([{ title: 'Story test doors', month: '1999-03-01', on: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) }]);
-    } finally {
-      await prisma.photoTheme.delete({ where: { id: theme.id } });
-    }
-  });
-
   it('gives a photo badge the photo that reached its count, hidden from viewers when it is hidden', async () => {
-    // Two uploaded above; 98 more, put on the map before them (so the newest upload is the 100th),
-    // the last of them hidden
+    // One uploaded above; 99 more, put on the map before it (so the upload is the 100th), the last
+    // of them hidden
     const base = Date.now() - 1000 * 60 * 60;
     await prisma.photo.createMany({
-      data: [...Array(98)].map((_, i) => ({
+      data: [...Array(99)].map((_, i) => ({
         mapId: map.id,
         uploaderId: owner.user.id,
         width: 10,
         height: 10,
         countryCode: 'FR',
-        hidden: i === 97,
+        hidden: i === 98,
         createdAt: new Date(base + (i + 1) * 1000),
       })),
     });

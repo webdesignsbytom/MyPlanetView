@@ -51,6 +51,7 @@ const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { anon, cleanUp, data, prisma, sentEmails, signUp } = await import('./helpers.js');
 const { displayPricePence, itemPricePence, postagePence } = await import('../../src/utils/shop.js');
+const { FALLBACK_RATES, itemPriceIn, postageIn } = await import('../../src/utils/shopCurrency.js');
 const { deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } = await import('../../src/domain/shop.js');
 const { findOrphanUploads } = await import('../../src/domain/mediaGeneric.js');
 const { resendPaidShopOrders } = await import('../../src/services/shop/orders.js');
@@ -138,7 +139,7 @@ describe('the print shop', () => {
   beforeEach(() => globalThis.__fakePrintfulReset());
 
   it('shows anyone the products, with Printful’s prices and print files where it gave them', async () => {
-    const res = await anon().get('/api/shop/products');
+    const res = await anon().get('/api/shop/products?currency=GBP');
     expect(res.status).toBe(200);
     const catalogue = data(res);
     expect(catalogue).toMatchObject({ currency: 'gbp', live: true, open: true });
@@ -148,6 +149,35 @@ describe('the print shop', () => {
     // A variant Printful gave no price for isn't offered, and keeps the list's own print file
     expect(posters.find((v) => v.id === 8952)).toEqual({ id: 8952, pricePence: null, printFile: { width: 5906, height: 8268, dpi: 300 }, available: false });
     expect(res.headers['cache-control']).toBe('public, max-age=600');
+  });
+
+  // 19 Dec 2026, JOBS.md job 5: the prices in the visitor's currency, at the day's rate (setup.js
+  // fixes the rates) with Stripe's conversion cushioned, an item up to .99
+  it('shows the products in the visitor’s currency: dollars by default, a signed-in account’s own', async () => {
+    const dollars = data(await anon().get('/api/shop/products'));
+    expect(dollars.currency).toBe('usd');
+    const poster = (catalogue) => catalogue.products[0].variants.find((v) => v.id === 8948).pricePence;
+    expect(poster(dollars)).toBe(itemPriceIn(displayPricePence(900), FALLBACK_RATES.USD));
+    expect(poster(dollars) % 100).toBe(99);
+    const euros = data(await anon().get('/api/shop/products?currency=EUR'));
+    expect(euros.currency).toBe('eur');
+    expect(poster(euros)).toBe(itemPriceIn(displayPricePence(900), FALLBACK_RATES.EUR));
+    // Signed in: the account's own (this browser's pick, as it isn't billed in one yet), kept privately
+    const own = await buyer.agent.get('/api/shop/products?currency=AUD');
+    expect(data(own).currency).toBe('aud');
+    expect(own.headers['cache-control']).toBe('private, max-age=600');
+  });
+
+  it('prices and takes an order in the account’s currency', async () => {
+    const dollarBuyer = await signUp('ShopDollarBuyer', { currency: 'USD' });
+    const key = await uploadPrintFile(dollarBuyer.agent);
+    const quote = data(await dollarBuyer.agent.post('/api/shop/quote').send(orderBody(key))).quote;
+    const unit = itemPriceIn(UNIT, FALLBACK_RATES.USD);
+    const postage = postageIn(POSTAGE, FALLBACK_RATES.USD);
+    expect(quote).toEqual({ unitPence: unit, itemsPence: unit, postagePence: postage, totalPence: unit + postage, currency: 'usd' });
+    const { order, session } = await startCheckout(dollarBuyer);
+    expect(order).toMatchObject({ currency: 'usd', unitPence: unit, postagePence: postage, totalPence: unit + postage, costPence: Math.ceil(1620 * FALLBACK_RATES.USD) });
+    expect(session.params.line_items.map((item) => item.price_data.currency)).toEqual(['usd', 'usd']);
   });
 
   it('lets only a verified member upload a print file, a JPEG or PNG up to 60 MB', async () => {

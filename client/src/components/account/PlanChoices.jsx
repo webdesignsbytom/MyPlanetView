@@ -5,13 +5,12 @@ import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 import Button from '@/components/common/Button';
 import AppLink from '@/components/common/AppLink';
 // Utils
-import { PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
-import { INTERVAL_NAMES, choicePrice, dealApplies, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import { PAID_PLAN_IDS, formatPrice, planOf } from '@/utils/constants/plans';
+import { INTERVAL_NAMES, billingCurrency, choicePrice, dealApplies, hasSubscription, intervalPriceText, perMonthPrice, planPrice, priceText, yearlyMonthText } from '@/utils/plans/billing';
 import { DEAL_NAME, dealNoteText } from '@/utils/plans/dealOffers';
 import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
-import { formatPence } from '@/utils/constants/plans';
 import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
@@ -28,9 +27,13 @@ import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
 // `founding.applies`, every plan is at it (the usual one struck through): a founding member's on
 // any plan, anyone else's while places are left (with how many). A special offer (`billing.deal`,
 // JOBS.md job 22, a free member's, sent by email): its price on every plan the same way, with
-// what it is and its last day.
+// what it is and its last day. Every price is in the account's currency (GET /billing's `currency`).
+// A yearly price shows as its month with the year's total ("£4.00 a month, paid yearly (£47.99 a
+// year)"; 19 Dec 2026, the user's wish: the yearly price first).
 function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
   const current = planOf(billing.plan);
+  const currency = billingCurrency(billing);
+  const money = (amount) => formatPrice(amount, currency);
   // A subscription's own plan is only known when it's the one in force
   const paying = hasSubscription(billing) && billing.source === 'STRIPE';
   // A promo code's free days: only for a Checkout (no subscription yet)
@@ -74,7 +77,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
       ) : null}
       {offer ? (
         <p className='border-2 border-dashed border-status-good bg-paper-cream p-3 text-sm' data-testid='invite-offer'>
-          {inviteOfferText(offer)}
+          {inviteOfferText(offer, currency)}
         </p>
       ) : null}
       <ul className='grid gap-2 sm:grid-cols-2'>
@@ -97,20 +100,29 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry }) {
                   {trial ? `Free for ${trial.days} days, then ` : ''}
                   {offerCovers(offer, plan.id)
                     ? interval === 'YEAR'
-                      ? `${formatPence(price - yearlyInviteSaving(plan.id))} for your first year, then `
-                      : `${formatPence(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
+                      ? `${money(price - yearlyInviteSaving(plan.id, currency))} for your first year, then `
+                      : `${money(offerMonthlyPrice(plan.id, price))} a month for 3 months, then `
                     : ''}
                   {price < usual ? (
                     <span data-founding-price={deal ? undefined : plan.id} data-deal-price={deal ? plan.id : undefined}>
                       <s className='opacity-70' aria-hidden='true'>
-                        {formatPence(usual)}
+                        {interval === 'YEAR' ? perMonthPrice(usual, currency) : money(usual)}
                       </s>{' '}
-                      {priceText(price, interval)}
-                      <span className='sr-only'> (usually {formatPence(usual)})</span>
+                      {interval === 'YEAR' ? (
+                        <>
+                          {yearlyMonthText(price, currency)} ({priceText(price, 'YEAR', currency)}
+                          <span className='sr-only'>, usually {money(usual)}</span>)
+                        </>
+                      ) : (
+                        <>
+                          {priceText(price, interval, currency)}
+                          <span className='sr-only'> (usually {money(usual)})</span>
+                        </>
+                      )}
                       {deal ? ', for as long as you keep it' : ', the founding members’ price'}
                     </span>
                   ) : (
-                    priceText(price, interval)
+                    intervalPriceText(price, interval, currency)
                   )}
                   .{' '}
                   {plan.limits.photosPerCountry.toLocaleString('en-GB')} photos of each country, originals kept

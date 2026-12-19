@@ -17,6 +17,43 @@ describe('GET /api/billing', () => {
   });
 });
 
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; job 5, 19 Dec 2026),
+// as the server's: billed, else asked, else saved, else guessed, else US dollars
+describe('the currency', () => {
+  it('a subscription from before currencies is billed in pounds, fixed whatever is asked', async () => {
+    const billing = (await get('/api/billing', { currency: 'EUR' })).data;
+    expect(billing).toMatchObject({ currency: 'GBP', currencyFixed: true, prices: { currency: 'GBP' } });
+    expect(billing.prices.plans.REGULAR).toEqual({ MONTH: 599, YEAR: 4799 });
+  });
+
+  it('with nothing billed, follows the ask, the saved one, the guess, else US dollars', async () => {
+    noSubscription();
+    expect((await get('/api/billing')).data).toMatchObject({ currency: 'USD', currencyFixed: false });
+    expect((await get('/api/billing', { guess: 'AUD' })).data.currency).toBe('AUD');
+    const saved = await put('/api/billing/currency', { currency: 'cad' });
+    expect(saved.data).toEqual({ currency: 'CAD', fixed: false });
+    expect(testUser().currency).toBe('cad');
+    expect((await get('/api/billing', { guess: 'AUD' })).data.currency).toBe('CAD');
+    const asked = (await get('/api/billing', { currency: 'EUR', guess: 'AUD' })).data;
+    expect(asked).toMatchObject({ currency: 'EUR', savedCurrency: 'CAD', prices: { currency: 'EUR' } });
+    expect(asked.prices.plans.PREMIUM).toEqual({ MONTH: 899, YEAR: 7499 });
+  });
+
+  it('refuses a currency it doesn’t have', async () => {
+    expect((await put('/api/billing/currency', { currency: 'JPY' })).status).toBe(400);
+    signOut();
+    expect((await put('/api/billing/currency', { currency: 'EUR' })).status).toBe(401);
+  });
+
+  it('a Checkout charges the account’s currency, and it stays', async () => {
+    noSubscription();
+    db().foundingTaken = 250;
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH', currency: 'AUD' })).status).toBe(200);
+    expect(subscriptionOf(USER)).toMatchObject({ currency: 'aud' });
+    expect((await get('/api/billing', { currency: 'GBP' })).data).toMatchObject({ currency: 'AUD', currencyFixed: true });
+  });
+});
+
 // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a
 // card): 30 days of a paid plan through Checkout, then its price unless cancelled, once per plan
 // per account, as the server's
@@ -330,9 +367,13 @@ describe('special offers', () => {
     expect((await get('/api/billing')).data.deal).toBeNull();
     expect((await get('/api/billing/deal')).data).toEqual({ deal: null });
     noSubscription();
-    const deal = { id: offer.id, percentOff: 25, endsAt: offer.endsAt, prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+    // Priced in the account's currency: nothing billed, picked or guessed is US dollars
+    const deal = { id: offer.id, percentOff: 25, endsAt: offer.endsAt, currency: 'USD', prices: { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } } };
     expect((await get('/api/billing')).data.deal).toEqual(deal);
     expect((await get('/api/billing/deal')).data).toEqual({ deal });
+    const inPounds = { ...deal, currency: 'GBP', prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+    expect((await get('/api/billing', { currency: 'GBP' })).data.deal).toEqual(inPounds);
+    expect((await get('/api/billing/deal', { guess: 'GBP' })).data).toEqual({ deal: inPounds });
     signOut();
     expect((await get('/api/billing/deal')).status).toBe(401);
   });

@@ -55,7 +55,6 @@ describe('the travel features’ events', () => {
       createCountryMapEvent: 'countryMaps',
       createBillingEvent: 'billing',
       createOfferEvent: 'offers',
-      createThemeEvent: 'themes',
       createChallengeEvent: 'challenges',
       createGuessGameEvent: 'guessGames',
       createPhotoShowEvent: 'photoShows',

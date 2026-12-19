@@ -4,7 +4,7 @@
 // time, your photos on other people's maps) and joins them into one JSON file, as one
 // answer would be too big for the host (Vercel's 4.5 MB) on a big map.
 import { BusinessName } from './constants/siteConstants.js';
-import { planOf } from './constants/plans.js';
+import { currencyOf, planOf } from './constants/plans.js';
 import { effectivePlan } from './plans.js';
 import { isUuid } from './travelValidation.js';
 import { storedColours } from './mapDesigns.js';
@@ -100,7 +100,9 @@ export function exportAccountView({
       promoFreeMonthUsedAt: iso(profile?.promoTrialUsedAt),
       // Give a month, get a month: their own invite code and each month a friend brought
       inviteCode: referralCode?.code ?? null,
-      friendRewards: referralRewards.map((r) => ({ kind: r.kind, amountPence: r.amountPence ?? null, given: iso(r.appliedAt), at: iso(r.createdAt) })),
+      friendRewards: referralRewards.map((r) => ({ kind: r.kind, amountPence: r.amountPence ?? null, currency: currencyOf(r.currency), given: iso(r.appliedAt), at: iso(r.createdAt) })),
+      // The currency they see prices in until they're billed (docs/API.md "Prices in your currency")
+      pricesShownIn: currencyOf(profile?.currency),
       // Special offers they were sent (JOBS.md job 22), and the one they took
       specialOffers: dealOffers.map((d) => ({ percentOff: d.percentOff, sent: iso(d.sentAt), ends: iso(d.endsAt), taken: iso(d.takenAt), plan: d.plan ?? null })),
     },
@@ -114,6 +116,7 @@ export function exportAccountView({
             extraMaps: subscription.extraMaps,
             currentPeriodEnd: iso(subscription.currentPeriodEnd),
             cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+            currency: currencyOf(subscription.currency),
             startedAt: iso(subscription.createdAt),
           }
         : null,
@@ -124,6 +127,7 @@ export function exportAccountView({
         plan: g.plan,
         months: g.months,
         pricePence: g.amountPence,
+        currency: currencyOf(g.currency),
         forName: g.toName ?? null,
         message: g.message ?? null,
         paidAt: iso(g.paidAt),

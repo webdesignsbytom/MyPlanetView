@@ -44,7 +44,7 @@ export default function useAchievements({ mapId = null, shareCode = null, enable
       setState({ badges: badges.badges || [], goals: goals.goals || [], travellers: badges.travellers || [], loading: false, error: null });
     } catch (err) {
       if (generation !== generationRef.current) return;
-      setState((prev) => ({ ...prev, loading: false, error: err.friendlyMessage || 'Badges and goals could not be loaded.' }));
+      setState((prev) => ({ ...prev, loading: false, error: err.friendlyMessage || 'Badges & Goals could not be loaded.' }));
     }
   }, [where]);
 

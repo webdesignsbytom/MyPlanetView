@@ -14,7 +14,7 @@ import { BusinessName } from './constants/siteConstants.js';
 const PREVIEW_PATHS = Object.freeze([
   [/^\/shared\/([^/]+)\/?$/, 'shared'],
   [/^\/challenges\/join\/([^/]+)\/?$/, 'challenge'],
-  [/^\/vs\/join\/([^/]+)\/?$/, 'vs'],
+  [/^\/travel-showdown\/join\/([^/]+)\/?$/, 'vs'],
   [/^\/show\/([^/]+)\/?$/, 'show'],
   [/^\/postcard\/([^/]+)\/?$/, 'postcard'],
   [/^\/guess\/([^/]+)\/?$/, 'guess'],

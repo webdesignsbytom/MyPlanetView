@@ -14,7 +14,7 @@ const RESULT_LOOK = {
 };
 
 /**
- * One past game in the history: the landmark's model, small, then its number and day, its
+ * One past game in the history: the landmark's model, small, then its day (never a number), its
  * name and country with the country's flag, the squares and arrows of the guesses as shared,
  * and how it ended in a pill ("🏆 3/6", "X/6", "Unfinished"; in words for screen readers).
  * `entry` is a historyEntries() item; `model` its model, or null when it isn't known.
@@ -46,16 +46,13 @@ function DailyHistoryItem({ entry, model }) {
       )}
       <div className='grid min-w-0 gap-1'>
         <p className='text-xs uppercase tracking-wide text-atlas-gold' data-daily-history-day={day}>
-          #{number}
-          <span aria-hidden='true'> · </span>
-          <span className='sr-only'>, </span>
           {historyDayWords(day)}
         </p>
         <p className='grid grid-flow-col items-center justify-start gap-2 font-semibold leading-snug' data-daily-history-place=''>
           {answers.map((code) => (
             <CountryFlag key={code} code={code} className='h-4 w-[1.35rem]' />
           ))}
-          <span className='min-w-0 break-words'>{model ? `${model.name}, ${answers.map((code) => countryName(code)).join(' and ')}` : `Landmark #${number}`}</span>
+          <span className='min-w-0 break-words'>{model ? `${model.name}, ${answers.map((code) => countryName(code)).join(' and ')}` : 'That day’s landmark'}</span>
         </p>
         <p aria-hidden='true' className='text-sm' data-daily-history-marks=''>
           {resultMarks(guesses)}

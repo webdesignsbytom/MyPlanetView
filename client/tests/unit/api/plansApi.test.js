@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import client from '@/api/client';
 import * as api from '@/api/plansApi';
 
@@ -7,23 +7,34 @@ vi.mock('@/api/client', async () => {
   return { default: makeFakeClient(), apiHost: '' };
 });
 
-beforeEach(() => client.reset());
+// The setup picks pounds; a browser in Paris guesses euros. Every billing request says both
+// (docs/API.md "Prices in your currency"): a GET in its query, a POST in its body
+beforeEach(() => {
+  client.reset();
+  vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Europe/Paris' });
+});
+afterEach(() => vi.restoreAllMocks());
+
+const ASK = { params: { currency: 'GBP', guess: 'EUR' } };
+const SAY = { currency: 'GBP', currencyGuess: 'EUR' };
 
 const CASES = [
-  ['getBilling', () => api.getBilling(), 'get', ['/api/billing']],
-  ['startCheckout', () => api.startCheckout({ plan: 'REGULAR', interval: 'month' }), 'post', ['/api/billing/checkout', { plan: 'REGULAR', interval: 'month', extraMaps: 0 }]],
-  ['startCheckout', () => api.startCheckout({ plan: 'FREE', interval: 'year', extraMaps: 2 }), 'post', ['/api/billing/checkout', { plan: 'FREE', interval: 'year', extraMaps: 2 }]],
-  ['changePlan', () => api.changePlan({ plan: 'PREMIUM', interval: 'year', extra: 'dropped' }), 'post', ['/api/billing/change-plan', { plan: 'PREMIUM', interval: 'year' }]],
-  ['setExtraMaps', () => api.setExtraMaps({ quantity: 3 }), 'post', ['/api/billing/extra-maps', { quantity: 3 }]],
-  ['setExtraMaps', () => api.setExtraMaps({ quantity: 1, interval: 'month' }), 'post', ['/api/billing/extra-maps', { quantity: 1, interval: 'month' }]],
+  ['getBilling', () => api.getBilling(), 'get', ['/api/billing', true, ASK]],
+  ['startCheckout', () => api.startCheckout({ plan: 'REGULAR', interval: 'month' }), 'post', ['/api/billing/checkout', { plan: 'REGULAR', interval: 'month', extraMaps: 0, ...SAY }]],
+  ['startCheckout', () => api.startCheckout({ plan: 'FREE', interval: 'year', extraMaps: 2 }), 'post', ['/api/billing/checkout', { plan: 'FREE', interval: 'year', extraMaps: 2, ...SAY }]],
+  ['changePlan', () => api.changePlan({ plan: 'PREMIUM', interval: 'year', extra: 'dropped' }), 'post', ['/api/billing/change-plan', { plan: 'PREMIUM', interval: 'year', ...SAY }]],
+  ['setExtraMaps', () => api.setExtraMaps({ quantity: 3 }), 'post', ['/api/billing/extra-maps', { quantity: 3, ...SAY }]],
+  ['setExtraMaps', () => api.setExtraMaps({ quantity: 1, interval: 'month' }), 'post', ['/api/billing/extra-maps', { quantity: 1, interval: 'month', ...SAY }]],
+  // The currency kept on the account (docs/API.md "Prices in your currency")
+  ['saveCurrency', () => api.saveCurrency('AUD'), 'put', ['/api/billing/currency', { currency: 'AUD' }]],
   ['openBillingPortal', () => api.openBillingPortal(), 'post', ['/api/billing/portal', {}]],
   // Free trials (docs/API.md "Free trials")
-  ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH' }]],
+  ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', ...SAY }]],
   // Paid yearly once the trial ends
-  ['startTrial', () => api.startTrial('REGULAR', 'YEAR'), 'post', ['/api/billing/trials', { plan: 'REGULAR', interval: 'YEAR' }]],
-  ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial']],
+  ['startTrial', () => api.startTrial('REGULAR', 'YEAR'), 'post', ['/api/billing/trials', { plan: 'REGULAR', interval: 'YEAR', ...SAY }]],
+  ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial', true, ASK]],
   // A special offer running (JOBS.md job 22)
-  ['getDeal', () => api.getDeal(), 'get', ['/api/billing/deal']],
+  ['getDeal', () => api.getDeal(), 'get', ['/api/billing/deal', true, ASK]],
   // The founding members' price (docs/API.md "Founding members' price"): anyone may ask
   ['getFoundingOffer', () => api.getFoundingOffer(), 'get', ['/api/billing/founding']],
   ['getLeavingOptions', () => api.getLeavingOptions(), 'get', ['/api/users/leaving-options']],

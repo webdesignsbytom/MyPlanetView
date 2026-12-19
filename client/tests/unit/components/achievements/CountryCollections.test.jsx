@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CountryCollections from '@/components/achievements/CountryCollections';
+import { medalUrl } from '@/utils/achievements/medalArt';
 
 // The country collections on the suitcase (24 Nov 2026): a row per place started, its medals
 const tier = (place, name, have, need, earnedAt = null) => ({ key: `collect-${place}-${name}`, group: 'collections', place, tier: name, have, need, earnedAt });
@@ -36,6 +37,13 @@ describe('CountryCollections', () => {
     ]);
     expect(medals[0].textContent).toContain('Earned 20 Nov 2026');
     expect(medals[1].textContent).toContain('20 of 29');
+    // An earned one is the site's medal, its disc alone (19 Dec 2026); one to come a dashed ring
+    const art = medals[0].querySelector('img[data-medal-art]');
+    expect(art.getAttribute('data-medal-art')).toBe('bronze');
+    expect(art.getAttribute('src')).toBe(medalUrl('bronze', { ribbon: false }));
+    expect(art.getAttribute('alt')).toBe('');
+    expect(medals[1].querySelector('img')).toBeNull();
+    expect(medals[1].querySelector('.border-dashed')).not.toBeNull();
     // Its words for screen readers and as a tooltip
     expect(medals[2].getAttribute('title')).toBe('Every one of Italy’s landmarks stamped in the passport, by a photo or a “been here” tick.');
     expect(screen.getByRole('list', { name: 'Medals for Italy' })).toBeTruthy();

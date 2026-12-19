@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  FIRST_INTERVAL,
   REFUND_DAYS,
   billingFrom,
   extraMapPrice,
@@ -7,13 +8,17 @@ import {
   forgetPendingMap,
   goToUrl,
   hasSubscription,
+  intervalPriceText,
   monthsFreeWords,
+  perMonthPrice,
   planCardLabel,
   planPrice,
   plansMonthsFreeWords,
   priceText,
   readPendingMap,
   savePendingMap,
+  yearlyMonthText,
+  yearlyPerMonth,
 } from '@/utils/plans/billing';
 
 afterEach(() => vi.useRealTimers());
@@ -30,10 +35,27 @@ describe('hasSubscription', () => {
 
 describe('prices', () => {
   it('words a price and its interval', () => {
-    expect(priceText(499, 'MONTH')).toBe('£4.99 a month');
-    expect(priceText(4900, 'YEAR')).toBe('£49 a year');
-    expect(priceText(399, undefined)).toBe('£3.99');
+    expect(priceText(499, 'MONTH', 'GBP')).toBe('£4.99 a month');
+    expect(priceText(4900, 'YEAR', 'GBP')).toBe('£49 a year');
+    expect(priceText(399, undefined, 'GBP')).toBe('£3.99');
+    expect(priceText(1049, 'MONTH', 'CAD')).toBe('C$10.49 a month');
     expect(REFUND_DAYS).toBe(14);
+  });
+
+  // 19 Dec 2026, the user's wish: the yearly price first, as a monthly figure
+  it('shows a yearly price as its month, rounded up to the penny, with the year’s total', () => {
+    expect(FIRST_INTERVAL).toBe('YEAR');
+    expect(yearlyPerMonth(4799)).toBe(400);
+    // Never less than it is: £63.99 a year is £5.3325 a month
+    expect(yearlyPerMonth(6399)).toBe(534);
+    expect(yearlyPerMonth(1200)).toBe(100);
+    expect(perMonthPrice(4799, 'GBP')).toBe('£4.00');
+    expect(perMonthPrice(6399, 'GBP')).toBe('£5.34');
+    expect(perMonthPrice(5999, 'USD')).toBe('$5.00');
+    expect(perMonthPrice(10999, 'CAD')).toBe('C$9.17');
+    expect(yearlyMonthText(4799, 'GBP')).toBe('£4.00 a month, paid yearly');
+    expect(intervalPriceText(4799, 'YEAR', 'GBP')).toBe('£4.00 a month, paid yearly (£47.99 a year)');
+    expect(intervalPriceText(599, 'MONTH', 'GBP')).toBe('£5.99 a month');
   });
 
   it('takes the server’s prices when it sent them, else the constants', () => {

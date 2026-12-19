@@ -9,12 +9,12 @@ import MapActionButton from './MapActionButton';
 // Shown only while there are some; `more` when there are more than one page holds. `stretch`
 // fills its place, as in the statistics' grid of buttons (15 Dec 2026); else it's as wide as its words.
 // A photo's icon before its words (19 Dec 2026, the user's wish), laid out as the buttons beside it
-// (`iconStart`, `smallOnPhone`: MapActionButton's).
-function UnplacedPhotosButton({ count, more = false, onOpen, stretch = false, iconStart = false, smallOnPhone = false }) {
+// (`iconStart`: MapActionButton's).
+function UnplacedPhotosButton({ count, more = false, onOpen, stretch = false, iconStart = false }) {
   if (!count) return null;
   return (
     <div className={stretch ? 'grid' : 'grid justify-items-start'}>
-      <MapActionButton quiet onClick={onOpen} iconStart={iconStart} smallOnPhone={smallOnPhone}>
+      <MapActionButton quiet onClick={onOpen} iconStart={iconStart}>
         <FaImage aria-hidden='true' />
         {/* One string: the button is a grid, so separate text nodes would sit apart */}
         <span>{`Unplaced photos (${count}${more ? '+' : ''})`}</span>

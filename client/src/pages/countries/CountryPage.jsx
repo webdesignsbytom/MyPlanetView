@@ -2,35 +2,43 @@ import React from 'react';
 // Utils
 import { countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
 import { countryPageSchema } from '@/utils/countries/countrySchema';
-import { landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import PaperCard from '@/components/common/PaperCard';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
+import GuideSection, { GuideDivider } from '@/components/countries/GuideSection';
+import CountryStamp from '@/components/countries/CountryStamp';
 import CountryWhenToGo from '@/components/countries/CountryWhenToGo';
 import CountryCulture from '@/components/countries/CountryCulture';
 import CountryLandmarks from '@/components/countries/CountryLandmarks';
-import GuidePhoto from '@/components/countries/GuidePhoto';
 import CountryFacts from '@/components/countries/CountryFacts';
 import CountryStartMap from '@/components/countries/CountryStartMap';
 import CountryTravelOffers from '@/components/countries/CountryTravelOffers';
+// Styles: the guides' own, on the page's ground
+import '@/styles/countryGuide.css';
 
 /**
- * A country guide, /countries/<slug> (public, pre-rendered, indexed once checked): the
- * poster and headline, an overview, when to go, culture and customs, the landmarks, the
- * practical facts, travel offers (the Travel Desk and two partner cards, for every visitor)
- * and a way to start a map. `page` is the content file with the country's
- * name and landmarks (lazyPages.js loads it with this code, so the first render is whole).
- * Drafts exist only on the dev server, and are never indexed. Beside the overview, the
- * country's first landmark with a photo (its well-known ones come first).
+ * A country guide, /countries/<slug> (public, pre-rendered, indexed once checked). In the site's
+ * new look since 19 Dec 2026 (the user's wish: "a full on glow up ... a cross between the about
+ * page and bucket list page. with cool stylings on important things. but lots of text just laid
+ * out on the page"), as wide as About: the bucket list's top (CountryPageHeader: the name, the
+ * summary, the best months, the poster and the best-known landmark's photo as prints), then, three
+ * quarters of its width from lg, its words straight on the page's ground: the overview, when to go
+ * (the months on a card), culture and customs (what to eat on a card, as a menu), the landmarks
+ * as prints, the practical facts on a card, travel offers on a navy banner (the Travel Desk and
+ * two partner cards, for every visitor) and a way to start a map. `page` is the content file with
+ * the country's name and landmarks (lazyPages.js loads it with this code, so the first render is
+ * whole). Drafts exist only on the dev server, and are never indexed. A gold compass star parts
+ * each of the guide's parts from the next (GuideDivider; 19 Dec 2026, the user's report: they ran
+ * together), but none under the phrases' table, before the landmarks (the same day, the user's
+ * wish: "get rid of this underline with a star below the phrases table"), and the country's stamp
+ * fills the room under the Overview heading.
  */
 function CountryPage({ page }) {
   const meta = countryPageMeta(page, page.name);
   const named = nameInSentence(page.name);
   const isDraft = page.status !== 'checked';
-  const featured = page.landmarks.find((landmark) => landmark.photo);
-  const featuredPhoto = featured ? landmarkGuidePhoto(featured) : null;
 
   return (
     <>
@@ -43,43 +51,33 @@ function CountryPage({ page }) {
         canonicalPath={meta.path}
       />
 
-      <PublicPageLayout mainProps={{ 'aria-labelledby': 'country-title', 'aria-describedby': 'country-summary' }}>
+      <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'country-title', 'aria-describedby': 'country-summary' }}>
         <CountryPageHeader page={page} />
 
-        <PaperCard title='Overview' titleId='country-overview-heading'>
-          <div className={`grid gap-6 ${featuredPhoto ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start' : ''}`}>
-            <div className='grid content-start gap-3'>
-              {page.overview.map((paragraph) => (
-                <p key={paragraph} className='max-w-prose leading-relaxed'>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-            {featuredPhoto ? (
-              <div className='grid w-full max-w-sm justify-self-center lg:max-w-none'>
-                <GuidePhoto
-                  photo={featuredPhoto}
-                  alt={`${featured.name}, ${page.name}`}
-                  caption={featured.name}
-                  frameClass={featuredPhoto.height > featuredPhoto.width ? 'aspect-[3/4]' : 'aspect-[4/3]'}
-                  tilt='rotate-1'
-                />
-              </div>
-            ) : null}
-          </div>
-        </PaperCard>
+        <div className={`grid gap-12 pt-6 sm:gap-14 lg:pt-10 ${UNDER_HERO_WIDTH}`} data-guide-content=''>
+          <GuideSection id='country-overview-heading' kicker={`Welcome to ${named}`} title='Overview' columns aside={<CountryStamp code={page.code} lines={page.stamp} />} data-guide-overview=''>
+            {page.overview.map((paragraph, index) => (
+              <p key={paragraph} className={`max-w-prose text-lg leading-relaxed ${index ? '' : 'guide-dropcap'}`}>
+                {paragraph}
+              </p>
+            ))}
+          </GuideSection>
 
-        <CountryWhenToGo name={page.name} whenToGo={page.whenToGo} />
-        <CountryCulture culture={page.culture} />
-        <CountryLandmarks named={named} landmarks={page.landmarks} />
-        <CountryFacts name={page.name} facts={page.facts} />
+          <GuideDivider />
+          <CountryWhenToGo name={page.name} named={named} whenToGo={page.whenToGo} />
+          <GuideDivider />
+          <CountryCulture culture={page.culture} named={named} />
+          <CountryLandmarks named={named} landmarks={page.landmarks} />
+          <GuideDivider />
+          <CountryFacts name={page.name} facts={page.facts} />
 
-        <CountryTravelOffers
-          guide={{ code: page.code, name: page.name, slug: page.slug, months: page.whenToGo.months }}
-          named={named}
-        />
+          <CountryTravelOffers
+            guide={{ code: page.code, name: page.name, slug: page.slug, months: page.whenToGo.months }}
+            named={named}
+          />
 
-        <CountryStartMap named={named} />
+          <CountryStartMap named={named} centred />
+        </div>
       </PublicPageLayout>
     </>
   );

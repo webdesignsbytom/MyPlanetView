@@ -47,7 +47,7 @@ function GoalTag({ goals, badges, onOpen, onIntent }) {
         onFocus={onIntent}
         onPointerDown={onIntent}
         className={`max-w-[min(18rem,calc(100vw-1.5rem))] text-sm transition hover:brightness-105 ${onPhones}`}
-        aria-label={`${kicker}: ${title}${detail ? `, ${detail}` : ''}. Open badges and goals`}
+        aria-label={`${kicker}: ${title}${detail ? `, ${detail}` : ''}. Open Badges & Goals`}
       >
         <span className='grid gap-1'>
           <span className='grid grid-cols-reg items-center gap-1.5 font-travel text-xs uppercase tracking-wide text-poster-brown'>

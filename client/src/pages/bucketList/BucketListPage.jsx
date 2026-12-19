@@ -147,6 +147,7 @@ function BucketListPage() {
                 canEdit={canEdit}
                 editable={editable}
                 splitUk={Boolean(map?.splitUk)}
+                onAdd={canEdit ? () => goTo(addRef.current, { field: true }) : null}
                 titleId={`${headingId}-list`}
               />
             </div>

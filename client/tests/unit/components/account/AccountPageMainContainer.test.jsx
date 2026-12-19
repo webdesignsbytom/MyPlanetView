@@ -19,22 +19,23 @@ vi.mock('@/components/account/AccountDataSection', () => stub('data'));
 vi.mock('@/components/account/AccountDeleteSection', () => stub('delete'));
 
 describe('AccountPageMainContainer', () => {
-  it('lays out every section in its own named card, in order, the delete card in red', () => {
+  // 19 Dec 2026, the user's wish: the page redesigned, its cards grouped as its index lists them
+  it('lays out every section in its own named card, in its group’s order, the delete card in red', () => {
     const { container } = render(<AccountPageMainContainer />);
-    const cards = [...container.querySelectorAll(':scope > section')];
-    expect(cards.map((card) => [card.getAttribute('aria-labelledby'), card.querySelector('h2').textContent, card.querySelector('[data-section]').dataset.section])).toEqual([
-      ['account-profile-heading', 'Profile', 'profile'],
-      ['account-plan-heading', 'Your plan', 'plan'],
-      ['account-gifts-heading', 'Gifts', 'gifts'],
-      ['account-postcards-heading', 'Postcards you sent', 'postcards'],
-      ['account-invite-heading', 'Invite a friend', 'referral'],
-      ['account-import-heading', 'Bring your travels', 'import'],
-      ['account-emails-heading', 'Emails we send', 'emails'],
-      ['account-email-heading', 'Email', 'email'],
-      ['account-password-heading', 'Password', 'password'],
-      ['account-sessions-heading', 'Devices', 'sessions'],
-      ['account-data-heading', 'Your data', 'data'],
-      ['account-delete-heading', 'Delete account', 'delete'],
+    const cards = [...container.querySelectorAll('[data-account-cards] > section')];
+    expect(cards.map((card) => [card.id, card.getAttribute('aria-labelledby'), card.querySelector('h2').textContent, card.querySelector('[data-section]').dataset.section])).toEqual([
+      ['account-profile', 'account-profile-heading', 'Profile', 'profile'],
+      ['account-email', 'account-email-heading', 'Email', 'email'],
+      ['account-password', 'account-password-heading', 'Password', 'password'],
+      ['account-sessions', 'account-sessions-heading', 'Devices', 'sessions'],
+      ['account-plan', 'account-plan-heading', 'Your plan', 'plan'],
+      ['account-gifts', 'account-gifts-heading', 'Gifts', 'gifts'],
+      ['account-invite', 'account-invite-heading', 'Invite a friend', 'referral'],
+      ['account-postcards', 'account-postcards-heading', 'Postcards you sent', 'postcards'],
+      ['account-import', 'account-import-heading', 'Bring your travels', 'import'],
+      ['account-emails', 'account-emails-heading', 'Emails we send', 'emails'],
+      ['account-data', 'account-data-heading', 'Your data', 'data'],
+      ['account-delete', 'account-delete-heading', 'Delete account', 'delete'],
     ]);
     // the plan card is where "Upgrade to First Class" links (/account#account-plan-heading)
     expect(document.getElementById('account-plan-heading')).toBeTruthy();

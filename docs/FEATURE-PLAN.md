@@ -150,7 +150,6 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 
 Still to decide (each is also in [WAITING-ON-YOU.md](WAITING-ON-YOU.md), with what the code does until then):
 - **Partners:** which affiliate partners and which print partner.
-- **Themes:** who writes the year of monthly themes.
 - **VAT:** UK VAT decided (29 Nov 2026: not registered until £90,000 turnover). Still open: EU sales, handled yourself through the EU's non-Union OSS scheme or by a merchant of record.
 
 ## Risks

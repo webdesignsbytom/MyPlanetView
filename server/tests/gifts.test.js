@@ -21,10 +21,19 @@ describe('parseGiftOrder', () => {
     expect(parseGiftOrder({ plan: 'REGULAR', message: 'x'.repeat(301) })).toEqual({ error: 'invalidGiftText' });
     expect(parseGiftOrder({ plan: 'REGULAR', message: 42 })).toEqual({ error: 'invalidGiftText' });
   });
-  it('offers both paid plans for a year at their yearly prices', () => {
-    expect(giftOffers()).toEqual([
-      { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799 },
-      { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399 },
+  it('offers both paid plans for a year at their yearly prices, in the currency asked', () => {
+    expect(giftOffers('GBP')).toEqual([
+      { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799, currency: 'GBP' },
+      { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399, currency: 'GBP' },
+    ]);
+    expect(giftOffers('aud').map((offer) => [offer.pence, offer.currency])).toEqual([
+      [8999, 'AUD'],
+      [11999, 'AUD'],
+    ]);
+    // No currency: US dollars, the default
+    expect(giftOffers().map((offer) => [offer.pence, offer.currency])).toEqual([
+      [5999, 'USD'],
+      [7999, 'USD'],
     ]);
   });
 });

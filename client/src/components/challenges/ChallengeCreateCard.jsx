@@ -8,16 +8,18 @@ import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { challengePath } from '@/utils/constants/routes';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import BoardingPass from '@/components/auth/BoardingPass';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import ChallengeFields from './ChallengeFields';
 // Utils
 import { challengeBodyFrom, emptyChallengeForm } from '@/utils/challenges/challengeForm';
+import { START_CHALLENGE } from '@/utils/challenges/challengeWords';
 
-// "Start a challenge": its details and the map that counts for the starter, who's in it
-// from the start. Then its page opens, with the link to send friends. `locked`: the email
-// address isn't verified yet, so it says so instead.
+// "Start a challenge", on the site's boarding pass (19 Dec 2026, the user's wish): its details
+// and the map that counts for the starter, who's in it from the start. Then its page opens,
+// with the link to send friends. `locked`: the email address isn't verified yet, so it says so
+// instead.
 function ChallengeCreateCard({ locked = false }) {
   const navigate = useNavigate();
   const maps = useCountableMaps();
@@ -52,22 +54,36 @@ function ChallengeCreateCard({ locked = false }) {
   };
 
   return (
-    <PaperCard title='Start a challenge' titleId='start-challenge-heading'>
-      {locked ? (
-        <p className='text-sm'>Verify your email address to start a challenge. Use the link we emailed you, or send a new one from your account page.</p>
-      ) : (
-        <form className='grid gap-3' onSubmit={submit} noValidate>
-          <ChallengeFields idPrefix='new-challenge' form={{ ...form, mapId }} errors={errors} onChange={change} mapOptions={maps.options} />
-          <InlineAlert>{error || maps.error}</InlineAlert>
-          <div className='grid justify-items-end'>
-            {/* Not before the maps have loaded: the one that counts is chosen from them */}
-            <Button type='submit' busy={busy} disabled={maps.loading}>
-              Start it
-            </Button>
-          </div>
-        </form>
-      )}
-    </PaperCard>
+    // The site's boarding pass, as the bucket list's add form (19 Dec 2026, the user's wish: "a
+    // form like the bucket list")
+    <section aria-labelledby='start-challenge-heading' data-challenge-start=''>
+      <BoardingPass
+        kicker={START_CHALLENGE.kicker}
+        title={START_CHALLENGE.title}
+        headingId='start-challenge-heading'
+        headingLevel={2}
+        subtitle={START_CHALLENGE.subtitle}
+        route={START_CHALLENGE.route}
+        stub={START_CHALLENGE.stub}
+        stamp={START_CHALLENGE.stamp}
+        widthClassName=''
+      >
+        {locked ? (
+          <p className='text-sm'>Verify your email address to start a challenge. Use the link we emailed you, or send a new one from your account page.</p>
+        ) : (
+          <form className='grid gap-3' onSubmit={submit} noValidate>
+            <ChallengeFields idPrefix='new-challenge' form={{ ...form, mapId }} errors={errors} onChange={change} mapOptions={maps.options} />
+            <InlineAlert>{error || maps.error}</InlineAlert>
+            <div className='grid justify-items-end'>
+              {/* Not before the maps have loaded: the one that counts is chosen from them */}
+              <Button type='submit' busy={busy} disabled={maps.loading}>
+                Start it
+              </Button>
+            </div>
+          </form>
+        )}
+      </BoardingPass>
+    </section>
   );
 }
 

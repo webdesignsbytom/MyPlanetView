@@ -25,4 +25,4 @@ export default async function linkPreview(request, context) {
 
 // The pages with a preview, as LINK_PREVIEW_PREFIXES (a test keeps the two the same). Written
 // out, as Netlify reads this when it deploys
-export const config = { path: ['/shared/*', '/challenges/join/*', '/vs/join/*', '/show/*', '/postcard/*', '/guess/*'] };
+export const config = { path: ['/shared/*', '/challenges/join/*', '/travel-showdown/join/*', '/show/*', '/postcard/*', '/guess/*'] };

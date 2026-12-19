@@ -1251,7 +1251,7 @@ export const LANDMARK_PHOTOS = {
   "taroko-gorge": [480,640,"Tom Cheng",0,"Taiwan 2009 HuaLien Taroko Gorge Biking PB160057.jpg"],
   "tarraco": [480,320,"Amadalvarez",3,"TarracoImperial-9090.jpg"],
   "tashkent-modernist-architecture": [480,334,"Francisco Anzola",3,"Back Of The Concert Hall (220130685).jpeg"],
-  "tasmanian-wilderness": [480,340,"Jörn Brauns",5,"CradleMountain.jpg"],
+  "tasmanian-wilderness": [480,320,"Robyn Jay from Sydney, Australia",6,"Franklin meets Gordon River Tasmania 1.jpg"],
   "tassili-n-ajjer": [480,328,"magharebia",4,"Tassili Desert Algeria.jpg"],
   "tauric-chersonese": [480,320,"Dmitry A. Mottl",0,"Chersonesos columns.jpg"],
   "taxila": [480,360,"not stated",22,"Double-Headed Eagle Stupa at Sirkap 08.jpg"],

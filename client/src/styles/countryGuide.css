@@ -1,0 +1,172 @@
+/* A country guide (pages/countries/CountryPage.jsx; 19 Dec 2026, the user's wish: "these pages
+   need a full on glow up and restyling. too much text is in blue boxes. we need a cross between
+   the about page and bucket list page. with cool stylings on important things. but lots of text
+   just laid out on the page"): the bucket list's top, then its words straight on the page's
+   ground, as About's, and a navy card only for the few things worth one (the months, what to
+   eat, the practical facts, planning the trip). Light mode the cream paper and navy cards, dark
+   mode the navy leather and cream cards. Fixed colours: the atlas look's. */
+
+/* What's drawn straight on the page: the ground's words (the cards inside keep their own set's
+   colours, as nothing here repoints the tokens) */
+.guide-paper {
+  color: var(--ground-ink);
+}
+.guide-muted {
+  color: var(--ground-muted);
+}
+
+/* The overview's first letter, large in the ground's gold, three lines deep */
+.guide-dropcap::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  font-size: 4.6em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--ground-gold);
+}
+
+/* A navy card for what matters most (the months, what to eat, the practical facts): the atlas's
+   panel with a fine gold edge, as About's (styles/about.css .about-card); cream with navy words in
+   dark mode, as every card on a site page then */
+.guide-card {
+  --focus-ring: var(--set-focus);
+  border: 1px solid var(--atlas-gold-muted);
+  border-radius: 20px;
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 12px 30px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+  color: var(--atlas-cream);
+}
+.guide-card :where(h2, h3) {
+  color: var(--atlas-title);
+}
+/* Gold words on the card (a dish's name, a fact's label): the gold on navy, the darker gold on
+   cream */
+.guide-card-gold {
+  color: var(--atlas-gold);
+}
+/* A fine line between a card's parts */
+.guide-card-rule {
+  border-color: color-mix(in srgb, var(--atlas-gold-muted) 55%, transparent);
+}
+
+/* An icon in a gold ring on a navy disc (a season, a custom, a fact), the same in both modes */
+.guide-ring {
+  border: 1.5px solid var(--atlas-gold);
+  background-color: var(--atlas-deep);
+  background-image: radial-gradient(circle at 35% 30%, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-gold);
+}
+
+/* A burgundy ribbon (a festival's day, the best months): the burgundy of the site's main buttons
+   (index.css btn-atlas: its gradient, gold edge and inner rings; 19 Dec 2026, the user's report:
+   the lighter red-brown wasn't one of the site's colours) with cream words, the same in both modes */
+.guide-ribbon {
+  border: 2px solid var(--atlas-red-edge);
+  background-color: var(--atlas-red);
+  background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
+  box-shadow:
+    inset 0 0 0 2px var(--atlas-ring-dark),
+    inset 0 0 0 3px var(--atlas-ring),
+    0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-cream);
+}
+
+/* A part's subsection after its first (the seasons, the weather, the festivals; the etiquette,
+   the phrases): a fine gold line across the page above it and room either side, so where one
+   ends and the next starts is plain (19 Dec 2026, the user's report: "too close together and its
+   not clear enough when a new one starts") */
+.guide-subsection {
+  border-top: 1px solid color-mix(in srgb, var(--ground-gold) 60%, transparent);
+  padding-top: clamp(2.25rem, 4vw, 3rem);
+}
+.guide-ribbon-star {
+  color: var(--atlas-gold-bright);
+}
+
+/* The ink of the country's entry stamp under the Overview heading (components/countries/
+   CountryStamp.jsx: the passport's EntryStamp), red on the page's ground, letting the paper show
+   through */
+.guide-stamp-ink {
+  color: color-mix(in srgb, var(--atlas-red-top) 55%, var(--danger-red));
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+/* The weather, set off by a gold rule down its left */
+.guide-rule {
+  border-left: 3px solid var(--ground-gold);
+}
+
+/* The phrase book's rows, ruled in the ground's gold */
+.guide-phrases :where(thead tr) {
+  border-bottom: 2px solid var(--ground-gold);
+}
+.guide-phrases :where(tbody tr) {
+  border-bottom: 1px solid color-mix(in srgb, var(--ground-gold) 40%, transparent);
+}
+
+/* The trip planner, a boarding pass (components/countries/CountryTravelOffers.jsx; 19 Dec 2026, the
+   user's wish: "more of the ticket style"): navy with a fine gold edge in both modes, as About's
+   banner to the plans, a dashed line inside its edge as the site's tickets have; its stub behind a
+   dashed perforation (`guide-plan-stub`), a shade lighter, and its fields each on a dashed box
+   (`guide-plan-field`) */
+.guide-banner {
+  --focus-ring: var(--atlas-focus);
+  border: 1px solid var(--atlas-gold-muted);
+  outline: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+  outline-offset: -9px;
+  background-color: var(--atlas-deep);
+  background-image: linear-gradient(120deg, var(--atlas-raised), var(--atlas-deep) 60%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 14px 34px color-mix(in srgb, var(--atlas-shadow) 50%, transparent);
+  color: var(--atlas-cream);
+}
+.guide-plan-stub {
+  border-color: color-mix(in srgb, var(--atlas-gold-muted) 85%, transparent);
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--atlas-raised), var(--atlas-cream) 4%), transparent);
+}
+.guide-plan-field {
+  border: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 65%, transparent);
+  background-color: color-mix(in srgb, var(--atlas-raised) 70%, transparent);
+}
+
+/* Dark mode (the device's own setting): the navy cards cream with navy words and headings; the
+   stamp's ink lifted towards the cream and laid on, as multiplied red vanishes on the navy */
+@media (prefers-color-scheme: dark) {
+  .atlas-page .guide-card {
+    border-color: var(--atlas-gold-muted);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(165deg, var(--atlas-paper), var(--cream-shade) 70%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 30%, transparent),
+      0 12px 30px var(--atlas-shadow);
+    color: var(--atlas-deep);
+  }
+  .atlas-page .guide-card :where(h2, h3) {
+    color: var(--atlas-deep);
+  }
+  .atlas-page .guide-card-gold {
+    color: var(--cream-gold);
+  }
+  .atlas-page .guide-stamp-ink {
+    color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
+    opacity: 0.9;
+    mix-blend-mode: normal;
+  }
+}
+
+/* The etiquette's ticks: the site's burgundy (About's privacy promise's), lifted towards the cream
+   on dark mode's navy leather, where the burgundy itself would not show */
+.guide-tick {
+  color: var(--atlas-red-top);
+}
+@media (prefers-color-scheme: dark) {
+  .atlas-page .guide-tick {
+    color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
+  }
+}

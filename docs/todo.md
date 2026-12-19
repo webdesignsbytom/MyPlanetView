@@ -37,9 +37,9 @@ Last updated: 19 Dec 2026.
 10. Check the operator details the legal page prints (`constants.js`).
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
-### Prices in every currency
-12. **(Claude)** Build prices in the visitor's currency, the print shop's too: see [JOBS.md](JOBS.md) job 5 (amounts approved 19 Dec 2026).
-13. Set the extra maps' prices in each currency, and which currency the Pricing page shows before it knows where the visitor is (suggested: US dollars).
+### The database and prices in every currency
+12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=/c/Users/User/Documents/WorkTop/Projects/ProjectWorld/server/.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
+13. Merge the 19 Dec 2026 changes into `master` so the test site runs the code these migrations and prices are for.
 
 ### The services on the domain
 14. Cloudflare R2: two buckets of the site's own, the public one on a custom domain (LAUNCH-CHECKLIST section 2).
@@ -84,11 +84,11 @@ Last updated: 19 Dec 2026.
 41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches.
 
 ### Promo material and the weeks before launch
-42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md).
+42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
 43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
 44. Submit to BetaList 4 to 6 weeks before launch.
 45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
-46. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Still to decide before launch: whether to count card views from day one.
+46. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
 47. (Optional) A beta group of 50 to 100 people with First Class free, four weeks before launch (section 5, "Getting the word out").
 
 ### Launch week
@@ -105,7 +105,6 @@ Last updated: 19 Dec 2026.
 None of these holds the launch up: each has a default in the code.
 
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
-- **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 
@@ -119,18 +118,16 @@ None of these holds the launch up: each has a default in the code.
 
 1. **A link-in-bio address** (job 9): `myplanetview.me/@name` for a map shared by link. Waits on the domain being registered.
 2. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the legal review's email questions ([launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md) section 2).
-3. **The numbers that show whether the prices are right** (job 21): on the admin overview, paying members by plan and by monthly or yearly, how free trials end (paid or cancelled), and cancellations month by month.
-4. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
-5. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
+3. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
+4. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
 
 ## 5. Ideas not built yet
 
 None of these is agreed or scheduled.
 
 **Selling and keeping members**
-- The yearly price first: shown as a month ("£4.08 a month, paid yearly"), with the plan choice starting on yearly.
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
-- Our own cards in the gallery's ad slots until advertisers join: "No ads with Business", a gift year, the print shop or the poster.
+- More of our own cards in the gallery's empty ad slots (the founding members' card is built): "No ads with Business", a gift year, the print shop or the poster.
 - Selling the gallery's ad space to anyone who pays (affiliates kept for the Travel Desk): count how often each card is seen, a report for the advertiser, a page with the prices, and an agreement ([business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md) section 4).
 - The Pricing page saying "Business keeps your original photos, as you took them".
 - A creator's own page: their code's sign-ups, free months, paying followers and payouts.

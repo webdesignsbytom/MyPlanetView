@@ -16,6 +16,7 @@ import { createVsGroup, deleteVsGroup, getMyVsGroups, getVsGroup, leaveVsGroup, 
 import { getMyMaps } from '@/api/travelApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { VS_CATEGORIES } from '@/utils/vs/vsRules';
+import { medalUrl } from '@/utils/achievements/medalArt';
 import { elsewhere, renderPage } from '../../pages/renderPage';
 
 // The sender's first name goes in the share dialog's message
@@ -93,6 +94,10 @@ describe('VsMedal', () => {
     const { container, rerender } = render(<VsMedal medal='silver' />);
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Silver');
     expect(container.querySelector('[data-medal="silver"]')).not.toBeNull();
+    // The site's medal (19 Dec 2026), its disc alone, hidden from screen readers under the name
+    const art = container.querySelector('[data-medal="silver"] img[data-medal-art="silver"]');
+    expect(art.getAttribute('aria-hidden')).toBe('true');
+    expect(art.getAttribute('src')).toBe(medalUrl('silver', { ribbon: false }));
     rerender(<VsMedal medal={null} />);
     expect(container.innerHTML).toBe('');
   });
@@ -182,7 +187,7 @@ describe('VsListCard', () => {
     });
     renderPage(<VsListCard />);
     const link = await screen.findByText('The gang');
-    expect(link.getAttribute('href')).toBe('/vs/vs-1');
+    expect(link.getAttribute('href')).toBe('/travel-showdown/vs-1');
     expect(document.querySelector('[data-vs-group="vs-1"]').textContent).toContain('3 people · you started it');
     expect(document.querySelector('[data-vs-group="vs-2"]').textContent).toContain('Just you so far · no map counting for you');
   });
@@ -201,20 +206,20 @@ describe('VsListCard', () => {
 describe('VsCreateCard', () => {
   it('starts one with the map that counts, then opens it', async () => {
     createVsGroup.mockResolvedValue({ group: { id: 'vs-new' } });
-    renderPage(<VsCreateCard />, { path: '/vs' });
+    renderPage(<VsCreateCard />, { path: '/travel-showdown' });
     const select = await screen.findByLabelText('The map that counts for you');
     await waitFor(() => expect(select.value).toBe('m-own'));
     expect([...select.querySelectorAll('option')].map((o) => o.value).filter(Boolean)).toEqual(['m-own', 'm-edit']);
     fireEvent.change(select, { target: { value: 'm-edit' } });
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: ' The gang ' } });
     fireEvent.click(screen.getByText('Start the comparison'));
-    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs/vs-new'));
+    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown/vs-new'));
     expect(createVsGroup).toHaveBeenCalledWith({ title: 'The gang', mapId: 'm-edit' });
   });
 
   it('uses the usual title when none is typed, and says why it failed', async () => {
     createVsGroup.mockRejectedValue(failure('You’re in 30 comparisons.'));
-    renderPage(<VsCreateCard />, { path: '/vs' });
+    renderPage(<VsCreateCard />, { path: '/travel-showdown' });
     await waitFor(() => expect(screen.getByLabelText('The map that counts for you').value).toBe('m-own'));
     fireEvent.click(screen.getByText('Start the comparison'));
     expect((await screen.findByRole('alert')).textContent).toBe('You’re in 30 comparisons.');
@@ -222,7 +227,7 @@ describe('VsCreateCard', () => {
   });
 
   it('asks an unverified address to verify first', () => {
-    renderPage(<VsCreateCard locked />, { path: '/vs' });
+    renderPage(<VsCreateCard locked />, { path: '/travel-showdown' });
     expect(screen.getByText('Verify your email address to start one.')).toBeTruthy();
     expect(screen.queryByText('Start the comparison')).toBeNull();
   });
@@ -233,10 +238,10 @@ describe('VsInviteCard', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<VsInviteCard group={group()} onChanged={vi.fn()} />);
-    expect(screen.getByLabelText('Join link').value).toBe(`${window.location.origin}/vs/join/VS22-FRND-8MAX`);
+    expect(screen.getByLabelText('Join link').value).toBe(`${window.location.origin}/travel-showdown/join/VS22-FRND-8MAX`);
     expect(document.querySelector('[data-vs-count]').textContent).toMatch(/^2 of 8 in\./);
     fireEvent.click(screen.getByText('Copy link'));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/vs/join/VS22-FRND-8MAX`));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/travel-showdown/join/VS22-FRND-8MAX`));
     expect(await screen.findByText('Copied: send it to the friends you want to compare with.')).toBeTruthy();
     expect(screen.queryByText('Make a new link')).toBeNull();
   });
@@ -260,7 +265,7 @@ describe('VsMyMapCard', () => {
     setMyVsMap.mockResolvedValue({ group: group({ myMap: { id: 'm-edit', name: 'Our trips' } }) });
     leaveVsGroup.mockResolvedValue({});
     const onChanged = vi.fn();
-    renderPage(<VsMyMapCard group={group()} onChanged={onChanged} />, { path: '/vs/vs-1' });
+    renderPage(<VsMyMapCard group={group()} onChanged={onChanged} />, { path: '/travel-showdown/vs-1' });
     expect(screen.getByText(/Counting “My map”/)).toBeTruthy();
     const select = await screen.findByLabelText('The map that counts for you');
     await waitFor(() => expect(select.querySelectorAll('option').length).toBeGreaterThan(1));
@@ -270,12 +275,12 @@ describe('VsMyMapCard', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     expect(setMyVsMap).toHaveBeenCalledWith('vs-1', 'm-edit');
     fireEvent.click(screen.getByText('Leave the comparison'));
-    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs'));
+    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown'));
   });
 
   it('says when no map counts, locks it while unverified, and the starter can’t leave', () => {
     const lost = group({ youStartedIt: true, myMap: null, members: [member({ isYou: true, counting: false, values: null })] });
-    renderPage(<VsMyMapCard group={lost} locked onChanged={vi.fn()} />, { path: '/vs/vs-1' });
+    renderPage(<VsMyMapCard group={lost} locked onChanged={vi.fn()} />, { path: '/travel-showdown/vs-1' });
     expect(screen.getByText(/No map is counting for you/)).toBeTruthy();
     expect(screen.getByText('Verify your email address to change the map that counts.')).toBeTruthy();
     expect(screen.queryByText('Leave the comparison')).toBeNull();
@@ -287,7 +292,7 @@ describe('VsSettingsCard', () => {
     renameVsGroup.mockResolvedValue({ group: group({ title: 'Gang' }) });
     deleteVsGroup.mockResolvedValue({});
     const onChanged = vi.fn();
-    renderPage(<VsSettingsCard group={group({ youStartedIt: true })} onChanged={onChanged} />, { path: '/vs/vs-1' });
+    renderPage(<VsSettingsCard group={group({ youStartedIt: true })} onChanged={onChanged} />, { path: '/travel-showdown/vs-1' });
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Gang' } });
     fireEvent.click(screen.getByText('Save'));
     expect(await screen.findByText('Saved.')).toBeTruthy();
@@ -295,7 +300,7 @@ describe('VsSettingsCard', () => {
     fireEvent.click(screen.getByText('Delete the comparison'));
     expect(screen.getByText(/for everyone in it\? It can’t be undone/)).toBeTruthy();
     fireEvent.click(screen.getByText('Delete it'));
-    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs'));
+    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown'));
     expect(deleteVsGroup).toHaveBeenCalledWith('vs-1');
   });
 });
@@ -303,7 +308,7 @@ describe('VsSettingsCard', () => {
 describe('VsDetail', () => {
   it('shows the medal table, everything compared, the badges, the link and your map', async () => {
     getVsGroup.mockResolvedValue({ group: group() });
-    renderPage(<VsDetail groupId='vs-1' />, { path: '/vs/:groupId', at: '/vs/vs-1' });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect(await screen.findByText('Who has travelled most?')).toBeTruthy();
     expect(getVsGroup).toHaveBeenCalledWith('vs-1');
     expect(document.querySelector('h1').textContent).toBe('Who has travelled most?');
@@ -319,7 +324,7 @@ describe('VsDetail', () => {
 
   it('shares a picture of your medals once you have one', async () => {
     getVsGroup.mockResolvedValue({ group: group() });
-    renderPage(<VsDetail groupId='vs-1' />, { path: '/vs/:groupId', at: '/vs/vs-1' });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     fireEvent.click(await screen.findByText('Share a picture'));
     const dialog = await waitFor(() => document.querySelector('[data-share-dialog]'));
     expect(dialog.getAttribute('data-share-dialog')).toBe('Share your medals');
@@ -338,7 +343,7 @@ describe('VsDetail', () => {
       ],
     });
     getVsGroup.mockResolvedValue({ group: three });
-    renderPage(<VsDetail groupId='vs-1' />, { path: '/vs/:groupId', at: '/vs/vs-1' });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect(await screen.findByText('Everything compared')).toBeTruthy();
     expect(screen.queryByText('Share a picture')).toBeNull();
     expect(screen.getByText('Change the comparison')).toBeTruthy();
@@ -347,16 +352,16 @@ describe('VsDetail', () => {
 
   it('alone: your numbers, and medals once a friend joins', async () => {
     getVsGroup.mockResolvedValue({ group: group({ members: [member({ name: 'Charlie', isYou: true })] }) });
-    renderPage(<VsDetail groupId='vs-1' />, { path: '/vs/:groupId', at: '/vs/vs-1' });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect(await screen.findByText('Your numbers so far. Medals come once a friend joins.')).toBeTruthy();
     expect(document.body.textContent).toContain('Everyone’s travels compared');
   });
 
   it('says when it can’t be opened, as the page’s one heading', async () => {
     getVsGroup.mockRejectedValue(failure('That comparison doesn’t exist, or you’re not in it.'));
-    renderPage(<VsDetail groupId='vs-1' />, { path: '/vs/:groupId', at: '/vs/vs-1' });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect((await screen.findByRole('alert')).textContent).toBe('That comparison doesn’t exist, or you’re not in it.');
     expect(document.querySelector('h1').textContent).toBe('Vs mode');
-    expect(screen.getByText('Your comparisons').getAttribute('href')).toBe('/vs');
+    expect(screen.getByText('Your comparisons').getAttribute('href')).toBe('/travel-showdown');
   });
 });

@@ -30,7 +30,7 @@ Six of these are "share cards". They all work the same way:
 - **There's always "Save picture"**, which downloads the PNG. On a computer that can't share files, it's the main button.
 - **The window shows the post as it will look** (since 25 Nov 2026): the picture with its words under it in a box with a pencil. People can change the words; **Share** sends them with the picture.
 - **The window is laid out like a phone's share sheet** (since 19 Dec 2026, the user's design): headed as a country's ticket is (a lighter strip with the title in gold capitals and a line on where it goes, a gold rule under it), the picture, **Post** and **Story** side by side (the chosen one burgundy), the words, then **Share** across the window with **Save picture** under it. It all fits on a phone's screen, with nothing to scroll.
-- **The cards are in the site's look** (since 19 Dec 2026): the site's cream paper in a fine gold double edge with rounded corners, the title in navy, the map's sea painted as a watercolour in a box with rounded corners, the numbers in navy with gold lines between them, and the site's address in gold at the foot. The year's stories and the travel videos keep the older poster look for now.
+- **The cards are in the site's look** (since 19 Dec 2026): the site's cream paper in a fine gold double edge with rounded corners, the title in navy, the map's sea painted as a watercolour in a box with rounded corners, the numbers in navy with gold lines between them, and the site's address in gold at the foot. The year's stories (**Make my stories** on the year's last slide) and the three travel videos (Statistics → **Make a video**) have the same look since the same day: the paper, the heading, the watercolour map, the numbers in navy and the address in gold. A short list on a story is drawn bigger to fill its room; the passport video's desk stays navy, as the open passport lies on it.
 - **They show countries and numbers, never the person's photos.** The window says so.
 - **Every card has `myplanetview.me` printed at the bottom.** That's the advertising: every shared picture carries the address.
 - **The colours are fixed**, whatever map style is chosen. A map that has its own design (custom country colours) uses those colours on the card.
@@ -131,11 +131,11 @@ There's no other button for it yet. Once the 14 days are over, or the tag has be
 
 ## 5. A country collection medal
 
-**How:** **Badges and goals** → the **Country collections** section → **Share** beside a country's medals. It shares that country's best medal.
+**How:** **Badges & Goals** → the **Country collections** section → **Share** beside a country's medals. It shares that country's best medal.
 
-People earn bronze, silver and gold for stamping a quarter, half and all of a country's landmarks. The sample is Malta, gold: all three of its landmarks were ticked "Been here".
+People earn bronze, silver and gold for stamping a quarter, half and all of a country's landmarks. The sample is Malta, silver: two of its three landmarks were ticked "Been here".
 
-**What it shows:** "Gold medal", the country, the medal drawn big where the map would be, and "3 landmarks stamped / 3 landmarks in Malta".
+**What it shows:** "Silver medal", the country, the medal big where the map would be (the site's own medal on its ribbon, the same as in Badges and goals: polished metal, a laurel wreath and a compass star; 19 Dec 2026), and "2 landmarks stamped / 3 landmarks in Malta".
 
 **File:** `my-planet-view-<country code>-<medal>.png`, for example `my-planet-view-mt-gold.png`
 
@@ -221,7 +221,6 @@ These hand over a link, not a file:
 
 ## Things I noticed while making these
 
-- **The medal card has a wide empty band** between the medal and its two numbers.
 - **The compare picture can't be saved or shared** (see 8), although it's the kind of picture people might want to post.
 - **The trip picture is only reachable from the Welcome home tag** (see 4): for 14 days after a trip, or from the email's link.
 - **Every picture prints `myplanetview.me`,** which isn't registered yet (the pictures in this folder were made with `myplanetview.com`, the domain before 19 Dec 2026).

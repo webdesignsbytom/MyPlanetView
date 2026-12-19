@@ -12,6 +12,8 @@ const TRIAL_SELECT = {
   endsAt: true,
   weekNoticeAt: true,
   dayNoticeAt: true,
+  endedAt: true,
+  outcome: true,
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -40,6 +42,14 @@ export async function recordTrialInDB({ userId, plan, startedAt, endsAt }) {
 }
 
 /**
+ * A trial ended (docs/JOBS.md job 21): `outcome` PAID or CANCELLED, once. -> true when written
+ */
+export async function endTrialInDB({ id, endedAt, outcome }) {
+  const { count } = await prisma.planTrial.updateMany({ where: { id, endedAt: null }, data: { endedAt, outcome } });
+  return count > 0;
+}
+
+/**
  * The trials that may be due a reminder (utils/trials.js trialNoticeDue): ending in the next 7
  * days, the last reminder not sent, on a verified, active account; with the account's address,
  * name and subscription (whether the trial is still running is the caller's check), soonest
@@ -59,7 +69,7 @@ export const findTrialNoticeCandidates = (now = new Date()) =>
         select: {
           email: true,
           name: true,
-          subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true } },
+          subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true, currency: true } },
           // A founding members' place: its reminder names that price
           foundingPlace: { select: { holdUntil: true, paidAt: true, endedAt: true } },
         },

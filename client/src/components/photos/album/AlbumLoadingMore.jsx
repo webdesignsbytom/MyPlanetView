@@ -2,7 +2,7 @@ import React from 'react';
 // Icons
 import { FaCameraRetro } from 'react-icons/fa';
 // Components
-import IconStamp from '@/components/common/IconStamp';
+import ListLoading from '@/components/common/ListLoading';
 
 /**
  * At the foot of the album's photos while the next page loads: the album's own loading stamp (the
@@ -11,14 +11,7 @@ import IconStamp from '@/components/common/IconStamp';
  * bottom of this page should be the custom photo loading spinner"). A status.
  */
 function AlbumLoadingMore() {
-  return (
-    <div role='status' data-album-more-loading='' className='grid justify-items-center gap-2 py-3'>
-      <span className='grid w-16'>
-        <IconStamp icon={<FaCameraRetro />} busy />
-      </span>
-      <p className='-rotate-1 font-travel text-lg uppercase leading-tight tracking-wide text-poster-red-deep'>Loading more photos…</p>
-    </div>
-  );
+  return <ListLoading icon={<FaCameraRetro />} words='Loading more photos…' data-album-more-loading='' />;
 }
 
 export default AlbumLoadingMore;

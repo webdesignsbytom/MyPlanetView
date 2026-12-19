@@ -15,7 +15,10 @@ const leave = (left) => localStorage.setItem(MOCK_FOUNDING_TAKEN_KEY, String(250
 describe('GET /api/billing/founding', () => {
   it('counts the places for anyone: the seed’s 137 taken, or this browser’s number', async () => {
     signOut();
-    expect((await get('/api/billing/founding')).data).toEqual({ founding: { places: 250, left: 113, prices: PRICES } });
+    // Priced in US dollars unless a currency is asked for (docs/API.md "Prices in your currency")
+    const usd = { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } };
+    expect((await get('/api/billing/founding')).data).toEqual({ founding: { places: 250, left: 113, currency: 'USD', prices: usd } });
+    expect((await get('/api/billing/founding', { currency: 'gbp' })).data).toEqual({ founding: { places: 250, left: 113, currency: 'GBP', prices: PRICES } });
     leave(1);
     expect((await get('/api/billing/founding')).data.founding.left).toBe(1);
     localStorage.setItem(MOCK_FOUNDING_TAKEN_KEY, '900');
@@ -27,7 +30,7 @@ describe('claiming a place', () => {
   it('a Checkout on Economy pays for a place at once, and the account is a founding member', async () => {
     setMockPlan(USER, 'FREE', 0);
     leave(2);
-    expect((await get('/api/billing')).data.founding).toMatchObject({ places: 250, left: 2, standing: null, since: null, applies: true, prices: PRICES });
+    expect((await get('/api/billing', { currency: 'GBP' })).data.founding).toMatchObject({ places: 250, left: 2, standing: null, since: null, applies: true, prices: PRICES });
     expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR' })).data).toEqual({ url: '/account?billing=success' });
     expect(subscriptionOf(USER)).toMatchObject({ plan: 'REGULAR', status: 'active', founding: true });
     expect(placeOf(USER)).toMatchObject({ holdUntil: null, endedAt: null, subscriptionRef: `sub_mock_${USER}` });

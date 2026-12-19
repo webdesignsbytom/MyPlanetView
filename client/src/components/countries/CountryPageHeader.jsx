@@ -1,4 +1,6 @@
 import React from 'react';
+// Icons
+import { FaStar } from 'react-icons/fa';
 // Constants
 import { CompanyName } from '@/utils/constants/constants';
 // Utils
@@ -6,16 +8,29 @@ import { bestMonthsText, formatDay } from '@/utils/countries/countryContent';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { countryPagePath } from '@/utils/constants/routes';
 import { guideTitleSizes } from '@/utils/countries/guideTitle';
+import { landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 // Components
 import Breadcrumbs from '@/components/common/Breadcrumbs';
-import RubberStamp from '@/components/common/RubberStamp';
+import GoldSwash from '@/components/common/GoldSwash';
+import LinedKicker from '@/components/common/LinedKicker';
 import CountryPagePoster from './CountryPagePoster';
+// Styles: the deckle-edged prints
+import '@/styles/prints.css';
+
+// The title's size at each width (`--title-xs` to `--title-lg`, guideTitle.js): small enough for
+// its widest word to fit the words' column whole
+const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-sm)] md:text-[length:var(--title-md)] lg:text-[length:var(--title-lg)]';
 
 /**
- * A country page's headline, like the boarding pass's title card: the trail back to the
- * index, the country's name as the page's one h1 (poster red, tilted), its summary, the
- * best months and the date the page was last checked, with the travel poster beside it
- * (below the words on phones) and a rubber stamp in the country's own words.
+ * A country guide's top (19 Dec 2026, the user's wish: "a cross between the about page and bucket
+ * list page"), the bucket list's: on the page's ground, the trail back to the index, "My Planet
+ * View · Country guide" between gold lines, the country's name as the page's one h1, a gold
+ * swash, its summary (#country-summary, the page's description), and its best months on a
+ * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked;
+ * beside it from lg (under it before), the country's travel poster and its best-known landmark's
+ * photo as deckle-edged prints, tilted apart. No stamp or credit there (19 Dec 2026, the user's
+ * wish: the stamp moved to the room under the Overview heading, CountryStamp; the photo is
+ * credited on the credits page, with every landmark's).
  *
  * The h1 gives the country's own name after the English where it's spelt otherwise ("Germany –
  * Deutschland", `page.ownName` from scripts/country-pages.mjs; 13 Dec 2026, the user's wish), on
@@ -26,55 +41,96 @@ import CountryPagePoster from './CountryPagePoster';
 function CountryPageHeader({ page }) {
   const bestMonths = bestMonthsText(page.whenToGo.months, { short: true });
   const checked = formatDay(page.lastChecked);
+  const featured = (page.landmarks || []).find((landmark) => landmark.photo) || null;
 
   return (
-    <header className='paper-aged ticket-edge grid gap-6 rounded-lg px-6 py-6 text-poster-ink sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:px-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]'>
-      {/* The words come first (reading order); from sm up the poster takes the first column */}
-      <div className='grid content-start gap-4 sm:col-start-2 sm:row-start-1'>
-        <Breadcrumbs items={[COUNTRIES_SECTION, { name: page.name, href: countryPagePath(page.slug) }]} />
-
-        <div className='grid items-start gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]'>
-          <div className='grid min-w-0 gap-2'>
-            <p className='font-travel text-sm uppercase tracking-xl text-poster-brown'>{CompanyName} · Country guide</p>
-            {/* At every width, small enough for its longest word to fit the line whole: a word is
-                never split (guideTitle.js) */}
-            <h1
-              id='country-title'
-              style={guideTitleSizes(page.name, page.ownName?.name)}
-              className='-rotate-1 font-travel text-[length:var(--title-xs)] uppercase leading-none text-poster-red text-stroke-poster sm:text-[length:var(--title-sm)] md:text-[length:var(--title-md)] lg:text-[length:var(--title-lg)]'
-            >
-              {page.ownName ? (
-                <>
-                  {/* Two rows (the user's wish): the English name, then the own one */}
-                  <span className='block'>{`${page.name} – `}</span>
-                  <bdi lang={page.ownName.lang} className='block'>
-                    {page.ownName.name}
-                  </bdi>
-                </>
-              ) : (
-                page.name
-              )}
-            </h1>
-          </div>
-          <RubberStamp lines={page.stamp} className='hidden md:grid' />
-        </div>
-
-        <p id='country-summary' className='max-w-2xl text-base leading-relaxed sm:text-lg'>
+    <header className='guide-paper grid items-center gap-10 pb-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pl-12' data-guide-hero=''>
+      <div className='grid min-w-0 justify-items-start gap-5 lg:gap-6'>
+        <Breadcrumbs items={[COUNTRIES_SECTION, { name: page.name, href: countryPagePath(page.slug) }]} className='w-full' />
+        <LinedKicker line='bg-ground-gold'>{`${CompanyName} · Country guide`}</LinedKicker>
+        {/* At every width, small enough for its longest word to fit the line whole: a word is
+            never split (guideTitle.js) */}
+        <h1
+          id='country-title'
+          style={guideTitleSizes(page.name, page.ownName?.name)}
+          className={`max-w-full font-bold leading-[1.05] text-ground-title ${TITLE_BANDS}`}
+        >
+          {page.ownName ? (
+            <>
+              {/* Two rows (the user's wish): the English name, then the own one */}
+              <span className='block'>{`${page.name} – `}</span>
+              <bdi lang={page.ownName.lang} className='block'>
+                {page.ownName.name}
+              </bdi>
+            </>
+          ) : (
+            page.name
+          )}
+        </h1>
+        <GoldSwash className='h-4 w-48 text-ground-gold sm:w-60' />
+        <p id='country-summary' className='max-w-2xl text-xl leading-snug sm:text-2xl'>
           {page.summary}
         </p>
 
-        <dl className='grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]'>
-          <dt className='font-travel uppercase tracking-xl text-poster-brown'>Best months</dt>
-          <dd className='font-semibold'>{bestMonths || 'No month stands out'}</dd>
-          <dt className='font-travel uppercase tracking-xl text-poster-brown'>Last checked</dt>
-          <dd>{checked || 'Not yet'}</dd>
+        <dl className='grid grid-flow-col auto-cols-max items-end gap-x-8 sm:gap-x-10' data-guide-glance=''>
+          <div className='grid justify-items-start gap-1.5'>
+            <dt className='guide-muted text-xs uppercase tracking-xl'>Best months</dt>
+            <dd className='guide-ribbon grid grid-flow-col items-center gap-2 rounded-full px-4 py-1.5 text-lg font-bold'>
+              <FaStar aria-hidden='true' className='guide-ribbon-star text-sm' />
+              {bestMonths || 'No month stands out'}
+            </dd>
+          </div>
+          <div className='grid justify-items-start gap-1.5'>
+            <dt className='guide-muted text-xs uppercase tracking-xl'>Last checked</dt>
+            <dd className='py-1.5 text-lg font-semibold'>{checked || 'Not yet'}</dd>
+          </div>
         </dl>
       </div>
 
-      <div className='grid content-start sm:col-start-1 sm:row-start-1'>
-        <CountryPagePoster code={page.code} name={page.name} />
-      </div>
+      <CountryHeroPrints code={page.code} name={page.name} featured={featured} />
     </header>
+  );
+}
+
+/**
+ * The top's prints: the travel poster in front, high on the right, the landmark's photo behind it,
+ * lower on the left, tilted apart. Without a photo, the poster alone in the middle.
+ */
+function CountryHeroPrints({ code, name, featured }) {
+  const photo = featured ? landmarkGuidePhoto(featured) : null;
+  return (
+    <div className='grid w-full max-w-xl justify-self-center lg:max-w-none' data-guide-prints=''>
+      <div className='relative aspect-[4/3] w-full'>
+        {photo ? (
+          <div className='deckle-shadow absolute left-0 top-[20%] w-[63%] -rotate-[5deg]' data-guide-print='landmark'>
+            <div className='deckle-print'>
+              <div className='aspect-[4/3] overflow-hidden bg-atlas-deep'>
+                <picture className='block size-full'>
+                  <source type='image/avif' srcSet={photo.avif} />
+                  <img
+                    src={photo.webp}
+                    alt={`${featured.name}, ${name}`}
+                    width={photo.width}
+                    height={photo.height}
+                    decoding='async'
+                    referrerPolicy='no-referrer'
+                    className='block size-full object-cover'
+                  />
+                </picture>
+              </div>
+            </div>
+          </div>
+        ) : null}
+        <div
+          className={`deckle-shadow absolute top-0 w-[44%] ${photo ? 'right-[3%] rotate-3' : 'left-[28%] rotate-2'}`}
+          data-guide-print='poster'
+        >
+          <div className='deckle-print'>
+            <CountryPagePoster code={code} name={name} className='block overflow-hidden' />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

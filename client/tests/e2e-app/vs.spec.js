@@ -7,7 +7,7 @@ import { test, expect, MOCK_STORE_KEY, goInApp, openMap, openStats, signOut } fr
 // the test user isn't in (its link: SAMC-RW22-VS88).
 
 const SEEDED = 'Who has travelled most?';
-const SAMS_LINK = '/vs/join/SAMC-RW22-VS88';
+const SAMS_LINK = '/travel-showdown/join/SAMC-RW22-VS88';
 const table = (page) => page.getByRole('table', { name: 'The medal table' });
 // Leaving the map: on the dev server the next page's code waited behind the map's idle
 // preloads (each landmark model's picture was a module of its own there, about 1,770), which
@@ -20,7 +20,7 @@ test.describe('Vs mode', () => {
     await openMap(page);
     await openStats(page);
     await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('link', { name: 'VS mode', exact: true }).click();
-    await expect(page).toHaveURL(/\/vs$/);
+    await expect(page).toHaveURL(/\/travel-showdown$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Vs mode' })).toBeVisible(AFTER_THE_MAP);
     const list = page.getByRole('region', { name: 'Your comparisons' });
     await expect(list).toContainText('3 people · you started it');
@@ -40,12 +40,41 @@ test.describe('Vs mode', () => {
     await expect(page.getByRole('region', { name: 'Distance travelled' })).toContainText('101,211 km');
     await expect(page.locator('[data-vs-category]')).toHaveCount(10);
     await expect(page.locator('[data-vs-badge]').first()).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Join link' })).toHaveValue(/\/vs\/join\/VS22-FRND-8MAX$/);
+    await expect(page.getByRole('textbox', { name: 'Join link' })).toHaveValue(/\/travel-showdown\/join\/VS22-FRND-8MAX$/);
     await expect(page.getByText(/^3 of 8 in\./)).toBeVisible();
   });
 
+  // 19 Dec 2026, the user's wish: "like the bucket list page, but with text in the center and a
+  // image either side of travellers having fun somewhere beautiful"
+  test('its top: the words in the middle, a print of friends either side, under them on a phone', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/travel-showdown');
+    const hero = page.locator('[data-vs-hero]');
+    const title = hero.getByRole('heading', { level: 1, name: 'Vs mode' });
+    await expect(title).toBeVisible();
+    await expect(hero).toContainText('They see names and numbers, never your map.');
+    const prints = hero.locator('[data-vs-print]');
+    await expect(prints).toHaveCount(2);
+    await expect(prints.locator('img').first()).toHaveJSProperty('complete', true);
+    const [left, right, words] = await Promise.all([prints.nth(0).boundingBox(), prints.nth(1).boundingBox(), title.boundingBox()]);
+    if (test.info().project.name === 'phone') {
+      // Side by side under the words
+      expect(left.y).toBeGreaterThan(words.y + words.height);
+      expect(right.y).toBeGreaterThan(words.y + words.height);
+      expect(left.x + left.width / 2).toBeLessThan(right.x + right.width / 2);
+    } else {
+      // Either side of the words, level with them
+      expect(left.x + left.width).toBeLessThan(words.x);
+      expect(right.x).toBeGreaterThan(words.x + words.width);
+      expect(left.y).toBeLessThan(words.y + words.height);
+      expect(right.y).toBeLessThan(words.y + words.height);
+    }
+    // The cards under the top, as wide as before
+    const cards = page.locator('[data-vs-content]');
+    expect((await cards.boundingBox()).y).toBeGreaterThan(Math.max(left.y + left.height, right.y + right.height) - 40);
+  });
+
   test('your medals as a picture to share', async ({ page }) => {
-    await page.goto('/vs/vs-friends');
+    await page.goto('/travel-showdown/vs-friends');
     await page.getByRole('button', { name: 'Share a picture' }).click();
     const dialog = page.getByRole('dialog', { name: 'Share your medals' });
     await expect(dialog).toBeVisible();
@@ -54,7 +83,7 @@ test.describe('Vs mode', () => {
   });
 
   test('start one, rename it, re-link it and delete it', async ({ page }) => {
-    await page.goto('/vs');
+    await page.goto('/travel-showdown');
     const start = page.getByRole('region', { name: 'Start a comparison' });
     await start.getByRole('textbox', { name: 'Title' }).fill('The gang');
     await expect(start.getByRole('combobox', { name: 'The map that counts for you' })).toHaveValue('map-home');
@@ -66,7 +95,7 @@ test.describe('Vs mode', () => {
     await expect(page.getByRole('button', { name: 'Share a picture' })).toHaveCount(0);
     const link = page.getByRole('textbox', { name: 'Join link' });
     const first = await link.inputValue();
-    expect(first).toMatch(/\/vs\/join\/[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+    expect(first).toMatch(/\/travel-showdown\/join\/[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
     // The starter can't leave, only delete
     await expect(page.getByRole('button', { name: 'Leave the comparison' })).toHaveCount(0);
 
@@ -81,7 +110,7 @@ test.describe('Vs mode', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'The gang of eight' })).toBeVisible();
     await settings.getByRole('button', { name: 'Delete the comparison' }).click();
     await settings.getByRole('button', { name: 'Delete it' }).click();
-    await expect(page).toHaveURL(/\/vs$/);
+    await expect(page).toHaveURL(/\/travel-showdown$/);
     await expect(page.getByRole('region', { name: 'Your comparisons' }).getByRole('link', { name: 'The gang of eight' })).toHaveCount(0);
   });
 
@@ -91,18 +120,29 @@ test.describe('Vs mode', () => {
     await expect(page.getByText(/Sam Rivers wants to compare travels/)).toBeVisible();
     await expect(page.getByText(/2 people are in so far, 8 at most\./)).toBeVisible();
     await page.getByRole('button', { name: 'Join the comparison' }).click();
-    await expect(page).toHaveURL(/\/vs\/vs-sams-crew$/);
+    await expect(page).toHaveURL(/\/travel-showdown\/vs-sams-crew$/);
     await expect(table(page).locator('tbody tr')).toHaveCount(3);
     // Opening the link again goes straight to it
     await goInApp(page, SAMS_LINK);
-    await expect(page).toHaveURL(/\/vs\/vs-sams-crew$/);
+    await expect(page).toHaveURL(/\/travel-showdown\/vs-sams-crew$/);
     await page.getByRole('button', { name: 'Leave the comparison' }).click();
-    await expect(page).toHaveURL(/\/vs$/);
+    await expect(page).toHaveURL(/\/travel-showdown$/);
     await expect(page.getByRole('region', { name: 'Your comparisons' }).getByRole('link', { name: 'Sam’s crew' })).toHaveCount(0);
   });
 
+  // 19 Dec 2026, the user's wish: an address that says what it is. A join link sent before still
+  // opens, at the new address (the hosts send a 301 first; this is the app's own way there)
+  test('an old /vs join link and page open at their new address', async ({ page }) => {
+    await page.goto('/vs/join/SAMC-RW22-VS88?utm_source=chat');
+    await expect(page).toHaveURL(/\/travel-showdown\/join\/SAMC-RW22-VS88\?utm_source=chat$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Sam’s crew' })).toBeVisible();
+    await goInApp(page, '/vs');
+    await expect(page).toHaveURL(/\/travel-showdown$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Vs mode' })).toBeVisible();
+  });
+
   test('two people head to head', async ({ page }) => {
-    await page.goto('/vs/vs-friends');
+    await page.goto('/travel-showdown/vs-friends');
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
     // Jo leaves (in the saved demo data, read again on the reload), so it's the test user and Sam
     await page.evaluate((key) => {
@@ -117,12 +157,12 @@ test.describe('Vs mode', () => {
   });
 
   test('a join link signed out asks to sign in; a broken one says so', async ({ page }) => {
-    await page.goto('/vs');
+    await page.goto('/travel-showdown');
     await signOut(page);
     await goInApp(page, SAMS_LINK);
     await expect(page.getByRole('heading', { level: 1, name: 'Sam’s crew' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in to join' })).toBeVisible();
-    await goInApp(page, '/vs/join/AAAA-AAAA-AAAA');
+    await goInApp(page, '/travel-showdown/join/AAAA-AAAA-AAAA');
     await expect(page.getByText("That link doesn't work. Ask for a new one.")).toBeVisible();
   });
 });

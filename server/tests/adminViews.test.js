@@ -127,6 +127,7 @@ describe('gifts and referral rewards for the admin', () => {
       id: 'r1',
       kind: 'GRANT',
       amountPence: null,
+      currency: null,
       createdAt: '2026-11-20T00:00:00.000Z',
       appliedAt: null,
       referrer: { name: 'Sam', email: 'sam@example.test' },

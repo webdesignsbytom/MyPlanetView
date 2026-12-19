@@ -3,7 +3,7 @@ import React from 'react';
 import { formatDay } from '@/utils/functions/dates';
 import { planOf } from '@/utils/constants/plans';
 import { isForLife } from '@/utils/plans/promoCodes';
-import { INTERVAL_NAMES, currentPrice, hasSubscription, priceText } from '@/utils/plans/billing';
+import { INTERVAL_NAMES, billingCurrency, currentPrice, hasSubscription, priceText } from '@/utils/plans/billing';
 import { foundingMemberText } from '@/utils/plans/foundingPlaces';
 import { dealKeptText } from '@/utils/plans/dealOffers';
 import { daysLeftWords } from '@/utils/plans/trials';
@@ -29,12 +29,12 @@ function PlanSummary({ billing }) {
     : billing.source === 'COMPLIMENTARY' && billing.grant
       ? `Complimentary ${grantPlan.name} ${grantEnd(billing.grant)}`
       : billing.source === 'STRIPE'
-        ? `Paid ${INTERVAL_NAMES[billing.interval] || ''}, ${priceText(currentPrice(billing), billing.interval || 'MONTH')}`
+        ? `Paid ${INTERVAL_NAMES[billing.interval] || ''}, ${priceText(currentPrice(billing), billing.interval || 'MONTH', billingCurrency(billing))}`
         : 'Free';
 
   // In a trial, the period ends when the first payment is due
   const trialing = billing.status === 'trialing';
-  const firstPayment = priceText(currentPrice(billing), billing.interval || 'MONTH');
+  const firstPayment = priceText(currentPrice(billing), billing.interval || 'MONTH', billingCurrency(billing));
   // The founding members' price (docs/API.md "Founding members' price"): a member's, kept while
   // the subscription lives, or a trial's, which ends in it
   const founding = billing.founding?.standing === 'MEMBER' && subscribed ? 'MEMBER' : trial?.founding ? 'TRIAL' : null;

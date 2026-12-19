@@ -14,6 +14,7 @@ const SUBSCRIPTION_SELECT = {
   extraMaps: true,
   currentPeriodEnd: true,
   cancelAtPeriodEnd: true,
+  currency: true,
 };
 
 const GRANT_SELECT = { id: true, plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true, grantedById: true, createdAt: true };

@@ -21,7 +21,7 @@ import {
 } from '@/api/challengesApi';
 import { getMyMaps } from '@/api/travelApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
-import { preloadMyChallenges } from '@/hooks/useMyChallenges';
+import { challengesChanged, preloadMyChallenges } from '@/hooks/useMyChallenges';
 import { FOR_THE_VISIT, clearPanelCache, recall } from '@/utils/data/panelCache';
 import { elsewhere, renderPage } from '../../pages/renderPage';
 
@@ -105,10 +105,46 @@ describe('ChallengeLeaderboard', () => {
     expect(rows[0].querySelector('svg[aria-hidden="true"]')).toBeTruthy();
     expect(rows[1].textContent).toContain('Charlie (you)');
     expect(rows[1].textContent).toContain('1 new country');
-    expect(rows[1].className).toContain('border-poster-red');
+    // You marked by a brighter gold edge on your ticket (19 Dec 2026, the site's look)
+    expect(rows[1].hasAttribute('data-you')).toBe(true);
+    expect(rows[1].classList.contains('stub-ticket-you')).toBe(true);
+    expect(rows[0].hasAttribute('data-you')).toBe(false);
+    expect(rows[0].classList.contains('stub-ticket-you')).toBe(false);
     expect(rows[2].textContent).toContain('Started it · No map counting');
     expect(rows[3].textContent).toContain('No map counting');
     expect(rows[3].textContent).not.toContain('Started it');
+  });
+
+  // 19 Dec 2026, the user's wish: "a slightly different one for 1st, 2nd and 3rd"
+  it('draws each place as a slim ticket: 1st, 2nd and 3rd their medal on the stub, everyone else a stamp, nought no medal', () => {
+    const { container } = render(
+      <ChallengeLeaderboard
+        measure='COUNTRIES'
+        members={[
+          member({ name: 'Jo', rank: 1, count: 9 }),
+          member({ name: 'Charlie', rank: 2, count: 4 }),
+          member({ name: 'Sam', rank: 3, count: 2 }),
+          member({ name: 'Alex', rank: 4, count: 1 }),
+          member({ name: 'Priya', rank: 5, count: 0 }),
+        ]}
+      />,
+    );
+    const rows = [...container.querySelectorAll('ol[aria-label="Leaderboard"] li')];
+    expect(rows.map((li) => li.dataset.leaderboardRow)).toEqual(['gold', 'silver', 'bronze', 'rest', 'rest']);
+    expect(rows.map((li) => li.querySelector('[data-medal-art]')?.dataset.medalArt ?? null)).toEqual(['gold', 'silver', 'bronze', null, null]);
+    // Every row the site's ticket, never a metal's tint or glow (the user: "dont like it glowing")
+    for (const row of rows) expect(row.classList.contains('stub-ticket')).toBe(true);
+    for (const row of rows) expect(row.className).not.toMatch(/medal|shadow-\[0_0/);
+    // The place on a stub behind a dashed perforation, punched at both ends
+    expect(rows[0].querySelector('.stub-ticket-stub').className).toContain('border-dashed');
+    expect(rows[0].querySelectorAll('.stub-ticket-notch')).toHaveLength(2);
+    expect(rows[3].querySelector('.stub-ticket-stub .border-double').textContent).toBe('4th');
+    // The medals are pictures with no words: the place says it
+    expect(rows[0].querySelector('[data-medal-art]').getAttribute('alt')).toBe('');
+    expect(rows[0].querySelector('[data-leaderboard-medal]').textContent).toBe('1st');
+    // The number big over its words, read as one phrase
+    expect(rows[0].querySelector('[data-leaderboard-count]').textContent).toBe('9 countries');
+    expect(rows[3].querySelector('[data-leaderboard-count]').textContent).toBe('1 country');
   });
 });
 
@@ -130,11 +166,36 @@ describe('ChallengeListCard', () => {
     expect(items.length).toBe(2);
     expect(items[0].querySelector('a').getAttribute('href')).toBe('/challenges/ch-1');
     expect(items[0].textContent).toContain('On now');
-    expect(items[0].textContent).toMatch(/New countries · 1 Jan\w* 2025 to 31 Dec\w* 2026 · first to 10/);
+    // What it counts, its dates and its target as a boarding pass's fields
+    const field = (item, key) => item.querySelector(`[data-challenge-field="${key}"]`);
+    expect(field(items[0], 'counts').textContent).toBe('CountsNew countries');
+    expect(field(items[0], 'dates').querySelector('dd').textContent).toMatch(/^1 Jan\w* 2025 to 31 Dec\w* 2026$/);
+    expect(field(items[0], 'target').textContent).toBe('TargetFirst to 10');
     expect(items[0].textContent).toContain('You: 2 new countries · 3 people');
     expect(items[1].textContent).toContain('Starts soon');
-    expect(items[1].textContent).not.toContain('first to');
+    expect(field(items[1], 'target')).toBeNull();
     expect(items[1].textContent).toContain('You: no map counting · just you so far');
+    // 19 Dec 2026, the redesign: the heading on the page's ground; then "in our cool style for
+    // tickets": each a ticket the whole of which opens it, its title an h3, its status a stamp
+    expect(container.querySelector('section[aria-labelledby="your-challenges-heading"] h2').className).toContain('text-ground-title');
+    expect(items[0].className).toContain('stub-ticket');
+    expect(items[0].className).toContain('relative');
+    const stub = items[0].querySelector('[data-tear-off]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.textContent).toBe('No. 01');
+    expect(items[1].querySelector('[data-tear-off]').textContent).toBe('No. 02');
+    expect(items[0].querySelector('h3 a').className).toContain('after:inset-0');
+    expect(items[0].getAttribute('data-challenge-row')).toBe('RUNNING');
+    expect(items[0].querySelector('[data-challenge-status]').dataset.challengeStatus).toBe('RUNNING');
+    expect(items[0].querySelector('[data-challenge-status]').className).toContain('border-double');
+    expect(items[1].querySelector('[data-challenge-status]').dataset.challengeStatus).toBe('UPCOMING');
+  });
+
+  // 19 Dec 2026, the user's wish: "always capitalise the first letter of the name"
+  it('shows each title with its first letter a capital', async () => {
+    getMyChallenges.mockResolvedValue({ challenges: [{ ...challenge({ title: 'sdacs' }), counting: true, myCount: 1, memberCount: 1 }] });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelector('li h3 a')?.textContent).toBe('Sdacs'));
   });
 
   it('says when there are none', async () => {
@@ -172,6 +233,25 @@ describe('ChallengeListCard', () => {
     await act(async () => {});
     expect(container.querySelectorAll('li').length).toBe(1);
     expect(screen.queryByText('Challenges are resting.')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: no plain spinner, and a challenge's page opening whole
+  it('loads with its stamp, and starts loading a challenge as its row is pointed at or focused', async () => {
+    let answer;
+    getMyChallenges.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = inPage(<ChallengeListCard />);
+    const loader = container.querySelector('[data-list-loading="challenges"]');
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(loader.querySelector('[data-busy-ring]')).toBeTruthy();
+    await act(async () => answer({ challenges: [{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }] }));
+    getChallenge.mockResolvedValue({ challenge: challenge() });
+    const link = container.querySelector('li a');
+    fireEvent.pointerEnter(link);
+    expect(getChallenge).toHaveBeenCalledWith('ch-1');
+    await waitFor(() => expect(recall('challenge:ch-1', FOR_THE_VISIT)?.title).toBe('Two years on the road'));
+    // Kept: focusing it asks no more
+    fireEvent.focus(link);
+    expect(getChallenge).toHaveBeenCalledTimes(1);
   });
 
   it('waits for the background load on its way instead of asking twice', async () => {
@@ -214,6 +294,15 @@ describe('ChallengeFields', () => {
 });
 
 describe('ChallengeCreateCard', () => {
+  // 19 Dec 2026, the user's wish: "a form like the bucket list"
+  it('is the site’s boarding pass, its title naming the section', () => {
+    const { container } = inPage(<ChallengeCreateCard />);
+    const section = container.querySelector('section[aria-labelledby="start-challenge-heading"]');
+    expect(section.querySelector('[data-boarding-pass]')).toBeTruthy();
+    expect(section.querySelector('h2#start-challenge-heading').textContent).toBe('Start a challenge');
+    expect(section.textContent).toContain('Finish line');
+  });
+
   it('asks an unverified person to verify first, with no form', () => {
     const { container } = inPage(<ChallengeCreateCard locked />);
     expect(container.querySelector('form')).toBeNull();
@@ -379,6 +468,8 @@ describe('ChallengeSettingsCard', () => {
     expect(await screen.findByText('Saved.')).toBeTruthy();
     expect(updateChallenge).toHaveBeenCalledWith('ch-1', { title: 'New title' });
     expect(onChanged).toHaveBeenCalled();
+    // On the site's boarding pass, as starting one (19 Dec 2026)
+    expect(document.querySelector('section[aria-labelledby="challenge-settings-heading"] [data-boarding-pass]')).toBeTruthy();
     // Its new title for the challenges page's kept list
     expect(getMyChallenges).toHaveBeenCalledTimes(1);
   });
@@ -399,12 +490,20 @@ describe('ChallengeSettingsCard', () => {
     await keepList([challenge(), challenge({ id: 'ch-2', title: 'Summer of landmarks' })]);
     getMyChallenges.mockReturnValue(new Promise(() => {}));
     deleteChallenge.mockResolvedValue({});
-    inPage(<ChallengeSettingsCard challenge={challenge()} onChanged={() => {}} />);
-    fireEvent.click(screen.getByText('Delete the challenge'));
+    inPage(<ChallengeSettingsCard challenge={challenge({ title: 'two years on the road' })} onChanged={() => {}} />);
+    // 19 Dec 2026, the user's wishes: "Edit the challenge", the delete button named for it, on the
+    // save button's row (delete at one end, save at the other), never on a row of its own
+    expect(document.getElementById('challenge-settings-heading').textContent).toBe('Edit the challenge');
+    const row = document.querySelector('[data-challenge-settings-buttons]');
+    expect([...row.querySelectorAll('button')].map((button) => button.textContent)).toEqual(['Delete Two years on the road', 'Save changes']);
+    expect(row.closest('form')).not.toBeNull();
+    fireEvent.click(screen.getByText('Delete Two years on the road'));
+    // The question takes the row's place
+    expect(document.querySelector('[data-challenge-settings-buttons]')).toBeNull();
     expect(screen.getByText('Delete “Two years on the road” for everyone in it? It can’t be undone.')).toBeTruthy();
     fireEvent.click(screen.getByText('Keep it'));
     expect(deleteChallenge).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Delete the challenge'));
+    fireEvent.click(screen.getByText('Delete Two years on the road'));
     fireEvent.click(screen.getByText('Delete it'));
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/challenges'));
     expect(deleteChallenge).toHaveBeenCalledWith('ch-1');
@@ -415,11 +514,16 @@ describe('ChallengeSettingsCard', () => {
 });
 
 describe('ChallengeDetail', () => {
-  it('shows a loading state, then the challenge with its one h1 and leaderboard', async () => {
+  it('with nothing known, draws its top saying it’s opening, then the challenge with its one h1 and leaderboard', async () => {
     getChallenge.mockResolvedValue({ challenge: challenge() });
     const { container } = inPage(<ChallengeDetail challengeId='ch-1' />);
-    expect(container.querySelector('[role="status"]').textContent).toContain('Loading the challenge…');
+    // 19 Dec 2026, the user's wish: the page drawn at once, never a page of spinner
+    expect(container.querySelector('[data-challenges-hero] h1').textContent).toContain('Opening the challenge…');
+    expect(container.querySelector('[data-challenges-print]')).toBeTruthy();
+    expect(container.querySelector('#challenge-board-heading')).toBeTruthy();
+    expect(container.querySelector('[data-list-loading="leaderboard"]').textContent).toContain('Loading the leaderboard…');
     await waitFor(() => expect(container.querySelector('h1')?.textContent).toContain('Two years on the road'));
+    expect(container.querySelector('[data-list-loading]')).toBeNull();
     expect(getChallenge).toHaveBeenCalledWith('ch-1');
     expect(container.querySelectorAll('h1').length).toBe(1);
     expect(container.textContent).toMatch(/New countries, 1 Jan\w* 2025 to 31 Dec\w* 2026\. First to 10\./);
@@ -428,6 +532,20 @@ describe('ChallengeDetail', () => {
     expect(container.querySelector('#challenge-my-map-heading')).toBeTruthy();
     // Not the starter: no settings
     expect(container.querySelector('#challenge-settings-heading')).toBeNull();
+    // 19 Dec 2026, the user's wish: the challenges page's top, its status over its title, the
+    // prints under them, then the cards three quarters of its width from lg
+    const hero = container.querySelector('[data-challenges-hero]');
+    expect(hero.querySelector('h1').id).toBe('challenge-page-heading');
+    expect(hero.textContent).toContain('On now');
+    expect(hero.querySelectorAll('[data-challenges-print]')).toHaveLength(3);
+    expect(container.querySelector('[data-challenge-content]').className).toContain('lg:w-3/4');
+  });
+
+  // 19 Dec 2026, the user's wish: "always capitalise the first letter of the name"
+  it('titles the page with the name’s first letter a capital', async () => {
+    getChallenge.mockResolvedValue({ challenge: challenge({ title: 'sdacs', youStartedIt: true }) });
+    const { container } = inPage(<ChallengeDetail challengeId='ch-1' />);
+    await waitFor(() => expect(container.querySelector('h1')?.textContent).toBe('Sdacs'));
   });
 
   it('gives the starter the settings, but not while unverified', async () => {
@@ -450,6 +568,65 @@ describe('ChallengeDetail', () => {
     expect(container.textContent).toContain('Finished');
     expect(container.textContent).toMatch(/31 Dec\w* 2026\./);
     expect(container.querySelector('#challenge-invite-heading')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: "they should just load and then wait for the stuff to populate"
+  it('draws its top at once from the kept challenges list, the leaderboard and the other cards filling in', async () => {
+    await keepList([{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }]);
+    let answer;
+    getChallenge.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = inPage(<ChallengeDetail challengeId='ch-1' />);
+    const hero = container.querySelector('[data-challenges-hero]');
+    expect(hero.querySelector('h1').textContent).toContain('Two years on the road');
+    expect(hero.textContent).toContain('On now');
+    expect(container.textContent).toMatch(/New countries, 1 Jan\w* 2025 to 31 Dec\w* 2026\. First to 10\./);
+    expect(container.querySelector('[data-list-loading="leaderboard"]')).toBeTruthy();
+    expect(container.querySelector('#challenge-my-map-heading')).toBeNull();
+    await act(async () => answer({ challenge: challenge() }));
+    expect(container.querySelector('[data-list-loading]')).toBeNull();
+    expect(container.querySelector('ol[aria-label="Leaderboard"]').querySelectorAll('li').length).toBe(2);
+    expect(container.querySelector('#challenge-my-map-heading')).toBeTruthy();
+    expect(container.querySelectorAll('h1').length).toBe(1);
+  });
+
+  it('shows a challenge opened before at once, whole, and checks it quietly', async () => {
+    getChallenge.mockResolvedValue({ challenge: challenge() });
+    const first = inPage(<ChallengeDetail challengeId='ch-1' />);
+    await waitFor(() => expect(first.container.querySelector('ol[aria-label="Leaderboard"]')).toBeTruthy());
+    first.unmount();
+    let answer;
+    getChallenge.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = inPage(<ChallengeDetail challengeId='ch-1' />);
+    expect(container.querySelector('[data-list-loading]')).toBeNull();
+    expect(container.querySelector('ol[aria-label="Leaderboard"]').querySelectorAll('li').length).toBe(2);
+    expect(getChallenge).toHaveBeenCalledTimes(2);
+    await act(async () => answer({ challenge: challenge({ members: [member({ name: 'Charlie', isYou: true })] }) }));
+    expect(container.querySelector('ol[aria-label="Leaderboard"]').querySelectorAll('li').length).toBe(1);
+  });
+
+  it('a challenge gone (the quiet check’s 404) shows the error over its kept copy; another failure keeps the copy', async () => {
+    getChallenge.mockResolvedValue({ challenge: challenge() });
+    const first = inPage(<ChallengeDetail challengeId='ch-1' />);
+    await waitFor(() => expect(first.container.querySelector('ol[aria-label="Leaderboard"]')).toBeTruthy());
+    first.unmount();
+    getChallenge.mockRejectedValue(failure('Offline.'));
+    const second = inPage(<ChallengeDetail challengeId='ch-1' />);
+    await act(async () => {});
+    expect(second.container.querySelector('ol[aria-label="Leaderboard"]')).toBeTruthy();
+    expect(screen.queryByText('Offline.')).toBeNull();
+    second.unmount();
+    getChallenge.mockRejectedValue(Object.assign(failure('Challenge not found.'), { response: { status: 404 } }));
+    inPage(<ChallengeDetail challengeId='ch-1' />);
+    expect(await screen.findByText('Challenge not found.')).toBeTruthy();
+  });
+
+  it('leaving or deleting a challenge forgets its kept copy', async () => {
+    getChallenge.mockResolvedValue({ challenge: challenge() });
+    const first = inPage(<ChallengeDetail challengeId='ch-1' />);
+    await waitFor(() => expect(recall('challenge:ch-1', FOR_THE_VISIT)).toBeTruthy());
+    first.unmount();
+    await challengesChanged('ch-1');
+    expect(recall('challenge:ch-1', FOR_THE_VISIT)).toBeNull();
   });
 
   it('an error keeps an h1 and links back to your challenges', async () => {

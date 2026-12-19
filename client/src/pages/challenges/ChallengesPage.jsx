@@ -1,43 +1,43 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 // Constants
-import { CHALLENGES_PAGE_URL, VS_PAGE_URL } from '@/utils/constants/routes';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
+import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+// Utils
+import { CHALLENGES_PAGE } from '@/utils/challenges/challengeWords';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
-import PageTitleCard from '@/components/common/PageTitleCard';
-import PaperCard from '@/components/common/PaperCard';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
+import ChallengesHero from '@/components/challenges/ChallengesHero';
 import ChallengeListCard from '@/components/challenges/ChallengeListCard';
 import ChallengeCreateCard from '@/components/challenges/ChallengeCreateCard';
+import VsModeCard from '@/components/challenges/VsModeCard';
 
-// Friends challenges (docs/API.md, "Friends challenges"; signed in): the ones you're in,
-// then starting one.
+// Friends challenges (docs/API.md, "Friends challenges"; signed in), redesigned on 19 Dec 2026
+// (the user's wish: "a header like about, a form like the bucket list", Vs mode with its own
+// stamp and button): About's top across the page, then, three quarters of its width from lg,
+// the ones you're in, starting one on the boarding pass, and Vs mode.
 function ChallengesPage() {
   const mustVerify = useMustVerifyEmail();
   return (
     <>
       <AppPageHead route={CHALLENGES_PAGE_URL} />
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'challenges-page-heading' }}>
-        <PageTitleCard
-          page='Friends'
-          title='Challenges'
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'challenges-page-heading', 'aria-describedby': 'challenges-page-intro' }}>
+        <ChallengesHero
           headingId='challenges-page-heading'
-          subtitle={`Race your friends between two dates: new countries, landmarks${PHOTO_THEMES_ON ? ', theme photos' : ''}. They see names and counts, never your map.`}
+          kicker={CHALLENGES_PAGE.kicker}
+          title={CHALLENGES_PAGE.title}
+          titleSize='wide'
+          tagline={CHALLENGES_PAGE.tagline}
+          intro={CHALLENGES_PAGE.intro}
+          introId='challenges-page-intro'
         />
-        <ChallengeListCard />
-        <ChallengeCreateCard locked={mustVerify} />
-        {/* Vs mode (26 Nov 2026): everything at once, with medals, no dates */}
-        <PaperCard title='Vs mode' titleId='challenges-vs-heading'>
-          <p className='text-sm'>
-            Rather compare everything at once? Countries, landmarks, badges, flights and more, with up to seven friends and gold, silver and bronze in each.{' '}
-            <Link to={VS_PAGE_URL} className='font-medium underline underline-offset-4'>
-              Open Vs mode
-            </Link>
-          </p>
-        </PaperCard>
+        <div className={`grid gap-12 pt-4 lg:pt-8 ${UNDER_HERO_WIDTH}`} data-challenges-content=''>
+          <ChallengeListCard />
+          <ChallengeCreateCard locked={mustVerify} />
+          <VsModeCard />
+        </div>
       </AppPageShell>
     </>
   );

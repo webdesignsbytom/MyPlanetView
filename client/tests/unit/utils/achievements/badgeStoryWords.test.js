@@ -51,7 +51,6 @@ describe('a story’s label for the one that earned it', () => {
     expect(storyLabel(one('oneShotsWonders', 'oneShots', {}))).toBe('Your first wonder of nature');
     expect(storyLabel(one('oneShotsJourneys', 'oneShots', {}))).toBe('Your first great journey');
     expect(storyLabel({ ...one('bigFive', 'oneShots', {}), need: 5, items: Array(5).fill({}), earnedWith: 4 })).toBe('The last of the Big Five');
-    expect(storyLabel({ ...one('themes', 'themes', {}), need: 3, items: Array(3).fill({}), earnedWith: 2 })).toBe('Your third monthly theme');
     expect(storyLabel({ ...one('capitals', 'capitals', {}), need: 5, items: Array(5).fill({ key: 'Q90' }), earnedWith: 4 })).toBe('Your fifth capital city');
     expect(storyLabel({ ...one('capitals', 'capitals', {}), need: 25, items: Array(25).fill({ key: 'Q90' }), earnedWith: 24 }, { name: 'Ann' })).toBe('Ann’s 25th capital city');
   });
@@ -77,7 +76,6 @@ describe('an item’s words', () => {
     expect(storyItemName({ kind: 'stamps' }, { name: 'Eiffel Tower' })).toBe('Eiffel Tower');
     expect(storyItemName({ kind: 'oneShots' }, { itemKey: 'puffin' })).toBe('Atlantic puffin');
     expect(storyItemName({ kind: 'oneShots' }, { itemKey: 'gone-now' })).toBe('gone-now');
-    expect(storyItemName({ kind: 'themes' }, { title: 'Doors' })).toBe('Doors');
     expect(storyItemName({ kind: 'capitals' }, { key: 'Q90' })).toBe('Paris');
     expect(storyItemName({ kind: 'capitals' }, { key: 'Q1' })).toBe('Q1');
     expect(storyItemName({ kind: 'bucket' }, { itemId: 'b1', title: 'Swim with dolphins' })).toBe('Swim with dolphins');
@@ -91,7 +89,6 @@ describe('an item’s words', () => {
     expect(storyItemWhen({ kind: 'oneShots' }, { on: '2013-06-01', datePrecision: 'MONTH' })).toBe('June 2013');
     expect(storyItemWhen({ kind: 'oneShots' }, { on: '2013-01-01', datePrecision: 'YEAR' })).toBe('2013');
     expect(storyItemWhen({ kind: 'oneShots' }, { on: null, datePrecision: null })).toBe('');
-    expect(storyItemWhen({ kind: 'themes' }, { month: '2026-03-01' })).toBe('March 2026');
     expect(storyItemWhen({ kind: 'capitals' }, { on: '2019-05-04' })).toBe('4 May 2019');
     expect(storyItemWhen({ kind: 'bucket' }, { on: '2019-04-14', datePrecision: 'DAY' })).toBe('14 Apr 2019');
     expect(storyItemWhen({ kind: 'bucket' }, { on: '2024-03-01', datePrecision: 'MONTH' })).toBe('March 2024');
@@ -132,7 +129,6 @@ describe('the rest of the card', () => {
     expect(storyListHeading({ kind: 'bucket', measure: 'bucketYear', year: 2019, items: [{}, {}] })).toBe('Everything ticked off in 2019');
     expect(storyListHeading({ kind: 'oneShots', measure: 'bigFive', items: [{}, {}] })).toBe('In the order seen');
     expect(storyListHeading({ kind: 'oneShots', measure: 'oneShotsJourneys', items: [{}, {}] })).toBe('In the order done');
-    expect(storyListHeading({ kind: 'themes', measure: 'themes', items: [{}, {}] })).toBe('In the order entered');
     expect(storyListHeading({ kind: 'capitals', measure: 'capitals', items: [{}, {}] })).toBe('In the order ticked');
     expect(storyListHeading({ kind: 'photos', measure: 'photos', items: [] })).toBeNull();
   });

@@ -4,7 +4,9 @@ import { FaFolderOpen } from 'react-icons/fa';
 
 /**
  * The photo album's country or trip albums as cards (17 Dec 2026, the user's redesign): each its
- * first photo edge to edge, upright, its name and "12 photos · 2015" along its foot over a shade,
+ * first photo as a print in the landmark cards' white frame, straight, never tilted (19 Dec 2026,
+ * the user's wish; a thin gold edge with round corners before), upright, its name and
+ * "12 photos · 2015" along its foot over a shade,
  * pressed to open it (`onOpen(folder)`); a long name on two lines. Two across on a phone, as many
  * as fit elsewhere. `label` names the list; `folders` from utils/photos/photoFolders.js
  * (countryFolders, tripFolders: a trip's `cardLine`, its year, in place of its days).
@@ -18,7 +20,7 @@ function AlbumFolderCards({ folders, onOpen, label }) {
             type='button'
             onClick={() => onOpen(folder)}
             data-photo-folder={folder.key}
-            className='relative grid aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-lg border border-atlas-gold-muted/70 bg-atlas-field text-left shadow-paper transition-[border-color] hover:border-atlas-gold focus-visible:outline-2 motion-reduce:transition-none phone:aspect-[4/3]'
+            className='relative grid aspect-[4/5] w-full cursor-pointer overflow-hidden border-4 border-photo-white bg-atlas-field text-left shadow-paper focus-visible:outline-2 phone:aspect-[4/3]'
           >
             {folder.cover?.thumbUrl ? (
               <img src={folder.cover.thumbUrl} alt='' loading='lazy' decoding='async' draggable={false} className='h-full w-full object-cover' />

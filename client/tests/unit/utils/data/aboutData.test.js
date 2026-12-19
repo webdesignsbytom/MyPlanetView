@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ABOUT_NUMBERS, aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
+import { ABOUT_NUMBERS, aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
+import { PLANS } from '@/utils/constants/plans';
+import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { LANDMARKS } from '@/dev/mock/data/landmarks';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
@@ -15,12 +17,13 @@ const allWords = [
   aboutFeatures.intro,
   ...aboutFeatures.items.flatMap((item) => [item.title, item.text]),
   aboutGroups.title,
-  ...aboutGroups.items.flatMap((item) => [item.title, item.text]),
+  ...aboutGroups.items.flatMap((item) => [item.who, item.title, item.text]),
   ...aboutSteps.items.flatMap((item) => [item.title, item.text]),
   aboutPrivacy.title,
   aboutPrivacy.intro,
   ...aboutPrivacy.points,
   ...aboutWhoRuns.paragraphs,
+  ...Object.values(aboutPlans),
   ...Object.values(aboutCta),
 ];
 
@@ -42,6 +45,14 @@ describe('the About page’s words', () => {
     expect(aboutGroups.items.find((item) => item.id === 'family').text).toContain(`Up to ${family.maxTravellers} people`);
   });
 
+  // Each card's line of who it is for (19 Dec 2026) says how many people its kind of map takes
+  it('says who each kind of map is for, as many as it takes', () => {
+    const most = (value) => GROUP_TYPES.find((type) => type.value === value).maxTravellers;
+    expect(most('SOLO')).toBe(1);
+    expect(most('COUPLE')).toBe(2);
+    expect(aboutGroups.items.map((item) => item.who)).toEqual(['One traveller', 'Two travellers', `Up to ${most('FAMILY')} travellers`]);
+  });
+
   it('gives the poster’s sizes as the poster maker has them', () => {
     expect(POSTER_SIZES[0].id).toBe('A4');
     expect(CUSTOM_CM_MAX).toBe(150);
@@ -60,6 +71,14 @@ describe('the About page’s words', () => {
     // The studio's name only (17 Dec 2026, the user's wish: not where it is or what it is)
     expect(allWords.join(' ')).not.toMatch(/Tavistock|Devon|web studio/);
     expect(aboutCta.title).toBe('Start your map');
+  });
+
+  // 19 Dec 2026, the banner to the plans: the plans' own names and the trial's own days
+  it('names the plans and the free trial as the plans have them', () => {
+    expect(aboutPlans.title).toBe('Choose your travel class');
+    expect(aboutPlans.link).toBe('Compare the plans');
+    for (const plan of Object.values(PLANS)) expect(aboutPlans.text).toContain(plan.name);
+    expect(aboutPlans.text).toContain(`tried free for ${TRIAL_DAYS} days`);
   });
 
   // 23 Nov 2026, the user's wish: say loudly that a shared map takes nothing to see

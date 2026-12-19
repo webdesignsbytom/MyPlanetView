@@ -221,7 +221,7 @@ describe('a traveller’s passport page', () => {
     expect((await passportOf(owner.agent)).map).toMatchObject({ passportColour: null, canChooseCover: true });
     expect((await passportOf(editor.agent)).map.canChooseCover).toBe(false);
     const choose = (passportColour, agent = owner.agent) => agent.patch(`/api/maps/${map.id}`).send({ passportColour });
-    expect((await choose('PINK')).status).toBe(400);
+    expect((await choose('PURPLE')).status).toBe(400);
     expect((await choose('green')).status).toBe(400);
     expect((await choose('GREEN', editor.agent)).status).toBe(403);
     expect((await choose('GREEN')).status).toBe(200);
@@ -255,6 +255,10 @@ describe('a traveller’s passport page', () => {
     expect((await choose('GOLD')).status).toBe(200);
     expect((await choose(null)).status).toBe(200);
     expect((await passportOf(owner.agent)).map).toMatchObject({ passportColour: 'TAN', passportLettering: null });
+    // Pink (19 Dec 2026, the user's wish: "add a pink passport option"), seen through the link too
+    expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ passportColour: 'PINK' })).status).toBe(200);
+    expect((await passportOf(viewer.agent)).map.passportColour).toBe('PINK');
+    expect(data(await anon().get(`/api/shared/${shareCode}/passport`)).passport.map.passportColour).toBe('PINK');
   });
 
   it('keeps a crop and a signature in shape, by the database’s own checks too', async () => {

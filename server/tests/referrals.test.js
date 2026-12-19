@@ -21,8 +21,22 @@ describe('referralRewardFor', () => {
   const card = { stripeCustomerId: 'cus_1', plan: 'PREMIUM', status: 'active' };
   it('takes a month of their plan off the next invoice when they pay by card', () => {
     expect(paysByCard(card)).toBe(true);
-    expect(referralRewardFor({ subscription: card, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 799 });
-    expect(referralRewardFor({ subscription: { ...card, plan: 'REGULAR', status: 'trialing' }, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 599 });
+    // A subscription from before prices came in other currencies has none: pounds
+    expect(referralRewardFor({ subscription: card, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 799, currency: 'gbp' });
+    expect(referralRewardFor({ subscription: { ...card, plan: 'REGULAR', status: 'trialing' }, now: NOW })).toEqual({
+      kind: 'CREDIT',
+      amountPence: 599,
+      currency: 'gbp',
+    });
+  });
+  // 19 Dec 2026, job 5: Stripe's balance is in the customer's currency
+  it('credits a month of their plan in the currency they pay in', () => {
+    expect(referralRewardFor({ subscription: { ...card, currency: 'usd' }, now: NOW })).toEqual({ kind: 'CREDIT', amountPence: 999, currency: 'usd' });
+    expect(referralRewardFor({ subscription: { ...card, plan: 'REGULAR', currency: 'cad' }, now: NOW })).toEqual({
+      kind: 'CREDIT',
+      amountPence: 999,
+      currency: 'cad',
+    });
   });
   it('else gives a month of Business, or of the plan a membership gives them', () => {
     expect(referralRewardFor({ now: NOW })).toEqual({ kind: 'GRANT', plan: 'REGULAR' });

@@ -41,11 +41,15 @@ function ConfirmModal({ onClose, onConfirm, header, message, confirmLabel = 'Con
         className={`${atlas ? 'atlas-card' : 'ticket-edge bg-paper-cream'} grid w-full max-w-md overflow-hidden text-colour4`}
       >
         {atlas ? (
-          <div className='grid gap-3 px-5 pt-4'>
-            <h2 id={titleId} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title'>
-              {header}
-            </h2>
-            <span aria-hidden='true' className='atlas-rule h-px' />
+          // On the lighter paper with the gold rule under it, as every panel's and dialog's title
+          // (PaperStripHeader; 19 Dec 2026, the user's wish)
+          <div className='grid' data-confirm-header=''>
+            <div className='paper-aged px-5 py-4'>
+              <h2 id={titleId} className='text-2xl uppercase leading-tight tracking-wide text-atlas-title'>
+                {header}
+              </h2>
+            </div>
+            <span aria-hidden='true' className='atlas-rule mx-5 h-px' />
           </div>
         ) : (
           <div className='paper-aged border-b-2 border-dashed border-poster-brown px-5 pb-3 pt-4'>

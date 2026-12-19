@@ -19,7 +19,7 @@ export const MAP_SHORTCUTS = Object.freeze([
   { id: 'countries', key: 'l', tool: 'countries', label: 'Country list' },
   { id: 'stats', key: 's', tool: 'stats', label: 'Travel statistics' },
   { id: 'timeline', key: 't', tool: 'timeline', label: 'Timeline' },
-  { id: 'badges', key: 'b', tool: 'badges', label: 'Badges and goals' },
+  { id: 'badges', key: 'b', tool: 'badges', label: 'Badges & Goals' },
   { id: 'next', key: 'w', tool: 'next', label: 'Where to go next' },
   { id: 'oneShots', key: 'o', tool: 'oneShots', label: 'Life’s One Shots' },
   { id: 'passport', key: 'p', label: 'Passport' },

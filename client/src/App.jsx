@@ -14,7 +14,6 @@ import useRememberPromoCode from './hooks/useRememberPromoCode';
 import useRememberVisitSource from './hooks/useRememberVisitSource';
 import useSignedInPreloads from './hooks/useSignedInPreloads';
 // Constants
-import { PHOTO_THEMES_ON } from './utils/constants/features';
 import {
   ABOUT_PAGE_URL,
   ACCOUNT_PAGE_URL,
@@ -23,7 +22,7 @@ import {
   ADMIN_EVENTS_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_OFFERS_PAGE_URL,
-  ADMIN_THEMES_PAGE_URL,
+  ADMIN_OFFER_RESULTS_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
@@ -35,6 +34,7 @@ import {
   PRICING_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
   MOVED_PAGES,
+  MOVED_APP_PAGES,
   FORGOT_PASS_PAGE_URL,
   HOME_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
@@ -110,7 +110,7 @@ import {
   AdminEventsPage,
   AdminPromoCodesPage,
   AdminOffersPage,
-  AdminThemesPage,
+  AdminOfferResultsPage,
   AdminFeedbackPage,
   AdminGiftsPage,
   AdminCreatorsPage,
@@ -358,17 +358,14 @@ function App() {
                 </AuthenticateAdmin>
               }
             />
-            {/* The monthly photo themes' page, while they're on (utils/constants/features.js) */}
-            {PHOTO_THEMES_ON ? (
-              <Route
-                path={ADMIN_THEMES_PAGE_URL}
-                element={
-                  <AuthenticateAdmin>
-                    <AdminThemesPage />
-                  </AuthenticateAdmin>
-                }
-              />
-            ) : null}
+            <Route
+              path={ADMIN_OFFER_RESULTS_PAGE_URL}
+              element={
+                <AuthenticateAdmin>
+                  <AdminOfferResultsPage />
+                </AuthenticateAdmin>
+              }
+            />
             <Route
               path={ADMIN_FEEDBACK_PAGE_URL}
               element={
@@ -525,6 +522,11 @@ function App() {
                 </AuthenticateUser>
               }
             />
+            {/* Browser-only pages that moved (Vs mode's /vs): every page under the old address
+                on to the same page under the new one (the hosts send a 301 first) */}
+            {MOVED_APP_PAGES.map(({ from }) => (
+              <Route key={from} path={`${from}/*`} element={<MovedPage />} />
+            ))}
 
             {/* Gifts of a year of a plan: buying and yours (signed in), and a gift's page (anyone) */}
             <Route

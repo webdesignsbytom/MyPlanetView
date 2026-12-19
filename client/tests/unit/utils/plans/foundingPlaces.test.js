@@ -78,10 +78,13 @@ describe('the words', () => {
 
   it('gives a plan’s founding price, from the offer or the constants', () => {
     expect(foundingPrice(offer, 'REGULAR', 'MONTH')).toBe(449);
-    expect(foundingPrice(null, 'PREMIUM', 'YEAR')).toBe(4799);
+    expect(foundingPrice(null, 'PREMIUM', 'YEAR', 'GBP')).toBe(4799);
+    expect(foundingPrice(null, 'PREMIUM', 'YEAR')).toBe(5999);
+    // The offer’s prices only in their own currency (the public count comes in US dollars)
+    expect(foundingPrice({ ...offer, currency: 'USD' }, 'REGULAR', 'MONTH', 'CAD')).toBe(749);
     expect(foundingPrice(offer, 'FREE', 'MONTH')).toBeNull();
-    expect(foundingPriceWords(offer, 'REGULAR', 'MONTH')).toBe('£4.49 a month, usually £5.99');
-    expect(foundingPriceWords(offer, 'PREMIUM', 'YEAR')).toBe('£47.99 a year, usually £63.99');
+    expect(foundingPriceWords(offer, 'REGULAR', 'MONTH', 'GBP')).toBe('£4.49 a month, usually £5.99');
+    expect(foundingPriceWords(offer, 'PREMIUM', 'YEAR', 'GBP')).toBe('£47.99 a year, usually £63.99');
   });
 
   it('says a founding member since when, and whose price is the founding one', () => {

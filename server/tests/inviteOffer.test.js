@@ -41,12 +41,28 @@ describe('usableInviteOffer', () => {
 describe('the coupons', () => {
   it('halves 3 monthly bills, and takes the same saving off a yearly plan', () => {
     expect(inviteOfferCoupon('PREMIUM', 'MONTH')).toMatchObject({ create: { percent_off: 50, duration: 'repeating', duration_in_months: 3 } });
-    expect(yearlyInviteSaving('PREMIUM')).toBe(1199);
-    expect(yearlyInviteSaving('REGULAR')).toBe(899);
-    // The amount in the id: a change of price makes a new coupon (15 Dec 2026)
-    expect(inviteOfferCoupon('PREMIUM', 'YEAR')).toEqual({
+    expect(yearlyInviteSaving('PREMIUM', 'GBP')).toBe(1199);
+    expect(yearlyInviteSaving('REGULAR', 'GBP')).toBe(899);
+    // The amount in the id: a change of price makes a new coupon (15 Dec 2026). Pounds keep the
+    // ids made before prices came in other currencies
+    expect(inviteOfferCoupon('PREMIUM', 'YEAR', 'GBP')).toEqual({
       id: 'invite-offer-year-premium-1199',
       create: { amount_off: 1199, currency: 'gbp', duration: 'once', name: 'Invite offer: First Class, first year' },
     });
+  });
+
+  // 19 Dec 2026, job 5: an amount off applies only to a Checkout in its own currency
+  it('makes a yearly coupon for each currency, the saving in that currency', () => {
+    expect(yearlyInviteSaving('REGULAR')).toBe(1199);
+    expect(inviteOfferCoupon('REGULAR', 'YEAR', 'usd')).toEqual({
+      id: 'invite-offer-year-regular-usd-1199',
+      create: { amount_off: 1199, currency: 'usd', duration: 'once', name: 'Invite offer: Business, first year' },
+    });
+    expect(inviteOfferCoupon('PREMIUM', 'YEAR', 'AUD')).toMatchObject({
+      id: 'invite-offer-year-premium-aud-2399',
+      create: { amount_off: 2399, currency: 'aud' },
+    });
+    // A percentage off works in every currency: one monthly coupon
+    expect(inviteOfferCoupon('REGULAR', 'MONTH', 'EUR')).toEqual(inviteOfferCoupon('REGULAR', 'MONTH', 'GBP'));
   });
 });

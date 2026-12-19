@@ -12,6 +12,22 @@ describe('EntryStamp', () => {
     expect(texts(container)).toEqual(['MY PLANET VIEW · ADMITTED', 'FRANCE', '12 APR 2019']);
   });
 
+  // 19 Dec 2026, the user's wish: a country guide's stamp is this one, its greeting in the day's place
+  it('takes words in place of the day, shrunk to fit, and an ink of its own', () => {
+    const { container } = render(<EntryStamp countryCode='AO' foot='OLÁ · BEM-VINDO' inkClass='guide-stamp-ink' />);
+    expect(texts(container)).toEqual(['MY PLANET VIEW · ENTRY', 'ANGOLA', 'OLÁ · BEM-VINDO']);
+    expect(container.querySelector('svg').getAttribute('class')).toContain('guide-stamp-ink');
+    expect(container.querySelector('svg').getAttribute('class')).not.toContain(stampLook('entry-AO').ink);
+    const foot = container.querySelector('[data-stamp-foot]');
+    expect(foot.getAttribute('font-size')).toBe('15');
+    const long = render(<EntryStamp countryCode='AG' foot='WADADLI · ANTIGUA · BARBUDA' />).container.querySelector('[data-stamp-foot]');
+    expect(Number(long.getAttribute('font-size'))).toBeCloseTo(+(236 / (27 * 0.74)).toFixed(2), 2);
+    // Without them, the day's line and the passport's ink, as ever
+    const plain = render(<EntryStamp countryCode='AO' enteredOn='2019-04-12' />).container;
+    expect(plain.querySelector('[data-stamp-foot]')).toBeNull();
+    expect(plain.querySelector('svg').getAttribute('class')).toContain(stampLook('entry-AO').ink);
+  });
+
   it('is a residence stamp for a country lived in', () => {
     const { container } = render(<EntryStamp countryCode='FR' status='LIVED' enteredOn='2019-04-12' />);
     expect(texts(container)[0]).toBe('MY PLANET VIEW · RESIDENT');

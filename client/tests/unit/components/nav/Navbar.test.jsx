@@ -68,7 +68,7 @@ describe('Navbar', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const submenu = document.getElementById(toggle.getAttribute('aria-controls'));
     const items = [...submenu.querySelectorAll('li')].map((li) => li.textContent);
-    expect(items).toEqual(['Dashboard', 'Contact Forms', 'Users', 'Promo Codes', 'Travel Offers', 'Feedback']);
+    expect(items).toEqual(['Dashboard', 'Contact Forms', 'Users', 'Promo Codes', 'Travel Offers', 'Ad Analytics', 'Feedback']);
     fireEvent.keyDown(toggle, { key: 'Escape' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);

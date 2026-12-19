@@ -8,10 +8,6 @@ import { sendPageView, stopGA, trackAddress } from '@/utils/analytics/initGA';
 import { authValue, signedIn } from './pages/renderPage';
 import useSignedInPreloads from '@/hooks/useSignedInPreloads';
 
-// The monthly themes are switched off (utils/constants/features.js); a test turns them on
-const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
-vi.mock('@/utils/constants/features', () => features);
-
 // A page's code still downloading: its stub waits on this promise while it's set
 const downloading = vi.hoisted(() => ({ page: null, promise: null }));
 
@@ -34,7 +30,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'AdminEventsPage',
     'AdminPromoCodesPage',
     'AdminOffersPage',
-    'AdminThemesPage',
+    'AdminOfferResultsPage',
     'AdminFeedbackPage',
     'AdminGiftsPage',
     'AdminCreatorsPage',
@@ -148,6 +144,8 @@ const PUBLIC = [
   ['/shared/ABCD-EFGH-JKMN/passport', 'PassportPage'],
   ['/invite/tok-1', 'InviteAcceptPage'],
   ['/challenges/join/CHA2-YR5R-DTRP', 'ChallengeJoinPage'],
+  ['/travel-showdown/join/VS22-FRND-8MAX', 'VsJoinPage'],
+  // Its old address (until 19 Dec 2026), sent on
   ['/vs/join/VS22-FRND-8MAX', 'VsJoinPage'],
   ['/gift/AAAA-BBBB-CCCC', 'GiftPage'],
   ['/unsubscribe?u=1&t=2', 'UnsubscribePage'],
@@ -174,8 +172,8 @@ const SIGNED_IN = [
   ['/welcome', 'WelcomePage'],
   ['/challenges', 'ChallengesPage'],
   ['/challenges/ch-1', 'ChallengePage'],
-  ['/vs', 'VsPage'],
-  ['/vs/vs-1', 'VsGroupPage'],
+  ['/travel-showdown', 'VsPage'],
+  ['/travel-showdown/vs-1', 'VsGroupPage'],
   ['/gifts', 'GiftsPage'],
   ['/compare?a=map-1&b=map-2', 'ComparePage'],
   ['/import?map=map-1', 'ImportPage'],
@@ -195,6 +193,7 @@ const ADMIN = [
   ['/admin/users', 'AdminUsersPage'],
   ['/admin/promo-codes', 'AdminPromoCodesPage'],
   ['/admin/offers', 'AdminOffersPage'],
+  ['/admin/offer-results', 'AdminOfferResultsPage'],
   ['/admin/feedback', 'AdminFeedbackPage'],
   ['/admin/gifts', 'AdminGiftsPage'],
   ['/admin/creators', 'AdminCreatorsPage'],
@@ -215,6 +214,19 @@ describe('App: the route table', () => {
   it.each(SIGNED_IN)('%s sends a signed-out visitor to sign in with state.from', (at) => {
     visit(at);
     expect(shown()).toEqual({ page: 'LoginPage', from: at });
+  });
+
+  // 19 Dec 2026, the user's wish: Vs mode moved from /vs, whose pages go on to the new ones
+  it.each([
+    ['/vs', 'VsPage', '/travel-showdown'],
+    ['/vs/vs-1', 'VsGroupPage', '/travel-showdown/vs-1'],
+    ['/VS/vs-1', 'VsGroupPage', '/travel-showdown/vs-1'],
+  ])('%s, Vs mode’s old address, opens %s at its new one', (at, page, now) => {
+    const first = visit(at, signedIn());
+    expect(shown().page).toBe(page);
+    first.unmount();
+    visit(at);
+    expect(shown()).toEqual({ page: 'LoginPage', from: now });
   });
 
   // 16 Dec 2026, the user's report: signed in, both still showed their forms
@@ -239,21 +251,10 @@ describe('App: the route table', () => {
     expect(shown()).toEqual({ page: 'LoginPage', from: at });
   });
 
-  // 14 Dec 2026, the user's wish: the monthly themes switched off, and their admin page with them
-  it('has no photo themes page while the themes are off, and opens it for an admin when on', () => {
-    const off = visit('/admin/themes', signedIn({ role: 'ADMIN' }));
+  // 19 Dec 2026, the user's wish: the monthly photo themes deleted, their admin page with them
+  it('has no photo themes page, for an admin either', () => {
+    visit('/admin/themes', signedIn({ role: 'ADMIN' }));
     expect(shown().page).toBe('Error404');
-    off.unmount();
-    features.PHOTO_THEMES_ON = true;
-    try {
-      const on = visit('/admin/themes', signedIn({ role: 'ADMIN' }));
-      expect(shown().page).toBe('AdminThemesPage');
-      on.unmount();
-      visit('/admin/themes', signedIn({ role: 'USER' }));
-      expect(shown()).toEqual({ page: 'HomePage', from: '' });
-    } finally {
-      features.PHOTO_THEMES_ON = false;
-    }
   });
 
   // 14 Dec 2026, the user's wish: your challenges and bucket list fetched once signed in

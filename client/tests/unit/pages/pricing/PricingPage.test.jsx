@@ -25,13 +25,37 @@ describe('PricingPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('pricing-title');
     expect(main.getAttribute('aria-describedby')).toBe('pricing-subtitle');
-    expect(headings()).toEqual(['Pricing']);
+    expect(headings()).toEqual(['Choose your travel plan']);
   });
 
   it('shows every plan by name, all in the first render', () => {
     renderPage(<PricingPage />, { path: PRICING_PAGE_URL });
     const text = document.querySelector('main').textContent;
     for (const plan of Object.values(PLANS)) expect(text).toContain(plan.name);
+  });
+
+  // 19 Dec 2026, the user's design and wish ("more explaining it so we have perfect seo"): its parts
+  // in order, under the top, every one with its words in the first render
+  it('lays its parts out in the design’s order, every word in the first render', () => {
+    renderPage(<PricingPage />, { path: PRICING_PAGE_URL });
+    const main = document.querySelector('main');
+    expect(main.querySelector('[data-pricing-hero]')).not.toBeNull();
+    const order = [...main.querySelectorAll('[data-pricing-content] h2')].map((h2) => h2.textContent);
+    expect(order).toEqual([
+      'The plans',
+      'Compare the plans at a glance',
+      'Which plan is right for you?',
+      'Create extra maps',
+      'A year of travel',
+      'What every plan includes',
+      'Questions about the plans',
+      'Start mapping your world today',
+    ]);
+    // Enough words of its own for search engines and people deciding
+    const words = main.textContent.split(/\s+/).filter(Boolean).length;
+    expect(words).toBeGreaterThan(1500);
+    // The site's words have no dashes
+    expect(main.textContent).not.toMatch(/[—–]/);
   });
 
   it('is indexed, with the pricing structured data', async () => {

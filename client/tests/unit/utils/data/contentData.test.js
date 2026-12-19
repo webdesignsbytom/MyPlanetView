@@ -1,8 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-
-// The monthly themes are switched off (utils/constants/features.js); a test turns them on
-const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
-vi.mock('@/utils/constants/features', () => features);
+import { describe, expect, it } from 'vitest';
 import { helmetData } from '@/utils/data/helmetData';
 import * as metaData from '@/utils/data/metaData';
 import * as pricing from '@/utils/data/pricingData';
@@ -19,11 +15,26 @@ import { socialMediaLinks } from '@/utils/data/socialMediaData';
 import { CompanyName } from '@/utils/constants/constants';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import * as links from '@/utils/constants/links';
-import { EDITORS_PER_MAP, FREE_MAPS, INCLUDED_MAPS, PLANS, PLAN_IDS, TRANSFER_GRACE_DAYS, formatPence } from '@/utils/constants/plans';
+import {
+  CURRENCIES,
+  DEFAULT_CURRENCY,
+  EDITORS_PER_MAP,
+  FREE_MAPS,
+  INCLUDED_MAPS,
+  PLANS,
+  PLAN_IDS,
+  TRANSFER_GRACE_DAYS,
+  extraMapPrice,
+  formatPrice,
+  planPrice,
+} from '@/utils/constants/plans';
+
+// A plan's monthly price as the default currency writes it (the pre-rendered pages' currency)
+const usualMonthly = (planId) => formatPrice(planPrice(planId, 'MONTH', DEFAULT_CURRENCY), DEFAULT_CURRENCY);
 import * as routes from '@/utils/constants/routes';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { MAP_STYLES } from '@/utils/map/mapStyles';
-import { REFUND_DAYS } from '@/utils/plans/billing';
+import { REFUND_DAYS, monthsFreeWords } from '@/utils/plans/billing';
 import { INVITE_OFFER_DAYS, INVITE_OFFER_MONTHS, INVITE_OFFER_PERCENT_OFF } from '@/utils/plans/inviteOffer';
 import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, metaTitle } from '@/utils/seo/metaText';
@@ -73,10 +84,10 @@ describe('helmetData', () => {
     }
   });
 
-  it('prices the pricing page’s description from the plans', () => {
+  it('prices the pricing page’s description from the plans, in the default currency', () => {
     const desc = helmetData[routes.PRICING_PAGE_URL].desc;
-    expect(desc).toContain(formatPence(PLANS.REGULAR.price.MONTH));
-    expect(desc).toContain(formatPence(PLANS.PREMIUM.price.MONTH));
+    expect(desc).toContain(usualMonthly('REGULAR'));
+    expect(desc).toContain(usualMonthly('PREMIUM'));
   });
 });
 
@@ -150,18 +161,24 @@ describe('pricingData', () => {
     expect(pricing.everyPlanFeatures.map((f) => f.text).join(' ')).toContain('its cover in the colour you choose');
   });
 
+  // The Pricing page's prices, in the currency it's pre-rendered in (docs/API.md "Prices in your currency")
+  const usual = (planId, interval, currency = DEFAULT_CURRENCY) => formatPrice(planPrice(planId, interval, currency), currency);
+  const extraMap = (planId, interval, currency = DEFAULT_CURRENCY) => formatPrice(extraMapPrice(planId, interval, currency), currency);
+
   it('takes the extra maps’ prices and the free maps from the constants', () => {
     expect(pricing.extraMaps.prices).toEqual([
-      expect.objectContaining({ month: formatPence(PLANS.REGULAR.extraMap.MONTH), year: formatPence(PLANS.REGULAR.extraMap.YEAR) }),
-      expect.objectContaining({ month: formatPence(PLANS.PREMIUM.extraMap.MONTH), year: formatPence(PLANS.PREMIUM.extraMap.YEAR) }),
+      expect.objectContaining({ month: extraMap('REGULAR', 'MONTH'), year: extraMap('REGULAR', 'YEAR') }),
+      expect.objectContaining({ month: extraMap('PREMIUM', 'MONTH'), year: extraMap('PREMIUM', 'YEAR') }),
     ]);
+    expect(pricing.extraMapsFor('GBP').prices[0].month).toBe(extraMap('REGULAR', 'MONTH', 'GBP'));
     expect(pricing.extraMaps.intro).toContain(`Every account has ${FREE_MAPS} maps free`);
     expect(pricing.extraMaps.intro).toContain(`${FREE_MAPS - INCLUDED_MAPS} more on Economy`);
   });
 
   it('takes the yearly prices, the storage limits, the editors and the refund days from the constants', () => {
-    expect(pricing.gifts.intro).toContain(formatPence(PLANS.REGULAR.price.YEAR));
-    expect(pricing.gifts.intro).toContain(formatPence(PLANS.PREMIUM.price.YEAR));
+    expect(pricing.gifts.intro).toContain(usual('REGULAR', 'YEAR'));
+    expect(pricing.gifts.intro).toContain(usual('PREMIUM', 'YEAR'));
+    expect(pricing.giftsFor('EUR').intro).toContain(usual('PREMIUM', 'YEAR', 'EUR'));
     const notes = pricing.pricingNotes.map((note) => note.text).join(' ');
     expect(notes).toContain(`${Math.round(PLANS.REGULAR.limits.storageCapBytes / GB)} GB`);
     expect(notes).toContain(`${Math.round(PLANS.PREMIUM.limits.storageCapBytes / GB)} GB`);
@@ -169,15 +186,24 @@ describe('pricingData', () => {
     expect(allText).toContain(`up to ${EDITORS_PER_MAP} editors on each map`);
   });
 
-  // 15 Dec 2026, the user: a year four months free (£47.99 and £63.99, 3.99 months each)
+  // 15 Dec 2026, the user: a year four months free (£47.99 and £63.99, 3.99 months each); in every
+  // currency the note says what the site works out from that currency's prices
   it('tells the truth about yearly plans: about four months free', () => {
     for (const id of ['REGULAR', 'PREMIUM']) {
-      const monthsFree = (PLANS[id].price.MONTH * 12 - PLANS[id].price.YEAR) / PLANS[id].price.MONTH;
+      const month = planPrice(id, 'MONTH', 'GBP');
+      const monthsFree = (month * 12 - planPrice(id, 'YEAR', 'GBP')) / month;
       expect(monthsFree, id).toBeGreaterThan(3.75);
       expect(monthsFree, id).toBeLessThan(4.5);
     }
-    const note = pricing.pricingNotes.find((n) => n.text.startsWith('Paying yearly'));
-    expect(note.text).toBe('Paying yearly gets you about four months free: £47.99 a year for Business, £63.99 for First Class.');
+    for (const currency of CURRENCIES) {
+      const yearly = monthsFreeWords({ MONTH: planPrice('REGULAR', 'MONTH', currency), YEAR: planPrice('REGULAR', 'YEAR', currency) });
+      const note = pricing.pricingNotesFor(currency).find((n) => n.text.startsWith('Paying yearly'));
+      expect(note.text, currency).toBe(
+        `Paying yearly gets you ${yearly}: ${usual('REGULAR', 'YEAR', currency)} a year for Business, ${usual('PREMIUM', 'YEAR', currency)} for First Class.`,
+      );
+    }
+    expect(pricing.pricingNotesFor('GBP')[0].text).toBe('Paying yearly gets you about four months free: £47.99 a year for Business, £63.99 for First Class.');
+    expect(pricing.pricingNotes).toEqual(pricing.pricingNotesFor(DEFAULT_CURRENCY));
   });
 
   it('states the invite offer as the offer’s own constants have it', () => {
@@ -186,6 +212,37 @@ describe('pricingData', () => {
     expect(note.text).toContain(`first ${INVITE_OFFER_MONTHS} months`);
     expect(INVITE_OFFER_PERCENT_OFF).toBe(50);
     expect(note.text).toContain('half price');
+  });
+
+  // 19 Dec 2026, the user's design and wish: the plans compared, who each suits and their questions
+  // answered, every number from the plans, in the site's words (no dashes)
+  it('compares and explains the plans from the constants', () => {
+    const row = (id) => pricing.compareRows.find((r) => r.id === id).values;
+    expect(pricing.compareRows.every((r) => r.values.length === PLAN_IDS.length)).toBe(true);
+    expect(row('photos')).toEqual(PLAN_IDS.map((id) => count(PLANS[id].limits.photosPerCountry)));
+    expect(row('slideshows')).toEqual(PLAN_IDS.map((id) => count(PLANS[id].limits.photoShows)));
+    expect(row('videos')).toEqual([false, false, `${PLANS.PREMIUM.limits.videosPerCountry} of each country`]);
+    expect(row('kept')).toEqual(['Print copies, good up to A4', 'Full-size originals', 'Full-size originals']);
+    expect(row('trial')).toEqual(['Always free', `${TRIAL_DAYS} days`, `${TRIAL_DAYS} days`]);
+    expect(pricing.choosePlan.items.map((item) => item.id)).toEqual([...PLAN_IDS]);
+    const answers = pricing.pricingQuestions.items.map((item) => item.answer).join(' ');
+    const byTheMonth = (id) => formatPrice(planPrice(id, 'MONTH', DEFAULT_CURRENCY) * 12, DEFAULT_CURRENCY);
+    expect(answers).toContain(`${usual('REGULAR', 'YEAR')} instead of ${byTheMonth('REGULAR')}`);
+    expect(answers).toContain(`${usual('PREMIUM', 'YEAR')} instead of ${byTheMonth('PREMIUM')}`);
+    expect(answers).toContain(`free for ${TRIAL_DAYS} days`);
+    expect(answers).toContain(`within ${REFUND_DAYS} days`);
+    expect(answers).toContain(`Every account has ${FREE_MAPS} maps free`);
+    const more = planPrice('PREMIUM', 'MONTH', DEFAULT_CURRENCY) - planPrice('REGULAR', 'MONTH', DEFAULT_CURRENCY);
+    expect(answers).toContain(`It’s ${formatPrice(more, DEFAULT_CURRENCY)} a month more.`);
+    expect(pricing.compareRows).toEqual(pricing.compareRowsFor(DEFAULT_CURRENCY));
+    expect(pricing.pricingQuestions).toEqual(pricing.pricingQuestionsFor(DEFAULT_CURRENCY));
+    // Every currency's words have its own prices and no other's
+    for (const currency of CURRENCIES) {
+      const words = JSON.stringify([pricing.compareRowsFor(currency), pricing.pricingQuestionsFor(currency), pricing.extraMapsFor(currency), pricing.giftsFor(currency)]);
+      expect(words, currency).toContain(extraMap('REGULAR', 'MONTH', currency));
+      expect(words, currency).toContain(usual('PREMIUM', 'YEAR', currency));
+    }
+    expect(allText).not.toMatch(/[—–]/);
   });
 
   it('counts the map’s looks as the styles there are', () => {
@@ -200,9 +257,16 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.17.0');
+    expect(LEGAL_VERSION.version).toBe('1.19.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
+  });
+
+  // 1.18.0 (19 Dec 2026): the offer cards seen are counted as the clicks are, nothing about the person
+  it('says the offer cards seen are counted, and how little is sent', () => {
+    const offers = text('travel-offers-privacy');
+    expect(offers).toContain('adds one to a count of how often it was seen, for that offer, that day and where it was');
+    expect(offers).toContain('nothing about you, your map or the page, and no cookie');
   });
 
   // The newer kinds of data (the audit, 26 Nov 2026): flights, the passport's photos and
@@ -236,7 +300,9 @@ describe('termsData', () => {
     // Job 8 (10 Dec 2026): a travel video is one kind more
     expect(others).toContain('making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)');
     // The print shop (11 Dec 2026): a print's payment too, never what was printed
-    expect(others).toContain('starting and completing a payment (the plan, or that it was a print from the print shop, its price and currency), and redeeming a gift (the plan).');
+    expect(others).toContain('starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency), and redeeming a gift (the plan).');
+    // A free trial says monthly or yearly too (JOBS.md job 21)
+    expect(others).toContain('starting a free trial (the plan, and whether it then pays monthly or yearly)');
     expect(others).toContain('such as a creator’s link on TikTok, that place');
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
   });
@@ -283,11 +349,19 @@ describe('termsData', () => {
     expect(text('changing-plans')).toContain(`for ${TRANSFER_GRACE_DAYS} days`);
   });
 
+  // Prices in each visitor's currency (job 5, 19 Dec 2026): which, and that a paying account keeps its own
+  it('says the prices are set in five currencies, and the one paid in stays', () => {
+    const prices = text('plans-and-prices');
+    expect(prices).toContain('Our prices are set in pounds sterling, US dollars, euros, Canadian dollars and Australian dollars');
+    expect(prices).toContain('you can choose another on the Pricing page');
+    expect(prices).toContain('Once you pay for anything, your account keeps that currency for every later payment');
+  });
+
   // The founding members' price (job 14, 9 Dec 2026): what it is, who gets it, when it's lost
   it('says what the founding members’ price is, who gets it and when it’s lost', () => {
     const founding = text('founding-members');
     expect(founding).toContain(
-      'The first 250 members to pay for Business and First Class get a lower price, the founding members’ price: Business for £4.49 a month or £35.99 a year, and First Class for £5.99 a month or £47.99 a year, instead of £5.99 a month or £47.99 a year and £7.99 a month or £63.99 a year.',
+      'The first 250 members to pay for Business and First Class get a lower price, the founding members’ price: a quarter off the usual price, in whichever currency they pay. In pounds, that’s Business for £4.49 a month or £35.99 a year, and First Class for £5.99 a month or £47.99 a year, instead of £5.99 a month or £47.99 a year and £7.99 a month or £63.99 a year.',
     );
     expect(founding).toContain('A free trial started while places are left ends in the founding members’ price.');
     expect(founding).toContain('a free trial you cancel gives it back when the trial ends');
@@ -307,7 +381,9 @@ describe('the page copy', () => {
     expect(faqSchemaItems).toEqual(faqsArray.map(({ question, answer }) => ({ q: question, a: answer })));
     const cost = faqsArray.find((faq) => faq.question.endsWith('cost?')).answer;
     expect(cost).toContain(`${FREE_MAPS} maps, ${PLANS.FREE.limits.photosPerCountry} photos of each country`);
-    expect(cost).toContain(formatPence(PLANS.REGULAR.price.MONTH));
+    expect(cost).toContain(`${usualMonthly('REGULAR')} a month`);
+    expect(cost).toContain(usualMonthly('PREMIUM'));
+    expect(cost).toContain('pounds, euros, Canadian and Australian dollars');
   });
 
   it('groups the FAQ under titles, every group and question with its own `faq-` id', () => {
@@ -445,15 +521,8 @@ describe('navData', () => {
 
   it('gives an admin the admin pages, and only a developer the audit log', () => {
     const adminMenu = (role) => getNavLinkItemsArray({ role }).find((item) => item.label === 'Admin').subpages.map((page) => page.path);
-    // No Photo Themes while the monthly themes are switched off (14 Dec 2026, the user's wish)
-    expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/feedback']);
+    expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/offer-results', '/admin/feedback']);
     expect(adminMenu('DEVELOPER')).toEqual([...adminMenu('ADMIN'), '/admin/events']);
-    features.PHOTO_THEMES_ON = true;
-    try {
-      expect(adminMenu('ADMIN')).toEqual(['/admin', '/admin/contact-forms', '/admin/users', '/admin/promo-codes', '/admin/offers', '/admin/themes', '/admin/feedback']);
-    } finally {
-      features.PHOTO_THEMES_ON = false;
-    }
   });
 });
 

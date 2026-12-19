@@ -9,9 +9,14 @@ import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/constants/routes';
 import { GLOBE_CREDIT, HOME_PLACES } from '@/utils/home/destinations';
-import { ABOUT_HERO_SLUGS, TRAVELLER_PHOTOS, aboutHeroPictures, travellerPicture } from '@/utils/about/aboutPictures';
+import { ABOUT_HERO_SLUGS, PLANS_PHOTO, TRAVELLER_PHOTOS, aboutHeroPictures, plansPicture, travellerPicture } from '@/utils/about/aboutPictures';
 import { FAQ_BANNER_SLUG, faqBannerPicture } from '@/utils/faq/faqPictures';
+import { CHALLENGES_HERO_SLUGS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
 import { HERO_PHOTO_SLUGS, heroPictures } from '@/utils/bucketList/bucketHero';
+import { PRICING_PHOTO_PLACES, PRICING_PHOTO_SLUGS, pricingPicture } from '@/utils/pricing/pricingPictures';
+import { VS_HERO_PHOTOS, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
+import { PASSPORT_HERO_SLUGS, passportHeroPictures } from '@/utils/passport/passportHero';
+import { COUNTRIES_BANNER_SLUG, COUNTRIES_HERO_SLUGS, countriesBannerPicture, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
 
@@ -25,7 +30,7 @@ export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
 // Each section's id, title and where its photos show
 export const CREDIT_SECTIONS = Object.freeze([
   { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
-  { id: 'pages', title: 'The About, FAQ and bucket list pages', where: 'The photos at the top and in the banners of these pages.' },
+  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
   {
     id: 'landmarks',
     title: 'Landmarks',
@@ -106,13 +111,33 @@ function pagesSection({ photos, nameOf }) {
     ...Object.entries(TRAVELLER_PHOTOS).map(([id, photo]) =>
       entry(`about:${id}`, photo.title, '“Who it is for”', photo, { picture: pictureOf(travellerPicture(id)), note: CROPPED_WORDS }),
     ),
+    entry('about:plans', PLANS_PHOTO.title, 'The banner to the plans', PLANS_PHOTO, { picture: pictureOf(plansPicture()), note: CROPPED_WORDS }),
   ];
   const faq = [fromLandmark(FAQ_BANNER_SLUG, { id: 'faq', place: 'The banner at the foot of the page' }, faqBannerPicture())];
+  const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
+    fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
+  );
   const bucket = HERO_PHOTO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'bucket', place: 'At the top of the page' }, heroPictures()[at]));
+  const challenges = CHALLENGES_HERO_SLUGS.map((slug, at) =>
+    fromLandmark(slug, { id: 'challenges', place: 'At the top of the challenges pages' }, challengesHeroPictures()[at]),
+  );
+  const vs = Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
+    entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
+  );
+  const passport = PASSPORT_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'passport', place: 'At the top of the passport page' }, passportHeroPictures()[at]));
+  const guides = [
+    ...COUNTRIES_HERO_SLUGS.map((slug, at) => fromLandmark(slug, { id: 'countries', place: 'At the top of the page' }, countriesHeroPictures()[at])),
+    fromLandmark(COUNTRIES_BANNER_SLUG, { id: 'countries', place: 'The banner at the foot of the page' }, countriesBannerPicture()),
+  ];
   return [
     { id: 'pages-about', title: 'About', entries: about.filter(Boolean) },
     { id: 'pages-faq', title: 'FAQ', entries: faq.filter(Boolean) },
+    { id: 'pages-pricing', title: 'Pricing', entries: pricing.filter(Boolean) },
     { id: 'pages-bucket', title: 'Bucket list', entries: bucket.filter(Boolean) },
+    { id: 'pages-challenges', title: 'Challenges', entries: challenges.filter(Boolean) },
+    { id: 'pages-vs', title: 'Vs mode', entries: vs },
+    { id: 'pages-passport', title: 'Passport', entries: passport.filter(Boolean) },
+    { id: 'pages-countries', title: 'Country guides', entries: guides.filter(Boolean) },
   ].filter((group) => group.entries.length);
 }
 

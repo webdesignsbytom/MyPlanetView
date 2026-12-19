@@ -9,13 +9,14 @@ import {
   collectionCardOptions,
   goalCardOptions,
   mapCardOptions,
-  oneShotsCardOptions,
+  oneShotCardOptions,
   mapCardStats,
   tripCardOptions,
   tripDayCount,
   vsCardOptions,
 } from '@/utils/shareCard/cardOptions';
 import { iconShape } from '@/utils/shareCard/iconShape';
+import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { formatDay } from '@/utils/functions/dates';
 
 describe('mapCardOptions', () => {
@@ -158,31 +159,64 @@ describe('vsCardOptions', () => {
   });
 });
 
-// Life's One Shots (24 Nov 2026): the places seen in coloured, each list's count
-describe('oneShotsCardOptions', () => {
-  it('colours where they were seen, with how many of each list', () => {
-    const ticks = [
-      { itemKey: 'lion', countryCode: 'KE' },
-      { itemKey: 'leopard', countryCode: 'KE' },
-      { itemKey: 'northern-lights', countryCode: 'NO' },
-      { itemKey: 'equator', countryCode: null },
-    ];
-    expect(oneShotsCardOptions({ name: 'Our map', splitUk: true }, ticks)).toEqual({
+// One of Life's One Shots ticked (19 Dec 2026, the user's wish: shared from its own dialog)
+describe('oneShotCardOptions', () => {
+  const TICKS = [
+    { itemKey: 'lion', countryCode: 'KE' },
+    { itemKey: 'leopard', countryCode: 'KE' },
+    { itemKey: 'route-66', countryCode: 'US', photos: [] },
+  ];
+  const COMMONS = {
+    webp: 'https://media.example/oneShotPhotos/route-66-1200.webp',
+    author: 'Dietmar Rabich',
+    licence: 'CC BY-SA 4.0',
+  };
+
+  it('with no photo of its own, is its Commons photo with the credit its licence asks for', () => {
+    expect(oneShotCardOptions(ONE_SHOT_BY_KEY.get('route-66'), TICKS[2], { photo: COMMONS, ticks: TICKS, map: { splitUk: true } })).toEqual({
       kicker: 'Life’s One Shots',
-      title: 'Our map',
-      highlight: ['KE', 'NO'],
+      title: 'Route 66',
+      highlight: ['US'],
       stats: [
-        { value: 2, label: 'animals' },
-        { value: 1, label: 'wonder' },
-        { value: 1, label: 'journey' },
+        { value: 1, label: 'journey done' },
+        { value: 43, label: 'on the list' },
       ],
       splitUk: true,
       colours: null,
-      fileName: 'my-planet-view-one-shots.png',
-      shareText: 'Life’s One Shots so far: 2 animals, 1 wonder and 1 journey.',
-      dialogTitle: 'Share Life’s One Shots',
-      dialogIntro: 'What you’ve seen and done so far, for Instagram, WhatsApp or anywhere.',
+      mapView: 'fit',
+      photo: COMMONS.webp,
+      photoCredit: 'Photo: Dietmar Rabich, CC BY-SA 4.0',
+      fileName: 'my-planet-view-one-shot-route-66.png',
+      shareText: 'Done it: Route 66, in United States! 1 of 43 journeys and feats on my Life’s One Shots.',
+      dialogTitle: 'Share your One Shot',
+      dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
     });
+  });
+
+  it('takes the tick’s own first photo first (never a video), with no credit', () => {
+    const tick = {
+      itemKey: 'lion',
+      countryCode: 'KE',
+      photos: [
+        { kind: 'VIDEO', displayUrl: '/clip.webp' },
+        { kind: 'PHOTO', displayUrl: '/mine.webp' },
+      ],
+    };
+    const card = oneShotCardOptions(ONE_SHOT_BY_KEY.get('lion'), tick, { photo: COMMONS, ticks: TICKS });
+    expect(card.photo).toBe('/mine.webp');
+    expect(card.photoCredit).toBe('');
+    expect(card.stats).toEqual([
+      { value: 2, label: 'animals seen' },
+      { value: 80, label: 'on the list' },
+    ]);
+    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 80 animals on my Life’s One Shots.');
+  });
+
+  it('with neither, is the place close up', () => {
+    const card = oneShotCardOptions(ONE_SHOT_BY_KEY.get('route-66'), TICKS[2], { ticks: TICKS });
+    expect(card.photo).toBeNull();
+    expect(card.photoCredit).toBe('');
+    expect(card.highlight).toEqual(['US']);
   });
 });
 

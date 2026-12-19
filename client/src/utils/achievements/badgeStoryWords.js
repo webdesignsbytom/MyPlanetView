@@ -6,7 +6,6 @@ import { CONTINENT_LABELS, countryName } from '@/utils/map/countries';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { capitalByKey } from '@/utils/map/capitalRules';
 import { formatMomentDate } from '@/utils/moments/momentDates';
-import { monthLabel } from '@/utils/themes/themeWords';
 import { formatDay } from '@/utils/functions/dates';
 import { COLLECTION_TIER_LABELS } from './collections';
 
@@ -23,24 +22,23 @@ export function ordinal(n) {
 // "The Nordic countries" -> "the Nordic countries", in a sentence
 const regionName = (key) => (REGIONS[key]?.name || key).replace(/^The /, 'the ');
 
-/** What an item is called: a place's name, a landmark's, a One Shot's, a capital's, a theme's or a bucket list item's title. */
+/** What an item is called: a place's name, a landmark's, a One Shot's, a capital's or a bucket list item's title. */
 export function storyItemName(story, item) {
   if (!item) return '';
   if (story.kind === 'stamps') return item.name;
   if (story.kind === 'oneShots') return ONE_SHOT_BY_KEY.get(item.itemKey)?.name || item.itemKey;
   if (story.kind === 'capitals') return capitalByKey(item.key)?.name || item.key;
-  if (story.kind === 'themes' || story.kind === 'bucket') return item.title;
+  if (story.kind === 'bucket') return item.title;
   return countryName(item.code);
 }
 
 /**
  * When it happened, as people read it: a place's first visit ("12 Jun 2014"; one traveller's,
- * "on Lisbon, 8 Mar 2025"), a stamp's day, a One Shot's day, month or year, a theme's month.
+ * "on Lisbon, 8 Mar 2025"), a stamp's day, a One Shot's day, month or year.
  * Empty when it has no date.
  */
 export function storyItemWhen(story, item) {
   if (!item) return '';
-  if (story.kind === 'themes') return monthLabel(item.month);
   if (story.kind === 'oneShots') return formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' });
   // A bucket list item's tick: its day, month or year, or none (10 Dec 2026)
   if (story.kind === 'bucket') return item.on ? formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' }) : '';
@@ -91,8 +89,6 @@ export function storyLabel(story, { name = null } = {}) {
       return 'The last of the Big Five';
     case 'capitals':
       return `${your} ${nth} capital city`;
-    case 'themes':
-      return `${your} ${nth} monthly theme`;
     // The bucket list (10 Dec 2026): the thing that reached the count, half and the whole list
     case 'bucketDone':
       return story.need === 1 ? 'The first thing ticked off' : `${your} ${nth} thing ticked off`;
@@ -133,7 +129,6 @@ const LIST_HEADINGS = {
   stamps: 'In the order stamped',
   oneShots: 'In the order seen',
   capitals: 'In the order ticked',
-  themes: 'In the order entered',
   bucket: 'In the order done',
 };
 

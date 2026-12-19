@@ -218,7 +218,7 @@ describe('FaqCta', () => {
     ]);
     const picture = container.querySelector('[data-call-to-action-picture]');
     expect(picture.getAttribute('aria-hidden')).toBe('true');
-    expect(picture.querySelector('img').getAttribute('src')).toContain('tasmanian-wilderness-1200');
+    expect(picture.querySelector('img').getAttribute('src')).toContain('papahanaumokuakea-1200');
     expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeTruthy();
     // “Still have a question?” is beside the questions now
     expect(container.textContent).not.toContain('Still have a question?');
@@ -243,14 +243,19 @@ describe('FaqPageHeader', () => {
     const h1s = hero.querySelectorAll('h1');
     expect(h1s).toHaveLength(1);
     expect(h1s[0].id).toBe('faq-title');
-    expect(h1s[0].textContent).toBe('FAQ');
+    expect(h1s[0].textContent).toBe('My Planet View FAQ');
     expect(hero.textContent).toContain('Frequently asked questions');
-    expect(container.querySelector('#faq-subtitle').textContent).toBe('Find the answers you need for your next adventure.');
+    expect(container.querySelector('#faq-subtitle').textContent).toBe('Answers about your private travel map: privacy, photos, plans and your account.');
     // The ground's own lettering: navy on light mode's cream, cream on dark mode's leather
     expect(hero.className).toContain('text-ground-ink');
+    // A third of the way down beside the prints from lg (19 Dec 2026, the user's wish)
+    const words = hero.querySelector('[data-words-at="third"]');
+    expect(words.className).toContain('lg:grid-rows-[1fr_auto_2fr]');
+    expect(words.firstElementChild.className).toContain('lg:row-start-2');
+    expect(words.firstElementChild.contains(h1s[0])).toBe(true);
   });
 
-  it('shows three prints of the site under its postmark, hidden from screen readers, with no credit or link', () => {
+  it('shows four prints of the site under its postmark, hidden from screen readers, with no credit or link', () => {
     const { container } = renderPage(<FaqPageHeader />);
     const prints = container.querySelector('[data-faq-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
@@ -259,12 +264,26 @@ describe('FaqPageHeader', () => {
     for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
     expect(prints.querySelector('[data-faq-print="passport"] img').getAttribute('src')).toContain('passport-960');
     // The site's pictures are 2:1
-    expect(prints.querySelectorAll('.aspect-\\[2\\/1\\]')).toHaveLength(3);
-    // The red "Travel guide" postmark, drawn
-    const postmark = prints.querySelector('svg[data-faq-postmark]');
-    expect(postmark.textContent).toContain('TRAVEL');
-    expect(postmark.textContent).toContain('GUIDE');
-    expect(postmark.getAttribute('class')).toContain('postmark-red');
+    expect(prints.querySelectorAll('.aspect-\\[2\\/1\\]')).toHaveLength(4);
+    // Two rows of two
+    expect(prints.className).toContain('aspect-[16/9]');
+    // Four postmarks, drawn (19 Dec 2026, the user's wish: "add some more stamps on the faq
+    // hero"): the red "Travel guide" on the front print, the site's name, "Air mail" and a red
+    // "Questions answered"
+    const postmarks = [...prints.querySelectorAll('svg[data-faq-postmark]')];
+    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['name', 'air', 'answered', 'guide']);
+    const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
+    expect(mark('guide').textContent).toContain('TRAVEL');
+    expect(mark('guide').textContent).toContain('GUIDE');
+    expect(mark('guide').getAttribute('class')).toContain('postmark-red');
+    expect(mark('name').textContent).toContain('MY PLANET');
+    expect(mark('name').getAttribute('class')).toContain('postmark-brown');
+    expect(mark('air').textContent).toContain('MAIL');
+    expect(mark('answered').textContent).toContain('ANSWERED');
+    expect(mark('answered').getAttribute('class')).toContain('postmark-red');
+    // Each word path's id its own, as there are several on the page
+    const ids = [...prints.querySelectorAll('svg[data-faq-postmark] path[id]')].map((path) => path.id);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);
   });

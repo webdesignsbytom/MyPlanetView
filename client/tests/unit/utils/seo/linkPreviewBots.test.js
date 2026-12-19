@@ -51,7 +51,7 @@ describe('which visitors are preview bots', () => {
 
 describe('which pages have a preview', () => {
   it('a share link and the join, slideshow, postcard and game links, not their own pages', () => {
-    for (const path of [`/shared/${CODE}`, `/shared/${CODE}/`, `/challenges/join/${CODE}`, `/vs/join/${CODE}`, `/show/${CODE}`, `/postcard/${CODE}`, `/guess/${CODE}`]) {
+    for (const path of [`/shared/${CODE}`, `/shared/${CODE}/`, `/challenges/join/${CODE}`, `/travel-showdown/join/${CODE}`, `/show/${CODE}`, `/postcard/${CODE}`, `/guess/${CODE}`]) {
       expect(isLinkPreviewPath(path), path).toBe(true);
     }
     for (const path of ['/', '/map', `/shared/${CODE}/passport`, `/invite/${CODE}`, `/gift/${CODE}`, '/shared/', '/challenges/abc']) {

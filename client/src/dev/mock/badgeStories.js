@@ -42,7 +42,6 @@ export const STORY_KINDS = Object.freeze({
   bucketAll: 'bucket',
   bucketYear: 'bucket',
   photos: 'photos',
-  themes: 'themes',
 });
 
 const dateOnly = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
@@ -135,7 +134,7 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
   }
 }
 
-function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) {
+function otherItems(badge, { stamps, oneShots, capitals, bucket = [] }) {
   // A year's badge: the things ticked off that year
   if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
   if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
@@ -150,8 +149,6 @@ function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) 
       return stamps.filter((s) => s.code === badge.place);
     case 'bigFive':
       return oneShots.filter((t) => BIG_FIVE.includes(t.itemKey));
-    case 'themes':
-      return themes;
     default:
       return ONE_SHOT_LIST[badge.measure] ? oneShots.filter((t) => ONE_SHOT_BY_KEY.get(t.itemKey)?.list === ONE_SHOT_LIST[badge.measure]) : [];
   }
@@ -167,7 +164,6 @@ export function badgeStory(
     capitals = [],
     bucket = [],
     bucketListSize = 0,
-    themes = [],
     photos = 0,
     photo = null,
     splitUk = false,
@@ -183,7 +179,7 @@ export function badgeStory(
       ? collectionTiers(totals.get(badge.place) ?? 0).find((t) => t.tier === badge.tier)?.need
       : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk), bucketItems: bucketListSize });
   if (!need) return null;
-  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, themes, bucket });
+  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, bucket });
   // A year's badge lists everything ticked off that year
   const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {
@@ -273,21 +269,6 @@ function storeBucket(mapId, includeHidden) {
   return bucketItems(ticks, { includeHidden });
 }
 
-function storeThemes(mapId, shown) {
-  const db = getDb();
-  const first = new Map();
-  for (const entry of db.themeEntries || []) {
-    if (entry.mapId !== mapId || !shown.has(entry.photoId)) continue;
-    if (!first.has(entry.themeId) || timeOf(entry.enteredAt) < timeOf(first.get(entry.themeId))) first.set(entry.themeId, entry.enteredAt);
-  }
-  const themes = new Map((db.themes || []).map((t) => [t.id, t]));
-  return [...first.entries()]
-    .filter(([themeId]) => themes.has(themeId))
-    .map(([themeId, at]) => ({ title: themes.get(themeId).title, month: `${themes.get(themeId).month}-01`.slice(0, 10), on: dateOnly(at), at }))
-    .sort((a, b) => timeOf(a.at) - timeOf(b.at) || a.month.localeCompare(b.month))
-    .map(({ title, month, on }) => ({ title, month, on }));
-}
-
 /**
  * A badge's story on a map (the server's mapBadgeStory): `{ story }`, `{ badgeNotFound }` or
  * `{ travellerNotFound }`.
@@ -351,7 +332,6 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
     capitals: kind === 'capitals' ? storeCapitals(mapId, splitUk) : [],
     bucket: kind === 'bucket' ? storeBucket(mapId, includeHidden) : [],
     bucketListSize: kind === 'bucket' ? bucketCounts(mapId).items : 0,
-    themes: kind === 'themes' ? storeThemes(mapId, new Set(photos.map((p) => p.id))) : [],
     photos: photos.length,
     photo,
     splitUk,

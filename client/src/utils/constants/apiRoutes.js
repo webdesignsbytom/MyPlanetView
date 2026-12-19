@@ -57,9 +57,8 @@ export const GOALS_API = '/api/goals'; // /:goalId (PATCH, DELETE)
 export const SHARED_API = '/api/shared'; // /:code, /:code/photos, /:code/photos/:photoId, /:code/photo-groups|seen, /:code/moments|passport|badges|goals
 export const PROMO_CODES_API = '/api/promo-codes'; // GET /:code (before signing up)
 export const OFFERS_API = '/api/offers'; // GET: every live travel offer (docs/API.md, "Travel offers")
+export const OFFERS_SEEN_API = '/api/offers/seen'; // POST { seen: [{ offerId, placement, count }] }: the cards seen, counted per day and placement
 export const COMMUNITY_API = '/api/community'; // GET: the countries coloured in, for the public pages (docs/API.md, "Community counts")
-export const THEMES_API = '/api/themes'; // GET: this month's photo theme and the recent ones (docs/API.md, "Photo themes")
-export const ADMIN_THEMES_API = '/api/users/admin/themes'; // GET, POST, POST /suggested, PATCH|DELETE /:themeId
 export const FEEDBACK_API = '/api/feedback'; // POST a report; POST /screenshot/presign (docs/API.md, "Feedback")
 export const ADMIN_FEEDBACK_API = '/api/users/admin/feedback'; // GET ?status=&kind=&cursor=; GET, PATCH, DELETE /:feedbackId
 // The admin's overview, gifts by code and referral rewards (docs/API.md, "Admin")
@@ -68,6 +67,7 @@ export const ADMIN_GIFTS_API = '/api/users/admin/gifts'; // GET ?code=
 export const ADMIN_REFERRALS_API = '/api/users/admin/referrals'; // GET
 // Sign-ups by source and the funnel (docs/API.md "Where sign-ups come from")
 export const ADMIN_SIGNUP_SOURCES_API = '/api/users/admin/sign-up-sources'; // GET
+export const ADMIN_PRICE_NUMBERS_API = '/api/users/admin/price-numbers'; // GET
 // Creator payouts (docs/API.md "Creator payouts")
 export const ADMIN_CREATOR_PAYOUTS_API = '/api/users/admin/creator-payouts'; // GET
 export const ADMIN_CREATOR_BOUNTIES_API = '/api/users/admin/creator-bounties'; // POST /paid, /:bountyId/release, /:bountyId/cancel
@@ -111,6 +111,7 @@ export const ADMIN_TRANSFER_MAP_API = '/api/users/admin/transfer-map'; // POST {
 export const ADMIN_PROMO_CODES_API = '/api/users/admin/promo-codes'; // GET, POST, PATCH /:promoCodeId
 // Admin: travel offers (docs/API.md, "Travel offers")
 export const ADMIN_OFFERS_API = '/api/users/admin/offers'; // GET, POST, POST /import, PATCH|DELETE /:offerId
+export const ADMIN_OFFER_RESULTS_API = '/api/users/admin/offer-results'; // GET ?from=&to=: every offer's views and clicks
 
 // Media Routes
 export const PRESIGN_UPLOAD_API = '/api/media-services/presign-url'; // POST: get presigned PUT for upload

@@ -64,4 +64,18 @@ describe('CountryCulture', () => {
     expect([...table.querySelectorAll('tbody td')].map((td) => td.textContent)).toEqual(['Yes']);
     expect(container.querySelector('[aria-labelledby="country-phrases-heading"] p')).toBeNull();
   });
+
+  // 19 Dec 2026, the guides' new look: the words on the page, what to eat on a card as a menu
+  it('ticks the etiquette in burgundy and serves what to eat on a navy card', () => {
+    const { container } = render(<CountryCulture culture={culture()} named='France' />);
+    const section = container.querySelector('section[aria-labelledby="country-culture-heading"]');
+    expect(section.textContent).toContain('Local life in France');
+    expect(container.querySelectorAll('[aria-labelledby="country-etiquette-heading"] li svg.guide-tick').length).toBe(culture().etiquette.length);
+    const menu = container.querySelector('[data-guide-menu]');
+    expect(menu.className).toContain('guide-card');
+    expect(menu.getAttribute('aria-labelledby')).toBe('country-food-heading');
+    for (const key of ['greetings', 'tipping', 'dress']) {
+      expect(container.querySelector(`#country-${key}-heading .guide-ring svg`)).toBeTruthy();
+    }
+  });
 });

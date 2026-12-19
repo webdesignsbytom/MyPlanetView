@@ -4,7 +4,8 @@ import { COLLECTION_TIER_LABELS, collectionPlaces, parseCollectionKey } from '@/
 import { badgeWords } from '@/utils/achievements/badges';
 import { badgeIcon } from '@/utils/achievements/badgeIcons';
 import { goalName, regionCountryCodes, regionName } from '@/utils/achievements/goals';
-import { oneShotCounts } from '@/utils/oneShots/oneShotRules';
+import { ONE_SHOT_LIST_NOUNS, oneShotProgress } from '@/utils/oneShots/oneShotWords';
+import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { iconShape } from './iconShape';
 import { medalsWords, placeWords } from '@/utils/vs/vsWords';
@@ -111,27 +112,45 @@ export function collectionCardOptions(collection) {
   };
 }
 
+// A One Shot's list counted on its card: what's ticked of it, and how many it has
+const ONE_SHOT_DONE_WORDS = Object.freeze({
+  WILDLIFE: ['animal seen', 'animals seen'],
+  WONDERS: ['wonder seen', 'wonders seen'],
+  JOURNEYS: ['journey done', 'journeys done'],
+});
+const ONE_SHOT_SAID = Object.freeze({ WILDLIFE: 'Seen it', WONDERS: 'Seen it', JOURNEYS: 'Done it' });
+
 /**
- * The card of Life's One Shots (24 Nov 2026): the places where they were seen or done coloured
- * in, and how many of each list are ticked. `ticks` are useOneShots' `oneShots`.
+ * The card of one of Life's One Shots ticked (19 Dec 2026, the user's wish: the panel's Share
+ * showed the world, so it moved onto each item and shares that one): "Life’s One Shots" over its
+ * name, a photo as a print (the tick's own first photo, else the item's Commons photo, `photo`
+ * (oneShotPhotoInfo), with its credit under it, as its licence asks; the place close up when
+ * neither can be fetched), and how far its list is. `ticks` are useOneShots' `oneShots`.
  */
-export function oneShotsCardOptions(map, ticks = []) {
-  const counts = oneShotCounts(ticks.map((tick) => tick.itemKey));
+export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map = null } = {}) {
+  const own = (tick?.photos?.length ? tick.photos : tick?.photo ? [tick.photo] : []).find((p) => p.kind !== 'VIDEO' && (p.displayUrl || p.thumbUrl)) || null;
+  const commons = !own && photo?.webp ? photo : null;
+  const { have, total } = oneShotProgress(ticks)[item.list];
+  const [one, many] = ONE_SHOT_DONE_WORDS[item.list];
+  const [noun, nouns] = ONE_SHOT_LIST_NOUNS[item.list];
+  const where = tick?.countryCode ? countryName(tick.countryCode) : '';
   return {
     kicker: 'Life’s One Shots',
-    title: map.name,
-    highlight: [...new Set(ticks.map((tick) => tick.countryCode).filter(Boolean))],
+    title: item.name,
+    highlight: tick?.countryCode ? [tick.countryCode] : [],
     stats: [
-      { value: counts.WILDLIFE, label: word(counts.WILDLIFE, 'animal', 'animals') },
-      { value: counts.WONDERS, label: word(counts.WONDERS, 'wonder', 'wonders') },
-      { value: counts.JOURNEYS, label: word(counts.JOURNEYS, 'journey', 'journeys') },
+      { value: have, label: word(have, one, many) },
+      { value: total, label: 'on the list' },
     ],
-    splitUk: Boolean(map.splitUk),
+    splitUk: Boolean(map?.splitUk),
     colours: null,
-    fileName: 'my-planet-view-one-shots.png',
-    shareText: `Life’s One Shots so far: ${counts.WILDLIFE} ${word(counts.WILDLIFE, 'animal', 'animals')}, ${counts.WONDERS} ${word(counts.WONDERS, 'wonder', 'wonders')} and ${counts.JOURNEYS} ${word(counts.JOURNEYS, 'journey', 'journeys')}.`,
-    dialogTitle: 'Share Life’s One Shots',
-    dialogIntro: 'What you’ve seen and done so far, for Instagram, WhatsApp or anywhere.',
+    mapView: 'fit',
+    photo: own ? own.displayUrl || own.thumbUrl : commons ? commons.webp : null,
+    photoCredit: commons ? `Photo: ${commons.author}${commons.licence ? `, ${commons.licence}` : ''}` : '',
+    fileName: `my-planet-view-one-shot-${item.key}.png`,
+    shareText: `${ONE_SHOT_SAID[item.list]}: ${item.name}${where ? `, in ${where}` : ''}! ${have} of ${total} ${word(total, noun, nouns)} on my Life’s One Shots.`,
+    dialogTitle: 'Share your One Shot',
+    dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
   };
 }
 

@@ -14,14 +14,13 @@ import {
   ADMIN_EVENTS_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_OFFERS_PAGE_URL,
-  ADMIN_THEMES_PAGE_URL,
+  ADMIN_OFFER_RESULTS_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   MAP_PAGE_URL,
   PASSPORT_PAGE_URL,
   CHALLENGES_PAGE_URL,
   BUCKET_LIST_PAGE_URL,
 } from '../constants/routes';
-import { PHOTO_THEMES_ON } from '../constants/features';
 // Utils
 import { hasRole, ROLES } from '../user/permissions';
 import { HAS_CHECKED_COUNTRY_PAGES } from '../countries/countryPages';
@@ -64,8 +63,7 @@ export const getNavLinkItemsArray = (user) => [
             { path: ADMIN_USERS_PAGE_URL, label: 'Users' },
             { path: ADMIN_PROMO_CODES_PAGE_URL, label: 'Promo Codes' },
             { path: ADMIN_OFFERS_PAGE_URL, label: 'Travel Offers' },
-            // The monthly photo themes, while they're on (utils/constants/features.js)
-            ...(PHOTO_THEMES_ON ? [{ path: ADMIN_THEMES_PAGE_URL, label: 'Photo Themes' }] : []),
+            { path: ADMIN_OFFER_RESULTS_PAGE_URL, label: 'Ad Analytics' },
             { path: ADMIN_FEEDBACK_PAGE_URL, label: 'Feedback' },
             ...(hasRole(user, ROLES.DEVELOPER)
               ? [{ path: ADMIN_EVENTS_PAGE_URL, label: 'Audit Log' }]

@@ -65,7 +65,8 @@ describe('leaving options and plan', () => {
       expect(res.status).toBe(400);
       expect(res.body.message).toMatch(/^List each map you own once/);
     }
-    expect(await prisma.profile.findUnique({ where: { userId: s.leaver.user.id } })).toBeNull();
+    // Nothing stored (the profile row is there from sign-up, with its currency)
+    expect((await prisma.profile.findUnique({ where: { userId: s.leaver.user.id } }))?.leavingPlan ?? null).toBeNull();
 
     const saved = await put({ maps: [transfer, drop], leavePhotos: false });
     expect(saved.status).toBe(200);

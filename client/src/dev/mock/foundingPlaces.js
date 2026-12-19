@@ -5,7 +5,7 @@
 // hour's keeping of the public count either: it's counted on every request.
 // Other people's places are a number, `db.foundingTaken` (the seed's 137); a test sets it in this
 // browser instead with localStorage `mpv:mockFoundingTaken` (the e2e fixtures' `foundingTaken`).
-import { FOUNDING_PLACES, foundingPricesView } from '@/utils/constants/plans';
+import { DEFAULT_CURRENCY, FOUNDING_PLACES, currencyOf, foundingPricesView } from '@/utils/constants/plans';
 import { checkoutHoldUntil, foundingApplies, foundingStanding, placeChangeFor, placeCounts, placesLeft } from '@/utils/plans/foundingPlaces';
 import { getStoredItem } from '@/utils/functions/safeStorage';
 import { getDb, newId } from './store';
@@ -84,11 +84,14 @@ export const dropPlace = (userId) => {
   getDb().foundingPlaces = places().filter((p) => p.userId !== userId);
 };
 
-/** GET /billing/founding: `{ places, left, prices }`. */
-export const publicFoundingView = (now = new Date()) => ({ places: FOUNDING_PLACES, left: placesLeft(takenPlaces(now)), prices: foundingPricesView() });
+/** GET /billing/founding: `{ places, left, currency, prices }`, `prices` in `currency` (US dollars unless given). */
+export const publicFoundingView = (now = new Date(), currency = DEFAULT_CURRENCY) => {
+  const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
+  return { places: FOUNDING_PLACES, left: placesLeft(takenPlaces(now)), currency: code, prices: foundingPricesView(code) };
+};
 
-/** GET /billing's `founding`, for the account. */
-export function accountFoundingView(userId, now = new Date()) {
+/** GET /billing's `founding`, for the account, `prices` in its `currency`. */
+export function accountFoundingView(userId, now = new Date(), currency = DEFAULT_CURRENCY) {
   const place = placeOf(userId);
   const left = placesLeft(takenPlaces(now));
   return {
@@ -97,7 +100,7 @@ export function accountFoundingView(userId, now = new Date()) {
     standing: foundingStanding(place, now),
     since: place?.paidAt ?? null,
     applies: foundingApplies(place, left, now),
-    prices: foundingPricesView(),
+    prices: foundingPricesView(currency),
   };
 }
 

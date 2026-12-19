@@ -10,13 +10,12 @@ import {
   ADMIN_EVENTS_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_OFFERS_PAGE_URL,
-  ADMIN_THEMES_PAGE_URL,
+  ADMIN_OFFER_RESULTS_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
   ADMIN_SHOP_PAGE_URL,
 } from '@/utils/constants/routes';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 
@@ -27,10 +26,7 @@ const ADMIN_LINKS = [
   { path: ADMIN_CREATORS_PAGE_URL, label: 'Creator Payouts', desc: 'What each creator’s followers have earned them, and marking it paid' },
   { path: ADMIN_SHOP_PAGE_URL, label: 'Print Shop Orders', desc: 'What Printful is doing with each order, sending one again, refunds' },
   { path: ADMIN_OFFERS_PAGE_URL, label: 'Travel Offers', desc: 'Partner cards and the Travel Desk: clicks, changes and the import file' },
-  // The monthly photo themes, while they're on (utils/constants/features.js)
-  ...(PHOTO_THEMES_ON
-    ? [{ path: ADMIN_THEMES_PAGE_URL, label: 'Photo Themes', desc: 'One theme a month: write the year ahead, see how many photos each drew' }]
-    : []),
+  { path: ADMIN_OFFER_RESULTS_PAGE_URL, label: 'Ad Analytics', desc: 'How often each ad was seen and clicked, by day and by where it showed' },
   { path: ADMIN_FEEDBACK_PAGE_URL, label: 'Feedback', desc: 'Problems, ideas and questions sent from the map, with their screenshots' },
   { path: ADMIN_GIFTS_PAGE_URL, label: 'Gifts and Referrals', desc: 'Look up a gift code, the gifts bought lately, and referral rewards earned' },
 ];

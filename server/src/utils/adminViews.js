@@ -96,6 +96,8 @@ export const referralAdminView = (reward) => ({
   id: reward.id,
   kind: reward.kind,
   amountPence: reward.amountPence ?? null,
+  // A CREDIT's currency, lower case (docs/API.md "Prices in your currency")
+  currency: reward.currency ?? null,
   createdAt: iso(reward.createdAt),
   appliedAt: iso(reward.appliedAt),
   referrer: person(reward.referrer),

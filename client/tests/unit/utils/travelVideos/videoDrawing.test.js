@@ -11,7 +11,7 @@ import {
   easeOutBack,
   word,
 } from '@/utils/travelVideos/videoDrawing';
-import { TRAVEL_VIDEO_COLOURS as V, SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
+import { TRAVEL_VIDEO_COLOURS as V, SHARE_CARD_ATLAS as A, SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fakeContext, linesDrawn, textsDrawn, wordsInBands } from '../shareCard/fakeCanvas';
 
@@ -149,7 +149,7 @@ describe('drawCornerMark and drawEndCard', () => {
     expect(wordsInBands(ctx, VIDEO_LAYOUT)).toEqual([]);
     const plain = fakeContext();
     drawCornerMark(plain);
-    expect(plain.calls.find((c) => c.name === 'fillText').fillStyle).toBe(C.brown);
+    expect(plain.calls.find((c) => c.name === 'fillText').fillStyle).toBe(A.goldInk);
   });
 
   it('ends on the totals and where to make your own, clear of the bands', () => {
@@ -161,8 +161,30 @@ describe('drawCornerMark and drawEndCard', () => {
       line: '2 World Heritage Sites',
     });
     const texts = textsDrawn(ctx);
-    expect(texts).toEqual(expect.arrayContaining(['MY PASSPORT', 'Sam’s travels', '1,234', 'countries', '5', 'landmarks stamped', '2 World Heritage Sites', 'Map your own travels at', DISPLAY_BUSINESS_URL]));
-    expect(texts).not.toContain('never shown');
+    expect(texts).toEqual(expect.arrayContaining(['MY PASSPORT', 'Sam’s travels', '1,234', 'COUNTRIES', '5', 'LANDMARKS STAMPED', '2 World Heritage Sites', 'Map your own travels at', DISPLAY_BUSINESS_URL]));
+    expect(texts).not.toContain('NEVER SHOWN');
     expect(wordsInBands(ctx, VIDEO_LAYOUT)).toEqual([]);
+  });
+
+  // 19 Dec 2026, the user's wish ("update them all"): the share card's new look, never the old
+  // poster frame, strip or lettering; the numbers in the middle of the room, the address at the foot
+  it('is the share card’s look: cream paper, Gelasio, the address in gold at the foot', () => {
+    const ctx = fakeContext();
+    drawEndCard(ctx, { kicker: 'My travels in photos', title: 'Sam’s travels', numbers: [{ value: 12, label: 'photos' }, { value: 3, label: 'countries' }] });
+    // First its paper (after saving the state it fades in with)
+    expect(ctx.calls.find((c) => c.name === 'fillRect')).toMatchObject({ fillStyle: A.paper, args: [0, 0, 1080, 1920] });
+    const fills = ctx.calls.filter((c) => c.name === 'fillRect').map((c) => c.fillStyle);
+    expect(fills).not.toContain(C.frame);
+    expect(fills).not.toContain(C.strip);
+    const lines = ctx.calls.filter((c) => c.name === 'fillText');
+    expect(lines.every((c) => c.font.endsWith('Gelasio'))).toBe(true);
+    const site = lines.at(-1);
+    expect([site.args[0], site.fillStyle, site.at[1]]).toEqual([DISPLAY_BUSINESS_URL, A.goldInk, VIDEO_LAYOUT.siteLineY]);
+    // The two numbers' block evenly placed between the title's rule and the invitation
+    const first = lines.find((c) => c.args[0] === '12');
+    const last = lines.find((c) => c.args[0] === 'COUNTRIES');
+    const above = first.at[1] - 160 - VIDEO_LAYOUT.contentTop;
+    const below = VIDEO_LAYOUT.siteLineY - 140 - last.at[1];
+    expect(Math.abs(above - below)).toBeLessThan(60);
   });
 });

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as serverProducts from '../../../../../server/src/utils/constants/shopProducts.js';
 import * as serverAddresses from '../../../../../server/src/utils/shopAddresses.js';
 import * as server from '../../../../../server/src/utils/shop.js';
+import * as serverCurrency from '../../../../../server/src/utils/shopCurrency.js';
 import * as clientProducts from '@/utils/shop/shopProducts';
 import * as clientAddresses from '@/utils/shop/shopAddresses';
 import { GIFT_NOTE_MAX, PRINT_FILE_MAX_BYTES, PRINT_FILE_TYPES, SHOP_CLAIMS_DAYS, SHOP_QUANTITY_MAX, shopReference } from '@/utils/shop/shopRules';
@@ -93,6 +94,21 @@ describe('mock mode’s prices', () => {
       const quote = mock.quoteFromCosts(costs, 1);
       const profit = server.shopProfitPence(quote);
       expect(profit).toBeGreaterThanOrEqual(Math.floor(quote.itemsPence * 0.35) - 1);
+    }
+  });
+
+  // JOBS.md job 5: the prices in other currencies
+  it('converts prices into other currencies as the server does, at its fixed rates', () => {
+    expect(mock.SHOP_FX_CUSHION).toBe(serverCurrency.SHOP_FX_CUSHION);
+    expect(mock.FALLBACK_RATES).toEqual(serverCurrency.FALLBACK_RATES);
+    const quote = { unitPence: 1299, itemsPence: 2598, postagePence: 499, totalPence: 3097, costPence: 1800 };
+    for (const [code, rate] of Object.entries(serverCurrency.FALLBACK_RATES)) {
+      for (const pence of [0, 499, 999, 1299, 5999]) {
+        expect(mock.itemPriceIn(pence, rate)).toBe(serverCurrency.itemPriceIn(pence, rate));
+        expect(mock.postageIn(pence, rate)).toBe(serverCurrency.postageIn(pence, rate));
+      }
+      expect(mock.quoteIn(quote, code, rate)).toEqual(serverCurrency.quoteIn(quote, code, rate));
+      expect(mock.rateOf(code)).toBe(rate);
     }
   });
 

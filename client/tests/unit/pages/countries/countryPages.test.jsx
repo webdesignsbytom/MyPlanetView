@@ -1,9 +1,11 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { guideStampFoot } from '@/utils/countries/guideStamp';
 import { waitFor } from '@testing-library/react';
 import CountriesIndexPage from '@/pages/countries/CountriesIndexPage';
 import CountryPage from '@/pages/countries/CountryPage';
 import { loadCountryIndex, loadCountryPage } from '@/utils/countries/countryPages';
+import { guideQuestions } from '@/utils/countries/countriesIndexWords';
 import { headings, onlyMain, renderPage } from '../renderPage';
 
 // The guides' partner cards and Travel Desk ask for the offers: none here
@@ -23,6 +25,32 @@ describe('CountriesIndexPage', { timeout: 20000 }, () => {
     expect(document.getElementById('countries-title').tagName).toBe('H1');
     const france = [...main.querySelectorAll('a')].find((a) => a.getAttribute('href') === '/countries/france');
     expect(france).toBeTruthy();
+  });
+
+  // 19 Dec 2026, the user's wish: "match the cool new style and probably needs some more text
+  // info to help with seo" (the SEO playbook's C10: a list page earns its place with words of its
+  // own, in the first render, which is what's pre-rendered)
+  it('in the new look: About’s top, what a guide tells you, the finder, the months’ key, the guides, the questions, the closing card', async () => {
+    const pages = await loadCountryIndex();
+    renderPage(<CountriesIndexPage pages={pages} />, { path: '/countries' });
+    const { main } = onlyMain();
+    const order = ['data-countries-hero', 'data-countries-contents', 'data-country-finder', 'data-countries-month-key', 'data-countries-continent', 'data-countries-questions', 'data-call-to-action'];
+    const firsts = order.map((name) => main.querySelector(`[${name}]`));
+    firsts.forEach((element, index) => expect(element, order[index]).toBeTruthy());
+    firsts.slice(1).forEach((element, index) => expect(firsts[index].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+    expect(main.querySelector('[data-countries-content]').className).toContain('lg:w-3/4');
+    expect(main.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
+    expect(main.querySelector('[data-call-to-action-picture]')).toBeTruthy();
+
+    // Its own words, whatever guides there are
+    const own = ['[data-countries-hero]', '[data-countries-contents]', '[data-countries-month-key]', '[data-countries-questions]']
+      .map((selector) => main.querySelector(selector).textContent)
+      .join(' ');
+    expect(own.split(/\s+/).filter(Boolean).length).toBeGreaterThan(450);
+    // How many are published: the checked guides, never the drafts the dev server adds
+    const checked = pages.filter((page) => page.status === 'checked').length;
+    const which = guideQuestions({ published: checked }).items.find((item) => item.id === 'which').answer;
+    expect(main.querySelector('[data-countries-question="which"]').textContent).toContain(which);
   });
 
   it('gives the index its title, canonical link and structured data', async () => {
@@ -64,7 +92,46 @@ describe('CountryPage', { timeout: 20000 }, () => {
     expect(france.ownName).toBeNull();
   });
 
-  it('beside the overview, the first landmark with a photo, credited', async () => {
+  // 19 Dec 2026, the guides' new look (the user's wish: "a cross between the about page and bucket
+  // list page ... lots of text just laid out on the page")
+  it('in the new look: the bucket list’s top, then the parts on the page, three quarters of its width, in order', async () => {
+    const page = await loadCountryPage('france');
+    renderPage(<CountryPage page={page} />, { path: '/countries/france' });
+    const main = document.querySelector('main');
+    expect(main.className).toContain('max-w-[104rem]');
+    expect(main.querySelector('header[data-guide-hero] #country-title')).toBeTruthy();
+    const content = main.querySelector('[data-guide-content]');
+    expect(content.className).toContain('lg:w-3/4');
+    // Each part after the overview, to the facts, after a compass star (the user's report: the
+    // parts ran together), but none under the phrases' table, before the landmarks (the user's wish)
+    const parts = [...content.children].map((part) => part.getAttribute('aria-labelledby') ?? (part.hasAttribute('data-guide-divider') ? 'divider' : null));
+    expect(parts).toEqual([
+      'country-overview-heading',
+      'divider',
+      'country-when-heading',
+      'divider',
+      'country-culture-heading',
+      'country-landmarks-heading',
+      'divider',
+      'country-facts-heading',
+      'country-offers-heading',
+      'country-start-heading',
+    ]);
+    // The overview's first paragraph opens with a large first letter, and the country's stamp
+    // fills the room under its heading
+    expect(content.querySelector('[data-guide-overview] p.text-lg').className).toContain('guide-dropcap');
+    // the passport's own entry stamp, its greeting in the day's place, in red ink
+    const stamp = content.querySelector('[data-guide-overview] [data-guide-aside] [data-guide-stamp] svg');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.getAttribute('class')).toContain('guide-stamp-ink');
+    expect([...stamp.querySelectorAll('text')].slice(0, 2).map((line) => line.textContent)).toEqual(['MY PLANET VIEW · ENTRY', 'FRANCE']);
+    expect(stamp.querySelector('[data-stamp-foot]').textContent).toBe(guideStampFoot('FR', page.stamp));
+    expect(content.querySelector('[data-guide-divider]').getAttribute('aria-hidden')).toBe('true');
+    // The closing banner is About's, centred with its art
+    expect(content.querySelector('[data-call-to-action-art]')).toBeTruthy();
+  });
+
+  it('in its top, the first landmark with a photo, credited', async () => {
     const page = await loadCountryPage('france');
     const featured = page.landmarks.find((landmark) => landmark.photo);
     renderPage(<CountryPage page={page} />, { path: '/countries/france' });

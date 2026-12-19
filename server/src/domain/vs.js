@@ -4,7 +4,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { generateShareCode } from '../utils/shareCodes.js';
-import { isShownBadgeKey } from '../utils/badges.js';
 
 const GROUP_SELECT = { id: true, title: true, joinCode: true, createdById: true, createdAt: true };
 
@@ -100,8 +99,7 @@ export const findVsExtras = async (mapId) => {
     prisma.badgeAward.findMany({ where: { mapId }, select: { badgeKey: true }, orderBy: { earnedAt: 'asc' } }),
     prisma.flight.count({ where: { mapId } }),
   ]);
-  // A badge no longer shown (the monthly themes', while they're switched off) isn't counted
-  return { oneShots, badgeKeys: badges.map((b) => b.badgeKey).filter(isShownBadgeKey), flights };
+  return { oneShots, badgeKeys: badges.map((b) => b.badgeKey), flights };
 };
 
 /** How many of `landmarkIds` are World Heritage Sites. */

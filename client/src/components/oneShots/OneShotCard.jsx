@@ -6,11 +6,12 @@ import OneShotPicture from './OneShotPicture';
 import { seenWords } from '@/utils/oneShots/oneShotWords';
 
 /**
- * One item of Life's One Shots in its chapter (OneShotsPanel): its photo in a thin cream frame
- * (the map's own photo of it once its tick has one, else the Commons photo), its name, and for
- * one ticked the year and place in gold under it ("2016, Kenya") and a burgundy seal with a
- * gold tick on the photo's corner (17 Dec 2026, the user's redesign: the photos straight and in
- * full colour, nothing under one not ticked yet). Pressing it opens the item (OneShotDialog);
+ * One item of Life's One Shots in its chapter (OneShotsPanel): its photo as a print in the
+ * landmark cards' white frame, straight, never tilted (19 Dec 2026, the user's wish; a thin cream
+ * frame before) (the map's own photo of it once its tick has one, else the Commons photo), its
+ * name, and for one ticked the year and place in gold under it ("2016, Kenya") and a burgundy seal
+ * with a gold tick on the photo's corner (17 Dec 2026, the user's redesign: the photos straight and
+ * in full colour, nothing under one not ticked yet). Pressing it opens the item (OneShotDialog);
  * its name says whether it's ticked.
  */
 function OneShotCard({ item, photo, tick, onOpen }) {
@@ -31,7 +32,7 @@ function OneShotCard({ item, photo, tick, onOpen }) {
           <OneShotPicture
             photo={photo}
             ownUrl={tick?.photo?.thumbUrl || null}
-            className='aspect-[4/3] w-full rounded-sm border-2 border-atlas-cream/85 shadow-paper'
+            className='aspect-[4/3] w-full border-4 border-photo-white shadow-paper'
           />
           {ticked ? (
             <span

@@ -28,14 +28,20 @@ describe('mapActionClass', () => {
   });
 
   // 19 Dec 2026, the user's wishes for the statistics panel's grid of buttons
-  it('can fix the icon at the left and make the lettering a size smaller on a phone', () => {
-    const classes = mapActionClass({ quiet: true, iconStart: true, smallOnPhone: true });
+  it('can fix the icon at the left', () => {
+    const classes = mapActionClass({ quiet: true, iconStart: true });
     expect(classes).toContain('grid-cols-[1.25rem_minmax(0,1fr)]');
     expect(classes).not.toContain('justify-center');
-    expect(classes).toContain('[--btn-size:1.0625rem] phone:[--btn-size:0.9375rem]');
-    // Without them, as before
+    // Without it, as before
     expect(mapActionClass({ quiet: true })).toContain('grid-flow-col justify-center');
-    expect(mapActionClass({ quiet: true })).not.toContain('phone:');
+  });
+
+  // 19 Dec 2026, the user's wish: "drop any 17 to 15 and any 15 to 13.5" on a phone, first for the
+  // statistics panel's buttons, then for every map panel's: the size 17px becomes 15px there
+  it('makes the lettering a size smaller on a phone, every look and layout alike', () => {
+    for (const options of [{}, { quiet: true }, { danger: true }, { quiet: true, iconStart: true }]) {
+      expect(mapActionClass(options)).toContain('[--btn-size:1.0625rem] phone:[--btn-size:0.9375rem]');
+    }
   });
 
   // 19 Dec 2026, the user's design of the Strings panel: its buttons compact on every screen

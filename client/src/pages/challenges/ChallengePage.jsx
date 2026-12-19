@@ -14,7 +14,8 @@ function ChallengePage() {
   return (
     <>
       <AppPageHead route={CHALLENGE_PAGE_URL} />
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'challenge-page-heading' }}>
+      {/* As wide as the challenges page (19 Dec 2026, the user's wish: its header like About's) */}
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'challenge-page-heading' }}>
         <ChallengeDetail challengeId={challengeId} />
       </AppPageShell>
     </>

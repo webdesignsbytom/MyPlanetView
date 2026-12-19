@@ -6,7 +6,7 @@
 // Named so, never `events.js` (27 Nov 2026): an ad blocker blocked `/analytics/events.js`, and on
 // the dev server, where every file is fetched at its own path, the whole site stayed blank.
 import { trackEvent, trackEventLater } from './initGA';
-import { CURRENCY, planOf } from '@/utils/constants/plans';
+import { DEFAULT_CURRENCY, planOf } from '@/utils/constants/plans';
 
 // Every event the site sends. The privacy policy names each one (termsData.js
 // ANALYTICS_EVENT_WORDS, compared with this list by a test, so none can be left out of it)
@@ -126,9 +126,9 @@ export const trackShare = ({ method, contentType }) => trackEvent(ANALYTICS_EVEN
 // The checkout on its way, for the purchase on the way back (Stripe's Checkout is another site)
 const CHECKOUT_KEY = 'mpv:checkoutStarted';
 
-// The currency the price is in, as the server's prices say (GET /billing's `prices.currency`);
-// pounds until job 5 sells in others
-const currencyOf = (currency) => (/^[a-z]{3}$/i.test(String(currency || '')) ? String(currency).toUpperCase() : CURRENCY);
+// The currency the price is in (GET /billing's `currency`, docs/API.md "Prices in your currency";
+// a print's, the shop's); any other three letters as given, else US dollars
+const currencyOf = (currency) => (/^[a-z]{3}$/i.test(String(currency || '')) ? String(currency).toUpperCase() : DEFAULT_CURRENCY);
 
 // A print from the shop has no plan or interval
 const checkoutParams = ({ item, plan, interval, pence, currency }) => ({
@@ -169,6 +169,14 @@ export function trackCheckoutPaid(item) {
 export const trackUpgradeShown = (limit) =>
   trackEvent(ANALYTICS_EVENTS.viewPromotion, { promotion_id: limit, promotion_name: 'upgrade' });
 
+/**
+ * Our own card in a gallery's ad slot (utils/plans/houseCards.js): seen (half on screen for a
+ * second), and pressed. `card` is which (`founding`); nothing about the map or its photos.
+ */
+export const trackHouseCardShown = (card) => trackEvent(ANALYTICS_EVENTS.viewPromotion, { promotion_id: card, promotion_name: 'house_card' });
+export const trackHouseCardChosen = (card) =>
+  trackEvent(ANALYTICS_EVENTS.selectPromotion, { promotion_id: card, promotion_name: 'house_card', creative_slot: 'see_plans' });
+
 /** A button in it: `choice` try, choose or compare, and the plan when there is one. */
 export const trackUpgradeChosen = (limit, choice, plan = null) =>
   trackEvent(ANALYTICS_EVENTS.selectPromotion, {
@@ -178,17 +186,21 @@ export const trackUpgradeChosen = (limit, choice, plan = null) =>
     ...(plan ? { plan: planOf(plan).name } : {}),
   });
 
-/** A free trial started: the plan, and where from (`method`: dialog, account or pricing). */
-export const trackTrialStarted = (plan, method) => trackEvent(ANALYTICS_EVENTS.startTrial, { plan: planOf(plan).name, method });
+/**
+ * A free trial started: the plan, where from (`method`: dialog, account or pricing), and whether
+ * it then pays monthly or yearly (`interval`, MONTH or YEAR; docs/JOBS.md job 21).
+ */
+export const trackTrialStarted = (plan, method, interval = null) =>
+  trackEvent(ANALYTICS_EVENTS.startTrial, { plan: planOf(plan).name, method, ...(interval ? { interval } : {}) });
 
 // A trial's Checkout on its way (a trial takes a card, 7 Dec 2026): counted as started only once
 // back from Stripe with the card given (`?billing=trial`), never when someone leaves Checkout
 const TRIAL_KEY = 'mpv:trialCheckout';
 
-/** Off to Stripe's Checkout for a free trial of `plan`, from `method`. */
-export function trackTrialCheckout(plan, method) {
+/** Off to Stripe's Checkout for a free trial of `plan`, from `method`, then paid `interval`. */
+export function trackTrialCheckout(plan, method, interval = null) {
   try {
-    sessionStorage.setItem(TRIAL_KEY, JSON.stringify({ plan, method }));
+    sessionStorage.setItem(TRIAL_KEY, JSON.stringify({ plan, method, interval }));
   } catch {
     // Storage blocked: no start_trial on the way back
   }
@@ -203,5 +215,5 @@ export function trackTrialReturned() {
   } catch {
     return;
   }
-  if (started?.plan) trackTrialStarted(started.plan, started.method);
+  if (started?.plan) trackTrialStarted(started.plan, started.method, started.interval ?? null);
 }

@@ -65,9 +65,9 @@ function ShopProductPage() {
   const [params] = useSearchParams();
   const location = useLocation();
   const product = SHOP_PRODUCTS.find((p) => p.key === productKey) ?? null;
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const mustVerify = useMustVerifyEmail();
-  const { catalogue, error: catalogueError, loaded } = useShopCatalogue();
+  const { catalogue, error: catalogueError, loaded } = useShopCatalogue(user?.id);
   const photo = useShopPicture();
   const { picture } = photo;
   const [choice, setChoice] = useState(() => (product ? firstChoice(product) : null));

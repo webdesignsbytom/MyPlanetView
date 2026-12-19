@@ -31,10 +31,11 @@ describe('PlanChoices', () => {
     expect(onChoose).toHaveBeenCalledWith('PREMIUM');
   });
 
-  it('prices the choices on the chosen interval', () => {
+  it('prices the choices on the chosen interval, a yearly price as its month with the year’s total', () => {
     const { cards } = open(FREE, { interval: 'YEAR' });
-    expect(cards()[0]).toContain('£47.99 a year.');
-    expect(cards()[1]).toContain('£63.99 a year.');
+    expect(cards()[0]).toContain('£4.00 a month, paid yearly (£47.99 a year).');
+    // Rounded up to the penny: £63.99 a year is £5.3325 a month
+    expect(cards()[1]).toContain('£5.34 a month, paid yearly (£63.99 a year).');
   });
 
   it('says there’s nothing to upgrade to on the top plan without a subscription', () => {
@@ -72,8 +73,8 @@ describe('PlanChoices', () => {
   it('gives a First Class invite offer on both plans, and a year’s saving yearly', () => {
     const { cards, container } = open({ ...FREE, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } }, { interval: 'YEAR' });
     expect(container.querySelector('[data-testid="invite-offer"]').textContent).toContain('First Class or Business at half price');
-    expect(cards()[0]).toContain('£39 for your first year, then £47.99 a year.');
-    expect(cards()[1]).toContain('£52 for your first year, then £63.99 a year.');
+    expect(cards()[0]).toContain('£39 for your first year, then £4.00 a month, paid yearly (£47.99 a year).');
+    expect(cards()[1]).toContain('£52 for your first year, then £5.34 a month, paid yearly (£63.99 a year).');
   });
 
   it('prefers the promo code’s free month to the invite offer', () => {
@@ -213,8 +214,8 @@ describe('PlanChoices: free trials', () => {
     expect(container.querySelector('[data-deal-offer="25"]').textContent).toBe(
       'Your special offer: 25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.',
     );
-    expect(cards()[0]).toContain('£47.99 £35.99 a year (usually £47.99), for as long as you keep it.');
-    expect(cards()[1]).toContain('£63.99 £47.99 a year (usually £63.99), for as long as you keep it.');
+    expect(cards()[0]).toContain('£4.00 £3.00 a month, paid yearly (£35.99 a year, usually £47.99), for as long as you keep it.');
+    expect(cards()[1]).toContain('£5.34 £4.00 a month, paid yearly (£47.99 a year, usually £63.99), for as long as you keep it.');
     expect(container.querySelector('[data-deal-price="PREMIUM"] s').getAttribute('aria-hidden')).toBe('true');
     expect(container.querySelector('[data-founding-price]')).toBeNull();
   });

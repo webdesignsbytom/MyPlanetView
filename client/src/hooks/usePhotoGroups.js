@@ -15,13 +15,14 @@ export const preloadPhotoGroups = (where) => prefetch(groupsKey(where), () => ge
  * A map's photo folders (docs/API.md "Photo folders"): `{ total, countries, unplaced, trips,
  * noTrip, groups }`, on a map or through its link. A kept copy shows at once and is asked for
  * again quietly; `version` going up (photos changed: an upload, an edit, a delete) asks again
- * whatever is kept. -> `{ groups, loading, error }`
+ * whatever is kept. `showFor`: how long a kept copy shows (panelCache `recall`: 20 minutes, or
+ * FOR_THE_VISIT, as a country's ticket asks; 19 Dec 2026). -> `{ groups, loading, error }`
  */
-export default function usePhotoGroups({ mapId = null, shareCode = null, version = 0, enabled = true }) {
+export default function usePhotoGroups({ mapId = null, shareCode = null, version = 0, enabled = true, showFor = undefined }) {
   const where = mapId || shareCode ? { mapId, shareCode } : null;
   const key = where ? groupsKey(where) : null;
   const [state, setState] = useState(() => {
-    const kept = enabled && key ? recall(key) : null;
+    const kept = enabled && key ? recall(key, showFor) : null;
     return { key, groups: kept, loading: Boolean(enabled && key && !kept), error: null };
   });
   const runRef = useRef(0);
@@ -30,7 +31,7 @@ export default function usePhotoGroups({ mapId = null, shareCode = null, version
   useEffect(() => {
     if (!enabled || !key) return undefined;
     const run = ++runRef.current;
-    const kept = recall(key);
+    const kept = recall(key, showFor);
     const changed = seenVersion.current !== version;
     seenVersion.current = version;
     setState((prev) => ({ key, groups: kept ?? (prev.key === key ? prev.groups : null), loading: !kept, error: null }));
@@ -49,7 +50,7 @@ export default function usePhotoGroups({ mapId = null, shareCode = null, version
     return () => {
       runRef.current += 1;
     };
-  }, [enabled, key, mapId, shareCode, version]);
+  }, [enabled, key, mapId, shareCode, version, showFor]);
 
   const current = state.key === key ? state : { groups: null, loading: Boolean(enabled && key), error: null };
   return { groups: current.groups, loading: current.loading, error: current.error };

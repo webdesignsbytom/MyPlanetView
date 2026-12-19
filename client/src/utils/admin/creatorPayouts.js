@@ -69,7 +69,7 @@ export const payableBounties = (creator) => (creator.bounties || []).filter((bou
 export const creatorAccountWords = (creator) => (creator.creator ? `${creator.creator.name} (${creator.creator.email})` : 'No account linked');
 
 // A spreadsheet must never read a cell as a formula (a follower's name is theirs to write)
-function csvCell(value) {
+export function csvCell(value) {
   let text = String(value ?? '');
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

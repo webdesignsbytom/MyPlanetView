@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { getAdminOffers, updateOffer } from '@/api/offerAdminApi';
 // Components
 import PaperCard from '@/components/common/PaperCard';
+import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import OfferImportCard from './OfferImportCard';
@@ -10,6 +11,8 @@ import OfferFilters from './OfferFilters';
 import OfferItem from './OfferItem';
 import OfferEditDialog from './OfferEditDialog';
 import OfferDeleteDialog from './OfferDeleteDialog';
+// Constants
+import { ADMIN_OFFER_RESULTS_PAGE_URL } from '@/utils/constants/routes';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
 import { emptyOfferFilters, offerCountryOptions, offerMatches, offerState, sortOffers } from '@/utils/offers/offerAdmin';
@@ -92,6 +95,9 @@ function AdminOffersMainContainer() {
 
   return (
     <>
+      <p className='text-center text-sm' data-offer-results-link=''>
+        How often each ad was seen and clicked, day by day: <AppLink to={ADMIN_OFFER_RESULTS_PAGE_URL} label='Ad Analytics' />.
+      </p>
       <OfferImportCard offers={offers} onImported={load} />
 
       <PaperCard

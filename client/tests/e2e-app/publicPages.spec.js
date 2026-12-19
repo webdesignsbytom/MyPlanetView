@@ -13,7 +13,7 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
     const main = page.locator('#main-content');
     await expect(main).toHaveAttribute('aria-labelledby', 'about-title');
-    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(251, 237, 216)'); // --atlas-paper, light mode
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground, light mode
 
     // Two prints and two postmarks, all inside the hero
     const hero = page.locator('[data-about-hero]');
@@ -39,12 +39,34 @@ test.describe('Public pages', () => {
       await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
     }
     await expect(page.locator('[data-about-feature]')).toHaveCount(9);
+    // Each a ticket, its icon on a stub behind a dashed perforation (19 Dec 2026, the user's wish)
+    const stub = page.locator('[data-about-feature="map"] [data-tear-off]');
+    await expect(stub).toBeVisible();
+    await expect(stub).toContainText('No. 01');
+    await expect(stub).toHaveCSS(page.viewportSize().width < 640 ? 'border-bottom-style' : 'border-right-style', 'dashed');
+    // The privacy promise's ticks in the site's burgundy (the same day, the user's wish)
+    await expect(page.locator('[data-about-privacy] .about-tick').first()).toHaveCSS('color', 'rgb(116, 32, 21)'); // --atlas-red-top
     // Who it's for: a photo each, loaded once scrolled to
     for (const id of ['solo', 'couple', 'family']) {
       const photo = page.locator(`[data-about-group="${id}"] img`);
       await photo.scrollIntoViewIfNeeded();
       await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
+    // Each icon on a navy disc, its words under it from its left edge (19 Dec 2026, the user's
+    // wishes: "a blue background", and no empty strip down the left)
+    for (const id of ['solo', 'couple', 'family']) {
+      const disc = page.locator(`[data-about-group="${id}"] .about-badge`);
+      await expect(disc).toHaveCSS('background-color', 'rgb(3, 29, 55)'); // --atlas-deep
+      const round = await disc.boundingBox();
+      const title = await page.locator(`[data-about-group="${id}"] h3`).boundingBox();
+      expect(Math.abs(title.x - round.x)).toBeLessThan(2);
+      expect(title.y).toBeGreaterThan(round.y + round.height);
+    }
+    // The banner to the plans, its photo loaded once scrolled to (19 Dec 2026, the user's wish)
+    const plans = page.getByRole('region', { name: 'Choose your travel class' });
+    await plans.scrollIntoViewIfNeeded();
+    await expect(plans.getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
+    await expect.poll(() => plans.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     // How it works, four steps, under its anchor
     await expect(page.locator('#how-it-works ol > li')).toHaveCount(4);
     // The words on the paper are navy, its links too
@@ -86,20 +108,24 @@ test.describe('Public pages', () => {
   // site, the topics beside one group's questions
   test('the FAQ: its top, topics that show their group, links and a call to action', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/faq');
-    await expect(page.getByRole('heading', { level: 1, name: 'FAQ' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'My Planet View FAQ', exact: true })).toBeVisible();
 
     // On the bucket list's cream paper, three prints of the site under a postmark that stays
     // inside the hero (the user's report: over the top print it ran out over the bar)
-    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(251, 237, 216)'); // --atlas-paper, light mode
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground, light mode
     const hero = page.locator('[data-faq-hero]');
-    await expect(hero.locator('[data-faq-print] img')).toHaveCount(3);
-    const postmark = hero.locator('[data-faq-postmark]');
-    await expect(postmark).toBeVisible();
+    await expect(hero.locator('[data-faq-print] img')).toHaveCount(4);
+    // Four postmarks (19 Dec 2026, the user's wish: "add some more stamps"), every one inside it
+    const postmarks = hero.locator('[data-faq-postmark]');
+    await expect(postmarks).toHaveCount(4);
     const heroBox = await hero.boundingBox();
-    const markBox = await postmark.boundingBox();
-    expect(markBox.y).toBeGreaterThanOrEqual(heroBox.y);
-    expect(markBox.y + markBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
-    expect(markBox.x + markBox.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
+    for (const postmark of await postmarks.all()) {
+      await expect(postmark).toBeVisible();
+      const markBox = await postmark.boundingBox();
+      expect(markBox.y).toBeGreaterThanOrEqual(heroBox.y);
+      expect(markBox.y + markBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+      expect(markBox.x + markBox.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
+    }
 
     // One group shows, the first, its topic marked
     const topics = page.getByRole('navigation', { name: 'Browse topics' });
@@ -165,8 +191,8 @@ test.describe('Public pages', () => {
     await expect(europe).toBeVisible();
     const france = europe.getByRole('link', { name: 'France', exact: true });
     await expect(france).toHaveAttribute('href', '/countries/france');
-    // On the dev server the guides are drafts, and say so
-    await expect(europe.getByText('Draft', { exact: true }).first()).toBeVisible();
+    // The guides are drafts on the dev server, but no card says so (the user's wish)
+    await expect(europe.getByText('Draft', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Asia', exact: true }).getByRole('link', { name: 'Japan', exact: true })).toBeVisible();
 
     // Signed in, the foot of the page goes back to the map
@@ -177,6 +203,113 @@ test.describe('Public pages', () => {
     await expect(page).toHaveURL(/\/countries\/france$/);
     // France is France in French too: its title says it once
     await expect(page.getByRole('heading', { level: 1, name: 'France', exact: true })).toBeVisible();
+  });
+
+  // 19 Dec 2026, the user's wish: "match the cool new style and probably needs some more text
+  // info to help with seo"
+  test('the guides’ index: About’s top, what a guide tells you, the months’ key, cards with posters, the questions, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/countries');
+    await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
+    const hero = page.locator('[data-countries-hero]');
+    await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
+    await expect(hero.locator('[data-countries-postmark]')).toHaveCount(4);
+    for (const img of await hero.locator('[data-countries-print] img').all()) {
+      await expect.poll(() => img.evaluate((photo) => photo.complete && photo.naturalWidth > 0)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // What a guide tells you: six tickets, each with its stub
+    const contents = page.getByRole('region', { name: 'What a guide tells you' });
+    await expect(contents.locator('[data-countries-content-item]')).toHaveCount(6);
+    const stub = contents.locator('[data-countries-content-item="when"] [data-tear-off]');
+    await expect(stub).toContainText('No. 01');
+    await expect(stub).toHaveCSS(page.viewportSize().width < 640 ? 'border-bottom-style' : 'border-right-style', 'dashed');
+
+    // The months' key, once, before the guides
+    const key = page.locator('[data-countries-month-key]');
+    await expect(key.locator('[data-month-rating]')).toHaveText(['Best', 'Good', 'Avoid']);
+
+    // Each guide a card with its poster, loaded as it nears the screen; a press on its words opens it
+    const france = page.locator('[data-country-guide="france"]');
+    await france.scrollIntoViewIfNeeded();
+    await expect.poll(() => france.locator('[data-guide-poster] img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // The questions, every answer in the page while closed
+    const questions = page.getByRole('region', { name: 'Questions about the guides' });
+    await questions.scrollIntoViewIfNeeded();
+    await expect(questions.locator('[data-countries-question]').first()).toBeVisible();
+    await expect(questions).toContainText(/\d+ are published so far/);
+    await questions.getByRole('button', { name: 'Where do the practical facts come from?' }).click();
+    await expect(questions.getByText(/^From Wikidata/)).toBeVisible();
+
+    // The closing card's photo, then a press on France's summary opens its guide
+    const closing = page.locator('[data-call-to-action-picture] img');
+    await closing.scrollIntoViewIfNeeded();
+    await expect.poll(() => closing.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const summary = france.locator('p.text-sm').first();
+    await summary.scrollIntoViewIfNeeded();
+    const spot = await summary.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await expect(page).toHaveURL(/\/countries\/france$/);
+  });
+
+  // 19 Dec 2026, the user's wish: "these pages need a full on glow up and restyling. too much text
+  // is in blue boxes. we need a cross between the about page and bucket list page"
+  test('a country guide: the bucket list’s top, its words on the page, the months, food and facts on cards, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/countries/cambodia');
+    const hero = page.locator('header[data-guide-hero]');
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cambodia – កម្ពុជា');
+    await expect(hero.locator('[data-guide-glance] dd').first()).toHaveText('Nov–Feb');
+    // The best months on the burgundy of the site's main buttons (the user's report: the red-brown
+    // wasn't one of its colours)
+    const ribbon = hero.locator('[data-guide-glance] dd').first();
+    expect(await ribbon.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
+    expect(await ribbon.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--atlas-red)';
+      document.body.append(probe);
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    }));
+    // The poster and Angkor Wat as prints, both drawn; no stamp or credit there (the user's wish:
+    // the stamp is under the Overview heading, the photo credited on the credits page)
+    for (const print of ['poster', 'landmark']) {
+      const img = hero.locator(`[data-guide-print="${print}"] img`);
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+    await expect(hero.locator('figcaption')).toHaveCount(0);
+    await expect(hero.locator('[data-guide-stamp]')).toHaveCount(0);
+    await expect(page.locator('[data-guide-overview] [data-guide-stamp]')).toHaveText(/Chum reap suor/i);
+
+    // The parts in order, the words straight on the page (mock mode signs the test user in, so
+    // the closing banner adds the country to their map)
+    const parts = page.locator('[data-guide-content] > section');
+    await expect(parts.locator('h2')).toHaveText(['Overview', 'When to go', 'Culture and customs', 'Landmarks in Cambodia', 'Practical facts', 'Plan your trip', 'Add it to your map']);
+    // Cards only for the months, what to eat and the practical facts
+    await expect(page.locator('[data-guide-content] .guide-card')).toHaveCount(3);
+    await expect(page.locator('[data-guide-months] ol li')).toHaveCount(12);
+    // A compass star between the parts, but none under the phrases' table (the user's wish), a
+    // line above each subsection after the months' card
+    await expect(page.locator('[data-guide-content] > [data-guide-divider]')).toHaveCount(3);
+    await expect(page.locator('[data-guide-content] > [aria-labelledby="country-culture-heading"] + [data-guide-divider]')).toHaveCount(0);
+    await expect(page.locator('[data-guide-content] .guide-subsection')).toHaveCount(5);
+    // The months in the site's colours, never green: best the burgundy, avoid a dashed edge
+    const best = page.locator('[data-guide-months] ol li[data-month="best"]').first();
+    expect(await best.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('linear-gradient');
+    // The trip planner a boarding pass, its stub with the country's code
+    await expect(page.locator('[data-guide-plan-stub] [data-guide-plan-code]')).toHaveText('DestinationKH');
+    await expect(page.locator('[data-guide-plan-field]')).toHaveCount(3);
+    await expect(page.locator('[data-guide-menu] dt')).toHaveCount(6);
+    await expect(page.locator('[data-guide-facts] [data-guide-fact]')).toHaveCount(7);
+    // A festival's months on its ribbon, its day in words
+    const equinox = page.locator('[data-guide-festival]').filter({ hasText: 'Equinox sunrise at Angkor Wat' });
+    await expect(equinox.locator('.guide-ribbon')).toHaveText('Mar · Sep');
+    await expect(equinox).toContainText('Around 21 March and 22 September · Angkor');
+
+    // Nothing wider than the screen
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 
   // 13 Dec 2026, the user's wishes: a guide's title gives the country's own name after the
@@ -465,7 +598,7 @@ test.describe('The atlas look', () => {
   // 3 Dec 2026, the user's wish: every page but the map in the atlas look, the signed-in ones,
   // the trip page and the share pages too; the passport's book keeps the poster look. A test
   // a page: each loads its own code, slow the first time on the dev server
-  const OTHERS = ['/account', '/challenges', '/vs', '/gifts', '/compare', '/import', '/trips/trip-usa', '/guess/GWHR-2WAS-7MAP', '/postcard/PST2-CRD8-FRNC', '/maps/map-home/passport'];
+  const OTHERS = ['/account', '/challenges', '/travel-showdown', '/gifts', '/compare', '/import', '/trips/trip-usa', '/guess/GWHR-2WAS-7MAP', '/postcard/PST2-CRD8-FRNC', '/maps/map-home/passport'];
   for (const address of OTHERS) {
     test(`${address} is an atlas page too`, { tag: '@phone' }, async ({ page }) => {
       await page.goto(address);
@@ -499,6 +632,113 @@ test.describe('The atlas look', () => {
   // light mode (the cream paper, navy cards), its navy copy how they look in dark mode (the dark
   // leather, 3 Dec 2026, and cream cards), by the device's setting; the bar and footer navy in
   // both, and what's drawn outside the page (the cookie pop-up, a dialog) follows the cards
+  // 19 Dec 2026, the user's design and wishes: About's top with two framed prints, the plans as
+  // boarding passes side by side (none recommended), the plans compared, who each suits, the extra
+  // maps and gifts as stamped banners, the questions in the FAQ page's rows, and the banner at the foot
+  test('Pricing: its top, the plans and their comparison, who each suits, the questions, on cream or leather', async ({ page }) => {
+    const colourOf = (locator, property) =>
+      locator.evaluate((element, name) => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.fillStyle = getComputedStyle(element)[name];
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      }, property);
+    const isNavy = ([red, , blue]) => blue > red + 30 && red < 40;
+    const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+    const loaded = (img) => img.evaluate((element) => element.complete && element.naturalWidth > 0);
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/pricing');
+    await expect(page.getByRole('heading', { level: 1, name: 'Choose your travel plan' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground
+    await expect(page.locator('main h1 ~ [data-gold-swash]')).toBeAttached();
+    await expect(page.locator('[data-pricing-highlights] li')).toHaveCount(3);
+    // Two framed prints, as About's, with their postmarks; never Cradle Mountain
+    const prints = page.locator('[data-pricing-print]');
+    await expect(prints).toHaveCount(2);
+    for (const img of await prints.locator('img').all()) await expect.poll(() => loaded(img)).toBe(true);
+    await expect(page.locator('[data-pricing-postmark]')).toHaveCount(2);
+    expect(await page.content()).not.toContain('tasmanian-wilderness');
+
+    // The three plans as boarding passes, none marked over the others, side by side, their tear
+    // lines level across the three and their stubs level at the foot
+    const cards = page.locator('[data-plan-card]');
+    await expect(cards).toHaveCount(3);
+    await expect(page.locator('[data-recommended]')).toHaveCount(0);
+    await expect(page.locator('[data-fare-class]')).toHaveText(['Fare class Y', 'Fare class J', 'Fare class F']);
+    await expect(page.locator('[data-plan-card] [data-ticket-notch]')).toHaveCount(12);
+    const boxes = await cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect().toJSON()));
+    expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width);
+    expect(boxes[2].x).toBeGreaterThan(boxes[1].x + boxes[1].width);
+    expect(new Set(boxes.map((box) => Math.round(box.height))).size).toBe(1);
+    const stubTops = await page.locator('[data-ticket-stub]').evaluateAll((all) => all.map((stub) => Math.round(stub.getBoundingClientRect().top)));
+    expect(new Set(stubTops).size).toBe(1);
+    // Each ticket's fields on their own cream paper, level at their feet (the user's wishes)
+    const fields = page.locator('[data-ticket-fields]');
+    const fieldFeet = await fields.evaluateAll((all) => all.map((box) => Math.round(box.getBoundingClientRect().bottom)));
+    expect(new Set(fieldFeet).size).toBe(1);
+    expect(isCream(await colourOf(fields.first(), 'backgroundColor'))).toBe(true);
+    // No line saying which currency the account pays in (the test account pays for Business), and
+    // the line about ads has its icon
+    await expect(page.locator('main').getByText(/Your account pays in/)).toHaveCount(0);
+    await expect(page.locator('[data-pricing-ads-icon] svg')).toBeVisible();
+
+    // Every part, named by its heading, in the design's order
+    const parts = [
+      'Compare the plans at a glance',
+      'Which plan is right for you?',
+      'Create extra maps',
+      'A year of travel',
+      'What every plan includes',
+      'Questions about the plans',
+    ];
+    for (const name of parts) await expect(page.getByRole('region', { name, exact: true })).toBeAttached();
+    const order = await page
+      .locator('main h2')
+      .evaluateAll((all, names) => all.map((h) => h.textContent.trim()).filter((text) => names.includes(text)), parts);
+    expect(order).toEqual(parts);
+    // The comparison is a table: the plans across its head, a row per difference
+    const table = page.getByRole('table', { name: 'What each plan gives, side by side' });
+    await expect(table.locator('thead th[data-compare-plan]')).toHaveCount(3);
+    await expect(table.locator('tbody tr[data-compare-row]')).toHaveCount(11);
+    // The extra maps and gifts are tickets as Vs mode's card, each stamp whole inside its card
+    // (19 Dec 2026, the user's wish: "these stamps need to be inside the container")
+    await expect(page.locator('[data-pricing-stamp]')).toHaveCount(2);
+    for (const banner of ['[data-pricing-extra-maps]', '[data-pricing-gifts]']) {
+      const card = await page.locator(banner).boundingBox();
+      const stamp = await page.locator(`${banner} [data-pricing-stamp]`).boundingBox();
+      expect(stamp.x).toBeGreaterThanOrEqual(card.x);
+      expect(stamp.x + stamp.width).toBeLessThanOrEqual(card.x + card.width);
+      expect(stamp.y).toBeGreaterThanOrEqual(card.y);
+      expect(stamp.y + stamp.height).toBeLessThanOrEqual(card.y + card.height);
+    }
+    // The questions are the FAQ page's rows: one open at a time, every answer in the page
+    const questions = page.locator('[data-pricing-questions]');
+    await expect(questions.locator('article.faq-question')).toHaveCount(8);
+    await expect(questions.locator('[data-faq-answer]')).toHaveCount(8);
+    const buttons = questions.locator('h3 button');
+    await buttons.nth(0).click();
+    await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'true');
+    await buttons.nth(1).click();
+    await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
+    await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('link', { name: 'Read the FAQ on plans and prices' })).toHaveAttribute('href', '/faq#faq-plans');
+    // The banner at the foot, its photo on the right
+    const banner = page.locator('[data-call-to-action]');
+    await banner.scrollIntoViewIfNeeded();
+    await expect(banner.getByRole('heading', { name: 'Start mapping your world today' })).toBeVisible();
+    await expect(banner.locator('[data-call-to-action-picture="right"] img')).toBeVisible();
+
+    // Navy cards on the cream paper in light mode; cream cards on the leather in dark
+    const plan = page.locator('[data-plan-card="FREE"]');
+    expect(isNavy(await colourOf(questions, 'backgroundColor'))).toBe(true);
+    expect(isCream(await colourOf(plan, 'color'))).toBe(true);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
+    await expect.poll(async () => isCream(await colourOf(questions, 'backgroundColor'))).toBe(true);
+    expect(isNavy(await colourOf(plan, 'color'))).toBe(true);
+  });
+
   test('light mode is the cream paper and navy cards, dark mode the dark leather and cream cards', async ({ page }) => {
     // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
     const fill = (locator) =>
@@ -522,7 +762,7 @@ test.describe('The atlas look', () => {
       const sitePage = page.locator('[data-site-page]');
       await expect(sitePage.locator('main h1').first()).toBeAttached({ timeout: 30_000 });
       const light = await groundOf();
-      expect(light.colour, address).toBe('rgb(251, 237, 216)'); // --atlas-paper
+      expect(light.colour, address).toBe('rgb(250, 245, 238)'); // --atlas-ground
       expect(light.image, address).toBe('none');
       // Its title over the gold swash
       await expect(sitePage.locator('main h1 + [data-gold-swash], main h1 ~ [data-gold-swash]').first(), address).toBeAttached();

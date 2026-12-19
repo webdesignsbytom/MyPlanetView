@@ -1,0 +1,9 @@
+Vs mode's photos (19 Dec 2026), from Wikimedia Commons. Both are CC0 (uploaded from Unsplash), so neither needs a credit line on the page (utils/vs/vsHeroPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 from a 1920 px copy and saved as AVIF (4:2:0) and WebP.
+
+The two prints at the top:
+
+friends-ridge-640|1200: "Men laughing by green valley (Unsplash).jpg" by Matheus Ferrero, CC0
+https://commons.wikimedia.org/wiki/File:Men_laughing_by_green_valley_(Unsplash).jpg
+
+friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0
+https://commons.wikimedia.org/wiki/File:Orange_sunset_celebration_(Unsplash).jpg

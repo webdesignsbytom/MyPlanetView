@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import BoardingPass from '@/components/auth/BoardingPass';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import SavedStamp from '@/components/common/SavedStamp';
@@ -10,6 +10,7 @@ import PassportPortrait from './PassportPortrait';
 import PassportSignature from './PassportSignature';
 // Utils
 import { saveTravellerDetails } from '@/utils/map/saveMapSetup';
+import { TRAVELLER_DETAILS } from '@/utils/passport/passportCards';
 
 // The form's copy of a traveller: every field a string, as the inputs keep them
 const formOf = (t) => ({
@@ -83,7 +84,10 @@ function DetailsPassport({ traveller, onEditPhoto, onEditSignature, locked }) {
  * (27 Nov 2026, the user's wish: the form was a big block under the book); closed, they're
  * kept, so what was typed is still there when it opens again. `onEditPhoto(traveller)` and
  * `onEditSignature(traveller)`: each traveller's passport photo and signature there too, opening
- * the passport's own dialogs (11 Dec 2026): the passport offers each only until it's there.
+ * the passport's own dialogs (11 Dec 2026): the passport offers each only until it's there. On
+ * the site's boarding pass (19 Dec 2026, the user's wish: "match our cool style more"; as the
+ * bucket list's and the challenges' forms; words utils/passport/passportCards.js): its header
+ * says what it's for, and "Edit details" opens the form under it.
  */
 function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEditPhoto = null, onEditSignature = null }) {
   const headingId = useId();
@@ -116,15 +120,24 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEdi
   };
 
   return (
-    <PaperCard>
-      <div className='grid gap-4'>
-        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4'>
-          <h2 id={headingId} className='font-travel text-xl uppercase leading-tight tracking-wide text-colour6 sm:text-2xl'>
-            Travellers’ details
-          </h2>
+    <BoardingPass
+      kicker={TRAVELLER_DETAILS.kicker}
+      title={TRAVELLER_DETAILS.title}
+      headingId={headingId}
+      headingLevel={2}
+      subtitle={TRAVELLER_DETAILS.subtitle}
+      route={TRAVELLER_DETAILS.route}
+      stub={TRAVELLER_DETAILS.stub}
+      stamp={TRAVELLER_DETAILS.stamp}
+      widthClassName=''
+    >
+      <div className='grid gap-5'>
+        {/* In the middle while it's shut, at the right once the form is open: one button, so the
+            focus stays on it */}
+        <div className={`grid ${open ? 'justify-items-end' : 'justify-items-center'}`}>
           <Button
             quiet
-            small
+            small={open}
             ariaExpanded={open}
             ariaControls={fieldsId}
             ariaLabel={open ? 'Close the travellers’ details' : undefined}
@@ -134,7 +147,6 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEdi
           </Button>
         </div>
         <form id={fieldsId} hidden={!open} onSubmit={save} noValidate className='grid gap-4' aria-labelledby={headingId} data-passport-details=''>
-          <p className='text-sm'>What each traveller’s passport page shows. Add or take off travellers in the map’s settings.</p>
           {locked ? <VerifyFirstNote action='change these details' /> : null}
           <div className='grid gap-4'>
             {form.map((traveller, i) => (
@@ -163,7 +175,7 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEdi
           </Button>
         </form>
       </div>
-    </PaperCard>
+    </BoardingPass>
   );
 }
 

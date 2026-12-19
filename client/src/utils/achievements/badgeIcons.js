@@ -3,7 +3,6 @@
 // Heritage, a paw for wildlife, a ticked calendar for a year of the bucket list, else its group's.
 import {
   FaBinoculars,
-  FaCalendarAlt,
   FaCalendarCheck,
   FaCamera,
   FaCity,
@@ -40,7 +39,6 @@ const GROUP_ICONS = {
   capitals: FaCity,
   bucket: FaClipboardCheck,
   photos: FaCamera,
-  themes: FaCalendarAlt,
 };
 
 /** The icon component for a badge (`{ key, group }`; a key alone falls back to the globe). */

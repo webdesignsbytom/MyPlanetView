@@ -1,17 +1,21 @@
 import React from 'react';
 // Utils
+import { CompanyName } from '@/utils/constants/constants';
 import { faqHeroPictures } from '@/utils/faq/faqPictures';
 // Components
 import PrintsHero from '@/components/common/PrintsHero';
-import FaqPostmark from './FaqPostmark';
+import FaqPostmarks from './FaqPostmarks';
 
 /**
  * The FAQ page's top (17 Dec 2026, the user's design, "using the hero style and background colour
  * from the bucket list page"): "Frequently asked questions" between gold lines, the page's one h1,
- * "FAQ", large, and its two lines, level with the prints' top (the user's wish: not centred);
- * beside it three prints of the site itself (the user's wish:
- * "3 images ... photos of the website"; the world map, the passport, a country's own map: utils/
- * faq/faqPictures.js), a red "Travel guide" postmark on the front one (components/common/PrintsHero.jsx, the
+ * "My Planet View FAQ" (the site's name in it for search, as its own sized title, balanced over
+ * two lines; 19 Dec 2026, the user's wish: it was "FAQ" alone, larger), and its three lines (what the questions cover, for readers and search; 19 Dec
+ * 2026, the user's wish), a third of the way down beside the prints from lg (19 Dec
+ * 2026, the user's wish: "the text on the faq page hero needs to come down a 1/3"; level with
+ * their top before, never centred); beside it four prints of the site itself (the user's wish:
+ * "3 images ... photos of the website", then "4 photos"; the world map, the passport, a country's
+ * own map and the whole world: utils/faq/faqPictures.js), four postmarks on them, the red "Travel guide" on the front one (FaqPostmarks; components/common/PrintsHero.jsx, the
  * bucket list's look, on the page's cream paper).
  */
 function FaqPageHeader() {
@@ -20,13 +24,14 @@ function FaqPageHeader() {
       name='faq'
       headingId='faq-title'
       kicker='Frequently asked questions'
-      title='FAQ'
-      lines={['Find the answers you need', 'for your next adventure.']}
+      title={`${CompanyName} FAQ`}
+      titleSize='own'
+      lines={['Answers about your private', 'travel map: privacy, photos,', 'plans and your account.']}
       linesId='faq-subtitle'
       pictures={faqHeroPictures()}
       photoAspect='2/1'
-      wordsAt='top'
-      postmark={<FaqPostmark />}
+      wordsAt='third'
+      postmark={<FaqPostmarks />}
     />
   );
 }

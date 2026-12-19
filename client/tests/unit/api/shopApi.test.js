@@ -11,6 +11,7 @@ import {
   sendAdminShopOrder,
   startShopCheckout,
 } from '@/api/shopApi';
+import { currencyParams } from '@/utils/plans/currency';
 
 vi.mock('@/api/client', async () => {
   const { makeFakeClient } = await import('./fakeClient.js');
@@ -20,10 +21,12 @@ vi.mock('@/api/client', async () => {
 beforeEach(() => client.reset());
 
 describe('shopApi', () => {
-  it('reads the catalogue', async () => {
+  it('reads the catalogue, saying which currency this browser picked or guesses', async () => {
     client.answerWith({ products: [], currency: 'gbp', open: true });
     await expect(getShopProducts()).resolves.toEqual({ products: [], currency: 'gbp', open: true });
-    expect(client.get).toHaveBeenCalledWith('/api/shop/products');
+    // The unit tests start with pounds picked (tests/unit/setup.js)
+    expect(currencyParams()).toMatchObject({ currency: 'GBP' });
+    expect(client.get).toHaveBeenCalledWith('/api/shop/products', true, { params: currencyParams() });
   });
 
   it('presigns a print file, prices an order and starts its Checkout', async () => {
@@ -31,10 +34,11 @@ describe('shopApi', () => {
     expect(client.post).toHaveBeenCalledWith('/api/shop/print-file/presign', { contentType: 'image/jpeg', bytes: 10 });
     const order = { productKey: 'poster', variantId: 8947, quantity: 1, printFileKey: 'k', recipient: {} };
     await quoteShopOrder(order);
-    expect(client.post).toHaveBeenCalledWith('/api/shop/quote', order);
+    // A price is in the account's currency, else this browser's pick or guess (JOBS.md job 5)
+    expect(client.post).toHaveBeenCalledWith('/api/shop/quote', { ...order, ...currencyParams({ post: true }) });
     client.answerWith({ url: 'https://checkout.example.com', orderId: 'o1' });
     await expect(startShopCheckout({ ...order, giftNote: 'Hi' })).resolves.toMatchObject({ orderId: 'o1' });
-    expect(client.post).toHaveBeenCalledWith('/api/shop/checkout', { ...order, giftNote: 'Hi' });
+    expect(client.post).toHaveBeenCalledWith('/api/shop/checkout', { ...order, giftNote: 'Hi', ...currencyParams({ post: true }) });
   });
 
   it('reads your orders and one by its id, encoded', async () => {

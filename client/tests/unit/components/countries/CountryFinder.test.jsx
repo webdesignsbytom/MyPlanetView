@@ -134,6 +134,32 @@ describe('CountryFinder', () => {
     ]);
   });
 
+  // 19 Dec 2026, the user's wish: "combine these two into one container and jazz up the style"
+  it('is one ticket: "Find a country" over its filters, then the months behind a punched perforation', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <CountryFinder pages={PAGES} months={<nav data-months=''>The months</nav>} />
+      </MemoryRouter>,
+    );
+    const card = container.querySelector('[data-country-finder]');
+    expect(card.tagName).toBe('SECTION');
+    expect(card.className).toContain('stub-ticket');
+    expect(card.querySelector('h2#countries-find-heading').textContent).toBe('Find a country');
+    expect(card.querySelector('[role="search"]')).toBeTruthy();
+    const months = card.querySelector('[data-country-finder-months]');
+    expect(months.className).toContain('border-dashed');
+    expect(months.querySelector('h3#countries-months-heading').textContent).toBe('Month by month');
+    expect(months.querySelector('[data-months]')).toBeTruthy();
+    const notches = [...months.querySelectorAll('.atlas-leather')];
+    expect(notches).toHaveLength(2);
+    for (const notch of notches) expect(notch.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('has no months part while no month page is published', () => {
+    const { container } = show();
+    expect(container.querySelector('[data-country-finder-months]')).toBeNull();
+  });
+
   it('draws nothing without guides', () => {
     const { container } = show([]);
     expect(container.innerHTML).toBe('');

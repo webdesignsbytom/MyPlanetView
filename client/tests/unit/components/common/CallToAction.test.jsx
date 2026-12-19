@@ -69,6 +69,21 @@ describe('CallToAction', () => {
     expect(section.querySelector('a').parentElement.className).toContain('lg:col-start-1');
   });
 
+  // 19 Dec 2026, the Pricing page's design: the photo on the right, fading leftwards into the card
+  it('puts its photo on the right from lg when asked, the words on its left; on the left by default', () => {
+    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
+    const right = show({ picture, pictureAt: 'right' });
+    const shown = right.container.querySelector('picture[data-call-to-action-picture="right"]');
+    expect(shown.className).toContain('lg:left-auto');
+    expect(shown.className).toContain('to_left');
+    expect(right.container.querySelector('section').className).toContain('lg:pr-[40%]');
+    expect(right.container.querySelector('section').className).not.toContain('lg:pl-[40%]');
+    right.unmount();
+    const left = show({ picture });
+    expect(left.container.querySelector('picture[data-call-to-action-picture="left"]').className).toContain('lg:right-auto');
+    expect(left.container.querySelector('section').className).toContain('lg:pl-[40%]');
+  });
+
   // 17 Dec 2026, About's design: the words and button in the middle, mountains on the left and a
   // plane on the right
   it('can keep its words and button in the middle, with art at its left and the ornament at its right', () => {

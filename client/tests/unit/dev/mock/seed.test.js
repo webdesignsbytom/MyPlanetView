@@ -180,8 +180,10 @@ describe('the admin lists and the rest', () => {
     expect(seed.offerClicks).toHaveLength(4);
   });
 
-  it('enters two photos in this month’s theme and one in last month’s', () => {
-    expect(seed.themeEntries.map((e) => e.photoId).sort()).toEqual(['photo-alhambra', 'photo-dam', 'photo-eiffel']);
+  // The monthly photo themes were deleted (19 Dec 2026, the user's wish)
+  it('has no photo themes', () => {
+    expect(seed.themes).toBeUndefined();
+    expect(seed.themeEntries).toBeUndefined();
   });
 });
 

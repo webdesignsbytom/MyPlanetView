@@ -358,6 +358,11 @@ describe('CountryPanel', () => {
     const onOpenPhoto = vi.fn();
     const { ticket } = open({ onOpenPhoto });
     expect(usePhotoPage.mock.calls[0][0]).toMatchObject({ mapId: 'map-1', country: 'FR', enabled: true });
+    // What the map page loaded shows for the whole visit, never only 20 minutes (19 Dec 2026, the
+    // user's wish: the ticket's photos and moments loaded again behind a loader)
+    expect(usePhotoPage.mock.calls[0][0].showFor).toBe(Infinity);
+    expect(useMomentPage.mock.calls[0][0].showFor).toBe(Infinity);
+    expect(usePhotoGroups.mock.calls[0][0].showFor).toBe(Infinity);
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-empty')).toBe('No photos from France yet.');
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-movable')).toBe('false');
     fireEvent.click(screen.getByText('photo p1'));
@@ -853,7 +858,7 @@ describe('CountryPanel: its trips’ albums', () => {
     expect(container.querySelector('[data-country-trip="all"]').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(container.querySelector('[data-country-trip="t2012"]'));
     expect(container.querySelector('[data-country-trip="t2012"]').getAttribute('aria-pressed')).toBe('true');
-    expect(usePhotoPage).toHaveBeenCalledWith(expect.objectContaining({ mapId: 'map-1', country: 'VN', tripId: 't2012' }));
+    expect(usePhotoPage).toHaveBeenCalledWith(expect.objectContaining({ mapId: 'map-1', country: 'VN', tripId: 't2012', showFor: Infinity }));
     expect(screen.getByText('photo p-2012')).toBeTruthy();
     // A trip's album's photos have no frame either
     expect(container.querySelector('[data-photo-grid]').getAttribute('data-plain')).toBe('true');

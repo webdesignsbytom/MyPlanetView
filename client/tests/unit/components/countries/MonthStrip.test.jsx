@@ -35,10 +35,15 @@ describe('MonthStrip', () => {
     expect(items[3].querySelector('svg').getAttribute('aria-hidden')).toBe('true');
     expect(items[0].querySelector('svg')).toBeNull();
     expect(items[0].querySelector('span[aria-hidden="true"]').textContent).toBe('Jan');
-    // Each rating has its own tone
-    expect(items[3].className).toContain('solid-good');
-    expect(items[0].className).toContain('tone-good');
-    expect(items[6].className).toContain('tone-danger');
+    // Each rating has its own look, in the site's colours (19 Dec 2026, the user's wish: no green):
+    // best the burgundy, good a tile, avoid a dashed edge with its name struck through
+    expect(items[3].className).toContain('month-best');
+    expect(items[0].className).toContain('month-good');
+    expect(items[6].className).toContain('month-avoid');
+    expect(items[6].querySelector('span[aria-hidden="true"]').className).toContain('line-through');
+    expect(items[0].querySelector('span[aria-hidden="true"]').className).not.toContain('line-through');
+    // The star beside the word only from sm: a phone's six to a row has room for the word alone
+    expect(items[3].querySelector('svg').getAttribute('class')).toContain('sm:block');
   });
 
   it('as a compact strip: initials, hidden from assistive tech, avoid months struck through', () => {
@@ -72,34 +77,35 @@ describe('MonthStripSummary', () => {
 });
 
 describe('SeasonIcon', () => {
-  const inkOf = (name) => render(<SeasonIcon name={name} />).container.querySelector('span');
+  const iconOf = (name) => render(<SeasonIcon name={name} />).container.querySelector('span');
 
-  it('is decorative, a round stamp with an icon', () => {
-    const span = inkOf('Spring');
+  it('is decorative, an icon in a gold ring', () => {
+    const span = iconOf('Spring');
     expect(span.getAttribute('aria-hidden')).toBe('true');
+    expect(span.className).toContain('guide-ring');
     expect(span.querySelector('svg')).toBeTruthy();
   });
 
-  it('matches a season by a word in its name, giving each its own ink', () => {
-    expect(inkOf('Spring').className).toContain('text-status-good');
-    expect(inkOf('Dry season').className).toContain('text-status-warning');
-    expect(inkOf('Summer').className).toContain('text-status-warning');
-    expect(inkOf('Hot season').className).toContain('text-colour6');
-    expect(inkOf('Autumn').className).toContain('text-colour6');
-    expect(inkOf('The monsoon').className).toContain('text-colour7');
-    expect(inkOf('Winter').className).toContain('text-colour7');
+  it('matches a season by a word in its name, giving each its own icon', () => {
+    expect(iconOf('Spring').getAttribute('data-season-icon')).toBe('spring');
+    expect(iconOf('Dry season').getAttribute('data-season-icon')).toBe('sun');
+    expect(iconOf('Summer').getAttribute('data-season-icon')).toBe('sun');
+    expect(iconOf('Hot season').getAttribute('data-season-icon')).toBe('hot');
+    expect(iconOf('Autumn').getAttribute('data-season-icon')).toBe('autumn');
+    expect(iconOf('The monsoon').getAttribute('data-season-icon')).toBe('monsoon');
+    expect(iconOf('Winter').getAttribute('data-season-icon')).toBe('winter');
   });
 
   it('gives "after the monsoon" its own sun behind a cloud, not the monsoon’s rain', () => {
-    const after = inkOf('After the monsoon');
-    const monsoon = inkOf('Monsoon');
-    expect(after.className).toContain('text-colour9');
+    const after = iconOf('After the monsoon');
+    const monsoon = iconOf('Monsoon');
+    expect(after.getAttribute('data-season-icon')).toBe('between');
     expect(after.innerHTML).not.toBe(monsoon.innerHTML);
   });
 
   it('falls back on a sun behind a cloud for a name it doesn’t know', () => {
-    const unknown = inkOf('Shoulder months');
-    expect(unknown.className).toContain('text-colour9');
-    expect(unknown.innerHTML).toBe(inkOf('Between the rains').innerHTML);
+    const unknown = iconOf('Shoulder months');
+    expect(unknown.getAttribute('data-season-icon')).toBe('between');
+    expect(unknown.innerHTML).toBe(iconOf('Between the rains').innerHTML);
   });
 });

@@ -12,14 +12,14 @@ const STARS = [1, 2, 3, 4, 5];
  */
 function PricingReview({ review }) {
   return (
-    <figure data-member-review={review.rating} className='grid h-full content-start gap-3 rounded-xl border border-atlas-gold/40 bg-atlas-deep px-5 py-4'>
-      <p className='text-lg leading-none text-atlas-gold-bright'>
+    <figure data-member-review={review.rating} className='ticket-edge grid h-full content-start gap-3 rounded-2xl bg-atlas-panel px-6 py-5 text-atlas-cream'>
+      <p className='text-lg leading-none text-atlas-gold'>
         <span aria-hidden='true' className='tracking-widest'>
           {STARS.map((star) => (star <= review.rating ? '★' : '☆')).join('')}
         </span>
         <span className='sr-only'>{starWords(review.rating)}</span>
       </p>
-      <blockquote className='leading-relaxed text-atlas-cream'>
+      <blockquote className='leading-relaxed'>
         <p>{review.words}</p>
       </blockquote>
       <figcaption className='text-sm text-atlas-gold'>

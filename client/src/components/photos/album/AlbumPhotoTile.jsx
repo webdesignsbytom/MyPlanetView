@@ -7,10 +7,12 @@ import PhotoThumbFace from '@/components/photos/PhotoThumbFace';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
 /**
- * One photo in the photo album's tiles (17 Dec 2026, the user's redesign): the picture edge to edge
- * in a round-cornered tile with a thin gold edge, where it was taken along its foot over a shade
- * (`caption`). Pressing it opens it (`onPress(photo)`); while photos are being chosen
- * (`selecting`) it's chosen or not instead (`aria-pressed`), a gold tick in its corner when it is.
+ * One photo in the photo album's tiles (17 Dec 2026, the user's redesign): the picture as a print
+ * in the landmark cards' white frame, straight, never tilted (19 Dec 2026, the user's wish; a
+ * round-cornered tile with a thin gold edge before), where it was taken along its foot over a
+ * shade (`caption`). Pressing it opens it (`onPress(photo)`); while photos are being chosen
+ * (`selecting`) it's chosen or not instead (`aria-pressed`), a gold tick in its corner and a gold
+ * ring round its frame when it is.
  */
 function AlbumPhotoTile({ photo, caption = null, selecting = false, chosen = false, onPress }) {
   const label = photoLabel(photo);
@@ -21,8 +23,8 @@ function AlbumPhotoTile({ photo, caption = null, selecting = false, chosen = fal
       aria-label={selecting ? `Choose ${label}` : `Open ${label}`}
       aria-pressed={selecting ? chosen : undefined}
       data-album-photo={photo.id}
-      className={`relative grid aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-lg border bg-atlas-field shadow-paper transition-[border-color,box-shadow] focus-visible:outline-2 motion-reduce:transition-none ${
-        chosen ? 'border-atlas-gold-bright ring-2 ring-atlas-gold-bright' : 'border-atlas-gold-muted/70 hover:border-atlas-gold'
+      className={`relative grid aspect-[4/3] w-full cursor-pointer overflow-hidden border-4 border-photo-white bg-atlas-field shadow-paper transition-shadow focus-visible:outline-2 motion-reduce:transition-none ${
+        chosen ? 'ring-2 ring-atlas-gold-bright' : ''
       }`}
     >
       <PhotoThumbFace photo={photo} marksAtTop quiet={selecting} />

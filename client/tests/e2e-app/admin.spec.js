@@ -26,7 +26,7 @@ test.describe('Admin pages', () => {
       /^Creator Payouts/,
       /^Print Shop Orders/,
       /^Travel Offers/,
-      // No Photo Themes while the monthly themes are switched off (themes.spec.js)
+      /^Ad Analytics/,
       /^Feedback/,
       /^Gifts and Referrals/,
     ]);
@@ -34,7 +34,7 @@ test.describe('Admin pages', () => {
     await expect(page.getByRole('region', { name: 'Contact Forms' }).getByRole('article')).toHaveCount(2);
 
     await openAs(page, '/admin', 'DEVELOPER', 'Admin Dashboard');
-    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(9);
+    await expect(page.getByRole('region', { name: 'Manage' }).getByRole('link')).toHaveCount(10);
     await page.getByRole('region', { name: 'Manage' }).getByRole('link', { name: /^Audit Log/ }).click();
     await expect(page).toHaveURL(/\/admin\/events$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Audit Log' })).toBeVisible();
@@ -52,6 +52,31 @@ test.describe('Admin pages', () => {
     await expect(overview.locator('[data-overview-job="emails"]')).toContainText('Daily emails (08:00 UTC each day)');
     await overview.getByRole('link', { name: 'Look up a gift code' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Gifts and Referrals' })).toBeVisible();
+  });
+
+  // The price numbers (JOBS.md job 21, 19 Dec 2026): who pays now by plan and monthly or yearly,
+  // how free trials end, and who joined and left each month (mock mode's are made up round the
+  // store's own subscription, dev/mock/priceNumbers.js)
+  test('the overview counts the paying members, how free trials end and who left each month', async ({ page }) => {
+    await openAs(page, '/admin', 'ADMIN', 'Admin Dashboard');
+    const card = page.getByRole('region', { name: 'Paying members and free trials' });
+    await expect(card.locator('[data-members-row="REGULAR"]')).toBeVisible();
+    await expect(card.locator('[data-members-row="PREMIUM"]')).toBeVisible();
+    await expect(card.locator('[data-members-row="total"]')).toBeVisible();
+    await expect(card.locator('[data-price-trialing]')).toContainText('In a free trial now:');
+
+    // The trials of the last 30 days, then all time
+    await expect(card.locator('[data-price-trials="recent"]')).toBeVisible();
+    await card.getByRole('button', { name: 'All time' }).click();
+    await expect(card.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(card.locator('[data-price-trials="allTime"]')).toBeVisible();
+
+    // A year of months, newest first, each with the share that left
+    await expect(card.locator('[data-month-row]')).toHaveCount(12);
+    await expect(card.locator('[data-left-share]')).toHaveCount(12);
+
+    await card.getByRole('button', { name: 'Reload the paying members and free trials' }).click();
+    await expect(card.locator('[data-month-row]')).toHaveCount(12);
   });
 
   // The yearly reminders (26 Nov 2026, the user's wish): from the January after the magnetic

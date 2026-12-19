@@ -5,11 +5,12 @@ import AboutCta from '@/components/about/AboutCta';
 import AboutFeatures from '@/components/about/AboutFeatures';
 import AboutGroups from '@/components/about/AboutGroups';
 import AboutHero from '@/components/about/AboutHero';
+import AboutPlansBanner from '@/components/about/AboutPlansBanner';
 import AboutPrivacy from '@/components/about/AboutPrivacy';
 import AboutSteps from '@/components/about/AboutSteps';
 import AboutStory from '@/components/about/AboutStory';
 import AboutWhoRuns from '@/components/about/AboutWhoRuns';
-import { aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
+import { aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
 import { ABOUT_HERO_SLUGS } from '@/utils/about/aboutPictures';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { CompanyName, OperatorName } from '@/utils/constants/constants';
@@ -82,10 +83,27 @@ describe('AboutFeatures', () => {
     const cards = container.querySelectorAll('[data-about-feature]');
     expect([...cards].map((card) => card.getAttribute('data-about-feature'))).toEqual(aboutFeatures.items.map((item) => item.id));
     aboutFeatures.items.forEach((item, index) => {
-      expect(cards[index].className).toContain('about-card');
+      expect(cards[index].className).toContain('stub-ticket');
       expect(cards[index].querySelector('h3').textContent).toBe(item.title);
       expect(cards[index].textContent).toContain(item.text);
       expect(cards[index].querySelector('[aria-hidden="true"] svg'), item.id).toBeTruthy();
+    });
+  });
+
+  // 19 Dec 2026, the user's wish: "a bit of a design like the tickets we do. so the left hand
+  // side with just a icon is a bit cooler looking"
+  it('makes each card a ticket: a stub with the icon stamped, its number and a barcode, punched at both ends', () => {
+    const { container } = renderPage(<AboutFeatures />);
+    const cards = container.querySelectorAll('[data-about-feature]');
+    cards.forEach((card, index) => {
+      expect(card.className).toContain('stub-ticket');
+      const stub = card.querySelector('[data-tear-off]');
+      expect(card.firstElementChild).toBe(stub);
+      expect(stub.getAttribute('aria-hidden')).toBe('true');
+      expect(stub.querySelector('.border-double svg')).toBeTruthy();
+      expect(stub.textContent).toBe(`No. ${String(index + 1).padStart(2, '0')}`);
+      expect(stub.querySelector('[data-barcode]')).toBeTruthy();
+      expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
     });
   });
 
@@ -117,6 +135,51 @@ describe('AboutGroups', () => {
       expect(card.querySelector('[aria-hidden="true"] svg')).toBeTruthy();
     });
   });
+
+  // 19 Dec 2026, the user's wishes: the icon on a navy disc, and the words under it from the
+  // card's left, with no empty strip beside them
+  it('puts each icon on its disc and the words under it, lined up with its left edge', () => {
+    const { container } = renderPage(<AboutGroups />);
+    for (const card of container.querySelectorAll('[data-about-group]')) {
+      expect(card.querySelector('.about-badge svg')).toBeTruthy();
+      const words = card.querySelector('[data-about-group-words]');
+      expect(words.querySelector('h3')).toBeTruthy();
+      expect(words.className).toContain('px-5');
+      expect(words.className).not.toMatch(/\bpl-/);
+    }
+  });
+
+  // 19 Dec 2026, the user's wish: "a little more style on the text sections"
+  it('says who each map is for beside the disc, and puts a gold swash under each title', () => {
+    const { container } = renderPage(<AboutGroups />);
+    aboutGroups.items.forEach((item) => {
+      const words = container.querySelector(`[data-about-group="${item.id}"] [data-about-group-words]`);
+      expect(words.firstElementChild.matches('[data-about-group-who]')).toBe(true);
+      expect(words.firstElementChild.textContent).toBe(item.who);
+      expect(words.querySelector('h3 + [data-gold-swash]')).not.toBeNull();
+    });
+  });
+});
+
+describe('AboutPlansBanner', () => {
+  it('sends you to the plans from a navy banner with a photo that is only decoration', () => {
+    const { container } = renderPage(<AboutPlansBanner />);
+    const banner = container.querySelector('[data-about-plans]');
+    expect(banner.getAttribute('aria-labelledby')).toBe('about-plans-title');
+    expect(banner.hasAttribute('data-keep-navy')).toBe(true);
+    expect(container.querySelector('h2#about-plans-title').textContent).toBe(aboutPlans.title);
+    expect(banner.textContent).toContain(aboutPlans.kicker);
+    expect(banner.textContent).toContain(aboutPlans.text);
+    const link = linkNamed(container, aboutPlans.link);
+    expect(link.getAttribute('href')).toBe('/pricing');
+    expect(link.className).toContain('btn-atlas');
+    expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    const photo = banner.querySelector('[data-about-plans-photo]');
+    expect(photo.getAttribute('aria-hidden')).toBe('true');
+    expect(photo.querySelector('img').getAttribute('alt')).toBe('');
+    expect(photo.querySelector('img').getAttribute('loading')).toBe('lazy');
+    expect(photo.querySelector('source').getAttribute('srcset')).toContain('silver-rock-sunrise-960.avif');
+  });
 });
 
 describe('AboutSteps', () => {
@@ -128,6 +191,37 @@ describe('AboutSteps', () => {
     const steps = section.querySelectorAll('ol > li');
     expect(texts(section, 'ol > li h3')).toEqual(aboutSteps.items.map((step) => step.title));
     aboutSteps.items.forEach((step, index) => expect(steps[index].textContent).toContain(step.text));
+  });
+
+  // 19 Dec 2026, the user's wish: "a bit of a style boost"
+  it('is a journey: a kicker and the swash, each step a numbered stamp and a stub card, a flight path between them', () => {
+    const { container } = renderPage(<AboutSteps />);
+    const section = container.querySelector('#how-it-works');
+    expect(section.querySelector('header').textContent).toContain('Four steps to your map');
+    expect(section.querySelector('h2 + [data-gold-swash]')).not.toBeNull();
+    const steps = [...section.querySelectorAll('ol > li')];
+    steps.forEach((step, index) => {
+      const stamp = step.querySelector('[data-about-step-stamp]');
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      expect(stamp.textContent).toBe(String(index + 1));
+      expect(step.querySelector('[data-about-step-card]').textContent).toContain(`Step 0${index + 1}`);
+    });
+    // 19 Dec 2026, the user's wish ("a little more style to these container"): each card a
+    // ticket, "Step 01" and a barcode, a perforation punched at both ends, then the step
+    for (const card of section.querySelectorAll('[data-about-step-card]')) {
+      expect(card.querySelector('[data-barcode]')).not.toBeNull();
+      const perforation = card.querySelector('[data-about-step-perforation]');
+      expect(perforation.getAttribute('aria-hidden')).toBe('true');
+      expect(perforation.querySelectorAll('.about-step-notch')).toHaveLength(2);
+      expect(perforation.nextElementSibling.querySelector('h3')).not.toBeNull();
+    }
+    // A path from each stop to the next (on a phone and on a wide screen), none after the last,
+    // and never a cell of the step's grid
+    expect(steps.map((step) => step.querySelectorAll('[data-about-step-path]').length)).toEqual([2, 2, 2, 0]);
+    for (const path of section.querySelectorAll('[data-about-step-path]')) {
+      expect(path.getAttribute('aria-hidden')).toBe('true');
+      expect(path.className).toContain('absolute');
+    }
   });
 });
 

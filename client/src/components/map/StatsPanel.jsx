@@ -77,8 +77,8 @@ import { mapActionClass } from '@/utils/map/mapActionClass';
 // travelled in the middle at the foot (stats/StatsDistance). The buttons under them are as
 // they were.
 // The buttons two across under the share button (19 Dec 2026, the user's wishes): each icon fixed
-// at its left, and a size smaller on a phone
-const GRID_BUTTON = { quiet: true, iconStart: true, smallOnPhone: true };
+// at its left (a size smaller on a phone, as every map panel's button)
+const GRID_BUTTON = { quiet: true, iconStart: true };
 
 function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
   const byTraveller = stats?.byTraveller || [];
@@ -210,7 +210,7 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
                   <span>Year of Travel</span>
                 </MapActionButton>
               ) : null}
-              {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} stretch iconStart smallOnPhone /> : null}
+              {onShowUnplaced ? <UnplacedPhotosButton count={unplacedCount} more={unplacedMore} onOpen={onShowUnplaced} stretch iconStart /> : null}
               {onShowBadges ? (
                 <MapActionButton {...GRID_BUTTON} onClick={onShowBadges}>
                   <FaSuitcase aria-hidden='true' />

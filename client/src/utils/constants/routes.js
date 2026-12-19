@@ -98,12 +98,29 @@ export const CHALLENGES_PAGE_URL = '/challenges';
 export const CHALLENGE_PAGE_URL = '/challenges/:challengeId';
 export const CHALLENGE_JOIN_PAGE_URL = '/challenges/join/:code';
 // Vs mode (26 Nov 2026; docs/API.md "Vs mode"): your comparisons and one compared (signed in),
-// and a comparison's join link (anyone; the code is a secret)
-export const VS_PAGE_URL = '/vs';
-export const VS_GROUP_PAGE_URL = '/vs/:groupId';
-export const VS_JOIN_PAGE_URL = '/vs/join/:code';
-export const vsPath = (groupId) => `/vs/${encodeURIComponent(groupId)}`;
-export const vsJoinPath = (code) => `/vs/join/${encodeURIComponent(code)}`;
+// and a comparison's join link (anyone; the code is a secret). At /vs until 19 Dec 2026 (the
+// user's wish: an address that says what it is); MOVED_APP_PAGES sends the old ones on
+export const VS_PAGE_URL = '/travel-showdown';
+export const VS_GROUP_PAGE_URL = `${VS_PAGE_URL}/:groupId`;
+export const VS_JOIN_PAGE_URL = `${VS_PAGE_URL}/join/:code`;
+export const vsPath = (groupId) => `${VS_PAGE_URL}/${encodeURIComponent(groupId)}`;
+export const vsJoinPath = (code) => `${VS_PAGE_URL}/join/${encodeURIComponent(code)}`;
+export const OLD_VS_PAGE_URL = '/vs';
+
+// Browser-only pages that moved, each with every page under it: the hosts answer the old
+// address, and any under it, with a 301 to the same page under the new one
+// (utils/seo/movedPages.js), and the app does the same (App.jsx), so a join link sent before
+// still opens. Analytics reads an old address as its new one (movedAppPath), so an old join
+// link's code is never reported on the way.
+export const MOVED_APP_PAGES = Object.freeze([Object.freeze({ from: OLD_VS_PAGE_URL, to: VS_PAGE_URL })]);
+
+/** An address under a moved browser-only page as its new one ('/vs/join/X' -> '/travel-showdown/join/X'), any other as it is. */
+export function movedAppPath(pathname) {
+  const path = String(pathname);
+  const lower = path.toLowerCase();
+  const move = MOVED_APP_PAGES.find(({ from }) => lower === from || lower.startsWith(`${from}/`));
+  return move ? `${move.to}${path.slice(move.from.length)}` : path;
+}
 // Gifts of a year of a plan (docs/API.md "Gifts"): buying and yours (signed in), and a
 // gift's own page (anyone with its code)
 export const GIFTS_PAGE_URL = '/gifts';
@@ -138,7 +155,8 @@ export const ADMIN_USERS_PAGE_URL = `${ADMIN_PAGE_URL}/users`;
 export const ADMIN_EVENTS_PAGE_URL = `${ADMIN_PAGE_URL}/events`;
 export const ADMIN_PROMO_CODES_PAGE_URL = `${ADMIN_PAGE_URL}/promo-codes`;
 export const ADMIN_OFFERS_PAGE_URL = `${ADMIN_PAGE_URL}/offers`;
-export const ADMIN_THEMES_PAGE_URL = `${ADMIN_PAGE_URL}/themes`;
+// How often each travel offer card was seen and clicked (docs/API.md "Travel offers")
+export const ADMIN_OFFER_RESULTS_PAGE_URL = `${ADMIN_PAGE_URL}/offer-results`;
 // Feedback sent from the map (docs/API.md "Feedback")
 export const ADMIN_FEEDBACK_PAGE_URL = `${ADMIN_PAGE_URL}/feedback`;
 // Gift codes and referral rewards (docs/API.md "Admin")

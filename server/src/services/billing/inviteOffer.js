@@ -59,11 +59,11 @@ export const markInviteOfferUsedInDB = (userId, now = new Date()) =>
   prisma.profile.updateMany({ where: { userId, inviteOfferPlan: { not: null }, inviteOfferUsedAt: null }, data: { inviteOfferUsedAt: now } });
 
 /**
- * The Stripe coupon for the offer on `plan` and `interval`, made the first time it's needed
- * (fixed ids, so every Checkout shares it). -> its id
+ * The Stripe coupon for the offer on `plan` and `interval` in the Checkout's `currency`, made the
+ * first time it's needed (fixed ids, so every Checkout shares it). -> its id
  */
-export async function inviteOfferCouponId(stripe, plan, interval) {
-  const { id, create } = inviteOfferCoupon(plan, interval);
+export async function inviteOfferCouponId(stripe, plan, interval, currency) {
+  const { id, create } = inviteOfferCoupon(plan, interval, currency);
   try {
     await stripe.coupons.retrieve(id);
   } catch (err) {

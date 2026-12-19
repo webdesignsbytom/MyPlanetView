@@ -1,5 +1,5 @@
 // Gifts of a year of a plan (docs/API.md "Gifts"): the words for them.
-import { formatPence } from '@/utils/constants/plans';
+import { formatPrice } from '@/utils/constants/plans';
 
 export const GIFT_TO_NAME_MAX = 60;
 export const GIFT_MESSAGE_MAX = 300;
@@ -14,5 +14,5 @@ export const GIFT_STATUS_WORDS = Object.freeze({
 /** "A year of First Class", "6 months of Business" */
 export const giftTitle = (gift) => `${gift.months === 12 ? 'A year' : `${gift.months} months`} of ${gift.planName ?? gift.name}`;
 
-/** "£63.99" */
-export const giftPrice = (offer) => formatPence(offer.pence);
+/** "£63.99", "$79.99": a gift on offer, in its currency (GET /api/gifts' `offers`) */
+export const giftPrice = (offer) => formatPrice(offer.pence, offer.currency || 'GBP');

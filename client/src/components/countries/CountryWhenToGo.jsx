@@ -1,120 +1,162 @@
 import React from 'react';
+// Icons
+import { FaCalendarAlt, FaCloudSun, FaStar } from 'react-icons/fa';
 // Utils
-import { RATINGS, RATING_LABELS, RATING_MEANINGS, monthNumbersText } from '@/utils/countries/countryContent';
+import { MONTH_SHORT, RATINGS, RATING_LABELS, RATING_MEANINGS, monthNumbersText } from '@/utils/countries/countryContent';
+import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
+import { GROUND_MONTH_TONES, MONTH_TONES } from '@/utils/countries/monthTones';
 // Components
-import PaperCard from '@/components/common/PaperCard';
 import MonthStrip from './MonthStrip';
 import MonthStripSummary from './MonthStripSummary';
 import MonthLinks from '@/components/months/MonthLinks';
 import GuidePhoto from './GuidePhoto';
+import GuideSection, { GUIDE_SUBHEADING } from './GuideSection';
 import SeasonIcon from './SeasonIcon';
-// Utils
-import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 
-const subheading = 'font-travel text-xl uppercase leading-tight tracking-wide text-colour9';
-const section = 'grid gap-3 border-t-2 border-dashed border-poster-brown/50 pt-5';
+// A rating's tile in the key, drawn as the strip draws its months: best with its star, avoid
+// with a line through it. Decorative: the label beside it says the rating
+function KeyTile({ rating }) {
+  return (
+    <span aria-hidden='true' data-key-tile={rating} className={`grid h-7 w-9 place-items-center rounded-md border text-xs ${MONTH_TONES[rating]}`}>
+      {rating === 'best' ? <FaStar className='text-(--atlas-gold-bright)' /> : null}
+      {rating === 'avoid' ? <span className='h-0.5 w-4 rounded-full bg-current' /> : null}
+    </span>
+  );
+}
 
 /**
- * When to go: the month strip and what its ratings mean, a line per season, the weather in
- * words, the festivals with their usual months, and how the regions differ (each with a
- * strip of its own where the content gives one).
+ * When to go (19 Dec 2026, the guides' new look): the months on a navy card ("Month by month":
+ * the strip, what its ratings mean, the month pages for its best months), then on the page's
+ * ground, each subsection under a gold line of its own (`guide-subsection`; the same day, the
+ * user's report: they ran together), a line per season with its icon, the weather set off by a
+ * gold rule, the festivals with their photos as deckle-edged prints, their months on burgundy
+ * ribbons (hidden from screen readers: the day in words under the name says it), and how the
+ * regions differ (each with a strip of its own where the content gives one).
  */
-function CountryWhenToGo({ name, whenToGo }) {
+function CountryWhenToGo({ name, named = name, whenToGo }) {
   const { stripLabel, months, seasons, weather, festivals, regions = [] } = whenToGo;
 
   return (
-    <PaperCard title='When to go' titleId='country-when-heading' bodyClassName='gap-6'>
-      <div className='grid gap-3'>
-        {stripLabel ? <p className='text-sm leading-relaxed text-colour5'>{stripLabel}</p> : null}
+    <GuideSection id='country-when-heading' kicker={`The best time to visit ${named}`} title='When to go' gap='gap-12'>
+      {/* The card in three parts parted by dashed lines (19 Dec 2026, the user's wish: "more
+          clearly laid out"): its heading with what the strip covers, the strip; what each rating
+          means, each beside a tile drawn as the strip draws it; the month pages */}
+      <section aria-labelledby='country-months-heading' className='guide-card grid gap-6 px-5 py-6 sm:px-8 sm:py-8' data-guide-months=''>
+        <header className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:items-center' data-guide-months-head=''>
+          <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
+            <FaCalendarAlt />
+          </span>
+          <div className='grid gap-1'>
+            <h3 id='country-months-heading' className='text-xl font-bold leading-tight sm:text-2xl'>
+              Month by month
+            </h3>
+            {stripLabel ? <p className='text-sm leading-relaxed opacity-85'>{stripLabel}</p> : null}
+          </div>
+        </header>
         <MonthStrip months={months} label={`${name}, month by month`} />
-        <dl className='grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]'>
+        <dl className='guide-card-rule grid gap-x-8 gap-y-4 border-t border-dashed pt-6 text-sm sm:grid-cols-3' data-month-key=''>
           {RATINGS.map((rating) => (
-            <React.Fragment key={rating}>
-              <dt className='font-semibold'>{RATING_LABELS[rating]}</dt>
-              <dd className='text-colour5'>{RATING_MEANINGS[rating]}</dd>
-            </React.Fragment>
+            <div key={rating} className='grid content-start gap-1.5'>
+              <dt className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 text-base font-bold'>
+                <KeyTile rating={rating} />
+                {RATING_LABELS[rating]}
+              </dt>
+              <dd className='leading-snug opacity-85'>{RATING_MEANINGS[rating]}</dd>
+            </div>
           ))}
         </dl>
         {/* Where else is at its best in this country's best months (published month pages only) */}
-        <MonthLinks
-          months={months.map((rating, i) => (rating === 'best' ? i + 1 : null)).filter(Boolean)}
-          lead={`Where else is at its best in ${name}’s best months:`}
-        />
-      </div>
+        <div className='guide-card-rule grid border-t border-dashed pt-6 empty:hidden'>
+          <MonthLinks
+            months={months.map((rating, i) => (rating === 'best' ? i + 1 : null)).filter(Boolean)}
+            lead={`Where else is at its best in ${name}’s best months:`}
+            look='pill'
+          />
+        </div>
+      </section>
 
-      <section aria-labelledby='country-seasons-heading' className={section}>
-        <h3 id='country-seasons-heading' className={subheading}>
+      <section aria-labelledby='country-seasons-heading' className='guide-subsection grid gap-6'>
+        <h3 id='country-seasons-heading' className={GUIDE_SUBHEADING}>
           Season by season
         </h3>
-        <ul className='grid gap-3 md:grid-cols-2'>
+        <ul className='grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-3'>
           {seasons.map((season) => (
-            <li key={season.name} className='grid content-start gap-2 leading-relaxed'>
-              <p className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
+            <li key={season.name} className='grid content-start gap-3'>
+              <p className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4'>
                 <SeasonIcon name={season.name} />
-                <span>
-                  <span className='font-semibold'>{season.name}</span>{' '}
-                  <span className='text-colour5'>({monthNumbersText(season.months)})</span>
+                <span className='grid'>
+                  <span className='text-xl font-bold leading-tight'>{season.name}</span>{' '}
+                  <span className='guide-muted text-sm'>({monthNumbersText(season.months)})</span>
                 </span>
               </p>
-              <p>{season.text}</p>
+              <p className='text-lg leading-relaxed'>{season.text}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby='country-weather-heading' className={section}>
-        <h3 id='country-weather-heading' className={subheading}>
+      <section aria-labelledby='country-weather-heading' className='guide-subsection grid gap-5'>
+        <h3 id='country-weather-heading' className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 ${GUIDE_SUBHEADING}`}>
+          <FaCloudSun aria-hidden='true' className='text-ground-gold' />
           The weather
         </h3>
-        <p className='max-w-prose leading-relaxed'>{weather}</p>
+        <p className='guide-rule max-w-4xl pl-6 text-lg leading-relaxed sm:text-xl sm:leading-relaxed'>{weather}</p>
       </section>
 
-      <section aria-labelledby='country-festivals-heading' className={section}>
-        <h3 id='country-festivals-heading' className={subheading}>
+      <section aria-labelledby='country-festivals-heading' className='guide-subsection grid gap-6'>
+        <h3 id='country-festivals-heading' className={GUIDE_SUBHEADING}>
           Festivals and holidays
         </h3>
-        <ul className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
-          {festivals.map((festival) => (
-            <li key={festival.name} className='grid content-start gap-1 rounded-md border border-poster-brown/40 px-4 py-3 leading-relaxed'>
-              {/* Its photo (images/src/tools/festival-photos.mjs), when one was found */}
+        <ul className='grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3'>
+          {festivals.map((festival, index) => (
+            <li key={festival.name} className='grid content-start gap-3' data-guide-festival=''>
+              {/* Its photo (images/src/tools/festival-photos.mjs), when one was found, as a print */}
               {festival.photo ? (
-                <div className='mb-2'>
-                  <GuidePhoto photo={festivalGuidePhoto(festival)} frameClass='aspect-[16/9]' />
-                </div>
+                <GuidePhoto photo={festivalGuidePhoto(festival)} frameClass='aspect-[16/10]' look='deckle' tilt={index % 2 ? 'rotate-1' : '-rotate-1'} />
               ) : null}
-              <p className='font-semibold'>{festival.name}</p>
-              <p className='text-sm text-colour9'>
+              {/* Its months on a burgundy ribbon, then its day and place in words */}
+              {festival.months?.length ? (
+                <p aria-hidden='true' className='guide-ribbon grid grid-flow-col items-center gap-2 justify-self-start rounded-full px-3.5 py-1 text-sm font-semibold'>
+                  <FaCalendarAlt className='guide-ribbon-star text-xs' />
+                  {festival.months.map((month) => MONTH_SHORT[month - 1]).join(' · ')}
+                </p>
+              ) : null}
+              <p className='text-xl font-bold leading-tight'>{festival.name}</p>
+              <p className='guide-muted text-sm font-semibold leading-snug'>
                 {festival.when}
                 {festival.place ? ` · ${festival.place}` : ''}
               </p>
-              <p className='text-sm'>{festival.text}</p>
+              <p className='leading-relaxed'>{festival.text}</p>
             </li>
           ))}
         </ul>
       </section>
 
       {regions.length ? (
-        <section aria-labelledby='country-regions-heading' className={section}>
-          <h3 id='country-regions-heading' className={subheading}>
+        <section aria-labelledby='country-regions-heading' className='guide-subsection grid gap-6'>
+          <h3 id='country-regions-heading' className={GUIDE_SUBHEADING}>
             How regions differ
           </h3>
-          <ul className='grid gap-5 md:grid-cols-2'>
+          <ul className='grid gap-x-10 gap-y-8 md:grid-cols-2'>
             {regions.map((region) => (
-              <li key={region.name} className='grid content-start gap-2 leading-relaxed'>
-                <p className='font-semibold'>{region.name}</p>
+              <li key={region.name} className='grid content-start gap-2.5'>
+                <p className='text-xl font-bold leading-tight'>{region.name}</p>
                 {region.months ? (
-                  <div className='grid gap-1'>
-                    <MonthStrip months={region.months} compact />
+                  <div className='grid gap-1.5'>
+                    {/* On the ground, so in a card's colours of the other mode, to show on it */}
+                    <div className={GROUND_MONTH_TONES}>
+                      <MonthStrip months={region.months} compact />
+                    </div>
                     <MonthStripSummary months={region.months} />
                   </div>
                 ) : null}
-                <p>{region.text}</p>
+                <p className='text-lg leading-relaxed'>{region.text}</p>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-    </PaperCard>
+    </GuideSection>
   );
 }
 

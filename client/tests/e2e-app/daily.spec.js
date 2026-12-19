@@ -40,12 +40,12 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   // No empty rows for the tries to come: the field says how many are left
   await expect(page.locator('[data-daily-guess]')).toHaveCount(0);
   await expect(page.getByText('6 guesses left')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Landmark #1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today’s landmark' })).toBeVisible();
   // Never named while it's played
   await expect(page.locator('main')).not.toContainText('Verla Mill');
-  // The card's top (the user's drawing): "Guess the country" beside the number; the record shows
+  // The card's top (the user's drawing): "Guess the country" beside "Today's landmark", never a number; the record shows
   // from the first look, beside the guess box on a wide screen and under it on a phone
-  await expect(page.locator('[data-daily-header]')).toHaveText('Guess the countryLandmark #1');
+  await expect(page.locator('[data-daily-header]')).toHaveText('Guess the countryToday’s landmark');
   const playSide = page.locator('[data-daily-side="play"]');
   await expect(playSide.locator('[data-daily-stats] dd')).toHaveText(['0', '0', '0', '0']);
   await expect(playSide.locator('[data-daily-guess-form]')).toBeVisible();
@@ -71,7 +71,7 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await expect(result).toHaveAttribute('data-daily-result', 'won');
   await expect(result.getByRole('heading', { name: 'You got it in 2!' })).toBeVisible();
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
-  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: 2/6');
+  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark, 9 Dec 2026: 2/6');
   await expect(page.locator('[data-daily-stats]')).toContainText('Played1');
   // The record two by two (the user's drawing), on a phone too: Played and Won side by side,
   // Streak and Best streak under them, each number on its figure's line, never cut off, and
@@ -122,12 +122,12 @@ test('a day won: the guesses, the result to copy and share, and the landmark tic
   await expect(page.getByText('The result is copied: paste it into a chat.')).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   // Sweden is under 1,000 km west of it: a yellow square, the arrow east
-  expect(copied.replace(/\r\n/g, '\n')).toMatch(/^Daily landmark #1: 2\/6\n🟨➡️ 🟩\nhttps:\/\/[^\s]+\/daily-landmark-game$/u);
+  expect(copied.replace(/\r\n/g, '\n')).toMatch(/^Daily landmark, 9 Dec 2026: 2\/6\n🟨➡️ 🟩\nhttps:\/\/[^\s]+\/daily-landmark-game$/u);
   expect(copied).not.toContain('Finland');
 
   await page.getByRole('button', { name: 'Share your result' }).click();
   const share = page.getByRole('dialog', { name: 'Share your result' });
-  await expect(share.getByRole('textbox', { name: 'Your message' })).toHaveValue(/^Daily landmark #1: 2\/6/);
+  await expect(share.getByRole('textbox', { name: 'Your message' })).toHaveValue(/^Daily landmark, 9 Dec 2026: 2\/6/);
   await share.getByRole('button', { name: /^Close/ }).first().click();
 
   // The landmark's own card, then ticked "been here" on the test user's map
@@ -160,7 +160,7 @@ test('a day lost: the name as a hint after three misses, the answer, and the clo
   await expect(page.locator('[data-daily-result]')).toHaveAttribute('data-daily-result', 'lost');
   await expect(page.getByRole('heading', { name: 'Not this time' })).toBeVisible();
   await expect(page.locator('[data-daily-answer]')).toHaveText('It’s Verla Mill, in Finland.');
-  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark #1: X/6');
+  await expect(page.locator('[data-daily-share-text]')).toContainText('Daily landmark, 9 Dec 2026: X/6');
   await expect(page.locator('[data-daily-share-text]')).toContainText(/Closest: [\d,]+ km away/);
   await expect(page.locator('[data-daily-guess]')).toHaveCount(6);
 });
@@ -193,7 +193,7 @@ test('the next day brings the next landmark, the streak grows, and the history l
 
   await page.clock.setFixedTime(DAY_TWO);
   await openDaily(page);
-  await expect(page.getByRole('heading', { name: 'Landmark #2' })).toBeVisible();
+  await expect(page.locator('[data-daily-number]')).toHaveAttribute('data-daily-number', '2');
   await guess(page, 'China');
   await expect(page.locator('[data-daily-guess="CN"]')).toHaveAttribute('data-correct', 'false');
   await guess(page, 'Mongolia');
@@ -217,6 +217,36 @@ test('the next day brings the next landmark, the streak grows, and the history l
   await expect(history.locator('[data-daily-history-count]')).toHaveText('2 games, kept in this browser.');
   // Nothing in a row runs past its edge, on a phone too
   for (const row of await items.all()) expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+// 19 Dec 2026, the user's wish: "a custom loading spinner like on our other screens like loading the
+// album on the map page", for today's landmark and the game history
+test('while the landmarks load, today’s and the history’s cards show the album’s loading stamp', async ({ page }) => {
+  await page.clock.setFixedTime(DAY_ONE);
+  await openDaily(page);
+  await guess(page, 'Finland');
+  await expect(page.locator('[data-daily-result]')).toBeVisible();
+
+  // The next day, the models' list held back
+  await page.clock.setFixedTime(DAY_TWO);
+  await page.route(/landmarkModels\.js/, () => {});
+  await page.goto('/daily-landmark-game');
+  for (const [box, words] of [
+    ['[data-daily-loading]', 'Opening today’s landmark…'],
+    ['[data-daily-history-loading]', 'Opening your past landmarks…'],
+  ]) {
+    const loading = page.locator(`${box} [data-panel-busy]`);
+    await expect(loading).toBeVisible(LOADS);
+    await expect(loading.locator('p')).toHaveText(words);
+    await expect(loading.locator('[data-busy-ring]')).toBeVisible();
+  }
+
+  // Let through, the game and the history take their places
+  await page.unroute(/landmarkModels\.js/);
+  await page.reload();
+  await expect(page.getByAltText('Today’s landmark, a little 3D model')).toBeVisible(LOADS);
+  await expect(page.locator('[data-daily-loading]')).toHaveCount(0);
+  await expect(page.locator('[data-daily-history-item]')).toHaveCount(1);
 });
 
 test('the old address goes on to the new one, keeping a link’s tags', async ({ page }) => {

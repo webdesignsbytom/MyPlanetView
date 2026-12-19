@@ -20,6 +20,8 @@ const NAME_MAX_WITH_OWN = 22;
 const OWN_MAX = 16;
 const OWN_SPACING = 0.08;
 const LINE_GAP = 10;
+// The foot line's size (the day's), at most
+const FOOT_MAX = 15;
 
 // A country lived in is a residence stamp; one visited, or only stamped, an entry stamp
 const HEADING = { LIVED: 'RESIDENT', VISITED: 'ADMITTED' };
@@ -49,19 +51,25 @@ function entryStampLines(name, own) {
  * country's code decides. Under the name, the country's own name for itself, in its own
  * script (日本, ΕΛΛΑΔΑ, DEUTSCHLAND; 16 Dec 2026, the user's wish), where it isn't the English
  * one. Decorative: the page says the same in words.
+ *
+ * A country guide's (components/countries/CountryStamp.jsx; 19 Dec 2026, the user's wish: "a
+ * proper stamp design like the one you get for visiting a country") gives `foot`, its greeting in
+ * place of the day, shrunk to fit the stamp, and `inkClass`, an ink for the page's ground in place
+ * of the passport's.
  */
-function EntryStamp({ countryCode, status, enteredOn }) {
+function EntryStamp({ countryCode, status, enteredOn, foot = null, inkClass = null }) {
   const { tilt, ink } = stampLook(`entry-${countryCode}`);
   const name = countryName(countryCode).toUpperCase();
   const own = stampOwnName(countryCode);
   const lines = entryStampLines(name, own);
-  const date = stampDate(enteredOn);
+  const date = foot || stampDate(enteredOn);
+  const footSize = foot ? +Math.min(FOOT_MAX, NAME_ROOM / (foot.length * CAP_WIDTH)).toFixed(2) : FOOT_MAX;
   return (
     <svg
       viewBox={`0 0 ${WIDTH} 150`}
       aria-hidden='true'
       focusable='false'
-      className={`block h-auto w-full max-w-xs overflow-visible ${ink}`}
+      className={`block h-auto w-full max-w-xs overflow-visible ${inkClass || ink}`}
       style={{ transform: `rotate(${tilt}deg)` }}
     >
       <g fill='none' stroke='currentColor' className='opacity-90'>
@@ -88,7 +96,7 @@ function EntryStamp({ countryCode, status, enteredOn }) {
             {own.name}
           </text>
         ) : null}
-        <text x={WIDTH / 2} y='124' fontSize='15'>
+        <text x={WIDTH / 2} y='124' fontSize={footSize} {...(foot ? { 'data-stamp-foot': '' } : {})}>
           {date || 'DATE NOT KNOWN'}
         </text>
       </g>

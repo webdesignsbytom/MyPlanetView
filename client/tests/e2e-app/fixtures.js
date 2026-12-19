@@ -59,8 +59,13 @@ export const test = base.extend({
   // development while utils/data/membersSayData.js is empty: tests start with them off, so the
   // pages are as they are; membersSay.spec.js turns them on
   memberSamples: [false, { option: true }],
+  // Prices in each visitor's currency (docs/API.md "Prices in your currency"): the currency picked
+  // in the browser, so the tests see pounds whatever Playwright's locale and time zone; set only
+  // when the page has no pick yet, so a pick a test makes lasts through a reload. Null leaves the
+  // browser to guess from its time zone (currency.spec.js)
+  currency: ['GBP', { option: true }],
 
-  page: async ({ page, mapTips, quickFill, welcome, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples }, provide) => {
+  page: async ({ page, mapTips, quickFill, welcome, celebrations, christmasInvite, lookBacks, foundingTaken, colouredIn, memberSamples, currency }, provide) => {
     // Vite's hot-reload socket, answered here and kept silent: a source file saved during
     // a run would otherwise reload the page in the middle of a test
     // (the app opens no other socket; Vite's is ws://<host>/?token=…)
@@ -147,6 +152,19 @@ export const test = base.extend({
           }
         },
         ['mpv:mockColouredIn', colouredIn],
+      );
+    }
+    // CURRENCY_KEY (src/utils/plans/currency.js)
+    if (currency) {
+      await page.addInitScript(
+        ([key, code]) => {
+          try {
+            if (localStorage.getItem(key) === null) localStorage.setItem(key, code);
+          } catch {
+            // Storage blocked: the browser's guess stands
+          }
+        },
+        ['mpv:currency', currency],
       );
     }
     // MEMBER_SAMPLES_KEY (src/dev/memberSamples.js)

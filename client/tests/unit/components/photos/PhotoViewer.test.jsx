@@ -6,9 +6,6 @@ import { deletePhoto, getPhoto } from '@/api/travelApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 
 vi.mock('@/api/travelApi', () => ({ deletePhoto: vi.fn(), getPhoto: vi.fn() }));
-// The monthly themes are switched off (utils/constants/features.js); a test turns them on
-const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
-vi.mock('@/utils/constants/features', () => features);
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 // The edit form holds the landmarks and tags (19 Dec 2026): `landmarks` false for a video
 vi.mock('@/components/photos/PhotoEditForm', () => ({
@@ -31,7 +28,6 @@ vi.mock('@/components/photos/PhotoLandmarkList', () => ({
 vi.mock('@/components/photos/PhotoTagList', () => ({
   default: ({ photo }) => <div data-tag-list='view' data-tags={(photo.tags || []).join(',')} />,
 }));
-vi.mock('@/components/themes/PhotoThemeLine', () => ({ default: ({ canEdit }) => <div data-theme-line={canEdit ? 'edit' : 'view'} /> }));
 vi.mock('@/components/photos/VideoPlayer', () => ({
   default: ({ photo, onRefresh }) => (
     <div data-video-player={photo.videoState}>
@@ -466,30 +462,6 @@ describe('PhotoViewer', () => {
     expect(screen.getByLabelText('Edit this photo')).toBe(edit);
     expect(screen.getByLabelText('Next photo')).toBe(next);
     expect(row.querySelector('[data-photo-download]').getAttribute('href')).toBe('/o/p3.jpg');
-  });
-
-  it('shows a theme line only once the photo’s own reply is in, and never lets a share link enter it', async () => {
-    features.PHOTO_THEMES_ON = true;
-    try {
-      let answer;
-      getPhoto.mockImplementation((id) => (id === 'p2' ? new Promise((resolve) => (answer = resolve)) : new Promise(() => {})));
-      open({ canEdit: true, shareCode: 'ABCD' });
-      openDetails('Edit this photo');
-      expect(document.querySelector('[data-theme-line]')).toBeNull();
-      await act(async () => answer({ photo: { id: 'p2', countryCode: 'FR' } }));
-      expect(document.querySelector('[data-theme-line]').getAttribute('data-theme-line')).toBe('view');
-    } finally {
-      features.PHOTO_THEMES_ON = false;
-    }
-  });
-
-  // 14 Dec 2026, the user's wish: the monthly themes switched off
-  it('has no theme line while the monthly themes are off', async () => {
-    open({ canEdit: true });
-    await waitFor(() => expect(getPhoto).toHaveBeenCalled());
-    openDetails('Edit this photo');
-    await act(async () => {});
-    expect(document.querySelector('[data-theme-line]')).toBeNull();
   });
 
   // 10 Dec 2026, the user's wish: photos "tagged as a bucket list item"

@@ -29,10 +29,14 @@ import {
 } from '../controllers/planAdmin.js';
 import { createPromoCodeHandler, listPromoCodesHandler, updatePromoCodeHandler } from '../controllers/promoCodes.js';
 import { cancelBountyHandler, listCreatorPayoutsHandler, markBountiesPaidHandler, releaseBountyHandler } from '../controllers/creatorPayouts.js';
-import { createThemeHandler, deleteThemeHandler, fillSuggestedThemesHandler, listThemesHandler, updateThemeHandler } from '../controllers/themes.js';
-import { photoThemesOnly } from '../middleware/photoThemes.js';
 import { deleteFeedbackHandler, getFeedbackHandler, listFeedbackHandler, updateFeedbackHandler } from '../controllers/feedback.js';
-import { getAdminGiftsHandler, getAdminOverviewHandler, getAdminReferralsHandler, getAdminSignupSourcesHandler } from '../controllers/admin.js';
+import {
+  getAdminGiftsHandler,
+  getAdminOverviewHandler,
+  getAdminPriceNumbersHandler,
+  getAdminReferralsHandler,
+  getAdminSignupSourcesHandler,
+} from '../controllers/admin.js';
 import {
   createOfferHandler,
   deleteOfferHandler,
@@ -161,13 +165,6 @@ router.post('/admin/offers/import', validateAuthentication, validateAdminRole, i
 router.patch('/admin/offers/:offerId', validateAuthentication, validateAdminRole, updateOfferHandler);
 router.delete('/admin/offers/:offerId', validateAuthentication, validateAdminRole, deleteOfferHandler);
 
-// Monthly photo themes (docs/API.md, "Photo themes"): one a month, set in advance
-router.get('/admin/themes', validateAuthentication, validateAdminRole, photoThemesOnly, listThemesHandler);
-router.post('/admin/themes', validateAuthentication, validateAdminRole, photoThemesOnly, createThemeHandler);
-router.post('/admin/themes/suggested', validateAuthentication, validateAdminRole, photoThemesOnly, fillSuggestedThemesHandler);
-router.patch('/admin/themes/:themeId', validateAuthentication, validateAdminRole, photoThemesOnly, updateThemeHandler);
-router.delete('/admin/themes/:themeId', validateAuthentication, validateAdminRole, photoThemesOnly, deleteThemeHandler);
-
 // Feedback sent from the map (docs/API.md "Feedback"): read, act on, delete
 router.get('/admin/feedback', validateAuthentication, validateAdminRole, listFeedbackHandler);
 router.get('/admin/feedback/:feedbackId', validateAuthentication, validateAdminRole, getFeedbackHandler);
@@ -183,6 +180,8 @@ router.post('/admin/shop-orders/:orderId/refund', validateAuthentication, valida
 router.get('/admin/overview', validateAuthentication, validateAdminRole, getAdminOverviewHandler);
 // Where sign-ups come from, and how far each got (docs/API.md "Where sign-ups come from")
 router.get('/admin/sign-up-sources', validateAuthentication, validateAdminRole, getAdminSignupSourcesHandler);
+// The paying members, how free trials end and the months' joiners and leavers (docs/JOBS.md job 21)
+router.get('/admin/price-numbers', validateAuthentication, validateAdminRole, getAdminPriceNumbersHandler);
 router.get('/admin/gifts', validateAuthentication, validateAdminRole, getAdminGiftsHandler);
 router.get('/admin/referrals', validateAuthentication, validateAdminRole, getAdminReferralsHandler);
 

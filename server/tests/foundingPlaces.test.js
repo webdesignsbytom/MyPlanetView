@@ -12,7 +12,7 @@ import {
   placeIsLive,
   placesLeft,
 } from '../src/utils/foundingPlaces.js';
-import { FOUNDING_PLACES, PLANS, foundingPricesView, planPricePence } from '../src/utils/constants/plans.js';
+import { CURRENCIES, FOUNDING_PLACES, foundingPricesView, planPrice } from '../src/utils/constants/plans.js';
 
 // The founding members' price (docs/API.md "Founding members' price"; job 14)
 
@@ -26,28 +26,34 @@ describe("the founding members' prices", () => {
   // 15 Dec 2026, the user: a quarter off the usual prices, for the first 250
   it('are £4.49 / £35.99 for Business and £5.99 / £47.99 for First Class, for 250 places', () => {
     expect(FOUNDING_PLACES).toBe(250);
-    expect(PLANS.REGULAR.foundingPrice).toEqual({ MONTH: 449, YEAR: 3599 });
-    expect(PLANS.PREMIUM.foundingPrice).toEqual({ MONTH: 599, YEAR: 4799 });
-    expect(foundingPricesView()).toEqual({ REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } });
+    expect(foundingPricesView('GBP')).toEqual({ REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } });
   });
 
-  it('takes a quarter off each usual price, to the penny below', () => {
-    for (const plan of ['REGULAR', 'PREMIUM']) {
-      for (const interval of ['MONTH', 'YEAR']) {
-        const usual = PLANS[plan].price[interval];
-        const founding = PLANS[plan].foundingPrice[interval];
-        expect(founding, `${plan} ${interval}`).toBeLessThanOrEqual(usual * 0.75);
-        expect(founding, `${plan} ${interval}`).toBeGreaterThan(usual * 0.75 - 50);
+  // 19 Dec 2026, job 5: in each currency, a quarter off its own price
+  it('are $5.99 / $44.99 and $7.49 / $59.99 in US dollars, the default currency', () => {
+    expect(foundingPricesView()).toEqual({ REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } });
+    expect(foundingPricesView('USD')).toEqual(foundingPricesView());
+  });
+
+  it('takes a quarter off each usual price, to the penny below, in every currency', () => {
+    for (const currency of CURRENCIES) {
+      for (const plan of ['REGULAR', 'PREMIUM']) {
+        for (const interval of ['MONTH', 'YEAR']) {
+          const usual = planPrice(plan, interval, currency);
+          const founding = planPrice(plan, interval, currency, { founding: true });
+          expect(founding, `${currency} ${plan} ${interval}`).toBe(Math.floor(usual * 0.75));
+        }
       }
     }
   });
 
   it('gives a plan its usual price, or the founding one when asked', () => {
-    expect(planPricePence('REGULAR', 'MONTH')).toBe(599);
-    expect(planPricePence('REGULAR', 'MONTH', { founding: true })).toBe(449);
-    expect(planPricePence('PREMIUM', 'YEAR', { founding: true })).toBe(4799);
-    expect(planPricePence('FREE', 'MONTH', { founding: true })).toBe(0);
-    expect(planPricePence('REGULAR', 'WEEK')).toBeNull();
+    expect(planPrice('REGULAR', 'MONTH', 'GBP')).toBe(599);
+    expect(planPrice('REGULAR', 'MONTH', 'GBP', { founding: true })).toBe(449);
+    expect(planPrice('PREMIUM', 'YEAR', 'GBP', { founding: true })).toBe(4799);
+    expect(planPrice('PREMIUM', 'YEAR', 'EUR', { founding: true })).toBe(5624);
+    expect(planPrice('FREE', 'MONTH', 'GBP', { founding: true })).toBe(0);
+    expect(planPrice('REGULAR', 'WEEK', 'GBP')).toBeNull();
   });
 });
 

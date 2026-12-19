@@ -32,7 +32,7 @@ describe('GoalTag', () => {
     expect(tag.textContent).toContain('Next goal');
     expect(tag.textContent).toContain('10 countries');
     expect(tag.textContent).toContain('8 of 10 countries');
-    expect(tag.getAttribute('aria-label')).toBe('Next goal: 10 countries, 8 of 10 countries. Open badges and goals');
+    expect(tag.getAttribute('aria-label')).toBe('Next goal: 10 countries, 8 of 10 countries. Open Badges & Goals');
     expect(tag.querySelector('span[style]').style.width).toBe('80%');
   });
 
@@ -47,7 +47,7 @@ describe('GoalTag', () => {
     const { tag, container } = show({ goals: [goal(1, 10, 10, { achievedAt: '2026-03-01' })] });
     expect(tag.textContent).toContain('Badges');
     expect(tag.textContent).toContain('2 of 4 earned');
-    expect(tag.getAttribute('aria-label')).toBe('Badges: 2 of 4 earned. Open badges and goals');
+    expect(tag.getAttribute('aria-label')).toBe('Badges: 2 of 4 earned. Open Badges & Goals');
     // Phones show nothing then, and there's no flag
     expect(tag.className).toContain('phone:hidden');
     expect(container.querySelector('[aria-label="Next goal"]')).toBeNull();

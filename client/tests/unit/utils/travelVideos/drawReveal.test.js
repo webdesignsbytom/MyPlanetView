@@ -3,7 +3,7 @@ import { REVEAL_CLOSE_UP_MAX, placeLine, revealBox, revealPainter, revealView } 
 import { revealPlaces, revealStrings, revealTimeline } from '@/utils/travelVideos/videoRules';
 import { VIDEO_LAYOUT } from '@/utils/travelVideos/videoDrawing';
 import { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH } from '@/utils/shareCard/drawShareCard';
-import { TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
+import { SHARE_CARD_ATLAS as A, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { countryName } from '@/utils/map/countries';
 import { FakePath2D, fakeContext, textsDrawn, wordsInBands } from '../shareCard/fakeCanvas';
@@ -36,7 +36,8 @@ describe('the reveal’s map', () => {
     expect(revealBox({ kind: 'world' }, true).height).toBeCloseTo((MAP_BOTTOM_WITH_ANTARCTICA - MAP_TOP) * (width / MAP_WIDTH));
     expect(revealBox({ kind: 'crop', view: [0, 0, 100, 10] }, false).height).toBe(VIDEO_LAYOUT.closeUpMin);
     expect(revealBox({ kind: 'crop', view: [0, 0, 100, 1000] }, false).height).toBe(REVEAL_CLOSE_UP_MAX);
-    expect(revealBox({ kind: 'world' }, false).y).toBe(VIDEO_LAYOUT.mapTop);
+    // Under the title's gold rule, as the share card's map
+    expect(revealBox({ kind: 'world' }, false).y).toBe(VIDEO_LAYOUT.contentTop);
   });
 
   it('names the place reached and the year it was first visited', () => {
@@ -64,18 +65,32 @@ describe('revealPainter', () => {
     expect(textsDrawn(contexts[0])).toEqual(expect.arrayContaining(['MY TRAVELS', map.name, DISPLAY_BUSINESS_URL]));
 
     const before = textsDrawn(frameAt(painter, 0.5));
-    expect(before).toEqual(expect.arrayContaining(['0', 'countries']));
+    expect(before).toEqual(expect.arrayContaining(['0', 'COUNTRIES']));
     expect(before.some((text) => text.includes('·'))).toBe(false);
 
-    expect(textsDrawn(frameAt(painter, 1.2))).toEqual(expect.arrayContaining(['1', 'country', `${countryName('GB')} · 1990`]));
-    expect(textsDrawn(frameAt(painter, 3.6))).toEqual(expect.arrayContaining(['2', 'countries', 'France · 2014']));
+    expect(textsDrawn(frameAt(painter, 1.2))).toEqual(expect.arrayContaining(['1', 'COUNTRY', `${countryName('GB')} · 1990`]));
+    expect(textsDrawn(frameAt(painter, 3.6))).toEqual(expect.arrayContaining(['2', 'COUNTRIES', 'France · 2014']));
   });
 
   it('ends on the total, the continents and where to make your own', async () => {
     const painter = await revealPainter({ map, design, timeline, strings, continents: 1 });
     const end = textsDrawn(frameAt(painter, 9.9));
-    expect(end).toEqual(expect.arrayContaining(['3', 'countries', '1 continent', 'Map your own travels at']));
+    expect(end).toEqual(expect.arrayContaining(['3', 'COUNTRIES', '1 continent', 'Map your own travels at']));
     expect(end).not.toContain('Italy · 2016');
+  });
+
+  // 19 Dec 2026, the user's wish ("update them all"): the share card's new look, the watercolour
+  // map in a box with rounded corners under the title's rule, never the poster frame
+  it('is drawn in the share card’s look: cream paper, the watercolour map, the site in gold', async () => {
+    const painter = await revealPainter({ map, design, timeline, strings, continents: 1 });
+    const [still, layer] = contexts;
+    expect(still.calls[0]).toMatchObject({ name: 'fillRect', fillStyle: A.paper, args: [0, 0, 1080, 1920] });
+    const site = still.calls.findLast((c) => c.name === 'fillText');
+    expect([site.args[0], site.fillStyle, site.at[1]]).toEqual([DISPLAY_BUSINESS_URL, A.goldInk, VIDEO_LAYOUT.siteLineY]);
+    frameAt(painter, 0.5);
+    expect(layer.calls.some((c) => c.name === 'fillRect' && c.fillStyle === A.water.base)).toBe(true);
+    const fonts = frameAt(painter, 9.9).calls.filter((c) => c.name === 'fillText').map((c) => c.font);
+    expect(fonts.every((f) => f.endsWith('Gelasio'))).toBe(true);
   });
 
   it('fades a place in, in the design’s colour, under its star', async () => {
@@ -118,6 +133,6 @@ describe('revealPainter', () => {
 
   it('shows a reveal of no places as an empty map and a nought', async () => {
     const painter = await revealPainter({ map, timeline: revealTimeline([], { seconds: 3 }) });
-    expect(textsDrawn(frameAt(painter, 1))).toEqual(expect.arrayContaining(['0', 'countries']));
+    expect(textsDrawn(frameAt(painter, 1))).toEqual(expect.arrayContaining(['0', 'COUNTRIES']));
   });
 });

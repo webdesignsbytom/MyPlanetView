@@ -173,8 +173,9 @@ describe('CountryTicket in the atlas look', () => {
     expect(container.querySelectorAll('.bg-poster-red')).toHaveLength(2);
   });
 
-  it('leaves the country list’s header (no stub) on the card’s navy', () => {
+  // 19 Dec 2026, the user's wish: "All the menu panels that open need this" (it was on the navy)
+  it('puts the country list’s header (no stub) on the lighter paper too', () => {
     const { container } = atlasTicket({ stub: null });
-    expect(container.querySelector('header').className).not.toContain('paper-aged');
+    expect(container.querySelector('header').className).toContain('paper-aged');
   });
 });

@@ -63,7 +63,7 @@ test('the account page opens a gift code, and an unknown one says so', async ({ 
 
 test('the Pricing page offers a gift', async ({ page }) => {
   await page.goto('/pricing');
-  const card = page.getByRole('region', { name: 'Give it as a gift' });
+  const card = page.getByRole('region', { name: 'A year of travel' });
   await expect(card).toContainText('£47.99');
   await expect(card).toContainText('£63.99');
   await card.getByRole('link', { name: 'Give a year of travel' }).click();

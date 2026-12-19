@@ -12,9 +12,23 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import IntervalPicker from '@/components/plans/IntervalPicker';
 // Utils
 import { isTopPlan } from '@/utils/constants/plans';
-import { billingFrom, choicePrice, dealApplies, goToUrl, hasSubscription, planPrice, priceText } from '@/utils/plans/billing';
+import {
+  FIRST_INTERVAL,
+  billingCurrency,
+  billingFrom,
+  choicePrice,
+  dealApplies,
+  goToUrl,
+  hasSubscription,
+  intervalPriceText,
+  perMonthPrice,
+  planPrice,
+  plansMonthsFreeWords,
+  priceText,
+} from '@/utils/plans/billing';
 import { DEAL_NAME, dealNoteText } from '@/utils/plans/dealOffers';
 import { FOUNDING_NAME, FOUNDING_PROMISE, hasFoundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
 import { trialDaysFor, trialPromiseText, trialStartedText, tryLabel } from '@/utils/plans/trials';
@@ -37,6 +51,9 @@ const LINK_CLASS = 'font-semibold underline underline-offset-2';
  * the account (GET /billing's `founding.applies`: docs/API.md "Founding members' price"), each
  * plan shows it, the usual price struck through, and how many places are left; a special offer
  * the account was sent (GET /billing's `deal`, JOBS.md job 22) the same way, with its last day.
+ * Yearly or monthly is chosen above the plans, yearly to start with unless the account already
+ * pays monthly, each price on it, a yearly one as its month (19 Dec 2026, the user's wish: the
+ * yearly price first); the trial and Checkout follow it.
  */
 function UpgradeDialog({ reason, onClose }) {
   const { user } = useAuth();
@@ -49,6 +66,7 @@ function UpgradeDialog({ reason, onClose }) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [started, setStarted] = useState(null);
+  const [interval, setChosenInterval] = useState(FIRST_INTERVAL);
   const wantsBilling = Boolean(user) && owner && !economyMap;
 
   useEffect(() => {
@@ -59,7 +77,12 @@ function UpgradeDialog({ reason, onClose }) {
     if (!wantsBilling) return undefined;
     let alive = true;
     getBilling()
-      .then((loaded) => alive && setBilling(loaded))
+      .then((loaded) => {
+        if (!alive) return;
+        setBilling(loaded);
+        // A paying account's own interval, as the account page starts with
+        if (hasSubscription(loaded) && loaded.interval) setChosenInterval(loaded.interval);
+      })
       .catch((err) => alive && setLoadError(err.friendlyMessage || 'Your plan could not be loaded.'));
     return () => {
       alive = false;
@@ -82,16 +105,18 @@ function UpgradeDialog({ reason, onClose }) {
     setBusy(`try-${planId}`);
     setError(null);
     try {
-      const answer = await startTrial(planId, 'MONTH');
+      const answer = await startTrial(planId, interval);
       // To Stripe's Checkout for the card; a Business member's subscription moved at once
       if (answer?.url) {
-        trackTrialCheckout(planId, 'dialog');
+        trackTrialCheckout(planId, 'dialog', interval);
         goToUrl(answer.url);
         return;
       }
-      trackTrialStarted(planId, 'dialog');
+      trackTrialStarted(planId, 'dialog', interval);
       announcePlanChanged();
-      setStarted(billingFrom(answer)?.trial || { plan: planId });
+      // The trial names its currency; one that doesn't is in the account's
+      const next = billingFrom(answer);
+      setStarted({ plan: planId, currency: billingCurrency(next ?? billing), ...next?.trial });
       setBusy(null);
     } catch (err) {
       setError(err.friendlyMessage || 'The trial couldn’t be started.');
@@ -104,9 +129,9 @@ function UpgradeDialog({ reason, onClose }) {
     setBusy(`choose-${planId}`);
     setError(null);
     try {
-      const answer = await startCheckout({ plan: planId, interval: 'MONTH' });
+      const answer = await startCheckout({ plan: planId, interval });
       if (answer?.url) {
-        trackCheckoutStarted({ item: 'plan', plan: planId, interval: 'MONTH', pence: choicePrice(billing, planId, 'MONTH'), currency: billing?.prices?.currency });
+        trackCheckoutStarted({ item: 'plan', plan: planId, interval, pence: choicePrice(billing, planId, interval), currency: billingCurrency(billing) });
         goToUrl(answer.url);
         return;
       }
@@ -152,6 +177,16 @@ function UpgradeDialog({ reason, onClose }) {
                 <strong className='font-semibold'>{DEAL_NAME}:</strong> {dealNoteText(deal)}
               </p>
             ) : null}
+            {choices.length && billing?.paymentsEnabled ? (
+              <IntervalPicker
+                name='upgrade-interval'
+                legend='Pay yearly or monthly'
+                value={interval}
+                onChange={setChosenInterval}
+                yearlyHint={plansMonthsFreeWords(billing)}
+                disabled={Boolean(busy)}
+              />
+            ) : null}
             {choices.length ? (
               <ul className='grid gap-3 sm:grid-cols-2' aria-label='Plans that give more'>
                 {choices.map((choice) => {
@@ -168,13 +203,17 @@ function UpgradeDialog({ reason, onClose }) {
                         {founding || deal ? (
                           <span className='text-sm' data-founding-price={founding ? choice.plan : undefined} data-deal-price={founding ? undefined : choice.plan}>
                             <s className='opacity-70' aria-hidden='true'>
-                              {priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}
+                              {interval === 'YEAR'
+                                ? perMonthPrice(planPrice(billing, choice.plan, 'YEAR'), billingCurrency(billing))
+                                : priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH', billingCurrency(billing))}
                             </s>{' '}
-                            <strong className='font-semibold'>{priceText(choicePrice(billing, choice.plan, 'MONTH'), 'MONTH')}</strong>
-                            <span className='sr-only'>, usually {priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}</span>
+                            <strong className='font-semibold'>{intervalPriceText(choicePrice(billing, choice.plan, interval), interval, billingCurrency(billing))}</strong>
+                            <span className='sr-only'>, usually {priceText(planPrice(billing, choice.plan, interval), interval, billingCurrency(billing))}</span>
                           </span>
                         ) : (
-                          <span className='text-sm opacity-80'>{priceText(planPrice(billing, choice.plan, 'MONTH'), 'MONTH')}</span>
+                          <span className='text-sm opacity-80' data-upgrade-price={choice.plan}>
+                            {intervalPriceText(planPrice(billing, choice.plan, interval), interval, billingCurrency(billing))}
+                          </span>
                         )}
                       </span>
                       <span className='grid gap-2'>

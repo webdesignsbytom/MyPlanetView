@@ -117,7 +117,7 @@ describe('link previews', () => {
     expect(meta(res.text, 'og:description')).toMatch(/^A friends challenge on My Planet View, .+\. 1 person in the race so far: join and try to win\.$/);
 
     const group = data(await owner.agent.post('/api/vs').send({ title: 'The Gang', mapId: map.id })).group;
-    const vs = await page(`/vs/join/${group.joinCode}`);
+    const vs = await page(`/travel-showdown/join/${group.joinCode}`);
     expect(meta(vs.text, 'og:title')).toBe('PreviewOwner wants to compare travels: The Gang');
     expect((await anon().get(imagePathOf(vs.text))).status).toBe(200);
   });

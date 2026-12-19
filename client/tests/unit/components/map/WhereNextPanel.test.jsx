@@ -123,7 +123,7 @@ describe('WhereNextPanel', () => {
     const row = container.querySelector('[data-where-next-actions]');
     expect(row.className).toContain('grid-cols-2');
     expect([...row.children].map((el) => el.textContent)).toEqual(['Passport', 'Plan a trip']);
-    // Both a size smaller on a phone (19 Dec 2026, the user's wish)
+    // Both a size smaller on a phone, as every map panel's button (19 Dec 2026, the user's wish)
     for (const control of row.children) expect(control.className).toContain('phone:[--btn-size:0.9375rem]');
     fireEvent.click(screen.getByRole('button', { name: 'Plan a trip' }));
     expect(onOpenTrips).toHaveBeenCalledTimes(1);

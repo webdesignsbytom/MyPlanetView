@@ -46,6 +46,8 @@ export const COVER_COLOURS = Object.freeze([
   { id: 'GREEN', label: 'Green', token: '--cover-green' },
   { id: 'BLUE', label: 'Blue', token: '--cover-blue' },
   { id: 'TAN', label: 'Tan', token: '--cover-tan' },
+  // 19 Dec 2026, the user's wish: "add a pink passport option"
+  { id: 'PINK', label: 'Pink', token: '--cover-pink' },
 ]);
 const PLAN_COVER_COLOUR = { FREE: 'BURGUNDY', REGULAR: 'NAVY', PREMIUM: 'BLACK' };
 

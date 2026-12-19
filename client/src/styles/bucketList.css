@@ -40,6 +40,19 @@
     inset 5px 0 0 var(--atlas-gold),
     var(--row-shadow);
 }
+/* A little of the tickets' look (19 Dec 2026, the user's wish: "just a tiny bit more style"): a
+   dashed line inside its edge, as the tickets have, and its tick on a stub behind a dashed
+   perforation punched top and bottom (.bucket-perforation, BucketRow's TickStub; the notches cut
+   from the row, so it clips what crosses its edge) */
+.bucket-row {
+  position: relative;
+  overflow: hidden;
+  outline: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+  outline-offset: -6px;
+}
+.bucket-perforation {
+  border-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+}
 .bucket-row-meta {
   color: var(--atlas-muted);
 }
@@ -64,13 +77,29 @@
   color: var(--atlas-gold);
 }
 
-/* Its picture, and the globe where it has none */
+/* Its picture, and the globe where it has none: the picture a small print in a white frame
+   (the landmark cards' white, --photo-white), its shadow on the card */
 .bucket-row-picture {
+  border: 3px solid var(--photo-white);
   background-color: var(--atlas-field);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 60%, transparent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 55%, transparent);
 }
 .bucket-row-blank {
   border: 1px dashed var(--atlas-gold-muted);
+  color: var(--atlas-gold-muted);
+}
+
+/* The empty list's ticket (BucketEmptyTicket; 19 Dec 2026, the user's wish): a row left blank, its
+   kicker in gold, dashed lines where its place and day go, and a "Someday" stamp in the faded gold
+   of a stamp not yet pressed hard */
+.bucket-empty-kicker {
+  color: var(--atlas-gold);
+}
+.bucket-empty-line {
+  border-bottom: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 85%, transparent);
+}
+.bucket-empty-stamp {
+  border-color: color-mix(in srgb, var(--atlas-gold-muted) 85%, transparent);
   color: var(--atlas-gold-muted);
 }
 
@@ -208,6 +237,16 @@
   }
   .atlas-page .bucket-row-picture {
     background-color: var(--bucket-paper-shade);
+  }
+  .atlas-page .bucket-empty-kicker {
+    color: var(--bucket-gold-ink);
+  }
+  .atlas-page .bucket-empty-line {
+    border-bottom-color: var(--bucket-gold-ink);
+  }
+  .atlas-page .bucket-empty-stamp {
+    border-color: var(--bucket-gold-ink);
+    color: var(--bucket-gold-ink);
   }
   /* "All", "To do" and "Completed" when not chosen: cream pills with navy words */
   .atlas-page .bucket-filter-off {

@@ -26,7 +26,7 @@ const whenToGo = (overrides = {}) => ({
   ],
   weather: 'Mild in the north, hot in the south.',
   festivals: [
-    { name: 'Bastille Day', key: 'bastille-day', when: '14 July', place: 'Everywhere', text: 'Fireworks.', photo: festivalPhoto },
+    { name: 'Bastille Day', key: 'bastille-day', when: '14 July', place: 'Everywhere', months: [7], text: 'Fireworks.', photo: festivalPhoto },
     { name: 'Fête de la Musique', key: 'fete', when: '21 June', text: 'Music in the streets.' },
   ],
   regions: [
@@ -93,6 +93,61 @@ describe('CountryWhenToGo', () => {
     expect(festivals[1].textContent).toContain('21 June');
     expect(festivals[1].textContent).not.toContain('·');
     expect(festivals[1].querySelector('figure')).toBeNull();
+  });
+
+  // 19 Dec 2026, the guides' new look: the photo a deckle-edged print, the months on a ribbon
+  it('gives a festival its months on a burgundy ribbon, hidden from screen readers, and its photo as a print', () => {
+    const { container } = show({
+      festivals: [
+        { name: 'Bastille Day', key: 'bastille-day', when: '14 July', months: [7], text: 'Fireworks.', photo: festivalPhoto },
+        { name: 'Equinox', key: 'equinox', when: 'March and September', months: [3, 9], text: 'Sunrise.' },
+        { name: 'Fête de la Musique', key: 'fete', when: '21 June', text: 'Music in the streets.' },
+      ],
+    });
+    const festivals = container.querySelectorAll('[aria-labelledby="country-festivals-heading"] li');
+    const ribbon = festivals[0].querySelector('.guide-ribbon');
+    expect(ribbon.getAttribute('aria-hidden')).toBe('true');
+    expect(ribbon.textContent).toBe('Jul');
+    expect(festivals[1].querySelector('.guide-ribbon').textContent).toBe('Mar · Sep');
+    expect(festivals[2].querySelector('.guide-ribbon')).toBeNull();
+    expect(festivals[0].querySelector('figure .deckle-print img')).toBeTruthy();
+  });
+
+  it('puts the months, their key and the month pages on a card', () => {
+    const { container } = show();
+    const card = container.querySelector('[data-guide-months]');
+    expect(card.className).toContain('guide-card');
+    expect(card.querySelector('ol[aria-label="France, month by month"]')).toBeTruthy();
+    expect(card.querySelector('dl')).toBeTruthy();
+    expect(card.querySelector('nav[aria-label="Where to go, month by month"]')).toBeTruthy();
+  });
+
+  // 19 Dec 2026, the user's wishes: "more clearly laid out", and no green
+  it('heads the card "Month by month" with what the strip covers, keys each rating with a tile as the strip draws it, and links the months as pills', () => {
+    const { container } = show();
+    const card = container.querySelector('[data-guide-months]');
+    expect(card.tagName).toBe('SECTION');
+    expect(card.getAttribute('aria-labelledby')).toBe('country-months-heading');
+    const head = card.querySelector('[data-guide-months-head]');
+    expect(head.querySelector('h3').textContent).toBe('Month by month');
+    expect(head.textContent).toContain('For Paris and the north.');
+    const tiles = [...card.querySelectorAll('[data-month-key] [data-key-tile]')];
+    expect(tiles.map((tile) => tile.getAttribute('data-key-tile'))).toEqual(['best', 'good', 'avoid']);
+    expect(tiles.map((tile) => tile.className.match(/month-\w+/)[0])).toEqual(['month-best', 'month-good', 'month-avoid']);
+    for (const tile of tiles) expect(tile.getAttribute('aria-hidden')).toBe('true');
+    const link = card.querySelector('a[data-month-link="4"]');
+    expect(link.className).toContain('rounded-full');
+    expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('puts each subsection after the card under a line of its own, and a region’s strip in the colours that show on the ground', () => {
+    const { container } = show();
+    for (const id of ['seasons', 'weather', 'festivals', 'regions']) {
+      expect(container.querySelector(`[aria-labelledby="country-${id}-heading"]`).className).toContain('guide-subsection');
+    }
+    const strip = container.querySelector('[aria-labelledby="country-regions-heading"] ol');
+    expect(strip.parentElement.className).toContain('atlas-tokens-cream');
+    expect(strip.parentElement.className).toContain('dark:atlas-tokens-navy');
   });
 
   it('shows how the regions differ, with a strip in words where a region has its months', () => {

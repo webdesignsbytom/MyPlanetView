@@ -49,6 +49,23 @@ Commands are for your bash terminal, from `server/`. Each one that talks to Stri
    DOTENV_CONFIG_PATH=<live env file> npm run shop:check
    ```
 
+5. **The database for counting offer card views** (built 19 Dec 2026), once it's merged to `master` and deployed. Without it, the admin's Ad Analytics page and the card counts fail:
+
+   ```
+   DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy
+   ```
+
+   It adds `20261219120000_offer_views`. Then open a map as an Economy member with 13 photos in one country, scroll to the card, wait a few seconds, and check `/admin/offer-results` shows a view.
+
+6. **Prices in each visitor's currency** (built 19 Dec 2026), once it's merged and deployed. The same `migrate deploy` adds `20261219180000_prices_in_currencies`; without it, billing pages fail. Then give every Stripe price its other currencies (check first, then for real):
+
+   ```
+   DOTENV_CONFIG_PATH=<live env file> npm run stripe:currencies -- --check
+   DOTENV_CONFIG_PATH=<live env file> npm run stripe:currencies
+   ```
+
+   It lists each price and what it sets. A price whose pounds aren't the price list's is reported and left alone: tell Claude which.
+
 ## 2. Try each one with a test card
 
 Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
@@ -60,5 +77,6 @@ Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
 5. **"Invite a friend".** A friend signs up with your invite code and pays after their free month: your account gets a month's credit in Stripe (or a month of Business if you don't pay).
 6. **A gift.** Buy a year of Business as a gift on `/gifts`, redeem the code on another account. Refund another gift in Stripe before it's redeemed: its code stops working.
 7. **The print shop.** Order a poster with a test card: it reaches Printful as a draft, never printed or charged. Check the order's page and the admin's `/admin/shop`, then delete the draft in Printful.
+8. **Another currency.** On the Pricing page, signed out, choose "US dollars" under "Prices in": Business shows $7.99. Sign up on that browser, start a Business Checkout: Stripe shows $7.99 (or $5.99 while founding places are left). Once paid, the Pricing page shows US dollars with no dropdown.
 
 When everything here passes, tell Claude: this file goes, and the to-do list moves on to the live setup.

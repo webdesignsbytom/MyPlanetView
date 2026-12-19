@@ -9,6 +9,7 @@ import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 // Components
 import AppLink from '@/components/common/AppLink';
 import LinedKicker from '@/components/common/LinedKicker';
+import StubTicket from '@/components/common/StubTicket';
 
 const FEATURE_ICONS = {
   map: FiMap,
@@ -31,9 +32,12 @@ const FEATURE_LINKS = {
 
 /**
  * "What you can keep" (17 Dec 2026, the user's wish: a good amount of words explaining the site,
- * for search engines and people alike): its heading and a line on the paper, then a navy card
- * for each part of the site, its icon in a gold ring, an h3 and a paragraph, two to a row from
- * lg (the last, odd one across the row), and a card's links under its words.
+ * for search engines and people alike): its heading and a line on the paper, then a card for
+ * each part of the site, two to a row from lg (the last, odd one across the row). Each card is a
+ * ticket (19 Dec 2026, the user's wish: "a bit of a design like the tickets we do. so the left
+ * hand side with just a icon is a bit cooler looking"; common/StubTicket, shared with the country
+ * guides' index): a tear-off stub with the icon, the ticket's number and a barcode, then the h3, a
+ * paragraph and the card's links.
  */
 function AboutFeatures() {
   return (
@@ -45,33 +49,23 @@ function AboutFeatures() {
         </h2>
         <p className='about-muted max-w-2xl text-lg leading-relaxed'>{aboutFeatures.intro}</p>
       </header>
-      <ul className='grid gap-6 lg:grid-cols-2'>
-        {aboutFeatures.items.map(({ id, title, text, links = [] }) => {
-          const Icon = FEATURE_ICONS[id];
+      <ul className='grid gap-3 lg:grid-cols-2'>
+        {aboutFeatures.items.map(({ id, title, text, links = [] }, index) => {
           const shown = links.map((key) => FEATURE_LINKS[key]).filter(Boolean);
           return (
-            <li
-              key={id}
-              data-about-feature={id}
-              className='about-card grid content-start gap-4 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-5 sm:p-8 lg:last:odd:col-span-2'
-            >
-              <span aria-hidden='true' className='about-ring grid size-12 place-items-center rounded-full text-xl'>
-                {Icon ? <Icon /> : null}
-              </span>
-              <div className='grid content-start gap-2'>
-                <h3 className='text-xl font-bold leading-snug sm:text-2xl'>{title}</h3>
-                <p className='leading-relaxed'>{text}</p>
-                {shown.length ? (
-                  <ul className='grid gap-2 pt-1 sm:grid-flow-col sm:justify-start sm:gap-6' data-about-feature-links=''>
-                    {shown.map((link) => (
-                      <li key={link.to}>
-                        <AppLink to={link.to} label={link.label} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            </li>
+            <StubTicket key={id} icon={FEATURE_ICONS[id]} number={index + 1} data-about-feature={id} className='lg:last:odd:col-span-2'>
+              <h3 className='text-xl font-bold leading-snug sm:text-2xl'>{title}</h3>
+              <p className='leading-relaxed'>{text}</p>
+              {shown.length ? (
+                <ul className='grid gap-2 pt-1 sm:grid-flow-col sm:justify-start sm:gap-6' data-about-feature-links=''>
+                  {shown.map((link) => (
+                    <li key={link.to}>
+                      <AppLink to={link.to} label={link.label} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </StubTicket>
           );
         })}
       </ul>

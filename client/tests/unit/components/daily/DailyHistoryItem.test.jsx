@@ -11,13 +11,13 @@ const entry = (over) => ({ number: 1, day: '2026-12-09', modelId: 'verla', guess
 const item = () => document.querySelector('[data-daily-history-item]');
 
 describe('a past game', () => {
-  it('shows the landmark, its number and day, its country’s flag, the squares and the score', () => {
+  it('shows the landmark, its day (never a number), its country’s flag, the squares and the score', () => {
     render(<DailyHistoryItem entry={entry()} model={MODEL} />);
     expect(item().getAttribute('data-daily-history-item')).toBe('1');
     expect(item().getAttribute('data-result')).toBe('won');
     expect(item().querySelector('img').getAttribute('src')).toBe('/v-160.webp');
     expect(item().querySelector('img').getAttribute('alt')).toBe('');
-    expect(item().querySelector('[data-daily-history-day]').textContent).toBe('#1 · , Wed 9 Dec 2026');
+    expect(item().querySelector('[data-daily-history-day]').textContent).toBe('Wed 9 Dec 2026');
     expect(item().querySelector('[data-daily-history-place]').textContent).toBe('Verla Mill, Finland');
     const flag = item().querySelector('[data-daily-history-place] img');
     expect([flag.getAttribute('src'), flag.getAttribute('alt')]).toEqual(['/flags/fi.svg', '']);
@@ -37,9 +37,9 @@ describe('a past game', () => {
     expect(item().querySelector('[data-daily-history-result]').textContent).toBe('UnfinishedNot finished');
   });
 
-  it('gives the number alone when the landmark isn’t known', () => {
+  it('says “That day’s landmark” when the landmark isn’t known', () => {
     render(<DailyHistoryItem entry={entry()} model={null} />);
-    expect(item().querySelector('[data-daily-history-place]').textContent).toBe('Landmark #1');
+    expect(item().querySelector('[data-daily-history-place]').textContent).toBe('That day’s landmark');
     expect(item().querySelector('img')).toBeNull();
   });
 });

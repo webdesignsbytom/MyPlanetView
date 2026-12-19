@@ -19,11 +19,11 @@ const GIFT_SELECT = {
 };
 
 /** A new, unpaid gift with a fresh code (a clash, vanishingly rare, tries another). */
-export async function createGiftInDB({ plan, months, amountPence, buyerId, toName, message }) {
+export async function createGiftInDB({ plan, months, amountPence, currency = 'gbp', buyerId, toName, message }) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await prisma.giftCode.create({
-        data: { code: generateShareCode(), plan, months, amountPence, buyerId, toName, message },
+        data: { code: generateShareCode(), plan, months, amountPence, currency, buyerId, toName, message },
         select: GIFT_SELECT,
       });
     } catch (err) {

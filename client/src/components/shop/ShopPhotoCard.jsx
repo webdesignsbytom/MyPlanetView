@@ -1,33 +1,96 @@
-import React, { useId, useRef } from 'react';
+import React, { Suspense, lazy, useId, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+// Icons: Feather's, as the site's newer pages
+import { FiImage, FiUpload } from 'react-icons/fi';
+// Api
+import { getPhoto } from '@/api/travelApi';
+// Auth
+import { useAuth } from '@/auth/AuthContext';
+// Hooks
+import useDefaultMap from '@/hooks/useDefaultMap';
+// Constants
+import { LOGIN_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import PaperCard from '@/components/common/PaperCard';
-import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+import PhotoSourceCard from '@/components/moments/PhotoSourceCard';
 import ShopPreview from './ShopPreview';
 // Utils
+import { photoAsBlob } from '@/utils/postcards/uploadPostcardPicture';
 import { MAX_ZOOM } from '@/utils/shop/shopRules';
 
+// The map's photo album, opened over the page to choose one (loaded only then)
+const AlbumPickerDialog = lazy(() => import('@/components/photos/album/AlbumPickerDialog'));
+
+const NOT_FETCHED = 'That photo couldn’t be fetched. Please try again, or choose another.';
+
 /**
- * The photo and how it looks on the product (docs/API.md "The print shop"): choose one from the
- * device (read in the browser; nothing is sent until an order's price is asked), then move and
- * zoom it in the preview. `note` says how sharp it will print.
+ * One of the map's photos as a file for the shop: its best copy (an editor's `originalUrl`, the
+ * original on a paid map, the 2,400 px print copy on Economy), else its display copy.
  */
-function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, note, previewLabel }) {
+async function albumPhotoFile(photoId) {
+  const { photo } = await getPhoto(photoId);
+  const url = photo?.originalUrl || photo?.displayUrl;
+  if (!url) throw new Error(NOT_FETCHED);
+  const blob = await photoAsBlob(url);
+  return new File([blob], 'photo.jpg', { type: blob.type || 'image/jpeg' });
+}
+
+/**
+ * The photo and how it looks on the product (docs/API.md "The print shop"). Until one is chosen
+ * the product wears the shop's sample (`sample`), so its choices show on it. Two ways to choose
+ * one (19 Dec 2026, the user's wish: "choose photo is supposed to open your album or open your
+ * file explorer ... we want to offer both options"), drawn alike (PhotoSourceCard): "Choose from
+ * your albums" opens the map's photo album to pick one (AlbumPickerDialog; signed out, it goes to
+ * sign in and back), and "Upload from your device" the device's files. Either is read in the
+ * browser; nothing is sent until an order's price is asked. Then it moves and zooms in the
+ * preview, and `note` says how sharp it will print.
+ */
+function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, sample = null, note, previewLabel }) {
   const uid = useId();
-  const input = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+  const yourMap = useDefaultMap(isAuthenticated);
+  const [picking, setPicking] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState('');
   const { picture, busy, error, choose } = photo;
+  const reading = busy || fetching;
+
+  const fromAlbum = async (photoId) => {
+    setFetching(true);
+    setFetchError('');
+    try {
+      await choose(await albumPhotoFile(photoId));
+    } catch (err) {
+      setFetchError(err?.friendlyMessage || err?.message || NOT_FETCHED);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const albumLine = !isAuthenticated
+    ? 'Sign in to use the photos on your map'
+    : yourMap.noMap
+      ? 'Your map has no photos yet'
+      : yourMap.mapId
+        ? 'Any photo on your map'
+        : 'Opening your albums…';
 
   return (
     <PaperCard title='Your photo' titleId={`${uid}-title`} data-shop-photo={picture ? 'chosen' : 'none'}>
-      <div className='mx-auto grid w-full max-w-md'>
+      <div className='mx-auto grid w-full max-w-md overflow-hidden rounded-lg bg-photo-white shadow-lift-sm' data-shop-preview-board=''>
         <ShopPreview
-          source={picture?.small ?? null}
+          // A new photo draws afresh, so "drawn" is the photo's, never the sample's
+          key={picture?.id ?? 'sample'}
+          source={picture?.small ?? sample}
           product={product}
           variant={variant}
           printFile={printFile}
           orientation={choice.orientation}
           layout={choice.layout}
-          crop={choice.crop}
+          crop={picture ? choice.crop : undefined}
           onCropChange={picture ? onCrop : undefined}
           label={previewLabel}
         />
@@ -61,25 +124,57 @@ function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, not
           ) : null}
         </>
       ) : (
-        <p>Choose a photo of your own to see it on the {product.name.toLowerCase()}. It stays on your device until you order.</p>
+        <p>
+          {sample ? 'Here it’s wearing our sample. ' : ''}Try it with a photo of your own: one from your map’s albums, or one from your device. It stays private until you
+          order.
+        </p>
       )}
-      <InlineAlert>{error}</InlineAlert>
-      <input
-        ref={input}
-        type='file'
-        accept='image/jpeg,image/png,image/webp'
-        className='sr-only'
-        tabIndex={-1}
-        aria-hidden='true'
-        data-shop-photo-input=''
-        onChange={(e) => {
-          choose(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
-      <Button quiet={Boolean(picture)} busy={busy} onClick={() => input.current?.click()}>
-        {picture ? 'Choose another photo' : 'Choose a photo'}
-      </Button>
+      <div className='grid gap-3 sm:grid-cols-2' data-shop-photo-sources=''>
+        <PhotoSourceCard
+          icon={<FiImage className='size-4' />}
+          title={picture ? 'Another from your albums' : 'Choose from your albums'}
+          line={fetching ? 'Fetching your photo…' : albumLine}
+          live
+          expanded={picking}
+          disabled={reading || (isAuthenticated && !yourMap.mapId)}
+          onClick={() => (isAuthenticated ? setPicking(true) : navigate(LOGIN_PAGE_URL, { state: { from: location.pathname } }))}
+          data-shop-photo-source='albums'
+        />
+        <PhotoSourceCard
+          icon={<FiUpload className='size-4' />}
+          title={picture ? 'Another from your device' : 'Upload from your device'}
+          line={busy && !fetching ? 'Reading your photo…' : 'A JPEG, PNG or WebP'}
+          disabled={reading}
+          file={{
+            accept: 'image/jpeg,image/png,image/webp',
+            onChange: (e) => {
+              setFetchError('');
+              choose(e.target.files?.[0]);
+              e.target.value = '';
+            },
+            'data-shop-photo-input': '',
+          }}
+          data-shop-photo-source='upload'
+        />
+      </div>
+      <InlineAlert>{fetchError || error}</InlineAlert>
+      {picking && yourMap.mapId ? (
+        <Suspense fallback={null}>
+          <AlbumPickerDialog
+            title='Choose a photo'
+            source={{ mapId: yourMap.mapId }}
+            chosen={[]}
+            max={1}
+            photosOnly
+            onChange={(list) => {
+              if (!list[0]) return;
+              setPicking(false);
+              fromAlbum(list[0].id);
+            }}
+            onClose={() => setPicking(false)}
+          />
+        </Suspense>
+      ) : null}
     </PaperCard>
   );
 }

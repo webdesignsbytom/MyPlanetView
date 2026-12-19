@@ -18,7 +18,7 @@ const ONE_SHOT_LIST = { oneShotsWildlife: 'WILDLIFE', oneShotsWonders: 'WONDERS'
 
 /**
  * What each measure's story is made of: `places` visited, passport `stamps`, Life's
- * `oneShots`, `capitals` ticked, monthly `themes` entered, or `photos` (a count, and the photo
+ * `oneShots`, `capitals` ticked, the `bucket` list's ticks, or `photos` (a count, and the photo
  * that reached it).
  */
 export const STORY_KINDS = Object.freeze({
@@ -41,7 +41,6 @@ export const STORY_KINDS = Object.freeze({
   bucketAll: 'bucket',
   bucketYear: 'bucket',
   photos: 'photos',
-  themes: 'themes',
 });
 
 /**
@@ -179,8 +178,8 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
   }
 }
 
-/** The stamps, Life's One Shots, capitals or themes a badge counts, in order. */
-function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) {
+/** The stamps, Life's One Shots, capitals or bucket list ticks a badge counts, in order. */
+function otherItems(badge, { stamps, oneShots, capitals, bucket = [] }) {
   // A year's badge: the things ticked off that year
   if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
   if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
@@ -195,8 +194,6 @@ function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) 
       return stamps.filter((s) => s.code === badge.place);
     case 'bigFive':
       return oneShots.filter((t) => BIG_FIVE.includes(t.itemKey));
-    case 'themes':
-      return themes;
     default:
       return ONE_SHOT_LIST[badge.measure] ? oneShots.filter((t) => ONE_SHOT_BY_KEY.get(t.itemKey)?.list === ONE_SHOT_LIST[badge.measure]) : [];
   }
@@ -213,7 +210,6 @@ function otherItems(badge, { stamps, oneShots, capitals, themes, bucket = [] }) 
  * @param {{ key, code, on }[]} facts.capitals ticked, in the order ticked (capitalItems)
  * @param {{ itemId, title, code, on, datePrecision, year }[]} facts.bucket the bucket list's ticks, in the order done (bucketItems)
  * @param {number} facts.bucketListSize how many things the bucket list has (half and all need it)
- * @param {{ title, month, on }[]} facts.themes entered, in the order first entered
  * @param {number} facts.photos how many photos the map has
  * @param {object|null} facts.photo the photo that brought the count to the badge's need (the service finds it)
  * @param {boolean} facts.splitUk the map shows the UK as its nations
@@ -233,7 +229,6 @@ export function badgeStory(
     capitals = [],
     bucket = [],
     bucketListSize = 0,
-    themes = [],
     photos = 0,
     photo = null,
     splitUk = false,
@@ -250,7 +245,7 @@ export function badgeStory(
       : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk), bucketItems: bucketListSize });
   if (!need) return null;
 
-  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, themes, bucket });
+  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, bucket });
   // What counts, at most as many as it needs; a year's badge lists everything ticked off that year
   const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {

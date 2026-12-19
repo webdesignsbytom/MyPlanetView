@@ -5,7 +5,6 @@ import { UK, isUkNation } from '../utils/ukNations.js';
 import { POSITION_FIELD, POSITION_STEP, positionBetween, positionFirst } from '../utils/photoOrder.js';
 import { checkCountryCap, checkStorageCap, checkVideoCap, countryCapDetails, storageCapDetails } from '../utils/planLimits.js';
 import { planOf } from '../utils/constants/plans.js';
-import { PHOTO_THEMES_ON } from '../utils/constants/features.js';
 
 // Photos, their stored sizes and landmark matches
 
@@ -305,8 +304,6 @@ export const findPhotoDetail = (photoId) =>
       landmarks: {
         select: { confirmed: true, source: true, distanceM: true, landmark: { select: { id: true, name: true } } },
       },
-      // The monthly themes it's entered in (docs/API.md, "Photo themes"), while they're on
-      ...(PHOTO_THEMES_ON ? { themeEntries: { select: { theme: { select: { id: true, month: true, title: true, blurb: true } } } } } : {}),
     },
   });
 

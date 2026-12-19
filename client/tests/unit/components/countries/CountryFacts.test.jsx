@@ -48,4 +48,13 @@ describe('CountryFacts', () => {
     expect(container.querySelector('section').getAttribute('aria-labelledby')).toBe('country-facts-heading');
     expect(container.querySelector('#country-facts-heading').textContent).toBe('Practical facts');
   });
+
+  // 19 Dec 2026, the guides' new look: the things to check before going, on a card, each with its icon
+  it('puts the facts on a navy card, each term with its icon', () => {
+    const { container } = render(<CountryFacts name='France' facts={facts} />);
+    const card = container.querySelector('[data-guide-facts]');
+    expect(card.className).toContain('guide-card');
+    expect(card.querySelectorAll('[data-guide-fact] dt .guide-ring svg').length).toBe(FACT_FIELDS.length);
+    expect(container.querySelector('[data-guide-fact="currency"] dd').textContent).toBe('Euro (€)');
+  });
 });

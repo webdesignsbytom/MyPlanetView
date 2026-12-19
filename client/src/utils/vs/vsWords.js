@@ -43,3 +43,10 @@ export function medalsWords({ gold = 0, silver = 0, bronze = 0 }) {
 
 /** The comparison's join link on this site (wherever it's running). */
 export const vsJoinLink = (origin, code) => `${origin}${vsJoinPath(code)}`;
+
+/** The page's top (components/vs/VsHero.jsx): its kicker as before, and the title card's subtitle as two lines. */
+export const VS_HERO_WORDS = Object.freeze({
+  kicker: 'My Planet View · Friends',
+  title: 'Vs mode',
+  lines: ['Everything compared with up to seven friends, with gold, silver and bronze for the top three.', 'They see names and numbers, never your map.'],
+});

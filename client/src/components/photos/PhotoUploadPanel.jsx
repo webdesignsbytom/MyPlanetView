@@ -13,6 +13,9 @@ import { countryName } from '@/utils/map/countries';
 // and First Class takes videos, with a cap of their own).
 // `onBatchDone` runs once each batch of photos has finished (the map then checks badges and goals).
 // `trips`: the map's own, so photos taken during one come with its box ticked (PhotoUploader).
+// Opened from a country (its ticket's camera), the country is that one, with no field to change
+// it (19 Dec 2026, the user's wish: the title already says where); photos whose own location is
+// elsewhere still go there. Opened from the photo album, the uploader asks.
 function PhotoUploadPanel({
   mapId,
   trips = null,
@@ -34,7 +37,7 @@ function PhotoUploadPanel({
         <PhotoUploader
           mapId={mapId}
           trips={trips}
-          defaultCountryCode={countryCode}
+          countryCode={countryCode || undefined}
           uploadRules={uploadRules}
           photoCounts={photoCounts}
           videoCounts={videoCounts}

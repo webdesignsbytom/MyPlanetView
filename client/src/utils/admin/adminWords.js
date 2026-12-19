@@ -1,6 +1,6 @@
 // Words for the admin overview and the gifts and referrals page (docs/API.md, "Admin"; the
 // audit, 26 Nov 2026). Pure, so tested on its own.
-import { formatPence, planOf } from '@/utils/constants/plans';
+import { formatPrice, planOf } from '@/utils/constants/plans';
 
 /** "26 Nov 2026, 08:00 UTC", or null for no date. */
 export function whenWords(iso) {
@@ -45,11 +45,11 @@ export const giftStatusWords = (status) => GIFT_STATUS_WORDS[status] ?? status;
 
 /** "A year of Business, £49" */
 export const giftWords = (gift) =>
-  `${gift.months === 12 ? 'A year' : `${gift.months} months`} of ${gift.planName || planOf(gift.plan).name}, ${formatPence(gift.amountPence)}`;
+  `${gift.months === 12 ? 'A year' : `${gift.months} months`} of ${gift.planName || planOf(gift.plan).name}, ${formatPrice(gift.amountPence, gift.currency || 'GBP')}`;
 
 /** What a referral reward gave: "£4.99 off their bill", "A month of Business", "Nothing: 12 this year already". */
 export function referralWords(reward) {
-  if (reward.kind === 'CREDIT') return reward.amountPence ? `${formatPence(reward.amountPence)} off their bill` : 'Credit off their bill';
+  if (reward.kind === 'CREDIT') return reward.amountPence ? `${formatPrice(reward.amountPence, reward.currency || 'GBP')} off their bill` : 'Credit off their bill';
   if (reward.kind === 'GRANT') return `A month of ${reward.grant?.planName || 'their plan'}`;
   return 'Nothing: 12 this year already';
 }

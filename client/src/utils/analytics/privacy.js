@@ -2,7 +2,7 @@
 // email verification carry a secret in the path, and map and trip pages an id. GA is
 // paused on the secret pages (initGA.js), and every address it is given goes through
 // redactUrl first, so it only ever gets the route pattern ('/shared/:code').
-import { ANALYTICS_EXCLUDED_PREFIXES, ANALYTICS_REDACTED_ROUTES } from '@/utils/constants/routes';
+import { ANALYTICS_EXCLUDED_PREFIXES, ANALYTICS_REDACTED_ROUTES, movedAppPath } from '@/utils/constants/routes';
 
 // A pattern with more after its id ('/maps/:mapId/passport') matches that address only;
 // any other matches everything under its prefix ('/shared/…', however deep)
@@ -26,16 +26,17 @@ const KEPT_PARAM = /^utm_[a-z]+$/;
 // Matched in lower case: the router opens '/Shared/<code>' as it does '/shared/<code>', so the
 // secret must be found whatever the case (19 Nov 2026, the audit)
 
-// A page whose address carries a secret: no analytics while it shows
+// A page whose address carries a secret: no analytics while it shows. A moved page's old
+// address is read as its new one, so an old join link is paused too while the app moves on
 export const isAnalyticsExcluded = (pathname) => {
-  const path = String(pathname).toLowerCase();
+  const path = movedAppPath(pathname).toLowerCase();
   return ANALYTICS_EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 };
 
 // '/shared/K7QX-M2PA-9RTW' -> '/shared/:code' (anything below the prefix, however deep);
 // '/maps/abc/passport' -> '/maps/:mapId/passport'
 function redactPath(pathname) {
-  const path = pathname.toLowerCase();
+  const path = movedAppPath(pathname).toLowerCase();
   const route = ROUTES.find(({ test }) => test(path));
   return route ? route.pattern : pathname;
 }

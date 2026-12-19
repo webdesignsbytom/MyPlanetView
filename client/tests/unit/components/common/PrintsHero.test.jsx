@@ -62,6 +62,82 @@ describe('PrintsHero', () => {
     expect(container.querySelector('header').className).toContain('items-start');
   });
 
+  // The FAQ's (19 Dec 2026, the user's wishes: "4 photos", and the words "down a 1/3")
+  it('draws four prints in two rows, the front one last, its words a third of the way down', () => {
+    const { container } = show({ pictures: [picture('one'), picture('two'), picture('three'), picture('four')], photoAspect: '2/1', wordsAt: 'third' });
+    const prints = container.querySelector('[data-test-prints]');
+    expect(prints.className).toContain('aspect-[16/9]');
+    expect([...prints.querySelectorAll('[data-test-print]')].map((p) => p.getAttribute('data-test-print'))).toEqual(['four', 'three', 'two', 'one']);
+    const places = [...prints.querySelectorAll('[data-test-print]')].map((p) => p.className);
+    expect(new Set(places).size).toBe(4);
+    // The words in the middle of three rows as tall as the prints, a share of the room above and
+    // two below; before lg as ever, over the prints
+    const header = container.querySelector('header');
+    expect(header.className).toContain('items-start');
+    const column = header.querySelector('[data-words-at="third"]');
+    expect(column.className).toContain('lg:self-stretch');
+    expect(column.className).toContain('lg:grid-rows-[1fr_auto_2fr]');
+    expect(column.firstElementChild.className).toContain('lg:row-start-2');
+    expect(column.querySelector('h1#test-title')).toBeTruthy();
+  });
+
+  it('keeps the words where they were for the other places', () => {
+    for (const wordsAt of ['top', 'middle']) {
+      const { container, unmount } = show({ wordsAt });
+      expect(container.querySelector('[data-words-at]')).toBeNull();
+      expect(container.querySelector('header').className).toContain(wordsAt === 'top' ? 'items-start' : 'items-center');
+      unmount();
+    }
+  });
+
+  // Vs mode's (19 Dec 2026, the user's wish: "like the bucket list page, but with text in the
+  // center and a image either side")
+  it('with printsAt sides, puts the words in the middle and a print either side, left then right', () => {
+    const { container } = show({ printsAt: 'sides', postmark: null, pictures: [picture('left'), picture('right')] });
+    const hero = container.querySelector('header[data-test-hero]');
+    const [words, prints] = hero.children;
+    // The words first, centred, in the middle column from lg
+    expect(words.querySelector('h1#test-title').textContent).toBe('Title');
+    expect(words.className).toContain('text-center');
+    expect(words.className).toContain('lg:col-start-2');
+    expect(words.querySelector('#test-lines').textContent).toBe('First line. Second line.');
+    expect(hero.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(min-content,1.15fr)_minmax(0,1fr)]');
+    // The prints' box: hidden from screen readers, see-through to presses, the whole row from lg,
+    // its two prints in the outer columns, in the flow and tilted apart
+    expect(prints.hasAttribute('data-test-prints')).toBe(true);
+    expect(prints.getAttribute('aria-hidden')).toBe('true');
+    expect(prints.className).toContain('pointer-events-none');
+    expect(prints.className).toContain('lg:grid-cols-subgrid');
+    const [left, right] = prints.querySelectorAll('[data-test-print]');
+    expect([left.getAttribute('data-test-print'), right.getAttribute('data-test-print')]).toEqual(['left', 'right']);
+    expect(left.className).toContain('lg:col-start-1');
+    expect(left.className).toContain('-rotate-6');
+    expect(right.className).toContain('lg:col-start-3');
+    expect(right.className).toContain('rotate-[5deg]');
+    for (const print of [left, right]) {
+      expect(print.className).toContain('relative');
+      expect(print.className).not.toContain('absolute');
+    }
+  });
+
+  // The passport's (19 Dec 2026): a map's own name for a title, and its switch under the lines
+  it('sets a title of someone’s own smaller and wrapping, and puts its children under the lines', () => {
+    const { container } = show({ titleSize: 'own', title: 'Tom & Gigie’s travels around the whole wide world', children: <select aria-label='Switch' /> });
+    const h1 = container.querySelector('h1');
+    expect(h1.className).toContain('break-words');
+    expect(h1.className).not.toContain('whitespace-nowrap');
+    const words = h1.parentElement;
+    expect(words.lastElementChild.tagName).toBe('SELECT');
+    expect(words.lastElementChild.previousElementSibling.id).toBe('test-lines');
+  });
+
+  it('keeps the bucket list’s layout by default, its prints placed in their box', () => {
+    const { container } = show();
+    const print = container.querySelector('[data-test-print]');
+    expect(print.className).toContain('absolute');
+    expect(container.querySelector('header').firstElementChild.className).not.toContain('text-center');
+  });
+
   // 17 Dec 2026, the user's wish: the About page's curved gold underline under every title
   it('underlines its title with the gold swash, in the ground’s colours', () => {
     const { container } = show();

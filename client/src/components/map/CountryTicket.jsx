@@ -58,8 +58,9 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
   // moment's), the stub steps aside and the content takes the ticket's whole width
   const formTakesStub = 'phone:group-has-[[data-ticket-form]]:hidden';
   // A country's header is on the lighter paper at every size, as the phone's (19 Dec 2026, the
-  // user's wish); the country list's (no stub) stays on the card's navy in the atlas look
-  const headerLook = atlas ? (stub ? 'paper-aged' : '') : 'paper-aged border-b-2 border-dashed border-poster-brown text-poster-ink';
+  // user's wish), and so is the country list's, as every panel's (the same day: "All the menu
+  // panels that open need this")
+  const headerLook = atlas ? 'paper-aged' : 'paper-aged border-b-2 border-dashed border-poster-brown text-poster-ink';
 
   // The header's rows: the kicker and the buttons, the name, the subtitle (and with a poster, the
   // status line)

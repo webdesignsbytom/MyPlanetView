@@ -86,13 +86,14 @@ describe('FooterNavSection', () => {
 });
 
 describe('FooterContactSection', () => {
-  it('links the address, which may wrap after the @, and says who runs the site', () => {
+  it('links the address, which may wrap after the @, and says nothing of who runs the site', () => {
     render(<FooterContactSection />);
     const link = screen.getByLabelText(`Email ${CompanyName}`);
     expect(link.getAttribute('href')).toBe(`mailto:${CompanyEmailAddress}`);
     expect(link.textContent).toBe(CompanyEmailAddress);
     expect(link.querySelector('wbr')).toBeTruthy();
-    expect(screen.getByText(/^Run by /).textContent).toMatch(/Devon\.$/);
+    expect(document.querySelector('address').textContent).toBe(CompanyEmailAddress);
+    expect(document.body.textContent).not.toMatch(/Run by|Tavistock|Devon/);
     expect(document.querySelector('section').getAttribute('aria-labelledby')).toBe('footer-contact');
   });
 });

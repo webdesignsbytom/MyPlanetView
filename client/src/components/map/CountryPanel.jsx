@@ -47,6 +47,7 @@ import { VISIT_STATUS_LABELS, countsAsVisited } from '@/utils/map/visitStatus';
 import { formatDay } from '@/utils/functions/dates';
 import { isMagneticPole, isSpecialPlace } from '@/utils/map/specialPlaces';
 import { countryPhotoFilters } from '@/utils/map/preloadCountryLists';
+import { FOR_THE_VISIT } from '@/utils/data/panelCache';
 import { countryTripFolders, folderFilters } from '@/utils/photos/photoFolders';
 import { regionParent } from '@/utils/map/regionPlaces';
 import { countryMapCodeFor, countryMapInfo } from '@/utils/map/countryMapGeo';
@@ -167,12 +168,15 @@ function CountryPanel({
   const photoFilters = useMemo(() => countryPhotoFilters(photoSource, code), [photoSource, code]);
   // Nothing is fetched where the map says there's nothing (`lists`, utils/map/preloadCountryLists.js
   // countryListsOf: a place not been to, for a viewer, or one with no photos or moments by the
-  // map's counts): the empty line shows at once, never a spinner (27 Nov 2026, the user's wish)
-  const photos = usePhotoPage({ ...photoFilters, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
-  const moments = useMomentPage({ ...photoSource, country: code, enabled: Boolean(code) && !parent && lists?.moments !== 'none' });
+  // map's counts): the empty line shows at once, never a spinner (27 Nov 2026, the user's wish).
+  // What the map page loaded behind its loading screen shows for the whole visit, checked
+  // quietly each time the ticket opens (FOR_THE_VISIT; 19 Dec 2026, the user's wish: with the map
+  // open over 20 minutes, a ticket's photos and moments loaded again behind a loader)
+  const photos = usePhotoPage({ ...photoFilters, showFor: FOR_THE_VISIT, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
+  const moments = useMomentPage({ ...photoSource, country: code, showFor: FOR_THE_VISIT, enabled: Boolean(code) && !parent && lists?.moments !== 'none' });
   // Its trips' smaller albums (15 Dec 2026, the user's wish: Vietnam 2012, 2015 and 2020 each
   // its own), when its photos are from more than one trip, or a trip and none
-  const groups = usePhotoGroups({ ...photoSource, version: photosVersion, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
+  const groups = usePhotoGroups({ ...photoSource, version: photosVersion, showFor: FOR_THE_VISIT, enabled: Boolean(code) && !parent && lists?.photos !== 'none' });
   const tripAlbums = useMemo(() => (parent ? [] : countryTripFolders(groups.groups, code, trips)), [parent, groups.groups, code, trips]);
   const [tripAlbum, setTripAlbum] = useState({ code: null, key: 'all' });
   const chosenAlbum = tripAlbum.code === code ? tripAlbums.find((album) => album.key === tripAlbum.key) ?? null : null;

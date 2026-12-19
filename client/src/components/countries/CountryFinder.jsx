@@ -1,10 +1,37 @@
 import React, { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react';
+// Icons
+import { FiCalendar, FiSearch } from 'react-icons/fi';
 // Utils
 import { findCountries, lettersIn, shownWords } from '@/utils/countries/countryFinder';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import CountryFinderForm from './CountryFinderForm';
 import CountryIndexList from './CountryIndexList';
+
+// Half circles punched where the perforation meets the card's edge, showing the page's ground
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+
+// A part's heading: its icon on a gold rubber stamp, its title and a line under it
+function FinderHeading({ icon, id, level = 2, title, line = null }) {
+  const Icon = icon;
+  const Heading = `h${level}`;
+  return (
+    <header className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4'>
+      <span
+        aria-hidden='true'
+        className='grid size-12 -rotate-12 place-items-center rounded-full border-4 border-double border-atlas-gold text-lg text-atlas-gold sm:size-14 sm:text-xl'
+      >
+        <Icon />
+      </span>
+      <div className='grid gap-1'>
+        <Heading id={id} className='text-2xl font-bold uppercase leading-tight tracking-wide sm:text-3xl'>
+          {title}
+        </Heading>
+        {line ? <p className='text-sm leading-relaxed opacity-85'>{line}</p> : null}
+      </div>
+    </header>
+  );
+}
 
 const never = () => () => {};
 const thisMonth = () => new Date().getMonth();
@@ -14,10 +41,14 @@ const notYet = () => null;
  * The guides on /countries with a way to find one (3 Dec 2026, the user's wish): a search by
  * name, the first letter A–Z, and when to go (good or at their best this month). Every filter
  * starts off, so the pre-rendered page lists every guide; the month is read only once the page
- * has hydrated (null at build and in the first render). `children` go between the finder and
- * the guides (the page's "Month by month").
+ * has hydrated (null at build and in the first render). One card with the month pages (19 Dec 2026,
+ * the user's wish: "combine these two into one container and jazz up the style"): a ticket as the
+ * page's others (`stub-ticket`, cream in dark mode), "Find a country" and its filters, then,
+ * behind a dashed perforation punched at both ends, "Month by month" (`months`, the month pages'
+ * links; none while no month page is published). `children` go between the card and the guides
+ * (the months' key).
  */
-function CountryFinder({ pages, children }) {
+function CountryFinder({ pages, months = null, children }) {
   const [query, setQuery] = useState('');
   const [letter, setLetter] = useState('');
   const [when, setWhen] = useState('any');
@@ -40,20 +71,32 @@ function CountryFinder({ pages, children }) {
 
   return (
     <>
-      <PaperCard title='Find a country' titleId='countries-find-heading' data-country-finder=''>
-        <CountryFinderForm
-          query={query}
-          onQuery={setQuery}
-          letter={letter}
-          onLetter={setLetter}
-          letters={letters}
-          when={when}
-          onWhen={setWhen}
-          month={month}
-          count={shownWords(shown.length, pages.length)}
-          onClear={filtered ? clear : null}
-        />
-      </PaperCard>
+      <section aria-labelledby='countries-find-heading' data-country-finder='' className='stub-ticket relative grid overflow-hidden'>
+        <div className='grid gap-6 px-6 py-8 sm:px-10 sm:py-10'>
+          <FinderHeading icon={FiSearch} id='countries-find-heading' title='Find a country' line='By its name, the month you travel or its first letter.' />
+          <span aria-hidden='true' className='atlas-rule h-px' />
+          <CountryFinderForm
+            query={query}
+            onQuery={setQuery}
+            letter={letter}
+            onLetter={setLetter}
+            letters={letters}
+            when={when}
+            onWhen={setWhen}
+            month={month}
+            count={shownWords(shown.length, pages.length)}
+            onClear={filtered ? clear : null}
+          />
+        </div>
+        {months ? (
+          <div className='stub-ticket-stub relative grid gap-5 border-t-2 border-dashed px-6 py-8 sm:px-10' data-country-finder-months=''>
+            <span aria-hidden='true' className={`${NOTCH} -left-2.5 -top-2.5`} />
+            <span aria-hidden='true' className={`${NOTCH} -right-2.5 -top-2.5`} />
+            <FinderHeading icon={FiCalendar} id='countries-months-heading' level={3} title='Month by month' />
+            {months}
+          </div>
+        ) : null}
+      </section>
       {children}
       {shown.length ? (
         <CountryIndexList pages={shown} />

@@ -33,8 +33,6 @@ export const DOMAINS = {
   billing: 'billing',
   // Travel offers: the ad cards and the Travel Desk
   offers: 'offers',
-  // Monthly photo themes
-  themes: 'themes',
   // Friends challenges
   challenges: 'challenges',
   // Country maps: states visited and pins (docs/API.md "Country maps")
@@ -238,15 +236,6 @@ export const EVENT_MESSAGES = {
   bountyNoteMissing: `Add the payment's reference (PayPal or Wise), up to 200 characters.`,
   bountiesNotPayable: `Some of these aren't payable any more. Reload the page and try again.`,
   bountyNotHeld: `That bounty isn't held any more. Reload the page.`,
-  // Monthly photo themes
-  themeNotFound: `That theme doesn't exist.`,
-  themeInvalid: `Check the theme: a month (YYYY-MM), a title of 1 to 60 characters and a blurb of up to 300.`,
-  themeMonthTaken: `There's already a theme for that month.`,
-  themeMonthPast: `A theme can't be set for a month that's over.`,
-  themeHasEntries: `Photos have been entered in this theme, so its month can't change and it can't be deleted.`,
-  themeNotRunning: `That theme isn't running: photos can only be entered during its month.`,
-  themeVideo: `Themes are for photos, not videos.`,
-  themeEntryNotFound: `That photo isn't entered in that theme.`,
   // Friends challenges
   challengeNotFound: `That challenge doesn't exist, or you're not in it.`,
   challengeInvalid: `Check the challenge: a title of 1 to 80 characters, what it counts, a first and last day (YYYY-MM-DD) and a target of 1 to 500, or none.`,
@@ -338,6 +327,7 @@ export const EVENT_MESSAGES = {
   // Plans and billing
   paymentsOff: `Payments aren't set up yet.`,
   invalidPlan: `Plan must be FREE, REGULAR or PREMIUM, and the interval MONTH or YEAR.`,
+  invalidCurrency: `Currency must be GBP, USD, EUR, CAD or AUD.`,
   invalidExtraMaps: `Extra maps must be a whole number from 0 to 1000.`,
   nothingToBuy: `Choose a plan, or at least one extra map.`,
   subscriptionExists: `You already have a subscription. Change its plan or extra maps instead.`,

@@ -41,8 +41,6 @@ export async function wipeDatabase() {
     prisma.moment.deleteMany(),
     prisma.tripMap.deleteMany(),
     prisma.landmarkCover.deleteMany(),
-    prisma.photoThemeEntry.deleteMany(),
-    prisma.photoTheme.deleteMany(),
     prisma.friendChallengeEntry.deleteMany(),
     prisma.friendChallenge.deleteMany(),
     prisma.offerClickDaily.deleteMany(),
@@ -73,6 +71,8 @@ export async function wipeDatabase() {
     prisma.mediaItem.deleteMany(),
     prisma.appEvent.deleteMany(),
     prisma.contactForm.deleteMany(),
+    // Kept when an account goes (SET NULL), so wiped on its own (docs/JOBS.md job 21)
+    prisma.subscriptionRun.deleteMany(),
 
     // better-auth tables
     prisma.session.deleteMany(),

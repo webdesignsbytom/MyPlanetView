@@ -63,6 +63,54 @@ describe('ShopPage', () => {
     expect(screen.queryByText('Your orders')).toBeNull();
   });
 
+  // 19 Dec 2026, the user's wish: "always matching. not having stuff at different heights"
+  it('lays every product out alike: its picture in a box of one shape, then the button, words and price at the foot', async () => {
+    renderPage(<ShopPage />, { path: SHOP_PAGE_URL });
+    await waitFor(() => expect(document.querySelectorAll('[data-shop-from]')).toHaveLength(SHOP_PRODUCT_KEYS.length));
+    for (const key of SHOP_PRODUCT_KEYS) {
+      const card = document.querySelector(`[data-shop-product="${key}"] article`);
+      expect(card.className).toContain('grid-rows-[auto_1fr]');
+      const box = card.querySelector('[data-shop-picture-box]');
+      expect(box.className).toContain('aspect-[4/5]');
+      expect(box.querySelector('img, canvas').className).toContain('object-contain');
+      // The body: the picture and button, the words taking the room left, the price's stub last
+      const body = box.closest('a').parentElement;
+      expect(body.className).toContain('grid-rows-[auto_1fr_auto]');
+      expect([...body.children].map((el) => el.tagName)).toEqual(['A', 'P', 'DIV']);
+      expect(body.lastElementChild.hasAttribute('data-shop-stub')).toBe(true);
+      expect(body.lastElementChild.querySelector('[data-shop-from]')).toBeTruthy();
+    }
+  });
+
+  // 19 Dec 2026, the user's wish: "style the product cards on the shop page a little better. just
+  // needs a tiny bit of the sites style": a ticket's number over each name, a shadow under the
+  // picture, and the price on a stub torn off along a dashed line, punched at both ends, with a
+  // barcode
+  it('makes each card a ticket: its number, the price on a punched stub with a barcode', async () => {
+    renderPage(<ShopPage />, { path: SHOP_PAGE_URL });
+    await waitFor(() => expect(document.querySelectorAll('[data-shop-from]')).toHaveLength(SHOP_PRODUCT_KEYS.length));
+    SHOP_PRODUCT_KEYS.forEach((key, index) => {
+      const card = document.querySelector(`[data-shop-product="${key}"] article`);
+      expect(card.querySelector('header p').textContent).toBe(`No. 0${index + 1}`);
+      expect(card.querySelector('[data-shop-picture-box]').className).toContain('shadow-lift-sm');
+      const stub = card.querySelector('[data-shop-stub]');
+      // Across the whole card, under a dashed tear line
+      expect(stub.className).toContain('-mx-6');
+      expect(stub.className).toContain('border-dashed');
+      const notches = stub.querySelectorAll('[data-shop-notch]');
+      expect(notches).toHaveLength(2);
+      for (const notch of notches) {
+        expect(notch.getAttribute('aria-hidden')).toBe('true');
+        expect(notch.className).toContain('atlas-leather');
+      }
+      expect(stub.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
+      // "From" in gold over the price, read as one: "From £11.99"
+      const from = stub.querySelector('[data-shop-from]');
+      expect(from.firstElementChild.className).toContain('text-atlas-gold');
+      expect(from.textContent).toMatch(/^From £\d+\.99$/);
+    });
+  });
+
   it('links a member to their orders, and says when the shop is closed', async () => {
     getShopProducts.mockResolvedValue({ ...mockCatalogue(), open: false });
     renderPage(<ShopPage />, { path: SHOP_PAGE_URL, auth: signedIn() });

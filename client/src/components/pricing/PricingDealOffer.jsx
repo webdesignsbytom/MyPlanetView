@@ -11,7 +11,7 @@ import { DEAL_NAME, dealLastDay, dealWhat } from '@/utils/plans/dealOffers';
 function PricingDealOffer({ deal }) {
   return (
     <div
-      className='grid justify-items-center gap-2 rounded-lg border border-atlas-gold bg-linear-to-r from-atlas-raised to-atlas-panel px-5 py-5 text-center shadow-paper outline outline-atlas-gold/70 outline-offset-[-6px] sm:px-8'
+      className='grid justify-items-center gap-2 rounded-2xl border border-atlas-gold bg-linear-to-r from-atlas-raised to-atlas-panel px-5 py-5 text-center shadow-paper outline outline-atlas-gold/70 outline-offset-[-6px] sm:px-8'
       data-deal-offer={deal.percentOff}
     >
       <span aria-hidden='true' className='grid size-10 place-items-center rounded-full bg-atlas-gold text-lg text-atlas-deep'>
