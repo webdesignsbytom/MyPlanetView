@@ -28,14 +28,6 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   ice: '#f4f9ff',
   iceEdge: '#8fb3d1',
   visits: Object.freeze(['#f0f038', '#0eb4a6', '#d8845a', '#ff6d6a', '#73b76a', '#b1a2ca', '#da92be']),
-  // A country collection's medal (24 Nov 2026): each metal's face and rim, as the tokens'
-  // --medal-* (index.css), and the ribbon's two straps
-  medals: Object.freeze({
-    bronze: Object.freeze({ face: '#c8874f', rim: '#7a4520' }),
-    silver: Object.freeze({ face: '#c3c8cf', rim: '#646b74' }),
-    gold: Object.freeze({ face: '#e3b53d', rim: '#8a6a12' }),
-  }),
-  ribbon: Object.freeze(['#991b1b', '#ef4444']),
   // A badge's luggage sticker (25 Nov 2026; BadgeSticker's look): the double ring in poster
   // red on parchment, the icon and number in the deep red, the tick's disc and its mark
   sticker: Object.freeze({ ring: '#ef4444', face: '#dcbc90', ink: '#991b1b', tick: '#ef4444', tickInk: '#ffffff' }),
@@ -43,6 +35,45 @@ export const SHARE_CARD_COLOURS = Object.freeze({
   // border and the shadow under it (drawn at PRINT_SHADOW_ALPHA)
   print: '#ffffff',
   printShadow: '#000000',
+});
+
+// The share card's own look since 19 Dec 2026 (the user's redesign: "we dont need this burgandy
+// border", "have a blue water colour background", the site's name not in "a colour we dont
+// use"): the site's atlas colours on its cream paper (index.css's --atlas-paper, --atlas-raised
+// as the navy lettering, --atlas-gold and a darker gold for words on the cream), a watercolour
+// sea of washes from `water`. The year's stories and the travel videos keep SHARE_CARD_COLOURS'
+// poster look.
+export const SHARE_CARD_ATLAS = Object.freeze({
+  paper: '#fbf3e3',
+  paperShade: '#f1e1c3',
+  navy: '#0a2c50',
+  muted: '#4b5b6c',
+  gold: '#c9a35c',
+  goldInk: '#8a6a2c',
+  land: '#fdf9f1',
+  landEdge: '#6f8399',
+  ice: '#f4f9ff',
+  iceEdge: '#8fb3d1',
+  // The watercolour sea: its first wash, the washes over it (each a soft blot, some darker
+  // where the paint pooled), and the darker line it dries to at its edge
+  water: Object.freeze({
+    base: '#bcdcea',
+    washes: Object.freeze(['#8ec3dc', '#6aa9cf', '#a7d2e4', '#4f8fbd', '#93c7d6']),
+    edge: '#3f7fae',
+    grain: '#ffffff',
+  }),
+});
+
+// The medals (19 Dec 2026, the user's report: "these medals are terrible"): one drawing of a
+// real medal, utils/achievements/medalArt.js, an SVG the site shows as a picture and the share
+// card draws on its canvas, so its colours are fixed here. Each metal from its brightest glint
+// to its deepest shadow; the ribbon in the site's navy, gold and burgundy, and the black its
+// shading is made with.
+export const MEDAL_ART = Object.freeze({
+  gold: Object.freeze({ shine: '#fff7d6', light: '#f6d77a', mid: '#dcaa36', dark: '#a87812', deep: '#6b4a07' }),
+  silver: Object.freeze({ shine: '#ffffff', light: '#eef1f5', mid: '#bcc3cc', dark: '#858d98', deep: '#4f5660' }),
+  bronze: Object.freeze({ shine: '#ffe3c8', light: '#e9a674', mid: '#c27a45', dark: '#8a4c20', deep: '#5a2e12' }),
+  ribbon: Object.freeze({ edge: '#0a2c50', stripe: '#c9a35c', middle: '#742015', shade: '#000000' }),
 });
 
 // The map poster's looks (utils/poster/drawMapPoster.js), fixed for print as the share card's
@@ -252,6 +283,7 @@ export const TRAVEL_VIDEO_COLOURS = Object.freeze({
     GREEN: '#1e3b2a',
     BLUE: '#1b3f86',
     TAN: '#6a4528',
+    PINK: '#b3456f',
   }),
   foils: Object.freeze({ GOLD: '#d6aa4c', SILVER: '#c2c8d2' }),
   inks: Object.freeze({

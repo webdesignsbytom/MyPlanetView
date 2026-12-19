@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Button from '@/components/common/Button';
 import ShareLinkButton from '@/components/common/ShareLinkButton';
 // Utils
-import { DAILY_URL, resultText } from '@/utils/daily/dailyWords';
+import { DAILY_URL, resultText, resultTitle } from '@/utils/daily/dailyWords';
 
 /**
  * The day's result to share once it's over (19 Dec 2026, the user's drawing: at the top of the
@@ -37,7 +37,7 @@ function DailyResult({ number, guesses, won, unit = 'km' }) {
           <ShareLinkButton
             link={DAILY_URL}
             message={resultText({ number, guesses, won }, { url: null, unit })}
-            subject={`Daily landmark #${number}`}
+            subject={resultTitle(number)}
             contentType='daily_landmark'
             name='your result'
             title='Share your result'

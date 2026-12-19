@@ -1,6 +1,7 @@
 // What a Stripe subscription means for the Subscription row (docs/API.md, "Plans and
 // billing"). Pure: `priceKind(priceId)` (services/billing/stripe.js) says what each
 // line is, so the env-configured price ids stay out of here.
+import { currencyOf } from './constants/plans.js';
 
 // Statuses whose subscription still exists in Stripe: an account with one changes it
 // (change-plan, extra-maps) rather than starting another
@@ -38,7 +39,10 @@ export function subscriptionStateFrom(sub, priceKind, { deleted = false } = {}) 
     }
     if (Number.isFinite(item.current_period_end)) periodEnd = Math.max(periodEnd ?? 0, item.current_period_end);
   }
-  const base = { stripeSubscriptionId: sub.id, interval, currentPeriodEnd: seconds(periodEnd) };
+  // The currency it's billed in, kept lower case as Stripe writes it (docs/API.md "Prices in your
+  // currency"); left as recorded when Stripe's object doesn't say, never cleared
+  const currency = currencyOf(sub?.currency)?.toLowerCase() ?? null;
+  const base = { stripeSubscriptionId: sub.id, interval, currentPeriodEnd: seconds(periodEnd), ...(currency ? { currency } : {}) };
   if (deleted) return { ...base, plan: 'FREE', extraMaps: 0, status: 'canceled', cancelAtPeriodEnd: false };
   return {
     ...base,

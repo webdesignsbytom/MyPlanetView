@@ -1,43 +1,34 @@
 import React from 'react';
-// Constants
-import { countryPagePath } from '@/utils/constants/routes';
+// Utils
+import { guideCountWords } from '@/utils/countries/countriesIndexWords';
 // Components
-import PaperCard from '@/components/common/PaperCard';
-import AppLink from '@/components/common/AppLink';
-import MonthStrip from './MonthStrip';
-import MonthStripSummary from './MonthStripSummary';
+import LinedKicker from '@/components/common/LinedKicker';
+import CountryIndexCard from './CountryIndexCard';
 
-// The guides by continent (continents A–Z, countries A–Z within each), one card each:
-// every country links to its guide, with its summary and its months in brief
+// The guides by continent (continents A–Z, countries in the order given within each; 19 Dec 2026,
+// the user's wish: "match the cool new style"): each continent a section headed on the page's
+// ground, its count of guides between gold lines over its name, then a card per guide, two to a
+// row from md
 function CountryIndexList({ pages }) {
   const continents = [...new Set(pages.map((page) => page.continent))].sort((a, b) => a.localeCompare(b));
 
   return continents.map((continent) => {
     const id = `countries-${continent.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+    const guides = pages.filter((page) => page.continent === continent);
     return (
-      <PaperCard key={continent} title={continent} titleId={id}>
-        <ul className='grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3'>
-          {pages
-            .filter((page) => page.continent === continent)
-            .map((page) => (
-              <li key={page.slug} className='grid content-start gap-2'>
-                <p className='grid grid-flow-col items-center justify-start gap-2'>
-                  <AppLink
-                    to={countryPagePath(page.slug)}
-                    label={page.name}
-                    className='font-travel text-2xl uppercase tracking-wide text-colour6 underline decoration-2 underline-offset-4 hover:brightness-75'
-                  />
-                  {page.status === 'checked' ? null : (
-                    <span className='tone-warn rounded-sm border px-1.5 text-2xs font-semibold uppercase tracking-wide'>Draft</span>
-                  )}
-                </p>
-                <p className='text-sm leading-relaxed'>{page.summary}</p>
-                <MonthStrip months={page.months} compact />
-                <MonthStripSummary months={page.months} />
-              </li>
-            ))}
+      <section key={continent} aria-labelledby={id} data-countries-continent={continent} className='grid content-start gap-5'>
+        <header className='grid justify-items-center gap-2 text-center text-ground-ink'>
+          <LinedKicker size='small'>{guideCountWords(guides.length)}</LinedKicker>
+          <h2 id={id} className='text-3xl font-bold uppercase leading-tight tracking-wide text-ground-title sm:text-4xl'>
+            {continent}
+          </h2>
+        </header>
+        <ul className='grid gap-4 md:grid-cols-2'>
+          {guides.map((page) => (
+            <CountryIndexCard key={page.slug} page={page} />
+          ))}
         </ul>
-      </PaperCard>
+      </section>
     );
   });
 }

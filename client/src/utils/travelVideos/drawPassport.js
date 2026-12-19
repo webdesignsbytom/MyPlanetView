@@ -5,7 +5,7 @@
 // them; each page turns to the next. The site's address is on the desk under the book, and it
 // ends on the totals and the address. Never a photo:
 // the stamps are ink, and the passport is read as a viewer sees it (hidden photos stamp nothing).
-import { SHARE_CARD_COLOURS as C, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
+import { SHARE_CARD_ATLAS as A, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { CompanyName, DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { countryName } from '@/utils/map/countries';
 import { planCoverColour, planLettering, stampDate, stampLook } from '@/utils/passport/passportBook';
@@ -295,17 +295,26 @@ export async function passportPainter({ passport, plan, layout = VIDEO_LAYOUT })
   const totals = passport.totals || {};
   const middle = layout.width / 2;
 
-  // The desk, with the map's name over the book, made once
+  // The desk, the site's navy, with "My passport" in gold capitals and the map's name in cream
+  // Gelasio over the book (the share card's new look, 19 Dec 2026), made once
   const desk = cardCanvas(layout);
-  desk.ctx.fillStyle = V.desk;
-  desk.ctx.fillRect(0, 0, layout.width, layout.height);
-  desk.ctx.textAlign = 'center';
-  desk.ctx.textBaseline = 'alphabetic';
-  desk.ctx.fillStyle = V.deskInk;
-  fittedText(desk.ctx, map?.name ?? '', { x: middle, y: layout.clearTop + 135, width: layout.width - 160, max: 64, min: 36, family: 'TravelFont' });
-  // The site's mark, under the book (over it, the corner's, it crowded the title)
-  desk.ctx.font = font(32, 'Poppins', '600');
-  desk.ctx.fillText(DISPLAY_BUSINESS_URL, middle, BOOK.y + BOOK.height + 70);
+  const d = desk.ctx;
+  d.fillStyle = V.desk;
+  d.fillRect(0, 0, layout.width, layout.height);
+  d.textAlign = 'center';
+  d.textBaseline = 'alphabetic';
+  d.fillStyle = A.gold;
+  if ('letterSpacing' in d) d.letterSpacing = '6px';
+  fittedText(d, 'MY PASSPORT', { x: middle, y: layout.clearTop + 62, width: layout.width - 200, max: 28, min: 18, family: 'Gelasio', weight: '700' });
+  if ('letterSpacing' in d) d.letterSpacing = '0px';
+  d.fillStyle = V.deskInk;
+  fittedText(d, map?.name ?? '', { x: middle, y: layout.clearTop + 140, width: layout.width - 180, max: 64, min: 34, family: 'Gelasio', weight: '700' });
+  // The site's mark, under the book (over it, the corner's, it crowded the title), in the gold
+  d.fillStyle = A.gold;
+  d.font = font(32, 'Gelasio', '700');
+  if ('letterSpacing' in d) d.letterSpacing = '3px';
+  d.fillText(DISPLAY_BUSINESS_URL, middle, BOOK.y + BOOK.height + 70);
+  if ('letterSpacing' in d) d.letterSpacing = '0px';
 
   // The end card
   const end = cardCanvas(layout);

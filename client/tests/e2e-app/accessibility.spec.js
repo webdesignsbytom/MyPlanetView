@@ -14,7 +14,6 @@ const PAGES = [
   ['FAQ', '/faq', 'h1'],
   ['pricing', '/pricing', '[data-current-plan]'],
   ['forgot password', '/forgot-password', 'h1'],
-  ['account', '/account', 'h1'],
   ['countries', '/countries', '[data-country-finder]'],
   ['a country guide', '/countries/japan', 'h1'],
   ['a month', '/where-to-go/january', 'h1'],
@@ -26,6 +25,8 @@ const PAGES = [
   // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
+  // A product's own page (19 Dec 2026, its redesign: the buying card, sizes and prices, questions)
+  ['print shop product', '/shop/framed-poster', '[data-shop-price]'],
 ];
 
 /** Every WCAG A and AA problem axe finds on the page (or in the element `within` selects), one line each. */
@@ -46,6 +47,51 @@ test.describe('Accessibility', () => {
       await page.waitForLoadState('networkidle');
       // Checked again until the page has settled: a lasting problem still fails, a moment of
       // one doesn't (CI, 27 Nov 2026: a nav tab measured over the frame's red as it drew)
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
+  // The 404 (19 Dec 2026, its wrong-gate card): in light mode (a navy card on the cream paper)
+  // and dark (a cream card on the navy leather), its gate sign navy in both
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the 404 page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/no-such-page-here');
+      await expect(page.locator('[data-gate-sign]')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
+  // A print shop product (19 Dec 2026, its redesign) in dark mode too: cream cards on the leather
+  test('a print shop product in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/shop/framed-poster');
+    await expect(page.locator('[data-shop-price]')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // A country guide (19 Dec 2026, its new look: its words straight on the page's ground, a few
+  // things on cards), in dark mode too (the light one is in PAGES)
+  test('a country guide in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/countries/japan');
+    await expect(page.locator('[data-guide-hero] h1')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
+
+  // The account page (19 Dec 2026, its redesign): its top on the page's paper, the index down the
+  // side (navy on light mode's cream, cream on dark mode's leather; a dropdown on a phone) and the
+  // cards, in both modes
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the account page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/account');
+      await expect(page.locator('[data-account-header]')).toBeVisible();
+      await expect(page.locator('[data-section-icon]').first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
     });
   }

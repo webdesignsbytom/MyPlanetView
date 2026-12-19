@@ -31,7 +31,7 @@ function GiftBuyCard({ offers, paymentsEnabled, locked }) {
     setError('');
     try {
       const { url } = await startGiftCheckout({ plan: chosen.plan, toName: toName.trim() || null, message: message.trim() || null });
-      trackCheckoutStarted({ item: 'gift', plan: chosen.plan, interval: 'YEAR', pence: chosen.pence });
+      trackCheckoutStarted({ item: 'gift', plan: chosen.plan, interval: 'YEAR', pence: chosen.pence, currency: chosen.currency });
       window.location.assign(url);
     } catch (err) {
       setError(err.friendlyMessage || 'The payment page couldn’t be opened. Please try again.');

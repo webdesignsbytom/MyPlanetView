@@ -5,18 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { INDEXNOW_KEY, INDEXNOW_MAX_URLS, indexNowBody, keyLocation, pagesToSend, sitemapEntries } from '@/utils/seo/indexNow';
 
 // IndexNow (the SEO playbook's A2; the audit, 26 Nov 2026)
-const ORIGIN = 'https://myplanetview.com';
+const ORIGIN = 'https://myplanetview.me';
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://myplanetview.com/</loc>
+    <loc>https://myplanetview.me/</loc>
   </url>
   <url>
-    <loc>https://myplanetview.com/countries/japan</loc>
+    <loc>https://myplanetview.me/countries/japan</loc>
     <lastmod>2026-11-20</lastmod>
   </url>
   <url>
-    <loc> https://myplanetview.com/countries/france </loc>
+    <loc> https://myplanetview.me/countries/france </loc>
     <lastmod>2026-10-01</lastmod>
   </url>
   <url>
@@ -35,9 +35,9 @@ describe('IndexNow', () => {
 
   it('reads a sitemap’s pages and their lastmod', () => {
     expect(sitemapEntries(SITEMAP)).toEqual([
-      { loc: 'https://myplanetview.com/', lastmod: null },
-      { loc: 'https://myplanetview.com/countries/japan', lastmod: '2026-11-20' },
-      { loc: 'https://myplanetview.com/countries/france', lastmod: '2026-10-01' },
+      { loc: 'https://myplanetview.me/', lastmod: null },
+      { loc: 'https://myplanetview.me/countries/japan', lastmod: '2026-11-20' },
+      { loc: 'https://myplanetview.me/countries/france', lastmod: '2026-10-01' },
       { loc: 'https://elsewhere.example/page', lastmod: '2026-11-25' },
     ]);
     expect(sitemapEntries('')).toEqual([]);
@@ -45,11 +45,11 @@ describe('IndexNow', () => {
 
   it('sends the pages changed since a day, or every one, only the site’s own, each once', () => {
     const entries = sitemapEntries(SITEMAP);
-    expect(pagesToSend(entries, { origin: ORIGIN, since: new Date('2026-11-18') })).toEqual(['https://myplanetview.com/countries/japan']);
+    expect(pagesToSend(entries, { origin: ORIGIN, since: new Date('2026-11-18') })).toEqual(['https://myplanetview.me/countries/japan']);
     expect(pagesToSend(entries, { origin: ORIGIN, all: true })).toEqual([
-      'https://myplanetview.com/',
-      'https://myplanetview.com/countries/japan',
-      'https://myplanetview.com/countries/france',
+      'https://myplanetview.me/',
+      'https://myplanetview.me/countries/japan',
+      'https://myplanetview.me/countries/france',
     ]);
     // No date given, nothing chosen; a page twice, once
     expect(pagesToSend(entries, { origin: ORIGIN })).toEqual([]);
@@ -60,11 +60,11 @@ describe('IndexNow', () => {
   });
 
   it('builds the request IndexNow takes', () => {
-    expect(indexNowBody(ORIGIN, ['https://myplanetview.com/'])).toEqual({
-      host: 'myplanetview.com',
+    expect(indexNowBody(ORIGIN, ['https://myplanetview.me/'])).toEqual({
+      host: 'myplanetview.me',
       key: INDEXNOW_KEY,
       keyLocation: `${ORIGIN}/${INDEXNOW_KEY}.txt`,
-      urlList: ['https://myplanetview.com/'],
+      urlList: ['https://myplanetview.me/'],
     });
   });
 });

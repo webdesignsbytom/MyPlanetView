@@ -1,20 +1,24 @@
 // Travel offers (docs/API.md, "Travel offers"): the public list the client picks cards
 // from, the click that counts and redirects, and the admin's list, changes and import.
-import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
+import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createOfferEvent } from '../event/travelUtils.js';
 import { isUuid } from '../utils/travelValidation.js';
 import { OFFER_PLACEMENTS, clickContext, fillOfferUrl, offerIsLive, parseOfferInput } from '../utils/offers.js';
-import { OFFER_CLICK_COUNT_LIMIT } from '../utils/constants/rateLimitConstants.js';
+import { buildOfferResults, isRobotAgent, parseResultsRange, parseSeenOffers } from '../utils/offerResults.js';
+import { OFFER_CLICK_COUNT_LIMIT, OFFER_VIEW_COUNT_LIMIT } from '../utils/constants/rateLimitConstants.js';
 import { clientIpKey, rateLimitShared } from '../middleware/dbRateLimit.js';
 import {
   countOfferClick,
+  countOfferViews,
   createOfferInDB,
   deleteOfferInDB,
   findLiveOffers,
   findOfferById,
   findOfferForClick,
   findOfferKeys,
+  findOfferResults,
+  findOffersForViews,
   findOffersWithClicks,
   updateOfferInDB,
 } from '../domain/offers.js';
@@ -57,7 +61,42 @@ export const offerClickHandler = handler(D, 'Offer click', async (req, res) => {
   return res.redirect(302, fillOfferUrl(offer.url, clickContext(req.query || {})));
 });
 
+// POST /api/offers/seen `{ seen: [{ offerId, placement, count? }] }`: the cards a browser
+// showed (at least half of each on screen for a second), added to today's tallies, by offer
+// and placement only. Counted only for live offers in a placement they show in, never for a
+// robot, and per IP at most OFFER_VIEW_COUNT_LIMIT reports; past that, or if counting fails,
+// the answer is the same 204, so a browser never sends a report twice. A wrong body is a 400
+// with no event logged (anyone may call it).
+export const offersSeenHandler = handler(D, 'Offers seen', async (req, res) => {
+  const parsed = parseSeenOffers(req.body);
+  if (!parsed.ok) return sendMessageResponse(res, 400, EVENT_MESSAGES.offerViewsInvalid);
+  res.set('Cache-Control', 'no-store');
+  if (isRobotAgent(req.get('user-agent'))) return res.status(204).end();
+
+  const allowed = await rateLimitShared({ ...OFFER_VIEW_COUNT_LIMIT, key: `${OFFER_VIEW_COUNT_LIMIT.name}:${clientIpKey(req.ip)}` });
+  if (allowed.ok) {
+    const now = new Date();
+    const offers = new Map((await findOffersForViews([...new Set(parsed.rows.map((r) => r.offerId))])).map((o) => [o.id, o]));
+    const rows = parsed.rows.filter((r) => {
+      const offer = offers.get(r.offerId);
+      return offer && offerIsLive(offer, now) && offer.placements.includes(r.placement);
+    });
+    await countOfferViews(rows, now).catch((err) => console.error('[offers] views not counted:', err.message));
+  }
+  return res.status(204).end();
+});
+
 // Admin (ADMIN or DEVELOPER)
+
+// GET /api/users/admin/offer-results?from=&to=: every offer's views and clicks from `from`
+// to `to` (UTC days, both counted; the last 30 days by default), in all, per placement and
+// per day (utils/offerResults.js buildOfferResults)
+export const offerResultsHandler = handler(D, 'Offer results', async (req, res) => {
+  const range = parseResultsRange(req.query || {});
+  if (!range.ok) return badRequest(req, res, D, EVENT_MESSAGES.offerResultsRangeInvalid);
+  const tallies = await findOfferResults(range.from, range.to);
+  return sendDataResponse(res, 200, buildOfferResults({ ...tallies, from: range.from, to: range.to }));
+});
 
 const knownCountry = async () => {
   const codes = await continentsByCode();

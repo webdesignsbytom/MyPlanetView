@@ -112,7 +112,7 @@ function BucketListPanel({
           <div className='grid gap-3'>
             <BucketProgress progress={list.progress} />
             {listHref ? (
-              <span className='grid justify-items-start'>
+              <span className='grid justify-items-start phone:justify-items-center' data-bucket-edit-row=''>
                 <Link to={listHref} className={mapActionClass({ quiet: true })} data-bucket-edit-link=''>
                   <FaPen aria-hidden='true' className='self-center' />
                   <span>{canEdit ? 'Add or edit bucket list' : 'See the whole list'}</span>

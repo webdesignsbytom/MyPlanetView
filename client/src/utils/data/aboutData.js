@@ -4,6 +4,8 @@
 // changes, and never add something not built. The numbers are checked against the data by
 // tests/unit/utils/data/aboutData.test.js. It's a website, never called an app.
 import { CompanyName, OperatorName } from '../constants/constants.js';
+import { PLANS } from '../constants/plans.js';
+import { TRIAL_DAYS } from '../plans/trials.js';
 
 // Landmarks to stamp and World Heritage Sites among them, the things in Life's One Shots and the
 // most people on a family map (a test compares each with the data it counts)
@@ -92,16 +94,19 @@ export const aboutGroups = {
   items: [
     {
       id: 'solo',
+      who: 'One traveller',
       title: 'Solo travellers',
       text: 'One map, one traveller: every country, photo and passport stamp in one place, kept just for you until you choose to share it.',
     },
     {
       id: 'couple',
+      who: 'Two travellers',
       title: 'Couples',
       text: 'One shared map for the trips you take together. You each sign in with your own login, add photos from your own phone and share one passport.',
     },
     {
       id: 'family',
+      who: `Up to ${ABOUT_NUMBERS.familyMax} travellers`,
       title: 'Families',
       text: `Up to ${ABOUT_NUMBERS.familyMax} people on one family map, children included. Children need no account of their own, and the badges keep count for each of you.`,
     },
@@ -143,6 +148,15 @@ export const aboutWhoRuns = {
     `${CompanyName} is built and run by ${OperatorName}.`,
     'Questions, bug reports and ideas for the map are always welcome, through the contact page or the Feedback button on your map.',
   ],
+};
+
+// The banner to the plans, after who it is for (19 Dec 2026, the user's wish): the plans' names
+// and the trial's days from the plans themselves
+export const aboutPlans = {
+  kicker: 'Plans and prices',
+  title: 'Choose your travel class',
+  text: `${PLANS.FREE.name} is free for as long as you like. ${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name} keep your originals, make room for more photos and take the ads away, and each can be tried free for ${TRIAL_DAYS} days.`,
+  link: 'Compare the plans',
 };
 
 // The closing call to action: sign up, or open your map once signed in

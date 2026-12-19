@@ -16,7 +16,7 @@ import {
 } from '@/utils/seo/schema';
 import { helmetData } from '@/utils/data/helmetData';
 
-const SITE = 'https://myplanetview.com';
+const SITE = 'https://myplanetview.me';
 
 describe('breadcrumbs', () => {
   it('names a crumb the way its page names itself', () => {

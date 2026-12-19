@@ -55,11 +55,16 @@ const OVERRIDES = {
   // Commons has no photo of the Diy-Gid-Biy sites themselves (26 Nov 2026): a rocky hill of the
   // Mandara Mountains they stand in
   'diy-gid-biy-of-the-mandara-mountains': 'Mont Mandara 01.jpg',
+  // 19 Dec 2026, the user's wish: never Cradle Mountain's photo (CradleMountain.jpg, in REJECT);
+  // the Franklin meeting the Gordon, from the air, in the heart of the wilderness
+  'tasmanian-wilderness': 'Franklin meets Gordon River Tasmania 1.jpg',
 };
 
 // Files never to pick: looked at on contact sheets (16 Nov 2026) and found to be maps,
 // plans, diagrams, signboards, a logo or a painting rather than a photo of the place
 const REJECT = new Set([
+  // The user's wish (19 Dec 2026): never to be used on the site again
+  'CradleMountain.jpg',
   'GER — BY — Schwaben — Augsburg — Rathausplatz 1 (engl. Hinweistafel zum UNESCO-Status Augsburger Wassermanagement-System) Mattes 2022-11-05.jpg',
   'Wat Pho Si Nai - UNESCO World Heritage Site plaque.JPG',
   'Mahindra Gambia tractor, Bijagos Archipelago, Guinea-Bissau.jpg',

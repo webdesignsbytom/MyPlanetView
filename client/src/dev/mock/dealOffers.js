@@ -18,8 +18,8 @@ export const runningDealOf = (userId, now = new Date()) =>
     .filter((offer) => offer.userId === userId && isRunningDeal(offer, now))
     .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)))[0] ?? null;
 
-/** GET /billing's `deal`: null with a live subscription, as the server's. */
-export const dealFor = (userId, { live = false, now = new Date() } = {}) => (live ? null : dealView(runningDealOf(userId, now), now));
+/** GET /billing's `deal`: null with a live subscription, as the server's; `prices` in `currency`. */
+export const dealFor = (userId, { live = false, now = new Date(), currency } = {}) => (live ? null : dealView(runningDealOf(userId, now), now, currency));
 
 /** GET /billing's `dealKept`: the offer the live subscription took, `{ percentOff, since }`, or null. */
 export function keptDealOf(sub, { live = false } = {}) {

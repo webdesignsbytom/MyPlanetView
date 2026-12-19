@@ -54,6 +54,21 @@ describe('PassportDetailsCard', () => {
     expect(byId('traveller-0-lastname').value).toBe('Reid');
   });
 
+  // 19 Dec 2026, the user's wish: "make these parts on the passport page match our cool style more"
+  it('is the site’s boarding pass, its route and stub the passport office’s, the button in its middle while shut', () => {
+    open({}, { folded: true });
+    const pass = document.querySelector('article[data-boarding-pass]');
+    expect(pass.contains(screen.getByRole('heading', { level: 2 }))).toBe(true);
+    expect(pass.textContent).toContain('Passport office');
+    expect(pass.textContent).toContain('Your details');
+    expect(pass.textContent).toContain('Their page');
+    expect(pass.querySelector('[data-gold-swash]')).toBeTruthy();
+    expect(pass.contains(fields())).toBe(true);
+    expect(toggle().parentElement.className).toContain('justify-items-center');
+    fireEvent.click(toggle());
+    expect(toggle().parentElement.className).toContain('justify-items-end');
+  });
+
   it('lists every traveller under their own name, with every detail the passport shows, filled in', () => {
     open();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Travellers’ details');

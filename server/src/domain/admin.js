@@ -3,15 +3,37 @@
 // queries; the shaping is utils/adminViews.js. Counts are plain COUNTs and sums over whole
 // tables: fine for a page an admin opens now and then.
 import { prisma } from '../prisma.js';
-import { COUNTING_SUBSCRIPTION_STATUSES } from '../utils/constants/plans.js';
+import { COUNTING_SUBSCRIPTION_STATUSES, PAID_PLAN_IDS } from '../utils/constants/plans.js';
 import { ROLES } from '../utils/constants/userConstants.js';
 import { FOR_LIFE_ENDS_AT } from '../utils/promoCodes.js';
 import { DOMAINS } from '../utils/responses/responses.js';
 import { CRON_JOB_IDS, cronAction } from '../utils/cronRuns.js';
 import { LIVE_MAP } from './maps.js';
+import { findPaidSubscriptionRuns } from './subscriptionRuns.js';
+import { recentTrialsSince } from '../utils/priceNumbers.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
+
+/**
+ * The price numbers (docs/JOBS.md job 21; utils/priceNumbers.js priceNumbersView): the paid
+ * plans' subscriptions by plan, interval, status and cancel flag; the trials by plan and outcome,
+ * all time and those started in the last 30 days; and every subscription that ever paid.
+ */
+export async function findPriceNumbers(now = new Date()) {
+  const countAll = { _count: { _all: true } };
+  const [subscriptions, allTime, recent, runs] = await Promise.all([
+    prisma.subscription.groupBy({
+      by: ['plan', 'interval', 'status', 'cancelAtPeriodEnd'],
+      where: { plan: { in: [...PAID_PLAN_IDS] }, status: { in: ['active', 'past_due', 'trialing'] } },
+      ...countAll,
+    }),
+    prisma.planTrial.groupBy({ by: ['plan', 'outcome'], ...countAll }),
+    prisma.planTrial.groupBy({ by: ['plan', 'outcome'], where: { startedAt: { gte: recentTrialsSince(now) } }, ...countAll }),
+    findPaidSubscriptionRuns([...PAID_PLAN_IDS]),
+  ]);
+  return { subscriptions, trials: { allTime, recent }, runs };
+}
 
 /**
  * Where sign-ups come from (docs/API.md "Where sign-ups come from"; 10 Dec 2026, job 3): every
@@ -174,6 +196,7 @@ export const findReferralRewardsForAdmin = ({ take = 50 } = {}) =>
       id: true,
       kind: true,
       amountPence: true,
+      currency: true,
       appliedAt: true,
       createdAt: true,
       referrer: PERSON,

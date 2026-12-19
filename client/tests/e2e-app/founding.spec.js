@@ -37,26 +37,25 @@ test.describe("The founding members' price", () => {
     // 16 Dec 2026, the user's wish: it stands out from the page's other notes, a price tag beside it
     await expect(page.locator('[data-founding-offer] [data-founding-icon] svg')).toBeVisible();
     // Two lines as the plan cards have, and their own shadow, never a gold glow (the user:
-    // "i dont like it glowing", "the other container have 2 borders")
+    // "i dont like it glowing", "the other container have 2 borders"): since 19 Dec 2026 the
+    // plans' tickets' edge and the dashed line inside it
     const edges = (el) => {
       const style = getComputedStyle(el);
-      // The shadows that show: Tailwind's shadow utility puts empty, see-through layers first
-      const shadow = style.boxShadow
-        .split(/,(?![^(]*\))/)
-        .map((layer) => layer.trim())
-        .filter((layer) => !layer.startsWith('rgba(0, 0, 0, 0) 0px 0px 0px 0px'))
-        .join(', ');
-      return { border: style.borderTopWidth, outline: style.outlineStyle, offset: style.outlineOffset, shadow };
+      const inner = getComputedStyle(el, '::before');
+      return { border: style.borderTopWidth, shadow: style.boxShadow, inner: inner.borderTopStyle, inset: inner.top };
     };
     const offerEdges = await page.locator('[data-founding-offer]').evaluate(edges);
-    const cardEdges = await business.evaluate(edges);
+    const cardEdges = await first.evaluate(edges);
     expect(offerEdges).toEqual(cardEdges);
-    expect(offerEdges.outline).toBe('solid');
+    expect(offerEdges.inner).toBe('dashed');
     await expect(business.locator('[data-founding-price="REGULAR"]')).toBeVisible();
-    await expect(business.getByText('£4.49', { exact: true })).toBeVisible();
-    await expect(business.getByText('or £35.99 a year: about four months free')).toBeVisible();
-    await expect(first.getByText('£5.99', { exact: true })).toBeVisible();
-    await expect(first.getByText('or £47.99 a year: about four months free')).toBeVisible();
+    // The yearly price first, as a month (19 Dec 2026, the user's wish), then the monthly one
+    await expect(business.locator('[data-ticket-per-month]')).toContainText('£3.00');
+    await expect(business.locator('[data-ticket-yearly]')).toHaveText('Billed £35.99 a year: about four months free');
+    await expect(business.locator('[data-ticket-monthly]')).toHaveText('or £4.49 paid monthly');
+    await expect(first.locator('[data-ticket-per-month]')).toContainText('£4.00');
+    await expect(first.locator('[data-ticket-yearly]')).toHaveText('Billed £47.99 a year: about four months free');
+    await expect(first.locator('[data-ticket-monthly]')).toHaveText('or £5.99 paid monthly');
     await expect(page.getByRole('article', { name: 'Economy' }).locator('[data-founding-price]')).toHaveCount(0);
 
     // The trial takes the last place, and ends in the founding price
@@ -72,9 +71,12 @@ test.describe("The founding members' price", () => {
     // None left: the usual prices, as the page was before the offer
     await page.goto('/pricing');
     await expect(page.locator('[data-current-plan] h3')).toHaveText('Business');
-    await expect(business.getByText('£5.99', { exact: true })).toBeVisible();
-    await expect(business.getByText('or £47.99 a year: about four months free')).toBeVisible();
-    await expect(first.getByText('£7.99', { exact: true })).toBeVisible();
+    await expect(business.locator('[data-ticket-per-month]')).toContainText('£4.00');
+    await expect(business.locator('[data-ticket-yearly]')).toHaveText('Billed £47.99 a year: about four months free');
+    await expect(business.locator('[data-ticket-monthly]')).toHaveText('or £5.99 paid monthly');
+    await expect(first.locator('[data-ticket-per-month]')).toContainText('£5.34');
+    await expect(first.locator('[data-ticket-yearly]')).toHaveText('Billed £63.99 a year: about four months free');
+    await expect(first.locator('[data-ticket-monthly]')).toHaveText('or £7.99 paid monthly');
     await expect(page.locator('[data-founding-offer]')).toHaveCount(0);
     await expect(page.locator('[data-founding-price]')).toHaveCount(0);
   });
@@ -84,6 +86,9 @@ test.describe("The founding members' price", () => {
     await page.goto('/account');
     const card = planCard(page);
     await expect(card.locator('[data-founding-offer]')).toContainText('Founding members’ price: 1 of 250 places left.');
+    // Yearly first, as a month; then monthly
+    await expect(card.locator('[data-founding-price="REGULAR"]')).toHaveText('£4.00 £3.00 a month, paid yearly (£35.99 a year, usually £47.99), the founding members’ price');
+    await card.getByText('Monthly', { exact: true }).click();
     await expect(card.locator('[data-founding-price="REGULAR"]')).toHaveText('£5.99 £4.49 a month (usually £5.99), the founding members’ price');
 
     await card.getByRole('button', { name: 'Upgrade to Business' }).click();
@@ -103,6 +108,6 @@ test.describe("The founding members' price", () => {
     // The Pricing page is everyone's: no places left there
     await page.goto('/pricing');
     await expect(page.locator('[data-founding-offer]')).toHaveCount(0);
-    await expect(page.getByRole('article', { name: 'First Class' }).getByText('£7.99', { exact: true })).toBeVisible();
+    await expect(page.getByRole('article', { name: 'First Class' }).locator('[data-ticket-monthly]')).toHaveText('or £7.99 paid monthly');
   });
 });

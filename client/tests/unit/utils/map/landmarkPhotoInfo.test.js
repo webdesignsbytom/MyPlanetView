@@ -72,4 +72,13 @@ describe('the generated credits', () => {
       expect(file, slug).toMatch(/\.(jpe?g|png|tiff?|webp)$/i);
     }
   });
+
+  // 19 Dec 2026, the user's wish: Cradle Mountain's photo is never used on the site again
+  it('give the Tasmanian Wilderness the Franklin meeting the Gordon, never Cradle Mountain', () => {
+    expect(Object.values(LANDMARK_PHOTOS).map((entry) => entry[4])).not.toContain('CradleMountain.jpg');
+    const [, , author, licenceAt, file] = LANDMARK_PHOTOS['tasmanian-wilderness'];
+    expect(file).toBe('Franklin meets Gordon River Tasmania 1.jpg');
+    expect(author).toBe('Robyn Jay from Sydney, Australia');
+    expect(LICENCES[licenceAt][0]).toBe('CC BY-SA 2.0');
+  });
 });

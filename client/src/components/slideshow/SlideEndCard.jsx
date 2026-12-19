@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 // Icons
 import { FaLandmark } from 'react-icons/fa';
+import { IoShareSocial } from 'react-icons/io5';
 // Components
 import Button from '@/components/common/Button';
 import Postmark from '@/components/common/Postmark';
@@ -15,6 +16,11 @@ import '@/styles/prints.css';
 const INK = 'pointer-events-none absolute w-[36%] text-(--atlas-gold) opacity-90';
 // The middle's box, inside the postmark's inner ring (Postmark draws it half as big again)
 const ICON_BOX = { x: 68, y: 68, width: 64, height: 64 };
+// The print's width (below): the room the screen's height leaves it, with "Share" on a phone's
+// second row of buttons or without it
+const PRINT_WIDTH = 'w-[clamp(min(10rem,100%),calc((100svh_-_29rem)*1.2),min(100%,34rem,calc(44svh*4/3)))]';
+const PRINT_WIDTH_SHARING =
+  'w-[clamp(min(10rem,100%),calc((100svh_-_32rem)*1.2),min(100%,34rem,calc(44svh*4/3)))] sm:w-[clamp(min(10rem,100%),calc((100svh_-_29rem)*1.2),min(100%,34rem,calc(44svh*4/3)))]';
 
 // The landmark's kind in the middle of its postmark: the user's picture of that kind as a mask in
 // the ink (as LandmarkKindIcon draws it), or a classical building for a kind still waiting for one
@@ -39,10 +45,11 @@ function LandmarkMiddle({ kind, maskId }) {
  * .deckle-print-aged), tilted, under two gold postmarks,
  * a plane at its top right and, at its bottom left, the kind of place the photo's landmark is
  * (its landmark's icon; mountains under a sun when it has none); then "Play again" and "Shuffle
- * and play", then what the show adds (`children`: a shared show's "Make your own travel map", a
- * travel offer). The print is decoration: the live caption says the show has ended.
+ * and play", and "Share" when the show can be shared (`onShare`, 19 Dec 2026, the user's wish:
+ * Slideshow says what it opens), then what the show adds (`children`: a shared show's "Make your
+ * own travel map", a travel offer). The print is decoration: the live caption says the show has ended.
  */
-function SlideEndCard({ photo = null, onPlayAgain, onShuffleAndPlay, children = null }) {
+function SlideEndCard({ photo = null, onPlayAgain, onShuffleAndPlay, onShare = null, children = null }) {
   const id = useId().replace(/[^\w-]/g, '');
   const url = photo ? photo.displayUrl || photo.thumbUrl : null;
   const kind = photoLandmarkKind(photo);
@@ -68,11 +75,12 @@ function SlideEndCard({ photo = null, onPlayAgain, onShuffleAndPlay, children = 
         {url ? (
           // As wide as the screen's height leaves room for (the show's header and controls, the
           // buttons, a shared show's invitation and the stamp's 4rem take about 29rem of it), so they stay in view;
-          // never under 10rem, nor over 34rem or about two thirds of the screen's height
+          // never under 10rem, nor over 34rem or about two thirds of the screen's height; "Share" on
+          // a row of its own on a phone takes 3rem more
           <div
             aria-hidden='true'
             data-end-print={photo.id}
-            className='relative w-[clamp(min(10rem,100%),calc((100svh_-_29rem)*1.2),min(100%,34rem,calc(44svh*4/3)))]'
+            className={`relative ${onShare ? PRINT_WIDTH_SHARING : PRINT_WIDTH}`}
           >
             {/* Its margins are the postmarks' room round it (a share of this box's width) */}
             <div className='deckle-shadow mx-[7%] my-[9%] -rotate-3'>
@@ -93,12 +101,19 @@ function SlideEndCard({ photo = null, onPlayAgain, onShuffleAndPlay, children = 
             />
           </div>
         ) : null}
-        {/* Side by side at their own widths (a wrapping row sized to fit squeezed them together) */}
-        <div className='grid grid-row justify-center gap-2'>
+        {/* Side by side at their own widths (a wrapping row sized to fit squeezed them together);
+            "Share" under the two on a phone, beside them from sm */}
+        <div className='grid grid-cols-[auto_auto] justify-center gap-2 sm:grid-cols-[auto_auto_auto]' data-end-buttons=''>
           <Button onClick={onPlayAgain}>Play again</Button>
           <Button quiet onClick={onShuffleAndPlay}>
             Shuffle and play
           </Button>
+          {onShare ? (
+            <Button quiet onClick={onShare} ariaLabel='Share this slideshow' className='col-span-2 justify-self-center sm:col-span-1'>
+              <IoShareSocial aria-hidden='true' className='self-center' />
+              <span>Share</span>
+            </Button>
+          ) : null}
         </div>
         {children}
       </div>

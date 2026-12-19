@@ -63,6 +63,7 @@ import { loadMapPlan, loadUserPlan, uploadRulesFrom } from '../services/travel/p
 import { extraMapsGiven, extraMapsPaid } from '../utils/plans.js';
 import { mapSlots } from '../utils/mapSlots.js';
 import { extraMapPriceText, planView } from '../utils/constants/plans.js';
+import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import { OtherErrorEvent } from '../event/errorUtils.js';
 import { badRequest, conflict, denyUnless, handler, loadMap, notFound, reply } from './helpers/travel.js';
 import { isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
@@ -425,9 +426,11 @@ async function loadBinnedMap(req) {
   return { map, role: mapRoleFor(map, req.user.id, map?.members?.[0]) };
 }
 
-// Every map slot in use (402, as a new map): the map switcher offers an extra map
-function noFreeSlot(req, res, owner) {
-  const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan)}`;
+// Every map slot in use (402, as a new map): the map switcher offers an extra map, its price in
+// the account's currency (docs/API.md "Prices in your currency")
+async function noFreeSlot(req, res, owner) {
+  const { currency } = await accountCurrency(req.user.id, { ...currencyAsked(req), subscription: owner.subscription ?? null });
+  const message = `${EVENT_MESSAGES.mapSlotsUsed} ${extraMapPriceText(owner.plan, currency)}`;
   const details = limitDetails('extraMap', { used: owner.slots.activeIds.length, max: owner.slots.slots + owner.slots.freeEconomyMaps });
   return reply(res, new OtherErrorEvent(req.user, D, 402, message, 'payment-required'), details);
 }

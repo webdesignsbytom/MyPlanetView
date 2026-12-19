@@ -1,19 +1,21 @@
 import React from 'react';
 // Utils
-import { monthsFreeWords, priceText } from '@/utils/plans/billing';
+import { monthsFreeWords, priceText, yearlyMonthText } from '@/utils/plans/billing';
 
+// Yearly first (19 Dec 2026, the user's wish: the yearly price first, as a monthly figure)
 const CHOICES = [
-  { value: 'MONTH', label: 'Monthly' },
   { value: 'YEAR', label: 'Yearly' },
+  { value: 'MONTH', label: 'Monthly' },
 ];
 
 const capitalised = (words) => (words ? words[0].toUpperCase() + words.slice(1) : null);
 
-// Paying monthly or yearly, as two ticket-style radio cards (like the map's group
-// picker). `prices` ({ MONTH, YEAR } in pence) puts each price on its card. The yearly card
-// says what a year saves ("About four months free"): `yearlyHint`'s words, else worked out
-// from `prices`.
-function IntervalPicker({ value, onChange, name, legend = 'How do you want to pay?', prices = null, yearlyHint, disabled = false }) {
+// Paying yearly or monthly, as two ticket-style radio cards (like the map's group picker),
+// yearly first. `prices` ({ MONTH, YEAR } in `currency`'s smallest unit) puts each price on its
+// card, the yearly one as its month ("£3.25 a month, paid yearly") over the year's total.
+// The yearly card says what a year saves ("About four months free"): `yearlyHint`'s words, else
+// worked out from `prices`.
+function IntervalPicker({ value, onChange, name, legend = 'How do you want to pay?', prices = null, currency, yearlyHint, disabled = false }) {
   const hints = { YEAR: capitalised(yearlyHint === undefined ? monthsFreeWords(prices) : yearlyHint) };
   return (
     // min-w-0: a fieldset is never narrower than its content otherwise, which widened the
@@ -39,7 +41,12 @@ function IntervalPicker({ value, onChange, name, legend = 'How do you want to pa
               className='sr-only'
             />
             <span className='font-travel text-lg uppercase leading-tight tracking-wide'>{choice.label}</span>
-            {prices ? <span className='text-sm'>{priceText(prices[choice.value], choice.value)}</span> : null}
+            {prices ? (
+              <span className='text-sm' data-interval-price={choice.value}>
+                {choice.value === 'YEAR' ? yearlyMonthText(prices.YEAR, currency) : priceText(prices.MONTH, 'MONTH', currency)}
+              </span>
+            ) : null}
+            {prices && choice.value === 'YEAR' ? <span className='text-xs'>{priceText(prices.YEAR, 'YEAR', currency)}</span> : null}
             {hints[choice.value] ? <span className='text-xs opacity-80'>{hints[choice.value]}</span> : null}
           </label>
         ))}

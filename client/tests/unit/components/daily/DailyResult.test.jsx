@@ -14,7 +14,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('the result to share', () => {
   it('is the number, the score and a square per guess, with the address', () => {
     render(<DailyResult number={12} guesses={[miss('ES', 1050, 'NE'), right('FR')]} won />);
-    expect(document.querySelector('[data-daily-share-text]').textContent).toBe(['Daily landmark #12: 2/6', '🟧↗️ 🟩', DAILY_URL].join('\n'));
+    expect(document.querySelector('[data-daily-share-text]').textContent).toBe(['Daily landmark, 20 Dec 2026: 2/6', '🟧↗️ 🟩', DAILY_URL].join('\n'));
     expect(screen.getByText('Share your result')).toBeTruthy();
   });
 
@@ -30,7 +30,7 @@ describe('the result to share', () => {
     render(<DailyResult number={12} guesses={[right('FR')]} won />);
     fireEvent.click(screen.getByText('Copy the result'));
     expect(await screen.findByText('The result is copied: paste it into a chat.')).toBeTruthy();
-    expect(writeText).toHaveBeenCalledWith(['Daily landmark #12: 1/6', '🟩', DAILY_URL].join('\n'));
+    expect(writeText).toHaveBeenCalledWith(['Daily landmark, 20 Dec 2026: 1/6', '🟩', DAILY_URL].join('\n'));
   });
 
   it('says how to copy it when the browser won’t', async () => {

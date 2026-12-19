@@ -59,10 +59,10 @@ test.describe('Where to go, month by month', () => {
     await expect(index.getByRole('link', { name: 'September' })).toBeVisible();
     await fits(index.getByRole('link'), 12);
     if (page.viewportSize().width < 640) {
-      // Three to a row on a phone
-      const tops = await index.getByRole('link').evaluateAll((links) => links.slice(0, 4).map((a) => Math.round(a.getBoundingClientRect().top)));
-      expect(new Set(tops.slice(0, 3)).size).toBe(1);
-      expect(tops[3]).toBeGreaterThan(tops[0]);
+      // Pills with an arrow since 19 Dec 2026 (the finder's card): two to a row on this phone
+      const tops = await index.getByRole('link').evaluateAll((links) => links.slice(0, 3).map((a) => Math.round(a.getBoundingClientRect().top)));
+      expect(tops[1]).toBe(tops[0]);
+      expect(tops[2]).toBeGreaterThan(tops[0]);
     }
 
     await page.goto('/where-to-go/may');

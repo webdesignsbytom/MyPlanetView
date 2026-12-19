@@ -121,20 +121,52 @@ describe('creditSections', () => {
     expect(find(sections, 'home:392').picture.src).toBeTruthy();
   });
 
-  it('credits the About, FAQ and bucket list pages’ photos, each cut to its shape', () => {
+  it('credits the About, FAQ, Pricing, bucket list, challenges, Vs mode and passport pages’ photos, each cut to its shape', () => {
     const groups = sectionOf(sections, 'pages').groups;
     expect(groups.map((group) => [group.title, group.entries.length])).toEqual([
-      ['About', 5],
+      ['About', 6],
       ['FAQ', 1],
+      ['Pricing', 3],
       ['Bucket list', 2],
+      ['Challenges', 3],
+      ['Vs mode', 2],
+      ['Passport', 3],
+      ['Country guides', 4],
     ]);
+    // The country guides' index (19 Dec 2026): the top's two prints and the banner
+    expect(find(sections, 'countries:westminster-palace-and-abbey').place).toBe('At the top of the page');
+    expect(find(sections, 'countries:nahanni-national-park')).toMatchObject({ place: 'The banner at the foot of the page', licence: 'Public domain' });
+    expect(find(sections, 'countries:historic-city-of-ayutthaya').picture.src).toContain('ayutthaya-1200.webp');
+    expect(find(sections, 'countries:paraty-and-ilha-grande')).toMatchObject({ place: 'At the top of the page', licence: 'Public domain' });
+    // The challenges pages' top (19 Dec 2026)
+    expect(find(sections, 'challenges:uluru-kata-tjuta-national-park').place).toBe('At the top of the challenges pages');
+    expect(find(sections, 'challenges:okavango-delta').place).toBe('At the top of the challenges pages');
     for (const item of groups.flatMap((group) => group.entries)) {
       expect(['Public domain', 'CC0']).toContain(item.licence);
-      expect(item.note).toBe(CROPPED_WORDS);
+      // Vs mode's two keep their whole frame (both 3:2 already)
+      expect(item.note).toBe(item.id.startsWith('vs:') ? null : CROPPED_WORDS);
       expect(item.place).toBeTruthy();
     }
+    // Vs mode's top (19 Dec 2026)
+    expect(find(sections, 'vs:friends-ridge')).toMatchObject({ place: 'At the top of the page', author: 'Matheus Ferrero', licence: 'CC0' });
+    expect(find(sections, 'vs:friends-sunset').picture.src).toContain('friends-sunset-1200.webp');
+    // The passport page's top (19 Dec 2026)
+    expect(find(sections, 'passport:eiffel-tower').place).toBe('At the top of the passport page');
+    expect(find(sections, 'passport:nubian-monuments-abu-simbel').picture.src).toContain('abu-simbel-1200.webp');
     expect(find(sections, 'about:palaces-of-ludwig-ii-neuschwanstein').name).toBe('Neuschwanstein Castle');
     expect(find(sections, 'about:couple')).toMatchObject({ author: 'Christopher Burns', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' });
+    // About's banner to the plans (19 Dec 2026)
+    expect(find(sections, 'about:plans')).toMatchObject({ place: 'The banner to the plans', author: 'Tim Bogdanov', licence: 'CC0' });
+    expect(find(sections, 'about:plans').picture.src).toContain('silver-rock-sunrise-1600.webp');
+    // About's banner to the plans (19 Dec 2026)
+    expect(find(sections, 'about:plans')).toMatchObject({ place: 'The banner to the plans', author: 'Tim Bogdanov', licence: 'CC0' });
+    expect(find(sections, 'about:plans').picture.src).toContain('silver-rock-sunrise-1600.webp');
+    // The Pricing page's (19 Dec 2026): the top's two prints and the banner
+    expect(find(sections, 'pricing-heroleft:fanjingshan')).toMatchObject({ place: 'The left print at the top of the page', licence: 'CC0' });
+    expect(find(sections, 'pricing-heroright:trunk-bay').picture.src).toContain('hero-trunk-bay-1200.webp');
+    expect(find(sections, 'pricing-banner:ha-long-bay').place).toBe('The banner at the foot of the page');
+    // The FAQ's banner (19 Dec 2026: Cradle Mountain is never to be used on the site again)
+    expect(find(sections, 'faq:papahanaumokuakea').picture.src).toContain('papahanaumokuakea-1200.webp');
   });
 });
 
@@ -147,8 +179,10 @@ describe('filterCredits', () => {
 
   it('finds a photo by its name, without caring for capitals or accents', () => {
     const found = filterCredits(sections, 'EIFFEL');
-    expect(found.map((section) => section.id)).toEqual(['landmarks']);
-    expect(entriesOf(found[0]).map((item) => item.id)).toEqual(['landmark:eiffel-tower']);
+    // Its landmark photo, and the print of it at the top of the passport page (19 Dec 2026)
+    expect(found.map((section) => section.id)).toEqual(['pages', 'landmarks']);
+    expect(entriesOf(found[0]).map((item) => item.id)).toEqual(['passport:eiffel-tower']);
+    expect(entriesOf(found[1]).map((item) => item.id)).toEqual(['landmark:eiffel-tower']);
     expect(creditCount(filterCredits(sections, 'chichen itza'))).toBe(creditCount(filterCredits(sections, 'Chichén Itzá')));
   });
 

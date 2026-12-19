@@ -9,10 +9,17 @@ import {
   PLANS,
   PLAN_IDS,
   TRANSFER_GRACE_DAYS,
+  CURRENCIES,
+  DEFAULT_CURRENCY,
+  PRICES,
+  chooseCurrency,
+  currencyOf,
+  extraMapPrice,
   extraMapPriceText,
-  formatPence,
+  formatPrice,
   isTopPlan,
   planOf,
+  planPrice,
   planView,
   pricesView,
 } from '../src/utils/constants/plans.js';
@@ -28,16 +35,6 @@ describe('plan constants', () => {
     expect(PLAN_IDS).toEqual(['FREE', 'REGULAR', 'PREMIUM']);
     expect(BILLING_INTERVALS).toEqual(['MONTH', 'YEAR']);
     expect(PLAN_IDS.map((id) => PLANS[id].name)).toEqual(['Economy', 'Business', 'First Class']);
-    expect(PLAN_IDS.map((id) => PLANS[id].price)).toEqual([
-      { MONTH: 0, YEAR: 0 },
-      { MONTH: 599, YEAR: 4799 },
-      { MONTH: 799, YEAR: 6399 },
-    ]);
-    expect(PLAN_IDS.map((id) => PLANS[id].extraMap)).toEqual([
-      { MONTH: 399, YEAR: 3900 },
-      { MONTH: 399, YEAR: 3900 },
-      { MONTH: 599, YEAR: 5900 },
-    ]);
     expect(PLAN_IDS.map((id) => PLANS[id].limits)).toEqual([
       { photosPerCountry: 30, keepsOriginals: false, videos: false, videosPerCountry: 0, storageCapBytes: null, photoShows: 2 },
       { photosPerCountry: 200, keepsOriginals: true, videos: false, videosPerCountry: 0, storageCapBytes: 50 * GB, photoShows: 25 },
@@ -79,24 +76,89 @@ describe('plan constants', () => {
     });
   });
 
-  it('words prices', () => {
-    expect(formatPence(399)).toBe('£3.99');
-    expect(formatPence(3900)).toBe('£39');
-    expect(formatPence(0)).toBe('£0');
-    expect(formatPence(450)).toBe('£4.50');
-    expect(extraMapPriceText('FREE')).toBe('An extra map costs £3.99 a month or £39 a year.');
-    expect(extraMapPriceText('REGULAR')).toBe('An extra map costs £3.99 a month or £39 a year.');
-    expect(extraMapPriceText('PREMIUM')).toBe('An extra map costs £5.99 a month or £59 a year.');
+  it('words prices in each currency', () => {
+    expect(formatPrice(399, 'GBP')).toBe('£3.99');
+    expect(formatPrice(3900, 'GBP')).toBe('£39');
+    expect(formatPrice(0, 'GBP')).toBe('£0');
+    expect(formatPrice(450, 'GBP')).toBe('£4.50');
+    expect(formatPrice(4900, 'USD')).toBe('$49');
+    expect(formatPrice(699, 'eur')).toBe('€6.99');
+    expect(formatPrice(1049, 'CAD')).toBe('C$10.49');
+    expect(formatPrice(11999, 'AUD')).toBe('A$119.99');
+    // Anything else is the default currency's
+    expect(formatPrice(799, 'JPY')).toBe('$7.99');
+    expect(extraMapPriceText('FREE', 'GBP')).toBe('An extra map costs £3.99 a month or £39 a year.');
+    expect(extraMapPriceText('REGULAR', 'GBP')).toBe('An extra map costs £3.99 a month or £39 a year.');
+    expect(extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59 a year.');
+    expect(extraMapPriceText('REGULAR', 'USD')).toBe('An extra map costs $4.99 a month or $49 a year.');
   });
 
-  it('lists every price for GET /billing', () => {
-    const prices = pricesView();
+  it('lists every price in a currency for GET /billing', () => {
+    const prices = pricesView('GBP');
     expect(prices.currency).toBe('GBP');
+    expect(prices.plans.FREE).toEqual({ MONTH: 0, YEAR: 0 });
     expect(prices.plans.PREMIUM).toEqual({ MONTH: 799, YEAR: 6399 });
     expect(prices.extraMap.PREMIUM).toEqual({ MONTH: 599, YEAR: 5900 });
+    expect(pricesView('usd').plans.REGULAR).toEqual({ MONTH: 799, YEAR: 5999 });
+    expect(pricesView().currency).toBe(DEFAULT_CURRENCY);
     // A copy: changing it changes nothing
     prices.plans.PREMIUM.MONTH = 1;
-    expect(PLANS.PREMIUM.price.MONTH).toBe(799);
+    expect(planPrice('PREMIUM', 'MONTH', 'GBP')).toBe(799);
+  });
+});
+
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5)
+describe('prices in each currency', () => {
+  // The amounts the user approved on 19 Dec 2026, and the extra maps' set the same day
+  const APPROVED = {
+    GBP: { REGULAR: [599, 4799], PREMIUM: [799, 6399], standard: [399, 3900], premium: [599, 5900] },
+    USD: { REGULAR: [799, 5999], PREMIUM: [999, 7999], standard: [499, 4900], premium: [799, 7900] },
+    EUR: { REGULAR: [699, 5499], PREMIUM: [899, 7499], standard: [499, 4900], premium: [699, 6900] },
+    CAD: { REGULAR: [999, 7999], PREMIUM: [1399, 10999], standard: [699, 6900], premium: [999, 9900] },
+    AUD: { REGULAR: [1199, 8999], PREMIUM: [1599, 11999], standard: [799, 7900], premium: [1199, 11900] },
+  };
+
+  it('has every plan and extra map in every currency, at the approved amounts', () => {
+    expect(CURRENCIES).toEqual(['GBP', 'USD', 'EUR', 'CAD', 'AUD']);
+    expect(DEFAULT_CURRENCY).toBe('USD');
+    expect(Object.keys(PRICES)).toEqual(CURRENCIES);
+    for (const currency of CURRENCIES) {
+      const want = APPROVED[currency];
+      expect([planPrice('REGULAR', 'MONTH', currency), planPrice('REGULAR', 'YEAR', currency)]).toEqual(want.REGULAR);
+      expect([planPrice('PREMIUM', 'MONTH', currency), planPrice('PREMIUM', 'YEAR', currency)]).toEqual(want.PREMIUM);
+      for (const plan of ['FREE', 'REGULAR']) expect([extraMapPrice(plan, 'MONTH', currency), extraMapPrice(plan, 'YEAR', currency)]).toEqual(want.standard);
+      expect([extraMapPrice('PREMIUM', 'MONTH', currency), extraMapPrice('PREMIUM', 'YEAR', currency)]).toEqual(want.premium);
+      expect(planPrice('FREE', 'YEAR', currency)).toBe(0);
+    }
+  });
+
+  it('makes a year cheaper than twelve months, and First Class dearer, in every currency', () => {
+    for (const currency of CURRENCIES) {
+      for (const plan of ['REGULAR', 'PREMIUM']) expect(planPrice(plan, 'YEAR', currency)).toBeLessThan(planPrice(plan, 'MONTH', currency) * 12);
+      expect(planPrice('PREMIUM', 'MONTH', currency)).toBeGreaterThan(planPrice('REGULAR', 'MONTH', currency));
+      expect(extraMapPrice('PREMIUM', 'MONTH', currency)).toBeGreaterThan(extraMapPrice('REGULAR', 'MONTH', currency));
+    }
+  });
+
+  it('answers null for an interval that is not one, and the default currency for one that is not ours', () => {
+    expect(planPrice('REGULAR', 'WEEK', 'GBP')).toBeNull();
+    expect(extraMapPrice('REGULAR', 'WEEK', 'GBP')).toBeNull();
+    expect(planPrice('REGULAR', 'MONTH', 'JPY')).toBe(planPrice('REGULAR', 'MONTH', DEFAULT_CURRENCY));
+  });
+
+  it('reads a currency, and chooses the one an account sees', () => {
+    expect(currencyOf('usd')).toBe('USD');
+    expect(currencyOf(' Eur ')).toBe('EUR');
+    expect(currencyOf('JPY')).toBeNull();
+    expect(currencyOf(null)).toBeNull();
+    // Billed in it: fixed, whatever else is asked
+    expect(chooseCurrency({ billed: 'gbp', asked: 'USD', saved: 'EUR', guess: 'CAD' })).toBe('GBP');
+    // Else the picker's choice, then the profile's, then the guess, then US dollars
+    expect(chooseCurrency({ asked: 'USD', saved: 'EUR', guess: 'CAD' })).toBe('USD');
+    expect(chooseCurrency({ saved: 'eur', guess: 'CAD' })).toBe('EUR');
+    expect(chooseCurrency({ guess: 'CAD' })).toBe('CAD');
+    expect(chooseCurrency({ asked: 'JPY' })).toBe('USD');
+    expect(chooseCurrency()).toBe('USD');
   });
 });
 

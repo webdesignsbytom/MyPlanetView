@@ -17,7 +17,9 @@ describe('the cover colours', () => {
   it('set the board’s colour, or leave the plan’s', () => {
     expect(coverBoard('GREEN')).toEqual({ '--board': 'var(--cover-green)' });
     expect(coverBoard(null)).toBeUndefined();
-    expect(coverBoard('PINK')).toBeUndefined();
+    expect(coverBoard('PURPLE')).toBeUndefined();
+    // Pink, a leather of its own (19 Dec 2026, the user's wish)
+    expect(coverBoard('PINK')).toEqual({ '--board': 'var(--cover-pink)' });
   });
 
   it('know each plan’s own', () => {
@@ -62,10 +64,12 @@ describe('PassportCoverPicker', () => {
   it('ticks the plan’s own colour and lettering when none is chosen', () => {
     render(<PassportCoverPicker value={null} plan={{ id: 'REGULAR' }} onChange={() => {}} onLetteringChange={() => {}} />);
     expect(swatch('NAVY').checked).toBe(true);
-    expect(document.querySelector('[data-cover-colour="NAVY"]').textContent).toContain('Your plan’s');
+    // Each its name alone, never "Your plan’s" under the plan's own (19 Dec 2026, the user's report)
+    expect(document.querySelector('[data-cover-colour="NAVY"] > span:last-child').textContent).toBe('Navy');
     expect(screen.getByLabelText(/Green/).getAttribute('type')).toBe('radio');
     expect(letters('SILVER').checked).toBe(true);
-    expect(document.querySelector('[data-cover-lettering="SILVER"]').textContent).toContain('Your plan’s');
+    expect(document.querySelector('[data-cover-lettering="SILVER"] > span:last-child').textContent).toBe('Silver');
+    expect(document.querySelector('[data-passport-cover-card]').textContent).not.toContain('Your plan');
     expect(screen.getByText(/sees the colour and lettering chosen/)).toBeTruthy();
     expect([...document.querySelectorAll('legend')].map((l) => l.textContent)).toEqual(['Cover colour', 'Lettering']);
   });
@@ -98,6 +102,56 @@ describe('PassportCoverPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith('TAN');
     fireEvent.click(swatch('BURGUNDY'));
     expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  // 19 Dec 2026, the user's wish: "add a pink passport option"
+  it('offers pink, its little passport in the pink leather, and the seven in one row from sm', () => {
+    const onChange = vi.fn();
+    render(<PassportCoverPicker value={null} lettering={null} plan={{ id: 'FREE' }} onChange={onChange} onLetteringChange={() => {}} />);
+    const pink = document.querySelector('[data-cover-colour="PINK"]');
+    expect(pink.textContent).toContain('Pink');
+    expect(pink.querySelector('[data-little-passport]').style.backgroundColor).toBe('var(--cover-pink)');
+    fireEvent.click(pink.querySelector('input'));
+    expect(onChange).toHaveBeenLastCalledWith('PINK');
+    const row = document.querySelector('[data-cover-colours]');
+    expect(row.children).toHaveLength(7);
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-4', 'sm:grid-cols-7']));
+  });
+
+  // 19 Dec 2026, the user's wish: "remove this line under the text. we dont need two lines"
+  it('has no rule between its words and the colours, only the heading’s own lines', () => {
+    render(<PassportCoverPicker value={null} lettering={null} plan={{ id: 'FREE' }} onChange={() => {}} onLetteringChange={() => {}} />);
+    const card = document.querySelector('section[data-passport-cover-card]');
+    expect(card.querySelector('.atlas-rule')).toBeNull();
+    expect(card.querySelector('header').nextElementSibling.tagName).toBe('FIELDSET');
+  });
+
+  // 19 Dec 2026, the user's wish: "make these parts on the passport page match our cool style more"
+  it('is its own card under a pass’s header, each choice a little closed passport, the ones in use lifted and ticked', () => {
+    render(<PassportCoverPicker value='GREEN' lettering={null} plan={{ id: 'REGULAR' }} onChange={() => {}} onLetteringChange={() => {}} />);
+    const card = document.querySelector('section[data-passport-cover-card]');
+    expect(card.className).toContain('atlas-card');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Passport design');
+    expect(card.getAttribute('aria-labelledby')).toBe(screen.getByRole('heading', { level: 2 }).id);
+    expect(card.querySelector('[data-gold-swash]')).toBeTruthy();
+    expect(card.textContent).toContain('Passport office');
+    const books = card.querySelectorAll('[data-little-passport]');
+    expect(books).toHaveLength(COVER_COLOURS.length + COVER_LETTERINGS.length);
+    for (const book of books) expect(book.getAttribute('aria-hidden')).toBe('true');
+    // Each colour in the lettering in use (the plan's silver), each lettering on the leather in use
+    const navy = document.querySelector('[data-cover-colour="NAVY"] [data-little-passport]');
+    expect(navy.style.backgroundColor).toBe('var(--cover-navy)');
+    expect(navy.style.color).toBe('var(--foil-silver)');
+    const gold = document.querySelector('[data-cover-lettering="GOLD"] [data-little-passport]');
+    expect(gold.style.backgroundColor).toBe('var(--cover-green)');
+    expect(gold.style.color).toBe('var(--foil-gold)');
+    // The ones in use lifted, ringed and ticked; the rest not
+    const green = document.querySelector('[data-cover-colour="GREEN"] [data-little-passport]');
+    expect(green.className).toContain('outline-atlas-gold');
+    expect(green.querySelector('svg[stroke="currentColor"], svg')).toBeTruthy();
+    expect(navy.className).not.toContain('outline-atlas-gold');
+    expect(document.querySelector('[data-cover-lettering="SILVER"] [data-little-passport]').className).toContain('outline-atlas-gold');
+    expect(gold.className).not.toContain('outline-atlas-gold');
   });
 
   it('waits while it saves, and says why it couldn’t', () => {

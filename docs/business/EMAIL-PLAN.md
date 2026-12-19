@@ -45,7 +45,7 @@ The reminders are needed whatever we'd like: card schemes and consumer law expec
 
 - **Built:** "On this day" and "Welcome home".
 - **Your year in travel,** in late December: an email pointing to the year's recap on the map.
-- **A monthly note,** the first week of each month: the month's photo theme, what's new on the site, and one place in season ("Where to go in March"). Its job is a reason to open the map every month.
+- **A monthly note,** the first week of each month: what's new on the site, and one place in season ("Where to go in March"). Its job is a reason to open the map every month.
 - **"Your map misses you,"** after 45 days without a visit: one of their own photos, as "On this day" picks one. Needs the day they were last seen (from their sessions).
 - **"Your year with First Class,"** 14 days before a yearly plan renews: what they added in the year (photos and originals kept, countries, stamps), then the date and the amount. Stripe's own renewal email is on too (`docs/launch/LAUNCH-CHECKLIST.md`).
 - **A failed payment:** Stripe's own emails and retries (the checklist).

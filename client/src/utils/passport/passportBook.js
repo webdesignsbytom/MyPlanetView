@@ -46,6 +46,8 @@ export const COVER_COLOURS = Object.freeze([
   { id: 'GREEN', label: 'Green', token: '--cover-green' },
   { id: 'BLUE', label: 'Blue', token: '--cover-blue' },
   { id: 'TAN', label: 'Tan', token: '--cover-tan' },
+  // 19 Dec 2026, the user's wish: "add a pink passport option"
+  { id: 'PINK', label: 'Pink', token: '--cover-pink' },
 ]);
 const PLAN_COVER_COLOUR = { FREE: 'BURGUNDY', REGULAR: 'NAVY', PREMIUM: 'BLACK' };
 
@@ -178,6 +180,68 @@ export function bookFitHeight({ viewport, top, bar, need = 0 }) {
   const firstView = (room - top) * BOOK_TALLER;
   const usual = Math.max(BOOK_MIN_PX, Math.min(most, firstView));
   return Math.round(Math.max(usual, Math.min(need, fits)));
+}
+
+// Phones (19 Dec 2026, the user's wish: "the passports first page needs to fit in the screen on
+// the phones ... if we need to make stuff smaller on very small phones we can do that also. other
+// pages can scroll but the cover and this first page need to fit on screen")
+export const PASSPORT_SHAPE = 125 / 88; // a passport's height over its width, 88 × 125 mm
+export const PHONE_BOOK_MIN_PX = 420; // the closed cover's words need about this
+// A travellers' page too tall for the book is drawn smaller to fit, down to the last of these.
+// Drawn smaller, its words have more room across and wrap less, so it's shorter than its
+// full-size height scaled: the book measures it laid out at each of these (PassportLeaf's
+// `measureZoom`) and draws it at the largest that fits.
+export const PAGE_ZOOM_STEPS = [0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6];
+export const PAGE_ZOOM_MIN = PAGE_ZOOM_STEPS[PAGE_ZOOM_STEPS.length - 1];
+// Before a page is drawn smaller than this, the book takes the whole screen, its page bar a
+// scroll below it
+export const PAGE_ZOOM_WITH_BAR = 0.85;
+const SAFE_PX = 1; // room for rounding
+
+/**
+ * How much smaller a travellers' page is drawn to fit a book `height` tall. `need` is the whole
+ * page's height at full size, `content` the part drawn smaller (its words and photos; the
+ * running head, page number and edges keep their size), `steps` that part's height laid out for
+ * each of PAGE_ZOOM_STEPS ({ zoom, content }, at full size), all measured. 1 when it fits; else
+ * the largest step that fits, or the full-size layout scaled down exactly to fit where that's
+ * larger (it can only be shorter laid out for that zoom); never under PAGE_ZOOM_MIN (below that
+ * it scrolls).
+ */
+export function pageZoom({ need, content, steps = [] }, height) {
+  if (!need || need <= height || !content) return 1;
+  const chrome = need - content;
+  const room = height - chrome - SAFE_PX;
+  const scaled = Math.floor((room / content) * 1000) / 1000;
+  const fitting = steps.filter((step) => step.content * step.zoom <= room).map((step) => step.zoom);
+  return Math.min(1, Math.max(PAGE_ZOOM_MIN, scaled, ...fitting));
+}
+
+/**
+ * The book's height on a phone, and each travellers' page's zoom (pageZoom), by its leaf's key.
+ * The book is a passport's shape at the screen's width (`width`), and taller where the
+ * travellers' pages need it (`pages`: { key, need, content }, measured), as far as book and bar
+ * (`bar` tall) both fit on a `viewport`-tall screen once scrolled to; a page that still doesn't
+ * fit is drawn smaller. When that would take it under PAGE_ZOOM_WITH_BAR (a small phone), the
+ * book may take the whole screen instead, the bar a scroll below. Never under PHONE_BOOK_MIN_PX
+ * (a phone held sideways: the page scrolls on to the book's foot, and as the book can't fit the
+ * screen anyway, its pages aren't drawn smaller: they scroll inside it, as on 8 Dec 2026).
+ */
+export function phoneBookFit({ viewport, bar, width, pages = [] }) {
+  const shape = Math.round(width * PASSPORT_SHAPE);
+  const wanted = Math.max(shape, ...pages.map((page) => page.need || 0));
+  const withBar = viewport - bar - BOOK_GAP_PX - 2 * BAR_MARGIN_PX;
+  const alone = viewport - 2 * BAR_MARGIN_PX;
+  const heightIn = (room) => Math.round(Math.max(PHONE_BOOK_MIN_PX, Math.min(wanted, room)));
+  const smallest = (height) => Math.min(1, ...pages.map((page) => pageZoom(page, height)));
+  let height = heightIn(withBar);
+  if (smallest(height) < PAGE_ZOOM_WITH_BAR) height = heightIn(alone);
+  const zooms = {};
+  if (height > alone) return { height, zooms };
+  for (const page of pages) {
+    const zoom = pageZoom(page, height);
+    if (zoom < 1) zooms[page.key] = zoom;
+  }
+  return { height, zooms };
 }
 
 /** "1 photo", "3 photos". */

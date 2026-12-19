@@ -66,7 +66,7 @@ export async function rewardReferrerFor(friendId, now = new Date()) {
       // Negative: money off the customer's next invoices
       await stripe.customers.createBalanceTransaction(
         customer,
-        { amount: -reward.amountPence, currency: 'gbp', description: 'A free month: a friend you invited joined' },
+        { amount: -reward.amountPence, currency: reward.currency ?? 'gbp', description: 'A free month: a friend you invited joined' },
         { idempotencyKey: `referral-reward-${reward.id}` },
       );
       await markReferralRewardAppliedInDB(reward.id, now);

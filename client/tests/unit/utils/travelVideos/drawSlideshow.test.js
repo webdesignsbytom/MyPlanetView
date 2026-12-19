@@ -59,7 +59,7 @@ describe('slideshowPainter', () => {
     const painter = await slideshowPainter({ map, plan, pictures });
     const [intro, end] = contexts;
     expect(textsDrawn(intro)).toEqual(expect.arrayContaining(['MY TRAVELS IN PHOTOS', map.name, '3 photos from 2 countries', DISPLAY_BUSINESS_URL]));
-    expect(textsDrawn(end)).toEqual(expect.arrayContaining(['3', 'photos', '2', 'countries', 'Map your own travels at']));
+    expect(textsDrawn(end)).toEqual(expect.arrayContaining(['3', 'PHOTOS', '2', 'COUNTRIES', 'Map your own travels at']));
     expect(frameAt(painter, 0.5).calls.find((c) => c.name === 'drawImage').args[0]).toBe(intro.canvas);
     expect(frameAt(painter, plan.seconds - 0.1).calls.find((c) => c.name === 'drawImage').args[0]).toBe(end.canvas);
   });

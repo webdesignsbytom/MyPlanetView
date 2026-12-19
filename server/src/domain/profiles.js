@@ -63,3 +63,19 @@ export const saveSignupSource = (userId, signupSource) =>
     create: { userId, signupSource },
     select: { signupSource: true },
   });
+
+/**
+ * The currency an account sees prices in until it's billed (docs/API.md "Prices in your
+ * currency"), lower case, or null.
+ */
+export const findProfileCurrency = async (userId) =>
+  (await prisma.profile.findUnique({ where: { userId }, select: { currency: true } }))?.currency ?? null;
+
+/** Keep the currency an account sees prices in (lower case), creating the Profile row if missing. */
+export const saveProfileCurrency = (userId, currency) =>
+  prisma.profile.upsert({
+    where: { userId },
+    update: { currency },
+    create: { userId, currency },
+    select: { currency: true },
+  });

@@ -1,8 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
-// them as they work when on (photoThemesOff.test.js tests them off)
-vi.mock('../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
+import { describe, it, expect } from 'vitest';
 import {
   BADGES,
   BADGE_KEYS,
@@ -66,14 +62,6 @@ describe('site badges', () => {
     expect(of(progress, 'unesco-5').earned).toBe(true);
     expect(of(progress, 'photos-100').earned).toBe(true);
     expect(of(progress, 'photos-1000')).toMatchObject({ have: 150, need: 1000 });
-  });
-
-  it('count the monthly themes entered: 3, 6 and 12', () => {
-    const progress = badgeProgress({ themes: 6 });
-    expect(of(progress, 'themes-3').earned).toBe(true);
-    expect(of(progress, 'themes-6')).toMatchObject({ have: 6, need: 6, earned: true });
-    expect(of(progress, 'themes-12')).toMatchObject({ have: 6, need: 12, earned: false });
-    expect(of(badgeProgress({}), 'themes-3').have).toBe(0);
   });
 
   it('award "All countries" for every country the map shows: the UK, or its four nations on a split map', () => {

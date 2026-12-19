@@ -3,9 +3,9 @@ import React from 'react';
 import useCommunityCounts from '@/hooks/useCommunityCounts';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
-import PaperCard from '@/components/common/PaperCard';
 import PricingQuote from './PricingQuote';
 import PricingReview from './PricingReview';
+import PricingHeading from './PricingHeading';
 // Utils
 import { colouredInText, reviewSiteLine } from '@/utils/members/membersSay';
 import { SHOWN_MEMBER_WORDS } from '@/utils/members/shownMemberWords';
@@ -18,23 +18,29 @@ import { SHOWN_MEMBER_WORDS } from '@/utils/members/shownMemberWords';
  * In development, while the file has nothing, the test site's samples (utils/members/shownMemberWords.js).
  * The words are in the first render (the build saves them); the count arrives after it.
  * The lists are props for the tests; the page passes nothing.
+ * Since 19 Dec 2026 (the user's design) its heading is on the page between gold lines and each
+ * quote and review a card of its own, three to a row from lg.
  */
 function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN_MEMBER_WORDS.reviews, site = SHOWN_MEMBER_WORDS.site }) {
   const counts = useCommunityCounts();
   const colouredIn = counts?.countriesColouredIn ?? null;
   const hasWords = quotes.length > 0 || reviews.length > 0 || Boolean(site);
 
+  // Nothing to show takes no room on the page (its parts' gap)
+  if (colouredIn === null && !hasWords) return null;
+
   return (
-    <>
+    <div className='grid gap-8'>
       {colouredIn !== null ? (
         <p data-community-count='' className='text-center text-lg tracking-wide text-ground-title sm:text-xl'>
           {colouredInText(colouredIn)}
         </p>
       ) : null}
       {hasWords ? (
-        <PaperCard title='What members say' titleId='pricing-members-heading' bodyClassName='gap-6' data-members-say=''>
+        <section aria-labelledby='pricing-members-heading' className='grid gap-8' data-members-say=''>
+          <PricingHeading id='pricing-members-heading' title='What members say' />
           {site ? (
-            <p data-review-site='' className='text-atlas-cream'>
+            <p data-review-site='' className='pricing-paper text-center'>
               <AppAnchor href={site.url} target='_blank' className='underline hover:brightness-125'>
                 {reviewSiteLine(site)}
                 <span className='sr-only'> (opens in a new tab)</span>
@@ -42,7 +48,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
             </p>
           ) : null}
           {quotes.length > 0 ? (
-            <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <ul className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
               {quotes.map((quote) => (
                 <li key={`${quote.name}-${quote.words}`}>
                   <PricingQuote quote={quote} />
@@ -51,7 +57,7 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
             </ul>
           ) : null}
           {reviews.length > 0 ? (
-            <ul aria-label='Reviews' className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+            <ul aria-label='Reviews' className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
               {reviews.map((review) => (
                 <li key={review.url}>
                   <PricingReview review={review} />
@@ -59,9 +65,9 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
               ))}
             </ul>
           ) : null}
-        </PaperCard>
+        </section>
       ) : null}
-    </>
+    </div>
   );
 }
 

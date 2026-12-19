@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { GIFT_MESSAGE_MAX, GIFT_STATUS_WORDS, GIFT_TO_NAME_MAX, giftPrice, giftTitle } from '@/utils/gifts/giftWords';
-import { PLANS } from '@/utils/constants/plans';
 
 describe('giftWords', () => {
   it('names a year of a plan', () => {
@@ -17,9 +16,11 @@ describe('giftWords', () => {
     expect(giftTitle({ months: 12, planName: 'Business', name: 'Something else' })).toBe('A year of Business');
   });
 
-  it('prices an offer in pounds', () => {
-    expect(giftPrice({ pence: PLANS.PREMIUM.price.YEAR })).toBe('£63.99');
+  it('prices an offer in its own currency, pounds when it names none', () => {
+    expect(giftPrice({ pence: 6399 })).toBe('£63.99');
     expect(giftPrice({ pence: 4950 })).toBe('£49.50');
+    expect(giftPrice({ pence: 7999, currency: 'USD' })).toBe('$79.99');
+    expect(giftPrice({ pence: 11999, currency: 'AUD' })).toBe('A$119.99');
   });
 
   it('words every state a gift can be in, and keeps its limits', () => {

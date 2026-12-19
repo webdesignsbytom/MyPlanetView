@@ -23,8 +23,6 @@ import {
 import { EXAMPLE_OFFERS } from './data/offers';
 // Fran's First Class map of videos, shared with the test user (seedFirstClass.js)
 import { addFirstClassMap } from './seedFirstClass';
-// The example monthly photo themes (the server's seed/themes.js)
-import { exampleThemeEntries, exampleThemes } from './themes';
 import { exampleFeedback } from './feedback';
 
 // Every mock user's password: the one the server's seed gives its users (CLAUDE.md, "Seed")
@@ -116,6 +114,20 @@ const exampleOfferClicks = () => {
     { offerId: exampleOfferId(5), day: day(2), placement: 'GALLERY', count: 2 },
     { offerId: exampleOfferId(5), day: day(4), placement: 'SLIDESHOW', count: 1 },
   ];
+};
+
+// Cards seen per offer, UTC day and placement, as OfferViewDaily keeps them: a fortnight of
+// them, so the admin's results page has something to show
+const exampleOfferViews = () => {
+  const day = (n) => daysAgo(n).slice(0, 10);
+  const rows = [];
+  for (let n = 0; n < 14; n += 1) {
+    rows.push({ offerId: exampleOfferId(0), day: day(n), placement: 'GALLERY', count: 20 + ((n * 7) % 13) });
+    rows.push({ offerId: exampleOfferId(5), day: day(n), placement: 'GALLERY', count: 9 + ((n * 5) % 8) });
+    if (n % 3 === 0) rows.push({ offerId: exampleOfferId(0), day: day(n), placement: 'TRAVEL_DESK', count: 4 });
+    if (n % 4 === 1) rows.push({ offerId: exampleOfferId(5), day: day(n), placement: 'SLIDESHOW', count: 3 });
+  }
+  return rows;
 };
 
 // A real test photo's picture and size (data/seedPhotos.js), and a whole photo from it
@@ -667,9 +679,7 @@ function buildBaseSeed() {
     // leaves them (fixed ids by place in the file), and a few days of click tallies
     offers: exampleOffers(),
     offerClicks: exampleOfferClicks(),
-    // Monthly photo themes (docs/API.md, "Photo themes"): last month's, this month's and ten
-    // more, with two of the test user's photos in this month's and one in last month's
-    themes: exampleThemes(),
+    offerViews: exampleOfferViews(),
     // A friends challenge (docs/API.md, "Friends challenges") Sam started, with the test user
     // and Jo in. Fixed dates, so the counts never move: the test user 2 countries (Italy,
     // France), Jo 1 (Portugal), Sam 0
@@ -714,12 +724,6 @@ function buildBaseSeed() {
       { id: 'pin-visit-paris-2019', pinId: 'pin-paris', visitedOn: '2019-04-01', datePrecision: 'MONTH', notes: 'Engaged by the Eiffel Tower.', photoIds: ['photo-eiffel'], createdAt: daysAgo(60) },
       { id: 'pin-visit-paris-2025', pinId: 'pin-paris', visitedOn: '2025-05-01', datePrecision: 'MONTH', notes: 'Back for the Louvre.', photoIds: ['photo-louvre'], createdAt: daysAgo(20) },
     ],
-    themeEntries: exampleThemeEntries(new Date(), {
-      mapId: homeMap,
-      userId: USER_ID,
-      current: ['photo-dam', 'photo-eiffel'],
-      last: ['photo-alhambra'],
-    }),
     mapSettings: null,
     // Feedback sent from the map (docs/API.md "Feedback"): a problem with a screenshot, an idea
     // in progress and a question answered, for the admin page

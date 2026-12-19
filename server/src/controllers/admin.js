@@ -1,7 +1,15 @@
 // The admin pages' own reads (the audit, 26 Nov 2026; docs/API.md "Admin"): the overview of the
 // site, where sign-ups come from, gifts by code, and referral rewards. Admins and developers only (routes/users.js).
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
-import { findGiftsForAdmin, findLastCronRuns, findOverviewCounts, findReferralRewardsForAdmin, findSignupFunnel } from '../domain/admin.js';
+import {
+  findGiftsForAdmin,
+  findLastCronRuns,
+  findOverviewCounts,
+  findPriceNumbers,
+  findReferralRewardsForAdmin,
+  findSignupFunnel,
+} from '../domain/admin.js';
+import { priceNumbersView } from '../utils/priceNumbers.js';
 import { signupSourcesView } from '../utils/signupSources.js';
 import { giftAdminView, overviewView, referralAdminView } from '../utils/adminViews.js';
 import { normaliseShareCode } from '../utils/shareCodes.js';
@@ -23,6 +31,15 @@ export const getAdminOverviewHandler = handler(D, 'Admin overview', async (req, 
 export const getAdminSignupSourcesHandler = handler(D, 'Admin sign-up sources', async (req, res) => {
   const rows = await findSignupFunnel(new Date());
   return sendDataResponse(res, 200, { signupSources: signupSourcesView(rows) });
+});
+
+// GET /api/users/admin/price-numbers -> { priceNumbers: { members, trials, months, leavingAim } }:
+// the paying members now by plan and by monthly or yearly, how free trials ended (the last 30
+// days and all time), and each of the last 12 months' members joining and leaving (docs/JOBS.md
+// job 21; utils/priceNumbers.js)
+export const getAdminPriceNumbersHandler = handler(D, 'Admin price numbers', async (req, res) => {
+  const now = new Date();
+  return sendDataResponse(res, 200, { priceNumbers: priceNumbersView(await findPriceNumbers(now), now) });
 });
 
 // GET /api/users/admin/gifts?code= -> { gifts }: the gift with that code (none: an empty list),

@@ -90,8 +90,8 @@ describe('gifts', () => {
     expect(res.status).toBe(200);
     expect(data(res)).toEqual({
       offers: [
-        { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799 },
-        { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399 },
+        { plan: 'REGULAR', name: 'Business', months: 12, pence: 4799, currency: 'GBP' },
+        { plan: 'PREMIUM', name: 'First Class', months: 12, pence: 6399, currency: 'GBP' },
       ],
       gifts: [],
       paymentsEnabled: true,
@@ -115,7 +115,7 @@ describe('gifts', () => {
     expect(Object.keys(params.metadata).sort()).toEqual(['giftId', 'userId']);
     const gift = await prisma.giftCode.findUnique({ where: { id: params.metadata.giftId } });
     giftIds.push(gift.id);
-    expect(gift).toMatchObject({ plan: 'REGULAR', months: 12, amountPence: 4799, toName: 'Sam', paidAt: null });
+    expect(gift).toMatchObject({ plan: 'REGULAR', months: 12, amountPence: 4799, currency: 'gbp', toName: 'Sam', paidAt: null });
     // Unpaid: not listed, and its page doesn't exist
     expect(data(await buyer.agent.get('/api/gifts')).gifts).toEqual([]);
     expect((await anon().get(`/api/gifts/${gift.code}`)).status).toBe(404);
@@ -123,6 +123,20 @@ describe('gifts', () => {
     await prisma.giftCode.update({ where: { id: gift.id }, data: { createdAt: new Date(Date.now() - 3 * 24 * 3600 * 1000) } });
     await deleteUnpaidGiftsInDB(new Date(Date.now() - 2 * 24 * 3600 * 1000));
     expect(await prisma.giftCode.findUnique({ where: { id: gift.id } })).toBeNull();
+  });
+
+  // Prices in each visitor's currency (docs/API.md "Prices in your currency"; job 5)
+  it('offers and charges a gift in the buyer’s currency', async () => {
+    expect(data(await buyer.agent.get('/api/gifts?currency=USD')).offers.map((offer) => [offer.pence, offer.currency])).toEqual([
+      [5999, 'USD'],
+      [7999, 'USD'],
+    ]);
+    await buyer.agent.post('/api/billing/gift-checkout').send({ plan: 'PREMIUM', currency: 'AUD' });
+    const { params } = fake.sessions.at(-1);
+    expect(params.line_items).toEqual([{ quantity: 1, price_data: { currency: 'aud', unit_amount: 11999, product_data: { name: 'A year of First Class, a gift' } } }]);
+    const gift = await prisma.giftCode.findUnique({ where: { id: params.metadata.giftId } });
+    giftIds.push(gift.id);
+    expect(gift).toMatchObject({ amountPence: 11999, currency: 'aud' });
   });
 
   it('is usable once paid, emails the buyer its code, and shows on its page', async () => {

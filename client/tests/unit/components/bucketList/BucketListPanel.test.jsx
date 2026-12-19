@@ -108,6 +108,14 @@ describe('BucketListPanel', () => {
     expect(container.querySelector('[data-bucket-edit-link]').textContent).toBe('Add or edit bucket list');
   });
 
+  it('centres the edit button on a phone, at the start beyond one (19 Dec 2026, the user’s wish)', async () => {
+    const { container } = open();
+    await waitFor(() => expect(container.querySelector('[data-bucket-panel]')).toBeTruthy());
+    const rowClasses = container.querySelector('[data-bucket-edit-row]').className.split(' ');
+    expect(rowClasses).toContain('justify-items-start');
+    expect(rowClasses).toContain('phone:justify-items-center');
+  });
+
   it('asks an editor with no list yet to write one, on its own page', async () => {
     getBucketList.mockResolvedValue(reply([]));
     const { container } = open();

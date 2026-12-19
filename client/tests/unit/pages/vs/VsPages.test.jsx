@@ -42,6 +42,22 @@ describe('VsPage', () => {
     expect(document.querySelector('[data-card="create"]').getAttribute('data-locked')).toBe('false');
   });
 
+  // 19 Dec 2026, the user's wish: the bucket list's top, the words in the middle, a print either side
+  it('opens with its top, the words in the middle and two prints of friends travelling, then the cards as wide as before', () => {
+    renderPage(<VsPage />, { path: VS_PAGE_URL, auth: signedIn() });
+    const { main } = onlyMain();
+    const hero = main.querySelector('header[data-vs-hero]');
+    expect(hero.querySelector('h1#vs-list-heading').textContent).toBe('Vs mode');
+    expect(main.getAttribute('aria-describedby')).toBe('vs-page-intro');
+    expect(hero.querySelector('#vs-page-intro').textContent).toBe(
+      'Everything compared with up to seven friends, with gold, silver and bronze for the top three. They see names and numbers, never your map.',
+    );
+    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['friends-ridge', 'friends-sunset']);
+    const content = main.querySelector('[data-vs-content]');
+    expect(content.className).toContain('max-w-3xl');
+    expect([...content.querySelectorAll('[data-card]')]).toHaveLength(2);
+  });
+
   it('locks starting one until the email address is verified, and is never indexed', async () => {
     renderPage(<VsPage />, { path: VS_PAGE_URL, auth: signedIn({ emailVerified: false }) });
     expect(document.querySelector('[data-card="create"]').getAttribute('data-locked')).toBe('true');
@@ -52,7 +68,7 @@ describe('VsPage', () => {
 
 describe('VsGroupPage', () => {
   it('opens the comparison in the address, its h1 labelling the main', () => {
-    renderPage(<VsGroupPage />, { path: VS_GROUP_PAGE_URL, at: '/vs/vs-1', auth: signedIn() });
+    renderPage(<VsGroupPage />, { path: VS_GROUP_PAGE_URL, at: '/travel-showdown/vs-1', auth: signedIn() });
     expect(document.querySelector('[data-group]').getAttribute('data-group')).toBe('vs-1');
     expect(onlyMain().main.getAttribute('aria-labelledby')).toBe('vs-page-heading');
   });
@@ -60,7 +76,7 @@ describe('VsGroupPage', () => {
 
 describe('VsJoinPage', () => {
   const CODE = 'VS22-FRND-8MAX';
-  const AT = `/vs/join/${CODE}`;
+  const AT = `/travel-showdown/join/${CODE}`;
   const preview = (over = {}) => ({ id: 'vs-1', title: 'Who has travelled most?', startedBy: 'Sam Rivers', memberCount: 3, memberLimit: 8, full: false, youAreIn: false, ...over });
   const open = (auth = authValue()) => renderPage(<VsJoinPage />, { path: VS_JOIN_PAGE_URL, at: AT, auth });
   const main = () => document.querySelector('main');
@@ -98,7 +114,7 @@ describe('VsJoinPage', () => {
   it('someone already in goes straight to it; a broken link says so', async () => {
     previewVsGroup.mockResolvedValue({ group: preview({ youAreIn: true }) });
     const { unmount } = open(signedIn());
-    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs/vs-1'));
+    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown/vs-1'));
     unmount();
     previewVsGroup.mockRejectedValue(new Error('404'));
     open();
@@ -128,7 +144,7 @@ describe('VsJoinPage', () => {
     await waitFor(() => expect(main().querySelector('[role="alert"]').textContent).toBe('That comparison already has 8 people.'));
     expect(trackGroupJoined).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Join the comparison'));
-    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/vs/vs-1'));
+    await waitFor(() => expect(elsewhere().getAttribute('data-elsewhere')).toBe('/travel-showdown/vs-1'));
     expect(joinVsGroup).toHaveBeenLastCalledWith(CODE, 'm-edit');
     // Counted once, the join that worked
     expect(trackGroupJoined).toHaveBeenCalledTimes(1);

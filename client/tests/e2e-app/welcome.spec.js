@@ -43,7 +43,8 @@ test('a new person’s map opens with the welcome, their own passport on it, onc
   await dialog.getByRole('button', { name: 'Start exploring' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(tips(page)).toBeVisible();
-  await page.keyboard.press('Escape');
+  // Its close stamp (Escape pressed as it appeared was lost on CI's phone, 19 Dec 2026)
+  await tips(page).getByRole('button', { name: /^Close/ }).first().click();
   await expect(tips(page)).toHaveCount(0);
 
   // Once for good: a new visit (this tab's note gone) doesn't show it again

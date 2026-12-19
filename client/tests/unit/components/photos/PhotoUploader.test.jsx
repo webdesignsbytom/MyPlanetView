@@ -96,6 +96,18 @@ describe('PhotoUploader', () => {
     expect(screen.getByText('This map keeps up to 30 photos of each country.')).toBeTruthy();
   });
 
+  it('draws the drop box on the lighter paper of a country ticket’s header (19 Dec 2026)', () => {
+    renderUploader({ uploadRules: RULES });
+    expect(document.querySelector('[data-upload-drop]').className.split(' ')).toContain('paper-aged');
+  });
+
+  it('with its country given, has no field to change it, and full says only that', () => {
+    renderUploader({ countryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 30 }, isOwner: true });
+    expect(screen.queryByLabelText('Country for photos with no location')).toBeNull();
+    expect(screen.getByText('That’s the most this map’s plan keeps of one country.')).toBeTruthy();
+    expect(screen.queryByText(/Choose another country/)).toBeNull();
+  });
+
   it('follows the country chosen in the dropdown', () => {
     renderUploader({ uploadRules: RULES, photoCounts: { IT: 3 } });
     fireEvent.change(screen.getByLabelText('Country for photos with no location'), { target: { value: 'IT' } });
@@ -414,6 +426,19 @@ describe('PhotoUploadPanel', () => {
     render(<PhotoUploadPanel mapId='m1' countryCode='FR' uploadRules={RULES} onClose={() => {}} />, { wrapper: MemoryRouter });
     expect(document.querySelector('[data-map-panel]').getAttribute('data-map-panel')).toBe('Add photos: France');
     expect(fileInput()).toBeTruthy();
+  });
+
+  it('from a country, sends its photos there with no country field; from the album, asks (19 Dec 2026)', async () => {
+    uploadPhoto.mockResolvedValue({ photo: { id: 'p1', countryCode: 'FR' }, hadLocation: false });
+    const { unmount } = render(<PhotoUploadPanel mapId='m1' countryCode='FR' uploadRules={RULES} onClose={() => {}} />, {
+      wrapper: MemoryRouter,
+    });
+    expect(screen.queryByLabelText('Country for photos with no location')).toBeNull();
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledWith(expect.objectContaining({ countryCode: 'FR' })));
+    unmount();
+    render(<PhotoUploadPanel mapId='m1' uploadRules={RULES} onClose={() => {}} />, { wrapper: MemoryRouter });
+    expect(screen.getByLabelText('Country for photos with no location')).toBeTruthy();
   });
 
   it('asks an unverified person to verify first instead', () => {

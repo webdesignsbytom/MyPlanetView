@@ -61,7 +61,7 @@ function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, 
         onLoadedMetadata={(e) => {
           if (!e.currentTarget.videoWidth) fail();
         }}
-        className='max-h-full max-w-full select-none border-4 border-poster-cream bg-poster-cream object-contain shadow-paper sm:border-8'
+        className='max-h-full max-w-full select-none object-contain shadow-paper'
       />
       <button
         type='button'

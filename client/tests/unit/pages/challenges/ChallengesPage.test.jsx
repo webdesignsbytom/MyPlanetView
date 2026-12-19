@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { waitFor } from '@testing-library/react';
 import ChallengesPage from '@/pages/challenges/ChallengesPage';
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
+import { CHALLENGES_PAGE } from '@/utils/challenges/challengeWords';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 // The cards load and save through the challenges API: the page decides their order and the lock
@@ -28,16 +29,45 @@ describe('ChallengesPage', () => {
     expect(document.querySelector('[data-card="create"]').getAttribute('data-locked')).toBe('false');
   });
 
-  it('says what a challenge counts: no theme photos while the monthly themes are off', () => {
+  // 19 Dec 2026, the user's wish: "a header like about"
+  it('opens with About’s top: its words, three prints and the postmarks, and says what a challenge counts', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
-    const subtitle = document.querySelector('main').textContent;
-    expect(subtitle).toContain('Race your friends between two dates: new countries, landmarks. They see names and counts, never your map.');
-    expect(subtitle).not.toContain('theme photos');
+    const { main } = onlyMain();
+    expect(main.getAttribute('aria-describedby')).toBe('challenges-page-intro');
+    const hero = main.querySelector('[data-challenges-hero]');
+    expect(hero.textContent).toContain(CHALLENGES_PAGE.tagline);
+    expect(document.getElementById('challenges-page-intro').textContent).toBe(CHALLENGES_PAGE.intro);
+    expect(hero.querySelectorAll('[data-challenges-print] img')).toHaveLength(3);
+    expect(hero.querySelector('[data-challenges-postmark="race"]').textContent).toContain('RACE YOUR');
+    expect(main.textContent).not.toContain('theme photos');
+    // The rest three quarters of its width from lg
+    expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-3/4');
   });
 
-  it('points to Vs mode, for everything compared at once', () => {
+  // 19 Dec 2026, the user's wish: "vs mode needs a bg vs mode stamp like our company stamp on the
+  // contact page. and a proper button to open it"
+  // …then (the same day) "the badge inside the container", a dashed line down the card to its
+  // left and one under "Vs mode" running across to it
+  it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
-    expect(document.querySelector('main a[href="/vs"]').textContent).toBe('Open Vs mode');
+    const card = document.querySelector('main [data-vs-card]');
+    expect(document.querySelector('main [data-challenges-content]').lastElementChild).toBe(card);
+    expect(card.getAttribute('aria-labelledby')).toBe('challenges-vs-heading');
+    const stamp = card.querySelector('[data-vs-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(stamp.getAttribute('class')).not.toMatch(/absolute|-z-10|opacity/);
+    // The line under the title is the words' part's, right after the title's, so it runs from the
+    // card's edge to the stamp's part, whose left edge is the line down the card
+    const across = card.querySelector('[data-vs-line="across"]');
+    expect(across.previousElementSibling.querySelector('h2#challenges-vs-heading')).not.toBeNull();
+    expect(across.className).toContain('border-dashed');
+    const down = card.querySelector('[data-vs-line="down"]');
+    expect(down.contains(stamp)).toBe(true);
+    expect(down.className).toContain('sm:border-l-2');
+    expect(across.parentElement.nextElementSibling).toBe(down);
+    const open = card.querySelector('a[href="/travel-showdown"]');
+    expect(open.textContent).toBe('Open Vs mode');
+    expect(open.className).toContain('btn-atlas');
   });
 
   it('locks starting one until the email address is verified', () => {

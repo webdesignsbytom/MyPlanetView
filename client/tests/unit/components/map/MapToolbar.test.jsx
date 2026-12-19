@@ -56,7 +56,7 @@ describe('MapToolbar', () => {
       'Country list',
       'Where to go next',
       'Timeline',
-      'Badges and goals',
+      'Badges & Goals',
       // Life's One Shots (24 Nov 2026)
       'Life’s One Shots',
       'Photo album',
@@ -71,7 +71,7 @@ describe('MapToolbar', () => {
     const shown = open({ showBucket: true });
     const names = shown.stamps();
     expect(names.indexOf('Bucket list')).toBe(names.indexOf('Life’s One Shots') - 1);
-    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Badges and goals') + 1);
+    expect(names.indexOf('Bucket list')).toBe(names.indexOf('Badges & Goals') + 1);
     shown.unmount?.();
     expect(open().stamps()).not.toContain('Bucket list');
   });
@@ -154,7 +154,7 @@ describe('the phone’s menu', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(menu().hasAttribute('open')).toBe(true);
     const tools = [...menu().querySelectorAll('ul button')].map((b) => b.textContent);
-    expect(tools).toEqual(['Your maps', 'Country list', 'Where to go next', 'Timeline', 'Badges and goals', 'Life’s One Shots', 'Photo album', 'Share this map', 'Map settings']);
+    expect(tools).toEqual(['Your maps', 'Country list', 'Where to go next', 'Timeline', 'Badges & Goals', 'Life’s One Shots', 'Photo album', 'Share this map', 'Map settings']);
   });
 
   it('opens as a modal dialog where the browser has them, and shuts it again', () => {
@@ -252,6 +252,17 @@ describe('the phone’s menu', () => {
     expect(document.getElementById(stats.getAttribute('aria-labelledby')).textContent).toBe('Travel statistics');
     expect(document.getElementById(stats.getAttribute('aria-describedby')).textContent).toContain('8 countries');
     expect(stats.textContent).toContain('0/5');
+  });
+
+  it('draws the figures a size under the label (19 Dec 2026, the user’s wish)', () => {
+    const { toggle, menu } = open();
+    fireEvent.click(toggle());
+    const stats = menu().querySelector('[aria-labelledby$="-label"]');
+    expect(document.getElementById(stats.getAttribute('aria-labelledby')).className).toContain('text-lg');
+    const [value, word] = stats.querySelector('[aria-hidden="true"].grid-cols-4 > span').children;
+    expect(value.textContent).toBe('8');
+    expect(value.className).toContain('text-xl');
+    expect(word.className).toContain('text-[0.6rem]');
   });
 
   it('opens the tool chosen, closing the menu with focus on its button', () => {

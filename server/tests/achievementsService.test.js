@@ -4,10 +4,6 @@
 // tests/integration/achievements.test.js).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
-// them as they work when on (photoThemesOff.test.js tests them off)
-vi.mock('../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
-
 const fake = vi.hoisted(() => ({
   findMapVisitsForStats: vi.fn(),
   countMapPhotos: vi.fn(),
@@ -23,7 +19,6 @@ const fake = vi.hoisted(() => ({
   markGoalsAchieved: vi.fn(),
   continentsByCode: vi.fn(),
   landmarkTotals: vi.fn(),
-  countMapThemesEntered: vi.fn(),
   findOneShotKeys: vi.fn(),
   findTickedCapitalKeys: vi.fn(),
   countBucketList: vi.fn(),
@@ -39,7 +34,6 @@ vi.mock('../src/domain/achievements.js', () =>
   pick('findBadgeAwards', 'createBadgeAwards', 'findCompletedTripsForTravellers', 'findGoals', 'markGoalsAchieved')
 );
 vi.mock('../src/controllers/helpers/countries.js', () => pick('continentsByCode'));
-vi.mock('../src/domain/themes.js', () => pick('countMapThemesEntered'));
 vi.mock('../src/domain/oneShots.js', () => pick('findOneShotKeys'));
 vi.mock('../src/domain/capitalVisits.js', () => pick('findTickedCapitalKeys'));
 vi.mock('../src/domain/bucketList.js', () => pick('countBucketList', 'findBucketTicks'));
@@ -85,7 +79,6 @@ beforeEach(() => {
   fake.findStamps.mockResolvedValue([]);
   fake.findLandmarksByIds.mockResolvedValue([BIG_BEN, EIFFEL]);
   fake.countMapPhotos.mockResolvedValue(0);
-  fake.countMapThemesEntered.mockResolvedValue(0);
   fake.findMapSplitUk.mockResolvedValue(false);
   fake.findBadgeAwards.mockResolvedValue([]);
   fake.findMapTravellers.mockResolvedValue([]);
@@ -153,7 +146,6 @@ describe('loadMapFacts', () => {
     fake.findStamps.mockResolvedValue([stampRow('lm-ben')]);
     fake.findMapSplitUk.mockResolvedValue(true);
     fake.countMapPhotos.mockResolvedValue(12);
-    fake.countMapThemesEntered.mockResolvedValue(3);
     fake.findOneShotKeys.mockResolvedValue(['lion', 'northern-lights']);
     fake.findTickedCapitalKeys.mockResolvedValue(['Q90', 'Q84']);
 
@@ -167,7 +159,7 @@ describe('loadMapFacts', () => {
     expect(facts.visits).toHaveLength(3);
     expect([...facts.visited]).toEqual(['FR', 'JP']);
     expect(facts.firstVisitAt).toEqual(new Map([['FR', new Date('2019-04-01')], ['JP', new Date('2024-02-02')]]));
-    expect(facts).toMatchObject({ photos: 12, themes: 3, splitUk: true });
+    expect(facts).toMatchObject({ photos: 12, splitUk: true });
     expect(facts.stamps.map((s) => s.countryCode)).toEqual(['XE']);
     expect(facts.countriesByContinent.get('EUROPE')).toEqual(['FR', 'GB']);
     expect(facts.continentByCode.get('JP')).toBe('ASIA');
@@ -175,7 +167,7 @@ describe('loadMapFacts', () => {
 
   it("passes on whether hidden photos count (the owner's and editors' view)", async () => {
     await loadMapFacts('map-1', { includeHidden: false });
-    for (const fn of [fake.findFirstPhotoByCountry, fake.findStamps, fake.countMapPhotos, fake.countMapThemesEntered]) {
+    for (const fn of [fake.findFirstPhotoByCountry, fake.findStamps, fake.countMapPhotos]) {
       expect(fn).toHaveBeenCalledWith('map-1', { includeHidden: false });
     }
   });

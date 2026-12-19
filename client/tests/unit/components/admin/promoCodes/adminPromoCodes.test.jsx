@@ -65,7 +65,7 @@ describe('PromoCodeItem', () => {
     expect(rows[2].textContent).toContain(creatorLink('SAMTRAVELS', 'youtube'));
     await press(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube'));
     expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText).toHaveBeenCalledWith('https://myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=youtube');
+    expect(writeText).toHaveBeenCalledWith('https://myplanetview.me/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=youtube');
     expect(screen.getByLabelText('Copy SAMTRAVELS’s link for YouTube').textContent).toBe('Copied');
     expect(screen.getByLabelText('Copy SAMTRAVELS’s link for TikTok').textContent).toBe('Copy');
     expect(list.parentElement.querySelector('[role="status"]').textContent).toBe('Link copied.');

@@ -136,7 +136,8 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
         {rows.length ? <FactTiles rows={rows} /> : null}
 
         {landmark && marks.onToggle ? (
-          <div className='grid justify-items-start gap-1' data-landmark-been={been ? 'yes' : 'no'}>
+          // Centred, the line under it too (19 Dec 2026, the user's wish)
+          <div className='grid justify-items-center gap-1 text-center' data-landmark-been={been ? 'yes' : 'no'}>
             <CheckboxInput
               id={`${aboutId}-been`}
               checked={been}
@@ -157,7 +158,7 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
             ) : null}
           </div>
         ) : been ? (
-          <p className='text-sm font-semibold text-poster-red-deep' data-landmark-been='yes'>
+          <p className='text-center text-sm font-semibold text-poster-red-deep' data-landmark-been='yes'>
             Been here: stamped in the passport
           </p>
         ) : null}

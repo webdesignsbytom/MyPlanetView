@@ -177,6 +177,15 @@ describe('AlbumFolderCards', () => {
     fireEvent.click(trip);
     expect(onOpen).toHaveBeenCalledWith(folders[1]);
   });
+
+  // 19 Dec 2026, the user's wish: the landmark cards' white frame, but never at an angle
+  it('is a print in the landmark cards’ white frame, straight and square', () => {
+    const folders = [{ key: 'FR', title: 'France', line: '3 photos · 2019', cover: { thumbUrl: '/fr.jpg' } }];
+    const { container } = render(<AlbumFolderCards label='Albums' folders={folders} onOpen={vi.fn()} />);
+    const classes = container.querySelector('[data-photo-folder]').className.split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'shadow-paper']));
+    expect(classes.filter((name) => /rotate|rounded/.test(name))).toEqual([]);
+  });
 });
 
 describe('AlbumPhotoTile', () => {
@@ -198,5 +207,15 @@ describe('AlbumPhotoTile', () => {
     const tile = container.querySelector('[data-album-photo="p1"]');
     expect(tile.getAttribute('aria-label')).toMatch(/^Choose /);
     expect(tile.getAttribute('aria-pressed')).toBe('true');
+    // Its white frame kept, a gold ring round it
+    expect(tile.className.split(' ')).toEqual(expect.arrayContaining(['border-photo-white', 'ring-2', 'ring-atlas-gold-bright']));
+  });
+
+  // 19 Dec 2026, the user's wish: the landmark cards' white frame, but never at an angle
+  it('is a print in the landmark cards’ white frame, straight and square', () => {
+    const { container } = render(<AlbumPhotoTile photo={photo} onPress={vi.fn()} />);
+    const classes = container.querySelector('[data-album-photo="p1"]').className.split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'shadow-paper']));
+    expect(classes.filter((name) => /rotate|rounded|ring/.test(name))).toEqual([]);
   });
 });

@@ -10,22 +10,47 @@ import { AuthContext } from '@/auth/AuthContext';
 describe('AccountCard', () => {
   it('is a section named by its title, with the body inside', () => {
     const { container } = render(
-      <AccountCard id='account-plan' title='Your plan'>
+      <AccountCard id='plan' title='Your plan'>
         <p>Body text</p>
       </AccountCard>,
     );
     const section = container.querySelector('section');
+    // The index's target, and the heading other pages link to (/account#account-plan-heading)
+    expect(section.id).toBe('account-plan');
     expect(section.getAttribute('aria-labelledby')).toBe('account-plan-heading');
     const heading = container.querySelector('#account-plan-heading');
     expect(heading.tagName).toBe('H2');
     expect(heading.textContent).toBe('Your plan');
+    // Focusable, so a jump from the index lands on it; room above it when jumped to
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(section.className).toContain('scroll-mt-6');
     expect(section.textContent).toContain('Body text');
     expect(section.className).not.toContain('paper-danger');
   });
 
+  // 19 Dec 2026, the user's wish: the account page in the site's style, not over the top
+  it('rings its icon in gold beside its title, the delete card’s in the delete button’s red', () => {
+    const { container } = render(
+      <AccountCard id='plan' title='Your plan'>
+        <p>Body</p>
+      </AccountCard>,
+    );
+    const icon = container.querySelector('[data-section-icon]');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).toBeTruthy();
+    expect(icon.className).toContain('border-atlas-gold');
+    expect(icon.nextElementSibling.id).toBe('account-plan-heading');
+    const danger = render(
+      <AccountCard id='delete' title='Delete account' danger>
+        <p>Gone</p>
+      </AccountCard>,
+    );
+    expect(danger.container.querySelector('[data-section-icon]').className).toContain('border-(--danger-red)');
+  });
+
   it('is edged in deep red when it is the danger card', () => {
     const { container } = render(
-      <AccountCard id='account-delete' title='Delete account' danger>
+      <AccountCard id='delete' title='Delete account' danger>
         <p>Gone</p>
       </AccountCard>,
     );
@@ -59,9 +84,12 @@ describe('AccountPageHeader', () => {
     expect(h1s[0].id).toBe('account-title');
     expect(h1s[0].textContent).toBe('Your account');
     expect(container.querySelector('#account-subtitle').textContent).toBe('Signed in as sam@example.com');
-    expect(screen.getByText('My Planet View · Passport office')).toBeTruthy();
-    // The rubber stamp is decorative
-    const stamp = screen.getByText('Approved').parentElement;
-    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    // On the page's own paper (19 Dec 2026): the kicker, the swash, no card or stamp
+    expect(screen.getByText('Passport office')).toBeTruthy();
+    const header = container.querySelector('header[data-account-header]');
+    expect(header.className).toContain('text-ground-ink');
+    expect(header.querySelector('[data-gold-swash]')).toBeTruthy();
+    expect(header.querySelector('[data-atlas-card]')).toBeNull();
+    expect(screen.queryByText('Approved')).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 // Api
 import { getMyChallenges } from '@/api/challengesApi';
 // Utils
-import { FOR_THE_VISIT, ask, prefetch, recall, refetch, remember } from '@/utils/data/panelCache';
+import { FOR_THE_VISIT, ask, forget, prefetch, recall, refetch, remember } from '@/utils/data/panelCache';
 
 // The challenges you're in, kept for the visit in the panel cache (cleared when the account
 // changes): fetched in the background once you're signed in (useSignedInPreloads), so the
@@ -10,6 +10,12 @@ import { FOR_THE_VISIT, ask, prefetch, recall, refetch, remember } from '@/utils
 // it opens, but a quiet check for changes)
 const CHALLENGES_KEY = 'my-challenges';
 const listOf = (reply) => reply?.challenges ?? [];
+
+// Each challenge opened, kept for the visit too (useChallenge.js, 19 Dec 2026)
+export const challengeKey = (challengeId) => `challenge:${challengeId}`;
+
+/** A challenge's line in the kept list (its title, status, measure, dates, target), or null. */
+export const keptChallengeSummary = (challengeId) => recall(CHALLENGES_KEY, FOR_THE_VISIT)?.find((challenge) => challenge.id === challengeId) ?? null;
 
 /** Fetched and kept, unless a fresh copy is here or on its way. Settles, never rejects. */
 export const preloadMyChallenges = () => prefetch(CHALLENGES_KEY, () => getMyChallenges(), listOf);
@@ -22,6 +28,8 @@ export const preloadMyChallenges = () => prefetch(CHALLENGES_KEY, () => getMyCha
 export function challengesChanged(goneId = null) {
   const kept = recall(CHALLENGES_KEY, FOR_THE_VISIT);
   if (kept && goneId) remember(CHALLENGES_KEY, kept.filter((challenge) => challenge.id !== goneId));
+  // Its own kept copy goes too, so it never opens again as if still yours
+  if (goneId) forget(challengeKey(goneId));
   // Settles, never rejects or throws: the change itself has worked
   return refetch(CHALLENGES_KEY, () => getMyChallenges(), listOf);
 }

@@ -32,7 +32,7 @@ describe('AwardNews', () => {
     expect(links.className.split(/\s+/)).toEqual(expect.arrayContaining(['col-span-full', 'justify-items-center']));
     expect([...links.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
       'Share a picture',
-      'See badges and goals',
+      'See Badges & Goals',
     ]);
   });
 
@@ -75,7 +75,7 @@ describe('AwardNews', () => {
 
   it('stays while one of its buttons has focus', () => {
     const { onDismiss } = show();
-    const open = screen.getByText('See badges and goals');
+    const open = screen.getByText('See Badges & Goals');
     fireEvent.focus(open);
     act(() => vi.advanceTimersByTime(30000));
     expect(onDismiss).not.toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe('AwardNews', () => {
 
   it('opens the panel and closes with its stamp', () => {
     const { onOpen, onDismiss } = show();
-    fireEvent.click(screen.getByText('See badges and goals'));
+    fireEvent.click(screen.getByText('See Badges & Goals'));
     expect(onOpen).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByLabelText('Dismiss'));
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -111,7 +111,7 @@ describe('AwardNews', () => {
   it('takes the pointer only with its buttons', () => {
     const { region } = show();
     expect(region.className).toContain('pointer-events-none');
-    expect(screen.getByText('See badges and goals').className).toContain('pointer-events-auto');
+    expect(screen.getByText('See Badges & Goals').className).toContain('pointer-events-auto');
     expect(screen.getByLabelText('Dismiss').parentElement.className).toContain('pointer-events-auto');
   });
 

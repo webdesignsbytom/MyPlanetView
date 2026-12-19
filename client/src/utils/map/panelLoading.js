@@ -26,7 +26,7 @@ export const PANEL_LOADING = {
   settings: { Icon: IoSettings, title: 'Opening the settings…' },
   stats: { Icon: IoIosStats, title: 'Opening the statistics…' },
   oneShots: { Icon: FaBinoculars, title: 'Opening Life’s One Shots…' },
-  badges: { Icon: FaSuitcase, title: 'Opening badges and goals…' },
+  badges: { Icon: FaSuitcase, title: 'Opening Badges & Goals…' },
   countries: { Icon: FaListOl, title: 'Opening the country list…' },
   bucket: { Icon: FaClipboardCheck, title: 'Opening the bucket list…' },
   capitals: { Icon: FaCity, title: 'Opening the capital cities…' },

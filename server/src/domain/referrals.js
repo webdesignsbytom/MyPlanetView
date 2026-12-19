@@ -4,7 +4,7 @@ import { giftWindow } from '../utils/gifts.js';
 import { REFERRAL_GRANT_MONTHS, REFERRAL_GRANT_REASON, REFERRAL_LABEL, REFERRAL_YEAR_MS, referralRewardFor } from '../utils/referrals.js';
 
 const CODE_SELECT = { id: true, code: true, active: true };
-const REWARD_SELECT = { id: true, referrerId: true, kind: true, amountPence: true, planGrantId: true, appliedAt: true, createdAt: true };
+const REWARD_SELECT = { id: true, referrerId: true, kind: true, amountPence: true, currency: true, planGrantId: true, appliedAt: true, createdAt: true };
 
 /** A map's owner, as a share link's free month needs them (`offersFreeMonth`), or null. */
 export const findShareLinkOwner = async (userId) => {
@@ -51,7 +51,7 @@ export const claimReferralRewardInDB = ({ referrerId, friendId, now = new Date()
     const existing = await tx.referralReward.findUnique({ where: { friendId }, select: REWARD_SELECT });
     if (existing) return existing;
     const [subscription, grants, rewardsThisYear] = await Promise.all([
-      tx.subscription.findUnique({ where: { userId: referrerId }, select: { stripeCustomerId: true, plan: true, status: true } }),
+      tx.subscription.findUnique({ where: { userId: referrerId }, select: { stripeCustomerId: true, plan: true, status: true, currency: true } }),
       tx.planGrant.findMany({ where: { userId: referrerId, endsAt: { gt: now } }, select: { plan: true, startsAt: true, endsAt: true } }),
       tx.referralReward.count({
         where: { referrerId, kind: { not: 'CAPPED' }, createdAt: { gt: new Date(now.getTime() - REFERRAL_YEAR_MS) } },
@@ -71,7 +71,14 @@ export const claimReferralRewardInDB = ({ referrerId, friendId, now = new Date()
       });
     }
     return tx.referralReward.create({
-      data: { referrerId, friendId, kind: reward.kind, amountPence: reward.amountPence ?? null, appliedAt: reward.kind === 'CAPPED' ? now : null },
+      data: {
+        referrerId,
+        friendId,
+        kind: reward.kind,
+        amountPence: reward.amountPence ?? null,
+        currency: reward.currency ?? null,
+        appliedAt: reward.kind === 'CAPPED' ? now : null,
+      },
       select: REWARD_SELECT,
     });
   });

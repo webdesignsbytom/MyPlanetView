@@ -204,6 +204,9 @@ const indexRow = (content) => {
     status: content.status,
     lastChecked: content.lastChecked,
     name: country.name,
+    // Its own name, in its own language and script, where it's spelt otherwise (the index's cards
+    // put it under the English one; 19 Dec 2026, the user's wish)
+    ownName: ownNameBeside(content.code, country.name),
     continent: CONTINENT_LABELS[country.continent] ?? 'Elsewhere',
     summary: content.summary,
     months: content.whenToGo.months,

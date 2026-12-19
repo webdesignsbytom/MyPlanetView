@@ -10,7 +10,8 @@ const optionFor = (map) => ({ value: map.id, label: map.role !== 'OWNER' && map.
  * Which map's passport (14 Dec 2026, the user's wish: "i have a solo account and a couples
  * account and need to be able to switch between them"): every map you can open, yours first,
  * then those shared with you, as the map switcher groups them. Nothing with one map or none.
- * `onChoose(mapId)` when another is chosen.
+ * `onChoose(mapId)` when another is chosen. In the page's top, under its words, lined up with
+ * them (19 Dec 2026, the user's wish: "with the drop down menu in the hero").
  */
 function PassportMapPicker({ maps, mapId, onChoose }) {
   const id = useId();
@@ -24,8 +25,8 @@ function PassportMapPicker({ maps, mapId, onChoose }) {
   // Until the passport's map is in the list (a moment as it loads), nothing is shown chosen
   const value = maps.some((map) => map.id === mapId) ? mapId : '';
   return (
-    <div className='grid w-full max-w-xs justify-self-center' data-passport-map-picker=''>
-      <FormField id={id} label='Switch passport'>
+    <div className='grid w-full max-w-xs justify-self-start' data-passport-map-picker=''>
+      <FormField id={id} label='Switch passport' align='start'>
         <GroupedOptionSelect value={value} placeholder='Choose a map' onChange={(e) => e.target.value && onChoose(e.target.value)} groups={groups} />
       </FormField>
     </div>

@@ -50,7 +50,8 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
   // A client-only page, so today can be read here
   const upcoming = useMemo(() => isUpcomingPlannedTrip(trip, todayString()), [trip]);
   const plannedTrip = usePlannedTripPlace(upcoming ? trip : null);
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip });
+  // The founding members' card only for the map's owner, never through a share link
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip, isOwner: !shareCode && trip.role === 'OWNER' });
   const [uploading, setUploading] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -146,6 +147,9 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
             adEvery={adEvery}
             nextTrip={upcoming ? trip : null}
             mapKey={`trip:${trip.id}`}
+            // The end card's Share (19 Dec 2026, the user's wish): "Make a slideshow" with the
+            // trip's photos ticked, for those who can make one here (as "Make a slideshow" above)
+            makeShow={canEdit && trip.canDelete && !shareCode ? { mapId: trip.mapId, source, defaultTitle: trip.title } : null}
             onEnd={onSlideshowEnd}
             onClose={() => setPlaying(false)}
           />

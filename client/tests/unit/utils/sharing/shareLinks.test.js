@@ -13,7 +13,7 @@ import {
   vsShare,
 } from '@/utils/sharing/shareLinks';
 
-const LINK = 'https://myplanetview.com/x';
+const LINK = 'https://myplanetview.me/x';
 // The analytics word is a plain word, never an id, a name or a code (utils/analytics/initGA.js)
 const PLAIN_WORD = /^[a-z]+$/;
 
@@ -62,6 +62,8 @@ describe('the words each link goes out with', () => {
       copiedNote: 'Copied: paste it to whoever you like.',
       openable: true,
     });
+    // Shared from its end card, where it may be someone else's
+    expect(showShare({ link: LINK, title: 'Paris and Rome', own: false }).message).toBe('Watch the slideshow “Paris and Rome” on My Planet View:');
     expect(postcardShare({ link: LINK, name: 'your postcard to Gran', place: 'France' })).toMatchObject({
       label: 'Link to your postcard to Gran',
       message: 'I’ve sent you a postcard from France. Turn it over on My Planet View:',

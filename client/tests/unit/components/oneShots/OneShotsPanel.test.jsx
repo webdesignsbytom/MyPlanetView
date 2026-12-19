@@ -176,6 +176,15 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(grid.className).not.toMatch(/gap-y-5|phone:gap-y-4/);
   });
 
+  // 19 Dec 2026, the user's report: on a phone the photos sat inside the dropdown above them. The
+  // room round the cards (for a seal and the focus ring) reaches out past the column's edges
+  it('lets the room round its cards reach out past the column, so the pictures line up with it', () => {
+    const { container } = open();
+    const grid = container.querySelector('[data-one-shot-group]');
+    expect(grid.className.split(' ')).toEqual(expect.arrayContaining(['-mx-3', 'p-2']));
+    expect(grid.parentElement.className.split(' ')).toEqual(expect.arrayContaining(['-mx-3', 'px-3', 'overflow-y-auto']));
+  });
+
   it('lists a list’s chapters with their icons, the first showing beside them', () => {
     const { container } = open();
     const index = within(screen.getByRole('navigation', { name: 'Chapters' }));
@@ -208,6 +217,10 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(within(puffin).getByRole('button').getAttribute('aria-label')).toBe('Atlantic puffin: ticked, 2013, in Ireland');
     // No hover look, on the card or its photo (17 Dec 2026, the user's wish)
     expect(puffin.innerHTML).not.toMatch(/hover:/);
+    // Its photo a print in the landmark cards' white frame, never at an angle (19 Dec 2026, the user's wish)
+    const print = puffin.querySelector('.border-photo-white');
+    expect(print.className.split(' ')).toEqual(expect.arrayContaining(['border-4', 'shadow-paper']));
+    expect(print.className).not.toMatch(/rotate|rounded/);
     const eagle = card(container, 'bald-eagle');
     expect(eagle.querySelector('[data-one-shot-seen]')).toBeNull();
     expect(eagle.querySelector('[data-one-shot-seal]')).toBeNull();
@@ -269,12 +282,11 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     });
 
     it('shows the index first, the list under the header, and a chapter in its place with a way back', () => {
-      const { container } = open({ onShareCard: vi.fn() });
+      const { container } = open({ onShare: vi.fn() });
       expect(container.querySelector('[data-one-shots-view]').getAttribute('data-one-shots-view')).toBe('index');
-      // The header keeps the share button alone: the list goes over the index
-      const actions = container.querySelector('[data-panel-actions]');
-      expect(actions.contains(listPicker())).toBe(false);
-      expect(within(actions).getByRole('button', { name: 'Share a picture' })).toBeTruthy();
+      // Nothing in the header: the list goes over the index
+      expect(container.querySelector('[data-panel-actions]')).toBeNull();
+      expect(document.body.contains(listPicker())).toBe(true);
       expect(card(container, 'lion')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Back to the chapters' })).toBeNull();
 
@@ -327,8 +339,8 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       expect(LIST_BUTTONS_QUERY).toBe('(min-width: 1280px) and (min-height: 500px)');
     });
 
-    it('has a button for each list in its header before Share, the chosen one burgundy, and no dropdown', () => {
-      const { container } = open({ onShareCard: vi.fn() });
+    it('has a button for each list in its header, the chosen one burgundy, and no dropdown', () => {
+      const { container } = open({ onShare: vi.fn() });
       expect(screen.queryByRole('combobox', { name: 'Which list' })).toBeNull();
       const group = screen.getByRole('group', { name: 'Which list' });
       const actions = container.querySelector('[data-panel-actions]');
@@ -339,8 +351,8 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       expect(buttons[0].className).toMatch(/\bbtn-poster\b/);
       expect(buttons[0].className).not.toMatch(/\bbtn-paper\b/);
       for (const button of buttons.slice(1)) expect(button.className).toMatch(/\bbtn-paper\b/);
-      const share = within(actions).getByRole('button', { name: 'Share a picture' });
-      expect(group.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // No Share beside them (19 Dec 2026): each tick shares itself
+      expect(within(actions).queryByRole('button', { name: /Share/ })).toBeNull();
     });
 
     it('turns to another list on its first chapter, its button now the burgundy one', () => {
@@ -589,19 +601,33 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(screen.getByRole('dialog', { name: 'Lion' }).textContent).toContain('Verify your email address to tick Life’s One Shots');
   });
 
-  it('shares a picture of the lists from its header, only where it’s offered and something is ticked', () => {
-    const onShareCard = vi.fn();
-    const { container, unmount } = open({ onShareCard });
-    const share = within(container.querySelector('[data-panel-actions]')).getByRole('button', { name: 'Share a picture' });
-    expect(share.textContent).toBe('Share');
-    expect(share.className).toContain('btn-atlas');
+  // 19 Dec 2026, the user's wish: the header's Share made a picture of the world, so it went;
+  // each tick shares itself from its dialog
+  it('shares one tick from its dialog, with its item, tick and photo; nothing in the header', () => {
+    const onShare = vi.fn();
+    const { container, unmount } = open({ onShare, canEdit: true, focusKey: 'puffin' });
+    // The header has the list alone
+    const actions = container.querySelector('[data-panel-actions]');
+    expect(actions.contains(listPicker())).toBe(true);
+    expect(within(actions).queryByRole('button', { name: /Share/ })).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Atlantic puffin' });
+    const share = within(dialog).getByRole('button', { name: 'Share' });
+    // Beside Edit and "Take it off", three across where there's room
+    const row = dialog.querySelector('[data-one-shot-actions]');
+    expect(row.contains(share)).toBe(true);
+    expect([...row.children].map((b) => b.textContent)).toEqual(['Edit', 'Share', 'Take it off']);
+    expect(row.className).toContain('sm:grid-cols-3');
     fireEvent.click(share);
-    expect(onShareCard).toHaveBeenCalled();
+    expect(onShare).toHaveBeenCalledWith(expect.objectContaining({ key: 'puffin', name: 'Atlantic puffin' }), PUFFIN, null);
     unmount();
-    open({ onShareCard, oneShots: { oneShots: [], suggestions: [] } });
-    expect(screen.queryByRole('button', { name: 'Share a picture' })).toBeNull();
-    // Without it, the header has the list alone
-    expect(document.querySelector('[data-panel-actions]').contains(listPicker())).toBe(true);
+    // Not ticked: nothing to share yet
+    open({ onShare, canEdit: true, focusKey: 'lion' });
+    expect(within(screen.getByRole('dialog', { name: 'Lion' })).queryByRole('button', { name: 'Share' })).toBeNull();
+  });
+
+  it('offers no Share without it (a share link, a viewer)', () => {
+    open({ focusKey: 'puffin' });
+    expect(within(screen.getByRole('dialog', { name: 'Atlantic puffin' })).queryByRole('button', { name: 'Share' })).toBeNull();
   });
 
   // 26 Nov 2026, the user's wish: "a photo/multiple photos of you with" it

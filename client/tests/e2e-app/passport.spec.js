@@ -36,6 +36,43 @@ async function openPassport(page, path = '/maps/map-home/passport') {
 }
 
 test.describe('The passport', () => {
+  // 19 Dec 2026, the user's wish: "a hero like the bucket list page but with the drop down menu in the hero"
+  test('opens with the bucket list’s top: the map’s name, “Switch passport” and the links in it, three prints beside them', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page, '/passport');
+    const hero = page.locator('[data-passport-hero]');
+    const title = hero.getByRole('heading', { level: 1, name: HOME_MAP });
+    await expect(title).toBeVisible();
+    await expect(hero).toContainText('A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.');
+    const picker = hero.getByRole('combobox', { name: 'Switch passport' });
+    await expect(picker).toBeVisible();
+    await expect(hero.getByRole('link', { name: 'Back to the map' })).toBeVisible();
+    await expect(hero.getByRole('link', { name: 'Wonders: every landmark seen' })).toBeVisible();
+    const prints = hero.locator('[data-passport-print]');
+    await expect(prints).toHaveCount(3);
+    // Seven of the map's loading screen's country stamps (19 Dec 2026, the user's wishes: "add more
+    // stamps", "country stamps from the loading map page", then "some more at the top"), every one
+    // inside the top
+    const stamps = hero.locator('[data-passport-stamp]');
+    await expect(stamps).toHaveCount(7);
+    const heroBox = await hero.boundingBox();
+    for (const stamp of await stamps.all()) {
+      await expect(stamp).toBeVisible();
+      const markBox = await stamp.boundingBox();
+      expect(markBox.y).toBeGreaterThanOrEqual(heroBox.y);
+      expect(markBox.x + markBox.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
+      expect(markBox.y + markBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
+    }
+    // The prints beside the words on a wide screen, under them on a phone; the book under the top
+    const [titleBox, pickerBox, printBox, bookBox] = await Promise.all([title.boundingBox(), picker.boundingBox(), prints.first().boundingBox(), book(page).boundingBox()]);
+    if (test.info().project.name === 'phone') expect(printBox.y).toBeGreaterThan(pickerBox.y + pickerBox.height);
+    // (a pixel's room: the print is tilted, and CI's fonts left it 0.25 px into the title's box)
+    else expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width - 1);
+    expect(bookBox.y).toBeGreaterThan(pickerBox.y + pickerBox.height);
+    // Switching from the top: the h1 follows
+    await picker.selectOption('map-sam');
+    await expect(hero.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
+  });
+
   // 14 Dec 2026, the user's wish: "i have a solo account and a couples account and need to be
   // able to switch between them. also if i have a map selected from the map page, that should
   // be the passport that shows up first"
@@ -305,6 +342,9 @@ test.describe('The passport', () => {
   });
 
   test('an editor gives a traveller a passport photo and a signature, which the share link shows', { tag: '@phone' }, async ({ page }) => {
+    // The passport, its share link, the account page to sign out and the link again: past 60 s
+    // on a busy machine (19 Dec 2026, both tries ran out signing out)
+    test.slow();
     await openPassport(page);
     // The map's link open to anyone, for the end (the seed's is for the people on it)
     await page.evaluate((key) => {
@@ -438,6 +478,8 @@ test.describe('The passport', () => {
   // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour"; and its
   // lettering, 27 Nov 2026: "we need an option for silver or gold lettering"
   test('the owner chooses the cover’s colour and lettering, kept for the map and shown through its link', { tag: '@phone' }, async ({ page }) => {
+    // Three page loads of the passport: each can take most of 20 s on a busy machine
+    test.slow();
     await openPassport(page);
     const picker = page.getByRole('group', { name: 'Cover colour' });
     const lettering = page.getByRole('group', { name: 'Lettering' });
@@ -461,6 +503,7 @@ test.describe('The passport', () => {
 
     // Kept: after a reload, and through the map's link (which offers no choice)
     await page.reload();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
     await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Green/ })).toBeChecked();
     await expect(page.getByRole('group', { name: 'Lettering' }).getByRole('radio', { name: /Gold/ })).toBeChecked();
     await expect.poll(board).toBe('var(--cover-green)');
@@ -470,6 +513,30 @@ test.describe('The passport', () => {
     await expect.poll(foil).toBe('var(--foil-gold)');
     await expect(page.getByRole('group', { name: 'Cover colour' })).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'Lettering' })).toHaveCount(0);
+  });
+
+  // 19 Dec 2026, the user's wishes: "add a pink passport option", "dont start a new row for 1
+  // passport option", "remove this line under the text", "call it passport design"
+  test('the cover can be pink, the seven colours in one row, under “Passport design” with no extra line', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    const card = page.locator('section[data-passport-cover-card]');
+    await expect(card.getByRole('heading', { level: 2, name: 'Passport design' })).toBeVisible();
+    await expect(card.locator('.atlas-rule')).toHaveCount(0);
+    const picker = page.getByRole('group', { name: 'Cover colour' });
+    const choices = picker.locator('[data-cover-colour]');
+    await expect(choices).toHaveCount(7);
+    // One row from sm; on a phone four, then three
+    const tops = await choices.evaluateAll((els) => [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().top)))]);
+    expect(tops).toHaveLength(page.viewportSize().width >= 640 ? 1 : 2);
+    await picker.getByText('Pink', { exact: true }).click();
+    await expect(picker.getByRole('radio', { name: /Pink/ })).toBeChecked();
+    const board = () => book(page).locator('.poster-look').first().evaluate((el) => el.style.getPropertyValue('--board'));
+    await expect.poll(board).toBe('var(--cover-pink)');
+    const leather = await book(page).locator('[data-cover]').evaluate((el) => getComputedStyle(el).getPropertyValue('--board').trim());
+    expect(leather).toBe('#b3456f');
+    await page.reload();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
+    await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Pink/ })).toBeChecked();
   });
 
   test('a share link opens the passport read only; a trip’s link has none', async ({ page }) => {
@@ -517,7 +584,9 @@ test.describe('The passport', () => {
     await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     bookBox = await leaves.boundingBox();
     barBox = await bar.boundingBox();
-    expect(bookBox.y).toBeGreaterThanOrEqual(0);
+    // Within a pixel: the page's top (the bucket list's, 19 Dec 2026) is a fractional height, so
+    // scrolled to whole pixels the book can start half a pixel above the screen
+    expect(bookBox.y).toBeGreaterThanOrEqual(-1);
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(900);
 
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -528,7 +597,7 @@ test.describe('The passport', () => {
     await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     bookBox = await leaves.boundingBox();
     barBox = await bar.boundingBox();
-    expect(bookBox.y).toBeGreaterThanOrEqual(0);
+    expect(bookBox.y).toBeGreaterThanOrEqual(-1);
     expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(barBox.y);
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(720);
   });
@@ -628,6 +697,58 @@ test.describe('The passport', () => {
     await expect(list.locator('option').first()).toHaveCSS('text-align', 'center');
   });
 
+  // 19 Dec 2026, the user's wish: "the passports first page needs to fit in the screen on the
+  // phones, this could be taller and still fit on the screen and not have a scrollbar. if we need
+  // to make stuff smaller on very small phones we can do that also. other pages can scroll but
+  // the cover and this first page need to fit on screen"
+  test('on a phone the cover and the first page fit on the screen, the page drawn smaller only on a small phone', { tag: '@phone' }, async ({ page }) => {
+    const bar = page.getByRole('navigation', { name: 'Passport pages' });
+    const leaves = page.locator('[data-book-height]');
+    // The user's phone (a Samsung's screen with both of its browser's bars), then a small one
+    for (const { width, height, small } of [
+      { width: 411, height: 711, small: false },
+      { width: 360, height: 560, small: true },
+    ]) {
+      await page.setViewportSize({ width, height });
+      await openPassport(page);
+      const cover = book(page).locator('[data-cover]');
+      await expect(cover).toBeVisible();
+      await leaves.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      const bookBox = await leaves.boundingBox();
+      const coverBox = await cover.boundingBox();
+      // Taller than a passport's shape at the screen's width (the first page needs more)
+      expect(bookBox.height).toBeGreaterThan(bookBox.width * (125 / 88) + 20);
+      // The whole book on the screen, the cover filling it, nothing past its foot (a pixel for
+      // the scroll's rounding)
+      expect(bookBox.y).toBeGreaterThanOrEqual(-1);
+      expect(bookBox.y + bookBox.height).toBeLessThanOrEqual(height + 1);
+      expect(Math.abs(coverBox.height - bookBox.height)).toBeLessThanOrEqual(1);
+      expect(coverBox.width).toBeLessThanOrEqual(bookBox.width + 1);
+      expect(await cover.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      // The user's phone: the page bar on the screen too. A small one: a scroll below
+      const barBox = await bar.boundingBox();
+      if (small) expect(barBox.y + barBox.height).toBeGreaterThan(height);
+      else expect(barBox.y + barBox.height).toBeLessThanOrEqual(height);
+
+      await pageList(page).selectOption('1');
+      const traveller = book(page).locator('[data-passport-traveller]').first();
+      await expect(traveller).toBeVisible();
+      const shown = await traveller.evaluate((el) => {
+        const scroller = el.closest('.overflow-y-auto');
+        return { scrolls: scroller.scrollHeight - scroller.clientHeight, zoom: el.closest('[data-leaf-content]').getAttribute('data-page-zoom') };
+      });
+      expect(shown.scrolls).toBe(0);
+      // At full size (or as near as makes no difference) on the user's phone; smaller on a small one
+      if (small) {
+        expect(Number(shown.zoom)).toBeGreaterThanOrEqual(0.6);
+        expect(Number(shown.zoom)).toBeLessThan(0.95);
+      } else {
+        expect(shown.zoom === null || Number(shown.zoom) >= 0.95).toBe(true);
+      }
+      await expect(page.locator('[data-measuring-leaves]')).toHaveCount(0);
+    }
+  });
+
   test('the page bar sits under the book, never over its foot, on a phone too', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
@@ -661,16 +782,26 @@ test.describe('The passport', () => {
     });
   });
 
-  // 8 Dec 2026, the user's wishes: "Back to the map" centred under the centred words above it,
-  // and the stamps a little smaller on a phone (only the stamps)
-  test('“Back to the map” is centred, and the stamps are smaller on a phone', { tag: '@phone' }, async ({ page }) => {
+  // 8 Dec 2026, the user's wishes: the stamps a little smaller on a phone (only the stamps); and
+  // the links the bucket list's navy pills (19 Dec 2026, the user's wish: "replace these buttons
+  // with buttons like on the bucketlist page"), the whole width on a phone, side by side wider up
+  test('the links are navy pills, and the stamps are smaller on a phone', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const back = page.getByRole('link', { name: 'Back to the map' });
-    const offCentre = await back.evaluate((el) => {
-      const [own, around] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()];
-      return Math.abs(own.left + own.width / 2 - (around.left + around.width / 2));
-    });
-    expect(offCentre).toBeLessThanOrEqual(1);
+    const wonders = page.getByRole('link', { name: 'Wonders: every landmark seen' });
+    // A pill: rounded-full's radius, which Chrome gives as 3.35544e+07px
+    expect(parseFloat(await back.evaluate((el) => getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThan(100);
+    await expect(back.locator('svg')).toHaveCount(1);
+    await expect(wonders.locator('svg')).toHaveCount(1);
+    const [backBox, wondersBox, rowBox] = await Promise.all([back.boundingBox(), wonders.boundingBox(), page.locator('[data-passport-links]').boundingBox()]);
+    if (page.viewportSize().width < 640) {
+      // One under the other, each the row's whole width
+      expect(Math.abs(backBox.width - rowBox.width)).toBeLessThanOrEqual(1);
+      expect(wondersBox.y).toBeGreaterThan(backBox.y + backBox.height - 1);
+    } else {
+      expect(Math.abs(backBox.y - wondersBox.y)).toBeLessThanOrEqual(1);
+      expect(wondersBox.x).toBeGreaterThan(backBox.x + backBox.width - 1);
+    }
 
     const labels = await pageList(page).locator('option').allTextContents();
     await pageList(page).selectOption(String(labels.findIndex((label) => label.endsWith('. France'))));

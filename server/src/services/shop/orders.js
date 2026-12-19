@@ -11,6 +11,7 @@ import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
 import { SHOP_CLAIMS_DAYS, SHOP_SEND_TRIES, orderItemName, parsePrintfulEvent, printfulOrderBody, shopReference } from '../../utils/shop.js';
 import { SHOP_STATES } from '../../utils/shopAddresses.js';
+import { formatPrice } from '../../utils/constants/plans.js';
 import {
   applyPrintfulNewsInDB,
   claimShopOrderSendInDB,
@@ -33,7 +34,8 @@ export const shopOrderUrl = (orderId) => `${siteOrigin()}/shop/orders/${orderId}
 const log = (action, order, extra = {}) =>
   logEvent(createShopEvent({ user: { id: order.userId ?? null }, action, id: order.id, ...extra }));
 
-const pounds = (pence) => `£${(pence / 100).toFixed(2)}`;
+// An order's money in its own currency (JOBS.md job 5): "£12.99", "$16.99"
+const money = (pence, currency) => formatPrice(pence, currency ?? 'GBP');
 
 // The address as its lines (the email), its country by code, its state by name
 const addressLines = (recipient) => {
@@ -61,7 +63,7 @@ function emailBuyer(order, kind) {
     refunded: {
       subject: `Your order from ${BusinessName} was refunded`,
       heading: 'Your order was refunded',
-      intro: `We’ve refunded ${pounds(order.totalPence)} to the card you paid with. It can take a few days to show.`,
+      intro: `We’ve refunded ${money(order.totalPence, order.currency)} to the card you paid with. It can take a few days to show.`,
     },
   }[kind];
   runAfterResponse(
@@ -74,7 +76,7 @@ function emailBuyer(order, kind) {
       quantity: order.quantity,
       many: order.quantity > 1,
       reference: shopReference(order.id),
-      total: kind === 'paid' ? pounds(order.totalPence) : null,
+      total: kind === 'paid' ? money(order.totalPence, order.currency) : null,
       addressLines: kind === 'refunded' ? [] : addressLines(order.recipient),
       trackingUrl: kind === 'shipped' ? order.trackingUrl : null,
       trackingNumber: kind === 'shipped' ? order.trackingNumber : null,

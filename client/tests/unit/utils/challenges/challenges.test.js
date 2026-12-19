@@ -11,13 +11,16 @@ import {
   CHALLENGE_MEASURES,
   CHALLENGE_MEASURE_ORDER,
   STATUS_WORDS,
+  challengeName,
+  countParts,
   countWords,
   dateRange,
   measureLabel,
   ordinal,
+  podiumMedal,
 } from '@/utils/challenges/challengeWords';
 // The server's rules: the client copies them
-import { CHALLENGE_LIMITS, CHALLENGE_MEASURES as SERVER_MEASURES, NEW_CHALLENGE_MEASURES as SERVER_NEW_MEASURES } from '../../../../../server/src/utils/challenges.js';
+import { CHALLENGE_LIMITS, CHALLENGE_MEASURES as SERVER_MEASURES } from '../../../../../server/src/utils/challenges.js';
 
 const form = (extra = {}) => ({
   title: 'Most new countries',
@@ -31,10 +34,8 @@ const form = (extra = {}) => ({
 
 describe('the challenge rules', () => {
   it('match the server’s', () => {
-    // What a new challenge may count (no theme photos while the monthly themes are off), and
-    // words for every measure, a challenge made before then included
-    expect(CHALLENGE_MEASURE_ORDER).toEqual([...SERVER_NEW_MEASURES]);
-    expect(CHALLENGE_MEASURE_ORDER).not.toContain('THEME_PHOTOS');
+    // What a challenge may count, and words for every measure
+    expect(CHALLENGE_MEASURE_ORDER).toEqual([...SERVER_MEASURES]);
     expect(Object.keys(CHALLENGE_MEASURES).sort()).toEqual([...SERVER_MEASURES].sort());
     expect(CHALLENGE_TITLE_MAX).toBe(CHALLENGE_LIMITS.title);
     expect(CHALLENGE_TARGET_MAX).toBe(CHALLENGE_LIMITS.target);
@@ -129,7 +130,7 @@ describe('challengeBodyFrom', () => {
 
 describe('the challenge words', () => {
   it('labels a measure, or gives it back', () => {
-    expect(measureLabel('THEME_PHOTOS')).toBe('Photos in the monthly themes');
+    expect(measureLabel('LANDMARKS')).toBe('Landmarks stamped');
     expect(measureLabel('STEPS')).toBe('STEPS');
   });
 
@@ -137,8 +138,21 @@ describe('the challenge words', () => {
     expect(countWords('NEW_COUNTRIES', 3)).toBe('3 new countries');
     expect(countWords('LANDMARKS', 1)).toBe('1 landmark');
     expect(countWords('COUNTRIES', 1200)).toBe('1,200 countries');
-    expect(countWords('THEME_PHOTOS', 0)).toBe('0 theme photos');
     expect(countWords('STEPS', 4)).toBe('4');
+  });
+
+  it('gives a count’s number and words apart, for the leaderboard', () => {
+    expect(countParts('NEW_COUNTRIES', 1)).toEqual({ number: '1', words: 'new country' });
+    expect(countParts('COUNTRIES', 1200)).toEqual({ number: '1,200', words: 'countries' });
+    expect(countParts('STEPS', 4)).toEqual({ number: '4', words: '' });
+  });
+
+  // 19 Dec 2026, the user's wish: "a slightly different one for 1st, 2nd and 3rd"
+  it('gives the podium its medals, shared by equal places, never for nought', () => {
+    expect([1, 2, 3, 4].map((rank) => podiumMedal({ rank, count: 5 }))).toEqual(['gold', 'silver', 'bronze', null]);
+    expect(podiumMedal({ rank: 1, count: 0 })).toBe(null);
+    expect(podiumMedal({ rank: 3, count: 0 })).toBe(null);
+    expect([1, 1, 3].map((rank) => podiumMedal({ rank, count: 2 }))).toEqual(['gold', 'gold', 'bronze']);
   });
 
   it('words where a challenge stands and its dates', () => {
@@ -150,5 +164,16 @@ describe('the challenge words', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111, 112].map(ordinal)).toEqual([
       '1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th', '112th',
     ]);
+  });
+
+  // 19 Dec 2026, the user's wish: "always capitalise the first letter of the name"
+  it('shows a title with its first letter a capital, the rest as typed', () => {
+    expect(challengeName('sdacs')).toBe('Sdacs');
+    expect(challengeName('summer of LANDMARKS')).toBe('Summer of LANDMARKS');
+    expect(challengeName('Already')).toBe('Already');
+    expect(challengeName('été en Europe')).toBe('Été en Europe');
+    expect(challengeName('2027 race')).toBe('2027 race');
+    expect(challengeName('')).toBe('');
+    expect(challengeName(undefined)).toBe('');
   });
 });

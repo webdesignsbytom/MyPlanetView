@@ -7,19 +7,39 @@ import { pricingPageAdditionalMeta, pricingPageStructuredData } from '@/utils/da
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import PricingPageHeader from '@/components/pricing/PricingPageHeader';
+import CurrencyPicker from '@/components/plans/CurrencyPicker';
+import PricingHero from '@/components/pricing/PricingHero';
 import PricingPlans from '@/components/pricing/PricingPlans';
+import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingMembersSay from '@/components/pricing/PricingMembersSay';
 import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingEveryPlan from '@/components/pricing/PricingEveryPlan';
+import PricingQuestions from '@/components/pricing/PricingQuestions';
 import PricingCta from '@/components/pricing/PricingCta';
+// Hooks
+import useAccountCurrency from '@/hooks/useAccountCurrency';
+// Styles: the page's own, on the cream paper
+import '@/styles/pricing.css';
 
-// The plans, side by side, for people deciding (public, pre-rendered and indexed). It
-// leads with the map, its looks and private sharing; the photo limits are a line each.
-// Everything is in the first render (the build saves that), from the plan constants.
+// How wide what's under the top is: the whole page before xl, then a little narrower, in the
+// middle (the FAQ's and About's are three quarters from lg; the three plans need more room)
+export const PRICING_CONTENT_WIDTH = 'w-full justify-self-center xl:w-[88%] 2xl:w-4/5';
+
+/**
+ * The Pricing page (19 Dec 2026, the user's design "using our colour themes like we do on faq and
+ * about page", and "we need some more explaining it so we have perfect seo"): on the cream paper in
+ * light mode and the navy leather in dark, as wide as the FAQ's and About's pages: its top across the
+ * whole width (PricingHero), then the plans and their comparison, which plan suits whom, what members
+ * say, extra maps and gifts as stamped banners one under the other, what every plan includes, the
+ * plans' questions in the FAQ's design, and the closing banner. Public, pre-rendered and indexed: every word is in the first render, from
+ * the plan constants (utils/data/pricingData.js). Every price is in one currency (docs/API.md "Prices
+ * in your currency"): US dollars in the pre-render, then this browser's or the account's, with the
+ * picker above the plans.
+ */
 function PricingPage() {
   const pageHelmet = helmetData[PRICING_PAGE_URL];
+  const { currency, fixed, pick } = useAccountCurrency();
 
   return (
     <>
@@ -33,14 +53,23 @@ function PricingPage() {
         canonicalPath={PRICING_PAGE_URL}
       />
 
-      <PublicPageLayout mainProps={{ 'aria-labelledby': 'pricing-title', 'aria-describedby': 'pricing-subtitle' }}>
-        <PricingPageHeader />
-        <PricingPlans />
-        <PricingMembersSay />
-        <PricingExtraMaps />
-        <PricingGifts />
-        <PricingEveryPlan />
-        <PricingCta />
+      <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'pricing-title', 'aria-describedby': 'pricing-subtitle' }}>
+        <PricingHero />
+        <div className={`grid gap-16 pt-6 sm:gap-20 lg:pt-10 ${PRICING_CONTENT_WIDTH}`} data-pricing-content=''>
+          <div className='grid gap-6'>
+            <CurrencyPicker currency={currency} fixed={fixed} onPick={pick} className='justify-self-end' />
+            <PricingPlans currency={currency} />
+          </div>
+          <PricingChoose />
+          <PricingMembersSay />
+          <div className='grid gap-6'>
+            <PricingExtraMaps currency={currency} />
+            <PricingGifts currency={currency} />
+          </div>
+          <PricingEveryPlan currency={currency} />
+          <PricingQuestions currency={currency} />
+          <PricingCta />
+        </div>
       </PublicPageLayout>
     </>
   );

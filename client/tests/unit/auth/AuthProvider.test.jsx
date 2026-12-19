@@ -357,8 +357,9 @@ describe('AuthProvider: account actions', () => {
     client.get.mockResolvedValue(session(sam));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam' }));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', promoCode: 'SAMTRAVELS', inviteToken: 'tok' }));
-    expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam' }, true]);
-    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
+    // Every sign-up says the currency this browser shows (docs/API.md "Prices in your currency")
+    expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP' }, true]);
+    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
     expect(auth.user).toEqual(sam);
   });
 
@@ -373,7 +374,7 @@ describe('AuthProvider: account actions', () => {
     } finally {
       sessionStorage.removeItem('mpv:signupSource');
     }
-    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', signupSource: 'shared-map' });
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', signupSource: 'shared-map' });
   });
 
   // 17 Dec 2026: the "special offers" box, sent only when ticked
@@ -383,8 +384,8 @@ describe('AuthProvider: account actions', () => {
     client.get.mockResolvedValue(session(sam));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: true }));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: false }));
-    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', offerEmails: true });
-    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam' });
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', offerEmails: true });
+    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP' });
   });
 
   it('says why signing up failed', async () => {

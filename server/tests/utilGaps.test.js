@@ -10,7 +10,7 @@ import { exportUploadView } from '../src/utils/dataExport.js';
 import { giftPricePence, GIFT_PLANS } from '../src/utils/gifts.js';
 import { isMapLocked, mapSlots } from '../src/utils/mapSlots.js';
 import { checkVideoAllowed, checkVideoSizes, checkVideoCap, VIDEO_MESSAGES } from '../src/utils/planLimits.js';
-import { isPlanId, isBillingInterval, planOf } from '../src/utils/constants/plans.js';
+import { CURRENCIES, isPlanId, isBillingInterval, planOf, planPrice } from '../src/utils/constants/plans.js';
 import { regionCodesOnMap, REGION_KEYS } from '../src/utils/constants/regions.js';
 import { sanitizeText, sanitizeEmail, clampInt, coerceBoolean } from '../src/utils/sanitize.js';
 import { isEndedStatus, stripeIdOf } from '../src/utils/stripeState.js';
@@ -106,8 +106,11 @@ describe("dataExport: exportUploadView", () => {
 describe('gifts: giftPricePence', () => {
   it("is a year of the plan at its yearly price", () => {
     for (const plan of GIFT_PLANS) {
-      expect(giftPricePence(plan)).toBe(planOf(plan).price.YEAR);
-      expect(giftPricePence(plan)).toBeGreaterThan(0);
+      for (const currency of CURRENCIES) {
+        expect(giftPricePence(plan, currency)).toBe(planPrice(plan, 'YEAR', currency));
+        expect(giftPricePence(plan, currency)).toBeGreaterThan(0);
+      }
+      expect(giftPricePence(plan)).toBe(planPrice(plan, 'YEAR', 'USD'));
     }
     expect(giftPricePence('PREMIUM')).toBeGreaterThan(giftPricePence('REGULAR'));
   });

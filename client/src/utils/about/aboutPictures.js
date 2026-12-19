@@ -22,6 +22,10 @@ import family480Avif from '@/assets/about/traveller-family-480.avif';
 import family480Webp from '@/assets/about/traveller-family-480.webp';
 import family960Avif from '@/assets/about/traveller-family-960.avif';
 import family960Webp from '@/assets/about/traveller-family-960.webp';
+import silverRock960Avif from '@/assets/about/silver-rock-sunrise-960.avif';
+import silverRock960Webp from '@/assets/about/silver-rock-sunrise-960.webp';
+import silverRock1600Avif from '@/assets/about/silver-rock-sunrise-1600.avif';
+import silverRock1600Webp from '@/assets/about/silver-rock-sunrise-1600.webp';
 import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
@@ -70,3 +74,20 @@ export const TRAVELLER_PHOTOS = Object.freeze({
 
 /** A kind of map's photo, `{ key, avif, webp, src }`, or null for one with none. */
 export const travellerPicture = (id) => (TRAVELLER_PHOTOS[id] ? printPicture(id, TRAVELLER_PHOTOS[id].files) : null);
+
+/**
+ * The banner to the plans (19 Dec 2026, the user's wish: "a cta to the pricing page that looks
+ * cool like this start your map example", a hiker on a peak at sunset): a man seen from behind on
+ * Silver Rock at sunrise, Mount Hood over the fog. Cut to 2:1 from the photo's top 27% down, so
+ * he stands in its middle.
+ */
+export const PLANS_PHOTO = Object.freeze({
+  files: { 960: [silverRock960Avif, silverRock960Webp], 1600: [silverRock1600Avif, silverRock1600Webp] },
+  title: 'Watching a Silver Rock sunrise',
+  author: 'Tim Bogdanov',
+  licence: 'CC0',
+  source: 'https://commons.wikimedia.org/wiki/File:Watching_a_Silver_Rock_Sunrise_(Unsplash).jpg',
+});
+
+/** The banner's photo, `{ key, avif, webp, src }`. */
+export const plansPicture = () => printPicture('silver-rock-sunrise', PLANS_PHOTO.files);

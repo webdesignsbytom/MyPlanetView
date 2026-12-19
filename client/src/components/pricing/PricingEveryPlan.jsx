@@ -1,31 +1,63 @@
 import React from 'react';
+// Icons
+import { FiDownload, FiEye, FiLock, FiMonitor } from 'react-icons/fi';
 // Data
-import { everyPlanFeatures, pricingNotes } from '@/utils/data/pricingData';
+import { DEFAULT_CURRENCY } from '@/utils/constants/plans';
+import { everyPlanFeatures, everyPlanHighlights, pricingNotesFor } from '@/utils/data/pricingData';
 // Components
-import PaperCard from '@/components/common/PaperCard';
 import PricingFeature from '@/components/pricing/PricingFeature';
+import PricingHeading from './PricingHeading';
 
-// What comes with every plan, then the small print
-function PricingEveryPlan() {
+const HIGHLIGHT_ICONS = { private: FiLock, anywhere: FiMonitor, data: FiDownload, viewers: FiEye };
+
+/**
+ * What comes with every plan (19 Dec 2026, the user's design: "What every plan includes", four of
+ * them side by side, each with its icon, fine gold lines between), then on the same card the whole
+ * list, two columns from md, and the small print.
+ */
+function PricingEveryPlan({ currency = DEFAULT_CURRENCY }) {
+  const pricingNotes = pricingNotesFor(currency);
   return (
-    <PaperCard title='On every plan' titleId='pricing-every-plan-heading' bodyClassName='gap-6'>
-      <ul className='grid gap-3 md:grid-cols-2'>
-        {everyPlanFeatures.map((feature) => (
-          <PricingFeature key={feature.text} feature={feature} />
-        ))}
-      </ul>
+    <section aria-labelledby='pricing-every-plan-heading' className='grid gap-8' data-pricing-every-plan=''>
+      <PricingHeading id='pricing-every-plan-heading' title='What every plan includes' />
+      <div className='ticket-edge grid gap-8 rounded-2xl bg-atlas-panel p-6 text-atlas-cream sm:p-10'>
+        <ul className='grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0' data-every-plan-highlights=''>
+          {everyPlanHighlights.map(({ id, title, text }) => {
+            const Icon = HIGHLIGHT_ICONS[id];
+            return (
+              <li
+                key={id}
+                data-every-plan-highlight={id}
+                className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-1 lg:border-l lg:border-atlas-gold/30 lg:px-6 lg:first:border-l-0 lg:first:pl-0'
+              >
+                <span aria-hidden='true' className='row-span-2 text-3xl text-atlas-gold'>
+                  {Icon ? <Icon /> : null}
+                </span>
+                <h3 className='font-bold leading-snug text-atlas-title'>{title}</h3>
+                <p className='text-sm leading-relaxed opacity-90'>{text}</p>
+              </li>
+            );
+          })}
+        </ul>
 
-      <section aria-labelledby='pricing-notes-heading' className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-5'>
-        <h3 id='pricing-notes-heading' className='font-travel text-xl uppercase leading-tight tracking-wide text-colour9'>
-          The small print
-        </h3>
-        <ul className='grid list-disc gap-2 pl-5 text-sm leading-relaxed'>
-          {pricingNotes.map((note) => (
-            <li key={note.text}>{note.text}</li>
+        <ul className='grid gap-3 border-t border-dashed border-atlas-gold/40 pt-8 md:grid-cols-2 md:gap-x-10'>
+          {everyPlanFeatures.map((feature) => (
+            <PricingFeature key={feature.text} feature={feature} />
           ))}
         </ul>
-      </section>
-    </PaperCard>
+
+        <section aria-labelledby='pricing-notes-heading' className='grid gap-2 border-t border-dashed border-atlas-gold/40 pt-6'>
+          <h3 id='pricing-notes-heading' className='text-xl font-bold leading-tight text-atlas-title'>
+            The small print
+          </h3>
+          <ul className='grid list-disc gap-2 pl-5 text-sm leading-relaxed'>
+            {pricingNotes.map((note) => (
+              <li key={note.text}>{note.text}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </section>
   );
 }
 

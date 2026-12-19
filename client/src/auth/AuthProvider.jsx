@@ -31,6 +31,7 @@ import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/function
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 import { rememberedVisitSource } from '@/utils/account/visitSource';
+import { visitorCurrency } from '@/utils/plans/currency';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -130,6 +131,9 @@ export function AuthProvider({ children }) {
           ...(signupSource ? { signupSource } : {}),
           // The "special offers" box, sent only when ticked (docs/API.md "Emails")
           ...(registerFormData.offerEmails === true ? { offerEmails: true } : {}),
+          // The currency this browser shows prices in, kept on the account (docs/API.md "Prices in
+          // your currency"): its emails name prices in it until it's billed in one
+          currency: visitorCurrency(),
         },
         true,
       );

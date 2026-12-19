@@ -78,5 +78,25 @@ describe('SlideEndCard', () => {
     expect(onShuffleAndPlay).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Made with My Planet View')).toBeTruthy();
     expect(screen.queryByText('The end')).toBeNull();
+    // No Share unless the show can be shared
+    expect(screen.queryByLabelText('Share this slideshow')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: a Share button on the end card, beside the other two from sm and
+  // on a row of its own under them on a phone, the print leaving room for that row
+  it('has Share after Play again and Shuffle and play when the show can be shared', () => {
+    const onShare = vi.fn();
+    renderCard({ onShare });
+    const share = screen.getByLabelText('Share this slideshow');
+    expect(share.textContent).toBe('Share');
+    const row = document.querySelector('[data-end-buttons]');
+    expect([...row.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Play again', 'Shuffle and play', 'Share']);
+    expect(row.className).toContain('grid-cols-[auto_auto]');
+    expect(row.className).toContain('sm:grid-cols-[auto_auto_auto]');
+    expect(share.className).toContain('col-span-2');
+    expect(share.className).toContain('sm:col-span-1');
+    expect(document.querySelector('[data-end-print]').className).toContain('100svh_-_32rem');
+    fireEvent.click(share);
+    expect(onShare).toHaveBeenCalledTimes(1);
   });
 });

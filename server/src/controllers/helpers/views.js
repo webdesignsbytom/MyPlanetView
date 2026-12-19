@@ -11,8 +11,6 @@ import { toDateOnly } from '../../utils/travelValidation.js';
 import { buildMapStats } from '../../utils/mapStats.js';
 import { homeOf } from '../../utils/travelStats.js';
 import { bestCopySize } from '../../utils/planLimits.js';
-import { themeView } from '../../utils/themes.js';
-import { PHOTO_THEMES_ON } from '../../utils/constants/features.js';
 import { signPhotoUrl } from '../../services/s3/mediaService.js';
 import { videoPlayback } from '../../services/stream/videos.js';
 import {
@@ -124,13 +122,6 @@ function videoListItem(photo, role) {
   };
 }
 
-// The monthly themes a photo is in, newest month first (everyone who can see it sees them);
-// none while the themes are switched off (utils/constants/features.js)
-const photoThemes = (photo) =>
-  (PHOTO_THEMES_ON ? (photo.themeEntries ?? []) : [])
-    .map((entry) => themeView(entry.theme))
-    .sort((a, b) => (a.month < b.month ? 1 : -1));
-
 /** One opened video: its poster and playback link (READY only), never coordinates or files. */
 function videoDetailView(photo, role) {
   const playback = photo.videoState === 'READY' ? videoPlayback(photo) : null;
@@ -150,7 +141,7 @@ function videoDetailView(photo, role) {
 export async function photoDetailView(photo, role) {
   if (photo.kind === 'VIDEO') return videoDetailView(photo, role);
   const base = await photoListItem(photo, role);
-  const view = { ...base, displayUrl: await signed(keyOf(photo, 'DISPLAY')), themes: photoThemes(photo) };
+  const view = { ...base, displayUrl: await signed(keyOf(photo, 'DISPLAY')) };
   if (canSeeLocation(role)) {
     const bestCopy = bestCopySize((photo.variants ?? []).map((v) => v.size));
     view.originalUrl = await signedDownload(photo, bestCopy ? keyOf(photo, bestCopy) : null);

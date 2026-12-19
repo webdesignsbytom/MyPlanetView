@@ -38,9 +38,24 @@ describe('the day’s game', () => {
     const picture = await screen.findByAltText('Today’s landmark, a little 3D model');
     expect(picture.getAttribute('src')).toBe('/m-320.webp');
     expect(document.querySelector('[data-daily-number]').getAttribute('data-daily-number')).toBe('2');
-    expect(screen.getByText('Landmark #2')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Today’s landmark' })).toBeTruthy();
     expect(document.body.textContent).not.toContain('Test Castle');
     expect(hint()).toBe('hidden');
+  });
+
+  // 19 Dec 2026, the user's wish: "a custom loading spinner like on our other screens like loading
+  // the album on the map page"
+  it('opens on the album’s loading stamp, the dashed ring turning round a landmark, until the model comes', async () => {
+    let arrive;
+    loadDailyModels.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+    renderPage(<DailyLandmark />);
+    const loading = document.querySelector('[data-daily-loading] [data-panel-busy]');
+    expect(loading.getAttribute('role')).toBe('status');
+    expect(loading.querySelector('p').textContent).toBe('Opening today’s landmark…');
+    expect(loading.querySelector('[data-busy-ring]')).toBeTruthy();
+    arrive([MODEL]);
+    await screen.findByAltText('Today’s landmark, a little 3D model');
+    expect(document.querySelector('[data-daily-loading]')).toBeNull();
   });
 
   it('heads the card “Guess the country” beside the number, and shows the record while it’s played', async () => {
@@ -50,7 +65,7 @@ describe('the day’s game', () => {
     await screen.findByLabelText('Which country is it in?');
     const card = document.querySelector('[data-daily-number]');
     expect(card.getAttribute('aria-labelledby')).toBe('daily-game-title');
-    expect(card.querySelector('[data-daily-header]').textContent).toBe('Guess the countryLandmark #2');
+    expect(card.querySelector('[data-daily-header]').textContent).toBe('Guess the countryToday’s landmark');
     // The record from the first look, beside the guess box: no headline, score or countdown yet
     const play = card.querySelector('[data-daily-side="play"]');
     expect(play.querySelector('[data-daily-guess-form]')).toBeTruthy();
@@ -99,7 +114,7 @@ describe('the day’s game', () => {
     expect(landmark.querySelector('[data-daily-score]').textContent).toBe('Your score: 2/6');
     // The result to share, the record (today counted) and the countdown
     const play = game.querySelector('[data-daily-side="play"]');
-    expect(play.querySelector('[data-daily-share-text]').textContent).toContain('Daily landmark #2: 2/6');
+    expect(play.querySelector('[data-daily-share-text]').textContent).toContain('Daily landmark, 10 Dec 2026: 2/6');
     expect([...play.querySelectorAll('[data-daily-stats] dd')].map((dd) => dd.textContent)).toEqual(['1', '1', '1', '1']);
     expect(play.querySelector('[data-daily-countdown]').textContent).toMatch(/^Next landmark in \d\d:\d\d:\d\d/);
   });

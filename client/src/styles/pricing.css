@@ -1,0 +1,84 @@
+/* The Pricing page (pages/pricing/PricingPage.jsx; 19 Dec 2026, the user's design "using our
+   colour themes like we do on faq and about page"), on the cream paper in light mode and the navy
+   leather in dark. Its cards are the site's (ticket-edge and the paperwork's tokens: navy with
+   cream words in light mode, cream with navy words in dark); this file holds what they can't say:
+   the plans' tickets and the table's rules.
+   Fixed colours: the atlas look's, never the poster tokens an atlas page repoints. */
+
+/* What's drawn straight on the page (the top, the headings between cards, the questions' last
+   line): the ground's words, AppLink's colour (colour6) the same, and the keyboard's ring the
+   ground's (atlas-page's --focus-ring) */
+.pricing-paper {
+  --colour6: var(--ground-ink);
+  --color-colour6: var(--ground-ink);
+  color: var(--ground-ink);
+}
+.pricing-muted {
+  color: var(--ground-muted);
+}
+
+/* A plan's travel ticket (components/pricing/PricingPlanCard.jsx; 19 Dec 2026, the user's wish: "a
+   travel ticket style", as the bucket list's tickets and the contact page's boarding pass): the
+   card's colours (navy in light mode, cream in dark: the paperwork's flipping tokens), a fine gold
+   edge, and a dashed line inside it, drawn under the punched notches so none runs through a hole */
+.pricing-ticket {
+  border: 1px solid var(--set-edge-line);
+  background-color: var(--color-atlas-panel);
+  background-image: linear-gradient(165deg, var(--color-atlas-raised), var(--color-atlas-panel) 70%);
+  box-shadow: var(--paper-shadow);
+}
+.pricing-ticket::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed color-mix(in srgb, var(--color-atlas-gold-muted) 70%, transparent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* A ticket's fields (19 Dec 2026, the user's wish: "a different colour to make them pop"): the FAQ
+   page's question rows' paper (styles/faq.css .faq-question), cream with navy words on the navy
+   ticket in light mode, navy with cream words on the cream ticket in dark; labels in the gold the
+   site writes on cream */
+.pricing-fields {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--atlas-paper) 82%, var(--atlas-gold));
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--atlas-paper) 92%, var(--atlas-gold)),
+    color-mix(in srgb, var(--atlas-paper) 80%, var(--atlas-gold))
+  );
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-deep);
+}
+.pricing-fields > div + div {
+  border-top: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 70%, var(--atlas-deep));
+}
+/* Its labels in the navy, a little softer than the values (19 Dec 2026, the user's report: in the
+   gold-brown on the cream they weren't easy to read) */
+.pricing-fields dt {
+  color: color-mix(in srgb, var(--atlas-deep) 82%, var(--atlas-paper));
+}
+@media (prefers-color-scheme: dark) {
+  .atlas-page .pricing-fields {
+    border-color: var(--atlas-gold-muted);
+    background-color: var(--atlas-panel);
+    background-image: linear-gradient(var(--atlas-raised), var(--atlas-deep));
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--atlas-shadow) 60%, transparent);
+    color: var(--atlas-cream);
+  }
+  .atlas-page .pricing-fields > div + div {
+    border-top-color: color-mix(in srgb, var(--atlas-gold-muted) 60%, transparent);
+  }
+  .atlas-page .pricing-fields dt {
+    color: var(--atlas-gold);
+  }
+}
+
+/* The comparison: a fine line between rows, the plans' columns parted by fainter ones */
+.pricing-table :where(tbody tr) {
+  border-top: 1px solid color-mix(in srgb, var(--color-atlas-gold) 28%, transparent);
+}
+.pricing-table :where(td, thead th + th) {
+  border-left: 1px solid color-mix(in srgb, var(--color-atlas-gold) 18%, transparent);
+}

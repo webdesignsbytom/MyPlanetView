@@ -158,7 +158,8 @@ function AccountProfileSection() {
             required
           />
         </FormField>
-        <button type='submit' className='btn-poster' disabled={busy === 'name'}>
+        {/* Its own size, under the field (19 Dec 2026: the page's buttons were all the card's width) */}
+        <button type='submit' className='btn-poster justify-self-center sm:min-w-56' disabled={busy === 'name'}>
           {busy === 'name' ? <LoadingSpinner xs /> : 'Save name'}
         </button>
       </form>

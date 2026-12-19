@@ -32,6 +32,12 @@ test('a first visit is asked after a moment; a refusal is kept and not asked aga
 
   await expect(banner(page)).toBeVisible();
   await expect(banner(page)).toContainText('the site works either way');
+  // A bitten cookie in a stamp beside the words, left of them
+  const stamp = banner(page).locator('[data-cookie-stamp]');
+  await expect(stamp.locator('svg[data-cookie-icon]')).toBeVisible();
+  const stampBox = await stamp.boundingBox();
+  const wordsBox = await banner(page).getByText('the site works either way').boundingBox();
+  expect(stampBox.x + stampBox.width).toBeLessThanOrEqual(wordsBox.x);
   await expect(banner(page).getByRole('link', { name: 'Go to Privacy Policy page' })).toHaveAttribute('href', '/user-agreements#privacy-policy');
   // Refusing is as easy as agreeing: two buttons side by side, no close stamp on a first ask
   await expect(banner(page).getByRole('button', { name: /^Close/ })).toHaveCount(0);

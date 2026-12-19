@@ -3,7 +3,7 @@ import React from 'react';
 import Button from '@/components/common/Button';
 // Utils
 import { plural } from '@/utils/functions/plural';
-import { INTERVAL_NAMES, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
+import { INTERVAL_NAMES, billingCurrency, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
 
 // The maps the account owns against its slots (docs/API.md, "Map limits"; 19 Nov 2026): 3 free
 // maps, the main one on the plan and two more on Economy, and the extra maps a membership gives
@@ -61,8 +61,8 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
       {inFreeMonth ? <p className='text-sm'>Extra maps can be added once your free trial ends.</p> : null}
       <p className='text-xs opacity-80'>
         {subscribed
-          ? `${priceText(extraMapPrice(billing, payInterval), payInterval)}, on your ${INTERVAL_NAMES[payInterval]} payment and adjusted for the time left.`
-          : `${priceText(extraMapPrice(billing, payInterval), payInterval)}, paid ${INTERVAL_NAMES[payInterval]} (chosen above) on Stripe’s secure checkout.`}
+          ? `${priceText(extraMapPrice(billing, payInterval), payInterval, billingCurrency(billing))}, on your ${INTERVAL_NAMES[payInterval]} payment and adjusted for the time left.`
+          : `${priceText(extraMapPrice(billing, payInterval), payInterval, billingCurrency(billing))}, paid ${INTERVAL_NAMES[payInterval]} (chosen above) on Stripe’s secure checkout.`}
         {unused && subscribed ? ` You pay for ${plural(unused, 'extra map')} you aren’t using.` : ''}
       </p>
     </section>

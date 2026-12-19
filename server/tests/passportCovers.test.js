@@ -9,11 +9,11 @@ describe('isPassportColour', () => {
   });
 
   it('refuses anything else', () => {
-    for (const bad of [undefined, '', 'burgundy', 'PINK', '#5a1621', 3, {}]) expect(isPassportColour(bad), String(bad)).toBe(false);
+    for (const bad of [undefined, '', 'burgundy', 'pink', 'PURPLE', '#5a1621', 3, {}]) expect(isPassportColour(bad), String(bad)).toBe(false);
   });
 
   it('offers the colours real passports come in', () => {
-    expect(PASSPORT_COLOURS).toEqual(['BURGUNDY', 'NAVY', 'BLACK', 'GREEN', 'BLUE', 'TAN']);
+    expect(PASSPORT_COLOURS).toEqual(['BURGUNDY', 'NAVY', 'BLACK', 'GREEN', 'BLUE', 'TAN', 'PINK']);
   });
 });
 

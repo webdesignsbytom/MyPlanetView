@@ -1,8 +1,12 @@
 // Constants
 import { CompanyName } from '../constants/constants';
-import { FREE_MAPS, PLANS, formatPence } from '../constants/plans';
+import { DEFAULT_CURRENCY, FREE_MAPS, PLANS, formatPrice, planPrice } from '../constants/plans';
 import { ACCOUNT_PAGE_URL, GIFTS_PAGE_URL, IMPORT_PAGE_URL, PRICING_PAGE_URL } from '../constants/routes';
 import { shortcutKey } from '../map/mapShortcuts';
+
+// A plan's monthly price in US dollars: the FAQ is pre-rendered once, so it names the default
+// currency's and says the others are on the Pricing page (docs/API.md "Prices in your currency")
+const usd = (planId) => formatPrice(planPrice(planId, 'MONTH', DEFAULT_CURRENCY), DEFAULT_CURRENCY);
 
 /**
  * The FAQ page's questions, in groups (3 Dec 2026, the user's wish; each group a section with its
@@ -127,7 +131,7 @@ export const faqGroups = [
       {
         id: 'faq-cost',
         question: `What does ${CompanyName} cost?`,
-        answer: `Economy is free: ${FREE_MAPS} maps, ${PLANS.FREE.limits.photosPerCountry} photos of each country and sharing with as many people as you like. Business is ${formatPence(PLANS.REGULAR.price.MONTH)} a month and First Class ${formatPence(PLANS.PREMIUM.price.MONTH)}, with full-size originals and more photos of each country. Extra maps are extra on any plan. The Pricing page has every detail.`,
+        answer: `Economy is free: ${FREE_MAPS} maps, ${PLANS.FREE.limits.photosPerCountry} photos of each country and sharing with as many people as you like. Business is ${usd('REGULAR')} a month and First Class ${usd('PREMIUM')} in US dollars, with full-size originals and more photos of each country; the Pricing page shows them in pounds, euros, Canadian and Australian dollars too. Extra maps are extra on any plan. The Pricing page has every detail.`,
         links: [{ to: PRICING_PAGE_URL, label: 'Compare the plans' }],
       },
       {

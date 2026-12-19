@@ -15,10 +15,42 @@ export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-3/4';
 export const POSTMARK_PLACE = 'absolute right-0 top-[-5%] w-[30%]';
 
 // Where each print goes, back to front, by how many there are, and the box round them: two, the
-// front one the bigger, on the right; three, two behind and the front one lower in the middle
+// front one the bigger, on the right; three, two behind and the front one lower in the middle;
+// four (the FAQ's, 19 Dec 2026, the user's wish: "i want 4 photos"), two rows of two, each row's
+// prints just overlapping, the lower row over the upper and its right one in front
 const PRINT_LAYOUTS = {
   2: { box: 'aspect-[2/1]', places: ['left-0 top-0 w-[50%] -rotate-6', 'right-[4%] top-[9%] w-[60%] rotate-3'] },
   3: { box: 'aspect-[8/5]', places: ['left-0 top-[4%] w-[50%] -rotate-6', 'right-0 top-0 w-[50%] rotate-3', 'left-[21%] top-[38%] w-[58%] -rotate-1'] },
+  4: {
+    box: 'aspect-[16/9]',
+    places: [
+      'left-[2%] top-[3%] w-[48%] -rotate-6',
+      'right-[1%] top-0 w-[50%] rotate-3',
+      'left-0 top-[44%] w-[50%] rotate-2',
+      'right-[3%] top-[47%] w-[52%] -rotate-2',
+    ],
+  },
+};
+
+// Where the words sit beside the prints from lg (`wordsAt`): level with their top, their middle,
+// or a third of the way down the room beside them (the FAQ's, 19 Dec 2026, the user's wish: "the
+// text on the faq page hero needs to come down a 1/3"): the words in the middle row of three,
+// the room above one share and below two
+const WORDS_AT = {
+  top: { header: 'items-start', column: '' },
+  middle: { header: 'items-center', column: '' },
+  third: { header: 'items-start', column: 'lg:row-start-2' },
+};
+
+// A print either side of the words (`printsAt` 'sides'), left then right: tilted apart, the right
+// a little lower, as two photos dropped on a desk
+const SIDE_PRINTS = ['w-full -rotate-6 lg:col-start-1', 'w-full rotate-[5deg] lg:col-start-3 lg:translate-y-[8%]'];
+
+// The h1's size: a page's own name, large on one line (the bucket list's), or a name of
+// someone's own (a map's, the passport's), smaller and wrapping, never wider than the page
+const TITLE_SIZES = {
+  large: 'text-[3.25rem] sm:whitespace-nowrap sm:text-7xl xl:text-8xl',
+  own: 'max-w-full text-balance break-words text-4xl sm:text-6xl xl:text-7xl',
 };
 
 // The photos' shape on their prints
@@ -34,42 +66,72 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * the `kicker` between gold lines, the page's one h1 (`title`) large, a gold swash (GoldSwash:
  * About's curved underline, 17 Dec 2026, the user's wish, "use that on the other pages from now
  * on") and its `lines` under it, each on a line of its own (the paragraph `linesId`); beside it
- * from `lg` (under it before), two or three photos on deckle-edged prints, tilted (`pictures`,
+ * from `lg` (under it before), two, three or four photos on deckle-edged prints, tilted (`pictures`,
  * front first, each utils/layout/heroPrints.js `printPicture`; `photoAspect` their shape, '3/2'
  * or '2/1'), under the page's `postmark` (the bucket list's placed with POSTMARK_PLACE). It
  * stands on the page's ground, so its colours are the ground's (17 Dec 2026, light and dark
  * mode): navy words and the darker gold on the paper, cream words, a gold-cream h1 and gold on
- * the leather. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's) or
- * their 'top' (the FAQ's, 17 Dec 2026, the user's wish). `name` names its data-* attributes
- * (data-<name>-hero, -prints, -print), so each page's tests find their own.
+ * the leather. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's), their
+ * 'top', or a 'third' of the way down beside them (the FAQ's, 19 Dec 2026, the user's wish). `printsAt` 'sides' (Vs mode's, 19 Dec
+ * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
+ * either side") puts the words in the middle, centred, and the first two prints either side of
+ * them from `lg`, under them side by side before. `titleSize` 'own' sets a title of someone's
+ * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
+ * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
+ * hero"). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
+ * tests find their own.
  */
-function PrintsHero({ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect = '3/2', wordsAt = 'middle' }) {
+function PrintsHero({
+  name,
+  headingId,
+  kicker,
+  title,
+  titleSize = 'large',
+  lines,
+  linesId,
+  pictures,
+  postmark,
+  photoAspect = '3/2',
+  wordsAt = 'middle',
+  printsAt = 'right',
+  children = null,
+}) {
+  if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }} />;
   const layout = PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
   // Drawn back to front, so the front one is over the others
   const drawn = [...pictures].reverse();
+  const at = WORDS_AT[wordsAt] || WORDS_AT.middle;
+  const words = (
+    <div className={`grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
+      <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
+      <h1 id={headingId} className={`${TITLE_SIZES[titleSize] || TITLE_SIZES.large} font-bold leading-none text-ground-title focus:outline-none`}>
+        {title}
+      </h1>
+      <GoldSwash className='h-4 w-48 text-ground-gold sm:w-60' />
+      <p id={linesId} className='text-xl leading-snug sm:text-2xl xl:text-[1.75rem]'>
+        {lines.map((text, index) => (
+          <React.Fragment key={text}>
+            {index ? ' ' : null}
+            <span className='block'>{text}</span>
+          </React.Fragment>
+        ))}
+      </p>
+      {children}
+    </div>
+  );
   return (
     <header
       {...{ [`data-${name}-hero`]: '' }}
-      className={`grid ${wordsAt === 'top' ? 'items-start' : 'items-center'} gap-8 pb-2 text-ground-ink lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12 lg:pl-12`}
+      className={`grid ${at.header} gap-8 pb-2 text-ground-ink lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12 lg:pl-12`}
     >
-      <div className='grid justify-items-start gap-5 lg:gap-6'>
-        <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
-        <h1
-          id={headingId}
-          className='text-[3.25rem] font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap sm:text-7xl xl:text-8xl'
-        >
-          {title}
-        </h1>
-        <GoldSwash className='h-4 w-48 text-ground-gold sm:w-60' />
-        <p id={linesId} className='text-xl leading-snug sm:text-2xl xl:text-[1.75rem]'>
-          {lines.map((text, index) => (
-            <React.Fragment key={text}>
-              {index ? ' ' : null}
-              <span className='block'>{text}</span>
-            </React.Fragment>
-          ))}
-        </p>
-      </div>
+      {wordsAt === 'third' ? (
+        // As tall as the prints from lg, the words in its middle row
+        <div className='grid min-w-0 lg:grid-rows-[1fr_auto_2fr] lg:self-stretch' data-words-at='third'>
+          {words}
+        </div>
+      ) : (
+        words
+      )}
       {/* The prints and the postmark, laid out as the designs' */}
       <div aria-hidden='true' className={`relative ${layout.box} w-full max-w-xl justify-self-center lg:max-w-none`} {...{ [`data-${name}-prints`]: '' }}>
         {drawn.map((picture, index) => (
@@ -81,11 +143,55 @@ function PrintsHero({ name, headingId, kicker, title, lines, linesId, pictures, 
   );
 }
 
-// One print: the photo on an off-white card with a deckle edge (styles/prints.css), its shadow on
-// the element round it, as a mask clips one. Placed by its class; About lays out its own
-export function HeroPrint({ name, picture, photoAspect, className }) {
+// The words in the middle with a print either side: from lg three columns, the words in the middle
+// one and the prints in the outer two of the same row, through a subgrid (the prints' box over the
+// whole row, see-through to presses, so the words stay selectable); before lg the words, then the
+// two prints side by side under them
+function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }) {
+  const [left, right] = pictures;
   return (
-    <div className={`deckle-shadow absolute ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
+    <header
+      {...{ [`data-${name}-hero`]: '' }}
+      className='grid grid-cols-[minmax(0,1fr)] items-center gap-10 pb-2 text-ground-ink lg:grid-cols-[minmax(0,1fr)_minmax(min-content,1.15fr)_minmax(0,1fr)] lg:gap-x-10 lg:pt-6 xl:gap-x-14'
+    >
+      <div className='grid justify-items-center gap-5 text-center lg:col-start-2 lg:row-start-1 lg:gap-6'>
+        <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
+        <h1
+          id={headingId}
+          className='text-[3.25rem] font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap sm:text-7xl xl:text-8xl'
+        >
+          {title}
+        </h1>
+        <GoldSwash className='h-4 w-48 text-ground-gold sm:w-60' />
+        <p id={linesId} className='max-w-2xl text-balance text-lg leading-snug sm:text-xl xl:text-2xl'>
+          {lines.map((text, index) => (
+            <React.Fragment key={text}>
+              {index ? ' ' : null}
+              <span className='block'>{text}</span>
+            </React.Fragment>
+          ))}
+        </p>
+      </div>
+      <div
+        aria-hidden='true'
+        {...{ [`data-${name}-prints`]: '' }}
+        className='pointer-events-none relative grid grid-cols-2 items-center gap-6 px-2 sm:gap-12 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:px-0'
+      >
+        {[left, right].filter(Boolean).map((picture, index) => (
+          <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
+        ))}
+        {postmark}
+      </div>
+    </header>
+  );
+}
+
+// One print: the photo on an off-white card with a deckle edge (styles/prints.css), its shadow on
+// the element round it, as a mask clips one. Placed by its class (`position` 'absolute', or
+// 'relative' for one in the flow); About lays out its own
+export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute' }) {
+  return (
+    <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
       <div className='deckle-print'>
         <div className={`${PHOTO_ASPECTS[photoAspect] || PHOTO_ASPECTS['3/2']} overflow-hidden bg-atlas-deep`}>
           <picture>

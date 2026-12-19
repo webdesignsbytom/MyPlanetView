@@ -26,6 +26,41 @@ async function openAccount(page) {
 }
 
 test.describe('The account page', () => {
+  // 19 Dec 2026, the user's wish: "a full redesign to match the cool styles ... but we dont want to
+  // go over the top cos its more of a data page": an index down the side from lg, a "Go to"
+  // dropdown below it, each section's card with its icon, the form buttons their own size
+  test('the index takes you to each section and marks the one being read; a phone has "Go to"', { tag: '@phone' }, async ({ page }) => {
+    await openAccount(page);
+    const wide = page.viewportSize().width >= 1024;
+    const nav = page.getByRole('navigation', { name: 'Account sections' });
+    const goTo = page.locator('[data-account-go-to] select');
+    if (wide) {
+      await expect(nav).toBeVisible();
+      await expect(goTo).toBeHidden();
+      await expect(nav.locator('[aria-current="true"]')).toHaveText('Profile');
+      await nav.getByRole('link', { name: 'Your data' }).click();
+      await expect(nav.locator('[aria-current="true"]')).toHaveText('Your data');
+      // The index stays in view beside the card it took you to
+      await expect(nav).toBeInViewport();
+    } else {
+      await expect(nav).toBeHidden();
+      await expect(goTo).toHaveValue('profile');
+      await goTo.selectOption('data');
+    }
+    await expect(page.locator('#account-data-heading')).toBeFocused();
+    await expect(card(page, 'Your data')).toBeInViewport();
+    await expect(page).toHaveURL(/\/account$/);
+    if (!wide) await expect(goTo).toHaveValue('data');
+
+    // A form's button is its own size, not the card's width
+    const password = card(page, 'Password');
+    const [button, form] = await Promise.all([password.getByRole('button', { name: 'Change password' }).boundingBox(), password.locator('form').boundingBox()]);
+    expect(button.width).toBeLessThan(form.width - 40);
+    // Each card has its icon beside its title
+    await expect(page.locator('[data-account-section] [data-section-icon]')).toHaveCount(12);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test('an avatar is uploaded and removed; only pictures are taken', async ({ page }) => {
     await openAccount(page);
     const profile = card(page, 'Profile');

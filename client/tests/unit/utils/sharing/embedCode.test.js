@@ -4,13 +4,13 @@ import { EMBED_HEIGHT, MADE_WITH_TEXT, embedCode, embedUrl, madeWithPath } from 
 
 describe('embedCode', () => {
   it('frames the map by its share code, with a link back to the site under it', () => {
-    const code = embedCode({ origin: 'https://myplanetview.com', code: 'K7QX-M2PA-9RTW', name: 'Our travels' });
+    const code = embedCode({ origin: 'https://myplanetview.me', code: 'K7QX-M2PA-9RTW', name: 'Our travels' });
     const [frame, link] = code.split('\n');
     expect(frame).toBe(
-      `<iframe src="https://myplanetview.com/embed/K7QX-M2PA-9RTW" title="Our travels: travel map" width="100%" height="${EMBED_HEIGHT}" style="border:0;max-width:100%" loading="lazy"></iframe>`,
+      `<iframe src="https://myplanetview.me/embed/K7QX-M2PA-9RTW" title="Our travels: travel map" width="100%" height="${EMBED_HEIGHT}" style="border:0;max-width:100%" loading="lazy"></iframe>`,
     );
     expect(link).toBe(
-      '<p style="margin:4px 0 0;font-size:13px"><a href="https://myplanetview.com/?utm_source=embed&amp;utm_medium=link&amp;utm_campaign=made-with">Made with My Planet View</a></p>',
+      '<p style="margin:4px 0 0;font-size:13px"><a href="https://myplanetview.me/?utm_source=embed&amp;utm_medium=link&amp;utm_campaign=made-with">Made with My Planet View</a></p>',
     );
   });
 

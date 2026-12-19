@@ -1,7 +1,10 @@
 // Constants
 import { CompanyName } from '../constants/constants.js';
-import { PLANS, formatPence } from '../constants/plans.js';
-import { PHOTO_THEMES_ON } from '../constants/features.js';
+import { DEFAULT_CURRENCY, formatPrice, planPrice } from '../constants/plans.js';
+
+// The Pricing page's description names the default currency's prices, as the page is pre-rendered
+// in it (docs/API.md "Prices in your currency")
+const monthly = (planId) => formatPrice(planPrice(planId, 'MONTH', DEFAULT_CURRENCY), DEFAULT_CURRENCY);
 import {
   HOME_PAGE_URL,
   ABOUT_PAGE_URL,
@@ -20,7 +23,7 @@ import {
   ADMIN_EVENTS_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_OFFERS_PAGE_URL,
-  ADMIN_THEMES_PAGE_URL,
+  ADMIN_OFFER_RESULTS_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
@@ -96,7 +99,7 @@ export const helmetData = {
   [PRICING_PAGE_URL]: {
     pageName: 'Pricing',
     title: `Pricing: Economy, Business and First Class | ${CompanyName}`,
-    desc: `${CompanyName} pricing: Economy is free, Business is ${formatPence(PLANS.REGULAR.price.MONTH)} a month and First Class ${formatPence(PLANS.PREMIUM.price.MONTH)}. Every plan has private sharing and your travel map.`,
+    desc: `${CompanyName} pricing: Economy is free, Business is ${monthly('REGULAR')} a month and First Class ${monthly('PREMIUM')}. Every plan has private sharing and your travel map.`,
     indexing: 'index,follow',
   },
 
@@ -221,7 +224,7 @@ export const helmetData = {
   // Friends challenges
   [CHALLENGES_PAGE_URL]: {
     pageName: 'Challenges',
-    desc: `Race your friends on ${CompanyName}: new countries${PHOTO_THEMES_ON ? ', landmarks and theme photos' : ' and landmarks'} between two dates.`,
+    desc: `Race your friends on ${CompanyName}: new countries and landmarks between two dates.`,
     indexing: 'noindex,nofollow',
   },
   [CHALLENGE_PAGE_URL]: {
@@ -401,8 +404,8 @@ export const helmetData = {
     structuredData: [],
     indexing: 'noindex,nofollow',
   },
-  [ADMIN_THEMES_PAGE_URL]: {
-    pageName: 'Photo Themes',
+  [ADMIN_OFFER_RESULTS_PAGE_URL]: {
+    pageName: 'Ad Analytics',
     additionalMeta: [],
     structuredData: [],
     indexing: 'noindex,nofollow',

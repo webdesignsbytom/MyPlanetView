@@ -6,7 +6,7 @@ import {
   ADMIN_CONTACT_FORM_PAGE_URL,
   ADMIN_EVENTS_PAGE_URL,
   ADMIN_OFFERS_PAGE_URL,
-  ADMIN_THEMES_PAGE_URL,
+  ADMIN_OFFER_RESULTS_PAGE_URL,
   ADMIN_FEEDBACK_PAGE_URL,
   ADMIN_GIFTS_PAGE_URL,
   ADMIN_CREATORS_PAGE_URL,
@@ -74,7 +74,7 @@ export const AdminUsersPage = lazyPage(() => import('@/pages/admin/AdminUsersPag
 export const AdminEventsPage = lazyPage(() => import('@/pages/admin/AdminEventsPage'));
 export const AdminPromoCodesPage = lazyPage(() => import('@/pages/admin/AdminPromoCodesPage'));
 export const AdminOffersPage = lazyPage(() => import('@/pages/admin/AdminOffersPage'));
-export const AdminThemesPage = lazyPage(() => import('@/pages/admin/AdminThemesPage'));
+export const AdminOfferResultsPage = lazyPage(() => import('@/pages/admin/AdminOfferResultsPage'));
 export const AdminFeedbackPage = lazyPage(() => import('@/pages/admin/AdminFeedbackPage'));
 export const AdminGiftsPage = lazyPage(() => import('@/pages/admin/AdminGiftsPage'));
 export const AdminCreatorsPage = lazyPage(() => import('@/pages/admin/AdminCreatorsPage'));
@@ -177,7 +177,7 @@ const PAGES_BY_PATH = {
   [ADMIN_EVENTS_PAGE_URL]: AdminEventsPage,
   [ADMIN_PROMO_CODES_PAGE_URL]: AdminPromoCodesPage,
   [ADMIN_OFFERS_PAGE_URL]: AdminOffersPage,
-  [ADMIN_THEMES_PAGE_URL]: AdminThemesPage,
+  [ADMIN_OFFER_RESULTS_PAGE_URL]: AdminOfferResultsPage,
   [ADMIN_FEEDBACK_PAGE_URL]: AdminFeedbackPage,
   [ADMIN_GIFTS_PAGE_URL]: AdminGiftsPage,
   [ADMIN_CREATORS_PAGE_URL]: AdminCreatorsPage,

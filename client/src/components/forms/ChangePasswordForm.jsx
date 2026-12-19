@@ -148,7 +148,8 @@ function ChangePasswordForm() {
 
       <button
         type='submit'
-        className='btn-poster'
+        // Its own size, under the fields (19 Dec 2026: the account page's buttons were all the card's width)
+        className='btn-poster justify-self-center sm:min-w-56'
         disabled={inProgress}
       >
         {inProgress ? (

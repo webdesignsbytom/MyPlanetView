@@ -191,7 +191,7 @@ describe('drawMapPoster', () => {
     expect(texts[0]).toBe('Charlie & Alex’s travels');
     expect(texts).toContain('8 COUNTRIES · 2 CONTINENTS');
     expect(texts).toContain('France · Japan');
-    expect(texts.at(-1)).toBe('myplanetview.com');
+    expect(texts.at(-1)).toBe('myplanetview.me');
   });
 
   it('colours the places in, in the design’s colours when it has them', async () => {
@@ -277,7 +277,7 @@ describe('drawMapPoster', () => {
     await drawMapPoster({ ...options, title: '', subtitle: '', look: 'paper', showNames: false });
     const ctx = contexts.at(-1);
     expect(ctx.calls[0].fillStyle).toBe(POSTER_COLOURS.paper.paper);
-    expect(textsDrawn(ctx)).toEqual(['My travels', 'myplanetview.com']);
+    expect(textsDrawn(ctx)).toEqual(['My travels', 'myplanetview.me']);
   });
 
   it('draws Antarctica only when it’s one of the places', async () => {
@@ -325,7 +325,7 @@ describe('a phone wallpaper', () => {
     expect(framed).toHaveLength(1);
     expect(framed[0].args[1]).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
     const drawn = lines(ctx);
-    expect(drawn.map((line) => line.text)).toEqual(['Charlie & Alex’s travels', '8 COUNTRIES · 2 CONTINENTS', 'France · Japan', 'myplanetview.com']);
+    expect(drawn.map((line) => line.text)).toEqual(['Charlie & Alex’s travels', '8 COUNTRIES · 2 CONTINENTS', 'France · Japan', 'myplanetview.me']);
     for (const line of drawn) {
       expect(line.y - line.size, line.text).toBeGreaterThanOrEqual(PHONE_HEIGHT * PHONE_CLEAR.top);
       expect(line.y, line.text).toBeLessThanOrEqual(PHONE_HEIGHT * (1 - PHONE_CLEAR.bottom));
@@ -358,7 +358,7 @@ describe('a phone wallpaper', () => {
     const framed = ctx.calls.filter((c) => c.name === 'strokeRect');
     expect(framed).toHaveLength(3);
     expect(framed[0].args.slice(0, 2)).toEqual([28 * 2.16, 28 * 2.16]);
-    expect(textsDrawn(ctx).at(-1)).toBe('myplanetview.com');
+    expect(textsDrawn(ctx).at(-1)).toBe('myplanetview.me');
   });
 });
 

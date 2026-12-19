@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
+// Icons
+import { FaHistory } from 'react-icons/fa';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import DailyHistoryItem from './DailyHistoryItem';
 // Utils
 import { HISTORY_SHOWN, historyEntries } from '@/utils/daily/dailyHistory';
@@ -12,7 +15,7 @@ import { gamesWords } from '@/utils/daily/dailyWords';
  * The game history under the game (19 Dec 2026, the user's wish): every game kept in this
  * browser, newest first (utils/daily/dailyHistory.js), a week of them until "Show all". The
  * landmarks' names wait for the models (`models`, null while they load; `failed` when they
- * couldn't, then the numbers alone). `today` is today's landmark number, null in the first
+ * couldn't, then the days alone). `today` is today's place in the order, null in the first
  * render, which shows only the note for no games yet.
  */
 function DailyHistory({ plays, today, models, failed = false }) {
@@ -26,9 +29,11 @@ function DailyHistory({ plays, today, models, failed = false }) {
       {!entries.length ? (
         <p data-daily-history-empty=''>Once you’ve played, your past landmarks are listed here: what each one was, and how you did.</p>
       ) : !ready ? (
-        <p role='status' data-daily-history-loading=''>
-          Opening your past landmarks…
-        </p>
+        // The photo album's loading page, as today's landmark (19 Dec 2026, the user's wish): the
+        // dashed ring turning round a stamp of the past
+        <div className='grid' data-daily-history-loading=''>
+          <PanelEmptyState busy icon={<FaHistory />} title='Opening your past landmarks…' />
+        </div>
       ) : (
         <>
           <p className='text-sm text-atlas-muted' data-daily-history-count=''>

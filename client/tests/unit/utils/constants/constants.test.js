@@ -69,11 +69,6 @@ describe('brandColours', () => {
     expect(card.ice).toBe(light('map-ice'));
     expect(card.iceEdge).toBe(light('map-ice-edge'));
     expect(card.visits).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => light(`map-visit-${n}`)));
-    // A country collection's medal (24 Nov 2026): the medals' tokens, and the poster's two reds
-    for (const tier of ['bronze', 'silver', 'gold']) {
-      expect(card.medals[tier]).toEqual({ face: light(`medal-${tier}`), rim: light(`medal-${tier}-edge`) });
-    }
-    expect(card.ribbon).toEqual([light('poster-red-deep'), light('poster-red')]);
     // A badge's sticker (25 Nov 2026): BadgeSticker's poster colours
     expect(card.sticker).toEqual({
       ring: light('poster-red'),
@@ -90,7 +85,7 @@ describe('brandColours', () => {
       brand.BRAND_GROUND,
       brand.BRAND_GROUND_DARK,
       // Every colour however deep it's kept (the medals' metals, the sticker's parts)
-      ...[brand.SHARE_CARD_COLOURS].flatMap(function colours(value) {
+      ...[brand.SHARE_CARD_COLOURS, brand.MEDAL_ART].flatMap(function colours(value) {
         return value && typeof value === 'object' ? Object.values(value).flatMap(colours) : [value];
       }),
       // Every poster look's colours, its visits' too
@@ -171,25 +166,50 @@ describe('plans', () => {
       expect(clientPlans.planOf(id)).toEqual(serverPlans.planOf(id));
       expect(clientPlans.planView(id)).toEqual(serverPlans.planView(id));
       expect(clientPlans.isTopPlan(id)).toBe(serverPlans.isTopPlan(id));
-      expect(clientPlans.extraMapPriceText(id)).toBe(serverPlans.extraMapPriceText(id));
       expect(clientPlans.isPlanId(id)).toBe(serverPlans.isPlanId(id));
+      for (const currency of [...clientPlans.CURRENCIES, 'usd', 'XYZ', undefined]) {
+        expect(clientPlans.extraMapPriceText(id, currency)).toBe(serverPlans.extraMapPriceText(id, currency));
+      }
     }
-    expect(clientPlans.pricesView()).toEqual(serverPlans.pricesView());
-    expect(clientPlans.foundingPricesView()).toEqual(serverPlans.foundingPricesView());
-    for (const id of ['FREE', 'REGULAR', 'PREMIUM']) {
-      for (const interval of ['MONTH', 'YEAR']) {
-        for (const founding of [false, true]) {
-          expect(clientPlans.planPricePence(id, interval, { founding })).toBe(serverPlans.planPricePence(id, interval, { founding }));
+    for (const currency of [...clientPlans.CURRENCIES, 'eur', 'XYZ', undefined]) {
+      expect(clientPlans.currencyOf(currency)).toBe(serverPlans.currencyOf(currency));
+      expect(clientPlans.pricesView(currency)).toEqual(serverPlans.pricesView(currency));
+      expect(clientPlans.foundingPricesView(currency)).toEqual(serverPlans.foundingPricesView(currency));
+      for (const id of ['FREE', 'REGULAR', 'PREMIUM']) {
+        for (const interval of ['MONTH', 'YEAR', 'WEEK']) {
+          expect(clientPlans.extraMapPrice(id, interval, currency)).toBe(serverPlans.extraMapPrice(id, interval, currency));
+          for (const founding of [false, true]) {
+            expect(clientPlans.planPrice(id, interval, currency, { founding })).toBe(serverPlans.planPrice(id, interval, currency, { founding }));
+          }
         }
       }
     }
+    const choices = [
+      {},
+      { guess: 'EUR' },
+      { saved: 'aud', guess: 'EUR' },
+      { asked: 'CAD', saved: 'aud' },
+      { billed: 'gbp', asked: 'CAD', saved: 'aud', guess: 'EUR' },
+      { billed: 'XYZ', asked: 'nope' },
+    ];
+    for (const choice of choices) expect(clientPlans.chooseCurrency(choice)).toBe(serverPlans.chooseCurrency(choice));
   });
 
-  it('formats pence as pounds, whole pounds without pence', () => {
-    expect(clientPlans.formatPence(399)).toBe('£3.99');
-    expect(clientPlans.formatPence(3900)).toBe('£39');
-    expect(clientPlans.formatPence(0)).toBe('£0');
-    expect(clientPlans.formatPence(450)).toBe('£4.50');
+  // 19 Dec 2026, job 5 (docs/API.md "Prices in your currency")
+  it('writes an amount in its currency, whole amounts without the cents', () => {
+    expect(clientPlans.formatPrice(399, 'GBP')).toBe('£3.99');
+    expect(clientPlans.formatPrice(3900, 'GBP')).toBe('£39');
+    expect(clientPlans.formatPrice(0, 'GBP')).toBe('£0');
+    expect(clientPlans.formatPrice(450, 'GBP')).toBe('£4.50');
+    expect(clientPlans.formatPrice(799, 'usd')).toBe('$7.99');
+    expect(clientPlans.formatPrice(4900, 'EUR')).toBe('€49');
+    expect(clientPlans.formatPrice(1049, 'CAD')).toBe('C$10.49');
+    expect(clientPlans.formatPrice(11999, 'AUD')).toBe('A$119.99');
+    // An unknown currency: US dollars, the default
+    expect(clientPlans.formatPrice(799, 'XYZ')).toBe('$7.99');
+    for (const [amount, currency] of [[399, 'GBP'], [1049, 'CAD'], [0, 'EUR']]) {
+      expect(clientPlans.formatPrice(amount, currency)).toBe(serverPlans.formatPrice(amount, currency));
+    }
   });
 
   it('ranks the plans, counts unknown ones as Economy and checks ids and intervals', () => {
@@ -200,7 +220,8 @@ describe('plans', () => {
     expect(clientPlans.isPlanId('regular')).toBe(false);
     expect(clientPlans.isBillingInterval('YEAR')).toBe(true);
     expect(clientPlans.isBillingInterval(12)).toBe(false);
-    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs £5.99 a month or £59 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $7.99 a month or $79 a year.');
     expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
   });
 

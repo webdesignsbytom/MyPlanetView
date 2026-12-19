@@ -112,8 +112,9 @@ describe('AccountPlanSection', () => {
     expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.test/s1');
     // still busy while the browser leaves
     expect(document.querySelector('[data-choose-plan]').disabled).toBe(true);
-    // The checkout kept for its purchase event: the usual price, in pounds
-    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 6399 });
+    // The checkout kept for its purchase event: the usual price, in the account's currency (this
+    // browser's pick, pounds, as GET /billing names none here)
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 6399, currency: 'GBP' });
   });
 
   it('counts a founding member’s Checkout at the founding price, in the prices’ currency', async () => {
@@ -127,7 +128,7 @@ describe('AccountPlanSection', () => {
     open();
     await screen.findByText('Choose First Class');
     await act(async () => fireEvent.click(screen.getByText('Choose First Class')));
-    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'MONTH', pence: 599, currency: 'gbp' });
+    expect(JSON.parse(sessionStorage.getItem('mpv:checkoutStarted'))).toEqual({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 4799, currency: 'GBP' });
     sessionStorage.removeItem('mpv:checkoutStarted');
   });
 
@@ -145,17 +146,18 @@ describe('AccountPlanSection', () => {
   });
 
   // A trial takes a card (7 Dec 2026): Stripe's Checkout, as a plan's
-  it('a free trial goes to Stripe’s Checkout, on the interval chosen', async () => {
+  it('a free trial goes to Stripe’s Checkout, on the interval chosen (yearly to start with)', async () => {
     getBilling.mockResolvedValue(BASE);
     startTrial.mockResolvedValue({ url: 'https://checkout.stripe.com/c/trial' });
     open();
     const tryIt = await screen.findByText('Try Business free');
     await act(async () => fireEvent.click(tryIt));
-    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
+    // The plan choice starts on yearly (19 Dec 2026, the user’s wish)
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'YEAR');
     expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.com/c/trial');
     expect(tryIt.closest('button').disabled).toBe(true);
     // Counted as started once back with the card given
-    expect(JSON.parse(sessionStorage.getItem('mpv:trialCheckout'))).toEqual({ plan: 'REGULAR', method: 'account' });
+    expect(JSON.parse(sessionStorage.getItem('mpv:trialCheckout'))).toEqual({ plan: 'REGULAR', method: 'account', interval: 'YEAR' });
   });
 
   it('a Business member’s trial starts at once: says so, and tells the page its plan changed', async () => {
@@ -197,7 +199,7 @@ describe('AccountPlanSection', () => {
     open();
     await screen.findByText('Add an extra map');
     await act(async () => fireEvent.click(screen.getByText('Add an extra map')));
-    expect(setExtraMaps).toHaveBeenCalledWith({ quantity: 2, interval: 'MONTH' });
+    expect(setExtraMaps).toHaveBeenCalledWith({ quantity: 2, interval: 'YEAR' });
     expect(screen.getByText('Done: you pay for 2 extra maps.')).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByText('Stop paying for one')));
     expect(setExtraMaps).toHaveBeenLastCalledWith({ quantity: 1 });

@@ -1,7 +1,9 @@
 // Each paid seed account gets a subscription as Stripe's webhook would leave it (no Stripe
 // involved): Business paid monthly, First Class yearly. The plan in force is computed from
 // it (src/utils/plans.js), so signing in as each account shows that plan's rules. The fake
-// Stripe ids only make the rows valid; the billing portal won't open for them.
+// Stripe ids only make the rows valid; the billing portal won't open for them. Each also gets
+// its subscription's record (docs/JOBS.md job 21), as the webhook would make it, paid from now,
+// so the admin overview's price numbers count it.
 import { prisma } from '../../src/prisma.js';
 import { seedAccounts } from './users.js';
 
@@ -23,8 +25,13 @@ export async function seedPlans() {
         interval,
         status: 'active',
         extraMaps: 0,
+        // Billed in pounds, as Stripe would have it (docs/API.md "Prices in your currency")
+        currency: 'gbp',
         currentPeriodEnd: new Date(Date.now() + INTERVAL_DAYS[interval] * DAY_MS),
       },
+    });
+    await prisma.subscriptionRun.create({
+      data: { userId: user.id, stripeSubscriptionId: `sub_seed_${slug}`, plan: account.plan, interval, paidAt: new Date() },
     });
     console.log(`✅ ${account.email} is on ${account.plan} (${interval === 'MONTH' ? 'monthly' : 'yearly'})`);
   }

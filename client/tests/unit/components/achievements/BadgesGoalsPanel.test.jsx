@@ -1,16 +1,10 @@
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BadgesGoalsPanel from '@/components/achievements/BadgesGoalsPanel';
-import ThemeSection from '@/components/themes/ThemeSection';
 import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
 
-// The monthly themes are switched off (utils/constants/features.js); a test turns them on
-const features = vi.hoisted(() => ({ PHOTO_THEMES_ON: false }));
-vi.mock('@/utils/constants/features', () => features);
-// The theme section has its own tests; here it only records what it's given
-vi.mock('@/components/themes/ThemeSection', () => ({ default: vi.fn(() => <div data-theme-section='' />) }));
 // The stories kept for the visit have their own tests: here, only that the panel asks
 vi.mock('@/utils/achievements/badgeStoryCache', () => ({ preloadBadgeStories: vi.fn() }));
 // A badge's card has its own tests too: here it says what it was opened with
@@ -63,14 +57,14 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     const { container, onClose } = open();
     const panel = container.querySelector('[data-map-panel]');
     expect(panel.getAttribute('role')).toBe('dialog');
-    expect(container.querySelector('h2').textContent).toBe('Badges and goals');
-    fireEvent.click(screen.getByLabelText('Close Badges and goals'));
+    expect(container.querySelector('h2').textContent).toBe('Badges & Goals');
+    fireEvent.click(screen.getByLabelText('Close Badges & Goals'));
     expect(onClose).toHaveBeenCalled();
   });
 
   it('shows a spinner until the badges arrive, and the error', () => {
     open({ achievements: achievementsWith({ badges: null, goals: null, loading: true, error: 'Could not load.' }) });
-    expect(screen.getByText('Loading badges and goals…')).toBeTruthy();
+    expect(screen.getByText('Loading Badges & Goals…')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toBe('Could not load.');
   });
 
@@ -78,8 +72,8 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     const { container } = open();
     expect(screen.getByText('4 of 10 countries')).toBeTruthy();
     expect(screen.getByText(/1 of 2 earned\./)).toBeTruthy();
-    // The monthly themes are off (14 Dec 2026, the user's wish)
-    expect(container.querySelector('[data-theme-section]')).toBeNull();
+    // The monthly photo themes were deleted (19 Dec 2026, the user's wish)
+    expect(container.textContent).not.toMatch(/theme/i);
   });
 
   it('folds the goals away under an arrow on their heading, kept for the visit', () => {
@@ -183,27 +177,9 @@ describe('BadgesGoalsPanel', { timeout: 20000 }, () => {
     expect(shared.container.querySelector('footer a').getAttribute('href')).toBe('/shared/ABCD-EFGH-JKLM/passport');
   });
 
-  describe('with the monthly themes switched on', () => {
-    beforeEach(() => {
-      features.PHOTO_THEMES_ON = true;
-    });
-    afterEach(() => {
-      features.PHOTO_THEMES_ON = false;
-    });
-
-    it('gives the theme section what it needs, never editing through a share link', () => {
-      const check = vi.fn();
-      open({ canEdit: true, locked: true, mapId: 'map-1', achievements: achievementsWith({ check }) });
-      expect(ThemeSection.mock.lastCall[0]).toMatchObject({ mapId: 'map-1', shareCode: null, canEdit: true, locked: true, onChanged: check });
-      open({ canEdit: true, locked: true, mapId: null, shareCode: 'CODE' });
-      expect(ThemeSection.mock.lastCall[0]).toMatchObject({ shareCode: 'CODE', canEdit: false, locked: false });
-    });
-
-    it('has no theme section without a map or a link', () => {
-      const { container } = open({ mapId: null });
-      expect(container.querySelector('[data-theme-section]')).toBeNull();
-      expect(container.querySelector('footer')).toBeNull();
-    });
+  it('has no way to the passport without a map or a link', () => {
+    const { container } = open({ mapId: null });
+    expect(container.querySelector('footer')).toBeNull();
   });
 
   // The country collections (24 Nov 2026): their own group on the suitcase, a medal to share

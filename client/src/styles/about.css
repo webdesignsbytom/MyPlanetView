@@ -51,17 +51,54 @@
   color: var(--atlas-deep);
 }
 
-/* Its icon, a gold-brown disc over the photo's lower edge, a ring of the card round it */
-.about-badge {
-  border: 3px solid var(--atlas-paper);
-  background-color: var(--atlas-gold-muted);
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
-  color: var(--atlas-paper);
+/* Its words' touches (19 Dec 2026, the user's wish: "a little more style on the text sections"):
+   who it is for in spaced capitals in a gold dark enough to read on the cream (5:1, as the cream
+   cards' gold words), and a small gold swash under its title. The card is cream in both modes */
+.about-group-who {
+  color: color-mix(in srgb, var(--atlas-gold-muted) 58%, var(--atlas-deep));
+}
+.about-group-swash {
+  color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
 }
 
-/* The privacy promise's ticks, on the page: the ground's gold */
+/* Its icon, a navy disc over the photo's lower edge (19 Dec 2026, the user's wish: "these icons
+   should have a blue background"; gold-brown before), the icon gold as on the navy cards, a ring
+   of the card round it */
+.about-badge {
+  border: 3px solid var(--atlas-paper);
+  background-color: var(--atlas-deep);
+  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
+  color: var(--atlas-gold);
+}
+
+/* The banner to the plans (19 Dec 2026, the user's wish, after their "Start your map today"
+   example): navy with a fine gold edge in both modes, its photo fading into the navy towards the
+   words, across the top on a phone and from the right from lg */
+.about-banner {
+  --focus-ring: var(--atlas-focus);
+  border: 1px solid var(--atlas-gold-muted);
+  background-color: var(--atlas-deep);
+  background-image: linear-gradient(120deg, var(--atlas-raised), var(--atlas-deep) 60%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 14px 34px color-mix(in srgb, var(--atlas-shadow) 50%, transparent);
+  color: var(--atlas-cream);
+}
+.about-banner-photo {
+  mask-image: linear-gradient(to bottom, black 45%, transparent);
+}
+@media (min-width: 64rem) {
+  .about-banner-photo {
+    mask-image: linear-gradient(to right, transparent, black 45%);
+  }
+}
+
+/* The privacy promise's ticks, on the page: the site's burgundy (19 Dec 2026, the user's wish:
+   "make these ticks in the company burgandy colour"; the ground's gold before), lifted towards
+   the cream on dark mode's navy leather, where the burgundy itself would not show */
 .about-tick {
-  color: var(--ground-gold);
+  color: var(--atlas-red-top);
 }
 
 /* Dark mode (the device's own setting): the navy cards cream with navy words and navy headings,
@@ -79,5 +116,73 @@
   }
   .atlas-page .about-card :where(h2, h3) {
     color: var(--atlas-deep);
+  }
+  .atlas-page .about-tick {
+    color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
+  }
+}
+
+/* How it works (components/about/AboutSteps.jsx; 19 Dec 2026, the user's wish: "a bit of a style
+   boost"): a journey of four stops. Each a rubber stamp, its icon in a double gold ring on the
+   navy, its number on a burgundy disc; the dashed flight path between them; each step on a stub
+   card, a shade lighter than the card in light mode and darker in dark */
+.about-step-stamp {
+  border: 4px double var(--atlas-gold);
+  background-color: var(--atlas-deep);
+  background-image: radial-gradient(circle at 35% 30%, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--atlas-gold) 14%, transparent),
+    0 6px 14px color-mix(in srgb, var(--atlas-shadow) 70%, transparent);
+  color: var(--atlas-gold);
+}
+.about-step-number {
+  border: 1.5px solid var(--atlas-gold);
+  background-color: var(--atlas-red-top);
+  color: var(--atlas-gold-bright);
+}
+.about-step-path {
+  border-color: color-mix(in srgb, var(--atlas-gold) 70%, transparent);
+  border-style: dashed;
+}
+/* Each step's card a ticket (19 Dec 2026, the user's wish: "a little more style to these
+   container"): a fine gold edge with a dashed line inside it, as the site's tickets
+   (styles/stubTicket.css); "Step 01" and a barcode at its top, then a dashed perforation punched at
+   both ends (`about-step-notch`, the card's own colour), then the step. Never a glow */
+.about-step-card {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 85%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 60%, transparent);
+  outline-offset: -6px;
+  background-color: var(--atlas-raised);
+  background-image: linear-gradient(165deg, var(--atlas-raised), color-mix(in srgb, var(--atlas-raised) 45%, var(--atlas-deep)) 80%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 12%, transparent),
+    0 6px 16px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+}
+.about-step-perforation {
+  border-color: color-mix(in srgb, var(--atlas-gold-muted) 75%, transparent);
+}
+.about-step-notch {
+  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 85%, transparent);
+  background-color: color-mix(in srgb, var(--atlas-raised), var(--atlas-deep));
+}
+@media (prefers-color-scheme: dark) {
+  .atlas-page .about-step-path {
+    border-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+  }
+  .atlas-page .about-step-card {
+    border-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+    outline-color: color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+    background-color: var(--atlas-paper);
+    background-image: linear-gradient(165deg, var(--atlas-paper), var(--cream-shade) 80%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 25%, transparent),
+      0 6px 16px color-mix(in srgb, var(--atlas-shadow) 60%, transparent);
+  }
+  .atlas-page .about-step-perforation {
+    border-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+  }
+  .atlas-page .about-step-notch {
+    border-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
+    background-color: color-mix(in srgb, var(--atlas-paper), var(--cream-shade));
   }
 }

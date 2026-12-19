@@ -5,8 +5,8 @@
 export const CARD_FORMAT_KEY = 'mpv:shareCardFormat';
 
 export const FORMAT_CHOICES = Object.freeze([
-  Object.freeze({ id: 'post', label: 'Post', hint: 'for a feed' }),
-  Object.freeze({ id: 'story', label: 'Story', hint: 'tall, for Stories, Reels, TikTok and WhatsApp status' }),
+  Object.freeze({ id: 'post', label: 'Post' }),
+  Object.freeze({ id: 'story', label: 'Story' }),
 ]);
 
 /** The shape chosen last this visit: 'story', else 'post'. */

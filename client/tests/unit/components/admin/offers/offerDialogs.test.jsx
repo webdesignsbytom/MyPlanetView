@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import AdminOffersMainContainer from '@/components/admin/offers/AdminOffersMainContainer';
 import OfferEditDialog from '@/components/admin/offers/OfferEditDialog';
 import OfferImportCard from '@/components/admin/offers/OfferImportCard';
@@ -223,19 +224,19 @@ describe('OfferImportCard', () => {
 describe('AdminOffersMainContainer', { timeout: 20000 }, () => {
   it('lists the offers with a count, or says there are none', async () => {
     getAdminOffers.mockResolvedValue({ offers: [JP, ANY], clicksSince: '2026-10-24' });
-    const { unmount } = render(<AdminOffersMainContainer />);
+    const { unmount } = render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     expect(await screen.findByText('2 offers')).toBeTruthy();
     expect(screen.getByText(/here since 24 Oct 2026/)).toBeTruthy();
     expect(byId('offer-o1-heading')).toBeTruthy();
     unmount();
     getAdminOffers.mockResolvedValue({ offers: [] });
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     expect(await screen.findByText('No offers yet. Make one, or import a file.')).toBeTruthy();
   });
 
   it('filters the list, saying how many show', async () => {
     getAdminOffers.mockResolvedValue({ offers: [JP, ANY] });
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     await screen.findByText('2 offers');
     fireEvent.change(byId('offer-country-filter'), { target: { value: 'none' } });
     expect(screen.getByText('Showing 1 of 2 offers')).toBeTruthy();
@@ -247,7 +248,7 @@ describe('AdminOffersMainContainer', { timeout: 20000 }, () => {
 
   it('says why when the offers can’t be loaded', async () => {
     getAdminOffers.mockRejectedValue(new Error('x'));
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     expect((await screen.findByText('The offers couldn’t be loaded.')).getAttribute('role')).toBe('alert');
   });
 
@@ -256,7 +257,7 @@ describe('AdminOffersMainContainer', { timeout: 20000 }, () => {
     updateOffer
       .mockResolvedValueOnce({ offer: { ...JP, active: false } })
       .mockResolvedValueOnce({ offer: { ...JP, active: true, endsAt: '2020-01-01T00:00:00Z' } });
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     await press(await screen.findByLabelText('Turn off Hotels in Japan'));
     expect(updateOffer).toHaveBeenCalledWith('o1', { active: false });
     expect(screen.getByText('Hotels in Japan is off: it’s on no card and not on the Travel Desk. Its click counts are kept.')).toBeTruthy();
@@ -269,7 +270,7 @@ describe('AdminOffersMainContainer', { timeout: 20000 }, () => {
     createOffer.mockResolvedValue({ offer: JP });
     const { deleteOffer } = await import('@/api/offerAdminApi');
     deleteOffer.mockResolvedValue({});
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     await screen.findByText('1 offer');
     fireEvent.click(screen.getByText('New offer'));
     fireEvent.change(byId('new-offer-key'), { target: { value: 'example-stays-jp' } });
@@ -290,7 +291,7 @@ describe('AdminOffersMainContainer', { timeout: 20000 }, () => {
   it('reloads the list after an import', async () => {
     getAdminOffers.mockResolvedValue({ offers: [JP] });
     importOffers.mockResolvedValue({ created: 0, updated: 1 });
-    render(<AdminOffersMainContainer />);
+    render(<AdminOffersMainContainer />, { wrapper: MemoryRouter });
     await screen.findByText('1 offer');
     await choose(jsonFile({ offers: [{ key: 'example-stays-jp' }] }));
     await press(await screen.findByText('Import 1 offer'));

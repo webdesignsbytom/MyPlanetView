@@ -2,10 +2,12 @@
 // place, a string drawn along its curve, the corner mark, a picture filling a box, and the end
 // card with the totals and the site's address. Every frame is 1080 × 1920, its words clear of a
 // story's top and bottom bands (the share card's story layout), where TikTok, Reels and Shorts
-// put their buttons and captions.
-import { SHARE_CARD_COLOURS as C, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
+// put their buttons and captions. Their cards are the share card's new look (19 Dec 2026, the
+// user's wish: "update them all"): cream paper in a fine gold edge, the kicker in gold capitals,
+// the title in navy Gelasio over a gold rule, the site's address in gold at the foot.
+import { SHARE_CARD_ATLAS as A, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
-import { cardLayout, drawCardFrame, drawKicker, drawSiteStrip, drawTitle, fittedText, font } from '@/utils/shareCard/drawShareCard';
+import { cardLayout, drawCardHeading, drawCardPaper, drawCardSite, fittedText, font } from '@/utils/shareCard/drawShareCard';
 
 /** A video frame's layout: the share card's story (1080 × 1920, its clear bands). */
 export const VIDEO_LAYOUT = cardLayout('story');
@@ -111,54 +113,76 @@ export function drawPictureCover(ctx, picture, box, { zoom = 1, panX = 0, panY =
 
 /**
  * The site's small mark in a corner (every plan's videos carry it): its address at the top left,
- * below the apps' top band, light with a shadow over a photo (`onPhoto`), else in the card's ink.
+ * below the apps' top band, light with a shadow over a photo (`onPhoto`), else in the card's gold.
  */
 export function drawCornerMark(ctx, { onPhoto = false, layout = VIDEO_LAYOUT } = {}) {
   ctx.save();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = font(30, 'Poppins', '600');
+  ctx.font = font(30, 'Gelasio', '700');
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
   if (onPhoto) {
     ctx.shadowColor = V.shadow;
     ctx.shadowBlur = 8;
     ctx.fillStyle = V.light;
   } else {
-    ctx.fillStyle = C.brown;
+    ctx.fillStyle = A.goldInk;
   }
   ctx.fillText(DISPLAY_BUSINESS_URL, 84, layout.clearTop + 60);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.restore();
 }
 
+/** "Map your own travels at", in italics over the site's address at a card's foot. */
+export function drawInvite(ctx, layout = VIDEO_LAYOUT) {
+  ctx.fillStyle = A.muted;
+  fittedText(ctx, 'Map your own travels at', { x: layout.width / 2, y: layout.siteLineY - 62, width: layout.width - 200, max: 36, min: 22, family: 'Gelasio', weight: 'italic 400' });
+}
+
+// An end card's number: the figure's height with its name under it (clear of the figures that
+// dip below the line: Gelasio's are old style), and the gap between two
+const NUMBER_HEIGHT = 320;
+const NUMBER_GAP = 60;
+
 /**
- * The end card every video ends on: the poster frame and paper, a kicker, a title, up to two big
- * numbers with their words, a line under them, and the site's address in its strip, with "Map your
- * own travels at" over it. `p` (0 to 1) fades it in over what was there.
+ * The end card every video ends on, in the share card's look: its paper, a kicker, a title, up to
+ * two big numbers one under the other with their names in capitals and a gold rule between, a
+ * line under them, all in the middle of the room, and "Map your own travels at" over the site's
+ * address. `p` (0 to 1) fades it in over what was there.
  */
 export function drawEndCard(ctx, { kicker, title, numbers = [], line = '', p = 1, layout = VIDEO_LAYOUT }) {
   ctx.save();
   ctx.globalAlpha = p;
-  drawCardFrame(ctx, layout);
+  drawCardPaper(ctx, layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  drawKicker(ctx, layout, kicker);
-  drawTitle(ctx, layout, title);
+  drawCardHeading(ctx, layout, kicker, title);
   const middle = layout.width / 2;
   const shown = numbers.slice(0, 2);
+  const height = shown.length * NUMBER_HEIGHT + Math.max(0, shown.length - 1) * NUMBER_GAP + (line ? 90 : 0);
+  const roomBottom = layout.siteLineY - 140;
+  let y = layout.contentTop + Math.max(0, (roomBottom - layout.contentTop - height) / 2);
   shown.forEach((number, i) => {
-    const y = 760 + i * 330;
-    ctx.fillStyle = C.title;
+    if (i) {
+      ctx.fillStyle = A.gold;
+      ctx.fillRect(middle - 70, y - NUMBER_GAP / 2 - 1, 140, 3);
+    }
+    ctx.fillStyle = A.navy;
     const value = typeof number.value === 'number' ? number.value.toLocaleString('en-GB') : String(number.value);
-    fittedText(ctx, value, { x: middle, y, width: layout.width - 200, max: 230, min: 90, family: 'TravelFont' });
-    ctx.fillStyle = C.ink;
-    fittedText(ctx, number.label, { x: middle, y: y + 80, width: layout.width - 200, max: 52, min: 28, family: 'Poppins', weight: '600' });
+    fittedText(ctx, value, { x: middle, y: y + 200, width: layout.width - 200, max: 220, min: 90, family: 'Gelasio', weight: '700' });
+    ctx.fillStyle = A.muted;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
+    fittedText(ctx, String(number.label).toUpperCase(), { x: middle, y: y + 300, width: layout.width - 200, max: 40, min: 22, family: 'Gelasio', weight: '700' });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    y += NUMBER_HEIGHT + NUMBER_GAP;
   });
   if (line) {
-    ctx.fillStyle = C.brown;
-    fittedText(ctx, line, { x: middle, y: 760 + shown.length * 330 - 40, width: layout.width - 200, max: 40, min: 24, family: 'Poppins', weight: '500' });
+    ctx.fillStyle = A.goldInk;
+    // About 80 under the last number's name (the loop moved `y` a number and a gap past it)
+    fittedText(ctx, line, { x: middle, y: shown.length ? y - 2 : y + 60, width: layout.width - 200, max: 40, min: 24, family: 'Gelasio', weight: 'italic 400' });
   }
-  ctx.fillStyle = C.brown;
-  fittedText(ctx, 'Map your own travels at', { x: middle, y: layout.stripTop - 40, width: layout.width - 200, max: 40, min: 24, family: 'Poppins', weight: '500' });
-  drawSiteStrip(ctx, layout);
+  drawInvite(ctx, layout);
+  drawCardSite(ctx, layout);
   ctx.restore();
 }
 

@@ -173,11 +173,6 @@ const COUNTERS = {
     }
     return [...first.values()];
   },
-  // Photos entered in the monthly themes in the dates
-  THEME_PHOTOS: async (mapId, { from, before }) =>
-    (await prisma.photoThemeEntry.findMany({ where: { mapId, enteredAt: { gte: from, lt: before } }, select: { enteredAt: true } })).map(
-      (row) => row.enteredAt,
-    ),
 };
 
 /** The dates a map's counted items counted for `measure` within `window` (`{ from, before }`). */

@@ -31,9 +31,9 @@ const secret = () => process.env.BETTER_AUTH_SECRET;
 export const dealFor = async (userId, { hasSubscription = false, now = new Date() } = {}) =>
   hasSubscription ? null : findRunningDealOffer(userId, now);
 
-/** GET /billing's `deal` (utils/dealOffers.js dealView), or null. */
-export const dealViewFor = async (userId, { hasSubscription = false, now = new Date() } = {}) =>
-  dealView(await dealFor(userId, { hasSubscription, now }), now);
+/** GET /billing's `deal` (utils/dealOffers.js dealView, its prices in `currency`), or null. */
+export const dealViewFor = async (userId, { hasSubscription = false, now = new Date(), currency } = {}) =>
+  dealView(await dealFor(userId, { hasSubscription, now }), now, currency);
 
 /**
  * GET /billing's `dealKept`: `{ percentOff, since }` while the account's live subscription is the
@@ -73,8 +73,10 @@ export async function dealCouponId(stripe, percentOff = DEAL_PERCENT_OFF) {
 }
 
 /** The email's parts for one account's offer (for the template and the headers). */
-export function dealEmail({ userId, name, offer }, now = new Date()) {
-  const words = dealEmailWords({ endsAt: offer.endsAt, percentOff: offer.percentOff });
+export function dealEmail({ userId, name, offer, currency }, now = new Date()) {
+  // Never billed (findDealCandidates), so the currency their profile keeps: the one they signed up
+  // seeing, or picked since (docs/API.md "Prices in your currency")
+  const words = dealEmailWords({ endsAt: offer.endsAt, percentOff: offer.percentOff, currency });
   const list = EMAIL_LISTS.offers;
   const u = encodeURIComponent(userId);
   const t = unsubscribeToken(userId, secret(), list);
@@ -126,7 +128,7 @@ export async function sendDealEmails({ now = new Date(), budgetMs = DEAL_BUDGET_
       totals.skipped += 1;
       continue;
     }
-    const email = dealEmail({ userId: row.userId, name: row.name, offer }, now);
+    const email = dealEmail({ userId: row.userId, name: row.name, offer, currency: row.currency }, now);
     const report = {};
     const sent = await sendMemoryEmail(row.email, email.subject, 'dealEmail', email.context, { headers: email.headers, report });
     if (sent) {

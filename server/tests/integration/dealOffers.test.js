@@ -221,7 +221,7 @@ describe('taking the offer', () => {
     expect(data(await agent.get('/api/billing/deal'))).toEqual({ deal: null });
 
     const offer = await offerFor(user.id);
-    const deal = { id: offer.id, percentOff: 25, endsAt: offer.endsAt.toISOString(), prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
+    const deal = { id: offer.id, percentOff: 25, endsAt: offer.endsAt.toISOString(), currency: 'GBP', prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
     expect(data(await agent.get('/api/billing')).deal).toEqual(deal);
     expect(data(await agent.get('/api/billing/deal'))).toEqual({ deal });
     expect((await anon().get('/api/billing/deal')).status).toBe(401);

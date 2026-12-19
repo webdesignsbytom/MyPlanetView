@@ -105,6 +105,40 @@ test.describe('The bucket list', () => {
     await expect(page.getByRole('dialog', { name: 'Photo album', exact: true })).toBeVisible({ timeout: 20_000 });
   });
 
+  // 19 Dec 2026, the user's wish: "a bit boring when you have nothing in your bucket list. how
+  // about a empty ticket"
+  test('an empty list is a blank ticket, the rows’ own look, whose button goes to the form', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/bucket-list');
+    await expect(statOf(page, 'done')).toHaveText('2 Completed adventures');
+    await page.evaluate((key) => {
+      const db = JSON.parse(localStorage.getItem(key));
+      db.bucketItems = [];
+      localStorage.setItem(key, JSON.stringify(db));
+    }, MOCK_STORE_KEY);
+    await page.reload();
+    const ticket = page.locator('[data-bucket-empty="all"]');
+    await expect(ticket).toBeVisible();
+    await expect(ticket).toContainText('Your first adventure goes here');
+    await expect(ticket.locator('[data-bucket-empty-stamp]')).toHaveText('Someday');
+    await expect(page.locator('[data-bucket-filter]')).toHaveCount(0);
+    // Drawn as a row is: a navy card on the cream page in light mode
+    const look = await ticket.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { image: style.backgroundImage, outline: style.outlineStyle };
+    });
+    expect(look.image).toContain('linear-gradient');
+    expect(look.outline).toBe('dashed');
+    // Its lines and stamp fit inside it, on a phone too
+    const box = await ticket.boundingBox();
+    for (const part of ['[data-bucket-empty-lines]', 'button']) {
+      const inner = await ticket.locator(part).boundingBox();
+      expect(inner.x).toBeGreaterThanOrEqual(box.x);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width + 0.5);
+    }
+    await ticket.getByRole('button', { name: 'Add the first thing' }).click();
+    await expect(page.getByRole('form', { name: 'Add to the bucket list' }).getByRole('textbox', { name: 'What is it?' })).toBeFocused();
+  });
+
   // 15 Dec 2026, the user's wish: "the bucket list needs a tick and bin icons on them to complete or
   // delete. deleting should have a are you sure modal pop up over the top"
   test('on the map each thing has a round tick and a bin, and the bin asks first in a pop-up over the panel', { tag: '@phone' }, async ({ page }) => {
@@ -460,6 +494,7 @@ test.describe('The bucket list', () => {
         };
         return {
           paper: colourOf('--atlas-paper'),
+          lightGround: colourOf('--atlas-ground'),
           navy: colourOf('--atlas-deep'),
           night: colourOf('--atlas-night'),
           cream: colourOf('--atlas-cream'),
@@ -478,7 +513,7 @@ test.describe('The bucket list', () => {
     await expect(rows(page)).toHaveCount(8);
     await expect(page.locator('#site-nav').getByRole('link', { name: 'Navy list' })).toHaveCount(0);
     const light = await looks();
-    expect(light.ground.back).toBe(light.paper);
+    expect(light.ground.back).toBe(light.lightGround);
     expect(light.ground.image).toBe('none');
     expect(light.title).toBe(light.navy);
     expect(light.swash).toBe(true);
@@ -510,7 +545,7 @@ test.describe('The bucket list', () => {
     // Two maps opened, two badge cards, a photo in each: past 60 s on a busy machine (19 Dec 2026)
     test.slow();
     await openMap(page);
-    const badges = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const badges = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     await expect(badges.locator('[data-badge-group="bucket"]')).toBeVisible();
     await badges.locator('[data-badge-open="bucket-1"]').click();
     const story = page.getByRole('dialog', { name: 'First thing done' });
@@ -525,7 +560,7 @@ test.describe('The bucket list', () => {
     await expect(year).toContainText('Something on the bucket list ticked off in 2026.');
     await expect(year.locator('[data-badge-earned-with]')).toContainText('Ride a gondola in Venice');
     await year.getByRole('button', { name: 'Carry on' }).click();
-    await badges.getByRole('button', { name: 'Close Badges and goals' }).click();
+    await badges.getByRole('button', { name: 'Close Badges & Goals' }).click();
 
     // The photo it was ticked off with
     const list = await openTool(page, 'Country list', 'Countries');

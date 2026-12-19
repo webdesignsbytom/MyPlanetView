@@ -37,13 +37,36 @@ describe('MOVED_PAGES', () => {
   });
 });
 
+// 19 Dec 2026, the user's wish: Vs mode at an address that says what it is
+describe('MOVED_APP_PAGES', () => {
+  it('sends Vs mode’s old address, and every page under it, on to its new one', () => {
+    expect(routes.MOVED_APP_PAGES).toEqual([{ from: '/vs', to: '/travel-showdown' }]);
+    expect(routes.movedAppPath('/vs')).toBe('/travel-showdown');
+    expect(routes.movedAppPath('/vs/')).toBe('/travel-showdown/');
+    expect(routes.movedAppPath('/vs/vs-1')).toBe('/travel-showdown/vs-1');
+    expect(routes.movedAppPath('/VS/join/VS22-FRND-8MAX')).toBe('/travel-showdown/join/VS22-FRND-8MAX');
+  });
+
+  it('leaves every other address as it is', () => {
+    for (const path of ['/vsx', '/versus', '/travel-showdown/vs-1', '/maps/vs', '/', '']) expect(routes.movedAppPath(path)).toBe(path);
+  });
+
+  it('moves from no page of ours to a browser-only one', () => {
+    for (const { from, to } of routes.MOVED_APP_PAGES) {
+      expect(CLIENT_ONLY_ROUTE_PREFIXES, to).toContain(to);
+      expect(CLIENT_ONLY_ROUTE_PREFIXES.some((prefix) => startsUnder(from, prefix) || startsUnder(prefix, from)), from).toBe(false);
+      expect(PUBLIC_STATIC_ROUTES.some((route) => startsUnder(route, from)), from).toBe(false);
+    }
+  });
+});
+
 describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
   it('covers every signed-in, admin, share, invite and email-link page', () => {
     expect([...CLIENT_ONLY_ROUTE_PREFIXES].sort()).toEqual(
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
         '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
-        '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/vs',
+        '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/travel-showdown',
         '/bucket-list', '/wonders', '/shop', '/credits',
       ].sort(),
     );
@@ -65,7 +88,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
 describe('the analytics lists', () => {
   it('pauses analytics on the pages whose address holds a secret', () => {
     expect([...ANALYTICS_EXCLUDED_PREFIXES].sort()).toEqual(
-      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/vs/join', '/gift', '/unsubscribe', '/invite', '/reset-password', '/verify-email-address'].sort(),
+      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/travel-showdown/join', '/gift', '/unsubscribe', '/invite', '/reset-password', '/verify-email-address'].sort(),
     );
   });
 
@@ -84,7 +107,7 @@ describe('the analytics lists', () => {
 
   it('puts the challenge join link before the challenge page, so a join code is never read as an id', () => {
     expect(ANALYTICS_REDACTED_ROUTES.indexOf('/challenges/join/:code')).toBeLessThan(ANALYTICS_REDACTED_ROUTES.indexOf('/challenges/:challengeId'));
-    expect(ANALYTICS_REDACTED_ROUTES.indexOf('/vs/join/:code')).toBeLessThan(ANALYTICS_REDACTED_ROUTES.indexOf('/vs/:groupId'));
+    expect(ANALYTICS_REDACTED_ROUTES.indexOf('/travel-showdown/join/:code')).toBeLessThan(ANALYTICS_REDACTED_ROUTES.indexOf('/travel-showdown/:groupId'));
   });
 });
 
@@ -105,8 +128,8 @@ describe('the path helpers', () => {
     expect(routes.tripPath('t/1')).toBe('/trips/t%2F1');
     expect(routes.challengePath('c1')).toBe('/challenges/c1');
     expect(routes.challengeJoinPath('CHA2-YR5R')).toBe('/challenges/join/CHA2-YR5R');
-    expect(routes.vsPath('g/1')).toBe('/vs/g%2F1');
-    expect(routes.vsJoinPath('VS22-FRND')).toBe('/vs/join/VS22-FRND');
+    expect(routes.vsPath('g/1')).toBe('/travel-showdown/g%2F1');
+    expect(routes.vsJoinPath('VS22-FRND')).toBe('/travel-showdown/join/VS22-FRND');
     expect(routes.giftPath('ABCD EFGH')).toBe('/gift/ABCD%20EFGH');
     expect(routes.comparePath('m&1')).toBe('/compare?a=m%261');
     expect(routes.countryPagePath('spain')).toBe('/countries/spain');

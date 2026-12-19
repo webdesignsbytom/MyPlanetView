@@ -7,7 +7,7 @@ import { getGift, getMyGifts, redeemGift } from '@/api/giftsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { trackGiftRedeemed } from '@/utils/analytics/siteActions';
 import { GIFT_PAGE_URL, GIFTS_PAGE_URL } from '@/utils/constants/routes';
-import { PLANS } from '@/utils/constants/plans';
+import { PLANS, planPrice } from '@/utils/constants/plans';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/giftsApi', () => ({ getGift: vi.fn(), getMyGifts: vi.fn(), redeemGift: vi.fn(), startGiftCheckout: vi.fn() }));
@@ -125,8 +125,8 @@ describe('GiftPage', () => {
 
 describe('GiftsPage', () => {
   const OFFERS = [
-    { plan: 'REGULAR', planName: PLANS.REGULAR.name, months: 12, pence: PLANS.REGULAR.price.YEAR },
-    { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, months: 12, pence: PLANS.PREMIUM.price.YEAR },
+    { plan: 'REGULAR', planName: PLANS.REGULAR.name, months: 12, pence: planPrice('REGULAR', 'YEAR', 'GBP') },
+    { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, months: 12, pence: planPrice('PREMIUM', 'YEAR', 'GBP') },
   ];
   const open = (at = GIFTS_PAGE_URL) => renderPage(<GiftsPage />, { path: GIFTS_PAGE_URL, at, auth: signedIn() });
 

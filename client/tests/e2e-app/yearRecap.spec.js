@@ -10,7 +10,7 @@ const dialog = (page) => page.getByRole('dialog', { name: 'Your year in travel' 
 test('the statistics open any year’s recap, slide by slide, to its share card', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  await stats.getByRole('button', { name: 'Your year in travel' }).click();
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await expect(recap).toBeVisible();
 
@@ -58,7 +58,7 @@ test('the statistics open any year’s recap, slide by slide, to its share card'
 test('the share slide makes the year as stories, one 1080 × 1920 picture a slide, and saves them', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  await stats.getByRole('button', { name: 'Your year in travel' }).click();
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await recap.getByRole('combobox', { name: 'Year' }).selectOption('2025');
   await expect(recap.getByText('1 of 6')).toBeVisible();
@@ -92,7 +92,7 @@ test('a year with nothing says so, and offers the years that have something', as
   await page.clock.setFixedTime(new Date('2020-06-01T12:00:00'));
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-  await stats.getByRole('button', { name: 'Your year in travel' }).click();
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
   const recap = dialog(page);
   await expect(recap.getByText(/Nothing on “.+” for 2020 yet\. .* Choose another year above\./)).toBeVisible();
   await expect(recap.getByRole('button', { name: 'Next' })).toHaveCount(0);

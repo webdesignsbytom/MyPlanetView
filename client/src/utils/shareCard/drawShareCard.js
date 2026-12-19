@@ -10,6 +10,11 @@
 // places near each other. The trip card always does; the year's card when its owner chooses.
 // A card comes as a post or a story (`format`; 10 Dec 2026, job 7): the same card, laid out by
 // cardLayout for its shape, a story's words clear of the bands the apps cover.
+// Its look since 19 Dec 2026 (the user's redesign): the site's own, the cream paper in a fine gold
+// double edge, the title in navy in the site's serif, the map's sea a watercolour wash in a
+// rounded box, the numbers in navy, and the site's address in gold at the foot; everything
+// between the title and the address centred, so nothing sits stranded. The year's stories and the
+// travel videos draw with the same parts (the paper, heading, map, numbers and address).
 import { COUNTRIES, COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { UK_NATION_SHAPES } from '@/utils/map/ukNationShapes';
@@ -17,11 +22,13 @@ import { REGION_PARENT } from '@/utils/map/regionPlaces';
 import { isAntarctic, isPole } from '@/utils/map/specialPlaces';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { cleanCountryColours } from '@/utils/map/mapDesign';
-import { SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
+import { SHARE_CARD_ATLAS as A, SHARE_CARD_COLOURS as C } from '@/utils/constants/brandColours';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+import { forCanvas } from '@/utils/media/canvasUrl';
 import { loadCountryMap } from '@/utils/map/countryMapGeo';
 import { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH, WORLD_VIEW, cardMapView } from './cardMapView';
 import { loadCropDetail } from './cropDetail';
+import { loadMedalPicture, medalAspect } from '@/utils/achievements/medalArt';
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -56,6 +63,12 @@ const CLOSE_UP_MAX = 600;
 const BADGE_BOX_HEIGHT = 520;
 // The site's strip at the foot
 const STRIP_HEIGHT = 100;
+// The share card's (19 Dec 2026): a medal's height where the map goes (its ribbon and disc, no
+// empty band under it), the numbers' and their names' height, and the gap between the picture
+// and the numbers
+const CARD_MEDAL_HEIGHT = Object.freeze({ post: 610, story: 740 });
+export const CARD_STATS_HEIGHT = 178;
+const CARD_GAP = 50;
 
 /**
  * Where a card's parts go for its shape (`format`: 'post' or 'story'), in pixels: the format's
@@ -69,10 +82,18 @@ export function cardLayout(format = 'post') {
   const shape = cardFormat(format);
   const story = shape.id === 'story';
   const stripTop = shape.height - Math.max(150, shape.clearBottom + 110);
+  const siteLineY = shape.height - (story ? shape.clearBottom + 24 : 72);
   return {
     ...shape,
     kickerY: story ? shape.clearTop + 80 : 124,
     titleY: story ? shape.clearTop + 170 : 214,
+    // The share card's (drawShareCard's): the gold rule under the title, the site's address at
+    // the foot, and the room between them (the map, the numbers and the names; the year's
+    // stories and the travel videos' cards too)
+    ruleY: story ? shape.clearTop + 206 : 250,
+    siteLineY,
+    contentTop: (story ? shape.clearTop + 206 : 250) + 48,
+    contentBottom: siteLineY - 64,
     mapTop: story ? shape.clearTop + 218 : 262,
     closeUpMin: story ? 460 : CLOSE_UP_MIN,
     closeUpMax: story ? 780 : CLOSE_UP_MAX,
@@ -109,6 +130,9 @@ export async function loadFonts() {
       document.fonts.load('84px TravelFont'),
       document.fonts.load('600 34px Poppins'),
       document.fonts.load('500 30px Poppins'),
+      // The share card's: the site's serif, bold, and its italic for the places' names
+      document.fonts.load('700 80px Gelasio'),
+      document.fonts.load('italic 400 28px Gelasio'),
     ]);
   } catch {
     // The card is still drawn, in the browser's own fonts
@@ -221,6 +245,112 @@ function drawCover(ctx, picture, box) {
   ctx.drawImage(picture, box.x + (box.width - drawnWidth) / 2, box.y + (box.height - drawnHeight) / 2, drawnWidth, drawnHeight);
 }
 
+/** A rectangle's path, its corners rounded by `r` (none at 0). */
+export function roundedRectPath(ctx, x, y, width, height, r = 0) {
+  const radius = Math.max(0, Math.min(r, width / 2, height / 2));
+  ctx.beginPath();
+  if (!radius) {
+    ctx.rect(x, y, width, height);
+    return;
+  }
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+// A map's box as its clip, rounded by `radius`
+function clipBox(ctx, box, radius) {
+  roundedRectPath(ctx, box.x, box.y, box.width, box.height, radius);
+  ctx.clip();
+}
+
+// The sea under a map's land: the palette's colour, or a painter of its own (the card's watercolour)
+function paintSea(ctx, box, { palette, seaPainter }) {
+  if (seaPainter) {
+    seaPainter(ctx, box);
+    return;
+  }
+  ctx.fillStyle = palette.sea;
+  ctx.fillRect(box.x, box.y, box.width, box.height);
+}
+
+// A colour as #rrggbbaa: `hex` (#rrggbb) at `alpha` (0 to 1)
+const withAlpha = (hex, alpha) =>
+  `${hex}${Math.round(clamp(alpha, 0, 1) * 255)
+    .toString(16)
+    .padStart(2, '0')}`;
+
+// The same random numbers for the same seed (mulberry32), so a card draws alike every time
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// How many soft blots of colour the sea is washed with, and specks of the paper's grain
+const WATER_WASHES = 40;
+const WATER_GRAIN = 420;
+
+/**
+ * The card's sea, painted as a watercolour (19 Dec 2026, the user's wish: "have a blue water colour
+ * background instead"): a pale first wash over the whole of `box`, soft blots of the deeper blues
+ * over it, the paint pooled darker towards the edges, the paper's grain through it, and the line
+ * it dried to along the edge. The same for the same box, every time (`seed`).
+ */
+export function paintWatercolour(ctx, box, { water = A.water, seed = 19 } = {}) {
+  const random = seededRandom(seed * 7919 + Math.round(box.width) * 31 + Math.round(box.height));
+  const { x, y, width, height } = box;
+  ctx.fillStyle = water.base;
+  ctx.fillRect(x, y, width, height);
+  const reach = Math.max(width, height);
+  for (let i = 0; i < WATER_WASHES; i++) {
+    const colour = water.washes[i % water.washes.length];
+    const cx = x + random() * width;
+    const cy = y + random() * height;
+    const r = (0.06 + random() * 0.22) * reach;
+    const strength = 0.22 + random() * 0.26;
+    const wash = ctx.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
+    wash.addColorStop(0, withAlpha(colour, strength));
+    wash.addColorStop(0.6, withAlpha(colour, strength * 0.55));
+    // Every other blot dried with a darker rim, as a watercolour's blooms do
+    if (i % 2) wash.addColorStop(0.9, withAlpha(colour, strength * 0.9));
+    wash.addColorStop(1, withAlpha(colour, 0));
+    ctx.fillStyle = wash;
+    ctx.fillRect(x, y, width, height);
+  }
+  // The paint pooled darker towards the edges, as a wash dries
+  ctx.save();
+  ctx.translate(x + width / 2, y + height / 2);
+  ctx.scale(1, height / width);
+  const pooled = ctx.createRadialGradient(0, 0, width * 0.3, 0, 0, width * 0.72);
+  pooled.addColorStop(0, withAlpha(water.edge, 0));
+  pooled.addColorStop(1, withAlpha(water.edge, 0.42));
+  ctx.fillStyle = pooled;
+  ctx.fillRect(-width / 2, -width / 2, width, width);
+  ctx.restore();
+  // The paper's grain showing through
+  for (let i = 0; i < WATER_GRAIN; i++) {
+    ctx.globalAlpha = 0.08 + random() * 0.14;
+    ctx.fillStyle = random() < 0.7 ? water.grain : water.edge;
+    ctx.beginPath();
+    ctx.arc(x + random() * width, y + random() * height, 0.6 + random() * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 /**
  * The world map in `box` (its height follows the width). `palette` (sea, land, edges, ice,
  * frame) and the line widths and dot radius, in canvas pixels, default to the share card's;
@@ -245,16 +375,28 @@ export function mapTransform({ box, view = null }) {
 
 export function drawMap(
   ctx,
-  { box, highlight, splitUk, colours, withAntarctica, view = null, detail = null, palette = C, seaPicture = null, edgeWidth = 0.8, dotRadius = 5, frameWidth = 3 },
+  {
+    box,
+    highlight,
+    splitUk,
+    colours,
+    withAntarctica,
+    view = null,
+    detail = null,
+    palette = C,
+    seaPicture = null,
+    seaPainter = null,
+    radius = 0,
+    edgeWidth = 0.8,
+    dotRadius = 5,
+    frameWidth = 3,
+  },
 ) {
   const bottom = withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA;
   const { scale, x, y } = mapTransform({ box, view });
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(box.x, box.y, box.width, box.height);
-  ctx.clip();
-  ctx.fillStyle = palette.sea;
-  ctx.fillRect(box.x, box.y, box.width, box.height);
+  clipBox(ctx, box, radius);
+  paintSea(ctx, box, { palette, seaPainter });
   if (seaPicture) drawCover(ctx, seaPicture, box);
 
   ctx.translate(x, y);
@@ -283,9 +425,11 @@ export function drawMap(
   }
   ctx.restore();
 
-  ctx.strokeStyle = palette.brown;
-  ctx.lineWidth = frameWidth;
-  ctx.strokeRect(box.x, box.y, box.width, box.height);
+  if (frameWidth > 0) {
+    ctx.strokeStyle = palette.brown;
+    ctx.lineWidth = frameWidth;
+    ctx.strokeRect(box.x, box.y, box.width, box.height);
+  }
   return view ? box.height : (bottom - MAP_TOP) * scale;
 }
 
@@ -336,15 +480,12 @@ function countryPathsOf(geo) {
  * little sea round it: every state or province in its pastel (`colour`, no two neighbours
  * alike), their borders, and each inset's dashed frame.
  */
-export function drawCountryMap(ctx, { box, geo, palette = C, edgeWidth = 1.2, frameWidth = 3 }) {
+export function drawCountryMap(ctx, { box, geo, palette = C, seaPainter = null, radius = 0, edgeWidth = 1.2, frameWidth = 3 }) {
   const [vx, vy, vw, vh] = geo.view;
   const scale = Math.min(box.width / (vw * 1.12), box.height / (vh * 1.12));
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(box.x, box.y, box.width, box.height);
-  ctx.clip();
-  ctx.fillStyle = palette.sea;
-  ctx.fillRect(box.x, box.y, box.width, box.height);
+  clipBox(ctx, box, radius);
+  paintSea(ctx, box, { palette, seaPainter });
   ctx.translate(box.x + box.width / 2 - (vx + vw / 2) * scale, box.y + box.height / 2 - (vy + vh / 2) * scale);
   ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
@@ -370,9 +511,11 @@ export function drawCountryMap(ctx, { box, geo, palette = C, edgeWidth = 1.2, fr
   });
   ctx.restore();
 
-  ctx.strokeStyle = palette.brown;
-  ctx.lineWidth = frameWidth;
-  ctx.strokeRect(box.x, box.y, box.width, box.height);
+  if (frameWidth > 0) {
+    ctx.strokeStyle = palette.brown;
+    ctx.lineWidth = frameWidth;
+    ctx.strokeRect(box.x, box.y, box.width, box.height);
+  }
   return box.height;
 }
 
@@ -395,63 +538,17 @@ export async function cardMap(highlight, mapView, { splitUk = false } = {}) {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-// A five-pointed star's corners round (cx, cy), the outer ones `r` out
-function starPath(ctx, cx, cy, r) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-    const radius = i % 2 ? r * 0.42 : r;
-    const x = cx + Math.cos(angle) * radius;
-    const y = cy + Math.sin(angle) * radius;
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  }
-  ctx.closePath();
-}
-
 /**
- * A country collection's medal (24 Nov 2026), standing in `box` where a card's map goes: a
- * ribbon of two red straps from the top, then the disc in its metal (`tier`: bronze, silver
- * or gold), with its rim, an inner ring, a star and the metal's name.
+ * A country collection's medal (24 Nov 2026), standing in `box` where a card's map goes:
+ * `picture` (loadMedalPicture, utils/achievements/medalArt.js: the site's own medal on its
+ * ribbon, 19 Dec 2026) as tall as the box, in its middle. Nothing without one.
  */
-export function drawMedal(ctx, { box, tier }) {
-  const metal = C.medals[tier] || C.medals.gold;
-  const cx = box.x + box.width / 2;
-  const r = Math.min(box.height * 0.42, box.width * 0.32);
-  const cy = box.y + box.height - r - 12;
-  const top = box.y;
-  const strap = r * 0.42;
-  // The straps, crossing to the disc's top
-  [
-    [cx - r * 0.95, cx - r * 0.95 + strap, cx + r * 0.25, cx + r * 0.25 - strap, C.ribbon[0]],
-    [cx + r * 0.95, cx + r * 0.95 - strap, cx - r * 0.25, cx - r * 0.25 + strap, C.ribbon[1]],
-  ].forEach(([x1, x2, x3, x4, colour]) => {
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    ctx.moveTo(x1, top);
-    ctx.lineTo(x2, top);
-    ctx.lineTo(x3, cy - r * 0.55);
-    ctx.lineTo(x4, cy - r * 0.55);
-    ctx.closePath();
-    ctx.fill();
-  });
-  // The disc, its rim and an inner ring
-  ctx.fillStyle = metal.face;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = metal.rim;
-  ctx.lineWidth = r * 0.09;
-  ctx.stroke();
-  ctx.lineWidth = r * 0.025;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2);
-  ctx.stroke();
-  // The star, and the metal's name under it
-  ctx.fillStyle = metal.rim;
-  starPath(ctx, cx, cy - r * 0.14, r * 0.38);
-  ctx.fill();
-  fittedText(ctx, String(tier).toUpperCase(), { x: cx, y: cy + r * 0.56, width: r * 1.2, max: Math.round(r * 0.3), min: 18, family: 'TravelFont' });
+export function drawMedal(ctx, { box, picture }) {
+  if (!picture) return;
+  const aspect = medalAspect({ ribbon: true });
+  const height = Math.min(box.height, box.width / aspect);
+  const width = height * aspect;
+  ctx.drawImage(picture, box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height);
 }
 
 /**
@@ -534,62 +631,110 @@ export function cardCanvas(layout) {
   return { canvas, ctx: canvas.getContext('2d') };
 }
 
-/** The poster frame, the paper on it and its dashed line, over the whole card. */
-export function drawCardFrame(ctx, layout) {
-  const { width, height } = layout;
-  ctx.fillStyle = C.frame;
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = C.paper;
-  ctx.fillRect(32, 32, width - 64, height - 64);
-  ctx.strokeStyle = C.brown;
-  ctx.lineWidth = 3;
-  ctx.setLineDash([12, 8]);
-  ctx.strokeRect(50, 50, width - 100, height - 100);
-  ctx.setLineDash([]);
-}
-
-/** The small line over the title, spaced capitals (centred: the card's `textAlign`). */
-export function drawKicker(ctx, layout, text) {
-  if (!text) return;
-  ctx.fillStyle = C.brown;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
-  fittedText(ctx, String(text).toUpperCase(), { x: layout.width / 2, y: layout.kickerY, width: layout.width - 180, max: KICKER_SIZE, min: 20, family: 'Poppins', weight: '600' });
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-}
-
-/** The card's title, big. */
-export function drawTitle(ctx, layout, text) {
-  ctx.fillStyle = C.title;
-  fittedText(ctx, text, { x: layout.width / 2, y: layout.titleY, width: layout.width - 160, max: TITLE_SIZE, min: 44, family: 'TravelFont' });
-}
-
-/** The site's address in its strip at the foot. */
-export function drawSiteStrip(ctx, layout) {
-  const { width, stripTop, stripHeight } = layout;
-  ctx.fillStyle = C.strip;
-  ctx.fillRect(50, stripTop, width - 100, stripHeight);
-  ctx.fillStyle = C.brown;
-  ctx.fillRect(50, stripTop, width - 100, 3);
-  ctx.fillStyle = C.ink;
-  fittedText(ctx, DISPLAY_BUSINESS_URL, { x: width / 2, y: layout.siteY, width: width - 180, max: SITE_SIZE, min: 24, family: 'Poppins', weight: '600' });
-}
-
 /**
  * A card's map (`shownMap`: cardMap's) in a box from `top`, as wide as the card's room: the
  * world (Antarctica only when it's one of the places), or a close-up as tall as its places'
  * shape asks, between `layout`'s limits. -> the map's height in pixels
  */
-export function drawCardMap(ctx, { layout, top, shownMap, marked, splitUk = false, colours = {} }) {
+export function drawCardMap(ctx, { layout, top, shownMap, marked, splitUk = false, colours = {}, look = null }) {
+  const withAntarctica = marked.has('AQ') || marked.has('XS');
+  const box = cardMapBox({ layout, top, shownMap, marked });
+  if (shownMap.kind === 'country') return drawCountryMap(ctx, { box, geo: shownMap.geo, ...look });
+  const crop = shownMap.kind === 'crop';
+  return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: crop ? shownMap.view : null, detail: crop ? shownMap.detail : null, ...look });
+}
+
+/**
+ * Where a card's map goes (drawCardMap), from `top`, as wide as the card's room: the world's
+ * height for its width, or a close-up's as its places' shape asks, between `layout`'s limits.
+ */
+export function cardMapBox({ layout, top, shownMap, marked }) {
   const withAntarctica = marked.has('AQ') || marked.has('XS');
   const box = { x: 70, y: top, width: layout.width - 140, height: 0 };
   box.height = ((withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA) - MAP_TOP) * (box.width / MAP_WIDTH);
   if (shownMap.kind === 'crop') box.height = clamp((box.width * shownMap.view[3]) / shownMap.view[2], layout.closeUpMin, layout.closeUpMax);
-  if (shownMap.kind === 'country') {
-    box.height = clamp((box.width * shownMap.geo.view[3]) / shownMap.geo.view[2], layout.closeUpMin, layout.closeUpMax);
-    return drawCountryMap(ctx, { box, geo: shownMap.geo });
+  if (shownMap.kind === 'country') box.height = clamp((box.width * shownMap.geo.view[3]) / shownMap.geo.view[2], layout.closeUpMin, layout.closeUpMax);
+  return box;
+}
+
+// The share card's map (19 Dec 2026): the watercolour sea in a box with rounded corners, no
+// frame, the land a shade lighter than the paper with fine slate edges, the insets' frames gold
+const CARD_MAP_RADIUS = 28;
+const CARD_MAP_PALETTE = Object.freeze({ ...C, land: A.land, landEdge: A.landEdge, ice: A.ice, iceEdge: A.iceEdge, brown: A.gold });
+export const CARD_MAP_LOOK = Object.freeze({ palette: CARD_MAP_PALETTE, seaPainter: (ctx, box) => paintWatercolour(ctx, box), radius: CARD_MAP_RADIUS, frameWidth: 0 });
+
+/**
+ * The share card's paper (19 Dec 2026, the user's redesign): the site's cream, a little warmer
+ * towards its edges as old paper, in a fine gold double edge with rounded corners, as the site's
+ * cards have (no poster-red frame).
+ */
+export function drawCardPaper(ctx, layout) {
+  const { width, height } = layout;
+  ctx.fillStyle = A.paper;
+  ctx.fillRect(0, 0, width, height);
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(1, height / width);
+  const shade = ctx.createRadialGradient(0, 0, width * 0.3, 0, 0, width * 0.8);
+  shade.addColorStop(0, withAlpha(A.paperShade, 0));
+  shade.addColorStop(1, A.paperShade);
+  ctx.fillStyle = shade;
+  ctx.fillRect(-width, -width, width * 2, width * 2);
+  ctx.restore();
+  ctx.strokeStyle = A.gold;
+  ctx.lineWidth = 3;
+  roundedRectPath(ctx, 34, 34, width - 68, height - 68, 44);
+  ctx.stroke();
+  ctx.lineWidth = 1.5;
+  roundedRectPath(ctx, 46, 46, width - 92, height - 92, 34);
+  ctx.stroke();
+}
+
+/** The share card's kicker (spaced gold capitals), its title in navy, and a short gold rule under it. */
+export function drawCardHeading(ctx, layout, kicker, title) {
+  const middle = layout.width / 2;
+  if (kicker) {
+    ctx.fillStyle = A.goldInk;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+    fittedText(ctx, String(kicker).toUpperCase(), { x: middle, y: layout.kickerY, width: layout.width - 200, max: 28, min: 18, family: 'Gelasio', weight: '700' });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   }
-  const crop = shownMap.kind === 'crop';
-  return drawMap(ctx, { box, highlight: marked, splitUk, colours, withAntarctica, view: crop ? shownMap.view : null, detail: crop ? shownMap.detail : null });
+  ctx.fillStyle = A.navy;
+  fittedText(ctx, title, { x: middle, y: layout.titleY, width: layout.width - 180, max: 80, min: 40, family: 'Gelasio', weight: '700' });
+  ctx.fillStyle = A.gold;
+  ctx.fillRect(middle - 70, layout.ruleY, 140, 3);
+}
+
+/**
+ * Up to three numbers evenly across the card from `top` (CARD_STATS_HEIGHT tall), each big in
+ * navy with its name in spaced capitals under it, a fine gold line between each: the share card's,
+ * and the year's stories' and the travel videos' cards. `max`: the figures' largest size. Gelasio's
+ * figures are old style (3, 4, 5, 7 and 9 dip below the line), so the name sits clear of a dip.
+ */
+export function drawCardStats(ctx, { layout, top, stats, max = 116 }) {
+  const column = (layout.width - 160) / Math.max(1, stats.length);
+  stats.forEach((stat, i) => {
+    const x = 80 + column * i + column / 2;
+    if (i) {
+      ctx.fillStyle = A.gold;
+      ctx.fillRect(80 + column * i - 1, top + 18, 2, CARD_STATS_HEIGHT - 30);
+    }
+    const value = typeof stat.value === 'number' ? stat.value.toLocaleString('en-GB') : String(stat.value);
+    ctx.fillStyle = A.navy;
+    fittedText(ctx, value, { x, y: top + 100, width: column - 40, max, min: 48, family: 'Gelasio', weight: '700' });
+    ctx.fillStyle = A.muted;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+    fittedText(ctx, String(stat.label).toUpperCase(), { x, y: top + 156, width: column - 30, max: 24, min: 16, family: 'Gelasio', weight: '700' });
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  });
+}
+
+/** The site's address at the share card's foot: spaced gold lettering, nothing round it. */
+export function drawCardSite(ctx, layout) {
+  ctx.fillStyle = A.goldInk;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+  fittedText(ctx, DISPLAY_BUSINESS_URL, { x: layout.width / 2, y: layout.siteLineY, width: layout.width - 200, max: 32, min: 22, family: 'Gelasio', weight: '700' });
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
 
 /**
@@ -600,7 +745,8 @@ export async function loadCardPhoto(url) {
   if (!url || typeof createImageBitmap !== 'function') return null;
   try {
     const { photoAsBlob } = await import('@/utils/postcards/uploadPostcardPicture');
-    return await createImageBitmap(await photoAsBlob(url));
+    // A public file (a One Shot's photo) under its canvas mark, as the postcards fetch theirs
+    return await createImageBitmap(await photoAsBlob(forCanvas(url)));
   } catch {
     return null;
   }
@@ -608,6 +754,8 @@ export async function loadCardPhoto(url) {
 
 // How dark a photo print's shadow is
 const PRINT_SHADOW_ALPHA = 0.28;
+// The room under a print for its credit's line
+const PHOTO_CREDIT_ROOM = 44;
 
 /**
  * A photo as a print where the map goes: in a white border with a soft shadow, cropped to fill
@@ -659,7 +807,9 @@ export function canvasPng(canvas) {
  * them; the world when they're spread far apart). `format`: 'post' (1080 × 1350) or 'story'
  * (1080 × 1920, its words clear of the top and bottom bands: cardLayout). `photo` (a photo's
  * display copy: a bucket list item ticked off) is drawn as a print where the map goes, the
- * places still named under it; the map when it can't be fetched.
+ * places still named under it; the map when it can't be fetched. `photoCredit` ("Photo: <author>,
+ * <licence>": a Life's One Shot's Commons photo, whose licence asks for it, 19 Dec 2026) is drawn
+ * small under the print, only when the photo is.
  */
 export async function drawShareCard({
   title,
@@ -674,73 +824,81 @@ export async function drawShareCard({
   mapView = 'world',
   format = 'post',
   photo = null,
+  photoCredit = '',
 }) {
   const layout = cardLayout(format);
-  const [, shownMap, picture] = await Promise.all([
+  const [, shownMap, picture, medalPicture] = await Promise.all([
     loadFonts(),
     medal || badge ? WORLD_VIEW : cardMap(highlight, mapView, { splitUk }),
     photo && !medal && !badge ? loadCardPhoto(photo) : null,
+    medal ? loadMedalPicture(medal) : null,
   ]);
   const { canvas, ctx } = cardCanvas(layout);
   const marked = new Set(highlight);
   const ownColours = cleanCountryColours(colours);
   const width = layout.width;
 
-  drawCardFrame(ctx, layout);
+  drawCardPaper(ctx, layout);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   const middle = width / 2;
-  drawKicker(ctx, layout, kicker);
-  drawTitle(ctx, layout, title);
+  drawCardHeading(ctx, layout, kicker, title);
 
-  // The map, Antarctica only when it's one of the places; a close-up as tall as its places'
-  // shape asks, within limits; or a medal or a badge's sticker in a box of their own
+  // What goes where the map goes: a medal, a badge's sticker, a photo, or the map (a close-up as
+  // tall as its places' shape asks, within limits), and how tall it is
   const withAntarctica = marked.has('AQ') || marked.has('XS');
-  let mapHeight;
+  const story = layout.id === 'story';
+  let pictureHeight;
+  if (medal) pictureHeight = story ? CARD_MEDAL_HEIGHT.story : CARD_MEDAL_HEIGHT.post;
+  else if (badge) pictureHeight = layout.badgeBoxHeight;
+  else if (picture) pictureHeight = layout.closeUpMax + 36 + (photoCredit ? PHOTO_CREDIT_ROOM : 0);
+  else pictureHeight = cardMapBox({ layout, top: 0, shownMap, marked }).height;
+
+  // Up to three big numbers, then the places' names (or a badge's note): the picture, the numbers
+  // and the names together in the middle of the room between the title's rule and the site
+  const shown = stats.slice(0, 3);
+  const roomTop = layout.contentTop;
+  const room = layout.contentBottom - roomTop;
+  const statsHeight = shown.length ? CARD_STATS_HEIGHT : 0;
+  ctx.font = font(28, 'Gelasio', 'italic 400');
+  const names = namesOf(marked);
+  const roomForLines = Math.max(1, Math.floor((room - pictureHeight - CARD_GAP - statsHeight - 24) / 40));
+  const lines = names.length
+    ? nameLines(ctx, names, width - 200, roomForLines)
+    : note
+      ? textLines(ctx, note, width - 200, Math.min(3, roomForLines))
+      : [];
+  const linesHeight = lines.length ? 24 + lines.length * 40 : 0;
+  const below = statsHeight || linesHeight;
+  const blockHeight = pictureHeight + (below ? CARD_GAP : 0) + statsHeight + linesHeight;
+  // The room left over shared evenly: over the picture, between it and the numbers, and under
+  // them (a story's tall room otherwise left wide bands round a block in its middle)
+  const spare = Math.max(0, room - blockHeight);
+  const gap = below ? spare / 3 : spare / 2;
+  const top = roomTop + gap;
+
   if (medal || badge) {
-    const box = { x: 70, y: layout.mapTop, width: width - 140, height: 0 };
-    box.height = badge ? layout.badgeBoxHeight : ((withAntarctica ? MAP_BOTTOM_WITH_ANTARCTICA : MAP_BOTTOM_NO_ANTARCTICA) - MAP_TOP) * (box.width / MAP_WIDTH);
-    if (medal) drawMedal(ctx, { box, tier: medal });
+    const box = { x: 70, y: top, width: width - 140, height: pictureHeight };
+    if (medal) drawMedal(ctx, { box, picture: medalPicture });
     else drawBadgeSticker(ctx, { box, badge });
-    mapHeight = box.height;
   } else if (picture) {
-    mapHeight = drawCardPhoto(ctx, { layout, top: layout.mapTop + 18, picture }) + 18;
+    drawCardPhoto(ctx, { layout, top: top + 18, picture });
+    if (photoCredit) {
+      ctx.fillStyle = A.muted;
+      fittedText(ctx, photoCredit, { x: middle, y: top + layout.closeUpMax + 36 + PHOTO_CREDIT_ROOM - 8, width: width - 180, max: 22, min: 16, family: 'Gelasio', weight: '400' });
+    }
   } else {
-    mapHeight = drawCardMap(ctx, { layout, top: layout.mapTop, shownMap, marked, splitUk, colours: ownColours });
+    drawCardMap(ctx, { layout, top, shownMap, marked, splitUk, colours: ownColours, look: CARD_MAP_LOOK });
   }
 
-  // Up to three big numbers, evenly across, then the places' names: together, centred in
-  // the room between the map and the foot
-  const shown = stats.slice(0, 3);
-  const roomTop = layout.mapTop + mapHeight + 30;
-  const roomBottom = layout.roomBottom;
-  const statsHeight = shown.length ? 190 : 0;
-  ctx.font = font(28, 'Poppins', '500');
-  const names = namesOf(marked);
-  const roomForLines = Math.max(1, Math.floor((roomBottom - roomTop - statsHeight - 20) / 40));
-  const lines = names.length
-    ? nameLines(ctx, names, width - 180, roomForLines)
-    : note
-      ? textLines(ctx, note, width - 180, Math.min(3, roomForLines))
-      : [];
-  const blockHeight = statsHeight + (lines.length ? 20 + lines.length * 40 : 0);
-  const blockTop = roomTop + Math.max(0, (roomBottom - roomTop - blockHeight) / 2);
+  const statsTop = top + pictureHeight + CARD_GAP + (below ? gap : 0);
+  drawCardStats(ctx, { layout, top: statsTop, stats: shown, max: withAntarctica ? 100 : 116 });
 
-  const column = (width - 140) / Math.max(1, shown.length);
-  shown.forEach((stat, i) => {
-    const x = 70 + column * i + column / 2;
-    const value = typeof stat.value === 'number' ? stat.value.toLocaleString('en-GB') : String(stat.value);
-    ctx.fillStyle = C.title;
-    fittedText(ctx, value, { x, y: blockTop + 110, width: column - 30, max: withAntarctica ? 110 : 130, min: 50, family: 'TravelFont' });
-    ctx.fillStyle = C.ink;
-    fittedText(ctx, stat.label, { x, y: blockTop + 165, width: column - 20, max: 34, min: 22, family: 'Poppins', weight: '600' });
-  });
+  ctx.fillStyle = A.muted;
+  ctx.font = font(28, 'Gelasio', 'italic 400');
+  const linesTop = statsTop + statsHeight + 24;
+  lines.forEach((text, i) => ctx.fillText(text, middle, linesTop + 28 + i * 40));
 
-  ctx.fillStyle = C.brown;
-  ctx.font = font(28, 'Poppins', '500');
-  lines.forEach((text, i) => ctx.fillText(text, middle, blockTop + statsHeight + 20 + 28 + i * 40));
-
-  // The site, at the foot
-  drawSiteStrip(ctx, layout);
+  drawCardSite(ctx, layout);
   return canvasPng(canvas);
 }

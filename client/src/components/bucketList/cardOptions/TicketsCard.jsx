@@ -4,16 +4,15 @@ import '@/styles/bucketList.css';
 // Components
 import { AddButton, Way } from './cardParts';
 import { STAT_ICONS, cardNumbers, cardWays } from './cardData';
+// Utils
+import { NAVY_PILL, NAVY_PILL_ICON } from '@/utils/layout/navyPill';
 
 // Each ticket laid down at its own slight angle
 const TILTS = ['-rotate-1', 'rotate-1', '-rotate-[0.5deg]'];
 // Each ticket's line along its top, as a ticket's class
 const KICKERS = { items: 'Admit all', done: 'Used', left: 'Valid any day' };
-// A way on: a navy pill, gold-edged, in both modes (the raw --atlas-* colours, which dark mode's
-// cream set leaves alone), its words cream in light mode and yellow in dark (16 Dec 2026, the
-// user's wish, on the navy copy that became dark mode)
-const PILL =
-  'grid grid-flow-col items-center justify-center gap-2.5 rounded-full border border-(--atlas-gold-muted) bg-linear-to-b from-(--atlas-raised) to-(--atlas-deep) px-5 py-3 text-base leading-tight text-(--atlas-cream) shadow-[0_4px_12px_var(--atlas-shadow)] transition-colors hover:border-(--atlas-gold) hover:text-(--atlas-gold-bright) dark:text-(--atlas-gold)';
+// A way on: a navy pill, gold-edged, in both modes (utils/layout/navyPill.js, which the passport
+// page's links share)
 
 // The tickets (styles/bucketList.css .bucket-ticket): navy with cream words and gold numbers and
 // icons in light mode; cream with navy words, numbers and icons in dark (16 Dec 2026, the user's
@@ -59,8 +58,8 @@ function TicketsCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowLis
       <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]' data-bucket-actions=''>
         <AddButton onAdd={onAdd} />
         {cardWays({ ownMap, yours, mapHref, onShowList }).map((way) => (
-          <Way key={way.key} way={way} className={PILL}>
-            <way.Icon className='h-6 w-auto shrink-0 text-(--atlas-gold)' />
+          <Way key={way.key} way={way} className={NAVY_PILL}>
+            <way.Icon className={NAVY_PILL_ICON} />
             {way.label}
           </Way>
         ))}

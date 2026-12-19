@@ -11,7 +11,7 @@ vi.mock('@/utils/analytics/siteActions', () => ({ trackShare: vi.fn() }));
 vi.mock('@/utils/sharing/shareTargets', async (importOriginal) => ({ ...(await importOriginal()), openAddress: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
 
-const URL_ = 'https://myplanetview.com/challenges/join/CHA2-YR5R-DTRP';
+const URL_ = 'https://myplanetview.me/challenges/join/CHA2-YR5R-DTRP';
 const MESSAGE = 'Charlie challenges you to Two years on the road. Try and beat Charlie on My Planet View:';
 const buttons = () => [...document.querySelectorAll('[data-send-via]')].map((b) => b.getAttribute('data-send-via'));
 const touchScreen = (touch) => {

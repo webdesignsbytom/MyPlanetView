@@ -49,6 +49,63 @@ test.describe('Friends challenges', () => {
     expect(await sawText(page)).toBe(false);
   });
 
+  // 19 Dec 2026, the user's wish: "a header like about, a form like the bucket list", Vs mode
+  // with "a bg vs mode stamp like our company stamp on the contact page. and a proper button"
+  test('the page: About’s top, the boarding pass, Vs mode’s stamp and button, and no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/challenges');
+    await expect(page.getByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
+    const hero = page.locator('[data-challenges-hero]');
+    await expect(hero.locator('[data-challenges-print] img')).toHaveCount(3);
+    await expect(page.getByRole('region', { name: 'Start a challenge' }).locator('[data-boarding-pass]')).toBeVisible();
+    // Nothing wider than the screen, the title's one long word included
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(title.x).toBeGreaterThanOrEqual(0);
+    expect(title.x + title.width).toBeLessThanOrEqual(page.viewportSize().width);
+
+    // Vs mode: its stamp behind the card and the burgundy button
+    const vs = page.getByRole('region', { name: 'Vs mode' });
+    await vs.scrollIntoViewIfNeeded();
+    await expect(vs.locator('[data-vs-stamp]')).toBeVisible();
+    const open = vs.getByRole('link', { name: 'Open Vs mode' });
+    await expect(open).toHaveCSS('border-radius', '999px');
+    await open.click();
+    await expect(page).toHaveURL(/\/travel-showdown$/);
+
+    // Back on the list, a press anywhere on a challenge's card opens it
+    // (a press on its words: the title's link covers the card, so they're never the target)
+    await page.goBack();
+    const yourCount = page.locator('[data-challenge-row]').first().getByText(/^You: /);
+    await yourCount.scrollIntoViewIfNeeded();
+    const spot = await yourCount.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
+    await expect(page.locator('[data-challenges-hero]')).toContainText('On now');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  // 19 Dec 2026, the user's wish: "why does a page need a loading spinner at all. they should just
+  // load and then wait for the stuff to populate"
+  test('a challenge opened from the list draws at once, its title from the list, and opens whole the next time', async ({ page }) => {
+    await page.goto('/challenges');
+    const list = page.getByRole('region', { name: 'Your challenges' });
+    await expect(list).toContainText('You: 2 countries · 3 people');
+    await watchForText(page, 'Opening the challenge…');
+    await list.getByRole('link', { name: SEEDED }).click();
+    await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem')).toHaveCount(3);
+    await expect(page.locator('[data-list-loading]')).toHaveCount(0);
+    expect(await sawText(page)).toBe(false);
+
+    // Back to the list and in again: the whole challenge at once, the leaderboard never loading
+    await page.locator('#site-nav').getByRole('link', { name: 'Challenges' }).click();
+    await expect(list).toContainText('You: 2 countries · 3 people');
+    await watchForText(page, 'Loading the leaderboard…');
+    await list.getByRole('link', { name: SEEDED }).click();
+    await expect(page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem')).toHaveCount(3);
+    expect(await sawText(page)).toBe(false);
+  });
+
   test('the list and a leaderboard: names and counts, you marked', async ({ page }) => {
     await page.goto('/challenges');
     await expect(page.getByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
@@ -59,9 +116,15 @@ test.describe('Friends challenges', () => {
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
     const board = page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem');
     await expect(board).toHaveText([/^1st\s*Charlie Reid \(you\)\s*2 countries$/, /^2nd\s*Jo Patel\s*1 country$/, /^3rd\s*Sam Rivers\s*Started it\s*0 countries$/]);
+    // 1st and 2nd wear their medals; 3rd with nought counted has none, just its place in a ring
+    await expect(board.nth(0)).toHaveAttribute('data-leaderboard-row', 'gold');
+    await expect(board.nth(1)).toHaveAttribute('data-leaderboard-row', 'silver');
+    await expect(board.nth(2)).toHaveAttribute('data-leaderboard-row', 'rest');
+    await expect(board.nth(0).locator('img[data-medal-art="gold"]')).toBeVisible();
+    await expect(board.nth(2).locator('[data-medal-art]')).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Your map' })).toContainText("Counting “Charlie & Alex's travels”");
     // Not the starter: no changes, but leaving
-    await expect(page.getByRole('region', { name: 'Change the challenge' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Edit the challenge' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Leave the challenge' })).toBeVisible();
   });
 
@@ -83,13 +146,13 @@ test.describe('Friends challenges', () => {
     // The starter can't leave, only delete
     await expect(page.getByRole('button', { name: 'Leave the challenge' })).toHaveCount(0);
 
-    const settings = page.getByRole('region', { name: 'Change the challenge' });
+    const settings = page.getByRole('region', { name: 'Edit the challenge' });
     await expect(settings.getByRole('combobox', { name: 'What it counts' })).toBeDisabled();
     await settings.getByRole('textbox', { name: 'Title' }).fill('Landmark race 2');
     await settings.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Landmark race 2' })).toBeVisible();
 
-    await settings.getByRole('button', { name: 'Delete the challenge' }).click();
+    await settings.getByRole('button', { name: 'Delete Landmark race 2' }).click();
     await settings.getByRole('button', { name: 'Delete it' }).click();
     await expect(page).toHaveURL(/\/challenges$/);
     await expect(page.getByRole('region', { name: 'Your challenges' }).getByRole('link', { name: 'Landmark race 2' })).toHaveCount(0);

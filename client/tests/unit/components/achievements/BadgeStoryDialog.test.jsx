@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import BadgeStoryDialog from '@/components/achievements/BadgeStoryDialog';
+import { medalUrl } from '@/utils/achievements/medalArt';
 import { getBadgeStories, getBadgeStory } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
@@ -140,22 +141,6 @@ describe('BadgeStoryDialog', () => {
     expect(container.querySelector('[data-badge-story-list]')).toBeNull();
     expect(container.querySelector('[data-badge-earned-on]').textContent).toBe('Earned');
     unmount();
-
-    getBadgeStory.mockResolvedValue({
-      story: {
-        key: 'themes-3',
-        measure: 'themes',
-        kind: 'themes',
-        need: 3,
-        have: 3,
-        items: ['Doors', 'Worst weather', 'Reflections'].map((title, i) => ({ title, month: `2026-0${i + 1}-01`, on: `2026-0${i + 1}-05` })),
-        earnedWith: 2,
-      },
-    });
-    const themes = show({ badge: { key: 'themes-3', group: 'themes', earnedAt: '2026-03-05' } });
-    expect(await screen.findByText('Your third monthly theme')).toBeTruthy();
-    expect(themes.container.querySelector('[data-badge-earned-with]').textContent).toContain('March 2026');
-    expect(screen.getByText('In the order entered')).toBeTruthy();
   });
 
   it('shows the photo that reached a photo badge’s number', async () => {
@@ -172,9 +157,11 @@ describe('BadgeStoryDialog', () => {
     getBadgeStory.mockResolvedValue({
       story: { key: 'collect-IE-bronze', measure: 'collection', kind: 'stamps', place: 'IE', tier: 'bronze', need: 1, have: 1, items: [{ landmarkId: 'l', name: 'Cliffs of Moher', code: 'IE', isUnesco: false, on: '2019-08-03', ticked: true, thumbUrl: null }], earnedWith: 0 },
     });
-    show({ badge: { key: 'collect-IE-bronze', group: 'collections', place: 'IE', tier: 'bronze', earnedAt: '2026-11-24' } });
+    const { container } = show({ badge: { key: 'collect-IE-bronze', group: 'collections', place: 'IE', tier: 'bronze', earnedAt: '2026-11-24' } });
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Bronze for Ireland');
     expect(await screen.findByText('Won Ireland’s bronze')).toBeTruthy();
+    // The site's medal on its ribbon (19 Dec 2026)
+    expect(container.querySelector('img[data-medal-art="bronze"]').getAttribute('src')).toBe(medalUrl('bronze', { ribbon: true }));
   });
 
   it('is one traveller’s badge, from their trips, when it’s theirs', async () => {

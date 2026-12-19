@@ -116,8 +116,10 @@ describe('ConfirmModal', () => {
     expect(dialog.hasAttribute('data-atlas-card')).toBe(true);
     expect(dialog.className).toContain('atlas-card');
     expect(dialog.className).not.toContain('ticket-edge');
-    expect(dialog.querySelector('.atlas-rule')).not.toBeNull();
-    expect(dialog.querySelector('.paper-aged')).toBeNull();
+    // Its title on the lighter paper, the gold rule under it, as every panel's (19 Dec 2026)
+    const strip = dialog.querySelector('.paper-aged');
+    expect(strip.contains(screen.getByText('Delete this from the list?'))).toBe(true);
+    expect(strip.nextElementSibling.className).toContain('atlas-rule');
   });
 
   it('keeps Tab between its two buttons', () => {
@@ -184,6 +186,18 @@ describe('CookieConsentBanner', () => {
   it('says a refusal back to them', () => {
     show({ fromSettings: true, current: 'denied', onClose: () => {} });
     expect(screen.getByText(/You've said no to Google Analytics/)).toBeTruthy();
+  });
+
+  it('has a bitten cookie in a stamp beside its words, hidden from screen readers', () => {
+    show();
+    const stamp = document.querySelector('[data-cookie-stamp]');
+    expect(stamp.firstElementChild.getAttribute('aria-hidden')).toBe('true');
+    const cookie = stamp.querySelector('svg[data-cookie-icon]');
+    expect(cookie.getAttribute('fill')).toBe('currentColor');
+    // Its chips are holes in it
+    expect(cookie.getAttribute('fill-rule')).toBe('evenodd');
+    // Beside the words, in the same row
+    expect(stamp.nextElementSibling.textContent).toContain('the site works either way');
   });
 });
 

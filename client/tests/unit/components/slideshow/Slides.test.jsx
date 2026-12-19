@@ -95,6 +95,13 @@ describe('SlidePhoto', () => {
     expect(img.className).toContain('scale-[1.04]');
   });
 
+  it('has no frame round it', () => {
+    render(<SlidePhoto photo={{ id: 'p1', displayUrl: '/d.jpg' }} alt='Paris' reducedMotion={false} onReady={vi.fn()} />);
+    const img = screen.getByAltText('Paris');
+    expect(img.className).not.toMatch(/\bborder/);
+    expect(img.className).not.toContain('bg-poster-cream');
+  });
+
   it('cuts with no fade or zoom under reduced motion', () => {
     const onReady = vi.fn();
     render(<SlidePhoto photo={{ id: 'p1', thumbUrl: '/t.jpg' }} alt='Paris' reducedMotion onReady={onReady} />);
@@ -130,6 +137,8 @@ describe('SlideVideo', () => {
     expect(el.muted).toBe(true);
     expect(play).toHaveBeenCalled();
     expect(useVideoSource.mock.lastCall[1]).toBe('/v.m3u8');
+    expect(el.className).not.toMatch(/\bborder/);
+    expect(el.className).not.toContain('bg-poster-cream');
   });
 
   it('pauses with the show', () => {

@@ -1,10 +1,14 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { waitFor } from '@testing-library/react';
 import ChallengePage from '@/pages/challenges/ChallengePage';
 import { getChallenge } from '@/api/challengesApi';
 import { CHALLENGE_PAGE_URL, CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
+import { clearPanelCache } from '@/utils/data/panelCache';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
+
+// Each challenge opened is kept for the visit (hooks/useChallenge.js): every test starts afresh
+beforeEach(() => clearPanelCache());
 
 vi.mock('@/api/challengesApi', () => ({ getChallenge: vi.fn() }));
 // The cards under the title have their own API calls; the page's part is the challenge and its heading
@@ -29,12 +33,15 @@ const challenge = (over = {}) => ({
 const open = (auth = signedIn()) => renderPage(<ChallengePage />, { path: CHALLENGE_PAGE_URL, at: '/challenges/ch-1', auth });
 
 describe('ChallengePage', () => {
-  it('asks for the challenge in the address, with a loading state first', async () => {
+  // 19 Dec 2026, the user's wish: the page drawn at once, the leaderboard filling in
+  it('asks for the challenge in the address, its page drawn at once with the leaderboard loading', async () => {
     getChallenge.mockReturnValue(new Promise(() => {}));
     open();
     expect(getChallenge).toHaveBeenCalledWith('ch-1');
     expect(onlyMain().count).toBe(1);
-    expect(document.querySelector('main [role="status"]').textContent).toContain('Loading the challenge…');
+    expect(headings()).toEqual(['Opening the challenge…']);
+    expect(document.getElementById('challenge-board-heading').textContent).toBe('Leaderboard');
+    expect(document.querySelector('main [role="status"]').textContent).toContain('Loading the leaderboard…');
   });
 
   it('titles the page with the challenge, its h1 labelling the main', async () => {

@@ -51,6 +51,26 @@ describe('ShopPreview', () => {
     expect(document.querySelector('[role="group"]')).toBeNull();
   });
 
+  // 19 Dec 2026, the user's wish: the shop's cards "always matching", each product in a box of
+  // one shape
+  it('with `fill`, fills the box it’s in, whole and centred; without it, its own height', async () => {
+    const { unmount } = show({ source: null, fill: true });
+    const blank = screen.getByAltText('Your photo on the poster');
+    expect(blank.className).toContain('absolute inset-0 h-full w-full object-contain');
+    unmount();
+    show({ fill: true });
+    const canvas = document.querySelector('canvas[data-shop-preview]');
+    expect(canvas.className).toContain('absolute inset-0 h-full w-full object-contain');
+    expect(canvas.className).not.toContain('h-auto');
+  });
+
+  it('keeps its own height without `fill`', () => {
+    show();
+    const canvas = document.querySelector('canvas[data-shop-preview]');
+    expect(canvas.className).toContain('h-auto w-full');
+    expect(canvas.className).not.toContain('object-contain');
+  });
+
   it('moves the photo with the arrow keys, inside the picture', async () => {
     const onCropChange = vi.fn();
     show({ onCropChange, crop: { x: 0.5, y: 0.5, zoom: 2 } });

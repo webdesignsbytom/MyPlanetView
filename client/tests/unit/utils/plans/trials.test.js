@@ -115,19 +115,23 @@ describe('the words', () => {
 
   it('says what comes after: the first payment, or nothing once cancelled', () => {
     const endsAt = '2027-01-06T08:00:00.000Z';
-    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH' })).toBe('Then £7.99 a month from 6 Jan 2027.');
-    expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'YEAR' })).toBe('Then £47.99 a year from 6 Jan 2027.');
-    expect(trialThenText({ plan: 'REGULAR', endsAt, interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
-    expect(trialThenText({ plan: 'PREMIUM', endsAt, interval: 'MONTH', founding: true })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
+    const gbp = { endsAt, currency: 'GBP' };
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH' })).toBe('Then £7.99 a month from 6 Jan 2027.');
+    expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'YEAR' })).toBe('Then £47.99 a year from 6 Jan 2027.');
+    expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', founding: true })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
+    // In the trial’s own currency (docs/API.md "Prices in your currency"), US dollars when it names none
+    expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH', currency: 'EUR' })).toBe('Then €8.99 a month from 6 Jan 2027.');
+    expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH' })).toBe('Then $9.99 a month from 6 Jan 2027.');
   });
 
   it('says what starting one gave, and what it costs after', () => {
-    expect(trialStartedText({ plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', interval: 'MONTH' })).toBe(
+    expect(trialStartedText({ plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', interval: 'MONTH', currency: 'GBP' })).toBe(
       'First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.',
     );
-    expect(trialStartedText({ plan: 'REGULAR' })).toBe('Business is yours free for 30 days. Then £5.99 a month, unless you change plan or cancel before then.');
-    expect(trialPromise('REGULAR')).toBe('30 days free, then £5.99 a month. Cancel any time before then.');
-    expect(trialPromise('PREMIUM', 'YEAR')).toBe('30 days free, then £63.99 a year. Cancel any time before then.');
+    expect(trialStartedText({ plan: 'REGULAR', currency: 'GBP' })).toBe('Business is yours free for 30 days. Then £5.99 a month, unless you change plan or cancel before then.');
+    expect(trialPromise('REGULAR', 'MONTH', 'GBP')).toBe('30 days free, then £5.99 a month. Cancel any time before then.');
+    expect(trialPromise('PREMIUM', 'YEAR', 'GBP')).toBe('30 days free, then £63.99 a year. Cancel any time before then.');
     expect(TRIAL_PROMISE).toContain('charged to your card');
     expect(TRIAL_PROMISE).toContain('We email you a week before');
     expect(TRIAL_PROMISE).not.toMatch(/no card/i);

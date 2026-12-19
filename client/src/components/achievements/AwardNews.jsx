@@ -75,7 +75,7 @@ function AwardNews({ news, onOpen, onDismiss, onShare = null }) {
               </button>
             ) : null}
             <button type='button' onClick={onOpen} className={LINK_BUTTON}>
-              See badges and goals
+              See Badges &amp; Goals
             </button>
           </div>
         </div>

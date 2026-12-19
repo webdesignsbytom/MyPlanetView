@@ -16,8 +16,6 @@ import BadgeSuitcase from './BadgeSuitcase';
 import BadgeOwnerSwitch from './BadgeOwnerSwitch';
 import GoalCard from './GoalCard';
 import GoalForm from './GoalForm';
-import ThemeSection from '@/components/themes/ThemeSection';
-import { PHOTO_THEMES_ON } from '@/utils/constants/features';
 // Utils
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
 import { preloadBadgeStories } from '@/utils/achievements/badgeStoryCache';
@@ -45,8 +43,6 @@ export const GOALS_CLOSED_KEY = 'mpv:goalsClosed';
  * editors (`canEdit`) add, change and delete goals; one whose email address isn't verified
  * yet (`locked`) is told why instead. Viewers and share links read them.
  * `wantToGo`: the map's "want to go" countries, for starting a bucket list.
- * The monthly photo theme (ThemeSection) sits between the goals and the badges: entering
- * photos can earn the theme badges, so the achievements are checked again after.
  * On a family's map (`perPerson`) with two or more travellers, a switch shows one person's
  * travel badges instead, from the completed trips they were on (worked out by the server,
  * dated by those trips). A couple travels together, so a couple's map has one set (18 Nov
@@ -102,11 +98,11 @@ function BadgesGoalsPanel({
   ) : null;
 
   return (
-    <MapPanel title='Badges and goals' onClose={onClose} footer={footer}>
+    <MapPanel title='Badges & Goals' onClose={onClose} footer={footer}>
       {loading && !badges ? (
         <div className='grid place-items-center py-6' role='status'>
           <LoadingSpinner md />
-          <span className='sr-only'>Loading badges and goals…</span>
+          <span className='sr-only'>Loading Badges &amp; Goals…</span>
         </div>
       ) : null}
       <InlineAlert>{error}</InlineAlert>
@@ -164,11 +160,6 @@ function BadgesGoalsPanel({
           ) : null}
           {locked ? <VerifyFirstNote action='set goals' /> : null}
         </PanelFoldSection>
-      ) : null}
-
-      {/* The monthly theme, while the themes are on (utils/constants/features.js) */}
-      {PHOTO_THEMES_ON && (mapId || shareCode) ? (
-        <ThemeSection mapId={mapId} shareCode={shareCode} canEdit={canEdit && !shareCode} locked={locked && !shareCode} onChanged={achievements.check} />
       ) : null}
 
       {/* A thin gold line, with room either side, between the goals and the badges, as between a

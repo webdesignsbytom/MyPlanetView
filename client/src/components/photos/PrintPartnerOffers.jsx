@@ -47,7 +47,7 @@ function PrintPartnerOffers({
           </p>
           <div className='grid gap-4 sm:grid-cols-2'>
             {printers.map((offer) => (
-              <OfferBrochure key={offer.id} offer={offer} href={offerClickUrl(offer, { placement: 'PRINT' })} />
+              <OfferBrochure key={offer.id} offer={offer} placement='PRINT' href={offerClickUrl(offer, { placement: 'PRINT' })} />
             ))}
           </div>
         </>

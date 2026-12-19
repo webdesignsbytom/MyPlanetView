@@ -55,3 +55,16 @@
     mix-blend-mode: normal;
   }
 }
+
+/* A country stamp half on a print and half on the page (components/common/CountryStamp.jsx, the
+   passport page's top; 19 Dec 2026, the user's wish: "on the photo and the background"): its red
+   or green ink, fine on light mode's cream paper, all but vanished on dark mode's navy leather, so
+   there it takes the loading screen's cream ink, which shows on the navy and on a photo */
+@media (prefers-color-scheme: dark) {
+  .atlas-page .stamp-cream-in-dark [class*='stroke-poster'] {
+    stroke: var(--poster-cream);
+  }
+  .atlas-page .stamp-cream-in-dark [class*='fill-poster'] {
+    fill: var(--poster-cream);
+  }
+}

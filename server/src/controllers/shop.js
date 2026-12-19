@@ -18,7 +18,6 @@ import {
   PRINT_FILE_SAVE_WINDOW_MINUTES,
   PRINT_FILE_TYPES,
   PRINT_FILE_UNSAVED_LIMIT,
-  SHOP_CURRENCY,
   SHOP_STATUSES,
   checkPrintFile,
   orderItemName,
@@ -48,6 +47,10 @@ import { printfulConfig, shopOpen } from '../services/shop/printfulConfig.js';
 import { PrintfulError, estimateOrderCosts } from '../services/shop/printfulApi.js';
 import { handlePrintfulEvent, refundShopOrder, sendShopOrder, shopOrderUrl } from '../services/shop/orders.js';
 import { badRequest, conflict, handler, notFound, reply } from './helpers/travel.js';
+import { quoteIn } from '../utils/shopCurrency.js';
+import { chooseCurrency } from '../utils/constants/plans.js';
+import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
+import { shopRate } from '../services/shop/exchangeRates.js';
 
 const D = DOMAINS.shop;
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
@@ -55,11 +58,18 @@ const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 const log = (req, action, id, extra = {}) => logEvent(createShopEvent({ user: req.user, action, id, ...extra }));
 const shopClosed = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 503, EVENT_MESSAGES.shopNotOpen, 'shop-closed'));
 
-// GET /api/shop/products (anyone) -> `{ products, currency, live, open }`: each variant's price
-// for one (a UK buyer's, before postage) and its print file (services/shop/catalogue.js)
+// The currency a request's prices are in (docs/API.md "Prices in your currency"; JOBS.md job 5): a
+// signed-in account's own (the one it's billed in, which Stripe fixes, else its choice), anyone
+// else's by what the page asks for and guesses, else US dollars
+const shopCurrencyOf = async (req) =>
+  req.user ? (await accountCurrency(req.user.id, currencyAsked(req))).currency : chooseCurrency(currencyAsked(req));
+
+// GET /api/shop/products (anyone; `?currency=&guess=`) -> `{ products, currency, live, open }`: each
+// variant's price for one (a UK buyer's, before postage) in the visitor's currency, and its print
+// file (services/shop/catalogue.js). A signed-in account's answer is its own, so kept privately
 export const getShopProductsHandler = handler(D, 'Get shop products', async (req, res) => {
-  const catalogue = await shopCatalogue();
-  res.set('Cache-Control', 'public, max-age=600');
+  const catalogue = await shopCatalogue({ currency: await shopCurrencyOf(req) });
+  res.set('Cache-Control', `${req.user ? 'private' : 'public'}, max-age=600`);
   return sendDataResponse(res, 200, catalogue);
 });
 
@@ -126,7 +136,9 @@ async function priceOrder(req, res, order, file) {
     const status = quote.error === 'shopCurrency' ? 503 : 502;
     return { reply: reply(res, new OtherErrorEvent(req.user, D, status, EVENT_MESSAGES[quote.error], `quote: ${quote.error}`)) };
   }
-  return { quote: { ...quote.value, currency: SHOP_CURRENCY } };
+  // Printful's price is in pounds; the buyer pays in their own currency at the day's rate
+  const currency = await shopCurrencyOf(req);
+  return { quote: quoteIn(quote.value, currency, await shopRate(currency)) };
 }
 
 // Both the quote and Checkout start the same way: the shop open, the order as asked, its file
@@ -184,7 +196,7 @@ export const shopCheckoutHandler = handler(D, 'Shop checkout', async (req, res) 
   try {
     const stripe = await stripeClient();
     const customer = await ensureStripeCustomer(stripe, req.user, (await findSubscription(req.user.id))?.stripeCustomerId);
-    const lineItem = (name, unitAmount, quantity) => ({ quantity, price_data: { currency: SHOP_CURRENCY, unit_amount: unitAmount, product_data: { name } } });
+    const lineItem = (name, unitAmount, quantity) => ({ quantity, price_data: { currency: quote.currency, unit_amount: unitAmount, product_data: { name } } });
     session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer,

@@ -160,9 +160,17 @@ describe('the offer as the Pricing page shows it', () => {
     const res = await anon().get('/api/billing/founding');
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    // US dollars unless a currency is asked for (docs/API.md "Prices in your currency")
     expect(data(res).founding).toEqual({
       places: 250,
       left,
+      currency: 'USD',
+      prices: { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } },
+    });
+    expect(data(await anon().get('/api/billing/founding?currency=gbp')).founding).toEqual({
+      places: 250,
+      left,
+      currency: 'GBP',
       prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } },
     });
 

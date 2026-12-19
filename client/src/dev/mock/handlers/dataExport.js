@@ -329,6 +329,7 @@ export function registerDataExportRoutes() {
             plan: g.plan,
             months: g.months,
             pricePence: g.amountPence,
+            currency: String(g.currency || 'gbp').toUpperCase(),
             forName: g.toName ?? null,
             message: g.message ?? null,
             paidAt: iso(g.paidAt),

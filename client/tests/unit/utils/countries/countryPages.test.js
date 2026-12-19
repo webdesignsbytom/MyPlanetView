@@ -121,7 +121,7 @@ describe('countrySchema', () => {
   it('describes a guide as a page about the country, reviewed on its check', () => {
     expect(countryPageSchema(page, meta)).toMatchObject({
       '@type': 'WebPage',
-      url: 'https://myplanetview.com/countries/spain',
+      url: 'https://myplanetview.me/countries/spain',
       name: meta.title,
       description: meta.desc,
       inLanguage: 'en-GB',
@@ -138,8 +138,8 @@ describe('countrySchema', () => {
     const schema = countriesIndexSchema([page, { name: 'Japan', slug: 'japan' }], { path: '/countries', title: 'Guides', desc: 'All.' });
     expect(schema['@type']).toBe('CollectionPage');
     expect(schema.mainEntity.itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, url: 'https://myplanetview.com/countries/spain', name: 'Spain' },
-      { '@type': 'ListItem', position: 2, url: 'https://myplanetview.com/countries/japan', name: 'Japan' },
+      { '@type': 'ListItem', position: 1, url: 'https://myplanetview.me/countries/spain', name: 'Spain' },
+      { '@type': 'ListItem', position: 2, url: 'https://myplanetview.me/countries/japan', name: 'Japan' },
     ]);
   });
 });

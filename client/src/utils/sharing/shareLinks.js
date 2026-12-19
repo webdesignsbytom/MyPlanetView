@@ -44,12 +44,15 @@ export const vsShare = ({ link, title, sender = '' }) => ({
   copiedNote: 'Copied: send it to the friends you want to compare with.',
 });
 
-/** A saved slideshow's link. */
-export const showShare = ({ link, title }) => ({
+/**
+ * A saved slideshow's link. `own: false` for one shared from its end card, where it may be
+ * someone else's (its own page, /show/:code): "the slideshow", never "my".
+ */
+export const showShare = ({ link, title, own = true }) => ({
   link,
   label: `Link to ${title}`,
   name: title,
-  message: `Watch my slideshow “${title}” on ${CompanyName}:`,
+  message: `Watch ${own ? 'my' : 'the'} slideshow “${title}” on ${CompanyName}:`,
   subject: title,
   contentType: 'slideshow',
   copiedNote: 'Copied: paste it to whoever you like.',

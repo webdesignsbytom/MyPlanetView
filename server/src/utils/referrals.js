@@ -4,7 +4,7 @@
 // utils/promoCodes.js; a creator's code gives two). Once the friend pays (their subscription first active, after that
 // month), the member gets a month too. Pure, so tested on its own (tests/referrals.test.js).
 import crypto from 'node:crypto';
-import { PAID_PLAN_IDS, PLANS, COUNTING_SUBSCRIPTION_STATUSES, planOf } from './constants/plans.js';
+import { PAID_PLAN_IDS, COUNTING_SUBSCRIPTION_STATUSES, currencyOf, planOf, planPrice } from './constants/plans.js';
 import { isForLife } from './promoCodes.js';
 
 // At most this many months a member earns in a year (rolling: the last 365 days)
@@ -47,14 +47,19 @@ export const paysByCard = (subscription) =>
  * What a member gets for a friend's first payment:
  * - CAPPED past REFERRAL_REWARDS_PER_YEAR in the last year (`rewardsThisYear`, capped ones
  *   left out): nothing;
- * - CREDIT when they pay by card: a month of their plan's monthly price off their next invoice;
+ * - CREDIT when they pay by card: a month of their plan's monthly price off their next invoice,
+ *   in the currency they're billed in (a customer's balance is in its own currency; a row from
+ *   before currencies is pounds);
  * - else GRANT: a month of the best paid plan their complimentary memberships give, else
  *   Business; nothing to give (CAPPED) when that plan is theirs for life already.
- * -> `{ kind, amountPence?, plan? }`
+ * -> `{ kind, amountPence?, currency?, plan? }` (`currency` lower case, as Stripe writes it)
  */
 export function referralRewardFor({ subscription = null, grants = [], rewardsThisYear = 0, now = new Date() }) {
   if (rewardsThisYear >= REFERRAL_REWARDS_PER_YEAR) return { kind: 'CAPPED' };
-  if (paysByCard(subscription)) return { kind: 'CREDIT', amountPence: PLANS[subscription.plan].price.MONTH };
+  if (paysByCard(subscription)) {
+    const currency = currencyOf(subscription.currency) ?? 'GBP';
+    return { kind: 'CREDIT', amountPence: planPrice(subscription.plan, 'MONTH', currency), currency: currency.toLowerCase() };
+  }
   const running = grants.filter((g) => new Date(g.startsAt) <= now && new Date(g.endsAt) > now && PAID_PLAN_IDS.includes(g.plan));
   const best = running.reduce((top, g) => (!top || planOf(g.plan).rank > planOf(top.plan).rank ? g : top), null);
   if (best && isForLife(best.endsAt)) return { kind: 'CAPPED' };

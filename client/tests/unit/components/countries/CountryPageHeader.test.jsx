@@ -57,8 +57,8 @@ describe('CountryPageHeader', () => {
   it('draws the title at each width small enough for its widest word, English or own, never splitting one', () => {
     const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
     const h1 = container.querySelector('h1');
-    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 6.5rem) / 8.25))');
-    expect(h1.style.getPropertyValue('--title-lg')).toBe('min(3.75rem, calc((min(100vw, 72rem) - 38.5rem) / 8.25))');
+    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 3.5rem) / 8.25))');
+    expect(h1.style.getPropertyValue('--title-lg')).toBe('min(4.5rem, calc(((min(100vw - 1.5rem, 104rem) - 10rem) / 2) / 8.25))');
     for (const band of ['text-[length:var(--title-xs)]', 'sm:text-[length:var(--title-sm)]', 'md:text-[length:var(--title-md)]', 'lg:text-[length:var(--title-lg)]']) {
       expect(h1.className.split(' ')).toContain(band);
     }
@@ -102,15 +102,36 @@ describe('CountryPageHeader', () => {
     expect(values).toEqual(['No month stands out', 'Not yet']);
   });
 
-  it('carries the stamp’s words, hidden from screen readers', () => {
+  // 19 Dec 2026, the user's wish: the stamp moved to the room under the Overview heading
+  // (CountryStamp), and the photo's credit went (the credits page has every landmark's)
+  it('has no stamp on the top', () => {
     const { container } = show();
-    const stamp = container.querySelector('span[aria-hidden="true"].rounded-full');
-    expect([...stamp.children].map((span) => span.textContent)).toEqual(['Bonjour', 'Paris']);
+    expect(container.querySelector('[data-guide-stamp]')).toBeNull();
   });
 
-  it('shows the country’s travel poster', () => {
-    show();
+  it('shows the country’s travel poster, alone in the middle with no landmark photo', () => {
+    const { container } = show();
     expect(screen.getByAltText('Travel poster of France')).toBeTruthy();
+    expect(container.querySelector('[data-guide-print="poster"]').className).toContain('left-[28%]');
+    expect(container.querySelector('[data-guide-print="landmark"]')).toBeNull();
+    expect(container.querySelector('[data-guide-prints] figcaption')).toBeNull();
+  });
+
+  // 19 Dec 2026, the guides' new look (the user's wish: a cross between About and the bucket list)
+  it('is the bucket list’s top: the best months on a ribbon, the poster and the best-known landmark’s photo as prints, with no credit there', () => {
+    const landmarks = [
+      { slug: 'mont-blanc', name: 'Mont Blanc' },
+      { slug: 'eiffel-tower', name: 'Eiffel Tower', photo: { width: 480, height: 360, author: 'Jane Doe', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0', file: 'Tower.jpg' } },
+    ];
+    const { container } = show({ landmarks });
+    const hero = container.querySelector('header[data-guide-hero]');
+    expect(hero.querySelector('[data-guide-glance] dd').className).toContain('guide-ribbon');
+    const photo = hero.querySelector('[data-guide-print="landmark"] img');
+    expect(photo.getAttribute('alt')).toBe('Eiffel Tower, France');
+    expect(photo.getAttribute('src')).toMatch(/landmarkPhotos\/eiffel-tower-480\.webp$/);
+    expect(hero.querySelector('[data-guide-print="poster"] img').getAttribute('alt')).toBe('Travel poster of France');
+    expect(hero.querySelector('figcaption')).toBeNull();
+    expect(hero.textContent).not.toContain('Jane Doe');
   });
 });
 

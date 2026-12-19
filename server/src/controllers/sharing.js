@@ -21,7 +21,8 @@ import {
 } from '../utils/constants/siteConstants.js';
 import { sendUserEmail } from '../services/email/emailHandler.js';
 import { invitePlanOf } from '../services/billing/inviteOffer.js';
-import { formatPence, planOf } from '../utils/constants/plans.js';
+import { formatPrice, planOf } from '../utils/constants/plans.js';
+import { accountCurrency } from '../services/billing/currency.js';
 import { yearlyInviteSaving } from '../utils/inviteOffer.js';
 import {
   countMapCoOwnerSeats,
@@ -167,8 +168,11 @@ export const shareEmailSubject = (kind) => `${BusinessName}: a ${kind} was share
 
 function sendShareEmail({ to, sharer, adapter, resource, role, isInvite, token, expiresAt, travellerName = null, offerPlan = null }) {
   const subject = shareEmailSubject(adapter.kind);
+  // The invite offer's yearly saving in the sharer's currency (docs/API.md "Prices in your
+  // currency"): the person invited has no account yet, and likely lives where the sharer does
+  const offerCurrency = offerPlan ? accountCurrency(sharer.id).then((found) => found.currency, () => null) : Promise.resolve(null);
   runAfterResponse(
-    sendUserEmail(to, subject, 'shareEmail', {
+    offerCurrency.then((currency) => sendUserEmail(to, subject, 'shareEmail', {
       title: subject,
       // Names are cleaned at sign-up and rename; this covers rows from before that
       sharerName: cleanDisplayName(sharer.name) || 'Someone',
@@ -180,7 +184,7 @@ function sendShareEmail({ to, sharer, adapter, resource, role, isInvite, token, 
       travellerName,
       // The invite offer, for someone with no account yet (utils/inviteOffer.js)
       offerPlanName: offerPlan ? planOf(offerPlan).name : null,
-      offerYearly: offerPlan ? formatPence(yearlyInviteSaving(offerPlan)) : null,
+      offerYearly: offerPlan ? formatPrice(yearlyInviteSaving(offerPlan, currency), currency) : null,
       isInvite,
       email: to,
       actionUrl: isInvite ? `${InviteAcceptUrl}/${token}` : adapter.pageUrl(resource),
@@ -192,7 +196,7 @@ function sendShareEmail({ to, sharer, adapter, resource, role, isInvite, token, 
       businessSiteUrl: BusinessSiteUrl,
       logoUrl: LogoUrl,
       year: new Date().getFullYear(),
-    }).then((sent) => {
+    })).then((sent) => {
       if (!sent) logEvent(createSharingEvent({ user: sharer, action: 'Email Failed', detail: EVENT_MESSAGES.shareEmailFailed, statusCode: 500 }));
     })
   );

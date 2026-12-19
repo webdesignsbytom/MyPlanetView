@@ -22,7 +22,7 @@ import { requestTypeOf } from './lib/blockerRules.mjs';
 const CLIENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(CLIENT, '..');
 const DEV = 'http://localhost:5173';
-const SITE = 'https://myplanetview.com';
+const SITE = 'https://myplanetview.me';
 const MEDIA = 'https://pub-media.r2.dev';
 
 const args = process.argv.slice(2);

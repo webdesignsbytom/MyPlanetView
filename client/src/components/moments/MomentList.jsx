@@ -1,14 +1,14 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 // Icons
-import { FaPlus } from 'react-icons/fa';
+import { FaHistory, FaPlus } from 'react-icons/fa';
 import { IoClose } from 'react-icons/io5';
 // Components
 import MomentCard from './MomentCard';
 import MomentForm from './MomentForm';
 import Button from '@/components/common/Button';
+import ListLoading from '@/components/common/ListLoading';
 import MapActionButton from '@/components/map/MapActionButton';
 import MapIconButton from '@/components/map/MapIconButton';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
 
 /**
  * Moments in date order, a page at a time (`list` is a useMomentPage), with "Add a
@@ -208,12 +208,9 @@ function MomentList({
         ) : header ? null : (
           empty
         )}
-        {loading ? (
-          <div className={`grid place-items-center py-2 ${across}`} role='status'>
-            <LoadingSpinner />
-            <span className='sr-only'>Loading moments…</span>
-          </div>
-        ) : null}
+        {/* The moments' own loading stamp, the timeline's icon in its turning ring (19 Dec 2026,
+            the user's wish: never a plain spinner) */}
+        {loading ? <ListLoading icon={<FaHistory />} words='Loading moments…' className={across} data-list-loading='moments' /> : null}
         {nextCursor && !loading ? (
           <button type='button' onClick={list.loadMore} className={`justify-self-start text-sm font-medium underline underline-offset-2 ${across}`}>
             Show more moments

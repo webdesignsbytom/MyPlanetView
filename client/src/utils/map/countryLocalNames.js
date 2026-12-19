@@ -413,13 +413,16 @@ export function ownName(code) {
 }
 
 /**
- * The own name a country guide's title gives after the English one (13 Dec 2026, the user's wish:
- * "Germany - Deutschland"): its first (main) own name, `{ lang, name }`, or null where that's spelt
- * as in English (France, Canada, Brunei), so no title says a name twice. Mexico's México counts.
+ * The own name a country guide's title and its card on the guides' index give after the English
+ * one (13 Dec 2026, the user's wish: "Germany - Deutschland"): its first (main) own name,
+ * `{ lang, name }`, else, where that's spelt as in English, the next of its languages' that
+ * isn't (19 Dec 2026, the user's wish: Brunei's بروني in Jawi, Djibouti's جيبوتي, Paraguay's
+ * Paraguái, Guadeloupe's Gwadloup, Martinique's Matinik, Mayotte's Maore, Saint Lucia's Sent
+ * Lisi), else null (France, Canada, Botswana: spelt as in English in every language it has), so
+ * no title says a name twice. Mexico's México counts.
  */
 export function ownNameBeside(code, englishName) {
-  const own = ownName(code);
-  return own && !sameName(own.name, englishName) ? own : null;
+  return localNamesBeside(code, englishName)[0] ?? null;
 }
 
 /**

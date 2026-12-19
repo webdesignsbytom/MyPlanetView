@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ABOUT_HERO_SLUGS, TRAVELLER_PHOTOS, aboutHeroPictures, travellerPicture } from '@/utils/about/aboutPictures';
+import { ABOUT_HERO_SLUGS, PLANS_PHOTO, TRAVELLER_PHOTOS, aboutHeroPictures, plansPicture, travellerPicture } from '@/utils/about/aboutPictures';
 import { LANDMARK_PHOTOS, LICENCES } from '@/utils/map/landmarkPhotos';
 
 // The page shows no credit line, so only photos that need none
@@ -31,5 +31,14 @@ describe('the About page’s photos', () => {
       expect(picture.src).toContain(`traveller-${id}-960.webp`);
     }
     expect(travellerPicture('nobody')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: a banner to the plans with a hiker at sunset
+  it('gives the banner to the plans a photo that needs no credit, at two widths', () => {
+    expect(FREE).toContain(PLANS_PHOTO.licence);
+    expect(PLANS_PHOTO.source).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    const picture = plansPicture();
+    expect(picture.avif).toMatch(/silver-rock-sunrise-960\.avif 960w, .*silver-rock-sunrise-1600\.avif 1600w$/);
+    expect(picture.src).toContain('silver-rock-sunrise-1600.webp');
   });
 });

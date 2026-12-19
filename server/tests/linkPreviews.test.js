@@ -21,7 +21,7 @@ describe('parsePreviewPath', () => {
   it('knows each link with a preview, its code normalised', () => {
     expect(parsePreviewPath(`/shared/${CODE}`)).toEqual({ path: `/shared/${CODE}`, code: 'K7QXM2PA9RTW', kind: 'shared' });
     expect(parsePreviewPath(`/challenges/join/${CODE}/`)).toMatchObject({ path: `/challenges/join/${CODE}`, kind: 'challenge' });
-    expect(parsePreviewPath(`/vs/join/${CODE}`)).toMatchObject({ kind: 'vs' });
+    expect(parsePreviewPath(`/travel-showdown/join/${CODE}`)).toMatchObject({ path: `/travel-showdown/join/${CODE}`, kind: 'vs' });
     expect(parsePreviewPath(`/show/${CODE}?x=1#top`)).toMatchObject({ path: `/show/${CODE}`, kind: 'show' });
     expect(parsePreviewPath(`/postcard/${CODE.toLowerCase()}`)).toMatchObject({ kind: 'postcard', code: 'K7QXM2PA9RTW' });
     expect(parsePreviewPath(`/guess/${CODE}`)).toMatchObject({ kind: 'guess' });
@@ -37,6 +37,8 @@ describe('parsePreviewPath', () => {
       '/shared/not-a-code',
       '/shared/%E0%A4%A',
       `/challenges/${CODE}`,
+      // Vs mode's old address (until 19 Dec 2026): the site's host sends it on with a 301 first
+      `/vs/join/${CODE}`,
       null,
       undefined,
       42,
@@ -98,13 +100,13 @@ describe('the words', () => {
 
 describe('the page', () => {
   const words = { title: 'Tom & “Gigie”', description: 'A <b>map</b>', imageAlt: 'A map' };
-  const head = previewHead({ words, url: 'https://myplanetview.com/shared/X', image: 'https://api.example/api/previews/image/map/1.png?v=a&t=b' });
+  const head = previewHead({ words, url: 'https://myplanetview.me/shared/X', image: 'https://api.example/api/previews/image/map/1.png?v=a&t=b' });
 
   it('has every tag a chat app reads, its words escaped', () => {
     expect(head).toContain('<title>Tom &amp; “Gigie” | My Planet View</title>');
     expect(head).toContain('<meta property="og:title" content="Tom &amp; “Gigie”" />');
     expect(head).toContain('<meta name="description" content="A &lt;b&gt;map&lt;/b&gt;" />');
-    expect(head).toContain('<meta property="og:url" content="https://myplanetview.com/shared/X" />');
+    expect(head).toContain('<meta property="og:url" content="https://myplanetview.me/shared/X" />');
     expect(head).toContain('<meta property="og:image" content="https://api.example/api/previews/image/map/1.png?v=a&amp;t=b" />');
     expect(head).toContain('<meta property="og:image:width" content="1200" />');
     expect(head).toContain('<meta name="twitter:card" content="summary_large_image" />');
@@ -120,7 +122,7 @@ describe('the page', () => {
       '<meta name="robots" content="noindex, nofollow" />',
       '<meta data-rh="" property="og:title" content="The site" />',
       '<meta data-rh="" name="twitter:image" content="https://x/og.jpg" />',
-      '<link rel="canonical" href="https://myplanetview.com/" />',
+      '<link rel="canonical" href="https://myplanetview.me/" />',
       '<script type="module" src="/assets/index-abc.js"></script>',
       '</head><body><div id="root"></div></body></html>',
     ].join('\n');
@@ -138,9 +140,9 @@ describe('the page', () => {
   });
 
   it('a page of its own without the app shell: the head and a link to the page', () => {
-    const page = previewPage({ head, url: 'https://myplanetview.com/shared/X', words });
+    const page = previewPage({ head, url: 'https://myplanetview.me/shared/X', words });
     expect(page).toContain(head);
-    expect(page).toContain('<a href="https://myplanetview.com/shared/X">Tom &amp; “Gigie”</a>');
+    expect(page).toContain('<a href="https://myplanetview.me/shared/X">Tom &amp; “Gigie”</a>');
   });
 });
 

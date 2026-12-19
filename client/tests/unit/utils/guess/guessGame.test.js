@@ -31,7 +31,7 @@ describe('the game’s words', () => {
     expect(roundResultWords({ correct: false, distanceKm: null, answer: { countryName: 'Antarctica', landmarkName: null } })).toBe('It was Antarctica.');
   });
   it('makes the link and what a player shares', () => {
-    expect(guessLink('https://myplanetview.com', 'GWHR-2WAS-7MAP')).toBe('https://myplanetview.com/guess/GWHR-2WAS-7MAP');
+    expect(guessLink('https://myplanetview.me', 'GWHR-2WAS-7MAP')).toBe('https://myplanetview.me/guess/GWHR-2WAS-7MAP');
     expect(shareScoreText({ mapName: 'Our map', score: 2980, rounds: 4 })).toBe('I scored 2,980 of 4,000 points guessing where “Our map” has been. Can you beat me?');
   });
 });

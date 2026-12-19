@@ -21,7 +21,6 @@ import { registerOfferAdminRoutes } from '@/dev/mock/handlers/offerAdmin';
 import { registerOfferRoutes } from '@/dev/mock/handlers/offers';
 import { registerPassportRoutes } from '@/dev/mock/handlers/passport';
 import { registerAchievementRoutes } from '@/dev/mock/handlers/achievements';
-import { registerThemeRoutes } from '@/dev/mock/handlers/themes';
 import { registerChallengeRoutes } from '@/dev/mock/handlers/challenges';
 import { registerVsRoutes } from '@/dev/mock/handlers/vs';
 import { registerTravelCopyRoutes } from '@/dev/mock/handlers/travelCopies';
@@ -82,7 +81,6 @@ export function registerAllRoutes() {
   registerOfferRoutes();
   registerPassportRoutes();
   registerAchievementRoutes();
-  registerThemeRoutes();
   registerChallengeRoutes();
   registerVsRoutes();
   registerTravelCopyRoutes();

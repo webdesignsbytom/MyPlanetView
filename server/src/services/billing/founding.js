@@ -5,7 +5,7 @@
 // domain/foundingPlaces.js's. Only syncFoundingPlaceFromStripe knows Stripe: another payment
 // provider (PayPal) would claim the same way and send its own news through
 // applyFoundingChangeInDB as the same facts.
-import { FOUNDING_PLACES, foundingPricesView } from '../../utils/constants/plans.js';
+import { DEFAULT_CURRENCY, FOUNDING_PLACES, currencyOf, foundingPricesView } from '../../utils/constants/plans.js';
 import { checkoutHoldUntil, foundingApplies, foundingStanding, placesLeft } from '../../utils/foundingPlaces.js';
 import { isEndedStatus, stripeIdOf } from '../../utils/stripeState.js';
 import { applyFoundingChangeInDB, claimFoundingPlaceInDB, countTakenPlaces, findFoundingPlace } from '../../domain/foundingPlaces.js';
@@ -35,19 +35,23 @@ export const forgetPlacesLeft = () => {
   kept = null;
 };
 
-/** GET /billing/founding (anyone): `{ places, left, prices }`, or null while the offer's off. */
-export async function publicFoundingView(now = new Date()) {
+/**
+ * GET /billing/founding (anyone): `{ places, left, currency, prices }`, or null while the offer's
+ * off; `prices` in `currency` (docs/API.md "Prices in your currency").
+ */
+export async function publicFoundingView(now = new Date(), currency = DEFAULT_CURRENCY) {
   if (!foundingOfferOn()) return null;
-  return { places: FOUNDING_PLACES, left: await keptPlacesLeft(now), prices: foundingPricesView() };
+  const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
+  return { places: FOUNDING_PLACES, left: await keptPlacesLeft(now), currency: code, prices: foundingPricesView(code) };
 }
 
 /**
  * GET /billing's `founding`, for the account: the offer (`places`, `left`, counted afresh,
- * `prices`), its place's `standing` ('MEMBER', 'HELD', 'LOST' or null), `since` (its first
+ * `prices` in the account's `currency`), its place's `standing` ('MEMBER', 'HELD', 'LOST' or null), `since` (its first
  * founding payment), and `applies` (its next plan is at the founding price). Null while the
  * offer's off.
  */
-export async function accountFoundingView(userId, now = new Date()) {
+export async function accountFoundingView(userId, now = new Date(), currency = DEFAULT_CURRENCY) {
   if (!foundingOfferOn()) return null;
   const [place, left] = await Promise.all([findFoundingPlace(userId), countPlacesLeft(now)]);
   return {
@@ -56,7 +60,7 @@ export async function accountFoundingView(userId, now = new Date()) {
     standing: foundingStanding(place, now),
     since: place?.paidAt ?? null,
     applies: foundingApplies(place, left, now),
-    prices: foundingPricesView(),
+    prices: foundingPricesView(currency),
   };
 }
 

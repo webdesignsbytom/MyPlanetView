@@ -104,8 +104,6 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/photos/:photoId/landmarks',
   'PATCH /api/photos/:photoId/landmarks/:landmarkId',
   'DELETE /api/photos/:photoId/landmarks/:landmarkId',
-  'PUT /api/photos/:photoId/themes/:themeId',
-  'DELETE /api/photos/:photoId/themes/:themeId',
   'POST /api/challenges',
   'POST /api/challenges/join/:code',
   'PATCH /api/challenges/:challengeId',

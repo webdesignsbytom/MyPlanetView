@@ -2,7 +2,7 @@
 // FOUNDING_PLACES paying members get Business or First Class a quarter off, kept for as long
 // as they keep paying. The rules are a copy of the server's (server/src/utils/foundingPlaces.js;
 // the mock answers with them), compared by a test; the words, below them, are the site's.
-import { FOUNDING_PLACES, PAID_PLAN_IDS, formatPence, planOf, planPricePence } from '@/utils/constants/plans';
+import { DEFAULT_CURRENCY, FOUNDING_PLACES, PAID_PLAN_IDS, currencyOf, formatPrice, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
 
 // A Checkout on the founding price expires after this, and its place is held a little longer,
@@ -96,9 +96,18 @@ export const foundingOffered = (offer) => Boolean(offer) && Number(offer.left) >
 /** "113 of 250 places left" */
 export const placesLeftText = (offer) => `${offer.left} of ${offer.places ?? FOUNDING_PLACES} places left`;
 
-/** A plan's founding price in pence: the offer's (the server's), else the constants. */
-export const foundingPrice = (offer, planId, interval) =>
-  offer?.prices?.[planId]?.[interval] ?? (PAID_PLAN_IDS.includes(planId) ? planPricePence(planId, interval, { founding: true }) : null);
+/**
+ * A plan's founding price in `currency`'s smallest unit (docs/API.md "Prices in your currency"),
+ * from the price table, which is the server's; null for Economy. `offer` (GET /billing's or
+ * /billing/founding's) only says the offer's on.
+ */
+export const foundingPrice = (offer, planId, interval, currency) => {
+  if (!PAID_PLAN_IDS.includes(planId)) return null;
+  // The server's (the offer's `prices`) when it's in this currency, or names none
+  const sameCurrency = !offer?.currency || currencyOf(offer.currency) === (currencyOf(currency) ?? DEFAULT_CURRENCY);
+  const sent = sameCurrency ? offer?.prices?.[planId]?.[interval] : undefined;
+  return Number.isFinite(sent) ? sent : planPrice(planId, interval, currency, { founding: true });
+};
 
 /** The offer's name, said beside its prices: "Founding members’ price". */
 export const FOUNDING_NAME = 'Founding members’ price';
@@ -107,12 +116,12 @@ export const FOUNDING_NAME = 'Founding members’ price';
 export const FOUNDING_PROMISE = `For the first ${FOUNDING_PLACES} members. Keep it for as long as you keep paying.`;
 
 /**
- * A founding plan's price, the usual one beside it: "£4.49 a month, usually £5.99", for a plan
- * line or a screen reader.
+ * A founding plan's price in `currency`, the usual one beside it: "£4.49 a month, usually £5.99",
+ * for a plan line or a screen reader.
  */
-export const foundingPriceWords = (offer, planId, interval) => {
+export const foundingPriceWords = (offer, planId, interval, currency) => {
   const every = interval === 'YEAR' ? 'a year' : 'a month';
-  return `${formatPence(foundingPrice(offer, planId, interval))} ${every}, usually ${formatPence(planOf(planId).price[interval])}`;
+  return `${formatPrice(foundingPrice(offer, planId, interval, currency), currency)} ${every}, usually ${formatPrice(planPrice(planId, interval, currency), currency)}`;
 };
 
 /** The account page's line: "Founding member since 9 Dec 2026", or "Founding member" while held. */

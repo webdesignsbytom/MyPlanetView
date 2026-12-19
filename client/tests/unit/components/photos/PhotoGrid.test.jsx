@@ -17,6 +17,10 @@ vi.mock('@/components/offers/OfferTile', () => ({
   ),
 }));
 
+vi.mock('@/components/plans/FoundingCardTile', () => ({
+  default: ({ founding }) => <a data-house-card='founding' href='/pricing'>{`${founding.left} left`}</a>,
+}));
+
 const photosOf = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, caption: `Photo ${i + 1}`, thumbUrl: `/t/${i + 1}.jpg` }));
 
 describe('PhotoThumbFace', () => {
@@ -100,6 +104,12 @@ describe('PhotoGrid', () => {
     rerender(<PhotoGrid photos={[]} loading emptyText='Nothing here.' />);
     expect(screen.queryByText('Nothing here.')).toBeNull();
     expect(screen.getByText('Loading photos…')).toBeTruthy();
+    // The photos' own loading stamp, the camera in its turning ring, never a plain spinner (19 Dec
+    // 2026, the user's wish)
+    const loader = document.querySelector('[data-list-loading="photos"]');
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(loader.querySelector('[data-busy-ring]')).toBeTruthy();
+    expect(loader.querySelector('svg')).toBeTruthy();
     rerender(<PhotoGrid photos={[]} error='No photos for you.' emptyText='Nothing here.' />);
     expect(screen.queryByText('Nothing here.')).toBeNull();
     expect(screen.getByText('No photos for you.').getAttribute('role')).toBe('alert');
@@ -251,6 +261,23 @@ describe('PhotoGrid', () => {
     fireEvent.click(slot.querySelector('[data-no-ads]'));
     expect(show).toHaveBeenCalledWith(expect.objectContaining({ limit: 'ads', account: true }));
     expect(container.querySelectorAll('[data-no-ads]')).toHaveLength(2);
+  });
+
+  // 19 Dec 2026, the user's choice: our own card while no travel offer is live, never "No ads"
+  it('draws our founding members’ card in its slot, with no “No ads with Business” under it', () => {
+    const cardAt = (slot) => (slot === 0 ? { house: 'founding', founding: { places: 250, left: 112 }, placement: 'GALLERY' } : null);
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(6)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    const slot = container.querySelector('[data-offer-slot="0"]');
+    expect(slot.querySelector('[data-house-card="founding"]').textContent).toBe('112 left');
+    expect(slot.querySelector('[data-offer-tile]')).toBeNull();
+    expect(container.querySelector('[data-no-ads]')).toBeNull();
+    expect(container.querySelectorAll('[data-offer-slot]')).toHaveLength(1);
   });
 
   it('leaves a slot empty when there is no card for it', () => {

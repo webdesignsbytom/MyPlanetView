@@ -10,6 +10,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
 // Utils
 import { challengeShare, firstName } from '@/utils/sharing/shareLinks';
+import { challengeName } from '@/utils/challenges/challengeWords';
 
 // Inviting friends: the challenge's join link to copy, or send with the share dialog's message
 // ("Charlie challenges you to …. Try and beat Charlie": 29 Nov 2026, the user's wish). Anyone
@@ -45,7 +46,7 @@ function ChallengeInviteCard({ challenge, canReset = false, onChanged }) {
           : 'Send this link to the people you want to race. They sign in (or sign up), pick the map that counts for them, and they’re in. They’ll see names and counts, never your map or photos.'}
       </p>
       <ShareLinkBox
-        {...challengeShare({ link, title: challenge.title, sender: firstName(user?.name) })}
+        {...challengeShare({ link, title: challengeName(challenge.title), sender: firstName(user?.name) })}
         reset={canReset ? { label: 'Make a new link', question: 'Make a new link? The old one stops working. Everyone already in stays in.', busy, onConfirm: reset } : null}
       />
       <InlineAlert>{error}</InlineAlert>

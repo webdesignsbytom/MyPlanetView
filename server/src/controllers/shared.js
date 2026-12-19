@@ -23,7 +23,6 @@ import { buildPassport } from '../services/travel/passport.js';
 import { sendBadgeStories, sendBadgeStory } from './passport.js';
 import { mapBadges, mapGoals } from '../services/travel/achievements.js';
 import { mapOneShots } from '../services/travel/oneShots.js';
-import { mapThemesView, themeAlbumPage } from './themes.js';
 import { countryMapOf, pinDetail, pinDetails, pinList, subdivisionStatuses } from './countryMaps.js';
 
 const D = DOMAINS.sharing;
@@ -269,25 +268,6 @@ export const getSharedBadgeStoriesHandler = handler(D, 'Open share link badge st
   const shared = await sharedMap(req, res);
   if (!shared) return undefined;
   return sendBadgeStories(res, shared.map.id, shared.role);
-});
-
-// A map's theme albums through its link (docs/API.md, "Photo themes"): as its viewers see
-// them; never how many more an editor may enter (the link is for looking)
-export const getSharedThemesHandler = handler(D, 'Open share link themes', async (req, res) => {
-  const shared = await sharedMap(req, res);
-  if (!shared) return undefined;
-  const view = await mapThemesView(shared.map.id, shared.role);
-  if (view.current) delete view.current.entriesLeft;
-  return sendDataResponse(res, 200, view);
-});
-
-export const getSharedThemeAlbumHandler = handler(D, 'Open share link theme album', async (req, res) => {
-  const shared = await sharedMap(req, res);
-  if (!shared) return undefined;
-  const result = await themeAlbumPage({ mapId: shared.map.id, themeId: req.params.themeId, role: shared.role, query: req.query || {} });
-  if (result.notFound) return notFound(req, res, D, result.notFound);
-  if (result.error) return badRequest(req, res, D, result.error);
-  return sendDataResponse(res, 200, result);
 });
 
 export const getSharedGoalsHandler = handler(D, 'Open share link goals', async (req, res) => {

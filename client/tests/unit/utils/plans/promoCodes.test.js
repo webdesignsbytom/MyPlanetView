@@ -115,11 +115,11 @@ describe('the offer’s words', () => {
 
   it('makes the links people share', () => {
     expect(inviteLinkFor('ALEX 1', 'https://site.example')).toBe('https://site.example/sign-up?code=ALEX%201');
-    expect(promoSignUpLink('SAMTRAVELS')).toBe('https://myplanetview.com/sign-up?code=SAMTRAVELS');
+    expect(promoSignUpLink('SAMTRAVELS')).toBe('https://myplanetview.me/sign-up?code=SAMTRAVELS');
   });
 
   it('tags a creator’s link with the platform it’s for, on the sign-up page', () => {
-    expect(creatorLink('SAMTRAVELS', 'tiktok')).toBe('https://myplanetview.com/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=tiktok');
+    expect(creatorLink('SAMTRAVELS', 'tiktok')).toBe('https://myplanetview.me/sign-up?code=SAMTRAVELS&utm_source=creator&utm_medium=tiktok');
     expect(CREATOR_PLATFORMS.map((p) => p.id)).toEqual(['tiktok', 'instagram', 'youtube', 'other']);
     expect(creatorLinks('SAMTRAVELS')).toEqual([
       { id: 'tiktok', name: 'TikTok', place: 'TikTok', url: creatorLink('SAMTRAVELS', 'tiktok') },
@@ -132,8 +132,8 @@ describe('the offer’s words', () => {
   });
 
   it('gives analytics the platform from a creator’s link, never the code', () => {
-    const reported = redactUrl(creatorLink('SAMTRAVELS', 'youtube'), 'https://myplanetview.com');
-    expect(reported).toBe('https://myplanetview.com/sign-up?utm_source=creator&utm_medium=youtube');
+    const reported = redactUrl(creatorLink('SAMTRAVELS', 'youtube'), 'https://myplanetview.me');
+    expect(reported).toBe('https://myplanetview.me/sign-up?utm_source=creator&utm_medium=youtube');
     expect(reported).not.toContain('SAMTRAVELS');
   });
 });

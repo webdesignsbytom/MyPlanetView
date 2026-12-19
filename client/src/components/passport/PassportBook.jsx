@@ -11,11 +11,18 @@ import PassportPhotoPage from './PassportPhotoPage';
 import PassportVisaPage from './PassportVisaPage';
 import PassportBackPage from './PassportBackPage';
 // Utils
-import { bookFitHeight, bookLeaves, coverBoard, passportCover, visaLeafIndex } from '@/utils/passport/passportBook';
+import { PAGE_ZOOM_STEPS, bookFitHeight, bookLeaves, coverBoard, passportCover, phoneBookFit, visaLeafIndex } from '@/utils/passport/passportBook';
 import { bookSerial } from '@/utils/passport/bearerRequest';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
+import { screenHeight } from '@/utils/layout/screenHeight';
 
 const SWIPE_PX = 50;
+
+// Two sets of travellers' pages' zooms (key → zoom) the same
+const sameZooms = (a, b) => {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+};
 
 // How a page turns: a fade with reduced motion; a slide on phones (and touch screens),
 // where pages are swiped; else a 3D page turn round the spine
@@ -101,12 +108,13 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const bookRef = useRef(null);
   const barRef = useRef(null);
 
-  // Wide screens: what the travellers' pages need to show without scrolling (11 Dec 2026, the
-  // user's wish), the tallest of them: each drawn once, hidden, at its natural height, in a
-  // layout pass before the screen paints (`measuring`), then gone; drawn again when the
-  // passport changes or the window's width does. Rounds are numbered: a request arriving as a
-  // measurement ends (on the first load, the passport's) is never lost.
-  const [need, setNeed] = useState(0);
+  // What the travellers' pages need to show without scrolling (11 Dec 2026, the user's wish; on
+  // phones too since 19 Dec 2026): each drawn once, hidden, at its natural height, in a layout
+  // pass before the screen paints (`measuring`), then gone; drawn again when the passport
+  // changes or the window's width does. Each page's `need` (the whole page) and `content` (the
+  // part a phone draws smaller to fit, PassportLeaf's zoom). Rounds are numbered: a request
+  // arriving as a measurement ends (on the first load, the passport's) is never lost.
+  const [pages, setPages] = useState([]);
   const [round, setRound] = useState(0);
   const [measuredRound, setMeasuredRound] = useState(-1);
   const measuring = measuredRound !== round;
@@ -128,20 +136,56 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
     const book = bookRef.current;
     // The book's own edges (its leather's border) round the leaf
     const edges = book ? book.offsetHeight - book.clientHeight : 0;
-    setNeed(copies.length ? Math.ceil(Math.max(...copies.map((copy) => copy.offsetHeight))) + edges : 0);
+    const byKey = new Map();
+    for (const copy of copies) {
+      const key = copy.dataset.leafKey;
+      const step = Number(copy.dataset.zoomStep);
+      const content = copy.querySelector('[data-leaf-content]')?.offsetHeight ?? 0;
+      const page = byKey.get(key) ?? { key, need: 0, content: 0, steps: [] };
+      if (step === 1) Object.assign(page, { need: copy.offsetHeight + edges, content });
+      else page.steps.push({ zoom: step, content });
+      byKey.set(key, page);
+    }
+    setPages([...byKey.values()]);
     setMeasuredRound(round);
   }, [measuring, round]);
+  // Measured again once a face the pages use has loaded (TravelFont loads when the book first
+  // draws it): drawn in a stand-in face, the pages measured shorter or taller than they are
+  useEffect(() => {
+    const fonts = typeof document !== 'undefined' ? document.fonts : null;
+    if (!fonts?.addEventListener) return undefined;
+    const again = () => setRound((n) => n + 1);
+    fonts.addEventListener('loadingdone', again);
+    return () => fonts.removeEventListener('loadingdone', again);
+  }, []);
 
   // Wide screens: the book a little taller than fits between its top and its page bar under it,
-  // and as tall as its travellers' pages need (bookFitHeight), measured again when the window
-  // or anything above it changes size. Phones keep a page's shape, as wide as the screen.
-  const [fitHeight, setFitHeight] = useState(null);
+  // and as tall as its travellers' pages need (bookFitHeight). Phones (19 Dec 2026, the user's
+  // wish: the cover and the first page fit on the screen): a passport's shape as wide as the
+  // screen, taller where the travellers' pages need it as far as book and bar fit, a page still
+  // too tall drawn smaller (phoneBookFit). Measured again when the window or anything above it
+  // changes size; by the screen's height with the browser's bars showing, so a phone's toolbar
+  // sliding away as the page scrolls doesn't move it.
+  const [fit, setFit] = useState(null);
   useLayoutEffect(() => {
     const book = bookRef.current;
     const bar = barRef.current;
     if (!book || !bar) return undefined;
-    const measure = () =>
-      setFitHeight(bookFitHeight({ viewport: window.innerHeight, top: book.getBoundingClientRect().top + window.scrollY, bar: bar.offsetHeight, need }));
+    const measure = () => {
+      const viewport = screenHeight();
+      const next = wide
+        ? {
+            height: bookFitHeight({
+              viewport,
+              top: book.getBoundingClientRect().top + window.scrollY,
+              bar: bar.offsetHeight,
+              need: Math.max(0, ...pages.map((page) => page.need)),
+            }),
+            zooms: {},
+          }
+        : phoneBookFit({ viewport, bar: bar.offsetHeight, width: book.offsetWidth, pages });
+      setFit((now) => (now && now.height === next.height && sameZooms(now.zooms, next.zooms) ? now : next));
+    };
     measure();
     window.addEventListener('resize', measure);
     const watcher = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -151,7 +195,8 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       window.removeEventListener('resize', measure);
       watcher?.disconnect();
     };
-  }, [need]);
+  }, [pages, wide]);
+  const fitHeight = fit?.height ?? null;
 
   const go = useCallback(
     (to) => {
@@ -255,8 +300,9 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   }, [turn]);
 
   const headingFor = (leaf) => `${bookId}-${leaf.key}`;
-  // `headingId`: a measuring copy's own, so no id is on the page twice
-  const renderLeaf = (i, headingId = null) => {
+  // `headingId`: a measuring copy's own, so no id is on the page twice; a copy is measured at
+  // full size, laid out for `measureZoom`
+  const renderLeaf = (i, headingId = null, measureZoom = 1) => {
     const leaf = leaves[i];
     if (!leaf) return null;
     const pageNumber = i + 1;
@@ -273,6 +319,9 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
             bookNumber={passport.map.id ? bookSerial(passport.map.id) : null}
             pageNumber={pageNumber}
             headingId={headingId || headingFor(leaf)}
+            // A phone: drawn smaller where it would otherwise not fit the screen
+            zoom={headingId ? 1 : (fit?.zooms[leaf.key] ?? 1)}
+            measureZoom={measureZoom}
             // The map's editors change each traveller's photo and signature here (25 Nov 2026)
             {...(travellerEdit || {})}
           />
@@ -314,7 +363,9 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
   const pageListId = `${bookId}-pages`;
   // The closed cover is one page wide on wide screens, in the middle. An open page sits on
   // the cover's leather, which shows round it as on a real passport.
-  const leafFrame = (i) => (leaves[i]?.kind === 'cover' ? 'justify-items-center' : 'passport-board p-2 sm:p-2.5');
+  // The cover's one cell is the leaf's own size (never the cover's: on a phone it's as tall as
+  // the book and as wide as a passport of that height allows, PassportCover)
+  const leafFrame = (i) => (leaves[i]?.kind === 'cover' ? 'grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] justify-items-center' : 'passport-board p-2 sm:p-2.5');
   // On a phone, the old page sliding out
   const sliding = turn?.style === 'slide' ? turn.from : null;
   // A 3D turn: the sheet between the earlier spread and the later one, and the page that
@@ -328,12 +379,13 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
       {/* The book in its own look, the poster's, on a page in the atlas look (poster-look: 3 Dec
           2026, the user's wish: the passport keeps its look), its page bar in the page's. The
           pointing hand over the closed cover and the open pages (11 Dec 2026, the user's wish),
-          as a double-click turns them; never the empty space beside the closed cover */}
+          as a double-click turns them; never the empty space beside the closed cover. Its
+          height once measured (above); until then a passport's shape on a phone, 40rem wider up */}
       <div
         ref={bookRef}
         data-book-height={fitHeight ?? undefined}
         style={{ ...coverBoard(passport.map.passportColour, passport.map.passportLettering), ...(fitHeight ? { '--book-h': `${fitHeight}px` } : {}) }}
-        className={`poster-look relative grid aspect-[88/125] min-h-0 touch-pan-y select-none grid-rows-[minmax(0,1fr)] perspective-[2200px] [&_.passport-board]:cursor-pointer [&_[data-cover]]:cursor-pointer md:aspect-auto md:h-[var(--book-h,40rem)] ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
+        className={`poster-look relative grid min-h-0 touch-pan-y select-none grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] perspective-[2200px] [&_.passport-board]:cursor-pointer [&_[data-cover]]:cursor-pointer ${fitHeight ? 'h-(--book-h)' : 'aspect-[88/125] md:aspect-auto md:h-[40rem]'} ${passportCover(passport.map.plan).look} ${turn?.style === 'slide' ? 'overflow-hidden' : ''}`}
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
         }}
@@ -349,15 +401,18 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
           swipeRef.current = null;
         }}
       >
-        {/* The travellers' pages at their natural height, hidden, for one layout pass (`need`) */}
-        {measuring && wide ? (
+        {/* The travellers' pages at their natural height, hidden, for one layout pass (`pages`);
+            on a phone, each laid out for every zoom it might be drawn at too */}
+        {measuring ? (
           <div ref={measureRef} aria-hidden='true' inert className='invisible absolute inset-x-0 top-0 grid content-start' data-measuring-leaves=''>
-            {leaves.map((leaf, i) =>
-              leaf.kind === 'travellers' ? (
-                <div key={leaf.key} className={`grid ${leafFrame(i)}`}>
-                  {renderLeaf(i, `${bookId}-measure-${leaf.key}`)}
-                </div>
-              ) : null,
+            {leaves.flatMap((leaf, i) =>
+              leaf.kind === 'travellers'
+                ? [1, ...(wide ? [] : PAGE_ZOOM_STEPS)].map((step, s) => (
+                    <div key={`${leaf.key}-${s}`} className={`grid ${leafFrame(i)}`} data-leaf-key={leaf.key} data-zoom-step={step}>
+                      {renderLeaf(i, `${bookId}-measure-${leaf.key}-${s}`, step)}
+                    </div>
+                  ))
+                : [],
             )}
           </div>
         ) : null}

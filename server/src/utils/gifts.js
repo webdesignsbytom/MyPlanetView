@@ -1,7 +1,7 @@
 // Gifts of a year of a paid plan (docs/API.md "Gifts"; 21 Nov 2026, the user's wish): what can
 // be bought, what a gift's state is, and when a redeemed year runs. Pure, so tested on its
 // own (tests/gifts.test.js).
-import { planOf } from './constants/plans.js';
+import { DEFAULT_CURRENCY, currencyOf, planOf, planPrice } from './constants/plans.js';
 import { addMonths, grantIsActive, subscriptionCounts } from './plans.js';
 import { isForLife } from './promoCodes.js';
 import { sanitizeText } from './sanitize.js';
@@ -15,11 +15,17 @@ export const GIFT_MESSAGE_MAX = 300;
 export const GIFT_UNPAID_DAYS = 2;
 export const GIFT_REASON = 'A gift';
 
-/** What a gift costs, in pence: the plan's yearly price. */
-export const giftPricePence = (plan) => planOf(plan).price.YEAR;
+/** What a gift costs, in `currency`'s smallest unit: the plan's yearly price. */
+export const giftPricePence = (plan, currency = DEFAULT_CURRENCY) => planPrice(plan, 'YEAR', currency);
 
-/** The gifts on offer, for the gift page: `[{ plan, name, months, pence }]`. */
-export const giftOffers = () => GIFT_PLANS.map((plan) => ({ plan, name: planOf(plan).name, months: GIFT_MONTHS, pence: giftPricePence(plan) }));
+/**
+ * The gifts on offer in `currency`, for the gift page: `[{ plan, name, months, pence, currency }]`
+ * (docs/API.md "Prices in your currency").
+ */
+export const giftOffers = (currency = DEFAULT_CURRENCY) => {
+  const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
+  return GIFT_PLANS.map((plan) => ({ plan, name: planOf(plan).name, months: GIFT_MONTHS, pence: giftPricePence(plan, code), currency: code }));
+};
 
 /**
  * A gift order from a request: `{ plan, toName, message }` (names and messages cleaned, null

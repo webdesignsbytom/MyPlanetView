@@ -1,16 +1,13 @@
 import React from 'react';
 // Icons
-import { FaCheck, FaMedal } from 'react-icons/fa';
+import { FaMedal } from 'react-icons/fa';
+// Components
+import Medal from '@/components/common/Medal';
 // Utils
 import { COLLECTION_TIER_LABELS, collectionWords } from '@/utils/achievements/collections';
 import { formatDay } from '@/utils/functions/dates';
 
-// Each metal's disc and rim (fixed colours, like the poster's artwork)
-const METAL = {
-  bronze: 'border-medal-bronze-edge bg-medal-bronze',
-  silver: 'border-medal-silver-edge bg-medal-silver',
-  gold: 'border-medal-gold-edge bg-medal-gold',
-};
+// A medal not yet earned: a dashed ring in its metal's colour
 const OUTLINE = {
   bronze: 'border-medal-bronze-edge/60 text-medal-bronze-edge',
   silver: 'border-medal-silver-edge/60 text-medal-silver-edge',
@@ -18,27 +15,25 @@ const OUTLINE = {
 };
 
 /**
- * A medal itself, decorative: in its metal with a tick once earned, else a dashed ring in the
- * metal's colour. `large`: the badge's own card (BadgeStoryDialog). `className` adds to it.
+ * A medal itself, decorative: the medal in its metal once earned (components/common/Medal.jsx;
+ * 19 Dec 2026, the user's report: the flat discs were "terrible"), else a dashed ring in the
+ * metal's colour. `large`: on its ribbon, as a medal's own card (BadgeStoryDialog) and a place
+ * completed (CelebrationDialog) show it; else the disc alone. `className` adds to it.
  */
 export function MedalFace({ tier, earned, large = false, className = '' }) {
+  if (earned) {
+    return (
+      <span aria-hidden='true' className={`grid place-items-center ${className}`}>
+        <Medal tier={tier} ribbon={large} className={large ? 'h-36 w-auto sideways:h-24' : 'size-12'} />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden='true'
-      className={`relative grid place-items-center rounded-full ${large ? 'h-32 w-32 border-8' : 'h-12 w-12 border-4'} ${
-        earned ? `border-double text-poster-ink shadow-paper ${METAL[tier]}` : `border-dashed ${OUTLINE[tier]}`
-      } ${className}`}
+      className={`grid place-items-center rounded-full border-dashed ${large ? 'h-32 w-32 border-8' : 'h-12 w-12 border-4'} ${OUTLINE[tier]} ${className}`}
     >
       <FaMedal className={large ? 'text-5xl' : 'text-lg'} />
-      {earned ? (
-        <span
-          className={`absolute grid place-items-center rounded-full border-2 border-poster-cream bg-poster-red-strong text-poster-cream ${
-            large ? '-right-0.5 -top-0.5 h-9 w-9 text-base' : '-right-1 -top-1 h-4 w-4 text-[0.5rem]'
-          }`}
-        >
-          <FaCheck />
-        </span>
-      ) : null}
     </span>
   );
 }

@@ -5,13 +5,16 @@ import { MemoryRouter } from 'react-router-dom';
 import GiftBuyCard from '@/components/gifts/GiftBuyCard';
 import GiftListCard from '@/components/gifts/GiftListCard';
 import { startGiftCheckout } from '@/api/giftsApi';
-import { PLANS, formatPence } from '@/utils/constants/plans';
+import { PLANS, formatPrice, planPrice } from '@/utils/constants/plans';
+
+const yearIn = (plan) => planPrice(plan, 'YEAR', 'GBP');
+const gbp = (pence) => formatPrice(pence, 'GBP');
 
 vi.mock('@/api/giftsApi', () => ({ startGiftCheckout: vi.fn() }));
 
 const OFFERS = [
-  { plan: 'REGULAR', planName: PLANS.REGULAR.name, months: 12, pence: PLANS.REGULAR.price.YEAR },
-  { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, months: 12, pence: PLANS.PREMIUM.price.YEAR },
+  { plan: 'REGULAR', planName: PLANS.REGULAR.name, months: 12, pence: yearIn('REGULAR') },
+  { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, months: 12, pence: yearIn('PREMIUM') },
 ];
 
 beforeEach(() => {
@@ -31,10 +34,10 @@ describe('GiftBuyCard', () => {
       ['PREMIUM', true],
     ]);
     expect(container.textContent).toContain(`A year of ${PLANS.REGULAR.name}`);
-    expect(container.textContent).toContain(`${formatPence(PLANS.PREMIUM.price.YEAR)}, paid once`);
-    expect(screen.getByText(`Pay ${formatPence(PLANS.PREMIUM.price.YEAR)} for the gift`)).toBeTruthy();
+    expect(container.textContent).toContain(`${gbp(yearIn('PREMIUM'))}, paid once`);
+    expect(screen.getByText(`Pay ${gbp(yearIn('PREMIUM'))} for the gift`)).toBeTruthy();
     fireEvent.click(radios[0]);
-    expect(screen.getByText(`Pay ${formatPence(PLANS.REGULAR.price.YEAR)} for the gift`)).toBeTruthy();
+    expect(screen.getByText(`Pay ${gbp(yearIn('REGULAR'))} for the gift`)).toBeTruthy();
   });
 
   it('goes to Checkout with the plan, a trimmed name and message, or nulls', async () => {

@@ -6,15 +6,20 @@ import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import BoardingPass from '@/components/auth/BoardingPass';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import ChallengeFields from './ChallengeFields';
 // Utils
 import { challengeBodyFrom, challengeFormFrom } from '@/utils/challenges/challengeForm';
+import { CHANGE_CHALLENGE, challengeName } from '@/utils/challenges/challengeWords';
 
-// The starter's changes: the title, the dates and the target (what it counts stays), and
-// deleting it, which takes everyone out with it.
+// The starter's changes, on the site's boarding pass (19 Dec 2026, the user's wish): the title,
+// the dates and the target (what it counts stays), and deleting it, which takes everyone out
+// with it. "Edit the challenge" (the user's word), its delete button named for it ("Delete Sdacs")
+// and on the save button's row, at its other end (the user: "its weird on a row on its own");
+// pressed, the question whether to delete it takes that row's place.
+
 function ChallengeSettingsCard({ challenge, onChanged }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => challengeFormFrom(challenge));
@@ -23,6 +28,7 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const name = challengeName(challenge.title);
 
   const change = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -64,37 +70,51 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
   };
 
   return (
-    <PaperCard title='Change the challenge' titleId='challenge-settings-heading'>
-      <form className='grid gap-3' onSubmit={submit} noValidate>
-        <ChallengeFields idPrefix='edit-challenge' form={form} errors={errors} onChange={change} measureFixed />
-        <InlineAlert>{error}</InlineAlert>
-        <InlineAlert tone='good'>{saved}</InlineAlert>
-        <div className='grid justify-items-end'>
-          <Button type='submit' busy={busy === 'save'}>
-            Save changes
-          </Button>
+    // The site's boarding pass, as "Start a challenge" (19 Dec 2026, the user's wish)
+    <section aria-labelledby='challenge-settings-heading' data-challenge-settings=''>
+      <BoardingPass
+        kicker={CHANGE_CHALLENGE.kicker}
+        title={CHANGE_CHALLENGE.title}
+        headingId='challenge-settings-heading'
+        headingLevel={2}
+        subtitle={CHANGE_CHALLENGE.subtitle}
+        stub={CHANGE_CHALLENGE.stub}
+        stamp={CHANGE_CHALLENGE.stamp}
+        widthClassName=''
+      >
+        <div className='grid gap-6'>
+          <form className='grid gap-3' onSubmit={submit} noValidate>
+            <ChallengeFields idPrefix='edit-challenge' form={form} errors={errors} onChange={change} measureFixed />
+            <InlineAlert>{error}</InlineAlert>
+            <InlineAlert tone='good'>{saved}</InlineAlert>
+            {confirmingDelete ? (
+              <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm tone-danger' data-challenge-delete-question=''>
+                <p>Delete “{name}” for everyone in it? It can’t be undone.</p>
+                <div className='grid grid-row gap-2'>
+                  <Button danger busy={busy === 'delete'} onClick={remove}>
+                    Delete it
+                  </Button>
+                  <Button quiet onClick={() => setConfirmingDelete(false)}>
+                    Keep it
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              // Delete at one end, save at the other; on a phone each the whole width, save over delete
+              <div className='grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center' data-challenge-settings-buttons=''>
+                <Button danger className='order-2 sm:order-none sm:justify-self-start' onClick={() => setConfirmingDelete(true)}>
+                  Delete {name}
+                </Button>
+                <span aria-hidden='true' className='hidden sm:block' />
+                <Button type='submit' className='order-1 sm:order-none sm:justify-self-end' busy={busy === 'save'}>
+                  Save changes
+                </Button>
+              </div>
+            )}
+          </form>
         </div>
-      </form>
-      {confirmingDelete ? (
-        <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm tone-danger'>
-          <p>Delete “{challenge.title}” for everyone in it? It can’t be undone.</p>
-          <div className='grid grid-row gap-2'>
-            <Button danger busy={busy === 'delete'} onClick={remove}>
-              Delete it
-            </Button>
-            <Button quiet onClick={() => setConfirmingDelete(false)}>
-              Keep it
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className='grid justify-items-start'>
-          <Button danger onClick={() => setConfirmingDelete(true)}>
-            Delete the challenge
-          </Button>
-        </div>
-      )}
-    </PaperCard>
+      </BoardingPass>
+    </section>
   );
 }
 

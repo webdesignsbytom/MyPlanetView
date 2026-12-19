@@ -144,8 +144,9 @@ function AccountDeleteSection() {
 
       <button
         type='submit'
-        // The danger button (components/common/Button's `danger`): a delete button's red
-        className='btn-danger'
+        // The danger button (components/common/Button's `danger`): a delete button's red, its own
+        // size under the field (19 Dec 2026)
+        className='btn-danger justify-self-center sm:min-w-56'
         disabled={busy || !options}
       >
         {busy ? <LoadingSpinner xs /> : 'Delete my account'}

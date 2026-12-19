@@ -21,7 +21,7 @@ function pngInfo(bytes) {
 test('the statistics make a poster of the map, at print size and 300 dpi', async ({ page }) => {
   await openMap(page);
   await openStats(page);
-  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'A poster of my map' }).click();
+  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Map Poster' }).click();
   const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Title' })).toHaveValue("Charlie & Alex's travels");
@@ -44,7 +44,7 @@ test('the statistics make a poster of the map, at print size and 300 dpi', async
 test('a poster in any map style’s look, at a custom size', async ({ page }) => {
   await openMap(page);
   await openStats(page);
-  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'A poster of my map' }).click();
+  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Map Poster' }).click();
   const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   const look = dialog.getByLabel('Look');
@@ -90,7 +90,7 @@ test('on a phone the poster’s dialog fills the statistics panel’s box', { ta
   await openStats(page);
   const stats = page.getByRole('dialog', { name: 'Travel statistics' });
   const panel = await stats.boundingBox();
-  await stats.getByRole('button', { name: 'A poster of my map' }).click();
+  await stats.getByRole('button', { name: 'Map Poster' }).click();
   const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   const box = await dialog.boundingBox();
@@ -102,7 +102,7 @@ test('on a phone the poster’s dialog fills the statistics panel’s box', { ta
 test('a phone wallpaper of the map, at a phone screen’s pixels', async ({ page }) => {
   await openMap(page);
   await openStats(page);
-  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'A poster of my map' }).click();
+  await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Map Poster' }).click();
   const dialog = page.getByRole('dialog', { name: 'A poster of your map' });
   await expect(dialog.locator('[data-poster-preview]')).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Have it printed' })).toBeVisible();

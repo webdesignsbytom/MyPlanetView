@@ -321,9 +321,11 @@ function PhotoUploader({
           <p className='font-semibold'>
             {number(count)} of {number(cap)} photos of {countryName(country)} on this map.
           </p>
+          {/* A country chosen elsewhere (the ticket's, a form's) can't be changed here */}
           <p>
-            That’s the most this map’s plan keeps of one country. Choose another country, or leave it unset, to add photos
-            that carry their own location.
+            {fixedCountry
+              ? 'That’s the most this map’s plan keeps of one country.'
+              : 'That’s the most this map’s plan keeps of one country. Choose another country, or leave it unset, to add photos that carry their own location.'}
           </p>
           {upgrade.available ? (
             <div className='grid justify-items-start pt-1'>
@@ -382,12 +384,14 @@ function PhotoUploader({
           setDragging(false);
           start(e.dataTransfer.files);
         }}
-        className={`grid place-items-center gap-1 border-2 border-dashed px-4 py-8 text-center text-sm transition ${
+        // On the lighter paper of a country ticket's header (19 Dec 2026, the user's wish)
+        data-upload-drop=''
+        className={`paper-aged grid place-items-center gap-1 border-2 border-dashed px-4 py-8 text-center text-sm transition ${
           full || noRoom
             ? 'cursor-not-allowed border-poster-brown/40 opacity-60'
             : dragging
-              ? 'cursor-pointer border-poster-red bg-poster-paper/40'
-              : 'cursor-pointer border-poster-brown/60 hover:bg-poster-paper/20'
+              ? 'cursor-pointer border-poster-red'
+              : 'cursor-pointer border-poster-brown/60 hover:border-poster-brown'
         }`}
       >
         {/* A picture of what goes in it: photos, or photos and a film on First Class */}

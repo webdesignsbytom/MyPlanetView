@@ -1,6 +1,6 @@
 // The daily landmark's words: distances, directions, the result to paste into chats, and the
 // countdown to the next one (utils/daily/dailyRules.js has the rules).
-import { DAILY_GUESSES, SQUARE_CLOSE_KM, SQUARE_NEAR_KM, squareFor } from './dailyRules';
+import { DAILY_GUESSES, SQUARE_CLOSE_KM, SQUARE_NEAR_KM, dailyDay, squareFor } from './dailyRules';
 import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { countryName } from '@/utils/map/countries';
@@ -82,16 +82,24 @@ export function historyResultWords({ guesses, done, won }) {
 export const gamesWords = (count) => `${count} ${count === 1 ? 'game' : 'games'}`;
 
 /**
- * The result to paste into chats, never the answer: the number and score, a square (and on a
+ * A result's title, by its day, never a number (19 Dec 2026, the user's wish: "we dont need a
+ * number for the landmark game"): "Daily landmark, 20 Dec 2026". `number` is the landmark's
+ * place in the order (dailyRules.js), which is never shown.
+ */
+export const resultTitle = (number) =>
+  `Daily landmark, ${new Date(`${dailyDay(number)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+
+/**
+ * The result to paste into chats, never the answer: its title and score, a square (and on a
  * miss its arrow) per guess, the closest miss on a lost day (in `unit`), and the address (`url`
  * null leaves it out, for the share dialog, which adds the link itself).
- *   Daily landmark #12: 3/6
+ *   Daily landmark, 20 Dec 2026: 3/6
  *   🟥⬅️ 🟧↗️ 🟩
- *   https://myplanetview.com/daily
+ *   https://myplanetview.me/daily-landmark-game
  */
 export function resultText({ number, guesses, won }, { url = DAILY_URL, unit = 'km' } = {}) {
   const misses = guesses.filter((guess) => !guess.correct && Number.isFinite(guess.km)).map((guess) => guess.km);
-  const lines = [`Daily landmark #${number}: ${scoreWords(guesses, won)}`, resultMarks(guesses)];
+  const lines = [`${resultTitle(number)}: ${scoreWords(guesses, won)}`, resultMarks(guesses)];
   if (!won && misses.length) lines.push(`Closest: ${distanceWords(Math.min(...misses), unit)} away`);
   if (url) lines.push(url);
   return lines.join('\n');

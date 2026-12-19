@@ -22,8 +22,9 @@ import { othersOnMap } from '@/utils/map/mapPeople';
  * swaps the form in, Cancel going back, and "Take it off" (18 Dec 2026, the user's wish: "hide all
  * the inputs. print the info and have a edit button"). One whose email isn't verified yet
  * (`locked`) is told why. Not ticked, the Travel Desk offers trips to where it's usually seen.
+ * `onShare` (the map's editors, never a share link) gives a tick "Share", a picture of it.
  */
-function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, onSave, onRemove, onClose }) {
+function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, onSave, onRemove, onShare = null, onClose }) {
   const [shown, setShown] = useState(0);
   // A tick's form, from its "Edit"; `back` once Cancel has brought it back to the words
   const [changing, setChanging] = useState(false);
@@ -69,6 +70,7 @@ function OneShotDialog({ item, photo, tick = null, start = null, canEdit = false
           onShow={setShown}
           onEdit={editing ? () => setChanging(true) : null}
           onRemove={editing ? onRemove : null}
+          onShare={onShare}
           focusEdit={back}
         />
       ) : null}

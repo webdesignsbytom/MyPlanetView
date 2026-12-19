@@ -8,11 +8,11 @@ import { test, expect, SAM_MAP, closeLandmark, openMap, openSettings, openTool, 
 // announced on the first visit. Sam's map (the test user views it) has one goal.
 
 /** The luggage tag under the map's title: the nearest unmet goal. */
-const goalTag = (page) => page.getByRole('button', { name: /\. Open badges and goals$/ });
+const goalTag = (page) => page.getByRole('button', { name: /\. Open Badges & Goals$/ });
 /** A badge's sticker, found by its description. */
 const sticker = (panel, description) => panel.getByRole('listitem').filter({ hasText: description });
 
-test.describe('Badges and goals', () => {
+test.describe('Badges & Goals', () => {
   test('the owner sees the badges, adds a goal, and a new badge is announced', { tag: '@phone' }, async ({ page }) => {
     const phone = page.viewportSize().width < 768;
     // On a phone a note at the top left takes the flag's place until closed (19 Dec 2026, the
@@ -29,12 +29,12 @@ test.describe('Badges and goals', () => {
       await expect(flag).toHaveAttribute('aria-pressed', 'true');
     }
     await expect(goalTag(page)).toHaveAccessibleName(
-      'Next goal: Twenty-five countries by the end of 2027, 20 of 25 countries. Open badges and goals',
+      'Next goal: Twenty-five countries by the end of 2027, 20 of 25 countries. Open Badges & Goals',
     );
 
     // The goal tag opens the panel (on a phone, the toolbar has no stamp for it)
     await goalTag(page).click();
-    const panel = page.getByRole('dialog', { name: 'Badges and goals' });
+    const panel = page.getByRole('dialog', { name: 'Badges & Goals' });
     await expect(panel).toBeVisible();
     // The goals, with their progress
     await expect(panel.getByRole('article', { name: 'Twenty-five countries by the end of 2027' })).toContainText('20 of 25 countries');
@@ -59,7 +59,7 @@ test.describe('Badges and goals', () => {
     const benelux = panel.getByRole('article', { name: 'Every country in Benelux' });
     await expect(benelux).toContainText('1 of 3 countries');
     await expect(benelux).toContainText('Still to go: Belgium and Luxembourg');
-    await panel.getByRole('button', { name: 'Close Badges and goals' }).click();
+    await panel.getByRole('button', { name: 'Close Badges & Goals' }).click();
 
     // Peru visited: South America's badge, and with it six continents, announced once; the
     // bucket list moves on
@@ -79,8 +79,8 @@ test.describe('Badges and goals', () => {
       expect(box.x).toBeLessThan(middleX);
       expect(box.x + box.width).toBeGreaterThan(middleX);
     }
-    await news.getByRole('button', { name: 'See badges and goals' }).click();
-    const again = page.getByRole('dialog', { name: 'Badges and goals' });
+    await news.getByRole('button', { name: 'See Badges & Goals' }).click();
+    const again = page.getByRole('dialog', { name: 'Badges & Goals' });
     await expect(news).toBeHidden();
     await expect(sticker(again, 'A first country in South America.')).toContainText(/Earned/);
     await expect(again.getByRole('article', { name: 'Our bucket list' })).toContainText('1 of 3 places');
@@ -93,7 +93,7 @@ test.describe('Badges and goals', () => {
   // with the badge and what they did to earn it"
   test('an earned badge opens its own card: what earned it, in order, the one that did marked', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
-    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     // No card ever shows a spinner (8 Dec 2026, the user's wish: opened again, it loaded again):
     // every earned badge's story came with the map, behind its loading screen
     await page.evaluate(() => {
@@ -143,7 +143,7 @@ test.describe('Badges and goals', () => {
   // 9 Dec 2026, the user's wish: a Share button on an earned badge's own card
   test('an earned badge’s card shares it as a picture, a medal’s too', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
-    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     await panel.locator('[data-badge-open="countries-10"]').click();
     const card = page.getByRole('dialog', { name: 'Ten countries' });
     await card.getByRole('button', { name: 'Share a picture' }).click();
@@ -157,7 +157,7 @@ test.describe('Badges and goals', () => {
     await expect.poll(() => picture.evaluate((img) => [img.naturalWidth, img.naturalHeight].join('×'))).toBe('1080×1350');
     await expect(post.getByRole('textbox', { name: 'Words to go with it' })).toHaveValue(/^New badge on my travel map: Ten countries! \d+ countries so far\.$/);
     const download = page.waitForEvent('download');
-    await share.getByRole('button', { name: 'Save the picture' }).click();
+    await share.getByRole('button', { name: 'Save picture' }).click();
     expect((await download).suggestedFilename()).toBe('my-planet-view-badge-countries-10.png');
     await share.getByRole('button', { name: 'Close' }).click();
     await expect(share).toBeHidden();
@@ -174,7 +174,7 @@ test.describe('Badges and goals', () => {
   test('a viewer’s badge card has nothing to share: the picture is for the map’s own people', async ({ page }) => {
     await openMap(page, '/maps/map-sam');
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
-    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     await panel.locator('[data-badge-open]').first().click();
     const card = page.locator('[data-badge-story]');
     await expect(card.getByRole('button', { name: 'Carry on' })).toBeVisible();
@@ -210,10 +210,10 @@ test.describe('Badges and goals', () => {
     await expect(card).toHaveAccessibleName(/^Your share card: Six continents,/);
     await expect(words).toHaveValue(/^New badge on my travel map: Six continents! /);
     await words.fill('Every continent people live on!');
-    await expect(dialog.getByRole('button', { name: 'Copy the words' })).toBeEnabled();
+    await expect(words).toHaveValue('Every continent people live on!');
 
     const download = page.waitForEvent('download');
-    await dialog.getByRole('button', { name: 'Save the picture' }).click();
+    await dialog.getByRole('button', { name: 'Save picture' }).click();
     expect((await download).suggestedFilename()).toBe('my-planet-view-badge-continents-all.png');
     await expect(dialog.getByText('Saved to your downloads.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -242,28 +242,56 @@ test.describe('Badges and goals', () => {
     await tickNth(1);
     const news = page.getByRole('status').filter({ hasText: 'Silver for Malta' });
     await expect(news).toBeVisible();
-    await news.getByRole('button', { name: 'See badges and goals' }).click();
+    await news.getByRole('button', { name: 'See Badges & Goals' }).click();
 
-    const panel = page.getByRole('dialog', { name: 'Badges and goals' });
+    const panel = page.getByRole('dialog', { name: 'Badges & Goals' });
     await expect(panel.getByRole('heading', { name: 'Country collections' })).toBeVisible();
     const row = panel.locator('[data-collection="MT"]');
     await expect(row).toContainText('2 of 3 landmarks stamped');
     await expect(row.locator('[data-medal="bronze"]')).toContainText(/Earned \d+ \w+ \d{4}/);
     await expect(row.locator('[data-medal="silver"]')).toContainText(/Earned/);
     await expect(row.locator('[data-medal="gold"]')).toContainText('2 of 3');
+    // Each earned medal is the site's own drawing of one (19 Dec 2026, the user's report: the flat
+    // discs were "terrible"), drawn by the browser; the one still to win a dashed ring
+    for (const tier of ['bronze', 'silver']) {
+      const art = row.locator(`[data-medal="${tier}"] img[data-medal-art="${tier}"]`);
+      await expect(art).toBeVisible();
+      expect(await art.evaluate((img) => img.decode().then(() => img.naturalWidth)), tier).toBeGreaterThan(0);
+    }
+    await expect(row.locator('[data-medal="gold"] img')).toHaveCount(0);
 
     // The best medal as a picture to post
     await row.getByRole('button', { name: 'Share your silver medal for Malta' }).click();
     const card = page.getByRole('dialog', { name: 'Share your medal' });
     await expect(card.locator('[data-share-card]')).toHaveAccessibleName('Your share card: Malta, 2 landmarks stamped, 3 landmarks in Malta');
-    await expect(card.getByRole('button', { name: /^(Share|Save the picture)$/ }).first()).toBeEnabled();
+    // The silver medal is drawn on the picture: down its middle, the silver of its disc and star
+    // (bluish greys lighter than the navy lettering; the paper is warmer than either)
+    const silver = await card.locator('[data-share-card]').evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const column = ctx.getImageData(Math.round(img.naturalWidth / 2), 0, 1, img.naturalHeight).data;
+      let count = 0;
+      for (let i = 0; i < column.length; i += 4) if (column[i] > 120 && column[i + 2] > column[i] + 5) count += 1;
+      return count;
+    });
+    expect(silver).toBeGreaterThan(200);
+    await expect(card.getByRole('button', { name: /^(Share|Save picture)$/ }).first()).toBeEnabled();
+    // Laid out as the user designed it (19 Dec 2026): headed as a country's ticket is, its title and
+    // own line, and all of it on the screen, down to its last button
+    await expect(card.getByRole('heading', { name: 'Share your medal' })).toBeVisible();
+    await expect(card.locator('[data-share-heading]')).toContainText('Share your travel medal on Instagram, WhatsApp or anywhere.');
+    await expect(card.locator('[data-share-actions] button').last()).toBeInViewport({ ratio: 1 });
   });
 
   // Each group of badges folds away under its heading's arrow (24 Nov 2026, the user's wish:
   // to save space), and stays folded for the visit
   test('a group of badges folds away and opens again, and stays as it was left', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
-    let panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    let panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     const continents = panel.getByRole('button', { name: 'Continents', exact: true });
     await expect(continents).toHaveAttribute('aria-expanded', 'true');
     await expect(sticker(panel, 'A first country in Europe.')).toBeVisible();
@@ -286,8 +314,8 @@ test.describe('Badges and goals', () => {
     await expect(panel.getByRole('button', { name: 'Countries', exact: true })).toHaveAttribute('aria-expanded', 'true');
 
     // Closed and opened again, the panel is as it was left
-    await panel.getByRole('button', { name: 'Close Badges and goals' }).click();
-    panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.getByRole('button', { name: 'Close Badges & Goals' }).click();
+    panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     const again = panel.getByRole('button', { name: 'Continents', exact: true });
     await expect(again).toHaveAttribute('aria-expanded', 'false');
     await expect(sticker(panel, 'A first country in Europe.')).toBeHidden();
@@ -302,7 +330,7 @@ test.describe('Badges and goals', () => {
   // badges (15 Dec 2026, the user's wishes)
   test('the goals fold away, their buttons are a pencil and a bin, and a line parts them from the badges', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
-    let panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    let panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     const goals = panel.getByRole('button', { name: 'Goals', exact: true });
     await expect(goals).toHaveAttribute('aria-expanded', 'true');
     const [arrow, heading] = await Promise.all([goals.locator('svg').boundingBox(), goals.boundingBox()]);
@@ -339,8 +367,8 @@ test.describe('Badges and goals', () => {
     await expect(badges).toBeVisible();
 
     // Closed and opened again, the goals are still folded
-    await panel.getByRole('button', { name: 'Close Badges and goals' }).click();
-    panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await panel.getByRole('button', { name: 'Close Badges & Goals' }).click();
+    panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     const again = panel.getByRole('button', { name: 'Goals', exact: true });
     await expect(again).toHaveAttribute('aria-expanded', 'false');
     await again.click();
@@ -349,7 +377,7 @@ test.describe('Badges and goals', () => {
 
   test('a goal is changed and deleted, and a bucket list starts from the “want to go” countries', async ({ page }) => {
     await openMap(page);
-    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    const panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
 
     await panel.getByRole('button', { name: 'Edit Twenty-five countries by the end of 2027' }).click();
     const edit = panel.getByRole('form', { name: 'Change the goal' });
@@ -377,8 +405,8 @@ test.describe('Badges and goals', () => {
   test('a viewer sees the badges and goals but can’t change them', async ({ page }) => {
     await openMap(page, '/maps/map-sam');
     await expect(page.getByRole('application', { name: `${SAM_MAP}: world map` })).toBeVisible();
-    await expect(goalTag(page)).toHaveAccessibleName('Next goal: All of Southeast Asia, 3 of 11 countries. Open badges and goals');
-    const panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    await expect(goalTag(page)).toHaveAccessibleName('Next goal: All of Southeast Asia, 3 of 11 countries. Open Badges & Goals');
+    const panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     await expect(panel.getByRole('article', { name: 'All of Southeast Asia' })).toContainText('3 of 11 countries');
     await expect(sticker(panel, 'A first country in Oceania.')).toContainText(/Earned/);
     await expect(panel.getByRole('button', { name: 'Add a goal' })).toHaveCount(0);
@@ -395,16 +423,16 @@ test.describe('Badges and goals', () => {
     await expect(overlays.getByRole('switch', { name: 'Goal progress tag' })).not.toBeChecked();
     await expect(goalTag(page)).toHaveCount(0);
     // The panel is still a stamp away, and the stats link to it
-    await expect(await toolButton(page, 'Badges and goals')).toBeVisible();
+    await expect(await toolButton(page, 'Badges & Goals')).toBeVisible();
     await openTool(page, 'Travel statistics', 'Travel statistics');
-    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Badges and goals' }).click();
-    await expect(page.getByRole('dialog', { name: 'Badges and goals' })).toBeVisible();
+    await page.getByRole('dialog', { name: 'Travel statistics' }).getByRole('button', { name: 'Badges & Goals' }).click();
+    await expect(page.getByRole('dialog', { name: 'Badges & Goals' })).toBeVisible();
   });
 
   test('a couple shares its badges; on a family’s map each traveller has their own, from the completed trips they were on', async ({ page }) => {
     await openMap(page);
     // A couple travels together: one set of badges, no one's own (18 Nov 2026, the user's wish)
-    let panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    let panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     await expect(panel.getByRole('group', { name: 'Whose badges' })).toHaveCount(0);
 
     const { part: thisMap } = await openSettings(page, 'This map');
@@ -414,7 +442,7 @@ test.describe('Badges and goals', () => {
     await thisMap.getByRole('button', { name: 'Save map' }).click();
     await expect(thisMap.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
 
-    panel = await openTool(page, 'Badges and goals', 'Badges and goals');
+    panel = await openTool(page, 'Badges & Goals', 'Badges & Goals');
     const whose = panel.getByRole('group', { name: 'Whose badges' });
     await expect(whose.getByRole('button', { name: 'Everyone' })).toHaveAttribute('aria-pressed', 'true');
 

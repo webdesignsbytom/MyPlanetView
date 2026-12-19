@@ -5,6 +5,9 @@
 // What a buyer pays never comes from here: the quote asks Printful about their own order.
 import { SHOP_PRODUCTS } from '../../utils/constants/shopProducts.js';
 import { displayPricePence } from '../../utils/shop.js';
+import { itemPriceIn } from '../../utils/shopCurrency.js';
+import { currencyOf } from '../../utils/constants/plans.js';
+import { shopRate } from './exchangeRates.js';
 import { getPrintFiles, getVariantCosts } from './printfulApi.js';
 import { printfulConfig, printfulEnabled, shopOpen } from './printfulConfig.js';
 
@@ -61,14 +64,16 @@ async function catalogueData() {
 
 /**
  * The products as the shop's pages show them: each variant's price for one (a UK buyer's,
- * before postage), its print file, whether it can be had, and whether the prices are Printful's
+ * before postage) in `currency` (19 Dec 2026, JOBS.md job 5: its price in pounds at the day's
+ * rate, utils/shopCurrency.js), its print file, whether it can be had, and whether the prices are Printful's
  * own today. Once Printful has answered, a variant it gave no price for isn't offered
  * (`available: false`, no price): Printful no longer makes it, or not for this store (its oak
  * frames at A2 and A1, 11 Dec 2026).
  * -> `{ products: [{ key, variants: [{ id, pricePence, printFile, available }] }], currency, live, open }`
  */
-export async function shopCatalogue() {
-  const { costs, files, live } = await catalogueData();
+export async function shopCatalogue({ currency = 'GBP' } = {}) {
+  const code = currencyOf(currency) ?? 'GBP';
+  const [{ costs, files, live }, rate] = await Promise.all([catalogueData(), shopRate(code)]);
   return {
     products: SHOP_PRODUCTS.map((product) => ({
       key: product.key,
@@ -76,13 +81,13 @@ export async function shopCatalogue() {
         const available = !live || costs.has(variant.id);
         return {
           id: variant.id,
-          pricePence: available ? displayPricePence(costs.get(variant.id) ?? variant.fallbackCostPence) : null,
+          pricePence: available ? itemPriceIn(displayPricePence(costs.get(variant.id) ?? variant.fallbackCostPence), rate) : null,
           printFile: files.get(variant.id) ?? { ...variant.printFile, dpi: 300 },
           available,
         };
       }),
     })),
-    currency: printfulConfig().currency,
+    currency: code.toLowerCase(),
     live,
     open: shopOpen(),
   };

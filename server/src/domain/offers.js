@@ -53,6 +53,49 @@ export const countOfferClick = (offerId, placement, now = new Date()) => {
     ON CONFLICT ("offerId", "day", "placement") DO UPDATE SET "count" = "offer_click_daily"."count" + 1`;
 };
 
+/** The offers a report of views names, with what decides whether each may be counted. */
+export const findOffersForViews = (ids) =>
+  prisma.affiliateOffer.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, active: true, startsAt: true, endsAt: true, placements: true },
+  });
+
+/**
+ * Views added to today's (UTC) tallies, `[{ offerId, placement, count }]` with one row per
+ * offer and placement (utils/offerResults.js parseSeenOffers): one atomic statement.
+ */
+export const countOfferViews = (rows, now = new Date()) => {
+  if (!rows.length) return Promise.resolve(0);
+  const day = now.toISOString().slice(0, 10);
+  return prisma.$executeRaw`
+    INSERT INTO "offer_view_daily" ("offerId", "day", "placement", "count")
+    SELECT v."offerId", ${day}::date, v."placement", v."count"
+    FROM unnest(
+      ${rows.map((r) => r.offerId)}::text[],
+      ${rows.map((r) => r.placement)}::"OfferPlacement"[],
+      ${rows.map((r) => r.count)}::int[]
+    ) AS v("offerId", "placement", "count")
+    ON CONFLICT ("offerId", "day", "placement") DO UPDATE SET "count" = "offer_view_daily"."count" + EXCLUDED."count"`;
+};
+
+/**
+ * Every offer (never its link) with every click and view tally from `from` to `to`
+ * ("YYYY-MM-DD", both counted), for the admin's results (utils/offerResults.js).
+ */
+export const findOfferResults = async (from, to) => {
+  const where = { day: { gte: new Date(`${from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) } };
+  const select = { offerId: true, day: true, placement: true, count: true };
+  const [offers, clicks, views] = await Promise.all([
+    prisma.affiliateOffer.findMany({
+      select: { id: true, key: true, partner: true, kind: true, title: true, countryCode: true, placements: true, active: true, startsAt: true, endsAt: true },
+      orderBy: { key: 'asc' },
+    }),
+    prisma.offerClickDaily.findMany({ where, select }),
+    prisma.offerViewDaily.findMany({ where, select }),
+  ]);
+  return { offers, clicks, views };
+};
+
 /**
  * Every offer for the admin page, with its clicks since `since`: in all, per placement,
  * and per day (oldest first).

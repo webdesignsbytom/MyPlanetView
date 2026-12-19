@@ -15,7 +15,7 @@ import {
   sourceFor,
 } from '@/utils/account/visitSource';
 
-const ORIGIN = 'https://myplanetview.com';
+const ORIGIN = 'https://myplanetview.me';
 const page = (pathname, search = '', referrer = '') => ({ pathname, search, referrer, origin: ORIGIN });
 
 describe('the lists', () => {
@@ -37,6 +37,8 @@ describe('sourceFor', () => {
     expect(sourceFor(page('/guess/GWHR-2WAS-7MAP'))).toBe('guess');
     expect(sourceFor(page('/embed/ABCD-2345-EFGH'))).toBe('embed');
     expect(sourceFor(page('/challenges/join/CHA2-YR5R-DTRP'))).toBe('challenge');
+    expect(sourceFor(page('/travel-showdown/join/VS22-FRND-8MAX'))).toBe('vs');
+    // Its old address (until 19 Dec 2026)
     expect(sourceFor(page('/vs/join/VS22-FRND-8MAX'))).toBe('vs');
     expect(sourceFor(page('/invite/a-long-token'))).toBe('invite');
     expect(sourceFor(page('/gift/GFT2-ABCD-2345'))).toBe('gift');

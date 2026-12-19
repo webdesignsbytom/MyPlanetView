@@ -202,18 +202,18 @@ describe('StatsPanel', () => {
 
   it('offers each way on that it is given', () => {
     const calls = { onShareCard: vi.fn(), onPoster: vi.fn(), onMakeVideo: vi.fn(), onYearRecap: vi.fn(), onShowBadges: vi.fn(), onShowUnplaced: vi.fn() };
-    const { container } = open({ ...calls, unplacedCount: 3, compareHref: '/compare?a=m1', vsHref: '/vs', passportHref: '/maps/m1/passport' });
+    const { container } = open({ ...calls, unplacedCount: 3, compareHref: '/compare?a=m1', vsHref: '/travel-showdown', passportHref: '/maps/m1/passport' });
     fireEvent.click(screen.getByText('Share a picture of my map'));
-    fireEvent.click(screen.getByText('A poster of my map'));
+    fireEvent.click(screen.getByText('Map Poster'));
     fireEvent.click(screen.getByText('Make a video'));
-    fireEvent.click(screen.getByText('Your year in travel'));
-    fireEvent.click(screen.getByText('Badges and goals'));
+    fireEvent.click(screen.getByText('Year of Travel'));
+    fireEvent.click(screen.getByText('Badges & Goals'));
     fireEvent.click(screen.getByText('Unplaced photos (3)'));
     for (const fn of Object.values(calls)) expect(fn).toHaveBeenCalled();
     const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
       ['Compare map', '/compare?a=m1'],
-      ['VS mode', '/vs'],
+      ['VS mode', '/travel-showdown'],
       ['Passport', '/maps/m1/passport'],
     ]);
   });
@@ -221,11 +221,13 @@ describe('StatsPanel', () => {
   // 15 Dec 2026, the user's wish: every button but the share button two across
   it('puts the share button on its own and the rest two across, each filling its place', () => {
     const calls = { onShareCard: vi.fn(), onPoster: vi.fn(), onMakeVideo: vi.fn(), onFlightLog: vi.fn(), onYearRecap: vi.fn(), onShowBadges: vi.fn(), onShowUnplaced: vi.fn() };
-    const { container } = open({ ...calls, unplacedCount: 4, compareHref: '/compare?a=m1', vsHref: '/vs', passportHref: '/maps/m1/passport' });
+    const { container } = open({ ...calls, unplacedCount: 4, compareHref: '/compare?a=m1', vsHref: '/travel-showdown', passportHref: '/maps/m1/passport' });
     const grid = container.querySelector('[data-stats-actions]');
     expect(grid.className.split(' ')).toContain('grid-cols-2');
+    // 19 Dec 2026, the user's wish: the gap between the columns half the rows'
+    expect(grid.className.split(' ')).toEqual(expect.arrayContaining(['gap-x-1.5', 'gap-y-3']));
     expect(grid.contains(screen.getByText('Share a picture of my map'))).toBe(false);
-    const inGrid = ['A poster of my map', 'Make a video', 'Flight log', 'Your year in travel', 'Unplaced photos (4)', 'Badges and goals', 'Compare map', 'VS mode', 'Passport'];
+    const inGrid = ['Map Poster', 'Make a video', 'Flight log', 'Year of Travel', 'Unplaced photos (4)', 'Badges & Goals', 'Compare map', 'VS mode', 'Passport'];
     for (const words of inGrid) expect(grid.contains(screen.getByText(words))).toBe(true);
     // The unplaced photos' button isn't held to its words' width there
     expect(screen.getByText('Unplaced photos (4)').closest('button').parentElement.className).toBe('grid');
@@ -242,10 +244,11 @@ describe('StatsPanel', () => {
       expect(control.firstElementChild.getAttribute('aria-hidden')).toBe('true');
       expect(control.children[1].textContent).toBe(words);
     }
-    // The share button above them is as it was
+    // The share button above them keeps its words in the middle, a size smaller on a phone too, as
+    // every map panel's button (19 Dec 2026, the user's wish)
     const share = screen.getByText('Share a picture of my map').closest('button').className;
     expect(share).toContain('justify-center');
-    expect(share).not.toContain('phone:[--btn-size');
+    expect(share).toContain('phone:[--btn-size:0.9375rem]');
   });
 
   it('offers none of them through a share link', () => {

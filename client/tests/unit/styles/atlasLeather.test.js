@@ -36,8 +36,10 @@ describe('the atlas pages’ leather', () => {
     const page = utility('atlas-page');
     const dark = page.indexOf('@media (prefers-color-scheme: dark)');
     expect(dark).toBeGreaterThan(-1);
-    // Light mode first: the paper, no leather
-    expect(page.slice(0, dark)).toContain('background-color: var(--atlas-paper)');
+    // Light mode first: the paper, no leather (19 Dec 2026, the user's wish: a paler ground,
+    // #faf5ee, its own token, so dark mode's cream cards keep --atlas-paper)
+    expect(page.slice(0, dark)).toContain('background-color: var(--atlas-ground)');
+    expect(css).toMatch(/--atlas-ground: #faf5ee;/);
     expect(page.slice(0, dark)).not.toContain('@apply atlas-leather');
     expect(page.slice(dark)).toContain('@apply atlas-leather');
     expect(page).not.toContain('background-blend-mode');

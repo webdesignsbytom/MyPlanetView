@@ -13,7 +13,9 @@ import IntervalPicker from './IntervalPicker';
 // Utils
 import { planOf } from '@/utils/constants/plans';
 import {
+  FIRST_INTERVAL,
   INTERVAL_NAMES,
+  billingCurrency,
   billingFrom,
   extraMapPrice,
   extraMapSentence,
@@ -34,12 +36,13 @@ import { plural } from '@/utils/functions/plural';
  * - `reason: 'restore'`: a map in the bin was to be restored (POST /maps/:mapId/restore, 402),
  *   and every map slot is in use (14 Dec 2026).
  * With a subscription the extra map is added to it at once (`onPaid(billing)`); without
- * one, it's a Stripe Checkout, monthly or yearly, and the page goes there.
+ * one, it's a Stripe Checkout, yearly (to start with: 19 Dec 2026, the user's wish) or monthly,
+ * and the page goes there.
  */
 function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) {
   const { user } = useAuth();
   const [billing, setBilling] = useState(null);
-  const [interval, setChosenInterval] = useState('MONTH');
+  const [interval, setChosenInterval] = useState(FIRST_INTERVAL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -59,7 +62,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
 
   const subscribed = hasSubscription(billing);
   const payInterval = subscribed ? billing.interval || 'MONTH' : interval;
-  const price = billing ? priceText(extraMapPrice(billing, payInterval), payInterval) : '';
+  const price = billing ? priceText(extraMapPrice(billing, payInterval), payInterval, billingCurrency(billing)) : '';
 
   const pay = async () => {
     setBusy(true);
@@ -122,6 +125,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
                 value={interval}
                 onChange={setChosenInterval}
                 prices={{ MONTH: extraMapPrice(billing, 'MONTH'), YEAR: extraMapPrice(billing, 'YEAR') }}
+                currency={billingCurrency(billing)}
               />
               <p className='text-sm opacity-80'>You pay on Stripe’s secure checkout, then come back here.</p>
             </>

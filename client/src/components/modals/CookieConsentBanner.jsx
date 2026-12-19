@@ -5,13 +5,14 @@ import { PRIVACY_POLICIES_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import AppLink from '@/components/common/AppLink';
 import CloseStamp from '@/components/common/CloseStamp';
+import CookieStamp from './CookieStamp';
 // Utils
 import { saveConsent } from '@/utils/analytics/consent';
 
 // The cookie choice as a slip of travel paperwork pinned to the bottom of the screen: a
-// parchment strip header, plain text, and two buttons of the same size and weight, so
-// refusing is as easy as agreeing. The poster colours are fixed, so it reads the same in
-// light and dark mode.
+// parchment strip header, a cookie stamp beside plain text (CookieStamp), and two buttons of
+// the same size and weight, so refusing is as easy as agreeing. The poster colours are fixed,
+// so it reads the same in light and dark mode.
 // 'banner': a real choice, the site works either way. 'notice': essential cookies only (no
 // analytics), so there's nothing to ask.
 // fromSettings: opened from the footer's Cookie settings. It says what they chose before,
@@ -57,28 +58,35 @@ export default function CookieConsentBanner({ onChoice, current = null, fromSett
     <section
       role='dialog'
       aria-label='Cookie choices'
-      className='ticket-edge paper-aged fixed inset-x-3 bottom-3 z-110 rounded-lg mx-auto grid max-h-[calc(100svh-1.5rem)] max-w-3xl overflow-y-auto text-poster-ink'
+      className='ticket-edge paper-aged fixed inset-x-3 bottom-3 z-110 rounded-lg mx-auto grid max-h-[calc(100svh-1.5rem)] max-w-3xl overflow-y-auto text-poster-ink lg:max-w-4xl'
     >
       <header className='grid grid-cols-rev items-center gap-3 border-b-2 border-dashed border-poster-brown py-2 pl-5 pr-4'>
         <h2 className={TITLE_CLASS}>Cookies</h2>
         {fromSettings && onClose ? <CloseStamp small label='Close, keeping your choice' onClick={onClose} /> : null}
       </header>
 
-      <div className='grid gap-3 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5'>
-        <div className='grid gap-2 text-sm leading-relaxed'>
-          {status ? <p className='font-semibold'>{status}</p> : null}
-          <p>
-            {askAnalytics
-              ? "We use essential cookies to run the site, such as keeping you signed in. We'd also like to use Google Analytics to see which pages are useful. That's your choice, and the site works either way. See our "
-              : 'We only use essential cookies, the ones the site needs to work, such as keeping you signed in. See our '}
-            <AppLink
-              to={PRIVACY_POLICIES_PAGE_URL}
-              label='Privacy Policy'
-              description='Privacy Policy page'
-              className='rounded-xs text-poster-red-deep underline underline-offset-2 hover:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-poster-ink'
-            />
-            .
-          </p>
+      {/* The words beside the cookie stamp, the buttons under them, beside them from lg (the
+          banner a little wider there, so the stamp leaves the words their room) */}
+      <div className='grid gap-3 px-5 py-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-5'>
+        <div className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 sm:items-center'>
+          <span data-cookie-stamp='' className='w-14 sm:w-20'>
+            <CookieStamp />
+          </span>
+          <div className='grid gap-2 text-sm leading-relaxed'>
+            {status ? <p className='font-semibold'>{status}</p> : null}
+            <p>
+              {askAnalytics
+                ? "We use essential cookies to run the site, such as keeping you signed in. We'd also like to use Google Analytics to see which pages are useful. That's your choice, and the site works either way. See our "
+                : 'We only use essential cookies, the ones the site needs to work, such as keeping you signed in. See our '}
+              <AppLink
+                to={PRIVACY_POLICIES_PAGE_URL}
+                label='Privacy Policy'
+                description='Privacy Policy page'
+                className='rounded-xs text-poster-red-deep underline underline-offset-2 hover:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-poster-ink'
+              />
+              .
+            </p>
+          </div>
         </div>
 
         {askAnalytics ? (

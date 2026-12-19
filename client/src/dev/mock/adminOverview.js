@@ -111,6 +111,7 @@ export const mockReferralView = (db, reward) => {
     id: reward.id,
     kind: reward.kind,
     amountPence: reward.amountPence ?? null,
+    currency: reward.currency ?? null,
     createdAt: iso(reward.createdAt),
     appliedAt: iso(reward.appliedAt),
     referrer: personOf(db, reward.referrerId),

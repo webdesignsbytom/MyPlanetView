@@ -11,7 +11,7 @@ import { getBilling, startCheckout, startTrial } from '@/api/plansApi';
 import { goToUrl } from '@/utils/plans/billing';
 import { onPlanChanged } from '@/utils/plans/planEvents';
 import { trackCheckoutStarted, trackTrialCheckout, trackTrialStarted, trackUpgradeChosen, trackUpgradeShown } from '@/utils/analytics/siteActions';
-import { PLANS, formatPence } from '@/utils/constants/plans';
+import { PLANS, formatPrice, planPrice } from '@/utils/constants/plans';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 vi.mock('@/api/plansApi', () => ({ getBilling: vi.fn(), startCheckout: vi.fn(), startTrial: vi.fn() }));
@@ -76,7 +76,11 @@ describe('an owner at a limit', () => {
     expect(dialog().textContent).toContain('30 of 30 photos of France on this map.');
     expect(dialog().textContent).toContain('200 photos of each country.');
     expect(dialog().textContent).toContain('1,000 photos of each country.');
-    expect(dialog().textContent).toContain(`${formatPence(PLANS.REGULAR.price.MONTH)} a month`);
+    // Yearly to start with, each price as its month (19 Dec 2026, the user’s wish: the yearly price first)
+    expect(dialog().querySelector('input[name="upgrade-interval"][value="YEAR"]').checked).toBe(true);
+    expect(dialog().querySelector('[data-upgrade-price="REGULAR"]').textContent).toBe(
+      `£4.00 a month, paid yearly (${formatPrice(planPrice('REGULAR', 'YEAR', 'GBP'), 'GBP')} a year)`,
+    );
     expect(screen.getByText('Try Business free')).toBeTruthy();
     expect(screen.getByText('Try First Class free')).toBeTruthy();
     expect(screen.getByText('Choose Business')).toBeTruthy();
@@ -99,10 +103,10 @@ describe('an owner at a limit', () => {
     open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
     fireEvent.click(await screen.findByText('Try Business free'));
     await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/trial'));
-    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'MONTH');
+    expect(startTrial).toHaveBeenCalledWith('REGULAR', 'YEAR');
     expect(trackUpgradeChosen).toHaveBeenCalledWith('photosPerCountry', 'try', 'REGULAR');
     // Counted as started once back from Checkout with the card given
-    expect(trackTrialCheckout).toHaveBeenCalledWith('REGULAR', 'dialog');
+    expect(trackTrialCheckout).toHaveBeenCalledWith('REGULAR', 'dialog', 'YEAR');
     expect(trackTrialStarted).not.toHaveBeenCalled();
     expect(screen.getByText('Try Business free').closest('button').disabled).toBe(true);
   });
@@ -110,7 +114,8 @@ describe('an owner at a limit', () => {
   it('a Business member’s trial starts at once: says so, and tells the page its plan changed', async () => {
     const heard = vi.fn();
     const stop = onPlanChanged(heard);
-    getBilling.mockResolvedValue(billing({ plan: 'REGULAR', source: 'STRIPE', status: 'active', trials: ['PREMIUM'] }));
+    // Paying monthly: the dialog starts on the account’s own interval
+    getBilling.mockResolvedValue(billing({ plan: 'REGULAR', source: 'STRIPE', status: 'active', interval: 'MONTH', trials: ['PREMIUM'] }));
     startTrial.mockResolvedValue({
       billing: billing({ plan: 'PREMIUM', source: 'STRIPE', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', endsAt: '2027-01-06T08:00:00.000Z', daysLeft: 30, interval: 'MONTH' } }),
     });
@@ -118,7 +123,8 @@ describe('an owner at a limit', () => {
     fireEvent.click(await screen.findByText('Try First Class free'));
     expect(await screen.findByText('First Class is yours free until 6 Jan 2027. Then £7.99 a month, unless you change plan or cancel before then.')).toBeTruthy();
     expect(goToUrl).not.toHaveBeenCalled();
-    expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'dialog');
+    expect(startTrial).toHaveBeenCalledWith('PREMIUM', 'MONTH');
+    expect(trackTrialStarted).toHaveBeenCalledWith('PREMIUM', 'dialog', 'MONTH');
     expect(heard).toHaveBeenCalledTimes(1);
     expect(plansShown()).toEqual([]);
     fireEvent.click(screen.getByText('Carry on'));
@@ -151,8 +157,20 @@ describe('an owner at a limit', () => {
     expect(screen.queryByText('Try First Class free')).toBeNull();
     fireEvent.click(screen.getByText('Choose First Class'));
     await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/x'));
-    expect(startCheckout).toHaveBeenCalledWith({ plan: 'PREMIUM', interval: 'MONTH' });
+    expect(startCheckout).toHaveBeenCalledWith({ plan: 'PREMIUM', interval: 'YEAR' });
     expect(dialog().textContent).toContain('Videos are part of First Class');
+  });
+
+  it('monthly chosen: its prices, and Checkout monthly', async () => {
+    startCheckout.mockResolvedValue({ url: 'https://checkout.example/m' });
+    getBilling.mockResolvedValue(billing({ trials: [] }));
+    open('videos');
+    await waitFor(() => expect(plansShown()).toEqual(['PREMIUM']));
+    fireEvent.click(dialog().querySelector('input[name="upgrade-interval"][value="MONTH"]'));
+    expect(dialog().querySelector('[data-upgrade-price="PREMIUM"]').textContent).toBe(`${formatPrice(planPrice('PREMIUM', 'MONTH', 'GBP'), 'GBP')} a month`);
+    fireEvent.click(screen.getByText('Choose First Class'));
+    await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/m'));
+    expect(startCheckout).toHaveBeenCalledWith({ plan: 'PREMIUM', interval: 'MONTH' });
   });
 
   it('with payments off, nothing to buy or try', async () => {
@@ -206,8 +224,8 @@ describe("an owner at a limit, with the founding members' price", () => {
     expect(dialog().querySelector('[data-founding-offer]').textContent).toBe(
       'Founding members’ price: 7 of 250 places left. For the first 250 members. Keep it for as long as you keep paying.',
     );
-    expect(dialog().querySelector('[data-founding-price="REGULAR"]').textContent).toBe('£5.99 a month £4.49 a month, usually £5.99 a month');
-    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£5.99 a month');
+    expect(dialog().querySelector('[data-founding-price="REGULAR"]').textContent).toBe('£4.00 £3.00 a month, paid yearly (£35.99 a year), usually £47.99 a year');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£4.00 a month, paid yearly (£47.99 a year)');
   });
 
   it('a Checkout is counted at the founding price, in the prices’ currency', async () => {
@@ -218,7 +236,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     fireEvent.click(await screen.findByText('Choose Business'));
     await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.example/plan'));
     expect(trackCheckoutStarted).toHaveBeenCalledTimes(1);
-    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 449, currency: 'GBP' });
+    expect(trackCheckoutStarted).toHaveBeenCalledWith({ item: 'plan', plan: 'REGULAR', interval: 'YEAR', pence: 3599, currency: 'GBP' });
   });
 
   it('a founding member is told it’s theirs on any plan', async () => {
@@ -228,7 +246,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     open('photosPerCountry', { used: 200, max: 200, place: 'FR' }, { map: { ...OWNER_MAP, mapPlan: 'REGULAR' } });
     await waitFor(() => expect(plansShown()).toEqual(['PREMIUM']));
     expect(dialog().querySelector('[data-founding-offer="member"]').textContent).toContain('Founding members’ price: yours on any plan.');
-    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£5.99 a month');
+    expect(dialog().querySelector('[data-founding-price="PREMIUM"] strong').textContent).toBe('£4.00 a month, paid yearly (£47.99 a year)');
   });
 
   it('none left: the usual prices, and nothing said', async () => {
@@ -237,7 +255,7 @@ describe("an owner at a limit, with the founding members' price", () => {
     await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
     expect(dialog().querySelector('[data-founding-offer]')).toBe(null);
     expect(dialog().querySelector('[data-founding-price]')).toBe(null);
-    expect(dialog().textContent).toContain('£5.99 a month');
+    expect(dialog().textContent).toContain('£4.00 a month, paid yearly (£47.99 a year)');
   });
 });
 
@@ -326,7 +344,7 @@ describe('an owner at a limit, with a special offer running', () => {
     expect(dialog().querySelector('[data-deal-offer="25"]').textContent).toBe(
       'Your special offer: 25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.',
     );
-    expect(dialog().querySelector('[data-deal-price="REGULAR"]').textContent).toBe('£5.99 a month £4.49 a month, usually £5.99 a month');
+    expect(dialog().querySelector('[data-deal-price="REGULAR"]').textContent).toBe('£4.00 £3.00 a month, paid yearly (£35.99 a year), usually £47.99 a year');
     expect(dialog().querySelector('[data-founding-price]')).toBe(null);
   });
 });

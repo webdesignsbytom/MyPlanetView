@@ -1,4 +1,6 @@
 import React, { memo } from 'react';
+// Hooks
+import useOfferSeen from '@/hooks/useOfferSeen';
 // Components
 import AdStamp from './AdStamp';
 import OfferKindArt from './OfferKindArt';
@@ -14,9 +16,12 @@ import { offerLinkLabel } from '@/utils/offers/offerKinds';
  * partner where the tile is wide enough (a container query: a map panel's tiles are
  * small on a phone). The whole tile is one plain link through the API's /go/ (`href`),
  * opening the partner in a new tab; its name starts "Ad:" so a screen reader says so
- * first. Without `href` it's the same card, not a link (a preview).
+ * first. Without `href` it's the same card, not a link (a preview). `placement` (GALLERY) is
+ * where it shows: a linked card counts as seen there once it's been half on screen for a
+ * second (useOfferSeen); a preview never counts.
  */
-function OfferTile({ offer, href }) {
+function OfferTile({ offer, href, placement = null }) {
+  const seenRef = useOfferSeen(href ? offer.id : null, placement);
   const image = offer.imageKey ? mediaUrlFrom({ objectKey: offer.imageKey }) : null;
   const linkProps = href
     ? { href, target: '_blank', rel: 'sponsored noopener', referrerPolicy: 'no-referrer', 'aria-label': offerLinkLabel(offer) }
@@ -26,6 +31,7 @@ function OfferTile({ offer, href }) {
   return (
     <Tag
       {...linkProps}
+      ref={seenRef}
       data-offer-id={offer.id}
       className='@container relative grid aspect-square overflow-hidden border-4 border-poster-cream bg-poster-cream text-poster-ink shadow-paper focus-visible:outline-2'
     >

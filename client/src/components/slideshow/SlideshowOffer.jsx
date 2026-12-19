@@ -25,7 +25,7 @@ function SlideshowOffer({ every, slotKey, country = null, photos, nextTrip = nul
 
   return (
     <div className='grid w-full max-w-xl gap-1.5 text-left'>
-      <OfferBrochure wide offer={card.offer} href={card.href} />
+      <OfferBrochure wide offer={card.offer} href={card.href} placement={card.placement} />
       <NoAdsLink beforeOpen={onLeave} className='justify-self-center' />
     </div>
   );

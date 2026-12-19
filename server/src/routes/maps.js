@@ -60,8 +60,6 @@ import {
   getMapCopiesHandler,
   previewCopyHandler,
 } from '../controllers/travelCopies.js';
-import { getMapThemeAlbumHandler, getMapThemesHandler } from '../controllers/themes.js';
-import { photoThemesOnly } from '../middleware/photoThemes.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
 import { getCountryListsHandler } from '../controllers/countryLists.js';
 import { createDbRateLimiter, keyByUserId } from '../middleware/dbRateLimit.js';
@@ -248,10 +246,6 @@ router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);
 router.get('/:mapId/badge-stories', getBadgeStoriesHandler);
 router.get('/:mapId/goals', getGoalsHandler);
 router.post('/:mapId/goals', verified, createGoalHandler);
-
-// Monthly photo themes: the map's albums (docs/API.md, "Photo themes")
-router.get('/:mapId/themes', photoThemesOnly, getMapThemesHandler);
-router.get('/:mapId/themes/:themeId/photos', photoThemesOnly, getMapThemeAlbumHandler);
 
 // Taking your travels with you (docs/API.md "Travel copies"): on the family map, what a
 // traveller can take, what it comes to on their own map, and asking for it; on any map, the

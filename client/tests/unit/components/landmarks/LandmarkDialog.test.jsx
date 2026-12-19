@@ -115,6 +115,15 @@ describe('LandmarkDialog', () => {
     expect(line.textContent).toBe('Stamped in your passport');
   });
 
+  // 19 Dec 2026, the user's wish
+  it('centres the "Been here" tick and the stamp’s line under it', () => {
+    const { body } = open();
+    const been = body.querySelector('[data-landmark-been]');
+    expect(been.classList.contains('justify-items-center')).toBe(true);
+    expect(been.classList.contains('text-center')).toBe(true);
+    expect(been.contains(body.querySelector('[data-landmark-stamped]'))).toBe(true);
+  });
+
   it('lets an editor take a tick off', () => {
     const { onToggle } = open({ landmark: SURTSEY, ticked: ['lm-surtsey'] });
     const box = screen.getByLabelText('Been to Surtsey');

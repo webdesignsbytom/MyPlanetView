@@ -8,8 +8,6 @@ import { findFirstPhotoByCountry, findLandmarksByIds, findStamps } from '../../d
 import { createBadgeAwards, findBadgeAwards, findCompletedTripsForTravellers, findGoals, markGoalsAchieved } from '../../domain/achievements.js';
 import { continentsByCode } from '../../controllers/helpers/countries.js';
 import { landmarkTotals } from '../../controllers/helpers/landmarks.js';
-import { countMapThemesEntered } from '../../domain/themes.js';
-import { PHOTO_THEMES_ON } from '../../utils/constants/features.js';
 import { findOneShotKeys } from '../../domain/oneShots.js';
 import { findTickedCapitalKeys } from '../../domain/capitalVisits.js';
 import { countBucketList, findBucketTicks } from '../../domain/bucketList.js';
@@ -52,20 +50,18 @@ export async function stampsFrom(stampRows, splitUk) {
 
 /**
  * A map's facts, as the caller may see them (`includeHidden` for the owner and editors):
- * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, themes, splitUk, oneShots, capitals }`.
+ * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, splitUk, oneShots, capitals }`.
  * `stamps` is `[{ landmarkId, countryCode, isUnesco, firstShotAt, photoId, photoCount, confirmedAt }]`.
  * `splitUk`: the map shows the UK as its four nations (the rules count them one each).
  */
 export async function loadMapFacts(mapId, { includeHidden }) {
-  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, themes, splitUk, oneShots, capitals, bucket, bucketTicks] = await Promise.all([
+  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, splitUk, oneShots, capitals, bucket, bucketTicks] = await Promise.all([
     findMapVisitsForStats(mapId),
     findFirstPhotoByCountry(mapId, { includeHidden }),
     findStamps(mapId, { includeHidden }),
     countMapPhotos(mapId, { includeHidden }),
     continentsByCode(),
     countriesByContinent(),
-    // The monthly themes entered (none counted while they're switched off)
-    PHOTO_THEMES_ON ? countMapThemesEntered(mapId, { includeHidden }) : 0,
     findMapSplitUk(mapId),
     findOneShotKeys(mapId),
     findTickedCapitalKeys(mapId),
@@ -85,7 +81,6 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     firstPhotoAt,
     stamps,
     photos,
-    themes,
     splitUk,
     // Life's One Shots ticked (their keys): the badges count them
     oneShots,

@@ -139,8 +139,8 @@ describe('photos', () => {
     expect(asEditor).toMatchObject({ latitude: 37.1762, longitude: -3.5882, bestCopy: 'ORIGINAL', hidden: false });
     expect(asEditor.originalUrl).toMatch(/original\.jpg$/);
     expect(asEditor.landmarks).toEqual([{ id: 'lm-alhambra', name: expect.any(String), confirmed: false, source: 'GPS', distanceM: 15 }]);
-    // No monthly themes while they're switched off (utils/constants/features.js; the store keeps its entries)
-    expect(photoDetail(photo('photo-dam'), 'VIEWER').themes).toEqual([]);
+    // No monthly themes: they were deleted (19 Dec 2026)
+    expect(photoDetail(photo('photo-dam'), 'VIEWER')).not.toHaveProperty('themes');
   });
 });
 

@@ -97,7 +97,8 @@ describe('PassportBook', () => {
     // jsdom: a 768-pixel window, nothing above the book, a bar of no height
     expect(leaves.getAttribute('data-book-height')).toBe('640');
     expect(leaves.style.getPropertyValue('--book-h')).toBe('640px');
-    expect(leaves.className).toContain('md:h-[var(--book-h,40rem)]');
+    expect(leaves.className).toContain('h-(--book-h)');
+    expect(leaves.className).not.toContain('aspect-[88/125]');
     const bar = container.querySelector('nav[aria-label="Passport pages"]');
     // 27 Nov 2026, the user's wish: it floated over the book's foot on wide screens
     expect(bar.className).not.toContain('sticky');
@@ -149,10 +150,67 @@ describe('PassportBook', () => {
       expect(container.querySelector('[data-measuring-leaves]')).toBeNull();
     });
 
-    it('not on a phone, where a page keeps its shape', () => {
+    // 19 Dec 2026, the user's wish: "the passports first page needs to fit in the screen on the
+    // phones, this could be taller and still fit on the screen and not have a scrollbar"
+    it('on a phone too, as far as book and bar fit the screen', () => {
       media.wide = false;
       const { container } = open();
-      expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('640');
+      // A 768-pixel window has room for 736 with the bar: the pages' 700
+      expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('700');
+      expect(container.querySelector('[data-measuring-leaves]')).toBeNull();
+    });
+  });
+
+  // 19 Dec 2026, the same wish: "if we need to make stuff smaller on very small phones we can do
+  // that also"
+  describe('on a phone, a travellers’ page too tall for the screen', () => {
+    // Each copy 700 tall, its content 600 at full size; laid out for a smaller zoom (wider), its
+    // content wraps less: 600 − (1 − zoom) × 400
+    let stepsMeasured;
+    let height;
+    beforeEach(() => {
+      stepsMeasured = new Set();
+      height = window.innerHeight;
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+        configurable: true,
+        get() {
+          if (this.hasAttribute('data-zoom-step')) return 700;
+          const step = this.hasAttribute('data-leaf-content') ? this.closest('[data-zoom-step]')?.getAttribute('data-zoom-step') : null;
+          if (!step) return 0;
+          stepsMeasured.add(step);
+          return Math.round(600 - (1 - Number(step)) * 400);
+        },
+      });
+    });
+    afterEach(() => {
+      delete HTMLElement.prototype.offsetHeight;
+      window.innerHeight = height;
+    });
+
+    it('is measured laid out for each zoom it might be drawn at, and drawn at the largest that fits', () => {
+      media.wide = false;
+      media.phone = true;
+      // 600 tall: 568 with the bar; at 0.85 its content (540 laid out for it) is 459, inside the
+      // 467 left by the page's head, number and edges (100) less a pixel
+      window.innerHeight = 600;
+      const { container } = open();
+      expect(stepsMeasured).toEqual(new Set(['1', '0.95', '0.9', '0.85', '0.8', '0.75', '0.7', '0.65', '0.6']));
+      expect(container.querySelector('[data-book-height]').getAttribute('data-book-height')).toBe('568');
+      fireEvent.click(next());
+      expect(status()).toBe('Page 2 of 6: Charlie Reid');
+      expect(livePage(container).querySelector('[data-leaf-content]').getAttribute('data-page-zoom')).toBe('0.85');
+      // The cover and the visa pages at full size
+      fireEvent.change(pageList(), { target: { value: '3' } });
+      expect(status()).toBe('Page 4 of 6: Italy');
+      expect(livePage(container).querySelector('[data-page-zoom]')).toBeNull();
+    });
+
+    it('on a wide screen, measured at full size only and never drawn smaller', () => {
+      window.innerHeight = 600;
+      const { container } = open();
+      expect(stepsMeasured).toEqual(new Set(['1']));
+      fireEvent.click(next());
+      expect(livePage(container).querySelector('[data-page-zoom]')).toBeNull();
     });
   });
 

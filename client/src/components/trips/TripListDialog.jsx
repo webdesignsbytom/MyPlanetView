@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { createPortal } from 'react-dom';
 // Hooks
 import useMapTripList from '@/hooks/useMapTripList';
 // Components
@@ -31,7 +32,8 @@ function TripGroup({ group, currentId }) {
  * have no way to see my other trips or planned trips. im stuck on this one page"): "Coming up"
  * and "Past trips" (tripListGroups), each a card opening its trip, this one marked. The list
  * was fetched as the page opened (useMapTripList), so it shows at once and is asked again
- * quietly. Opening a trip closes it.
+ * quietly. Opening a trip closes it. In the page's <body>, so it's over the site bar: inside the
+ * page it was under it, its title strip and close stamp hidden (19 Dec 2026, the user's report).
  */
 function TripListDialog({ mapId, mapName, currentId, onClose }) {
   const { trips, error } = useMapTripList(mapId);
@@ -41,7 +43,7 @@ function TripListDialog({ mapId, mapName, currentId, onClose }) {
     if (event.target.closest('a')) onClose();
   };
 
-  return (
+  return createPortal(
     <Modal title={mapName ? `Trips on ${mapName}` : 'All trips'} onClose={onClose}>
       {/* A card's link pressed (or Enter on it, which is a click too) closes the list as its trip opens */}
       <div className='grid gap-5' onClick={closeOnLink} data-trip-list=''>
@@ -56,7 +58,8 @@ function TripListDialog({ mapId, mapName, currentId, onClose }) {
           <TripGroup key={group.key} group={group} currentId={currentId} />
         ))}
       </div>
-    </Modal>
+    </Modal>,
+    document.body,
   );
 }
 

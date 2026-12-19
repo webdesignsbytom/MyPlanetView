@@ -184,7 +184,10 @@ function AlbumGallery({
         ) : null}
       </div>
 
-      <div className={`grid min-h-0 gap-4 overflow-y-auto overscroll-contain pr-1 ${firstLoad || nothing ? 'content-stretch' : 'content-start pb-4'}`} data-album-scroll=''>
+      {/* Room either side for the focus ring, reaching out past the bar's edges (-mx-1), so the
+          photos line up with the bar and the controls above on both sides (19 Dec 2026, the
+          user's report: the right side sat a little inside them) */}
+      <div className={`-mx-1 grid min-h-0 gap-4 overflow-y-auto overscroll-contain px-1 ${firstLoad || nothing ? 'content-stretch' : 'content-start pb-4'}`} data-album-scroll=''>
         {beforeGrid}
         {firstLoad ? (
           <AlbumLoading />

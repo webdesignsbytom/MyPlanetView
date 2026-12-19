@@ -4,11 +4,25 @@
 // back to /account?billing=success; the billing portal is the account page itself.
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
-import { addMonths, billingView, effectivePlan, grantIsActive, grantsOf, isLive, subscriptionOf, trialView, trialsFor, usableInviteOffer } from '../plans';
+import {
+  accountCurrency,
+  addMonths,
+  billedCurrency,
+  billingView,
+  currencyAsked,
+  effectivePlan,
+  grantIsActive,
+  grantsOf,
+  isLive,
+  subscriptionOf,
+  trialView,
+  trialsFor,
+  usableInviteOffer,
+} from '../plans';
 import { transferMapRecord } from './maps';
 import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
-import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, isBillingInterval, isPlanId } from '@/utils/constants/plans';
+import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
 import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
@@ -58,9 +72,10 @@ const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut
  * Its plan line is at the founding members' price while the account has a place or one is left
  * (`claimPlace`, as the server's Checkout), and the place then follows the subscription at once
  * (`syncPlace`: paid, or held through the trial), as the server's webhook does. A running special
- * offer (`deal`, JOBS.md job 22) is taken by it, unless the founding price is.
+ * offer (`deal`, JOBS.md job 22) is taken by it, unless the founding price is. `currency`: the
+ * account's (`accountCurrency`), kept on the subscription as the webhook keeps Stripe's.
  */
-function subscribe(userId, { plan, interval, extraMaps, trialDays = 0, deal = null }) {
+function subscribe(userId, { plan, interval, extraMaps, currency, trialDays = 0, deal = null }) {
   const db = getDb();
   const founding = plan !== 'FREE' && Boolean(claimPlace(userId));
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
@@ -73,6 +88,7 @@ function subscribe(userId, { plan, interval, extraMaps, trialDays = 0, deal = nu
     cancelAtPeriodEnd: false,
     extraMaps,
     stripeCustomerId: `cus_mock_${userId}`,
+    currency: (currencyOf(currency) ?? 'GBP').toLowerCase(),
     founding,
     // A special offer, taken as the webhook would: never with the founding price
     dealOfferId: deal && !founding ? takeDeal(deal, plan) : null,
@@ -139,12 +155,21 @@ const isExtraMaps = (value) => Number.isInteger(value) && value >= 0 && value <=
 
 export function registerBillingRoutes() {
   // ── Plans and billing ──
-  route('GET', '/api/billing', () => (session.signedIn ? ok(billingView(me().id)) : signedOut()));
+  route('GET', '/api/billing', (req) => (session.signedIn ? ok(billingView(me().id, currencyAsked(req))) : signedOut()));
   // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
   // members' price"); counted on every request here
-  route('GET', '/api/billing/founding', () => ok({ founding: publicFoundingView() }));
+  route('GET', '/api/billing/founding', ({ query }) => ok({ founding: publicFoundingView(new Date(), currencyOf(query?.currency) ?? undefined) }));
+  // The currency the account sees prices in (docs/API.md "Prices in your currency"), kept on it
+  route('PUT', '/api/billing/currency', ({ body }) => {
+    if (!session.signedIn) return signedOut();
+    const chosen = currencyOf(body?.currency);
+    if (!chosen) return fail(400, 'Currency must be GBP, USD, EUR, CAD or AUD.');
+    me().currency = chosen.toLowerCase();
+    const { currency, fixed } = accountCurrency(me().id, { asked: chosen });
+    return ok({ currency, fixed });
+  });
 
-  route('POST', '/api/billing/checkout', ({ body }) => {
+  route('POST', '/api/billing/checkout', ({ body, query }) => {
     if (!session.signedIn) return signedOut();
     const extraMaps = body.extraMaps ?? 0;
     if (!isPlanId(body.plan) || !isBillingInterval(body.interval)) return fail(400, M.invalidPlan);
@@ -160,13 +185,14 @@ export function registerBillingRoutes() {
     const inviteOffer = !trial && extraMaps === 0 && usableInviteOffer(me(), { plan: body.plan });
     // A special offer (JOBS.md job 22), on a paid plan, never with the invite offer
     const deal = body.plan !== 'FREE' && !inviteOffer ? runningDealOf(me().id) : null;
-    subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, trialDays: trial?.days, deal });
+    const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
+    subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, currency, trialDays: trial?.days, deal });
     if (trial) me().promoTrialUsedAt = new Date().toISOString();
     if (inviteOffer) me().inviteOfferUsedAt = new Date().toISOString();
     return ok({ url: CHECKOUT_DONE_URL });
   });
 
-  route('POST', '/api/billing/change-plan', ({ body }) => {
+  route('POST', '/api/billing/change-plan', ({ body, query }) => {
     if (!session.signedIn) return signedOut();
     if (!isPlanId(body.plan) || !isBillingInterval(body.interval)) return fail(400, M.invalidPlan);
     const sub = subscriptionOf(me().id);
@@ -178,10 +204,10 @@ export function registerBillingRoutes() {
     const founding = body.plan !== 'FREE' && Boolean(claimPlace(me().id));
     Object.assign(sub, { plan: body.plan, interval: body.interval, founding });
     syncPlace(me().id, sub);
-    return ok({ billing: billingView(me().id) });
+    return ok({ billing: billingView(me().id, currencyAsked({ body, query })) });
   });
 
-  route('POST', '/api/billing/extra-maps', ({ body }) => {
+  route('POST', '/api/billing/extra-maps', ({ body, query }) => {
     if (!session.signedIn) return signedOut();
     const { quantity } = body;
     if (!isQuantity(quantity)) return fail(400, M.invalidExtraMaps);
@@ -190,14 +216,14 @@ export function registerBillingRoutes() {
       const interval = body.interval ?? 'MONTH';
       if (!isBillingInterval(interval)) return fail(400, M.invalidPlan);
       if (quantity === 0) return fail(400, M.nothingToBuy);
-      subscribe(me().id, { plan: 'FREE', interval, extraMaps: quantity });
+      subscribe(me().id, { plan: 'FREE', interval, extraMaps: quantity, currency: accountCurrency(me().id, currencyAsked({ body, query })).currency });
       return ok({ url: CHECKOUT_DONE_URL });
     }
     // A free month covers every line: extra maps wait until it ends (the server's rule)
     if (sub.status === 'trialing' && quantity > (sub.extraMaps ?? 0)) return fail(409, M.extraMapsAfterFreeMonth);
     if (quantity === 0 && sub.plan === 'FREE' && sub.extraMaps > 0) return fail(409, M.cancelInPortal);
     sub.extraMaps = quantity;
-    return ok({ billing: billingView(me().id) });
+    return ok({ billing: billingView(me().id, currencyAsked({ body, query })) });
   });
 
   // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user: a trial takes a card): the
@@ -207,17 +233,19 @@ export function registerBillingRoutes() {
   // Business member's subscription moves to First Class in a trial of its own. Each plan is
   // recorded as tried (`db.planTrials`), as the server's webhook does.
   // A special offer running (JOBS.md job 22), for the map's note
-  route('GET', '/api/billing/deal', () =>
-    session.signedIn ? ok({ deal: dealFor(me().id, { live: isLive(subscriptionOf(me().id)) }) }) : signedOut(),
+  route('GET', '/api/billing/deal', (req) =>
+    session.signedIn
+      ? ok({ deal: dealFor(me().id, { live: isLive(subscriptionOf(me().id)), currency: accountCurrency(me().id, currencyAsked(req)).currency }) })
+      : signedOut(),
   );
 
   route('GET', '/api/billing/trial', () => {
     if (!session.signedIn) return signedOut();
     const { running } = trialsFor(me().id);
-    return ok({ trial: trialView(running, running && hasPlacePrice(me().id)) });
+    return ok({ trial: trialView(running, running && hasPlacePrice(me().id), billedCurrency(subscriptionOf(me().id))) });
   });
 
-  route('POST', '/api/billing/trials', ({ body }) => {
+  route('POST', '/api/billing/trials', ({ body, query }) => {
     if (!session.signedIn) return signedOut();
     const interval = body?.interval ?? 'MONTH';
     if (!PAID_PLAN_IDS.includes(body?.plan)) return fail(400, M.invalidTrialPlan);
@@ -237,11 +265,12 @@ export function registerBillingRoutes() {
       Object.assign(sub, { plan: body.plan, status: 'trialing', currentPeriodEnd: endsAt, cancelAtPeriodEnd: false, founding });
       syncPlace(me().id, sub);
       recordTried();
-      return ok({ billing: billingView(me().id) });
+      return ok({ billing: billingView(me().id, currencyAsked({ body, query })) });
     }
     // Marked used with it (the server's webhook does the same)
     if (promo) me().promoTrialUsedAt = now.toISOString();
-    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, trialDays: days, deal: runningDealOf(me().id) });
+    const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
+    subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, currency, trialDays: days, deal: runningDealOf(me().id) });
     recordTried();
     return ok({ url: TRIAL_DONE_URL });
   });

@@ -174,6 +174,79 @@ test('a country ticket’s “Been there?” and “First went” sit half the u
   }
 });
 
+// 19 Dec 2026, the user's wish: "Print or download", "Make a slideshow", "Send a postcard" and the
+// Travel Desk a size smaller than the map's buttons (15px, not 17px), on every screen. Then, the
+// same day, on a phone every map panel's button a size smaller ("drop any 17 to 15 and any 15 to
+// 13.5"): there "Play slideshow" is as small as the row, the navy buttons' lettering 13.5px
+test('a country ticket’s row of four buttons has lettering a size smaller, and on a phone so has every button', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const size = (button) => button.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const usual = await size(france.getByRole('button', { name: 'Play slideshow', exact: true }));
+  const onPhone = page.viewportSize().width < 768;
+  expect(usual).toBeCloseTo(onPhone ? 13.5 : 15.3, 1);
+  const row = france.locator('[data-ticket-more-buttons]');
+  const names = ['Print or download', 'Make a slideshow', 'Send a postcard', /Travel Desk/];
+  for (const name of names) {
+    const button = row.getByRole('button', { name });
+    await expect(button).toBeVisible();
+    expect(await size(button)).toBeCloseTo(13.5, 1);
+  }
+});
+
+// 19 Dec 2026, the user's wish: the lighter paper of the phone's header at every size
+test('a country ticket’s header is on the lighter paper at every size', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const france = await openFrance(page);
+  const header = france.locator('header').first();
+  await expect(header.getByRole('heading', { name: 'France' })).toBeVisible();
+  const look = await header.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { image: style.backgroundImage, colour: style.backgroundColor };
+  });
+  expect(look.image).toContain('radial-gradient');
+  expect(look.colour).not.toBe('rgba(0, 0, 0, 0)');
+});
+
+// 19 Dec 2026, the user's wish: "All the menu panels that open need this" (Your maps, sharing, the
+// timeline and the rest had their titles on the card's navy)
+test('every panel’s and dialog’s title is on the same lighter paper as a country ticket’s header', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const lookOf = (strip) =>
+    strip.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { image: style.backgroundImage, colour: style.backgroundColor };
+    });
+  const france = await openFrance(page);
+  const ticket = await lookOf(france.locator('header').first());
+  expect(ticket.image).toContain('radial-gradient');
+
+  // The country list's header (it stayed on the navy)
+  const list = await openTool(page, 'Country list', 'Countries');
+  expect(await lookOf(list.locator('header').first())).toEqual(ticket);
+
+  // The panels' title strips, the gold rule under each
+  for (const [tool, title] of [
+    ['Timeline', 'Timeline'],
+    ['Your maps', 'Your maps'],
+    ['Map settings', 'Settings'],
+  ]) {
+    const panel = await openTool(page, tool, title);
+    const strip = panel.locator('[data-panel-header-strip]');
+    await expect(strip.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    expect(await lookOf(strip)).toEqual(ticket);
+    expect(await strip.evaluate((el) => el.nextElementSibling.classList.contains('atlas-rule'))).toBe(true);
+  }
+
+  // A dialog's (the share dialog's)
+  await pressTool(page, 'Share this map');
+  await expect(page.locator('[data-share-loading]')).toHaveCount(0, { timeout: 20_000 });
+  const share = page.getByRole('dialog', { name: `Share ${HOME_MAP}` });
+  const shareStrip = share.locator('[data-panel-header-strip]');
+  await expect(shareStrip).toBeVisible();
+  expect(await lookOf(shareStrip)).toEqual(ticket);
+});
+
 // 19 Dec 2026, the user's design: "move most of the stuff from the left hand col into the top
 // part". On a phone held upright the ticket has no stub: the poster (a little bigger, the user's
 // wish) beside the name, the round stamp and first visit under it, the guide among the round
@@ -325,6 +398,12 @@ test('closing what a ticket’s "Add photos" or "Plan a trip" opened brings the 
   const upload = page.getByRole('dialog', { name: 'Add photos: France' });
   await expect(upload).toBeVisible();
   await expect(france).toHaveCount(0);
+  // 19 Dec 2026, the user's wishes: the title says where, so no country to choose, and the drop
+  // box is on the lighter paper of a ticket's header
+  await expect(upload.getByRole('combobox', { name: 'Country for photos with no location' })).toHaveCount(0);
+  const drop = upload.locator('[data-upload-drop]');
+  await expect(drop).toHaveClass(/\bpaper-aged\b/);
+  expect(await drop.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
   await upload.getByRole('button', { name: /^Close/ }).click();
   await expect(france).toBeVisible();
 

@@ -2,20 +2,35 @@
 // order taken, each filling the frame with a slow pan and zoom, its country and month over a
 // dark wash at the foot, each country's travel poster before its photos (as the site's own
 // slideshow puts a title card before each change of country), then the end card. Slides
-// cross-fade. The site's mark is in the top corner of every photo.
-import { SHARE_CARD_COLOURS as C, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
+// cross-fade. The site's mark is in the top corner of every photo. Its cards are the share
+// card's new look (19 Dec 2026): cream paper, navy Gelasio, the watercolour map.
+import { SHARE_CARD_ATLAS as A, SHARE_CARD_COLOURS as C, TRAVEL_VIDEO_COLOURS as V } from '@/utils/constants/brandColours';
 import { countryName } from '@/utils/map/countries';
 import { cleanCountryColours } from '@/utils/map/mapDesign';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { WORLD_VIEW } from '@/utils/shareCard/cardMapView';
-import { cardCanvas, drawCardFrame, drawCardMap, drawKicker, drawSiteStrip, drawTitle, fittedText, loadFonts } from '@/utils/shareCard/drawShareCard';
+import {
+  CARD_MAP_LOOK,
+  cardCanvas,
+  cardMapBox,
+  drawCardHeading,
+  drawCardMap,
+  drawCardPaper,
+  drawCardSite,
+  fittedText,
+  loadFonts,
+  roundedRectPath,
+} from '@/utils/shareCard/drawShareCard';
 import { VIDEO_LAYOUT, drawCornerMark, drawEndCard, drawPictureCover, easeOut, word } from './videoDrawing';
 import { slideAt } from './videoRules';
 
 // How long one slide takes to fade into the next
 export const CROSS_FADE_SECONDS = 0.35;
-// The poster on a country's card: 2:3, in the middle of the paper
-const POSTER_BOX = { x: 220, y: 420, width: 640, height: 960 };
+// The poster on a country's card: 2:3, in the middle of the room under the title, its corners
+// rounded as the map's
+const POSTER_WIDTH = 620;
+const POSTER_HEIGHT = 930;
+const POSTER_RADIUS = 24;
 
 /** A photo's month, as its caption says it: "June 2023" (none without a date). */
 export function photoMonth(photo) {
@@ -48,25 +63,27 @@ export async function slideshowPainter({ map, design = null, plan, pictures, pos
 
   // The title card: the map with the photos' countries coloured in, and what's to come
   const intro = cardCanvas(layout);
-  drawCardFrame(intro.ctx, layout);
+  drawCardPaper(intro.ctx, layout);
   intro.ctx.textAlign = 'center';
   intro.ctx.textBaseline = 'alphabetic';
-  drawKicker(intro.ctx, layout, 'My travels in photos');
-  drawTitle(intro.ctx, layout, map.name);
+  drawCardHeading(intro.ctx, layout, 'My travels in photos', map.name);
+  // The map and the words under it together in the middle of the room
+  const introMap = { shownMap: WORLD_VIEW, marked: new Set(countryCodes) };
+  const introTop = layout.contentTop + Math.max(0, (layout.contentBottom - layout.contentTop - (cardMapBox({ layout, top: 0, ...introMap }).height + 150)) / 2);
   const mapHeight = drawCardMap(intro.ctx, {
     layout,
-    top: layout.mapTop,
+    top: introTop,
     shownMap: WORLD_VIEW,
     marked: new Set(countryCodes),
     splitUk: Boolean(map.splitUk),
     colours: cleanCountryColours(design?.countries ?? null),
+    look: CARD_MAP_LOOK,
   });
-  intro.ctx.fillStyle = C.title;
+  intro.ctx.fillStyle = A.navy;
   const introWords = `${photoCount} ${word(photoCount, 'photo', 'photos')} from ${plan.countries} ${word(plan.countries, 'country', 'countries')}`;
-  // In the middle of the room between the map and the site's strip
-  const introY = (layout.mapTop + mapHeight + layout.stripTop) / 2 + 25;
-  fittedText(intro.ctx, introWords, { x: middle, y: introY, width: layout.width - 200, max: 80, min: 36, family: 'TravelFont' });
-  drawSiteStrip(intro.ctx, layout);
+  const introY = introTop + mapHeight + 120;
+  fittedText(intro.ctx, introWords, { x: middle, y: introY, width: layout.width - 200, max: 76, min: 36, family: 'Gelasio', weight: '700' });
+  drawCardSite(intro.ctx, layout);
 
   // The end card
   const end = cardCanvas(layout);
@@ -80,26 +97,37 @@ export async function slideshowPainter({ map, design = null, plan, pictures, pos
     layout,
   });
 
-  // Each country's card, made once
+  // Each country's card, made once: "Next stop" and its name over the rule, then its poster
+  // (its pastel without one) in the middle of the room, rounded, in a fine gold edge
+  const posterBox = {
+    x: (layout.width - POSTER_WIDTH) / 2,
+    y: layout.contentTop + Math.max(0, (layout.contentBottom - layout.contentTop - POSTER_HEIGHT) / 2),
+    width: POSTER_WIDTH,
+    height: POSTER_HEIGHT,
+  };
   const titles = new Map();
   const titleCard = (code) => {
     if (!titles.has(code)) {
       const card = cardCanvas(layout);
-      drawCardFrame(card.ctx, layout);
-      card.ctx.textAlign = 'center';
-      card.ctx.textBaseline = 'alphabetic';
-      drawKicker(card.ctx, layout, 'Next stop');
+      const c = card.ctx;
+      drawCardPaper(c, layout);
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      drawCardHeading(c, layout, 'Next stop', countryName(code));
       const poster = posters.get(code);
-      if (!poster || !drawPictureCover(card.ctx, poster, POSTER_BOX)) {
-        card.ctx.fillStyle = C.visits[pastelNumberFor(code) - 1] ?? C.visits[0];
-        card.ctx.fillRect(POSTER_BOX.x, POSTER_BOX.y, POSTER_BOX.width, POSTER_BOX.height);
+      c.save();
+      roundedRectPath(c, posterBox.x, posterBox.y, posterBox.width, posterBox.height, POSTER_RADIUS);
+      c.clip();
+      if (!poster || !drawPictureCover(c, poster, posterBox)) {
+        c.fillStyle = C.visits[pastelNumberFor(code) - 1] ?? C.visits[0];
+        c.fillRect(posterBox.x, posterBox.y, posterBox.width, posterBox.height);
       }
-      card.ctx.strokeStyle = C.brown;
-      card.ctx.lineWidth = 4;
-      card.ctx.strokeRect(POSTER_BOX.x, POSTER_BOX.y, POSTER_BOX.width, POSTER_BOX.height);
-      card.ctx.fillStyle = C.title;
-      fittedText(card.ctx, countryName(code), { x: middle, y: POSTER_BOX.y + POSTER_BOX.height + 120, width: layout.width - 200, max: 96, min: 44, family: 'TravelFont' });
-      drawSiteStrip(card.ctx, layout);
+      c.restore();
+      c.strokeStyle = A.gold;
+      c.lineWidth = 3;
+      roundedRectPath(c, posterBox.x, posterBox.y, posterBox.width, posterBox.height, POSTER_RADIUS);
+      c.stroke();
+      drawCardSite(c, layout);
       titles.set(code, card.canvas);
     }
     return titles.get(code);
@@ -124,8 +152,8 @@ export async function slideshowPainter({ map, design = null, plan, pictures, pos
     ctx.fillStyle = V.light;
     const place = slide.photo.countryCode ? countryName(slide.photo.countryCode) : '';
     const month = photoMonth(slide.photo);
-    if (place) fittedText(ctx, place, { x: middle, y: layout.height - layout.clearBottom - 110, width: layout.width - 200, max: 72, min: 36, family: 'TravelFont' });
-    if (month) fittedText(ctx, month, { x: middle, y: layout.height - layout.clearBottom - 50, width: layout.width - 200, max: 38, min: 24, family: 'Poppins', weight: '500' });
+    if (place) fittedText(ctx, place, { x: middle, y: layout.height - layout.clearBottom - 110, width: layout.width - 200, max: 72, min: 36, family: 'Gelasio', weight: '700' });
+    if (month) fittedText(ctx, month, { x: middle, y: layout.height - layout.clearBottom - 50, width: layout.width - 200, max: 38, min: 24, family: 'Gelasio', weight: 'italic 400' });
     drawCornerMark(ctx, { onPhoto: true, layout });
   };
 

@@ -32,7 +32,7 @@ import { photoCaption } from '@/utils/photos/photoCaption';
 // It opens at once (17 Nov 2026, the user's wish: a spinner after tapping a photo already
 // on screen): `photo` is the photo as its gallery had it (with its screen-sized copy, the
 // galleries ask for `display`), shown straight away over its thumbnail, while the photo's
-// own reply (its themes, the download link, the landmark suggestions) loads behind it.
+// own reply (the download link, the landmark suggestions) loads behind it.
 // `list` is the gallery it came from, `{ filters }` (a usePhotoPage list, read from the
 // panel cache as it stands, paged on near the end) or `{ photos }`: Previous and Next under
 // the photo step through it, as do the arrow keys and a swipe, and a tap on the photo shows
@@ -388,10 +388,8 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
       {detailsOpen && photo ? (
         <PhotoDetailsDialog
           photo={photo}
-          own={Boolean(own)}
           canEdit={canEdit}
           locked={locked}
-          shareCode={shareCode}
           trips={trips}
           onChanged={applyChange}
           onSaved={(saved) => {

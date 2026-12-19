@@ -28,7 +28,7 @@ test.describe('The map page', () => {
       'Country list',
       'Where to go next',
       'Timeline',
-      'Badges and goals',
+      'Badges & Goals',
       'Photo album',
       'Share this map',
       'Map settings',

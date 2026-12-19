@@ -23,10 +23,10 @@ import {
 // Utils
 import { myMaps } from '@/utils/map/mapListCache';
 import { rememberLastMap } from '@/utils/map/lastMap';
+import { NAVY_PILL, NAVY_PILL_ICON } from '@/utils/layout/navyPill';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
-import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import PassportLoading from '@/components/passport/PassportLoading';
@@ -34,6 +34,8 @@ import PassportBook from '@/components/passport/PassportBook';
 import PassportCoverPicker from '@/components/passport/PassportCoverPicker';
 import PassportDetailsCard from '@/components/passport/PassportDetailsCard';
 import PassportMapPicker from '@/components/passport/PassportMapPicker';
+import PassportHero from '@/components/passport/PassportHero';
+import { BinocularsIcon, MapIcon } from '@/components/bucketList/bucketIcons';
 
 // Opened from a stamp, and only then fetched
 const PhotoViewer = lazy(() => import('@/components/photos/PhotoViewer'));
@@ -101,6 +103,7 @@ function PassportPage() {
   const mapId = routeMapId || ownPick;
   const openAt = useLocation().state?.openAt ?? null;
   const headingId = useId();
+  const linesId = useId();
   const [passport, setPassport] = useState(null);
   const [error, setError] = useState(null);
   const [photoId, setPhotoId] = useState(null);
@@ -208,56 +211,62 @@ function PassportPage() {
   return (
     <>
       <AppPageHead route={pageRoute} title={passport ? `${passport.map.name}: passport` : undefined} />
-      <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': headingId, 'aria-busy': !passport && !shownError ? 'true' : undefined }}>
-        <PageTitleCard
-          page='Passport'
-          title={passport?.map.name || 'Passport'}
-          headingId={headingId}
-          subtitle='A page for every country, in the order it was first visited, with a stamp for every landmark in the photos.'
-          stamp={['Passport', 'Control']}
-        >
+      {/* The bucket list's top across the page, "Switch passport" in it (19 Dec 2026, the user's
+          wish), then the book and its cards as wide as they were */}
+      <AppPageShell
+        width='max-w-[104rem]'
+        mainProps={{ 'aria-labelledby': headingId, 'aria-describedby': linesId, 'aria-busy': !passport && !shownError ? 'true' : undefined }}
+      >
+        <PassportHero headingId={headingId} linesId={linesId} title={passport?.map.name || 'Passport'}>
           {shareCode ? null : <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} />}
-          {/* Centred under the centred words above it (8 Dec 2026, the user's wish) */}
-          <Link to={backTo} data-back-to-map='' className='justify-self-center text-sm font-semibold text-ground-ink underline underline-offset-2'>
-            Back to the map
-          </Link>
-          {/* The map's wonders, a page of their own outside the book (15 Dec 2026, the user's wish) */}
-          {!shareCode && mapId ? (
-            <Link to={mapWondersPath(mapId)} data-wonders-link='' className='justify-self-center text-sm font-semibold text-ground-ink underline underline-offset-2'>
-              Wonders: every landmark seen
+          {/* The bucket list's navy pills (19 Dec 2026, the user's wish: "replace these buttons
+              with buttons like on the bucketlist page"): the whole width on a phone, side by side
+              from sm */}
+          <div className='grid w-full gap-3 sm:w-auto sm:grid-flow-col sm:auto-cols-max' data-passport-links=''>
+            <Link to={backTo} data-back-to-map='' className={NAVY_PILL}>
+              <MapIcon className={NAVY_PILL_ICON} />
+              Back to the map
             </Link>
-          ) : null}
-        </PageTitleCard>
-
-        {shownError ? (
-          <PaperCard>
-            <InlineAlert>{shownError}</InlineAlert>
-            {ownMap && defaultMap.noMap ? (
-              <Link to={WELCOME_PAGE_URL} className='btn-poster justify-self-start'>
-                Set up my map
+            {/* The map's wonders, a page of their own outside the book (15 Dec 2026, the user's wish) */}
+            {!shareCode && mapId ? (
+              <Link to={mapWondersPath(mapId)} data-wonders-link='' className={NAVY_PILL}>
+                <BinocularsIcon className={NAVY_PILL_ICON} />
+                Wonders: every landmark seen
               </Link>
             ) : null}
-          </PaperCard>
-        ) : null}
-        {/* A passport's shape, the ring turning round a passport stamp (16 Dec 2026, the user's
-            wish: as the photo album's, not a card with a spinner) */}
-        {!passport && !shownError ? <PassportLoading /> : null}
-        {passport ? (
-          <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
-        ) : null}
-        {passport && canEditTravellers ? (
-          <PassportDetailsCard
-            key={passport.map.id}
-            mapId={passport.map.id}
-            travellers={passport.travellers}
-            locked={mustVerifyEmail}
-            onSaved={detailsSaved}
-            onEditPhoto={travellerEdit?.onEditPhoto ?? null}
-            onEditSignature={travellerEdit?.onEditSignature ?? null}
-          />
-        ) : null}
-        {passport?.map.canChooseCover && !shareCode ? (
-          <PaperCard>
+          </div>
+        </PassportHero>
+
+        <div className='grid w-full min-w-0 max-w-4xl justify-self-center gap-6 pt-4 lg:pt-8' data-passport-content=''>
+          {shownError ? (
+            <PaperCard>
+              <InlineAlert>{shownError}</InlineAlert>
+              {ownMap && defaultMap.noMap ? (
+                <Link to={WELCOME_PAGE_URL} className='btn-poster justify-self-start'>
+                  Set up my map
+                </Link>
+              ) : null}
+            </PaperCard>
+          ) : null}
+          {/* A passport's shape, the ring turning round a passport stamp (16 Dec 2026, the user's
+              wish: as the photo album's, not a card with a spinner) */}
+          {!passport && !shownError ? <PassportLoading /> : null}
+          {passport ? (
+            <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
+          ) : null}
+          {passport && canEditTravellers ? (
+            <PassportDetailsCard
+              key={passport.map.id}
+              mapId={passport.map.id}
+              travellers={passport.travellers}
+              locked={mustVerifyEmail}
+              onSaved={detailsSaved}
+              onEditPhoto={travellerEdit?.onEditPhoto ?? null}
+              onEditSignature={travellerEdit?.onEditSignature ?? null}
+            />
+          ) : null}
+          {/* Its own card, in the boarding pass's look (19 Dec 2026) */}
+          {passport?.map.canChooseCover && !shareCode ? (
             <PassportCoverPicker
               value={passport.map.passportColour ?? null}
               lettering={passport.map.passportLettering ?? null}
@@ -267,8 +276,8 @@ function PassportPage() {
               busy={cover.busy}
               error={cover.error}
             />
-          </PaperCard>
-        ) : null}
+          ) : null}
+        </div>
       </AppPageShell>
 
       {photoId ? (

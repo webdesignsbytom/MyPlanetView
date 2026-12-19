@@ -118,10 +118,10 @@ describe('monthPageSchema', () => {
   it('lists the guides in the order shown, reviewed on the month’s check', () => {
     const schema = monthPageSchema(page, meta);
     expect(schema['@type']).toBe('CollectionPage');
-    expect(schema.url).toBe('https://myplanetview.com/where-to-go/june');
+    expect(schema.url).toBe('https://myplanetview.me/where-to-go/june');
     expect(schema.mainEntity.itemListElement.map((item) => item.url)).toEqual([
-      'https://myplanetview.com/countries/spain',
-      'https://myplanetview.com/countries/italy',
+      'https://myplanetview.me/countries/spain',
+      'https://myplanetview.me/countries/italy',
     ]);
     expect(schema.lastReviewed).toBe('2026-11-20');
     expect(monthPageSchema({ ...page, lastChecked: null }, meta)).not.toHaveProperty('lastReviewed');

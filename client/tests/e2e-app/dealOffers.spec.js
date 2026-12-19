@@ -49,6 +49,9 @@ test('an offer running shows on the map and the Pricing page, and a Checkout tak
   await expect(card.locator('[data-deal-offer="25"]')).toHaveText(
     `Your special offer: 25% off Business or First Class, for as long as you keep it. Until ${lastDay}.`,
   );
+  // Yearly first, as a month (19 Dec 2026, the user's wish); then monthly
+  await expect(card.locator('[data-deal-price="REGULAR"]')).toHaveText('£4.00 £3.00 a month, paid yearly (£35.99 a year, usually £47.99), for as long as you keep it');
+  await card.getByText('Monthly', { exact: true }).click();
   await expect(card.locator('[data-deal-price="REGULAR"]')).toHaveText('£5.99 £4.49 a month (usually £5.99), for as long as you keep it');
   await card.getByRole('button', { name: 'Upgrade to Business' }).click();
   await expect(page).toHaveURL(/\/account\?billing=success$/);

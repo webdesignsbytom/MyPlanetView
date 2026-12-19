@@ -5,6 +5,7 @@ import { getDb, me, newId, normaliseShareCode, session } from '../store';
 import { CONTACT_IMAGE_MAX_AGE_MS, UPLOAD_IMAGE_EXTENSIONS, mockUpload } from '../uploads';
 import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
 import { signupFunnelRows, signupSourcesView } from '../signupSources';
+import { mockPriceNumbers } from '../priceNumbers';
 
 // As the server's normalizeEmail (utils/sanitize.js): one plain address, at most 254
 const EMAIL_ADDRESS = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]+$/;
@@ -158,6 +159,8 @@ export function registerAdminRoutes() {
   route('GET', '/api/users/admin/sign-up-sources', () =>
     isAdmin() ? ok({ signupSources: signupSourcesView(signupFunnelRows(getDb())) }) : forbidden(),
   );
+  // The paying members, how free trials end and the months (docs/JOBS.md job 21; ../priceNumbers.js)
+  route('GET', '/api/users/admin/price-numbers', () => (isAdmin() ? ok({ priceNumbers: mockPriceNumbers(getDb()) }) : forbidden()));
   route('GET', '/api/users/admin/gifts', ({ query }) => {
     if (!isAdmin()) return forbidden();
     const db = getDb();

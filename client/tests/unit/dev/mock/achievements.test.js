@@ -37,9 +37,9 @@ describe('the badges', () => {
   it('count as the server counts them', () => {
     const cases = [
       { visited: new Set() },
-      { visited: new Set(['FR', 'IT', 'ES', 'GB', 'US']), stamps: [{ isUnesco: true }, { isUnesco: false }], photos: 120, themes: 3 },
+      { visited: new Set(['FR', 'IT', 'ES', 'GB', 'US']), stamps: [{ isUnesco: true }, { isUnesco: false }], photos: 120 },
       { visited: new Set(['XE', 'XC', 'IE', 'AQ', 'XS', 'XN']), splitUk: true },
-      { visited: new Set(COUNTRIES.map((c) => c.code)), photos: 1000, themes: 12 },
+      { visited: new Set(COUNTRIES.map((c) => c.code)), photos: 1000 },
     ];
     for (const facts of cases) expect(badgeProgress(facts)).toEqual(serverBadges.badgeProgress({ ...facts, continentByCode }));
   });
@@ -196,7 +196,7 @@ describe('goalProgress', () => {
 });
 
 describe('the map’s facts', () => {
-  it('counts the test user’s visits, photos, stamps and themes, hidden photos for editors only', () => {
+  it('counts the test user’s visits, photos and stamps, hidden photos for editors only', () => {
     const owner = loadMapFacts(HOME_MAP, { includeHidden: true });
     const viewer = loadMapFacts(HOME_MAP, { includeHidden: false });
     // The demo couple's 20 places (data/demoTravels.js)
@@ -206,7 +206,6 @@ describe('the map’s facts', () => {
     // 13 from photos and 12 landmarks ticked "been here"
     expect(owner.stamps).toHaveLength(25);
     expect(viewer.stamps).toHaveLength(24);
-    expect(owner.themes).toBe(2);
     expect(owner.firstPhotoAt.get('FR').toISOString()).toBe('2019-04-12T19:40:00.000Z');
   });
 });

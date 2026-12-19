@@ -6,7 +6,7 @@ Written 7 Dec 2026. These are the reasons to choose this site over another trave
 - creator briefs (`CREATOR-LIST.md`);
 - launch posts (`GO-LIVE.md`).
 
-**Everything here is built.** The name isn't settled yet, so "My Planet View" stands in for it.
+**Everything here is built.** The name is My Planet View, at myplanetview.me (19 Dec 2026).
 
 When this doc calls something unique, it means we haven't seen it done this way by the map apps we've looked at: Polarsteps, been, Visited, Globe and mapchart.net. Check a rival's current version before saying "only" or "first" in public.
 

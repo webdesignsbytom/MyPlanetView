@@ -14,7 +14,7 @@ describe('FaqPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-labelledby')).toBe('faq-title');
     expect(main.getAttribute('aria-describedby')).toBe('faq-subtitle');
-    expect(headings()).toEqual(['FAQ']);
+    expect(headings()).toEqual(['My Planet View FAQ']);
   });
 
   // 17 Dec 2026, the user's design: as wide as the bucket list's page

@@ -4,7 +4,8 @@ import { COLLECTION_TIER_LABELS, collectionPlaces, parseCollectionKey } from '@/
 import { badgeWords } from '@/utils/achievements/badges';
 import { badgeIcon } from '@/utils/achievements/badgeIcons';
 import { goalName, regionCountryCodes, regionName } from '@/utils/achievements/goals';
-import { oneShotCounts } from '@/utils/oneShots/oneShotRules';
+import { ONE_SHOT_LIST_NOUNS, oneShotProgress } from '@/utils/oneShots/oneShotWords';
+import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { iconShape } from './iconShape';
 import { medalsWords, placeWords } from '@/utils/vs/vsWords';
@@ -78,6 +79,7 @@ export function tripCardOptions(trip, map, design = null) {
     fileName: 'my-planet-view-trip.png',
     shareText: counted.length ? `Just back from ${trip.title}: ${counted.join(' in ')}.` : `Just back from ${trip.title}.`,
     dialogTitle: 'Share a picture of your trip',
+    dialogIntro: 'Your trip’s countries and counts for Instagram, WhatsApp or anywhere. Never your photos.',
   };
 }
 
@@ -106,29 +108,49 @@ export function collectionCardOptions(collection) {
           ? `Gold for ${collection.name}: its landmark, stamped in my travel passport.`
           : `Every one of ${collection.name}’s ${collection.total} landmarks, stamped in my travel passport.`,
     dialogTitle: 'Share your medal',
+    dialogIntro: 'Share your travel medal on Instagram, WhatsApp or anywhere.',
   };
 }
 
+// A One Shot's list counted on its card: what's ticked of it, and how many it has
+const ONE_SHOT_DONE_WORDS = Object.freeze({
+  WILDLIFE: ['animal seen', 'animals seen'],
+  WONDERS: ['wonder seen', 'wonders seen'],
+  JOURNEYS: ['journey done', 'journeys done'],
+});
+const ONE_SHOT_SAID = Object.freeze({ WILDLIFE: 'Seen it', WONDERS: 'Seen it', JOURNEYS: 'Done it' });
+
 /**
- * The card of Life's One Shots (24 Nov 2026): the places where they were seen or done coloured
- * in, and how many of each list are ticked. `ticks` are useOneShots' `oneShots`.
+ * The card of one of Life's One Shots ticked (19 Dec 2026, the user's wish: the panel's Share
+ * showed the world, so it moved onto each item and shares that one): "Life’s One Shots" over its
+ * name, a photo as a print (the tick's own first photo, else the item's Commons photo, `photo`
+ * (oneShotPhotoInfo), with its credit under it, as its licence asks; the place close up when
+ * neither can be fetched), and how far its list is. `ticks` are useOneShots' `oneShots`.
  */
-export function oneShotsCardOptions(map, ticks = []) {
-  const counts = oneShotCounts(ticks.map((tick) => tick.itemKey));
+export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map = null } = {}) {
+  const own = (tick?.photos?.length ? tick.photos : tick?.photo ? [tick.photo] : []).find((p) => p.kind !== 'VIDEO' && (p.displayUrl || p.thumbUrl)) || null;
+  const commons = !own && photo?.webp ? photo : null;
+  const { have, total } = oneShotProgress(ticks)[item.list];
+  const [one, many] = ONE_SHOT_DONE_WORDS[item.list];
+  const [noun, nouns] = ONE_SHOT_LIST_NOUNS[item.list];
+  const where = tick?.countryCode ? countryName(tick.countryCode) : '';
   return {
     kicker: 'Life’s One Shots',
-    title: map.name,
-    highlight: [...new Set(ticks.map((tick) => tick.countryCode).filter(Boolean))],
+    title: item.name,
+    highlight: tick?.countryCode ? [tick.countryCode] : [],
     stats: [
-      { value: counts.WILDLIFE, label: word(counts.WILDLIFE, 'animal', 'animals') },
-      { value: counts.WONDERS, label: word(counts.WONDERS, 'wonder', 'wonders') },
-      { value: counts.JOURNEYS, label: word(counts.JOURNEYS, 'journey', 'journeys') },
+      { value: have, label: word(have, one, many) },
+      { value: total, label: 'on the list' },
     ],
-    splitUk: Boolean(map.splitUk),
+    splitUk: Boolean(map?.splitUk),
     colours: null,
-    fileName: 'my-planet-view-one-shots.png',
-    shareText: `Life’s One Shots so far: ${counts.WILDLIFE} ${word(counts.WILDLIFE, 'animal', 'animals')}, ${counts.WONDERS} ${word(counts.WONDERS, 'wonder', 'wonders')} and ${counts.JOURNEYS} ${word(counts.JOURNEYS, 'journey', 'journeys')}.`,
-    dialogTitle: 'Share Life’s One Shots',
+    mapView: 'fit',
+    photo: own ? own.displayUrl || own.thumbUrl : commons ? commons.webp : null,
+    photoCredit: commons ? `Photo: ${commons.author}${commons.licence ? `, ${commons.licence}` : ''}` : '',
+    fileName: `my-planet-view-one-shot-${item.key}.png`,
+    shareText: `${ONE_SHOT_SAID[item.list]}: ${item.name}${where ? `, in ${where}` : ''}! ${have} of ${total} ${word(total, noun, nouns)} on my Life’s One Shots.`,
+    dialogTitle: 'Share your One Shot',
+    dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -161,6 +183,7 @@ export function bucketCardOptions(item, progress = null, map = null) {
     fileName: 'my-planet-view-bucket-list.png',
     shareText: bucketShareText(item, progress || {}),
     dialogTitle: 'Share what you ticked off',
+    dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -186,6 +209,7 @@ export function badgeCardOptions(badge, map = null) {
     fileName: `my-planet-view-badge-${String(badge.key).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
     shareText: `New badge on my travel map: ${words.name}! ${countries} ${word(countries, 'country', 'countries')} so far.`,
     dialogTitle: 'Share your badge',
+    dialogIntro: 'Share your new badge on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -226,6 +250,7 @@ export function goalCardOptions(goal, map = null, design = null) {
     fileName: 'my-planet-view-goal.png',
     shareText: `Goal reached on my travel map: ${name}!`,
     dialogTitle: 'Share your goal',
+    dialogIntro: 'Share your goal on Instagram, WhatsApp or anywhere.',
   };
 }
 
@@ -268,5 +293,6 @@ export function vsCardOptions(group) {
     fileName: 'my-planet-view-vs.png',
     shareText: `${ordinal ? `${ordinal} place` : 'Medals'} in “${group.title}”: ${medalsWords(me)}. Compare your travels with mine on My Planet View.`,
     dialogTitle: 'Share your medals',
+    dialogIntro: 'Share your medals on Instagram, WhatsApp or anywhere.',
   };
 }

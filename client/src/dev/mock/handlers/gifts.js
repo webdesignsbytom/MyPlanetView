@@ -4,9 +4,9 @@
 // and refunds don't happen. Gifts live in `db.gifts`.
 import { fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session } from '../store';
-import { addMonths, grantsOf, isLive, subscriptionOf } from '../plans';
+import { accountCurrency, addMonths, currencyAsked, grantsOf, isLive, subscriptionOf } from '../plans';
 import { userName } from '../views';
-import { planOf } from '@/utils/constants/plans';
+import { planOf, planPrice } from '@/utils/constants/plans';
 
 const GIFT_PLANS = ['REGULAR', 'PREMIUM'];
 const GIFT_MONTHS = 12;
@@ -35,6 +35,7 @@ const boughtView = (gift) => ({
   planName: planOf(gift.plan).name,
   months: gift.months,
   amountPence: gift.amountPence,
+  currency: String(gift.currency || 'gbp').toUpperCase(),
   toName: gift.toName,
   message: gift.message,
   status: status(gift),
@@ -52,16 +53,17 @@ const pageView = (gift) => ({
   fromName: gift.buyerId ? userName(gift.buyerId) : null,
   status: status(gift),
 });
-const offers = () => GIFT_PLANS.map((plan) => ({ plan, name: planOf(plan).name, months: GIFT_MONTHS, pence: planOf(plan).price.YEAR }));
+// In the account's currency (docs/API.md "Prices in your currency"), as the server's giftOffers
+const offers = (currency) => GIFT_PLANS.map((plan) => ({ plan, name: planOf(plan).name, months: GIFT_MONTHS, pence: planPrice(plan, 'YEAR', currency), currency }));
 
 export function registerGiftRoutes() {
-  route('GET', '/api/gifts', () => {
+  route('GET', '/api/gifts', (req) => {
     if (!session.signedIn) return signedOut();
     const mine = gifts().filter((g) => g.buyerId === me().id && g.paidAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return ok({ offers: offers(), gifts: mine.map(boughtView), paymentsEnabled: true });
+    return ok({ offers: offers(accountCurrency(me().id, currencyAsked(req)).currency), gifts: mine.map(boughtView), paymentsEnabled: true });
   });
 
-  route('POST', '/api/billing/gift-checkout', ({ body }) => {
+  route('POST', '/api/billing/gift-checkout', ({ body, query }) => {
     if (!session.signedIn) return signedOut();
     const input = body || {};
     if (!GIFT_PLANS.includes(input.plan)) return fail(400, M.invalidGiftPlan);
@@ -69,12 +71,14 @@ export function registerGiftRoutes() {
       if (input[field] != null && (typeof input[field] !== 'string' || input[field].trim().length > max)) return fail(400, M.invalidGiftText);
     }
     const now = new Date().toISOString();
+    const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
     gifts().push({
       id: newId(),
       code: newShareCode(),
       plan: input.plan,
       months: GIFT_MONTHS,
-      amountPence: planOf(input.plan).price.YEAR,
+      amountPence: planPrice(input.plan, 'YEAR', currency),
+      currency: currency.toLowerCase(),
       buyerId: me().id,
       toName: clean(input.toName, 60),
       message: clean(input.message, 300),

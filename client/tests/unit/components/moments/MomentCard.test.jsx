@@ -261,9 +261,13 @@ describe('MomentList', () => {
     expect(container.querySelectorAll('[data-plain-photo]')).toHaveLength(2);
   });
 
-  it('shows a spinner while loading', () => {
-    render(<MomentList list={listOf([], { loading: true })} />);
+  // 19 Dec 2026, the user's wish: its own loading stamp, never a plain spinner
+  it('shows its loading stamp while loading', () => {
+    const { container } = render(<MomentList list={listOf([], { loading: true })} />);
     expect(screen.getByText('Loading moments…')).toBeTruthy();
+    const loader = container.querySelector('[data-list-loading="moments"]');
+    expect(loader.getAttribute('role')).toBe('status');
+    expect(loader.querySelector('[data-busy-ring]')).toBeTruthy();
   });
 
   it('gives editors “Add a moment”, which opens the form in place and saves into the list', () => {

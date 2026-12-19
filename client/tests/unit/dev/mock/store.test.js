@@ -65,12 +65,32 @@ describe('loadStore', () => {
     expect(getDb().maps.some((m) => m.id === HOME_MAP)).toBe(true);
   });
 
+  // The monthly photo themes were deleted (19 Dec 2026, the user's wish): a store saved before
+  // loses them as the server's migration takes them
+  it('drops the photo themes of a store saved before they were deleted', () => {
+    saveOld([], (db) => {
+      db.themes = [{ id: 't1', month: '2026-11', title: 'Doors' }];
+      db.themeEntries = [{ themeId: 't1', photoId: 'photo-eiffel', mapId: HOME_MAP }];
+      db.badgeAwards = [...(db.badgeAwards || []), { mapId: HOME_MAP, badgeKey: 'themes-3', earnedAt: '2026-11-05T00:00:00.000Z' }];
+      db.challenges.push({ id: 'ch-themes', title: 'Theme photos', measure: 'THEME_PHOTOS', startsOn: '2026-01-01', endsOn: '2026-12-31' });
+      db.challengeEntries.push({ challengeId: 'ch-themes', userId: db.users[0].id, mapId: HOME_MAP });
+      return db;
+    });
+    const db = loadStore();
+    expect(db.themes).toBeUndefined();
+    expect(db.themeEntries).toBeUndefined();
+    expect(db.badgeAwards.some((a) => a.badgeKey.startsWith('themes-'))).toBe(false);
+    expect(db.challenges.some((c) => c.id === 'ch-themes')).toBe(false);
+    expect(db.challengeEntries.some((e) => e.challengeId === 'ch-themes')).toBe(false);
+    // The rest stays
+    expect(db.challenges.length).toBeGreaterThan(0);
+  });
+
   it('drops this session’s uploads, which died with the last page, and every link to them', () => {
     saveOld([], (db) => {
       db.photos.push({ id: 'p-blob', mapId: HOME_MAP, countryCode: 'FR', image: { kind: 'blob', thumbKey: 'k' }, createdAt: new Date().toISOString() });
       db.photoLandmarks.push({ photoId: 'p-blob', mapId: HOME_MAP, landmarkId: 'lm-eiffel-tower', confirmed: true });
       db.landmarkCovers = [{ mapId: HOME_MAP, landmarkId: 'lm-eiffel-tower', photoId: 'p-blob' }];
-      db.themeEntries.push({ themeId: 't', photoId: 'p-blob', mapId: HOME_MAP });
       db.trips[0].coverPhotoId = 'p-blob';
       db.moments[0].photoIds = ['p-blob', 'photo-eiffel'];
       return db;
@@ -79,7 +99,6 @@ describe('loadStore', () => {
     expect(db.photos.some((p) => p.id === 'p-blob')).toBe(false);
     expect(db.photoLandmarks.some((pl) => pl.photoId === 'p-blob')).toBe(false);
     expect(db.landmarkCovers).toEqual([]);
-    expect(db.themeEntries.some((e) => e.photoId === 'p-blob')).toBe(false);
     expect(db.trips[0].coverPhotoId).toBeNull();
     expect(db.moments[0].photoIds).toEqual(['photo-eiffel']);
   });
@@ -106,11 +125,8 @@ describe('loadStore', () => {
     expect(db.users[3].promoTrialUsedAt).toBeNull();
   });
 
-  it('adds the travel offers, themes, challenges, Vs comparisons, goals, badges and country maps a store lacks', () => {
-    saveOld(['offers', 'offerClicks', 'goals', 'badgeAwards', 'challenges', 'challengeEntries', 'vsGroups', 'vsMembers', 'subdivisionVisits', 'pins', 'pinVisits'], (db) => {
-      db.themes = [];
-      return db;
-    });
+  it('adds the travel offers, challenges, Vs comparisons, goals, badges and country maps a store lacks', () => {
+    saveOld(['offers', 'offerClicks', 'goals', 'badgeAwards', 'challenges', 'challengeEntries', 'vsGroups', 'vsMembers', 'subdivisionVisits', 'pins', 'pinVisits']);
     const db = loadStore();
     expect(db.offers.length).toBeGreaterThan(20);
     expect(db.offerClicks.length).toBe(4);
@@ -123,8 +139,6 @@ describe('loadStore', () => {
     expect(db.subdivisionVisits.map((v) => v.code)).toEqual(['US-NY', 'US-MA', 'US-CA']);
     expect(db.pins.map((p) => p.id)).toEqual(['pin-paris']);
     expect(db.pinVisits).toHaveLength(2);
-    const month = new Date().toISOString().slice(0, 7);
-    expect(db.themes.some((t) => String(t.month).slice(0, 7) === month)).toBe(true);
   });
 
   it('adds the seed’s postcards to a store from before them, and keeps a store’s own', () => {

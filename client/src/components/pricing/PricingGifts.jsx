@@ -1,21 +1,34 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 // Data
-import { gifts } from '@/utils/data/pricingData';
+import { DEFAULT_CURRENCY } from '@/utils/constants/plans';
+import { giftsFor } from '@/utils/data/pricingData';
 // Constants
 import { GIFTS_PAGE_URL } from '@/utils/constants/routes';
 // Components
-import PaperCard from '@/components/common/PaperCard';
+import ButtonLink from '@/components/common/ButtonLink';
+import { BANNER_STAMP_SIZE, GiftStamp } from './PricingStamps';
+import PricingTicketBanner from './PricingTicketBanner';
 
-// Gifts (docs/API.md "Gifts"): a year of Business or First Class, paid once, to give
-function PricingGifts() {
+/**
+ * Gifts (docs/API.md "Gifts"): a year of Business or First Class, paid once, to give. A banner
+ * across the page in Vs mode's look (19 Dec 2026, the user's wish: a travel ticket style): a navy
+ * card (cream in dark mode), its kicker, its h2 ("A year of travel"), the words and the way to
+ * the gifts page, with the round "Gift" stamp whole in its own part on the right, behind a dashed
+ * line (PricingTicketBanner, the same day: "inside the container ... dashed lines like this example").
+ */
+function PricingGifts({ currency = DEFAULT_CURRENCY }) {
+  const gifts = giftsFor(currency);
   return (
-    <PaperCard title='Give it as a gift' titleId='pricing-gifts-heading'>
+    <PricingTicketBanner
+      titleId='pricing-gifts-heading'
+      kicker={gifts.kicker}
+      title={gifts.title}
+      stamp={<GiftStamp className={BANNER_STAMP_SIZE} />}
+      data-pricing-gifts=''
+    >
       <p className='max-w-prose leading-relaxed'>{gifts.intro}</p>
-      <Link to={GIFTS_PAGE_URL} className='btn-poster justify-self-start'>
-        {gifts.cta}
-      </Link>
-    </PaperCard>
+      <ButtonLink to={GIFTS_PAGE_URL}>{gifts.cta}</ButtonLink>
+    </PricingTicketBanner>
   );
 }
 

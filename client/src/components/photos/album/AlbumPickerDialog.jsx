@@ -22,9 +22,19 @@ const NO_TRIPS = [];
  * `max` (then `fullText` says so); `photosOnly` leaves videos unchosen. "Done", its close stamp or
  * Escape closes it (`onClose`), the choice kept. The whole screen but a margin on a phone, a fixed
  * size elsewhere, so it never changes size as its views do. `trips`: the map's own, for its
- * trips' folders.
+ * trips' folders. `title` the dialog's (the print shop's, which takes one photo: "Choose a photo").
  */
-function AlbumPickerDialog({ source, chosen, onChange, max, photosOnly = false, fullText = 'That’s the most you can choose.', trips = NO_TRIPS, onClose }) {
+function AlbumPickerDialog({
+  source,
+  chosen,
+  onChange,
+  max,
+  photosOnly = false,
+  fullText = 'That’s the most you can choose.',
+  trips = NO_TRIPS,
+  title = 'Choose your photos',
+  onClose,
+}) {
   const onPhone = useMediaQuery(PHONE_QUERY);
   const [note, setNote] = useState(null);
   const ids = useMemo(() => new Set(chosen.map((photo) => photo.id)), [chosen]);
@@ -51,7 +61,7 @@ function AlbumPickerDialog({ source, chosen, onChange, max, photosOnly = false, 
   };
 
   return createPortal(
-    <Modal title='Choose your photos' onClose={onClose} widest fill fixedBody='grid-rows-[auto_minmax(0,1fr)] nophone:h-[min(80vh,52rem)]'>
+    <Modal title={title} onClose={onClose} widest fill fixedBody='grid-rows-[auto_minmax(0,1fr)] nophone:h-[min(80vh,52rem)]'>
       <AlbumPickContext.Provider value={pick}>
         <PhotoAlbumViews photoSource={source} onPhone={onPhone} searchPlaceholder={onPhone ? 'Search…' : 'Search photos…'} trips={trips}>
           {({ view, viewPicker, search, body }) => (

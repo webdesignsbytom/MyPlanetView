@@ -2,23 +2,25 @@
 // Business or First Class for as long as they keep it, sent by email a few times a year to those
 // who said yes, 7 days to take it. The rules below are the server's
 // (server/src/utils/dealOffers.js, compared by a test; the mock uses them); the words are the
-// site's. GET /billing's `deal` is `{ id, percentOff, endsAt, prices }`, or null.
-import { PAID_PLAN_IDS, formatPence, planOf } from '@/utils/constants/plans';
+// site's. GET /billing's `deal` is `{ id, percentOff, endsAt, currency, prices }`, or null.
+import { DEFAULT_CURRENCY, PAID_PLAN_IDS, currencyOf, formatPrice, planPrice } from '@/utils/constants/plans';
 
 export const DEAL_PERCENT_OFF = 25;
 export const DEAL_DAYS = 7;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** A paid plan's price with the offer, in pence, rounded as Stripe rounds a discount. */
-export const dealPricePence = (planId, interval, percentOff = DEAL_PERCENT_OFF) => {
-  const usual = planOf(planId).price[interval];
+/** A paid plan's price with the offer, in `currency`'s smallest unit, rounded as Stripe rounds a discount. */
+export const dealPricePence = (planId, interval, percentOff = DEAL_PERCENT_OFF, currency = DEFAULT_CURRENCY) => {
+  const usual = planPrice(planId, interval, currency);
   return usual == null ? null : usual - Math.round((usual * percentOff) / 100);
 };
 
-/** The paid plans' prices with the offer: `{ REGULAR: { MONTH, YEAR }, PREMIUM: { MONTH, YEAR } }`. */
-export const dealPricesView = (percentOff = DEAL_PERCENT_OFF) =>
-  Object.fromEntries(PAID_PLAN_IDS.map((id) => [id, { MONTH: dealPricePence(id, 'MONTH', percentOff), YEAR: dealPricePence(id, 'YEAR', percentOff) }]));
+/** The paid plans' prices with the offer in `currency`: `{ REGULAR: { MONTH, YEAR }, PREMIUM: { MONTH, YEAR } }`. */
+export const dealPricesView = (percentOff = DEAL_PERCENT_OFF, currency = DEFAULT_CURRENCY) =>
+  Object.fromEntries(
+    PAID_PLAN_IDS.map((id) => [id, { MONTH: dealPricePence(id, 'MONTH', percentOff, currency), YEAR: dealPricePence(id, 'YEAR', percentOff, currency) }])
+  );
 
 /** When an offer sent at `sentAt` ends: the end of its seventh day, UTC. */
 export const dealEndsAt = (sentAt = new Date()) =>
@@ -28,10 +30,16 @@ export const dealEndsAt = (sentAt = new Date()) =>
 export const isRunningDeal = (offer, now = new Date()) =>
   Boolean(offer) && !offer.takenAt && new Date(offer.endsAt).getTime() > now.getTime();
 
-/** GET /billing's `deal`: `{ id, percentOff, endsAt, prices }`, or null. */
-export const dealView = (offer, now = new Date()) =>
+/** GET /billing's `deal`: `{ id, percentOff, endsAt, currency, prices }` (`prices` in `currency`), or null. */
+export const dealView = (offer, now = new Date(), currency = DEFAULT_CURRENCY) =>
   isRunningDeal(offer, now)
-    ? { id: offer.id, percentOff: offer.percentOff, endsAt: new Date(offer.endsAt).toISOString(), prices: dealPricesView(offer.percentOff) }
+    ? {
+        id: offer.id,
+        percentOff: offer.percentOff,
+        endsAt: new Date(offer.endsAt).toISOString(),
+        currency: currencyOf(currency) ?? DEFAULT_CURRENCY,
+        prices: dealPricesView(offer.percentOff, currency),
+      }
     : null;
 
 // ── The words ────────────────────────────────────────────────────────────────
@@ -39,9 +47,14 @@ export const dealView = (offer, now = new Date()) =>
 /** The offer's name, said beside its prices. */
 export const DEAL_NAME = 'Your special offer';
 
-/** A plan's price with the offer: the server's, else worked out. */
-export const dealPrice = (deal, planId, interval) =>
-  deal?.prices?.[planId]?.[interval] ?? (PAID_PLAN_IDS.includes(planId) ? dealPricePence(planId, interval, deal?.percentOff) : null);
+/** A plan's price with the offer in `currency`, worked out from its percentage and the price table. */
+export const dealPrice = (deal, planId, interval, currency) => {
+  if (!PAID_PLAN_IDS.includes(planId)) return null;
+  // The server's (the offer's `prices`) when it's in this currency, or names none
+  const sameCurrency = !deal?.currency || currencyOf(deal.currency) === (currencyOf(currency) ?? DEFAULT_CURRENCY);
+  const sent = sameCurrency ? deal?.prices?.[planId]?.[interval] : undefined;
+  return Number.isFinite(sent) ? sent : dealPricePence(planId, interval, deal?.percentOff, currency);
+};
 
 /** Its last day, as the email says it (UTC): "Tuesday 16 March". */
 export const dealLastDay = (deal) =>
@@ -62,8 +75,8 @@ export const dealTagWords = (deal) => ({
 /** The account page's line for an offer its subscription took (GET /billing's `dealKept`). */
 export const dealKeptText = (kept) => `Special offer: ${kept.percentOff}% off your plan, for as long as you keep paying.`;
 
-/** "£4.49 a month, usually £5.99", for a plan line or a screen reader. */
-export const dealPriceWords = (deal, planId, interval) => {
+/** "£4.49 a month, usually £5.99" in `currency`, for a plan line or a screen reader. */
+export const dealPriceWords = (deal, planId, interval, currency) => {
   const every = interval === 'YEAR' ? 'a year' : 'a month';
-  return `${formatPence(dealPrice(deal, planId, interval))} ${every}, usually ${formatPence(planOf(planId).price[interval])}`;
+  return `${formatPrice(dealPrice(deal, planId, interval, currency), currency)} ${every}, usually ${formatPrice(planPrice(planId, interval, currency), currency)}`;
 };

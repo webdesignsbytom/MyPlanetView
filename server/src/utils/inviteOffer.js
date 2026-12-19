@@ -4,7 +4,7 @@
 // signing up. It goes by the map's plan (its owner's, whoever sent the invite). Never with a
 // promo code: an account gets one introductory offer. Pure; services/billing/inviteOffer.js
 // reads the rows. The client copies the numbers (utils/plans/inviteOffer.js).
-import { PLANS, planOf } from './constants/plans.js';
+import { DEFAULT_CURRENCY, currencyOf, planOf, planPrice } from './constants/plans.js';
 
 export const INVITE_OFFER_DAYS = 7;
 export const INVITE_OFFER_MONTHS = 3;
@@ -40,22 +40,28 @@ export function usableInviteOffer(profile, { now = new Date(), plan = null, hasS
 }
 
 /**
- * A yearly plan's saving, in pence: the same as 3 half-price months of the monthly price (a
- * Stripe coupon "for 3 months" would halve the whole first year, its one bill in that time).
+ * A yearly plan's saving, in `currency`'s smallest unit: the same as 3 half-price months of the
+ * monthly price (a Stripe coupon "for 3 months" would halve the whole first year, its one bill in
+ * that time).
  */
-export const yearlyInviteSaving = (plan) =>
-  Math.round((PLANS[plan].price.MONTH * INVITE_OFFER_MONTHS * INVITE_OFFER_PERCENT_OFF) / 100);
+export const yearlyInviteSaving = (plan, currency = DEFAULT_CURRENCY) =>
+  Math.round((planPrice(plan, 'MONTH', currency) * INVITE_OFFER_MONTHS * INVITE_OFFER_PERCENT_OFF) / 100);
 
 /**
  * The Stripe coupon for a Checkout: its id and how to make it if Stripe hasn't one yet. A yearly
  * coupon's id carries its amount, so a change of price makes a new one (15 Dec 2026: Stripe keeps
- * the old coupon, at the old price's saving, under the old id).
+ * the old coupon, at the old price's saving, under the old id), and its currency, as an amount off
+ * applies only to a Checkout in that currency (docs/API.md "Prices in your currency"; pounds' ids
+ * stay as they were made before).
  */
-export function inviteOfferCoupon(plan, interval) {
+export function inviteOfferCoupon(plan, interval, currency = DEFAULT_CURRENCY) {
   if (interval === 'YEAR') {
+    const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
+    const saving = yearlyInviteSaving(plan, code);
+    const inCurrency = code === 'GBP' ? '' : `${code.toLowerCase()}-`;
     return {
-      id: `invite-offer-year-${plan.toLowerCase()}-${yearlyInviteSaving(plan)}`,
-      create: { amount_off: yearlyInviteSaving(plan), currency: 'gbp', duration: 'once', name: `Invite offer: ${planOf(plan).name}, first year` },
+      id: `invite-offer-year-${plan.toLowerCase()}-${inCurrency}${saving}`,
+      create: { amount_off: saving, currency: code.toLowerCase(), duration: 'once', name: `Invite offer: ${planOf(plan).name}, first year` },
     };
   }
   return {

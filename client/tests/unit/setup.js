@@ -18,6 +18,18 @@ try {
   // a `@vitest-environment node` test has no storage, and so no samples
 }
 
+// Prices in pounds (utils/plans/currency.js CURRENCY_KEY, the currency picker's choice): the
+// tests were written in pounds, and the machine's own time zone must never change what they see.
+// tests/unit/utils/plans/currency.test.js clears it to test the guess.
+const pickPounds = () => {
+  try {
+    localStorage.setItem('mpv:currency', 'GBP');
+  } catch {
+    // a `@vitest-environment node` test has no storage
+  }
+};
+pickPounds();
+
 afterEach(() => {
   cleanup();
   try {
@@ -26,4 +38,5 @@ afterEach(() => {
   } catch {
     // a `@vitest-environment node` test has no storage
   }
+  pickPounds();
 });

@@ -26,6 +26,24 @@ describe('BucketRow', () => {
     expect(container.querySelector('.bucket-tick svg')).toBeTruthy();
   });
 
+  // 19 Dec 2026, the user's wish: "just a tiny bit more style": the tick on a stub behind a dashed
+  // perforation punched top and bottom (from sm: on a phone the buttons need the room), and the
+  // picture a small print in a white frame, tilted
+  it('puts its tick on a stub behind a punched perforation, hidden from screen readers, and its picture on a print', () => {
+    const { container } = render(<BucketRow item={KISS} />);
+    const stub = container.querySelector('[data-bucket-stub]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.querySelector('.bucket-tick')).toBeTruthy();
+    const perforation = stub.querySelector('[data-bucket-perforation]');
+    expect(perforation.className).toContain('border-dashed');
+    expect(perforation.className).toContain('hidden');
+    expect(perforation.className).toContain('sm:block');
+    expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    const picture = container.querySelector('[data-bucket-picture]');
+    expect(picture.className).toContain('bucket-row-picture');
+    expect(picture.className).toContain('-rotate-2');
+  });
+
   it('shows a thing still to do with an empty ring, its note and a globe when it has no place', () => {
     const { container } = render(<BucketRow item={DOLPHINS} />);
     expect(container.textContent).not.toContain('Done');

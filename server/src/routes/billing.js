@@ -8,6 +8,7 @@ import {
   getFoundingHandler,
   getTrialHandler,
   portalHandler,
+  setCurrencyHandler,
   startTrialHandler,
 } from '../controllers/billing.js';
 import { giftCheckoutHandler } from '../controllers/gifts.js';
@@ -33,6 +34,9 @@ router.get('/', getBillingHandler);
 router.get('/trial', getTrialHandler);
 // A special offer for a free member (JOBS.md job 22): the running one, for the map's note
 router.get('/deal', getDealHandler);
+// The currency the account sees prices in (docs/API.md "Prices in your currency"): a setting, no
+// payment, so no verified email needed
+router.put('/currency', setCurrencyHandler);
 router.post('/trials', verified, billingLimiter, startTrialHandler);
 router.post('/checkout', verified, billingLimiter, checkoutHandler);
 router.post('/change-plan', verified, billingLimiter, changePlanHandler);

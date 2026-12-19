@@ -1,4 +1,6 @@
 import React from 'react';
+// Utils
+import { ACCOUNT_SECTIONS } from '@/utils/account/accountSections';
 // Components
 import AccountCard from './AccountCard';
 import AccountProfileSection from './AccountProfileSection';
@@ -14,60 +16,37 @@ import AccountDataSection from './AccountDataSection';
 import AccountDeleteSection from './AccountDeleteSection';
 import ChangePasswordForm from '@/components/forms/ChangePasswordForm';
 
-// The account page's paper cards, under its title (inside AppPageShell's <main>)
+// What each section's card holds: the postcards sent from the map, each by its own link
+// (docs/API.md "Postcards"); "Invite a friend", give a month, get a month (docs/API.md)
+const BODIES = {
+  profile: AccountProfileSection,
+  email: AccountEmailSection,
+  password: ChangePasswordForm,
+  sessions: AccountSessionsSection,
+  plan: AccountPlanSection,
+  gifts: AccountGiftsSection,
+  invite: AccountReferralSection,
+  postcards: AccountPostcardsSection,
+  import: AccountImportSection,
+  emails: AccountEmailsSection,
+  data: AccountDataSection,
+  delete: AccountDeleteSection,
+};
+
+// The account page's cards, in the order and groups of utils/account/accountSections.js (19 Dec
+// 2026: You, then Membership, Your travels and Privacy, as its index lists them)
 function AccountPageMainContainer() {
   return (
-    <>
-      <AccountCard id='account-profile' title='Profile'>
-        <AccountProfileSection />
-      </AccountCard>
-
-      <AccountCard id='account-plan' title='Your plan'>
-        <AccountPlanSection />
-      </AccountCard>
-
-      <AccountCard id='account-gifts' title='Gifts'>
-        <AccountGiftsSection />
-      </AccountCard>
-
-      {/* The postcards sent from the map, each by its own link (docs/API.md "Postcards") */}
-      <AccountCard id='account-postcards' title='Postcards you sent'>
-        <AccountPostcardsSection />
-      </AccountCard>
-
-      {/* Give a month, get a month (docs/API.md) */}
-      <AccountCard id='account-invite' title='Invite a friend'>
-        <AccountReferralSection />
-      </AccountCard>
-
-      <AccountCard id='account-import' title='Bring your travels'>
-        <AccountImportSection />
-      </AccountCard>
-
-      <AccountCard id='account-emails' title='Emails we send'>
-        <AccountEmailsSection />
-      </AccountCard>
-
-      <AccountCard id='account-email' title='Email'>
-        <AccountEmailSection />
-      </AccountCard>
-
-      <AccountCard id='account-password' title='Password'>
-        <ChangePasswordForm />
-      </AccountCard>
-
-      <AccountCard id='account-sessions' title='Devices'>
-        <AccountSessionsSection />
-      </AccountCard>
-
-      <AccountCard id='account-data' title='Your data'>
-        <AccountDataSection />
-      </AccountCard>
-
-      <AccountCard id='account-delete' title='Delete account' danger>
-        <AccountDeleteSection />
-      </AccountCard>
-    </>
+    <div className='grid min-w-0 gap-6' data-account-cards=''>
+      {ACCOUNT_SECTIONS.map((section) => {
+        const Body = BODIES[section.id];
+        return (
+          <AccountCard key={section.id} id={section.id} title={section.title} danger={section.danger}>
+            <Body />
+          </AccountCard>
+        );
+      })}
+    </div>
   );
 }
 

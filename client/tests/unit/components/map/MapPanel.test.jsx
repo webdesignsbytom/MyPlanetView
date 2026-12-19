@@ -142,10 +142,14 @@ describe('MapPanel in the atlas look', () => {
     expect(panel.className).toContain('atlas-fields');
     expect(panel.className).not.toContain('ticket-edge');
     const header = panel.querySelector('header');
-    expect(header.className).not.toContain('paper-aged');
     expect(header.querySelector('h2').className).toContain('text-atlas-title');
-    expect(header.querySelector('.atlas-rule')).toBeTruthy();
-    expect(screen.getByLabelText('Close Travel statistics')).toBeTruthy();
+    // The title's row on the lighter paper, as a country's ticket's header, the gold rule under
+    // it (19 Dec 2026, the user's wish: "All the menu panels that open need this")
+    const strip = header.querySelector('[data-panel-header-strip]');
+    expect(strip.className).toContain('paper-aged');
+    expect(strip.contains(header.querySelector('h2'))).toBe(true);
+    expect(strip.contains(screen.getByLabelText('Close Travel statistics'))).toBe(true);
+    expect(strip.nextElementSibling.className).toContain('atlas-rule');
   });
 
   it('is the poster look’s paperwork anywhere else', () => {
@@ -197,13 +201,15 @@ describe('MapPanel: actions and a body that doesn’t scroll', () => {
         </SiteLookContext.Provider>,
       );
       const header = document.querySelector('[data-map-panel] header');
+      // The atlas look's title row is its lighter strip, the rule under it
+      const row = header.querySelector('[data-panel-header-strip]') ?? header;
       const actions = header.querySelector('[data-panel-actions]');
       expect(actions.textContent).toBe('Share');
       // Title, the buttons, the close stamp
-      expect(header.className).toContain('grid-cols-[minmax(0,1fr)_auto_auto]');
+      expect(row.className).toContain('grid-cols-[minmax(0,1fr)_auto_auto]');
       expect(actions.previousElementSibling.tagName).toBe('H2');
       expect(actions.nextElementSibling.getAttribute('aria-label')).toBe('Close Life’s One Shots');
-      if (look === 'atlas') expect(header.querySelector('.atlas-rule').className).toContain('col-span-3');
+      if (look === 'atlas') expect(row.nextElementSibling.className).toContain('atlas-rule');
       unmount();
     }
     // None: the title and the stamp alone

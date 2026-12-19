@@ -1,0 +1,14 @@
+The Pricing page's photos (19 Dec 2026), from Wikimedia Commons. Every one is public domain or CC0, so none needs a credit line on the page (utils/pricing/pricingPictures.js; a test checks the licences, and the credits page lists them). Cut to 3:2 from their postcard copies (assets/media/postcardPhotos/) and saved as AVIF (4:2:0) and WebP.
+
+The two prints at the top:
+
+hero-trunk-bay-640|1200: "StJohnTrunkBay.jpg" by Ben Whitney, public domain
+https://commons.wikimedia.org/wiki/File:StJohnTrunkBay.jpg
+
+hero-fanjingshan-640|1200: "Fanjingshan-new.jpg" by sizzhot0, CC0
+https://commons.wikimedia.org/wiki/File:Fanjingshan-new.jpg
+
+The closing banner:
+
+banner-ha-long-bay-640|1200: "Halong ensemble (colour corrected).jpg" by Thierry Borie, colour adjusted by Lycaon, public domain
+https://commons.wikimedia.org/wiki/File:Halong_ensemble_(colour_corrected).jpg

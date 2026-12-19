@@ -10,7 +10,9 @@ import TagFilterSelect from '@/components/photos/TagFilterSelect';
 import { SHOW_PHOTOS_MAX, choosable } from '@/utils/shows/showRules';
 import { photoLabel } from '@/utils/photos/photoLabel';
 
-const TILE = 'relative grid aspect-square w-full overflow-hidden border-4 bg-poster-cream shadow-paper';
+// Edge to edge, no frame (19 Dec 2026, the user's wish): a chosen one shows by its tick, the focus
+// ring drawn inside the tile, as the next one would cover it
+const TILE = 'relative grid aspect-square w-full overflow-hidden bg-poster-cream focus-visible:-outline-offset-4';
 const LINK_BUTTON = 'text-sm font-medium underline underline-offset-2 disabled:no-underline disabled:opacity-50';
 
 /**
@@ -61,19 +63,19 @@ function ShowPhotoPicker({
       </div>
 
       {offered.length ? (
-        <ul className='grid grid-cols-3 gap-2 sm:grid-cols-5' aria-label='Photos to choose from'>
+        <ul className='grid grid-cols-3 sm:grid-cols-5' aria-label='Photos to choose from' data-show-photos>
           {offered.map((photo) => {
             const on = chosenIds.has(photo.id);
             const hidden = !canChoose(photo);
             return (
-              <li key={photo.id} className='grid gap-0.5'>
+              <li key={photo.id} className='relative grid'>
                 <button
                   type='button'
                   aria-pressed={on}
                   disabled={hidden || (!on && full)}
                   onClick={() => toggle(photo)}
                   data-show-photo={photo.id}
-                  className={`${TILE} disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-poster-red' : 'border-poster-cream'}`}
+                  className={`${TILE} disabled:cursor-not-allowed disabled:opacity-40`}
                 >
                   {photo.thumbUrl ? <img src={photo.thumbUrl} alt='' loading='lazy' draggable={false} className='h-full w-full object-cover' /> : null}
                   <span className='sr-only'>
@@ -92,7 +94,10 @@ function ShowPhotoPicker({
                   ) : null}
                 </button>
                 {hidden ? (
-                  <span aria-hidden='true' className='text-center text-2xs'>
+                  <span
+                    aria-hidden='true'
+                    className='pointer-events-none absolute inset-x-0 bottom-0 bg-poster-ink/70 py-0.5 text-center text-2xs text-poster-cream'
+                  >
                     Hidden
                   </span>
                 ) : null}

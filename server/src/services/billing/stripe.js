@@ -26,7 +26,7 @@ export const paymentsEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY);
 export async function stripeClient() {
   if (!paymentsEnabled()) throw new Error('STRIPE_SECRET_KEY is not set');
   const Stripe = await loadSdk();
-  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { maxNetworkRetries: 2, appInfo: { name: 'MyPlanetView' } });
+  client ??= new Stripe(process.env.STRIPE_SECRET_KEY, { maxNetworkRetries: 2, appInfo: { name: 'My Planet View' } });
   return client;
 }
 
@@ -43,7 +43,7 @@ const PLAN_PRICE_ENV = {
   PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_YEAR' },
 };
 // The founding members' price (docs/API.md "Founding members' price"): prices of their own,
-// £4.49 / £35.99 and £5.99 / £47.99 (PLANS[...].foundingPrice), plan lines like the usual ones
+// £4.49 / £35.99 and £5.99 / £47.99 in pounds (PRICES' `founding`, every currency an option), plan lines like the usual ones
 const FOUNDING_PRICE_ENV = {
   REGULAR: { MONTH: 'STRIPE_PRICE_REGULAR_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_REGULAR_FOUNDING_YEAR' },
   PREMIUM: { MONTH: 'STRIPE_PRICE_PREMIUM_FOUNDING_MONTH', YEAR: 'STRIPE_PRICE_PREMIUM_FOUNDING_YEAR' },

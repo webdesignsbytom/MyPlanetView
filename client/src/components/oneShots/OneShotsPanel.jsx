@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaBinoculars, FaChevronLeft, FaPlane, FaShareAlt } from 'react-icons/fa';
+import { FaBinoculars, FaChevronLeft, FaPlane } from 'react-icons/fa';
 // Hooks
 import { useOneShotPhotoState } from '@/hooks/useOneShotPhotos';
 import useMediaQuery from '@/hooks/useMediaQuery';
@@ -53,16 +53,20 @@ function suggestionWords(suggestion) {
   return `You’ve been to the ${countryName(suggestion.code)}`;
 }
 
-// Where the three lists fit as a button each in the header, beside the title and Share, in
+// Where the three lists fit as a button each in the header, beside the title, in
 // place of the dropdown (17 Dec 2026, the user's wish: "on large containers where it will fit");
 // the panel is 76% of the window there (MapPanel `wide`). Measured with the longest counts
 // ("Wildlife 80/80", "Journeys and feats 43/43"): from 1280px the title keeps its one line, with room to spare
 export const LIST_BUTTONS_QUERY = '(min-width: 1280px) and (min-height: 500px)';
 
-// The header's buttons, small: Share the atlas button's burgundy pill; the lists the site's blue
+// The header's list buttons, small: the site's blue
 // secondary buttons, the chosen one burgundy (the same day, the user's wish)
 const SMALL = '[--btn-size:0.95rem] [--btn-leading:1.25rem] [--btn-pad-y:0.4rem] [--btn-pad-x:0.95rem]';
-const PILL = `btn-atlas grid-flow-col gap-2 ${SMALL}`;
+
+// What scrolls the chapter (or a phone's index): 0.75rem of room either side reaching out past
+// the column's edges (-mx-3 px-3, into the panel's own padding), so what's in it keeps to the
+// column while the cards' room round them (for a seal over a corner and the focus ring) lies in it
+const CHAPTER_SCROLL = '-mx-3 grid min-h-0 content-start overflow-y-auto px-3';
 
 /**
  * Life's One Shots (24 Nov 2026, the user's wish and name; docs/API.md "Life's One Shots"), a
@@ -73,8 +77,9 @@ const PILL = `btn-atlas grid-flow-col gap-2 ${SMALL}`;
  * showing fills the rest; on a phone the index is all there is until a chapter is pressed, which
  * then takes its place under a way back. A chapter's items are cards (OneShotCard), any opening
  * over the panel (OneShotDialog). For the owner and editors (`canEdit`), what the flight log and
- * the poles suggest ticking comes first, each a press away; "Share" (`onShareCard`, never on a
- * share link) makes a share card.
+ * the poles suggest ticking comes first, each a press away. A tick's dialog has "Share"
+ * (`onShare(item, tick, photo)`, never on a share link), a picture of that one (19 Dec 2026, the
+ * user's wish: the header's Share made one of the world, so it went).
  * `uploader` (the map page's upload settings) lets a tick's dialog upload its photos.
  * `oneShots` is the page's useOneShots; `onSave(itemKey, body)` and `onRemove(itemKey)` are
  * its, wrapped by the map page (a first tick is celebrated). `focusKey` opens one item at once,
@@ -83,7 +88,7 @@ const PILL = `btn-atlas grid-flow-col gap-2 ${SMALL}`;
  * its way (the ticks, the photos' credits) its loading page fills it: the photo album's, round
  * the panel's binoculars (17 Dec 2026, the user's wish).
  */
-function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, focusKey = null, onSave, onRemove, onShareCard = null, onClose }) {
+function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers = [], photoSource = null, uploader = null, focusKey = null, onSave, onRemove, onShare = null, onClose }) {
   const uid = useId();
   const onPhone = useMediaQuery(PHONE_QUERY);
   const listButtons = useMediaQuery(LIST_BUTTONS_QUERY) && !onPhone;
@@ -170,14 +175,6 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
     </div>
   );
 
-  const share =
-    onShareCard && ticks.length ? (
-      <button type='button' onClick={onShareCard} aria-label='Share a picture' title='Share a picture' className={`${PILL} phone:[--btn-pad-x:0.7rem]`} data-one-shots-share=''>
-        <FaShareAlt aria-hidden='true' className='text-sm' />
-        <span className='phone:hidden'>Share</span>
-      </button>
-    ) : null;
-
   const suggested = suggestions.length ? (
     <section className='grid gap-2 rounded-md border border-dashed border-atlas-gold-muted/70 bg-atlas-raised/60 px-3 py-2.5' aria-labelledby={`${uid}-suggested`} data-one-shot-suggestions=''>
       <h3 id={`${uid}-suggested`} className='text-sm font-bold uppercase tracking-wide text-atlas-title'>
@@ -233,12 +230,14 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
   // the focus ring; the rows close together (the same day, the user's wish: the gap between them
   // 80% less, 1.25rem to 0.25rem, a phone's 1rem to 0.2rem); the pictures as far apart across as
   // the photo album's (19 Dec 2026, the user's wish): its 0.75rem (a phone's 0.625rem) less the
-  // 0.25rem each card's button keeps either side (OneShotCard's p-1)
+  // 0.25rem each card's button keeps either side (OneShotCard's p-1). The room round them reaches
+  // out past the column's edges (-mx-3, into CHAPTER_SCROLL's px-3), so the pictures line up with
+  // what's above them (the same day, the user's report: on a phone they sat inside the dropdown)
   const cards = (
     <ul
       id={chapterId}
       aria-labelledby={headingId}
-      className='grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-1 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-0.5 phone:gap-y-[0.2rem]'
+      className='-mx-3 grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-1 gap-y-1 p-2 phone:grid-cols-2 phone:gap-x-0.5 phone:gap-y-[0.2rem]'
       data-one-shot-group={`${chapter.list}:${group.group}`}
     >
       {group.items.map((item) => (
@@ -279,7 +278,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
             </div>
           ) : null}
         </div>
-        <div ref={gridRef} className='grid min-h-0 content-start gap-4 overflow-y-auto pb-4'>
+        <div ref={gridRef} className={`${CHAPTER_SCROLL} gap-4 pb-4`}>
           <InlineAlert>{oneShots.error}</InlineAlert>
           {showChapter ? (
             cards
@@ -302,7 +301,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
           {index}
           {intro}
         </div>
-        <div ref={gridRef} className='grid min-h-0 content-start gap-3 overflow-y-auto py-4'>
+        <div ref={gridRef} className={`${CHAPTER_SCROLL} gap-3 py-4`}>
           <InlineAlert>{oneShots.error}</InlineAlert>
           {suggested}
           {heading}
@@ -320,14 +319,7 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
       tall
       fill={busy}
       scroll={busy}
-      actions={
-        busy ? null : (
-          <>
-            {onPhone ? null : listPicker}
-            {share}
-          </>
-        )
-      }
+      actions={busy || onPhone ? null : listPicker}
     >
       {body}
 
@@ -351,6 +343,9 @@ function OneShotsPanel({ oneShots, canEdit = false, locked = false, travellers =
             await onRemove(openItem.key);
             setOpen(null);
           }}
+          onShare={
+            onShare && tickOf.get(openItem.key) ? () => onShare(openItem, tickOf.get(openItem.key), oneShotPhotoInfo(photos, openItem.key)) : null
+          }
           onClose={() => setOpen(null)}
         />
       ) : null}

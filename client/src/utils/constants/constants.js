@@ -4,7 +4,7 @@ import { BRAND_RED, BRAND_GROUND, BRAND_GROUND_DARK } from './brandColours.js';
 // Site identity
 export const CompanyName = 'My Planet View';
 export const CompanyShortName = 'My Planet View'; // app name under a home-screen icon
-export const CompanyEmailAddress = 'hello@myplanetview.com'; // the domain isn't registered yet
+export const CompanyEmailAddress = 'hello@myplanetview.me'; // the domain isn't registered yet
 export const SITE_LANGUAGE = 'en-GB'; // <html lang>, og:locale, structured data
 
 // Who runs the site (legal pages, structured data)
@@ -36,10 +36,11 @@ export const PostalCode = 'PL19 8ER';
 export const ADDRESS_LINES = [OperatorName, AddressLine1, AddressLine2, AddressLine3, AddressLine4, PostalCode, LocationCountry].filter(Boolean);
 
 // URLs (one host everywhere; www. 301s to it).
-// The intended domain, not registered yet: the server's BusinessUrl must match.
-export const FULL_BUSINESS_URL = 'https://myplanetview.com';
-export const SHORT_BUSINESS_URL = 'myplanetview.com';
-export const DISPLAY_BUSINESS_URL = 'myplanetview.com';
+// The chosen domain (the user's decision, 19 Dec 2026), not registered yet: the server's
+// BusinessUrl must match.
+export const FULL_BUSINESS_URL = 'https://myplanetview.me';
+export const SHORT_BUSINESS_URL = 'myplanetview.me';
+export const DISPLAY_BUSINESS_URL = 'myplanetview.me';
 
 // Cookie settings
 // Pop-up: 'banner' (analytics yes/no) | 'notice' (essential cookies only, no analytics) | 'modal' (must agree to enter)

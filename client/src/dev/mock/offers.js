@@ -2,9 +2,11 @@
 // server/src/utils/offers.js, services/offers.js and controllers/offers.js): the public
 // list, how often a gallery shows a card to the caller (adEveryFor), and a card's click:
 // one more in the day's tally, then the partner's link with its placeholders filled
-// (clickContext, fillOfferUrl). The admin's side is handlers/offerAdmin.js.
+// (clickContext, fillOfferUrl); and the cards seen, counted as the server counts them
+// (countOffersSeen). The admin's side is handlers/offerAdmin.js.
 import { planOf } from '@/utils/constants/plans';
 import { OFFER_PLACEMENTS, cleanOfferText, fillOfferUrl, offerIsLive } from '@/utils/offers/offerRules';
+import { parseSeenOffers } from '@/utils/offers/offerResultRules';
 import { getDb, me, session } from './store';
 import { effectivePlan, mapPlanId } from './plans';
 
@@ -12,6 +14,7 @@ import { effectivePlan, mapPlanId } from './plans';
 export const OFFER_MESSAGES = {
   notFound: `That offer doesn't exist.`,
   ended: `That offer has ended.`,
+  viewsInvalid: `Send the cards seen as a list of up to 50, each with an offer's id and placement.`,
 };
 const DESTINATION_MAX = 80;
 
@@ -99,3 +102,28 @@ export function offerClick(offerId, query = {}, now = new Date()) {
   }
   return { status: 302, location: fillOfferUrl(offer.url, clickContext(query)) };
 }
+
+/**
+ * POST /api/offers/seen: the cards a browser saw, `{ seen: [{ offerId, placement, count }] }`,
+ * each added to today's (UTC) tally for its offer and placement in `db.offerViews`, as
+ * OfferViewDaily keeps them, when the offer is live and shows there; anything else is left
+ * out, never refused. A body that isn't such a list is refused (400). (The server also leaves
+ * out robots and counts at most 300 reports per 15 minutes per IP; the mock has one visitor.)
+ * -> `{ status: 204 }` or `{ status: 400, message }`
+ */
+export function countOffersSeen(body, now = new Date()) {
+  const parsed = parseSeenOffers(body);
+  if (!parsed.ok) return { status: 400, message: OFFER_MESSAGES.viewsInvalid };
+  const db = getDb();
+  const day = now.toISOString().slice(0, 10);
+  db.offerViews ||= [];
+  for (const { offerId, placement, count } of parsed.rows) {
+    const offer = (db.offers || []).find((o) => o.id === offerId);
+    if (!offer || !offerIsLive(offer, now) || !(offer.placements || []).includes(placement)) continue;
+    const row = db.offerViews.find((r) => r.offerId === offerId && r.day === day && r.placement === placement);
+    if (row) row.count += count;
+    else db.offerViews.push({ offerId, day, placement, count });
+  }
+  return { status: 204 };
+}
+

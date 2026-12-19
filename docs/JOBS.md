@@ -12,63 +12,22 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 
 | # | Job | Size | Waiting on |
 | --- | --- | --- | --- |
-| 5 | Prices in the visitor's own currency | Medium | Your price list per currency |
+| 5 | Prices in the visitor's own currency: the country from their address, EU VAT | Small | The API's own domain; the VAT question |
 | 9 | A link-in-bio address | Medium | The name and domain |
 | 13 | Emails that keep people, and pause instead of cancel | Medium | The consent question in WAITING-ON-YOU.md |
-| 21 | The numbers that show whether the prices are right | Medium | Nothing |
 | 18 | Reviews on Trustpilot | Small | The name and domain |
 | 20 | The print shop joined to the map (its own pages are built) | Medium | Your word to join them |
 
 ---
 
-## 5. Prices in the visitor's own currency
+## 5. Prices in the visitor's own currency: what's left
 
-**Decided (7 Dec 2026, the user):**
-- our own round prices in each currency, not a conversion;
-- Stripe picks the currency from where the customer is;
-- the Pricing page shows the same prices, with a picker to change the currency.
+The plans, extra maps, gifts, offers, emails and the print shop are built (19 Dec 2026; [HISTORY.md](HISTORY.md) "Jobs done", docs/API.md "Prices in your currency" and "The print shop"). Left:
 
-**Today:** pounds only, everywhere: `CURRENCY = 'GBP'` in both `plans.js` files, and the Stripe prices from the `STRIPE_PRICE_*` keys.
+- **The visitor's country from their address**, a better first guess than the time zone: Vercel's `x-vercel-ip-country` once the API is on its own domain (while it goes through Netlify, Vercel sees Netlify's address; there, a Netlify edge function's `context.geo`). The time zone guess stands until then.
+- **EU VAT** (`docs/business/VAT.md`) decides whether the euro prices include it.
 
-**How:**
-- **The price list.** `PRICES` in `plans.js` (both copies) gives each currency's amounts for every plan and extra map, monthly and yearly. Pounds are as now. Suggested, for you to set:
-
-  | | Business month | Business year | First Class month | First Class year |
-  | --- | --- | --- | --- | --- |
-  | GBP | £5.99 | £47.99 | £7.99 | £63.99 |
-  | USD | $5.99 | $59 | $11.99 | $119 |
-  | EUR | €5.99 | €59 | €11.99 | €119 |
-  | CAD | C$7.99 | C$79 | C$15.99 | C$159 |
-  | AUD | A$8.99 | A$89 | A$17.99 | A$179 |
-
-  The pounds changed on 15 Dec 2026; the other currencies were suggested for the old ones (£4.99, £49, £9.99, £99) and need suggesting again, with founding prices a quarter off each.
-
-  EU VAT is still open (`docs/business/VAT.md`), and it decides whether the euro prices include it.
-- **Stripe:** each existing Price gains `currency_options` for every currency, so the `STRIPE_PRICE_*` keys stay as they are. Checkout shows the customer's local currency when the Price has it, and the Session's `currency` sets the one chosen with the picker. Not Adaptive Pricing, which converts automatically, adds 2 to 4% for the customer, and doesn't go with our own prices per currency.
-- **Which currency to show:**
-  - from the visitor's country: Vercel's `x-vercel-ip-country` once the API is on its own domain (while it goes through Netlify, Vercel sees Netlify's address; there, a Netlify edge function's `context.geo`);
-  - else the browser's time zone;
-  - the picker overrides either, remembered in localStorage and on the profile.
-- **One currency per customer.** Stripe won't change a customer's currency while they have a subscription, so the account's currency is fixed at its first Checkout. After that, the picker says "Your plan is billed in US dollars".
-- **What else is in pounds today:**
-  - gifts (`price_data` with `gbp`);
-  - the friend reward's credit (`services/billing/referrals.js`: the customer's balance must be in the customer's currency);
-  - the invite offer's coupon (`inviteOffer.js`: `amount_off` needs `currency_options`);
-  - extra maps, and `pricesView()` and `GET /billing` (prices per currency);
-  - `formatPence`, which becomes `formatPrice(amount, currency)` with `Intl.NumberFormat`;
-  - the Pricing page, the FAQ's price answer, the plan dialogs and the terms' prices;
-  - GA's currency: `begin_checkout` and `purchase` already say `GET /billing`'s `prices.currency` (job 4), so they follow once the server sends the visitor's.
-- **Pre-rendering:** the Pricing page is pre-rendered, so its first render can't depend on where the visitor is. The build draws one currency (to decide: US dollars, as most visitors will be outside the UK), and the page switches after hydration, as the footer's year does.
-
-**Tests:**
-- **Server unit:** every plan and extra map has every currency; the coupon's and reward's amounts per currency.
-- **Server integration** (the fake Stripe):
-  - Checkout gets the chosen `currency`;
-  - a gift in dollars;
-  - the friend reward in the customer's currency;
-  - a customer billed in dollars can't switch.
-- **Client unit:** `formatPrice`; the picker; the Pricing page after hydration.
-- **End to end:** with the mock's currency set to USD, Pricing, the account page and the upgrade dialog show dollars.
+**Tests:** an end-to-end run with the `currency` fixture set to `USD` (Pricing, the account page, the upgrade dialog and the shop in dollars), and the country guess's own tests when it's built.
 
 ## 9. A link-in-bio address
 
@@ -107,24 +66,6 @@ Its "What to build" and order are this job's.
 - **Client unit:** the switches and the leaving page.
 - **Server unit and integration:** each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause.
 - **End to end:** pause instead of cancel, in mock mode.
-
-## 21. The numbers that show whether the prices are right
-
-**Decided (15 Dec 2026, the user):** "we need to make sure we track that data so we can assess", while reworking the regular prices: whether trials turn into payments, how many choose yearly, and which plan they pick.
-
-**Today:** the admin overview counts paying members by plan, those in a free trial and those behind with a payment; "Where sign-ups come from" counts the accounts that started a trial and that pay, by source; GA4 has `start_trial`, `begin_checkout`, `purchase`, `view_promotion` and `select_promotion`; Stripe's dashboard shows cancellations and trials. Not on the site: monthly against yearly, how trials end, and cancellations month by month.
-
-**How:**
-- **Monthly or yearly:** paying members by plan and by monthly or yearly (`Subscription.interval`, already stored), and the new paying members each month the same way.
-- **How trials end:** per plan, the trials started, still running, turned into a payment and cancelled, over the last 30 days and all time. `PlanTrial` gains when and how it ended, written by the webhook (`recordTrialFromStripe`) when the subscription leaves `trialing`.
-- **Cancellations:** the members whose subscription ended each month, by plan and by monthly or yearly, against those paying at the month's start (the business review's aim: under 5% a month). The `Subscription` row is overwritten, so each start and end needs a record of its own.
-- **On the admin overview:** a card with these numbers, beside "Where sign-ups come from".
-- **GA4:** check `begin_checkout`, `purchase` and `start_trial` say monthly or yearly, and add it where they don't.
-
-**Tests:**
-- **Client unit:** the overview's new card and its words.
-- **Server unit and integration:** the counts, a trial's ending recorded from the webhook (paid and cancelled), and a subscription's start and end.
-- **End to end:** the admin overview's card in mock mode.
 
 ## 18. Reviews on Trustpilot
 
@@ -165,7 +106,7 @@ Its "What to build" and order are this job's.
 - **No samples** (the user has used Printful a lot); the wallet is set up.
 
 **Left: joining it to the map** (when you say):
-- **The map's poster** (the statistics panel's "A poster of my map") ordered as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so about 175 dpi): the server could draw the print file instead, or phones get fewer sizes.
+- **The map's poster** (the statistics panel's "Map Poster") ordered as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, so about 175 dpi): the server could draw the print file instead, or phones get fewer sizes.
 - **Printed postcards from the postcard maker:** its card (3:2) as the front, 1800 × 1200 at 300 dpi.
 - **A photo on the map ordered from the map:** the photo viewer and a country's "Print or download" opening the shop with that photo (its original on a paid plan).
 - **Jigsaws**, not among the first products.

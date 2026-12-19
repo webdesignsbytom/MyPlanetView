@@ -1,8 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
-// them as they work when on (photoThemesOff.test.js tests them off)
-vi.mock('../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
+import { describe, it, expect } from 'vitest';
 import { STORY_KINDS, badgeStory, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../src/utils/badgeStories.js';
 import { BADGES } from '../src/utils/badges.js';
 
@@ -171,11 +167,6 @@ describe('badgeStory', () => {
     const five = badgeStory('big-five', { oneShots });
     expect(five.items.map((t) => t.itemKey)).toEqual(['lion', 'leopard', 'african-elephant', 'african-buffalo', 'rhino']);
     expect(five.earnedWith).toBe(4);
-  });
-
-  it('gives the themes entered, in order', () => {
-    const themes = ['Doors', 'Worst weather', 'Reflections'].map((title, i) => ({ title, month: `2026-0${i + 1}-01`, on: `2026-0${i + 1}-05` }));
-    expect(badgeStory('themes-3', { themes })).toMatchObject({ kind: 'themes', need: 3, earnedWith: 2, items: themes });
   });
 
   it('gives a photo count the photo that reached it, once it has', () => {

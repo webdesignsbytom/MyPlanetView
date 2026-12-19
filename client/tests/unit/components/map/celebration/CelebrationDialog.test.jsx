@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import CelebrationDialog from '@/components/map/celebration/CelebrationDialog';
+import { medalUrl } from '@/utils/achievements/medalArt';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
 import { burstStars } from '@/utils/map/celebrations';
@@ -286,6 +287,8 @@ describe('CelebrationDialog', () => {
       expect(medal.getAttribute('data-celebration-medal')).toBe('gold');
       expect(medal.getAttribute('aria-hidden')).toBe('true');
       expect(medal.getAttribute('class')).toContain('motion-safe:animate-stamp-slam');
+      // The site's gold medal on its ribbon (19 Dec 2026)
+      expect(medal.querySelector('img[data-medal-art="gold"]').getAttribute('src')).toBe(medalUrl('gold', { ribbon: true }));
       // Beside the words, under the close stamp, with no passport stamp
       expect(screen.getByRole('button', { name: 'Close' }).parentElement.contains(medal)).toBe(true);
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();

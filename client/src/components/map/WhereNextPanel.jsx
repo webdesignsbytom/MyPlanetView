@@ -82,10 +82,10 @@ function WhereNextPanel({ visits = [], onShowCountry, passportHref = null, canEd
       <div className={`grid gap-4 ${empty ? (topRow ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]') : 'content-start'}`}>
       {topRow ? (
         <div className={`grid gap-2 ${passportHref && onOpenTrips ? 'grid-cols-2' : ''}`} data-where-next-actions>
-          {/* "Passport", and both a size smaller on a phone (19 Dec 2026, the user's wishes) */}
-          {passportHref ? <PassportLink href={passportHref} label='Passport' smallOnPhone /> : null}
+          {/* "Passport" (19 Dec 2026, the user's wish) */}
+          {passportHref ? <PassportLink href={passportHref} label='Passport' /> : null}
           {onOpenTrips ? (
-            <MapActionButton quiet onClick={onOpenTrips} smallOnPhone>
+            <MapActionButton quiet onClick={onOpenTrips}>
               <FaRoute aria-hidden='true' className='self-center' />
               <span>{canEdit ? 'Plan a trip' : 'See the trips'}</span>
             </MapActionButton>

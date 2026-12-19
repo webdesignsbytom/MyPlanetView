@@ -137,7 +137,10 @@ describe('the passport’s cover colour in the mock', () => {
   it('is the owner’s to choose, for everyone who opens it, and null goes back to the plan’s', async () => {
     let passport = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
     expect(passport.map).toMatchObject({ passportColour: null, canChooseCover: true });
-    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PINK' })).status).toBe(400);
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PURPLE' })).status).toBe(400);
+    // Pink (19 Dec 2026, the user's wish)
+    expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'PINK' })).status).toBe(200);
+    expect((await get(`/api/maps/${HOME_MAP}/passport`)).data.passport.map.passportColour).toBe('PINK');
     expect((await patch(`/api/maps/${HOME_MAP}`, { passportColour: 'GREEN' })).status).toBe(200);
     passport = (await get(`/api/maps/${HOME_MAP}/passport`)).data.passport;
     expect(passport.map.passportColour).toBe('GREEN');

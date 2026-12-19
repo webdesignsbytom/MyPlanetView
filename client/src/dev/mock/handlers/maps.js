@@ -15,6 +15,7 @@ import {
   isMapLocked,
   mapPlanId,
   mapSlots,
+  accountCurrency,
   mapSlotsMessage,
   photoSizesProblem,
   effectivePlan,
@@ -269,7 +270,6 @@ function deleteMapRecord(map) {
   db.photos = db.photos.filter((p) => !photoIds.has(p.id));
   db.photoLandmarks = db.photoLandmarks.filter((pl) => !photoIds.has(pl.photoId));
   db.landmarkCovers = db.landmarkCovers.filter((c) => c.mapId !== map.id);
-  db.themeEntries = (db.themeEntries || []).filter((e) => e.mapId !== map.id);
   // A challenge it counted in counts no map for that person until they pick another
   (db.challengeEntries || []).forEach((e) => {
     if (e.mapId === map.id) e.mapId = null;
@@ -312,7 +312,7 @@ export function registerMapRoutes() {
     // The body first, then a free map slot (402 with the extra map's price on the plan)
     const slots = mapSlots(me().id);
     if (!slots.canCreate) {
-      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
+      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan, accountCurrency(me().id).currency), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
     }
     const map = createMapRecord({ name, groupType: body.groupType, travellers });
     // Born there is been there, as the server's markBirthplaces: the place as each traveller
@@ -493,7 +493,7 @@ export function registerMapRoutes() {
     const slots = mapSlots(me().id);
     const inGrace = Boolean(map.graceUntil) && new Date(map.graceUntil).getTime() > Date.now();
     if (!slots.canCreate && !inGrace) {
-      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
+      return fail(402, mapSlotsMessage(effectivePlan(me().id).plan, accountCurrency(me().id).currency), limitDetails('extraMap', { used: slots.used + slots.economyIds.length, max: slots.slots + FREE_ECONOMY_MAPS }));
     }
     unbin(db, map);
     return ok({ map: mapView(map, 'OWNER', WITH_PLAN) });

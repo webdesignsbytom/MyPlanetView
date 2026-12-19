@@ -116,7 +116,7 @@ describe('the mock’s landmarks', () => {
 
 describe('the words', () => {
   it('links a card on this site, and names it by its place or landmark', () => {
-    expect(postcardLink('https://myplanetview.com', 'PST2-CRD8-FRNC')).toBe('https://myplanetview.com/postcard/PST2-CRD8-FRNC');
+    expect(postcardLink('https://myplanetview.me', 'PST2-CRD8-FRNC')).toBe('https://myplanetview.me/postcard/PST2-CRD8-FRNC');
     expect(postcardTitle('France')).toBe('A postcard from France');
     expect(postcardTitle('France', 'Eiffel Tower')).toBe('A postcard from Eiffel Tower');
     expect(postcardTitle(null)).toBe('A postcard from somewhere');

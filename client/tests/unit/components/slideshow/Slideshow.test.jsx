@@ -11,6 +11,25 @@ vi.mock('@/hooks/useSlideshowMoments', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useWakeLock', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePrefersReducedMotion', () => ({ default: () => true }));
 vi.mock('@/components/slideshow/SlideshowOffer', () => ({ default: ({ every }) => <div data-slideshow-offer={every} /> }));
+// The end card's Share opens one of these (lazy): stand-ins saying what they were given
+vi.mock('@/components/shareCard/ShareCardDialog', () => ({
+  default: ({ link, title, onClose }) => (
+    <div data-share-dialog={link.url} data-message={link.message} data-title={title}>
+      <button type='button' onClick={onClose}>
+        Close the share dialog
+      </button>
+    </div>
+  ),
+}));
+vi.mock('@/components/shows/ShowMakerDialog', () => ({
+  default: ({ mapId, source, defaultTitle, startWith, onClose }) => (
+    <div data-show-maker={mapId} data-title={defaultTitle} data-source={JSON.stringify(source)} data-start-with={startWith.map((p) => p.id).join(',')}>
+      <button type='button' onClick={onClose}>
+        Close the maker
+      </button>
+    </div>
+  ),
+}));
 
 // jsdom has no PointerEvent, so fireEvent would send a plain Event without the position
 class FakePointerEvent extends MouseEvent {
@@ -230,6 +249,83 @@ describe('Slideshow', () => {
     fireEvent.keyDown(document, { key: 'ArrowLeft' });
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     expect(onEnd).toHaveBeenCalledTimes(2);
+  });
+
+  // 19 Dec 2026, the user's wish: a Share button on the end card
+  describe('Share on the end card', () => {
+    const toEnd = (steps = 3) => {
+      for (let i = 0; i < steps; i++) fireEvent.keyDown(document, { key: 'ArrowRight' });
+      expect(kind()).toBe('end');
+    };
+
+    it('isn’t there for a show that can’t be shared (a viewer’s, a share link’s)', () => {
+      open();
+      toEnd();
+      expect(screen.queryByLabelText('Share this slideshow')).toBeNull();
+    });
+
+    it('shares a saved show’s own link, the show’s keys off while it’s open', async () => {
+      open({ source: { showCode: 'SPN2SHW8TRP5' }, title: 'Our favourite photos', intro: 'Our favourite photos' });
+      toEnd(4);
+      fireEvent.click(screen.getByLabelText('Share this slideshow'));
+      const dialog = await vi.waitFor(() => {
+        const found = document.querySelector('[data-share-dialog]');
+        if (!found) throw new Error('no share dialog yet');
+        return found;
+      });
+      expect(dialog.getAttribute('data-share-dialog')).toBe(`${window.location.origin}/show/SPN2SHW8TRP5`);
+      expect(dialog.getAttribute('data-message')).toBe('Watch the slideshow “Our favourite photos” on My Planet View:');
+      expect(dialog.getAttribute('data-title')).toBe('Share Our favourite photos');
+      // Outside the stage, so a press or swipe on it never moves the show
+      expect(stage().contains(dialog)).toBe(false);
+      fireEvent.keyDown(document, { key: 'ArrowLeft' });
+      expect(kind()).toBe('end');
+      fireEvent.click(screen.getByText('Close the share dialog'));
+      expect(document.querySelector('[data-share-dialog]')).toBeNull();
+      fireEvent.keyDown(document, { key: 'ArrowLeft' });
+      expect(slideId()).toBe('p3');
+      expect(document.querySelector('[data-show-maker]')).toBeNull();
+    });
+
+    it('opens “Make a slideshow” for the map’s editors, with the show’s photos ticked', async () => {
+      const makeShow = { mapId: 'm1', source: { mapId: 'm1', limit: 60, display: true }, defaultTitle: 'Our travels' };
+      open({ makeShow });
+      toEnd();
+      fireEvent.click(screen.getByLabelText('Share this slideshow'));
+      const maker = await vi.waitFor(() => {
+        const found = document.querySelector('[data-show-maker]');
+        if (!found) throw new Error('no maker yet');
+        return found;
+      });
+      expect(maker.getAttribute('data-show-maker')).toBe('m1');
+      expect(maker.getAttribute('data-title')).toBe('Our travels');
+      expect(JSON.parse(maker.getAttribute('data-source'))).toEqual(makeShow.source);
+      expect(maker.getAttribute('data-start-with')).toBe('p1,p2,p3');
+      expect(document.querySelector('[data-share-dialog]')).toBeNull();
+      fireEvent.click(screen.getByText('Close the maker'));
+      expect(document.querySelector('[data-show-maker]')).toBeNull();
+    });
+
+    // A dialog over the page can't show over the show's own full screen
+    it('leaves the show’s own full screen first', async () => {
+      let full = null;
+      Object.defineProperty(document, 'fullscreenElement', { get: () => full, configurable: true });
+      const exitFullscreen = vi.fn(() => Promise.resolve());
+      document.exitFullscreen = exitFullscreen;
+      try {
+        open({ source: { showCode: 'SPN2SHW8TRP5' }, title: 'Our favourite photos' });
+        toEnd();
+        full = document.querySelector('[role="dialog"]');
+        fireEvent.click(screen.getByLabelText('Share this slideshow'));
+        expect(exitFullscreen).toHaveBeenCalledTimes(1);
+        await vi.waitFor(() => {
+          if (!document.querySelector('[data-share-dialog]')) throw new Error('no share dialog yet');
+        });
+      } finally {
+        delete document.fullscreenElement;
+        delete document.exitFullscreen;
+      }
+    });
   });
 
   it('turns Shuffle on and off, pressed while on', () => {

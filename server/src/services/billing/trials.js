@@ -1,12 +1,13 @@
 // Free trials (docs/API.md "Free trials"): what an account may try, recording a trial Stripe
 // has started, and the two reminders before its first payment. The rules are pure
 // (utils/trials.js); this reads their inputs. Starting one is Stripe's (controllers/billing.js).
-import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, recordTrialInDB } from '../../domain/trials.js';
+import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, endTrialInDB, recordTrialInDB } from '../../domain/trials.js';
+import { trialEndedAt, trialEnding } from '../../utils/priceNumbers.js';
 import { loadUserPlan } from '../travel/plans.js';
 import { runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
 import { isQuotaError } from '../../utils/onThisDay.js';
 import { placeIsLive } from '../../utils/foundingPlaces.js';
-import { planOf } from '../../utils/constants/plans.js';
+import { currencyOf, planOf } from '../../utils/constants/plans.js';
 import { sendBillingEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
@@ -47,9 +48,27 @@ export async function recordTrialFromStripe(userId, sub, state, now = new Date()
   return trial ? recordTrialInDB({ userId, ...trial }) : null;
 }
 
-/** The reminder's parts, for the template (`founding`: the trial ends in the founding members' price). */
-export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false }, now = new Date()) {
-  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding });
+/**
+ * The account's trials that have ended, by what its subscription now is (`state`,
+ * subscriptionStateFrom's; docs/JOBS.md job 21): PAID once its first payment is taken, CANCELLED
+ * once it ended or left the plan (utils/priceNumbers.js trialEnding). -> `[{ plan, outcome }]`
+ * of those closed now
+ */
+export async function closeTrialsFromStripe(userId, state, { deleted = false, now = new Date() } = {}) {
+  const closed = [];
+  for (const trial of await findTrialsForUser(userId)) {
+    const outcome = trialEnding(trial, state, { deleted });
+    if (outcome && (await endTrialInDB({ id: trial.id, endedAt: trialEndedAt(trial, now), outcome }))) closed.push({ plan: trial.plan, outcome });
+  }
+  return closed;
+}
+
+/**
+ * The reminder's parts, for the template (`founding`: the trial ends in the founding members'
+ * price; `currency`: the one its subscription is billed in).
+ */
+export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false, currency = 'GBP' }, now = new Date()) {
+  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding, currency });
   return {
     subject: words.subject,
     context: {
@@ -93,7 +112,10 @@ export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity 
     // A trial on the founding members' price holds its place until then (docs/API.md "Founding
     // members' price"), and its reminder names that price
     const founding = placeIsLive(trial.user?.foundingPlace, now);
-    const email = trialNoticeEmail({ plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH', founding }, now);
+    const email = trialNoticeEmail(
+      { plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH', founding, currency: currencyOf(sub.currency) ?? 'GBP' },
+      now
+    );
     const report = {};
     const sent = await sendBillingEmail(trial.user.email, email.subject, 'trialEndingEmail', email.context, { report });
     if (sent) totals.sent += 1;

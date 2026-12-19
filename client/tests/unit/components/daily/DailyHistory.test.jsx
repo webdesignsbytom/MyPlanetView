@@ -27,7 +27,11 @@ describe('the game history', () => {
 
   it('waits for the landmarks’ names, then lists the games newest first', () => {
     const { rerender } = render(<DailyHistory plays={playsFor(3)} today={4} models={null} />);
-    expect(document.querySelector('[data-daily-history-loading]').getAttribute('role')).toBe('status');
+    // The photo album's loading page (19 Dec 2026, the user's wish), as today's landmark
+    const loading = document.querySelector('[data-daily-history-loading] [data-panel-busy]');
+    expect(loading.getAttribute('role')).toBe('status');
+    expect(loading.querySelector('p').textContent).toBe('Opening your past landmarks…');
+    expect(loading.querySelector('[data-busy-ring]')).toBeTruthy();
     rerender(<DailyHistory plays={playsFor(3)} today={4} models={MODELS} />);
     expect(items()).toEqual(['3', '2', '1']);
     expect(document.querySelector('[data-daily-history-count]').textContent).toBe('3 games, kept in this browser.');
@@ -37,7 +41,7 @@ describe('the game history', () => {
 
   it('lists the numbers alone when the landmarks couldn’t load', () => {
     render(<DailyHistory plays={playsFor(1)} today={2} models={null} failed />);
-    expect(document.querySelector('[data-daily-history-place]').textContent).toBe('Landmark #1');
+    expect(document.querySelector('[data-daily-history-place]').textContent).toBe('That day’s landmark');
   });
 
   it('shows a week, then every game with “Show all”, and fewer again', () => {

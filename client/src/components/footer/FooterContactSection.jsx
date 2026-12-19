@@ -1,11 +1,6 @@
 import React from 'react';
 // Constants
-import {
-  CompanyEmailAddress,
-  CompanyName,
-  LocationCity,
-  OperatorName,
-} from '@/utils/constants/constants';
+import { CompanyEmailAddress, CompanyName } from '@/utils/constants/constants';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
 import { useAtlasLook } from '@/components/site/siteLook';
@@ -14,7 +9,7 @@ import { ATLAS_HEADING } from './footerLook';
 // The address may wrap after the @ (a phone's half-width column), not mid-word
 const [emailUser, emailDomain] = CompanyEmailAddress.split('@');
 
-// How to reach us, and who runs the site
+// How to reach us (the email address alone: no operator or town, the user's wish)
 function FooterContactSection() {
   const atlas = useAtlasLook();
   return (
@@ -32,9 +27,6 @@ function FooterContactSection() {
           {emailUser}@<wbr />
           {emailDomain}
         </AppAnchor>
-        <p className='opacity-80'>
-          Run by {OperatorName}, {LocationCity}, Devon.
-        </p>
       </address>
     </section>
   );

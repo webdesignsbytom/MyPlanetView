@@ -90,13 +90,12 @@ describe('rearranging a gallery', () => {
 });
 
 describe('deleting a photo', () => {
-  it('takes its matches, cover, themes and moment links with it', async () => {
+  it('takes its matches, cover and moment links with it', async () => {
     db().landmarkCovers.push({ mapId: HOME_MAP, landmarkId: 'lm-eiffel-tower', photoId: 'photo-eiffel' });
     expect((await del('/api/photos/photo-eiffel')).status).toBe(200);
     expect(photo('photo-eiffel')).toBeUndefined();
     expect(matches('photo-eiffel')).toEqual([]);
     expect(db().landmarkCovers).toEqual([]);
-    expect(db().themeEntries.some((e) => e.photoId === 'photo-eiffel')).toBe(false);
     expect(db().moments.find((m) => m.id === 'moment-engaged').photoIds).toEqual([]);
     expect((await del('/api/photos/photo-colosseum')).status).toBe(200);
     expect(db().trips.find((t) => t.id === 'trip-italy').coverPhotoId).toBeNull();

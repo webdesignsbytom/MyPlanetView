@@ -1,44 +1,112 @@
 # To do
 
-Everything still to do on My Planet View, in one list: what to build next, what's waiting on you, what's needed before launch, and the ideas not built yet. Only open items are here. When one is done, it comes off.
+Everything still to do on My Planet View, in one list. Section 1 is going live, in order: each line is one task, and a task with several steps links to the doc that has them. Only open items are here; when one is done, it comes off.
 
-The details stay where they were written:
+Tasks marked **(Claude)** are Claude's; the rest need you (your accounts, money, a legal answer or a real phone).
+
+The detail docs:
+- the test site: [launch/TEST-SITE.md](launch/TEST-SITE.md);
+- the legal review: [launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md);
+- every launch step in full: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
+- the launch and the year after: [launch/GO-LIVE.md](launch/GO-LIVE.md);
+- the promo material: [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md), and the first 30 videos: [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md);
 - each job's plan and tests: [JOBS.md](JOBS.md), by job number;
 - each idea's background: [feature-plan.md](feature-plan.md), "Ideas not built yet" and "Left from features already built";
-- what's been built, and the plans it was built from: [HISTORY.md](HISTORY.md);
 - the guides' doubtful facts: [WAITING-ON-YOU.md](WAITING-ON-YOU.md);
-- the launch steps: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
-- the launch plan: [launch/GO-LIVE.md](launch/GO-LIVE.md).
+- what's been built: [HISTORY.md](HISTORY.md).
 
-Last updated: 15 Dec 2026.
+Last updated: 19 Dec 2026.
 
 
-## 1. Build next
+## 1. Going live, in order
 
-In order: the jobs that most directly turn visitors into paying members come first.
+### The test site, now
+1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
 
-1. **Prices in the visitor's own currency** (job 5): our own round prices in each currency, with a picker on the Pricing page. Waits on your price list (section 2).
-2. **A link-in-bio address** (job 9): `<domain>/@name` for a map shared by link. Waits on the name and domain.
-3. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the marketing question (section 2).
-4. **The numbers that show whether the prices are right** (job 21): on the admin overview, paying members by plan and by monthly or yearly, how free trials end (paid or cancelled), and cancellations month by month.
-5. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the name and domain.
-6. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
+### The domain and the name
+2. Register myplanetview.me (already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it.
+3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
+4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
+
+### Legal, rights and content
+5. Have the terms and privacy policy reviewed and the open questions answered: see [launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md).
+6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
+7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
+8. Confirm the posters, map style pictures and logo are yours to publish.
+9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1).
+10. Check the operator details the legal page prints (`constants.js`).
+11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
+
+### The database and prices in every currency
+12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=/c/Users/User/Documents/WorkTop/Projects/ProjectWorld/server/.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
+13. Merge the 19 Dec 2026 changes into `master` so the test site runs the code these migrations and prices are for.
+
+### The services on the domain
+14. Cloudflare R2: two buckets of the site's own, the public one on a custom domain (LAUNCH-CHECKLIST section 2).
+15. The production database: the pooled address for the site, the direct one for updates (LAUNCH-CHECKLIST section 3).
+16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
+17. Resend: the domain verified and the sending address set (LAUNCH-CHECKLIST section 3).
+18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal, renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
+19. Cloudflare Stream: turned on, with its keys, signing key and webhook (LAUNCH-CHECKLIST section 3).
+20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
+
+### Code changes once the services exist
+21. **(Claude)** The security policy narrowed to the real addresses: the API, R2, the media domain and Stream.
+22. **(Claude)** The Netlify pass-through to the API dropped, and the login cookie switched to `sameSite: 'lax'`.
+23. **(Claude)** The travel font, or its replacement, as woff2, in both places it's kept.
+
+### Filling production
+24. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
+25. Upload the posters and photos to the public bucket (`npm run media:upload`), and set CORS on both buckets (LAUNCH-CHECKLIST section 2).
+26. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
+
+### Build and host
+27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
+28. Check every subdomain opens over https.
+29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
+30. While the site is on Netlify: turn off Netlify's HUD script (the live site's only console error), and check with `curl -I` that an `/embed/` address allows framing (`frame-ancestors *`).
+
+### Try it for real
+31. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).
+32. Check one of each email arrives: verification, password reset, share invite and contact form.
+33. Upload one video by hand and tell Claude which upload address it used ([WAITING-ON-YOU.md](WAITING-ON-YOU.md) section 4); then one from an iPhone and one from an Android phone.
+34. Bring in a real Polarsteps download on `/import`.
+35. R2 for real: an upload of the wrong size is refused, deleting many files at once works, and copying travels to another map works.
+36. Run Lighthouse on mobile on each public page.
+
+### Payments live
+37. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and refund yourself.
+
+### Measurement
+38. Set up GA4 (LAUNCH-CHECKLIST section 6).
+39. Add the site to Google Search Console and Bing Webmaster Tools, with the sitemap.
+40. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
+41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches.
+
+### Promo material and the weeks before launch
+42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
+43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
+44. Submit to BetaList 4 to 6 weeks before launch.
+45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
+46. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
+47. (Optional) A beta group of 50 to 100 people with First Class free, four weeks before launch (section 5, "Getting the word out").
+
+### Launch week
+48. Post on Product Hunt, Hacker News (Show HN), r/SideProject, Indie Hackers and AlternativeTo, and the daily landmark game on r/InternetIsBeautiful ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 4).
+
+### After launch, every week, month or year
+- **Every Friday:** the admin overview's sign-ups by source; make more of what works (GO-LIVE section 5).
+- **Weekly for two months:** Search Console, and a plan for the first outside links.
+- **Every month:** pay creators: `/admin/creators`, "Download what's due", pay each in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
+- **Every January:** move the magnetic poles' pins to that year's positions (the admin overview reminds you).
 
 ## 2. Your decisions
 
-Each one has a default in the code, so nothing is stuck meanwhile.
+None of these holds the launch up: each has a default in the code.
 
-- **The name.** The domain, the social handles, the Trustpilot page and the launch all wait on it. Check the domain, handles and trademarks on the day you choose it (GO-LIVE section 1).
-- **Prices in other currencies:** the amounts (job 5 suggests USD, EUR, CAD and AUD) and which currency the pre-built Pricing page shows first (suggested: US dollars). Until then, pounds.
-- **EU VAT:** filed yourself through the EU's non-Union OSS scheme, or through a merchant of record such as Paddle ([business/VAT.md](business/VAT.md)). It also decides whether the euro prices include VAT, and covers the print shop's sales to the EU (the shop posts everywhere Printful does; [business/VAT.md](business/VAT.md) question 8).
-- **Affiliate and print partners:** which ones to join (Booking.com, GetYourGuide, a print partner…). Until you import their offers, no offer cards show on the live site.
 - **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
-- **The daily landmark's #1:** 9 December 2026 as built, or moved to launch day so the first players see #1 (`DAILY_FIRST_DAY` in `client/src/utils/daily/dailyRules.js`).
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
-- **Netlify's HUD script** (`/.netlify/scripts/hud`): it makes the live site's only console error (the CSP blocks its frame). Turn it off in Netlify's settings.
-- **"On this day" and "Welcome home" as marketing:** UK law (PECR) may count them as marketing emails. Check with whoever reviews the terms; an opt-out at sign-up would settle it. Job 13's emails depend on the answer too.
-- **Special offers without the box (with your lawyer):** may free accounts get the deal emails unless they tick "Don't send me offers" (the "soft opt-in"), or only those who tick "Email me special offers", as now? The question to ask: "Does a free account with paid upgrades count for the soft opt-in, given the EU court's Inteligo Media ruling?" The soft opt-in needs the address collected "in the course of a sale or negotiations for a sale". The EU court's Inteligo Media ruling (C-654/23, November 2025) counted a free account with no obligation to buy, on a site selling full access, as a sale, though it said the rule is read narrowly; it doesn't bind the UK, where the ICO names a free trial as "negotiations" and says nothing of free accounts. If yes, the box turns round to "Don't send me offers" (PECR regulation 22(3)), the unsubscribe link in every email already there. The same answer settles the question above on "On this day" and "Welcome home". The US needs only the unsubscribe link; Canada's and Australia's rules not checked. The offers are built (docs/API.md "Special offers").
 
 ## 3. Your proofreading
 
@@ -46,92 +114,21 @@ Each one has a default in the code, so nothing is stuck meanwhile.
 - **The other 186 guides,** batch by batch (WAITING-ON-YOU.md section 1b), including the Israel and Palestine wording, read for neutrality.
 - **Before those 186 are published:** Claude runs the festival photo search for them (`festival-photos.mjs` hasn't been run on them yet).
 
-## 4. Before launch
+## 4. Build after launch, or before if there's time
 
-**[block]** marks what the launch can't go ahead without. The steps are in LAUNCH-CHECKLIST.md.
-
-**Now, on the test site** (while Stripe is in test mode)
-- **[block]** Run `npx prisma migrate deploy` on the live test database before the newest code reaches it, and on your local one. The newest migrations (9 to 15 Dec 2026) are `20261209120000_founding_places`, `20261209140000_creator_bounties`, `20261210120000_signup_source`, `20261210140000_capital_visits`, `20261210160000_bucket_list`, `20261211140000_traveller_home_and_portrait_upload`, `20261214120000_map_bin`, `20261215120000_goa_part_of_india`, `20261215140000_moment_people_met` and `20261215160000_photo_tags` (the print shop's is below), and the code reads the tables and columns they add: without them, the promo codes and billing pages fail, and so does anything that reads an account's profile, opens a map, lists its moments or its photos.
-- **The print shop** (11 Dec 2026): set `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID`, `PRINTFUL_WEBHOOK_TOKEN` and `SHOP_BASE_CURRENCY=GBP` on Vercel too (leave `SHOP_PRINT_TEST_ORDERS` empty), run `npx prisma migrate deploy` for `20261211120000_shop_orders`, then from `server/`, with `DOTENV_CONFIG_PATH` set to the live env file (so its webhook token is Vercel's), `npm run shop:webhook -- https://my-planet-view.vercel.app` (Printful's webhook) and `npm run shop:check` (Printful's cost beside our price for every size, ordering nothing). While Stripe is in test mode, an order paid with a test card reaches Printful as a draft, never printed or charged: try one end to end, then delete the draft in Printful.
-- **[block]** In Stripe's test mode, add `invoice.paid` to the webhook's events, and check `charge.refunded` is there. Without `invoice.paid`, no creator's payout is ever counted.
-- Try a creator's payout for real in test mode: sign up with a creator's code, pay for Business monthly, and move a Stripe test clock on a month so it's paid twice. `/admin/creators` should show it waiting, payable 14 days later. Then refund a payment in another round and check its payout is cancelled.
-
-**The name, the legal text and the content**
-- **[block]** Register the domain and put it in `constants.js` and `siteConstants.js`.
-- **[block]** The operator details in `constants.js` are the ones you want published.
-- **[block]** A licence for the travel font (SF Comic Script) that allows web use, or another face. Then convert it to woff2. Change the server's copy too.
-- **[block]** The posters, the map style backgrounds and the logo are yours to publish.
-- **[block]** The legal text reviewed by you or someone qualified, payment terms included (plans, renewing and cancelling, refunds, gifts, "Invite a friend", free trials). Check too whether the UK's new subscription rules (Digital Markets, Competition and Consumers Act 2024) need more. And whether the privacy policy should say that a follower of a creator's code has their payments counted towards the creator's payout, with Stripe's fingerprint of their card kept to spot the same card twice (never the card itself, and never shown to the creator).
-- **[block]** The ICO Children's Code self-assessment.
-- Real profile links in `links.js`, or leave it empty.
-- Every claim on the home, About, FAQ and Pricing pages matches what the site does.
-- **When the pages other than the map are written properly,** say it (your line, 13 Dec 2026): "No creepy AI learning about you from your photos and making playlists." True today: a photo is read only for its date and place, in the browser. Keep it true: the ideas list's "Write my trip's story" works from stops, dates and moments, and must never look inside the photos.
-- Each indexable page's description says what the page answers.
-- Each January: move the magnetic poles' pins to that year's positions (the admin overview reminds you).
-
-**Accounts, creators and the launch** (GO-LIVE sections 3 to 5)
-- Reserve every social handle the day the name is chosen.
-- A demo map on the live site with link sharing on, for launch posts, Hacker News and the press.
-- 20 to 30 videos made ahead from the demo map.
-- **[block]** Read the creator agreement's new section 8, "Payment for paying followers" ([business/CREATOR-AGREEMENT.md](business/CREATOR-AGREEMENT.md)), before any creator agrees to it. Section 10 has a line Claude added for you to keep or take out: "When the agreement ends, we still pay what has already counted, with the next monthly payment."
-- Creator wave 1 contacted three to four weeks before launch, with their First Class accounts. Link each creator's own account on their code (the promo codes page, "Creator's account"), so their own payments never earn a bounty.
-- **Creator payouts, once a month:** the Creator Payouts page (`/admin/creators`), "Download what's due", pay each creator in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
-- Product Hunt's gallery, video and first comment written ahead; BetaList submitted early.
-- Launch week: Product Hunt, Show HN, r/SideProject, Indie Hackers and AlternativeTo; r/InternetIsBeautiful with the daily landmark game.
-
-**Payments (Stripe)**
-- **[block]** An account, the products and prices in pounds, the `STRIPE_*` keys, and the webhook with its events (`charge.refunded` and `invoice.paid` too: `invoice.paid` counts creators' bounties).
-- **[block]** The founding members' prices: four more Stripe prices on the Business and First Class products, £4.49 a month, £35.99 a year, £5.99 a month and £47.99 a year (15 Dec 2026: a quarter off, for the first 250), set as `STRIPE_PRICE_REGULAR_FOUNDING_MONTH`, `STRIPE_PRICE_REGULAR_FOUNDING_YEAR`, `STRIPE_PRICE_PREMIUM_FOUNDING_MONTH` and `STRIPE_PRICE_PREMIUM_FOUNDING_YEAR` (`server/.env.example`). Until all four are set, the offer is off and everyone sees the usual prices.
-- Review the terms' "Founding members' price" section (1.8.0) with the payment terms.
-- **[block]** The customer portal cancels at the end of the period, Stripe's renewal reminder emails are on, and failed payments end by cancelling.
-- **[block]** One full round in test mode, then live: pay for Business, add an extra map, switch to yearly, cancel, and check the maps lock with nothing deleted.
-- Try "Invite a friend"'s Stripe credit for real in test mode: a friend's trial running into a paid month.
-
-**Storage, server and email**
-- **[block]** Two R2 buckets of the site's own, the public one on a custom domain.
-- **[block]** Upload the repo's `assets/media/` to the public bucket (`npm run media:upload`): posters, landmark, festival, One Shot and postcard photos.
-- **[block]** CORS on the private bucket (`setPrivateBucketCors.js`), and check the public one's.
-- **[block]** The security policy (CSP) names the real hosts: the API, the R2 upload address and the media domain, narrowed from Cloudflare's whole domains.
-- `STORAGE_PUBLIC_HOST` and `VITE_MEDIA_CDN` set to the public bucket's domain.
-- **[block]** Every key in `server/.env.example` set on Vercel for production.
-- **[block]** The API on `api.<domain>`. Then drop the Netlify pass-through rules and switch the login cookie to `sameSite: 'lax'`.
-- **[block]** `npx prisma migrate deploy`, then `npm run db:reference`, then `npm run seed:live`.
-- **[block]** The domain verified in Resend, and one of each email (verification, password reset, share invite, contact form) arrives in your inbox.
-- Your own admin account verified and active, so the daily jobs' failure emails reach you.
-- **[block]** Cloudflare Stream: turned on, its keys, the signing key and the webhook. Then upload one video by hand to see which upload address it uses (WAITING-ON-YOU.md section 4), and one each from an iPhone and an Android phone.
-- On the live site's `/admin/themes`, press "Fill the empty months".
-- Travel offers: join the partners, import a real offers file, and click one card of each kind. The disclosure is in the terms and the FAQ, and every card says "Ad".
-
-**The client build and hosting**
-- **[block]** The client env files keep only `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID`.
-- **[block]** `npm run build` passes; upload all of `client/dist/`, `.htaccess` included.
-- **[block]** Every subdomain opens over `https://`.
-- **[block]** `npm run check:seo -- --live https://<domain>` passes.
-- The signed-in pages open from a direct link.
-- Lighthouse on mobile for each public page.
-- On Netlify: `curl -I` on an `/embed/` address shows `frame-ancestors *`.
-
-**Try it for real** (on real phones and computers, signed out, as a new account, and in portrait)
-- Sign up, verify, set up the map, reset the password, change the email, delete the account.
-- The map with a mouse, a trackpad, one finger and two; countries; uploads (does an iPhone keep the location in Safari and Chrome?); trips; the passport (pins round in Safari); slideshows; badges.
-- A promo code's two free months; sharing by email and by link; link previews in WhatsApp, iMessage and Facebook's Sharing Debugger; "Download my data"; adding the site to the home screen, and offline.
-- The Polarsteps import with a real download.
-- R2: a presigned upload of the wrong size gets refused; deleting many files at once works; travel copies' copy inside the bucket works.
-
-**Measurement**
-- Google Search Console and Bing Webmaster Tools, with the sitemap submitted.
-- **[block]** IndexNow once live: `npm run indexnow -- --all`.
-- **[block]** GA4: `VITE_ANALYTICS_ID` set, and in GA's admin: "page changes based on browser history events" off; `sign_up`, `start_trial` and `purchase` as key events; Stripe's checkout as an unwanted referral; custom dimensions for the events' parameters (`method`, `content_type`, `group_type`, `achievement_id`, `plan`, `interval`, `item`, `status`, `promotion_id`, `creative_slot`; `done` and `items` as custom metrics, the bucket list's `tick_bucket_list`), or they don't show in reports; 14 months' data retention; your own visits filtered out; Search Console linked.
-- The privacy policy names the cookies and events the site uses.
-- A launch-day baseline recorded, Search Console checked weekly for two months, and a plan for the first outside links.
+1. **A link-in-bio address** (job 9): `myplanetview.me/@name` for a map shared by link. Waits on the domain being registered.
+2. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the legal review's email questions ([launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md) section 2).
+3. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
+4. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
 
 ## 5. Ideas not built yet
 
 None of these is agreed or scheduled.
 
 **Selling and keeping members**
-- The yearly price first: shown as a month ("£4.08 a month, paid yearly"), with the plan choice starting on yearly.
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
+- More of our own cards in the gallery's empty ad slots (the founding members' card is built): "No ads with Business", a gift year, the print shop or the poster.
+- Selling the gallery's ad space to anyone who pays (affiliates kept for the Travel Desk): count how often each card is seen, a report for the advertiser, a page with the prices, and an agreement ([business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md) section 4).
 - The Pricing page saying "Business keeps your original photos, as you took them".
 - A creator's own page: their code's sign-ups, free months, paying followers and payouts.
 - R2's cheaper Infrequent Access storage for originals, which are rarely opened.

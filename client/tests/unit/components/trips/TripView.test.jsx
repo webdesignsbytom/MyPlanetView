@@ -441,6 +441,9 @@ describe('TripView', () => {
     expect(preloadMapTripList).toHaveBeenCalledWith('m1');
     fireEvent.click(screen.getByText('All trips'));
     const dialog = screen.getByRole('dialog');
+    // In the page's <body>, over the site bar (19 Dec 2026, the user's report: inside the page the
+    // bar covered its title and close stamp)
+    expect(dialog.parentElement.parentElement).toBe(document.body);
     expect(dialog.querySelector('h2').textContent).toBe('Trips on Charlie & Alex');
     expect([...dialog.querySelectorAll('[data-trip-group] h3')].map((h) => h.textContent)).toEqual(['Coming up', 'Past trips']);
     expect(dialog.querySelector('a[href="/trips/t2"]')).toBeTruthy();

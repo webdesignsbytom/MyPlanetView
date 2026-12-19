@@ -2,7 +2,7 @@
 // clicks, a new offer, changes, deleting one, and the import. ADMIN or DEVELOPER.
 // Each function returns the payload (`res.data.data`).
 import client from './client';
-import { ADMIN_OFFERS_API } from '@/utils/constants/apiRoutes';
+import { ADMIN_OFFERS_API, ADMIN_OFFER_RESULTS_API } from '@/utils/constants/apiRoutes';
 
 const data = (promise) => promise.then((res) => res.data?.data ?? {});
 const enc = encodeURIComponent;
@@ -28,3 +28,10 @@ export const importOffers = (payload) =>
     if (Array.isArray(problems)) err.problems = problems;
     throw err;
   });
+
+/**
+ * Every offer's views and clicks from `from` to `to` ("YYYY-MM-DD", UTC, both counted; the last
+ * 30 days when left out) -> `{ from, to, totals, byPlacement, byDay, offers }` (docs/API.md,
+ * "Travel offers"); 400 for a span that ends after today or is longer than 400 days.
+ */
+export const getOfferResults = ({ from, to } = {}) => data(client.get(ADMIN_OFFER_RESULTS_API, true, { params: { from, to } }));

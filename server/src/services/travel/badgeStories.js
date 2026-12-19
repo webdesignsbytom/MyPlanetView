@@ -11,7 +11,6 @@ import { findBadgeAwards, findCompletedTripsForTravellers } from '../../domain/a
 import { findMapSplitUk, findMapTravellers, findNthPhoto } from '../../domain/maps.js';
 import { findOneShotDates } from '../../domain/oneShots.js';
 import { findCapitalTicks } from '../../domain/capitalVisits.js';
-import { findThemesEnteredByMap } from '../../domain/themes.js';
 import { findThumbKeys } from '../../domain/passport.js';
 import { continentsByCode } from '../../controllers/helpers/countries.js';
 import { landmarkTotals } from '../../controllers/helpers/landmarks.js';
@@ -32,27 +31,22 @@ async function photoItem(mapId, need, includeHidden) {
 }
 
 // What badges' stories need beyond the map's facts (`badges`: storyBadge's), each read once
-// however many badges ask for it: the One Shots seen, the themes entered, the photo that brought
-// each photo badge's count to its need, the places' landmark totals (the collections), the
+// however many badges ask for it: the One Shots seen, the photo that brought each photo badge's
+// count to its need, the places' landmark totals (the collections), the
 // capitals ticked
 async function storyExtras(mapId, badges, facts, { includeHidden }) {
   const kinds = new Set(badges.map((badge) => STORY_KINDS[badge.measure]));
   const photoNeeds = [
     ...new Set(badges.filter((badge) => STORY_KINDS[badge.measure] === 'photos' && facts.photos >= badge.need).map((badge) => badge.need)),
   ];
-  const [oneShots, themes, photos, totals, capitals, bucket] = await Promise.all([
+  const [oneShots, photos, totals, capitals, bucket] = await Promise.all([
     kinds.has('oneShots') ? findOneShotDates(mapId).then(oneShotItems) : [],
-    kinds.has('themes')
-      ? findThemesEnteredByMap(mapId, { includeHidden }).then((rows) =>
-          rows.map((t) => ({ title: t.title, month: toDateOnly(t.month), on: toDateOnly(t.firstEnteredAt) }))
-        )
-      : [],
     Promise.all(photoNeeds.map(async (need) => [need, await photoItem(mapId, need, includeHidden)])).then((pairs) => new Map(pairs)),
     badges.some((badge) => badge.measure === 'collection') ? landmarkTotals(facts.splitUk) : new Map(),
     kinds.has('capitals') ? findCapitalTicks(mapId).then((ticks) => capitalItems(ticks, facts.splitUk)) : [],
     kinds.has('bucket') ? findBucketTicks(mapId).then((ticks) => bucketItems(ticks, { includeHidden })) : [],
   ]);
-  return { oneShots, themes, photos, totals, capitals, bucket };
+  return { oneShots, photos, totals, capitals, bucket };
 }
 
 // A badge's story from the map's facts and storyExtras (null for one its place doesn't have)
@@ -65,7 +59,6 @@ function storyFrom(key, badge, facts, extras) {
     capitals: extras.capitals,
     bucket: extras.bucket,
     bucketListSize: facts.bucket?.items ?? 0,
-    themes: extras.themes,
     photos: facts.photos,
     photo: kind === 'photos' ? (extras.photos.get(badge.need) ?? null) : null,
     splitUk: facts.splitUk,

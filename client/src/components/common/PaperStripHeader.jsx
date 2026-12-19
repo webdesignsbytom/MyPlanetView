@@ -8,7 +8,8 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // the panel move focus to the heading when it opens. `headingLevel` (default 2) for a
 // card nested under another heading, such as a trip's stop form under "Stops".
 // In the atlas look (every page but the map until 4 Dec 2026, then the map's panels too) it's
-// the atlas card's header, as PaperCard's: the title in gold capitals over a gold rule.
+// the atlas card's header: the title in gold capitals on the lighter paper (`paper-aged`, as a
+// country's ticket's header; 19 Dec 2026), the gold rule under it.
 // `actions`: buttons between the title and the close stamp (Life's One Shots' list and Share,
 // 17 Dec 2026, the user's redesign), on the title's row. `actionsGrow`: they take the row's room
 // and the title only its own (the photo album's dropdown, search and buttons; the same day).
@@ -60,29 +61,34 @@ function PaperStripHeader({
       {actions}
     </div>
   ) : null;
+  // In the atlas look the title's row is on the lighter paper, the gold rule under it, as a
+  // country's ticket is headed (19 Dec 2026, the user's wish: "All the menu panels that open need
+  // this"), so every map panel and dialog
   if (atlas) {
     return (
-      <header className={`grid ${columns} items-center gap-x-3 gap-y-3 pl-5 pr-4 pt-4 sideways:gap-y-1.5 sideways:pt-1.5`}>
-        {withLead(
-          <Heading
-            id={titleId}
-            ref={headingRef}
-            tabIndex={headingRef ? -1 : undefined}
-            className={`min-w-0 break-words leading-tight focus:outline-none ${
-              lead
-                ? 'text-2xl font-bold text-atlas-cream sm:text-3xl sideways:text-2xl'
-                : plainTitle
-                  ? 'text-2xl text-atlas-cream sm:text-3xl sideways:text-2xl'
-                  : 'text-2xl uppercase tracking-wide text-atlas-title sideways:text-xl'
-            } ${compact ? 'phone:text-xl' : ''}`}
-            data-plain-title={plainTitle || lead ? '' : undefined}
-          >
-            {title}
-          </Heading>,
-        )}
-        {tools}
-        <CloseStamp label={closeLabel} onClick={onClose} />
-        <span aria-hidden='true' className={`atlas-rule h-px ${actions ? 'col-span-3' : 'col-span-2'}`} />
+      <header className='grid' data-panel-header=''>
+        <div className={`paper-aged grid ${columns} items-center gap-x-3 py-4 pl-5 pr-4 sideways:py-2`} data-panel-header-strip=''>
+          {withLead(
+            <Heading
+              id={titleId}
+              ref={headingRef}
+              tabIndex={headingRef ? -1 : undefined}
+              className={`min-w-0 break-words leading-tight focus:outline-none ${
+                lead
+                  ? 'text-2xl font-bold text-atlas-cream sm:text-3xl sideways:text-2xl'
+                  : plainTitle
+                    ? 'text-2xl text-atlas-cream sm:text-3xl sideways:text-2xl'
+                    : 'text-2xl uppercase tracking-wide text-atlas-title sideways:text-xl'
+              } ${compact ? 'phone:text-xl' : ''}`}
+              data-plain-title={plainTitle || lead ? '' : undefined}
+            >
+              {title}
+            </Heading>,
+          )}
+          {tools}
+          <CloseStamp label={closeLabel} onClick={onClose} />
+        </div>
+        <span aria-hidden='true' className='atlas-rule mx-5 h-px' />
       </header>
     );
   }

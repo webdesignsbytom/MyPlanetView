@@ -1,14 +1,9 @@
 // Friends challenges (docs/API.md, "Friends challenges"): a measure counted between two
 // dates among friends who join by a link, each counting a map they own or edit. The
 // leaderboard shows names and counts only; anyone not in a challenge gets a 404.
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-
-// The monthly photo themes are switched off (src/utils/constants/features.js); this file tests
-// them as they work when on (photoThemesOff.test.js tests them off)
-vi.mock('../../src/utils/constants/features.js', () => ({ PHOTO_THEMES_ON: true }));
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 import { CHALLENGE_LIMITS } from '../../src/utils/challenges.js';
-import { monthStart } from '../../src/utils/themes.js';
 import { generateShareCode } from '../../src/utils/shareCodes.js';
 
 // Every date is relative to today, so the tests don't age: `day(-200)` is 200 days ago
@@ -21,7 +16,6 @@ const PAST = { startsOn: day(-400), endsOn: day(-1) };
 const SPAN = { startsOn: day(-365), endsOn: day(364) };
 
 afterAll(async () => {
-  await prisma.photoTheme.deleteMany({ where: { month: monthStart(), title: 'Challenge test theme' } });
   await cleanUp();
 });
 
@@ -171,26 +165,21 @@ describe('friends challenges', () => {
     });
   });
 
-  it('counts landmarks stamped and photos entered in the monthly themes', async () => {
+  it('counts landmarks stamped', async () => {
     const photo = data(await uploadPhoto(di.agent, (await defaultMapOf(di.agent)).id, { countryCode: 'FR', takenAt: at(-10) })).photo;
     const eiffel = data(await di.agent.get('/api/landmarks?country=FR')).landmarks.find((l) => l.name === 'Eiffel Tower');
     expect((await di.agent.post(`/api/photos/${photo.id}/landmarks`).send({ landmarkId: eiffel.id })).status).toBe(201);
-    const theme = await prisma.photoTheme.upsert({
-      where: { month: monthStart() },
-      create: { month: monthStart(), title: 'Challenge test theme' },
-      update: {},
-    });
-    expect((await di.agent.put(`/api/photos/${photo.id}/themes/${theme.id}`)).status).toBeLessThan(300);
 
     const diMap = (await defaultMapOf(di.agent)).id;
-    for (const [measure, count] of [
-      ['LANDMARKS', 1],
-      ['THEME_PHOTOS', 1],
-    ]) {
-      const made = data(await di.agent.post('/api/challenges').send({ title: measure, measure, ...SPAN, mapId: diMap })).challenge;
-      expect(made.members[0].count, measure).toBe(count);
-      await di.agent.delete(`/api/challenges/${made.id}`);
-    }
+    const made = data(await di.agent.post('/api/challenges').send({ title: 'Landmarks', measure: 'LANDMARKS', ...SPAN, mapId: diMap })).challenge;
+    expect(made.members[0].count).toBe(1);
+    await di.agent.delete(`/api/challenges/${made.id}`);
+  });
+
+  // The monthly photo themes were deleted (19 Dec 2026): a challenge can't count theme photos
+  it('refuses a challenge counting theme photos', async () => {
+    const diMap = (await defaultMapOf(di.agent)).id;
+    expect((await di.agent.post('/api/challenges').send({ title: 'Themes', measure: 'THEME_PHOTOS', ...SPAN, mapId: diMap })).status).toBe(400);
   });
 
   it('holds 30 challenges a person at most', async () => {

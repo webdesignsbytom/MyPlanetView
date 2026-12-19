@@ -191,6 +191,29 @@ describe('usePhotoPage: the panel cache', () => {
     expect(result.current.error).toBeNull();
   });
 
+  // 19 Dec 2026, the user's wish: a country's ticket opened after 20 minutes showed a loader
+  it('shows a kept list for the whole visit when asked, not only 20 minutes, and checks it quietly', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await preloadPhotoPage(FILTERS);
+      vi.setSystemTime(Date.now() + 21 * 60 * 1000);
+      const quiet = deferred();
+      getPhotoPage.mockReturnValue(quiet.promise);
+      const brief = renderHook(() => usePhotoPage(FILTERS));
+      expect(brief.result.current.photos).toEqual([]);
+      expect(brief.result.current.loading).toBe(true);
+      brief.unmount();
+      const { result } = renderHook(() => usePhotoPage({ ...FILTERS, showFor: Infinity }));
+      expect(ids(result)).toEqual(['p1', 'p2', 'p3']);
+      expect(result.current.loading).toBe(false);
+      await act(async () => quiet.resolve({ photos: [photo('p0'), photo('p1')], nextCursor: null }));
+      expect(ids(result)).toEqual(['p0', 'p1']);
+      expect(result.current.loading).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('uses a kept list as it is with refresh off (the photo viewer)', async () => {
     const first = renderHook(() => usePhotoPage(FILTERS));
     await waitFor(() => expect(first.result.current.photos).toHaveLength(3));

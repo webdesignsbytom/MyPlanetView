@@ -1,12 +1,14 @@
 // Mock mode only: the admin's travel offers (docs/API.md, "Travel offers"): the list with
 // the last 30 days' clicks, a new offer, changes, deleting one with its tallies, and the
-// all-or-nothing import. ADMIN or DEVELOPER (switch roles from the mock badge, or open a
+// all-or-nothing import, and the results: every offer's views and clicks over a span of days
+// (utils/offers/offerResultRules.js, the server's). ADMIN or DEVELOPER (switch roles from the mock badge, or open a
 // page with ?mockRole=ADMIN). The rules are the server's (utils/offers/offerRules.js); the
 // public list and the clicks are in handlers/offers.js.
 import { fail, ok, raw, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { OFFER_IMPORT_DEFAULTS, OFFER_LIMITS, offersIn, parseOfferInput } from '@/utils/offers/offerRules';
+import { buildOfferResults, parseResultsRange } from '@/utils/offers/offerResultRules';
 
 // The server's words (utils/responses/responses.js)
 const MESSAGES = {
@@ -14,7 +16,12 @@ const MESSAGES = {
   keyTaken: `An offer with that key already exists.`,
   invalid: `Check the offer's details: a key, partner, kind, title, at least one placement and an https link.`,
   importInvalid: `Nothing was imported: fix the offers listed and try again.`,
+  rangeInvalid: 'Choose a span of days that ends today or earlier, starts on or before its end, and is at most 400 days long.',
 };
+
+// What the results answer of an offer (the server's findOfferResults), by key
+const RESULT_FIELDS = ['id', 'key', 'partner', 'kind', 'title', 'countryCode', 'placements', 'active', 'startsAt', 'endsAt'];
+const resultView = (offer) => Object.fromEntries(RESULT_FIELDS.map((field) => [field, offer[field] ?? null]));
 const CLICK_STATS_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -129,7 +136,17 @@ export function registerOfferAdminRoutes() {
     return ok({ offer: offerView(offer) });
   });
 
-  // Deleting an offer deletes its click tallies too
+  // Every offer's views and clicks for ?from=&to= (UTC days, both counted; the last 30 by default)
+  route('GET', '/api/users/admin/offer-results', ({ query }) => {
+    if (!isAdmin()) return forbidden();
+    const range = parseResultsRange(query);
+    if (!range.ok) return fail(400, MESSAGES.rangeInvalid);
+    const db = getDb();
+    const offers = [...(db.offers || [])].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(resultView);
+    return ok(buildOfferResults({ offers, clicks: db.offerClicks || [], views: db.offerViews || [], from: range.from, to: range.to }));
+  });
+
+  // Deleting an offer deletes its click and view tallies too
   route('DELETE', '/api/users/admin/offers/:offerId', ({ params }) => {
     if (!isAdmin()) return forbidden();
     const db = getDb();
@@ -137,6 +154,7 @@ export function registerOfferAdminRoutes() {
     if (!offer) return fail(404, MESSAGES.notFound);
     db.offers = db.offers.filter((o) => o.id !== offer.id);
     db.offerClicks = (db.offerClicks || []).filter((r) => r.offerId !== offer.id);
+    db.offerViews = (db.offerViews || []).filter((r) => r.offerId !== offer.id);
     return ok({ message: 'Offer deleted.' });
   });
 

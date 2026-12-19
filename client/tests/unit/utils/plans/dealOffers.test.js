@@ -55,13 +55,17 @@ describe('the words', () => {
     expect(dealNoteText(deal)).toBe('25% off Business or First Class, for as long as you keep it. Until Tuesday 16 March.');
     expect(dealTagWords(deal)).toEqual({ title: '25% off, just for you', text: 'Business or First Class, for as long as you keep it. Until Tuesday 16 March.' });
     expect(DEAL_NAME).toBe('Your special offer');
-    expect(dealPriceWords(deal, 'PREMIUM', 'YEAR')).toBe('£47.99 a year, usually £63.99');
+    expect(dealPriceWords(deal, 'PREMIUM', 'YEAR', 'GBP')).toBe('£47.99 a year, usually £63.99');
     expect(dealKeptText({ percentOff: 25 })).toBe('Special offer: 25% off your plan, for as long as you keep paying.');
   });
 
   it('a plan’s price is the server’s, else worked out', () => {
-    expect(dealPrice(deal, 'REGULAR', 'MONTH')).toBe(449);
-    expect(dealPrice({ percentOff: 25 }, 'PREMIUM', 'MONTH')).toBe(599);
+    // The server’s, in its own currency
+    expect(dealPrice(deal, 'REGULAR', 'MONTH')).toBe(599);
+    expect(dealPrice(deal, 'REGULAR', 'MONTH', 'USD')).toBe(599);
+    // Another currency: worked out
+    expect(dealPrice(deal, 'REGULAR', 'MONTH', 'GBP')).toBe(449);
+    expect(dealPrice({ percentOff: 25 }, 'PREMIUM', 'MONTH', 'GBP')).toBe(599);
     // None for Economy: the usual price stands (choicePrice)
     expect(dealPrice(deal, 'FREE', 'MONTH')).toBeNull();
   });
@@ -69,7 +73,7 @@ describe('the words', () => {
 
 describe('the prices the account page uses', () => {
   const deal = dealView(OFFER, NOW);
-  const FREE = { plan: 'FREE', prices: null, founding: null, deal: null };
+  const FREE = { plan: 'FREE', currency: 'GBP', prices: null, founding: null, deal: null };
 
   it('a running offer prices the next plan, unless the founding price does', () => {
     expect(choicePrice(FREE, 'REGULAR', 'MONTH')).toBe(599);
@@ -82,7 +86,7 @@ describe('the prices the account page uses', () => {
   });
 
   it('an offer the subscription took is the price paid', () => {
-    const paying = { plan: 'PREMIUM', interval: 'YEAR', founding: null, dealKept: { percentOff: 25, since: NOW.toISOString() } };
+    const paying = { plan: 'PREMIUM', interval: 'YEAR', currency: 'GBP', founding: null, dealKept: { percentOff: 25, since: NOW.toISOString() } };
     expect(currentPrice(paying)).toBe(4799);
     expect(currentPrice({ ...paying, dealKept: null })).toBe(6399);
     expect(currentPrice({ ...paying, interval: 'MONTH' })).toBe(599);

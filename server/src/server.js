@@ -29,8 +29,6 @@ import promoRouter from './routes/promoCodes.js';
 import giftRouter from './routes/gifts.js';
 import emailRouter from './routes/emails.js';
 import { offerClickRouter, offersRouter } from './routes/offers.js';
-import themeRouter from './routes/themes.js';
-import { photoThemesOnly } from './middleware/photoThemes.js';
 import challengeRouter from './routes/challenges.js';
 import { guessGameRouter, guessRouter } from './routes/guessGames.js';
 import { photoShowRouter, showRouter } from './routes/photoShows.js';
@@ -73,7 +71,7 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 app.use(helmet({ contentSecurityPolicy: false }));
 
 // The API (and its status page) never belongs in search results, and no reply is kept by a
-// cache unless its route says so (themes, countries and landmarks, offers set their own):
+// cache unless its route says so (countries and landmarks, offers set their own):
 // the Netlify site passes /api and /go through to here (client/scripts/prerender.mjs,
 // 17 Nov 2026), and its CDN must never keep one person's reply for another
 app.use((_req, res, next) => {
@@ -163,8 +161,6 @@ app.use('/api/gifts', giftRouter);
 // "On this day" and the links in its emails (docs/API.md "Emails")
 app.use('/api/emails', emailRouter);
 app.use('/api/offers', offersRouter);
-// Monthly photo themes: switched off for now (utils/constants/features.js), so 404
-app.use('/api/themes', photoThemesOnly, themeRouter);
 app.use('/api/challenges', challengeRouter);
 // "Guess where I was": a game by its code (anyone), and deleting one (its map's editors)
 app.use('/api/guess', guessRouter);

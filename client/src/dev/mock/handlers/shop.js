@@ -8,7 +8,9 @@
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, saveStore, session } from '../store';
 import { mockUpload, presignMockUpload } from '../uploads';
-import { mockCatalogue, mockPrinterCosts, quoteFromCosts } from '../shop';
+import { mockCatalogue, mockPrinterCosts, quoteFromCosts, quoteIn, rateOf } from '../shop';
+import { accountCurrency, currencyAsked } from '../plans';
+import { chooseCurrency } from '@/utils/constants/plans';
 import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
 import { SHOP_ADDRESS_LIMITS, isPostalCountry, isStateOf, needsState } from '@/utils/shop/shopAddresses';
 import { GIFT_NOTE_MAX, PRINT_FILE_MAX_BYTES, PRINT_FILE_TYPES, SHOP_QUANTITY_MAX, shopReference } from '@/utils/shop/shopRules';
@@ -200,14 +202,20 @@ function priced(body) {
   const taken = orders().some((o) => o.printFileKey === order.printFileKey && o.status !== 'DRAFT');
   if (taken) return { reply: fail(400, M.shopPrintFileInvalid) };
   if (order.recipient.countryCode === 'KP') return { reply: fail(400, CANT_POST) };
-  const quote = quoteFromCosts(mockPrinterCosts(order.variant, order.quantity, order.recipient.countryCode), order.quantity);
-  return { order, quote };
+  const pounds = quoteFromCosts(mockPrinterCosts(order.variant, order.quantity, order.recipient.countryCode), order.quantity);
+  // In the buyer's currency (JOBS.md job 5), as the server converts Printful's pounds
+  const { currency } = accountCurrency(me().id, currencyAsked({ body }));
+  return { order, quote: quoteIn(pounds, currency, rateOf(currency)) };
 }
 
-const quoteView = (quote) => ({ unitPence: quote.unitPence, itemsPence: quote.itemsPence, postagePence: quote.postagePence, totalPence: quote.totalPence, currency: 'gbp' });
+const quoteView = (quote) => ({ unitPence: quote.unitPence, itemsPence: quote.itemsPence, postagePence: quote.postagePence, totalPence: quote.totalPence, currency: quote.currency });
 
 export function registerShopRoutes() {
-  route('GET', '/api/shop/products', () => ok(mockCatalogue()));
+  // In the visitor's currency: a signed-in account's own, else the page's pick or guess
+  route('GET', '/api/shop/products', ({ query }) => {
+    const asked = currencyAsked({ query });
+    return ok(mockCatalogue(session.signedIn ? accountCurrency(me().id, asked).currency : chooseCurrency(asked)));
+  });
 
   route('POST', '/api/shop/print-file/presign', ({ body }) => {
     if (!session.signedIn) return signedOut();
@@ -243,7 +251,6 @@ export function registerShopRoutes() {
       layout: order.layout,
       recipient: order.recipient,
       giftNote: order.giftNote,
-      currency: 'gbp',
       ...quote,
       printfulOrderId: String(90000000 + orders().length),
       printfulStatus: 'pending',

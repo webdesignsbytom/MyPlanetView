@@ -15,6 +15,7 @@ import {
   SHOW_PAGE_URL,
   SIGN_UP_PAGE_URL,
   VS_JOIN_PAGE_URL,
+  movedAppPath,
 } from '@/utils/constants/routes';
 import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 
@@ -98,7 +99,8 @@ function referrerSource(referrer, origin) {
  * `{ pathname, search, referrer, origin }`: the page's address and `document.referrer`.
  */
 export function sourceFor({ pathname = '', search = '', referrer = '', origin = '' } = {}) {
-  const path = String(pathname).toLowerCase();
+  // An old address (a Vs join link sent before it moved) as its new one
+  const path = movedAppPath(pathname).toLowerCase();
   const params = new URLSearchParams(search);
   const tag = cleanSource(params.get('utm_source'));
   const page = SHARE_PAGES.find(([start]) => path.startsWith(start))?.[1];

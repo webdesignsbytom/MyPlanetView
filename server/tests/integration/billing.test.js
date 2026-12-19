@@ -180,6 +180,10 @@ describe('GET /billing', () => {
       ownedMaps: 1,
       economyMapIds: [],
       lockedMapIds: [],
+      // Prices in your currency (docs/API.md): the one the sign-up kept, not billed in yet
+      currency: 'GBP',
+      currencyFixed: false,
+      savedCurrency: 'GBP',
       prices: {
         currency: 'GBP',
         plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } },
@@ -875,7 +879,7 @@ describe('the invite offer', () => {
     const token = mail.context.actionUrl.split('/').pop();
     expect(data(await anon().get(`/api/invites/${token}`)).invite.offer).toEqual({ plan: 'PREMIUM', planName: 'First Class' });
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, inviteToken: token });
+    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, inviteToken: token, currency: 'GBP' });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);
@@ -925,5 +929,50 @@ describe('the invite offer', () => {
     const old = await signUp('OldTimer');
     expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: old.email, role: 'EDITOR' })).status).toBe(201);
     expect(data(await old.agent.get('/api/billing')).inviteOffer).toBeNull();
+  });
+});
+
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; job 5, 19 Dec 2026)
+describe('prices in your currency', () => {
+  it('shows the account’s currency: saved at sign-up, else asked, else guessed, else US dollars', async () => {
+    const pounds = await signUp('Pounds');
+    expect(data(await pounds.agent.get('/api/billing'))).toMatchObject({ currency: 'GBP', currencyFixed: false, savedCurrency: 'GBP' });
+    const none = await signUp('Nocurrency', { currency: null });
+    const plain = data(await none.agent.get('/api/billing'));
+    expect(plain).toMatchObject({ currency: 'USD', savedCurrency: null, prices: { currency: 'USD' } });
+    expect(plain.prices.plans.REGULAR).toEqual({ MONTH: 799, YEAR: 5999 });
+    expect(data(await none.agent.get('/api/billing?guess=AUD')).currency).toBe('AUD');
+    const euros = data(await none.agent.get('/api/billing?currency=eur&guess=AUD'));
+    expect(euros).toMatchObject({ currency: 'EUR', prices: { currency: 'EUR', extraMap: { PREMIUM: { MONTH: 699, YEAR: 6900 } } } });
+  });
+
+  it('keeps a pick on the account, refusing one it doesn’t have', async () => {
+    const { agent, user } = await signUp('Picker', { currency: null });
+    const res = await agent.put('/api/billing/currency').send({ currency: 'cad' });
+    expect(res.status).toBe(200);
+    expect(data(res)).toEqual({ currency: 'CAD', fixed: false });
+    expect((await prisma.profile.findUnique({ where: { userId: user.id } })).currency).toBe('cad');
+    expect(data(await agent.get('/api/billing?guess=AUD')).currency).toBe('CAD');
+    expect((await agent.put('/api/billing/currency').send({ currency: 'JPY' })).status).toBe(400);
+    expect((await anon().put('/api/billing/currency').send({ currency: 'EUR' })).status).toBe(401);
+  });
+
+  it('charges a Checkout in the currency asked, else the one guessed', async () => {
+    const { agent } = await signUp('Dollarbuyer', { currency: null });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH', currency: 'USD' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({ currency: 'usd' });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH', currencyGuess: 'AUD' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({ currency: 'aud' });
+  });
+
+  it('keeps the currency Stripe bills in, for good', async () => {
+    const { agent, user } = await signUp('Billedusd', { currency: null });
+    const id = `sub_it_${RUN}_usd`;
+    const sub = { ...subscriptionObject({ id, customer: `cus_it_${RUN}_usd`, userId: user.id, lines: [['price_it_regular_month', 1]] }), currency: 'usd' };
+    fake.subscriptions.set(id, sub);
+    expect((await sendEvent('customer.subscription.created', sub)).status).toBe(200);
+    expect((await prisma.subscription.findUnique({ where: { userId: user.id } })).currency).toBe('usd');
+    expect(data(await agent.get('/api/billing?currency=GBP'))).toMatchObject({ currency: 'USD', currencyFixed: true, prices: { currency: 'USD' } });
+    expect(data(await agent.put('/api/billing/currency').send({ currency: 'GBP' }))).toEqual({ currency: 'USD', fixed: true });
   });
 });

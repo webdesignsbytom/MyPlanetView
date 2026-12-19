@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 // Icons
-import { FaPen } from 'react-icons/fa';
+import { FaPen, FaShareAlt } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
@@ -20,9 +20,10 @@ const LABEL = 'text-sm font-medium';
  * it has one, then its own photos (OneShotOwnPhotos: `photos`, the one `shown` at the top,
  * `onShow`; with none, `onEdit` offers to add some). `onEdit` (the owner and editors) adds "Edit",
  * which swaps the form in, and "Take it off" (`onRemove`, which says what went wrong by throwing). `focusEdit` puts the focus on "Edit"
- * as it shows, coming back from the form.
+ * as it shows, coming back from the form. `onShare` (the map's editors, never a share link) adds
+ * "Share", a picture of this one (19 Dec 2026, the user's wish: it was the panel's, of them all).
  */
-function OneShotTickDetails({ list, tick, travellerNames = [], photos = [], shown = 0, onShow, onEdit = null, onRemove = null, focusEdit = false }) {
+function OneShotTickDetails({ list, tick, travellerNames = [], photos = [], shown = 0, onShow, onEdit = null, onRemove = null, onShare = null, focusEdit = false }) {
   const editRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,15 +65,24 @@ function OneShotTickDetails({ list, tick, travellerNames = [], photos = [], show
         </dl>
       ) : null}
       <OneShotOwnPhotos photos={photos} shown={shown} onShow={onShow} onAdd={onEdit} />
-      {onEdit ? (
+      {onEdit || onShare ? (
         <>
           <InlineAlert>{error}</InlineAlert>
-          <div className='grid gap-2 sm:grid-cols-2'>
-            <Button ref={editRef} onClick={onEdit}>
-              <FaPen aria-hidden='true' className='self-center text-sm' />
-              <span>Edit</span>
-            </Button>
-            {onRemove ? (
+          {/* One under another on a phone, side by side where there's room */}
+          <div className={`grid gap-2 ${onEdit && onRemove && onShare ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`} data-one-shot-actions=''>
+            {onEdit ? (
+              <Button ref={editRef} onClick={onEdit}>
+                <FaPen aria-hidden='true' className='self-center text-sm' />
+                <span>Edit</span>
+              </Button>
+            ) : null}
+            {onShare ? (
+              <Button quiet onClick={onShare}>
+                <FaShareAlt aria-hidden='true' className='self-center text-sm' />
+                <span>Share</span>
+              </Button>
+            ) : null}
+            {onEdit && onRemove ? (
               <Button quiet busy={busy} onClick={remove}>
                 Take it off
               </Button>

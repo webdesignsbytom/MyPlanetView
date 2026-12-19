@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isAnalyticsExcluded, redactUrl } from '@/utils/analytics/privacy';
 
-const SITE = 'https://myplanetview.com';
+const SITE = 'https://myplanetview.me';
 const redact = (href) => redactUrl(href, SITE);
 
 describe('isAnalyticsExcluded', () => {
@@ -10,6 +10,9 @@ describe('isAnalyticsExcluded', () => {
       '/shared/K7QX-M2PA-9RTW',
       '/shared/K7QX-M2PA-9RTW/passport',
       '/challenges/join/CHA2-YR5R-DTRP',
+      '/travel-showdown/join/VS22-FRND-8MAX',
+      // Vs mode's join link at its old address (until 19 Dec 2026), while the app moves it on
+      '/vs/join/VS22-FRND-8MAX',
       '/gift/ABCD-EFGH-JKLM',
       '/unsubscribe',
       '/invite/token123',
@@ -26,7 +29,7 @@ describe('isAnalyticsExcluded', () => {
   });
 
   it('leaves the other pages alone, even ones that start with the same letters', () => {
-    for (const path of ['/', '/about', '/map', '/maps/abc', '/challenges', '/challenges/abc', '/gifts', '/sharedfolder', '/invites']) {
+    for (const path of ['/', '/about', '/map', '/maps/abc', '/challenges', '/challenges/abc', '/gifts', '/sharedfolder', '/invites', '/travel-showdown', '/travel-showdown/vs-1', '/vs', '/vs/vs-1']) {
       expect(isAnalyticsExcluded(path), path).toBe(false);
     }
   });
@@ -49,6 +52,14 @@ describe('redactUrl', () => {
     expect(redact(`${SITE}/challenges/join/CHA2-YR5R-DTRP`)).toBe(`${SITE}/challenges/join/:code`);
     expect(redact(`${SITE}/challenges/c-123`)).toBe(`${SITE}/challenges/:challengeId`);
     expect(redact(`${SITE}/challenges`)).toBe(`${SITE}/challenges`);
+  });
+
+  // 19 Dec 2026, the user's wish: Vs mode moved from /vs; an old address is read as its new one
+  it('tells a Vs mode join link from the comparison, at its old address too', () => {
+    expect(redact(`${SITE}/travel-showdown/join/VS22-FRND-8MAX`)).toBe(`${SITE}/travel-showdown/join/:code`);
+    expect(redact(`${SITE}/travel-showdown/vs-1`)).toBe(`${SITE}/travel-showdown/:groupId`);
+    expect(redact(`${SITE}/vs/join/VS22-FRND-8MAX`)).toBe(`${SITE}/travel-showdown/join/:code`);
+    expect(redact(`${SITE}/VS/vs-1`)).toBe(`${SITE}/travel-showdown/:groupId`);
   });
 
   it('hides a print shop order’s id, and keeps which product was looked at', () => {

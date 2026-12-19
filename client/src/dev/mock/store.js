@@ -6,7 +6,6 @@ import { buildSeed } from './seed';
 import { fillPhotoPositions, fillShotAt } from './photoOrder';
 import { awardQuietly } from './achievements';
 import { addFirstClassMap } from './seedFirstClass';
-import { ensureThemes } from './themes';
 import { foldGoaIntoIndia } from './goaPartOfIndia';
 
 // v2: the test user's map got the real test photos (16 Nov 2026); a new key seeds them
@@ -53,7 +52,6 @@ export function loadStore() {
         db.photos = db.photos.filter((p) => !dropped.has(p.id));
         db.photoLandmarks = db.photoLandmarks.filter((pl) => !dropped.has(pl.photoId));
         db.landmarkCovers = (db.landmarkCovers || []).filter((c) => !dropped.has(c.photoId));
-        db.themeEntries = (db.themeEntries || []).filter((e) => !dropped.has(e.photoId));
         db.trips.forEach((t) => {
           if (dropped.has(t.coverPhotoId)) t.coverPhotoId = null;
         });
@@ -130,6 +128,7 @@ export function loadStore() {
   // ...and before travel offers (16 Nov 2026): the example offers and their tallies
   if (!Array.isArray(db.offers)) db.offers = buildSeed().offers;
   if (!Array.isArray(db.offerClicks)) db.offerClicks = buildSeed().offerClicks;
+  if (!Array.isArray(db.offerViews)) db.offerViews = buildSeed().offerViews;
   [...db.maps, ...db.trips].forEach((item) => {
     item.shareCode = fixCode(item.shareCode);
   });
@@ -143,11 +142,12 @@ export function loadStore() {
   fillShotAt(db.photos);
   if (!Array.isArray(db.goals)) db.goals = buildSeed().goals;
   if (!Array.isArray(db.badgeAwards)) awardQuietly(db, QUIET_AWARD_DATE());
-  // ...and before monthly photo themes (16 Nov 2026), or saved in an earlier month: the
-  // example themes it lacks, so there's always one running
-  ensureThemes(db);
   // ...and before friends challenges (16 Nov 2026): none, unless the seed has them
   if (!Array.isArray(db.challenges)) db.challenges = buildSeed().challenges;
+  // ...and before the monthly photo themes were deleted (19 Dec 2026): their themes, entries and
+  // badges go, and any challenge counting theme photos, as the server's migration takes them
+  // (20261219160000_remove_photo_themes)
+  dropPhotoThemes(db);
   if (!Array.isArray(db.challengeEntries)) db.challengeEntries = buildSeed().challengeEntries;
   // ...and before Vs mode (26 Nov 2026): the seed's comparisons
   if (!Array.isArray(db.vsGroups)) db.vsGroups = buildSeed().vsGroups;
@@ -167,6 +167,19 @@ export function loadStore() {
   db.users[0].role = getMockRole();
   saveStore();
   return db;
+}
+
+// A store saved before the monthly photo themes were deleted (19 Dec 2026): their themes and
+// entries, the theme badges awarded and any challenge counting theme photos (with its people)
+// go, as the server's migration takes them
+function dropPhotoThemes(db) {
+  delete db.themes;
+  delete db.themeEntries;
+  if (Array.isArray(db.badgeAwards)) db.badgeAwards = db.badgeAwards.filter((a) => !String(a.badgeKey).startsWith('themes-'));
+  const gone = new Set((db.challenges || []).filter((c) => c.measure === 'THEME_PHOTOS').map((c) => c.id));
+  if (!gone.size) return;
+  db.challenges = db.challenges.filter((c) => !gone.has(c.id));
+  db.challengeEntries = (db.challengeEntries || []).filter((e) => !gone.has(e.challengeId));
 }
 
 // When the seed's badges were earned: a few days back, so a new one shows as new

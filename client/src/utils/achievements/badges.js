@@ -23,7 +23,6 @@ export const BADGE_GROUPS = [
   // The bucket list ticked off (10 Dec 2026; utils/bucketList/), shown once the map has one
   { id: 'bucket', label: 'Bucket list' },
   { id: 'photos', label: 'Photos' },
-  { id: 'themes', label: 'Monthly themes' },
 ];
 
 const COUNTRY_WORDS = { 1: 'First country', 5: 'Five countries', 10: 'Ten countries', 25: '25 countries', 50: '50 countries', 100: '100 countries' };
@@ -106,9 +105,6 @@ const WORDS = {
   'bucket-all': { name: 'All done', short: 'All', description: 'Everything on the bucket list ticked off, on a list of 10 things or more.' },
   'photos-100': { name: '100 photos', short: '100', description: '100 photos on the map.' },
   'photos-1000': { name: '1,000 photos', short: '1k', description: '1,000 photos on the map.' },
-  'themes-3': { name: 'Three themes', short: '3', description: 'Photos entered in 3 monthly themes.' },
-  'themes-6': { name: 'Six themes', short: '6', description: 'Photos entered in 6 monthly themes.' },
-  'themes-12': { name: 'A year of themes', short: '12', description: 'Photos entered in 12 monthly themes.' },
 };
 
 // A badge for each year with something on the bucket list ticked off (10 Dec 2026, the user's

@@ -8,24 +8,27 @@ import { useAuth } from '@/auth/AuthContext';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useShopCatalogue, { catalogueProduct } from '@/hooks/useShopCatalogue';
 import useShopPicture from '@/hooks/useShopPicture';
+import useShopSample from '@/hooks/useShopSample';
 // Constants
 import { LOGIN_PAGE_URL, SHOP_PAGE_URL, SHOP_PRODUCT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
-import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import ShopBuyCard from '@/components/shop/ShopBuyCard';
 import ShopChoices from '@/components/shop/ShopChoices';
 import ShopOrderCard from '@/components/shop/ShopOrderCard';
 import ShopPhotoCard from '@/components/shop/ShopPhotoCard';
+import ShopProductDetails from '@/components/shop/ShopProductDetails';
 // Utils
 import { putFile } from '@/utils/photos/putFile';
 import { makePrintFile } from '@/utils/shop/shopDrawing';
 import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
 import { FULL_CROP, cropBox, dpiQuality, isAvailable, pictureOrientation, printDpi, printTarget, variantFit } from '@/utils/shop/shopRules';
 import { PRODUCT_WORDS, TOO_ZOOMED, itemName, qualityWords } from '@/utils/shop/shopWords';
+import { SHOP_WIDTH } from '@/utils/shop/shopProductPage';
 
 const firstChoice = (product) => ({
   variantId: product.variants[0].id,
@@ -65,10 +68,11 @@ function ShopProductPage() {
   const [params] = useSearchParams();
   const location = useLocation();
   const product = SHOP_PRODUCTS.find((p) => p.key === productKey) ?? null;
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const mustVerify = useMustVerifyEmail();
-  const { catalogue, error: catalogueError, loaded } = useShopCatalogue();
+  const { catalogue, error: catalogueError, loaded } = useShopCatalogue(user?.id);
   const photo = useShopPicture();
+  const sample = useShopSample();
   const { picture } = photo;
   const [choice, setChoice] = useState(() => (product ? firstChoice(product) : null));
   const uploaded = useRef(new Map());
@@ -168,11 +172,32 @@ function ShopProductPage() {
     }
   }
 
+  // Its number in the shop, as its card's there ("No. 05")
+  const number = `No. ${String(SHOP_PRODUCTS.indexOf(product) + 1).padStart(2, '0')}`;
+
   return (
     <>
       <AppPageHead route={SHOP_PRODUCT_PAGE_URL} title={`${product.name}: Print Shop`} />
-      <AppPageShell width='max-w-6xl' mainProps={{ 'aria-labelledby': 'shop-product-heading' }}>
-        <PageTitleCard page='Print shop' title={product.name} headingId='shop-product-heading' subtitle={words?.blurb} />
+      {/* As wide as the shop page (19 Dec 2026, the user's wish: "a little wider like the
+          bucketlist page"), the product's photo beside its buying card, then its sizes and
+          prices, what you get and its questions (the user's wish: "its missing all the good
+          stuff a product page needs") */}
+      <AppPageShell width={SHOP_WIDTH} mainProps={{ 'aria-labelledby': 'shop-product-heading' }}>
+        <nav aria-label='Breadcrumb' className='text-sm text-ground-ink' data-shop-breadcrumb=''>
+          <ol className='grid grid-flow-col justify-start gap-2'>
+            <li>
+              <Link to={SHOP_PAGE_URL} className='underline underline-offset-2 hover:brightness-75'>
+                Print shop
+              </Link>
+            </li>
+            <li aria-hidden='true' className='text-ground-gold'>
+              /
+            </li>
+            <li aria-current='page' className='font-semibold'>
+              {product.name}
+            </li>
+          </ol>
+        </nav>
         {params.get('cancelled') === '1' ? (
           <p role='status' className='ticket-edge bg-paper-cream px-6 py-4'>
             No payment was taken. Choose your photo again to carry on.
@@ -185,33 +210,44 @@ function ShopProductPage() {
             <span className='sr-only'>Loading the shop…</span>
           </div>
         ) : (
-          <div className='grid items-start gap-6 lg:grid-cols-2'>
-            <div className='grid gap-6 lg:sticky lg:top-4'>
-              <ShopPhotoCard
-                product={product}
-                variant={variant}
-                printFile={printFile}
-                choice={choice}
-                onCrop={onCrop}
-                photo={photo}
-                note={sharpness === 'poor' ? TOO_ZOOMED : qualityWords(sharpness)}
-                previewLabel={picture ? `Your photo on the ${name}` : `A ${product.name.toLowerCase()}`}
-              />
+          <>
+            <div className='grid items-start gap-6 lg:grid-cols-2'>
+              <div className='grid gap-6 lg:sticky lg:top-4'>
+                <ShopPhotoCard
+                  product={product}
+                  variant={variant}
+                  printFile={printFile}
+                  choice={choice}
+                  onCrop={onCrop}
+                  photo={photo}
+                  sample={sample}
+                  note={sharpness === 'poor' ? TOO_ZOOMED : qualityWords(sharpness)}
+                  previewLabel={picture ? `Your photo on the ${name}` : `A ${product.name.toLowerCase()} with a sample photo`}
+                />
+              </div>
+              <div className='grid gap-6'>
+                <ShopBuyCard
+                  product={product}
+                  number={number}
+                  blurb={words?.blurb}
+                  variant={variant}
+                  pricePence={pricedVariant?.pricePence ?? null}
+                  currency={catalogue?.currency}
+                  headingId='shop-product-heading'
+                >
+                  <ShopChoices product={product} catalogueProduct={priced} picture={picture} choice={choice} onChange={change} currency={catalogue?.currency} />
+                  {picture ? null : (
+                    <p className='border-t border-dashed border-atlas-gold-muted pt-4 text-sm' data-shop-photo-first=''>
+                      Choose a photo to see the price for your address and order.
+                    </p>
+                  )}
+                </ShopBuyCard>
+                {ordering}
+              </div>
             </div>
-            <div className='grid gap-6'>
-              <PaperCard title='Choose' titleId='shop-choose-title'>
-                <ShopChoices product={product} catalogueProduct={priced} picture={picture} choice={choice} onChange={change} currency={catalogue?.currency} />
-                <p className='text-xs opacity-85'>Prices are for one, posted in the UK; the price for your address comes before you pay.</p>
-              </PaperCard>
-              {ordering}
-            </div>
-          </div>
+            <ShopProductDetails product={product} catalogueProduct={priced} variantId={choice.variantId} currency={catalogue?.currency} />
+          </>
         )}
-        <p>
-          <Link to={SHOP_PAGE_URL} className='text-ground-ink underline underline-offset-2 hover:brightness-75'>
-            Back to the print shop
-          </Link>
-        </p>
       </AppPageShell>
     </>
   );

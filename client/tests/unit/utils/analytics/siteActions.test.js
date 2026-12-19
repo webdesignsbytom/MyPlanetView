@@ -85,14 +85,17 @@ describe('analytics events', () => {
     expect(trackEvent).toHaveBeenLastCalledWith('select_promotion', expect.objectContaining({ promotion_id: 'videos', creative_slot: 'compare' }));
     trackTrialStarted('PREMIUM', 'dialog');
     expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'First Class', method: 'dialog' });
+    // Monthly or yearly when it's known (JOBS.md job 21)
+    trackTrialStarted('REGULAR', 'account', 'YEAR');
+    expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'Business', method: 'account', interval: 'YEAR' });
   });
 
   // A trial takes a card (7 Dec 2026): counted once back from Stripe's Checkout, never on leaving
   it('a trial through Checkout counts as started once back, once', () => {
-    trackTrialCheckout('REGULAR', 'pricing');
+    trackTrialCheckout('REGULAR', 'pricing', 'MONTH');
     expect(trackEvent).not.toHaveBeenCalled();
     trackTrialReturned();
-    expect(trackEvent).toHaveBeenCalledWith('start_trial', { plan: 'Business', method: 'pricing' });
+    expect(trackEvent).toHaveBeenCalledWith('start_trial', { plan: 'Business', method: 'pricing', interval: 'MONTH' });
     trackTrialReturned();
     expect(trackEvent).toHaveBeenCalledTimes(1);
     sessionStorage.setItem('mpv:trialCheckout', '{broken');
@@ -114,13 +117,13 @@ describe('analytics events', () => {
   });
 
   it('a checkout started, then its purchase once on the way back', () => {
-    trackCheckoutStarted({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 9900 });
+    trackCheckoutStarted({ item: 'plan', plan: 'PREMIUM', interval: 'YEAR', pence: 9900, currency: 'GBP' });
     expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', { currency: 'GBP', value: 99, item: 'plan', plan: 'First Class', interval: 'YEAR' });
     trackCheckoutPaid('gift');
     // Another item's return: nothing, and the plan's is forgotten too
     expect(trackEvent).toHaveBeenCalledTimes(1);
 
-    trackCheckoutStarted({ item: 'gift', plan: 'REGULAR', interval: 'YEAR', pence: 4900 });
+    trackCheckoutStarted({ item: 'gift', plan: 'REGULAR', interval: 'YEAR', pence: 4900, currency: 'gbp' });
     trackCheckoutPaid('gift');
     expect(trackEvent).toHaveBeenLastCalledWith('purchase', { currency: 'GBP', value: 49, item: 'gift', plan: 'Business', interval: 'YEAR' });
     trackCheckoutPaid('gift');
@@ -140,17 +143,17 @@ describe('analytics events', () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
-  // Job 4 (9 Dec 2026): the checkout's currency is the prices' own, pounds until job 5
+  // Job 4 (9 Dec 2026): the checkout's currency is the prices' own (job 5, 19 Dec 2026: every caller says it)
   it('a checkout carries the currency its price is in, the purchase too', () => {
     trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 399, currency: 'usd' });
     expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', { currency: 'USD', value: 3.99, item: 'plan', plan: 'Business', interval: 'MONTH' });
     trackCheckoutPaid('plan');
     expect(trackEvent).toHaveBeenLastCalledWith('purchase', { currency: 'USD', value: 3.99, item: 'plan', plan: 'Business', interval: 'MONTH' });
-    // None, or something that isn't a currency: pounds
+    // None, or something that isn't a currency: the site's default, US dollars
     trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 499, currency: 'pounds' });
-    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'GBP' }));
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'USD' }));
     trackCheckoutStarted({ item: 'plan', plan: 'REGULAR', interval: 'MONTH', pence: 499 });
-    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'GBP' }));
+    expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', expect.objectContaining({ currency: 'USD' }));
   });
 });
 

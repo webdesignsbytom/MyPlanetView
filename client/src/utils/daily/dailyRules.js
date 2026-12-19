@@ -8,7 +8,10 @@ import { distanceKm } from '@/utils/guess/guessScoring';
 import { UK, isUkNation } from '@/utils/map/ukNations';
 import { COUNTRY_ALIASES, plainWords } from '@/utils/map/placeSearch';
 
-/** Landmark #1's day (UTC). Move it to launch day to start the numbers there. */
+/**
+ * The first landmark's day (UTC): the order starts there. Its place in the order (`number` below)
+ * is never shown, a game going by its day (19 Dec 2026, the user's wish).
+ */
 export const DAILY_FIRST_DAY = '2026-12-09';
 export const DAILY_GUESSES = 6;
 /** The model's name shows as a hint once this many guesses have missed. */

@@ -10,6 +10,8 @@ import {
   PEOPLE_PER_TRIP,
   TRANSFER_GRACE_DAYS,
   VIDEO_MAX_SECONDS,
+  chooseCurrency,
+  currencyOf,
   extraMapPriceText,
   isTopPlan,
   planOf,
@@ -166,8 +168,30 @@ export const mapPlanFields = (map) => ({
 export const LOCKED_MAP_MESSAGE =
   "This map isn't paid for, so it can't take new photos. Its owner can pay for it as an extra map, or make it their main map.";
 
-export const mapSlotsMessage = (planId) =>
-  `You have your 3 free maps, and every extra map you've paid for is in use. ${extraMapPriceText(planId)}`;
+export const mapSlotsMessage = (planId, currency) =>
+  `You have your 3 free maps, and every extra map you've paid for is in use. ${extraMapPriceText(planId, currency)}`;
+
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; the server's
+// services/billing/currency.js)
+
+/** What a request asks for: the picker's `currency` and the browser's `guess`, from the body or query. */
+export const currencyAsked = ({ query = {}, body = {} } = {}) => ({
+  asked: currencyOf(body?.currency ?? query?.currency),
+  guess: currencyOf(body?.currencyGuess ?? query?.guess),
+});
+
+/**
+ * The currency a subscription is billed in: its own (set by Checkout here, as the webhook does),
+ * else pounds for one saved before currencies (the server's migration did the same), else null.
+ */
+export const billedCurrency = (sub) => currencyOf(sub?.currency) ?? (sub ? 'GBP' : null);
+
+/** The account's currency for a request: `{ currency, fixed, saved }`, as the server's accountCurrency. */
+export function accountCurrency(userId, { asked = null, guess = null } = {}) {
+  const billed = billedCurrency(subscriptionOf(userId));
+  const saved = currencyOf(getDb().users.find((u) => u.id === userId)?.currency);
+  return { currency: chooseCurrency({ billed, asked, saved, guess }), fixed: Boolean(billed), saved };
+}
 
 /** The third file a photo may send on this plan: null, or the 400 message. */
 export function photoSizesProblem(sizes, planId) {
@@ -316,8 +340,8 @@ export function trialsFor(userId, now = new Date()) {
   };
 }
 
-/** A running trial as the replies show it, or null (the server's trialView). */
-export const trialView = (running, founding = false) =>
+/** A running trial as the replies show it, or null (the server's trialView), in its subscription's currency. */
+export const trialView = (running, founding = false, currency = null) =>
   running && {
     plan: running.plan,
     planName: planOf(running.plan).name,
@@ -326,22 +350,28 @@ export const trialView = (running, founding = false) =>
     interval: running.interval,
     cancelling: running.cancelling,
     founding: Boolean(founding),
+    currency: currencyOf(currency) ?? 'GBP',
   };
 
 // GET /billing
 
-export function billingView(userId) {
+/** GET /billing; `ask`: the request's `currencyAsked`, so every price is in the account's currency. */
+export function billingView(userId, ask = {}) {
   const sub = subscriptionOf(userId);
   const { plan, source, grant } = effectivePlan(userId);
   const trials = trialsFor(userId);
+  const { currency, fixed, saved } = accountCurrency(userId, ask);
   // The founding members' price (docs/API.md "Founding members' price"): `./foundingPlaces.js`
-  const founding = accountFoundingView(userId);
+  const founding = accountFoundingView(userId, new Date(), currency);
   return {
     plan,
+    currency,
+    currencyFixed: fixed,
+    savedCurrency: saved,
     planName: planOf(plan).name,
     source,
     trials: trials.choices,
-    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing)),
+    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing), billedCurrency(sub)),
     subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,
@@ -351,7 +381,7 @@ export function billingView(userId) {
     promoTrial: isLive(sub) ? null : promoTrialFor(getDb().users.find((u) => u.id === userId)),
     inviteOffer: usableInviteOffer(getDb().users.find((u) => u.id === userId)),
     // A special offer (JOBS.md job 22): running, or the one the subscription took
-    deal: dealFor(userId, { live: isLive(sub) }),
+    deal: dealFor(userId, { live: isLive(sub), currency }),
     dealKept: keptDealOf(sub, { live: isLive(sub) }),
     includedMaps: INCLUDED_MAPS,
     freeEconomyMaps: FREE_ECONOMY_MAPS,
@@ -360,7 +390,7 @@ export function billingView(userId) {
     ownedMaps: getDb().maps.filter((m) => m.ownerId === userId).length,
     economyMapIds: mapSlots(userId).economyIds,
     lockedMapIds: mapSlots(userId).lockedIds,
-    prices: pricesView(),
+    prices: pricesView(currency),
     founding,
     paymentsEnabled: true,
   };

@@ -9,7 +9,7 @@ import {
   OperatorName,
   ADDRESS_LINES,
 } from '../constants/constants.js';
-import { FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPence, planPricePence } from '../constants/plans.js';
+import { CURRENCIES, CURRENCY_NAMES, FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPrice, planPrice } from '../constants/plans.js';
 import { REFUND_DAYS } from '../plans/billing.js';
 import { DEAL_PERCENT_OFF } from '../plans/dealOffers.js';
 import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
@@ -19,16 +19,23 @@ import { MAP_BIN_DAYS } from '../map/mapBin.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
-// "£3.99 a month or £39 a year": a paid plan's prices, the founding members' or the usual ones
+// "£5.99 a month or £47.99 a year": a paid plan's prices in pounds, the founding members' or the usual ones
 const pricesOf = (planId, founding) =>
-  `${formatPence(planPricePence(planId, 'MONTH', { founding }))} a month or ${formatPence(planPricePence(planId, 'YEAR', { founding }))} a year`;
+  `${formatPrice(planPrice(planId, 'MONTH', 'GBP', { founding }), 'GBP')} a month or ${formatPrice(planPrice(planId, 'YEAR', 'GBP', { founding }), 'GBP')} a year`;
+
+// "pounds sterling, US dollars, euros, Canadian dollars or Australian dollars"
+const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[code]).join(', ')} and ${CURRENCY_NAMES[CURRENCIES.at(-1)]}`;
 
 // 1.16.0 (15 Dec 2026): the new prices, and the founding members' price a quarter off for the first 250
 // 1.17.0 (17 Dec 2026): special offers emails, only with a yes, and the record of that answer;
 // the terms' "Special offers"
+// 1.18.0 (19 Dec 2026): offer cards seen are counted as clicks are, by offer, day and place
+// 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (JOBS.md job 5);
+// the founding members' card among a member's own photos, and its analytics; a free trial's and a
+// payment's analytics say monthly or yearly (JOBS.md job 21)
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-17',
-  version: '1.17.0',
+  lastUpdated: '2026-12-19',
+  version: '1.19.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -51,12 +58,13 @@ export const ANALYTICS_EVENT_WORDS = [
   { events: ['join_group'], words: 'joining a challenge, a Vs comparison, or a map or trip you were invited to (which kind)' },
   { events: ['add_to_home_screen'], words: 'adding the site to your home screen' },
   { events: ['level_start', 'level_end'], words: 'playing the daily landmark (whether you got it and in how many guesses, never the landmark or your guesses)' },
-  { events: ['start_trial'], words: 'starting a free trial (the plan)' },
+  { events: ['start_trial'], words: 'starting a free trial (the plan, and whether it then pays monthly or yearly)' },
   {
     events: ['view_promotion', 'select_promotion'],
-    words: 'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place)',
+    words:
+      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own card about the founding members’ price among your photos (that it was that card)',
   },
-  { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan, or that it was a print from the print shop, its price and currency)' },
+  { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
 ];
 
@@ -133,6 +141,8 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `${PLANS.FREE.name} is free. ${PAID} are paid plans, by the month or by the year, and you can add extra maps to any plan. The prices are on the Pricing page, and the price shown at checkout, including any VAT that applies, is what you pay.`,
+      // Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5)
+      `Our prices are set in ${CURRENCY_LIST}, each its own amount rather than a conversion. We show the one that suits where you are, and you can choose another on the Pricing page. Once you pay for anything, your account keeps that currency for every later payment, as our payment provider allows one currency per customer.`,
       'A map follows its owner’s plan: everyone who edits or views it gets that plan’s limits.',
       'Payments are handled by Stripe. Your card details go straight to them: we never see or store them.',
     ],
@@ -143,7 +153,7 @@ export const TermsSectionsArray = [
     title: 'Founding members’ price',
     group: 'agreements',
     content: [
-      `The first ${FOUNDING_PLACES} members to pay for ${PAID} get a lower price, the founding members’ price: ${PLANS.REGULAR.name} for ${pricesOf('REGULAR', true)}, and ${PLANS.PREMIUM.name} for ${pricesOf('PREMIUM', true)}, instead of ${pricesOf('REGULAR', false)} and ${pricesOf('PREMIUM', false)}. The Pricing page says how many places are left.`,
+      `The first ${FOUNDING_PLACES} members to pay for ${PAID} get a lower price, the founding members’ price: a quarter off the usual price, in whichever currency they pay. In pounds, that’s ${PLANS.REGULAR.name} for ${pricesOf('REGULAR', true)}, and ${PLANS.PREMIUM.name} for ${pricesOf('PREMIUM', true)}, instead of ${pricesOf('REGULAR', false)} and ${pricesOf('PREMIUM', false)}. The Pricing page shows the prices in your currency and how many places are left.`,
       'You take a place when you start a payment or a free trial while places are left. A payment you don’t finish gives its place back after about an hour, and a free trial you cancel gives it back when the trial ends. A free trial started while places are left ends in the founding members’ price.',
       `You keep the price for as long as your subscription carries on without a break: at every renewal, if you switch between monthly and yearly, and if you move between ${PAID}. Extra maps are at their usual price.`,
       'If your subscription ends, for any reason, the founding members’ price ends with it, and your place isn’t given to anyone else. If you pay for a plan again later, it is at the usual price.',
@@ -410,6 +420,7 @@ export const PrivacySectionsArray = [
       'The offer cards marked “Ad” and the Travel Desk are partner offers. If you book through one, we may earn a commission, at no cost to you.',
       'They are our own cards with plain links: no advertiser’s or partner’s scripts, tracking pixels or cookies run on our pages. Nothing about you, your map or your photos is sent to choose them: your browser picks each card from the same list everyone gets, by the country you are looking at or a trip you are planning.',
       'Opening an offer goes through our server, which adds one to a count for that offer, that day and where the card was (a photo gallery, a slideshow, a country guide or the Travel Desk). We record nothing about who clicked: no account, map, share link or time of day.',
+      'In the same way, a card that has been on your screen for a second adds one to a count of how often it was seen, for that offer, that day and where it was. Your browser sends only the offer and where it showed: nothing about you, your map or the page, and no cookie.',
       'The partner sees the place and, for a trip you are planning, the dates in the link, so their search starts there, but not the page you came from. What happens on their site is covered by their own privacy policy.',
     ],
   },

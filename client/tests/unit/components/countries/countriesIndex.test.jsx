@@ -1,0 +1,117 @@
+import React from 'react';
+import { describe, expect, it } from 'vitest';
+import { fireEvent, render, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { AuthContext } from '@/auth/AuthContext';
+import CountriesHero from '@/components/countries/CountriesHero';
+import CountriesGuideContents from '@/components/countries/CountriesGuideContents';
+import CountriesMonthKey from '@/components/countries/CountriesMonthKey';
+import CountriesQuestions from '@/components/countries/CountriesQuestions';
+import CountryIndexCard from '@/components/countries/CountryIndexCard';
+import CountryStartMap from '@/components/countries/CountryStartMap';
+import { countriesBannerPicture } from '@/utils/countries/countriesPictures';
+import { RATING_MEANINGS } from '@/utils/countries/countryContent';
+
+const show = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
+
+const MONTHS = ['good', 'good', 'good', 'best', 'best', 'best', 'avoid', 'avoid', 'best', 'best', 'good', 'good'];
+const guide = (overrides) => ({ code: 'FR', slug: 'france', name: 'France', status: 'checked', summary: 'Paris and more.', months: MONTHS, ...overrides });
+
+// 19 Dec 2026, the user's wish: "match the cool new style and probably needs some more text info
+// to help with seo"
+describe('the guides’ index', () => {
+  it('opens with About’s top: the h1, its swash, the tagline, the description and two prints with their postmarks', () => {
+    const { container } = show(<CountriesHero title='Countries' />);
+    const hero = container.querySelector('[data-countries-hero]');
+    expect(hero.querySelector('h1#countries-title').textContent).toBe('Countries');
+    expect(hero.querySelector('[data-gold-swash]')).toBeTruthy();
+    expect(hero.textContent).toContain('Where to go next, and when to go.');
+    expect(container.querySelector('#countries-subtitle').textContent).toMatch(/^When to go, month by month/);
+    // Three prints and four postmarks (19 Dec 2026, the user's wish), scattered rather than the
+    // other pages' row ("have them random layout"): their own box, each its own tilt
+    expect(hero.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
+    expect(hero.querySelector('[data-countries-prints]').className).toContain('aspect-[1/1.05]');
+    const tilts = [...hero.querySelectorAll('[data-countries-print]')].map((print) => print.className.match(/sm:-?rotate-\[-?\d+deg\]/)?.[0]);
+    expect(new Set(tilts).size).toBe(3);
+    expect([...hero.querySelectorAll('[data-countries-postmark]')].map((mark) => mark.dataset.countriesPostmark)).toEqual(['name', 'next', 'air', 'voyage']);
+  });
+
+  it('says what a guide tells you, a ticket for each part', () => {
+    const { container } = show(<CountriesGuideContents />);
+    const section = container.querySelector('section[aria-labelledby="countries-contents-title"]');
+    expect(section.querySelector('h2').textContent).toBe('What a guide tells you');
+    const items = [...section.querySelectorAll('[data-countries-content-item]')];
+    expect(items.map((item) => item.dataset.countriesContentItem)).toEqual(['when', 'festivals', 'culture', 'landmarks', 'facts', 'map']);
+    items.forEach((item, index) => {
+      expect(item.className).toContain('stub-ticket');
+      expect(item.querySelector('[data-tear-off]').textContent).toBe(`No. 0${index + 1}`);
+      expect(item.querySelector('h3')).toBeTruthy();
+    });
+  });
+
+  it('keys the months once: each rating in words with its meaning, best starred and avoid crossed out', () => {
+    const { container } = show(<CountriesMonthKey />);
+    const key = container.querySelector('[data-countries-month-key]');
+    const rows = [...key.querySelectorAll('[data-month-rating]')];
+    expect(rows.map((row) => row.textContent)).toEqual(['Best', 'Good', 'Avoid']);
+    expect(rows[0].querySelector('svg')).toBeTruthy();
+    expect(rows[2].firstElementChild.className).toContain('line-through');
+    rows.forEach((row) => expect(row.nextElementSibling.textContent).toBe(RATING_MEANINGS[row.dataset.monthRating]));
+  });
+
+  it('answers the questions about the guides, every answer in the page while closed, one open at a time', () => {
+    const { container } = show(<CountriesQuestions published={20} months />);
+    const section = container.querySelector('[data-countries-questions]');
+    expect(section.querySelector('h2').textContent).toBe('Questions about the guides');
+    expect(section.textContent).toContain('20 are published so far');
+    expect(section.textContent).toContain('From Wikidata');
+    const buttons = within(section).getAllByRole('button');
+    fireEvent.click(buttons[0]);
+    expect(buttons[0].getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(buttons[1]);
+    expect(buttons[0].getAttribute('aria-expanded')).toBe('false');
+    expect(buttons[1].getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('draws a guide as a card: its poster hidden from screen readers, a link covering the card, its months', () => {
+    const { container } = show(
+      <ul>
+        <CountryIndexCard page={guide()} />
+      </ul>,
+    );
+    const card = container.querySelector('[data-country-guide="france"]');
+    expect(card.className).toContain('atlas-card');
+    const poster = card.querySelector('[data-guide-poster]');
+    expect(poster.getAttribute('aria-hidden')).toBe('true');
+    expect(poster.dataset.guidePoster).toBe('poster');
+    expect(poster.querySelector('img').getAttribute('loading')).toBe('lazy');
+    const link = card.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.className).toContain('after:inset-0');
+    expect(card.textContent).toContain('Best: Apr–Jun, Sep–Oct');
+  });
+
+  it('gives a place with no poster the coming-soon card, still hidden from screen readers', () => {
+    const { container } = show(
+      <ul>
+        <CountryIndexCard page={guide({ code: 'ZZ', slug: 'nowhere', name: 'Nowhere' })} />
+      </ul>,
+    );
+    const poster = container.querySelector('[data-guide-poster]');
+    expect(poster.dataset.guidePoster).toBe('none');
+    expect(poster.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('closes with a photo fading in beside the call to start a map', () => {
+    const { container } = render(
+      <AuthContext.Provider value={{ user: null, loading: false, isAuthenticated: false }}>
+        <MemoryRouter>
+          <CountryStartMap picture={countriesBannerPicture()} />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    const picture = container.querySelector('[data-call-to-action-picture]');
+    expect(picture.getAttribute('aria-hidden')).toBe('true');
+    expect(picture.querySelector('img').getAttribute('src')).toMatch(/nahanni-1200\.webp$/);
+  });
+});

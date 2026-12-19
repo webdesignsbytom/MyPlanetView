@@ -20,9 +20,7 @@ import { seedExampleOffers } from './seed/offers.js';
 import { seedPlans } from './seed/plans.js';
 import { seedDemoVideos } from './seed/videos.js';
 import { seedHeavyTraveller } from './seed/heavyTraveller.js';
-import { seedExampleThemes } from './seed/themes.js';
 import { seedDemoChallenge } from './seed/challenges.js';
-import { PHOTO_THEMES_ON } from '../src/utils/constants/features.js';
 
 async function seed() {
   assertNotProduction();
@@ -64,9 +62,6 @@ async function seed() {
   await seedHeavyTraveller();
   await seedContactForms();
   await seedExampleOffers();
-  // Example monthly photo themes (the real ones are written on the admin page); none while the
-  // themes are switched off (src/utils/constants/features.js)
-  if (PHOTO_THEMES_ON) await seedExampleThemes();
   // A demo friends challenge between two seeded accounts
   await seedDemoChallenge();
 

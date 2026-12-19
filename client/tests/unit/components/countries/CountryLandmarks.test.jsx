@@ -48,4 +48,14 @@ describe('CountryLandmarks', () => {
     // No photo: no figure, the words alone
     expect(items[2].querySelector('figure')).toBeNull();
   });
+
+  // 19 Dec 2026, the guides' new look: prints laid on the page, no card round each
+  it('lays each landmark’s photo on the page as a deckle-edged print', () => {
+    const { container } = render(<CountryLandmarks named='France' landmarks={LANDMARKS} />);
+    const items = container.querySelectorAll('ul > li');
+    expect(items[0].getAttribute('data-guide-landmark')).toBe('eiffel-tower');
+    expect(items[0].querySelector('figure .deckle-print img')).toBeTruthy();
+    expect(items[0].className).not.toContain('border');
+    expect(container.querySelector('section').textContent).toContain('Places to see');
+  });
 });

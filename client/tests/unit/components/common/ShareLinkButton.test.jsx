@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import ShareLinkButton from '@/components/common/ShareLinkButton';
 
-const LINK = 'https://myplanetview.com/show/SPN2-SHW8-TRP5';
+const LINK = 'https://myplanetview.me/show/SPN2-SHW8-TRP5';
 
 describe('ShareLinkButton', () => {
   it('is a parchment button named for what it shares', () => {
