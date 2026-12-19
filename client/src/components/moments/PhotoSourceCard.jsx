@@ -35,9 +35,10 @@ function CardWords({ uid, icon, title, line, live }) {
  * as ever (utils/map/pointerFocus.js). Other `data-*` props are passed on.
  * `file` ({ accept, onChange, ...the input's own props }) makes it a file picker instead, drawn
  * the same, with no arrow: a press opens the device's files (a phone offers its camera), as the
- * flight log's "Scan a boarding pass" (15 Dec 2026).
+ * flight log's "Scan a boarding pass" (15 Dec 2026). `arrow={false}` drops the arrow, for a box that
+ * opens a dialog rather than a part under it (the print shop's "Choose from your albums").
  */
-function PhotoSourceCard({ icon, title, line, live = false, expanded, controls, onClick, disabled = false, file = null, ...data }) {
+function PhotoSourceCard({ icon, title, line, live = false, expanded, controls, onClick, disabled = false, file = null, arrow = true, ...data }) {
   const uid = useId();
   if (file) {
     const { accept, onChange, ...input } = file;
@@ -71,13 +72,15 @@ function PhotoSourceCard({ icon, title, line, live = false, expanded, controls, 
       onPointerDownCapture={markPointerFocus}
       onBlur={clearPointerFocus}
       disabled={disabled}
-      className={`${CARD} grid-cols-[auto_minmax(0,1fr)_auto] disabled:cursor-not-allowed disabled:opacity-50 data-[pointer-focus]:outline-none! ${
+      className={`${CARD} ${arrow ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]'} disabled:cursor-not-allowed disabled:opacity-50 data-[pointer-focus]:outline-none! ${
         expanded ? 'border-atlas-gold bg-atlas-field' : 'border-atlas-gold-muted/60 bg-atlas-field/40 hover:border-atlas-gold'
       }`}
       {...data}
     >
       <CardWords uid={uid} icon={icon} title={title} line={line} live={live} />
-      <FaChevronDown aria-hidden='true' className={`text-xs text-atlas-muted transition motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
+      {arrow ? (
+        <FaChevronDown aria-hidden='true' className={`text-xs text-atlas-muted transition motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
+      ) : null}
     </button>
   );
 }

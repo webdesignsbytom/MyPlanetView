@@ -57,12 +57,26 @@ describe('ownNameBeside', () => {
     expect(ownNameBeside('MX', 'Mexico')).toEqual({ lang: 'es', name: 'México' });
   });
 
-  it('is nothing where the main own name is spelt as in English, so no title says it twice', () => {
+  it('is nothing where every own name is spelt as in English, so no title says it twice', () => {
     expect(ownNameBeside('FR', 'France')).toBeNull();
+    // English and French alike
     expect(ownNameBeside('CA', 'Canada')).toBeNull();
     expect(ownNameBeside('AU', 'Australia')).toBeNull();
-    // Brunei's main name is the Malay "Brunei"; its Arabic one is never the title's
-    expect(ownNameBeside('BN', 'Brunei')).toBeNull();
+    // Setswana's own word, spelt as in English
+    expect(ownNameBeside('BW', 'Botswana')).toBeNull();
+    // A capital letter alone makes no other spelling
+    expect(ownNameBeside('SZ', 'Eswatini')).toBeNull();
     expect(ownNameBeside('AQ', 'Antarctica')).toBeNull();
+  });
+
+  // 19 Dec 2026, the user's wish: "show the second language for those seven"
+  it('is the next language’s where the main one is spelt as in English and another isn’t', () => {
+    expect(ownNameBeside('BN', 'Brunei')).toEqual({ lang: 'ms-Arab', name: 'بروني' });
+    expect(ownNameBeside('DJ', 'Djibouti')).toEqual({ lang: 'ar', name: 'جيبوتي' });
+    expect(ownNameBeside('PY', 'Paraguay')).toEqual({ lang: 'gn', name: 'Paraguái' });
+    expect(ownNameBeside('GP', 'Guadeloupe')).toEqual({ lang: 'gcf', name: 'Gwadloup' });
+    expect(ownNameBeside('MQ', 'Martinique')).toEqual({ lang: 'gcf', name: 'Matinik' });
+    expect(ownNameBeside('YT', 'Mayotte')).toEqual({ lang: 'swb', name: 'Maore' });
+    expect(ownNameBeside('LC', 'Saint Lucia')).toEqual({ lang: 'acf', name: 'Sent Lisi' });
   });
 });

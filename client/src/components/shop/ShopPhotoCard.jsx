@@ -135,7 +135,8 @@ function ShopPhotoCard({ product, variant, printFile, choice, onCrop, photo, sam
           title={picture ? 'Another from your albums' : 'Choose from your albums'}
           line={fetching ? 'Fetching your photo…' : albumLine}
           live
-          expanded={picking}
+          arrow={false}
+          aria-haspopup='dialog'
           disabled={reading || (isAuthenticated && !yourMap.mapId)}
           onClick={() => (isAuthenticated ? setPicking(true) : navigate(LOGIN_PAGE_URL, { state: { from: location.pathname } }))}
           data-shop-photo-source='albums'

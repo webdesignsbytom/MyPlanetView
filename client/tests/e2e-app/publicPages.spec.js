@@ -330,6 +330,13 @@ test.describe('Public pages', () => {
     const japan = page.getByRole('heading', { level: 1, name: 'Japan – 日本', exact: true });
     await expect(japan).toBeVisible();
     await expect(japan.locator('bdi')).toHaveAttribute('lang', 'ja');
+
+    // 19 Dec 2026, the user's wish: where the main own name is spelt as in English (French
+    // "Djibouti"), the next language's that isn't
+    await page.goto('/countries/djibouti');
+    const djibouti = page.getByRole('heading', { level: 1, name: 'Djibouti – جيبوتي', exact: true });
+    await expect(djibouti).toBeVisible();
+    await expect(djibouti.locator('bdi')).toHaveAttribute('lang', 'ar');
   });
 
   // The user's wish: "dont split any word mid word". DEUTSCHLAND was split on a phone, and FRANCE

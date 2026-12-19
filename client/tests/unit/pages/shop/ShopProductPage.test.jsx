@@ -18,6 +18,7 @@ import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '
 vi.mock('@/api/shopApi', () => ({ getShopProducts: vi.fn(), presignShopPrintFile: vi.fn(), quoteShopOrder: vi.fn(), startShopCheckout: vi.fn() }));
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 vi.mock('@/hooks/useShopPicture', () => ({ default: vi.fn() }));
+vi.mock('@/hooks/useDefaultMap', () => ({ default: vi.fn(() => ({ mapId: 'map-home', noMap: false, error: null })) }));
 vi.mock('@/utils/photos/putFile', () => ({ putFile: vi.fn() }));
 vi.mock('@/utils/shop/shopDrawing', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -54,9 +55,46 @@ describe('ShopProductPage', () => {
     expect(onlyMain().count).toBe(1);
     expect(headings()).toEqual(['Canvas']);
     expect(document.querySelector('[data-shop-photo]').getAttribute('data-shop-photo')).toBe('none');
-    expect(screen.getByText('Choose a photo')).toBeTruthy();
+    expect(screen.getByText('Choose from your albums')).toBeTruthy();
+    expect(screen.getByText('Upload from your device')).toBeTruthy();
     expect(document.querySelector('[data-shop-order]')).toBeNull();
     expect(size(19293).textContent).toMatch(/£\d+\.99/);
+  });
+
+  // 19 Dec 2026, the user's wish: "the style of these item pages needs updating to match the site
+  // ... there is no pricing data. its missing all the good stuff a product page needs"
+  it('is a product page: a trail back, the buying card with its price, then sizes and prices, what you get and questions', async () => {
+    open('framed-poster');
+    await waitFor(() => expect(document.querySelector('[data-shop-price]')).toBeTruthy());
+    // The trail back to the shop
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(trail.querySelector('a').getAttribute('href')).toBe('/shop');
+    expect(trail.querySelector('[aria-current="page"]').textContent).toBe('Framed poster');
+    // The buying card: its number, its name as the h1, the chosen size's price and what it covers
+    const buy = document.querySelector('[data-shop-buy]');
+    expect(buy.getAttribute('aria-labelledby')).toBe('shop-product-heading');
+    expect(buy.querySelector('h1').id).toBe('shop-product-heading');
+    expect(buy.textContent).toContain('Print shop · No. 02');
+    expect(buy.querySelector('[data-gold-swash]')).toBeTruthy();
+    expect(buy.querySelector('[data-shop-price-size]').textContent).toBe('21 × 30 cm, Black frame');
+    expect(buy.querySelector('[data-shop-price-value]').textContent).toMatch(/^£\d+\.99$/);
+    expect(buy.querySelector('[data-shop-price-note]').textContent).toContain('Postage to your address is added');
+    expect([...buy.querySelectorAll('[data-shop-promise]')].map((li) => li.getAttribute('data-shop-promise'))).toEqual(['made', 'posted', 'private']);
+    expect(buy.querySelectorAll('[data-shop-notch]')).toHaveLength(2);
+    expect(buy.querySelector('[data-shop-photo-first]')).toBeTruthy();
+    // A different size chosen moves the price and the table's mark
+    fireEvent.click(size(9357).querySelector('input'));
+    await waitFor(() => expect(buy.querySelector('[data-shop-price-size]').textContent).toBe('30 × 40 cm, Black frame'));
+    // Sizes and prices: every size, a column per frame, the chosen one marked
+    const table = document.querySelector('[data-shop-price-table] table');
+    expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Size', 'Black', 'White', 'Oak']);
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(5);
+    expect(document.querySelector('[data-shop-price-row="30 × 40 cm"]').getAttribute('data-chosen')).toBe('true');
+    // What you get, and the questions in the FAQ's rows, one open at a time
+    expect(document.querySelector('[data-shop-details]').textContent).toContain('Frames in black, white or oak.');
+    const questions = document.querySelector('[data-shop-questions]');
+    expect(questions.querySelectorAll('[data-shop-question]')).toHaveLength(7);
+    expect(questions.querySelector('#faq-shop-postage')).toBeTruthy();
   });
 
   it('moves a frame’s change off a size Printful no longer makes, to the nearest it does', async () => {
