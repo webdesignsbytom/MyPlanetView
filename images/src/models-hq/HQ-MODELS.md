@@ -467,3 +467,7 @@ Trinidad the church is drawn much shorter and the plaza much smaller, with two r
 
 Zamość (19 Dec 2026) is the first model made outside these batches: ChatGPT built it with `hq.py` and `parts.py`
 unchanged, the user chose it for the site, and it was rendered here on Blender 5.2 with the denoiser.
+Wallblake House, the White City and Zabid (19 Dec 2026) came the same way, the three of ChatGPT's next eight the
+user passed. Wallblake House is the main house without the rest of the plantation. The White City is one
+International Style block standing for all of them, not a particular building. Zabid is the Asha'ir Mosque alone,
+without the town round it.

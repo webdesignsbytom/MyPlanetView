@@ -370,18 +370,51 @@ test.describe('Public pages', () => {
     }
   });
 
-  test('an address that is no page shows the lost-luggage 404, with the ways back', { tag: '@phone' }, async ({ page }) => {
+  // 19 Dec 2026, the user's wish: the 404 in the look of the map's "can't be opened" screens
+  test('an address that is no page shows the wrong-gate 404, with the ways back', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/no-such-page-here');
-    await expect(page.getByRole('heading', { level: 1, name: 'Error 404' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Wrong gate' })).toBeVisible();
+    await expect(page.locator('[data-not-found]')).toContainText('Error 404');
+    await expect(page.getByRole('main')).toHaveAccessibleDescription('This page has gone missing in transit.');
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
-    await expect(page.getByRole('img', { name: 'A funny and cute lost cat for the error page.' })).toBeVisible();
+    const sign = page.locator('[data-gate-sign]');
+    await expect(sign).toBeVisible();
+    await expect(sign.locator('[data-gate-number]')).toContainText('404');
+    await expect(sign.locator('[data-gate-stamp]')).toHaveText('No such gate');
+    await expect(page.locator('main img')).toHaveCount(0);
 
     const ways = page.getByRole('navigation', { name: 'Ways back' });
     await expect(ways.getByRole('link')).toHaveText(['Back to the home page', 'Read the FAQ', 'Contact us']);
     await ways.getByRole('link', { name: 'Read the FAQ' }).click();
     await expect(page).toHaveURL(/\/faq$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('the 404’s card is navy in light mode and cream in dark, its gate sign navy in both', async ({ page }) => {
+    // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
+    const fill = (locator) =>
+      locator.evaluate((element) => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      });
+    const isNavy = ([red, , blue]) => blue > red + 20 && red < 40;
+    const isCream = ([red, green, blue]) => red > 200 && green > 180 && blue > 140;
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/no-such-page-here');
+    const card = page.locator('[data-not-found]');
+    const sign = page.locator('[data-gate-sign]');
+    await expect(sign).toBeVisible();
+    for (const [colorScheme, cardLooksRight] of [
+      ['light', isNavy],
+      ['dark', isCream],
+    ]) {
+      await page.emulateMedia({ colorScheme });
+      // The browser restyles a moment after the switch
+      await expect.poll(async () => cardLooksRight(await fill(card)), { message: colorScheme }).toBe(true);
+      expect(isNavy(await fill(sign)), colorScheme).toBe(true);
+    }
   });
 });
 

@@ -1,10 +1,10 @@
 # Not planned yet: the models with no high-quality version
 
 Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md, as of 19 Dec 2026
-(386 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
+(383 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (280)
+## Drawn on the country maps (277)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
 - `abomey`: Royal Palaces of Abomey (BJ)
@@ -262,7 +262,7 @@ for a batch, they come off this list.
 - `torres-del-paine`: Torres del Paine (CL)
 - `trang-an`: Tràng An (VN)
 - `trinidad-cuba`: Trinidad (CU)
-- `troodos`: Painted Churches of Troodos (CY)
+- `troodos`: Painted Churches of Troodos (CY) ccc
 - `trunk-bay`: Trunk Bay (VI)
 - `tsingy`: Tsingy de Bemaraha (MG)
 - `two-lovers-point`: Two Lovers Point (GU)
@@ -278,13 +278,10 @@ for a batch, they come off this list.
 - `volcanoes-np`: Volcanoes National Park (RW)
 - `volunteer-point`: Volunteer Point (FK)
 - `wadi-rum`: Wadi Rum (JO)
-- `wallblake-house`: Wallblake House (AI) xxx
-- `wat-phou`: Wat Phou (LA)
+- `wat-phou`: Wat Phou (LA) xxx
 - `weimar`: Goethe and Schiller Monument (DE)
-- `white-city`: White City of Tel Aviv (IL)
 - `xanthos`: Xanthos (TR)
 - `xixia-tombs`: Xixia Imperial Tombs (CN)
-- `zabid`: Zabid (YE)
 - `zhangjiajie`: Zhangjiajie (CN)
 
 ## Not drawn on the maps (106)

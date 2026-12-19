@@ -50,6 +50,18 @@ test.describe('Accessibility', () => {
     });
   }
 
+  // The 404 (19 Dec 2026, its wrong-gate card): in light mode (a navy card on the cream paper)
+  // and dark (a cream card on the navy leather), its gate sign navy in both
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the 404 page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/no-such-page-here');
+      await expect(page.locator('[data-gate-sign]')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
   // The daily landmark (9 Dec 2026), while it's played and once it's won (landmark #1 is in
   // Finland); its models' list takes a while on the dev server
   test('the daily landmark has no WCAG AA problems, playing or finished', { tag: '@phone' }, async ({ page }) => {
