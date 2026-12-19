@@ -245,9 +245,18 @@ test.describe('Trips', () => {
     await expect(pins).toHaveCount(3);
     expect(await pins.evaluateAll((all) => all.map((el) => el.getAttribute('data-trip-stop-mark')))).toEqual(['1', '2', '3']);
     const boxes = await Promise.all([0, 1, 2].map((i) => pins.nth(i).locator('path').first().boundingBox()));
+    // Each pin's outline as the page draws it (getBoundingClientRect: Playwright's boundingBox pads
+    // an SVG path's, so two pins a few pixels apart read as touching; 19 Dec 2026, the phone's map
+    // taller and so a little closer in)
+    const drawn = await pins.evaluateAll((all) =>
+      all.map((el) => {
+        const { x, y, width, height } = el.querySelector('path').getBoundingClientRect();
+        return { x, y, width, height };
+      }),
+    );
     for (let i = 0; i < 3; i++) {
       for (let j = i + 1; j < 3; j++) {
-        const [a, b] = [boxes[i], boxes[j]];
+        const [a, b] = [drawn[i], drawn[j]];
         expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
       }
     }

@@ -539,8 +539,8 @@ describe('countryData', () => {
 describe('svgIcons and socialMediaData', () => {
   it('draws each icon from a viewBox and its paths, fixed', () => {
     const all = Object.entries(icons);
-    // Every page's six, and the FAQ page's ten (17 Dec 2026)
-    expect(all.length).toBe(16);
+    // Every page's six, the FAQ page's ten (17 Dec 2026) and the site bar's menu's twelve (19 Dec 2026)
+    expect(all.length).toBe(28);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

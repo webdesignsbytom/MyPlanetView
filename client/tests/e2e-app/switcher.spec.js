@@ -96,13 +96,18 @@ test.describe('The map switcher', () => {
     test.skip(!isMobile, 'A phone’s layout');
     await openMap(page);
     const switcher = await openSwitcher(page);
-    const panel = await switcher.boundingBox();
+    await expect(switcher.locator('[data-new-map]')).toBeVisible();
     const screen = page.viewportSize();
-    const last = await switcher.locator('[data-new-map]').boundingBox();
-    // Its foot just under "+ New map", far shorter than the screen
-    expect(panel.y + panel.height - (last.y + last.height)).toBeLessThan(60);
-    expect(panel.height).toBeLessThan(screen.height * 0.8);
+    // Its foot just under its last part (the test user's maps, "+ New map", the maps and trips
+    // shared with them and the recently deleted), never a screen's height of empty navy under it
+    const gap = await switcher.evaluate((panel) => {
+      const body = panel.querySelector('[data-panel-body]');
+      const last = [...body.children].filter((el) => el.getBoundingClientRect().height).at(-1);
+      return panel.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThan(60);
     // As much room above it as below
+    const panel = await switcher.boundingBox();
     expect(Math.abs(panel.y - (screen.height - panel.y - panel.height))).toBeLessThanOrEqual(4);
   });
 
