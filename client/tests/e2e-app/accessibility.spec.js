@@ -25,6 +25,8 @@ const PAGES = [
   // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
+  // A product's own page (19 Dec 2026, its redesign: the buying card, sizes and prices, questions)
+  ['print shop product', '/shop/framed-poster', '[data-shop-price]'],
 ];
 
 /** Every WCAG A and AA problem axe finds on the page (or in the element `within` selects), one line each. */
@@ -60,6 +62,15 @@ test.describe('Accessibility', () => {
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
     });
   }
+
+  // A print shop product (19 Dec 2026, its redesign) in dark mode too: cream cards on the leather
+  test('a print shop product in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/shop/framed-poster');
+    await expect(page.locator('[data-shop-price]')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+  });
 
   // A country guide (19 Dec 2026, its new look: its words straight on the page's ground, a few
   // things on cards), in dark mode too (the light one is in PAGES)

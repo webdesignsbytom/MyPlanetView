@@ -181,10 +181,11 @@ test.describe('The photo album', () => {
       expect(Math.abs(tile.width - boxes[0].width)).toBeLessThan(1);
       expect(Math.abs(tile.width / tile.height - 4 / 3)).toBeLessThan(0.02);
     }
-    // The picture fills its tile, inside a thin edge
+    // The picture fills its tile, inside the landmark cards' white frame, 4px a side (19 Dec 2026)
     const first = tiles.first();
     const [tile, picture] = await Promise.all([first.boundingBox(), first.locator('img').boundingBox()]);
-    expect(tile.width - picture.width).toBeLessThan(3);
+    expect(Math.abs(tile.width - picture.width - 8)).toBeLessThan(1);
+    await expect(first).toHaveCSS('border-top-width', '4px');
     await expect(album.locator('[data-album-photo="photo-eiffel"] [data-album-caption]')).toHaveText('Eiffel Tower, France');
   });
 

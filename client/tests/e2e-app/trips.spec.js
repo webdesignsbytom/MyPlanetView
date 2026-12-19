@@ -285,6 +285,14 @@ test.describe('Trips', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Italian summer' })).toBeVisible();
     await page.getByRole('navigation', { name: 'Trips' }).getByRole('button', { name: 'All trips' }).click();
     const list = page.getByRole('dialog', { name: `Trips on ${HOME_MAP}` });
+    // Over the site bar: its title and close stamp are what's on top (19 Dec 2026, the user's
+    // report: inside the page the bar covered them)
+    for (const part of [list.getByRole('heading', { level: 2 }), list.getByRole('button', { name: 'Close' })]) {
+      const box = await part.boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      const onTop = await part.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
+      expect(onTop).toBe(true);
+    }
     await expect(list.getByRole('heading', { name: 'Coming up' })).toBeVisible();
     await expect(list.getByRole('heading', { name: 'Past trips' })).toBeVisible();
     await expect(list.locator('[aria-current="page"]')).toContainText('Italian summer');

@@ -341,6 +341,9 @@ test.describe('The passport', () => {
   });
 
   test('an editor gives a traveller a passport photo and a signature, which the share link shows', { tag: '@phone' }, async ({ page }) => {
+    // The passport, its share link, the account page to sign out and the link again: past 60 s
+    // on a busy machine (19 Dec 2026, both tries ran out signing out)
+    test.slow();
     await openPassport(page);
     // The map's link open to anyone, for the end (the seed's is for the people on it)
     await page.evaluate((key) => {
@@ -474,6 +477,8 @@ test.describe('The passport', () => {
   // 26 Nov 2026, the user's wish: "add choosing passport colour, just the cover colour"; and its
   // lettering, 27 Nov 2026: "we need an option for silver or gold lettering"
   test('the owner chooses the cover’s colour and lettering, kept for the map and shown through its link', { tag: '@phone' }, async ({ page }) => {
+    // Three page loads of the passport: each can take most of 20 s on a busy machine
+    test.slow();
     await openPassport(page);
     const picker = page.getByRole('group', { name: 'Cover colour' });
     const lettering = page.getByRole('group', { name: 'Lettering' });
@@ -497,6 +502,7 @@ test.describe('The passport', () => {
 
     // Kept: after a reload, and through the map's link (which offers no choice)
     await page.reload();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
     await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Green/ })).toBeChecked();
     await expect(page.getByRole('group', { name: 'Lettering' }).getByRole('radio', { name: /Gold/ })).toBeChecked();
     await expect.poll(board).toBe('var(--cover-green)');
@@ -528,6 +534,7 @@ test.describe('The passport', () => {
     const leather = await book(page).locator('[data-cover]').evaluate((el) => getComputedStyle(el).getPropertyValue('--board').trim());
     expect(leather).toBe('#b3456f');
     await page.reload();
+    await expect(pageStatus(page)).toHaveText(/^Page 1 of \d+: Cover$/, { timeout: 20_000 });
     await expect(page.getByRole('group', { name: 'Cover colour' }).getByRole('radio', { name: /Pink/ })).toBeChecked();
   });
 

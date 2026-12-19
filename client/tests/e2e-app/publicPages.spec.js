@@ -567,6 +567,8 @@ test.describe('The atlas look', () => {
   const RAISED = 'rgb(10, 44, 80)'; // --atlas-raised, the poster look's parchment there
 
   test('every public page is an atlas page: the bar, one main, the footer band and the serif', { tag: '@phone' }, async ({ page }) => {
+    // Nine page loads, each its own code: past 60 s on a busy machine (19 Dec 2026)
+    test.slow();
     for (const address of PAGES) {
       await page.goto(address);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -585,9 +587,10 @@ test.describe('The atlas look', () => {
   });
 
   test('the cards are navy, and the cookie choice and a dialog opened on the page take the look', async ({ page }) => {
+    // A guide's cards since its redesign (19 Dec 2026): the practical facts
     await page.goto('/countries/france');
-    const overview = page.locator('[data-atlas-card]').first();
-    await expect(overview).toHaveCSS('background-color', NAVY_PANEL);
+    const facts = page.locator('[data-guide-facts]');
+    await expect(facts).toHaveCSS('background-color', NAVY_PANEL);
 
     await page.getByRole('contentinfo').getByRole('button', { name: 'Cookie settings' }).click();
     const cookies = page.getByRole('dialog', { name: 'Cookie choices' });
@@ -792,11 +795,11 @@ test.describe('The atlas look', () => {
       expect(tile.type, address).toContain('image/png');
     }
 
-    // On a guide: the overview card, the cookie choice and the Travel Desk navy in light mode, cream in dark
+    // On a guide: the facts card, the cookie choice and the Travel Desk navy in light mode, cream in dark
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/countries/france');
     await expect(page.locator('main h1').first()).toBeVisible({ timeout: 30_000 });
-    const overview = page.locator('[data-atlas-card]').first();
+    const overview = page.locator('[data-guide-facts]');
     const cookies = page.getByRole('dialog', { name: 'Cookie choices' });
     const desk = page.getByRole('dialog', { name: /Travel Desk/ });
     for (const [colorScheme, looksRight] of [

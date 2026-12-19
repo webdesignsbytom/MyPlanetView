@@ -116,6 +116,54 @@ test.describe('The print shop', () => {
     expect(Math.abs(punches[1].middle - punches[1].right)).toBeLessThanOrEqual(1);
   });
 
+  // 19 Dec 2026, the user's report and wishes: "nothing happens when i click sideways", "choose
+  // photo is supposed to open your album or open your file explorer", "its missing all the good
+  // stuff a product page needs"
+  test('a product wears the sample until a photo is chosen, and turns on its side', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/shop/postcard');
+    const preview = page.locator('[data-shop-photo="none"] [data-shop-preview]');
+    await expect(preview).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+    const shape = () => preview.evaluate((canvas) => (canvas.width > canvas.height ? 'landscape' : 'portrait'));
+    expect(await shape()).toBe('portrait');
+    await page.locator('[data-shop-orientation="landscape"]').click();
+    await expect.poll(shape).toBe('landscape');
+    await expect(page.locator('[data-shop-photo]')).toContainText('wearing our sample');
+
+    // The buying card's price, and the product page's parts under it
+    const buy = page.locator('[data-shop-buy]');
+    await expect(buy.getByRole('heading', { level: 1, name: 'Postcard' })).toBeVisible();
+    await expect(buy.locator('[data-shop-price-value]')).toHaveText(/^£\d+\.99$/);
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Print shop' })).toBeVisible();
+    await expect(page.locator('[data-shop-price-table] tbody tr')).toHaveCount(1);
+    await expect(page.locator('[data-shop-question]')).toHaveCount(7);
+    // Nothing wider than the screen, the price table on a phone too
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('a member chooses a photo from their map’s albums', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/shop/framed-poster');
+    await expect(page.locator('[data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+    await page.locator('[data-shop-photo-source="albums"]').click();
+    const album = page.getByRole('dialog', { name: 'Choose a photo' });
+    await expect(album).toBeVisible();
+    await album.locator('[data-album-photo]').first().click();
+    await expect(album).toBeHidden();
+    await expect(page.locator('[data-shop-photo="chosen"] [data-shop-preview]')).toHaveAttribute('data-shop-preview', 'drawn', DRAWN);
+    await expect(page.locator('[data-shop-zoom]')).toBeVisible();
+    // Signed in and verified: the order form follows
+    await expect(page.locator('[data-shop-order]')).toBeVisible();
+  });
+
+  test('a visitor’s albums button asks them to sign in, and comes back', async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/shop/mug');
+    const albums = page.locator('[data-shop-photo-source="albums"]');
+    await expect(albums).toContainText('Sign in to use the photos on your map');
+    await albums.click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test('offers only the sizes a photo prints well enough at, and warns when one may look soft', async ({ page }) => {
     await tryPhoto(page, 'poster', 3000, 2000);
     // A landscape photo: the poster lies on its side
