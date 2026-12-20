@@ -29,7 +29,7 @@ function AboutCta() {
       link={{
         to: signedIn ? MAP_PAGE_URL : SIGN_UP_PAGE_URL,
         label: signedIn ? 'Open your map' : 'Start your map',
-        description: signedIn ? 'Go to your My Planet View map' : 'Sign up for a free My Planet View map',
+        description: signedIn ? 'your My Planet View map' : 'Sign up for a free My Planet View map',
       }}
     />
   );

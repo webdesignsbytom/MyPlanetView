@@ -639,7 +639,7 @@ test.describe('Public pages', () => {
       expect(edges.length, address).toBeGreaterThan(1);
       for (const edge of edges) expect(edge, address).toBe(phone ? '7px' : '14px');
       if (page.viewportSize().width >= 640) continue;
-      // On a phone each print overlaps another, all joined: the overlap of two prints as the tilted
+      // On a phone each print overlaps another of its group, all joined: the overlap of two prints as the tilted
       // rectangles they are (the smallest along any edge's normal), past the scallops' 3px
       const apart = await prints.evaluateAll((all) => {
         const corners = (el) => {
@@ -664,18 +664,34 @@ test.describe('Public pages', () => {
           }
           return least;
         };
-        const shapes = all.map((print) => corners(print.parentElement));
-        const joined = new Set([0]);
-        for (let grown = true; grown; ) {
-          grown = false;
-          shapes.forEach((shape, i) => {
-            if (!joined.has(i) && [...joined].some((j) => overlap(shape, shapes[j]) >= 8)) {
-              joined.add(i);
-              grown = true;
-            }
-          });
+        // Each group of prints (a hero's, the Pricing page's band) overlaps within itself: the box
+        // marked data-<name>-prints round it
+        const groupOf = (el) => {
+          for (let up = el.parentElement; up; up = up.parentElement) {
+            if ([...up.attributes].some(({ name }) => /^data-.+-prints$/.test(name))) return up;
+          }
+          return null;
+        };
+        const groups = new Map();
+        for (const print of all) {
+          const group = groupOf(print);
+          groups.set(group, [...(groups.get(group) || []), corners(print.parentElement)]);
         }
-        return shapes.length - joined.size;
+        let apartCount = 0;
+        for (const shapes of groups.values()) {
+          const joined = new Set([0]);
+          for (let grown = true; grown; ) {
+            grown = false;
+            shapes.forEach((shape, i) => {
+              if (!joined.has(i) && [...joined].some((j) => overlap(shape, shapes[j]) >= 8)) {
+                joined.add(i);
+                grown = true;
+              }
+            });
+          }
+          apartCount += shapes.length - joined.size;
+        }
+        return apartCount;
       });
       expect(apart, `${address}: prints not overlapping the others`).toBe(0);
     }

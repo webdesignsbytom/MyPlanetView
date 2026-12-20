@@ -277,14 +277,17 @@ test.describe('Trips', () => {
     await expect.poll(async () => Math.abs((await pins.first().locator('path').first().boundingBox()).height - boxes[0].height)).toBeLessThan(1.5);
   });
 
-  // 15 Dec 2026, the user's wishes: "Who's going" on a trip from the past, on two rows
-  test('a past trip says who went, its names on the same row', { tag: '@phone' }, async ({ page }) => {
+  // 15 Dec 2026, the user's wish: "Who's going" on a trip from the past; since 20 Dec 2026 (the
+  // people ticket) its words are a heading over the names
+  test('a past trip says who went, its words over the names', { tag: '@phone' }, async ({ page }) => {
     await openTrip(page, 'trip-italy');
     const people = page.getByRole('group', { name: 'Who went' });
     await expect(people).toBeVisible();
-    const label = await people.locator('[data-traveller-chips-label]').boundingBox();
+    const heading = page.locator('[data-trip-people-part="who"] [data-ticket-part-heading]');
+    await expect(heading).toHaveText('Who went');
+    const headingBox = await heading.boundingBox();
     const chip = await people.locator('[data-traveller-chip]').first().boundingBox();
-    expect(Math.abs(label.y + label.height / 2 - (chip.y + chip.height / 2))).toBeLessThan(3);
+    expect(chip.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
     await expect(page.getByText('Who’s going')).toHaveCount(0);
   });
 
@@ -308,12 +311,16 @@ test.describe('Trips', () => {
     await page.getByRole('navigation', { name: 'Trips' }).getByRole('button', { name: 'All trips' }).click();
     const list = page.getByRole('dialog', { name: `Trips on ${HOME_MAP}` });
     // Over the site bar: its title and close stamp are what's on top (19 Dec 2026, the user's
-    // report: inside the page the bar covered them)
+    // report: inside the page the bar covered them). Measured afresh until the dialog has settled
+    // as it opens; a bar over them never settles
     for (const part of [list.getByRole('heading', { level: 2 }), list.getByRole('button', { name: 'Close' })]) {
-      const box = await part.boundingBox();
-      expect(box.y).toBeGreaterThanOrEqual(0);
-      const onTop = await part.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
-      expect(onTop).toBe(true);
+      await expect
+        .poll(async () => {
+          const box = await part.boundingBox();
+          if (!box || box.y < 0) return false;
+          return part.evaluate((el, [x, y]) => el.contains(document.elementFromPoint(x, y)), [box.x + box.width / 2, box.y + box.height / 2]);
+        })
+        .toBe(true);
     }
     await expect(list.getByRole('heading', { name: 'Coming up' })).toBeVisible();
     await expect(list.getByRole('heading', { name: 'Past trips' })).toBeVisible();

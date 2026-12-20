@@ -7,7 +7,7 @@ describe('backToMapWords', () => {
     expect(backToMapWords({ title: 'Italy', mapId: 'm1', mapName: 'Charlie & Alex', canOpenMap: true })).toEqual({
       title: 'Back to the map',
       text: 'See this trip among the rest of Charlie & Alex.',
-      link: { to: '/maps/m1', label: 'Back to the map', description: 'Go back to Charlie & Alex' },
+      link: { to: '/maps/m1', label: 'Back to the map', description: 'Charlie & Alex' },
     });
     expect(backToMapWords({ mapId: 'm1', canOpenMap: true }).text).toBe('See this trip among the rest of the map.');
   });
@@ -15,6 +15,6 @@ describe('backToMapWords', () => {
   it('opens your own map when you were added to the trip alone', () => {
     const words = backToMapWords({ title: 'Stag do', mapId: 'm9', canOpenMap: false });
     expect(words.title).toBe('Back to your map');
-    expect(words.link).toEqual({ to: '/map', label: 'Open your map', description: 'Go to your My Planet View map' });
+    expect(words.link).toEqual({ to: '/map', label: 'Open your map', description: 'your My Planet View map' });
   });
 });
