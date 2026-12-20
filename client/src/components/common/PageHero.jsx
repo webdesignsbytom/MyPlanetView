@@ -31,20 +31,22 @@ const THREE_PRINT_PLACES = [
 // left to right: from sm in a row, tilted one way then the other, the middle two a little higher,
 // each just overlapping the next; on phones two rows of two, staggered, the second row's tops over
 // the first's feet, its two the other way round (the fourth on the left, the third on the right;
-// the same day, the user's wish: "on small screens swap the bottom 2 images around"). The
+// the same day, the user's wish: "on small screens swap the bottom 2 images around"; the second
+// row raised so its tops overlap the first's feet, as the phone hero test wants, and the box as
+// much shorter, so nothing moved but the overlap). The
 // postmarks keep their places: one on the left print's foot, one on the right print's top corner
 const FOUR_PRINT_PLACES = [
   'left-0 top-[2%] w-[54%] -rotate-[5deg] sm:left-[1%] sm:top-[16%] sm:w-[28%] sm:-rotate-6',
-  'right-0 top-[8%] w-[54%] rotate-[4deg] sm:left-[25%] sm:right-auto sm:top-[4%] sm:w-[28%] sm:rotate-2',
-  'right-0 top-[48%] w-[54%] -rotate-[3deg] sm:left-[48%] sm:right-auto sm:top-[8%] sm:w-[28%] sm:-rotate-2',
-  'left-[2%] top-[42%] w-[54%] rotate-[3deg] sm:left-auto sm:right-[1%] sm:top-[18%] sm:w-[28%] sm:rotate-[5deg]',
+  'right-0 top-[8.5%] w-[54%] rotate-[4deg] sm:left-[25%] sm:right-auto sm:top-[4%] sm:w-[28%] sm:rotate-2',
+  'right-0 top-[44.5%] w-[54%] -rotate-[3deg] sm:left-[48%] sm:right-auto sm:top-[8%] sm:w-[28%] sm:-rotate-2',
+  'left-[2%] top-[38.5%] w-[54%] rotate-[3deg] sm:left-auto sm:right-[1%] sm:top-[18%] sm:w-[28%] sm:rotate-[5deg]',
 ];
 
 // The prints' box by how many there are: three's wider, and taller on phones; four's wider still
 const PRINTS_BOX = {
   2: 'aspect-[4/3] max-w-5xl sm:aspect-[5/2]',
   3: 'aspect-[6/5] max-w-6xl sm:aspect-[5/2]',
-  4: 'aspect-[1/1] max-w-7xl sm:aspect-[3/1]',
+  4: 'aspect-[50/47] max-w-7xl sm:aspect-[3/1]',
 };
 
 // The order they're drawn in, so the later ones lie over the earlier: the middle of three over

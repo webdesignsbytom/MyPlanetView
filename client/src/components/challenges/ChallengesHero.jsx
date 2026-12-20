@@ -20,9 +20,9 @@ import PageHero, { HERO_POSTMARK_RIGHT } from '@/components/common/PageHero';
 // Neither of the last two between sm and lg, where the row is too small for them. Each tilted a
 // little, one way or the other ("give them all a little angle change so they are not perfectly
 // straight and level")
-const NAME_POSTMARK = 'absolute left-[41%] top-[37%] block h-auto w-[18%] -rotate-12 sm:bottom-0 sm:left-0 sm:top-auto sm:w-[12%] sm:-rotate-6';
+const NAME_POSTMARK = 'absolute left-[41%] top-[36%] block h-auto w-[18%] -rotate-12 sm:bottom-0 sm:left-0 sm:top-auto sm:w-[12%] sm:-rotate-6';
 const GO_POSTMARK = 'absolute left-0 top-[-3%] block h-auto w-[24%] -rotate-[7deg] sm:hidden lg:left-[27%] lg:top-[-6%] lg:block lg:w-[13.5%]';
-const WORLD_POSTMARK = 'absolute left-[21%] top-[71%] block h-auto w-[16%] rotate-6 sm:hidden lg:left-[58%] lg:top-[62%] lg:block lg:w-[6%] lg:-rotate-[5deg]';
+const WORLD_POSTMARK = 'absolute left-[21%] top-[69%] block h-auto w-[16%] rotate-6 sm:hidden lg:left-[58%] lg:top-[62%] lg:block lg:w-[6%] lg:-rotate-[5deg]';
 // About's place on the right print's top corner, tilted
 const RACE_POSTMARK = `${HERO_POSTMARK_RIGHT} rotate-[8deg]`;
 
