@@ -136,6 +136,32 @@ test.describe('Challenges for almost anything', () => {
     await expect(page.getByRole('list', { name: 'Things to do' }).getByRole('listitem')).toHaveCount(2);
   });
 
+  test('a race to a target you’re already past stays open while you’re alone in it', async ({ page }) => {
+    await page.goto('/challenges');
+    const start = page.getByRole('region', { name: 'Start a challenge' });
+    await start.getByRole('textbox', { name: 'Title' }).fill('First to one landmark');
+    await start.getByRole('combobox', { name: 'What it counts' }).selectOption({ label: 'Landmarks' });
+    await start.getByRole('radio', { name: /All time/ }).check();
+    await start.getByRole('spinbutton', { name: 'First to… (optional)' }).fill('1');
+    await start.getByRole('button', { name: 'Start it' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'First to one landmark' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem')).toHaveCount(1);
+    // Not finished: no result, and friends can still be invited
+    await expect(page.locator('[data-challenge-result]')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Invite friends' })).toBeVisible();
+  });
+
+  test('leaving takes the photos you added as proof with you', async ({ page }) => {
+    const myProofs = () =>
+      page.evaluate((key) => JSON.parse(localStorage.getItem(key)).challengeProofs.filter((p) => p.challengeId === 'challenge-rally-crew' && p.userId === 'mock-user').length, MOCK_STORE_KEY);
+    await page.goto(RALLY);
+    await expect(page.getByRole('list', { name: 'Photos added as proof' }).getByRole('listitem')).toHaveCount(1);
+    expect(await myProofs()).toBe(1);
+    await page.getByRole('button', { name: 'Leave the challenge' }).click();
+    await expect(page).toHaveURL(/\/challenges$/);
+    await expect.poll(myProofs).toBe(0);
+  });
+
   test('the page answers how challenges work, one question open at a time', async ({ page }) => {
     await page.goto('/challenges');
     const questions = page.getByRole('region', { name: 'How challenges work' });
