@@ -3,7 +3,9 @@
 // more of a data page then a show off page"): its cards in this order, and its index down the
 // side (a "Go to" dropdown on a phone), each section under its group. Each card's id is
 // `account-<id>`, its heading `account-<id>-heading` (other pages link to
-// /account#account-plan-heading, so they never change). Pure.
+// /account#account-plan-heading, so they never change). Each card's header names its group over its
+// title and says in a line (`blurb`) what it's for (20 Dec 2026, the user's wish: the headers on the
+// lighter paper, as a country's ticket is headed). Pure.
 
 export const ACCOUNT_GROUPS = Object.freeze([
   { id: 'you', label: 'You' },
@@ -13,23 +15,26 @@ export const ACCOUNT_GROUPS = Object.freeze([
 ]);
 
 export const ACCOUNT_SECTIONS = Object.freeze([
-  { id: 'profile', title: 'Profile', group: 'you' },
-  { id: 'email', title: 'Email', group: 'you' },
-  { id: 'password', title: 'Password', group: 'you' },
-  { id: 'sessions', title: 'Devices', group: 'you' },
-  { id: 'plan', title: 'Your plan', group: 'membership' },
-  { id: 'gifts', title: 'Gifts', group: 'membership' },
-  { id: 'invite', title: 'Invite a friend', group: 'membership' },
-  { id: 'postcards', title: 'Postcards you sent', group: 'travels' },
-  { id: 'import', title: 'Bring your travels', group: 'travels' },
-  { id: 'emails', title: 'Emails we send', group: 'privacy' },
-  { id: 'data', title: 'Your data', group: 'privacy' },
-  { id: 'delete', title: 'Delete account', group: 'privacy', danger: true },
+  { id: 'profile', title: 'Profile', group: 'you', blurb: 'Your name and photo, as the people you share maps with see them.' },
+  { id: 'email', title: 'Email', group: 'you', blurb: 'The address you sign in with, and where our emails go.' },
+  { id: 'password', title: 'Password', group: 'you', blurb: 'Change the password you sign in with.' },
+  { id: 'sessions', title: 'Devices', group: 'you', blurb: 'Sign out of your other browsers and devices, or this one.' },
+  { id: 'plan', title: 'Your plan', group: 'membership', blurb: 'Your travel class, your maps and how you pay.' },
+  { id: 'gifts', title: 'Gifts', group: 'membership', blurb: 'Open a gift you were given, or give a year of travel.' },
+  { id: 'invite', title: 'Invite a friend', group: 'membership', blurb: 'Give a friend a free month, and earn one yourself.' },
+  { id: 'postcards', title: 'Postcards you sent', group: 'travels', blurb: 'Every postcard you’ve sent, each by a link of its own.' },
+  { id: 'import', title: 'Bring your travels', group: 'travels', blurb: 'Colour in your map from your photos, or bring it from Polarsteps.' },
+  { id: 'emails', title: 'Emails we send', group: 'privacy', blurb: 'Choose which of our emails you get.' },
+  { id: 'data', title: 'Your data', group: 'privacy', blurb: 'A copy of everything your account holds.' },
+  { id: 'delete', title: 'Delete account', group: 'privacy', danger: true, blurb: 'Close your account for good, and choose what happens to your maps.' },
 ]);
 
 /** A section's card's id and its heading's. */
 export const sectionId = (id) => `account-${id}`;
 export const sectionHeadingId = (id) => `account-${id}-heading`;
+
+/** A section's group's name, its card's kicker ("Membership"). */
+export const groupLabel = (groupId) => ACCOUNT_GROUPS.find((group) => group.id === groupId)?.label ?? '';
 
 /** The groups with their sections, in order, for the index. */
 export const accountGroups = () =>

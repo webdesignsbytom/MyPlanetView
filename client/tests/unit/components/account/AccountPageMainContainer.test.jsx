@@ -41,5 +41,10 @@ describe('AccountPageMainContainer', () => {
     expect(document.getElementById('account-plan-heading')).toBeTruthy();
     expect(cards.at(-1).className).toContain('paper-danger');
     expect(cards[0].className).not.toContain('paper-danger');
+    // Each headed by its group and a line saying what it's for (20 Dec 2026)
+    expect(cards.map((card) => card.querySelector('[data-account-kicker]').textContent)).toEqual([
+      'You', 'You', 'You', 'You', 'Membership', 'Membership', 'Membership', 'Your travels', 'Your travels', 'Privacy', 'Privacy', 'Privacy',
+    ]);
+    expect(cards[4].querySelector('[data-account-blurb]').textContent).toBe('Your travel class, your maps and how you pay.');
   });
 });

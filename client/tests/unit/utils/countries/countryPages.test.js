@@ -118,8 +118,10 @@ describe('countrySchema', () => {
   const meta = { path: '/countries/spain', title: 'Spain | My Planet View', desc: 'About Spain.' };
   const page = { name: 'Spain', slug: 'spain', lastChecked: '2026-11-16', facts: { wikidata: 'Q29' } };
 
-  it('describes a guide as a page about the country, reviewed on its check', () => {
+  it('describes a guide as a page about the country, written and reviewed by its writer on its check', () => {
     expect(countryPageSchema(page, meta)).toMatchObject({
+      author: { '@type': 'Person', name: 'Tom Harrison' },
+      reviewedBy: { '@type': 'Person', name: 'Tom Harrison' },
       '@type': 'WebPage',
       url: 'https://myplanetview.me/countries/spain',
       name: meta.title,
@@ -130,8 +132,11 @@ describe('countrySchema', () => {
     });
   });
 
-  it('claims no review date for an unchecked page', () => {
-    expect(countryPageSchema({ ...page, lastChecked: null }, meta)).not.toHaveProperty('lastReviewed');
+  it('claims no review date or reviewer for an unchecked page', () => {
+    const schema = countryPageSchema({ ...page, lastChecked: null }, meta);
+    expect(schema).not.toHaveProperty('lastReviewed');
+    expect(schema).not.toHaveProperty('reviewedBy');
+    expect(schema.author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
   });
 
   it('lists the guides on the index in the order shown', () => {

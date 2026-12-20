@@ -15,8 +15,34 @@ const capitalised = (words) => (words ? words[0].toUpperCase() + words.slice(1) 
 // card, the yearly one as its month ("£3.25 a month, paid yearly") over the year's total.
 // The yearly card says what a year saves ("About four months free"): `yearlyHint`'s words, else
 // worked out from `prices`.
-function IntervalPicker({ value, onChange, name, legend = 'How do you want to pay?', prices = null, currency, yearlyHint, disabled = false }) {
+// `look='buttons'` (the account page's plan, 20 Dec 2026, its sections in the site's style): the
+// two as the site's choice buttons instead, the blue one and the chosen one burgundy, side by side
+// at their own size, the legend in the account's part look.
+function IntervalPicker({ value, onChange, name, legend = 'How do you want to pay?', prices = null, currency, yearlyHint, disabled = false, look = 'cards' }) {
   const hints = { YEAR: capitalised(yearlyHint === undefined ? monthsFreeWords(prices) : yearlyHint) };
+  if (look === 'buttons') {
+    return (
+      <fieldset className='grid min-w-0 gap-2' disabled={disabled} data-interval-picker='buttons'>
+        <legend className='pb-2 text-sm font-medium'>{legend}</legend>
+        <div className='grid grid-cols-2 gap-2 sm:grid-cols-[repeat(2,minmax(0,12rem))]'>
+          {CHOICES.map((choice) => {
+            const chosen = value === choice.value;
+            return (
+              <label
+                key={choice.value}
+                data-interval-choice={choice.value}
+                className={`${chosen ? 'btn-poster' : 'btn-paper'} grid cursor-pointer content-center gap-0.5 [--btn-leading:1.4rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.4rem] [--btn-size:1.05rem] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:focus-visible:not([data-pointer-focus])]:outline-2 has-[:focus-visible:not([data-pointer-focus])]:outline-offset-2 has-[:focus-visible:not([data-pointer-focus])]:outline-(--focus-ring)`}
+              >
+                <input type='radio' name={name} value={choice.value} checked={chosen} onChange={() => onChange(choice.value)} className='sr-only' />
+                <span>{choice.label}</span>
+                {hints[choice.value] ? <span className='text-xs leading-tight opacity-85'>{hints[choice.value]}</span> : null}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+    );
+  }
   return (
     // min-w-0: a fieldset is never narrower than its content otherwise, which widened the
     // whole card on a phone

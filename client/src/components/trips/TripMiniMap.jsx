@@ -15,10 +15,11 @@ import { isAntarctic } from '@/utils/map/specialPlaces';
 import { tripMapBox } from '@/utils/trips/tripMapBox';
 import { tripStopMarks } from '@/utils/trips/tripStopSpots';
 
-// The card's shape is the map's: 2000 wide, pole line to pole line (1037.2) with
-// Antarctica, the North Pole line to 857 (873.6) without (projection.js mapExtent), so
-// zoomed all the way out the whole world fills it
-const ASPECT = { true: 'aspect-[2000/1037.2]', false: 'aspect-[2000/873.6]' };
+// The map's shape: 3:2 on a phone and 16:9 from sm (19 Dec 2026, the user's wish: "the map can be a
+// bit taller"; it was the world's own shape, 2000 by 1037.2 with Antarctica, a strip on a phone).
+// Taller than the world, so zoomed all the way out it shows pole line to pole line and the sides
+// are a pan away, as the map page on a narrow screen (useMapViewport)
+const ASPECT = 'aspect-[3/2] sm:aspect-[16/9]';
 
 const HINT = 'Drag, or use the arrow keys, to move the map. Plus and minus zoom, as does a double-tap or a pinch; 0 shows the whole trip again.';
 
@@ -32,7 +33,8 @@ const HINT = 'Drag, or use the arrow keys, to move the map. Plus and minus zoom,
 // the user's wishes: it was a still picture of the whole world, its stops tiny). The mouse wheel
 // still scrolls the page. On an atlas page it's the atlas card, rounded as the cards round it, the
 // map's own corners rounded inside it; elsewhere the cream ticket. The zoom buttons sit over the
-// map's bottom right corner, under it on a phone, where they'd cover half the map. Antarctica
+// map's bottom right corner on every screen, a fifth smaller on a phone (19 Dec 2026, the user's
+// wish: "the zoom buttons should be over the map"; they were under it on a phone). Antarctica
 // follows the viewer's setting, but is always drawn when the trip stops there. The Black and white
 // style draws it in greys.
 function TripMiniMap({ trip, styleId = 'animated', showAntarctica = true }) {
@@ -56,10 +58,10 @@ function TripMiniMap({ trip, styleId = 'animated', showAntarctica = true }) {
       className={`grid p-3 sm:p-4 ${atlas ? 'atlas-card' : 'ticket-edge rounded-lg bg-paper-cream'}`}
       data-trip-map=''
     >
-      <div className='relative grid gap-3'>
+      <div className='relative grid'>
         <div
           data-map-style={styleId}
-          className={`relative ${ASPECT[withAntarctica]} w-full overflow-hidden rounded-xl border border-poster-brown bg-map-sea ${blackAndWhite ? 'grayscale' : ''}`}
+          className={`relative ${ASPECT} w-full overflow-hidden rounded-xl border border-poster-brown bg-map-sea ${blackAndWhite ? 'grayscale' : ''}`}
         >
           <MapBackground styleId={styleId} animatedSea={false} />
           <div className='absolute inset-0'>
@@ -75,7 +77,7 @@ function TripMiniMap({ trip, styleId = 'animated', showAntarctica = true }) {
             />
           </div>
         </div>
-        <div className='justify-self-end sm:absolute sm:bottom-3 sm:right-3' data-trip-map-zoom=''>
+        <div className='absolute bottom-2 right-2 max-sm:[zoom:0.8] sm:bottom-3 sm:right-3' data-trip-map-zoom=''>
           <MapZoomControls viewport={viewport} resetLabel={stops.length ? 'Show the whole trip' : 'Show the whole world'} />
         </div>
       </div>

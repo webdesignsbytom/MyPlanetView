@@ -1,10 +1,14 @@
 import React, { useRef, useState } from 'react';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+// Constants
+import { CompanyName } from '@/utils/constants/constants';
 // Components
-import FormAlert from '@/components/forms/FormAlert';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import { AccountAlert, AccountRow, BUTTON_SIZE, PARTS } from './accountParts';
 
+// The account's devices (20 Dec 2026, the account page in the site's style): a row for the other
+// devices and one for this one, each its words on the left and its button on the right
 function AccountSessionsSection() {
   const { revokeOtherSessions, logout } = useAuth();
 
@@ -38,30 +42,32 @@ function AccountSessionsSection() {
   };
 
   return (
-    <div className='grid gap-4 justify-items-center text-center'>
-      <p className='text-sm'>
-        Signed in on a shared or lost device? Sign out of every other browser and
-        device.
-      </p>
-      <div className='grid justify-center gap-3 sm:grid-flow-col sm:auto-cols-max'>
-        <button
-          type='button'
-          className='btn-poster'
-          onClick={onRevoke}
-          disabled={busy}
+    <div className='grid gap-4'>
+      <div className={PARTS}>
+        <AccountRow
+          id='others'
+          title='Other devices'
+          action={
+            <button type='button' className={`btn-poster ${BUTTON_SIZE}`} onClick={onRevoke} disabled={busy}>
+              {busy ? <LoadingSpinner xs /> : 'Sign out other devices'}
+            </button>
+          }
         >
-          {busy ? <LoadingSpinner xs /> : 'Sign out other devices'}
-        </button>
-        <button
-          type='button'
-          className='btn-paper'
-          onClick={onLogout}
-          aria-busy={loggingOut}
+          <p>Signed in on a shared or lost device? Sign out of every other browser and device.</p>
+        </AccountRow>
+        <AccountRow
+          id='this'
+          title='This device'
+          action={
+            <button type='button' className={`btn-paper ${BUTTON_SIZE}`} onClick={onLogout} aria-busy={loggingOut}>
+              {loggingOut ? 'Logging out…' : 'Log out'}
+            </button>
+          }
         >
-          {loggingOut ? 'Logging out…' : 'Log out'}
-        </button>
+          <p>Sign out of {CompanyName} in this browser.</p>
+        </AccountRow>
       </div>
-      <FormAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
+      <AccountAlert innerRef={alertRef} message={alert.message} variant={alert.variant} />
     </div>
   );
 }

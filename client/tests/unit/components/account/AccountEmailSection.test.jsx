@@ -19,14 +19,19 @@ describe('AccountEmailSection', () => {
     open({ email: 'sam@example.com', emailVerified: true });
     expect(screen.getByText('Your email address is verified.')).toBeTruthy();
     expect(screen.queryByText('Resend verification email')).toBeNull();
-    // The change-email form is underneath
-    expect(screen.getByText('sam@example.com')).toBeTruthy();
+    // The address and its status as a boarding pass's fields, the status a stamp (20 Dec 2026)
+    expect(document.querySelector('[data-account-fact="current"] dd').textContent).toBe('sam@example.com');
+    expect(document.querySelector('[data-email-status]').getAttribute('data-email-status')).toBe('verified');
+    expect(document.querySelector('[data-email-status]').textContent).toBe('Verified');
+    // The change-email form is underneath, under its own heading
+    expect(screen.getByRole('heading', { level: 3, name: 'Change your email' })).toBeTruthy();
     expect(screen.getByLabelText(/New email address/)).toBeTruthy();
   });
 
   it('sends the verification email again and says where', async () => {
     const auth = open({ email: 'sam@example.com', emailVerified: false }, { resendVerificationEmail: vi.fn().mockResolvedValue({ ok: true }) });
     expect(screen.getByText(/isn't verified yet/)).toBeTruthy();
+    expect(document.querySelector('[data-email-status]').textContent).toBe('Not verified');
     fireEvent.click(screen.getByText('Resend verification email'));
     const alert = await screen.findByText('Verification email sent to sam@example.com.');
     expect(alert.getAttribute('role')).toBe('alert');

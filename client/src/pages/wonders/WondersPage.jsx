@@ -25,7 +25,8 @@ import { wonderPapers } from '@/utils/wonders/scrapbook';
 // Styles
 import '@/styles/wonders.css';
 
-const SECTION_HEADING = 'text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
+// In from the page's edge as a card's words are, below lg (ground-inset)
+const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
 
 /**
  * The wonders seen on a map (15 Dec 2026, the user's wishes: "a page with a list of the wonders

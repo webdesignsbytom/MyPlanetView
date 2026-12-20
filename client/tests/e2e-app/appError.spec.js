@@ -35,6 +35,13 @@ test.describe('The app’s error screen', () => {
       return box.left >= 0 && box.right <= document.documentElement.clientWidth && card.scrollWidth <= card.clientWidth;
     });
     expect(fits).toBe(true);
+    // In the middle of the screen on phones too (20 Dec 2026, the user's report: it sat at the top)
+    const room = await page.locator('[data-app-error]').evaluate((card) => {
+      const box = card.getBoundingClientRect();
+      const main = card.closest('main').getBoundingClientRect();
+      return { above: box.top - main.top, below: main.bottom - box.bottom };
+    });
+    expect(Math.abs(room.above - room.below)).toBeLessThanOrEqual(2);
     await expect(page.getByRole('link', { name: 'Back to the home page' })).toHaveAttribute('href', '/');
 
     held.back = false;

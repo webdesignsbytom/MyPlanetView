@@ -17,16 +17,39 @@ describe('BucketHero', () => {
     expect(hero.textContent).toContain('Life is full of extraordinary experiences. Make a list of the ones you want to make your own.');
   });
 
-  it('shows its two photos on prints under the postmark, hidden from screen readers, with no credit line', () => {
+  it('shows its three photos on prints under the postmark, hidden from screen readers, with no credit line', () => {
     const { container } = render(<BucketHero headingId='bucket-title' />);
     const prints = container.querySelector('[data-bucket-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
-    expect([...prints.querySelectorAll('[data-bucket-print]')].map((p) => p.getAttribute('data-bucket-print'))).toEqual(['alhambra', 'ha-long-bay']);
+    // Back to front: the third, the smallest, in front of the other two (20 Dec 2026, the user's
+    // wishes), nearer the middle before lg and low on the left from lg
+    const drawn = [...prints.querySelectorAll('[data-bucket-print]')];
+    // Machu Picchu, the tiger and the skydive (20 Dec 2026, the user's wishes: the tiger in the
+    // middle, Machu Picchu in the dolphins' place)
+    expect(drawn.map((p) => p.getAttribute('data-bucket-print'))).toEqual(['machu-picchu', 'tiger-in-snow', 'tandem-skydive']);
+    const third = drawn[2].className;
+    expect(third).toContain('left-[22%]');
+    expect(third).toContain('w-[42%]');
+    expect(third).toContain('lg:left-[3%]');
+    expect(third).toContain('lg:w-[38%]');
+    expect(prints.className).toContain('aspect-[4/3]');
+    expect(prints.className).toContain('lg:aspect-[16/10]');
     for (const img of prints.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
     // The user's own postmark, a picture built into the site, with nothing behind it
     const postmark = prints.querySelector('img[data-bucket-postmark]');
     expect(postmark.getAttribute('src')).toContain('travel-postmark-640');
     expect(postmark.className).not.toMatch(/\bbg-/);
+    // A second, red, on the third print's corner (20 Dec 2026, the user's wish)
+    const second = prints.querySelector('svg[data-bucket-postmark-second]');
+    expect(second.getAttribute('class')).toContain('postmark-red');
+    expect(second.textContent).toContain('ONE DAY');
+    expect(second.textContent).toContain('SOMEDAY');
+    // A third, green, on the prints' left side by the skydive's print (20 Dec 2026, the user's wish)
+    const green = prints.querySelector('svg[data-bucket-postmark-third]');
+    expect(green.getAttribute('class')).toContain('postmark-green');
+    expect(green.getAttribute('class')).toContain('lg:left-[-6%]');
+    expect(green.textContent).toContain('ADVENTURE');
+    expect(green.textContent).toContain('AWAITS');
     // The user's wish: no photo credits in the hero (its photos need none)
     expect(container.textContent).not.toMatch(/Photos?:/);
     expect(container.querySelectorAll('a')).toHaveLength(0);

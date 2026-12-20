@@ -133,7 +133,7 @@ test.describe('Photos', () => {
 
     // From the statistics panel (the country list's button went on 15 Dec 2026, the user's wish)
     const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
-    await stats.getByRole('button', { name: 'Unplaced photos (1)' }).click();
+    await stats.getByRole('button', { name: 'Unplaced (1)' }).click();
 
     const unplaced = page.getByRole('dialog', { name: 'Unplaced photos' });
     await unplaced.getByRole('button', { name: 'Open Photo' }).click();

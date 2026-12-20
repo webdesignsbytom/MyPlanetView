@@ -4,11 +4,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import Button from '@/components/common/Button';
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
+import { AccountRow, BUTTON_SIZE, PARTS } from './accountParts';
 // Constants
 import { GIFTS_PAGE_URL, giftPath } from '@/utils/constants/routes';
 
 // The account page's gifts (docs/API.md "Gifts"): a gift code to redeem (it opens the gift's
-// page, which redeems it), and the way to give one.
+// page, which redeems it), and the way to give one, under a dashed line as a row with its button
+// on the right (20 Dec 2026, the account page in the site's style).
 function AccountGiftsSection() {
   const uid = useId();
   const navigate = useNavigate();
@@ -19,22 +21,28 @@ function AccountGiftsSection() {
     if (clean) navigate(giftPath(clean));
   };
   return (
-    <div className='grid gap-4'>
-      <form className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end' onSubmit={open}>
+    <div className={PARTS}>
+      <form className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end' onSubmit={open} data-gift-open=''>
         <FormField id={`${uid}-code`} label='Have a gift code?' align='start'>
           <TextInput value={code} onChange={(e) => setCode(e.target.value)} placeholder='XXXX-XXXX-XXXX' autoComplete='off' autoCapitalize='characters' spellCheck={false} />
         </FormField>
-        <Button type='submit' quiet disabled={!code.trim()}>
-          Open it
-        </Button>
+        <div className='grid justify-items-start sm:pb-1.5'>
+          <Button type='submit' small quiet disabled={!code.trim()}>
+            Open it
+          </Button>
+        </div>
       </form>
-      <p className='text-sm'>
-        Or give someone a year of travel:{' '}
-        <Link to={GIFTS_PAGE_URL} className='font-semibold text-poster-red-deep underline underline-offset-2'>
-          gifts of Business or First Class
-        </Link>
-        .
-      </p>
+      <AccountRow
+        id='give'
+        title='Give a year of travel'
+        action={
+          <Link to={GIFTS_PAGE_URL} className={`btn-poster ${BUTTON_SIZE}`} data-give-gift=''>
+            Give a gift
+          </Link>
+        }
+      >
+        <p>A year of Business or First Class as a present: we email you a code to give them.</p>
+      </AccountRow>
     </div>
   );
 }

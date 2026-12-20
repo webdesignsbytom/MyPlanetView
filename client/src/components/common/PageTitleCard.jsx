@@ -56,7 +56,7 @@ function PageTitleCard({
     return (
       <header
         data-atlas-title=''
-        className={`grid justify-items-center gap-3 text-center ${tone.words} ${embedded ? 'px-6 pb-2 pt-8 sm:px-10' : 'px-2 pb-2 pt-2 sm:pt-4'}`}
+        className={`grid justify-items-center gap-3 text-center ${tone.words} ${embedded ? 'px-6 pb-2 pt-8 sm:px-10' : 'ground-inset pb-2 pt-2 sm:pt-4'}`}
       >
         {/* The gold lines either side from sm: a phone has room for the words alone */}
         <p className={`grid items-center gap-3 text-2xs uppercase tracking-wider sm:grid-cols-[2.5rem_auto_2.5rem] sm:tracking-xl ${tone.kicker}`}>

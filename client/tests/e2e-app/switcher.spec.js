@@ -91,6 +91,26 @@ test.describe('The map switcher', () => {
   // The user's design (19 Dec 2026): each map a ticket with its corners bitten out and a gold edge,
   // a gold world map, a line, the name in bold over what's on it; the open map burgundy with a
   // gold tick; then "+ New map"
+  // 19 Dec 2026, the user's wish: on a phone "can just be the height it needs to be and centered"
+  test('on a phone it is only as tall as its maps, in the middle of the screen', { tag: '@phone' }, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'A phone’s layout');
+    await openMap(page);
+    const switcher = await openSwitcher(page);
+    await expect(switcher.locator('[data-new-map]')).toBeVisible();
+    const screen = page.viewportSize();
+    // Its foot just under its last part (the test user's maps, "+ New map", the maps and trips
+    // shared with them and the recently deleted), never a screen's height of empty navy under it
+    const gap = await switcher.evaluate((panel) => {
+      const body = panel.querySelector('[data-panel-body]');
+      const last = [...body.children].filter((el) => el.getBoundingClientRect().height).at(-1);
+      return panel.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThan(60);
+    // As much room above it as below
+    const panel = await switcher.boundingBox();
+    expect(Math.abs(panel.y - (screen.height - panel.y - panel.height))).toBeLessThanOrEqual(4);
+  });
+
   test('each map is a ticket: a gold world map and its name, the open one burgundy with a tick', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const switcher = await openSwitcher(page);

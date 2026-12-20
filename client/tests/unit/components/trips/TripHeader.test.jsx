@@ -80,6 +80,33 @@ describe('TripHeader', () => {
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Travel Desk', 'Share']);
   });
 
+  // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
+  // the other pages"
+  it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {
+    const { container } = show({ onShowTrips: vi.fn() });
+    const header = container.querySelector('[data-trip-header]');
+    // No card round it; its words the ground's
+    expect(header.closest('[data-atlas-card], .ticket-edge')).toBeNull();
+    expect(header.className).toContain('text-ground-ink');
+    const kicker = header.querySelector('[data-trip-status]').closest('p');
+    expect(kicker.querySelectorAll('span[aria-hidden="true"].bg-ground-gold')).toHaveLength(2);
+    const h1 = header.querySelector('h1');
+    expect(h1.className).toContain('text-ground-title');
+    expect(h1.className).toContain('font-bold');
+    expect(h1.nextElementSibling.getAttribute('data-gold-swash')).toBe('');
+    // The way back and "All trips" as navy pills
+    for (const link of header.querySelectorAll('[data-trip-nav] > *')) expect(link.className).toContain('rounded-full');
+    // Who's on it, on a card of its own under the top
+    const people = container.querySelector('[data-trip-people]');
+    expect(people.previousElementSibling).toBe(header);
+    expect(people.querySelector('[data-traveller-chips]')).toBeTruthy();
+  });
+
+  it('has no card under the top with no one to list, nothing to edit and nothing to say', () => {
+    const { container } = show({ trip: { ...TRIP, travellers: [] } });
+    expect(container.querySelector('[data-trip-people]')).toBeNull();
+  });
+
   // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned trips"
   it('puts “All trips” beside the way back, for someone who can open the map', () => {
     const onShowTrips = vi.fn();
@@ -97,15 +124,16 @@ describe('TripHeader', () => {
     expect(show().container.querySelector('[data-all-trips]')).toBeNull();
   });
 
-  // 15 Dec 2026, the user's wish: "Who's going" on a trip from the past, and on two rows
-  it('names who’s on the trip in its tense, on one row with their names', () => {
+  // 15 Dec 2026, the user's wish: "Who's going" on a trip from the past; since 20 Dec 2026 (the
+  // people ticket) its words head the ticket's half, the chips' legend read out alone
+  it('names who’s on the trip in its tense, over their names', () => {
     const legendOf = (status) => {
       const { container, unmount } = show({ trip: { ...TRIP, status } });
       const chips = container.querySelector('[data-traveller-chips]');
-      const words = [chips.querySelector('legend').textContent, chips.querySelector('[data-traveller-chips-label]').textContent];
-      expect(chips.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+      const heading = container.querySelector('[data-trip-people-part="who"] [data-ticket-part-heading]');
+      const words = [chips.querySelector('legend').textContent, heading.textContent];
       expect(chips.querySelector('legend').className).toContain('sr-only');
-      expect(chips.querySelector('[data-traveller-chips-label]').getAttribute('aria-hidden')).toBe('true');
+      expect(heading.getAttribute('aria-hidden')).toBe('true');
       unmount();
       return words;
     };
@@ -202,6 +230,38 @@ describe('TripHeader', () => {
     expect(updateTrip.mock.calls[0][1]).not.toHaveProperty('travellerIds');
     await waitFor(() => expect(screen.queryByLabelText(/^Title/)).toBeNull());
     expect(container.querySelector('h1#trip-title')).toBeTruthy();
+  });
+
+  // 20 Dec 2026, the user's wish: "merge these two and style them better" (who went and On your maps)
+  it('puts who went and the trip on your maps on one ticket, behind a punched perforation', () => {
+    const { container } = show({ myMaps: <section data-my-maps-half aria-label='On your maps' /> });
+    const ticket = container.querySelector('[data-trip-people]');
+    expect(ticket.className).toContain('stub-ticket');
+    expect(ticket.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]');
+    const who = ticket.querySelector('[data-trip-people-part="who"]');
+    // Its heading a picture of the chips' own legend, which names them
+    const heading = who.querySelector('[data-ticket-part-heading]');
+    expect(heading.getAttribute('aria-hidden')).toBe('true');
+    expect(heading.textContent).toBe('Who went');
+    expect(screen.getByRole('group', { name: 'Who went' })).toBeTruthy();
+    const maps = ticket.querySelector('[data-trip-people-maps]');
+    expect(maps.querySelector('[data-my-maps-half]')).toBeTruthy();
+    expect(maps.className).toContain('border-dashed');
+    expect(maps.className).toContain('lg:border-l-2');
+    const notches = maps.querySelectorAll('[data-ticket-notch]');
+    expect(notches).toHaveLength(2);
+    for (const notch of notches) expect(notch.className).toContain('atlas-leather');
+  });
+
+  it('has no perforation with one half alone, and keeps the maps half while the trip is edited', async () => {
+    const { container } = show({ trip: { ...TRIP, travellers: [] }, myMaps: <section data-my-maps-half /> });
+    const ticket = container.querySelector('[data-trip-people]');
+    expect(ticket.querySelector('[data-trip-people-part="who"]')).toBeNull();
+    expect(ticket.querySelector('[data-ticket-notch]')).toBeNull();
+    expect(ticket.querySelector('[data-trip-people-maps]').className).not.toContain('border-dashed');
+    fireEvent.click(screen.getByLabelText('Edit trip'));
+    expect(container.querySelector('[data-trip-edit-card]')).toBeTruthy();
+    expect(container.querySelector('[data-trip-people] [data-my-maps-half]')).toBeTruthy();
   });
 
   it('cancels editing', async () => {

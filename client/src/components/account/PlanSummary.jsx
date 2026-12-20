@@ -7,12 +7,17 @@ import { INTERVAL_NAMES, billingCurrency, currentPrice, hasSubscription, priceTe
 import { foundingMemberText } from '@/utils/plans/foundingPlaces';
 import { dealKeptText } from '@/utils/plans/dealOffers';
 import { daysLeftWords } from '@/utils/plans/trials';
+// Components
+import PlanStamp from '@/components/plans/PlanStamp';
+import { AccountFacts, PART_NOTE } from './accountParts';
 
 const number = (n) => Number(n).toLocaleString('en-GB');
 const gigabytes = (bytes) => `${Math.round(bytes / 1000 ** 3)} GB`;
 
 // What the account's plan is, where it comes from (a subscription, a complimentary
-// membership or nothing: Economy), when it renews or ends, and what it keeps
+// membership or nothing: Economy), when it renews or ends, and what it keeps. Drawn (20 Dec 2026,
+// the account page in the site's style) as the plan's gold postmark beside its class and
+// membership as a boarding pass's fields, the rest in lines under them
 // "until 5 Dec 2027", or "for life" (a promo code of your own: utils/plans/promoCodes.js)
 const grantEnd = (grant) => (isForLife(grant.endsAt) ? 'for life' : `until ${formatDay(grant.endsAt)}`);
 
@@ -64,39 +69,47 @@ function PlanSummary({ billing }) {
   const keeps = limits.length > 1 ? `${limits.slice(0, -1).join(', ')} and ${limits[limits.length - 1]}` : limits[0];
 
   return (
-    <div className='grid gap-2'>
-      <p className='font-travel text-3xl uppercase leading-none tracking-wide text-poster-red-deep'>{plan.name}</p>
-      <p className='font-semibold' data-trial={trial ? trial.plan : undefined}>
-        {source}
-      </p>
-      {founding ? (
-        <p className='text-sm font-semibold text-poster-red-deep' data-founding-member={founding}>
-          {foundingLine}
-        </p>
-      ) : null}
-      {dealKept ? (
-        <p className='text-sm font-semibold text-poster-red-deep' data-deal-kept={dealKept.percentOff}>
-          {dealKeptText(dealKept)}
-        </p>
-      ) : null}
-      {renewal ? <p className='text-sm'>{renewal}</p> : null}
-      {billing.status === 'past_due' ? (
-        <p className='text-sm text-status-critical'>
-          Your last payment didn’t go through. Stripe will try again; check your card under Manage billing.
-        </p>
-      ) : null}
-      {/* A membership running beside a subscription that wins, or the other way round */}
-      {billing.source !== 'COMPLIMENTARY' && billing.grant && !trial ? (
-        <p className='text-sm'>
-          You also have complimentary {grantPlan.name} {grantEnd(billing.grant)}.
-        </p>
-      ) : null}
-      {billing.source === 'COMPLIMENTARY' && subscribed ? (
-        <p className='text-sm'>
-          Your subscription carries on beside it{billing.renewsAt ? `, and renews on ${formatDay(billing.renewsAt)}` : ''}.
-        </p>
-      ) : null}
-      <p className='text-sm opacity-80'>Your plan keeps {keeps}.</p>
+    <div className='grid items-center gap-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8' data-plan-summary-card=''>
+      {/* The plan as the gold postmark Settings heads its Plan part with */}
+      <div className='mx-auto grid w-full max-w-[15rem]'>
+        <PlanStamp planId={plan.id} />
+      </div>
+      <div className='grid min-w-0 gap-3'>
+        <AccountFacts
+          facts={[
+            { key: 'class', term: 'Travel class', value: plan.name },
+            { key: 'membership', term: 'Membership', value: source, valueProps: { 'data-trial': trial ? trial.plan : undefined } },
+          ]}
+        />
+        {founding ? (
+          <p className='text-sm font-semibold text-atlas-gold' data-founding-member={founding}>
+            {foundingLine}
+          </p>
+        ) : null}
+        {dealKept ? (
+          <p className='text-sm font-semibold text-atlas-gold' data-deal-kept={dealKept.percentOff}>
+            {dealKeptText(dealKept)}
+          </p>
+        ) : null}
+        {renewal ? <p className='text-sm'>{renewal}</p> : null}
+        {billing.status === 'past_due' ? (
+          <p className='text-sm text-status-critical'>
+            Your last payment didn’t go through. Stripe will try again; check your card under Manage billing.
+          </p>
+        ) : null}
+        {/* A membership running beside a subscription that wins, or the other way round */}
+        {billing.source !== 'COMPLIMENTARY' && billing.grant && !trial ? (
+          <p className='text-sm'>
+            You also have complimentary {grantPlan.name} {grantEnd(billing.grant)}.
+          </p>
+        ) : null}
+        {billing.source === 'COMPLIMENTARY' && subscribed ? (
+          <p className='text-sm'>
+            Your subscription carries on beside it{billing.renewsAt ? `, and renews on ${formatDay(billing.renewsAt)}` : ''}.
+          </p>
+        ) : null}
+        <p className={PART_NOTE}>Your plan keeps {keeps}.</p>
+      </div>
     </div>
   );
 }

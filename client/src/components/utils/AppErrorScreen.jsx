@@ -55,7 +55,7 @@ function AppErrorScreen() {
   }, [offline]);
 
   return (
-    <SitePage bar={false} mainProps={{ 'aria-labelledby': 'app-error-heading', 'aria-describedby': 'app-error-message' }}>
+    <SitePage bar={false} layout='middle' mainProps={{ 'aria-labelledby': 'app-error-heading', 'aria-describedby': 'app-error-message' }}>
       <article data-app-error={kind} className='atlas-card grid w-full max-w-2xl justify-items-center gap-5 px-5 py-8 text-center sm:px-10'>
         <p className='grid items-center gap-3 text-2xs uppercase tracking-wider text-atlas-gold sm:grid-cols-[1.5rem_auto_1.5rem] sm:tracking-xl'>
           <span aria-hidden='true' className='hidden h-px bg-atlas-gold sm:block' />

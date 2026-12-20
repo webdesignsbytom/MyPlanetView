@@ -1,12 +1,20 @@
 import React from 'react';
 
-/** A small square picture of something seen on a trip: its photo from the trip, else `icon`. */
+/**
+ * A seen thing's ticket stub (TripSeen): its photo from the trip, reaching the ticket's dashed
+ * line with no frame (20 Dec 2026, the user's wish: "the images should be edge to edge with no
+ * border"), else `icon` as a gold rubber stamp on the stub.
+ */
 function TripSeenPicture({ photo, icon }) {
   return photo?.thumbUrl ? (
-    <img src={photo.thumbUrl} alt='' loading='lazy' className='aspect-square w-14 rounded-md bg-field object-cover' />
+    <span className='relative block min-h-20 overflow-hidden rounded-l-[7px] bg-atlas-deep' data-seen-picture='photo'>
+      <img src={photo.thumbUrl} alt='' loading='lazy' className='absolute inset-0 size-full object-cover' />
+    </span>
   ) : (
-    <span aria-hidden='true' className='grid aspect-square w-14 place-items-center rounded-md bg-field text-xl opacity-70'>
-      {icon}
+    <span className='grid min-h-20 place-items-center' data-seen-picture='icon'>
+      <span aria-hidden='true' className='grid size-11 -rotate-12 place-items-center rounded-full border-4 border-double border-atlas-gold text-lg text-atlas-gold'>
+        {icon}
+      </span>
     </span>
   );
 }

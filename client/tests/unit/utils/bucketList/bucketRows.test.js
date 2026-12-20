@@ -1,7 +1,8 @@
 // The bucket list page's list (src/utils/bucketList/bucketRows.js; 16 Dec 2026, the user's
 // design): its filters, and each row's picture, place and day.
 import { describe, expect, it } from 'vitest';
-import { BUCKET_FILTERS, emptyFilterWords, filterCounts, itemsShown, rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
+import { BUCKET_FILTERS, PHOTO_WIDTHS, emptyFilterWords, filterCounts, itemsShown, rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
+import { DISPLAY_EDGE, THUMB_EDGE } from '@/utils/photos/makePhotoCopies';
 
 const item = (id, extra = {}) => ({ id, title: id, notes: null, countryCode: null, landmark: null, done: false, moment: null, ...extra });
 const tick = (extra = {}) => ({ id: 'mo', happenedOn: '2019-04-14', datePrecision: 'DAY', countryCode: null, landmark: null, photos: [], ...extra });
@@ -34,11 +35,21 @@ describe('a row', () => {
   it('pictures its tick’s first photo, then its place’s poster, else nothing', () => {
     const photos = [{ id: 'p1', thumbUrl: 'thumb-1.jpg', displayUrl: 'display-1.jpg' }, { id: 'p2', thumbUrl: 'thumb-2.jpg' }];
     const poster = { kind: 'poster', poster: { name: 'fr-paris-riverside', ratio: '1024/1536' } };
-    expect(rowPictures(item('a', { countryCode: 'FR', done: true, moment: tick({ photos }) }))).toEqual([{ kind: 'photo', src: 'thumb-1.jpg' }, poster]);
+    // Its thumbnail, and its display copy in a srcSet for a phone's big print (19 Dec 2026)
+    expect(rowPictures(item('a', { countryCode: 'FR', done: true, moment: tick({ photos }) }))).toEqual([
+      { kind: 'photo', src: 'thumb-1.jpg', srcSet: 'thumb-1.jpg 400w, display-1.jpg 1600w' },
+      poster,
+    ]);
+    // A photo with one copy has no srcSet
+    expect(rowPictures(item('e', { done: true, moment: tick({ photos: [photos[1]] }) }))[0]).toEqual({ kind: 'photo', src: 'thumb-2.jpg', srcSet: null });
     expect(rowPictures(item('b', { countryCode: 'FR' }))).toEqual([poster]);
     // Ticked somewhere, with no place of its own
     expect(rowPictures(item('c', { done: true, moment: tick({ countryCode: 'IS' }) })).map((p) => p.kind)).toEqual(['poster']);
     expect(rowPictures(item('d'))).toEqual([]);
+  });
+
+  it('knows a photo’s copies’ widths as the uploads make them', () => {
+    expect(PHOTO_WIDTHS).toEqual({ thumb: THUMB_EDGE, display: DISPLAY_EDGE });
   });
 
   it('says where it is, else where it was ticked off', () => {

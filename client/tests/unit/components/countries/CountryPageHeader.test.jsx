@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
 import CountryPagePoster from '@/components/countries/CountryPagePoster';
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 
 const MONTHS = ['good', 'good', 'good', 'best', 'best', 'best', 'avoid', 'avoid', 'best', 'best', 'good', 'good'];
 
@@ -37,6 +37,15 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('#country-summary').textContent).toBe('Cafés, castles and coast.');
   });
 
+  // 19 Dec 2026, the user's wish: "i write the guides so add my name"
+  it('names who writes and checks the guides, under the best months and the day last checked', () => {
+    const { container } = show();
+    expect(GUIDE_AUTHOR).toBe('Tom Harrison');
+    const byline = container.querySelector('header[data-guide-hero] [data-guide-byline]');
+    expect(byline.textContent).toBe('Written and checked by Tom Harrison');
+    expect(byline.previousElementSibling.matches('[data-guide-glance]')).toBe(true);
+  });
+
   // 13 Dec 2026, the user's wishes: "Germany - Deutschland", on two rows
   it('gives the country’s own name on a second row of the h1, in its language; the trail and poster keep the English', () => {
     const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
@@ -57,7 +66,7 @@ describe('CountryPageHeader', () => {
   it('draws the title at each width small enough for its widest word, English or own, never splitting one', () => {
     const { container } = show({ code: 'DE', slug: 'germany', name: 'Germany', ownName: { lang: 'de', name: 'Deutschland' } });
     const h1 = container.querySelector('h1');
-    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 3.5rem) / 8.25))');
+    expect(h1.style.getPropertyValue('--title-xs')).toBe('min(3rem, calc((100vw - 6.5rem - 2px) / 8.25))');
     expect(h1.style.getPropertyValue('--title-lg')).toBe('min(4.5rem, calc(((min(100vw - 1.5rem, 104rem) - 10rem) / 2) / 8.25))');
     for (const band of ['text-[length:var(--title-xs)]', 'sm:text-[length:var(--title-sm)]', 'md:text-[length:var(--title-md)]', 'lg:text-[length:var(--title-lg)]']) {
       expect(h1.className.split(' ')).toContain(band);
@@ -130,6 +139,8 @@ describe('CountryPageHeader', () => {
     expect(photo.getAttribute('alt')).toBe('Eiffel Tower, France');
     expect(photo.getAttribute('src')).toMatch(/landmarkPhotos\/eiffel-tower-480\.webp$/);
     expect(hero.querySelector('[data-guide-print="poster"] img').getAttribute('alt')).toBe('Travel poster of France');
+    // Both a hero's prints, whose white edge is thinner on a phone (styles/prints.css)
+    expect(hero.querySelectorAll('[data-guide-print] > .deckle-print.deckle-print-hero')).toHaveLength(2);
     expect(hero.querySelector('figcaption')).toBeNull();
     expect(hero.textContent).not.toContain('Jane Doe');
   });

@@ -9,6 +9,7 @@ import TripMoments from './TripMoments';
 import TripSeen from './TripSeen';
 import TripMyMaps from './TripMyMaps';
 import TripListDialog from './TripListDialog';
+import TripBackToMap from './TripBackToMap';
 import MakeYourOwnTag from '@/components/signUpInvite/MakeYourOwnTag';
 import SignUpInviteCard from '@/components/signUpInvite/SignUpInviteCard';
 // Lazy: only the trip's owner opens it, and share links never (19 Nov 2026, the audit)
@@ -93,6 +94,13 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
         onShowTrips={tripsOnMap ? () => setShowingTrips(true) : null}
         travelDesk={<TravelDesk fill countryCodes={deskCountries} trip={deskTrip} />}
+        // The trip on your own maps, a half of the header's people ticket (20 Dec 2026, the user's
+        // wish: "merge these two")
+        myMaps={
+          currentUser && !shareCode && (trip.canAddToMyMap || trip.onMyMaps?.length) ? (
+            <TripMyMaps trip={trip} userId={currentUser.id} locked={mustVerify} onTripChange={onTripChange} />
+          ) : null
+        }
       />
 
       {/* The header's bin asks first, in the middle of the screen over the dimmed page (15 Dec
@@ -111,10 +119,6 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
       {deleteError ? <InlineAlert>{deleteError}</InlineAlert> : null}
       {showingTrips ? (
         <TripListDialog mapId={trip.mapId} mapName={trip.mapName} currentId={trip.id} onClose={() => setShowingTrips(false)} />
-      ) : null}
-
-      {currentUser && !shareCode && (trip.canAddToMyMap || trip.onMyMaps?.length) ? (
-        <TripMyMaps trip={trip} userId={currentUser.id} locked={mustVerify} onTripChange={onTripChange} />
       ) : null}
 
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
@@ -136,6 +140,8 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         onOverlayChange={inviteVisitor ? setPhotoOverlay : undefined}
         onSlideshowEnd={inviteVisitor ? slideshowEnded : undefined}
       />
+      {/* Back to the map, at the page's foot (20 Dec 2026, the user's wish); never through a share link */}
+      {!shareCode ? <TripBackToMap trip={trip} /> : null}
 
       {/* "Like Charlie's trip? Make your own", at the foot of the window; never over the photo
           viewer or a slideshow, nor before the cookie pop-up is answered */}

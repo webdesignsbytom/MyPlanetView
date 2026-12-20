@@ -499,7 +499,8 @@ describe('navData', () => {
   it('puts Home first, then a signed-in person’s map, and their account last, with no admin menu', () => {
     const items = getNavLinkItemsArray({ role: 'USER' });
     // The bucket list's navy copy went on 17 Dec 2026, when it became dark mode
-    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/bucket-list', '/challenges', '/about']);
+    // About straight after My map (20 Dec 2026, the user's wish)
+    expect(paths(items).slice(0, 5)).toEqual(['/', '/map', '/about', '/bucket-list', '/challenges']);
     expect(paths(items)).not.toContain('/bucket-list-navy');
     expect(items.find((item) => item.path === '/bucket-list').label).toBe('Bucket list');
     expect(paths(items).at(-1)).toBe('/account');
@@ -539,8 +540,9 @@ describe('countryData', () => {
 describe('svgIcons and socialMediaData', () => {
   it('draws each icon from a viewBox and its paths, fixed', () => {
     const all = Object.entries(icons);
-    // Every page's six, and the FAQ page's ten (17 Dec 2026)
-    expect(all.length).toBe(16);
+    // Every page's six, the FAQ page's ten (17 Dec 2026), the site bar's menu's twelve (19 Dec 2026)
+    // and its button's burger and cross (20 Dec 2026), and the postmarks' ship and train (20 Dec 2026)
+    expect(all.length).toBe(32);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

@@ -53,7 +53,23 @@ describe('IntervalPicker', () => {
     expect(words({ yearlyHint: 'about four months free' })).toContain('YearlyAbout four months free');
     expect(words({ prices: { MONTH: 399, YEAR: 3900 }, yearlyHint: null })).not.toContain('months free');
   });
+  // The account page's plan (20 Dec 2026, its sections in the site's style): the site's choice
+  // buttons, the blue one and the chosen one burgundy
+  it('can be the site’s choice buttons, the chosen one burgundy', () => {
+    const onChange = vi.fn();
+    const { container } = render(<IntervalPicker name='pay' value='MONTH' onChange={onChange} yearlyHint='about four months free' look='buttons' />);
+    expect(container.querySelector('[data-interval-picker="buttons"]')).toBeTruthy();
+    const year = container.querySelector('[data-interval-choice="YEAR"]');
+    const month = container.querySelector('[data-interval-choice="MONTH"]');
+    expect(year.className).toContain('btn-paper');
+    expect(month.className).toContain('btn-poster');
+    expect(year.textContent).toBe('YearlyAbout four months free');
+    expect(month.querySelector('input').checked).toBe(true);
+    fireEvent.click(year.querySelector('input'));
+    expect(onChange).toHaveBeenCalledWith('YEAR');
+  });
 });
+
 
 describe('LockedMapNote', () => {
   it('tells the owner how to unlock the map, anyone else who can', () => {

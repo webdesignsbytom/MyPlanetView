@@ -136,6 +136,29 @@ describe('PaperCard in the atlas look', () => {
     expect(bare.firstChild.getAttribute('aria-labelledby')).toBeNull();
     expect(bare.querySelector('[data-own]')).toBeTruthy();
   });
+
+  // 20 Dec 2026, the user's wish: the trip page's section titles "should have this lighter colour
+  // like the share modal"
+  it('with `strip`, puts the title’s row on the lighter paper with the gold rule under it, as a dialog’s', () => {
+    const { container } = inAtlas(
+      <PaperCard strip title='Photos' titleId='photos' kicker='Your trip' action={<button type='button'>Play</button>}>
+        <p>Body</p>
+      </PaperCard>,
+    );
+    const card = container.firstChild;
+    expect(card.getAttribute('aria-labelledby')).toBe('photos');
+    const strip = card.querySelector('[data-card-strip]');
+    expect(strip.tagName).toBe('HEADER');
+    const paper = strip.querySelector('.paper-aged');
+    expect(paper.contains(document.getElementById('photos'))).toBe(true);
+    expect(paper.contains(screen.getByRole('button', { name: 'Play' }))).toBe(true);
+    expect(paper.contains(screen.getByText('Your trip'))).toBe(true);
+    // The rule under the paper, not on it
+    const rule = strip.querySelector('.atlas-rule');
+    expect(rule.getAttribute('aria-hidden')).toBe('true');
+    expect(paper.contains(rule)).toBe(false);
+    expect(strip.lastElementChild).toBe(rule);
+  });
 });
 
 describe('PageTitleCard in the atlas look', () => {

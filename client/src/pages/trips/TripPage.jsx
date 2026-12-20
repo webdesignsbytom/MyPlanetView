@@ -17,7 +17,7 @@ import PaperCard from '@/components/common/PaperCard';
 import TripView from '@/components/trips/TripView';
 import VerifyEmailBanner from '@/components/map/VerifyEmailBanner';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import TripLoading from '@/components/trips/TripLoading';
 // Utils
 import { forgetMapLists } from '@/utils/map/mapListCache';
 
@@ -74,14 +74,12 @@ function TripPage() {
           </PaperCard>
         ) : null}
         {!trip && !error ? (
-          <PaperCard>
+          <>
             {/* The page's heading while it loads; the trip's title takes its place (23 Nov 2026) */}
             <h1 className='sr-only'>Opening the trip</h1>
-            <div className='grid place-items-center py-10' role='status'>
-              <LoadingSpinner md />
-              <span className='sr-only'>Opening the trip…</span>
-            </div>
-          </PaperCard>
+            {/* The site's own loading page, never a plain spinner (20 Dec 2026, the user's report) */}
+            <TripLoading />
+          </>
         ) : null}
         {trip ? (
           <TripView

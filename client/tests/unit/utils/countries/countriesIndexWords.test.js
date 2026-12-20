@@ -55,6 +55,12 @@ describe('the guides’ index words', () => {
     expect(monthKey.ratings.map((row) => row.label)).toEqual(['Best', 'Good', 'Avoid']);
   });
 
+  // 19 Dec 2026, the user's wish: "i write the guides so add my name"
+  it('names who writes the guides, as each guide does', () => {
+    const written = guideQuestions({ published: 20 }).items.find((item) => item.id === 'written').answer;
+    expect(written.startsWith('Tom Harrison writes them for My Planet View')).toBe(true);
+  });
+
   it('says how many are published, in words', () => {
     const which = (published) => guideQuestions({ published }).items.find((item) => item.id === 'which').answer;
     expect(which(20)).toContain('20 are published so far');

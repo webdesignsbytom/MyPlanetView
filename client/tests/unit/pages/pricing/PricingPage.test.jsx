@@ -51,6 +51,11 @@ describe('PricingPage', () => {
       'Questions about the plans',
       'Start mapping your world today',
     ]);
+    // Three photos between the gifts and what every plan includes (20 Dec 2026, the user's wish)
+    const content = [...main.querySelector('[data-pricing-content]').children];
+    const band = content.findIndex((part) => part.hasAttribute('data-pricing-band-prints'));
+    expect(content[band - 1].querySelector('[data-pricing-gifts]')).not.toBeNull();
+    expect(content[band + 1].querySelector('h2').textContent).toBe('What every plan includes');
     // Enough words of its own for search engines and people deciding
     const words = main.textContent.split(/\s+/).filter(Boolean).length;
     expect(words).toBeGreaterThan(1500);

@@ -27,8 +27,10 @@ function PricingExtraMaps({ currency = DEFAULT_CURRENCY }) {
       <p className='max-w-prose leading-relaxed'>{extraMaps.intro}</p>
       <dl className='grid w-full gap-3 md:grid-cols-2'>
         {extraMaps.prices.map((row) => (
-          <div key={row.plans} className='grid content-start gap-1 rounded-lg border border-dashed border-atlas-gold-muted px-4 py-3'>
-            <dt className='text-2xs uppercase tracking-xl text-atlas-gold'>On {row.plans}</dt>
+          // On the plans' tickets' field paper (styles/pricing.css .pricing-fields; 20 Dec 2026, the
+          // user's wish: "these should be a lighter colour"), cream on the navy, navy in dark mode
+          <div key={row.plans} data-extra-map-price='' className='pricing-fields grid content-start gap-1 px-4 py-3'>
+            <dt className='text-2xs uppercase tracking-xl'>On {row.plans}</dt>
             <dd className='text-sm'>
               <span className='font-semibold'>{row.month} a month</span> or {row.year} a year for each extra map
               {row.note ? <span className='block opacity-80'>{row.note}.</span> : null}

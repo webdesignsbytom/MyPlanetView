@@ -34,7 +34,8 @@ You get a free membership and payment for your paying followers in return for yo
 
 - put **"Ad"** at the start, where people see it before they click or scroll, not hidden among hashtags;
 - also use the platform's own paid-partnership label if it has one;
-- in a video, say it at the start and show it on screen.
+- in a video, say it at the start and show it on screen;
+- if you link to us from your own website or blog, mark the link as paid by adding `rel="sponsored"` to it (`<a href="…" rel="sponsored">`). Search engines ask for this on every paid link, and can penalise both sites without it. Links on TikTok, Instagram and YouTube need nothing extra.
 
 If you also post for audiences outside the UK, follow their rules too.
 

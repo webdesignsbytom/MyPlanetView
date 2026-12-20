@@ -158,7 +158,7 @@ function FeedbackPanel({ mapId = null, styleId = null, phone = false, onClose })
 
   if (sent) {
     return (
-      <MapPanel title='Feedback' onClose={onClose}>
+      <MapPanel title='Feedback' fit onClose={onClose}>
         <div className='grid gap-3 text-center' role='status' data-feedback-sent>
           <p className='font-travel text-2xl uppercase tracking-wide text-colour9'>Thank you!</p>
           <p>We’ve got your message and we’ll read it soon.</p>
@@ -179,7 +179,7 @@ function FeedbackPanel({ mapId = null, styleId = null, phone = false, onClose })
   }
 
   return (
-    <MapPanel title='Feedback' onClose={onClose}>
+    <MapPanel title='Feedback' fit onClose={onClose}>
       <form className='grid gap-4' onSubmit={send} noValidate data-feedback-form>
         <p className='text-sm'>Something not working, an idea, or a question? Tell us in your own words. There are no wrong answers.</p>
 

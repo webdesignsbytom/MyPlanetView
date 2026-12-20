@@ -9,6 +9,9 @@ import { anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp } from './h
 const here = path.dirname(fileURLToPath(import.meta.url));
 const example = JSON.parse(fs.readFileSync(path.join(here, '../../prisma/seed/data/offers.example.json'), 'utf8'));
 const exampleKeys = example.offers.map((o) => o.key);
+// A browser's User-Agent: a click without one counts as a robot's, and isn't counted
+const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const click = (path) => anon().get(path).set('User-Agent', BROWSER).redirects(0);
 
 afterAll(async () => {
   await prisma.affiliateOffer.deleteMany({ where: { OR: [{ key: { in: exampleKeys } }, { key: { startsWith: 'it-offer-' } }] } });
@@ -60,16 +63,16 @@ describe('travel offers', () => {
 
   it('counts a click per day and placement, then sends it on with its link filled', async () => {
     const offer = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-jp' } });
-    const res = await anon().get(`/go/${offer.id}?p=TRAVEL_DESK&dest=Kyoto&country=JP&from=2027-04-01&to=2027-04-08`).redirects(0);
+    const res = await click(`/go/${offer.id}?p=TRAVEL_DESK&dest=Kyoto&country=JP&from=2027-04-01&to=2027-04-08`);
     expect(res.status).toBe(302);
     expect(res.headers.location).toBe(
       'https://www.example.com/stays?country=JP&q=Kyoto&checkin=2027-04-01&checkout=2027-04-08&ref=myplanetview-example'
     );
     expect(res.headers['referrer-policy']).toBe('no-referrer');
-    await anon().get(`/go/${offer.id}?p=TRAVEL_DESK`).redirects(0);
-    await anon().get(`/go/${offer.id}?p=GALLERY`).redirects(0);
+    await click(`/go/${offer.id}?p=TRAVEL_DESK`);
+    await click(`/go/${offer.id}?p=GALLERY`);
     // An unknown placement still goes through, uncounted
-    expect((await anon().get(`/go/${offer.id}?p=POPUP`).redirects(0)).status).toBe(302);
+    expect((await click(`/go/${offer.id}?p=POPUP`)).status).toBe(302);
     const tallies = await prisma.offerClickDaily.findMany({ where: { offerId: offer.id }, orderBy: { placement: 'asc' } });
     expect(tallies.map((t) => [t.placement, t.count])).toEqual([['GALLERY', 1], ['TRAVEL_DESK', 2]]);
 
@@ -78,9 +81,23 @@ describe('travel offers', () => {
     expect(listed.url).toBe(offer.url);
   });
 
+  // 19 Dec 2026, the SEO review: Google renders the guides, whose cards every visitor sees
+  it('sends a robot’s click on, uncounted, as its card views are', async () => {
+    const offer = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-jp' } });
+    const before = await prisma.offerClickDaily.findMany({ where: { offerId: offer.id } });
+    const googlebot = await anon()
+      .get(`/go/${offer.id}?p=COUNTRY_PAGE`)
+      .set('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+      .redirects(0);
+    expect(googlebot.status).toBe(302);
+    // Nor one that names no browser at all
+    expect((await anon().get(`/go/${offer.id}?p=COUNTRY_PAGE`).redirects(0)).status).toBe(302);
+    expect(await prisma.offerClickDaily.findMany({ where: { offerId: offer.id } })).toEqual(before);
+  });
+
   it('refuses a click on an offer that is off or unknown', async () => {
     const off = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-summer-sale' } });
-    expect((await anon().get(`/go/${off.id}?p=GALLERY`).redirects(0)).status).toBe(404);
+    expect((await click(`/go/${off.id}?p=GALLERY`)).status).toBe(404);
     expect((await anon().get('/go/not-an-id').redirects(0)).status).toBe(404);
   });
 
@@ -181,7 +198,7 @@ describe('card views', () => {
   it('gives an admin the views and clicks for a span of days', async () => {
     const es = await prisma.affiliateOffer.findUniqueOrThrow({ where: { key: 'example-stays-es' } });
     await seen([{ offerId: es.id, placement: 'GALLERY', count: 3 }, { offerId: es.id, placement: 'SLIDESHOW' }]);
-    await anon().get(`/go/${es.id}?p=GALLERY`).redirects(0);
+    await click(`/go/${es.id}?p=GALLERY`);
 
     const user = await signUp('OfferViewsNotAdmin');
     expect((await user.agent.get('/api/users/admin/offer-results')).status).toBe(403);

@@ -27,6 +27,12 @@ describe('Error404', () => {
     expect(heading.nextElementSibling.hasAttribute('data-gold-swash')).toBe(true);
   });
 
+  // 20 Dec 2026: on a tall screen it sat at the top with the room below it
+  it('puts its card in the middle of the room between the bar and the footer', () => {
+    renderPage(<Error404 />, { path: '/not-a-page' });
+    expect(document.querySelector('main').className.split(/\s+/)).toContain('place-items-center');
+  });
+
   it('draws gate 404 stamped "No such gate", hidden from screen readers and navy in both modes', () => {
     renderPage(<Error404 />, { path: '/not-a-page' });
     const sign = document.querySelector('[data-gate-sign]');

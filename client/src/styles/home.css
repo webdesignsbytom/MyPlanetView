@@ -402,7 +402,10 @@
     top: auto;
     width: auto;
     margin: 0;
-    padding: 32px 4vw 26px 17vw;
+    /* The same room either side, so the words, the features and the button are in the middle
+       (19 Dec 2026, the user's report: "Home page on phones is a mess. Not centered stuff": it
+       was 17vw on the left and 4vw on the right) */
+    padding: 32px max(5vw, 16px) 26px;
     background: linear-gradient(0deg, #05130f, transparent 20%);
   }
   [data-home-page] h1 span {
@@ -419,7 +422,9 @@
     font-size: clamp(14px, 3.9vw, 19px);
   }
   [data-home-page] .features {
-    margin: 20px 0 0;
+    /* In the middle, never wider than it needs on an upright tablet */
+    margin: 20px auto 0;
+    max-width: 36rem;
     padding: 9px 0;
     border-radius: 12px;
   }
@@ -449,8 +454,8 @@
   [data-home-page] .home-count {
     top: auto;
     bottom: 5px;
-    left: 17vw;
-    right: 4vw;
+    left: max(5vw, 16px);
+    right: max(5vw, 16px);
     margin: 0;
     font-size: clamp(11px, 3vw, 13px);
   }

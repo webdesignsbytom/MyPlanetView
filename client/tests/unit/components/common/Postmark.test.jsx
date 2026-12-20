@@ -49,6 +49,20 @@ describe('Postmark', () => {
     expect(svg.querySelector('g[transform*="scale(1.5)"] rect[data-own]')).toBeTruthy();
   });
 
+  // The guides' index's "Bon voyage" and "All aboard" (20 Dec 2026, the user's wishes)
+  it('can have a ship or a train in the middle, upright, round its centre', () => {
+    for (const [middle, width, height] of [['ship', 58, 46], ['train', 40, 46]]) {
+      const { container } = render(<Postmark id={middle} top='ALL' bottom='ABOARD' middle={middle} />);
+      const icon = container.querySelector('svg svg');
+      expect([icon.getAttribute('width'), icon.getAttribute('height')]).toEqual([String(width), String(height)]);
+      expect(Number(icon.getAttribute('x')) + width / 2).toBe(100);
+      expect(Number(icon.getAttribute('y')) + height / 2).toBe(100);
+      // Not the plane's tilt
+      expect(container.querySelector('g[transform] svg')).toBeNull();
+      expect(icon.querySelector('path').getAttribute('d')).toBeTruthy();
+    }
+  });
+
   it('draws its lines to the right with waves="right", as with true', () => {
     const { container } = render(<Postmark id='r' waves='right' middle='mountains' />);
     const svg = container.querySelector('svg');

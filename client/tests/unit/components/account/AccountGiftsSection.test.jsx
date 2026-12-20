@@ -43,9 +43,11 @@ describe('AccountGiftsSection', () => {
     expect(screen.getByLabelText('Have a gift code?')).toBeTruthy();
   });
 
-  it('links to the page for giving a gift', () => {
-    open();
-    const link = screen.getByText('gifts of Business or First Class');
+  it('links to the page for giving a gift, a row with its button on the right', () => {
+    const { container } = open();
+    const link = screen.getByText('Give a gift');
     expect(link.getAttribute('href')).toBe('/gifts');
+    expect(link.closest('[data-account-row="give"]').textContent).toContain('A year of Business or First Class as a present');
+    expect(container.querySelector('form[data-gift-open]')).toBeTruthy();
   });
 });

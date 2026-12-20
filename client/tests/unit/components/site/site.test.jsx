@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
 import TornCorners from '@/components/site/TornCorners';
@@ -11,6 +11,8 @@ import { renderPage, signedIn } from '../../pages/renderPage';
 // The atlas look's page pieces (3 Dec 2026): the site's top bar (the home page's, which
 // pages/home/HomePage.test.jsx tests further), the page shell and the login page's torn photos
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
+// A way on in the menu by its words (each in its own span, nav-words, 20 Dec 2026)
+const item = (words) => nav().getByText(words).closest('a, button, summary');
 const currentLinks = () => [...document.querySelectorAll('#site-nav a.current')].map((link) => link.textContent);
 
 describe('SiteHeader', () => {
@@ -18,8 +20,8 @@ describe('SiteHeader', () => {
     renderPage(<SiteHeader />, { path: LOGIN_PAGE_URL });
     expect(document.querySelector('header').hasAttribute('data-site-bar')).toBe(true);
     expect(currentLinks()).toEqual(['Login']);
-    expect(nav().getByText('Login').getAttribute('aria-current')).toBe('page');
-    expect(nav().getByText('Home').getAttribute('aria-current')).toBeNull();
+    expect(item('Login').getAttribute('aria-current')).toBe('page');
+    expect(item('Home').getAttribute('aria-current')).toBeNull();
   });
 
   it('marks the page it is told to whatever the address (the home page’s draft)', () => {
@@ -41,6 +43,69 @@ describe('SiteHeader', () => {
     unmount();
     renderPage(<SiteHeader />, { path: ADMIN_PAGE_URL, auth: admin });
     expect(currentLinks()).toEqual(['Dashboard']);
+  });
+});
+
+// 19 Dec 2026, the user's wishes: the name "a rectangular stamp. A fancy ish one. Like a
+// rectangular version of the one on the contact page", and the menu "like the selectors on the
+// account page. And the box should be like our standard containers"
+describe('SiteHeader’s stamp and menu', () => {
+  it('draws the name as a rectangular stamp, the link named for screen readers', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
+    const link = document.querySelector('[data-site-bar] a.wordmark');
+    expect(link.getAttribute('aria-label')).toBe('My Planet View homepage');
+    const stamp = link.querySelector('svg[data-site-stamp]');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    // Two frames, a star at either end, and a band with the name cut out of it
+    expect(stamp.querySelectorAll('g > rect[fill="none"]')).toHaveLength(2);
+    expect(stamp.querySelectorAll('g > path')).toHaveLength(2);
+    const band = stamp.querySelector('g > rect[mask]');
+    const maskId = band.getAttribute('mask').match(/url\(#(.+)\)/)[1];
+    expect(stamp.querySelector(`mask[id="${maskId}"] text`).textContent).toBe('MY PLANET VIEW');
+  });
+
+  it('gives each way on in the menu its icon in a ring and an arrow, its words its own', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL, auth: signedIn({ role: 'ADMIN' }) });
+    const links = [...document.querySelectorAll('#site-nav > ul > li > a')];
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) {
+      expect(link.querySelector('.nav-icon svg')).toBeTruthy();
+      expect(link.querySelector('.nav-icon').getAttribute('aria-hidden')).toBe('true');
+      expect(link.lastElementChild.getAttribute('class')).toBe('nav-arrow');
+      // Named by its words alone, which are in a span of their own between the icon and the arrow
+      // (20 Dec 2026: so the menu centres their capitals as it does the icons)
+      expect(link.textContent.trim()).toBe(link.textContent);
+      expect(link.querySelector('.nav-words').textContent).toBe(link.textContent);
+    }
+    expect(item('About').getAttribute('aria-current')).toBe('page');
+    // Admin's pill has its icon; its pages under it have none
+    const summary = document.querySelector('#site-nav summary');
+    expect(summary.querySelector('.nav-icon svg')).toBeTruthy();
+    for (const page of document.querySelectorAll('#site-nav details ul a')) expect(page.querySelector('.nav-icon')).toBeNull();
+    const logout = item('Logout');
+    expect(logout.querySelector('.nav-icon svg')).toBeTruthy();
+    // Logout goes nowhere, so no arrow (20 Dec 2026, the user's wish)
+    expect(logout.querySelector('.nav-arrow')).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's wish: "i want the menu button like the selected button in the menu.
+  // and i dont want it to say menu or close. i want a burger icon and a cross icon"
+  it('opens the menu with a burger and shuts it with a cross, no words, named Menu', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
+    const toggle = document.querySelector('[data-site-bar] .menu-toggle');
+    expect(screen.getByRole('button', { name: 'Menu' })).toBe(toggle);
+    expect(toggle.textContent).toBe('');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('data-menu-icon')).toBe('burger');
+    expect(toggle.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('data-menu-icon')).toBe('cross');
+    expect(toggle.textContent).toBe('');
+    expect(document.getElementById('site-nav').hasAttribute('data-open')).toBe(true);
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('data-menu-icon')).toBe('burger');
+    expect(document.getElementById('site-nav').hasAttribute('data-open')).toBe(false);
   });
 });
 
@@ -98,6 +163,18 @@ describe('SitePage', () => {
     );
     expect(document.querySelector('main').className).toContain('justify-items-center');
     expect(document.querySelector('footer')).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's report: the error screens' card sat at the top on a phone
+  it('puts one card in the middle of its room on every screen with the middle layout', () => {
+    renderPage(
+      <SitePage layout='middle'>
+        <p>Body</p>
+      </SitePage>,
+    );
+    const classes = document.querySelector('main').className.split(/\s+/);
+    expect(classes).toContain('place-items-center');
+    expect(classes.some((name) => name === 'items-start' || name.endsWith(':items-center'))).toBe(false);
   });
 
   it('lays out a column of cards, and adds the atlas look’s footer when asked', { timeout: 20000 }, () => {

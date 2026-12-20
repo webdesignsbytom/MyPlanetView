@@ -61,10 +61,10 @@ describe('HomePage', () => {
   it('has the site’s real links in its own bar, signed out, Home the page you’re on', () => {
     open();
     expect(navLinks()).toEqual(getNavLinkItemsArray(null).map(({ label, path }) => [label, path]));
-    expect(nav().getByText('Login').getAttribute('href')).toBe(LOGIN_PAGE_URL);
+    expect(nav().getByText('Login').closest('a').getAttribute('href')).toBe(LOGIN_PAGE_URL);
     expect(nav().queryByText('Logout')).toBeNull();
-    expect(nav().getByText('Home').className).toBe('current');
-    expect(nav().getByText('Home').getAttribute('href')).toBe(HOME_PAGE_URL);
+    expect(nav().getByText('Home').closest('a').className).toBe('current');
+    expect(nav().getByText('Home').closest('a').getAttribute('href')).toBe(HOME_PAGE_URL);
     expect(screen.getByLabelText('My Planet View homepage').getAttribute('href')).toBe(HOME_PAGE_URL);
     expect(screen.getByText('Skip to main content').getAttribute('href')).toBe('#main-content');
   });
@@ -74,7 +74,7 @@ describe('HomePage', () => {
     open(auth);
     const user = { id: 'user-1', name: 'Charlie Reid', email: 'test@myplanetview.local', emailVerified: true, role: 'USER' };
     expect(navLinks()).toEqual(getNavLinkItemsArray(user).map(({ label, path }) => [label, path]));
-    expect(nav().getByText('My map').getAttribute('href')).toBe(MAP_PAGE_URL);
+    expect(nav().getByText('My map').closest('a').getAttribute('href')).toBe(MAP_PAGE_URL);
     fireEvent.click(nav().getByText('Logout'));
     await waitFor(() => expect(auth.logout).toHaveBeenCalled());
   });
@@ -94,7 +94,9 @@ describe('HomePage', () => {
     expect(toggle.getAttribute('aria-controls')).toBe('site-nav');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(toggle.textContent).toBe('Close');
+    // A cross, no words (20 Dec 2026, the user's wish)
+    expect(toggle.getAttribute('data-menu-icon')).toBe('cross');
+    expect(toggle.textContent).toBe('');
     expect(document.querySelector('#site-nav').hasAttribute('data-open')).toBe(true);
     fireEvent.keyDown(nav().getByText('About'), { key: 'Escape' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');

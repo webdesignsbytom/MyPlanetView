@@ -14,6 +14,10 @@ export const LocationCity = 'Tavistock';
 export const LocationCountry = 'United Kingdom';
 export const LocationCountryCode = 'GB'; // ISO 3166 code
 
+// Who writes and checks the country guides (19 Dec 2026, the user's wish): named on each guide
+// and in its structured data, as the guides' author (SEO playbook C7)
+export const GUIDE_AUTHOR = 'Tom Harrison';
+
 // Browser bar and installed-app colours (light mode)
 export const THEME_COLOUR = BRAND_RED;
 export const THEME_COLOUR_DARK = BRAND_GROUND_DARK;
@@ -36,7 +40,7 @@ export const PostalCode = 'PL19 8ER';
 export const ADDRESS_LINES = [OperatorName, AddressLine1, AddressLine2, AddressLine3, AddressLine4, PostalCode, LocationCountry].filter(Boolean);
 
 // URLs (one host everywhere; www. 301s to it).
-// The chosen domain (the user's decision, 19 Dec 2026), not registered yet: the server's
+// The chosen domain (the user's decision, 19 Dec 2026; bought 20 Dec 2026): the server's
 // BusinessUrl must match.
 export const FULL_BUSINESS_URL = 'https://myplanetview.me';
 export const SHORT_BUSINESS_URL = 'myplanetview.me';

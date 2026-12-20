@@ -1,6 +1,6 @@
 import React from 'react';
 // Utils
-import { ACCOUNT_SECTIONS } from '@/utils/account/accountSections';
+import { ACCOUNT_SECTIONS, groupLabel } from '@/utils/account/accountSections';
 // Components
 import AccountCard from './AccountCard';
 import AccountProfileSection from './AccountProfileSection';
@@ -41,7 +41,14 @@ function AccountPageMainContainer() {
       {ACCOUNT_SECTIONS.map((section) => {
         const Body = BODIES[section.id];
         return (
-          <AccountCard key={section.id} id={section.id} title={section.title} danger={section.danger}>
+          <AccountCard
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            kicker={groupLabel(section.group)}
+            blurb={section.blurb}
+            danger={section.danger}
+          >
             <Body />
           </AccountCard>
         );

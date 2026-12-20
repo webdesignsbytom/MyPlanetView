@@ -1,12 +1,15 @@
-The About page's photos (17 Dec 2026), from Wikimedia Commons. Every one is public domain or CC0, so none needs a credit line on the page (utils/about/aboutPictures.js; a test checks the licences). Cropped to 3:2 and saved as AVIF and WebP.
+The About page's photos (17 Dec 2026), from Wikimedia Commons and Pixabay. Every one is public domain, CC0 or under the Pixabay Content License (which asks for no credit), so none needs a credit line on the page (utils/about/aboutPictures.js; a test checks the licences). Cropped to 3:2 and saved as AVIF and WebP.
 
-The hero's prints, from their postcard copies (assets/media/postcardPhotos/):
+The hero's prints:
 
-neuschwanstein-640|1200: "Neuschwanstein Castle 2024-02.jpg" by Wilfredor, CC0
-https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_2024-02.jpg
+The left one (20 Dec 2026, in Neuschwanstein's place) is Vs mode's own photo, its files in src/assets/vs/ (see its CREDITS.txt), not copied here:
+friends-sunset-640|1200: "Orange sunset celebration (Unsplash).jpg" by Levi Guzman, CC0
+https://commons.wikimedia.org/wiki/File:Orange_sunset_celebration_(Unsplash).jpg
 
-humayuns-tomb-640|1200: "Humayun Tomb UNESCO world heritage site.jpg" by Anshrastogi1, CC0
-https://commons.wikimedia.org/wiki/File:Humayun_Tomb_UNESCO_world_heritage_site.jpg
+The right one (20 Dec 2026, in Humayun's Tomb's place), the user's download "sofcor-mountain-2990060.jpg", 2500 x 1666, already 3:2, so whole:
+mountain-river-640|1200: "Traveler above a turquoise river in a vast mountain valley" by SOFCOR, Pixabay Content License (no credit needed)
+https://pixabay.com/photos/nature-outdoors-travel-exploration-2990060/
+https://pixabay.com/service/license-summary/
 
 "Who it is for":
 
@@ -19,7 +22,8 @@ https://commons.wikimedia.org/wiki/File:Tranquility_(Unsplash).jpg
 traveller-family-480|960: "A family hiking the Valle Grande Exploration Trail. (bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG" by the National Park Service, public domain
 https://commons.wikimedia.org/wiki/File:A_family_hiking_the_Valle_Grande_Exploration_Trail._(bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG
 
-The banner to the plans (19 Dec 2026):
+The banner to the plans (19 Dec 2026; since 20 Dec 2026 the airport, the user's wish, in place of Tim Bogdanov's "Watching a Silver Rock Sunrise"):
 
-silver-rock-sunrise-960|1600: "Watching a Silver Rock Sunrise (Unsplash).jpg" by Tim Bogdanov, CC0. Cut to 2:1 from 722 px down the 3840 × 2642 copy.
-https://commons.wikimedia.org/wiki/File:Watching_a_Silver_Rock_Sunrise_(Unsplash).jpg
+airport-departures-960|1600: "Woman checking airport flight board" by JESHOOTS-com, Pixabay Content License (no credit needed). The user's download "jeshoots-com-airport-2373727_1920.jpg", 1920 x 1280, kept whole (3:2). The advertiser's wording on the big screen at the left ("JCDecaux Airport") and its small lit badge under the screen are covered by the plain screen and bar round them, so no company's name shows on the page.
+https://pixabay.com/photos/airport-woman-flight-boarding-2373727/
+https://pixabay.com/service/license-summary/

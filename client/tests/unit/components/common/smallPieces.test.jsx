@@ -6,7 +6,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import SavedStamp from '@/components/common/SavedStamp';
 import RubberStamp from '@/components/common/RubberStamp';
 import SvgIcon from '@/components/common/SvgIcon';
-import { CARET_DOWN_ICON, X_ICON } from '@/utils/data/svgIcons';
+import { BARS_ICON, CARET_DOWN_ICON, TIMES_ICON, X_ICON } from '@/utils/data/svgIcons';
 
 describe('Button', () => {
   it('is a poster-red button by default, calling onClick', () => {
@@ -141,5 +141,18 @@ describe('SvgIcon', () => {
     const svg = container.querySelector('svg');
     expect(svg.getAttribute('aria-hidden')).toBeNull();
     expect(svg.querySelector('title').textContent).toBe('X');
+  });
+
+  // 20 Dec 2026, the user's wish: the site bar's burger and cross thinner than Font Awesome's
+  it('draws a line icon as thin round-ended strokes, not filled', () => {
+    const { container } = render(<SvgIcon icon={BARS_ICON} />);
+    const svg = container.querySelector('svg');
+    expect(svg.getAttribute('fill')).toBe('none');
+    expect(svg.getAttribute('stroke')).toBe('currentColor');
+    expect(svg.getAttribute('stroke-width')).toBe(String(BARS_ICON.strokeWidth));
+    expect(svg.getAttribute('stroke-linecap')).toBe('round');
+    expect(svg.querySelectorAll('path')).toHaveLength(3);
+    expect(BARS_ICON.strokeWidth).toBeLessThanOrEqual(1.5);
+    expect(TIMES_ICON.strokeWidth).toBe(BARS_ICON.strokeWidth);
   });
 });

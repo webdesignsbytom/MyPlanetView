@@ -18,6 +18,7 @@ import { countryContentProblems } from '../src/utils/countries/countryContentChe
 import { countryRoutesFor } from '../src/utils/countries/countryRoutes.js';
 import { COUNTRY_LANDMARKS, LANDMARK_PHOTOS, LICENCES } from '../src/content/countries/landmarks.generated.js';
 import { FESTIVAL_PHOTOS, LICENCES as FESTIVAL_LICENCES } from '../src/content/countries/festivalPhotos.generated.js';
+import { TRAVEL_ADVICE } from '../src/content/countries/travelAdvice.generated.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const COUNTRY_CONTENT_DIR = path.join(root, 'src', 'content', 'countries');
@@ -178,7 +179,10 @@ const pageData = (content) => {
   // 2026, the user's wish), null where it's spelt the same: carried here, so the page's code
   // never holds every country's
   const ownName = ownNameBeside(content.code, country.name);
-  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, landmarks };
+  // The UK's and Canada's official travel advice for it, linked under the practical facts (20 Dec
+  // 2026, the SEO review; scripts/generate-travel-advice.mjs)
+  const travelAdvice = TRAVEL_ADVICE[content.code] ?? null;
+  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, landmarks, travelAdvice };
 };
 
 /**

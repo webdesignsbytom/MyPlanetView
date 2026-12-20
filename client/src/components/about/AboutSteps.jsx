@@ -5,6 +5,7 @@ import { FiCamera, FiMap, FiShare2, FiUserPlus } from 'react-icons/fi';
 // Components
 import GoldSwash from '@/components/common/GoldSwash';
 import LinedKicker from '@/components/common/LinedKicker';
+import StepMark from './StepMark';
 // Data
 import { aboutSteps } from '@/utils/data/aboutData';
 
@@ -40,7 +41,7 @@ function AboutSteps() {
       className='about-card grid scroll-mt-6 gap-10 px-5 py-10 sm:px-12 sm:py-12'
       data-about-steps=''
     >
-      <header className='grid justify-items-center gap-3 text-center'>
+      <header className='ground-inset grid justify-items-center gap-3 text-center'>
         <LinedKicker size='small' className='text-atlas-gold'>
           {`${NUMBER_WORDS[items.length - 1] || items.length} steps to your map`}
         </LinedKicker>
@@ -76,15 +77,16 @@ function AboutSteps() {
                 <span className='about-step-number absolute -right-1 -top-1 grid size-7 place-items-center rounded-full text-xs font-bold'>{index + 1}</span>
               </span>
 
-              {/* A ticket (styles/about.css): "Step 01" and a barcode, a perforation punched at
-                  both ends, then the step */}
+              {/* A ticket (styles/about.css): "Step 01" and the step's own mark (StepMark; 20 Dec
+                  2026, the user's wish: no barcodes), a perforation punched at both ends, then
+                  the step */}
               <div className='about-step-card grid h-full grid-rows-[auto_auto_1fr] overflow-hidden rounded-xl xl:w-full xl:text-center' data-about-step-card=''>
                 <span aria-hidden='true' className='grid grid-cols-[auto_auto] items-center justify-between gap-3 px-5 pb-3 pt-4'>
                   <span className='grid grid-flow-col items-baseline gap-2'>
                     <span className='text-2xs font-semibold uppercase tracking-xl text-atlas-gold-muted'>Step</span>{' '}
                     <span className='text-2xl font-bold leading-none text-atlas-gold'>{twoDigits(index + 1)}</span>
                   </span>
-                  <span data-barcode='' className='atlas-barcode h-6 w-12' />
+                  <StepMark step={id} className='h-6 w-12' />
                 </span>
                 <span aria-hidden='true' className='about-step-perforation relative border-t-2 border-dashed' data-about-step-perforation=''>
                   <span className='about-step-notch absolute -left-2.5 -top-2.5 size-5 rounded-full' />

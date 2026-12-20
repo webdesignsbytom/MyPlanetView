@@ -16,15 +16,18 @@ const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
  * which scroll in by the dozen). The credit is in `photo-ink`, dark on any page (the atlas
  * look's poster-ink is its cream, as its poster-cream is: the credit didn't show). `white`: a
  * white edge, never the atlas look's cream (a landmark's own card from the country ticket:
- * 15 Dec 2026, the user's wish).
+ * 15 Dec 2026, the user's wish; the celebration's, 19 Dec 2026). `width`: its widths, by screen
+ * (the celebration's smaller on a phone, so the print fits its picture's box whole).
  */
-function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, white = false }) {
+const PRINT_WIDTH = 'w-60 lg:nophone:w-72';
+
+function LandmarkPhotoPrint({ slug, photoUrl = null, pop = true, white = false, width = PRINT_WIDTH }) {
   // The credits' chunk loads only when there's no photo of the map's own
   const photos = useLandmarkPhotos();
   const commons = photoUrl ? null : landmarkPhotoInfo(photos, slug);
   return (
     <figure
-      className={`grid w-60 max-w-full -rotate-2 lg:nophone:w-72 gap-1 ${white ? 'bg-photo-white' : 'bg-poster-cream'} p-2 text-photo-ink shadow-paper ${pop ? 'motion-safe:animate-model-pop' : ''}`}
+      className={`grid ${width} max-w-full -rotate-2 gap-1 ${white ? 'bg-photo-white' : 'bg-poster-cream'} p-2 text-photo-ink shadow-paper ${pop ? 'motion-safe:animate-model-pop' : ''}`}
       data-landmark-photo-print=''
     >
       <div className='aspect-[4/3] overflow-hidden bg-colour9/10'>

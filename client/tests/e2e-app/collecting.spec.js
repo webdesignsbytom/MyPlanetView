@@ -154,12 +154,14 @@ test('on the starry night, a ticked box is the atlas’s gold with a navy tick, 
 test('the account page switches “On this day” off and on', async ({ page }) => {
   await page.goto('/account');
   const card = page.getByRole('region', { name: 'Emails we send' });
-  const box = card.getByRole('checkbox', { name: /On this day/ });
+  const box = card.getByRole('switch', { name: /On this day/ });
   await expect(box).toBeChecked();
-  await box.uncheck();
+  // A switch, pressed by its words as Settings' are (20 Dec 2026)
+  await card.getByText('On this day', { exact: true }).click();
+  await expect(box).not.toBeChecked();
   await expect(card.getByText('Saved.')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Emails we send' }).getByRole('checkbox', { name: /On this day/ })).not.toBeChecked();
+  await expect(page.getByRole('region', { name: 'Emails we send' }).getByRole('switch', { name: /On this day/ })).not.toBeChecked();
 });
 
 test('an email’s unsubscribe link asks, then stops them', async ({ page }) => {
@@ -168,5 +170,5 @@ test('an email’s unsubscribe link asks, then stops them', async ({ page }) => 
   await page.getByRole('button', { name: 'Stop these emails' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'no more “On this day” emails' })).toBeVisible();
   await page.goto('/account');
-  await expect(page.getByRole('region', { name: 'Emails we send' }).getByRole('checkbox', { name: /On this day/ })).not.toBeChecked();
+  await expect(page.getByRole('region', { name: 'Emails we send' }).getByRole('switch', { name: /On this day/ })).not.toBeChecked();
 });

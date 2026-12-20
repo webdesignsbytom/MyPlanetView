@@ -2,7 +2,7 @@ import React from 'react';
 // Icons
 import { FaStar } from 'react-icons/fa';
 // Constants
-import { CompanyName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 // Utils
 import { bestMonthsText, formatDay } from '@/utils/countries/countryContent';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
@@ -26,8 +26,8 @@ const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-s
  * list page"), the bucket list's: on the page's ground, the trail back to the index, "My Planet
  * View · Country guide" between gold lines, the country's name as the page's one h1, a gold
  * swash, its summary (#country-summary, the page's description), and its best months on a
- * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked;
- * beside it from lg (under it before), the country's travel poster and its best-known landmark's
+ * burgundy ribbon (the burgundy of the site's main buttons) with the day it was last checked,
+ * then who writes and checks the guides (GUIDE_AUTHOR, 19 Dec 2026, the user's wish); beside it from lg (under it before), the country's travel poster and its best-known landmark's
  * photo as deckle-edged prints, tilted apart. No stamp or credit there (19 Dec 2026, the user's
  * wish: the stamp moved to the room under the Overview heading, CountryStamp; the photo is
  * credited on the credits page, with every landmark's).
@@ -45,7 +45,8 @@ function CountryPageHeader({ page }) {
 
   return (
     <header className='guide-paper grid items-center gap-10 pb-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pl-12' data-guide-hero=''>
-      <div className='grid min-w-0 justify-items-start gap-5 lg:gap-6'>
+      {/* Its words in from the page's edge as a card's are, below lg (ground-inset) */}
+      <div className='ground-inset grid min-w-0 justify-items-start gap-5 lg:gap-6'>
         <Breadcrumbs items={[COUNTRIES_SECTION, { name: page.name, href: countryPagePath(page.slug) }]} className='w-full' />
         <LinedKicker line='bg-ground-gold'>{`${CompanyName} · Country guide`}</LinedKicker>
         {/* At every width, small enough for its longest word to fit the line whole: a word is
@@ -72,7 +73,9 @@ function CountryPageHeader({ page }) {
           {page.summary}
         </p>
 
-        <dl className='grid grid-flow-col auto-cols-max items-end gap-x-8 sm:gap-x-10' data-guide-glance=''>
+        {/* One under the other on a phone, where side by side they ran past the screen's edge (19 Dec
+            2026), side by side from sm */}
+        <dl className='grid max-w-full items-end gap-x-8 gap-y-4 sm:grid-flow-col sm:auto-cols-max sm:gap-x-10' data-guide-glance=''>
           <div className='grid justify-items-start gap-1.5'>
             <dt className='guide-muted text-xs uppercase tracking-xl'>Best months</dt>
             <dd className='guide-ribbon grid grid-flow-col items-center gap-2 rounded-full px-4 py-1.5 text-lg font-bold'>
@@ -85,6 +88,10 @@ function CountryPageHeader({ page }) {
             <dd className='py-1.5 text-lg font-semibold'>{checked || 'Not yet'}</dd>
           </div>
         </dl>
+        {/* Who writes and checks the guides (19 Dec 2026, the user's wish; SEO playbook C7) */}
+        <p className='guide-muted text-base' data-guide-byline=''>
+          Written and checked by <span className='font-semibold'>{GUIDE_AUTHOR}</span>
+        </p>
       </div>
 
       <CountryHeroPrints code={page.code} name={page.name} featured={featured} />
@@ -103,7 +110,7 @@ function CountryHeroPrints({ code, name, featured }) {
       <div className='relative aspect-[4/3] w-full'>
         {photo ? (
           <div className='deckle-shadow absolute left-0 top-[20%] w-[63%] -rotate-[5deg]' data-guide-print='landmark'>
-            <div className='deckle-print'>
+            <div className='deckle-print deckle-print-hero'>
               <div className='aspect-[4/3] overflow-hidden bg-atlas-deep'>
                 <picture className='block size-full'>
                   <source type='image/avif' srcSet={photo.avif} />
@@ -125,7 +132,7 @@ function CountryHeroPrints({ code, name, featured }) {
           className={`deckle-shadow absolute top-0 w-[44%] ${photo ? 'right-[3%] rotate-3' : 'left-[28%] rotate-2'}`}
           data-guide-print='poster'
         >
-          <div className='deckle-print'>
+          <div className='deckle-print deckle-print-hero'>
             <CountryPagePoster code={code} name={name} className='block overflow-hidden' />
           </div>
         </div>

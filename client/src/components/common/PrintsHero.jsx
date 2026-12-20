@@ -2,6 +2,8 @@ import React from 'react';
 // Components
 import LinedKicker from './LinedKicker';
 import GoldSwash from './GoldSwash';
+// Utils
+import { HERO_TITLE_SIZE_CLASS, heroTitleSizes } from '@/utils/layout/heroTitle';
 // Styles
 import '@/styles/prints.css';
 
@@ -43,14 +45,22 @@ const WORDS_AT = {
 };
 
 // A print either side of the words (`printsAt` 'sides'), left then right: tilted apart, the right
-// a little lower, as two photos dropped on a desk
-const SIDE_PRINTS = ['w-full -rotate-6 lg:col-start-1', 'w-full rotate-[5deg] lg:col-start-3 lg:translate-y-[8%]'];
+// a little lower, as two photos dropped on a desk. Under the words (before lg) side by side with no
+// gap, each 4% wider than its half and reaching into the other's, so they overlap slightly (19 Dec
+// 2026, the user's wish: "Need to make sure the photos overlap slightly")
+const SIDE_PRINTS = [
+  'w-[104%] -rotate-6 lg:col-start-1 lg:w-full',
+  '-ml-[4%] w-[104%] rotate-[5deg] lg:col-start-3 lg:ml-0 lg:w-full lg:translate-y-[8%]',
+];
 
-// The h1's size: a page's own name, large on one line (the bucket list's), or a name of
-// someone's own (a map's, the passport's), smaller and wrapping, never wider than the page
+// The h1: a page's own name, large on one line from sm (the bucket list's), or a name of someone's
+// own (a map's, the passport's), smaller and wrapping, never wider than the page. Its usual size by
+// width in rem, drawn smaller where its widest word (on one line, the whole title) wouldn't fit
+// its line (utils/layout/heroTitle.js; 20 Dec 2026, the user's wish: no word ever split in a hero);
+// a name someone wrote never under 1.5rem, past which a word too long for any phone wraps
 const TITLE_SIZES = {
-  large: 'text-[3.25rem] sm:whitespace-nowrap sm:text-7xl xl:text-8xl',
-  own: 'max-w-full text-balance break-words text-4xl sm:text-6xl xl:text-7xl',
+  large: { className: 'sm:whitespace-nowrap', fit: { sizes: { xs: 3.25, sm: 4.5, lg: 4.5, xl: 6 }, wholeFrom: 'sm' } },
+  own: { className: 'max-w-full text-balance break-words', fit: { sizes: { xs: 2.25, sm: 3.75, lg: 3.75, xl: 4.5 }, floor: 1.5 } },
 };
 
 // The photos' shape on their prints
@@ -78,7 +88,9 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * them from `lg`, under them side by side before. `titleSize` 'own' sets a title of someone's
  * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
- * hero"). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
+ * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
+ * front, as PRINT_LAYOUTS' places), and `printsBox`, the prints' box (the bucket list's three, 20
+ * Dec 2026). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
  * tests find their own.
  */
 function PrintsHero({
@@ -94,17 +106,25 @@ function PrintsHero({
   photoAspect = '3/2',
   wordsAt = 'middle',
   printsAt = 'right',
+  printPlaces = null,
+  printsBox = null,
   children = null,
 }) {
   if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }} />;
-  const layout = PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
+  const layout = printPlaces ? { box: printsBox || PRINT_LAYOUTS[2].box, places: printPlaces } : PRINT_LAYOUTS[pictures.length] || PRINT_LAYOUTS[2];
   // Drawn back to front, so the front one is over the others
   const drawn = [...pictures].reverse();
   const at = WORDS_AT[wordsAt] || WORDS_AT.middle;
+  const size = TITLE_SIZES[titleSize] || TITLE_SIZES.large;
   const words = (
-    <div className={`grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
+    // In from the page's edge as a card's words are, below lg (ground-inset)
+    <div className={`ground-inset grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
       <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
-      <h1 id={headingId} className={`${TITLE_SIZES[titleSize] || TITLE_SIZES.large} font-bold leading-none text-ground-title focus:outline-none`}>
+      <h1
+        id={headingId}
+        className={`${HERO_TITLE_SIZE_CLASS} ${size.className} font-bold leading-none text-ground-title focus:outline-none`}
+        style={heroTitleSizes(title, { ...size.fit, line: 'column' })}
+      >
         {title}
       </h1>
       <GoldSwash className='h-4 w-48 text-ground-gold sm:w-60' />
@@ -154,11 +174,12 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
       {...{ [`data-${name}-hero`]: '' }}
       className='grid grid-cols-[minmax(0,1fr)] items-center gap-10 pb-2 text-ground-ink lg:grid-cols-[minmax(0,1fr)_minmax(min-content,1.15fr)_minmax(0,1fr)] lg:gap-x-10 lg:pt-6 xl:gap-x-14'
     >
-      <div className='grid justify-items-center gap-5 text-center lg:col-start-2 lg:row-start-1 lg:gap-6'>
+      <div className='ground-inset grid justify-items-center gap-5 text-center lg:col-start-2 lg:row-start-1 lg:gap-6'>
         <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
         <h1
           id={headingId}
-          className='text-[3.25rem] font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap sm:text-7xl xl:text-8xl'
+          className={`${HERO_TITLE_SIZE_CLASS} font-bold leading-none text-ground-title focus:outline-none sm:whitespace-nowrap`}
+          style={heroTitleSizes(title, TITLE_SIZES.large.fit)}
         >
           {title}
         </h1>
@@ -175,7 +196,7 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
       <div
         aria-hidden='true'
         {...{ [`data-${name}-prints`]: '' }}
-        className='pointer-events-none relative grid grid-cols-2 items-center gap-6 px-2 sm:gap-12 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:px-0'
+        className='pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0'
       >
         {[left, right].filter(Boolean).map((picture, index) => (
           <HeroPrint key={picture.key} name={name} picture={picture} photoAspect={photoAspect} position='relative' className={SIDE_PRINTS[index]} />
@@ -189,14 +210,14 @@ function SidesHero({ name, headingId, kicker, title, lines, linesId, pictures, p
 // One print: the photo on an off-white card with a deckle edge (styles/prints.css), its shadow on
 // the element round it, as a mask clips one. Placed by its class (`position` 'absolute', or
 // 'relative' for one in the flow); About lays out its own
-export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute' }) {
+export function HeroPrint({ name, picture, photoAspect, className, position = 'absolute', lazy = false }) {
   return (
     <div className={`deckle-shadow ${position} ${className}`} {...{ [`data-${name}-print`]: picture.key }}>
-      <div className='deckle-print'>
+      <div className='deckle-print deckle-print-hero'>
         <div className={`${PHOTO_ASPECTS[photoAspect] || PHOTO_ASPECTS['3/2']} overflow-hidden bg-atlas-deep`}>
           <picture>
             <source type='image/avif' srcSet={picture.avif} sizes={PRINT_SIZES} />
-            <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' className='block size-full object-cover' />
+            <img src={picture.src} srcSet={picture.webp} sizes={PRINT_SIZES} alt='' decoding='async' loading={lazy ? 'lazy' : undefined} className='block size-full object-cover' />
           </picture>
         </div>
       </div>

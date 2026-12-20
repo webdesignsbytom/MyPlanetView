@@ -62,6 +62,8 @@ describe('AppErrorScreen', () => {
     // An atlas page with no bar: the bar needs the router and the sign-in, which it sits outside
     expect(main.closest('[data-site-page]').className).toContain('atlas-page');
     expect(document.querySelector('[data-test-bar]')).toBeNull();
+    // Its card in the middle of the screen on phones too (20 Dec 2026, the user's report)
+    expect(main.className.split(/\s+/)).toContain('place-items-center');
   });
 
   it('says so when offline, and reloads by itself once back online', () => {

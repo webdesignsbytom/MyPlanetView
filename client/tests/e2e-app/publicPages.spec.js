@@ -4,6 +4,34 @@ import { test, expect } from './fixtures.js';
 // privacy page (and its two anchors), the maintenance page and the 404. Mock mode signs the
 // test user in, so the calls to action say "Open your map".
 
+// A lined kicker's room from its left gold line to its words, and from its words' widest line to
+// its right gold line, in pixels (each word measured on its own: a line's last letter's spacing is
+// blank, so taken off)
+function kickerGaps(kicker) {
+  const [left, words, right] = kicker.children;
+  const ends = new Map();
+  const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    for (const word of text.data.matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      for (const rect of range.getClientRects()) {
+        const line = Math.round(rect.top);
+        const at = ends.get(line) ?? { left: rect.left, right: rect.right };
+        ends.set(line, { left: Math.min(at.left, rect.left), right: Math.max(at.right, rect.right) });
+      }
+    }
+  }
+  const lines = [...ends.values()];
+  const spacing = parseFloat(getComputedStyle(words).letterSpacing) || 0;
+  return {
+    lines: lines.length,
+    left: Math.min(...lines.map((line) => line.left)) - left.getBoundingClientRect().right,
+    right: right.getBoundingClientRect().left - (Math.max(...lines.map((line) => line.right)) - spacing),
+  };
+}
+
 test.describe('Public pages', () => {
   // 17 Dec 2026, the user's design and wish: the bucket list's cream paper, two prints under the
   // title, a good amount of words for search engines, then who it's for, how it works, privacy,
@@ -25,6 +53,26 @@ test.describe('Public pages', () => {
       expect(mark.y).toBeGreaterThanOrEqual(prints.y - 1);
       expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
       expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
+    }
+    // The sunset, then the mountain river (20 Dec 2026, the user's wishes: in Neuschwanstein's and
+    // Humayun's Tomb's places)
+    await expect(hero.locator('[data-about-print]').first()).toHaveAttribute('data-about-print', 'friends-sunset');
+    await expect(hero.locator('[data-about-print]').last()).toHaveAttribute('data-about-print', 'mountain-river');
+    // On a phone each postmark is moved in diagonally, close to the prints (20 Dec 2026, the
+    // user's wish): the brown one in from the left edge and just under the left print's foot, the
+    // red one in from the right edge and over the right print's top
+    if (page.viewportSize().width < 640) {
+      const box = (selector) => hero.locator(selector).boundingBox();
+      const [name, stories, left, right] = await Promise.all([
+        box('[data-about-postmark="name"]'),
+        box('[data-about-postmark="stories"]'),
+        box('[data-about-print="friends-sunset"]'),
+        box('[data-about-print="mountain-river"]'),
+      ]);
+      expect(name.x - prints.x).toBeGreaterThan(prints.width * 0.1);
+      expect(name.y - (left.y + left.height)).toBeLessThan(prints.width * 0.03);
+      expect(prints.x + prints.width - (stories.x + stories.width)).toBeGreaterThan(prints.width * 0.04);
+      expect(stories.y + stories.height).toBeGreaterThan(right.y);
     }
 
     // Every part, each named by its heading
@@ -52,21 +100,68 @@ test.describe('Public pages', () => {
       await photo.scrollIntoViewIfNeeded();
       await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
-    // Each icon on a navy disc, its words under it from its left edge (19 Dec 2026, the user's
-    // wishes: "a blue background", and no empty strip down the left)
+    // Each a ticket (20 Dec 2026, the user's wish): its photo above a dashed perforation, its
+    // stamp below it with its title under it from its left edge (19 Dec 2026: no empty strip
+    // down the left)
     for (const id of ['solo', 'couple', 'family']) {
-      const disc = page.locator(`[data-about-group="${id}"] .about-badge`);
-      await expect(disc).toHaveCSS('background-color', 'rgb(3, 29, 55)'); // --atlas-deep
-      const round = await disc.boundingBox();
-      const title = await page.locator(`[data-about-group="${id}"] h3`).boundingBox();
-      expect(Math.abs(title.x - round.x)).toBeLessThan(2);
-      expect(title.y).toBeGreaterThan(round.y + round.height);
+      const card = page.locator(`[data-about-group="${id}"]`);
+      await expect(card).toHaveCSS('outline-style', 'dashed');
+      const perforation = card.locator('[data-about-group-perforation]');
+      await expect(perforation).toHaveCSS('border-top-style', 'dashed');
+      const photo = await card.locator('[data-about-group-photo]').boundingBox();
+      const line = await perforation.boundingBox();
+      const stamp = await card.locator('[data-about-group-stamp]').boundingBox();
+      const title = await card.locator('h3').boundingBox();
+      expect(photo.y + photo.height).toBeLessThanOrEqual(line.y);
+      expect(stamp.y).toBeGreaterThan(line.y);
+      // The stamp is tilted, so its box is a few pixels wider than the stamp
+      expect(Math.abs(title.x - stamp.x)).toBeLessThan(6);
+      expect(title.y).toBeGreaterThan(stamp.y + stamp.height - 4);
+      // At its foot its own gold trails to a drawing, no barcode (20 Dec 2026, the user's wish),
+      // under the words and inside the ticket
+      const trail = card.locator(`[data-about-group-trail="${id}"]`);
+      await expect(trail).toBeVisible();
+      await expect(card.locator('[data-barcode]')).toHaveCount(0);
+      const trailBox = await trail.boundingBox();
+      const words = await card.locator('[data-about-group-words] > p').boundingBox();
+      const ticket = await card.boundingBox();
+      expect(trailBox.y).toBeGreaterThanOrEqual(words.y + words.height);
+      expect(trailBox.x + trailBox.width).toBeLessThanOrEqual(ticket.x + ticket.width);
+      expect(trailBox.y + trailBox.height).toBeLessThanOrEqual(ticket.y + ticket.height);
+    }
+    // How it works: each step ticket's own mark beside "Step 01", no barcode (20 Dec 2026, the
+    // user's wish), inside the ticket's top row
+    const stepCards = page.locator('[data-about-step-card]');
+    await expect(stepCards).toHaveCount(4);
+    await expect(page.locator('#how-it-works [data-barcode]')).toHaveCount(0);
+    for (const [index, step] of ['start', 'colour', 'photos', 'share'].entries()) {
+      const card = stepCards.nth(index);
+      const mark = card.locator(`[data-about-step-mark="${step}"]`);
+      await mark.scrollIntoViewIfNeeded();
+      await expect(mark).toBeVisible();
+      const markBox = await mark.boundingBox();
+      const line = await card.locator('[data-about-step-perforation]').boundingBox();
+      const cardBox = await card.boundingBox();
+      expect(markBox.y + markBox.height).toBeLessThanOrEqual(line.y);
+      expect(markBox.x + markBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
     }
     // The banner to the plans, its photo loaded once scrolled to (19 Dec 2026, the user's wish)
     const plans = page.getByRole('region', { name: 'Choose your travel class' });
     await plans.scrollIntoViewIfNeeded();
     await expect(plans.getByRole('link', { name: 'Compare the plans' })).toHaveAttribute('href', '/pricing');
     await expect.poll(() => plans.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    // A ticket (20 Dec 2026, the user's wish): the photo on the right behind a dashed perforation
+    // from lg, across the top on a phone, its perforation under it
+    const plansPhoto = await plans.locator('[data-about-plans-photo]').boundingBox();
+    const plansTitle = await plans.getByRole('heading', { name: 'Choose your travel class' }).boundingBox();
+    const down = plans.locator('[data-about-plans-line="down"]');
+    if (page.viewportSize().width >= 1024) {
+      await expect(down).toHaveCSS('border-left-style', 'dashed');
+      expect(plansPhoto.x).toBeGreaterThan(plansTitle.x + plansTitle.width);
+    } else {
+      await expect(down).toHaveCSS('border-bottom-style', 'dashed');
+      expect(plansPhoto.y + plansPhoto.height).toBeLessThan(plansTitle.y);
+    }
     // How it works, four steps, under its anchor
     await expect(page.locator('#how-it-works ol > li')).toHaveCount(4);
     // The words on the paper are navy, its links too
@@ -126,6 +221,14 @@ test.describe('Public pages', () => {
       expect(markBox.y + markBox.height).toBeLessThanOrEqual(heroBox.y + heroBox.height + 1);
       expect(markBox.x + markBox.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
     }
+
+    // The kicker's gold lines as far from its words on either side, its words wrapped on a phone
+    // too (20 Dec 2026, the user's report: the right one sat far off past "ASKED")
+    await page.evaluate(() => document.fonts.ready);
+    const gaps = await hero.locator('p:has(> [data-kicker-words])').evaluate(kickerGaps);
+    expect(gaps.lines).toBe(test.info().project.name === 'phone' ? 2 : 1);
+    expect(gaps.left).toBeGreaterThan(8);
+    expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1.5);
 
     // One group shows, the first, its topic marked
     const topics = page.getByRole('navigation', { name: 'Browse topics' });
@@ -212,7 +315,11 @@ test.describe('Public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
     const hero = page.locator('[data-countries-hero]');
     await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
-    await expect(hero.locator('[data-countries-postmark]')).toHaveCount(4);
+    await expect(hero.locator('[data-countries-postmark]')).toHaveCount(5);
+    // "All aboard" only where the prints are in a row (20 Dec 2026, the user's wish)
+    const train = hero.locator('[data-countries-postmark="train"]');
+    if (page.viewportSize().width < 640) await expect(train).toBeHidden();
+    else await expect(train).toBeVisible();
     for (const img of await hero.locator('[data-countries-print] img').all()) {
       await expect.poll(() => img.evaluate((photo) => photo.complete && photo.naturalWidth > 0)).toBe(true);
     }
@@ -261,6 +368,14 @@ test.describe('Public pages', () => {
     const hero = page.locator('header[data-guide-hero]');
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cambodia – កម្ពុជា');
     await expect(hero.locator('[data-guide-glance] dd').first()).toHaveText('Nov–Feb');
+    // Who writes and checks the guides (19 Dec 2026, the user's wish), and the same in its
+    // structured data
+    await expect(hero.locator('[data-guide-byline]')).toHaveText('Written and checked by Tom Harrison');
+    const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
+    // The practical facts link the UK's and Canada's official travel advice (20 Dec 2026, the SEO review)
+    await expect(page.locator('[data-guide-facts] [data-guide-advice] a').first()).toHaveAttribute('href', 'https://www.gov.uk/foreign-travel-advice/cambodia');
+    await expect(page.locator('[data-guide-advice] a').nth(1)).toHaveAttribute('href', 'https://travel.gc.ca/destinations/cambodia');
     // The best months on the burgundy of the site's main buttons (the user's report: the red-brown
     // wasn't one of its colours)
     const ribbon = hero.locator('[data-guide-glance] dd').first();
@@ -510,6 +625,78 @@ test.describe('Public pages', () => {
     }
   });
 
+  // 19 Dec 2026, the user's wishes: "The white border on the hero images on phones needs to be
+  // thinner. On all pages", then "Need to make sure the photos overlap slightly" (Vs mode's sat
+  // apart, and the lower print on the challenges and the guides' index hung clear of the others)
+  test('a hero’s prints have a thinner white edge on a phone, and overlap there', { tag: '@phone' }, async ({ page }) => {
+    const phone = page.viewportSize().width < 768 || page.viewportSize().height < 500;
+    const pages = ['/faq', '/about', '/pricing', '/countries', '/countries/cambodia', '/bucket-list', '/challenges', '/travel-showdown', '/passport'];
+    for (const address of pages) {
+      await page.goto(address);
+      const prints = page.locator('.deckle-print-hero');
+      await expect(prints.first()).toBeAttached({ timeout: 30_000 });
+      const edges = await prints.evaluateAll((all) => all.map((print) => getComputedStyle(print).paddingTop));
+      expect(edges.length, address).toBeGreaterThan(1);
+      for (const edge of edges) expect(edge, address).toBe(phone ? '7px' : '14px');
+      if (page.viewportSize().width >= 640) continue;
+      // On a phone each print overlaps another of its group, all joined: the overlap of two prints as the tilted
+      // rectangles they are (the smallest along any edge's normal), past the scallops' 3px
+      const apart = await prints.evaluateAll((all) => {
+        const corners = (el) => {
+          const r = el.getBoundingClientRect();
+          const [cx, cy] = [r.left + r.width / 2, r.top + r.height / 2];
+          const rotate = getComputedStyle(el).rotate;
+          const a = ((rotate && rotate !== 'none' ? parseFloat(rotate) : 0) * Math.PI) / 180;
+          const [hw, hh] = [el.offsetWidth / 2, el.offsetHeight / 2];
+          return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
+        };
+        const overlap = (p, q) => {
+          let least = Infinity;
+          for (const poly of [p, q]) {
+            poly.forEach(([x1, y1], i) => {
+              const [x2, y2] = poly[(i + 1) % 4];
+              const length = Math.hypot(x2 - x1, y2 - y1);
+              const [nx, ny] = [-(y2 - y1) / length, (x2 - x1) / length];
+              const along = (points) => points.map(([x, y]) => x * nx + y * ny);
+              const [a, b] = [along(p), along(q)];
+              least = Math.min(least, Math.min(Math.max(...a), Math.max(...b)) - Math.max(Math.min(...a), Math.min(...b)));
+            });
+          }
+          return least;
+        };
+        // Each group of prints (a hero's, the Pricing page's band) overlaps within itself: the box
+        // marked data-<name>-prints round it
+        const groupOf = (el) => {
+          for (let up = el.parentElement; up; up = up.parentElement) {
+            if ([...up.attributes].some(({ name }) => /^data-.+-prints$/.test(name))) return up;
+          }
+          return null;
+        };
+        const groups = new Map();
+        for (const print of all) {
+          const group = groupOf(print);
+          groups.set(group, [...(groups.get(group) || []), corners(print.parentElement)]);
+        }
+        let apartCount = 0;
+        for (const shapes of groups.values()) {
+          const joined = new Set([0]);
+          for (let grown = true; grown; ) {
+            grown = false;
+            shapes.forEach((shape, i) => {
+              if (!joined.has(i) && [...joined].some((j) => overlap(shape, shapes[j]) >= 8)) {
+                joined.add(i);
+                grown = true;
+              }
+            });
+          }
+          apartCount += shapes.length - joined.size;
+        }
+        return apartCount;
+      });
+      expect(apart, `${address}: prints not overlapping the others`).toBe(0);
+    }
+  });
+
   // 19 Dec 2026, the user's wish: the 404 in the look of the map's "can't be opened" screens
   test('an address that is no page shows the wrong-gate 404, with the ways back', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/no-such-page-here');
@@ -528,6 +715,21 @@ test.describe('Public pages', () => {
     await ways.getByRole('link', { name: 'Read the FAQ' }).click();
     await expect(page).toHaveURL(/\/faq$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  // 20 Dec 2026: on a tall screen it sat at the top with the room below it
+  test('the 404’s card is in the middle of the room between the bar and the footer, on a tall screen too', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1500 });
+    await page.goto('/no-such-page-here');
+    const card = page.locator('[data-not-found]');
+    await expect(card).toBeVisible();
+    const room = await card.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const main = element.closest('main').getBoundingClientRect();
+      return { above: box.top - main.top, below: main.bottom - box.bottom };
+    });
+    expect(room.above).toBeGreaterThan(60);
+    expect(Math.abs(room.above - room.below)).toBeLessThanOrEqual(2);
   });
 
   test('the 404’s card is navy in light mode and cream in dark, its gate sign navy in both', async ({ page }) => {
@@ -722,6 +924,25 @@ test.describe('The atlas look', () => {
       expect(stamp.y).toBeGreaterThanOrEqual(card.y);
       expect(stamp.y + stamp.height).toBeLessThanOrEqual(card.y + card.height);
     }
+    // The extra maps' prices on the tickets' lighter field paper (20 Dec 2026, the user's wish:
+    // "these should be a lighter colour")
+    await expect(page.locator('[data-extra-map-price]')).toHaveCount(2);
+    for (const box of await page.locator('[data-extra-map-price]').all()) await expect(box).toHaveClass(/pricing-fields/);
+    // Who each plan suits: the plans' own tickets (the same day, the user's wish: "these need
+    // restyling as well"), their tear lines level across a wide screen
+    await expect(page.locator('[data-choose-plan].pricing-ticket')).toHaveCount(3);
+    await expect(page.locator('[data-choose-plan] [data-ticket-notch]')).toHaveCount(6);
+    const chooseTears = await page.locator('[data-choose-words]').evaluateAll((all) => all.map((part) => Math.round(part.getBoundingClientRect().top)));
+    if (page.viewportSize().width >= 1024) expect(new Set(chooseTears).size).toBe(1);
+    // Three photos under the gifts, as the challenges pages' top lays them (20 Dec 2026, the
+    // user's wish), each loaded once scrolled to
+    const band = page.locator('[data-pricing-band-prints]');
+    await band.scrollIntoViewIfNeeded();
+    await expect(band.locator('[data-pricing-band-print] img')).toHaveCount(3);
+    for (const img of await band.locator('img').all()) {
+      await expect.poll(() => img.evaluate((photo) => photo.complete && photo.naturalWidth > 0)).toBe(true);
+    }
+    expect((await band.boundingBox()).y).toBeGreaterThan((await page.locator('[data-pricing-gifts]').boundingBox()).y);
     // The questions are the FAQ page's rows: one open at a time, every answer in the page
     const questions = page.locator('[data-pricing-questions]');
     await expect(questions.locator('article.faq-question')).toHaveCount(8);
@@ -905,4 +1126,95 @@ test.describe('The atlas look', () => {
       await expect(stats.locator('.atlas-rule').first()).toBeAttached();
     });
   }
+});
+
+// 20 Dec 2026, the user's wishes: "i dont want it to say menu or close. i want a burger icon and a
+// cross icon" (and, a burgundy pill round them being "way too fat and ugly", just the icons),
+// "remove the circle from around the icon on the selected item", "make the arrow the colour of
+// the border and one size bigger", "logout doesnt need the cheveron on the right"
+test.describe('The site bar’s menu', () => {
+  test('a gold burger or cross alone; the page you’re on has no ring round its icon and a gold arrow', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto('/about');
+    const toggle = page.locator('[data-site-bar] .menu-toggle');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAccessibleName('Menu');
+    await expect(toggle).toHaveText('');
+    await expect(toggle).toHaveAttribute('data-menu-icon', 'burger');
+    const look = (locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { image: style.backgroundImage, border: style.borderTopColor, colour: style.color, width: style.width, ring: style.borderTopWidth, fill: style.backgroundColor };
+      });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('data-menu-icon', 'cross');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const about = nav.getByRole('link', { name: 'About' });
+    await expect(about).toBeVisible();
+    // The button is its icon alone, nothing behind or round it, in the chosen pill's gold (the
+    // pointer off it, as it lightens under one)
+    await page.mouse.move(2, 900);
+    const [button, chosen] = await Promise.all([look(toggle), look(about)]);
+    expect(button.image).toBe('none');
+    expect(button.fill).toBe('rgba(0, 0, 0, 0)');
+    expect(button.ring).toBe('0px');
+    const [icon, arrow] = await Promise.all([look(about.locator('.nav-icon')), look(about.locator('.nav-arrow'))]);
+    expect(button.colour).toBe(icon.colour);
+    expect(button.colour).toBe(chosen.border);
+    // No ring round the chosen pill's icon; its arrow its edge's gold, a size bigger (0.85rem)
+    expect(icon.fill).toBe('rgba(0, 0, 0, 0)');
+    expect(icon.border).toBe('rgba(0, 0, 0, 0)');
+    expect(arrow.colour).toBe(chosen.border);
+    expect(parseFloat(arrow.width)).toBeCloseTo(13.6, 1);
+    // The words' box trimmed to their capitals and baseline, in the middle of each pill as the
+    // icon is (the user's report: "the icons and text dont seem to be centered vertically")
+    const middles = await nav.locator(':scope > ul > li > :is(a, button)').evaluateAll((pills) =>
+      pills.map((pill) => {
+        const middle = (el) => {
+          const r = el.getBoundingClientRect();
+          return (r.top + r.bottom) / 2;
+        };
+        const words = pill.querySelector('.nav-words').getBoundingClientRect();
+        return { pill: middle(pill), icon: middle(pill.querySelector('.nav-icon svg')), words: middle(pill.querySelector('.nav-words')), height: words.height };
+      }),
+    );
+    expect(middles.length).toBeGreaterThan(5);
+    for (const { pill, icon, words, height } of middles) {
+      expect(Math.abs(icon - pill)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(words - pill)).toBeLessThanOrEqual(0.5);
+      // Cap height to baseline, not the whole line
+      expect(height).toBeLessThan(14);
+    }
+    // Logout, signed in as mock mode is, has no arrow
+    await expect(nav.getByRole('button', { name: /^Log out / })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Log out / }).locator('.nav-arrow')).toHaveCount(0);
+    // Shut it with the cross, back to the burger
+    await toggle.click();
+    await expect(nav).toBeHidden();
+    await expect(toggle).toHaveAttribute('data-menu-icon', 'burger');
+  });
+
+  // 20 Dec 2026, the user's wish: "dont like the ring around the selected page on the navbar. can
+  // we just have it as plain text in a differnet colour"
+  test('on a wide screen the page you’re on is gold words alone, no pill or ring', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.goto('/about');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const about = nav.getByRole('link', { name: 'About' });
+    const faq = nav.getByRole('link', { name: 'FAQ' });
+    await expect(about).toBeVisible();
+    await expect(about).toHaveAttribute('aria-current', 'page');
+    await page.mouse.move(2, 890);
+    const look = (locator) =>
+      locator.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { colour: style.color, fill: style.backgroundColor, image: style.backgroundImage, shadow: style.boxShadow, ring: style.borderTopWidth };
+      });
+    const [chosen, other] = await Promise.all([look(about), look(faq)]);
+    expect(chosen.fill).toBe('rgba(0, 0, 0, 0)');
+    expect(chosen.image).toBe('none');
+    expect(chosen.shadow).toBe('none');
+    expect(chosen.ring).toBe('0px');
+    expect(chosen.colour).not.toBe(other.colour);
+  });
 });

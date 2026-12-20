@@ -73,6 +73,12 @@
   background-color: var(--atlas-red-deep);
   color: var(--atlas-gold);
 }
+/* The account page's index (components/account/AccountSectionNav.jsx): the one being read has no
+   ring round its icon, just the gold icon on the burgundy (20 Dec 2026, the user's wish) */
+[data-account-nav] .faq-topic[aria-current='true'] .faq-topic-icon {
+  border-color: transparent;
+  background-color: transparent;
+}
 
 /* A question: a row of warmer cream with a gold edge and navy words; its answer on lighter paper
    below a dashed gold line */

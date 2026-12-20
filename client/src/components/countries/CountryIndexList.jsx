@@ -17,7 +17,7 @@ function CountryIndexList({ pages }) {
     const guides = pages.filter((page) => page.continent === continent);
     return (
       <section key={continent} aria-labelledby={id} data-countries-continent={continent} className='grid content-start gap-5'>
-        <header className='grid justify-items-center gap-2 text-center text-ground-ink'>
+        <header className='ground-inset grid justify-items-center gap-2 text-center text-ground-ink'>
           <LinedKicker size='small'>{guideCountWords(guides.length)}</LinedKicker>
           <h2 id={id} className='text-3xl font-bold uppercase leading-tight tracking-wide text-ground-title sm:text-4xl'>
             {continent}

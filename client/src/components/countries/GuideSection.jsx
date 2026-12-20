@@ -16,8 +16,11 @@ export const GUIDE_SUBHEADING = 'text-2xl font-bold leading-tight text-ground-ti
  * was empty): beside the heading below lg, in the middle of the room under it from lg.
  */
 function GuideSection({ id, kicker, title, columns = false, aside = null, gap = 'gap-10', className = '', children, ...rest }) {
+  // Its heading and words in from the page's edge as a card's words are, below lg (ground-inset;
+  // 19 Dec 2026, the user's wish): the heading, or with an aside the heading and aside together,
+  // and the overview's words; a part's own text blocks take it themselves, never its cards
   const heading = (
-    <header className='grid content-start justify-items-start gap-3'>
+    <header className={`grid content-start justify-items-start gap-3 ${aside ? '' : 'ground-inset'}`}>
       <p className='guide-muted grid grid-cols-[auto_minmax(2rem,4rem)] items-center gap-3 text-sm uppercase tracking-xl'>
         <span>{kicker}</span>
         <span aria-hidden='true' className='h-0.5 bg-ground-gold' />
@@ -36,7 +39,7 @@ function GuideSection({ id, kicker, title, columns = false, aside = null, gap = 
         {...rest}
       >
         {aside ? (
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:items-stretch'>
+          <div className='ground-inset grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:grid-cols-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:items-stretch'>
             {heading}
             <div className='grid place-items-center' data-guide-aside=''>
               {aside}
@@ -46,7 +49,7 @@ function GuideSection({ id, kicker, title, columns = false, aside = null, gap = 
           heading
         )}
         <span aria-hidden='true' className='hidden bg-ground-gold lg:block' />
-        <div className='grid min-w-0 content-start gap-5'>{children}</div>
+        <div className='ground-inset grid min-w-0 content-start gap-5'>{children}</div>
       </section>
     );
   }

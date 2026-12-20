@@ -7,10 +7,20 @@ const FREE = { plan: 'FREE', source: 'NONE', status: null, interval: null, grant
 
 const textOf = (billing) => {
   const { container } = render(<PlanSummary billing={{ ...FREE, ...billing }} />);
-  return [...container.querySelectorAll('p')].map((p) => p.textContent);
+  // The class and membership are a boarding pass's fields (20 Dec 2026), the rest lines under them
+  return [...container.querySelectorAll('dd, p')].map((p) => p.textContent);
 };
 
 describe('PlanSummary', () => {
+  // 20 Dec 2026, the account page in the site's style: the plan's gold postmark beside its fields
+  it('shows the plan as its stamp, its class and membership as a boarding pass’s fields', () => {
+    const { container } = render(<PlanSummary billing={{ ...FREE, plan: 'PREMIUM', source: 'STRIPE', status: 'active', interval: 'YEAR' }} />);
+    expect(container.querySelector('[data-plan-stamp]').getAttribute('data-plan-stamp')).toBe('PREMIUM');
+    expect(container.querySelector('[data-account-fact="class"] dt').textContent).toBe('Travel class');
+    expect(container.querySelector('[data-account-fact="class"] dd').textContent).toBe('First Class');
+    expect(container.querySelector('[data-account-fact="membership"] dt').textContent).toBe('Membership');
+  });
+
   it('shows Economy as free, with what it keeps', () => {
     expect(textOf({})).toEqual([
       'Economy',

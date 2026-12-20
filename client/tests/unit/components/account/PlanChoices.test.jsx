@@ -22,8 +22,9 @@ describe('PlanChoices', () => {
   it('offers Economy both paid plans as Checkouts', () => {
     const { cards, onChoose } = open(FREE);
     expect(cards()).toEqual([
-      'Business£5.99 a month. 200 photos of each country, originals kept.Upgrade to Business',
-      'First Class£7.99 a month. 1,000 photos of each country, originals kept, videos.Upgrade to First Class',
+      // Each a small ticket with its fare class's stamp (20 Dec 2026)
+      'Business£5.99 a month. 200 photos of each country, originals kept.ClassJUpgrade to Business',
+      'First Class£7.99 a month. 1,000 photos of each country, originals kept, videos.ClassFUpgrade to First Class',
     ]);
     expect(screen.getByText(/You pay on Stripe’s secure checkout, then come back here./)).toBeTruthy();
     expect(screen.getByText('Compare the plans').getAttribute('href')).toBe('/pricing');

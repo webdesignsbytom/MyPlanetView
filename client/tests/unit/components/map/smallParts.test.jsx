@@ -105,19 +105,21 @@ describe('UnplacedPhotosButton', () => {
     expect(render(<UnplacedPhotosButton count={0} onOpen={() => {}} />).container.firstChild).toBeNull();
   });
 
-  it('counts them in one string, with a plus when there are more', () => {
+  // 19 Dec 2026, the user's wish: just "Unplaced", not "Unplaced photos"
+  it('says “Unplaced” and counts them in one string, with a plus when there are more', () => {
     const onOpen = vi.fn();
     render(<UnplacedPhotosButton count={30} more onOpen={onOpen} />);
-    fireEvent.click(screen.getByText('Unplaced photos (30+)'));
+    fireEvent.click(screen.getByText('Unplaced (30+)'));
     expect(onOpen).toHaveBeenCalled();
     render(<UnplacedPhotosButton count={2} onOpen={onOpen} />);
-    expect(screen.getByText('Unplaced photos (2)')).toBeTruthy();
+    expect(screen.getByText('Unplaced (2)')).toBeTruthy();
+    expect(screen.queryByText(/Unplaced photos/)).toBeNull();
   });
 
   // 19 Dec 2026, the user's wish: a photo's icon before its words
   it('has a photo’s icon before its words', () => {
     render(<UnplacedPhotosButton count={2} onOpen={() => {}} iconStart />);
-    const button = screen.getByText('Unplaced photos (2)').closest('button');
+    const button = screen.getByText('Unplaced (2)').closest('button');
     expect(button.firstElementChild.tagName.toLowerCase()).toBe('svg');
     expect(button.firstElementChild.getAttribute('aria-hidden')).toBe('true');
     expect(button.className).toContain('grid-cols-[1.25rem_minmax(0,1fr)]');

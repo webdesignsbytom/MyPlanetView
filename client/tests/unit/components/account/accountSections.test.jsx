@@ -228,9 +228,13 @@ describe('AccountReferralSection', () => {
     expect(createReferral).toHaveBeenCalled();
     const link = screen.getByLabelText('Your invite link');
     expect(link.value).toBe(`${window.location.origin}${SIGN_UP_PAGE_URL}?code=SAMFRIEND`);
-    expect(document.querySelector('[data-referral-counts]').textContent).toBe(
-      '3 friends joined, 1 went on to pay. You’ve earned 1 free month, with 11 more months to earn this year.',
-    );
+    // What it has brought, as a boarding pass's fields (20 Dec 2026, the account page in the site's style)
+    const counts = document.querySelector('dl[data-referral-counts]');
+    const fact = (key) => [counts.querySelector(`[data-account-fact="${key}"] dt`).textContent, counts.querySelector(`[data-account-fact="${key}"] dd`).textContent];
+    expect(fact('joined')).toEqual(['Friends joined', '3']);
+    expect(fact('paid')).toEqual(['Went on to pay', '1']);
+    expect(fact('earned')).toEqual(['Free months earned', '1']);
+    expect(fact('left')).toEqual(['Still to earn this year', '11']);
   });
 
   it('asks an unverified member to verify before making a link', async () => {

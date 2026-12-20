@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Planet View | Your Private Travel Map, Coming Soon</title>
+  <meta name="description" content="My Planet View is a private map of everywhere you've been: colour in the countries, keep your trip photos and fill a travel passport. Coming soon.">
+  <link rel="canonical" href="https://myplanetview.me/">
+  <meta name="theme-color" content="#09418f">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/gelasio.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/hero-1683.avif" as="image" type="image/avif" fetchpriority="high">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="My Planet View">
+  <meta property="og:title" content="My Planet View: your private travel map, coming soon">
+  <meta property="og:description" content="My Planet View is a private map of everywhere you've been: colour in the countries, keep your trip photos and fill a travel passport. Coming soon.">
+  <meta property="og:url" content="https://myplanetview.me/">
+  <meta property="og:image" content="https://myplanetview.me/assets/og-default.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My Planet View">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "https://myplanetview.me/#website", "name": "My Planet View", "url": "https://myplanetview.me/" },
+      { "@type": "Organization", "@id": "https://myplanetview.me/#organization", "name": "My Planet View", "url": "https://myplanetview.me/", "logo": "https://myplanetview.me/assets/emblem-256.webp" }
+    ]
+  }
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Gelasio';
+      src: url('/assets/gelasio.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Gelasio';
+      src: url('/assets/gelasio-italic.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: italic;
+      font-display: swap;
+    }
+    /* The site's atlas colours (client/src/styles/index.css) */
+    :root {
+      --night: #04295b;
+      --panel: #05233f;
+      --deep: #031d37;
+      --gold: #edbd64;
+      --gold-muted: #b9944f;
+      --gold-bright: #ffda84;
+      --title: #ffdc98;
+      --cream: #ffedc9;
+      --paper: #fbedd8;
+      --ground: #faf5ee;
+      --focus: #fff4ca;
+      --muted: #c9bc9c;
+      --red-top: #742015;
+      --danger-red: #b00c0c;
+      --ring-dark: #472509;
+      --shadow: #00000099;
+      /* The collage's own blue paper, which the hero's words sit on */
+      --collage-blue: #09418f;
+      /* Light mode: the cream paper, navy words on it, navy cards with cream words */
+      --g-ink: var(--deep);
+      --g-title: var(--deep);
+      --g-gold: var(--gold-muted);
+      --g-muted: color-mix(in srgb, var(--deep) 72%, var(--ground));
+      --g-focus: var(--deep);
+      --card: var(--panel);
+      --card-end: var(--deep);
+      --card-edge: var(--gold);
+      --card-line: color-mix(in srgb, var(--gold) 35%, transparent);
+      --card-ink: var(--cream);
+      --card-title: var(--title);
+      --card-gold: var(--gold);
+      color-scheme: light dark;
+    }
+    /* Dark mode: the navy leather, cream words on it, cream cards with navy words */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --g-ink: var(--cream);
+        --g-title: var(--title);
+        --g-gold: var(--gold);
+        --g-muted: var(--muted);
+        --g-focus: var(--focus);
+        --card: var(--paper);
+        --card-end: color-mix(in srgb, var(--paper) 88%, var(--gold-muted));
+        --card-edge: var(--gold-muted);
+        --card-line: color-mix(in srgb, var(--gold-muted) 45%, transparent);
+        --card-ink: var(--deep);
+        --card-title: var(--deep);
+        --card-gold: color-mix(in srgb, var(--gold-muted) 58%, var(--deep));
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--g-ink);
+      font-family: 'Gelasio', Georgia, 'Times New Roman', serif;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: var(--night) url('/assets/dark-leather.png'); }
+    }
+    h1, h2, h3, p { margin: 0; }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--g-focus); outline-offset: 3px; }
+
+    /* A gold flourish under a heading */
+    .swash { width: 11rem; height: auto; color: var(--g-gold); }
+    /* Small words between two gold lines */
+    .kicker {
+      display: grid;
+      grid-template-columns: minmax(1.5rem, 3.5rem) auto minmax(1.5rem, 3.5rem);
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--g-gold);
+      font-size: 0.85rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .kicker::before, .kicker::after { content: ''; height: 2px; background: currentColor; }
+
+    /* The top: the user's travel collage, and the words on its blue paper */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--collage-blue);
+      color: var(--cream);
+      color-scheme: dark;
+    }
+    .hero-picture { position: relative; }
+    .hero-picture img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1080 / 935;
+      object-fit: cover;
+      object-position: left center;
+    }
+    /* On a phone the picture fades into the blue under it */
+    .hero-picture::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 18%;
+      background: linear-gradient(transparent, var(--collage-blue));
+    }
+    .hero-postmark {
+      position: absolute;
+      right: 4%;
+      bottom: 7%;
+      width: 34%;
+      max-width: 11rem;
+      height: auto;
+      color: var(--gold);
+      opacity: 0.9;
+      transform: rotate(-12deg);
+      z-index: 1;
+    }
+    .intro {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 1.1rem;
+      max-width: 40rem;
+      margin-inline: auto;
+      padding: 0.5rem 1.5rem 3.5rem;
+      text-align: center;
+      text-shadow: 0 1px 6px #0007;
+    }
+    .crest { width: 4.5rem; height: auto; filter: drop-shadow(0 4px 10px #0006); }
+    .hero .kicker { color: var(--gold); }
+    .hero h1 {
+      color: var(--title);
+      font-size: clamp(2.5rem, 9vw, 4.25rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 8px var(--shadow);
+      text-wrap: balance;
+    }
+    .hero .swash { color: var(--gold); margin-top: -0.35rem; }
+    .tagline {
+      color: var(--gold-bright);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 479.98px) {
+      .kicker { font-size: 0.78rem; letter-spacing: 0.16em; gap: 0.6rem; }
+      .tagline { font-size: 0.82rem; letter-spacing: 0.14em; }
+    }
+    .lede { max-width: 28rem; font-size: 1.2rem; font-style: italic; line-height: 1.45; text-wrap: balance; }
+    .soon { width: min(100%, 19rem); }
+    .soon-stamp {
+      width: 100%;
+      height: auto;
+      margin-top: 0.6rem;
+      color: var(--gold);
+      transform: rotate(-3deg);
+      filter: drop-shadow(0 3px 8px #0005);
+    }
+    .soon-stamp text { font-family: 'Gelasio', Georgia, serif; }
+
+    /* A tablet, or a phone on its side: the whole picture, the postmark on the collage's edge */
+    @media (min-width: 700px) {
+      .hero-picture img { aspect-ratio: 1683 / 935; }
+      .hero-picture::after { height: 10%; }
+      .hero-postmark { right: auto; left: 49%; bottom: 8%; width: 15%; }
+    }
+
+    /* A wide screen: the picture behind the whole top, the words on its blue paper on the right
+       (it starts 63.5% across the picture; never narrower than 26rem) */
+    @media (min-width: 1000px) and (min-aspect-ratio: 8/5) {
+      .hero { --hero-h: max(100svh, 42rem); height: var(--hero-h); }
+      .hero-picture { position: absolute; inset: 0; }
+      .hero-picture img { height: 100%; aspect-ratio: auto; }
+      .hero-picture::after { display: none; }
+      .hero-postmark { right: auto; bottom: 8%; left: min(calc(max(100vw, var(--hero-h) * 1.8) * 0.5), calc(97vw - 32rem)); width: 11%; max-width: 12rem; }
+      .intro {
+        position: absolute;
+        inset: 0 3vw 0 min(calc(max(100vw, var(--hero-h) * 1.8) * 0.635), calc(97vw - 26rem));
+        max-width: none;
+        align-content: center;
+        padding: 3rem 1rem;
+      }
+      .intro > * { max-width: 34rem; }
+      .hero h1 { font-size: clamp(2.6rem, 3.6vw, 4.6rem); }
+    }
+
+    main section { padding-inline: 1.5rem; }
+    .about, .features, .closing { max-width: 72rem; margin-inline: auto; }
+
+    /* What it is: the words, and two prints beside them */
+    .about {
+      display: grid;
+      gap: 2.5rem;
+      padding-block: 4.5rem 3rem;
+      align-items: center;
+    }
+    .about-words { display: grid; gap: 1.1rem; justify-items: start; }
+    .about-words .kicker { justify-self: start; }
+    h2 {
+      color: var(--g-title);
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 700;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+    .about-words p { max-width: 38rem; }
+    .prints { position: relative; aspect-ratio: 1 / 0.9; width: 100%; max-width: 34rem; justify-self: center; }
+    .print-shadow { position: absolute; width: 62%; filter: drop-shadow(0 12px 16px color-mix(in srgb, var(--shadow) 40%, transparent)); }
+    .print-one { left: 0; top: 2%; transform: rotate(-5deg); }
+    .print-two { right: 0; top: 38%; transform: rotate(4deg); }
+    /* A print with a deckle edge, as an old photo's (client/src/styles/prints.css) */
+    .deckle-print {
+      --bump: 16px;
+      --bump-depth: 4px;
+      padding: 12px;
+      background-color: color-mix(in srgb, #ffffff 82%, var(--paper));
+      mask:
+        radial-gradient(closest-side, black 97%, transparent) 0 0 / var(--bump) var(--bump) round,
+        linear-gradient(black 0 0) center / calc(100% - var(--bump-depth) * 2) calc(100% - var(--bump-depth) * 2) no-repeat;
+    }
+    .deckle-print img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--deep); }
+    .prints .postmark { position: absolute; height: auto; z-index: 1; }
+    .postmark-red {
+      left: 48%; top: 3%; width: 36%;
+      color: color-mix(in srgb, var(--red-top) 55%, var(--danger-red));
+      opacity: 0.82;
+      mix-blend-mode: multiply;
+    }
+    .postmark-brown {
+      left: 5%; top: 41%; width: 24%;
+      color: color-mix(in srgb, var(--gold-muted) 55%, var(--ring-dark));
+      opacity: 0.8;
+      mix-blend-mode: multiply;
+    }
+    @media (prefers-color-scheme: dark) {
+      .postmark-brown { color: var(--gold-muted); opacity: 0.9; mix-blend-mode: normal; }
+      .postmark-red { color: color-mix(in srgb, var(--danger-red) 50%, var(--paper)); opacity: 0.9; mix-blend-mode: normal; }
+    }
+    @media (min-width: 1024px) {
+      .about { grid-template-columns: 1.1fr 1fr; gap: 4rem; padding-block: 6rem 4rem; }
+    }
+
+    /* What you'll do with it: four cards */
+    .features { padding-block: 1rem 4rem; }
+    .features ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) { .features ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1100px) { .features ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .card {
+      display: grid;
+      align-content: start;
+      gap: 0.75rem;
+      padding: 1.75rem 1.5rem;
+      border: 1px solid var(--card-edge);
+      border-radius: 18px;
+      outline: 1px solid var(--card-line);
+      outline-offset: -7px;
+      background: linear-gradient(120deg, var(--card), var(--card-end));
+      box-shadow: 0 12px 36px color-mix(in srgb, var(--shadow) 45%, transparent);
+      color: var(--card-ink);
+    }
+    .ring {
+      display: grid;
+      place-items: center;
+      width: 3.25rem;
+      height: 3.25rem;
+      border: 1.5px solid var(--card-gold);
+      border-radius: 50%;
+      color: var(--card-gold);
+    }
+    .ring svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+    .card h3 { color: var(--card-title); font-size: 1.3rem; line-height: 1.25; }
+    .card p { font-size: 1rem; line-height: 1.55; }
+
+    /* The foot of the page */
+    .closing {
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      padding-block: 2rem 5rem;
+      text-align: center;
+    }
+    .closing .plane { width: 4rem; height: 4rem; display: grid; place-items: center; border: 1.5px solid var(--g-gold); border-radius: 50%; color: var(--g-gold); }
+    .closing .plane svg { width: 1.8rem; height: 1.8rem; fill: currentColor; transform: rotate(-35deg); }
+    .closing p { max-width: 34rem; color: var(--g-muted); }
+    footer {
+      background: linear-gradient(var(--panel), var(--deep));
+      border-top: 1px solid var(--gold-muted);
+      color: color-mix(in srgb, var(--cream) 80%, transparent);
+      font-size: 0.9rem;
+      color-scheme: dark;
+    }
+    footer div { display: grid; gap: 0.4rem; justify-items: center; max-width: 72rem; margin-inline: auto; padding: 1.25rem 1.5rem; text-align: center; }
+    @media (min-width: 640px) { footer div { grid-template-columns: 1fr auto; justify-items: start; text-align: left; } }
+    footer a:hover { color: var(--gold-bright); }
+    footer :focus-visible { outline-color: var(--focus); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-picture">
+        <picture>
+          <source type="image/avif" srcset="/assets/hero-1683.avif">
+          <img src="/assets/hero-1683.webp" width="1683" height="935" alt="A traveller reading a map, with photos of a tram street, snowy mountains and a sunny cove" fetchpriority="high">
+        </picture>
+        <svg class="hero-postmark" viewBox="-100 0 300 200" aria-hidden="true" focusable="false"><defs><path id="pm-voyage-top" d="M 41 100 A 59 59 0 0 1 159 100"/><path id="pm-voyage-bottom" d="M 28 100 A 72 72 0 0 0 172 100"/></defs><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="100" cy="100" r="84" stroke-width="5"/><circle cx="100" cy="100" r="50" stroke-width="2.5"/><path d="M 14 70 q -7.5 -7 -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0" stroke-width="3.5"/><path d="M 14 88 q -7.5 -7 -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0" stroke-width="3.5"/><path d="M 14 106 q -7.5 -7 -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0" stroke-width="3.5"/><path d="M 14 124 q -7.5 -7 -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0 t -15 0" stroke-width="3.5"/></g><g fill="currentColor" font-size="23" font-weight="700" letter-spacing="5"><text><textPath href="#pm-voyage-top" startOffset="50%" text-anchor="middle">BON</textPath></text><text><textPath href="#pm-voyage-bottom" startOffset="50%" text-anchor="middle">VOYAGE</textPath></text></g><g fill="currentColor"><path d="M 33.00 93.00 L 34.73 97.62 L 39.66 97.84 L 35.80 100.91 L 37.11 105.66 L 33.00 102.94 L 28.89 105.66 L 30.20 100.91 L 26.34 97.84 L 31.27 97.62 Z"/><path d="M 167.00 93.00 L 168.73 97.62 L 173.66 97.84 L 169.80 100.91 L 171.11 105.66 L 167.00 102.94 L 162.89 105.66 L 164.20 100.91 L 160.34 97.84 L 165.27 97.62 Z"/></g><g transform="rotate(-35 100 100)"><svg x="72" y="75" width="56" height="50" viewBox="0 0 576 512" fill="currentColor"><path d="M480 192H365.71L260.61 8.06A16.014 16.014 0 0 0 246.71 0h-65.5c-10.63 0-18.3 10.17-15.38 20.39L214.86 192H112l-43.2-57.6c-3.02-4.03-7.77-6.4-12.8-6.4H16.01C5.6 128-2.04 137.78.49 147.88L32 256 .49 364.12C-2.04 374.22 5.6 384 16.01 384H56c5.04 0 9.78-2.37 12.8-6.4L112 320h102.86l-49.03 171.6c-2.92 10.22 4.75 20.4 15.38 20.4h65.5c5.74 0 11.04-3.08 13.89-8.06L365.71 320H480c35.35 0 96-28.65 96-64s-60.65-64-96-64z"/></svg></g></svg>
+      </div>
+      <div class="intro">
+        <picture>
+          <source type="image/avif" srcset="/assets/emblem-256.avif">
+          <img class="crest" src="/assets/emblem-256.webp" width="256" height="256" alt="">
+        </picture>
+        <p class="kicker">Picture your travel</p>
+        <h1>My Planet View</h1>
+        <svg class="swash" viewBox="0 0 200 16" aria-hidden="true" focusable="false"><path d="M 2 11 C 50 2 120 1 198 7 C 120 5 52 7 2 11 Z" fill="currentColor"/></svg>
+        <p class="tagline">Map · Collect · Plan · Share</p>
+        <p class="lede">One map for a lifetime of travel: every country, photo and trip, kept private.</p>
+        <p class="soon">
+          <span class="visually-hidden">Coming soon</span>
+          <svg class="soon-stamp" viewBox="0 0 300 64" aria-hidden="true" focusable="false">
+        <defs>
+          <mask id="soon-band">
+            <rect width="300" height="64" fill="white"/>
+            <text x="150" y="38.4" font-size="18" font-weight="700" text-anchor="middle" textLength="186" lengthAdjust="spacing" fill="black">COMING SOON</text>
+          </mask>
+        </defs>
+        <rect x="2.5" y="2.5" width="295" height="59" rx="7" fill="none" stroke="currentColor" stroke-width="3.5"/>
+        <rect x="9" y="9" width="282" height="46" rx="3" fill="none" stroke="currentColor" stroke-width="1.25"/>
+        <path d="M 24.00 24.50 L 25.85 29.45 L 31.13 29.68 L 26.99 32.97 L 28.41 38.07 L 24.00 35.15 L 19.59 38.07 L 21.01 32.97 L 16.87 29.68 L 22.15 29.45 Z" fill="currentColor"/>
+        <path d="M 276.00 24.50 L 277.85 29.45 L 283.13 29.68 L 278.99 32.97 L 280.41 38.07 L 276.00 35.15 L 271.59 38.07 L 273.01 32.97 L 268.87 29.68 L 274.15 29.45 Z" fill="currentColor"/>
+        <rect x="39" y="16" width="222" height="32" rx="2" fill="currentColor" mask="url(#soon-band)"/>
+      </svg>
+        </p>
+      </div>
+    </header>
+
+    <section class="about" aria-labelledby="about-title">
+      <div class="about-words">
+        <p class="kicker">What it is</p>
+        <h2 id="about-title">Everywhere you’ve been, on one map</h2>
+        <svg class="swash" viewBox="0 0 200 16" aria-hidden="true" focusable="false"><path d="M 2 11 C 50 2 120 1 198 7 C 120 5 52 7 2 11 Z" fill="currentColor"/></svg>
+        <p>My Planet View is a private travel map of the world. Colour in every country you’ve been to or lived in, and keep the places you dream of on a list of their own.</p>
+        <p>Add your trip photos and they find their place: photos taken with a location land in their country, matched to the landmark you were standing at. Every country you visit gets a page in your travel passport.</p>
+        <p>It’s made for one traveller, a couple or a whole family, and nothing is shared unless you share it.</p>
+      </div>
+      <div class="prints" aria-hidden="true">
+        <div class="print-shadow print-one">
+            <div class="deckle-print">
+              <picture>
+                <source type="image/avif" srcset="/assets/neuschwanstein-640.avif 640w, /assets/neuschwanstein-1200.avif 1200w" sizes="(min-width: 1024px) 22rem, 60vw">
+                <img src="/assets/neuschwanstein-640.webp" srcset="/assets/neuschwanstein-640.webp 640w, /assets/neuschwanstein-1200.webp 1200w" sizes="(min-width: 1024px) 22rem, 60vw" width="640" height="427" alt="" loading="lazy" decoding="async">
+              </picture>
+            </div>
+          </div>
+        <div class="print-shadow print-two">
+            <div class="deckle-print">
+              <picture>
+                <source type="image/avif" srcset="/assets/humayuns-tomb-640.avif 640w, /assets/humayuns-tomb-1200.avif 1200w" sizes="(min-width: 1024px) 22rem, 60vw">
+                <img src="/assets/humayuns-tomb-640.webp" srcset="/assets/humayuns-tomb-640.webp 640w, /assets/humayuns-tomb-1200.webp 1200w" sizes="(min-width: 1024px) 22rem, 60vw" width="640" height="427" alt="" loading="lazy" decoding="async">
+              </picture>
+            </div>
+          </div>
+        <svg class="postmark postmark-brown" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="pm-name-top" d="M 41 100 A 59 59 0 0 1 159 100"/><path id="pm-name-bottom" d="M 28 100 A 72 72 0 0 0 172 100"/></defs><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="100" cy="100" r="84" stroke-width="5"/><circle cx="100" cy="100" r="50" stroke-width="2.5"/></g><g fill="currentColor" font-size="19" font-weight="700" letter-spacing="3.5"><text><textPath href="#pm-name-top" startOffset="50%" text-anchor="middle">MY PLANET</textPath></text><text><textPath href="#pm-name-bottom" startOffset="50%" text-anchor="middle">VIEW</textPath></text></g><g fill="currentColor"><path d="M 33.00 93.00 L 34.73 97.62 L 39.66 97.84 L 35.80 100.91 L 37.11 105.66 L 33.00 102.94 L 28.89 105.66 L 30.20 100.91 L 26.34 97.84 L 31.27 97.62 Z"/><path d="M 167.00 93.00 L 168.73 97.62 L 173.66 97.84 L 169.80 100.91 L 171.11 105.66 L 167.00 102.94 L 162.89 105.66 L 164.20 100.91 L 160.34 97.84 L 165.27 97.62 Z"/></g><g fill="currentColor"><path d="M 66 124 L 89 86 L 98 99 L 111 76 L 136 124 Z"/><circle cx="80" cy="80" r="6"/></g></svg>
+        <svg class="postmark postmark-red" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><defs><path id="pm-stories-top" d="M 41 100 A 59 59 0 0 1 159 100"/><path id="pm-stories-bottom" d="M 28 100 A 72 72 0 0 0 172 100"/></defs><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="100" cy="100" r="84" stroke-width="5"/><circle cx="100" cy="100" r="50" stroke-width="2.5"/><path d="M 186 70 q 7.5 -7 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0" stroke-width="3.5"/><path d="M 186 88 q 7.5 -7 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0" stroke-width="3.5"/><path d="M 186 106 q 7.5 -7 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0" stroke-width="3.5"/><path d="M 186 124 q 7.5 -7 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0" stroke-width="3.5"/></g><g fill="currentColor" font-size="23" font-weight="700" letter-spacing="5"><text><textPath href="#pm-stories-top" startOffset="50%" text-anchor="middle">TRAVEL</textPath></text><text><textPath href="#pm-stories-bottom" startOffset="50%" text-anchor="middle">STORIES</textPath></text></g><g fill="currentColor"><path d="M 33.00 93.00 L 34.73 97.62 L 39.66 97.84 L 35.80 100.91 L 37.11 105.66 L 33.00 102.94 L 28.89 105.66 L 30.20 100.91 L 26.34 97.84 L 31.27 97.62 Z"/><path d="M 167.00 93.00 L 168.73 97.62 L 173.66 97.84 L 169.80 100.91 L 171.11 105.66 L 167.00 102.94 L 162.89 105.66 L 164.20 100.91 L 160.34 97.84 L 165.27 97.62 Z"/></g><g transform="rotate(-35 100 100)"><svg x="72" y="75" width="56" height="50" viewBox="0 0 576 512" fill="currentColor"><path d="M480 192H365.71L260.61 8.06A16.014 16.014 0 0 0 246.71 0h-65.5c-10.63 0-18.3 10.17-15.38 20.39L214.86 192H112l-43.2-57.6c-3.02-4.03-7.77-6.4-12.8-6.4H16.01C5.6 128-2.04 137.78.49 147.88L32 256 .49 364.12C-2.04 374.22 5.6 384 16.01 384H56c5.04 0 9.78-2.37 12.8-6.4L112 320h102.86l-49.03 171.6c-2.92 10.22 4.75 20.4 15.38 20.4h65.5c5.74 0 11.04-3.08 13.89-8.06L365.71 320H480c35.35 0 96-28.65 96-64s-60.65-64-96-64z"/></svg></g></svg>
+      </div>
+    </section>
+
+    <section class="features" aria-label="What you can do">
+      <ul>
+        <li class="card">
+          <span class="ring"><svg class="" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M288 0c-69.59 0-126 56.41-126 126 0 56.26 82.35 158.8 113.9 196.02 6.39 7.54 17.82 7.54 24.2 0C331.65 284.8 414 182.26 414 126 414 56.41 357.59 0 288 0zm0 168c-23.2 0-42-18.8-42-42s18.8-42 42-42 42 18.8 42 42-18.8 42-42 42zM20.12 215.95A32.006 32.006 0 0 0 0 245.66v250.32c0 11.32 11.43 19.06 21.94 14.86L160 448V214.92c-8.84-15.98-16.07-31.54-21.25-46.42L20.12 215.95zM288 359.67c-14.07 0-27.38-6.18-36.51-16.96-19.66-23.2-40.57-49.62-59.49-76.72v182l192 64V266c-18.92 27.09-39.82 53.52-59.49 76.72-9.13 10.77-22.44 16.95-36.51 16.95zm266.06-198.51L416 224v288l139.88-55.95A31.996 31.996 0 0 0 576 426.34V176.02c0-11.32-11.43-19.06-21.94-14.86z"/></svg></span>
+          <h3>Colour in the world</h3>
+          <p>Mark every country you’ve been to, lived in or want to see next. Open any country for its own map of states and landmarks.</p>
+        </li>
+        <li class="card">
+          <span class="ring"><svg class="" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M512 144v288c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V144c0-26.5 21.5-48 48-48h88l12.3-32.9c7-18.7 24.9-31.1 44.9-31.1h125.5c20 0 37.9 12.4 44.9 31.1L376 96h88c26.5 0 48 21.5 48 48zM376 288c0-66.2-53.8-120-120-120s-120 53.8-120 120 53.8 120 120 120 120-53.8 120-120zm-32 0c0 48.5-39.5 88-88 88s-88-39.5-88-88 39.5-88 88-88 88 39.5 88 88z"/></svg></span>
+          <h3>Photos in their place</h3>
+          <p>Your trip photos kept by country, trip and date, matched to the landmarks where you took them.</p>
+        </li>
+        <li class="card">
+          <span class="ring"><svg class="" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M129.62 176h39.09c1.49-27.03 6.54-51.35 14.21-70.41-27.71 13.24-48.02 39.19-53.3 70.41zm0 32c5.29 31.22 25.59 57.17 53.3 70.41-7.68-19.06-12.72-43.38-14.21-70.41h-39.09zM224 286.69c7.69-7.45 20.77-34.42 23.43-78.69h-46.87c2.67 44.26 15.75 71.24 23.44 78.69zM200.57 176h46.87c-2.66-44.26-15.74-71.24-23.43-78.69-7.7 7.45-20.78 34.43-23.44 78.69zm64.51 102.41c27.71-13.24 48.02-39.19 53.3-70.41h-39.09c-1.49 27.03-6.53 51.35-14.21 70.41zM416 0H64C28.65 0 0 28.65 0 64v384c0 35.35 28.65 64 64 64h352c17.67 0 32-14.33 32-32V32c0-17.67-14.33-32-32-32zm-80 416H112c-8.8 0-16-7.2-16-16s7.2-16 16-16h224c8.8 0 16 7.2 16 16s-7.2 16-16 16zm-112-96c-70.69 0-128-57.31-128-128S153.31 64 224 64s128 57.31 128 128-57.31 128-128 128zm41.08-214.41c7.68 19.06 12.72 43.38 14.21 70.41h39.09c-5.28-31.22-25.59-57.17-53.3-70.41z"/></svg></span>
+          <h3>A passport of stamps</h3>
+          <p>Every country you visit gets a page and an entry stamp in your passport, and every landmark a stamp of its own.</p>
+        </li>
+        <li class="card">
+          <span class="ring"><svg class="" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M466.5 83.7l-192-80a48.15 48.15 0 0 0-36.9 0l-192 80C27.7 91.1 16 108.6 16 128c0 198.5 114.5 335.7 221.5 380.3 11.8 4.9 25.1 4.9 36.9 0C360.1 472.6 496 349.3 496 128c0-19.4-11.7-36.9-29.5-44.3zM256.1 446.3l-.1-381 175.9 73.3c-3.3 151.4-82.1 261.1-175.8 307.7z"/></svg></span>
+          <h3>Private until you share</h3>
+          <p>Your map is yours alone. Share it with family or friends by link, only when you choose.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <span class="plane"><svg class="" viewBox="0 0 576 512" aria-hidden="true" focusable="false"><path d="M480 192H365.71L260.61 8.06A16.014 16.014 0 0 0 246.71 0h-65.5c-10.63 0-18.3 10.17-15.38 20.39L214.86 192H112l-43.2-57.6c-3.02-4.03-7.77-6.4-12.8-6.4H16.01C5.6 128-2.04 137.78.49 147.88L32 256 .49 364.12C-2.04 374.22 5.6 384 16.01 384H56c5.04 0 9.78-2.37 12.8-6.4L112 320h102.86l-49.03 171.6c-2.92 10.22 4.75 20.4 15.38 20.4h65.5c5.74 0 11.04-3.08 13.89-8.06L365.71 320H480c35.35 0 96-28.65 96-64s-60.65-64-96-64z"/></svg></span>
+      <p class="kicker">Opening soon</p>
+      <h2 id="closing-title">Nearly ready for take-off</h2>
+      <svg class="swash" viewBox="0 0 200 16" aria-hidden="true" focusable="false"><path d="M 2 11 C 50 2 120 1 198 7 C 120 5 52 7 2 11 Z" fill="currentColor"/></svg>
+      <p>We’re putting the last stamps in the passport. Come back soon to start your own map of the world.</p>
+    </section>
+  </main>
+  <footer>
+    <div>
+      <p>© 2026 My Planet View</p>
+      <p>Website by <a href="https://bytetoast-studio.com" target="_blank" rel="noopener noreferrer nofollow">Byte Toast Studio</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // user's wish: the page redesigned, "more of a data page then a show off page")
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ACCOUNT_GROUPS, ACCOUNT_SECTIONS, accountGroups, currentSection, sectionHeadingId, sectionId } from '@/utils/account/accountSections';
+import { ACCOUNT_GROUPS, ACCOUNT_SECTIONS, accountGroups, currentSection, groupLabel, sectionHeadingId, sectionId } from '@/utils/account/accountSections';
 
 describe('the account page’s sections', () => {
   it('are twelve, each in one of the four groups, in the groups’ order, the delete one last and red', () => {
@@ -31,6 +31,17 @@ describe('the account page’s sections', () => {
       ['Privacy', 3],
     ]);
     expect(ACCOUNT_SECTIONS.filter((section) => section.danger).map((section) => section.id)).toEqual(['delete']);
+  });
+
+  // 20 Dec 2026, the user's wish: each card headed as a country's ticket, its group over its title
+  // and a line under it
+  it('each say in one sentence what they’re for, and name their group', () => {
+    for (const section of ACCOUNT_SECTIONS) {
+      expect(section.blurb).toMatch(/^[A-Z].{10,80}\.$/);
+      expect(section.blurb).not.toMatch(/[—–]/);
+    }
+    expect(groupLabel('membership')).toBe('Membership');
+    expect(groupLabel('nope')).toBe('');
   });
 
   it('keep the ids other pages link to', () => {

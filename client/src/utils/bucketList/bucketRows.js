@@ -32,16 +32,28 @@ export function emptyFilterWords(filter) {
   return 'Nothing on it yet.';
 }
 
+/** A photo's copies' widths, for a row's srcSet: makePhotoCopies.js' THUMB_EDGE and
+ * DISPLAY_EDGE (their longest side; a test compares them), kept here so the page needn't load it. */
+export const PHOTO_WIDTHS = Object.freeze({ thumb: 400, display: 1600 });
+
 /**
  * A row's pictures, best first, each tried in turn when one fails to load: its tick's first
- * photo (`{ kind: 'photo', src }`), then its place's travel poster (`{ kind: 'poster', poster }`:
- * the site's own artwork, so no credit line, which a landmark's Commons photo would need). None
- * left: a plain globe.
+ * photo (`{ kind: 'photo', src, srcSet }`: its thumbnail, and with its display copy too a srcSet
+ * of both, as a phone draws it big; 19 Dec 2026), then its place's travel poster
+ * (`{ kind: 'poster', poster }`: the site's own artwork, so no credit line, which a landmark's
+ * Commons photo would need). None left: a plain globe.
  */
 export function rowPictures(item) {
   const pictures = [];
   const photo = item?.moment?.photos?.find((p) => p.thumbUrl || p.displayUrl);
-  if (photo) pictures.push({ kind: 'photo', src: photo.thumbUrl || photo.displayUrl });
+  if (photo) {
+    const both = photo.thumbUrl && photo.displayUrl && photo.thumbUrl !== photo.displayUrl;
+    pictures.push({
+      kind: 'photo',
+      src: photo.thumbUrl || photo.displayUrl,
+      srcSet: both ? `${photo.thumbUrl} ${PHOTO_WIDTHS.thumb}w, ${photo.displayUrl} ${PHOTO_WIDTHS.display}w` : null,
+    });
+  }
   const code = item?.countryCode || item?.moment?.countryCode || null;
   const poster = code ? postersFor(code)[0] : null;
   if (poster) pictures.push({ kind: 'poster', poster });

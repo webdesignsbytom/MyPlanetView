@@ -80,6 +80,16 @@ export const START_CHALLENGE = Object.freeze({
   stamp: ['Ready', 'Set', 'Go'],
 });
 
+// The list's ticket while you're in none (components/challenges/ChallengeEmptyTicket.jsx)
+export const NO_CHALLENGES = Object.freeze({
+  kicker: 'Next race',
+  title: 'Your first challenge goes here',
+  text: 'None yet. Start one below and send your friends the link, or open a link a friend sent you.',
+  stamp: 'On your marks',
+  blanks: ['Counts', 'Dates', 'Target'],
+  start: 'Start a challenge',
+});
+
 export const CHANGE_CHALLENGE = Object.freeze({
   kicker: 'Challenge',
   // 19 Dec 2026, the user's wish: "call it edit the challenge"

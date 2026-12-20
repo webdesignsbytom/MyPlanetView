@@ -7,6 +7,7 @@ import CountryStartMap from '@/components/countries/CountryStartMap';
 import FaqCta from '@/components/faq/FaqCta';
 import PricingCta from '@/components/pricing/PricingCta';
 import DailyCta from '@/components/daily/DailyCta';
+import TripBackToMap from '@/components/trips/TripBackToMap';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import { PRICING_CONTENT_WIDTH } from '@/pages/pricing/PricingPage';
 
@@ -57,6 +58,13 @@ function CtaSample({ type }) {
       return (
         <div className={`grid ${COLUMN_WIDTH}`}>
           <DailyCta />
+        </div>
+      );
+    // A trip on the mock's demo map, as its page draws it
+    case 'trip':
+      return (
+        <div className={`grid ${COLUMN_WIDTH}`}>
+          <TripBackToMap trip={{ title: 'Italian summer', mapId: 'map-home', mapName: 'Charlie & Alex’s travels', canOpenMap: true }} />
         </div>
       );
     default:

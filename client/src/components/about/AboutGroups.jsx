@@ -7,6 +7,9 @@ import { travellerPicture } from '@/utils/about/aboutPictures';
 // Components
 import GoldSwash from '@/components/common/GoldSwash';
 import LinedKicker from '@/components/common/LinedKicker';
+import GroupTrail from './GroupTrail';
+// Styles
+import '@/styles/stubTicket.css';
 
 const GROUP_ICONS = {
   solo: FiUser,
@@ -14,55 +17,75 @@ const GROUP_ICONS = {
   family: FiUsers,
 };
 
+// Each stamp's tilt, as a rubber stamp pressed by hand
+const TILTS = ['-rotate-12', 'rotate-6', '-rotate-6'];
+
 // A card's photo is about a third of the page's width from md, the whole width before
 const PHOTO_SIZES = '(min-width: 768px) 30vw, 100vw';
 
+// A punched notch where the perforation meets the ticket's edge, showing the page's ground (as
+// common/StubTicket's)
+const NOTCH = 'absolute -top-2.5 size-5 rounded-full border border-atlas-gold atlas-leather';
+
 /**
- * "Who it is for" (17 Dec 2026, the user's design): its heading on the paper, then a card of
- * lighter paper for each kind of map, its photo across the top (people seen from behind, public
- * domain or CC0: utils/about/aboutPictures.js), its icon on a navy disc over the photo's lower
- * edge, then its h3 and words under the disc, from the card's left (19 Dec 2026, the user's
- * wishes: a blue disc, and no empty strip down the left beside the words); three in a row from md.
+ * "Who it is for" (17 Dec 2026, the user's design): its heading on the paper, then a ticket for
+ * each kind of map (20 Dec 2026, the user's wish: the cream photo cards "just dont work with the
+ * sites theme", so the site's ticket, as "What you can keep" above them, styles/stubTicket.css).
+ * Its photo across the top, reaching the ticket's dashed line and the perforation with no frame
+ * (people seen from behind, public domain or CC0: utils/about/aboutPictures.js), torn off along
+ * the dashed perforation punched at both ends; then its icon as a tilted gold rubber stamp with who it is for in gold capitals
+ * beside it, its h3 over a gold swash and its words from the card's left (19 Dec 2026, the user's
+ * wishes), and at its foot gold dashed trails to a drawing, different for each (GroupTrail; 20 Dec
+ * 2026, the user's wish: no barcodes). Three in a row from md, each as tall as the tallest.
  */
 function AboutGroups() {
   return (
     <section aria-labelledby='about-groups-title' className='grid gap-8' data-about-groups=''>
-      <header className='about-paper grid justify-items-center gap-3 text-center'>
+      <header className='about-paper ground-inset grid justify-items-center gap-3 text-center'>
         <LinedKicker size='small'>{aboutGroups.kicker}</LinedKicker>
         <h2 id='about-groups-title' className='max-w-3xl text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl'>
           {aboutGroups.title}
         </h2>
       </header>
       <ul className='grid gap-6 md:grid-cols-3'>
-        {aboutGroups.items.map(({ id, who, title, text }) => {
+        {aboutGroups.items.map(({ id, who, title, text }, index) => {
           const Icon = GROUP_ICONS[id];
           const picture = travellerPicture(id);
           return (
-            <li key={id} data-about-group={id} className='about-photo-card grid content-start overflow-hidden'>
-              {/* The photo and the disc share the first row, the disc over the photo's lower edge */}
+            <li key={id} data-about-group={id} className='stub-ticket relative grid grid-rows-[auto_auto_1fr] overflow-hidden'>
+              {/* The photo reaches the dashed line inside the ticket's edge and the perforation
+                  under it, with no frame (20 Dec 2026, the user's wish): 7px is the line's place
+                  inside the padding (styles/stubTicket.css: 8px in from the 1px edge), its top
+                  corners the line's curve */}
               {picture ? (
-                <picture className='col-start-1 row-start-1 block aspect-[3/2] overflow-hidden bg-atlas-deep'>
-                  <source type='image/avif' srcSet={picture.avif} sizes={PHOTO_SIZES} />
-                  <img src={picture.src} srcSet={picture.webp} sizes={PHOTO_SIZES} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
-                </picture>
+                <div className='px-1.75 pt-1.75'>
+                  <picture data-about-group-photo='' className='block aspect-[3/2] overflow-hidden rounded-t-lg bg-atlas-deep'>
+                    <source type='image/avif' srcSet={picture.avif} sizes={PHOTO_SIZES} />
+                    <img src={picture.src} srcSet={picture.webp} sizes={PHOTO_SIZES} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
+                  </picture>
+                </div>
               ) : null}
-              <span
-                aria-hidden='true'
-                className='about-badge relative col-start-1 row-start-1 grid size-14 translate-x-5 translate-y-1/2 place-items-center self-end justify-self-start rounded-full text-2xl'
-              >
-                {Icon ? <Icon /> : null}
+              <span aria-hidden='true' data-about-group-perforation='' className='relative border-t-2 border-dashed border-atlas-gold-muted'>
+                <span className={`${NOTCH} -left-2.5`} />
+                <span className={`${NOTCH} -right-2.5`} />
               </span>
-              {/* Who it's for in spaced gold capitals beside the disc (in the 1.75rem it hangs
-                  below the photo, clear of it), then under the disc, lined up with its left edge,
-                  its title over a small gold swash, then its words (19 Dec 2026, the user's wish:
-                  "a little more style on the text sections") */}
-              <div className='grid gap-2 px-5 pb-6 pt-2' data-about-group-words=''>
-                <span className='about-group-who grid min-h-9 items-center pl-16 text-2xs font-semibold uppercase leading-tight tracking-xl' data-about-group-who=''>
-                  {who}
+              <div className='grid grid-rows-[auto_auto_auto_1fr_auto] gap-2 px-6 pb-6 pt-5' data-about-group-words=''>
+                <span className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4' data-about-group-head=''>
+                  <span
+                    aria-hidden='true'
+                    data-about-group-stamp=''
+                    className={`grid size-14 place-items-center rounded-full border-4 border-double border-atlas-gold text-2xl text-atlas-gold ${TILTS[index % TILTS.length]}`}
+                  >
+                    {Icon ? <Icon /> : null}
+                  </span>
+                  <span className='text-2xs font-bold uppercase leading-tight tracking-xl text-atlas-gold' data-about-group-who=''>
+                    {who}
+                  </span>
                 </span>
-                <h3 className='pt-1 text-xl font-bold leading-snug'>{title}</h3>
-                <GoldSwash className='about-group-swash h-3.5 w-24' />
+                <h3 className='pt-2 text-xl font-bold leading-snug'>{title}</h3>
+                <GoldSwash className='h-3.5 w-24 text-atlas-gold' />
                 <p className='leading-relaxed'>{text}</p>
+                <GroupTrail kind={id} className='self-end justify-self-end' />
               </div>
             </li>
           );

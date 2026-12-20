@@ -353,6 +353,8 @@ describe('PricingExtraMaps', () => {
     expect(rows[1].querySelector('dt').textContent).toBe(`On ${PLANS.PREMIUM.name}`);
     expect(rows[1].querySelector('dd').textContent).toContain(extraPrice('PREMIUM', 'MONTH'));
     expect(rows[1].textContent).toContain('More, as it keeps videos.');
+    // On the plans' tickets' lighter field paper (20 Dec 2026, the user's wish)
+    for (const row of rows) expect(row.className).toContain('pricing-fields');
     // A ticket as Vs mode's card (19 Dec 2026, the user's wish: "these stamps need to be inside the
     // container and the design should have dashed lines like this example"): a dashed line under the
     // title, the round gold stamp whole in its own part behind a dashed line down the card
@@ -517,6 +519,26 @@ describe('PricingChoose', () => {
       'First Class, for the whole journey',
     ]);
     expect(cards[1].textContent).toContain('200 of each country');
+  });
+
+  // 20 Dec 2026, the user's wish: "these need restyling as well", in the page's ticket style
+  it('makes each plan a ticket: its stamp, fare class and barcode over its title, then a tear line and its words', () => {
+    const { container } = render(<PricingChoose />);
+    const cards = [...container.querySelectorAll('[data-choose-plan]')];
+    expect(cards.map((li) => li.querySelector('[data-choose-fare]').textContent)).toEqual(['Fare class Y', 'Fare class J', 'Fare class F']);
+    for (const card of cards) {
+      expect(card.classList.contains('pricing-ticket')).toBe(true);
+      // The three share their parent's rows from lg, so the tear lines line up
+      expect(card.className).toContain('lg:grid-rows-subgrid');
+      const head = card.querySelector('[data-choose-head]');
+      expect(head.querySelector('[data-ticket-icon] svg')).toBeTruthy();
+      expect(head.querySelector('[data-ticket-icon]').getAttribute('aria-hidden')).toBe('true');
+      expect(head.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
+      const words = card.querySelector('[data-choose-words]');
+      expect(words.className).toContain('border-dashed');
+      expect(words.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+      expect(words.previousElementSibling.querySelector('h3')).toBeTruthy();
+    }
   });
 });
 

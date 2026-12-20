@@ -8,32 +8,39 @@ import PageHero from '@/components/common/PageHero';
 
 // The three prints tossed down rather than in a row (19 Dec 2026, the user's wish: "dont use this
 // shape have them random layout"): each its own size, height and tilt, each overlapping the next
-// at a corner. From sm: Westminster low on the left, Paraty smaller and high, Ayutthaya the biggest
-// on the right; on a phone Westminster at the top left, Paraty to its right a little lower,
-// Ayutthaya under them both. Left to right, as PageHero draws them (the middle one on top)
+// at a corner. From sm: Giza low on the left, Paharpur smaller and high (a little bigger and
+// lower since 20 Dec 2026, the user's wish), Tokyo the biggest
+// on the right; on a phone Giza at the top left, Paharpur to its right a little lower,
+// Tokyo under them both, its top over both their feet (the same day, the user's wish: "Need to
+// make sure the photos overlap slightly": it hung clear of them). Left to right, as PageHero draws
+// them (the middle one on top)
 const SCATTERED_PRINTS = [
   'left-0 top-[3%] w-[60%] -rotate-[7deg] sm:left-[4%] sm:top-[26%] sm:w-[33%] sm:-rotate-[9deg]',
-  'right-[1%] top-[13%] w-[50%] rotate-[6deg] sm:left-[32%] sm:right-auto sm:top-[2%] sm:w-[27%] sm:rotate-[5deg]',
-  'left-[9%] top-[50%] w-[58%] -rotate-[3deg] sm:left-[53%] sm:top-[24%] sm:w-[37%] sm:-rotate-[4deg]',
+  'right-[1%] top-[13%] w-[50%] rotate-[6deg] sm:left-[31%] sm:right-auto sm:top-[7%] sm:w-[30%] sm:rotate-[5deg]',
+  'left-[9%] top-[45%] w-[58%] -rotate-[3deg] sm:left-[53%] sm:top-[24%] sm:w-[37%] sm:-rotate-[4deg]',
 ];
 // Their box: taller on a phone, where they're stacked more
-const SCATTERED_BOX = 'aspect-[1/1.05] max-w-6xl sm:aspect-[5/2]';
+const SCATTERED_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 
 // The four postmarks, each its own size and tilt, round the prints' edges (the same day, the
-// user's wish: "a couple more stamps randomly placed"): the site's name on Westminster's foot,
-// "Where next?" over Ayutthaya's top corner (on a phone Paraty's), "Air mail" above Westminster (on
-// a phone by Ayutthaya's top right), "Bon voyage" with its lines to the left over Ayutthaya's foot. Brown but
-// "Where next?" (red, on its prints): partly on the page's ground, the brown turns gold in dark
-// mode where the red would vanish
+// user's wish: "a couple more stamps randomly placed"): the site's name on Giza's foot,
+// "Where next?" over Tokyo's top corner (on a phone Paharpur's), "Air mail" above Giza (on
+// a phone half on Giza and half over its top edge: 20 Dec 2026, the user's wish), "Bon
+// voyage" (a ship since 20 Dec 2026, the user's wish) with its lines to the left over Tokyo's foot. The site's name green (20 Dec 2026, the
+// user's wish), "Where next?" red, on its prints, the other two brown: partly on the page's
+// ground, the brown and green turn lighter in dark mode, laid on, where they'd vanish
 const NAME_MARK = 'absolute bottom-0 left-[1%] block h-auto w-[19%] -rotate-6 sm:bottom-[1%] sm:left-[1%] sm:w-[11%]';
 const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[13%] sm:w-[21%]';
-const AIR_MAIL = 'absolute right-[5%] top-[50%] block h-auto w-[17%] rotate-12 sm:left-[16%] sm:right-auto sm:top-[3%] sm:w-[9%] sm:-rotate-12';
+const AIR_MAIL = 'absolute left-[14%] top-[-5%] block h-auto w-[17%] -rotate-12 sm:left-[16%] sm:top-[3%] sm:w-[9%]';
 const BON_VOYAGE = 'absolute bottom-[1%] right-[1%] block h-auto w-[30%] rotate-[8deg] sm:bottom-0 sm:right-[2%] sm:w-[19%]';
+// "All aboard" with a train, under Paharpur's print (20 Dec 2026, the user's wish), only where the
+// prints are in a row: on a phone, stacked, there's no room under it
+const ALL_ABOARD = 'absolute hidden h-auto sm:left-[41%] sm:top-[69%] sm:block sm:w-[9%] sm:-rotate-[8deg]';
 
 /**
  * The country guides' index's top (19 Dec 2026, the user's wish: "match the cool new style"):
  * About's (PageHero), "Countries" as its h1 (`title`, the meta's page name; 'wide', so it fits a
- * phone), Westminster, Paraty and Ayutthaya on three prints at their own angles and sizes,
+ * phone), Giza, the Paharpur Buddhist Vihara and a taxi in Tokyo at night (20 Dec 2026, the user's wishes, in Big Ben's, Paraty's and Ayutthaya's places) on three prints at their own angles and sizes,
  * scattered (the same day, the user's wishes: "3 images ... all at different angles", then "have
  * them random layout"), and four postmarks round them (above). Its intro (#countries-subtitle) is
  * the page's description.
@@ -54,10 +61,11 @@ function CountriesHero({ title }) {
       printsBox={SCATTERED_BOX}
       postmarks={
         <>
-          <Postmark id='countries-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-brown ${NAME_MARK}`} data-countries-postmark='name' />
+          <Postmark id='countries-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-green ${NAME_MARK}`} data-countries-postmark='name' />
           <Postmark id='countries-postmark-next' top='WHERE' bottom='NEXT?' waves className={`postmark-red ${NEXT_MARK}`} data-countries-postmark='next' />
           <Postmark id='countries-postmark-air' top='AIR' bottom='MAIL' className={`postmark-brown ${AIR_MAIL}`} data-countries-postmark='air' />
-          <Postmark id='countries-postmark-voyage' top='BON' bottom='VOYAGE' waves='left' className={`postmark-brown ${BON_VOYAGE}`} data-countries-postmark='voyage' />
+          <Postmark id='countries-postmark-voyage' top='BON' bottom='VOYAGE' middle='ship' waves='left' className={`postmark-brown ${BON_VOYAGE}`} data-countries-postmark='voyage' />
+          <Postmark id='countries-postmark-train' top='ALL' bottom='ABOARD' middle='train' className={`postmark-brown ${ALL_ABOARD}`} data-countries-postmark='train' />
         </>
       }
     />

@@ -5,6 +5,7 @@ import DailyCountdown from './DailyCountdown';
 import DailyGuessField from './DailyGuessField';
 import DailyGuessList from './DailyGuessList';
 import DailyHeadline from './DailyHeadline';
+import DailyModelPicture from './DailyModelPicture';
 import DailyResult from './DailyResult';
 import DailyScore from './DailyScore';
 import DailyStats from './DailyStats';
@@ -50,15 +51,8 @@ function DailyGame({ number, model, play, stats, onGuess, unit = 'km' }) {
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-0'>
         <div className='grid content-start gap-4 lg:pr-8' data-daily-side='landmark'>
           <figure className='grid justify-items-center gap-3'>
-            <img
-              src={model.images[320]}
-              alt={done ? `${model.name}, a little 3D model` : 'Today’s landmark, a little 3D model'}
-              width={Math.round(320 * model.aspect)}
-              height={320}
-              decoding='async'
-              draggable='false'
-              className='h-56 w-auto max-w-full select-none object-contain sm:h-72 motion-safe:animate-model-pop'
-            />
+            {/* The site's loading stamp until the picture has loaded (20 Dec 2026, the user's wish) */}
+            <DailyModelPicture model={model} alt={done ? `${model.name}, a little 3D model` : 'Today’s landmark, a little 3D model'} />
             <figcaption className='text-center' data-daily-hint={hint ? 'shown' : 'hidden'}>
               {done ? (
                 <span className='grid grid-flow-col items-center justify-center gap-2.5'>

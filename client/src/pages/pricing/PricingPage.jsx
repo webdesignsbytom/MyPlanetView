@@ -14,6 +14,7 @@ import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingMembersSay from '@/components/pricing/PricingMembersSay';
 import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingGifts from '@/components/pricing/PricingGifts';
+import PricingPhotoBand from '@/components/pricing/PricingPhotoBand';
 import PricingEveryPlan from '@/components/pricing/PricingEveryPlan';
 import PricingQuestions from '@/components/pricing/PricingQuestions';
 import PricingCta from '@/components/pricing/PricingCta';
@@ -31,7 +32,8 @@ export const PRICING_CONTENT_WIDTH = 'w-full justify-self-center xl:w-[88%] 2xl:
  * about page", and "we need some more explaining it so we have perfect seo"): on the cream paper in
  * light mode and the navy leather in dark, as wide as the FAQ's and About's pages: its top across the
  * whole width (PricingHero), then the plans and their comparison, which plan suits whom, what members
- * say, extra maps and gifts as stamped banners one under the other, what every plan includes, the
+ * say, extra maps and gifts as stamped banners one under the other, three photos on prints (20 Dec
+ * 2026, the user's wish), what every plan includes, the
  * plans' questions in the FAQ's design, and the closing banner. Public, pre-rendered and indexed: every word is in the first render, from
  * the plan constants (utils/data/pricingData.js). Every price is in one currency (docs/API.md "Prices
  * in your currency"): US dollars in the pre-render, then this browser's or the account's, with the
@@ -66,6 +68,7 @@ function PricingPage() {
             <PricingExtraMaps currency={currency} />
             <PricingGifts currency={currency} />
           </div>
+          <PricingPhotoBand />
           <PricingEveryPlan currency={currency} />
           <PricingQuestions currency={currency} />
           <PricingCta />

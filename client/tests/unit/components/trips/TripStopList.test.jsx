@@ -24,7 +24,7 @@ describe('TripStopList', { timeout: 20000 }, () => {
   it('lists the stops in order on a card named Stops', () => {
     const { container } = render(<TripStopList trip={TRIP} canEdit={false} onChanged={vi.fn()} />);
     expect(container.querySelector('#trip-stops-heading').textContent).toBe('Stops');
-    const names = [...container.querySelectorAll('ol > li')].map((li) => li.querySelector('.font-travel.text-lg.uppercase')?.textContent);
+    const names = [...container.querySelectorAll('ol > li')].map((li) => li.querySelector('[data-stop-country]')?.textContent);
     expect(names).toEqual(['France', 'Italy', 'Spain']);
     expect(screen.queryByText('Add a stop')).toBeNull();
   });

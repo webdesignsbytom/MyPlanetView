@@ -6,6 +6,7 @@ import { helmetData } from '@/utils/data/helmetData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import AppPageShell from '@/components/common/AppPageShell';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import AccountPageHeader from '@/components/account/AccountPageHeader';
 import AccountPageMainContainer from '@/components/account/AccountPageMainContainer';
 import AccountSectionNav from '@/components/account/AccountSectionNav';
@@ -17,7 +18,9 @@ import useAccountSection from '@/hooks/useAccountSection';
  * been doing elsewhere. but we dont want to go over the top cos its more of a data page"): its top
  * on the page's paper, then from lg an index down the side (AccountSectionNav, staying in view)
  * beside the cards, grouped as utils/account/accountSections.js lists them; below lg the top, a
- * "Go to" dropdown and the cards.
+ * "Go to" dropdown and the cards. As wide as the bucket list's and the FAQ's (20 Dec 2026, the
+ * user's wish: it was "a little less wide"): the 104rem frame, the index and cards three quarters
+ * of it from lg, as what's under their heroes.
  */
 function AccountPage() {
   const pageHelmet = helmetData[ACCOUNT_PAGE_URL];
@@ -34,8 +37,8 @@ function AccountPage() {
         canonicalPath={ACCOUNT_PAGE_URL}
       />
 
-      <AppPageShell width='max-w-6xl' mainProps={{ 'aria-labelledby': 'account-title', 'aria-describedby': 'account-subtitle' }}>
-        <div className='grid min-w-0 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8' data-account-layout=''>
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'account-title', 'aria-describedby': 'account-subtitle' }}>
+        <div className={`grid min-w-0 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-8 ${UNDER_HERO_WIDTH}`} data-account-layout=''>
           <AccountPageHeader className='lg:col-start-2' />
           {/* Down the side from lg, beside the top and the cards */}
           <div className='grid min-w-0 content-start lg:col-start-1 lg:row-span-2 lg:row-start-1'>

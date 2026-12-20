@@ -16,7 +16,7 @@ function AccountPageHeader({ className = '' }) {
   const { user } = useAuth();
 
   return (
-    <header className={`grid justify-items-start gap-3 text-ground-ink ${className}`} data-account-header=''>
+    <header className={`ground-inset grid justify-items-start gap-3 text-ground-ink ${className}`} data-account-header=''>
       <LinedKicker size='small' line='bg-ground-gold'>
         Passport office
       </LinedKicker>

@@ -51,7 +51,9 @@ export const offerClickHandler = handler(D, 'Offer click', async (req, res) => {
   if (!offerIsLive(offer)) return notFound(req, res, D, EVENT_MESSAGES.offerEnded);
 
   const placement = (req.query || {}).p;
-  if (OFFER_PLACEMENTS.includes(placement)) {
+  // A robot's click isn't counted, as its card views aren't (19 Dec 2026, the SEO review: Google
+  // renders the guides, whose cards every visitor sees); it's still sent on
+  if (OFFER_PLACEMENTS.includes(placement) && !isRobotAgent(req.get('user-agent'))) {
     const allowed = await rateLimitShared({ ...OFFER_CLICK_COUNT_LIMIT, key: `${OFFER_CLICK_COUNT_LIMIT.name}:${clientIpKey(req.ip)}` });
     if (allowed.ok) await countOfferClick(offer.id, placement).catch((err) => console.error('[offers] click not counted:', err.message));
   }

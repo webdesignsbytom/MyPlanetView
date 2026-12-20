@@ -14,35 +14,7 @@ import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import PricingFeature from '@/components/pricing/PricingFeature';
-
-// Small spaced capitals, a ticket's printed labels
-const LABEL = 'text-2xs uppercase tracking-xl text-atlas-gold-muted';
-
-// Half-circle punches where a tear line meets the ticket's edge, showing the page's ground with a
-// gold rim, as the boarding pass's (components/auth/BoardingPassStub.jsx); the ticket clips them
-function TearLine() {
-  return (
-    <>
-      <span aria-hidden='true' data-ticket-notch='' className='absolute -left-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather' />
-      <span aria-hidden='true' data-ticket-notch='' className='absolute -right-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather' />
-    </>
-  );
-}
-
-// The stub's round stamp, its fare class's letter large in a double gold ring under "Class", as
-// the contact page's "Air mail"
-function ClassStamp({ fareClass }) {
-  return (
-    <span
-      aria-hidden='true'
-      data-ticket-stamp={fareClass}
-      className='grid size-16 -rotate-12 place-content-center justify-items-center rounded-full border-4 border-double border-atlas-gold font-bold uppercase leading-none text-atlas-gold'
-    >
-      <span className='text-[0.55rem] tracking-widest'>Class</span>
-      <span className='text-2xl'>{fareClass}</span>
-    </span>
-  );
-}
+import { ClassStamp, TICKET_LABEL as LABEL, TearLine } from '@/components/pricing/TicketParts';
 
 // One plan as a travel ticket (19 Dec 2026, the user's wish: "lets try an incorporate or travel
 // ticket style a bit more so stuff looks cool and less boring", from the bucket list's tickets and

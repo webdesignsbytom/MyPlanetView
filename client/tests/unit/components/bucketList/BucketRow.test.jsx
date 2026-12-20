@@ -27,7 +27,7 @@ describe('BucketRow', () => {
   });
 
   // 19 Dec 2026, the user's wish: "just a tiny bit more style": the tick on a stub behind a dashed
-  // perforation punched top and bottom (from sm: on a phone the buttons need the room), and the
+  // perforation punched top and bottom (from sm: on a phone the picture's perforation instead), and the
   // picture a small print in a white frame, tilted
   it('puts its tick on a stub behind a punched perforation, hidden from screen readers, and its picture on a print', () => {
     const { container } = render(<BucketRow item={KISS} />);
@@ -39,9 +39,66 @@ describe('BucketRow', () => {
     expect(perforation.className).toContain('hidden');
     expect(perforation.className).toContain('sm:block');
     expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    for (const notch of stub.querySelectorAll('.atlas-leather')) expect(notch.className).toContain('hidden sm:block');
     const picture = container.querySelector('[data-bucket-picture]');
     expect(picture.className).toContain('bucket-row-picture');
     expect(picture.className).toContain('-rotate-2');
+  });
+
+  // 19 Dec 2026, the user's reports: on a phone the rows lost their style, then "Theres not space
+  // for the photo. And it looks squashed". There the picture is a big print across the top of the
+  // ticket, torn off along a dashed perforation across the row, punched at both sides, and the
+  // tick sits beside the words, which have the row's width; from sm one line, the tick on its stub
+  it('on a phone puts the picture across the top, torn off along a punched perforation', () => {
+    const { container } = render(<BucketRow item={KISS} editable canMove onMove={() => {}} onEdit={() => {}} onDelete={() => {}} />);
+    const stub = container.querySelector('[data-bucket-print-stub]');
+    // First in the row and its whole width on a phone; its own cell from sm
+    for (const part of ['relative', 'order-first', 'col-span-full', 'sm:order-none', 'sm:col-span-1']) expect(stub.className).toContain(part);
+    const picture = stub.querySelector('[data-bucket-picture="photo"]');
+    expect(picture.className).toContain('w-full');
+    expect(picture.className).toContain('sm:w-24');
+    const tear = stub.querySelector('[data-bucket-tear]');
+    expect(tear.getAttribute('aria-hidden')).toBe('true');
+    // display: contents, so it takes no cell of the stub; none from sm
+    expect(tear.className).toBe('contents sm:hidden');
+    const line = tear.querySelector('[data-bucket-tear-line]');
+    for (const part of ['absolute', 'border-t-2', 'border-dashed', '-left-5', '-right-4']) expect(line.className).toContain(part);
+    const notches = tear.querySelectorAll('.atlas-leather');
+    expect(notches).toHaveLength(2);
+    expect(notches[0].className).toContain('-left-');
+    expect(notches[1].className).toContain('-right-');
+    // The tick beside the title's first line on a phone, on its stub's whole height from sm
+    const tick = container.querySelector('[data-bucket-stub]');
+    expect(tick.className).toContain('self-start');
+    expect(tick.className).toContain('sm:self-stretch');
+    // A thing still to do with no picture has a low dashed strip there, torn off too
+    const todo = render(<BucketRow item={DOLPHINS} />);
+    const blank = todo.container.querySelector('[data-bucket-print-stub] [data-bucket-picture="none"]');
+    expect(blank.className).toContain('aspect-[4/1]');
+    expect(blank.className).toContain('sm:aspect-[16/10]');
+    expect(todo.container.querySelector('[data-bucket-print-stub] [data-bucket-tear-line]')).toBeTruthy();
+  });
+
+  // The big print would be blurry from a 400 px thumbnail: the display copy is offered too
+  it('offers a photo’s display copy for the big print', () => {
+    const item = { ...KISS, moment: { ...KISS.moment, photos: [{ id: 'p1', thumbUrl: 'kiss-thumb.jpg', displayUrl: 'kiss-display.jpg' }] } };
+    const { container } = render(<BucketRow item={item} />);
+    const img = container.querySelector('[data-bucket-picture="photo"] img');
+    expect(img.getAttribute('src')).toBe('kiss-thumb.jpg');
+    expect(img.getAttribute('srcset')).toBe('kiss-thumb.jpg 400w, kiss-display.jpg 1600w');
+    expect(img.getAttribute('sizes')).toContain('(min-width: 640px) 96px');
+    // One copy: no srcSet
+    const one = render(<BucketRow item={KISS} />);
+    expect(one.container.querySelector('[data-bucket-picture="photo"] img').hasAttribute('srcset')).toBe(false);
+  });
+
+  // A done thing someone can't change: the stamp has the strip to itself, so it stays on the
+  // narrowest phones; beside the buttons it goes under 360px
+  it('keeps the Done stamp on the narrowest phones only when it has the strip to itself', () => {
+    const { container } = render(<BucketRow item={KISS} />);
+    expect(container.querySelector('[data-bucket-stamp]').className).not.toContain('max-[360px]:hidden');
+    const editable = render(<BucketRow item={KISS} editable onEdit={() => {}} onDelete={() => {}} />);
+    expect(editable.container.querySelector('[data-bucket-stamp]').className).toContain('max-[360px]:hidden');
   });
 
   it('shows a thing still to do with an empty ring, its note and a globe when it has no place', () => {
@@ -103,5 +160,29 @@ describe('BucketRow', () => {
     render(<BucketRow item={DOLPHINS} editable onEdit={() => {}} onDelete={() => {}} />);
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
     expect(screen.getByRole('button', { name: 'Edit Swim with dolphins' })).toBeTruthy();
+  });
+
+  // 20 Dec 2026, the user's wish: "i should be able to click the circle on the left to mark it as
+  // done"
+  it('makes a thing still to do’s ring a button that ticks it off, its perforation still hidden', () => {
+    const onTick = vi.fn();
+    const { container } = render(<BucketRow item={DOLPHINS} editable onTick={onTick} onEdit={() => {}} onDelete={() => {}} />);
+    const ring = screen.getByRole('button', { name: 'Tick off Swim with dolphins' });
+    expect(ring.hasAttribute('data-bucket-tick-button')).toBe(true);
+    expect(ring.querySelector('.bucket-tick .bucket-tick-hint')).toBeTruthy();
+    const stub = container.querySelector('[data-bucket-stub]');
+    expect(stub.hasAttribute('aria-hidden')).toBe(false);
+    expect(stub.querySelector('[data-bucket-perforation]').getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(ring);
+    expect(onTick).toHaveBeenCalledTimes(1);
+  });
+
+  it('never makes a done thing’s tick a button, nor a ring with nothing to tick it', () => {
+    const { container, rerender } = render(<BucketRow item={KISS} editable onTick={() => {}} />);
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+    expect(container.querySelector('[data-bucket-stub]').getAttribute('aria-hidden')).toBe('true');
+    rerender(<BucketRow item={DOLPHINS} editable />);
+    expect(screen.queryByRole('button', { name: /^Tick off/ })).toBeNull();
+    expect(container.querySelector('[data-bucket-stub]').getAttribute('aria-hidden')).toBe('true');
   });
 });

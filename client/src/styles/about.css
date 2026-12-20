@@ -41,59 +41,6 @@
   color: var(--atlas-gold);
 }
 
-/* A card of lighter paper with its photo at the top (who it is for): a gold edge, navy words */
-.about-photo-card {
-  border: 1px solid color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
-  border-radius: 16px;
-  background-color: var(--atlas-paper);
-  background-image: linear-gradient(color-mix(in srgb, var(--photo-white) 40%, var(--atlas-paper)), var(--atlas-paper));
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--atlas-shadow) 25%, transparent);
-  color: var(--atlas-deep);
-}
-
-/* Its words' touches (19 Dec 2026, the user's wish: "a little more style on the text sections"):
-   who it is for in spaced capitals in a gold dark enough to read on the cream (5:1, as the cream
-   cards' gold words), and a small gold swash under its title. The card is cream in both modes */
-.about-group-who {
-  color: color-mix(in srgb, var(--atlas-gold-muted) 58%, var(--atlas-deep));
-}
-.about-group-swash {
-  color: color-mix(in srgb, var(--atlas-gold-muted) 80%, var(--atlas-deep));
-}
-
-/* Its icon, a navy disc over the photo's lower edge (19 Dec 2026, the user's wish: "these icons
-   should have a blue background"; gold-brown before), the icon gold as on the navy cards, a ring
-   of the card round it */
-.about-badge {
-  border: 3px solid var(--atlas-paper);
-  background-color: var(--atlas-deep);
-  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--atlas-shadow) 30%, transparent);
-  color: var(--atlas-gold);
-}
-
-/* The banner to the plans (19 Dec 2026, the user's wish, after their "Start your map today"
-   example): navy with a fine gold edge in both modes, its photo fading into the navy towards the
-   words, across the top on a phone and from the right from lg */
-.about-banner {
-  --focus-ring: var(--atlas-focus);
-  border: 1px solid var(--atlas-gold-muted);
-  background-color: var(--atlas-deep);
-  background-image: linear-gradient(120deg, var(--atlas-raised), var(--atlas-deep) 60%);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
-    0 14px 34px color-mix(in srgb, var(--atlas-shadow) 50%, transparent);
-  color: var(--atlas-cream);
-}
-.about-banner-photo {
-  mask-image: linear-gradient(to bottom, black 45%, transparent);
-}
-@media (min-width: 64rem) {
-  .about-banner-photo {
-    mask-image: linear-gradient(to right, transparent, black 45%);
-  }
-}
-
 /* The privacy promise's ticks, on the page: the site's burgundy (19 Dec 2026, the user's wish:
    "make these ticks in the company burgandy colour"; the ground's gold before), lifted towards
    the cream on dark mode's navy leather, where the burgundy itself would not show */
@@ -103,7 +50,7 @@
 
 /* Dark mode (the device's own setting): the navy cards cream with navy words and navy headings,
    as every card on a site page then (styles/index.css atlas-tokens-cream); their icons stay in
-   gold rings on navy discs. The photo cards are cream in both */
+   gold rings on navy discs */
 @media (prefers-color-scheme: dark) {
   .atlas-page .about-card {
     border-color: var(--atlas-gold-muted);

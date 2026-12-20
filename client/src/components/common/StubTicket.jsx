@@ -12,13 +12,15 @@ const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leath
  * the country guides' "What a guide tells you" the same day): a tear-off stub, hidden from screen
  * readers, with the `icon` (a react-icons component) as a round rubber stamp, the ticket's
  * `number` ("No. 01") and a barcode, behind a dashed perforation punched at both ends; then the
- * body (`children`), as a list item. The stub is a strip along the top on a phone and a column
- * down the left from sm. `className` adds to its own (its place in a grid) and the rest (its
- * data-*) go on it too. Its look is styles/stubTicket.css.
+ * body (`children`), as a list item (`as` another element when it's on its own: the challenges
+ * list's empty ticket is a div). The stub is a strip along the top on a phone and a column down
+ * the left from sm. `className` adds to its own (its place in a grid) and the rest (its data-*)
+ * go on it too. Its look is styles/stubTicket.css.
  */
-function StubTicket({ icon: Icon = null, number, className = '', children, ...rest }) {
+function StubTicket({ as = 'li', icon: Icon = null, number, className = '', children, ...rest }) {
+  const Tag = as;
   return (
-    <li {...rest} className={`stub-ticket relative grid overflow-hidden sm:grid-cols-[7rem_minmax(0,1fr)] ${className}`}>
+    <Tag {...rest} className={`stub-ticket relative grid overflow-hidden sm:grid-cols-[7rem_minmax(0,1fr)] ${className}`}>
       <div
         aria-hidden='true'
         data-tear-off=''
@@ -34,7 +36,7 @@ function StubTicket({ icon: Icon = null, number, className = '', children, ...re
         <span className={`${NOTCH} -bottom-2.5 -right-2.5`} />
       </div>
       <div className='grid content-start gap-2 p-6 sm:p-8'>{children}</div>
-    </li>
+    </Tag>
   );
 }
 

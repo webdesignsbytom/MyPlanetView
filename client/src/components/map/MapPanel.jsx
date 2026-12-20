@@ -44,6 +44,7 @@ function MapPanel({
   tall = false,
   broad = false,
   fixedHeight = false,
+  fit = false,
   plainTitle = false,
   scroll = true,
   icon = null,
@@ -89,7 +90,11 @@ function MapPanel({
   // scrolling under it (the Strings panel's picture of a few countries joined by strings, 19 Dec 2026, the user's design:
   // "a image of a map with a few strings across it inside the panel on the left hand side").
   // The panel is then 56rem wide, its own column 28.5rem as a plain panel's.
-  const height = tall ? 'nophone:h-full' : fixedHeight ? 'nophone:h-[39rem] nophone:max-h-full' : 'nophone:h-auto nophone:max-h-full';
+  // `fit`: on a phone too only as tall as its content, up to the screen's room, in the middle of
+  // the screen, where every other panel fills it (the map switcher, "Your maps", and Feedback: 19
+  // Dec 2026, the user's wishes: "can just be the height it needs to be and centered").
+  const fitted = fit ? ' phone:h-auto phone:max-h-full phone:self-center' : '';
+  const height = (tall ? 'nophone:h-full' : fixedHeight ? 'nophone:h-[39rem] nophone:max-h-full' : 'nophone:h-auto nophone:max-h-full') + fitted;
   const width = wide
     ? 'nophone:w-full lg:w-[76vw] lg:max-w-full'
     : aside

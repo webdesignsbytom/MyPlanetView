@@ -11,6 +11,7 @@ import { challengePath } from '@/utils/constants/routes';
 // Components
 import ListLoading from '@/components/common/ListLoading';
 import StubTicket from '@/components/common/StubTicket';
+import ChallengeEmptyTicket from './ChallengeEmptyTicket';
 // Utils
 import { STATUS_WORDS, challengeName, countWords, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
 
@@ -50,12 +51,13 @@ function ChallengeFields({ challenge }) {
 // its status stamped beside it, what it counts, its dates and target as a boarding pass's fields,
 // and your count and how many are in. The ranks are on each challenge's page. Shown at once from
 // the visit's copy (fetched in the background once signed in), and checked again quietly; its
-// loading stamp only when there's no copy yet.
-function ChallengeListCard() {
+// loading stamp only when there's no copy yet. In none, a blank ticket (ChallengeEmptyTicket),
+// whose button (`onStart`) goes to the start form.
+function ChallengeListCard({ onStart = null }) {
   const { challenges, error } = useMyChallenges();
   return (
     <section aria-labelledby='your-challenges-heading' data-challenge-list='' className='grid content-start gap-4 text-ground-ink'>
-      <h2 id='your-challenges-heading' className='text-3xl font-bold leading-tight text-ground-title sm:text-4xl'>
+      <h2 id='your-challenges-heading' className='ground-inset text-3xl font-bold leading-tight text-ground-title sm:text-4xl'>
         Your challenges
       </h2>
       {challenges === null ? (
@@ -66,9 +68,7 @@ function ChallengeListCard() {
           {error}
         </p>
       ) : challenges.length === 0 ? (
-        <p className='atlas-card px-6 py-5' data-challenge-none=''>
-          None yet. Start one below and send your friends the link, or open a link a friend sent you.
-        </p>
+        <ChallengeEmptyTicket onStart={onStart} />
       ) : (
         <ul className='grid gap-4'>
           {challenges.map((challenge, index) => (

@@ -2,7 +2,8 @@ import React, { useEffect, useId, useState } from 'react';
 // Api
 import { getEmailPreferences, saveEmailPreferences } from '@/api/emailsApi';
 // Components
-import CheckboxInput from '@/components/ui/CheckboxInput';
+import SwitchInput from '@/components/ui/SwitchInput';
+import { PART_NOTE } from './accountParts';
 // Utils
 import { OFFER_EMAILS_BLURB, OFFER_EMAILS_TITLE } from '@/utils/account/offerEmails';
 
@@ -20,7 +21,9 @@ const isOn = (email, value) => (email.onUnless ? value !== false : value === tru
 const prefsFrom = (saved) => Object.fromEntries(EMAILS.map((email) => [email.key, isOn(email, saved?.[email.key])]));
 
 // The account page's emails (docs/API.md "Emails"): "On this day", "Welcome home" and special
-// offers on or off (saved as each is changed). Emails about the account itself always come.
+// offers on or off (saved as each is changed), each a row with its switch on the right as
+// Settings' (20 Dec 2026, the account page in the site's style). Emails about the account itself
+// always come.
 function AccountEmailsSection() {
   const uid = useId();
   const [prefs, setPrefs] = useState(null);
@@ -51,23 +54,35 @@ function AccountEmailsSection() {
   };
 
   return (
-    <div className='grid gap-3'>
-      {EMAILS.map((email) => (
-        <CheckboxInput
-          key={email.key}
-          id={`${uid}-${email.key}`}
-          checked={Boolean(prefs?.[email.key])}
-          disabled={prefs === null}
-          onChange={(e) => change(email.key, e.target.checked)}
-          label={
-            <span className='grid'>
-              <span className='font-medium'>{email.title}</span>
-              <span className='text-sm opacity-80'>{email.blurb}</span>
-            </span>
-          }
-        />
-      ))}
-      <p className='text-sm opacity-80'>Emails about your account (verifying, passwords, invites, payments and gifts) always come.</p>
+    <div className='grid gap-4'>
+      {/* A row each, its words on the left and its switch on the right, a dashed line between, as
+          Settings' switches */}
+      <div className='grid [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:border-atlas-gold-muted/60' data-email-rows=''>
+        {EMAILS.map((email) => {
+          const id = `${uid}-${email.key}`;
+          return (
+            <div key={email.key} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3' data-email-row={email.key}>
+              <div className='grid gap-0.5'>
+                <label htmlFor={id} className={`font-semibold ${prefs === null ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                  {email.title}
+                </label>
+                <p id={`${id}-blurb`} className={PART_NOTE}>
+                  {email.blurb}
+                </p>
+              </div>
+              <SwitchInput
+                id={id}
+                name={email.key}
+                checked={Boolean(prefs?.[email.key])}
+                disabled={prefs === null}
+                onChange={(e) => change(email.key, e.target.checked)}
+                ariaDescribedBy={`${id}-blurb`}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <p className={PART_NOTE}>Emails about your account (verifying, passwords, invites, payments and gifts) always come.</p>
       <p aria-live='polite' className={`text-sm ${status.error ? 'font-medium text-status-critical' : ''}`}>
         {status.text}
       </p>

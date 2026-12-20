@@ -61,6 +61,43 @@ test.describe('The account page', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  // 20 Dec 2026, the user's wishes: as wide as the bucket list page and the others; no ring round
+  // the chosen index pill's icon; each card's header on the lighter paper, as a country's ticket is
+  // headed; its sections in the site's style
+  test('it’s as wide as the bucket list’s, headed as the tickets are, the chosen pill’s icon unringed', async ({ page }) => {
+    await page.goto('/bucket-list');
+    const bucket = page.locator('[data-bucket-section]');
+    await expect(bucket).toBeVisible({ timeout: 30000 });
+    const bucketWidth = (await bucket.boundingBox()).width;
+    await openAccount(page);
+    const layout = await page.locator('[data-account-layout]').boundingBox();
+    expect(Math.abs(layout.width - bucketWidth)).toBeLessThan(2);
+
+    // The chosen pill's icon has no ring, the others none either
+    const chosenIcon = page.getByRole('navigation', { name: 'Account sections' }).locator('[aria-current="true"] .faq-topic-icon');
+    await expect(chosenIcon).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(chosenIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    // Every card headed on the lighter paper: its group, its title, a line saying what it's for
+    const plan = card(page, 'Your plan');
+    const strip = plan.locator('[data-account-header-strip]');
+    await expect(strip.locator('[data-account-kicker]')).toHaveText('Membership');
+    await expect(strip.locator('[data-account-blurb]')).toHaveText('Your travel class, your maps and how you pay.');
+    await expect(page.locator('[data-account-header-strip]')).toHaveCount(12);
+    const [stripColour, cardColour] = await Promise.all([
+      strip.evaluate((el) => getComputedStyle(el).backgroundColor),
+      plan.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ]);
+    expect(stripColour).not.toBe(cardColour);
+
+    // The plan as its stamp beside its fields; yearly or monthly as the site's choice buttons
+    await expect(plan.locator('[data-plan-stamp]')).toBeVisible();
+    await expect(plan.locator('[data-account-fact="class"] dd')).toHaveText('Business');
+    await expect(plan.locator('[data-interval-choice]')).toHaveCount(2);
+    // The emails are Settings' switches
+    await expect(card(page, 'Emails we send').getByRole('switch')).toHaveCount(3);
+  });
+
   test('an avatar is uploaded and removed; only pictures are taken', async ({ page }) => {
     await openAccount(page);
     const profile = card(page, 'Profile');
@@ -116,7 +153,10 @@ test.describe('The account page', () => {
     await openAccount(page);
     const email = card(page, 'Email');
     await expect(email.getByText('Your email address is verified.')).toBeVisible();
-    await expect(email).toContainText('Current email: test@myplanetview.local');
+    // The address and its status as a boarding pass's fields, the status a stamp (20 Dec 2026)
+    const current = email.locator('[data-account-fact="current"] dd');
+    await expect(current).toHaveText('test@myplanetview.local');
+    await expect(email.locator('[data-email-status]')).toHaveText('Verified');
     const field = email.getByRole('textbox', { name: /^New email address/ });
     const submit = email.getByRole('button', { name: 'Change email' });
 
@@ -136,7 +176,7 @@ test.describe('The account page', () => {
     );
     await expect(field).toHaveValue('');
     // Nothing changes until the links are followed
-    await expect(email).toContainText('Current email: test@myplanetview.local');
+    await expect(current).toHaveText('test@myplanetview.local');
   });
 
   test('the password changes after its checks, and the new one signs in', async ({ page }) => {

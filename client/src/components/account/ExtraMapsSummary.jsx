@@ -1,6 +1,7 @@
 import React from 'react';
 // Components
 import Button from '@/components/common/Button';
+import { FORM_BUTTONS, PART_HEADING, PART_NOTE } from './accountParts';
 // Utils
 import { plural } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, billingCurrency, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
@@ -29,8 +30,8 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
   const inFreeMonth = subscribed && billing.status === 'trialing';
 
   return (
-    <section className='grid gap-2 border-t-2 border-dashed border-poster-brown/50 pt-4' aria-labelledby='extra-maps-heading'>
-      <h3 id='extra-maps-heading' className='font-travel text-xl uppercase leading-tight tracking-wide text-colour9'>
+    <section className='grid gap-3' aria-labelledby='extra-maps-heading' data-plan-part='maps'>
+      <h3 id='extra-maps-heading' className={PART_HEADING}>
         Your maps
       </h3>
       <p className='text-sm'>
@@ -48,18 +49,18 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
       <p className='text-sm'>
         {extraMapSentence(billing)} Maps other people share with you are always free.
       </p>
-      <div className='grid justify-items-start gap-2 sm:grid-row'>
-        <Button busy={busy} disabled={!billing.paymentsEnabled || inFreeMonth} onClick={onAdd}>
+      <div className={FORM_BUTTONS}>
+        <Button small busy={busy} disabled={!billing.paymentsEnabled || inFreeMonth} onClick={onAdd}>
           Add an extra map
         </Button>
         {unused && subscribed ? (
-          <Button quiet busy={busy} disabled={!billing.paymentsEnabled} onClick={onRemoveUnused}>
+          <Button small quiet busy={busy} disabled={!billing.paymentsEnabled} onClick={onRemoveUnused}>
             Drop an unused one
           </Button>
         ) : null}
       </div>
       {inFreeMonth ? <p className='text-sm'>Extra maps can be added once your free trial ends.</p> : null}
-      <p className='text-xs opacity-80'>
+      <p className={PART_NOTE}>
         {subscribed
           ? `${priceText(extraMapPrice(billing, payInterval), payInterval, billingCurrency(billing))}, on your ${INTERVAL_NAMES[payInterval]} payment and adjusted for the time left.`
           : `${priceText(extraMapPrice(billing, payInterval), payInterval, billingCurrency(billing))}, paid ${INTERVAL_NAMES[payInterval]} (chosen above) on Stripe’s secure checkout.`}

@@ -220,9 +220,10 @@ describe('ChangeEmailForm', () => {
     return { changeEmail };
   };
 
-  it('shows the current address and checks the new one', async () => {
+  // The current address is the Email card's own field above it (AccountEmailSection, 20 Dec 2026)
+  it('checks the new address', async () => {
     const { changeEmail } = open();
-    expect(screen.getByText('sam@example.com')).toBeTruthy();
+    expect(screen.queryByText(/Current email/)).toBeNull();
     await press(screen.getByText('Change email'));
     expect(byId('newEmail-error').textContent).toBe('Enter your new email address.');
     type('newEmail', 'nope');

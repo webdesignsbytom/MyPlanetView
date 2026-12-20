@@ -48,6 +48,8 @@ describe('TripPage', () => {
     expect(id).toBe('main-content');
     expect(main.getAttribute('aria-busy')).toBe('true');
     expect(main.querySelector('[role="status"]').textContent).toContain('Opening the trip…');
+    // The site's own loading page, never a plain spinner (20 Dec 2026, the user's report)
+    expect(main.querySelector('[data-trip-loading] [data-panel-busy]')).not.toBeNull();
     expect(headings()).toEqual(['Opening the trip']);
     expect(main.querySelector('h1').className).toContain('sr-only');
     expect(getTrip).toHaveBeenCalledWith('trip-1');

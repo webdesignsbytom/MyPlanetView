@@ -43,8 +43,21 @@ describe('PricingMembersSay', () => {
     expect(document.getElementById('pricing-members-heading').textContent).toBe('What members say');
     const quotes = [...document.querySelectorAll('[data-member-quote]')];
     expect(quotes.map((q) => q.querySelector('blockquote').textContent)).toEqual(['“I finally have every trip in one place.”', '“My kids love the passport.”']);
-    expect(quotes.map((q) => q.querySelector('figcaption').textContent)).toEqual(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
+    expect(quotes.map((q) => q.querySelector('figcaption [data-member-byline]').textContent)).toEqual(['Sam from Manchester, First Class member', 'Ana from Lisbon, Business member']);
     expect(document.querySelector('[data-member-review]')).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's wish: "into our cool style and ticket theme"
+  it('makes each quote a ticket: its words, a tear line punched at both ends, then a stub with the plan’s class stamp', () => {
+    show({ quotes: QUOTES });
+    const quotes = [...document.querySelectorAll('[data-member-quote]')];
+    for (const quote of quotes) expect(quote.classList.contains('pricing-ticket')).toBe(true);
+    const stub = quotes[0].querySelector('figcaption');
+    expect(stub.className).toContain('border-dashed');
+    expect(stub.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+    // First Class flies F, Business J
+    expect(quotes.map((quote) => quote.querySelector('[data-ticket-stamp]').getAttribute('data-ticket-stamp'))).toEqual(['F', 'J']);
+    expect(quotes[0].querySelector('[data-ticket-stamp]').getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelector('[data-review-site]')).toBeNull();
   });
 
@@ -54,6 +67,9 @@ describe('PricingMembersSay', () => {
     expect(review.getAttribute('data-member-review')).toBe('4');
     expect(review.querySelector('[aria-hidden="true"]').textContent).toBe('★★★★☆');
     expect(review.textContent).toContain('4 out of 5 stars');
+    // A ticket, the link on its stub behind a tear line (20 Dec 2026)
+    expect(review.classList.contains('pricing-ticket')).toBe(true);
+    expect(review.querySelectorAll('figcaption [data-ticket-notch]')).toHaveLength(2);
     const link = review.querySelector('a');
     expect(link.getAttribute('href')).toBe(REVIEWS[0].url);
     expect(link.getAttribute('target')).toBe('_blank');

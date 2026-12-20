@@ -1,10 +1,10 @@
 // The bucket list's own page (src/pages/bucketList/BucketListPage.jsx; 10 Dec 2026): written and
-// changed off the map, ticked off on it.
+// changed off the map, ticked off on it, and since 20 Dec 2026 here too (a row's ring).
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import BucketListPage from '@/pages/bucketList/BucketListPage';
-import { addBucketItem, deleteBucketItem, getBucketList, reorderBucketList, updateBucketItem } from '@/api/travelApi';
+import { addBucketItem, createMoment, deleteBucketItem, getBucketList, getMap, getMapTrips, putVisit, reorderBucketList, updateBucketItem } from '@/api/travelApi';
 import useDefaultMap from '@/hooks/useDefaultMap';
 import { preloadBucketList } from '@/hooks/useBucketList';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
@@ -20,6 +20,9 @@ vi.mock('@/api/travelApi', () => ({
   reorderBucketList: vi.fn(),
   createMoment: vi.fn(),
   deleteMoment: vi.fn(),
+  getMap: vi.fn(),
+  getMapTrips: vi.fn(),
+  putVisit: vi.fn(),
 }));
 vi.mock('@/hooks/useDefaultMap', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
@@ -39,6 +42,9 @@ const DOLPHINS = item('b2', 'Swim with dolphins', { notes: 'Anywhere warm will d
 const LIGHTS = item('b3', 'See the Northern Lights', { countryCode: 'IS' });
 const reply = (items, map = MAP) => ({ map, items, progress: { items: items.length, done: items.filter((it) => it.done).length } });
 const rows = () => [...document.querySelectorAll('[data-bucket-row]')].map((li) => li.getAttribute('data-bucket-row'));
+// What ticking a thing off reads of the map (GET /maps/:mapId): no photos to upload, Iceland not
+// been to yet
+const MAP_DETAIL = { id: 'm1', name: 'Our travels', role: 'OWNER', splitUk: false, travellers: [], visits: [], uploadRules: null, locked: false };
 
 const open = (at = '/maps/m1/bucket-list', path = MAP_BUCKET_LIST_PAGE_URL) => renderPage(<BucketListPage />, { path, at, auth: signedIn() });
 
@@ -48,6 +54,9 @@ beforeEach(() => {
   useMustVerifyEmail.mockReturnValue(false);
   useDefaultMap.mockReturnValue({ mapId: null, noMap: false, error: null });
   getBucketList.mockResolvedValue(reply([KISS, DOLPHINS, LIGHTS]));
+  getMap.mockResolvedValue({ map: MAP_DETAIL });
+  getMapTrips.mockResolvedValue({ trips: [] });
+  putVisit.mockResolvedValue({ visit: { countryCode: 'IS', status: 'VISITED' } });
 });
 
 describe('BucketListPage', () => {
@@ -252,7 +261,7 @@ describe('BucketListPage', () => {
     });
     expect(ticket.className).toContain('bucket-row');
     expect(document.querySelector('[data-bucket-filter]')).toBeNull();
-    fireEvent.click(within(ticket).getByRole('button', { name: 'Add the first thing' }));
+    fireEvent.click(within(ticket).getByRole('button', { name: 'Create your first adventure' }));
     expect(document.activeElement).toBe(screen.getByLabelText(/What is it\?/));
   });
 
@@ -273,7 +282,9 @@ describe('BucketListPage', () => {
     open();
     await waitFor(() => expect(rows()).toEqual(['b1', 'b2']));
     expect(screen.queryByRole('form', { name: 'Add to the bucket list' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^(Move|Edit|Delete) / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Move|Edit|Delete|Tick off) / })).toBeNull();
+    // Nothing of the map is read for a tick a viewer can't make
+    expect(getMap).not.toHaveBeenCalled();
   });
 
   it('tells an editor whose email isn’t verified why they can’t write it', async () => {
@@ -282,6 +293,39 @@ describe('BucketListPage', () => {
     await screen.findByText(/write the bucket list/);
     expect(screen.queryByRole('form', { name: 'Add to the bucket list' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Tick off / })).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's wish: "i should be able to click the circle on the left to mark it as
+  // done. and a modal will open like on the map page to add any images or info"
+  it('ticks a thing off from its ring with the map’s own dialog, then marks its country visited', async () => {
+    open();
+    await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
+    // What the dialog needs of the map is read as the list shows, so it opens at once
+    await waitFor(() => expect(getMap).toHaveBeenCalledWith('m1'));
+    expect(getMapTrips).toHaveBeenCalledWith('m1');
+    // A done thing's tick is no button
+    expect(screen.queryByRole('button', { name: `Tick off ${KISS.title}` })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Tick off See the Northern Lights' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Tick it off: See the Northern Lights' });
+    expect(within(dialog).getByText('The story')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Choose from your albums' })).toBeTruthy();
+    const mark = within(dialog).getByLabelText('Mark Iceland as visited');
+    expect(mark.checked).toBe(true);
+
+    createMoment.mockResolvedValue({ moment: { id: 'mo-2', happenedOn: null, datePrecision: null, countryCode: 'IS' } });
+    getBucketList.mockResolvedValue(reply([KISS, DOLPHINS, { ...LIGHTS, done: true, moment: { id: 'mo-2', countryCode: 'IS', photos: [] } }]));
+    fireEvent.change(within(dialog).getByLabelText('The story'), { target: { value: 'Green skies over Þingvellir.' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tick it off' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(createMoment).toHaveBeenCalledWith('m1', expect.objectContaining({ bucketItemId: 'b3', countryCode: 'IS', text: 'Green skies over Þingvellir.' }));
+    await waitFor(() => expect(putVisit).toHaveBeenCalledWith('m1', 'IS', { status: 'VISITED' }));
+    expect(document.querySelector('[data-bucket-row="b3"]').getAttribute('data-bucket-done')).toBe('true');
+    expect(screen.getByText('See the Northern Lights ticked off.')).toBeTruthy();
+    expect(document.activeElement.textContent).toBe('Your bucket list');
+    // The map read again, its visits and photo counts changed
+    await waitFor(() => expect(getMap).toHaveBeenCalledTimes(2));
   });
 
   it('finds your own map at /bucket-list, and offers to set one up when there’s none', async () => {
