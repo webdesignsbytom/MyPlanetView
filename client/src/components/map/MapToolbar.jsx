@@ -28,7 +28,9 @@ function statsSummary(stats) {
   return `${counts.join(', ')}. Special places ${stats.specialPlaces ?? 0} of ${SPECIAL_PLACE_TOTAL}${regions}`;
 }
 
-// The same counts as figures for the phone's menu, [value, word] each
+// The counts as figures for the phone's menu, [value, word] each: countries, continents and
+// photos, never the special places (20 Dec 2026, the user's wish: "Take special places out of the
+// menu bar on the maps page"; the statistics panel still counts them)
 function statsFigures(stats) {
   if (!stats) return null;
   const word = (count, one, many) => (count === 1 ? one : many);
@@ -36,7 +38,6 @@ function statsFigures(stats) {
     [stats.countries, word(stats.countries, 'country', 'countries')],
     [stats.continents, word(stats.continents, 'continent', 'continents')],
     [stats.photos, word(stats.photos, 'photo', 'photos')],
-    [`${stats.specialPlaces ?? 0}/${SPECIAL_PLACE_TOTAL}`, 'special places'],
   ];
 }
 
@@ -214,7 +215,8 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
               </span>
             </span>
             {summary.figures ? (
-              <span aria-hidden='true' className='grid grid-cols-4 gap-1 text-center'>
+              // The three figures spread evenly across the strip, each in the middle of its third
+              <span aria-hidden='true' className='grid grid-cols-3 gap-1 text-center' data-menu-figures=''>
                 {summary.figures.map(([value, word]) => (
                   <span key={word} className='grid content-start gap-0.5'>
                     <span className='font-travel text-xl leading-none'>{value}</span>

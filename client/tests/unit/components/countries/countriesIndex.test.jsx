@@ -48,6 +48,10 @@ describe('the guides’ index', () => {
     const air = hero.querySelector('[data-countries-postmark="air"]').getAttribute('class');
     expect(air).toContain('left-[14%] top-[-5%]');
     expect(air).toContain('sm:left-[16%] sm:top-[3%]');
+    // and "Bon voyage" blue, and the site's name with wavy lines to its right (the same day, the
+    // user's wishes)
+    expect(hero.querySelector('[data-countries-postmark="voyage"]').getAttribute('class')).toContain('postmark-blue');
+    expect(hero.querySelector('[data-countries-postmark="name"]').getAttribute('viewBox')).toBe('0 0 300 200');
   });
 
   it('says what a guide tells you, a ticket for each part', () => {

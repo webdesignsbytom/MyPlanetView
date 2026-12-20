@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 // Icons
 import { FaExternalLinkAlt, FaRegCopy } from 'react-icons/fa';
 import { IoShareSocial } from 'react-icons/io5';
-import { FiLink } from 'react-icons/fi';
+import { FiCheck, FiLink } from 'react-icons/fi';
 // Components
 import Button from '@/components/common/Button';
 import ShareLinkButton from '@/components/common/ShareLinkButton';
@@ -33,6 +33,10 @@ const COPY_FAILED = 'It couldn’t be copied here: select the link and copy it y
  * `feature` (the share dialog's own link, 17 Dec 2026, the user's design): a link icon in the
  * field, "Copy link" the full-size main button, "Share" its icon alone beside it, and the reset's
  * link under them at the right.
+ * `copyInField` (the account page's postcards, 20 Dec 2026, the user's wish: "the buttons dont fit.
+ * there should be a copy icon people can tap on the right inside the input"): the copy button is an
+ * icon inside the field at its right (a tick once copied), so only "Share" (and "Open it") are
+ * buttons, side by side on a phone too.
  */
 function ShareLinkBox({
   link,
@@ -48,6 +52,7 @@ function ShareLinkBox({
   details = null,
   reset = null,
   feature = false,
+  copyInField = false,
   children = null,
 }) {
   const [copied, setCopied] = useState(false);
@@ -85,6 +90,19 @@ function ShareLinkBox({
     ) : null;
 
   const copyLabel = name ? `Copy the link to ${name}` : undefined;
+  const inField = field && copyInField;
+  // The buttons beside (or under) the field: "Copy link" unless it's inside it, "Share", "Open it"
+  const buttonCount = (inField ? 0 : 1) + 1 + (openable ? 1 : 0);
+  const fieldInput = field ? (
+    <input
+      readOnly
+      value={link}
+      aria-label={label}
+      onFocus={(e) => e.target.select()}
+      className={`${INPUT_SURFACE_CLASS} truncate text-sm ${inField ? 'pr-12!' : ''}`}
+      {...fieldProps}
+    />
+  ) : null;
   return (
     <div className='grid gap-2'>
       {feature ? (
@@ -118,21 +136,34 @@ function ShareLinkBox({
         </div>
       ) : (
         <div className={field ? 'grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]' : 'grid'} data-share-link-row>
-          {field ? (
-            <input
-              readOnly
-              value={link}
-              aria-label={label}
-              onFocus={(e) => e.target.select()}
-              className={`${INPUT_SURFACE_CLASS} truncate text-sm`}
-              {...fieldProps}
-            />
-          ) : null}
-          <div className={`grid gap-2 sm:grid-flow-col sm:grid-cols-none sm:auto-cols-max ${openable ? 'grid-cols-3' : 'grid-cols-2'} ${field ? '' : 'sm:justify-start'}`} data-share-link-actions>
-            <Button quiet small onClick={copy} ariaLabel={copyLabel}>
-              <FaRegCopy aria-hidden='true' className='self-center' />
-              <span>{copied ? 'Copied' : 'Copy link'}</span>
-            </Button>
+          {inField ? (
+            <span className='relative grid' data-share-link-field=''>
+              {fieldInput}
+              {/* A copy icon to tap inside the field, at its right */}
+              <button
+                type='button'
+                onClick={copy}
+                aria-label={copyLabel || 'Copy link'}
+                title='Copy link'
+                className='absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-md text-base text-atlas-gold transition hover:bg-atlas-gold/15 pointer-coarse:size-10'
+                data-share-link-copy={copied ? 'copied' : ''}
+              >
+                {copied ? <FiCheck aria-hidden='true' strokeWidth={3} /> : <FaRegCopy aria-hidden='true' />}
+              </button>
+            </span>
+          ) : (
+            fieldInput
+          )}
+          <div
+            className={`grid gap-2 sm:grid-flow-col sm:grid-cols-none sm:auto-cols-max ${['grid-cols-1', 'grid-cols-2', 'grid-cols-3'][buttonCount - 1]} ${field ? '' : 'sm:justify-start'}`}
+            data-share-link-actions
+          >
+            {inField ? null : (
+              <Button quiet small onClick={copy} ariaLabel={copyLabel}>
+                <FaRegCopy aria-hidden='true' className='self-center' />
+                <span>{copied ? 'Copied' : 'Copy link'}</span>
+              </Button>
+            )}
             <ShareLinkButton small icon={<IoShareSocial aria-hidden='true' className='self-center' />} link={link} message={message} subject={subject} contentType={contentType} name={name} />
             {openable ? (
               <a

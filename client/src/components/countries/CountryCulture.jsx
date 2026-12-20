@@ -15,9 +15,11 @@ const CUSTOMS = [
 /**
  * Culture and customs (19 Dec 2026, the guides' new look), on the page's ground: greetings,
  * tipping and what to wear side by side, each with its icon in a gold ring, then the etiquette
- * with burgundy ticks; what to eat on a navy card, as a menu; and a few phrases as a phrase book
+ * with burgundy ticks; what to eat on a navy card, as a menu (each dish's name, a dotted leader
+ * and a star); and a few phrases as a phrase book
  * ruled in gold (a table: the phrase, how to say it, what it means; the middle column only when
- * the content gives pronunciations).
+ * the content gives pronunciations), its rows a size under the page's words (20 Dec 2026, the
+ * user's wish: one size smaller, so the three columns fit a phone better).
  */
 function CountryCulture({ culture, named = null }) {
   const { etiquette, food, phrases } = culture;
@@ -76,10 +78,22 @@ function CountryCulture({ culture, named = null }) {
             <span className='h-px bg-current' />
           </span>
         </header>
-        <dl className='grid gap-x-12 gap-y-6 md:grid-cols-2 xl:grid-cols-3'>
+        {/* Each dish as a menu's line: its name, a dotted leader and a gold star, then what it is;
+            on a phone a dashed line between dishes (20 Dec 2026, the user's wish: it was a wall of
+            words there) */}
+        <dl className='grid gap-y-5 md:grid-cols-2 md:gap-x-12 md:gap-y-7 xl:grid-cols-3'>
           {food.map((dish) => (
-            <div key={dish.name} className='grid content-start gap-1.5'>
-              <dt className='guide-card-gold text-lg font-bold leading-tight'>{dish.name}</dt>
+            <div
+              key={dish.name}
+              className='guide-card-rule grid content-start gap-2 border-t border-dashed pt-5 first:border-t-0 first:pt-0 md:border-t-0 md:pt-0'
+              data-guide-dish=''
+            >
+              <dt className='grid grid-cols-[minmax(0,max-content)_minmax(1.5rem,1fr)_auto] items-end gap-2'>
+                <span className='guide-card-gold text-lg font-bold leading-tight'>{dish.name}</span>
+                <span aria-hidden='true' className='guide-card-gold mb-1.5 border-b-2 border-dotted border-current opacity-50' data-dish-leader='' />
+                {/* Drawn by CSS, so the term's words are the dish's name alone */}
+                <span aria-hidden='true' className="guide-card-gold mb-0.5 text-xs before:content-['✦']" data-dish-star='' />
+              </dt>
               <dd className='leading-relaxed opacity-90'>{dish.text}</dd>
             </div>
           ))}
@@ -110,7 +124,7 @@ function CountryCulture({ culture, named = null }) {
               </th>
             </tr>
           </thead>
-          <tbody className='text-lg'>
+          <tbody className='text-base'>
             {phrases.items.map((item) => (
               <tr key={item.phrase} className='align-top'>
                 <th scope='row' className='py-3 pr-4 font-bold'>

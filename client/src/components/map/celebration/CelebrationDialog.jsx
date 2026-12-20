@@ -18,6 +18,7 @@ import CountryCelebrationPicture from './CountryCelebrationPicture';
 import LandmarkModelImage from './LandmarkModelImage';
 import LandmarkPhotoPrint from './LandmarkPhotoPrint';
 import OneShotPicture from '@/components/oneShots/OneShotPicture';
+import OneShotStamp from '@/components/oneShots/OneShotStamp';
 import { MedalFace } from '@/components/achievements/CollectionMedal';
 // Utils
 import { countryName } from '@/utils/map/countries';
@@ -25,7 +26,7 @@ import { CELEBRATION_KICKERS, completionText, completionTitle, countryCelebratio
 import { landmarkPlace } from '@/utils/map/ukNations';
 import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
-import { ONE_SHOTS_NAME, oneShotProgress, progressWords } from '@/utils/oneShots/oneShotWords';
+import { ONE_SHOTS_NAME, ONE_SHOT_LIST_LABELS, oneShotProgress, progressWords, tickedWords } from '@/utils/oneShots/oneShotWords';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
@@ -46,7 +47,11 @@ const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion
  *     region, a UK nation) marked visited or lived in from its ticket: its page in the passport;
  *   - `{ kind: 'oneShot', itemKey, seenOn, datePrecision, countryCode, photoUrl }`: an item of
  *     Life's One Shots ticked for the first time (24 Nov 2026): its photo, and how far along its
- *     list is; no stamp and no passport button (the user: nothing in the passport yet);
+ *     list is; no passport stamp and no passport button (the user: nothing in the passport yet).
+ *     Its card a ticket since 20 Dec 2026 (the user's wish: it "doesnt look great"): "Life's One
+ *     Shots · Wildlife" printed over "Seen it!" and its name, when and where it was seen, a gold
+ *     rubber stamp of its own coming down beside them (OneShotStamp), and under a dashed tear line
+ *     how far along its list is, in words and as a gold bar;
  *   - `{ kind: 'bucket', itemId, title, countryCode, photoUrl, progress }`: a bucket list item
  *     ticked off (10 Dec 2026, the user's wish): its photo (else its country's outline), how far
  *     the list is and its next reward, and "Share a picture" (`onShare`: "I ticked something off
@@ -223,12 +228,25 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 stamp under it (25 Nov 2026, the user's wish: a country's has no kicker, and its close
                 stamp stood on a row of its own). A One Shot has no passport stamp (24 Nov 2026, the
                 user: nothing in the passport yet) */}
+            {/* A One Shot's ticket says what it's from on a row of its own, as a boarding pass prints
+                its airline, the close stamp at its end */}
+            {shot ? (
+              <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3'>
+                <p className='text-2xs uppercase tracking-xl text-atlas-gold-muted' data-celebration-list={shot.list}>
+                  {ONE_SHOTS_NAME} · {ONE_SHOT_LIST_LABELS[shot.list]}
+                </p>
+                <CloseStamp label='Close' onClick={onClose} small />
+              </div>
+            ) : null}
             <div
-              className={`grid items-start gap-3 ${noStamp ? 'grid-cols-[minmax(0,1fr)_auto]' : isComplete ? 'grid-cols-[minmax(0,1fr)_8rem]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}
+              className={`grid items-start gap-3 ${isBucket ? 'grid-cols-[minmax(0,1fr)_auto]' : isComplete ? 'grid-cols-[minmax(0,1fr)_8rem]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}
             >
               <div className='grid content-start gap-2'>
                 {kicker ? <p className='font-travel text-lg uppercase tracking-wide text-poster-red-deep'>{kicker}</p> : null}
-                <h2 id={titleId} className='font-travel text-2xl leading-tight text-colour6 [overflow-wrap:anywhere]'>
+                <h2
+                  id={titleId}
+                  className={`font-travel leading-tight text-colour6 [overflow-wrap:anywhere] ${isOneShot ? 'text-3xl font-bold' : 'text-2xl'}`}
+                >
                   {heading}
                 </h2>
                 <p id={textId} className='text-sm'>
@@ -237,7 +255,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                   ) : isBucket ? (
                     <>Ticked off your bucket list.</>
                   ) : isOneShot ? (
-                    <>Ticked in {ONE_SHOTS_NAME}.</>
+                    tickedWords(shot?.list, celebration)
                   ) : isLandmark ? (
                     <>
                       Stamped in your passport.
@@ -249,11 +267,17 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 </p>
               </div>
               <div className='grid justify-items-end gap-1'>
-                <CloseStamp label='Close' onClick={onClose} small />
+                {shot ? null : <CloseStamp label='Close' onClick={onClose} small />}
                 {/* The stamp as the passport has it, pressed down onto the ticket. Room above it
                     (pt-3): tilted up to 10°, a 7.5rem stamp's top corner rises about 10px (24 Nov
                     2026, the user's report: Mongolia's was cut off) */}
                 {/* A place completed: its gold medal comes down as a stamp does */}
+                {/* A One Shot: its own gold rubber stamp, never a passport's */}
+                {shot ? (
+                  <div aria-hidden='true' className='grid justify-self-stretch pt-1 motion-safe:animate-stamp-slam' data-celebration-one-shot-stamp=''>
+                    <OneShotStamp list={shot.list} />
+                  </div>
+                ) : null}
                 {isComplete ? (
                   <div aria-hidden='true' className='grid justify-self-stretch justify-items-center pt-3 motion-safe:animate-stamp-slam' data-celebration-medal='gold'>
                     <MedalFace tier='gold' earned large className='-rotate-6' />
@@ -288,10 +312,20 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose 
                 {bucketProgressWords(celebration.progress)}.
               </p>
             ) : null}
+            {/* How far along its list is, under a dashed tear line across the ticket: in words,
+                then a gold bar */}
             {shotProgress ? (
-              <p className='text-sm font-medium' data-celebration-progress={shotProgress.have}>
-                {progressWords(shot.list, shotProgress)} ticked.
-              </p>
+              <div className='-mx-5 grid gap-2 border-t border-dashed border-atlas-gold-muted px-5 pt-4' data-celebration-tally=''>
+                <p className='text-sm font-medium' data-celebration-progress={shotProgress.have}>
+                  {progressWords(shot.list, shotProgress)} ticked.
+                </p>
+                <span aria-hidden='true' className='grid h-2.5 overflow-hidden rounded-full border border-atlas-gold-muted bg-atlas-deep/50' data-celebration-bar=''>
+                  <span
+                    className='h-full rounded-full bg-atlas-gold'
+                    style={{ width: `${Math.round((100 * shotProgress.have) / Math.max(1, shotProgress.total))}%` }}
+                  />
+                </span>
+              </div>
             ) : null}
             {total ? (
               <p className='text-sm font-medium' data-celebration-progress={beenTo}>

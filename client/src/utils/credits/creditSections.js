@@ -9,7 +9,16 @@ import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/constants/routes';
 import { GLOBE_CREDIT, HOME_PLACES } from '@/utils/home/destinations';
-import { ABOUT_HERO_PHOTOS, PLANS_PHOTO, TRAVELLER_PHOTOS, aboutHeroPictures, plansPicture, travellerPicture } from '@/utils/about/aboutPictures';
+import {
+  ABOUT_BAND_PHOTOS,
+  ABOUT_HERO_PHOTOS,
+  PLANS_PHOTO,
+  TRAVELLER_PHOTOS,
+  aboutBandPictures,
+  aboutHeroPictures,
+  plansPicture,
+  travellerPicture,
+} from '@/utils/about/aboutPictures';
 import { FAQ_BANNER_SLUG, faqBannerPicture } from '@/utils/faq/faqPictures';
 import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
 import { HERO_PHOTOS, heroPictures } from '@/utils/bucketList/bucketHero';
@@ -127,9 +136,16 @@ function pagesSection({ photos, nameOf }) {
       entry(`about:${photo.key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(aboutHeroPictures()[at]) }),
     ),
     ...Object.entries(TRAVELLER_PHOTOS).map(([id, photo]) =>
-      entry(`about:${id}`, photo.title, '“Who it is for”', photo, { picture: pictureOf(travellerPicture(id)), note: CROPPED_WORDS }),
+      entry(`about:${id}`, photo.title, '“Who it is for”', photo, {
+        picture: pictureOf(travellerPicture(id)),
+        note: photo.noCropNote ? null : CROPPED_WORDS,
+      }),
     ),
     entry('about:plans', PLANS_PHOTO.title, 'The banner to the plans', PLANS_PHOTO, { picture: pictureOf(plansPicture()), note: CROPPED_WORDS }),
+    // The three under "How it works" (20 Dec 2026): Pexels', which doesn't ask to say a photo was cut
+    ...ABOUT_BAND_PHOTOS.map((photo, at) =>
+      entry(`about:${photo.key}`, photo.title, 'Under “How it works”', photo, { picture: pictureOf(aboutBandPictures()[at]) }),
+    ),
   ];
   const faq = [fromLandmark(FAQ_BANNER_SLUG, { id: 'faq', place: 'The banner at the foot of the page' }, faqBannerPicture())];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>

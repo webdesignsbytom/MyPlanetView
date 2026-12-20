@@ -121,18 +121,28 @@ export function judgeGuess(code, model) {
 export const SQUARE_CLOSE_KM = 1000;
 export const SQUARE_NEAR_KM = 3000;
 
-/** The square a guess gets in the result: right, under 1,000 km, under 3,000 km, or further. */
-export function squareFor(guess) {
-  if (guess.correct) return '🟩';
-  if (guess.km === null || guess.km === undefined) return '🟥';
-  if (guess.km < SQUARE_CLOSE_KM) return '🟨';
-  if (guess.km < SQUARE_NEAR_KM) return '🟧';
-  return '🟥';
+/**
+ * How close a guess was, for its square: 'right', 'close' (under 1,000 km), 'near' (under
+ * 3,000 km) or 'far' (further, or no distance known).
+ */
+export function squareKind(guess) {
+  if (guess.correct) return 'right';
+  if (guess.km === null || guess.km === undefined) return 'far';
+  if (guess.km < SQUARE_CLOSE_KM) return 'close';
+  if (guess.km < SQUARE_NEAR_KM) return 'near';
+  return 'far';
 }
 
+/** Each kind's square in the result pasted into chats. */
+export const KIND_SQUARES = Object.freeze({ right: '🟩', close: '🟨', near: '🟧', far: '🟥' });
+
+/** The square a guess gets in the result: right, under 1,000 km, under 3,000 km, or further. */
+export const squareFor = (guess) => KIND_SQUARES[squareKind(guess)];
+
 /**
- * One day's play as kept: `{ guesses, result }`, `result` 'won', 'lost' or null while it goes
- * on. -> where it's got to: `done`, `won`, `hint` (the name shows), `left` (guesses left).
+ * One day's play as kept: `{ guesses, result, playedAt? }`, `result` 'won', 'lost' or null while
+ * it goes on, `playedAt` the time of its last guess (ms; plays kept before 20 Dec 2026 have none).
+ * -> where it's got to: `done`, `won`, `hint` (the name shows), `left` (guesses left).
  */
 export function playState(play) {
   const guesses = play?.guesses || [];
@@ -147,11 +157,16 @@ export function playState(play) {
   };
 }
 
-/** A play with one more guess (judged), finished when it's right or the sixth. */
-export function withGuess(play, guess) {
+/**
+ * A play with one more guess (judged), finished when it's right or the sixth. Given `at` (the
+ * time, ms), it's kept as `playedAt`, so the game history can say when the game was played
+ * (20 Dec 2026, the user's wish: the landmark's day alone, a UTC day, can be the day before
+ * where they live).
+ */
+export function withGuess(play, guess, at = null) {
   const guesses = [...(play?.guesses || []), guess];
   const result = guess.correct ? 'won' : guesses.length >= DAILY_GUESSES ? 'lost' : null;
-  return { guesses, result };
+  return Number.isFinite(at) && at > 0 ? { guesses, result, playedAt: at } : { guesses, result };
 }
 
 const CODE = /^[A-Z]{2}$/;
@@ -184,6 +199,7 @@ export function readPlays(text) {
     const won = guesses.some((guess) => guess.correct);
     const result = won ? 'won' : guesses.length >= DAILY_GUESSES ? 'lost' : null;
     plays[number] = { guesses: won ? guesses.slice(0, guesses.findIndex((guess) => guess.correct) + 1) : guesses, result };
+    if (Number.isFinite(play.playedAt) && play.playedAt > 0) plays[number].playedAt = Math.round(play.playedAt);
   }
   return plays;
 }

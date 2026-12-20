@@ -1115,7 +1115,7 @@ test.describe('a landmark model’s card', () => {
     await expect(card.locator('img')).toHaveCount(1);
     // About the place: Wikipedia's words, its facts, the tick and the article
     const about = card.locator('[data-landmark-about]');
-    await expect(about.getByRole('heading', { level: 3, name: 'About Big Ben' })).toBeVisible();
+    await expect(about.getByRole('heading', { level: 3, name: 'Big Ben', exact: true })).toBeVisible();
     await expect(about.locator('p').first()).toContainText('Big Ben');
     await expect(about.locator('dt', { hasText: 'Where' }).locator('+ dd')).toHaveText('Westminster, United Kingdom');
     await expect(about.locator('dt', { hasText: 'World Heritage' }).locator('+ dd')).toHaveText('Westminster Palace and Abbey');
@@ -1160,6 +1160,25 @@ test.describe('a landmark model’s card', () => {
     await page.keyboard.press('Escape');
     await expect(party).toBeHidden();
     await expect(card).toBeVisible();
+  });
+
+  // 20 Dec 2026, the user's report: at a fixed height a tall model (Big Ben) came out thin on a
+  // phone; "id rather have it a wider image and not worry about some being different heights"
+  test('a model’s picture is as wide as it can be, its height following', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const map = await openCountryMap(page, 'United Kingdom');
+    await map.getByRole('button', { name: /^List the .*landmarks and pins$/ }).click();
+    await page.locator('[data-list-model="big-ben"]').click();
+    const card = page.getByRole('dialog', { name: 'Big Ben' });
+    const picture = card.locator('[data-landmark-model-picture] img');
+    await expect(picture).toBeVisible();
+    await expect.poll(() => picture.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    const [box, room] = await Promise.all([picture.boundingBox(), card.locator('[data-landmark-model-picture]').boundingBox()]);
+    // 15rem on a phone, 20rem from lg, never wider than its column
+    const widest = page.viewportSize().width >= 1024 ? 320 : 240;
+    expect(Math.abs(box.width - Math.min(widest, room.width))).toBeLessThan(1);
+    // Big Ben is taller than it's wide, so its picture is too
+    expect(box.height).toBeGreaterThan(box.width);
   });
 
   test('the list opens a landmark’s card too, for the keyboard', async ({ page }) => {

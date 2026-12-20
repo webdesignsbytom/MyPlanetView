@@ -172,6 +172,14 @@ export const CHALLENGE_LOOKUP_RATE_LIMIT = {
   max: 30,
 };
 
+// A friends challenge's proofs added per user an hour (a list's thing done or a result, each a
+// photo: docs/JOBS.md job 23)
+export const CHALLENGE_PROOF_HOURLY_USER_LIMIT = {
+  name: 'challenge-proof-user-hour',
+  windowMs: 60 * MINUTES,
+  max: 60,
+};
+
 // The links in emails people can stop (their picture, unsubscribing), per IP (docs/API.md "Emails")
 export const EMAIL_LINK_RATE_LIMIT = {
   name: 'email-link',

@@ -153,6 +153,19 @@ function CountryListPanel({
     />
   );
 
+  const stringsButton = (
+    <MapActionButton quiet onClick={onOpenStrings}>
+      <FaThumbtack aria-hidden='true' className='self-center' />
+      <span>Strings</span>
+    </MapActionButton>
+  );
+  const capitalsButton = (
+    <MapActionButton quiet onClick={onOpenCapitals}>
+      <FaCity aria-hidden='true' className='self-center' />
+      <span>Capital cities</span>
+    </MapActionButton>
+  );
+
   return (
     <CountryTicket title='Countries' kicker='Travel log, A to Z' onClose={onClose}>
       {locked ? <VerifyFirstNote action='tick off countries' /> : null}
@@ -177,18 +190,19 @@ function CountryListPanel({
               <span>Scan your photos</span>
             </Link>
           ) : null}
-          {onOpenStrings ? (
-            <MapActionButton quiet onClick={onOpenStrings}>
-              <FaThumbtack aria-hidden='true' className='self-center' />
-              <span>Strings</span>
-            </MapActionButton>
-          ) : null}
-          {onOpenCapitals ? (
-            <MapActionButton quiet onClick={onOpenCapitals}>
-              <FaCity aria-hidden='true' className='self-center' />
-              <span>Capital cities</span>
-            </MapActionButton>
-          ) : null}
+          {/* Strings and Capital cities share a row on a phone too (20 Dec 2026, the user's wish),
+              their words short enough; from sm the pair melts into the grid (contents) */}
+          {onOpenStrings && onOpenCapitals ? (
+            <div className='grid grid-cols-2 gap-2 sm:contents' data-list-pair=''>
+              {stringsButton}
+              {capitalsButton}
+            </div>
+          ) : (
+            <>
+              {onOpenStrings ? stringsButton : null}
+              {onOpenCapitals ? capitalsButton : null}
+            </>
+          )}
           {passportHref ? <PassportLink href={passportHref} /> : null}
         </div>
       ) : null}

@@ -23,6 +23,7 @@ import {
 } from '../constants/plans.js';
 import { REFUND_DAYS, monthsFreeWords } from '../plans/billing.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
+import { travelClass } from '../plans/planStamp.js';
 
 const count = (n) => n.toLocaleString('en-GB');
 const perCountry = (planId) => `${count(PLANS[planId].limits.photosPerCountry)} photos of each country, on each map`;
@@ -136,6 +137,15 @@ export const adsLine = {
   lead: 'Business and First Class members never see ad cards on a map.',
   text: 'Not on their own maps or anyone else’s. On a First Class map nobody does: no adverts in your albums or on your shared maps, and travel offers only when you ask for them, at the Travel Desk.',
 };
+
+// The ads line's stamps, one for each class with no ad cards (20 Dec 2026, the user's wish: "a
+// stamp for each class"): the class round the top, what it means round the foot (as the line
+// says: a Business member sees none on any map; on a First Class map nobody does), each at its
+// own angle. Decoration: the line says it in words
+export const adFreeStamps = [
+  { planId: 'REGULAR', top: travelClass('REGULAR').toUpperCase(), foot: 'FOR YOU, ON ANY MAP', tilt: -9 },
+  { planId: 'PREMIUM', top: travelClass('PREMIUM').toUpperCase(), foot: 'FOR ANYONE WHO LOOKS', tilt: 7 },
+];
 
 // What every plan has
 export const everyPlanFeatures = [

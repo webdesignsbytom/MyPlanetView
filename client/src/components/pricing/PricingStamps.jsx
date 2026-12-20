@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 // Constants
 import { CompanyName } from '@/utils/constants/constants';
 // Components
@@ -37,7 +37,45 @@ export function ExtraMapsStamp({ className = '' }) {
 }
 
 /**
- * The gifts banner's stamp: the site's name round the top, "A year of travel" round the foot, a
+ * A class's "Ad free" stamp, for the line about ads under the plans (PricingAdFree; 20 Dec 2026,
+ * the user's wish: "a stamp for each class"): the class round the top (`top`), what it means round
+ * the foot (`foot`), an eye struck through over the band, "Ad free" knocked out of it. `planId` its
+ * mark (`data-pricing-ads-stamp`), `tilt` its angle. Decoration.
+ */
+export function AdFreeStamp({ planId, top, foot, tilt = -8, className = '' }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  return (
+    <RoundStamp
+      top={top}
+      foot={foot}
+      band='AD FREE'
+      ink='text-atlas-gold'
+      tilt={tilt}
+      className={className}
+      data-pricing-ads-stamp={planId}
+      emblem={
+        <>
+          {/* The slash cut out of the eye, so the stroke across it reads as one line */}
+          <defs>
+            <mask id={`${id}-slash`}>
+              <rect width='240' height='240' fill='white' />
+              <path d='M96 99L144 57' stroke='black' strokeWidth='11' strokeLinecap='round' />
+            </mask>
+          </defs>
+          <g fill='none' stroke='currentColor' strokeWidth='3.2' mask={`url(#${id}-slash)`}>
+            <path d='M90 78C99 66 109 60 120 60C131 60 141 66 150 78C141 90 131 96 120 96C109 96 99 90 90 78Z' strokeLinejoin='round' />
+            <circle cx='120' cy='78' r='9' />
+            <circle cx='120' cy='78' r='3.5' fill='currentColor' stroke='none' />
+          </g>
+          <path d='M96 99L144 57' fill='none' stroke='currentColor' strokeWidth='4' strokeLinecap='round' />
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * The gifts banner's stamp:the site's name round the top, "A year of travel" round the foot, a
  * present with its bow over the band, "Gift" knocked out of it. Decoration.
  */
 export function GiftStamp({ className = '' }) {

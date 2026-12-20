@@ -29,6 +29,8 @@ export function storyItemName(story, item) {
   if (story.kind === 'oneShots') return ONE_SHOT_BY_KEY.get(item.itemKey)?.name || item.itemKey;
   if (story.kind === 'capitals') return capitalByKey(item.key)?.name || item.key;
   if (story.kind === 'bucket') return item.title;
+  // A friends challenge won: its title as it was when it finished (docs/JOBS.md job 23)
+  if (story.kind === 'challenges') return item.title;
   return countryName(item.code);
 }
 
@@ -42,6 +44,8 @@ export function storyItemWhen(story, item) {
   if (story.kind === 'oneShots') return formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' });
   // A bucket list item's tick: its day, month or year, or none (10 Dec 2026)
   if (story.kind === 'bucket') return item.on ? formatMomentDate({ happenedOn: item.on, datePrecision: item.datePrecision || 'DAY' }) : '';
+  // A friends challenge won: the day it ended, and how many were in it
+  if (story.kind === 'challenges') return `${formatDay(item.on)}, ${item.memberCount} in it`;
   const day = formatDay(item.on);
   if (item.trip) return day ? `On ${item.trip.title}, ${day}` : `On ${item.trip.title}`;
   return day;
@@ -99,6 +103,9 @@ export function storyLabel(story, { name = null } = {}) {
     // A year's badge (10 Dec 2026): the first thing done that year
     case 'bucketYear':
       return `The first thing ticked off in ${story.year}`;
+    // Friends challenges won (docs/JOBS.md job 23)
+    case 'challengeWins':
+      return story.need === 1 ? 'Your first challenge won' : `${your} ${nth} challenge won`;
     default:
       return ONE_SHOT_UNITS[story.measure] ? `${your} ${nth} ${ONE_SHOT_UNITS[story.measure]}` : null;
   }
@@ -130,6 +137,7 @@ const LIST_HEADINGS = {
   oneShots: 'In the order seen',
   capitals: 'In the order ticked',
   bucket: 'In the order done',
+  challenges: 'In the order won',
 };
 
 /** The list's heading ("In the order you went"), or null when there's no list to show (one thing). */

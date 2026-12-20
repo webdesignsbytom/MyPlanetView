@@ -33,9 +33,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (JOBS.md job 5);
 // the founding members' card among a member's own photos, and its analytics; a free trial's and a
 // payment's analytics say monthly or yearly (JOBS.md job 21)
+// 1.20.0 (20 Dec 2026): friends challenges count much more from the map, show the photos people add
+// as proof to the others in them, and keep each person's final place (JOBS.md job 23)
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-19',
-  version: '1.19.0',
+  lastUpdated: '2026-12-20',
+  version: '1.20.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -50,6 +52,7 @@ export const ANALYTICS_EVENT_WORDS = [
   { events: ['mark_landmark'], words: 'ticking a landmark or confirming one in a photo (never which landmark)' },
   { events: ['mark_capital'], words: 'ticking a capital city (never which one)' },
   { events: ['tick_bucket_list'], words: 'ticking something off your bucket list (how many things are on it and done, never what they are)' },
+  { events: ['post_score'], words: 'adding a result to a friends challenge or ticking a thing off its list (what the challenge counts, never the photo or what it shows)' },
   { events: ['upload_photos'], words: 'uploading photos' },
   { events: ['unlock_achievement'], words: 'earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)' },
   { events: ['select_content'], words: 'opening a 3D landmark model’s card (never which one)' },
@@ -356,7 +359,7 @@ export const PrivacySectionsArray = [
       'Flights you log: the two airports, the day, the airline and the flight number. A boarding pass’s barcode is read in your own browser and only those details are sent to us, never the pass itself or the name on it.',
       'Your passport’s travellers page: a photo of each traveller, one you upload for the passport or one you choose from your map’s photos, how it is cropped, and a signature drawn with a finger or mouse. A photo you upload for the passport is kept for it alone, never added to your map’s photos, and is deleted when you replace it, take it off, or delete the traveller or the map. Everyone who can open the map’s passport sees them, people with its share link included.',
       'What you bring from Polarsteps: your browser reads the download you choose and sends us only the trips, photos and stories you pick from it.',
-      'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge or a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
+      'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge, the others in it see your name, your score from the map you chose (and how much of it has a photo), and the photos you add to it as proof with your few words, never where they were taken, your map or your places; when it finishes, your place in it is kept for your map’s badges, even if the challenge is later deleted. In a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
       `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them.`,
       'Gifts you buy: the plan, who it’s for and your message, if you write them. Anyone with the gift’s code sees those on its page, with your name as who it’s from.',
       `Print shop orders: what you ordered and paid, the name, address and (if you give it) phone number it goes to, yours or someone else’s, a gift note, and the print file made from your photo. Printful receives the address, phone number, gift note and print file to make and post it. The address, note and print file are deleted ${SHOP_CLAIMS_DAYS} days after the order is posted, refunded or cancelled, in case something goes wrong with it; what was ordered and paid stays with the payment records.`,

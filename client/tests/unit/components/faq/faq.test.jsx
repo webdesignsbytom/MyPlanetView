@@ -271,7 +271,9 @@ describe('FaqPageHeader', () => {
     // hero"): the red "Travel guide" on the front print, the site's name, "Air mail" and a red
     // "Questions answered"
     const postmarks = [...prints.querySelectorAll('svg[data-faq-postmark]')];
-    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['name', 'air', 'answered', 'guide']);
+    // and (20 Dec 2026, the user's wish) a green "Passport control" with wavy lines in the
+    // passport print's bottom-left corner
+    expect(postmarks.map((mark) => mark.getAttribute('data-faq-postmark'))).toEqual(['name', 'air', 'answered', 'guide', 'passport']);
     const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
     expect(mark('guide').textContent).toContain('TRAVEL');
     expect(mark('guide').textContent).toContain('GUIDE');
@@ -281,6 +283,19 @@ describe('FaqPageHeader', () => {
     expect(mark('air').textContent).toContain('MAIL');
     expect(mark('answered').textContent).toContain('ANSWERED');
     expect(mark('answered').getAttribute('class')).toContain('postmark-red');
+    expect(mark('passport').textContent).toContain('PASSPORT');
+    expect(mark('passport').textContent).toContain('CONTROL');
+    expect(mark('passport').getAttribute('class')).toContain('postmark-green');
+    expect(mark('passport').getAttribute('viewBox')).toBe('0 0 300 200');
+    // Only "Air mail" a plane, and blue (the same day, the user's wish: "all the stamps on the faq
+    // page are planes. change them up to other stamps and make 1 blue")
+    expect(mark('air').getAttribute('class')).toContain('postmark-blue');
+    expect(mark('answered').querySelector('[data-postmark-middle="compass"]')).not.toBeNull();
+    expect(mark('guide').querySelector('[data-postmark-middle="globe"]')).not.toBeNull();
+    // The ship: upright (not the plane's tilt), 58 wide
+    expect(mark('passport').querySelector('g[transform] svg')).toBeNull();
+    expect(mark('passport').querySelector('svg').getAttribute('width')).toBe('58');
+    expect(mark('air').querySelector('g[transform] svg')).not.toBeNull();
     // Each word path's id its own, as there are several on the page
     const ids = [...prints.querySelectorAll('svg[data-faq-postmark] path[id]')].map((path) => path.id);
     expect(new Set(ids).size).toBe(ids.length);

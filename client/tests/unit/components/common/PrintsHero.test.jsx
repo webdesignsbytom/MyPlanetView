@@ -149,6 +149,19 @@ describe('PrintsHero', () => {
     const print = container.querySelector('[data-test-print]');
     expect(print.className).toContain('absolute');
     expect(container.querySelector('header').firstElementChild.className).not.toContain('text-center');
+    expect(container.querySelector('[data-words-align]').getAttribute('data-words-align')).toBe('start');
+  });
+
+  // The FAQ's (20 Dec 2026, the user's wish: "On phones the faq hero might as well have centered
+  // text"): centred below sm, from the start beside the prints and on wider screens
+  it('centres its words on phones when asked, from the start from sm', () => {
+    const { container } = show({ centredOnPhones: true, wordsAt: 'third' });
+    const words = container.querySelector('[data-words-align]');
+    expect(words.getAttribute('data-words-align')).toBe('centred-on-phones');
+    const classes = words.className.split(/\s+/);
+    for (const name of ['justify-items-center', 'text-center', 'sm:justify-items-start', 'sm:text-start']) expect(classes).toContain(name);
+    expect(classes).not.toContain('justify-items-start');
+    expect(words.querySelector('h1#test-title')).toBeTruthy();
   });
 
   // 17 Dec 2026, the user's wish: the About page's curved gold underline under every title

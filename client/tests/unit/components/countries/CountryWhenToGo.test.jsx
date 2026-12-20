@@ -135,6 +135,13 @@ describe('CountryWhenToGo', () => {
     expect(tiles.map((tile) => tile.getAttribute('data-key-tile'))).toEqual(['best', 'good', 'avoid']);
     expect(tiles.map((tile) => tile.className.match(/month-\w+/)[0])).toEqual(['month-best', 'month-good', 'month-avoid']);
     for (const tile of tiles) expect(tile.getAttribute('aria-hidden')).toBe('true');
+    // Each rating in a dashed box of its own; the strip's note the card's width on a phone, beside
+    // the ring from sm (20 Dec 2026, the user's wish)
+    const ratings = [...card.querySelectorAll('[data-month-key-rating]')];
+    expect(ratings.map((box) => box.getAttribute('data-month-key-rating'))).toEqual(['best', 'good', 'avoid']);
+    for (const box of ratings) expect(box.className).toContain('guide-key-box');
+    const note = [...head.querySelectorAll('p')].find((p) => p.textContent.includes('For Paris and the north.'));
+    expect(note.className.split(/\s+/)).toEqual(expect.arrayContaining(['col-span-2', 'sm:col-span-1', 'sm:col-start-2']));
     const link = card.querySelector('a[data-month-link="4"]');
     expect(link.className).toContain('rounded-full');
     expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');

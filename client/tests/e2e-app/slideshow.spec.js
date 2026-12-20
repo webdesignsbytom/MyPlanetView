@@ -154,6 +154,44 @@ test.describe('Slideshows', () => {
     await expect(saidIn(trip)).toContainText('Photo 1 of 3');
   });
 
+  // 20 Dec 2026, the user's wish: while its photos load, the stage is the panels' loading page (the
+  // dashed ring turning round a stamp, over the faint passport stamps), filling it, never a plain
+  // spinner on the navy
+  test('while its photos load, the stage is the panels’ loading page', { tag: '@phone' }, async ({ page }) => {
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await list.getByRole('button', { name: 'France', exact: true }).click();
+    const france = page.getByRole('dialog', { name: 'France' });
+    // What the stage shows before its first slide, caught as it's drawn
+    await page.evaluate(() => {
+      window.__showLoading = null;
+      new MutationObserver(() => {
+        const box = document.querySelector('[data-slideshow-loading]');
+        if (!box || window.__showLoading) return;
+        const loading = box.querySelector('[data-panel-busy]');
+        const stage = box.closest('[data-slide-id]').getBoundingClientRect();
+        const own = loading.getBoundingClientRect();
+        window.__showLoading = {
+          words: loading.textContent.trim(),
+          role: loading.getAttribute('role'),
+          ring: Boolean(loading.querySelector('[data-busy-ring]')),
+          wide: own.width / stage.width,
+          tall: own.height / stage.height,
+        };
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await france.getByRole('button', { name: 'Play slideshow' }).click();
+    const show = page.getByRole('dialog', { name: 'Slideshow: France' });
+    await expect(show.getByRole('article', { name: 'Moment: Got engaged at the Eiffel Tower' })).toBeVisible();
+    await expect(show.locator('[data-slideshow-loading]')).toHaveCount(0);
+    const seen = await page.evaluate(() => window.__showLoading);
+    expect(seen).toMatchObject({ words: 'Loading the photos…', role: 'status', ring: true });
+    // It fills the stage, but for the stage's own margin
+    expect(seen.wide).toBeGreaterThan(0.85);
+    expect(seen.tall).toBeGreaterThan(0.85);
+  });
+
   test('a share link’s map plays for someone signed out', async ({ page }) => {
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);

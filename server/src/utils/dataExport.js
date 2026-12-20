@@ -67,6 +67,9 @@ export function exportAccountView({
   referralCode = null,
   referralRewards = [],
   dealOffers = [],
+  challengeEntries = [],
+  challengeProofs = [],
+  challengeResults = [],
   avatarUrl = null,
   now = new Date(),
 }) {
@@ -146,6 +149,38 @@ export function exportAccountView({
       since: iso(m.createdAt),
     })),
     photosOnOtherMaps,
+    // Friends challenges (docs/API.md "Friends challenges"): those they're in, the photos they
+    // linked as proof and their places in the finished ones
+    friendsChallenges: {
+      in: challengeEntries.map((e) => ({
+        title: e.challenge.title,
+        counts: e.challenge.measure,
+        from: iso(e.challenge.startsOn),
+        to: iso(e.challenge.endsOn),
+        youStartedIt: e.challenge.createdById === user.id,
+        mapCounting: e.map?.name ?? null,
+        joined: iso(e.joinedAt),
+        count: e.count,
+        rank: e.rank ?? null,
+      })),
+      proofs: challengeProofs.map((p) => ({
+        challenge: p.challenge?.title ?? null,
+        thing: p.item?.title ?? null,
+        amount: p.amount ?? null,
+        note: p.note ?? null,
+        photoId: p.photoId,
+        added: iso(p.createdAt),
+      })),
+      results: challengeResults.map((r) => ({
+        title: r.title,
+        counted: r.measure,
+        place: r.rank,
+        count: r.count,
+        of: r.memberCount,
+        medal: r.medal ?? null,
+        ended: iso(r.endedOn),
+      })),
+    },
   };
 }
 

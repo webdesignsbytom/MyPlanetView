@@ -63,6 +63,20 @@ describe('Postmark', () => {
     }
   });
 
+  // The FAQ's (20 Dec 2026, the user's wish: its stamps were all planes)
+  it('can have a compass rose or a globe in the middle, round its centre', () => {
+    const { container: compass } = render(<Postmark id='c' top='QUESTIONS' bottom='ANSWERED' middle='compass' />);
+    const rose = compass.querySelector('[data-postmark-middle="compass"]');
+    expect(rose.getAttribute('fill')).toBe('currentColor');
+    expect(rose.querySelectorAll('path')).toHaveLength(2);
+    expect(compass.querySelector('g[transform] svg')).toBeNull();
+    const { container: globe } = render(<Postmark id='g' top='TRAVEL' bottom='GUIDE' middle='globe' />);
+    const world = globe.querySelector('[data-postmark-middle="globe"]');
+    expect(world.getAttribute('stroke')).toBe('currentColor');
+    expect([world.querySelector('circle').getAttribute('cx'), world.querySelector('circle').getAttribute('cy')]).toEqual(['100', '100']);
+    expect(world.querySelector('ellipse')).not.toBeNull();
+  });
+
   it('draws its lines to the right with waves="right", as with true', () => {
     const { container } = render(<Postmark id='r' waves='right' middle='mountains' />);
     const svg = container.querySelector('svg');

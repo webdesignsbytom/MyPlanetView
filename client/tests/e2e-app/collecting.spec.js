@@ -105,7 +105,7 @@ test('every landmark on a ticket opens its own card: about it, its model or its 
   const machu = await openLandmark(page, ticket, 'Machu Picchu');
   await expect(machu.locator('[data-landmark-picture]')).toHaveAttribute('data-landmark-picture', 'model');
   await expect(machu.locator('[data-landmark-model="machu-picchu"]')).toBeVisible();
-  await expect(machu.getByRole('heading', { name: 'About Machu Picchu' })).toBeVisible();
+  await expect(machu.getByRole('heading', { level: 3, name: 'Machu Picchu', exact: true })).toBeVisible();
   // A few sentences from its own Wikipedia article, credited (15 Dec 2026, the user's wish: "can
   // we not have a little infomation about the place instead of just saying read on wikipedia")
   const words = machu.locator('[data-landmark-words]');

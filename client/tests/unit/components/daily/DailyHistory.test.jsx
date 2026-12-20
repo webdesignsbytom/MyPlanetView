@@ -34,9 +34,25 @@ describe('the game history', () => {
     expect(loading.querySelector('[data-busy-ring]')).toBeTruthy();
     rerender(<DailyHistory plays={playsFor(3)} today={4} models={MODELS} />);
     expect(items()).toEqual(['3', '2', '1']);
-    expect(document.querySelector('[data-daily-history-count]').textContent).toBe('3 games, kept in this browser.');
+    expect(document.querySelector('[data-daily-history-count]').textContent).toBe('3 games, newest first, kept in this browser.');
     expect(screen.getByRole('list', { name: 'Your games' })).toBeTruthy();
     expect(screen.queryByText(/^Show all/)).toBeNull();
+  });
+
+  // 20 Dec 2026, the user's wish: "what my total score is. And what these squares mean"
+  it('gives the totals and the squares’ key before the games, in the viewer’s unit', () => {
+    const lost = { guesses: Array.from({ length: 6 }, () => ({ code: 'SE', correct: false, km: 400, direction: 'E' })), result: 'lost' };
+    render(<DailyHistory plays={{ ...playsFor(2), 3: lost }} today={4} models={MODELS} unit='miles' />);
+    const totals = document.querySelector('[data-daily-history-totals]');
+    expect([...totals.querySelectorAll('dd')].map((dd) => dd.textContent)).toEqual(['3', '2', '1']);
+    const key = document.querySelector('[data-daily-history-key]');
+    expect(key.textContent).toContain('Under 621 miles away');
+    const games = document.querySelector('#daily-history-games');
+    expect(totals.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(key.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector('[data-daily-history-item="3"] [data-daily-history-marks] li .sr-only').textContent).toBe(
+      'Guess 1, Sweden: 249 miles away, to the east.'
+    );
   });
 
   it('lists the numbers alone when the landmarks couldn’t load', () => {

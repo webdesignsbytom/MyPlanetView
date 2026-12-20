@@ -132,8 +132,12 @@ describe('loadStore', () => {
     expect(db.offerClicks.length).toBe(4);
     expect(db.goals.map((g) => g.id)).toEqual(['goal-ten', 'goal-bucket', 'goal-isles', 'goal-sam-asia']);
     expect(db.badgeAwards.length).toBeGreaterThan(0);
-    expect(db.challenges.map((c) => c.id)).toEqual(['challenge-two-years']);
-    expect(db.challengeEntries).toHaveLength(3);
+    // One of each kind of challenge (docs/JOBS.md job 23), with their people, things, proof and results
+    expect(db.challenges.map((c) => c.id)).toEqual(['challenge-two-years', 'challenge-summer-2025', 'challenge-rally-crew', 'challenge-landmarks-ever', 'challenge-miles-2026']);
+    expect(db.challengeEntries).toHaveLength(11);
+    expect(db.challengeItems).toHaveLength(3);
+    expect(db.challengeProofs).toHaveLength(1);
+    expect(db.challengeResults).toHaveLength(2);
     expect(db.vsGroups.map((g) => g.id)).toEqual(['vs-friends', 'vs-sams-crew']);
     expect(db.vsMembers).toHaveLength(5);
     expect(db.subdivisionVisits.map((v) => v.code)).toEqual(['US-NY', 'US-MA', 'US-CA']);

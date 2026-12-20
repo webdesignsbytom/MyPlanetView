@@ -60,7 +60,7 @@ describe('badgeGroupLabel', () => {
   });
 
   it('keeps the groups in the suitcase’s order', () => {
-    expect(BADGE_GROUPS.map((group) => group.id)).toEqual(['countries', 'continents', 'special', 'regions', 'landmarks', 'collections', 'oneShots', 'capitals', 'bucket', 'photos']);
+    expect(BADGE_GROUPS.map((group) => group.id)).toEqual(['countries', 'continents', 'special', 'regions', 'landmarks', 'collections', 'oneShots', 'capitals', 'bucket', 'challenges', 'photos']);
   });
 
   // 10 Dec 2026: a badge for each year with something on the bucket list ticked off

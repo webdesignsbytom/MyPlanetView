@@ -59,6 +59,16 @@ const PLACES = { 2: PRINT_PLACES, 3: THREE_PRINT_PLACES, 4: FOUR_PRINT_PLACES };
 // the right one's top corner (About's, 17 Dec 2026)
 export const HERO_POSTMARK_LEFT = 'absolute bottom-0 left-[2%] block h-auto w-[18%] sm:left-0 sm:w-[12%]';
 export const HERO_POSTMARK_RIGHT = 'absolute right-0 top-0 block h-auto w-[30%] sm:w-[22%]';
+// The same from sm, but on phones each moved in diagonally, towards the two prints (About's and
+// Pricing's, 20 Dec 2026, the user's wishes: "move these stamps in diagonally to be closer to the
+// images"): the left one up and right, just under the left print's foot, the right one down and
+// left, just over the right print's top, both still on the paper
+export const HERO_POSTMARK_LEFT_INWARD = 'absolute bottom-[17%] left-[13%] block h-auto w-[18%] sm:bottom-0 sm:left-0 sm:w-[12%]';
+export const HERO_POSTMARK_RIGHT_INWARD = 'absolute right-[7%] top-[8%] block h-auto w-[30%] sm:right-0 sm:top-0 sm:w-[22%]';
+// One more for two prints (Pricing's, 20 Dec 2026, the user's wish: "need 2 more stamps"): across
+// the two prints' feet where they meet (on a phone, where they're staggered, mostly on the paper
+// under the right print's foot)
+export const HERO_POSTMARK_FEET = 'absolute bottom-0 left-[44%] block h-auto w-[17%] rotate-[8deg] sm:bottom-[1%] sm:left-[47%] sm:w-[10%]';
 
 // The h1's usual size by width, in rem: a page's name large (About's), or a longer title of
 // someone's own smaller ('medium', a challenge's name). Either is drawn smaller where its widest

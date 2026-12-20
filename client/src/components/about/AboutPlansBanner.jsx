@@ -23,8 +23,8 @@ const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leath
  * navy in light mode and cream in dark), laid out as Vs mode's and the Pricing page's ticket
  * banners: its kicker and h2, a dashed line under them running across to the photo's part, then
  * its words, the burgundy button and (from sm) a barcode. The photo (a traveller at an airport's departure
- * boards, utils/about/aboutPictures.js; its licence asks for no credit) is a print in its own part
- * on the right from lg, behind a dashed perforation punched at both ends; on a phone it comes
+ * boards, utils/about/aboutPictures.js; its licence asks for no credit) fills its own part on the
+ * right from lg, out to the ticket's edge, behind a dashed perforation punched at both ends; on a phone it comes
  * first, across the top, the perforation under it. After "Who it is for", as the plans follow from
  * the kind of map.
  */
@@ -51,18 +51,18 @@ function AboutPlansBanner() {
         </div>
       </div>
       {/* The photo's own part: the perforation down its left from lg (under it on a phone, where
-          it comes first), punched at both ends. The photo reaches the ticket's dashed line and the
-          perforation, with no frame (20 Dec 2026, the user's wish): 7px is the line's place inside
-          the padding (styles/stubTicket.css: 8px in from the 1px edge), its outer corners the
-          line's curve */}
+          it comes first), punched at both ends. The photo runs out to the ticket's edge, past its
+          dashed line, and the ticket's own rounded corners cut it off (the section's
+          overflow-hidden), so its outer corners are the card's curve exactly (20 Dec 2026, the
+          user's wish: set 7px inside, its own corners never matched the dashed line's) */}
       <div
         aria-hidden='true'
         data-about-plans-line='down'
-        className='relative order-first grid border-b-2 border-dashed border-atlas-gold-muted px-1.75 pt-1.75 lg:order-none lg:border-b-0 lg:border-l-2 lg:py-1.75 lg:pl-0'
+        className='relative order-first grid border-b-2 border-dashed border-atlas-gold-muted lg:order-none lg:border-b-0 lg:border-l-2'
       >
         <span className={`${NOTCH} -bottom-2.5 -left-2.5`} />
         <span className={`${NOTCH} -bottom-2.5 -right-2.5 lg:-left-2.5 lg:-top-2.5 lg:bottom-auto lg:right-auto`} />
-        <picture data-about-plans-photo='' className='block aspect-[2/1] overflow-hidden rounded-t-lg bg-atlas-deep lg:aspect-auto lg:rounded-none lg:rounded-r-lg'>
+        <picture data-about-plans-photo='' className='block aspect-[2/1] bg-atlas-deep lg:aspect-auto'>
           <source type='image/avif' srcSet={picture.avif} sizes={PHOTO_SIZES} />
           <img
             src={picture.src}

@@ -163,6 +163,11 @@ describe('the footer in the atlas look', () => {
     expect(footer.firstElementChild.contains(stamp)).toBe(true);
     expect(footer.lastElementChild.className).toContain('max-w-6xl');
     expect(footer.lastElementChild.querySelector('section').className).toContain('border-t');
+    // On a phone each column of links as wide as its links, the room left over shared evenly
+    // (20 Dec 2026, the user's wish: the left links "in a bit so the footer looks more even");
+    // from sm two equal halves
+    const columns = footer.querySelector('[data-footer-columns]').className.split(/\s+/);
+    for (const part of ['grid-cols-[minmax(0,auto)_minmax(0,auto)]', 'justify-evenly', 'sm:grid-cols-2']) expect(columns).toContain(part);
   });
 
   it('names the site in words in place of the logo', () => {

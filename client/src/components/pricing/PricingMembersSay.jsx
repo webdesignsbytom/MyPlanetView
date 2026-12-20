@@ -47,23 +47,28 @@ function PricingMembersSay({ quotes = SHOWN_MEMBER_WORDS.quotes, reviews = SHOWN
               </AppAnchor>
             </p>
           ) : null}
-          {quotes.length > 0 ? (
-            <ul className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
-              {quotes.map((quote) => (
-                <li key={`${quote.name}-${quote.words}`}>
-                  <PricingQuote quote={quote} />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {reviews.length > 0 ? (
-            <ul aria-label='Reviews' className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
-              {reviews.map((review) => (
-                <li key={review.url}>
-                  <PricingReview review={review} />
-                </li>
-              ))}
-            </ul>
+          {quotes.length > 0 || reviews.length > 0 ? (
+            // The cards' own gap, across and down, and the same between the quotes and the reviews
+            <div className='grid gap-4'>
+              {quotes.length > 0 ? (
+                <ul className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+                  {quotes.map((quote) => (
+                    <li key={`${quote.name}-${quote.words}`}>
+                      <PricingQuote quote={quote} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {reviews.length > 0 ? (
+                <ul aria-label='Reviews' className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+                  {reviews.map((review) => (
+                    <li key={review.url}>
+                      <PricingReview review={review} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : null}
         </section>
       ) : null}

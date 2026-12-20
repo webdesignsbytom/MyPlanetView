@@ -110,6 +110,30 @@ test.describe('Accessibility', () => {
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
   });
 
+  // The daily landmark's game history (20 Dec 2026, restyled as tickets): a game won, one lost
+  // and one left unfinished, kept in this browser, in light and dark mode
+  for (const colorScheme of ['light', 'dark']) {
+    test(`the daily landmark’s game history in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.addInitScript(() => {
+        const miss = (code, km, direction) => ({ code, correct: false, km, direction });
+        const days = {
+          1: { guesses: [miss('SE', 400, 'E'), { code: 'FI', correct: true, km: 0, direction: null }], result: 'won' },
+          2: { guesses: [miss('BR', 15000, 'NE'), miss('IN', 3500, 'NE'), miss('CN', 2500, 'N'), miss('KZ', 1500, 'E'), miss('RU', 900, 'S'), miss('KR', 2000, 'W')], result: 'lost' },
+          3: { guesses: [miss('DE', 1800, 'NE')], result: null },
+        };
+        localStorage.setItem('mpv:dailyLandmark', JSON.stringify({ days }));
+      });
+      await page.clock.setFixedTime(new Date('2026-12-12T12:00:00Z'));
+      await page.goto('/daily-landmark-game');
+      const history = page.locator('[data-daily-history]');
+      await expect(history.locator('[data-daily-history-item]')).toHaveCount(3, { timeout: 60_000 });
+      await history.scrollIntoViewIfNeeded();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page, '[data-daily-history]'), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
   // The Wonders page (15 Dec 2026): the whole page, then each of its four cards in turn with its
   // photos drawn, as a card off the screen isn't drawn (content-visibility) and axe can't judge
   // its colours there; its models' list takes a while on the dev server

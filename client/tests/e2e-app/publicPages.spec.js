@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.js';
+import { test, expect, goInApp, signOut } from './fixtures.js';
 
 // The public pages no other test opens: About, the country guides' index, the terms and
 // privacy page (and its two anchors), the maintenance page and the 404. Mock mode signs the
@@ -54,6 +54,22 @@ test.describe('Public pages', () => {
       expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
       expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
     }
+    // Two more (20 Dec 2026, the user's wishes), inside the hero (on a phone "Par avion" pokes
+    // above the prints, half over the left one's top edge): the blue "Memories made" with its ring,
+    // the first third of its picture, in the middle
+    const heroBox = await hero.boundingBox();
+    for (const name of ['avion', 'memories']) {
+      const mark = await hero.locator(`[data-about-postmark="${name}"]`).boundingBox();
+      expect(mark.y).toBeGreaterThanOrEqual(heroBox.y);
+      expect(mark.x).toBeGreaterThanOrEqual(heroBox.x - 1);
+      expect(mark.x + mark.width).toBeLessThanOrEqual(heroBox.x + heroBox.width + 1);
+    }
+    const memories = await hero.locator('[data-about-postmark="memories"]').boundingBox();
+    expect(Math.abs(memories.x + memories.width / 3 - (prints.x + prints.width / 2))).toBeLessThan(prints.width * 0.04);
+    // "Par avion" half way across the left print (its lines to the left, so its ring the last two
+    // thirds of its picture)
+    const [avion, sunset] = await Promise.all([hero.locator('[data-about-postmark="avion"]').boundingBox(), hero.locator('[data-about-print="friends-sunset"]').boundingBox()]);
+    expect(Math.abs(avion.x + (avion.width * 2) / 3 - (sunset.x + sunset.width / 2))).toBeLessThan(sunset.width * 0.08);
     // The sunset, then the mountain river (20 Dec 2026, the user's wishes: in Neuschwanstein's and
     // Humayun's Tomb's places)
     await expect(hero.locator('[data-about-print]').first()).toHaveAttribute('data-about-print', 'friends-sunset');
@@ -94,6 +110,29 @@ test.describe('Public pages', () => {
     await expect(stub).toHaveCSS(page.viewportSize().width < 640 ? 'border-bottom-style' : 'border-right-style', 'dashed');
     // The privacy promise's ticks in the site's burgundy (the same day, the user's wish)
     await expect(page.locator('[data-about-privacy] .about-tick').first()).toHaveCSS('color', 'rgb(116, 32, 21)'); // --atlas-red-top
+    // Its two links one under the other in the middle on a phone, side by side from the left wider
+    // (20 Dec 2026, the user's wish)
+    const privacyLinks = page.locator('[data-about-privacy-links]');
+    const linksBox = await privacyLinks.boundingBox();
+    const linkBoxes = await privacyLinks.locator('a').evaluateAll((all) => all.map((a) => a.getBoundingClientRect().toJSON()));
+    expect(linkBoxes).toHaveLength(2);
+    if (page.viewportSize().width < 640) {
+      for (const box of linkBoxes) expect(Math.abs(box.x + box.width / 2 - (linksBox.x + linksBox.width / 2))).toBeLessThanOrEqual(2);
+      expect(linkBoxes[1].y).toBeGreaterThan(linkBoxes[0].y + linkBoxes[0].height - 1);
+    } else {
+      expect(Math.abs(linkBoxes[0].x - linksBox.x)).toBeLessThanOrEqual(2);
+      expect(Math.abs(linkBoxes[1].y - linkBoxes[0].y)).toBeLessThanOrEqual(2);
+    }
+    // Who runs it: "Send us a message" in the middle on a phone, at the words' left wider (the same day)
+    const whoRuns = page.locator('[data-about-who]');
+    const messageButton = whoRuns.locator('a.btn-poster', { hasText: 'Send us a message' });
+    const whoWords = await whoRuns.locator('p').last().boundingBox();
+    const messageBox = await messageButton.boundingBox();
+    if (page.viewportSize().width < 640) {
+      expect(Math.abs(messageBox.x + messageBox.width / 2 - (whoWords.x + whoWords.width / 2))).toBeLessThanOrEqual(2);
+    } else {
+      expect(Math.abs(messageBox.x - whoWords.x)).toBeLessThanOrEqual(2);
+    }
     // Who it's for: a photo each, loaded once scrolled to
     for (const id of ['solo', 'couple', 'family']) {
       const photo = page.locator(`[data-about-group="${id}"] img`);
@@ -113,6 +152,12 @@ test.describe('Public pages', () => {
       const stamp = await card.locator('[data-about-group-stamp]').boundingBox();
       const title = await card.locator('h3').boundingBox();
       expect(photo.y + photo.height).toBeLessThanOrEqual(line.y);
+      // The photo runs out to the ticket's edge, past its dashed line, so the ticket's own rounded
+      // corners cut it (20 Dec 2026, the user's wish: set inside, its corners missed the line's)
+      const edge = await card.boundingBox();
+      expect(Math.abs(photo.x - edge.x)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(photo.y - edge.y)).toBeLessThanOrEqual(1.5);
+      expect(Math.abs(photo.x + photo.width - (edge.x + edge.width))).toBeLessThanOrEqual(1.5);
       expect(stamp.y).toBeGreaterThan(line.y);
       // The stamp is tilted, so its box is a few pixels wider than the stamp
       expect(Math.abs(title.x - stamp.x)).toBeLessThan(6);
@@ -155,15 +200,37 @@ test.describe('Public pages', () => {
     const plansPhoto = await plans.locator('[data-about-plans-photo]').boundingBox();
     const plansTitle = await plans.getByRole('heading', { name: 'Choose your travel class' }).boundingBox();
     const down = plans.locator('[data-about-plans-line="down"]');
+    // The photo runs out to the ticket's edge, past its dashed line, so the ticket's own rounded
+    // corners cut it (20 Dec 2026, the user's wish): its top and right edges the ticket's
+    const plansEdge = await plans.boundingBox();
+    expect(Math.abs(plansPhoto.y - plansEdge.y)).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(plansPhoto.x + plansPhoto.width - (plansEdge.x + plansEdge.width))).toBeLessThanOrEqual(1.5);
     if (page.viewportSize().width >= 1024) {
       await expect(down).toHaveCSS('border-left-style', 'dashed');
       expect(plansPhoto.x).toBeGreaterThan(plansTitle.x + plansTitle.width);
+      // and its foot the ticket's
+      expect(Math.abs(plansPhoto.y + plansPhoto.height - (plansEdge.y + plansEdge.height))).toBeLessThanOrEqual(1.5);
     } else {
       await expect(down).toHaveCSS('border-bottom-style', 'dashed');
       expect(plansPhoto.y + plansPhoto.height).toBeLessThan(plansTitle.y);
+      // and its left edge the ticket's
+      expect(Math.abs(plansPhoto.x - plansEdge.x)).toBeLessThanOrEqual(1.5);
     }
     // How it works, four steps, under its anchor
     await expect(page.locator('#how-it-works ol > li')).toHaveCount(4);
+    // Under it three prints of one size, scattered as the guides' index's (20 Dec 2026, the user's
+    // wish), each photo loaded once scrolled to
+    const band = page.locator('[data-about-band-prints]');
+    await band.scrollIntoViewIfNeeded();
+    const howBox = await page.locator('#how-it-works').boundingBox();
+    expect((await band.boundingBox()).y).toBeGreaterThan(howBox.y + howBox.height);
+    const bandPrints = band.locator('[data-about-band-print]');
+    await expect(bandPrints).toHaveCount(3);
+    const printWidths = await bandPrints.evaluateAll((prints) => prints.map((print) => print.offsetWidth));
+    expect(Math.max(...printWidths) - Math.min(...printWidths)).toBeLessThanOrEqual(1);
+    for (const img of await band.locator('img').all()) {
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
     // The words on the paper are navy, its links too
     await expect(page.getByRole('heading', { name: 'Why My Planet View exists' })).toHaveCSS('color', 'rgb(3, 29, 55)'); // --atlas-deep
     const policy = page.getByRole('link', { name: 'Read the privacy policy' });
@@ -210,9 +277,10 @@ test.describe('Public pages', () => {
     await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(250, 245, 238)'); // --atlas-ground, light mode
     const hero = page.locator('[data-faq-hero]');
     await expect(hero.locator('[data-faq-print] img')).toHaveCount(4);
-    // Four postmarks (19 Dec 2026, the user's wish: "add some more stamps"), every one inside it
+    // Five postmarks (19 Dec 2026, the user's wish: "add some more stamps"; the fifth, "Passport
+    // control" on the passport, 20 Dec 2026), every one inside it
     const postmarks = hero.locator('[data-faq-postmark]');
-    await expect(postmarks).toHaveCount(4);
+    await expect(postmarks).toHaveCount(5);
     const heroBox = await hero.boundingBox();
     for (const postmark of await postmarks.all()) {
       await expect(postmark).toBeVisible();
@@ -229,6 +297,22 @@ test.describe('Public pages', () => {
     expect(gaps.lines).toBe(test.info().project.name === 'phone' ? 2 : 1);
     expect(gaps.left).toBeGreaterThan(8);
     expect(Math.abs(gaps.left - gaps.right)).toBeLessThanOrEqual(1.5);
+
+    // On a phone the words are centred (20 Dec 2026, the user's wish), the title and the swash in
+    // the middle of the column; beside the prints they start at its left
+    const heroWords = hero.locator('[data-words-align]');
+    const onPhone = test.info().project.name === 'phone';
+    await expect(heroWords).toHaveCSS('text-align', onPhone ? 'center' : 'start');
+    const column = await heroWords.boundingBox();
+    const title = await hero.locator('h1').boundingBox();
+    const swash = await hero.locator('[data-gold-swash]').boundingBox();
+    const middleOf = (box) => box.x + box.width / 2;
+    if (onPhone) {
+      expect(Math.abs(middleOf(title) - middleOf(column))).toBeLessThanOrEqual(2);
+      expect(Math.abs(middleOf(swash) - middleOf(column))).toBeLessThanOrEqual(2);
+    } else {
+      expect(Math.abs(swash.x - title.x)).toBeLessThanOrEqual(2);
+    }
 
     // One group shows, the first, its topic marked
     const topics = page.getByRole('navigation', { name: 'Browse topics' });
@@ -429,6 +513,44 @@ test.describe('Public pages', () => {
 
   // 13 Dec 2026, the user's wishes: a guide's title gives the country's own name after the
   // English, on a row of its own
+  // 20 Dec 2026, the user's wish: these parts "need a bit better style and layout" on a phone
+  test('a country guide’s months, menu and facts on a phone: four months a row, each rating and fact in a box, a dashed line between dishes', { tag: '@phone' }, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto('/countries/turkey');
+    await page.evaluate(() => document.fonts.ready);
+    // The months four to a row, each name inside its tile, a best month with its star
+    const months = page.locator('[data-guide-months] [data-month-strip] > li');
+    await expect(months).toHaveCount(12);
+    const tops = await months.evaluateAll((tiles) => tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(3);
+    for (const tile of await months.all()) {
+      expect(await tile.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    await expect(page.locator('[data-guide-months] [data-month="best"] [data-best-star]').first()).toBeVisible();
+    // Each rating in a box of its own; the strip's note under the ring and title, the card's width
+    await expect(page.locator('[data-guide-months] [data-month-key-rating]')).toHaveCount(3);
+    const head = page.locator('[data-guide-months-head]');
+    const [ring, note] = await Promise.all([head.locator('.guide-ring').boundingBox(), head.locator('p').boundingBox()]);
+    expect(note.y).toBeGreaterThan(ring.y + ring.height - 1);
+    expect(Math.abs(note.x - ring.x)).toBeLessThanOrEqual(1);
+    // Each fact in a box, the fact starting where its icon does (never indented); the voltage whole
+    const facts = page.locator('[data-guide-facts] [data-guide-fact]');
+    await expect(facts).toHaveCount(7);
+    for (const fact of await facts.all()) {
+      const [icon, value] = await Promise.all([fact.locator('.guide-ring').boundingBox(), fact.locator('dd').boundingBox()]);
+      expect(Math.abs(value.x - icon.x)).toBeLessThanOrEqual(1);
+    }
+    const plugs = page.locator('[data-guide-fact="plugs"] dd');
+    expect(await plugs.textContent()).toMatch(/230\u00a0V/);
+    // The menu: each dish's name, a dotted leader and a star; a dashed line between dishes
+    const dishes = page.locator('[data-guide-menu] [data-guide-dish]');
+    await expect(dishes).toHaveCount(6);
+    await expect(dishes.first()).toHaveCSS('border-top-width', '0px');
+    await expect(dishes.nth(1)).toHaveCSS('border-top-style', 'dashed');
+    const leader = await dishes.first().locator('[data-dish-leader]').boundingBox();
+    expect(leader.width).toBeGreaterThan(20);
+  });
+
   test('a country guide’s title gives the English name, then the country’s own on a second row, in its language', async ({ page }) => {
     await page.goto('/countries/germany');
     const title = page.getByRole('heading', { level: 1, name: 'Germany – Deutschland', exact: true });
@@ -847,6 +969,68 @@ test.describe('The atlas look', () => {
   // 19 Dec 2026, the user's design and wishes: About's top with two framed prints, the plans as
   // boarding passes side by side (none recommended), the plans compared, who each suits, the extra
   // maps and gifts as stamped banners, the questions in the FAQ page's rows, and the banner at the foot
+  // 20 Dec 2026, the user's wish: "Center this button on phones"
+  test('Pricing: the gift button is in the middle of its card on a phone, at its words’ left wider', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/pricing');
+    const card = page.locator('[data-pricing-gifts]');
+    const button = card.locator('[data-pricing-gifts-link]');
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toBeVisible();
+    const words = await card.locator('p.max-w-prose').boundingBox();
+    const box = await button.boundingBox();
+    if (page.viewportSize().width < 640) {
+      const cardBox = await card.boundingBox();
+      expect(Math.abs(box.x + box.width / 2 - (cardBox.x + cardBox.width / 2))).toBeLessThanOrEqual(2);
+    } else {
+      expect(Math.abs(box.x - words.x)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('Pricing: on a phone its top’s postmarks are moved in diagonally, close to the prints', { tag: '@phone' }, async ({ page }) => {
+    // 20 Dec 2026, the user's wish, as About's: the brown one in from the left edge and just under
+    // the left print's foot, the red one in from the right edge and over the right print's top
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto('/pricing');
+    const area = page.locator('[data-pricing-prints]');
+    await expect(area.locator('[data-pricing-print] img')).toHaveCount(2);
+    const box = (selector) => page.locator(selector).boundingBox();
+    const [prints, pass, plans, left, right] = await Promise.all([
+      area.boundingBox(),
+      box('[data-pricing-postmark="pass"]'),
+      box('[data-pricing-postmark="plans"]'),
+      box('[data-pricing-print="fanjingshan"]'),
+      box('[data-pricing-print="trunk-bay"]'),
+    ]);
+    expect(pass.x - prints.x).toBeGreaterThan(prints.width * 0.1);
+    expect(pass.y - (left.y + left.height)).toBeLessThan(prints.width * 0.03);
+    expect(prints.x + prints.width - (plans.x + plans.width)).toBeGreaterThan(prints.width * 0.04);
+    expect(plans.y + plans.height).toBeGreaterThan(right.y);
+    // Both still inside the prints' box
+    for (const mark of [pass, plans]) {
+      expect(mark.x).toBeGreaterThanOrEqual(prints.x - 1);
+      expect(mark.y).toBeGreaterThanOrEqual(prints.y - 1);
+      expect(mark.x + mark.width).toBeLessThanOrEqual(prints.x + prints.width + 1);
+      expect(mark.y + mark.height).toBeLessThanOrEqual(prints.y + prints.height + 1);
+    }
+  });
+
+  test('Pricing: the currency dropdown shows each currency’s symbol alone', { tag: '@phone' }, async ({ page }) => {
+    // 20 Dec 2026, the user's wish: "Make the drop down just show the price currency symbol".
+    // Signed out: mock mode's test user pays in pounds, and an account billed in one has no
+    // picker (mock mode signs it back in on a page load, so move inside the app)
+    await signOut(page);
+    await goInApp(page, '/pricing');
+    const select = page.getByLabel('Prices in');
+    await expect(select).toBeVisible();
+    await expect(select.locator('option')).toHaveText(['£', '$', '€', 'C$', 'A$']);
+    // A narrow box, its choice shown whole; choosing one prices the plans in it
+    const box = await select.boundingBox();
+    expect(box.width).toBeLessThanOrEqual(100);
+    await select.selectOption('EUR');
+    await expect(page.locator('[data-currency-picker]')).toHaveAttribute('data-currency-picker', 'EUR');
+    await expect(page.locator('[data-plan-card]').nth(1)).toContainText('€');
+  });
+
   test('Pricing: its top, the plans and their comparison, who each suits, the questions, on cream or leather', async ({ page }) => {
     const colourOf = (locator, property) =>
       locator.evaluate((element, name) => {
@@ -869,7 +1053,13 @@ test.describe('The atlas look', () => {
     const prints = page.locator('[data-pricing-print]');
     await expect(prints).toHaveCount(2);
     for (const img of await prints.locator('img').all()) await expect.poll(() => loaded(img)).toBe(true);
-    await expect(page.locator('[data-pricing-postmark]')).toHaveCount(2);
+    await expect(page.locator('[data-pricing-postmark]')).toHaveCount(4);
+    // "All aboard" (20 Dec 2026, the user's wish: "center the one of the top left half way over the
+    // first image. center on the top of the image"): its ring, the first third of its picture, on
+    // the middle of the left print's top edge
+    const [aboard, firstPrint] = await Promise.all([page.locator('[data-pricing-postmark="aboard"]').boundingBox(), prints.first().boundingBox()]);
+    expect(Math.abs(aboard.x + aboard.width / 3 - (firstPrint.x + firstPrint.width / 2))).toBeLessThan(firstPrint.width * 0.08);
+    expect(Math.abs(aboard.y + aboard.height / 2 - firstPrint.y)).toBeLessThan(firstPrint.height * 0.15);
     expect(await page.content()).not.toContain('tasmanian-wilderness');
 
     // The three plans as boarding passes, none marked over the others, side by side, their tear
@@ -894,6 +1084,17 @@ test.describe('The atlas look', () => {
     // the line about ads has its icon
     await expect(page.locator('main').getByText(/Your account pays in/)).toHaveCount(0);
     await expect(page.locator('[data-pricing-ads-icon] svg')).toBeVisible();
+    // ...and a stamp for each class with no ad cards, whole inside its ticket (20 Dec 2026, the user's wish)
+    const adsCard = await page.locator('[data-pricing-ads]').boundingBox();
+    const adStamps = page.locator('[data-pricing-ads-stamp]');
+    await expect(adStamps).toHaveCount(2);
+    for (const box of await adStamps.evaluateAll((all) => all.map((stamp) => stamp.getBoundingClientRect().toJSON()))) {
+      expect(box.width).toBeGreaterThan(80);
+      expect(box.x).toBeGreaterThanOrEqual(adsCard.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(adsCard.x + adsCard.width);
+      expect(box.y).toBeGreaterThanOrEqual(adsCard.y);
+      expect(box.y + box.height).toBeLessThanOrEqual(adsCard.y + adsCard.height);
+    }
 
     // Every part, named by its heading, in the design's order
     const parts = [

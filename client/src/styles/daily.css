@@ -1,0 +1,27 @@
+/* The daily landmark's squares, drawn (components/daily/DailyGuessSquare.jsx; 20 Dec 2026, the
+   user's wish: the game history's emoji squares and arrows sat in grey boxes on their phone and
+   didn't say what they meant). The colours of the squares in the result pasted into chats (🟩 🟨
+   🟧 🟥), so the two read alike, on a navy card and dark mode's cream alike: fixed colours, never
+   the tokens, which the atlas look repoints. The arrow or tick in the navy ink. */
+.daily-square {
+  --daily-right: #45b062;
+  --daily-close: #f2cf5b;
+  --daily-near: #f08c2e;
+  --daily-far: #e24c42;
+  color: var(--atlas-deep);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in srgb, var(--atlas-deep) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-deep) 18%, transparent);
+}
+.daily-square-right {
+  background-color: var(--daily-right);
+}
+.daily-square-close {
+  background-color: var(--daily-close);
+}
+.daily-square-near {
+  background-color: var(--daily-near);
+}
+.daily-square-far {
+  background-color: var(--daily-far);
+}

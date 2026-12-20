@@ -36,6 +36,11 @@ describe('PassportLeaf', () => {
     const content = section.querySelector('[data-leaf-content]');
     expect(content.hasAttribute('data-page-zoom')).toBe(false);
     expect(content.getAttribute('style')).toBeNull();
+    // Its content scrolls with no scrollbar on a touch screen (20 Dec 2026, the user's wish)
+    const scroll = section.querySelector('[data-leaf-scroll]');
+    expect(scroll.contains(content)).toBe(true);
+    const classes = scroll.className.split(/\s+/);
+    for (const part of ['overflow-y-auto', 'pointer-coarse:[scrollbar-width:none]', 'pointer-coarse:[&::-webkit-scrollbar]:hidden']) expect(classes).toContain(part);
   });
 
   // 19 Dec 2026, the user's wish: a phone's first page fits the screen, drawn smaller if need be

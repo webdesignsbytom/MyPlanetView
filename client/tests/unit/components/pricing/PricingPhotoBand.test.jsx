@@ -25,11 +25,18 @@ describe('PricingPhotoBand', () => {
       expect(img.getAttribute('alt')).toBe('');
     }
     const marks = [...band.querySelectorAll('[data-pricing-band-postmark]')];
+    // and two more (20 Dec 2026, the user's wishes: "need 2 more stamps"; "see the world needs
+    // wavy lines", and "Off we go" too)
     expect(marks.map((mark) => [mark.dataset.pricingBandPostmark, mark.textContent])).toEqual([
       ['world', 'SEE THEWORLD'],
       ['wish', 'WISH YOUWERE HERE'],
+      ['air', 'AIRMAIL'],
+      ['go', 'OFFWE GO'],
     ]);
     expect(marks[1].getAttribute('class')).toContain('postmark-red');
+    expect(marks[3].getAttribute('class')).toContain('postmark-green');
+    for (const mark of [marks[0], marks[1], marks[3]]) expect(mark.getAttribute('viewBox')).toBe('0 0 300 200');
+    expect(marks[2].getAttribute('viewBox')).toBe('0 0 200 200');
   });
 
   it('is the very row a page’s top draws, so the two stay alike', () => {

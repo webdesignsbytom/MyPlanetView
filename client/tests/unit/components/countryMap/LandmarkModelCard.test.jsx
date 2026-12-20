@@ -72,13 +72,16 @@ describe('LandmarkModelCard', () => {
     expect(side.getAttribute('class')).toContain('place-items-center');
     expect([...side.children].map((child) => child.getAttribute('src'))).toEqual(['/bb-320.webp']);
     expect(side.querySelector('img').getAttribute('alt')).toBe('');
+    // Sized by its width, its height following (20 Dec 2026, the user's wish: Big Ben was thin)
+    expect(side.querySelector('img').getAttribute('class')).toContain('w-full max-w-60');
+    expect(side.querySelector('img').getAttribute('class')).toContain('h-auto');
     expect(panel.querySelectorAll('img')).toHaveLength(1);
     expect(panel.querySelector('figure')).toBeNull();
   });
 
   it('says about the place on the right: Wikipedia’s words, its facts, the tick and the credits', () => {
     const { about } = open();
-    expect(screen.getByRole('heading', { level: 3, name: 'About Big Ben' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Big Ben' })).toBeTruthy();
     expect(about.textContent).toContain('Big Ben is the nickname for the Great Bell');
     // Its landmark is a World Heritage Site, named in that row (no "Part of" as well)
     expect(factRows(about)).toEqual([

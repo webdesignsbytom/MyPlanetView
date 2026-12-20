@@ -1,7 +1,7 @@
 // Constants
 import { CompanyName } from '../constants/constants';
 import { DEFAULT_CURRENCY, FREE_MAPS, PLANS, formatPrice, planPrice } from '../constants/plans';
-import { ACCOUNT_PAGE_URL, GIFTS_PAGE_URL, IMPORT_PAGE_URL, PRICING_PAGE_URL } from '../constants/routes';
+import { ACCOUNT_PAGE_URL, CHALLENGES_PAGE_URL, GIFTS_PAGE_URL, IMPORT_PAGE_URL, PRICING_PAGE_URL } from '../constants/routes';
 import { shortcutKey } from '../map/mapShortcuts';
 
 // A plan's monthly price in US dollars: the FAQ is pre-rendered once, so it names the default
@@ -83,6 +83,15 @@ export const faqGroups = [
         question: 'Can I share one trip without sharing my whole map?',
         answer:
           'Yes. Every trip can be shared on its own, with its own people and its own link, so friends from one holiday only see that holiday.',
+      },
+      {
+        // 20 Dec 2026 (docs/JOBS.md job 23): the challenges page isn't indexed, so its questions
+        // have this one here, for search
+        id: 'faq-friends-challenges',
+        question: 'How do friends challenges work?',
+        answer:
+          'Start one, choose what counts, and send your friends its link. It can count almost anything: countries, landmarks, capital cities, Life’s One Shots, your bucket list, flights, distance or days away, all from each person’s own map, or your own results and a list of things to do, each with a photo. It runs between two dates or all time, and the leaderboard keeps up by itself. Your friends see your name, your score and the photos you add as proof, never your map.',
+        links: [{ to: CHALLENGES_PAGE_URL, label: 'See how challenges work' }],
       },
     ],
   },

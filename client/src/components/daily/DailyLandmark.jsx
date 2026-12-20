@@ -79,7 +79,7 @@ function DailyLandmark({ unit = 'km' }) {
           </div>
         )}
       </PaperCard>
-      <DailyHistory plays={plays} today={number} models={models} failed={failed} />
+      <DailyHistory plays={plays} today={number} models={models} failed={failed} unit={unit} />
       {model && done ? <DailyLandmarkAbout model={model} /> : null}
     </>
   );

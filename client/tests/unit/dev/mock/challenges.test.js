@@ -1,121 +1,137 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  CHALLENGE_LIMITS,
-  CHALLENGE_MEASURES,
-  canCountMap,
-  challengeStatus,
-  challengeWindow,
-  countedDates,
-  parseChallengeInput,
-  rankMembers,
-  standing,
-} from '@/dev/mock/challenges';
-import * as server from '../../../../../server/src/utils/challenges.js';
+import { canCountMap, challengeBoard, workOutBoard } from '@/dev/mock/challenges';
+import { challengeItems, rowsFromStore, unprovedRefs } from '@/dev/mock/challengeCounts';
+import { challengeWindow } from '@/utils/challenges/challengeRules';
+// The server's rules: mock mode copies them (docs/JOBS.md job 23)
+import * as serverCounts from '../../../../../server/src/utils/challengeCounts.js';
 import { HOME_MAP, JO_MAP, SAM_MAP, db, freshStore } from './mockApi';
 
 beforeEach(() => freshStore());
 
-const twoYears = { startsOn: '2025-01-01', endsOn: '2026-12-31' };
-const counted = (measure, mapId, window = twoYears) => countedDates(db(), measure, mapId, challengeWindow(window)).length;
+const day = (text) => new Date(`${text}T00:00:00.000Z`);
+const YEAR = challengeWindow({ startsOn: '2027-01-01', endsOn: '2027-12-31' });
+const seeded = (id) => db().challenges.find((c) => c.id === id);
+const keys = (items) => items.map((i) => i.key).sort();
 
-describe('the rules', () => {
-  it('are the server’s measures and limits', () => {
-    expect(CHALLENGE_MEASURES).toEqual([...server.CHALLENGE_MEASURES]);
-    for (const [key, value] of Object.entries(CHALLENGE_LIMITS)) expect(server.CHALLENGE_LIMITS[key]).toBe(value);
-  });
+// One map's rows, every measure's, as the server's loader would read its tables
+const ROWS = {
+  map: { splitUk: false, homeCountryCode: 'GB', ownerId: null },
+  visits: [
+    { countryCode: 'FR', status: 'VISITED', source: 'PHOTO', firstVisitedOn: null, createdAt: day('2027-06-01') },
+    { countryCode: 'JP', status: 'VISITED', source: 'MANUAL', firstVisitedOn: null, createdAt: day('2027-03-01') },
+    { countryCode: 'IT', status: 'LIVED', source: 'MANUAL', firstVisitedOn: day('2010-05-01'), createdAt: day('2027-03-01') },
+  ],
+  firstPhotoByCountry: new Map([['FR', day('2015-04-01')]]),
+  firstPhotoInWindow: new Map([['FR', day('2027-02-02')]]),
+  stops: [{ countryCode: 'IT', arriveOn: day('2027-07-20') }],
+  stamps: [{ landmarkId: 'lm-a', shotAt: day('2027-04-01') }],
+  landmarkTicks: [{ landmarkId: 'lm-b', createdAt: day('2027-09-09') }],
+  capitalTicks: [{ capitalKey: 'Q90', createdAt: day('2027-05-05') }],
+  photoSquares: [{ lat: 48.9, lng: 2.3 }],
+  oneShots: [
+    { itemKey: 'lion', seenOn: day('2027-03-03'), createdAt: day('2027-09-01'), photos: 1 },
+    { itemKey: 'skydive', seenOn: null, createdAt: day('2027-06-06'), photos: 0 },
+  ],
+  bucketTicks: [{ bucketItemId: 'b1', title: 'Northern Lights', happenedOn: day('2027-02-14'), createdAt: day('2028-01-01'), photos: 0 }],
+  flights: [{ id: 'f1', flownOn: day('2027-04-04'), source: 'BOARDING_PASS' }],
+  travellers: [],
+  trips: [{ id: 't1', title: 'Paris', startDate: day('2027-04-01'), endDate: day('2027-04-03'), photos: 1, stops: [{ position: 0, countryCode: 'FR', arriveOn: day('2027-04-01') }] }],
+};
+const POSITIONS = new Map([
+  ['GB', { latitude: 51.5, longitude: -0.1 }],
+  ['FR', { latitude: 48.9, longitude: 2.3 }],
+  ['IT', { latitude: 41.9, longitude: 12.5 }],
+  ['JP', { latitude: 35.7, longitude: 139.7 }],
+]);
 
-  it('runs from the first day to the end of the last, UTC', () => {
-    const window = challengeWindow(twoYears);
-    expect(window.from.toISOString()).toBe('2025-01-01T00:00:00.000Z');
-    expect(window.before.toISOString()).toBe('2027-01-01T00:00:00.000Z');
-    expect(challengeStatus(twoYears, new Date('2024-12-31T23:59:59Z'))).toBe('UPCOMING');
-    expect(challengeStatus(twoYears, new Date('2026-12-31T23:59:59Z'))).toBe('RUNNING');
-    expect(challengeStatus(twoYears, new Date('2027-01-01T00:00:00Z'))).toBe('ENDED');
-  });
+describe('the counting rules', () => {
+  const measures = ['COUNTRIES', 'NEW_COUNTRIES', 'LANDMARKS', 'WORLD_HERITAGE', 'CAPITALS', 'ONE_SHOTS', 'BUCKET_LIST', 'FLIGHTS', 'DISTANCE', 'DAYS_AWAY'];
 
-  it('stands and ranks as the server does', () => {
-    const dates = ['2025-03-01', '2025-01-02', '2025-02-01'];
-    expect(standing(dates, 2)).toEqual(server.standing(dates, 2));
-    expect(standing(dates)).toEqual({ count: 3, reachedAt: null });
-    const rows = [
-      { userId: 'a', count: 3, reachedAt: null },
-      { userId: 'b', count: 5, reachedAt: new Date('2025-05-01') },
-      { userId: 'c', count: 4, reachedAt: new Date('2025-04-01') },
-      { userId: 'd', count: 3, reachedAt: null },
-      { userId: 'e', count: 7, reachedAt: null },
-    ];
-    const ranked = rankMembers(rows);
-    expect(ranked).toEqual(server.rankMembers(rows));
-    expect(ranked.map((r) => [r.userId, r.rank])).toEqual([
-      ['c', 1],
-      ['b', 2],
-      ['e', 3],
-      ['a', 4],
-      ['d', 4],
-    ]);
-  });
-});
-
-describe('parseChallengeInput', () => {
-  const good = { title: ' Most <b>new</b> countries ', measure: 'NEW_COUNTRIES', startsOn: '2027-01-01', endsOn: '2027-12-31', target: 10 };
-
-  it('reads a new challenge, cleaning its title', () => {
-    expect(parseChallengeInput(good)).toEqual({ ok: true, data: { title: 'Most new countries', measure: 'NEW_COUNTRIES', startsOn: '2027-01-01', endsOn: '2027-12-31', target: 10 } });
-    expect(parseChallengeInput({ ...good, target: '' }).data.target).toBeNull();
-  });
-
-  it('refuses what the server refuses', () => {
-    const bad = [
-      null,
-      [],
-      { ...good, title: '' },
-      { ...good, title: 'x'.repeat(81) },
-      { ...good, measure: 'TRIPS' },
-      { ...good, startsOn: '2027-02-30' },
-      { ...good, endsOn: '2026-12-31' },
-      { ...good, endsOn: '2029-01-02' },
-      { ...good, target: 0 },
-      { ...good, target: 501 },
-      { ...good, target: 1.5 },
-    ];
-    for (const body of bad) {
-      expect(parseChallengeInput(body).ok).toBe(false);
-      expect(server.parseChallengeInput(body).ok).toBe(false);
+  it('are the server’s, for every measure, with dates and all time', () => {
+    for (const measure of measures) {
+      for (const window of [YEAR, null]) {
+        if (measure === 'NEW_COUNTRIES' && !window) continue;
+        const context = { window, positions: POSITIONS, unesco: new Set(['lm-b']) };
+        const mine = challengeItems({ measure }, ROWS, context);
+        const theirs = serverCounts.challengeItems({ measure }, ROWS, context);
+        expect(mine, `${measure} ${window ? 'dated' : 'all time'}`).toEqual(theirs);
+      }
     }
-    expect(parseChallengeInput({ ...good, endsOn: '2026-12-31' }).message).toBe('dates');
   });
 
-  it('keeps the measure on a change, and checks new dates against the old ones', () => {
-    const existing = { measure: 'COUNTRIES', startsOn: '2025-01-01', endsOn: '2026-12-31' };
-    expect(parseChallengeInput({ title: 'New name' }, { existing })).toEqual({ ok: true, data: { title: 'New name' } });
-    expect(parseChallengeInput({ measure: 'LANDMARKS' }, { existing })).toEqual({ ok: false, message: 'measureFixed' });
-    expect(parseChallengeInput({ endsOn: '2024-01-01' }, { existing }).message).toBe('dates');
+  it('count only what a photo backs when the challenge says so, as the server does', () => {
+    const challenge = { measure: 'COUNTRIES', photosOnly: true };
+    expect(challengeItems(challenge, ROWS, { window: null })).toEqual(serverCounts.challengeItems(challenge, ROWS, { window: null }));
+    expect(keys(challengeItems(challenge, ROWS, { window: null }))).toEqual(['FR']);
+  });
+
+  it('count what people add on their counting map, as the server does', () => {
+    const photo = (mapId, shotAt, hidden = false) => ({ mapId, shotAt, hidden, kind: 'PHOTO' });
+    const proofs = [
+      { id: 'p1', itemId: 'rally', amount: null, createdAt: day('2027-06-01'), photo: photo('m', day('2027-05-05')) },
+      { id: 'p2', itemId: null, amount: 3, createdAt: day('2027-06-01'), photo: photo('m', day('2027-05-05')) },
+      { id: 'p3', itemId: null, amount: 2, createdAt: day('2027-06-01'), photo: photo('other', day('2027-05-05')) },
+    ];
+    const things = [{ id: 'rally', title: 'The Mongol Rally', oneShotKey: null }, { id: 'jump', title: 'A skydive', oneShotKey: 'lion' }];
+    for (const measure of ['OWN_RESULTS', 'CHECKLIST']) {
+      const context = { window: YEAR, proofs, things, mapId: 'm' };
+      expect(challengeItems({ measure }, ROWS, context)).toEqual(serverCounts.challengeItems({ measure }, ROWS, context));
+    }
+  });
+
+  it('ask for a photo of each thing once, as the server does', () => {
+    const items = challengeItems({ measure: 'COUNTRIES' }, ROWS, { window: null });
+    expect(unprovedRefs(items)).toEqual(serverCounts.unprovedRefs(items));
   });
 });
 
-describe('countedDates', () => {
-  it('gives the seed’s counts: the test user 2 countries, Jo 1, Sam 0', () => {
-    expect(counted('COUNTRIES', HOME_MAP)).toBe(2);
-    expect(counted('COUNTRIES', JO_MAP)).toBe(1);
-    expect(counted('COUNTRIES', SAM_MAP)).toBe(0);
+describe('the mock store’s rows', () => {
+  it('read a map as the server’s loader reads its tables', () => {
+    const rows = rowsFromStore(db(), HOME_MAP, null);
+    expect(rows.map).toMatchObject({ splitUk: expect.any(Boolean) });
+    expect(rows.visits.length).toBeGreaterThan(0);
+    expect(rows.firstPhotoByCountry.size).toBeGreaterThan(0);
+    expect(rowsFromStore(db(), 'no-such-map', null)).toBeNull();
+  });
+});
+
+describe('boards', () => {
+  it('rank the seed’s “Two years on the road”: the test user first, Jo next, Sam last', () => {
+    const { rows } = workOutBoard(db(), seeded('challenge-two-years'), new Date('2026-12-20T12:00:00Z'));
+    expect(rows.map((r) => [r.userId, r.rank])).toEqual([
+      ['mock-user', 1],
+      ['mock-jo', 2],
+      ['mock-sam', 3],
+    ]);
+    const [me, jo, sam] = rows;
+    expect(me.count).toBeGreaterThan(jo.count);
+    expect(jo.count).toBe(1);
+    expect(sam.count).toBe(0);
   });
 
-  it('counts a country new only when its first photo ever is inside the dates', () => {
-    expect(counted('NEW_COUNTRIES', HOME_MAP)).toBeLessThanOrEqual(counted('COUNTRIES', HOME_MAP));
-    expect(counted('NEW_COUNTRIES', HOME_MAP, { startsOn: '2000-01-01', endsOn: '2001-01-01' })).toBe(0);
+  it('count the seed’s list: the test user ticked the gondola with a photo', () => {
+    const { rows, things } = workOutBoard(db(), seeded('challenge-rally-crew'));
+    expect(things.map((t) => t.title)).toEqual(['A gondola ride in Venice', 'The Mongol Rally', 'A skydive']);
+    expect(rows.find((r) => r.userId === 'mock-user')).toMatchObject({ count: 1, provedCount: 1 });
   });
 
-  it('counts the landmarks first stamped inside the dates, and nothing for a measure it doesn’t know', () => {
-    expect(counted('LANDMARKS', HOME_MAP)).toBeGreaterThan(0);
-    expect(counted('LANDMARKS', HOME_MAP, { startsOn: '1990-01-01', endsOn: '1990-12-31' })).toBe(0);
-    expect(counted('THEME_PHOTOS', HOME_MAP)).toBe(0);
-    expect(countedDates(db(), 'TRIPS', HOME_MAP, challengeWindow(twoYears))).toEqual([]);
+  it('settle a challenge once its final count is over: medals, a result each', () => {
+    const challenge = seeded('challenge-two-years');
+    const after = challengeBoard(db(), challenge, { now: new Date('2027-01-09T00:00:00Z') });
+    expect(after.settled).toBe(true);
+    expect(after.results.map((r) => [r.userId, r.medal])).toEqual([
+      ['mock-user', 'GOLD'],
+      ['mock-jo', 'SILVER'],
+      ['mock-sam', null],
+    ]);
+    // Settled once: the next look reads the results
+    expect(challengeBoard(db(), challenge, { now: new Date('2027-02-01T00:00:00Z') }).results).toHaveLength(3);
   });
 
-  it('counts the UK’s nations on a split map, the UK only while none has a photo', () => {
-    const photo = (id, countryCode) => ({ id, mapId: 'm', countryCode, takenAt: '2025-06-01T00:00:00Z' });
-    const store = { photos: [photo('a', 'GB'), photo('b', 'XE'), photo('c', 'XC'), photo('d', 'AQ')], photoLandmarks: [] };
-    expect(countedDates(store, 'COUNTRIES', 'm', challengeWindow(twoYears))).toHaveLength(2);
+  it('keep an all-time challenge running until its starter finishes it', () => {
+    const challenge = seeded('challenge-landmarks-ever');
+    expect(challengeBoard(db(), challenge, { now: new Date('2040-01-01') }).settled).toBe(false);
+    expect(challengeBoard(db(), challenge, { finish: true }).settled).toBe(true);
   });
 });
 
@@ -125,5 +141,6 @@ describe('canCountMap', () => {
     expect(canCountMap(db(), 'mock-alex', HOME_MAP)).toBe(true);
     expect(canCountMap(db(), 'mock-sam', HOME_MAP)).toBe(false);
     expect(canCountMap(db(), 'mock-user', SAM_MAP)).toBe(false);
+    expect(canCountMap(db(), 'mock-jo', JO_MAP)).toBe(true);
   });
 });

@@ -116,12 +116,37 @@ describe('the game history’s words', () => {
   });
 
   it('names a past landmark’s day, and how its game ended', async () => {
-    const { historyDayWords, historyResultWords, gamesWords } = await import('@/utils/daily/dailyWords');
+    const { historyDayWords, historyResultWords, historyStampWords, historyGuessesWords, gamesWords } = await import('@/utils/daily/dailyWords');
     expect(historyDayWords('2026-12-18')).toBe('Fri 18 Dec 2026');
-    expect(historyResultWords({ guesses: [miss('ES', 'N'), right('FR')], done: true, won: true })).toBe('Found in 2 of 6 guesses');
-    expect(historyResultWords({ guesses: [right('FR')], done: true, won: true })).toBe('Found in 1 of 6 guesses');
-    expect(historyResultWords({ guesses: [], done: true, won: false })).toBe('Not found');
-    expect(historyResultWords({ guesses: [miss('ES', 'N')], done: false, won: false })).toBe('Not finished');
+    const wonIn2 = { guesses: [miss('ES', 'N'), right('FR')], done: true, won: true };
+    const lost = { guesses: Array(6).fill(miss('ES', 'N')), done: true, won: false };
+    const left = { guesses: [miss('ES', 'N')], done: false, won: false };
+    expect([wonIn2, lost, left].map(historyStampWords)).toEqual(['Won', 'Lost', 'Unfinished']);
+    expect([wonIn2, lost, left].map(historyGuessesWords)).toEqual(['2 of 6', '6 of 6', '1 of 6']);
+    expect(historyResultWords(wonIn2)).toBe('Won in 2 of 6 guesses');
+    expect(historyResultWords({ guesses: [right('FR')], done: true, won: true })).toBe('Won in 1 of 6 guesses');
+    expect(historyResultWords(lost)).toBe('Lost: not found in 6 guesses');
+    expect(historyResultWords(left)).toBe('Not finished: 1 of 6 guesses');
     expect([gamesWords(1), gamesWords(12)]).toEqual(['1 game', '12 games']);
+  });
+
+  it('says when a game was played: the day of its last guess, else the landmark’s day', async () => {
+    const { playedDayWords } = await import('@/utils/daily/dailyWords');
+    // Noon UTC is the same day in nearly every time zone
+    expect(playedDayWords({ day: '2026-12-19', playedAt: Date.parse('2026-12-20T12:00:00Z') })).toBe('Sun 20 Dec 2026');
+    expect(playedDayWords({ day: '2026-12-19', playedAt: null })).toBe('Sat 19 Dec 2026');
+  });
+
+  it('says each guess in words, and what each kind of square means, in the viewer’s unit', async () => {
+    const { historyGuessWords, squareKindKey } = await import('@/utils/daily/dailyWords');
+    expect(historyGuessWords({ code: 'ES', correct: false, km: 640, direction: 'NE' }, 0)).toBe('Guess 1, Spain: 640 km away, to the north-east.');
+    expect(historyGuessWords(right('FR'), 2)).toBe('Guess 3, France: right!');
+    expect(squareKindKey()).toEqual([
+      { kind: 'right', words: 'Right country' },
+      { kind: 'close', words: 'Under 1,000 km away' },
+      { kind: 'near', words: 'Under 3,000 km away' },
+      { kind: 'far', words: '3,000 km or more away' },
+    ]);
+    expect(squareKindKey('miles').map(({ words }) => words)).toEqual(['Right country', 'Under 621 miles away', 'Under 1,864 miles away', '1,864 miles or more away']);
   });
 });

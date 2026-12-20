@@ -11,7 +11,9 @@ const TONES = MONTH_TONES;
 
 /**
  * Twelve months, each best, good or avoid, as a list a screen reader reads in full
- * ("January: Good"). Six to a row on phones, all twelve in a row from sm up.
+ * ("January: Good"). Four to a row on phones (20 Dec 2026, the user's wish: a guide's months
+ * "need a bit better style and layout"; six to a row, "MAR" and "AUG" touched their tiles' edges),
+ * all twelve in a row from sm up.
  * `compact`: a small strip for a region or the index, hidden from assistive tech, so the
  * caller must say the same in words beside it (MonthStripSummary).
  */
@@ -33,11 +35,11 @@ function MonthStrip({ months, label, compact = false }) {
     );
   }
 
-  // A best month's star beside its word from sm: in a phone's six to a row there's room for the
-  // word alone, and the star was squeezed to a dot (19 Dec 2026); an avoid month's name struck
-  // through, as on the compact strip
+  // A best month's star beside its word (in a phone's six to a row it was squeezed to a dot, 19
+  // Dec 2026; four to a row have the room); an avoid month's name struck through, as on the
+  // compact strip
   return (
-    <ol aria-label={label} className='grid grid-cols-6 gap-1.5 sm:grid-cols-12 sm:gap-2'>
+    <ol aria-label={label} className='grid grid-cols-4 gap-2 sm:grid-cols-12' data-month-strip=''>
       {months.map((rating, index) => (
         <li
           key={MONTH_NAMES[index]}
@@ -52,7 +54,7 @@ function MonthStrip({ months, label, compact = false }) {
           </span>
           <span className='sr-only'>{MONTH_NAMES[index]}: </span>
           <span className='grid grid-flow-col items-center gap-1 text-2xs font-semibold uppercase tracking-wide'>
-            {rating === 'best' ? <FaStar aria-hidden='true' className='hidden text-(--atlas-gold-bright) sm:block' /> : null}
+            {rating === 'best' ? <FaStar aria-hidden='true' className='text-(--atlas-gold-bright)' data-best-star='' /> : null}
             {RATING_LABELS[rating]}
           </span>
         </li>

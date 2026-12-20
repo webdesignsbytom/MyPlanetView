@@ -26,7 +26,8 @@ function KeyTile({ rating }) {
 
 /**
  * When to go (19 Dec 2026, the guides' new look): the months on a navy card ("Month by month":
- * the strip, what its ratings mean, the month pages for its best months), then on the page's
+ * the strip, what its ratings mean, each in a dashed box, the month pages for its best months),
+ * then on the page's
  * ground, each subsection under a gold line of its own (`guide-subsection`; the same day, the
  * user's report: they ran together), a line per season with its icon, the weather set off by a
  * gold rule, the festivals with their photos as deckle-edged prints, their months on burgundy
@@ -42,21 +43,23 @@ function CountryWhenToGo({ name, named = name, whenToGo }) {
           clearly laid out"): its heading with what the strip covers, the strip; what each rating
           means, each beside a tile drawn as the strip draws it; the month pages */}
       <section aria-labelledby='country-months-heading' className='guide-card grid gap-6 px-6 py-6 sm:px-10 sm:py-8 lg:px-8' data-guide-months=''>
-        <header className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 sm:items-center' data-guide-months-head=''>
-          <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
+        {/* On a phone the note under the ring and the title, the card's whole width (20 Dec 2026,
+            the user's wish: it wrapped in a narrow column beside the ring); beside the ring from sm */}
+        <header className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3' data-guide-months-head=''>
+          <span aria-hidden='true' className='guide-ring grid size-11 place-items-center rounded-full text-lg sm:row-span-2 sm:size-12'>
             <FaCalendarAlt />
           </span>
-          <div className='grid gap-1'>
-            <h3 id='country-months-heading' className='text-xl font-bold leading-tight sm:text-2xl'>
-              Month by month
-            </h3>
-            {stripLabel ? <p className='text-sm leading-relaxed opacity-85'>{stripLabel}</p> : null}
-          </div>
+          <h3 id='country-months-heading' className='text-xl font-bold leading-tight sm:self-end sm:text-2xl'>
+            Month by month
+          </h3>
+          {stripLabel ? <p className='col-span-2 text-sm leading-relaxed opacity-85 sm:col-span-1 sm:col-start-2 sm:self-start'>{stripLabel}</p> : null}
         </header>
         <MonthStrip months={months} label={`${name}, month by month`} />
-        <dl className='guide-card-rule grid gap-x-8 gap-y-4 border-t border-dashed pt-6 text-sm sm:grid-cols-3' data-month-key=''>
+        {/* What each rating means, each in a dashed box of its own: its tile and name, then the
+            meaning (the same day: on a phone they ran together, far apart) */}
+        <dl className='guide-card-rule grid gap-3 border-t border-dashed pt-6 text-sm sm:grid-cols-3 sm:gap-4' data-month-key=''>
           {RATINGS.map((rating) => (
-            <div key={rating} className='grid content-start gap-1.5'>
+            <div key={rating} className='guide-key-box grid content-start gap-2 rounded-xl px-4 py-3.5' data-month-key-rating={rating}>
               <dt className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 text-base font-bold'>
                 <KeyTile rating={rating} />
                 {RATING_LABELS[rating]}

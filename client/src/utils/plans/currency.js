@@ -4,7 +4,7 @@
 // /billing's `currency` decides (the one the account is billed in, else this browser's pick,
 // else its profile's, else this guess): the server's chooseCurrency, given `currencyParams()`.
 // Read only in the browser, after hydration: the pre-rendered pages show DEFAULT_CURRENCY.
-import { CURRENCIES, DEFAULT_CURRENCY, currencyOf } from '@/utils/constants/plans';
+import { CURRENCIES, CURRENCY_SYMBOLS, DEFAULT_CURRENCY, currencyOf } from '@/utils/constants/plans';
 import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 
 export const CURRENCY_KEY = 'mpv:currency';
@@ -143,10 +143,8 @@ export function currencyParams({ post = false } = {}) {
   };
 }
 
-/** The currencies for the picker, each named with its symbol: `[{ value, label }]`. */
-export const CURRENCY_CHOICES = Object.freeze(
-  CURRENCIES.map((code) => ({
-    value: code,
-    label: { GBP: 'Pounds (£)', USD: 'US dollars ($)', EUR: 'Euros (€)', CAD: 'Canadian dollars (C$)', AUD: 'Australian dollars (A$)' }[code],
-  })),
-);
+/**
+ * The currencies for the picker, each its symbol alone, as the prices write it (20 Dec 2026, the
+ * user's wish: "Make the drop down just show the price currency symbol"): `[{ value, label }]`.
+ */
+export const CURRENCY_CHOICES = Object.freeze(CURRENCIES.map((code) => ({ value: code, label: CURRENCY_SYMBOLS[code] })));

@@ -179,12 +179,40 @@ describe('CelebrationDialog', () => {
       expect(dialog.getAttribute('data-celebration')).toBe('oneShot');
       expect(screen.getByRole('heading', { level: 2, name: 'Northern lights' })).toBeTruthy();
       expect(dialog.textContent).toContain('Seen it!');
+      // When and where (20 Dec 2026, the user's wish: its card "doesnt look great")
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
-      expect(text.textContent).toBe('Ticked in Life’s One Shots.');
+      expect(text.textContent).toBe('Seen 14 Feb 2023, in Norway.');
       expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('1 of 32 wonders ticked.');
       // Nothing of the passport's
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
       expect(dialog.textContent).not.toMatch(/passport/i);
+    });
+
+    // 20 Dec 2026, the user's wish: a ticket, what it's from printed over its name, a gold rubber
+    // stamp of its own, and how far along its list is as a bar under a dashed tear line
+    it('is a ticket: its list printed with the close stamp, its own gold stamp, and a gold bar for its list', () => {
+      const { dialog } = open(shot());
+      const list = dialog.querySelector('[data-celebration-list]');
+      expect(list.textContent).toBe('Life’s One Shots · Nature’s wonders');
+      // The close stamp on the list's row
+      expect(list.parentElement.querySelector('button').getAttribute('aria-label')).toBe('Close');
+      expect(dialog.querySelectorAll('button[aria-label="Close"]')).toHaveLength(1);
+      const stamp = dialog.querySelector('[data-celebration-one-shot-stamp]');
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      const svg = stamp.querySelector('[data-one-shot-stamp="WONDERS"]');
+      expect([...svg.querySelectorAll('textPath')].map((t) => t.textContent)).toEqual(['LIFE’S ONE SHOTS', 'NATURE’S WONDERS']);
+      expect(svg.querySelector('mask text').textContent).toBe('SEEN IT');
+      const tally = dialog.querySelector('[data-celebration-tally]');
+      expect(tally.className).toContain('border-dashed');
+      const bar = tally.querySelector('[data-celebration-bar]');
+      expect(bar.getAttribute('aria-hidden')).toBe('true');
+      expect(bar.firstElementChild.style.width).toBe('3%');
+    });
+
+    it('says “Ticked in Life’s One Shots.” with no date or place, and a journey’s stamp says “Done it”', () => {
+      const { dialog } = open(shot({ itemKey: 'trans-siberian', seenOn: null, datePrecision: null, countryCode: null }));
+      expect(document.getElementById(dialog.getAttribute('aria-describedby')).textContent).toBe('Ticked in Life’s One Shots.');
+      expect(dialog.querySelector('[data-one-shot-stamp="JOURNEYS"] mask text').textContent).toBe('DONE IT');
     });
 
     it('says “Done it!” for a journey, and shows the map’s own photo when the tick has one', () => {

@@ -59,7 +59,7 @@ function FactTiles({ rows }) {
  * ticket's landmark list: LandmarkDialog, 15 Dec 2026). Two columns from `lg` (one above the
  * other on smaller screens):
  *   - `picture`, big, in the middle of its column (`pictureProps` on that column);
- *   - about the place (`name`): a few sentences from its Wikipedia article when its `model` has
+ *   - about the place, headed by its `name` alone (20 Dec 2026, the user's wish: no "About"): a few sentences from its Wikipedia article when its `model` has
  *     them (utils/map/landmarkModelFacts.js, its own chunk: useModelFacts), with the article and
  *     the licence credited and "Read more" right under them, else just "Read more" (the
  *     landmark's article, by its Wikidata item); its facts as tiles (where, the landmark it's
@@ -107,7 +107,7 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
 
       <section aria-labelledby={aboutId} className='grid content-start gap-4' data-landmark-about=''>
         <h3 id={aboutId} className='font-travel text-xl uppercase leading-tight tracking-wide text-colour9'>
-          About {name}
+          {name}
         </h3>
         {/* Wikipedia's words, and where they're from right under them (15 Dec 2026, the user's wish) */}
         {facts || readMore ? (

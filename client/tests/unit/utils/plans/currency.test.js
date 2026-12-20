@@ -116,13 +116,14 @@ describe('currencyParams', () => {
 });
 
 describe('CURRENCY_CHOICES', () => {
-  it('lists every currency with its symbol', () => {
+  // 20 Dec 2026, the user's wish: "Make the drop down just show the price currency symbol"
+  it('lists every currency as its symbol alone, as the prices write it', () => {
     expect(CURRENCY_CHOICES).toEqual([
-      { value: 'GBP', label: 'Pounds (£)' },
-      { value: 'USD', label: 'US dollars ($)' },
-      { value: 'EUR', label: 'Euros (€)' },
-      { value: 'CAD', label: 'Canadian dollars (C$)' },
-      { value: 'AUD', label: 'Australian dollars (A$)' },
+      { value: 'GBP', label: '£' },
+      { value: 'USD', label: '$' },
+      { value: 'EUR', label: '€' },
+      { value: 'CAD', label: 'C$' },
+      { value: 'AUD', label: 'A$' },
     ]);
   });
 });

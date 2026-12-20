@@ -71,6 +71,8 @@ export const BADGES = Object.freeze([
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
+  // Friends challenges won (docs/JOBS.md job 23); listed once the map has counted in a finished one
+  ...[1, 3, 10, 25].map((need) => ({ key: `challenge-wins-${need}`, group: 'challenges', measure: 'challengeWins', need })),
 ]);
 
 // A badge for each year with something on the bucket list ticked off (the server's
@@ -156,6 +158,7 @@ export function badgeProgress({
   capitals = [],
   bucket = { items: 0, done: 0 },
   keepYears = [],
+  challenges = { wins: [] },
 }) {
   const countries = countedCountryCodes(
     [...visited].filter((code) => !isSpecialPlace(code)),
@@ -185,6 +188,7 @@ export function badgeProgress({
     unesco: stamps.filter((stamp) => stamp.isUnesco).length,
     photos,
     allCountries: countries.filter((code) => everyCountry.has(code)).length,
+    challengeWins: challenges.wins?.length ?? 0,
   };
   const haveFor = (badge) => {
     if (badge.measure === 'continent') return continents.has(badge.continent) ? 1 : 0;
@@ -405,7 +409,17 @@ export function loadMapFacts(mapId, { includeHidden }) {
   // and the years with a tick (a hidden one's only for editors)
   const ticks = db.moments.filter((m) => m.mapId === mapId && m.bucketItemId);
   const bucket = { ...bucketCounts(mapId), years: bucketYears(ticks, { includeHidden }) };
-  return { visited, firstVisitAt, firstPhotoAt, stamps: findStamps(mapId, photos), photos: photos.length, splitUk, oneShots, capitals, bucket };
+  // Friends challenges won on the map, oldest first, and whether it counted in a finished one
+  // (the server's findChallengeWins; docs/JOBS.md job 23)
+  const results = (db.challengeResults || []).filter((r) => r.mapId === mapId);
+  const challenges = {
+    wins: results
+      .filter((r) => r.medal === 'GOLD')
+      .sort((a, b) => String(a.endedOn).localeCompare(String(b.endedOn)))
+      .map((r) => ({ title: r.title, measure: r.measure, endedOn: r.endedOn, memberCount: r.memberCount })),
+    results: results.length > 0,
+  };
+  return { visited, firstVisitAt, firstPhotoAt, stamps: findStamps(mapId, photos), photos: photos.length, splitUk, oneShots, capitals, bucket, challenges };
 }
 
 /**
@@ -430,7 +444,10 @@ export function mapBadges(mapId, { award }) {
     }
   }
   // The bucket list's badges show once the map has a list (or one was earned on it before)
-  const shown = progress.filter((b) => b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key));
+  // and the challenges' once it has counted in a finished friends challenge
+  const shown = progress.filter(
+    (b) => (b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key)) && (b.group !== 'challenges' || facts.challenges.results || earnedAt.has(b.key)),
+  );
   return {
     badges: shown.map((b) => ({
       key: b.key,

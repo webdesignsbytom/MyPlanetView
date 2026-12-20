@@ -1,4 +1,4 @@
-The About page's photos (17 Dec 2026), from Wikimedia Commons and Pixabay. Every one is public domain, CC0 or under the Pixabay Content License (which asks for no credit), so none needs a credit line on the page (utils/about/aboutPictures.js; a test checks the licences). Cropped to 3:2 and saved as AVIF and WebP.
+The About page's photos (17 Dec 2026), from Wikimedia Commons, Pixabay and Pexels. Every one is public domain, CC0 or under the Pixabay Content License or the Pexels License (neither asks for a credit), so none needs a credit line on the page (utils/about/aboutPictures.js; a test checks the licences). Cropped to 3:2 and saved as AVIF and WebP.
 
 The hero's prints:
 
@@ -13,14 +13,30 @@ https://pixabay.com/service/license-summary/
 
 "Who it is for":
 
-traveller-solo-480|960: "Hiker overlooking the Soda Butte Creek and Lamar River confluence with map (42282681931).jpg" by Yellowstone National Park, public domain (a work of the US National Park Service)
-https://commons.wikimedia.org/wiki/File:Hiker_overlooking_the_Soda_Butte_Creek_and_Lamar_River_confluence_with_map_(42282681931).jpg
+traveller-solo-480|960 (20 Dec 2026, in the Yellowstone hiker's place): a traveller photographing the Lower Manhattan skyline from across the Hudson, by Sasha Zilov, Pexels License (no credit needed). The user's download "pexels-sasha-zilov-2148192686-40551537.jpg", 6952 x 4635, already 3:2, so whole.
+https://www.pexels.com/photo/40551537/
+https://www.pexels.com/license/
 
-traveller-couple-480|960: "Tranquility (Unsplash).jpg" by Christopher Burns, CC0
-https://commons.wikimedia.org/wiki/File:Tranquility_(Unsplash).jpg
+traveller-couple-480|960 (20 Dec 2026, in Christopher Burns' "Tranquility" place): a couple watching the sunset over Cappadocia, by freestockpro, Pexels License (no credit needed). The user's download "pexels-freestockpro-12932905.jpg" (Design Files/MyPlanetView/Images/couple), 6000 x 4000, already 3:2, so whole.
+https://www.pexels.com/photo/12932905/
+https://www.pexels.com/license/
 
-traveller-family-480|960: "A family hiking the Valle Grande Exploration Trail. (bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG" by the National Park Service, public domain
-https://commons.wikimedia.org/wiki/File:A_family_hiking_the_Valle_Grande_Exploration_Trail._(bfe9b26e-72db-4183-b1cb-547da6ae276a).JPG
+traveller-family-480|960 (20 Dec 2026, in the Valle Grande family's place): a family in a red jeep in the forest, by sofamuzaqi, Pexels License (no credit needed). The user's download "pexels-sofamuzaqi-337115073-14444007-family-trave.jpg" (Design Files/MyPlanetView/Images/family), 2400 x 1547, cut to 3:2 from the middle.
+https://www.pexels.com/photo/14444007/
+https://www.pexels.com/license/
+
+Under "How it works" (20 Dec 2026, the user's wish: the country guides' index's scattered prints, all one size), the user's Pexels downloads from Design Files/MyPlanetView/Images, each cut to 3:2 from the middle, Pexels License (no credit needed):
+
+band-train-backpack-640|1200: a traveller stowing her backpack on a train, by Ketut Subiyanto. "pexels-ketut-subiyanto-4907167.jpg" (solo/), 6000 x 4000, already 3:2.
+https://www.pexels.com/photo/4907167/
+
+band-beach-sunset-640|1200: a couple on a beach at sunset, by asadphoto. "pexels-asadphoto-34260949.jpg" (couple/), 5272 x 2962, its sides trimmed to 3:2.
+https://www.pexels.com/photo/34260949/
+
+band-river-boat-640|1200: a family in a boat on a river, by helen1. "pexels-helen1-11158623.jpg" (family/), 8256 x 5504, already 3:2.
+https://www.pexels.com/photo/11158623/
+
+https://www.pexels.com/license/
 
 The banner to the plans (19 Dec 2026; since 20 Dec 2026 the airport, the user's wish, in place of Tim Bogdanov's "Watching a Silver Rock Sunrise"):
 

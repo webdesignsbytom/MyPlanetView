@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-// Icons
-import { FiEyeOff } from 'react-icons/fi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // API
 import { getBilling, getFoundingOffer, startTrial } from '@/api/plansApi';
 // Data
-import { adsLine, planTickets } from '@/utils/data/pricingData';
+import { planTickets } from '@/utils/data/pricingData';
 // Components
 import PricingPlanCard from './PricingPlanCard';
 import PricingFoundingOffer from './PricingFoundingOffer';
 import PricingDealOffer from './PricingDealOffer';
 import PricingCompare from './PricingCompare';
+import PricingAdFree from './PricingAdFree';
 // Constants
 import { DEFAULT_CURRENCY, PLAN_IDS, planPrice } from '@/utils/constants/plans';
 // Utils
@@ -24,7 +23,7 @@ import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteAct
 
 // The three plans as travel tickets side by side (stacked before lg; from lg their rows shared, so
 // their tear lines and stubs line up: PricingPlanCard), then the one line about ads that
-// the plans allow, then the plans compared row by row (PricingCompare, 19 Dec 2026, the user's
+// the plans allow (PricingAdFree, a ticket with a stamp for each class), then the plans compared row by row (PricingCompare, 19 Dec 2026, the user's
 // design), its prices the cards' (docs/FEATURE-PLAN.md, "Ads by tier"). Signed in, it asks which plan
 // the account is on (GET /billing), so that card says "Your plan", and which it may try free
 // for 30 days (docs/API.md "Free trials"), whose cards offer it. The founding members' price
@@ -125,15 +124,7 @@ function PricingPlans({ currency = DEFAULT_CURRENCY }) {
             />
           ))}
         </div>
-        <div className='ticket-edge grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 rounded-2xl sm:items-center bg-atlas-raised px-5 py-4 sm:gap-5 sm:px-8' data-pricing-ads=''>
-          {/* 19 Dec 2026, the user's wish: an icon on its left, in the founding offer's gold well */}
-          <span aria-hidden='true' className='grid size-10 place-items-center rounded-full bg-atlas-gold text-lg text-atlas-deep' data-pricing-ads-icon=''>
-            <FiEyeOff />
-          </span>
-          <p className='text-sm leading-relaxed text-atlas-cream'>
-            <strong className='font-semibold text-atlas-title'>{adsLine.lead}</strong> {adsLine.text}
-          </p>
-        </div>
+        <PricingAdFree />
       </section>
       <PricingCompare yearly={yearly} currency={currency} />
     </>

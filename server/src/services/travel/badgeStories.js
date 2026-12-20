@@ -1,7 +1,7 @@
 // The story behind a badge (docs/API.md "Badges and goals"; the rules in utils/badgeStories.js):
 // the map's facts as its badges count them (loadMapFacts, as the caller may see them), shaped
 // into the things each badge counts, in the order they happened.
-import { STORY_KINDS, badgeStory, bucketItems, capitalItems, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../../utils/badgeStories.js';
+import { STORY_KINDS, badgeStory, bucketItems, capitalItems, challengeWinItems, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../../utils/badgeStories.js';
 import { findBucketTicks } from '../../domain/bucketList.js';
 import { toDateOnly } from '../../utils/travelValidation.js';
 import { travellerBadges } from '../../utils/badges.js';
@@ -58,6 +58,7 @@ function storyFrom(key, badge, facts, extras) {
     oneShots: extras.oneShots,
     capitals: extras.capitals,
     bucket: extras.bucket,
+    challenges: kind === 'challenges' ? challengeWinItems(facts.challenges?.wins ?? []) : [],
     bucketListSize: facts.bucket?.items ?? 0,
     photos: facts.photos,
     photo: kind === 'photos' ? (extras.photos.get(badge.need) ?? null) : null,

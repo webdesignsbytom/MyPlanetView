@@ -103,3 +103,20 @@ test('a share link sees the capitals ticked, with nothing to change', async ({ p
   await expect(checklist.getByRole('checkbox')).toHaveCount(0);
   await expect(checklist.locator('[data-capital-suggestions]')).toHaveCount(0);
 });
+
+// 20 Dec 2026, the user's wish: "String and capitals buttons can be on the same row on phones and tablets"
+test('the country list has Strings and Capital cities side by side, on a phone too', { tag: '@phone' }, async ({ page }) => {
+  await openMap(page);
+  const list = await openTool(page, 'Country list', 'Countries');
+  const strings = await list.getByRole('button', { name: 'Strings', exact: true }).boundingBox();
+  const capitals = await list.getByRole('button', { name: 'Capital cities' }).boundingBox();
+  expect(Math.abs(strings.y - capitals.y)).toBeLessThanOrEqual(1);
+  expect(capitals.x).toBeGreaterThan(strings.x + strings.width - 1);
+  // Each about half the row, the same width
+  expect(Math.abs(strings.width - capitals.width)).toBeLessThanOrEqual(2);
+  // The others keep the whole row on a phone
+  if (page.viewportSize().width < 640) {
+    const tick = await list.getByRole('button', { name: 'Tick several countries' }).boundingBox();
+    expect(tick.width).toBeGreaterThan(strings.width * 1.8);
+  }
+});

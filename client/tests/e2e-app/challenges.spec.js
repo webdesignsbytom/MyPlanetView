@@ -1,8 +1,9 @@
 import { test, expect, goInApp, signOut } from './fixtures.js';
 
 // Friends challenges (docs/API.md, "Friends challenges"). The mock seeds "Two years on the
-// road" (countries with a photo in 2025–2026), started by Sam, with the test user (2:
-// Italy and France) and Jo (1: Portugal) in. Names and counts only.
+// road" (countries been to in 2025–2026), started by Sam, with the test user (3: France, Italy
+// and Austria, two with a photo) and Jo (1: Portugal) in; and one of each other kind (docs/JOBS.md
+// job 23: challengeKinds.spec.js). Names and counts only.
 
 const SEEDED = 'Two years on the road';
 const SEEDED_LINK = '/challenges/join/CHA2-YR5R-DTRP';
@@ -29,11 +30,11 @@ test.describe('Friends challenges', () => {
   test('your challenges load in the background once signed in, and the page opens with them, no spinner', async ({ page }) => {
     await page.goto('/about');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect.poll(() => keptChallenges(page)).toEqual([SEEDED]);
+    await expect.poll(() => keptChallenges(page)).toContain(SEEDED);
     await watchForText(page, 'Loading your challenges…');
     await page.locator('#site-nav').getByRole('link', { name: 'Challenges' }).click();
     const list = page.getByRole('region', { name: 'Your challenges' });
-    await expect(list).toContainText('You: 2 countries · 3 people');
+    await expect(list).toContainText('You: 3 countries · 1st of 3');
     expect(await sawText(page)).toBe(false);
 
     // A challenge started is in the list the next time it opens, still with no spinner
@@ -75,7 +76,7 @@ test.describe('Friends challenges', () => {
     // Back on the list, a press anywhere on a challenge's card opens it
     // (a press on its words: the title's link covers the card, so they're never the target)
     await page.goBack();
-    const yourCount = page.locator('[data-challenge-row]').first().getByText(/^You: /);
+    const yourCount = page.locator('[data-challenge-row]').filter({ hasText: SEEDED }).getByText(/^You: /);
     await yourCount.scrollIntoViewIfNeeded();
     const spot = await yourCount.boundingBox();
     await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
@@ -89,7 +90,7 @@ test.describe('Friends challenges', () => {
   test('a challenge opened from the list draws at once, its title from the list, and opens whole the next time', async ({ page }) => {
     await page.goto('/challenges');
     const list = page.getByRole('region', { name: 'Your challenges' });
-    await expect(list).toContainText('You: 2 countries · 3 people');
+    await expect(list).toContainText('You: 3 countries · 1st of 3');
     await watchForText(page, 'Opening the challenge…');
     await list.getByRole('link', { name: SEEDED }).click();
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
@@ -99,7 +100,7 @@ test.describe('Friends challenges', () => {
 
     // Back to the list and in again: the whole challenge at once, the leaderboard never loading
     await page.locator('#site-nav').getByRole('link', { name: 'Challenges' }).click();
-    await expect(list).toContainText('You: 2 countries · 3 people');
+    await expect(list).toContainText('You: 3 countries · 1st of 3');
     await watchForText(page, 'Loading the leaderboard…');
     await list.getByRole('link', { name: SEEDED }).click();
     await expect(page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem')).toHaveCount(3);
@@ -110,12 +111,17 @@ test.describe('Friends challenges', () => {
     await page.goto('/challenges');
     await expect(page.getByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
     const list = page.getByRole('region', { name: 'Your challenges' });
-    await expect(list).toContainText('You: 2 countries · 3 people');
+    await expect(list).toContainText('You: 3 countries · 1st of 3');
     await list.getByRole('link', { name: SEEDED }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
     const board = page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem');
-    await expect(board).toHaveText([/^1st\s*Charlie Reid \(you\)\s*2 countries$/, /^2nd\s*Jo Patel\s*1 country$/, /^3rd\s*Sam Rivers\s*Started it\s*0 countries$/]);
+    // How much of each score has a photo (docs/JOBS.md job 23)
+    await expect(board).toHaveText([
+      /^1st\s*Charlie Reid \(you\)\s*2 with a photo\s*3\s*countries$/,
+      /^2nd\s*Jo Patel\s*All with a photo\s*1\s*country$/,
+      /^3rd\s*Sam Rivers\s*Started it\s*0\s*countries$/,
+    ]);
     // 1st and 2nd wear their medals; 3rd with nought counted has none, just its place in a ring
     await expect(board.nth(0)).toHaveAttribute('data-leaderboard-row', 'gold');
     await expect(board.nth(1)).toHaveAttribute('data-leaderboard-row', 'silver');
@@ -132,12 +138,12 @@ test.describe('Friends challenges', () => {
     await page.goto('/challenges');
     const start = page.getByRole('region', { name: 'Start a challenge' });
     await start.getByRole('textbox', { name: 'Title' }).fill('Landmark race');
-    await start.getByRole('combobox', { name: 'What it counts' }).selectOption({ label: 'Landmarks stamped' });
+    await start.getByRole('combobox', { name: 'What it counts' }).selectOption({ label: 'Landmarks' });
     await start.getByRole('spinbutton', { name: 'First to… (optional)' }).fill('10');
     await start.getByRole('button', { name: 'Start it' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Landmark race' })).toBeVisible();
-    await expect(page.getByText(/^Landmarks stamped, .+\. First to 10\.$/)).toBeVisible();
+    await expect(page.getByText(/^Landmarks, .+\. First to 10\.$/)).toBeVisible();
     const board = page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem');
     await expect(board).toHaveCount(1);
     await expect(board.first()).toContainText('Charlie Reid (you)');
@@ -147,7 +153,9 @@ test.describe('Friends challenges', () => {
     await expect(page.getByRole('button', { name: 'Leave the challenge' })).toHaveCount(0);
 
     const settings = page.getByRole('region', { name: 'Edit the challenge' });
-    await expect(settings.getByRole('combobox', { name: 'What it counts' })).toBeDisabled();
+    // What it counts stays as made: said, never a field
+    await expect(settings.getByRole('combobox', { name: 'What it counts' })).toHaveCount(0);
+    await expect(settings.locator('[data-challenge-counts-fixed]')).toContainText('Landmarks, between two dates');
     await settings.getByRole('textbox', { name: 'Title' }).fill('Landmark race 2');
     await settings.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Landmark race 2' })).toBeVisible();
@@ -165,12 +173,9 @@ test.describe('Friends challenges', () => {
     await page.getByRole('button', { name: 'Leave the challenge' }).click();
     await expect(page).toHaveURL(/\/challenges$/);
     const list = page.getByRole('region', { name: 'Your challenges' });
-    await expect(list).toContainText('None yet.');
-    // In none, a blank ticket in the rows' look, whose button goes to the start form's first field
-    await expect(list.locator('[data-challenge-none].stub-ticket')).toBeVisible();
-    await expect(list.getByRole('heading', { level: 3, name: 'Your first challenge goes here' })).toBeVisible();
-    await list.getByRole('button', { name: 'Start a challenge' }).click();
-    await expect(page.locator('[data-challenge-start]').getByRole('textbox', { name: 'Title' })).toBeFocused();
+    // Gone from the list; the seed's other challenges stay
+    await expect(list.getByRole('link', { name: 'Most landmarks ever' })).toBeVisible();
+    await expect(list.getByRole('link', { name: SEEDED })).toHaveCount(0);
 
     await page.goto(SEEDED_LINK);
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();

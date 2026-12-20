@@ -1,28 +1,88 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGE_LIMITS, challengeStatus, challengeWindow, parseChallengeInput, rankMembers, standing } from '../src/utils/challenges.js';
+import {
+  CHALLENGE_LIMITS,
+  boardNews,
+  challengeStatus,
+  challengeWindow,
+  dueToSettle,
+  effectiveTarget,
+  finalResultsOn,
+  isOpen,
+  listNews,
+  parseChallengeInput,
+  parseChallengeItems,
+  parseProofInput,
+  rankMembers,
+  standing,
+  targetMax,
+  takesProofs,
+  withMedals,
+} from '../src/utils/challenges.js';
 
 const day = (text) => new Date(`${text}T00:00:00.000Z`);
+const PHOTO = '11111111-1111-4111-8111-111111111111';
+const ITEM = '22222222-2222-4222-8222-222222222222';
 
 describe('a challenge’s dates', () => {
   const challenge = { startsOn: day('2027-01-01'), endsOn: day('2027-01-31') };
 
-  it('counts from the first day to the end of the last (UTC)', () => {
+  it('counts from the first day to the end of the last (UTC); all time has no window', () => {
     expect(challengeWindow(challenge)).toEqual({ from: day('2027-01-01'), before: day('2027-02-01') });
+    expect(challengeWindow({ startsOn: null, endsOn: null })).toBeNull();
   });
 
-  it('is upcoming, running, then ended', () => {
+  it('is upcoming, running, in its final count for 7 days, then ended', () => {
     expect(challengeStatus(challenge, new Date('2026-12-31T23:59:59Z'))).toBe('UPCOMING');
     expect(challengeStatus(challenge, new Date('2027-01-31T23:59:59Z'))).toBe('RUNNING');
-    expect(challengeStatus(challenge, new Date('2027-02-01T00:00:00Z'))).toBe('ENDED');
+    expect(challengeStatus(challenge, new Date('2027-02-01T00:00:00Z'))).toBe('FINAL_COUNT');
+    expect(challengeStatus(challenge, new Date('2027-02-07T23:59:59Z'))).toBe('FINAL_COUNT');
+    expect(challengeStatus(challenge, new Date('2027-02-08T00:00:00Z'))).toBe('ENDED');
+    expect(finalResultsOn(challenge)).toBe('2027-02-07');
+  });
+
+  it('settles after its final count; settled is ended whatever the date', () => {
+    expect(dueToSettle(challenge, new Date('2027-02-07T12:00:00Z'))).toBe(false);
+    expect(dueToSettle(challenge, new Date('2027-02-08T00:00:00Z'))).toBe(true);
+    expect(dueToSettle({ ...challenge, settledAt: new Date() }, new Date('2027-03-01'))).toBe(false);
+    expect(challengeStatus({ ...challenge, settledAt: new Date() }, new Date('2027-01-15'))).toBe('ENDED');
+  });
+
+  it('takes people until its last day, and results through its final count', () => {
+    expect(isOpen(challenge, new Date('2027-01-31T12:00:00Z'))).toBe(true);
+    expect(isOpen(challenge, new Date('2027-02-02T12:00:00Z'))).toBe(false);
+    expect(takesProofs(challenge, new Date('2027-02-02T12:00:00Z'))).toBe(true);
+    expect(takesProofs(challenge, new Date('2026-12-02T12:00:00Z'))).toBe(false);
+  });
+
+  it('runs all time until it’s settled, never due on its own', () => {
+    const allTime = { startsOn: null, endsOn: null };
+    expect(challengeStatus(allTime, new Date('2040-01-01'))).toBe('RUNNING');
+    expect(dueToSettle(allTime, new Date('2040-01-01'))).toBe(false);
+    expect(finalResultsOn(allTime)).toBeNull();
   });
 });
 
-describe('the leaderboard', () => {
-  it('knows when someone reached the target', () => {
-    const dates = ['2027-01-09', '2027-01-02', '2027-01-20'].map(day);
-    expect(standing(dates, 2)).toEqual({ count: 3, reachedAt: day('2027-01-09') });
-    expect(standing(dates, 4)).toEqual({ count: 3, reachedAt: null });
-    expect(standing(dates)).toEqual({ count: 3, reachedAt: null });
+describe('standings', () => {
+  const items = (...days) => days.map((d) => ({ at: d ? day(d) : null, amount: 1, proved: true }));
+
+  it('knows when someone reached the target, in the order of the items’ days', () => {
+    const list = items('2027-01-09', '2027-01-02', '2027-01-20');
+    expect(standing(list, 2)).toEqual({ count: 3, provedCount: 3, reached: true, reachedAt: day('2027-01-09') });
+    expect(standing(list, 4)).toEqual({ count: 3, provedCount: 3, reached: false, reachedAt: null });
+    expect(standing(list)).toMatchObject({ count: 3, reached: false, reachedAt: null });
+  });
+
+  it('adds amounts (km, a result’s number), rounded, and counts what a photo backs apart', () => {
+    const list = [
+      { at: day('2027-01-02'), amount: 400.4, proved: true },
+      { at: day('2027-01-05'), amount: 700.3, proved: false },
+      { at: day('2027-01-07'), amount: 10, proved: true },
+    ];
+    expect(standing(list, 1000)).toEqual({ count: 1111, provedCount: 410, reached: true, reachedAt: day('2027-01-05') });
+  });
+
+  it('reached by an undated item: reached, with no day (the board keeps when it first saw it)', () => {
+    expect(standing(items(null, null), 2)).toEqual({ count: 2, provedCount: 2, reached: true, reachedAt: null });
   });
 
   it('puts the first to the target first, then counts; equal places share a rank', () => {
@@ -36,9 +96,66 @@ describe('the leaderboard', () => {
     expect(ranked.map((r) => [r.name, r.rank])).toEqual([['Bo', 1], ['Ann', 2], ['Cy', 3], ['Di', 3], ['Ed', 5]]);
   });
 
-  it('ranks by count without a target', () => {
-    const ranked = rankMembers([{ name: 'A', count: 2, reachedAt: null }, { name: 'B', count: 7, reachedAt: null }]);
-    expect(ranked.map((r) => [r.name, r.rank])).toEqual([['B', 1], ['A', 2]]);
+  it('gives medals to the first three, ties sharing, never for 0 or with fewer than two counting', () => {
+    const board = withMedals(
+      rankMembers([
+        { name: 'A', count: 5, reachedAt: null, counting: true },
+        { name: 'B', count: 5, reachedAt: null, counting: true },
+        { name: 'C', count: 3, reachedAt: null, counting: true },
+        { name: 'D', count: 0, reachedAt: null, counting: true },
+      ]),
+    );
+    expect(board.map((r) => [r.name, r.medal])).toEqual([['A', 'GOLD'], ['B', 'GOLD'], ['C', 'BRONZE'], ['D', null]]);
+    const alone = withMedals(rankMembers([{ name: 'A', count: 5, reachedAt: null, counting: true }, { name: 'B', count: 1, reachedAt: null, counting: false }]));
+    expect(alone.map((r) => r.medal)).toEqual([null, null]);
+  });
+
+  it('aims at a list’s every thing when it has no target of its own', () => {
+    expect(effectiveTarget({ measure: 'CHECKLIST', target: null }, 4)).toBe(4);
+    expect(effectiveTarget({ measure: 'CHECKLIST', target: 2 }, 4)).toBe(2);
+    expect(effectiveTarget({ measure: 'COUNTRIES', target: null }, 0)).toBeNull();
+  });
+});
+
+describe('since you last looked', () => {
+  const rows = [
+    { userId: 'me', name: 'Me', count: 5, rank: 2, joinedAt: day('2027-01-01') },
+    { userId: 'sam', name: 'Sam', count: 7, rank: 1, joinedAt: day('2027-01-01') },
+    { userId: 'jo', name: 'Jo', count: 1, rank: 3, joinedAt: day('2027-01-20') },
+  ];
+  const seen = { userId: 'me', seenAt: day('2027-01-10'), seenRank: 1, seenCounts: { me: 4, sam: 3 } };
+
+  it('says the rank moved, who gained, who joined and the new photos', () => {
+    expect(boardNews(rows, seen, { newProofs: 2 })).toEqual({
+      since: '2027-01-10T00:00:00.000Z',
+      rankBefore: 1,
+      rankNow: 2,
+      gains: [
+        { name: 'Me', isYou: true, gain: 1 },
+        { name: 'Sam', isYou: false, gain: 4 },
+      ],
+      joined: ['Jo'],
+      newProofs: 2,
+    });
+  });
+
+  it('is nothing on a first look, or when nothing changed', () => {
+    expect(boardNews(rows, { userId: 'me', seenAt: null })).toBeNull();
+    const still = { userId: 'me', seenAt: day('2027-01-25'), seenRank: 2, seenCounts: { me: 5, sam: 7, jo: 1 } };
+    expect(boardNews(rows, still)).toBeNull();
+  });
+
+  it('marks the list from the kept standings', () => {
+    const entry = { seenAt: day('2027-01-10'), seenRank: 1, rank: 2, seenCounts: { me: 5, sam: 7 } };
+    const others = [
+      { userId: 'me', count: 5, joinedAt: day('2027-01-01') },
+      { userId: 'sam', count: 7, joinedAt: day('2027-01-01') },
+    ];
+    expect(listNews(entry, others)).toEqual({ rankBefore: 1, rankNow: 2 });
+    expect(listNews({ ...entry, rank: 1 }, others)).toBeNull();
+    expect(listNews({ ...entry, rank: 1 }, others, 1)).toEqual({ rankBefore: 1, rankNow: 1 });
+    expect(listNews({ ...entry, rank: 1 }, [...others, { userId: 'jo', count: 0, joinedAt: day('2027-01-11') }])).not.toBeNull();
+    expect(listNews({ seenAt: null }, others)).toBeNull();
   });
 });
 
@@ -48,7 +165,7 @@ describe('a challenge’s details', () => {
   it('cleans a new one', () => {
     expect(parseChallengeInput(good)).toEqual({
       ok: true,
-      data: { title: 'Most new countries', measure: 'NEW_COUNTRIES', startsOn: day('2027-01-01'), endsOn: day('2027-12-31'), target: 5 },
+      data: { title: 'Most new countries', measure: 'NEW_COUNTRIES', startsOn: day('2027-01-01'), endsOn: day('2027-12-31'), target: 5, photosOnly: false },
     });
     expect(parseChallengeInput({ ...good, target: null }).data.target).toBeNull();
   });
@@ -62,10 +179,85 @@ describe('a challenge’s details', () => {
     expect(parseChallengeInput({ ...good, title: 'x'.repeat(CHALLENGE_LIMITS.title + 1) }).ok).toBe(false);
   });
 
-  it('checks only what a change sends, against the dates it keeps; the measure never changes', () => {
+  it('takes all time (no dates), never for new countries', () => {
+    const allTime = parseChallengeInput({ title: 'Most landmarks', measure: 'LANDMARKS', allTime: true });
+    expect(allTime).toMatchObject({ ok: true, data: { startsOn: null, endsOn: null } });
+    expect(parseChallengeInput({ title: 'Most landmarks', measure: 'LANDMARKS' }).data.startsOn).toBeNull();
+    expect(parseChallengeInput({ title: 'New', measure: 'NEW_COUNTRIES', allTime: true })).toEqual({ ok: false, message: 'challengeNeedsDates' });
+  });
+
+  it('holds each measure to its own target: km for distance', () => {
+    expect(targetMax('DISTANCE')).toBe(1_000_000);
+    expect(parseChallengeInput({ title: 'Far', measure: 'DISTANCE', allTime: true, target: 1609 }).ok).toBe(true);
+    expect(parseChallengeInput({ title: 'Far', measure: 'DISTANCE', allTime: true, target: 1_000_001 })).toEqual({ ok: false, message: 'challengeTarget' });
+  });
+
+  it('takes One Shots from one list, never a list that isn’t one, nor on another measure', () => {
+    expect(parseChallengeInput({ title: 'Wild', measure: 'ONE_SHOTS', allTime: true, oneShotList: 'WILDLIFE' }).data.oneShotList).toBe('WILDLIFE');
+    expect(parseChallengeInput({ title: 'Wild', measure: 'ONE_SHOTS', allTime: true, oneShotList: 'BIRDS' }).ok).toBe(false);
+    expect(parseChallengeInput({ title: 'Wild', measure: 'COUNTRIES', allTime: true, oneShotList: 'WILDLIFE' }).ok).toBe(false);
+  });
+
+  it('needs what an own-results challenge counts, and a list’s things', () => {
+    expect(parseChallengeInput({ title: 'Dives', measure: 'OWN_RESULTS', allTime: true, resultName: ' dives ' }).data.resultName).toBe('dives');
+    expect(parseChallengeInput({ title: 'Dives', measure: 'OWN_RESULTS', allTime: true })).toEqual({ ok: false, message: 'challengeResultName' });
+    expect(parseChallengeInput({ title: 'Do it', measure: 'CHECKLIST', allTime: true })).toEqual({ ok: false, message: 'challengeItemsInvalid' });
+    const list = parseChallengeInput({ title: 'Do it', measure: 'CHECKLIST', allTime: true, items: ['The Mongol Rally', { oneShotKey: 'skydive' }] });
+    expect(list.items).toEqual([
+      { title: 'The Mongol Rally', oneShotKey: null },
+      { title: 'A skydive', oneShotKey: 'skydive' },
+    ]);
+    // A target no bigger than the list
+    expect(parseChallengeInput({ title: 'Do it', measure: 'CHECKLIST', allTime: true, items: ['A', 'B'], target: 3 })).toEqual({ ok: false, message: 'challengeTarget' });
+    // What people add always has a photo
+    expect(parseChallengeInput({ title: 'Dives', measure: 'OWN_RESULTS', allTime: true, resultName: 'dives', photosOnly: true }).data.photosOnly).toBe(false);
+  });
+
+  it('checks a list’s things: 1 to 30, real One Shots, titles up to 80', () => {
+    expect(parseChallengeItems([])).toBeNull();
+    expect(parseChallengeItems(Array.from({ length: CHALLENGE_LIMITS.items + 1 }, (_, i) => `Thing ${i}`))).toBeNull();
+    expect(parseChallengeItems([{ oneShotKey: 'no-such-thing' }])).toBeNull();
+    expect(parseChallengeItems(['x'.repeat(CHALLENGE_LIMITS.itemTitle + 1)])).toBeNull();
+  });
+
+  it('checks only what a change sends, against the dates it keeps; the measure, dates or all time never change', () => {
     const existing = { measure: 'COUNTRIES', startsOn: day('2027-01-01'), endsOn: day('2027-01-31') };
     expect(parseChallengeInput({ endsOn: '2027-02-28' }, { existing })).toEqual({ ok: true, data: { endsOn: day('2027-02-28') } });
     expect(parseChallengeInput({ startsOn: '2027-03-01' }, { existing })).toEqual({ ok: false, message: 'challengeDates' });
     expect(parseChallengeInput({ measure: 'LANDMARKS' }, { existing })).toEqual({ ok: false, message: 'challengeMeasureFixed' });
+    expect(parseChallengeInput({ allTime: true }, { existing })).toEqual({ ok: false, message: 'challengeKindFixed' });
+    const allTime = { measure: 'LANDMARKS', startsOn: null, endsOn: null };
+    expect(parseChallengeInput({ startsOn: '2027-01-01', endsOn: '2027-02-01' }, { existing: allTime })).toEqual({ ok: false, message: 'challengeKindFixed' });
+    expect(parseChallengeInput({ photosOnly: true }, { existing: allTime })).toEqual({ ok: true, data: { photosOnly: true } });
+  });
+
+  it('keeps a list’s things once someone has ticked one', () => {
+    const existing = { measure: 'CHECKLIST', startsOn: null, endsOn: null, itemCount: 2 };
+    expect(parseChallengeInput({ items: ['A'] }, { existing, hasProofs: true })).toEqual({ ok: false, message: 'challengeItemsFixed' });
+    expect(parseChallengeInput({ items: ['A'] }, { existing }).items).toEqual([{ title: 'A', oneShotKey: null }]);
+  });
+});
+
+describe('a proof', () => {
+  it('ticks a list’s thing with a photo', () => {
+    expect(parseProofInput({ photoId: PHOTO, itemId: ITEM, note: ' at last ' }, 'CHECKLIST')).toEqual({
+      ok: true,
+      data: { photoId: PHOTO, itemId: ITEM, amount: null, note: 'at last' },
+    });
+    expect(parseProofInput({ photoId: PHOTO }, 'CHECKLIST').ok).toBe(false);
+    expect(parseProofInput({ photoId: PHOTO, itemId: ITEM, amount: 2 }, 'CHECKLIST').ok).toBe(false);
+  });
+
+  it('adds a result, 1 when no number is given, up to 10,000', () => {
+    expect(parseProofInput({ photoId: PHOTO }, 'OWN_RESULTS').data.amount).toBe(1);
+    expect(parseProofInput({ photoId: PHOTO, amount: 3 }, 'OWN_RESULTS').data.amount).toBe(3);
+    for (const amount of [0, 1.5, 10_001, '3']) expect(parseProofInput({ photoId: PHOTO, amount }, 'OWN_RESULTS').ok, String(amount)).toBe(false);
+    expect(parseProofInput({ photoId: PHOTO, itemId: ITEM }, 'OWN_RESULTS').ok).toBe(false);
+  });
+
+  it('needs a photo, and a note of at most 200 characters; never on a map measure', () => {
+    expect(parseProofInput({ amount: 1 }, 'OWN_RESULTS').ok).toBe(false);
+    expect(parseProofInput({ photoId: PHOTO, note: 'x'.repeat(201) }, 'OWN_RESULTS').ok).toBe(false);
+    expect(parseProofInput({ photoId: PHOTO }, 'COUNTRIES').ok).toBe(false);
   });
 });

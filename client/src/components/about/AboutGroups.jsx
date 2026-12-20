@@ -31,8 +31,8 @@ const NOTCH = 'absolute -top-2.5 size-5 rounded-full border border-atlas-gold at
  * "Who it is for" (17 Dec 2026, the user's design): its heading on the paper, then a ticket for
  * each kind of map (20 Dec 2026, the user's wish: the cream photo cards "just dont work with the
  * sites theme", so the site's ticket, as "What you can keep" above them, styles/stubTicket.css).
- * Its photo across the top, reaching the ticket's dashed line and the perforation with no frame
- * (people seen from behind, public domain or CC0: utils/about/aboutPictures.js), torn off along
+ * Its photo across the top, out to the ticket's edge and cut off by its rounded corners, down to
+ * the perforation, with no frame (licences needing no credit: utils/about/aboutPictures.js), torn off along
  * the dashed perforation punched at both ends; then its icon as a tilted gold rubber stamp with who it is for in gold capitals
  * beside it, its h3 over a gold swash and its words from the card's left (19 Dec 2026, the user's
  * wishes), and at its foot gold dashed trails to a drawing, different for each (GroupTrail; 20 Dec
@@ -53,17 +53,15 @@ function AboutGroups() {
           const picture = travellerPicture(id);
           return (
             <li key={id} data-about-group={id} className='stub-ticket relative grid grid-rows-[auto_auto_1fr] overflow-hidden'>
-              {/* The photo reaches the dashed line inside the ticket's edge and the perforation
-                  under it, with no frame (20 Dec 2026, the user's wish): 7px is the line's place
-                  inside the padding (styles/stubTicket.css: 8px in from the 1px edge), its top
-                  corners the line's curve */}
+              {/* The photo runs out to the ticket's edge, past its dashed line, and the ticket's
+                  own rounded corners cut it off (the li's overflow-hidden), so its top corners
+                  are the card's curve exactly (20 Dec 2026, the user's wish: set 7px inside, its
+                  own corners never matched the dashed line's) */}
               {picture ? (
-                <div className='px-1.75 pt-1.75'>
-                  <picture data-about-group-photo='' className='block aspect-[3/2] overflow-hidden rounded-t-lg bg-atlas-deep'>
-                    <source type='image/avif' srcSet={picture.avif} sizes={PHOTO_SIZES} />
-                    <img src={picture.src} srcSet={picture.webp} sizes={PHOTO_SIZES} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
-                  </picture>
-                </div>
+                <picture data-about-group-photo='' className='block aspect-[3/2] bg-atlas-deep'>
+                  <source type='image/avif' srcSet={picture.avif} sizes={PHOTO_SIZES} />
+                  <img src={picture.src} srcSet={picture.webp} sizes={PHOTO_SIZES} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
+                </picture>
               ) : null}
               <span aria-hidden='true' data-about-group-perforation='' className='relative border-t-2 border-dashed border-atlas-gold-muted'>
                 <span className={`${NOTCH} -left-2.5`} />

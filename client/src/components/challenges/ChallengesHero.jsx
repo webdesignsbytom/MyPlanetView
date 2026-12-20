@@ -12,17 +12,18 @@ import PageHero, { HERO_POSTMARK_RIGHT } from '@/components/common/PageHero';
 //   to ready set go"; its box half as wide again for them, so the ring keeps its size): on phones
 //   on the first print's top left corner ("add one on the top left"), on large screens on the
 //   balloons' top left corner ("move the green on further left, make it bigger");
-// - a brown "Around the world": on phones on the middle of the bottom left print's foot ("on
-//   phones we need a 4th stamp on the middle to the bottom of the photo in the bottom left"), on
-//   large screens small, touching the rally car's foot ("a small stamp ... below the 3rd image on
-//   large screens", "move the boat one up to touch the bottom of the image"), mostly on the page's
-//   paper, where brown is the ink that shows in both modes.
+// - a blue "Around the world" (20 Dec 2026, the user's wish: "make the 'around the world' stamp
+//   blue and 20% bigger", round the same middle): on phones on the middle of the bottom left
+//   print's foot ("on phones we need a 4th stamp on the middle to the bottom of the photo in the
+//   bottom left"), on large screens small, touching the rally car's foot ("a small stamp ... below
+//   the 3rd image on large screens", "move the boat one up to touch the bottom of the image"),
+//   mostly on the page's paper, the blue a lighter one, laid on, in dark mode.
 // Neither of the last two between sm and lg, where the row is too small for them. Each tilted a
 // little, one way or the other ("give them all a little angle change so they are not perfectly
 // straight and level")
 const NAME_POSTMARK = 'absolute left-[41%] top-[36%] block h-auto w-[18%] -rotate-12 sm:bottom-0 sm:left-0 sm:top-auto sm:w-[12%] sm:-rotate-6';
 const GO_POSTMARK = 'absolute left-0 top-[-3%] block h-auto w-[24%] -rotate-[7deg] sm:hidden lg:left-[27%] lg:top-[-6%] lg:block lg:w-[13.5%]';
-const WORLD_POSTMARK = 'absolute left-[21%] top-[69%] block h-auto w-[16%] rotate-6 sm:hidden lg:left-[58%] lg:top-[62%] lg:block lg:w-[6%] lg:-rotate-[5deg]';
+const WORLD_POSTMARK = 'absolute left-[19.4%] top-[67.3%] block h-auto w-[19.2%] rotate-6 sm:hidden lg:left-[57.4%] lg:top-[60.2%] lg:block lg:w-[7.2%] lg:-rotate-[5deg]';
 // About's place on the right print's top corner, tilted
 const RACE_POSTMARK = `${HERO_POSTMARK_RIGHT} rotate-[8deg]`;
 
@@ -54,7 +55,7 @@ function ChallengesHero({ headingId, kicker, title, titleSize = 'large', tagline
           <Postmark id='challenges-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-brown ${NAME_POSTMARK}`} data-challenges-postmark='name' />
           <Postmark id='challenges-postmark-race' top='RACE YOUR' bottom='FRIENDS' waves className={`postmark-red ${RACE_POSTMARK}`} data-challenges-postmark='race' />
           <Postmark id='challenges-postmark-go' top='READY, SET' bottom='GO' middle='train' waves className={`postmark-green ${GO_POSTMARK}`} data-challenges-postmark='go' />
-          <Postmark id='challenges-postmark-world' top='AROUND THE' bottom='WORLD' middle='ship' className={`postmark-brown ${WORLD_POSTMARK}`} data-challenges-postmark='world' />
+          <Postmark id='challenges-postmark-world' top='AROUND THE' bottom='WORLD' middle='ship' className={`postmark-blue ${WORLD_POSTMARK}`} data-challenges-postmark='world' />
         </>
       }
     />

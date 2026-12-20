@@ -190,6 +190,38 @@ test.describe('The bucket list', () => {
     await expect(page.locator('[data-bucket-row] [data-bucket-tear-line]:visible')).toHaveCount(await rows(page).count());
   });
 
+  // 20 Dec 2026, the user's wish: "Center this bucket list page title and buttons on phones"
+  test('the list’s heading and filters are in the middle on a phone, the heading left and filters right on a wide screen', { tag: '@phone' }, async ({ page, isMobile }) => {
+    await page.goto('/bucket-list');
+    const section = page.locator('[data-bucket-section]');
+    const heading = section.getByRole('heading', { name: 'Your bucket list' });
+    await expect(heading).toBeVisible();
+    const filters = section.locator('[data-bucket-filters]');
+    await expect(filters.locator('[data-bucket-filter]')).toHaveCount(3);
+    const box = await section.boundingBox();
+    const middle = box.x + box.width / 2;
+    const wordsOf = (locator) =>
+      locator.evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().toJSON();
+      });
+    const words = await wordsOf(heading);
+    const first = await filters.locator('[data-bucket-filter]').first().boundingBox();
+    const last = await filters.locator('[data-bucket-filter]').last().boundingBox();
+    if (isMobile) {
+      expect(Math.abs(words.x + words.width / 2 - middle)).toBeLessThanOrEqual(3);
+      expect(Math.abs((first.x + last.x + last.width) / 2 - middle)).toBeLessThanOrEqual(3);
+      // The filters under the heading
+      expect(first.y).toBeGreaterThan(words.y + words.height);
+      return;
+    }
+    // Wide: the heading at the left, the filters at the right, on one row
+    expect(words.x - box.x).toBeLessThan(60);
+    expect(Math.abs(last.x + last.width - (box.x + box.width))).toBeLessThanOrEqual(2);
+    expect(first.y).toBeLessThan(words.y + words.height);
+  });
+
   // 19 Dec 2026, the user's wish: "a bit boring when you have nothing in your bucket list. how
   // about a empty ticket"
   test('an empty list is a blank ticket, the rows’ own look, whose button goes to the form', { tag: '@phone' }, async ({ page }) => {

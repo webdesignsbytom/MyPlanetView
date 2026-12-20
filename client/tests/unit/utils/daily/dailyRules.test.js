@@ -23,6 +23,7 @@ import {
   plainWords,
   readPlays,
   squareFor,
+  squareKind,
   withGuess,
   writePlays,
 } from '@/utils/daily/dailyRules';
@@ -167,6 +168,15 @@ describe('judging a guess', () => {
     expect(squareFor(miss('ES', 2999))).toBe('🟧');
     expect(squareFor(miss('ES', 3000))).toBe('🟥');
     expect(squareFor(miss('ES', null))).toBe('🟥');
+    // The kinds the game history's drawn squares are coloured by, the same bands
+    expect([right('FR'), miss('ES', 999), miss('ES', 1000), miss('ES', 2999), miss('ES', 3000), miss('ES', null)].map(squareKind)).toEqual([
+      'right',
+      'close',
+      'near',
+      'near',
+      'far',
+      'far',
+    ]);
   });
 });
 
@@ -195,9 +205,24 @@ describe('a day’s play', () => {
     expect(playState(play)).toMatchObject({ done: true, won: false, hint: true, left: 0 });
     expect(playState(won())).toMatchObject({ done: true, won: true, hint: true });
   });
+
+  it('notes when the last guess was made, given the time', () => {
+    const at = Date.parse('2026-12-20T23:30:00Z');
+    expect(withGuess(null, miss('ES', 1000), at)).toEqual({ guesses: [miss('ES', 1000)], result: null, playedAt: at });
+    expect(withGuess({ guesses: [miss('ES', 1000)], result: null, playedAt: 1 }, right('FR'), at + 60000).playedAt).toBe(at + 60000);
+    expect(withGuess(null, miss('ES', 1000))).not.toHaveProperty('playedAt');
+  });
 });
 
 describe('the plays kept in this browser', () => {
+  it('keeps when a game was played, and drops a time that isn’t one', () => {
+    const text = JSON.stringify({ days: { 4: { guesses: [right('FR')], playedAt: 1766272200000 }, 5: { guesses: [right('FR')], playedAt: 'today' }, 6: { guesses: [right('FR')], playedAt: -3 } } });
+    const plays = readPlays(text);
+    expect(plays[4]).toEqual({ guesses: [right('FR')], result: 'won', playedAt: 1766272200000 });
+    expect(plays[5]).not.toHaveProperty('playedAt');
+    expect(plays[6]).not.toHaveProperty('playedAt');
+  });
+
   it('reads back what was written', () => {
     const plays = { 1: won(miss('ES', 1000, 'NE')), 2: lost() };
     expect(readPlays(writePlays(plays))).toEqual(plays);

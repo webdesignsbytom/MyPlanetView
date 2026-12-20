@@ -31,10 +31,10 @@ const subscribe = (onChange) => {
   };
 };
 
-/** Adds a judged guess to landmark `number`'s play, and keeps it. */
+/** Adds a judged guess to landmark `number`'s play, with when it was made, and keeps it. */
 export function recordDailyGuess(number, guess) {
   const plays = read();
-  current = { ...plays, [number]: withGuess(plays[number], guess) };
+  current = { ...plays, [number]: withGuess(plays[number], guess, Date.now()) };
   setStoredItem(DAILY_STORAGE_KEY, writePlays(current));
   listeners.forEach((listener) => listener());
 }

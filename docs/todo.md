@@ -121,6 +121,7 @@ None of these holds the launch up: each has a default in the code.
 2. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the legal review's email questions ([launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md) section 2).
 3. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
 4. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
+5. **Challenges for almost anything** (job 23, planned 20 Dec 2026): scores counted from the maps (countries, landmarks, World Heritage Sites, One Shots, capitals, bucket list, flights, distance, days away), between two dates or all time; your own results and lists to do, each with a proof photo; "since you last looked" on the board, the list, the site bar and a map note; win badges; a "how challenges work" FAQ on the page. When you say, and its defaults are in the plan to check.
 
 ## 5. Ideas not built yet
 

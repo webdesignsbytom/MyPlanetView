@@ -52,6 +52,20 @@
   border-color: color-mix(in srgb, var(--atlas-gold-muted) 55%, transparent);
 }
 
+/* A box on a card for one thing of a set (what a month's rating means, a practical fact): a dashed
+   gold edge on a shade lighter than the card, as the trip planner's fields (20 Dec 2026, the
+   user's wish: those parts "need a bit better style and layout"); on dark mode's cream card a
+   shade darker */
+.guide-key-box {
+  border: 1px dashed color-mix(in srgb, var(--atlas-gold-muted) 65%, transparent);
+  background-color: color-mix(in srgb, var(--atlas-raised) 70%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .atlas-page .guide-key-box {
+    background-color: color-mix(in srgb, var(--cream-shade) 70%, transparent);
+  }
+}
+
 /* An icon in a gold ring on a navy disc (a season, a custom, a fact), the same in both modes */
 .guide-ring {
   border: 1.5px solid var(--atlas-gold);

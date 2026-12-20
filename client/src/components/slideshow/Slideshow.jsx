@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+// Icons
+import { FaPlay } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useWakeLock from '@/hooks/useWakeLock';
@@ -8,7 +10,7 @@ import useSlideshowMoments from '@/hooks/useSlideshowMoments';
 // Components
 import PaperStripHeader from '@/components/common/PaperStripHeader';
 import InlineAlert from '@/components/common/InlineAlert';
-import LoadingSpinner from '@/components/utils/LoadingSpinner';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import SlidePhoto from './SlidePhoto';
 import SlideVideo from './SlideVideo';
 import SlideTitleCard from './SlideTitleCard';
@@ -400,9 +402,11 @@ function Slideshow({
           ) : empty ? (
             <p className='font-travel text-xl uppercase tracking-wide'>No photos to play yet.</p>
           ) : !slide ? (
-            <div role='status' className='grid place-items-center'>
-              <LoadingSpinner md />
-              <span className='sr-only'>Loading the photos…</span>
+            // The panels' loading page filling the stage (20 Dec 2026, the user's wish: a plain
+            // spinner on the navy looked bare): the dashed ring turning round a play stamp, over
+            // the faint passport stamps
+            <div data-slideshow-loading='' className='grid h-full min-h-0 w-full grid-rows-[minmax(0,1fr)] self-stretch justify-self-stretch'>
+              <PanelEmptyState busy shape='fill' icon={<FaPlay className='translate-x-[8%]' />} title='Loading the photos…' />
             </div>
           ) : slide.type === 'photo' && slide.photo.kind === 'VIDEO' ? (
             <SlideVideo

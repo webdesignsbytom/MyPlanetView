@@ -352,6 +352,38 @@ export function registerDataExportRoutes() {
           return { id: m.tripId, title: trip?.title ?? null, map: map?.name ?? null, owner: userName(map?.ownerId), role: m.role, since: iso(m.createdAt) };
         }),
       photosOnOtherMaps: db.photos.filter((p) => isUploadElsewhere(db, p, user.id)).length,
+      // Friends challenges (docs/JOBS.md job 23): those they're in, their proofs and results
+      friendsChallenges: {
+        in: (db.challengeEntries || [])
+          .filter((e) => e.userId === user.id)
+          .map((e) => {
+            const c = (db.challenges || []).find((x) => x.id === e.challengeId) || {};
+            return {
+              title: c.title ?? null,
+              counts: c.measure ?? null,
+              from: c.startsOn ?? null,
+              to: c.endsOn ?? null,
+              youStartedIt: c.createdById === user.id,
+              mapCounting: db.maps.find((m) => m.id === e.mapId)?.name ?? null,
+              joined: e.joinedAt,
+              count: e.count ?? 0,
+              rank: e.rank ?? null,
+            };
+          }),
+        proofs: (db.challengeProofs || [])
+          .filter((p) => p.userId === user.id)
+          .map((p) => ({
+            challenge: (db.challenges || []).find((c) => c.id === p.challengeId)?.title ?? null,
+            thing: (db.challengeItems || []).find((t) => t.id === p.itemId)?.title ?? null,
+            amount: p.amount ?? null,
+            note: p.note ?? null,
+            photoId: p.photoId,
+            added: p.createdAt,
+          })),
+        results: (db.challengeResults || [])
+          .filter((r) => r.userId === user.id)
+          .map((r) => ({ title: r.title, counted: r.measure, place: r.rank, count: r.count, of: r.memberCount, medal: r.medal ?? null, ended: r.endedOn })),
+      },
       // The feedback they sent (docs/API.md "Feedback"): their words and where each stands
       feedback: (db.feedback || []).filter((f) => f.userId === user.id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).map(feedbackExportItem),
       // The postcards they sent (docs/API.md "Postcards"), newest first

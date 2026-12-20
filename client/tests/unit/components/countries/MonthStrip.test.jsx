@@ -42,8 +42,11 @@ describe('MonthStrip', () => {
     expect(items[6].className).toContain('month-avoid');
     expect(items[6].querySelector('span[aria-hidden="true"]').className).toContain('line-through');
     expect(items[0].querySelector('span[aria-hidden="true"]').className).not.toContain('line-through');
-    // The star beside the word only from sm: a phone's six to a row has room for the word alone
-    expect(items[3].querySelector('svg').getAttribute('class')).toContain('sm:block');
+    // The star beside the word on every screen: four to a row on a phone have the room (20 Dec
+    // 2026, the user's wish: six to a row were cramped), all twelve from sm
+    expect(items[3].querySelector('svg').getAttribute('class')).not.toContain('hidden');
+    const strip = container.querySelector('ol[data-month-strip]').className.split(/\s+/);
+    for (const part of ['grid-cols-4', 'sm:grid-cols-12']) expect(strip).toContain(part);
   });
 
   it('as a compact strip: initials, hidden from assistive tech, avoid months struck through', () => {

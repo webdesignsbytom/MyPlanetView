@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
 import { continueApprovedCopies } from '../services/travel/travelCopies.js';
 import { purgeExpiredMapBin } from '../services/travel/mapBin.js';
+import { refreshChallenges } from '../services/travel/challenges.js';
 import {
   mintUploadUrl,
   signDownloadUrl,
@@ -87,8 +88,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // stopped counting then; docs/API.md "Founding members' price"). The print shop's too
   // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
   // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again.
-  // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map")
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted] =
+  // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map"),
+  // and every friends challenge's board worked out again, the finished ones settled (docs/JOBS.md
+  // job 23: ranks move even when nobody looks)
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -105,6 +108,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
       purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
       purge('map-bin', () => purgeExpiredMapBin({ budgetMs: 15000 })),
+      purge('challenges', () => refreshChallenges({ budgetMs: 15000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -122,6 +126,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     finishedShopOrders,
     shopOrdersResent,
     binnedMapsDeleted,
+    challengesRefreshed,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

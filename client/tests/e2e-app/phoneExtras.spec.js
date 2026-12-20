@@ -110,6 +110,27 @@ test.describe('The phone’s menu', () => {
     await expect(stamp).toBeFocused();
   });
 
+  // 20 Dec 2026, the user's wishes: "Take special places out of the menu bar on the maps page",
+  // "Center the 3 remaining"
+  test('its statistics are three figures, countries, continents and photos, spread evenly across it', async ({ page }) => {
+    await openMap(page);
+    await menuStamp(page).click();
+    const figures = menuDialog(page).locator('[data-menu-figures] > span');
+    await expect(figures).toHaveCount(3);
+    await expect(figures.locator('span:last-child')).toHaveText([/^countr/, /^continent/, /^photo/]);
+    await expect(menuDialog(page).locator('[data-menu-figures]')).not.toContainText(/special/i);
+    // Each figure's middle a third further along, the three's middle the strip's
+    const strip = await menuDialog(page).locator('[data-menu-figures]').boundingBox();
+    const middles = await figures.evaluateAll((spans) =>
+      spans.map((span) => {
+        const box = span.firstElementChild.getBoundingClientRect();
+        return box.left + box.width / 2;
+      }),
+    );
+    expect(Math.abs((middles[0] + middles[2]) / 2 - (strip.x + strip.width / 2))).toBeLessThanOrEqual(2);
+    expect(Math.abs(middles[1] - middles[0] - (middles[2] - middles[1]))).toBeLessThanOrEqual(2);
+  });
+
   test('a tool chosen opens its panel, and Escape shuts the menu', async ({ page }) => {
     await openMap(page);
     await menuStamp(page).click();

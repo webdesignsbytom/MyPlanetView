@@ -137,6 +137,7 @@ import TripHomeTag from '@/components/trips/TripHomeTag';
 import MapTagStack from './MapTagStack';
 import TrialTag from '@/components/plans/TrialTag';
 import DealTag from '@/components/plans/DealTag';
+import ChallengeNewsTag from '@/components/challenges/ChallengeNewsTag';
 import FallingFlakes from './christmas/FallingFlakes';
 import { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import { CapitalMarksContext } from '@/hooks/useCapitalMarks';
@@ -481,21 +482,35 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026) or
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
   // Your maps (`/map?open=maps`, its "Recently deleted"; 14 Dec 2026): the panel opens once the
-  // loading screen lifts, once (the address loses its `?open`)
+  // loading screen lifts, once (the address loses its `?open`). A friends challenge's "Add a photo
+  // of these" (docs/JOBS.md job 23) opens a place's ticket (`openPanel: 'country'`, its `code`,
+  // and a landmark's card with `landmarkId`) or Life's One Shots at an item (`itemKey`)
   const location = useLocation();
+  const [openLandmarkId, setOpenLandmarkId] = useState(null);
   const askedPanelRef = useRef(
     shareCode
       ? null
       : ['bucket', 'photos'].includes(location.state?.openPanel)
         ? location.state.openPanel
-        : currentUser && new URLSearchParams(location.search).get('open') === 'maps'
-          ? 'switcher'
-          : null,
+        : location.state?.openPanel === 'country' && location.state.code
+          ? { country: location.state.code, landmarkId: location.state.landmarkId ?? null }
+          : location.state?.openPanel === 'oneShots'
+            ? { oneShot: location.state.itemKey ?? null }
+            : currentUser && new URLSearchParams(location.search).get('open') === 'maps'
+              ? 'switcher'
+              : null,
   );
   useEffect(() => {
     if (!askedPanelRef.current || loadedMapId !== map.id) return;
-    dispatch({ type: 'open', panel: askedPanelRef.current });
-    if (askedPanelRef.current === 'switcher') navigate(location.pathname, { replace: true, state: location.state });
+    const asked = askedPanelRef.current;
+    if (asked.country) {
+      setOpenLandmarkId(asked.landmarkId);
+      dispatch({ type: 'selectCountry', code: asked.country });
+    } else if (asked.oneShot !== undefined) {
+      setOneShotFocus(asked.oneShot);
+      dispatch({ type: 'open', panel: 'oneShots' });
+    } else dispatch({ type: 'open', panel: asked });
+    if (asked === 'switcher') navigate(location.pathname, { replace: true, state: location.state });
     askedPanelRef.current = null;
     // Once, as the map is first drawn: later changes to the address aren't asks
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1589,6 +1604,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           <CountryPanel
             key={ui.selectedCode}
             code={ui.selectedCode}
+            openLandmarkId={openLandmarkId}
             visit={visitFor(ui.selectedCode)}
             visitOf={visitFor}
             canEdit={canChange}
@@ -1904,6 +1920,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               {isOwner && signedIn ? <TrialTag key='trial' /> : null}
               {/* A special offer the account was sent, while it runs (JOBS.md job 22) */}
               {isOwner && signedIn ? <DealTag key='deal' /> : null}
+              {/* A friends challenge with news since the viewer last looked: their place, new
+                  results (docs/JOBS.md job 23) */}
+              {signedIn ? <ChallengeNewsTag key='challenge' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
                   those who can open the sharing dialog */}
