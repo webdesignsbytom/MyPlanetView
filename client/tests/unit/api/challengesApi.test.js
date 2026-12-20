@@ -20,7 +20,12 @@ const CASES = [
   ['leaveChallenge', () => api.leaveChallenge('c1'), 'delete', ['/api/challenges/c1/me']],
   ['previewChallenge', () => api.previewChallenge('CHA2-YR5R'), 'get', ['/api/challenges/join/CHA2-YR5R']],
   ['joinChallenge', () => api.joinChallenge('CHA2-YR5R', 'm1'), 'post', ['/api/challenges/join/CHA2-YR5R', { mapId: 'm1' }]],
+  ['addChallengeProof', () => api.addChallengeProof('c1', { photoId: 'p1', amount: 2 }), 'post', ['/api/challenges/c1/proofs', { photoId: 'p1', amount: 2 }]],
+  ['deleteChallengeProof', () => api.deleteChallengeProof('c1', 'proof 1'), 'delete', ['/api/challenges/c1/proofs/proof%201']],
+  ['finishChallenge', () => api.finishChallenge('c1'), 'post', ['/api/challenges/c1/finish']],
 ];
+// Answers nothing (a 204): checked on its own below
+const NO_PAYLOAD = ['markChallengeSeen'];
 
 describe('challengesApi', () => {
   it.each(CASES)('%s calls the right method and path', async (_name, call, method, args) => {
@@ -30,8 +35,14 @@ describe('challengesApi', () => {
     expect(client[method]).toHaveBeenCalledWith(...args);
   });
 
+  it('notes the board as seen, answering nothing', async () => {
+    client.answerWith(null);
+    await expect(api.markChallengeSeen('c 1')).resolves.toBeNull();
+    expect(client.post).toHaveBeenCalledWith('/api/challenges/c%201/seen');
+  });
+
   it('covers every export', () => {
-    expect(Object.keys(api).sort()).toEqual(CASES.map(([name]) => name).sort());
+    expect(Object.keys(api).sort()).toEqual([...CASES.map(([name]) => name), ...NO_PAYLOAD].sort());
   });
 
   it('answers an empty object when the reply has no payload', async () => {
