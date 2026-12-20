@@ -7,6 +7,7 @@ import PricingExtraMaps from '@/components/pricing/PricingExtraMaps';
 import PricingFeature from '@/components/pricing/PricingFeature';
 import PricingGifts from '@/components/pricing/PricingGifts';
 import PricingHero from '@/components/pricing/PricingHero';
+import { HERO_POSTMARK_FEET, HERO_POSTMARK_LEFT_INWARD, HERO_POSTMARK_RIGHT_INWARD } from '@/components/common/PageHero';
 import PricingCompare from '@/components/pricing/PricingCompare';
 import PricingChoose from '@/components/pricing/PricingChoose';
 import PricingQuestions from '@/components/pricing/PricingQuestions';
@@ -14,6 +15,7 @@ import PricingPlanCard from '@/components/pricing/PricingPlanCard';
 import PricingPlans from '@/components/pricing/PricingPlans';
 import { DEFAULT_CURRENCY, EDITORS_PER_MAP, FREE_MAPS, PLANS, extraMapPrice, formatPrice, planPrice } from '@/utils/constants/plans';
 import {
+  adFreeStamps,
   adsLine,
   choosePlan,
   compareRows,
@@ -183,11 +185,29 @@ describe('PricingPlans', () => {
     expect([...container.querySelectorAll('article h3')].map((h) => h.textContent)).toEqual([PLANS.FREE.name, PLANS.REGULAR.name, PLANS.PREMIUM.name]);
     expect(container.querySelector('#pricing-plans-heading').textContent).toBe('The plans');
     expect(container.textContent).toContain(adsLine.lead);
-    // Its icon on its left, decorative (19 Dec 2026, the user's wish)
+    // A ticket: its icon beside its words, decorative (19 Dec 2026, the user's wish), then a stub
+    // with a stamp for each class with no ad cards (20 Dec 2026, the user's wish)
     const ads = container.querySelector('[data-pricing-ads]');
-    expect(ads.firstElementChild.matches('[data-pricing-ads-icon][aria-hidden="true"]')).toBe(true);
-    expect(ads.firstElementChild.querySelector('svg')).not.toBeNull();
-    expect(ads.querySelector('p').textContent).toBe(`${adsLine.lead} ${adsLine.text}`);
+    expect(ads.matches('.pricing-ticket')).toBe(true);
+    const icon = ads.querySelector('[data-pricing-ads-icon]');
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.querySelector('svg')).not.toBeNull();
+    expect(ads.querySelector('[data-pricing-ads-words]').textContent).toBe(`${adsLine.lead} ${adsLine.text}`);
+    const stub = ads.querySelector('[data-pricing-ads-stub]');
+    expect(stub.getAttribute('aria-hidden')).toBe('true');
+    expect(stub.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+    const stamps = [...stub.querySelectorAll('[data-pricing-ads-stamp]')];
+    expect(stamps.map((stamp) => stamp.getAttribute('data-pricing-ads-stamp'))).toEqual(['REGULAR', 'PREMIUM']);
+    expect(stamps.map((stamp) => [...stamp.querySelectorAll('textPath')].map((path) => path.textContent))).toEqual([
+      ['BUSINESS CLASS', 'FOR YOU, ON ANY MAP'],
+      ['FIRST CLASS', 'FOR ANYONE WHO LOOKS'],
+    ]);
+    // "Ad free" knocked out of each band, each stamp at its own angle
+    expect(stamps.every((stamp) => stamp.querySelector('mask text')?.textContent === 'AD FREE')).toBe(true);
+    expect(stamps.map((stamp) => stamp.style.transform)).toEqual(adFreeStamps.map(({ tilt }) => `rotate(${tilt}deg)`));
+    expect(new Set(adFreeStamps.map(({ tilt }) => tilt)).size).toBe(adFreeStamps.length);
+    // The ad card isn't a fourth plan
+    expect(ads.closest('article')).toBeNull();
     expect(container.textContent).toContain(price('PREMIUM', 'YEAR'));
     expect(getBilling).not.toHaveBeenCalled();
   });
@@ -333,6 +353,9 @@ describe('PricingEveryPlan', () => {
     const lists = [...container.querySelectorAll('ul:not([data-every-plan-highlights])')];
     expect(lists[0].querySelectorAll('li').length).toBe(everyPlanFeatures.length);
     expect(lists[0].textContent).toContain(`up to ${EDITORS_PER_MAP} editors on each map`);
+    // A size smaller than the page's words (20 Dec 2026, the user's wish)
+    expect(lists[0].hasAttribute('data-every-plan-features')).toBe(true);
+    expect(lists[0].className.split(/\s+/)).toContain('text-sm');
     // Postcards (26 Nov 2026): a country's on every plan, a landmark's or your own photo's on Business up
     expect(lists[0].textContent).toContain('Postcards from the places on your map, sent by a link');
     expect([...lists[1].querySelectorAll('li')].map((li) => li.textContent)).toEqual(pricingNotes.map((note) => note.text));
@@ -390,8 +413,10 @@ describe('PricingCta', () => {
   it('starts a map for a visitor, shows the plan to someone signed in', () => {
     const visitor = renderPage(<PricingCta />);
     expect(visitor.container.querySelector('#pricing-cta-heading').textContent).toBe(pricingCta.title);
-    // Ha Long Bay on its right (19 Dec 2026, the user's design)
-    const photo = visitor.container.querySelector('picture[data-call-to-action-picture="right"]');
+    // Ha Long Bay on its right (19 Dec 2026, the user's design), on the ticket every closing banner
+    // is since 20 Dec 2026 (the user's wish), its own photo as its button goes to the plans
+    expect(visitor.container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
+    const photo = visitor.container.querySelector('picture[data-call-to-action-photo="ha-long-bay"]');
     expect(photo.querySelector('img').getAttribute('src')).toContain('banner-ha-long-bay-1200.webp');
     expect(linkText(visitor.container)).toBe('Start your map');
     expect(visitor.container.querySelector('a').getAttribute('href')).toBe('/sign-up');
@@ -417,7 +442,17 @@ describe('PricingHero', () => {
     const prints = container.querySelector('[data-pricing-prints]');
     expect(prints.getAttribute('aria-hidden')).toBe('true');
     expect([...prints.querySelectorAll('[data-pricing-print]')].map((print) => print.dataset.pricingPrint)).toEqual(['fanjingshan', 'trunk-bay']);
-    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans']);
+    // and two more (20 Dec 2026, the user's wishes): a green "All aboard" with wavy lines in the
+    // middle of the left print's top edge, and a blue "Bon voyage" across their feet
+    expect([...prints.querySelectorAll('[data-pricing-postmark]')].map((mark) => mark.dataset.pricingPostmark)).toEqual(['pass', 'plans', 'aboard', 'voyage']);
+    // On phones moved in diagonally towards the prints, as About's (20 Dec 2026, the user's wish)
+    const place = (name) => prints.querySelector(`[data-pricing-postmark="${name}"]`).getAttribute('class').split(/\s+/);
+    for (const part of HERO_POSTMARK_LEFT_INWARD.split(' ')) expect(place('pass')).toContain(part);
+    for (const part of HERO_POSTMARK_RIGHT_INWARD.split(' ')) expect(place('plans')).toContain(part);
+    expect(place('aboard')).toEqual(expect.arrayContaining(['postmark-green', 'sm:left-[31%]', 'sm:top-[8%]', '-translate-x-1/3', '-translate-y-1/2']));
+    expect(prints.querySelector('[data-pricing-postmark="aboard"]').getAttribute('viewBox')).toBe('0 0 300 200');
+    for (const part of HERO_POSTMARK_FEET.split(' ')) expect(place('voyage')).toContain(part);
+    expect(place('voyage')).toContain('postmark-blue');
     // 19 Dec 2026, the user's wish: Cradle Mountain is never to be used on the site again
     expect(container.innerHTML).not.toContain('tasmanian-wilderness');
   });

@@ -11,6 +11,7 @@ import {
   oneShotsInPlace,
   progressWords,
   seenWords,
+  tickedWords,
 } from '@/utils/oneShots/oneShotWords';
 
 describe('the lists and groups', () => {
@@ -105,5 +106,17 @@ describe('oneShotsInPlace', () => {
 
   it('has nothing for a place with no items', () => {
     expect(oneShotsInPlace('LU', [])).toEqual({ seen: [], toSee: [] });
+  });
+});
+
+// 20 Dec 2026, the user's wish: the celebration's card "doesnt look great"; it says when and where
+describe('tickedWords', () => {
+  it('says when and where it was seen or done, as much as is known, else that it was ticked', () => {
+    expect(tickedWords('WILDLIFE', { seenOn: '2023-08-01', datePrecision: 'MONTH', countryCode: 'KE' })).toBe('Seen August 2023, in Kenya.');
+    expect(tickedWords('WONDERS', { seenOn: null, countryCode: 'IS' })).toBe('Seen in Iceland.');
+    expect(tickedWords('JOURNEYS', { seenOn: '2019', datePrecision: 'YEAR' })).toBe('Done 2019.');
+    expect(tickedWords('JOURNEYS', { seenOn: null, countryCode: 'PE' })).toBe('Done in Peru.');
+    expect(tickedWords('WILDLIFE', {})).toBe('Ticked in Life’s One Shots.');
+    expect(tickedWords(undefined, null)).toBe('Ticked in Life’s One Shots.');
   });
 });

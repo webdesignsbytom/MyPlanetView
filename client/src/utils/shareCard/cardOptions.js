@@ -10,6 +10,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { iconShape } from './iconShape';
 import { medalsWords, placeWords } from '@/utils/vs/vsWords';
 import { bucketShareText } from '@/utils/bucketList/bucketWords';
+import { challengeName, countWords, measureLabel } from '@/utils/challenges/challengeWords';
 
 const word = (n, one, many) => (n === 1 ? one : many);
 
@@ -274,6 +275,36 @@ export function awardCardOptions(item, { badges = [], map = null, design = null 
  * comparison's title, how many golds, silvers and bronzes, and your place. `group` as the page has
  * it (the caller's row is `isYou`). Only offered once you have a medal.
  */
+/**
+ * A finished friends challenge's result as a picture (docs/JOBS.md job 23): its medal on its
+ * ribbon, its title, the place and the score ("1st of 6", "12 landmarks"). Null with no medal.
+ */
+export function challengeCardOptions(challenge, { unit = 'km' } = {}) {
+  const result = challenge.result;
+  const medal = result?.medal ? result.medal.toLowerCase() : null;
+  if (!medal) return null;
+  const name = challengeName(challenge.title);
+  const place = placeWords(result.rank);
+  return {
+    kicker: medal === 'gold' ? 'Challenge won' : 'Friends challenge',
+    title: name,
+    medal,
+    highlight: [],
+    stats: [
+      { value: result.rank, label: place ? `${place} place` : 'place' },
+      { value: result.memberCount, label: result.memberCount === 1 ? 'person in it' : 'people in it' },
+    ],
+    note: `${measureLabel(challenge)}: ${countWords(challenge, result.count, { unit })}.`,
+    fileName: 'my-planet-view-challenge.png',
+    shareText:
+      medal === 'gold'
+        ? `I won “${name}” on My Planet View: ${countWords(challenge, result.count, { unit })}. Challenge me next time!`
+        : `${place ?? 'A medal'} in “${name}” on My Planet View: ${countWords(challenge, result.count, { unit })}.`,
+    dialogTitle: 'Share your medal',
+    dialogIntro: 'Share your medal on Instagram, WhatsApp or anywhere.',
+  };
+}
+
 export function vsCardOptions(group) {
   const me = group.members.find((m) => m.isYou) || { gold: 0, silver: 0, bronze: 0, place: null };
   const counted = group.members.filter((m) => m.counting).length;

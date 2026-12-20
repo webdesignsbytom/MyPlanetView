@@ -477,3 +477,10 @@ the Xixia Imperial Tombs and Zhangjiajie, remade, then Vatnajökull, Vigan, the 
 Volcanoes National Park, Volunteer Point and Wadi Rum. Wat Phou is the Khmer brick shrine. Xanthos is two pillar
 tombs in front of the theatre. The Xixia tomb is one stepped, eight-sided tower with its beam holes. Zhangjiajie is a
 few sandstone pillars with the Bailong lift.
+
+Eight more (20 Dec 2026) came the same way, ChatGPT's third round, which the user passed (its other four, Wat Phou,
+Xanthos, the Xixia tombs and Zhangjiajie, were the second round's files again): Thimlich Ohinga, Þingvellir,
+Tiwanaku, Tlacotalpan, Tongariro, Torres del Paine, Tràng An and Trinidad. Thimlich Ohinga is its rings of dry-stone
+walls. Þingvellir is the rift wall, the river and the white church and farmhouse. Tiwanaku is the red walled
+enclosures with the Gate of the Sun. Tongariro is the grey peaks, the red crater and the emerald lakes. Torres del
+Paine is the three towers over a lake. Tràng An is limestone towers in the water with a temple and boats.

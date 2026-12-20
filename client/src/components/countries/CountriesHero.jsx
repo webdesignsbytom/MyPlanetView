@@ -27,9 +27,12 @@ const SCATTERED_BOX = 'aspect-[8/7] max-w-6xl sm:aspect-[5/2]';
 // "Where next?" over Tokyo's top corner (on a phone Paharpur's), "Air mail" above Giza (on
 // a phone half on Giza and half over its top edge: 20 Dec 2026, the user's wish), "Bon
 // voyage" (a ship since 20 Dec 2026, the user's wish) with its lines to the left over Tokyo's foot. The site's name green (20 Dec 2026, the
-// user's wish), "Where next?" red, on its prints, the other two brown: partly on the page's
-// ground, the brown and green turn lighter in dark mode, laid on, where they'd vanish
-const NAME_MARK = 'absolute bottom-0 left-[1%] block h-auto w-[19%] -rotate-6 sm:bottom-[1%] sm:left-[1%] sm:w-[11%]';
+// user's wish), "Where next?" red, on its prints, "Bon voyage" blue (the same day, the user's
+// wish), the rest brown: partly on the page's ground, the brown, green and blue turn lighter in
+// dark mode, laid on, where they'd vanish
+// (its wavy lines to the right, 20 Dec 2026, the user's wish, make it half as wide again, its ring
+// the same)
+const NAME_MARK = 'absolute bottom-0 left-[1%] block h-auto w-[28.5%] -rotate-6 sm:bottom-[1%] sm:left-[1%] sm:w-[16.5%]';
 const NEXT_MARK = 'absolute right-0 top-[8%] block h-auto w-[30%] rotate-[6deg] sm:right-[4%] sm:top-[13%] sm:w-[21%]';
 const AIR_MAIL = 'absolute left-[14%] top-[-5%] block h-auto w-[17%] -rotate-12 sm:left-[16%] sm:top-[3%] sm:w-[9%]';
 const BON_VOYAGE = 'absolute bottom-[1%] right-[1%] block h-auto w-[30%] rotate-[8deg] sm:bottom-0 sm:right-[2%] sm:w-[19%]';
@@ -61,10 +64,10 @@ function CountriesHero({ title }) {
       printsBox={SCATTERED_BOX}
       postmarks={
         <>
-          <Postmark id='countries-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' className={`postmark-green ${NAME_MARK}`} data-countries-postmark='name' />
+          <Postmark id='countries-postmark-name' top='MY PLANET' bottom='VIEW' middle='mountains' waves className={`postmark-green ${NAME_MARK}`} data-countries-postmark='name' />
           <Postmark id='countries-postmark-next' top='WHERE' bottom='NEXT?' waves className={`postmark-red ${NEXT_MARK}`} data-countries-postmark='next' />
           <Postmark id='countries-postmark-air' top='AIR' bottom='MAIL' className={`postmark-brown ${AIR_MAIL}`} data-countries-postmark='air' />
-          <Postmark id='countries-postmark-voyage' top='BON' bottom='VOYAGE' middle='ship' waves='left' className={`postmark-brown ${BON_VOYAGE}`} data-countries-postmark='voyage' />
+          <Postmark id='countries-postmark-voyage' top='BON' bottom='VOYAGE' middle='ship' waves='left' className={`postmark-blue ${BON_VOYAGE}`} data-countries-postmark='voyage' />
           <Postmark id='countries-postmark-train' top='ALL' bottom='ABOARD' middle='train' className={`postmark-brown ${ALL_ABOARD}`} data-countries-postmark='train' />
         </>
       }

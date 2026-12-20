@@ -92,6 +92,18 @@ export function seenWords(tick, { yearOnly = false, short = false } = {}) {
 }
 
 /**
+ * The celebration's line for a first tick (20 Dec 2026, the user's wish: its card "doesnt look
+ * great"): when and where, "Seen 14 Feb 2023, in Norway.", "Done in Peru.", "Seen March 2024.",
+ * else "Ticked in Life's One Shots.".
+ */
+export function tickedWords(list, tick) {
+  const seen = seenWords(tick);
+  if (!seen) return `Ticked in ${ONE_SHOTS_NAME}.`;
+  const verb = ONE_SHOT_TICK_WORDS[list] || ONE_SHOT_TICK_WORDS.WILDLIFE;
+  return `${verb} ${seen.startsWith('In ') ? `in ${seen.slice(3)}` : seen}.`;
+}
+
+/**
  * A place's Life's One Shots (its country's: a UK nation's are the UK's, a region's its
  * country's): `seen`, the ticks made there (`[{ item, tick }]`, in the ticks' order), and
  * `toSee`, the items usually seen there that the map hasn't ticked anywhere yet (an item

@@ -55,6 +55,8 @@ model User {
   flightsLogged     Flight[]               @relation("FlightLogger")
   oneShotsTicked    OneShot[]              @relation("OneShotTicker")
   challengeEntries  FriendChallengeEntry[]
+  challengeProofs   FriendChallengeProof[]
+  challengeResults  FriendChallengeResult[]
   // Vs mode: the comparisons they started, and the ones they're in (docs/API.md "Vs mode")
   startedVsGroups   VsGroup[]              @relation("VsGroupCreator")
   vsMemberships     VsMember[]
@@ -482,8 +484,9 @@ model TravelMap {
   strings          MapString[]
   badges           BadgeAward[]
   goals            Goal[]
-  // Friends challenges it counts for (docs/API.md, "Friends challenges")
+  // Friends challenges it counts for, and the finished ones it counted in (docs/API.md, "Friends challenges")
   challengeEntries FriendChallengeEntry[]
+  challengeResults FriendChallengeResult[]
   // The Vs mode comparisons it counts in (docs/API.md "Vs mode")
   vsMemberships    VsMember[]
   // Travel copied from this map to a traveller's own map, and copied onto this one
@@ -942,6 +945,8 @@ model Photo {
   stampCovers  LandmarkCover[]
   // Travellers whose passport photo it is (docs/API.md "Passport")
   portraitOf   Traveller[]       @relation("TravellerPortrait")
+  // Friends challenges it's the proof for (docs/API.md "Friends challenges")
+  challengeProofs FriendChallengeProof[]
 
   // The family map's photo this one was copied from (docs/API.md "Travel copies"): no
   // foreign key, as for trips. A copy has files of its own
@@ -1526,41 +1531,69 @@ model LandmarkCover {
   @@map("landmark_cover")
 }
 
-// Friends challenges (docs/API.md, "Friends challenges"; docs/FEATURE-PLAN.md "Friends
-// challenges"): a measure counted between two dates, among friends who join by a link.
-// Each person picks which of their maps counts; the others see names and counts only.
+// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): a measure
+// counted between two dates or all time, among friends who join by a link. Each person picks
+// which of their maps counts; most measures are counted from that map, the last two from
+// what each person adds with a photo as proof. The others see names, counts and the proof
+// photos, never a map.
 
 enum ChallengeMeasure {
-  NEW_COUNTRIES // countries whose first photo on the map was taken in the dates
-  COUNTRIES // countries with a photo taken in the dates
-  LANDMARKS // landmarks stamped from photos taken in the dates
+  NEW_COUNTRIES // countries first been to in the dates (dates only)
+  COUNTRIES // countries been to (in the dates, or all time)
+  LANDMARKS // landmarks stamped: a photo's stamp or a "been here" tick
+  WORLD_HERITAGE // the same, World Heritage Sites only
+  CAPITALS // capital cities ticked
+  ONE_SHOTS // Life's One Shots ticked (all, or one list: oneShotList)
+  BUCKET_LIST // things ticked off each person's own bucket list
+  FLIGHTS // flights in the flight log
+  DISTANCE // km travelled on completed trips (the statistics' distance, all time)
+  DAYS_AWAY // days away on completed trips
+  OWN_RESULTS // each person's own results, a number and a photo each (resultName: what's counted)
+  CHECKLIST // a list of things to do (FriendChallengeItem), each ticked with a photo
 }
 
-// CHECKs: dates in order, at most two years long; target 1–500 or none; title 1–80
+// CHECKs: dates in order, at most two years long, both or neither (all time); target
+// 1–1,000,000 or none; title 1–80; resultName 1–30 or none
 model FriendChallenge {
   id          String                 @id @default(uuid())
   title       String
   measure     ChallengeMeasure
-  // The first and last days counted (UTC), both included
-  startsOn    DateTime               @db.Date
-  endsOn      DateTime               @db.Date
-  // "First to 5": optional
+  // The first and last days counted (UTC), both included; both null all time
+  startsOn    DateTime?              @db.Date
+  endsOn      DateTime?              @db.Date
+  // "First to 5": optional (km for DISTANCE); a CHECKLIST's null is all of its things
   target      Int?
+  // Count only what a photo backs (the map's measures: utils/challengeCounts.js `proved`)
+  photosOnly  Boolean                @default(false)
+  // ONE_SHOTS: one list (WILDLIFE, WONDERS, JOURNEYS), or null for every One Shot
+  oneShotList String?
+  // OWN_RESULTS: what's counted ("dives")
+  resultName  String?
+  // When its board was last worked out (the daily refresh takes the oldest first)
+  countedAt   DateTime?
+  // When its results were fixed (FriendChallengeResult): after the 7 days' final count, a
+  // target first reached all time, or the starter finishing an all-time one
+  settledAt   DateTime?
   // The join link's code (utils/shareCodes.js); a reset gives a new one
   joinCode    String                 @unique
   createdById String?
   createdBy   User?                  @relation("ChallengeCreator", fields: [createdById], references: [id], onDelete: SetNull)
   entries     FriendChallengeEntry[]
+  items       FriendChallengeItem[]
+  proofs      FriendChallengeProof[]
+  results     FriendChallengeResult[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([createdById])
+  @@index([settledAt, countedAt])
   @@map("friend_challenge")
 }
 
 // Someone in a challenge, and the map that counts for them (one they own or edit; null
-// once that map is gone, until they pick another)
+// once that map is gone, until they pick another). With their kept standing (the last board
+// worked out) and what they saw last (`seen…`: "since you last looked")
 model FriendChallengeEntry {
   challengeId String
   challenge   FriendChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
@@ -1570,10 +1603,92 @@ model FriendChallengeEntry {
   map         TravelMap?      @relation(fields: [mapId], references: [id], onDelete: SetNull)
   joinedAt    DateTime        @default(now())
 
+  count       Int       @default(0)
+  provedCount Int       @default(0)
+  rank        Int?
+  // When they reached the target (kept: an all-time item may have no date of its own)
+  reachedAt   DateTime?
+  countedAt   DateTime?
+
+  seenAt       DateTime?
+  seenRank     Int?
+  // Everyone's count when they last looked: { userId: count }
+  seenCounts   Json?
+  // When they saw the final result (the winner's celebration shows once)
+  resultSeenAt DateTime?
+
   @@id([challengeId, userId])
   @@index([userId])
   @@index([mapId])
   @@map("friend_challenge_entry")
+}
+
+// A CHECKLIST's things to do, in order; up to 30. `oneShotKey`: one of Life's One Shots,
+// which ticks itself when ticked on the map with a photo
+model FriendChallengeItem {
+  id          String          @id @default(uuid())
+  challengeId String
+  challenge   FriendChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  title       String
+  position    Int
+  oneShotKey  String?
+  proofs      FriendChallengeProof[]
+
+  @@index([challengeId, position])
+  @@map("friend_challenge_item")
+}
+
+// A photo someone linked to a challenge as proof: a CHECKLIST thing done (`itemId`) or an
+// OWN_RESULTS result (`amount`). Shown to the people in the challenge as a share link's
+// viewer sees a photo. Goes with the photo, the person or the thing.
+// CHECKs: one of itemId and amount (1–10,000); note up to 200
+model FriendChallengeProof {
+  id          String               @id @default(uuid())
+  challengeId String
+  challenge   FriendChallenge      @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photoId     String
+  photo       Photo                @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  itemId      String?
+  item        FriendChallengeItem? @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  amount      Int?
+  note        String?
+  createdAt   DateTime             @default(now())
+
+  // One proof per thing per person (results, with no thing, as many as they like)
+  @@unique([challengeId, userId, itemId])
+  @@index([challengeId, createdAt])
+  @@index([userId])
+  @@index([photoId])
+  @@index([itemId])
+  @@map("friend_challenge_proof")
+}
+
+// Each person's final place once a challenge is settled, kept when the challenge is deleted
+// (its title and measure copied): the win badges count those won on the map
+// (`medal` GOLD), and their story lists them. CHECK: medal GOLD, SILVER, BRONZE or none
+model FriendChallengeResult {
+  id          String           @id @default(uuid())
+  challengeId String?
+  challenge   FriendChallenge? @relation(fields: [challengeId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mapId       String?
+  map         TravelMap?       @relation(fields: [mapId], references: [id], onDelete: SetNull)
+  rank        Int
+  count       Int
+  memberCount Int
+  medal       String?
+  title       String
+  measure     ChallengeMeasure
+  endedOn     DateTime         @db.Date
+  createdAt   DateTime         @default(now())
+
+  @@unique([challengeId, userId])
+  @@index([userId])
+  @@index([mapId])
+  @@map("friend_challenge_result")
 }
 
 // Vs mode (26 Nov 2026, the user's wish: "connect to another account and have all your stats and

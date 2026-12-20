@@ -118,7 +118,12 @@ describe('Slideshow', () => {
   it('puts the dated moments in as cards, and waits for them before its first slide', () => {
     useSlideshowMoments.mockReturnValue({ ready: false, moments: [] });
     const { rerender } = render(<Slideshow source={{ mapId: 'm1' }} title='Show' onClose={() => {}} />);
-    expect(screen.getByText('Loading the photos…')).toBeTruthy();
+    // While it waits, the stage is the panels' loading page (20 Dec 2026, the user's wish): the
+    // dashed ring round a stamp, its words a status, never a plain spinner
+    const loading = document.querySelector('[data-slideshow-loading] [data-panel-busy]');
+    expect(loading.getAttribute('role')).toBe('status');
+    expect(loading.querySelector('[data-busy-ring]')).toBeTruthy();
+    expect(loading.textContent).toContain('Loading the photos…');
     useSlideshowMoments.mockReturnValue({
       ready: true,
       moments: [{ id: 'm9', kind: 'WEDDING', title: 'Our wedding', happenedOn: '2024-05-02', datePrecision: 'DAY', countryCode: 'FR' }],

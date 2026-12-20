@@ -19,7 +19,7 @@ import { postcardShare } from '@/utils/sharing/shareLinks';
 const titleOf = (card) => postcardTitle(COUNTRY_BY_CODE[card.countryCode]?.name ?? card.countryCode, card.kind === 'LANDMARK' ? card.landmark?.name : null);
 
 // One card sent, as a small ticket (20 Dec 2026, the account page in the site's style): what it is
-// beside a postage stamp, its link, and a new link or deleting it under a dashed line, each asked
+// beside a postage stamp, its link (a copy icon inside its field, then Share and Open it), and a new link or deleting it under a dashed line, each asked
 // first
 function PostcardRow({ card, locked, onChanged, onDeleted }) {
   const [asking, setAsking] = useState(null); // 'reset' | 'delete'
@@ -70,7 +70,9 @@ function PostcardRow({ card, locked, onChanged, onDeleted }) {
           <span className={PART_NOTE}>{[card.toName ? `To ${card.toName}` : null, `sent ${sentOnWords(card.sentAt)}`].filter(Boolean).join(' · ')}</span>
         </p>
       </div>
+      {/* Its copy icon inside the field (20 Dec 2026, the user's wish: three buttons didn't fit) */}
       <ShareLinkBox
+        copyInField
         {...postcardShare({ link: postcardLink(window.location.origin, card.code), name, place: COUNTRY_BY_CODE[card.countryCode]?.name ?? '' })}
       />
       {asking ? (

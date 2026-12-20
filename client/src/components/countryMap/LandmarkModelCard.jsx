@@ -41,6 +41,8 @@ function LandmarkModelCard({ model, stateName = null, countryName = null, onClos
           stateName={stateName}
           countryName={countryName}
           pictureProps={{ 'data-landmark-model-picture': '' }}
+          // As wide as it can be up to 15rem (20rem from lg), its height following (20 Dec 2026, the
+          // user's wish: a tall model, Big Ben, came out thin at a fixed height)
           picture={
             <img
               src={model.images[320]}
@@ -49,7 +51,7 @@ function LandmarkModelCard({ model, stateName = null, countryName = null, onClos
               height={320}
               decoding='async'
               draggable='false'
-              className='h-40 w-auto max-w-full select-none object-contain lg:h-64'
+              className='h-auto w-full max-w-60 select-none object-contain lg:max-w-80'
             />
           }
         />

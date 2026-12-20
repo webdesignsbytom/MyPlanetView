@@ -15,6 +15,7 @@ import {
   trackKeepsakeMade,
   trackLandmarkMarked,
   trackCapitalMarked,
+  trackChallengeProof,
   trackBucketTicked,
   trackLogin,
   trackMapSetUp,
@@ -48,6 +49,7 @@ describe('analytics events', () => {
       unlockAchievement: 'unlock_achievement',
       markCapital: 'mark_capital',
       tickBucketList: 'tick_bucket_list',
+      postScore: 'post_score',
       markLandmark: 'mark_landmark',
       redeemGift: 'redeem_gift',
       addToHomeScreen: 'add_to_home_screen',
@@ -63,6 +65,15 @@ describe('analytics events', () => {
       levelStart: 'level_start',
       levelEnd: 'level_end',
     });
+  });
+
+  // Friends challenges (20 Dec 2026, job 23): a result or a thing ticked, what the challenge
+  // counts only, never the challenge or the photo
+  it('counts a challenge’s result added, by what it counts alone', () => {
+    trackChallengeProof('CHECKLIST');
+    expect(trackEvent).toHaveBeenLastCalledWith('post_score', { content_type: 'checklist' });
+    trackChallengeProof('OWN_RESULTS');
+    expect(trackEvent).toHaveBeenLastCalledWith('post_score', { content_type: 'own_results' });
   });
 
   // The daily landmark (9 Dec 2026, job 16): a play and a finish, never the landmark or a guess

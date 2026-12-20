@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 import {
@@ -18,6 +18,7 @@ import {
 import { CompanyName } from '@/utils/constants/constants';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { getNavLinkItemsArray } from '@/utils/data/navData';
+import { challengeNewsAtBuild, challengeNewsNow, subscribeChallengeNews } from '@/utils/challenges/challengeNews';
 import {
   BARS_ICON,
   CHEVRON_RIGHT_ICON,
@@ -87,13 +88,23 @@ function NavIcon({ icon }) {
 const NavArrow = () => <SvgIcon icon={CHEVRON_RIGHT_ICON} className='nav-arrow' />;
 
 // `end`: the link is the page you're on only at its own address, not the pages under it (the
-// admin's Dashboard, /admin). `icon`: the menu's ring before its words (none for the Admin pages)
-function SiteNavLink({ path, label, current, end = false, icon = null, onChoose }) {
+// admin's Dashboard, /admin). `icon`: the menu's ring before its words (none for the Admin pages).
+// `news`: a gold dot after its words, "new" for screen readers (a friends challenge with news
+// since you last looked, docs/JOBS.md job 23)
+function SiteNavLink({ path, label, current, end = false, icon = null, news = false, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (
     <NavLink to={path} end={end} className={linkClass(path, current)} onMouseEnter={prefetch} onFocus={prefetch} onTouchStart={prefetch} onClick={onChoose}>
       <NavIcon icon={icon} />
-      <span className='nav-words'>{label}</span>
+      <span className='nav-words'>
+        {label}
+        {news ? (
+          <>
+            <span aria-hidden='true' className='nav-dot' data-nav-news='' />
+            <span className='sr-only'> (new)</span>
+          </>
+        ) : null}
+      </span>
       <NavArrow />
     </NavLink>
   );
@@ -116,6 +127,8 @@ export default function SiteHeader({ current = null }) {
   const { user, logout } = useAuth();
   const items = getNavLinkItemsArray(user);
   const [open, setOpen] = useState(false);
+  // A friends challenge with news since you last looked: a dot on "Challenges" and the Menu button
+  const challengeNews = useSyncExternalStore(subscribeChallengeNews, challengeNewsNow, challengeNewsAtBuild) && Boolean(user);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const close = () => setOpen(false);
@@ -158,6 +171,7 @@ export default function SiteHeader({ current = null }) {
         onClick={() => setOpen((was) => !was)}
       >
         <SvgIcon icon={open ? TIMES_ICON : BARS_ICON} />
+        {challengeNews && !open ? <span aria-hidden='true' className='menu-dot' data-menu-news='' /> : null}
       </button>
       <nav id='site-nav' aria-label='Main' data-open={open || undefined}>
         <ul>
@@ -181,7 +195,7 @@ export default function SiteHeader({ current = null }) {
               </li>
             ) : (
               <li key={path}>
-                <SiteNavLink path={path} label={label} current={current} icon={NAV_ICONS[path]} onChoose={close} />
+                <SiteNavLink path={path} label={label} current={current} icon={NAV_ICONS[path]} news={path === CHALLENGES_PAGE_URL && challengeNews} onChoose={close} />
               </li>
             ),
           )}

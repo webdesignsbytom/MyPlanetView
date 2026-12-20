@@ -206,20 +206,83 @@ test('the next day brings the next landmark, the streak grows, and the history l
   await expect(page.locator('[data-daily-stats] dd')).toHaveText(['2', '2', '2', '2']);
 
   // The history under the game's card (the user's wish, 19 Dec 2026): newest first, each with
-  // its number and day, its landmark and country's flag, and how it went
+  // the day it was played, its landmark and country's flag, and how it went (a stamp, 20 Dec 2026)
   const gameBox = await page.locator('[data-daily-number]').boundingBox();
   const historyBox = await history.boundingBox();
   expect(historyBox.y).toBeGreaterThan(gameBox.y + gameBox.height - 1);
   const items = history.locator('[data-daily-history-item]');
   await expect(items).toHaveCount(2);
-  await expect(items.nth(0).locator('[data-daily-history-day]')).toContainText('Thu 10 Dec 2026');
+  await expect(items.nth(0).locator('[data-daily-history-day]')).toHaveText('Played Thu 10 Dec 2026');
   await expect(items.nth(0).locator('[data-daily-history-place]')).toHaveText('Orkhon Valley, Mongolia');
   await expect(items.nth(0).locator('[data-daily-history-place] img')).toHaveAttribute('src', '/flags/mn.svg');
-  await expect(items.nth(0).locator('[data-daily-history-result]')).toContainText('2/6');
+  await expect(items.nth(0).locator('[data-daily-history-stamp]')).toHaveText('Won');
+  await expect(items.nth(0).locator('[data-daily-history-guesses]')).toHaveText('2 of 6');
   await expect(items.nth(1).locator('[data-daily-history-place]')).toHaveText('Verla Mill, Finland');
-  await expect(items.nth(1).locator('[data-daily-history-result]')).toContainText('1/6');
-  await expect(history.locator('[data-daily-history-count]')).toHaveText('2 games, kept in this browser.');
+  await expect(items.nth(1).locator('[data-daily-history-guesses]')).toHaveText('1 of 6');
+  await expect(history.locator('[data-daily-history-count]')).toHaveText('2 games, newest first, kept in this browser.');
   // Nothing in a row runs past its edge, on a phone too
+  for (const row of await items.all()) expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+// Games kept in this browser before the page opens: landmark #1 (Verla Mill) won on the second
+// guess, #2 (the Orkhon Valley) lost after six, #3 left after one guess, kept before the day
+// played was noted. Today is #4, 12 Dec 2026.
+const DAY_FOUR = new Date('2026-12-12T12:00:00Z');
+const keptGames = (page) =>
+  page.addInitScript(() => {
+    const miss = (code, km, direction) => ({ code, correct: false, km, direction });
+    const days = {
+      1: { guesses: [miss('SE', 400, 'E'), { code: 'FI', correct: true, km: 0, direction: null }], result: 'won', playedAt: Date.parse('2026-12-09T12:00:00Z') },
+      2: {
+        guesses: [miss('BR', 15000, 'NE'), miss('IN', 3500, 'NE'), miss('CN', 2500, 'N'), miss('KZ', 1500, 'E'), miss('RU', 900, 'S'), miss('KR', 2000, 'W')],
+        result: 'lost',
+        playedAt: Date.parse('2026-12-10T12:00:00Z'),
+      },
+      3: { guesses: [miss('DE', 1800, 'NE')], result: null },
+    };
+    localStorage.setItem('mpv:dailyLandmark', JSON.stringify({ days }));
+  });
+
+// 20 Dec 2026, the user's wish: "These guessing game results need restyling to match the theme.
+// But also its hard to tell if i won or lost and when i did this challenge and what my total score
+// is. And what these squares mean"
+test('the history: each game a ticket stamped won, lost or unfinished, the totals and a key to the squares', { tag: '@phone' }, async ({ page }) => {
+  await keptGames(page);
+  await page.clock.setFixedTime(DAY_FOUR);
+  await openDaily(page);
+  const history = page.locator('[data-daily-history]');
+  const items = history.locator('[data-daily-history-item]');
+  await expect(items).toHaveCount(3, LOADS);
+
+  // The totals first: the games, won, lost and left unfinished
+  const totals = history.locator('[data-daily-history-totals]');
+  await expect(totals.locator('dt')).toHaveText(['Games', 'Won', 'Lost', 'Unfinished']);
+  await expect(totals.locator('dd')).toHaveText(['3', '1', '1', '1']);
+
+  // Then what the squares mean, each colour drawn beside its words (in the viewer's unit: miles
+  // for the tests' British browser), and the arrow
+  const key = history.locator('[data-daily-history-key]');
+  await expect(key.getByRole('heading', { level: 3, name: 'What the squares mean' })).toBeVisible();
+  await expect(key.locator('[data-daily-key-kind]')).toHaveText(['Right country', 'Under 621 miles away', 'Under 1,864 miles away', '1,864 miles or more away']);
+  await expect(key.locator('[data-daily-key-arrow]')).toContainText('The arrow points the way from the country you guessed to the landmark.');
+
+  // Each game a ticket, newest first, stamped with how it ended and the day it was played (the
+  // landmark's own day for a game kept before that was noted)
+  expect(await items.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-result')))).toEqual(['unfinished', 'lost', 'won']);
+  await expect(items.locator('[data-daily-history-stamp]')).toHaveText(['Unfinished', 'Lost', 'Won']);
+  await expect(items.locator('[data-daily-history-day]')).toHaveText(['Played Fri 11 Dec 2026', 'Played Thu 10 Dec 2026', 'Played Wed 9 Dec 2026']);
+  await expect(items.locator('[data-daily-history-guesses]')).toHaveText(['1 of 6', '6 of 6', '2 of 6']);
+  await expect(items.nth(1).locator('[data-daily-history-result]')).toContainText('Lost: not found in 6 guesses');
+
+  // A drawn square for each guess, never the emoji (they sat in grey boxes on a phone), each
+  // guess in words for screen readers
+  const lost = items.nth(1).locator('[data-daily-history-marks] [data-daily-square]');
+  expect(await lost.evaluateAll((squares) => squares.map((square) => square.getAttribute('data-daily-square')))).toEqual(['far', 'far', 'near', 'near', 'close', 'near']);
+  await expect(items.nth(2).locator('[data-daily-history-marks] li').last().locator('.sr-only')).toHaveText('Guess 2, Finland: right!');
+  expect(await history.textContent()).not.toMatch(/[\u{1F7E5}-\u{1F7E9}\u{2B05}-\u{2B07}\u{2197}-\u{2199}\u{2196}\u{27A1}]/u);
+  // Six squares on one row, and nothing in a ticket runs past its edge, on a phone too
+  const rows = await lost.evaluateAll((squares) => new Set(squares.map((square) => Math.round(square.getBoundingClientRect().top))).size);
+  expect(rows).toBe(1);
   for (const row of await items.all()) expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 

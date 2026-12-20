@@ -169,6 +169,39 @@ const photoIdOf = (slug) => PHOTO_IDS[slug] ?? `photo-${slug}`;
 const photoTrip = (slug) => (seedPhotoBySlug(slug).trip ? `trip-${seedPhotoBySlug(slug).trip}` : null);
 const photoTaken = (slug) => seedPhotoBySlug(slug).takenAt;
 
+// The seed's other friends challenges (docs/JOBS.md job 23), one of each kind; their ids are
+// fixed, so an older store gains them (store.js)
+export const SEEDED_CHALLENGES = {
+  challenges: ({ USER_ID, SAM_ID }) => [
+    { id: 'challenge-summer-2025', title: 'Summer of 2025', measure: 'COUNTRIES', startsOn: '2025-06-01', endsOn: '2025-08-31', target: null, photosOnly: false, joinCode: 'SMMR2X25WN22', createdById: USER_ID, createdAt: '2025-05-20T10:00:00.000Z', countedAt: '2025-09-08T00:00:00.000Z', settledAt: '2025-09-08T00:00:00.000Z' },
+    { id: 'challenge-rally-crew', title: 'The Mongol Rally crew', measure: 'CHECKLIST', startsOn: null, endsOn: null, target: null, photosOnly: false, joinCode: 'RAZZ2YCR2WMN', createdById: SAM_ID, createdAt: daysAgo(45) },
+    { id: 'challenge-landmarks-ever', title: 'Most landmarks ever', measure: 'LANDMARKS', startsOn: null, endsOn: null, target: null, photosOnly: false, joinCode: 'MNDM2RKS8EVR', createdById: USER_ID, createdAt: daysAgo(35) },
+    { id: 'challenge-miles-2026', title: '1,000 miles in 2026', measure: 'DISTANCE', startsOn: '2026-01-01', endsOn: '2026-12-31', target: 1609, photosOnly: false, joinCode: 'M2KES22X6KMS', createdById: USER_ID, createdAt: daysAgo(25) },
+  ],
+  entries: ({ USER_ID, SAM_ID, JO_ID, homeMap, samMap, joMap }) => [
+    { challengeId: 'challenge-summer-2025', userId: USER_ID, mapId: homeMap, joinedAt: '2025-05-20T10:00:00.000Z', seenAt: '2025-09-09T09:00:00.000Z', resultSeenAt: '2025-09-09T09:00:00.000Z' },
+    { challengeId: 'challenge-summer-2025', userId: SAM_ID, mapId: samMap, joinedAt: '2025-05-21T10:00:00.000Z' },
+    { challengeId: 'challenge-rally-crew', userId: SAM_ID, mapId: samMap, joinedAt: daysAgo(45) },
+    { challengeId: 'challenge-rally-crew', userId: USER_ID, mapId: homeMap, joinedAt: daysAgo(44) },
+    { challengeId: 'challenge-rally-crew', userId: JO_ID, mapId: joMap, joinedAt: daysAgo(43) },
+    { challengeId: 'challenge-landmarks-ever', userId: USER_ID, mapId: homeMap, joinedAt: daysAgo(35) },
+    { challengeId: 'challenge-landmarks-ever', userId: JO_ID, mapId: joMap, joinedAt: daysAgo(34) },
+    { challengeId: 'challenge-miles-2026', userId: USER_ID, mapId: homeMap, joinedAt: daysAgo(25) },
+  ],
+  items: () => [
+    { id: 'item-gondola', challengeId: 'challenge-rally-crew', title: 'A gondola ride in Venice', position: 0, oneShotKey: null },
+    { id: 'item-rally', challengeId: 'challenge-rally-crew', title: 'The Mongol Rally', position: 1, oneShotKey: null },
+    { id: 'item-skydive', challengeId: 'challenge-rally-crew', title: 'A skydive', position: 2, oneShotKey: 'skydive' },
+  ],
+  proofs: ({ USER_ID }) => [
+    { id: 'proof-gondola', challengeId: 'challenge-rally-crew', userId: USER_ID, photoId: 'photo-venice-grand-canal', itemId: 'item-gondola', amount: null, note: 'Valentine’s Day on the Grand Canal', createdAt: daysAgo(30) },
+  ],
+  results: ({ USER_ID, SAM_ID, homeMap, samMap }) => [
+    { id: 'result-summer-user', challengeId: 'challenge-summer-2025', userId: USER_ID, mapId: homeMap, rank: 1, count: 1, memberCount: 2, medal: 'GOLD', title: 'Summer of 2025', measure: 'COUNTRIES', endedOn: '2025-08-31', createdAt: '2025-09-08T00:00:00.000Z' },
+    { id: 'result-summer-sam', challengeId: 'challenge-summer-2025', userId: SAM_ID, mapId: samMap, rank: 2, count: 0, memberCount: 2, medal: null, title: 'Summer of 2025', measure: 'COUNTRIES', endedOn: '2025-08-31', createdAt: '2025-09-08T00:00:00.000Z' },
+  ],
+};
+
 const USER_ID = 'mock-user';
 const ALEX_ID = 'mock-alex';
 const SAM_ID = 'mock-sam';
@@ -695,12 +728,20 @@ function buildBaseSeed() {
         createdById: SAM_ID,
         createdAt: daysAgo(60),
       },
+      ...SEEDED_CHALLENGES.challenges({ USER_ID, SAM_ID }),
     ],
     challengeEntries: [
       { challengeId: 'challenge-two-years', userId: SAM_ID, mapId: samMap, joinedAt: daysAgo(60) },
       { challengeId: 'challenge-two-years', userId: USER_ID, mapId: homeMap, joinedAt: daysAgo(50) },
       { challengeId: 'challenge-two-years', userId: JO_ID, mapId: joMap, joinedAt: daysAgo(40) },
+      ...SEEDED_CHALLENGES.entries({ USER_ID, SAM_ID, JO_ID, homeMap, samMap, joMap }),
     ],
+    // Every other kind of challenge (docs/JOBS.md job 23): a list to do with a thing ticked, an
+    // all-time one, a distance with a target, and one finished last summer that the test user won
+    // (its win badge awarded quietly, as the seed's others are)
+    challengeItems: SEEDED_CHALLENGES.items(),
+    challengeProofs: SEEDED_CHALLENGES.proofs({ USER_ID }),
+    challengeResults: SEEDED_CHALLENGES.results({ USER_ID, SAM_ID, homeMap, samMap }),
     // Vs mode (docs/API.md "Vs mode", 26 Nov 2026): the test user's comparison with Sam and Jo,
     // and one of Sam's the test user isn't in yet (its link opens the join page)
     vsGroups: [

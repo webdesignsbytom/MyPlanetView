@@ -257,7 +257,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.19.0');
+    expect(LEGAL_VERSION.version).toBe('1.20.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -400,7 +400,7 @@ describe('the page copy', () => {
 
   it('puts the FAQ’s links beside its answers, to the site’s own pages', () => {
     const withLinks = faqsArray.filter((faq) => faq.links);
-    expect(withLinks.map((faq) => faq.id)).toEqual(['faq-polarsteps', 'faq-cost', 'faq-gifts', 'faq-download', 'faq-delete-account']);
+    expect(withLinks.map((faq) => faq.id)).toEqual(['faq-polarsteps', 'faq-friends-challenges', 'faq-cost', 'faq-gifts', 'faq-download', 'faq-delete-account']);
     for (const { links: faqLinks } of withLinks) {
       for (const link of faqLinks) {
         expect(ROUTE_VALUES.has(link.to)).toBe(true);

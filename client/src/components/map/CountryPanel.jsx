@@ -110,6 +110,8 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // nations prompt.
 function CountryPanel({
   code,
+  // A landmark's card to open at once (a friends challenge's "Add a photo of these", docs/JOBS.md job 23)
+  openLandmarkId = null,
   visit,
   // The map's visit for any place (the UK's ticket on a map that splits it asks about the nations)
   visitOf = () => null,
@@ -701,7 +703,7 @@ function CountryPanel({
       <CountryCapitals code={code} />
       {hasCapital && hasLandmarks ? TICKET_RULE : null}
       {/* A region's: its country's landmarks inside it (useLandmarks) */}
-      <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} />
+      <CountryLandmarks countryCode={code} moments={parent ? [] : moments.moments} openLandmarkId={openLandmarkId} />
       {/* Life's One Shots seen here, and still to see (24 Nov 2026), with a thin line above
           them when they show (15 Dec 2026, the user's wish) */}
       <OneShotsHere code={code} countryName={country.name} above={TICKET_RULE} />

@@ -214,6 +214,12 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     expect(row.className).toContain('sm:grid-cols-2');
     fireEvent.click([...row.querySelectorAll('button')].find((b) => b.textContent === 'Capital cities'));
     expect(onOpenCapitals).toHaveBeenCalledTimes(1);
+    // Strings and Capital cities share a row on a phone too, melting into the grid from sm
+    // (20 Dec 2026, the user's wish)
+    const pair = row.querySelector('[data-list-pair]');
+    expect(pair.textContent).toBe('StringsCapital cities');
+    expect(pair.className).toContain('grid-cols-2');
+    expect(pair.className).toContain('sm:contents');
     all.unmount();
     // A share link's viewer has it too, beside the passport
     const viewer = open({ onOpenCapitals, passportHref: '/shared/ABCD-EFGH-JKMN/passport' });

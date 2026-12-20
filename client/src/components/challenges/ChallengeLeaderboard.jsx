@@ -7,6 +7,7 @@ import Medal from '@/components/common/Medal';
 import '@/styles/stubTicket.css';
 // Utils
 import { countParts, ordinal, podiumMedal } from '@/utils/challenges/challengeWords';
+import { isProofMeasure } from '@/utils/challenges/challengeRules';
 
 // A punched notch at each end of the stub's perforation, showing the card's own colour
 const NOTCH = 'stub-ticket-notch absolute -right-2.5 size-5 rounded-full';
@@ -37,16 +38,20 @@ function Stub({ rank, medal }) {
 }
 
 // A challenge's leaderboard (docs/API.md, "Friends challenges"): names and counts only,
-// never a map, a photo or a place. Each a slim ticket (styles/stubTicket.css). With a target,
+// never a map or a place. Each a slim ticket (styles/stubTicket.css). With a target,
 // those who reached it come first (the first there leads) with a chequered flag; equal places
-// share a rank and its medal, and nought earns none. "You" is marked by a brighter gold edge, and
-// someone whose map no longer counts says so.
-function ChallengeLeaderboard({ measure, members }) {
+// share a rank and its medal, and nought earns none (once settled, the server's medals). "You" is
+// marked by a brighter gold edge, and someone whose map no longer counts says so. Since 20 Dec
+// 2026 (docs/JOBS.md job 23): each person's gain since you last looked ("+2"), how much of a
+// score counted from the map has a photo ("9 with a photo"), and distance in `unit`.
+function ChallengeLeaderboard({ challenge, measure = challenge?.measure, members, unit = 'km' }) {
+  const settled = Boolean(challenge?.settled);
+  const showProved = challenge && !isProofMeasure(measure);
   return (
     <ol className='grid gap-3' aria-label='Leaderboard'>
       {members.map((member, index) => {
-        const medal = podiumMedal(member);
-        const { number, words } = countParts(measure, member.count);
+        const medal = podiumMedal(member, { settled });
+        const { number, words } = countParts(challenge ?? measure, member.count, { unit });
         return (
           <li
             key={`${member.name}-${index}`}
@@ -63,9 +68,17 @@ function ChallengeLeaderboard({ measure, members }) {
                   {member.isYou ? ' (you)' : ''}
                 </span>
                 <span className='text-xs opacity-80'>
-                  {member.startedIt ? 'Started it' : null}
-                  {member.startedIt && !member.counting ? ' · ' : null}
-                  {member.counting ? null : 'No map counting'}
+                  {[
+                    member.startedIt ? 'Started it' : null,
+                    member.counting ? null : 'No map counting',
+                    showProved && member.counting && member.count > 0 && typeof member.provedCount === 'number'
+                      ? member.provedCount >= member.count
+                        ? 'All with a photo'
+                        : `${countParts(challenge, member.provedCount, { unit }).number} with a photo`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
               </span>
               {/* As a boarding pass's field: the number over its words in spaced capitals; the
@@ -76,6 +89,12 @@ function ChallengeLeaderboard({ measure, members }) {
                     <FaFlagCheckered aria-hidden='true' className='text-lg text-atlas-gold' />
                     <span className='sr-only'>Reached the target:</span>
                   </>
+                ) : null}
+                {member.gain ? (
+                  <span className='rounded-full bg-atlas-gold/20 px-2 py-0.5 text-xs font-bold text-atlas-gold' data-leaderboard-gain=''>
+                    +{countParts(challenge ?? measure, member.gain, { unit }).number}
+                    <span className='sr-only'> since you last looked</span>
+                  </span>
                 ) : null}
                 <span className='grid justify-items-end text-right'>
                   <span className='text-2xl font-bold leading-none'>{number}</span>{' '}

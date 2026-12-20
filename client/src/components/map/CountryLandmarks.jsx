@@ -28,11 +28,11 @@ const FIRST = 6;
 // (stamped in the passport, or ticked "been here"). A card opens the landmark's own card
 // (LandmarkDialog: about it, its moments, and an editor's "Been here" tick), so every card in the
 // list looks the same (15 Dec 2026, the user's wish: one with a tick and two without looked
-// uneven).
-function CountryLandmarks({ countryCode, moments = [] }) {
+// uneven). `openLandmarkId`: one opened at once (a friends challenge's "Add a photo of these").
+function CountryLandmarks({ countryCode, moments = [], openLandmarkId = null }) {
   const { landmarks: allLandmarks, loading, error } = useLandmarks(countryCode);
   const marks = useLandmarkMarks();
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(openLandmarkId);
   const momentsByLandmark = useMemo(() => {
     const byId = new Map();
     for (const moment of moments) {

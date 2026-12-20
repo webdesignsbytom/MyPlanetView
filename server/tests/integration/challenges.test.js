@@ -61,11 +61,14 @@ describe('friends challenges', () => {
     expect(res.status, JSON.stringify(res.body)).toBe(201);
     challenge = data(res).challenge;
     code = challenge.joinCode;
-    expect(challenge).toMatchObject({ title: 'Most countries this year', measure: 'COUNTRIES', ...PAST, target: 3, status: 'ENDED', youStartedIt: true });
+    // It ended yesterday: in its 7 days' final count (photos of the last days arrive late)
+    expect(challenge).toMatchObject({ title: 'Most countries this year', measure: 'COUNTRIES', ...PAST, target: 3, status: 'FINAL_COUNT', youStartedIt: true, allTime: false });
     expect(code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
     expect(challenge.myMap).toMatchObject({ id: annMap.id });
     // Portugal, Spain and France (its second photo): three countries with a photo in the dates
-    expect(challenge.members).toEqual([{ name: 'ChAnn', count: 3, rank: 1, reachedTarget: true, counting: true, isYou: true, startedIt: true }]);
+    expect(challenge.members).toEqual([
+      { name: 'ChAnn', count: 3, provedCount: 3, rank: 1, medal: null, reachedTarget: true, counting: true, isYou: true, startedIt: true, gain: null },
+    ]);
   });
 
   it('shows anyone with the link enough to decide, and nobody else’s name', async () => {
@@ -114,7 +117,9 @@ describe('friends challenges', () => {
         ['ChCy', 2, 1],
       ]);
       // Names and counts only: no map, id or place of anyone
-      for (const row of board) expect(Object.keys(row).sort()).toEqual(['count', 'counting', 'isYou', 'name', 'rank', 'reachedTarget', 'startedIt']);
+      for (const row of board) {
+        expect(Object.keys(row).sort()).toEqual(['count', 'counting', 'gain', 'isYou', 'medal', 'name', 'provedCount', 'rank', 'reachedTarget', 'startedIt']);
+      }
       expect(board.find((m) => m.isYou).name).toBe('ChBo');
     });
 

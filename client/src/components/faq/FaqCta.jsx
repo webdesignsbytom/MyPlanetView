@@ -5,19 +5,16 @@ import { useAuth } from '@/auth/AuthContext';
 import { MAP_PAGE_URL, PRICING_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { faqCta } from '@/utils/data/faqData';
-// Utils
-import { faqBannerPicture } from '@/utils/faq/faqPictures';
 // Components
 import CallToAction from '@/components/common/CallToAction';
-import CompassRose from '@/components/common/CompassRose';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 
 /**
- * The FAQ's foot (3 Dec 2026, the user's wish: signing up and the plans at the bottom; since
- * 17 Dec 2026, the user's design, a navy card with a mountain lake fading in on its left and a
- * gold compass rose on its right): the pages' closing call to action, to sign up (or open your map
- * once signed in) and to compare the plans. The first render is signed out, as the pre-rendered
- * page is. "Still have a question?" is beside the questions (FaqContactCard).
+ * The FAQ's foot (3 Dec 2026, the user's wish: signing up and the plans at the bottom): the pages'
+ * closing banner, to sign up (or open your map once signed in) and to compare the plans. Since
+ * 20 Dec 2026 (the user's wish) every page's banner back to the map is the same ticket, a compass on
+ * an old map on its right (common/CallToAction). The first render is signed out, as the
+ * pre-rendered page is. "Still have a question?" is beside the questions (FaqContactCard).
  */
 function FaqCta() {
   const { user } = useAuth();
@@ -31,8 +28,6 @@ function FaqCta() {
         text={user ? faqCta.signedInText : faqCta.text}
         link={user ? { to: MAP_PAGE_URL, label: 'Open your map' } : { to: SIGN_UP_PAGE_URL, label: 'Start your map, free' }}
         secondLink={{ to: PRICING_PAGE_URL, label: 'Compare the plans' }}
-        picture={faqBannerPicture()}
-        ornament={<CompassRose className='size-28 text-atlas-gold' />}
       />
     </div>
   );

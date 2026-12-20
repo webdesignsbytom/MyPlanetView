@@ -29,6 +29,9 @@ describe('AccountPostcardsSection', () => {
     expect(row('pc-france').textContent).toContain('A postcard from France');
     expect(screen.getByLabelText('Link to your postcard to Sam').value).toMatch(/\/postcard\/PST2-CRD8-RMEC$/);
     expect(screen.getByLabelText('Link to your postcard').value).toMatch(/\/postcard\/PST2-CRD8-FRNC$/);
+    // Copied from an icon inside the field; only Share and Open it are buttons (20 Dec 2026, the user's wish)
+    expect(row('pc-rome').querySelector('[data-share-link-field] [data-share-link-copy]').getAttribute('aria-label')).toBe('Copy the link to your postcard to Sam');
+    expect([...row('pc-rome').querySelectorAll('[data-share-link-actions] button, [data-share-link-actions] a')].map((b) => b.textContent)).toEqual(['Share', 'Open it']);
   });
 
   it('gives a card a new link once asked', async () => {

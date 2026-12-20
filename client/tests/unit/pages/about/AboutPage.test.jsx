@@ -34,6 +34,8 @@ describe('AboutPage', () => {
       'data-about-groups',
       'data-about-plans',
       'data-about-steps',
+      // The three prints under "How it works" (20 Dec 2026, the user's wish)
+      'data-about-band-prints',
       'data-about-privacy',
       'data-about-who',
       'data-call-to-action',

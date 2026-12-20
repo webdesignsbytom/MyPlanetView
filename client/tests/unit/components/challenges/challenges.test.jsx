@@ -36,8 +36,15 @@ vi.mock('@/api/challengesApi', () => ({
   resetChallengeLink: vi.fn(),
   setMyChallengeMap: vi.fn(),
   updateChallenge: vi.fn(),
+  markChallengeSeen: vi.fn(() => Promise.resolve(null)),
+  addChallengeProof: vi.fn(),
+  deleteChallengeProof: vi.fn(),
+  finishChallenge: vi.fn(),
 }));
 vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
+// Distances in km, never the viewer's map settings (their API isn't mocked here)
+vi.mock('@/hooks/useViewerDistanceUnit', () => ({ default: () => 'km' }));
+
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
 
 const MAPS = [
@@ -299,27 +306,74 @@ describe('ChallengeListCard', () => {
 });
 
 describe('ChallengeFields', () => {
-  const form = { title: 'Race', measure: 'COUNTRIES', startsOn: '2027-01-01', endsOn: '2027-12-31', target: '', mapId: '' };
+  const form = {
+    title: 'Race',
+    kind: 'MAP',
+    measure: 'COUNTRIES',
+    when: 'dates',
+    startsOn: '2027-01-01',
+    endsOn: '2027-12-31',
+    target: '',
+    photosOnly: false,
+    oneShotList: '',
+    resultName: '',
+    things: [{ title: '', oneShotKey: '' }],
+    mapId: '',
+  };
 
   it('names each field and reports each change by field', () => {
     const onChange = vi.fn();
     render(<ChallengeFields idPrefix='x' form={form} onChange={onChange} errors={{ title: 'Give it a title.' }} />);
     expect(document.getElementById('x-title').value).toBe('Race');
     expect(document.getElementById('x-measure').value).toBe('COUNTRIES');
-    expect(screen.getByText('Countries with a photo taken between the dates, new or not.')).toBeTruthy();
+    expect(screen.getByText('Countries been to between the dates: a photo taken there, a trip, or the day you first went.')).toBeTruthy();
     expect(screen.getByText('Give it a title.')).toBeTruthy();
     fireEvent.change(document.getElementById('x-target'), { target: { value: '5' } });
     expect(onChange).toHaveBeenCalledWith('target', '5');
     fireEvent.change(document.getElementById('x-ends'), { target: { value: '2027-06-30' } });
     expect(onChange).toHaveBeenCalledWith('endsOn', '2027-06-30');
+    fireEvent.click(document.getElementById('x-photos-only'));
+    expect(onChange).toHaveBeenCalledWith('photosOnly', true);
     // No map list unless given one
     expect(document.getElementById('x-map')).toBeNull();
   });
 
-  it('fixes the measure when asked, and offers the maps when given', () => {
-    render(<ChallengeFields idPrefix='y' form={form} onChange={() => {}} measureFixed mapOptions={[{ value: 'm1', label: 'My map' }]} />);
-    expect(document.getElementById('y-measure').disabled).toBe(true);
-    expect(screen.getByText('This stays as it was made.')).toBeTruthy();
+  // 20 Dec 2026 (docs/JOBS.md job 23): three kinds, dates or all time
+  it('offers the three kinds and all time, and changes by them', () => {
+    const onChange = vi.fn();
+    render(<ChallengeFields idPrefix='k' form={form} onChange={onChange} />);
+    expect(screen.getByText('From your maps')).toBeTruthy();
+    fireEvent.click(document.getElementById('k-kind-CHECKLIST'));
+    expect(onChange).toHaveBeenCalledWith('kind', 'CHECKLIST');
+    fireEvent.click(document.getElementById('k-when-allTime'));
+    expect(onChange).toHaveBeenCalledWith('when', 'allTime');
+  });
+
+  it('asks a list for its things, with a way to add one of Life’s One Shots', () => {
+    const onChange = vi.fn();
+    render(<ChallengeFields idPrefix='l' form={{ ...form, kind: 'CHECKLIST' }} onChange={onChange} />);
+    expect(document.querySelector('[data-challenge-things]')).toBeTruthy();
+    expect(document.getElementById('l-measure')).toBeNull();
+    fireEvent.change(document.getElementById('l-thing-0'), { target: { value: 'The Mongol Rally' } });
+    expect(onChange).toHaveBeenCalledWith('things', [{ title: 'The Mongol Rally', oneShotKey: '' }]);
+    fireEvent.click(screen.getByText('Add a thing'));
+    expect(onChange).toHaveBeenLastCalledWith('things', [{ title: '', oneShotKey: '' }, { title: '', oneShotKey: '' }]);
+    // What people add always has a photo: no "Only count what has a photo"
+    expect(document.getElementById('l-photos-only')).toBeNull();
+  });
+
+  it('asks what own results count, and a distance target in the viewer’s unit', () => {
+    render(<ChallengeFields idPrefix='o' form={{ ...form, kind: 'OWN_RESULTS' }} onChange={() => {}} />);
+    expect(document.getElementById('o-result-name')).toBeTruthy();
+    render(<ChallengeFields idPrefix='d' form={{ ...form, measure: 'DISTANCE' }} onChange={() => {}} unit='miles' />);
+    expect(screen.getByText('First to… (miles, optional)')).toBeTruthy();
+  });
+
+  it('keeps what it counts and its dates’ kind as made, and offers the maps when given', () => {
+    const existing = { measure: 'COUNTRIES', allTime: false };
+    render(<ChallengeFields idPrefix='y' form={form} onChange={() => {}} existing={existing} mapOptions={[{ value: 'm1', label: 'My map' }]} />);
+    expect(document.getElementById('y-measure')).toBeNull();
+    expect(document.querySelector('[data-challenge-counts-fixed]').textContent).toContain('This stays as it was made.');
     expect(document.getElementById('y-map').textContent).toContain('My map');
   });
 });
@@ -362,11 +416,12 @@ describe('ChallengeCreateCard', () => {
     inPage(<ChallengeCreateCard />);
     await waitFor(() => expect(document.getElementById('new-challenge-map').value).toBe('m-own'));
     fireEvent.change(document.getElementById('new-challenge-title'), { target: { value: '  Most  new countries ' } });
+    fireEvent.change(document.getElementById('new-challenge-measure'), { target: { value: 'NEW_COUNTRIES' } });
     fireEvent.change(document.getElementById('new-challenge-target'), { target: { value: '5' } });
     fireEvent.click(screen.getByText('Start it'));
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/challenges/ch-new'));
     const body = createChallenge.mock.calls[0][0];
-    expect(body).toMatchObject({ title: 'Most new countries', measure: 'NEW_COUNTRIES', target: 5, mapId: 'm-own' });
+    expect(body).toMatchObject({ title: 'Most new countries', measure: 'NEW_COUNTRIES', target: 5, mapId: 'm-own', photosOnly: false });
     expect(body.startsOn).toMatch(/^\d{4}-01-01$/);
     expect(body.endsOn).toMatch(/^\d{4}-12-31$/);
     // The challenges page's kept list is asked for again, with the new one in it
@@ -493,7 +548,9 @@ describe('ChallengeSettingsCard', () => {
     inPage(<ChallengeSettingsCard challenge={challenge()} onChanged={onChanged} />);
     expect(document.getElementById('edit-challenge-title').value).toBe('Two years on the road');
     expect(document.getElementById('edit-challenge-target').value).toBe('10');
-    expect(document.getElementById('edit-challenge-measure').disabled).toBe(true);
+    // What it counts stays as made: said, never a field
+    expect(document.getElementById('edit-challenge-measure')).toBeNull();
+    expect(document.querySelector('[data-challenge-counts-fixed]')).toBeTruthy();
     fireEvent.change(document.getElementById('edit-challenge-title'), { target: { value: 'New title' } });
     fireEvent.click(screen.getByText('Save changes'));
     expect(await screen.findByText('Saved.')).toBeTruthy();

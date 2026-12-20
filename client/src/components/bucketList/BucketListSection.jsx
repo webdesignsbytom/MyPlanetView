@@ -16,7 +16,7 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
  * The bucket list page's list (16 Dec 2026, the user's design): no card round it, straight on
  * the page's ground (the user's wish: "dont have the list items inside that container"), "Your
  * bucket list" in the ground's colours with "All", "To do" and "Completed" (each with its count,
- * data-bucket-filter) on its right, then a BucketRow per thing shown. For the map's editors
+ * data-bucket-filter) on its right (both centred, one under the other, on a phone), then a BucketRow per thing shown. For the map's editors
  * (`editable`), each row moves up and down (in "All" only, as the order is the whole list's),
  * changes in place (BucketItemForm, on the atlas card as the add form's) and is deleted after
  * asking (ConfirmModal, in the middle of the screen; a done one's tick goes too, its photos stay
@@ -74,12 +74,13 @@ const BucketListSection = forwardRef(function BucketListSection({ list, mapId = 
   return (
     <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 text-ground-ink ${className}`} data-bucket-section=''>
       <header className='grid items-center gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]'>
-        {/* In as a card's words are below lg (ground-inset); its filters keep the row's width */}
-        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='ground-inset text-3xl font-bold leading-tight text-ground-title focus:outline-none sm:text-4xl'>
+        {/* In as a card's words are below lg (ground-inset); its filters keep the row's width. Both
+            in the middle on a phone (20 Dec 2026, the user's wish), heading left and filters right from sm */}
+        <h2 ref={headingRef} id={titleId} tabIndex={-1} className='ground-inset text-center text-3xl font-bold leading-tight text-ground-title focus:outline-none sm:text-left sm:text-4xl'>
           {canEdit ? 'Your bucket list' : 'The bucket list'}
         </h2>
         {list.items.length ? (
-          <div role='group' aria-label='Show' className='grid grid-flow-col justify-start gap-2 sm:justify-end'>
+          <div role='group' aria-label='Show' className='grid grid-flow-col justify-center gap-2 sm:justify-end' data-bucket-filters=''>
             {BUCKET_FILTERS.map(({ id, label }) => (
               <button
                 key={id}

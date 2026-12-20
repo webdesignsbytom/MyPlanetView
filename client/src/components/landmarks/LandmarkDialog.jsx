@@ -35,6 +35,7 @@ function LandmarkDialog({ landmark, countryName, moments = [], onClose }) {
           pictureProps={{ 'data-landmark-picture': model ? 'model' : 'photo' }}
           picture={
             model ? (
+              // By width, its height following, as the country map's model card (20 Dec 2026)
               <img
                 src={model.images[320]}
                 alt=''
@@ -42,7 +43,7 @@ function LandmarkDialog({ landmark, countryName, moments = [], onClose }) {
                 height={320}
                 decoding='async'
                 draggable='false'
-                className='h-40 w-auto max-w-full select-none object-contain lg:h-64'
+                className='h-auto w-full max-w-60 select-none object-contain lg:max-w-80'
                 data-landmark-model={model.id}
               />
             ) : (

@@ -59,7 +59,7 @@ describe('LandmarkDialog', () => {
     expect(document.body.contains(dialog)).toBe(true);
     expect(body.getAttribute('data-landmark-dialog')).toBe('lm-westminster');
     expect(dialog.textContent).toContain('Westminster Palace and Abbey');
-    expect(screen.getByRole('heading', { name: 'About Westminster Palace and Abbey' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Westminster Palace and Abbey' })).toBeTruthy();
   });
 
   // 15 Dec 2026, the user's wish: "can we not have a little infomation about the place instead of

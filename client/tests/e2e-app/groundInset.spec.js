@@ -109,4 +109,31 @@ test.describe('The footer', () => {
     });
     expect(line).toEqual({ style: 'dashed', width: '1px', offset: '-4px' });
   });
+
+  test('on a phone its links sit as far in from the left as the address from the right', { tag: '@phone' }, async ({ page }) => {
+    // 20 Dec 2026, the user's wish: "move the links on the left in a bit so the footer looks more
+    // even on phones"
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto('/about');
+    const footer = page.locator('footer[data-atlas-footer]');
+    await footer.scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready);
+    const box = await footer.boundingBox();
+    // The left column's links and the right column's widest line, the address
+    const leftEdge = await footer
+      .locator('nav')
+      .first()
+      .locator('a, button')
+      .evaluateAll((links) => Math.min(...links.map((link) => link.getBoundingClientRect().left)));
+    const address = await footer.locator('address a').evaluate((link) => {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      return range.getBoundingClientRect().right;
+    });
+    const fromLeft = leftEdge - box.x;
+    const fromRight = box.x + box.width - address;
+    // In from the padding, and the two the same within a couple of pixels
+    expect(fromLeft).toBeGreaterThan(30);
+    expect(Math.abs(fromLeft - fromRight)).toBeLessThanOrEqual(2);
+  });
 });

@@ -12,6 +12,7 @@ import { findOneShotKeys } from '../../domain/oneShots.js';
 import { findTickedCapitalKeys } from '../../domain/capitalVisits.js';
 import { countBucketList, findBucketTicks } from '../../domain/bucketList.js';
 import { bucketYears } from '../../utils/bucketList.js';
+import { findChallengeWins, mapHasChallengeResults } from '../../domain/challenges.js';
 import { landmarkPlace } from '../../utils/ukNations.js';
 
 /** continent -> the codes on it (special places included; the rules leave them out). */
@@ -50,12 +51,12 @@ export async function stampsFrom(stampRows, splitUk) {
 
 /**
  * A map's facts, as the caller may see them (`includeHidden` for the owner and editors):
- * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, splitUk, oneShots, capitals }`.
+ * `{ visited, continentByCode, countriesByContinent, firstPhotoAt, stamps, photos, splitUk, oneShots, capitals, bucket, challenges }`.
  * `stamps` is `[{ landmarkId, countryCode, isUnesco, firstShotAt, photoId, photoCount, confirmedAt }]`.
  * `splitUk`: the map shows the UK as its four nations (the rules count them one each).
  */
 export async function loadMapFacts(mapId, { includeHidden }) {
-  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, splitUk, oneShots, capitals, bucket, bucketTicks] = await Promise.all([
+  const [visits, firstPhotoAt, stampRows, photos, continentByCode, byContinent, splitUk, oneShots, capitals, bucket, bucketTicks, challengeWins, challengeResults] = await Promise.all([
     findMapVisitsForStats(mapId),
     findFirstPhotoByCountry(mapId, { includeHidden }),
     findStamps(mapId, { includeHidden }),
@@ -67,6 +68,8 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     findTickedCapitalKeys(mapId),
     countBucketList(mapId),
     findBucketTicks(mapId),
+    findChallengeWins(mapId),
+    mapHasChallengeResults(mapId),
   ]);
   const stamps = await stampsFrom(stampRows, splitUk);
   const counted = visits.filter((v) => COUNTED_VISIT_STATUSES.includes(v.status));
@@ -89,6 +92,9 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     // The bucket list: `{ items, done, years }` (a hidden tick counts: the list itself isn't hidden;
     // but its year, a detail of its day, only for those who may see it: a badge for each year)
     bucket: { ...bucket, years: bucketYears(bucketTicks, { includeHidden }) },
+    // Friends challenges won on this map (`wins`, oldest first), and whether it has counted in a
+    // finished one at all (their badges show then: docs/JOBS.md job 23)
+    challenges: { wins: challengeWins, results: challengeResults },
   };
 }
 
@@ -125,7 +131,10 @@ export async function mapBadges(mapId, { award }) {
     }
   }
   // The bucket list's badges show once the map has a list (or one was earned on it before)
-  const shown = progress.filter((b) => b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key));
+  // and the challenges' once it has counted in a finished friends challenge
+  const shown = progress.filter(
+    (b) => (b.group !== 'bucket' || facts.bucket.items > 0 || earnedAt.has(b.key)) && (b.group !== 'challenges' || facts.challenges.results || earnedAt.has(b.key)),
+  );
   return {
     badges: shown.map((b) => ({
       key: b.key,

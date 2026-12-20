@@ -49,8 +49,12 @@ describe('the plays kept here', () => {
   it('keeps each guess, and finishes the day when one is right', () => {
     const { result } = renderHook(() => useDailyPlays());
     expect(result.current).toEqual({});
+    const before = Date.now();
     act(() => recordDailyGuess(5, miss('ES')));
-    expect(result.current[5]).toEqual({ guesses: [miss('ES')], result: null });
+    // With when it was made, for the game history's "Played"
+    expect(result.current[5]).toMatchObject({ guesses: [miss('ES')], result: null });
+    expect(result.current[5].playedAt).toBeGreaterThanOrEqual(before);
+    expect(JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY)).days[5].playedAt).toBe(result.current[5].playedAt);
     act(() => recordDailyGuess(5, right('FR')));
     expect(result.current[5].result).toBe('won');
     expect(JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY)).days[5].guesses).toHaveLength(2);

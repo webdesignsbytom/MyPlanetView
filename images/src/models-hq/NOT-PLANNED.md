@@ -1,10 +1,10 @@
 # Not planned yet: the models with no high-quality version
 
 Every landmark model still in the cartoon look and on no batch in HQ-MODELS.md, as of 19 Dec 2026
-(371 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
+(363 of the site's 885; batches 48 and 49 left out, as they're planned). When models are picked
 for a batch, they come off this list.
 
-## Drawn on the country maps (265)
+## Drawn on the country maps (257)
 
 - `aapravasi-ghat`: Aapravasi Ghat (MU)
 - `abomey`: Royal Palaces of Abomey (BJ)
@@ -254,14 +254,6 @@ for a batch, they come off this list.
 - `thaba-bosiu`: Thaba-Bosiu (LS)
 - `thang-long`: Imperial Citadel of Thang Long (VN)
 - `the-baths`: The Baths (VG)
-- `thimlich-ohinga`: Thimlich Ohinga (KE) xxx
-- `thingvellir`: Þingvellir (IS)
-- `tiwanaku`: Tiwanaku (BO)
-- `tlacotalpan`: Tlacotalpan (MX)
-- `tongariro`: Tongariro (NZ)
-- `torres-del-paine`: Torres del Paine (CL)
-- `trang-an`: Tràng An (VN)
-- `trinidad-cuba`: Trinidad (CU)
 - `troodos`: Painted Churches of Troodos (CY) ccc
 - `trunk-bay`: Trunk Bay (VI)
 - `tsingy`: Tsingy de Bemaraha (MG)

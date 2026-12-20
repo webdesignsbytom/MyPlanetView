@@ -3,13 +3,19 @@ import { useEffect, useState } from 'react';
 import { getMyChallenges } from '@/api/challengesApi';
 // Utils
 import { FOR_THE_VISIT, ask, forget, prefetch, recall, refetch, remember } from '@/utils/data/panelCache';
+import { listHasNews, setChallengeNews } from '@/utils/challenges/challengeNews';
 
 // The challenges you're in, kept for the visit in the panel cache (cleared when the account
 // changes): fetched in the background once you're signed in (useSignedInPreloads), so the
 // challenges page shows them at once (14 Dec 2026, the user's wish: no spinner every time
 // it opens, but a quiet check for changes)
 const CHALLENGES_KEY = 'my-challenges';
-const listOf = (reply) => reply?.challenges ?? [];
+// Each list as it arrives tells the site bar whether anything's new (its "Challenges" dot)
+const listOf = (reply) => {
+  const list = reply?.challenges ?? [];
+  setChallengeNews(listHasNews(list));
+  return list;
+};
 
 // Each challenge opened, kept for the visit too (useChallenge.js, 19 Dec 2026)
 export const challengeKey = (challengeId) => `challenge:${challengeId}`;
@@ -28,6 +34,7 @@ export const preloadMyChallenges = () => prefetch(CHALLENGES_KEY, () => getMyCha
 export function challengesChanged(goneId = null) {
   const kept = recall(CHALLENGES_KEY, FOR_THE_VISIT);
   if (kept && goneId) remember(CHALLENGES_KEY, kept.filter((challenge) => challenge.id !== goneId));
+  if (kept && goneId) setChallengeNews(listHasNews(kept.filter((challenge) => challenge.id !== goneId)));
   // Its own kept copy goes too, so it never opens again as if still yours
   if (goneId) forget(challengeKey(goneId));
   // Settles, never rejects or throws: the change itself has worked

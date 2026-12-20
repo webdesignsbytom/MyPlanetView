@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 // Api
-import { deleteChallenge, updateChallenge } from '@/api/challengesApi';
+import { deleteChallenge, finishChallenge, updateChallenge } from '@/api/challengesApi';
 import { challengesChanged } from '@/hooks/useMyChallenges';
+import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
 // Constants
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 // Components
@@ -18,16 +19,22 @@ import { CHANGE_CHALLENGE, challengeName } from '@/utils/challenges/challengeWor
 // the dates and the target (what it counts stays), and deleting it, which takes everyone out
 // with it. "Edit the challenge" (the user's word), its delete button named for it ("Delete Sdacs")
 // and on the save button's row, at its other end (the user: "its weird on a row on its own");
-// pressed, the question whether to delete it takes that row's place.
+// pressed, the question whether to delete it takes that row's place. An all-time challenge also
+// has "Finish the challenge" (docs/JOBS.md job 23), which fixes its results; a list's things
+// change only until someone has ticked one.
 
 function ChallengeSettingsCard({ challenge, onChanged }) {
   const navigate = useNavigate();
-  const [form, setForm] = useState(() => challengeFormFrom(challenge));
+  const unit = useViewerDistanceUnit();
+  const [form, setForm] = useState(() => challengeFormFrom(challenge, { unit }));
+  // A list's things change until someone has ticked one off
+  const thingsLocked = (challenge.items ?? []).some((item) => item.doneCount > 0) || (challenge.proofs ?? []).length > 0;
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [confirmingFinish, setConfirmingFinish] = useState(false);
   const name = challengeName(challenge.title);
 
   const change = (field, value) => {
@@ -39,7 +46,7 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
   const submit = async (e) => {
     e.preventDefault();
     setError(null);
-    const parsed = challengeBodyFrom(form, { existing: challenge });
+    const parsed = challengeBodyFrom(form, { existing: challenge, unit, thingsChangeable: !thingsLocked });
     setErrors(parsed.ok ? {} : parsed.errors);
     if (!parsed.ok) return;
     setBusy('save');
@@ -50,6 +57,21 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
       setSaved('Saved.');
     } catch (err) {
       setError(err.friendlyMessage || 'The changes couldn’t be saved.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const finish = async () => {
+    setBusy('finish');
+    setError(null);
+    try {
+      const { challenge: updated } = await finishChallenge(challenge.id);
+      onChanged(updated);
+      challengesChanged();
+      setConfirmingFinish(false);
+    } catch (err) {
+      setError(err.friendlyMessage || 'The challenge couldn’t be finished.');
     } finally {
       setBusy(null);
     }
@@ -84,9 +106,28 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
       >
         <div className='grid gap-6'>
           <form className='grid gap-3' onSubmit={submit} noValidate>
-            <ChallengeFields idPrefix='edit-challenge' form={form} errors={errors} onChange={change} measureFixed />
+            <ChallengeFields idPrefix='edit-challenge' form={form} errors={errors} onChange={change} existing={challenge} unit={unit} thingsLocked={thingsLocked} />
             <InlineAlert>{error}</InlineAlert>
             <InlineAlert tone='good'>{saved}</InlineAlert>
+            {challenge.allTime ? (
+              confirmingFinish ? (
+                <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm' data-challenge-finish-question=''>
+                  <p>Finish “{name}” now? Its results are fixed as they stand, and the winner gets their medal.</p>
+                  <div className='grid grid-row gap-2'>
+                    <Button busy={busy === 'finish'} onClick={finish}>
+                      Finish it
+                    </Button>
+                    <Button quiet onClick={() => setConfirmingFinish(false)}>
+                      Not yet
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button quiet className='justify-self-start' onClick={() => setConfirmingFinish(true)}>
+                  Finish the challenge
+                </Button>
+              )
+            ) : null}
             {confirmingDelete ? (
               <div className='grid gap-2 rounded-lg border px-3 py-2 text-sm tone-danger' data-challenge-delete-question=''>
                 <p>Delete “{name}” for everyone in it? It can’t be undone.</p>

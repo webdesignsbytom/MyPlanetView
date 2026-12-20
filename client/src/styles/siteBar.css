@@ -178,6 +178,31 @@
   color: var(--atlas-gold-bright);
 }
 
+/* News in a friends challenge since you last looked (docs/JOBS.md job 23): a bright gold dot after
+   "Challenges", and on the Menu button's corner while the menu is shut */
+[data-site-bar] .nav-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  background: var(--atlas-gold-bright);
+  vertical-align: 0.4em;
+}
+[data-site-bar] .menu-toggle {
+  position: relative;
+}
+[data-site-bar] .menu-dot {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--atlas-gold-bright);
+  box-shadow: 0 0 0 2px var(--atlas-night);
+}
+
 /* The links behind a Menu button below 1200px (an admin's eleven need the room) */
 @media (max-width: 1199px) {
   [data-site-bar] .menu-toggle {

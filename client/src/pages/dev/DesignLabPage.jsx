@@ -288,7 +288,7 @@ function DesignLabPage() {
           Closing banners
         </h2>
         <p className='max-w-2xl text-sm'>
-          The banner at the foot of a page, one for each page that has it, in four looks: {Object.values(CTA_LOOKS).join(', ').toLowerCase()}. Each is the page’s own, at the width it has there, so its words are the signed-in or signed-out ones as you are now. They follow the window’s width: make the window narrow to see them on a phone.
+          The banner at the foot of a page, one for each page that has it, all one ticket (20 Dec 2026): {Object.values(CTA_LOOKS).join(', ').toLowerCase()}. Each is the page’s own, at the width it has there, so its words are the signed-in or signed-out ones as you are now. They follow the window’s width: make the window narrow to see them on a phone.
         </p>
         <ol className='grid gap-10'>
           {CTA_TYPES.map((type, i) => (

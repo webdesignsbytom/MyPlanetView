@@ -2,7 +2,6 @@ import React from 'react';
 // Utils
 import { countriesIndexMeta } from '@/utils/countries/countryMeta';
 import { countriesIndexSchema } from '@/utils/countries/countrySchema';
-import { countriesBannerPicture } from '@/utils/countries/countriesPictures';
 import { CHECKED_MONTH_PAGES } from '@/utils/months/monthPages';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
@@ -26,7 +25,8 @@ import MonthLinks from '@/components/months/MonthLinks';
  * probably needs some more text info to help with seo"), as wide as About: About's top
  * (CountriesHero), then, three quarters of its width from lg, what a guide tells you, the finder,
  * the months, how to read them, the guides by continent, the questions about the guides, and the
- * closing card with a photo. The words of its own are utils/countries/countriesIndexWords.js.
+ * closing banner back to the map (common/CallToAction's ticket). The words of its own are
+ * utils/countries/countriesIndexWords.js.
  */
 function CountriesIndexPage({ pages }) {
   const meta = countriesIndexMeta(pages.map((page) => page.name));
@@ -60,7 +60,7 @@ function CountriesIndexPage({ pages }) {
             <CountriesMonthKey />
           </CountryFinder>
           <CountriesQuestions published={published} months={CHECKED_MONTH_PAGES.length > 0} />
-          <CountryStartMap picture={countriesBannerPicture()} />
+          <CountryStartMap />
         </div>
       </PublicPageLayout>
     </>

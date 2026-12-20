@@ -40,13 +40,28 @@ const MIDDLES = {
   ),
   ship: upright(SHIP_ICON, 58, 46),
   train: upright(TRAIN_ICON, 40, 46),
+  // A compass rose and a globe (20 Dec 2026, the user's wish: the FAQ's stamps were all planes)
+  compass: (
+    <g fill='currentColor' data-postmark-middle='compass'>
+      {/* The diagonal points under the four main ones */}
+      <path d='M 118 82 L 104 100 L 118 118 L 100 104 L 82 118 L 96 100 L 82 82 L 100 96 Z' />
+      <path d='M 100 68 L 106 94 L 132 100 L 106 106 L 100 132 L 94 106 L 68 100 L 94 94 Z' />
+    </g>
+  ),
+  globe: (
+    <g fill='none' stroke='currentColor' strokeWidth='4' data-postmark-middle='globe'>
+      <circle cx='100' cy='100' r='27' />
+      <ellipse cx='100' cy='100' rx='11' ry='27' />
+      <path d='M 73 100 H 127 M 77 87 H 123 M 77 113 H 123' />
+    </g>
+  ),
 };
 
 /**
  * A postmark on a page's hero prints (the FAQ's "Travel guide", 17 Dec 2026, the user's design;
  * About's "Travel stories" and "My Planet View" the same day): a double ring with `top` over its
- * top and `bottom` under it, a star either side, a plane, mountains, a ship or a train in the
- * middle (`middle`: 'plane', 'mountains', 'ship', 'train'),
+ * top and `bottom` under it, a star either side, a plane, mountains, a ship, a train, a compass
+ * rose or a globe in the middle (`middle`: 'plane', 'mountains', 'ship', 'train', 'compass', 'globe'),
  * and with `waves` wavy lines running off to its right (`waves` true or 'right') or its left
  * ('left'). With no words (the slideshow's end card, 19 Dec 2026, the user's design) the rings
  * sit close and the middle is drawn half as big again. `middle` may be a drawing of its own,

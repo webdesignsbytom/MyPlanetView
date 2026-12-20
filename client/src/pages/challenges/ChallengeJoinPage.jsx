@@ -21,7 +21,8 @@ import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Utils
-import { CHALLENGE_MEASURES, STATUS_WORDS, challengeName, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
+import { STATUS_WORDS, challengeName, dateRange, measureDescription, measureLabel, targetWords } from '@/utils/challenges/challengeWords';
+import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
 
 // A friends challenge's join link (docs/API.md, "Friends challenges"): what it counts, the
@@ -33,6 +34,7 @@ function ChallengeJoinPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const unit = useViewerDistanceUnit();
   const mustVerify = useMustVerifyEmail();
   const maps = useCountableMaps({ enabled: isAuthenticated });
   const [state, setState] = useState({ challenge: null, error: null });
@@ -99,16 +101,18 @@ function ChallengeJoinPage() {
                 <dl className='grid gap-1 text-sm'>
                   <div className='grid grid-cols-reg gap-2'>
                     <dt className='font-medium'>Counts</dt>
-                    <dd>{measureLabel(challenge.measure)}: {CHALLENGE_MEASURES[challenge.measure]?.description}</dd>
+                    <dd>
+                      {measureLabel(challenge)}: {measureDescription(challenge)}
+                    </dd>
                   </div>
                   <div className='grid grid-cols-reg gap-2'>
                     <dt className='font-medium'>When</dt>
                     <dd>{dateRange(challenge)}</dd>
                   </div>
-                  {challenge.target ? (
+                  {targetWords(challenge, { unit }) ? (
                     <div className='grid grid-cols-reg gap-2'>
                       <dt className='font-medium'>Target</dt>
-                      <dd>First to {challenge.target}</dd>
+                      <dd>{targetWords(challenge, { unit })}</dd>
                     </div>
                   ) : null}
                   <div className='grid grid-cols-reg gap-2'>
@@ -119,9 +123,9 @@ function ChallengeJoinPage() {
                     </dd>
                   </div>
                 </dl>
-                <p className='text-sm opacity-80'>The others see your name and your count, never your map or photos.</p>
+                <p className='text-sm opacity-80'>The others see your name, your score and any photos you add to it as proof, never your map or where a photo was taken.</p>
 
-                {challenge.status === 'ENDED' ? (
+                {challenge.status === 'ENDED' || challenge.status === 'FINAL_COUNT' ? (
                   <p className='text-sm font-medium'>This challenge has finished.</p>
                 ) : challenge.full ? (
                   <p className='text-sm font-medium'>This challenge is full.</p>

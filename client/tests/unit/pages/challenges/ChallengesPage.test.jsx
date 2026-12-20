@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { waitFor } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import ChallengesPage from '@/pages/challenges/ChallengesPage';
 import { CHALLENGES_PAGE_URL } from '@/utils/constants/routes';
 import { CHALLENGES_PAGE } from '@/utils/challenges/challengeWords';
@@ -67,7 +67,10 @@ describe('ChallengesPage', () => {
     expect(classes('race')).toContain('rotate-[8deg]');
     for (const name of ['name', 'race', 'go', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
     // The ship one on phones on the bottom left print's foot, on large screens under the third
-    expect(classes('world')).toEqual(expect.arrayContaining(['block', 'left-[21%]', 'top-[69%]', 'w-[16%]', 'sm:hidden', 'lg:block', 'lg:left-[58%]', 'lg:top-[62%]', 'lg:w-[6%]', 'lg:-rotate-[5deg]']));
+    // (20 Dec 2026, the user's wish: blue and a fifth bigger, round the same middle)
+    expect(classes('world')).toEqual(
+      expect.arrayContaining(['postmark-blue', 'block', 'left-[19.4%]', 'top-[67.3%]', 'w-[19.2%]', 'sm:hidden', 'lg:block', 'lg:left-[57.4%]', 'lg:top-[60.2%]', 'lg:w-[7.2%]', 'lg:-rotate-[5deg]']),
+    );
     expect(main.textContent).not.toContain('theme photos');
     // The rest three quarters of its width from lg
     expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-3/4');
@@ -80,7 +83,10 @@ describe('ChallengesPage', () => {
   it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-vs-card]');
-    expect(document.querySelector('main [data-challenges-content]').lastElementChild).toBe(card);
+    // Then "How challenges work" (docs/JOBS.md job 23)
+    const content = document.querySelector('main [data-challenges-content]');
+    expect(content.lastElementChild.matches('[data-challenge-questions]')).toBe(true);
+    expect(content.lastElementChild.previousElementSibling).toBe(card);
     expect(card.getAttribute('aria-labelledby')).toBe('challenges-vs-heading');
     const stamp = card.querySelector('[data-vs-stamp]');
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
@@ -127,5 +133,22 @@ describe('ChallengesPage', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toMatch(/^noindex/));
     expect(document.title).toMatch(/Challenges/);
+  });
+
+  // 20 Dec 2026, the user's wish: "the challenges page will need a faq on how they works and how to use them"
+  it('ends with how challenges work: the FAQ’s card, every question closed, each opening one at a time', async () => {
+    renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
+    const card = document.querySelector('main [data-challenge-questions]');
+    expect(card.classList.contains('faq-card')).toBe(true);
+    expect(card.querySelector('h2').textContent).toBe('How challenges work');
+    const rows = card.querySelectorAll('[data-challenge-question]');
+    expect(rows.length).toBeGreaterThanOrEqual(10);
+    // Every answer is in the page, closed
+    expect(card.textContent).toContain('Almost anything');
+    const buttons = [...card.querySelectorAll('button[aria-expanded]')];
+    expect(buttons.every((b) => b.getAttribute('aria-expanded') === 'false')).toBe(true);
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+    expect(buttons.filter((b) => b.getAttribute('aria-expanded') === 'true')).toEqual([buttons[1]]);
   });
 });

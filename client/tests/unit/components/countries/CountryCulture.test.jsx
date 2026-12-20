@@ -54,6 +54,8 @@ describe('CountryCulture', () => {
     const first = table.querySelectorAll('tbody tr')[0];
     expect(within(first).getByText('Bonjour').getAttribute('scope')).toBe('row');
     expect([...first.querySelectorAll('td')].map((td) => td.textContent)).toEqual(['bon-zhoor', 'Hello']);
+    // A size under the page's words (20 Dec 2026, the user's wish)
+    expect(table.querySelector('tbody').className).toBe('text-base');
   });
 
   it('drops the "Say it" column and the intro when there are none', () => {
@@ -74,6 +76,16 @@ describe('CountryCulture', () => {
     const menu = container.querySelector('[data-guide-menu]');
     expect(menu.className).toContain('guide-card');
     expect(menu.getAttribute('aria-labelledby')).toBe('country-food-heading');
+    // Each dish a menu's line: its name, then a dotted leader and a star, hidden from screen
+    // readers, so the term is its name alone; a dashed line between dishes on a phone (20 Dec 2026)
+    const dishes = [...menu.querySelectorAll('[data-guide-dish]')];
+    expect(dishes.length).toBe(culture().food.length);
+    for (const dish of dishes) {
+      const term = dish.querySelector('dt');
+      expect(term.querySelector('[data-dish-leader]').getAttribute('aria-hidden')).toBe('true');
+      expect([...term.children].filter((part) => part.getAttribute('aria-hidden') !== 'true').map((part) => part.textContent)).toEqual([dish.querySelector('dt span').textContent]);
+      expect(dish.className.split(/\s+/)).toEqual(expect.arrayContaining(['border-dashed', 'first:border-t-0', 'md:border-t-0']));
+    }
     for (const key of ['greetings', 'tipping', 'dress']) {
       expect(container.querySelector(`#country-${key}-heading .guide-ring svg`)).toBeTruthy();
     }

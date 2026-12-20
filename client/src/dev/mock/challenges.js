@@ -1,115 +1,179 @@
-// Mock mode only: friends challenges (docs/API.md, "Friends challenges"), as the server's
-// utils/challenges.js and domain/challenges.js: the dates, where a challenge stands, the
-// counts from the mock store, the leaderboard's order and checking an input. Challenges are
-// kept as `{ id, title, measure, startsOn, endsOn, target, joinCode, createdById, createdAt }`
-// (days "YYYY-MM-DD"), people in them as `{ challengeId, userId, mapId, joinedAt }`.
-import { isSpecialPlace } from '@/utils/map/specialPlaces';
-import { countedCountryCodes, isUkNation } from '@/utils/map/ukNations';
-
-export const CHALLENGE_MEASURES = ['NEW_COUNTRIES', 'COUNTRIES', 'LANDMARKS'];
-export const CHALLENGE_LIMITS = Object.freeze({ title: 80, target: 500, days: 730, members: 50, perUser: 30 });
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const dayStart = (day) => new Date(`${day}T00:00:00.000Z`);
-const validDay = (text) => typeof text === 'string' && DAY.test(text) && dayStart(text).toISOString().startsWith(text);
-
-export const challengeWindow = ({ startsOn, endsOn }) => ({ from: dayStart(startsOn), before: new Date(dayStart(endsOn).getTime() + DAY_MS) });
-
-export function challengeStatus(challenge, now = new Date()) {
-  const { from, before } = challengeWindow(challenge);
-  if (now < from) return 'UPCOMING';
-  return now < before ? 'RUNNING' : 'ENDED';
-}
-
-/** `{ count, reachedAt }` from the dates each item counted (the server's standing). */
-export function standing(dates, target = null) {
-  const sorted = dates.map((d) => new Date(d)).sort((a, b) => a - b);
-  return { count: sorted.length, reachedAt: target && sorted.length >= target ? sorted[target - 1] : null };
-}
-
-/** The server's rankMembers: the first to the target first, then by count; ties share a rank. */
-export function rankMembers(rows) {
-  const placed = [...rows].sort((a, b) => {
-    if (a.reachedAt && b.reachedAt) return a.reachedAt - b.reachedAt || b.count - a.count;
-    if (a.reachedAt || b.reachedAt) return a.reachedAt ? -1 : 1;
-    return b.count - a.count;
-  });
-  const same = (a, b) => (a.reachedAt?.getTime() ?? null) === (b.reachedAt?.getTime() ?? null) && a.count === b.count;
-  let previous = null;
-  return placed.map((row, i) => {
-    const rank = previous && same(row, previous.row) ? previous.rank : i + 1;
-    previous = { row, rank };
-    return { ...row, rank };
-  });
-}
-
-/** The dates a map's items counted for `measure` (the server's countedDates), from the store. */
-export function countedDates(db, measure, mapId, { from, before }) {
-  const inside = (at) => at >= from && at < before;
-  const photos = db.photos.filter((p) => p.mapId === mapId);
-  const firstByCountry = (list) => {
-    const first = new Map();
-    for (const photo of list) {
-      if (!photo.countryCode || isSpecialPlace(photo.countryCode)) continue;
-      const shot = new Date(photo.shotAt ?? photo.takenAt ?? photo.createdAt);
-      const seen = first.get(photo.countryCode);
-      if (!seen || shot < seen) first.set(photo.countryCode, shot);
-    }
-    // As the map's stats count: on a split map the UK's nations, GB only while none has a photo
-    const codes = [...first.keys()];
-    const counted = new Set(countedCountryCodes(codes, codes.some(isUkNation)));
-    return [...first.entries()].filter(([code]) => counted.has(code)).map(([, shot]) => shot);
-  };
-  if (measure === 'NEW_COUNTRIES') return firstByCountry(photos).filter(inside);
-  if (measure === 'COUNTRIES') return firstByCountry(photos.filter((p) => inside(new Date(p.shotAt ?? p.takenAt ?? p.createdAt))));
-  if (measure === 'LANDMARKS') {
-    const shotOf = new Map(photos.map((p) => [p.id, new Date(p.shotAt ?? p.takenAt ?? p.createdAt)]));
-    const first = new Map();
-    for (const match of db.photoLandmarks) {
-      const shot = shotOf.get(match.photoId);
-      if (!shot || !match.confirmed || !inside(shot)) continue;
-      const seen = first.get(match.landmarkId);
-      if (!seen || shot < seen) first.set(match.landmarkId, shot);
-    }
-    return [...first.values()];
-  }
-  return [];
-}
+// Mock mode only: friends challenges' boards (docs/API.md "Friends challenges"; docs/JOBS.md job
+// 23), as the server's services/travel/challenges.js: worked out from everyone's maps in the
+// store, kept on the entries ("since you last looked"), settled once finished. The rules are the
+// client's copy of the server's (utils/challenges/challengeRules.js) and ./challengeCounts.js.
+// Challenges are kept as `{ id, title, measure, startsOn, endsOn, target, photosOnly,
+// oneShotList, resultName, countedAt, settledAt, joinCode, createdById, createdAt }` (days
+// "YYYY-MM-DD", or null all time), people in them as `{ challengeId, userId, mapId, joinedAt,
+// count, provedCount, rank, reachedAt, seenAt, seenRank, seenCounts, resultSeenAt }`, a list's
+// things as `db.challengeItems` `{ id, challengeId, title, position, oneShotKey }`, proofs as
+// `db.challengeProofs` `{ id, challengeId, userId, photoId, itemId, amount, note, createdAt }`
+// and results as `db.challengeResults`.
+import {
+  CHALLENGE_LIMITS,
+  challengeWindow,
+  dayKey,
+  dueToSettle,
+  effectiveTarget,
+  isProofMeasure,
+  rankMembers,
+  settlesByTarget,
+  standing,
+  withMedals,
+} from '@/utils/challenges/challengeRules';
+import { PLACE_PINS, challengeItems, landmarkName, rowsFromStore, unescoIds, unprovedRefs } from './challengeCounts';
 
 /** Does `userId` own or edit `mapId` (so it can count for them)? */
 export const canCountMap = (db, userId, mapId) =>
   db.maps.some((m) => m.id === mapId && m.ownerId === userId) ||
   db.mapMembers.some((m) => m.mapId === mapId && m.userId === userId && (m.role === 'EDITOR' || m.role === 'CO_OWNER'));
 
-/** The server's parseChallengeInput. -> `{ ok, data }` or `{ ok: false, message }` */
-export function parseChallengeInput(body, { existing = null } = {}) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, message: 'invalid' };
-  const data = {};
-  if (!existing || body.title !== undefined) {
-    const title = typeof body.title === 'string' ? body.title.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '';
-    if (!title || title.length > CHALLENGE_LIMITS.title) return { ok: false, message: 'invalid' };
-    data.title = title;
-  }
-  if (existing) {
-    if (body.measure !== undefined && body.measure !== existing.measure) return { ok: false, message: 'measureFixed' };
-  } else {
-    if (!CHALLENGE_MEASURES.includes(body.measure)) return { ok: false, message: 'invalid' };
-    data.measure = body.measure;
-  }
-  for (const field of ['startsOn', 'endsOn']) {
-    if (existing && body[field] === undefined) continue;
-    if (!validDay(body[field])) return { ok: false, message: 'invalid' };
-    data[field] = body[field];
-  }
-  const startsOn = data.startsOn ?? existing?.startsOn;
-  const endsOn = data.endsOn ?? existing?.endsOn;
-  const days = Math.round((dayStart(endsOn) - dayStart(startsOn)) / DAY_MS);
-  if (days < 0 || days > CHALLENGE_LIMITS.days) return { ok: false, message: 'dates' };
-  if (!existing || body.target !== undefined) {
-    if (body.target === null || body.target === undefined || body.target === '') data.target = null;
-    else if (!Number.isInteger(body.target) || body.target < 1 || body.target > CHALLENGE_LIMITS.target) return { ok: false, message: 'invalid' };
-    else data.target = body.target;
-  }
-  return { ok: true, data };
+const list = (db, name) => {
+  if (!Array.isArray(db[name])) db[name] = [];
+  return db[name];
+};
+
+export const challengeThings = (db, challengeId) =>
+  list(db, 'challengeItems')
+    .filter((t) => t.challengeId === challengeId)
+    .sort((a, b) => a.position - b.position);
+
+/** A store photo as a proof's checks need it (the server's findProofPhoto): `{ id, mapId, kind, hidden, shotAt }`, or null. */
+export const proofPhoto = (db, photoId) => {
+  const photo = db.photos.find((ph) => ph.id === photoId);
+  return photo
+    ? { id: photo.id, mapId: photo.mapId, hidden: Boolean(photo.hidden), kind: photo.kind || 'PHOTO', shotAt: photo.shotAt ?? photo.takenAt ?? photo.createdAt }
+    : null;
+};
+
+// A proof as the counting needs it: its photo's map, day and whether it's shown
+function proofRows(db, challengeId) {
+  return list(db, 'challengeProofs')
+    .filter((p) => p.challengeId === challengeId)
+    .map((p) => ({ ...p, photo: proofPhoto(db, p.photoId) }));
 }
+
+/** The server's workOutBoard over the store: `{ rows, things, target }`. */
+export function workOutBoard(db, challenge, now = new Date()) {
+  const entries = list(db, 'challengeEntries')
+    .filter((e) => e.challengeId === challenge.id)
+    .sort((a, b) => (a.joinedAt < b.joinedAt ? -1 : a.joinedAt > b.joinedAt ? 1 : 0));
+  const things = challenge.measure === 'CHECKLIST' ? challengeThings(db, challenge.id) : [];
+  const window = challengeWindow(challenge);
+  const proofs = isProofMeasure(challenge.measure) ? proofRows(db, challenge.id) : [];
+  const target = effectiveTarget(challenge, things.length);
+  const everything = { ...challenge, photosOnly: false };
+  const rows = entries.map((entry) => {
+    const counting = Boolean(entry.mapId) && canCountMap(db, entry.userId, entry.mapId);
+    const mapRows = counting ? rowsFromStore(db, entry.mapId, window) : null;
+    const unesco = challenge.measure === 'WORLD_HERITAGE' && mapRows ? unescoIds([...mapRows.stamps, ...mapRows.landmarkTicks].map((s) => s.landmarkId)) : new Set();
+    const all = mapRows
+      ? challengeItems(everything, mapRows, {
+          window,
+          positions: PLACE_PINS,
+          unesco,
+          proofs: proofs.filter((p) => p.userId === entry.userId),
+          things,
+          mapId: entry.mapId,
+        })
+      : [];
+    const items = challenge.photosOnly ? all.filter((item) => item.proved) : all;
+    const stands = standing(items, target);
+    const reachedAt = stands.reached ? (stands.reachedAt ?? (entry.reachedAt ? new Date(entry.reachedAt) : now)) : null;
+    return {
+      userId: entry.userId,
+      name: db.users.find((u) => u.id === entry.userId)?.name || 'Someone',
+      mapId: mapRows ? entry.mapId : null,
+      joinedAt: entry.joinedAt,
+      count: stands.count,
+      provedCount: stands.provedCount,
+      reachedAt,
+      counting: Boolean(mapRows),
+      entry,
+      items,
+      unproved: all.filter((item) => !item.proved),
+    };
+  });
+  return { rows: withMedals(rankMembers(rows)), things, target };
+}
+
+/** Keep the board on the entries, as the server's keepStandingsInDB. */
+function keepBoard(db, challenge, rows, now) {
+  for (const row of rows) {
+    Object.assign(row.entry, {
+      count: row.count,
+      provedCount: row.provedCount,
+      rank: row.rank,
+      reachedAt: row.reachedAt ? new Date(row.reachedAt).toISOString() : null,
+      countedAt: now.toISOString(),
+    });
+  }
+  challenge.countedAt = now.toISOString();
+}
+
+/** Fix the results from a board, once. */
+export function settleFromBoard(db, challenge, board, now = new Date()) {
+  if (challenge.settledAt) return false;
+  challenge.settledAt = now.toISOString();
+  const endedOn = challenge.endsOn ?? dayKey(now);
+  for (const row of board.rows) {
+    list(db, 'challengeResults').push({
+      id: `result-${challenge.id}-${row.userId}`,
+      challengeId: challenge.id,
+      userId: row.userId,
+      mapId: row.mapId,
+      rank: row.rank,
+      count: row.count,
+      memberCount: board.rows.length,
+      medal: row.medal ?? null,
+      title: challenge.title,
+      measure: challenge.measure,
+      endedOn,
+      createdAt: now.toISOString(),
+    });
+  }
+  return true;
+}
+
+/** A settled challenge's results with names, by place. */
+export const challengeResults = (db, challengeId) =>
+  list(db, 'challengeResults')
+    .filter((r) => r.challengeId === challengeId)
+    .sort((a, b) => a.rank - b.rank || String(a.userId).localeCompare(String(b.userId)))
+    .map((r) => ({ ...r, name: db.users.find((u) => u.id === r.userId)?.name || 'Someone' }));
+
+/** The server's challengeBoard: worked out, kept, settled when due. -> `{ settled, board?, results? }` */
+export function challengeBoard(db, challenge, { now = new Date(), finish = false } = {}) {
+  if (challenge.settledAt) return { settled: true, results: challengeResults(db, challenge.id) };
+  const board = workOutBoard(db, challenge, now);
+  keepBoard(db, challenge, board.rows, now);
+  if (finish || dueToSettle(challenge, now) || settlesByTarget(challenge, board.target, board.rows)) {
+    settleFromBoard(db, challenge, board, now);
+    return { settled: true, board, results: challengeResults(db, challenge.id) };
+  }
+  return { settled: false, board };
+}
+
+/** The server's unprovedFor. */
+export function unprovedFor(challenge, row) {
+  if (!row || isProofMeasure(challenge.measure)) return { total: 0, items: [] };
+  const { total, refs } = unprovedRefs(row.unproved, CHALLENGE_LIMITS.unprovedShown);
+  return {
+    total,
+    items: refs.map((ref) => {
+      if (ref.kind !== 'landmark') return { name: null, ...ref };
+      const landmark = landmarkName(ref.landmarkId);
+      return { ...ref, name: landmark?.name ?? null, code: landmark?.countryCode ?? null };
+    }),
+  };
+}
+
+/** Challenges won on a map (the win badges): `[{ title, measure, endedOn, memberCount }]`, oldest first. */
+export const challengeWinsOn = (db, mapId) =>
+  list(db, 'challengeResults')
+    .filter((r) => r.mapId === mapId && r.medal === 'GOLD')
+    .sort((a, b) => String(a.endedOn).localeCompare(String(b.endedOn)))
+    .map((r) => ({ title: r.title, measure: r.measure, endedOn: r.endedOn, memberCount: r.memberCount }));
+
+/** Has the map counted in a finished challenge (its badges' group shows)? */
+export const mapHasChallengeResults = (db, mapId) => list(db, 'challengeResults').some((r) => r.mapId === mapId);

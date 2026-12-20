@@ -22,6 +22,8 @@ export const BADGE_GROUPS = [
   { id: 'capitals', label: 'Capital cities' },
   // The bucket list ticked off (10 Dec 2026; utils/bucketList/), shown once the map has one
   { id: 'bucket', label: 'Bucket list' },
+  // Friends challenges won (20 Dec 2026, docs/JOBS.md job 23), shown once the map has counted in a finished one
+  { id: 'challenges', label: 'Challenges won' },
   { id: 'photos', label: 'Photos' },
 ];
 
@@ -103,6 +105,10 @@ const WORDS = {
   'bucket-100': { name: '100 things done', short: '100', description: '100 things on the bucket list ticked off.' },
   'bucket-half': { name: 'Half way', short: '½', description: 'Half of the bucket list ticked off, and at least 5 things.' },
   'bucket-all': { name: 'All done', short: 'All', description: 'Everything on the bucket list ticked off, on a list of 10 things or more.' },
+  'challenge-wins-1': { name: 'First win', short: '1', description: 'First place in a friends challenge, counting this map.' },
+  'challenge-wins-3': { name: 'Three wins', short: '3', description: 'First place in 3 friends challenges, counting this map.' },
+  'challenge-wins-10': { name: 'Ten wins', short: '10', description: 'First place in 10 friends challenges, counting this map.' },
+  'challenge-wins-25': { name: '25 wins', short: '25', description: 'First place in 25 friends challenges, counting this map.' },
   'photos-100': { name: '100 photos', short: '100', description: '100 photos on the map.' },
   'photos-1000': { name: '1,000 photos', short: '1k', description: '1,000 photos on the map.' },
 };

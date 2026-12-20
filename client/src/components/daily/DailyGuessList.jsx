@@ -1,21 +1,9 @@
 import React from 'react';
 import { FiArrowUp } from 'react-icons/fi';
 // Utils
+import { ARROW_TURNS } from '@/utils/daily/arrowTurns';
 import { DIRECTION_WORDS, distanceWords } from '@/utils/daily/dailyWords';
 import { countryName } from '@/utils/map/countries';
-
-// The arrow turned to each compass point (one drawn arrow: the emoji ones sat in grey boxes on
-// some phones)
-const ARROW_TURNS = Object.freeze({
-  N: 'rotate-0',
-  NE: 'rotate-45',
-  E: 'rotate-90',
-  SE: 'rotate-135',
-  S: 'rotate-180',
-  SW: 'rotate-225',
-  W: 'rotate-270',
-  NW: 'rotate-315',
-});
 
 /**
  * The day's guesses so far, one slim row each: the country (whole, wrapping if it's long), then

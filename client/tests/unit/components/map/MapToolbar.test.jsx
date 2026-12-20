@@ -251,7 +251,13 @@ describe('the phone’s menu', () => {
     expect(stats.hasAttribute('aria-label')).toBe(false);
     expect(document.getElementById(stats.getAttribute('aria-labelledby')).textContent).toBe('Travel statistics');
     expect(document.getElementById(stats.getAttribute('aria-describedby')).textContent).toContain('8 countries');
-    expect(stats.textContent).toContain('0/5');
+    // Countries, continents and photos, never the special places, three across the strip (20 Dec
+    // 2026, the user's wishes: "Take special places out of the menu bar", "Center the 3 remaining")
+    const figures = stats.querySelector('[data-menu-figures]');
+    expect([...figures.children].map((figure) => figure.lastElementChild.textContent)).toEqual(['countries', 'continents', 'photos']);
+    expect(figures.className.split(/\s+/)).toEqual(expect.arrayContaining(['grid-cols-3', 'text-center']));
+    expect(figures.textContent).not.toContain('0/5');
+    expect(figures.textContent).not.toMatch(/special places/i);
   });
 
   it('draws the figures a size under the label (19 Dec 2026, the user’s wish)', () => {
@@ -259,7 +265,7 @@ describe('the phone’s menu', () => {
     fireEvent.click(toggle());
     const stats = menu().querySelector('[aria-labelledby$="-label"]');
     expect(document.getElementById(stats.getAttribute('aria-labelledby')).className).toContain('text-lg');
-    const [value, word] = stats.querySelector('[aria-hidden="true"].grid-cols-4 > span').children;
+    const [value, word] = stats.querySelector('[data-menu-figures] > span').children;
     expect(value.textContent).toBe('8');
     expect(value.className).toContain('text-xl');
     expect(word.className).toContain('text-[0.6rem]');

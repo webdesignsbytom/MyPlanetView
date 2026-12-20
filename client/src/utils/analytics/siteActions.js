@@ -23,6 +23,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
   markCapital: 'mark_capital',
   // Something on a bucket list ticked off (10 Dec 2026, the user's wish)
   tickBucketList: 'tick_bucket_list',
+  // A friends challenge's result or thing ticked off, with its photo (docs/JOBS.md job 23)
+  postScore: 'post_score',
   redeemGift: 'redeem_gift',
   addToHomeScreen: 'add_to_home_screen',
   selectContent: 'select_content',
@@ -217,3 +219,6 @@ export function trackTrialReturned() {
   }
   if (started?.plan) trackTrialStarted(started.plan, started.method, started.interval ?? null);
 }
+
+/** A result added to a friends challenge, or a list's thing ticked off (docs/JOBS.md job 23): what it counts only, never the photo or what it shows. */
+export const trackChallengeProof = (measure) => trackEvent(ANALYTICS_EVENTS.postScore, { content_type: String(measure || '').toLowerCase() });

@@ -9,14 +9,23 @@ import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/constants/routes';
 import { GLOBE_CREDIT, HOME_PLACES } from '@/utils/home/destinations';
-import { ABOUT_HERO_PHOTOS, PLANS_PHOTO, TRAVELLER_PHOTOS, aboutHeroPictures, plansPicture, travellerPicture } from '@/utils/about/aboutPictures';
-import { FAQ_BANNER_SLUG, faqBannerPicture } from '@/utils/faq/faqPictures';
+import {
+  ABOUT_BAND_PHOTOS,
+  ABOUT_HERO_PHOTOS,
+  PLANS_PHOTO,
+  TRAVELLER_PHOTOS,
+  aboutBandPictures,
+  aboutHeroPictures,
+  plansPicture,
+  travellerPicture,
+} from '@/utils/about/aboutPictures';
+import { BACK_TO_MAP_PHOTO, backToMapPicture } from '@/utils/layout/backToMapPhoto';
 import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
 import { HERO_PHOTOS, heroPictures } from '@/utils/bucketList/bucketHero';
 import { PRICING_PHOTO_PLACES, PRICING_PHOTO_SLUGS, pricingPicture } from '@/utils/pricing/pricingPictures';
 import { VS_HERO_PHOTOS, vsHeroPictures } from '@/utils/vs/vsHeroPictures';
 import { PASSPORT_HERO_SLUGS, passportHeroPictures } from '@/utils/passport/passportHero';
-import { COUNTRIES_BANNER_SLUG, COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesBannerPicture, countriesHeroPictures } from '@/utils/countries/countriesPictures';
+import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
 
@@ -87,6 +96,10 @@ const entry = (id, name, place, from, { picture = null, note = null, link = null
   link,
 });
 
+// Where the banners back to the map are (components/common/CallToAction.jsx)
+export const BACK_TO_MAP_PLACES =
+  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages, the daily landmark and every trip’s page';
+
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
 // Entries grouped by country, the countries A to Z, each group's entries A to Z
@@ -127,11 +140,19 @@ function pagesSection({ photos, nameOf }) {
       entry(`about:${photo.key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(aboutHeroPictures()[at]) }),
     ),
     ...Object.entries(TRAVELLER_PHOTOS).map(([id, photo]) =>
-      entry(`about:${id}`, photo.title, '“Who it is for”', photo, { picture: pictureOf(travellerPicture(id)), note: CROPPED_WORDS }),
+      entry(`about:${id}`, photo.title, '“Who it is for”', photo, {
+        picture: pictureOf(travellerPicture(id)),
+        note: photo.noCropNote ? null : CROPPED_WORDS,
+      }),
     ),
     entry('about:plans', PLANS_PHOTO.title, 'The banner to the plans', PLANS_PHOTO, { picture: pictureOf(plansPicture()), note: CROPPED_WORDS }),
+    // The three under "How it works" (20 Dec 2026): Pexels', which doesn't ask to say a photo was cut
+    ...ABOUT_BAND_PHOTOS.map((photo, at) =>
+      entry(`about:${photo.key}`, photo.title, 'Under “How it works”', photo, { picture: pictureOf(aboutBandPictures()[at]) }),
+    ),
   ];
-  const faq = [fromLandmark(FAQ_BANNER_SLUG, { id: 'faq', place: 'The banner at the foot of the page' }, faqBannerPicture())];
+  // Every page's banner back to the map (20 Dec 2026): one photo, its own credit, shown whole
+  const banners = [entry('banners:compass-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) })];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
     fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
   );
@@ -164,11 +185,10 @@ function pagesSection({ photos, nameOf }) {
         ? entry(`countries:${slug}`, own.title, page.place, own, { picture: pictureOf(countriesHeroPictures()[at]) })
         : fromLandmark(slug, page, countriesHeroPictures()[at]);
     }),
-    fromLandmark(COUNTRIES_BANNER_SLUG, { id: 'countries', place: 'The banner at the foot of the page' }, countriesBannerPicture()),
   ];
   return [
     { id: 'pages-about', title: 'About', entries: about.filter(Boolean) },
-    { id: 'pages-faq', title: 'FAQ', entries: faq.filter(Boolean) },
+    { id: 'pages-banners', title: 'The banners back to the map', entries: banners },
     { id: 'pages-pricing', title: 'Pricing', entries: pricing.filter(Boolean) },
     { id: 'pages-bucket', title: 'Bucket list', entries: bucket.filter(Boolean) },
     { id: 'pages-challenges', title: 'Challenges', entries: challenges.filter(Boolean) },

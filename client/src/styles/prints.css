@@ -63,6 +63,13 @@
   opacity: 0.8;
   mix-blend-mode: multiply;
 }
+/* Blue (20 Dec 2026, the user's wish: About's "Memories made" and Pricing's "Bon voyage"): the
+   passport's blue cover's ink */
+.postmark-blue {
+  color: var(--cover-blue);
+  opacity: 0.82;
+  mix-blend-mode: multiply;
+}
 
 /* Dark mode (the device's own setting): on the navy leather the brown ink, multiplied, all but
    vanished where the postmark runs off its print (About's), so there it's the gold, laid on; the
@@ -75,6 +82,12 @@
   }
   .atlas-page .postmark-green {
     color: color-mix(in srgb, var(--poster-green) 45%, var(--atlas-cream));
+    opacity: 0.9;
+    mix-blend-mode: normal;
+  }
+  /* a middle blue, seen on the navy leather and on a print's white edge alike */
+  .atlas-page .postmark-blue {
+    color: color-mix(in srgb, var(--cover-blue) 30%, var(--atlas-info));
     opacity: 0.9;
     mix-blend-mode: normal;
   }

@@ -149,6 +149,9 @@ export function loadStore() {
   // (20261219160000_remove_photo_themes)
   dropPhotoThemes(db);
   if (!Array.isArray(db.challengeEntries)) db.challengeEntries = buildSeed().challengeEntries;
+  // ...and before challenges for almost anything (20 Dec 2026, docs/JOBS.md job 23): the seed's
+  // other kinds, by their fixed ids, with their things, proof and results
+  addSeededChallenges(db);
   // ...and before Vs mode (26 Nov 2026): the seed's comparisons
   if (!Array.isArray(db.vsGroups)) db.vsGroups = buildSeed().vsGroups;
   if (!Array.isArray(db.vsMembers)) db.vsMembers = buildSeed().vsMembers;
@@ -172,6 +175,19 @@ export function loadStore() {
 // A store saved before the monthly photo themes were deleted (19 Dec 2026): their themes and
 // entries, the theme badges awarded and any challenge counting theme photos (with its people)
 // go, as the server's migration takes them
+// The seed's challenges of each kind (docs/JOBS.md job 23) for a store from before them: each
+// one missing by its id, with its people, things, proof and results
+function addSeededChallenges(db) {
+  const seed = buildSeed();
+  for (const name of ['challengeItems', 'challengeProofs', 'challengeResults']) if (!Array.isArray(db[name])) db[name] = [];
+  const have = new Set(db.challenges.map((c) => c.id));
+  const missing = new Set(seed.challenges.filter((c) => !have.has(c.id)).map((c) => c.id));
+  if (!missing.size) return;
+  const add = (name, key = 'challengeId') => db[name].push(...seed[name].filter((row) => missing.has(row[key])));
+  db.challenges.push(...seed.challenges.filter((c) => missing.has(c.id)));
+  for (const name of ['challengeEntries', 'challengeItems', 'challengeProofs', 'challengeResults']) add(name);
+}
+
 function dropPhotoThemes(db) {
   delete db.themes;
   delete db.themeEntries;

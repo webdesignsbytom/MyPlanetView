@@ -24,7 +24,8 @@ describe('CountryFacts', () => {
     const terms = [...container.querySelectorAll('dt')].map((dt) => dt.textContent);
     const values = [...container.querySelectorAll('dd')].map((dd) => dd.textContent);
     expect(terms).toEqual(FACT_FIELDS.map((field) => field.label));
-    expect(values).toEqual(['Euro (€)', 'French', 'Types C and E, 230 V', 'On the right', 'UTC+1, UTC+2 in summer', '112', '+33']);
+    // The voltage's number and unit kept on one line (a no-break space between them)
+    expect(values).toEqual(['Euro (€)', 'French', 'Types C and E, 230\u00a0V', 'On the right', 'UTC+1, UTC+2 in summer', '112', '+33']);
   });
 
   it('keeps the order of the fields whatever order the content gives them in', () => {
@@ -56,6 +57,20 @@ describe('CountryFacts', () => {
     expect(card.className).toContain('guide-card');
     expect(card.querySelectorAll('[data-guide-fact] dt .guide-ring svg').length).toBe(FACT_FIELDS.length);
     expect(container.querySelector('[data-guide-fact="currency"] dd').textContent).toBe('Euro (€)');
+    // Each in a dashed box of its own, the fact under its label at the box's width, never indented
+    // (20 Dec 2026, the user's wish); a last one alone the row's width
+    for (const box of card.querySelectorAll('[data-guide-fact]')) {
+      expect(box.className).toContain('guide-key-box');
+      expect(box.querySelector('dd').className).not.toMatch(/(^| )pl-/);
+    }
+    expect(card.querySelector('[data-guide-fact]:last-child').className).toContain('md:[&:last-child:nth-child(odd)]:col-span-2');
+  });
+
+  // 20 Dec 2026: a phone broke "230 V" after the 230
+  it('keeps a number and its unit on one line', () => {
+    const items = facts.items.map((item) => (item.key === 'plugs' ? { ...item, text: 'Types C and E, 230 V, 50 Hz' } : item));
+    const { container } = render(<CountryFacts name='France' facts={{ ...facts, items }} />);
+    expect(container.querySelector('[data-guide-fact="plugs"] dd').textContent).toBe('Types C and E, 230\u00a0V, 50\u00a0Hz');
   });
 
   // 20 Dec 2026, the SEO review: the practical facts link to official travel advice

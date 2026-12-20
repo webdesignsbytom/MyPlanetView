@@ -10,6 +10,7 @@ import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { HOME_PLACES } from '@/utils/home/destinations';
 import {
+  BACK_TO_MAP_PLACES,
   CROPPED_WORDS,
   POSTCARD_WORDS,
   creditCount,
@@ -132,20 +133,22 @@ describe('creditSections', () => {
   it('credits the About, FAQ, Pricing, bucket list, challenges, Vs mode and passport pages’ photos, each cut to its shape', () => {
     const groups = sectionOf(sections, 'pages').groups;
     expect(groups.map((group) => [group.title, group.entries.length])).toEqual([
-      ['About', 6],
-      ['FAQ', 1],
+      // The hero's two, the three cards, the banner to the plans, and the three under "How it
+      // works" (20 Dec 2026)
+      ['About', 9],
+      // Every page's banner back to the map (20 Dec 2026, the user's wish), the FAQ's sunset before
+      ['The banners back to the map', 1],
       ['Pricing', 6],
       ['Bucket list', 3],
       ['Challenges', 4],
       ['Vs mode', 2],
       ['Passport', 3],
-      ['Country guides', 4],
+      ['Country guides', 3],
     ]);
-    // The country guides' index (19 Dec 2026): the top's two prints and the banner
+    // The country guides' index (19 Dec 2026): the top's three prints
     // Giza in Big Ben's place (20 Dec 2026, the user's wish): the home page's globe card's photo, CC BY-SA
     expect(find(sections, 'countries:pyramids-of-giza')).toMatchObject({ place: 'At the top of the page', author: 'KennyOMG', licence: 'CC BY-SA 4.0' });
     expect(find(sections, 'countries:pyramids-of-giza').picture.src).toContain('giza-1200.webp');
-    expect(find(sections, 'countries:nahanni-national-park')).toMatchObject({ place: 'The banner at the foot of the page', licence: 'Public domain' });
     // Tokyo at night in Ayutthaya's place (20 Dec 2026, the user's wish): the user's Pixabay
     // download, whole, with its own credit
     expect(find(sections, 'countries:tokyo-taxi')).toMatchObject({
@@ -222,12 +225,17 @@ describe('creditSections', () => {
       if (!['countries:pyramids-of-giza', 'countries:paharpur-buddhist-vihara', 'bucket:machu-picchu', 'challenges:mongol-rally-cars', 'challenges:mongol-rally-statue'].includes(item.id)) {
         expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License']).toContain(item.licence);
       }
-      // Vs mode's two keep their whole frame (both 3:2 already), and so do About's top two, Tokyo and the bucket list's three
+      // Vs mode's two keep their whole frame (both 3:2 already), and so do About's top two and its
+      // solo traveller, Tokyo and the bucket list's three
       expect(item.note).toBe(
         item.id.startsWith('vs:') ||
-          ['about:friends-sunset', 'about:mountain-river', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
+          // About's couple, family and three prints under "How it works", some cut to 3:2, but
+          // Pexels' licence doesn't ask to say so
+          ['about:friends-sunset', 'about:mountain-river', 'about:solo', 'about:couple', 'about:family', 'about:train-backpack', 'about:beach-sunset', 'about:river-boat', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
           // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
-          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id)
+          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id) ||
+          // The banners back to the map's compass (20 Dec 2026): kept whole, and CC0 asks nothing
+          item.id === 'banners:compass-map'
           ? null
           : CROPPED_WORDS,
       );
@@ -254,7 +262,38 @@ describe('creditSections', () => {
     expect(find(sections, 'about:mountain-river').picture.src).toContain('mountain-river-1200.webp');
     expect(find(sections, 'about:palaces-of-ludwig-ii-neuschwanstein')).toBeFalsy();
     expect(find(sections, 'about:humayun-s-tomb')).toBeFalsy();
-    expect(find(sections, 'about:couple')).toMatchObject({ author: 'Christopher Burns', licence: 'CC0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' });
+    // The couple card's (20 Dec 2026, the user's wish, in Christopher Burns' "Tranquility" place)
+    expect(find(sections, 'about:couple')).toMatchObject({
+      name: 'A couple watching the sunset over Cappadocia',
+      author: 'freestockpro',
+      licence: 'Pexels License',
+      licenceUrl: 'https://www.pexels.com/license/',
+      source: 'https://www.pexels.com/photo/12932905/',
+    });
+    // The solo card's photo (20 Dec 2026, the user's wish, in the Yellowstone hiker's place)
+    expect(find(sections, 'about:solo')).toMatchObject({
+      name: 'A traveller photographing the Lower Manhattan skyline',
+      place: '“Who it is for”',
+      author: 'Sasha Zilov',
+      licence: 'Pexels License',
+      licenceUrl: 'https://www.pexels.com/license/',
+      source: 'https://www.pexels.com/photo/40551537/',
+    });
+    expect(find(sections, 'about:solo').picture.src).toContain('traveller-solo-960.webp');
+    // The family card's (20 Dec 2026, the user's wish, in the Valle Grande family's place)
+    expect(find(sections, 'about:family')).toMatchObject({
+      name: 'A family in a red jeep in the forest',
+      author: 'sofamuzaqi',
+      licence: 'Pexels License',
+      licenceUrl: 'https://www.pexels.com/license/',
+      source: 'https://www.pexels.com/photo/14444007/',
+    });
+    expect(find(sections, 'about:family').picture.src).toContain('traveller-family-960.webp');
+    // The three prints under "How it works" (20 Dec 2026, the user's wish)
+    for (const [key, author] of [['train-backpack', 'Ketut Subiyanto'], ['beach-sunset', 'asadphoto'], ['river-boat', 'helen1']]) {
+      expect(find(sections, `about:${key}`)).toMatchObject({ place: 'Under “How it works”', author, licence: 'Pexels License', licenceUrl: 'https://www.pexels.com/license/' });
+      expect(find(sections, `about:${key}`).picture.src).toContain(`band-${key}-1200.webp`);
+    }
     // About's banner to the plans (19 Dec 2026; the airport since 20 Dec 2026, the user's wish)
     expect(find(sections, 'about:plans')).toMatchObject({
       place: 'The banner to the plans',
@@ -272,8 +311,19 @@ describe('creditSections', () => {
     expect(find(sections, 'pricing-bandmiddle:las-medulas')).toMatchObject({ place: 'The middle print under the gifts', licence: 'Public domain' });
     expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
     expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
-    // The FAQ's banner (19 Dec 2026: Cradle Mountain is never to be used on the site again)
-    expect(find(sections, 'faq:papahanaumokuakea').picture.src).toContain('papahanaumokuakea-1200.webp');
+    // Every page's banner back to the map: a compass on an old map, whole, with its own credit
+    expect(find(sections, 'banners:compass-map')).toMatchObject({
+      name: 'Top view of a compass on a map',
+      place: BACK_TO_MAP_PLACES,
+      author: 'Himesh Kumar Behera',
+      licence: 'CC0',
+      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Top_view_of_a_compass_on_a_map_(Unsplash).jpg',
+      note: null,
+    });
+    expect(find(sections, 'banners:compass-map').picture.src).toContain('compass-map-1600.webp');
+    expect(find(sections, 'faq:papahanaumokuakea')).toBeFalsy();
+    expect(find(sections, 'countries:nahanni-national-park')).toBeFalsy();
   });
 });
 

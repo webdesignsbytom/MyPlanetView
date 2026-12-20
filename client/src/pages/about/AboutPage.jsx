@@ -14,6 +14,7 @@ import AboutFeatures from '@/components/about/AboutFeatures';
 import AboutGroups from '@/components/about/AboutGroups';
 import AboutPlansBanner from '@/components/about/AboutPlansBanner';
 import AboutSteps from '@/components/about/AboutSteps';
+import AboutPhotoBand from '@/components/about/AboutPhotoBand';
 import AboutPrivacy from '@/components/about/AboutPrivacy';
 import AboutWhoRuns from '@/components/about/AboutWhoRuns';
 import AboutCta from '@/components/about/AboutCta';
@@ -51,6 +52,7 @@ function AboutPage() {
           <AboutGroups />
           <AboutPlansBanner />
           <AboutSteps />
+          <AboutPhotoBand />
           <AboutPrivacy />
           <AboutWhoRuns />
           <AboutCta />

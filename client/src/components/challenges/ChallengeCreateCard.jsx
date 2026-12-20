@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { createChallenge } from '@/api/challengesApi';
 // Hooks
 import useCountableMaps from '@/hooks/useCountableMaps';
+import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
 import { challengesChanged } from '@/hooks/useMyChallenges';
 // Constants
 import { challengePath } from '@/utils/constants/routes';
@@ -16,13 +17,15 @@ import ChallengeFields from './ChallengeFields';
 import { challengeBodyFrom, emptyChallengeForm } from '@/utils/challenges/challengeForm';
 import { START_CHALLENGE } from '@/utils/challenges/challengeWords';
 
-// "Start a challenge", on the site's boarding pass (19 Dec 2026, the user's wish): its details
-// and the map that counts for the starter, who's in it from the start. Then its page opens,
-// with the link to send friends. `locked`: the email address isn't verified yet, so it says so
-// instead.
+// "Start a challenge", on the site's boarding pass (19 Dec 2026, the user's wish): what kind it
+// is and what it counts (docs/JOBS.md job 23: from the maps, your own results or a list to do),
+// its dates or all time, and the map that counts for the starter, who's in it from the start.
+// Then its page opens, with the link to send friends. `locked`: the email address isn't
+// verified yet, so it says so instead.
 function ChallengeCreateCard({ locked = false }) {
   const navigate = useNavigate();
   const maps = useCountableMaps();
+  const unit = useViewerDistanceUnit();
   // A client-only page: today can be read here
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const [form, setForm] = useState(() => emptyChallengeForm(today));
@@ -39,7 +42,7 @@ function ChallengeCreateCard({ locked = false }) {
   const submit = async (e) => {
     e.preventDefault();
     setError(null);
-    const parsed = challengeBodyFrom({ ...form, mapId });
+    const parsed = challengeBodyFrom({ ...form, mapId }, { unit });
     setErrors(parsed.ok ? {} : parsed.errors);
     if (!parsed.ok) return;
     setBusy(true);
@@ -72,7 +75,7 @@ function ChallengeCreateCard({ locked = false }) {
           <p className='text-sm'>Verify your email address to start a challenge. Use the link we emailed you, or send a new one from your account page.</p>
         ) : (
           <form className='grid gap-3' onSubmit={submit} noValidate>
-            <ChallengeFields idPrefix='new-challenge' form={{ ...form, mapId }} errors={errors} onChange={change} mapOptions={maps.options} />
+            <ChallengeFields idPrefix='new-challenge' form={{ ...form, mapId }} errors={errors} onChange={change} mapOptions={maps.options} unit={unit} />
             <InlineAlert>{error || maps.error}</InlineAlert>
             <div className='grid justify-items-end'>
               {/* Not before the maps have loaded: the one that counts is chosen from them */}

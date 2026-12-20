@@ -2,7 +2,9 @@
 // "add each one to the design-lab page with a link to where each of them are"): the call to action
 // at the foot of a page, one entry per page that has it, each drawn by its own component
 // (components/designLab/CtaSample.jsx), so a change on the site shows here too.
-// `look`: which of the four looks it wears. `places`: links to where it is, each to its heading.
+// `look`: which look it wears (one since 20 Dec 2026, the user's wish: the Pricing page's "photo on
+// the right" as the "Choose your travel class" ticket, for every banner back to the map).
+// `places`: links to where it is, each to its heading.
 // Keep it in step when a page gains, loses or changes its banner.
 import {
   ABOUT_PAGE_URL,
@@ -16,75 +18,68 @@ import {
 } from '@/utils/constants/routes';
 
 export const CTA_LOOKS = Object.freeze({
-  centred: 'Centred, gold mountains and a plane',
-  pictureLeft: 'Photo on the left',
-  pictureRight: 'Photo on the right',
-  plain: 'Plain',
+  ticket: 'A ticket, its photo on the right (on top on a phone) behind a dashed perforation',
 });
+
+// Every banner back to the map has the same photo, a compass on an old map
+const MAP_PHOTO = 'A compass on an old map on the right (across the top on a phone).';
 
 export const CTA_TYPES = [
   {
     id: 'about',
-    look: 'centred',
+    look: 'ticket',
     name: 'About',
-    about:
-      'The words and button in the middle, gold mountains along the bottom left and a plane on a dashed path at the right (from a laptop’s width). Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. Component: AboutCta.',
+    about: `${MAP_PHOTO} Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. Component: AboutCta.`,
     places: [{ label: 'The About page', to: `${ABOUT_PAGE_URL}#about-cta-title` }],
   },
   {
     id: 'guide',
-    look: 'centred',
+    look: 'ticket',
     name: 'A country guide',
-    about:
-      'The same look as About, its words naming the country. Signed in: “Add it to your map”, “Open your map”. Signed out: “Start your map”. The words don’t change when signed in (“free to start”). Component: CountryStartMap (centred).',
+    about: `${MAP_PHOTO} Its words name the country. Signed in: “Add it to your map”, “Open your map”. Signed out: “Start your map”. The words don’t change when signed in (“free to start”). Component: CountryStartMap.`,
     places: [{ label: 'Every country guide, France’s here', to: `${countryPagePath('france')}#country-start-heading` }],
   },
   {
     id: 'countries',
-    look: 'pictureLeft',
+    look: 'ticket',
     name: 'The country guides’ index',
-    about:
-      'Virginia Falls in Nahanni fading in from the left (across the top on a phone), the button on the right. Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. The words don’t change when signed in (“free to start”). Component: CountryStartMap (with a picture).',
+    about: `${MAP_PHOTO} Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. The words don’t change when signed in (“free to start”). Component: CountryStartMap.`,
     places: [{ label: 'The country guides’ index', to: `${COUNTRIES_PAGE_URL}#country-start-heading` }],
   },
   {
     id: 'faq',
-    look: 'pictureLeft',
+    look: 'ticket',
     name: 'The FAQ',
-    about:
-      'A sunset over the sea at Papahānaumokuākea fading in from the left, a gold compass rose on the right, two buttons under the words (“Compare the plans” too). Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.',
+    about: `${MAP_PHOTO} Two buttons (“Compare the plans” too). Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”, “Start your map, free”. Component: FaqCta.`,
     places: [{ label: 'The FAQ page', to: `${FAQ_PAGE_URL}#faq-cta-heading` }],
   },
   {
     id: 'pricing',
-    look: 'pictureRight',
+    look: 'ticket',
     name: 'Pricing',
     about:
-      'Ha Long Bay fading in from the right, the words and button on the left. “Start mapping your world today” for everyone. Signed in the button is “See your plan”, to the account page, not the map. Signed out: “Start your map”. Component: PricingCta.',
+      'Ha Long Bay on the right, as its button goes to the plans, not the map. “Start mapping your world today” for everyone. Signed in the button is “See your plan”, to the account page. Signed out: “Start your map”. Component: PricingCta.',
     places: [{ label: 'The Pricing page', to: `${PRICING_PAGE_URL}#pricing-cta-heading` }],
   },
   {
     id: 'month',
-    look: 'plain',
+    look: 'ticket',
     name: 'Where to go in a month',
-    about:
-      'No photo or drawing: the words on the left, the button on the right. Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. Component: CountryStartMap (plain).',
+    about: `${MAP_PHOTO} Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. Component: CountryStartMap.`,
     places: [{ label: 'Every month’s page, January’s here', to: `${monthPagePath('january')}#country-start-heading` }],
   },
   {
     id: 'daily',
-    look: 'plain',
+    look: 'ticket',
     name: 'The daily landmark game',
-    about:
-      'The same plain look. “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.',
+    about: `${MAP_PHOTO} “Collect the ones you’ve seen” for everyone. Signed in: “Open your map”. Signed out: “Start your map”. Component: DailyCta.`,
     places: [{ label: 'The daily landmark game', to: `${DAILY_LANDMARK_PAGE_URL}#daily-cta-heading` }],
   },
   {
     id: 'trip',
-    look: 'centred',
+    look: 'ticket',
     name: 'A trip’s page',
-    about:
-      'About’s look, at the foot of every trip’s page (20 Dec 2026, the user’s wish: “a return to map cta at the bottom of a trip page”). “Back to the map”, to the trip’s own map; someone added to the trip alone gets “Back to your map”, “Open your map”. Never through a share link. Component: TripBackToMap.',
+    about: `${MAP_PHOTO} At the foot of every trip’s page. “Back to the map”, to the trip’s own map; someone added to the trip alone gets “Back to your map”, “Open your map”. Never through a share link. Component: TripBackToMap.`,
     places: [{ label: 'Every trip’s page: open one from your map’s trips', to: MAP_PAGE_URL }],
   },
 ];

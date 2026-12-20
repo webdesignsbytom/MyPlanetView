@@ -90,7 +90,9 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
  * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
  * front, as PRINT_LAYOUTS' places), and `printsBox`, the prints' box (the bucket list's three, 20
- * Dec 2026). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
+ * Dec 2026). `centredOnPhones` centres the words below sm, where they stand alone over the prints
+ * (the FAQ's, 20 Dec 2026, the user's wish: "On phones the faq hero might as well have centered
+ * text"). `name` names its data-* attributes (data-<name>-hero, -prints, -print), so each page's
  * tests find their own.
  */
 function PrintsHero({
@@ -108,6 +110,7 @@ function PrintsHero({
   printsAt = 'right',
   printPlaces = null,
   printsBox = null,
+  centredOnPhones = false,
   children = null,
 }) {
   if (printsAt === 'sides') return <SidesHero {...{ name, headingId, kicker, title, lines, linesId, pictures, postmark, photoAspect }} />;
@@ -116,9 +119,10 @@ function PrintsHero({
   const drawn = [...pictures].reverse();
   const at = WORDS_AT[wordsAt] || WORDS_AT.middle;
   const size = TITLE_SIZES[titleSize] || TITLE_SIZES.large;
+  const align = centredOnPhones ? 'justify-items-center text-center sm:justify-items-start sm:text-start' : 'justify-items-start';
   const words = (
     // In from the page's edge as a card's words are, below lg (ground-inset)
-    <div className={`ground-inset grid min-w-0 justify-items-start gap-5 lg:gap-6 ${at.column}`}>
+    <div className={`ground-inset grid min-w-0 ${align} gap-5 lg:gap-6 ${at.column}`} data-words-align={centredOnPhones ? 'centred-on-phones' : 'start'}>
       <LinedKicker line='bg-ground-gold'>{kicker}</LinedKicker>
       <h1
         id={headingId}

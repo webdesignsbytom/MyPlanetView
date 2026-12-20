@@ -23,6 +23,8 @@ const fake = vi.hoisted(() => ({
   findTickedCapitalKeys: vi.fn(),
   countBucketList: vi.fn(),
   findBucketTicks: vi.fn(),
+  findChallengeWins: vi.fn(),
+  mapHasChallengeResults: vi.fn(),
   badgeProgress: vi.fn(),
   travellerBadges: vi.fn(),
   goalProgress: vi.fn(),
@@ -37,6 +39,7 @@ vi.mock('../src/controllers/helpers/countries.js', () => pick('continentsByCode'
 vi.mock('../src/domain/oneShots.js', () => pick('findOneShotKeys'));
 vi.mock('../src/domain/capitalVisits.js', () => pick('findTickedCapitalKeys'));
 vi.mock('../src/domain/bucketList.js', () => pick('countBucketList', 'findBucketTicks'));
+vi.mock('../src/domain/challenges.js', () => pick('findChallengeWins', 'mapHasChallengeResults'));
 vi.mock('../src/controllers/helpers/landmarks.js', () => pick('landmarkTotals'));
 // The rules are faked, but reading a collection's or a bucket list year's key is the real thing
 vi.mock('../src/utils/badges.js', async (importOriginal) => {
@@ -89,6 +92,8 @@ beforeEach(() => {
   fake.countBucketList.mockResolvedValue({ items: 0, done: 0 });
   fake.findBucketTicks.mockResolvedValue([]);
   fake.findTickedCapitalKeys.mockResolvedValue([]);
+  fake.findChallengeWins.mockResolvedValue([]);
+  fake.mapHasChallengeResults.mockResolvedValue(false);
 });
 
 describe('countriesByContinent', () => {
@@ -148,8 +153,14 @@ describe('loadMapFacts', () => {
     fake.countMapPhotos.mockResolvedValue(12);
     fake.findOneShotKeys.mockResolvedValue(['lion', 'northern-lights']);
     fake.findTickedCapitalKeys.mockResolvedValue(['Q90', 'Q84']);
+    const win = { title: 'Summer', measure: 'COUNTRIES', endedOn: new Date('2025-09-07'), memberCount: 3 };
+    fake.findChallengeWins.mockResolvedValue([win]);
+    fake.mapHasChallengeResults.mockResolvedValue(true);
 
     const facts = await loadMapFacts('map-1', { includeHidden: true });
+    // Friends challenges won on the map (20 Dec 2026, job 23): the win badges count them
+    expect(facts.challenges).toEqual({ wins: [win], results: true });
+    expect(fake.findChallengeWins).toHaveBeenCalledWith('map-1');
     // Life's One Shots ticked (24 Nov 2026): the badges count them
     expect(facts.oneShots).toEqual(['lion', 'northern-lights']);
     expect(fake.findOneShotKeys).toHaveBeenCalledWith('map-1');

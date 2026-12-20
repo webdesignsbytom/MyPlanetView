@@ -34,8 +34,14 @@ function PassportLeaf({ pageNumber, labelledBy, zoom = 1, measureZoom = 1, child
         </span>
         <span className='hidden md:block'>Passport</span>
       </p>
-      {/* A scrollbar's room kept on both sides, so the two pages stay either side of the fold */}
-      <div className='grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto px-5 py-3 sm:px-8 md:py-5 md:[scrollbar-gutter:stable_both-edges]'>
+      {/* A scrollbar's room kept on both sides, so the two pages stay either side of the fold. On a
+          touch screen, a phone or a tablet, no scrollbar at all: the page still scrolls by finger
+          (20 Dec 2026, the user's wish: "The passport on phones and tablets should have the
+          scrollbar hidden"; the site's 8px one was drawn down the page's right edge) */}
+      <div
+        data-leaf-scroll=''
+        className='grid min-h-0 grid-cols-[minmax(0,1fr)] content-start overflow-y-auto px-5 py-3 sm:px-8 md:py-5 md:[scrollbar-gutter:stable_both-edges] pointer-coarse:[scrollbar-width:none] pointer-coarse:[&::-webkit-scrollbar]:hidden'
+      >
         {/* The part drawn smaller (and measured by the book) */}
         <div className='grid content-start' data-leaf-content='' data-page-zoom={smaller ? zoom : undefined} style={contentStyle}>
           {children}

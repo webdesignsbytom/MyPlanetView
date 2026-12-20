@@ -11,6 +11,7 @@ import { findMapPortraitPictureKeys } from '../../domain/passport.js';
 import { findLeavingPlan } from '../../domain/profiles.js';
 import { acceptInviteInDB, findUsableInvitesForEmail } from '../../domain/sharing.js';
 import { binMapInDB } from '../../domain/mapBin.js';
+import { handOnStartedChallengesInDB } from '../../domain/challenges.js';
 import { heirFor, heirOf, usableLeavingPlan } from '../../utils/leavingPlan.js';
 import { binKeeperOf } from '../../utils/mapBin.js';
 import { runAfterResponse } from '../../utils/background.js';
@@ -40,6 +41,9 @@ export { heirOf };
  *    maps it didn't own are deleted.
  * 3. Its other maps are deleted.
  * 4. Then the files of 2 and 3, in batches (one DeleteObjects per 1,000 files).
+ * 5. Each friends challenge it started passes to the longest-standing person left in it, or
+ *    goes when nobody else is (docs/JOBS.md job 23: an all-time one would otherwise never be
+ *    finished). Its entries, proofs and results go with the account; win badges stay on the maps.
  * Rows always go before files: a failure leaves unused files for the daily clean-up,
  * never a photo pointing at a deleted file.
  */
@@ -102,6 +106,7 @@ export async function releaseTravelDataForDeletedUser(user) {
   }
 
   await deleteStoredObjects(keys);
+  await handOnStartedChallengesInDB(user.id);
 }
 
 /**

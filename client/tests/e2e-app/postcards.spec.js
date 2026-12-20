@@ -240,6 +240,21 @@ test.describe('Postcards', () => {
     await expect(rome).toContainText('A postcard from Colosseum');
     await expect(rome).toContainText('To Sam');
     await expect(france.getByRole('textbox', { name: 'Link to your postcard to Gran' })).toHaveValue(/\/postcard\/PST2-CRD8-FRNC$/);
+    // Copied from an icon inside the field at its right, Share and Open it the only buttons
+    // (20 Dec 2026, the user's wish: "the buttons dont fit")
+    const franceLink = france.getByRole('textbox', { name: 'Link to your postcard to Gran' });
+    const copyIcon = france.getByRole('button', { name: 'Copy the link to your postcard to Gran' });
+    const fieldBox = await franceLink.boundingBox();
+    const iconBox = await copyIcon.boundingBox();
+    expect(iconBox.x).toBeGreaterThan(fieldBox.x + fieldBox.width / 2);
+    expect(iconBox.x + iconBox.width).toBeLessThanOrEqual(fieldBox.x + fieldBox.width);
+    expect(iconBox.y).toBeGreaterThanOrEqual(fieldBox.y);
+    expect(iconBox.y + iconBox.height).toBeLessThanOrEqual(fieldBox.y + fieldBox.height);
+    await expect(france.locator('[data-share-link-actions]').getByRole('button')).toHaveText(['Share']);
+    await expect(france.locator('[data-share-link-actions]').getByRole('link')).toHaveText(['Open it']);
+    await copyIcon.click();
+    await expect(france.getByText('Copied: paste it to whoever the card is for.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await franceLink.inputValue());
 
     await france.getByRole('button', { name: 'New link for your postcard to Gran' }).click();
     await france.getByRole('button', { name: 'Make a new link' }).click();

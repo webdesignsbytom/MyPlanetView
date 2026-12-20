@@ -9,7 +9,6 @@ import CountriesMonthKey from '@/components/countries/CountriesMonthKey';
 import CountriesQuestions from '@/components/countries/CountriesQuestions';
 import CountryIndexCard from '@/components/countries/CountryIndexCard';
 import CountryStartMap from '@/components/countries/CountryStartMap';
-import { countriesBannerPicture } from '@/utils/countries/countriesPictures';
 import { RATING_MEANINGS } from '@/utils/countries/countryContent';
 
 const show = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -48,6 +47,10 @@ describe('the guides’ index', () => {
     const air = hero.querySelector('[data-countries-postmark="air"]').getAttribute('class');
     expect(air).toContain('left-[14%] top-[-5%]');
     expect(air).toContain('sm:left-[16%] sm:top-[3%]');
+    // and "Bon voyage" blue, and the site's name with wavy lines to its right (the same day, the
+    // user's wishes)
+    expect(hero.querySelector('[data-countries-postmark="voyage"]').getAttribute('class')).toContain('postmark-blue');
+    expect(hero.querySelector('[data-countries-postmark="name"]').getAttribute('viewBox')).toBe('0 0 300 200');
   });
 
   it('says what a guide tells you, a ticket for each part', () => {
@@ -143,16 +146,17 @@ describe('the guides’ index', () => {
     expect(poster.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('closes with a photo fading in beside the call to start a map', () => {
+  // 20 Dec 2026, the user's wish: every banner back to the map has a photo of a map (Nahanni before)
+  it('closes with the ticket back to the map, a compass on an old map beside the call to start one', () => {
     const { container } = render(
       <AuthContext.Provider value={{ user: null, loading: false, isAuthenticated: false }}>
         <MemoryRouter>
-          <CountryStartMap picture={countriesBannerPicture()} />
+          <CountryStartMap />
         </MemoryRouter>
       </AuthContext.Provider>,
     );
-    const picture = container.querySelector('[data-call-to-action-picture]');
-    expect(picture.getAttribute('aria-hidden')).toBe('true');
-    expect(picture.querySelector('img').getAttribute('src')).toMatch(/nahanni-1200\.webp$/);
+    const photo = container.querySelector('[data-call-to-action-photo]');
+    expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(photo.querySelector('img').getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
   });
 });

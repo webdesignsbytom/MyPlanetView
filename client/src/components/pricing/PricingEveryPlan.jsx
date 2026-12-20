@@ -40,7 +40,9 @@ function PricingEveryPlan({ currency = DEFAULT_CURRENCY }) {
           })}
         </ul>
 
-        <ul className='grid gap-3 border-t border-dashed border-atlas-gold/40 pt-8 md:grid-cols-2 md:gap-x-10'>
+        {/* A size smaller than the page's words (20 Dec 2026, the user's wish: "Reduce the text size
+            of these lists by 1") */}
+        <ul className='grid gap-3 border-t border-dashed border-atlas-gold/40 pt-8 text-sm md:grid-cols-2 md:gap-x-10' data-every-plan-features=''>
           {everyPlanFeatures.map((feature) => (
             <PricingFeature key={feature.text} feature={feature} />
           ))}

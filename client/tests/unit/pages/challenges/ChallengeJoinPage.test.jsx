@@ -10,6 +10,9 @@ import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '
 
 vi.mock('@/api/challengesApi', () => ({ previewChallenge: vi.fn(), joinChallenge: vi.fn(), getMyChallenges: vi.fn(() => new Promise(() => {})) }));
 vi.mock('@/api/travelApi', () => ({ getMyMaps: vi.fn() }));
+// Distances in km, never the viewer's map settings (their API isn't mocked here)
+vi.mock('@/hooks/useViewerDistanceUnit', () => ({ default: () => 'km' }));
+
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackGroupJoined: vi.fn() }));
 
 const CODE = 'CHA2-YR5R-DTRP';
@@ -65,7 +68,8 @@ describe('ChallengeJoinPage', () => {
     expect(main.getAttribute('aria-labelledby')).toBe('challenge-join-heading');
     expect(main.textContent).toContain('First to 10');
     expect(main.textContent).toContain('Started by Sam Carter, 3 people in');
-    expect(main.textContent).toContain('never your map or photos');
+    expect(main.textContent).toContain('never your map or where a photo was taken');
+    expect(main.textContent).toContain('New countries: Countries been to for the first time between the dates.');
   });
 
   it('signed out: sends you to sign in or sign up, and back here after', async () => {

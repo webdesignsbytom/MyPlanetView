@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaFlagCheckered } from 'react-icons/fa';
+import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
 import { FiChevronRight } from 'react-icons/fi';
 // Hooks
 import useMyChallenges from '@/hooks/useMyChallenges';
@@ -11,25 +12,28 @@ import { challengePath } from '@/utils/constants/routes';
 // Components
 import ListLoading from '@/components/common/ListLoading';
 import StubTicket from '@/components/common/StubTicket';
+import Medal from '@/components/common/Medal';
 import ChallengeEmptyTicket from './ChallengeEmptyTicket';
 // Utils
-import { STATUS_WORDS, challengeName, countWords, dateRange, measureLabel } from '@/utils/challenges/challengeWords';
+import { STATUS_WORDS, challengeName, countWords, dateRange, listNewsWords, measureLabel, ordinal, targetWords } from '@/utils/challenges/challengeWords';
 
 // A challenge's status as a rubber stamp, tilted, in the card's gold (darker on dark mode's cream):
 // filled faintly while it's on, plain before it starts, faded once it's over
 const STATUS_LOOK = {
   RUNNING: 'border-atlas-gold bg-atlas-gold/15 text-atlas-gold',
+  FINAL_COUNT: 'border-atlas-gold bg-atlas-gold/15 text-atlas-gold',
   UPCOMING: 'border-atlas-gold-muted text-atlas-gold',
   ENDED: 'border-atlas-gold-muted text-atlas-gold-muted',
 };
 
 // What it counts, its dates and its target, as a boarding pass's fields: a small gold label over
 // each value
-function ChallengeFields({ challenge }) {
+function ChallengeFields({ challenge, unit }) {
+  const target = targetWords(challenge, { unit });
   const fields = [
-    { key: 'counts', label: 'Counts', value: measureLabel(challenge.measure) },
-    { key: 'dates', label: 'Dates', value: dateRange(challenge) },
-    ...(challenge.target ? [{ key: 'target', label: 'Target', value: `First to ${challenge.target}` }] : []),
+    { key: 'counts', label: 'Counts', value: measureLabel(challenge) },
+    { key: 'dates', label: challenge.allTime ? 'When' : 'Dates', value: dateRange(challenge) },
+    ...(target ? [{ key: 'target', label: 'Target', value: target }] : []),
   ];
   return (
     <dl className='grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-flow-col lg:auto-cols-max lg:grid-cols-none lg:gap-x-10'>
@@ -53,8 +57,11 @@ function ChallengeFields({ challenge }) {
 // the visit's copy (fetched in the background once signed in), and checked again quietly; its
 // loading stamp only when there's no copy yet. In none, a blank ticket (ChallengeEmptyTicket),
 // whose button (`onStart`) goes to the start form.
+// Since 20 Dec 2026 (docs/JOBS.md job 23): what changed since you last looked ("You’re up to 2nd",
+// "New results"), your place, and a finished one's medal; distance in your own unit.
 function ChallengeListCard({ onStart = null }) {
   const { challenges, error } = useMyChallenges();
+  const unit = useViewerDistanceUnit();
   return (
     <section aria-labelledby='your-challenges-heading' data-challenge-list='' className='grid content-start gap-4 text-ground-ink'>
       <h2 id='your-challenges-heading' className='ground-inset text-3xl font-bold leading-tight text-ground-title sm:text-4xl'>
@@ -93,19 +100,36 @@ function ChallengeListCard({ onStart = null }) {
                     {challengeName(challenge.title)}
                   </Link>
                 </h3>
+                <span className='grid justify-items-end gap-2'>
                 <span
                   data-challenge-status={challenge.status}
                   className={`-rotate-6 rounded-md border-2 border-double px-2.5 py-1 text-2xs font-bold uppercase tracking-xl ${STATUS_LOOK[challenge.status] || STATUS_LOOK.ENDED}`}
                 >
                   {STATUS_WORDS[challenge.status]}
                 </span>
+                {challenge.medal ? (
+                  <span data-challenge-medal={challenge.medal}>
+                    <Medal tier={challenge.medal.toLowerCase()} className='size-10' />
+                  </span>
+                ) : null}
+                {challenge.news ? (
+                  <span className='rounded-full bg-atlas-gold px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-atlas-night' data-challenge-news-mark=''>
+                    {listNewsWords(challenge.news)}
+                  </span>
+                ) : null}
+                </span>
                 <div className='col-span-2'>
-                  <ChallengeFields challenge={challenge} />
+                  <ChallengeFields challenge={challenge} unit={unit} />
                 </div>
                 <p className='col-span-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-dashed border-atlas-gold-muted pt-3 text-sm text-atlas-gold'>
                   <span>
-                    You: {challenge.counting ? countWords(challenge.measure, challenge.myCount) : 'no map counting'}
-                    {challenge.reachedTarget ? ' (target reached)' : ''} · {challenge.memberCount === 1 ? 'just you so far' : `${challenge.memberCount} people`}
+                    You: {challenge.counting ? countWords(challenge, challenge.myCount, { unit }) : 'no map counting'}
+                    {challenge.reachedTarget ? ' (target reached)' : ''} ·{' '}
+                    {challenge.memberCount === 1
+                      ? 'just you so far'
+                      : challenge.myRank && challenge.counting
+                        ? `${ordinal(challenge.myRank)} of ${challenge.memberCount}`
+                        : `${challenge.memberCount} people`}
                   </span>
                   <FiChevronRight aria-hidden='true' className='size-5' />
                 </p>

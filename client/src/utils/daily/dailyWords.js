@@ -57,6 +57,20 @@ export const squareKey = (unit = 'km') => [
   ['🟥', 'Further'],
 ];
 
+/**
+ * The squares' meanings by kind, for the game history's key (20 Dec 2026, the user's wish: "what
+ * these squares mean"), in the viewer's unit: `[{ kind, words }]`, as squareKind() names them.
+ */
+export const squareKindKey = (unit = 'km') => [
+  { kind: 'right', words: 'Right country' },
+  { kind: 'close', words: `Under ${distanceWords(SQUARE_CLOSE_KM, unit)} away` },
+  { kind: 'near', words: `Under ${distanceWords(SQUARE_NEAR_KM, unit)} away` },
+  { kind: 'far', words: `${distanceWords(SQUARE_NEAR_KM, unit)} or more away` },
+];
+
+/** One guess in the game history, for screen readers: "Guess 1, Spain: 640 km away, to the north-east." */
+export const historyGuessWords = (guess, index, unit = 'km') => `Guess ${index + 1}, ${guessSentence(guess, unit)}`;
+
 /** "3/6", or "X/6" when it wasn't found. */
 export const scoreWords = (guesses, won) => `${won ? guesses.length : 'X'}/${DAILY_GUESSES}`;
 
@@ -71,11 +85,31 @@ export const resultMarks = (guesses) =>
 export const historyDayWords = (day) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
 
-/** How a past game ended, for screen readers: "Found in 3 of 6 guesses", "Not found", "Not finished". */
+/**
+ * When a past game was played (20 Dec 2026, the user's wish: "when i did this challenge"): the
+ * day of its last guess where it was played, "Sun 20 Dec 2026", else (a game kept before that was
+ * noted) the landmark's own day. Only ever drawn in the browser (the history is empty in the
+ * first render), so the viewer's own day is safe here.
+ */
+export function playedDayWords({ day, playedAt }) {
+  if (!Number.isFinite(playedAt)) return historyDayWords(day);
+  return new Date(playedAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+}
+
+/** How a past game ended, its stamp's word: "Won", "Lost", "Unfinished". */
+export const historyStampWords = ({ done, won }) => (!done ? 'Unfinished' : won ? 'Won' : 'Lost');
+
+/** The guesses a past game took: "3 of 6". */
+export const historyGuessesWords = ({ guesses }) => `${guesses.length} of ${DAILY_GUESSES}`;
+
+/**
+ * How a past game ended, for screen readers: "Won in 3 of 6 guesses", "Lost: not found in 6
+ * guesses", "Not finished: 2 of 6 guesses".
+ */
 export function historyResultWords({ guesses, done, won }) {
-  if (!done) return 'Not finished';
-  if (!won) return 'Not found';
-  return `Found in ${guesses.length} of ${DAILY_GUESSES} guesses`;
+  if (!done) return `Not finished: ${guesses.length} of ${DAILY_GUESSES} guesses`;
+  if (!won) return `Lost: not found in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}`;
+  return `Won in ${guesses.length} of ${DAILY_GUESSES} guesses`;
 }
 
 /** The game history's count: "1 game", "12 games". */

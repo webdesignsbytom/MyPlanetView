@@ -110,6 +110,9 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'DELETE /api/challenges/:challengeId',
   'POST /api/challenges/:challengeId/reset-link',
   'PATCH /api/challenges/:challengeId/me',
+  'POST /api/challenges/:challengeId/finish',
+  'POST /api/challenges/:challengeId/proofs',
+  'DELETE /api/challenges/:challengeId/proofs/:proofId',
   // Vs mode (26 Nov 2026)
   'POST /api/vs',
   'POST /api/vs/join/:code',

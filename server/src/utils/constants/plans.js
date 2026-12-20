@@ -55,7 +55,7 @@ export const CURRENCY_NAMES = Object.freeze({
   CAD: 'Canadian dollars',
   AUD: 'Australian dollars',
 });
-const CURRENCY_SYMBOLS = Object.freeze({ GBP: '£', USD: '$', EUR: '€', CAD: 'C$', AUD: 'A$' });
+export const CURRENCY_SYMBOLS = Object.freeze({ GBP: '£', USD: '$', EUR: '€', CAD: 'C$', AUD: 'A$' });
 
 const amounts = (MONTH, YEAR) => Object.freeze({ MONTH, YEAR });
 // `plans`: Business and First Class (15 Dec 2026, the user: £5.99 and £7.99 a month, a year

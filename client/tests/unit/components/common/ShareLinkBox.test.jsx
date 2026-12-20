@@ -160,6 +160,43 @@ describe('ShareLinkBox', () => {
     expect(writeText).toHaveBeenCalledWith(LINK);
   });
 
+  // 20 Dec 2026, the user's wish (the account page's postcards): "there should be a copy icon
+  // people can tap on the right inside the input", so the other buttons fit
+  it('with copyInField, copies from an icon inside the field, a tick once copied, and keeps Share and Open it as buttons', async () => {
+    vi.useFakeTimers();
+    render(<ShareLinkBox copyInField link={LINK} label='Link to your postcard' name='your postcard' openable />);
+    const field = document.querySelector('[data-share-link-field]');
+    const input = field.querySelector('input');
+    expect(input.value).toBe(LINK);
+    // Room on the field's right for the icon
+    expect(input.className).toContain('pr-12!');
+    const copy = field.querySelector('button[data-share-link-copy]');
+    expect(copy.getAttribute('aria-label')).toBe('Copy the link to your postcard');
+    expect(copy.className).toContain('absolute');
+    expect(copy.className).toContain('right-1');
+    expect(copy.querySelector('svg')).not.toBeNull();
+    // Only Share and Open it are buttons under it, side by side on a phone
+    const actions = document.querySelector('[data-share-link-actions]');
+    expect([...actions.querySelectorAll('button, a')].map((b) => b.textContent)).toEqual(['Share', 'Open it']);
+    expect(actions.className).toContain('grid-cols-2');
+    await act(async () => fireEvent.click(copy));
+    expect(writeText).toHaveBeenCalledWith(LINK);
+    expect(copy.getAttribute('data-share-link-copy')).toBe('copied');
+    expect(screen.getByText('Copied.').className).toBe('sr-only');
+    act(() => {
+      vi.advanceTimersByTime(2500);
+    });
+    expect(copy.getAttribute('data-share-link-copy')).toBe('');
+  });
+
+  it('without an openable link, copyInField leaves Share alone, the whole width on a phone', () => {
+    render(<ShareLinkBox copyInField link={LINK} />);
+    expect(document.querySelector('[data-share-link-copy]').getAttribute('aria-label')).toBe('Copy link');
+    const actions = document.querySelector('[data-share-link-actions]');
+    expect([...actions.querySelectorAll('button, a')].map((b) => b.textContent)).toEqual(['Share']);
+    expect(actions.className).toContain('grid-cols-1');
+  });
+
   it('Share opens the share dialog with the place’s own message', async () => {
     render(<ShareLinkBox link={LINK} message='Have a look at my travel map on My Planet View:' subject='My map' />);
     fireEvent.click(screen.getByLabelText('Share the link'));

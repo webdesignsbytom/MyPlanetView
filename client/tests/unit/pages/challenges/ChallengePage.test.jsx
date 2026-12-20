@@ -10,7 +10,10 @@ import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
 // Each challenge opened is kept for the visit (hooks/useChallenge.js): every test starts afresh
 beforeEach(() => clearPanelCache());
 
-vi.mock('@/api/challengesApi', () => ({ getChallenge: vi.fn() }));
+vi.mock('@/api/challengesApi', () => ({ getChallenge: vi.fn(), markChallengeSeen: vi.fn(() => Promise.resolve(null)), getMyChallenges: vi.fn(() => new Promise(() => {})) }));
+// Distances in km, never the viewer's map settings (their API isn't mocked here)
+vi.mock('@/hooks/useViewerDistanceUnit', () => ({ default: () => 'km' }));
+
 // The cards under the title have their own API calls; the page's part is the challenge and its heading
 vi.mock('@/components/challenges/ChallengeLeaderboard', () => ({ default: ({ members }) => <ol data-board={members.length} /> }));
 vi.mock('@/components/challenges/ChallengeInviteCard', () => ({ default: () => <section data-card='invite' /> }));

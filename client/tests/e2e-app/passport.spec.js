@@ -749,6 +749,20 @@ test.describe('The passport', () => {
     }
   });
 
+  // 20 Dec 2026, the user's wish: "The passport on phones and tablets should have the scrollbar
+  // hidden": a page still scrolls by finger, with no bar drawn down its edge; a computer keeps it
+  test('a page scrolls with no scrollbar on a touch screen, and keeps it on a computer', { tag: '@phone' }, async ({ page }) => {
+    await openPassport(page);
+    await pageList(page).selectOption('1');
+    const scroll = book(page).locator('[data-leaf-scroll]').first();
+    await expect(scroll).toBeVisible();
+    const touch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+    const shown = await scroll.evaluate((el) => ({ width: getComputedStyle(el).scrollbarWidth, room: el.offsetWidth - el.clientWidth, overflow: getComputedStyle(el).overflowY }));
+    expect(shown.overflow).toBe('auto');
+    if (touch) expect(shown).toEqual({ width: 'none', room: 0, overflow: 'auto' });
+    else expect(shown.width).toBe('auto');
+  });
+
   test('the page bar sits under the book, never over its foot, on a phone too', { tag: '@phone' }, async ({ page }) => {
     await openPassport(page);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });

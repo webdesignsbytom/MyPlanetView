@@ -58,6 +58,10 @@ export const BADGES = Object.freeze([
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
+  // Friends challenges won (20 Dec 2026, docs/JOBS.md job 23, the user's wish: "badges for
+  // challenges won"): first place in a finished challenge, on the map that counted. Listed only
+  // once the map has counted in a finished challenge (services/travel/achievements.js mapBadges)
+  ...[1, 3, 10, 25].map((need) => ({ key: `challenge-wins-${need}`, group: 'challenges', measure: 'challengeWins', need })),
 ]);
 
 export const BADGE_KEYS = Object.freeze(BADGES.map((badge) => badge.key));
@@ -187,6 +191,7 @@ export function badgeNeed(badge, { splitUk = false, everyCountry = new Set(), bu
  * @param {{ items: number, done: number, years?: number[] }} facts.bucket the bucket list: its items, those
  *   ticked off, and the years with a tick (a badge each)
  * @param {number[]} facts.keepYears years with their badge awarded already
+ * @param {{ wins: object[] }} facts.challenges the friends challenges won on the map (their results)
  * @returns {{ key: string, group: string, have: number, need: number, earned: boolean, place?: string, tier?: string, year?: number }[]}
  */
 export function badgeProgress({
@@ -201,6 +206,7 @@ export function badgeProgress({
   capitals = [],
   bucket = { items: 0, done: 0 },
   keepYears = [],
+  challenges = { wins: [] },
 }) {
   const countries = countedCountryCodes(
     [...visited].filter((code) => !isSpecialPlace(code)),
@@ -226,6 +232,7 @@ export function badgeProgress({
     unesco: stamps.filter((stamp) => stamp.isUnesco).length,
     photos,
     allCountries: countries.filter((code) => everyCountry.has(code)).length,
+    challengeWins: challenges.wins?.length ?? 0,
   };
   const haveFor = (badge) => {
     if (badge.measure === 'continent') return continents.has(badge.continent) ? 1 : 0;

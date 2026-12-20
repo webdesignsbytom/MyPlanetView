@@ -17,6 +17,7 @@ import {
   FaMapSigns,
   FaPaw,
   FaSnowflake,
+  FaTrophy,
   FaUniversity,
 } from 'react-icons/fa';
 
@@ -38,6 +39,8 @@ const GROUP_ICONS = {
   oneShots: FaBinoculars,
   capitals: FaCity,
   bucket: FaClipboardCheck,
+  // Friends challenges won (docs/JOBS.md job 23)
+  challenges: FaTrophy,
   photos: FaCamera,
 };
 

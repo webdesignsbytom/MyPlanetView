@@ -42,6 +42,7 @@ export const STORY_KINDS = Object.freeze({
   bucketAll: 'bucket',
   bucketYear: 'bucket',
   photos: 'photos',
+  challengeWins: 'challenges',
 });
 
 const dateOnly = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
@@ -134,7 +135,8 @@ function placeItems(badge, { places, splitUk, continentByCode }) {
   }
 }
 
-function otherItems(badge, { stamps, oneShots, capitals, bucket = [] }) {
+function otherItems(badge, { stamps, oneShots, capitals, bucket = [], challenges = [] }) {
+  if (badge.measure === 'challengeWins') return challenges;
   // A year's badge: the things ticked off that year
   if (badge.measure === 'bucketYear') return bucket.filter((t) => t.year === badge.year);
   if (STORY_KINDS[badge.measure] === 'bucket') return bucket;
@@ -163,6 +165,7 @@ export function badgeStory(
     oneShots = [],
     capitals = [],
     bucket = [],
+    challenges = [],
     bucketListSize = 0,
     photos = 0,
     photo = null,
@@ -179,7 +182,7 @@ export function badgeStory(
       ? collectionTiers(totals.get(badge.place) ?? 0).find((t) => t.tier === badge.tier)?.need
       : badgeNeed(badge, { splitUk, everyCountry: everyCountryOn(continentByCode, splitUk), bucketItems: bucketListSize });
   if (!need) return null;
-  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, bucket });
+  const all = kind === 'places' ? placeItems(badge, { places, splitUk, continentByCode }) : otherItems(badge, { stamps, oneShots, capitals, bucket, challenges });
   // A year's badge lists everything ticked off that year
   const items = badge.measure === 'bucketYear' ? all : all.slice(0, need);
   const story = {
@@ -332,6 +335,14 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
     capitals: kind === 'capitals' ? storeCapitals(mapId, splitUk) : [],
     bucket: kind === 'bucket' ? storeBucket(mapId, includeHidden) : [],
     bucketListSize: kind === 'bucket' ? bucketCounts(mapId).items : 0,
+    // Friends challenges won on the map (the server's challengeWinItems)
+    challenges:
+      kind === 'challenges'
+        ? (db.challengeResults || [])
+            .filter((r) => r.mapId === mapId && r.medal === 'GOLD')
+            .sort((a, b) => String(a.endedOn).localeCompare(String(b.endedOn)))
+            .map((r) => ({ title: r.title, measure: r.measure, on: String(r.endedOn).slice(0, 10), memberCount: r.memberCount }))
+        : [],
     photos: photos.length,
     photo,
     splitUk,
