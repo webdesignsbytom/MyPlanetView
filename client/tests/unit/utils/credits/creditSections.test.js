@@ -62,7 +62,8 @@ describe('creditSections', () => {
       for (const item of entriesOf(section)) {
         expect(item.author, item.id).toBeTruthy();
         expect(item.licence, item.id).toBeTruthy();
-        expect(item.source, item.id).toMatch(/^https:\/\//);
+        // The user's own photos (the challenges pages' rally, 20 Dec 2026) have no page to link to
+        if (item.licence !== 'All rights reserved') expect(item.source, item.id).toMatch(/^https:\/\//);
         if (/^CC /.test(item.licence)) expect(item.licenceUrl, item.id).toMatch(/^https:\/\/creativecommons\.org\//);
       }
     }
@@ -135,7 +136,7 @@ describe('creditSections', () => {
       ['FAQ', 1],
       ['Pricing', 6],
       ['Bucket list', 3],
-      ['Challenges', 3],
+      ['Challenges', 4],
       ['Vs mode', 2],
       ['Passport', 3],
       ['Country guides', 4],
@@ -181,8 +182,29 @@ describe('creditSections', () => {
     expect(find(sections, 'bucket:dolphins')).toBeFalsy();
     expect(find(sections, 'bucket:tandem-skydive').picture.src).toContain('tandem-skydive-1200.webp');
     expect(find(sections, 'bucket:alhambra')).toBeFalsy();
-    // The challenges pages' top (19 Dec 2026)
-    expect(find(sections, 'challenges:uluru-kata-tjuta-national-park').place).toBe('At the top of the challenges pages');
+    // The challenges pages' top (19 Dec 2026): the user's own Mongol Rally photos in the Great
+    // Wall's and Uluru's places (20 Dec 2026), credited to the site by name alone
+    expect(find(sections, 'challenges:great-wall-of-china-badaling')).toBeFalsy();
+    expect(find(sections, 'challenges:uluru-kata-tjuta-national-park')).toBeFalsy();
+    expect(find(sections, 'challenges:mongol-rally-cars')).toMatchObject({
+      name: 'Mongol Rally cars at sunset',
+      place: 'At the top of the challenges pages',
+      author: 'My Planet View',
+      licence: 'All rights reserved',
+      licenceUrl: '',
+      source: '',
+      note: null,
+    });
+    expect(find(sections, 'challenges:mongol-rally-statue').picture.src).toContain('mongol-rally-statue-1200.webp');
+    // A fourth, the zipline (20 Dec 2026, the user's wish: "i need a 4th image in the row"), with its own
+    expect(find(sections, 'challenges:jungle-zipline')).toMatchObject({
+      name: 'A zipline over the jungle',
+      author: 'jcarlospt',
+      licence: 'Pexels License',
+      licenceUrl: 'https://www.pexels.com/license/',
+      source: 'https://www.pexels.com/photo/23696872/',
+      note: null,
+    });
     // The balloons over Cappadocia in the Okavango's place (20 Dec 2026, the user's pick), with their own credit
     expect(find(sections, 'challenges:cappadocia-balloons')).toMatchObject({
       name: 'Hot air balloons over Cappadocia',
@@ -196,13 +218,16 @@ describe('creditSections', () => {
     for (const item of groups.flatMap((group) => group.entries)) {
       // The pages' photos need no credit beside them, but Giza's and Paharpur's on the guides' index
       // and Machu Picchu on the bucket list (the user's picks), credited here
-      if (!['countries:pyramids-of-giza', 'countries:paharpur-buddhist-vihara', 'bucket:machu-picchu'].includes(item.id)) {
-        expect(['Public domain', 'CC0', 'Pixabay Content License']).toContain(item.licence);
+      // (the user's own rally photos have none: 20 Dec 2026)
+      if (!['countries:pyramids-of-giza', 'countries:paharpur-buddhist-vihara', 'bucket:machu-picchu', 'challenges:mongol-rally-cars', 'challenges:mongol-rally-statue'].includes(item.id)) {
+        expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License']).toContain(item.licence);
       }
       // Vs mode's two keep their whole frame (both 3:2 already), and so do About's top two, Tokyo and the bucket list's three
       expect(item.note).toBe(
         item.id.startsWith('vs:') ||
-          ['about:friends-sunset', 'about:mountain-river', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id)
+          ['about:friends-sunset', 'about:mountain-river', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
+          // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
+          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id)
           ? null
           : CROPPED_WORDS,
       );

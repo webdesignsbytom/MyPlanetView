@@ -24,6 +24,7 @@ import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWo
 const LICENCE_PAGES = {
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Pixabay Content License': 'https://pixabay.com/service/license-summary/',
+  'Pexels License': 'https://www.pexels.com/license/',
 };
 
 // Said of a photo the site shows cut to another shape (Creative Commons 4.0 asks for it)
@@ -141,7 +142,8 @@ function pagesSection({ photos, nameOf }) {
       note: photo.cropped ? CROPPED_WORDS : null,
     }),
   );
-  // A landmark's photo credited as the landmark's; the balloons (20 Dec 2026, whole) with their own
+  // A landmark's photo credited as the landmark's; the balloons (20 Dec 2026, whole) and the zipline
+  // with their own, and the user's own rally photos (20 Dec 2026) as the site's
   const challenges = CHALLENGES_HERO_SLUGS.map((slug, at) => {
     const page = { id: 'challenges', place: 'At the top of the challenges pages' };
     const own = CHALLENGES_OWN_PHOTOS[slug];

@@ -1,25 +1,39 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, challengesHeroPictures } from '@/utils/challenges/challengePictures';
+import { CHALLENGES_HERO_SLUGS, CHALLENGES_OWN_PHOTOS, OUR_LICENCE, challengesHeroPictures } from '@/utils/challenges/challengePictures';
 import { LANDMARK_PHOTOS, LICENCES } from '@/utils/map/landmarkPhotos';
+import { CompanyName } from '@/utils/constants/constants';
 import { CHALLENGES_PAGE, CHANGE_CHALLENGE, START_CHALLENGE, VS_CARD } from '@/utils/challenges/challengeWords';
 
 // 19 Dec 2026, the user's wish: the challenges pages' top like About's, which shows no credit line
 describe('the challenges pages’ photos', () => {
   // A third the same day, the user's wish: "i want 3 photos"; the balloons over Cappadocia in the
-  // Okavango's place (20 Dec 2026, the user's pick), the user's Pixabay download
-  it('are three photos that need no credit, at two widths', () => {
-    expect(CHALLENGES_HERO_SLUGS).toEqual(['great-wall-of-china-badaling', 'cappadocia-balloons', 'uluru-kata-tjuta-national-park']);
+  // Okavango's place (20 Dec 2026, the user's pick), the user's Pixabay download; the user's own
+  // Mongol Rally photos in the Great Wall's and Uluru's places, and a fourth, a zipline over the
+  // jungle, the user's Pexels download (20 Dec 2026, the user's wishes)
+  it('are four photos that need no credit, at two widths', () => {
+    expect(CHALLENGES_HERO_SLUGS).toEqual(['mongol-rally-cars', 'cappadocia-balloons', 'mongol-rally-statue', 'jungle-zipline']);
     for (const slug of CHALLENGES_HERO_SLUGS) {
       const own = CHALLENGES_OWN_PHOTOS[slug];
+      // The user's own, credited to the site, all rights reserved, with no link
+      if (own?.ours) {
+        expect(own, slug).toMatchObject({ author: CompanyName, licence: OUR_LICENCE });
+        expect(own.source, slug).toBeUndefined();
+        continue;
+      }
       const licence = own ? own.licence : LICENCES[LANDMARK_PHOTOS[slug]?.[3]]?.[0];
-      expect(['Public domain', 'CC0', 'Pixabay Content License'], slug).toContain(licence);
+      expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License'], slug).toContain(licence);
     }
+    expect(OUR_LICENCE).toBe('All rights reserved');
+    expect(CHALLENGES_OWN_PHOTOS['mongol-rally-cars'].ours).toBe(true);
+    expect(CHALLENGES_OWN_PHOTOS['mongol-rally-statue'].ours).toBe(true);
     expect(CHALLENGES_OWN_PHOTOS['cappadocia-balloons']).toMatchObject({ author: 'seminpaek', source: 'https://pixabay.com/photos/hot-air-balloon-7217175/' });
-    const [wall, balloons, uluru] = challengesHeroPictures();
-    expect(wall.avif).toMatch(/great-wall-640\.avif 640w, .*great-wall-1200\.avif 1200w$/);
+    expect(CHALLENGES_OWN_PHOTOS['jungle-zipline']).toMatchObject({ author: 'jcarlospt', licence: 'Pexels License', source: 'https://www.pexels.com/photo/23696872/' });
+    const [cars, balloons, statue, zipline] = challengesHeroPictures();
+    expect(cars.avif).toMatch(/mongol-rally-cars-640\.avif 640w, .*mongol-rally-cars-1200\.avif 1200w$/);
     expect(balloons.webp).toMatch(/cappadocia-balloons-640\.webp 640w, .*cappadocia-balloons-1200\.webp 1200w$/);
-    expect(uluru.src).toContain('uluru-1200.webp');
+    expect(statue.src).toContain('mongol-rally-statue-1200.webp');
+    expect(zipline.webp).toMatch(/jungle-zipline-640\.webp 640w, .*jungle-zipline-1200\.webp 1200w$/);
   });
 });
 

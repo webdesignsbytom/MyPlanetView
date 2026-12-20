@@ -27,11 +27,31 @@ const THREE_PRINT_PLACES = [
   'right-0 top-[6%] w-[54%] rotate-[4deg] sm:right-[1%] sm:top-[14%] sm:w-[35%] sm:rotate-[5deg]',
 ];
 
-// The prints' box by how many there are: three's wider, and taller on phones
+// Four (the challenges pages', 20 Dec 2026, the user's wish: "i need a 4th image in the row"),
+// left to right: from sm in a row, tilted one way then the other, the middle two a little higher,
+// each just overlapping the next; on phones two rows of two, staggered, the second row's tops over
+// the first's feet, its two the other way round (the fourth on the left, the third on the right;
+// the same day, the user's wish: "on small screens swap the bottom 2 images around"). The
+// postmarks keep their places: one on the left print's foot, one on the right print's top corner
+const FOUR_PRINT_PLACES = [
+  'left-0 top-[2%] w-[54%] -rotate-[5deg] sm:left-[1%] sm:top-[16%] sm:w-[28%] sm:-rotate-6',
+  'right-0 top-[8%] w-[54%] rotate-[4deg] sm:left-[25%] sm:right-auto sm:top-[4%] sm:w-[28%] sm:rotate-2',
+  'right-0 top-[48%] w-[54%] -rotate-[3deg] sm:left-[48%] sm:right-auto sm:top-[8%] sm:w-[28%] sm:-rotate-2',
+  'left-[2%] top-[42%] w-[54%] rotate-[3deg] sm:left-auto sm:right-[1%] sm:top-[18%] sm:w-[28%] sm:rotate-[5deg]',
+];
+
+// The prints' box by how many there are: three's wider, and taller on phones; four's wider still
 const PRINTS_BOX = {
   2: 'aspect-[4/3] max-w-5xl sm:aspect-[5/2]',
   3: 'aspect-[6/5] max-w-6xl sm:aspect-[5/2]',
+  4: 'aspect-[1/1] max-w-7xl sm:aspect-[3/1]',
 };
+
+// The order they're drawn in, so the later ones lie over the earlier: the middle of three over
+// the other two; of four, the outer two first, then the third, then the second over all
+const DRAWN = { 2: [0, 1], 3: [0, 2, 1], 4: [0, 3, 2, 1] };
+// Each count's places
+const PLACES = { 2: PRINT_PLACES, 3: THREE_PRINT_PLACES, 4: FOUR_PRINT_PLACES };
 
 // Where its postmarks go, inside the prints' box: one on the left one's bottom corner, one on
 // the right one's top corner (About's, 17 Dec 2026)
@@ -54,9 +74,10 @@ const TITLE_SIZES = {
  * A page's top in the middle (About's, 17 Dec 2026, the user's design; the challenges pages', 19
  * Dec 2026, the user's wish: "a header like about"): the `kicker` between gold lines, the page's
  * one h1 (`title`, in capitals), a gold swash, a `tagline` in large italics and the `intro` under
- * it (`introId`, the page's description), then two or three photos on deckle-edged prints side by
+ * it (`introId`, the page's description), then two to four photos on deckle-edged prints side by
  * side (`pictures`, left to right, each utils/layout/heroPrints.js `printPicture`; PrintsHero's
- * HeroPrint; three in THREE_PRINT_PLACES, the middle one in front) with the page's `postmarks`
+ * HeroPrint; three in THREE_PRINT_PLACES, the middle one in front; four in FOUR_PRINT_PLACES, the
+ * challenges pages') with the page's `postmarks`
  * over them (placed with HERO_POSTMARK_LEFT and _RIGHT).
  * A page may lay its prints out its own way: `printPlaces`, a class per print (left to right, as
  * the places above), and `printsBox`, the prints' box (the country guides' index scatters its three,
@@ -93,23 +114,21 @@ function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline
 }
 
 /**
- * Two or three photos on deckle-edged prints side by side, as a page's top lays them (PageHero's;
+ * Two to four photos on deckle-edged prints side by side, as a page's top lays them (PageHero's;
  * and the Pricing page's three between the gifts and what every plan includes, 20 Dec 2026, the
  * user's wish: "in the layout the same as" the challenges pages'): `pictures` left to right, each
  * utils/layout/heroPrints.js `printPicture`, three in THREE_PRINT_PLACES with the middle one over
- * the other two; `postmarks` over them (placed with HERO_POSTMARK_LEFT and _RIGHT); a page's own
+ * the other two, four in FOUR_PRINT_PLACES; `postmarks` over them (placed with HERO_POSTMARK_LEFT and _RIGHT); a page's own
  * layout with `printPlaces` and `printsBox`; `lazy` for prints well down a page, fetched only as
  * they near the screen. Hidden from screen readers, as they're only pictures. `name` names its
  * data-* attributes (data-<name>-prints, -print); `className` adds to its box's. Nothing with
  * fewer than two pictures.
  */
 export function HeroPrintsRow({ name, pictures = [], postmarks = null, printPlaces = null, printsBox = null, lazy = false, className = '' }) {
-  const three = pictures.length >= 3;
-  const shown = three ? pictures.slice(0, 3) : pictures.slice(0, 2);
+  const shown = pictures.slice(0, 4);
   if (shown.length < 2) return null;
-  const places = printPlaces || (three ? THREE_PRINT_PLACES : PRINT_PLACES);
-  // Drawn so the middle of three is over the other two
-  const drawn = three ? [0, 2, 1] : [0, 1];
+  const places = printPlaces || PLACES[shown.length];
+  const drawn = DRAWN[shown.length];
   const box = ['relative w-full', printsBox || PRINTS_BOX[shown.length], className].filter(Boolean).join(' ');
   return (
     <div aria-hidden='true' {...{ [`data-${name}-prints`]: '' }} className={box}>

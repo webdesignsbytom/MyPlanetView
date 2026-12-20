@@ -1,47 +1,74 @@
 // The challenges pages' photos (19 Dec 2026, the user's wish: "a header like about"; a third the
-// same day, the user's wish: "i want 3 photos"): the Great Wall at Badaling, hot air balloons over
-// Cappadocia (20 Dec 2026, the user's pick, in the Okavango Delta's place: warm, and a sky full of
-// them racing) and Uluru, for a race round the world. Plain files built into the site with the
-// pages, never fetched from the bucket, converted once to AVIF (4:2:0, quality 55) and WebP
-// (quality 80) at 640 and 1200 wide: the Great Wall and Uluru from their postcard copies
-// (assets/media/postcardPhotos/<slug>-1200.webp), public domain (utils/map/landmarkPhotos.js holds
-// each one's licence), the balloons from the user's Pixabay download (1920 × 1280, already 3:2),
-// whose licence asks for no credit. A test checks each licence, so the pages need no credit line;
-// the credits page lists them, the balloons by their own credit (CHALLENGES_OWN_PHOTOS).
-import greatWall640Avif from '@/assets/challenges/great-wall-640.avif';
-import greatWall640Webp from '@/assets/challenges/great-wall-640.webp';
-import greatWall1200Avif from '@/assets/challenges/great-wall-1200.avif';
-import greatWall1200Webp from '@/assets/challenges/great-wall-1200.webp';
+// same day, the user's wish: "i want 3 photos"; a fourth on 20 Dec 2026, the user's wish: "i need a
+// 4th image in the row"): a race round the world. Left to right, the Mongol Rally's cars at sunset
+// (20 Dec 2026, the user's own photo, in the Great Wall's place), hot air balloons over Cappadocia
+// (20 Dec 2026, the user's pick, in the Okavango Delta's place: warm, and a sky full of them
+// racing), a rally car at the Genghis Khan statue (20 Dec 2026, the user's own photo, in Uluru's
+// place) and a zipline over the jungle (the user's Pexels download). Plain files built into the
+// site with the pages, never fetched from the bucket, converted once to AVIF (4:2:0, quality 55)
+// and WebP (quality 80) at 640 and 1200 wide: the rally photos cut to 3:2 from the user's own
+// (their folder Design Files/MyPlanetView/Images, mongol-rally-cars-and-travel-cropped.jpg and
+// mongolia-rally-travel-with-statue.jpg), the balloons from the user's Pixabay download (1920 ×
+// 1280, already 3:2), the zipline cut to 3:2 from the user's Pexels download (4898 × 2965), softened
+// a little (blur 0.6) and at AVIF 45, WebP 72, as the jungle's leaves made it four times the
+// others' weight. Pixabay's and Pexels' licences ask for no credit. A test checks each one needs
+// none, so the pages need no credit line; the credits page lists them by their own credits
+// (CHALLENGES_OWN_PHOTOS), the user's own as the site's, all rights reserved.
+import rallyCars640Avif from '@/assets/challenges/mongol-rally-cars-640.avif';
+import rallyCars640Webp from '@/assets/challenges/mongol-rally-cars-640.webp';
+import rallyCars1200Avif from '@/assets/challenges/mongol-rally-cars-1200.avif';
+import rallyCars1200Webp from '@/assets/challenges/mongol-rally-cars-1200.webp';
 import balloons640Avif from '@/assets/challenges/cappadocia-balloons-640.avif';
 import balloons640Webp from '@/assets/challenges/cappadocia-balloons-640.webp';
 import balloons1200Avif from '@/assets/challenges/cappadocia-balloons-1200.avif';
 import balloons1200Webp from '@/assets/challenges/cappadocia-balloons-1200.webp';
-import uluru640Avif from '@/assets/challenges/uluru-640.avif';
-import uluru640Webp from '@/assets/challenges/uluru-640.webp';
-import uluru1200Avif from '@/assets/challenges/uluru-1200.avif';
-import uluru1200Webp from '@/assets/challenges/uluru-1200.webp';
+import rallyStatue640Avif from '@/assets/challenges/mongol-rally-statue-640.avif';
+import rallyStatue640Webp from '@/assets/challenges/mongol-rally-statue-640.webp';
+import rallyStatue1200Avif from '@/assets/challenges/mongol-rally-statue-1200.avif';
+import rallyStatue1200Webp from '@/assets/challenges/mongol-rally-statue-1200.webp';
+import zipline640Avif from '@/assets/challenges/jungle-zipline-640.avif';
+import zipline640Webp from '@/assets/challenges/jungle-zipline-640.webp';
+import zipline1200Avif from '@/assets/challenges/jungle-zipline-1200.avif';
+import zipline1200Webp from '@/assets/challenges/jungle-zipline-1200.webp';
+import { CompanyName } from '@/utils/constants/constants';
 import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
- * The header's three prints, left to right (the middle one in front): each by its landmark photo's
- * slug, or by a key of its own where its photo is no landmark's (CHALLENGES_OWN_PHOTOS).
+ * The header's four prints, left to right: each by its landmark photo's slug, or by a key of its
+ * own where its photo is no landmark's (CHALLENGES_OWN_PHOTOS; all four now).
  */
-export const CHALLENGES_HERO_SLUGS = Object.freeze(['great-wall-of-china-badaling', 'cappadocia-balloons', 'uluru-kata-tjuta-national-park']);
-/** The prints whose photo is no landmark's, each with its own credit (the credits page's): key → { title, author, licence, source }. */
+export const CHALLENGES_HERO_SLUGS = Object.freeze(['mongol-rally-cars', 'cappadocia-balloons', 'mongol-rally-statue', 'jungle-zipline']);
+// The user's own photos' licence, as the credits page shows it: theirs, not free to reuse
+export const OUR_LICENCE = 'All rights reserved';
+
+/**
+ * The prints whose photo is no landmark's, each with its own credit (the credits page's): key →
+ * { title, author, licence, source }. The user's own photos are `ours`, credited to the site,
+ * all rights reserved, with no link.
+ */
 export const CHALLENGES_OWN_PHOTOS = Object.freeze({
+  'mongol-rally-cars': Object.freeze({ title: 'Mongol Rally cars at sunset', author: CompanyName, licence: OUR_LICENCE, ours: true }),
   'cappadocia-balloons': Object.freeze({
     title: 'Hot air balloons over Cappadocia',
     author: 'seminpaek',
     licence: 'Pixabay Content License',
     source: 'https://pixabay.com/photos/hot-air-balloon-7217175/',
   }),
+  'mongol-rally-statue': Object.freeze({ title: 'A Mongol Rally car at the Genghis Khan statue', author: CompanyName, licence: OUR_LICENCE, ours: true }),
+  'jungle-zipline': Object.freeze({
+    title: 'A zipline over the jungle',
+    author: 'jcarlospt',
+    licence: 'Pexels License',
+    source: 'https://www.pexels.com/photo/23696872/',
+  }),
 });
 
 const FILES = {
-  'great-wall-of-china-badaling': { 640: [greatWall640Avif, greatWall640Webp], 1200: [greatWall1200Avif, greatWall1200Webp] },
+  'mongol-rally-cars': { 640: [rallyCars640Avif, rallyCars640Webp], 1200: [rallyCars1200Avif, rallyCars1200Webp] },
   'cappadocia-balloons': { 640: [balloons640Avif, balloons640Webp], 1200: [balloons1200Avif, balloons1200Webp] },
-  'uluru-kata-tjuta-national-park': { 640: [uluru640Avif, uluru640Webp], 1200: [uluru1200Avif, uluru1200Webp] },
+  'mongol-rally-statue': { 640: [rallyStatue640Avif, rallyStatue640Webp], 1200: [rallyStatue1200Avif, rallyStatue1200Webp] },
+  'jungle-zipline': { 640: [zipline640Avif, zipline640Webp], 1200: [zipline1200Avif, zipline1200Webp] },
 };
 
-/** The header's three prints, `{ key, avif, webp, src }` each, left to right. */
+/** The header's four prints, `{ key, avif, webp, src }` each, left to right. */
 export const challengesHeroPictures = () => CHALLENGES_HERO_SLUGS.map((slug) => printPicture(slug, FILES[slug]));

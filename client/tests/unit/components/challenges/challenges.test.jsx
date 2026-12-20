@@ -568,7 +568,7 @@ describe('ChallengeDetail', () => {
     const hero = container.querySelector('[data-challenges-hero]');
     expect(hero.querySelector('h1').id).toBe('challenge-page-heading');
     expect(hero.textContent).toContain('On now');
-    expect(hero.querySelectorAll('[data-challenges-print]')).toHaveLength(3);
+    expect(hero.querySelectorAll('[data-challenges-print]')).toHaveLength(4);
     expect(container.querySelector('[data-challenge-content]').className).toContain('lg:w-3/4');
   });
 

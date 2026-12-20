@@ -55,7 +55,7 @@ test.describe('Friends challenges', () => {
     await page.goto('/challenges');
     await expect(page.getByRole('heading', { level: 1, name: 'Challenges' })).toBeVisible();
     const hero = page.locator('[data-challenges-hero]');
-    await expect(hero.locator('[data-challenges-print] img')).toHaveCount(3);
+    await expect(hero.locator('[data-challenges-print] img')).toHaveCount(4);
     await expect(page.getByRole('region', { name: 'Start a challenge' }).locator('[data-boarding-pass]')).toBeVisible();
     // Nothing wider than the screen, the title's one long word included
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

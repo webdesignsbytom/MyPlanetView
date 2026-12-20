@@ -43,15 +43,31 @@ describe('ChallengesPage', () => {
   });
 
   // 19 Dec 2026, the user's wish: "a header like about"
-  it('opens with About’s top: its words, three prints and the postmarks, and says what a challenge counts', () => {
+  it('opens with About’s top: its words, four prints (20 Dec 2026) and the postmarks, and says what a challenge counts', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const { main } = onlyMain();
     expect(main.getAttribute('aria-describedby')).toBe('challenges-page-intro');
     const hero = main.querySelector('[data-challenges-hero]');
     expect(hero.textContent).toContain(CHALLENGES_PAGE.tagline);
     expect(document.getElementById('challenges-page-intro').textContent).toBe(CHALLENGES_PAGE.intro);
-    expect(hero.querySelectorAll('[data-challenges-print] img')).toHaveLength(3);
+    expect(hero.querySelectorAll('[data-challenges-print] img')).toHaveLength(4);
     expect(hero.querySelector('[data-challenges-postmark="race"]').textContent).toContain('RACE YOUR');
+    // 20 Dec 2026, the user's wishes: on phones the site's name in the middle, tilted, and a green one
+    // on the top left; on large screens that one on the second print's top left corner and a brown one
+    // small under the third; neither in between
+    const stamp = (name) => hero.querySelector(`[data-challenges-postmark="${name}"]`);
+    const classes = (name) => stamp(name).getAttribute('class').split(' ');
+    expect(classes('name')).toEqual(expect.arrayContaining(['left-[41%]', 'top-[37%]', '-rotate-12', 'sm:bottom-0', 'sm:left-0', 'sm:top-auto', 'sm:-rotate-6']));
+    expect(stamp('go').textContent).toContain('READY, SET');
+    expect(classes('go')).toEqual(expect.arrayContaining(['block', 'left-0', 'w-[24%]', '-rotate-[7deg]', 'sm:hidden', 'lg:block', 'lg:left-[27%]', 'lg:w-[13.5%]']));
+    // With wavy lines on every screen, running off to its right
+    expect(stamp('go').getAttribute('viewBox')).toBe('0 0 300 200');
+    expect(stamp('world').textContent).toContain('AROUND THE');
+    // Each tilted a little, none straight and level (the same day, the user's wish)
+    expect(classes('race')).toContain('rotate-[8deg]');
+    for (const name of ['name', 'race', 'go', 'world']) expect(classes(name).some((one) => /rotate-(?!0)/.test(one)), name).toBe(true);
+    // The ship one on phones on the bottom left print's foot, on large screens under the third
+    expect(classes('world')).toEqual(expect.arrayContaining(['block', 'left-[21%]', 'top-[71%]', 'w-[16%]', 'sm:hidden', 'lg:block', 'lg:left-[58%]', 'lg:top-[62%]', 'lg:w-[6%]', 'lg:-rotate-[5deg]']));
     expect(main.textContent).not.toContain('theme photos');
     // The rest three quarters of its width from lg
     expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-3/4');
