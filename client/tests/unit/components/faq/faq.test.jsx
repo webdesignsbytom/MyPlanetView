@@ -208,7 +208,9 @@ describe('FaqContactCard', () => {
 });
 
 describe('FaqCta', () => {
-  it('signed out: start a map or compare the plans, with its photo and compass rose', () => {
+  // Since 20 Dec 2026 (the user's wish) the ticket every banner back to the map is, a compass on an
+  // old map on its right (a sunset and a drawn compass rose before)
+  it('signed out: start a map or compare the plans, on the ticket with a photo of a map', () => {
     const { container } = renderPage(<FaqCta />, { path: FAQ_PAGE_URL });
     expect(container.querySelector('h2#faq-cta-heading').textContent).toBe(faqCta.title);
     const links = [...container.querySelectorAll('[data-call-to-action] a')].map((a) => [a.textContent, a.getAttribute('href')]);
@@ -216,10 +218,11 @@ describe('FaqCta', () => {
       ['Start your map, free', SIGN_UP_PAGE_URL],
       ['Compare the plans', PRICING_PAGE_URL],
     ]);
-    const picture = container.querySelector('[data-call-to-action-picture]');
-    expect(picture.getAttribute('aria-hidden')).toBe('true');
-    expect(picture.querySelector('img').getAttribute('src')).toContain('papahanaumokuakea-1200');
-    expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeTruthy();
+    expect(container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
+    const photo = container.querySelector('[data-call-to-action-photo]');
+    expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(photo.querySelector('img').getAttribute('src')).toContain('compass-map-1600');
+    expect(container.querySelector('[data-call-to-action] svg[viewBox="-50 -50 100 100"]')).toBeNull();
     // “Still have a question?” is beside the questions now
     expect(container.textContent).not.toContain('Still have a question?');
   });

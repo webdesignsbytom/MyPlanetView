@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import CallToAction from '@/components/common/CallToAction';
+import CallToAction, { CTA_KICKER } from '@/components/common/CallToAction';
 
 const show = (props = {}) =>
   render(
@@ -11,22 +11,69 @@ const show = (props = {}) =>
     </MemoryRouter>,
   );
 
+// 20 Dec 2026, the user's wish: every page's banner back to the map is one ticket, the Pricing
+// page's "photo on the right" in the style of About's "Choose your travel class", with a photo of a map
 describe('CallToAction', () => {
-  it('is a section named by its heading, with its line and its link', () => {
+  it('is a section named by its heading, with its kicker, its line and its link', () => {
     const { container } = show();
     const section = container.querySelector('section[data-call-to-action]');
     expect(section.getAttribute('aria-labelledby')).toBe('cta-heading');
     expect(container.querySelector('h2#cta-heading').textContent).toBe('Start your map');
-    expect(container.querySelector('p').textContent).toBe('Creating a map is free.');
+    expect(container.querySelector('[data-cta-kicker]').textContent).toBe(CTA_KICKER);
+    expect(container.querySelector('[data-cta-text]').textContent).toBe('Creating a map is free.');
     const link = container.querySelector('a');
     expect(link.getAttribute('href')).toBe('/sign-up');
     expect(link.textContent).toBe('Start your map');
+    // The site's main button, its arrow decoration
+    expect(link.className).toContain('btn-atlas');
+    expect(link.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('is one box: the card’s own, with no ruled box inside it', () => {
+  it('takes a kicker of its own', () => {
+    const { container } = show({ kicker: 'Plans and prices' });
+    expect(container.querySelector('[data-cta-kicker]').textContent).toBe('Plans and prices');
+  });
+
+  it('is a ticket: a dashed line under the title across to the photo’s perforation, punched at both ends', () => {
     const { container } = show();
-    expect(container.querySelector('section').className).toContain('ticket-edge');
-    expect(container.querySelector('[class*="border-double"]')).toBeNull();
+    const section = container.querySelector('section');
+    expect(section.classList.contains('stub-ticket')).toBe(true);
+    expect(section.className).toContain('overflow-hidden');
+    const across = section.querySelector('[data-call-to-action-line="across"]');
+    expect(across.getAttribute('aria-hidden')).toBe('true');
+    expect(across.className).toContain('border-dashed');
+    // After the title, before the words
+    expect(across.previousElementSibling.querySelector('#cta-heading')).not.toBeNull();
+    expect(across.nextElementSibling.querySelector('[data-cta-text]')).not.toBeNull();
+    const down = section.querySelector('[data-call-to-action-line="down"]');
+    expect(down.getAttribute('aria-hidden')).toBe('true');
+    expect(down.className).toContain('lg:border-l-2');
+    // On a phone the photo comes first, across the top
+    expect(down.className).toContain('order-first');
+    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(section.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('has a compass on an old map on its right unless given another photo, only decoration', () => {
+    const { container } = show();
+    const photo = container.querySelector('[data-call-to-action-photo]');
+    expect(photo.dataset.callToActionPhoto).toBe('compass-map');
+    expect(photo.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(photo.querySelector('source').getAttribute('srcset')).toMatch(/compass-map-960\.avif 960w, .*compass-map-1600\.avif 1600w$/);
+    const img = photo.querySelector('img');
+    expect(img.getAttribute('src')).toMatch(/compass-map-1600\.webp$/);
+    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('loading')).toBe('lazy');
+    // The compass is on the photo's left, so a narrower part keeps it
+    expect(img.style.objectPosition).toBe('15% 50%');
+  });
+
+  it('shows the photo it’s given', () => {
+    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
+    const { container } = show({ picture });
+    const photo = container.querySelector('[data-call-to-action-photo="bay"]');
+    expect(photo.querySelector('img').getAttribute('src')).toBe('bay-640.webp');
+    expect(photo.querySelector('img').style.objectPosition).toBe('');
   });
 
   it('takes a quieter second button beside the first', () => {
@@ -36,76 +83,24 @@ describe('CallToAction', () => {
       ['Start your map', '/sign-up'],
       ['Compare the plans', '/pricing'],
     ]);
-    expect(links[0].className).toContain('btn-poster');
+    expect(links[0].className).toContain('btn-atlas');
     expect(links[1].className).toContain('btn-paper');
-    // The two share one cell of the section's grid
+    // The two share one cell beside the barcode
     expect(links[0].parentElement).toBe(links[1].parentElement);
+    expect(links[0].parentElement.hasAttribute('data-cta-buttons')).toBe(true);
   });
 
-  it('has no box of its own where it sits on a card already', () => {
-    const { container } = show({ framed: false });
-    expect(container.querySelector('section').className).not.toContain('ticket-edge');
-    expect(container.querySelector('[class*="border-double"]')).toBeNull();
+  it('names a link by where it goes when told', () => {
+    const { container } = show({ link: { to: '/map', label: 'Open your map', description: 'your map' } });
+    expect(container.querySelector('a').getAttribute('aria-label')).toBe('Go to your map');
   });
 
-  // 17 Dec 2026, the FAQ's design: a photo fading in on its left, a compass rose on its right
-  it('takes a photo out of its grid and an ornament beside its words, the buttons under them', () => {
-    const picture = { key: 'lake', avif: 'lake-640.avif 640w, lake-1200.avif 1200w', webp: 'lake-640.webp 640w, lake-1200.webp 1200w', src: 'lake-1200.webp' };
-    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare the plans' }, picture, ornament: <svg data-test-ornament='' /> });
+  it('marks itself by the name it’s given (About’s banner to the plans)', () => {
+    const { container } = show({ name: 'about-plans' });
     const section = container.querySelector('section');
-    const shown = section.querySelector('picture[data-call-to-action-picture]');
-    expect(shown.getAttribute('aria-hidden')).toBe('true');
-    // Placed out of the grid, so it takes none of its cells
-    expect(shown.className).toContain('absolute');
-    expect(shown.querySelector('source').getAttribute('srcset')).toBe(picture.avif);
-    const img = shown.querySelector('img');
-    expect(img.getAttribute('src')).toBe('lake-1200.webp');
-    expect(img.getAttribute('alt')).toBe('');
-    expect(img.getAttribute('loading')).toBe('lazy');
-    expect(section.className).toContain('isolate');
-    // The ornament beside the words from lg, the buttons under the words
-    const ornament = section.querySelector('[data-test-ornament]').parentElement;
-    expect(ornament.className).toContain('hidden lg:col-start-2');
-    expect(section.querySelector('a').parentElement.className).toContain('lg:col-start-1');
-  });
-
-  // 19 Dec 2026, the Pricing page's design: the photo on the right, fading leftwards into the card
-  it('puts its photo on the right from lg when asked, the words on its left; on the left by default', () => {
-    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
-    const right = show({ picture, pictureAt: 'right' });
-    const shown = right.container.querySelector('picture[data-call-to-action-picture="right"]');
-    expect(shown.className).toContain('lg:left-auto');
-    expect(shown.className).toContain('to_left');
-    expect(right.container.querySelector('section').className).toContain('lg:pr-[40%]');
-    expect(right.container.querySelector('section').className).not.toContain('lg:pl-[40%]');
-    right.unmount();
-    const left = show({ picture });
-    expect(left.container.querySelector('picture[data-call-to-action-picture="left"]').className).toContain('lg:right-auto');
-    expect(left.container.querySelector('section').className).toContain('lg:pl-[40%]');
-  });
-
-  // 17 Dec 2026, About's design: the words and button in the middle, mountains on the left and a
-  // plane on the right
-  it('can keep its words and button in the middle, with art at its left and the ornament at its right', () => {
-    const { container } = show({ centred: true, art: <svg data-test-art='' />, ornament: <svg data-test-ornament='' /> });
-    const section = container.querySelector('section');
-    expect(section.className).toContain('text-center');
-    expect(section.className).not.toContain('lg:text-left');
-    expect(section.className).toContain('lg:px-[22%]');
-    const art = section.querySelector('[data-call-to-action-art]');
-    expect(art.getAttribute('aria-hidden')).toBe('true');
-    expect(art.className).toContain('absolute');
-    expect(art.querySelector('[data-test-art]')).toBeTruthy();
-    const ornament = section.querySelector('[data-test-ornament]').parentElement;
-    expect(ornament.className).toContain('absolute');
-    expect(ornament.className).not.toContain('lg:col-start-2');
-    expect(section.querySelector('a').className).not.toMatch(/lg:justify-self|lg:col-start/);
-  });
-
-  it('has neither when given none, its button at the right from lg', () => {
-    const { container } = show();
-    expect(container.querySelector('picture')).toBeNull();
-    expect(container.querySelector('section').className).not.toContain('isolate');
-    expect(container.querySelector('a').className).toContain('lg:justify-self-end');
+    expect(section.hasAttribute('data-about-plans')).toBe(true);
+    expect(section.hasAttribute('data-call-to-action')).toBe(false);
+    expect(section.querySelector('[data-about-plans-line="across"]')).not.toBeNull();
+    expect(section.querySelector('[data-about-plans-photo]')).not.toBeNull();
   });
 });

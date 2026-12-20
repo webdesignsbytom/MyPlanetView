@@ -10,9 +10,9 @@ import {
   dayKey,
   dueToSettle,
   effectiveTarget,
-  isAllTime,
   isProofMeasure,
   rankMembers,
+  settlesByTarget,
   standing,
   withMedals,
 } from '../../utils/challenges.js';
@@ -105,9 +105,8 @@ export function settleFromBoard(challenge, board, now = new Date()) {
   return settleChallengeInDB({ challenge, results, endedOn, now });
 }
 
-// Settled now: past its 7 days' count, or all time with a target someone reached
-const settlesNow = (challenge, board, now) =>
-  dueToSettle(challenge, now) || (isAllTime(challenge) && Boolean(board.target) && board.rows.some((r) => r.reachedAt));
+// Settled now: past its 7 days' count, or all time with a target someone reached once two count
+const settlesNow = (challenge, board, now) => dueToSettle(challenge, now) || settlesByTarget(challenge, board.target, board.rows);
 
 /**
  * A challenge's board as it stands now: worked out, kept, and settled when due. -> `{ settled,

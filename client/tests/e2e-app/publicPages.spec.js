@@ -33,6 +33,31 @@ function kickerGaps(kicker) {
 }
 
 test.describe('Public pages', () => {
+  // 20 Dec 2026, the user's wish: the Pricing page's "photo on the right" for every banner back to
+  // the map, "the same style of this choose your travel class container", with "a image of a map"
+  test('every banner back to the map is the ticket with a compass on an old map, its photo on the right or on top', { tag: '@phone' }, async ({ page }) => {
+    const wide = page.viewportSize().width >= 1024;
+    for (const path of ['/about', '/faq', '/daily-landmark-game']) {
+      await page.goto(path);
+      const banner = page.locator('section[data-call-to-action]');
+      await banner.scrollIntoViewIfNeeded();
+      await expect(banner).toHaveClass(/stub-ticket/);
+      const photo = banner.locator('[data-call-to-action-photo="compass-map"] img');
+      await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+      // A link to the map (signed in, as mock mode is) and the dashed line under the title
+      await expect(banner.locator('a').first()).toHaveAttribute('href', '/map');
+      await expect(banner.locator('[data-call-to-action-line="across"]')).toHaveCSS('border-top-style', 'dashed');
+      const title = await banner.getByRole('heading', { level: 2 }).boundingBox();
+      const shown = await photo.boundingBox();
+      const edge = await banner.boundingBox();
+      // The photo runs out to the ticket's edge
+      expect(Math.abs(shown.x + shown.width - (edge.x + edge.width))).toBeLessThanOrEqual(1.5);
+      if (wide) expect(shown.x).toBeGreaterThan(title.x + title.width);
+      else expect(shown.y + shown.height).toBeLessThan(title.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+
   // 17 Dec 2026, the user's design and wish: the bucket list's cream paper, two prints under the
   // title, a good amount of words for search engines, then who it's for, how it works, privacy,
   // who runs it and a way to start
@@ -434,8 +459,8 @@ test.describe('Public pages', () => {
     await questions.getByRole('button', { name: 'Where do the practical facts come from?' }).click();
     await expect(questions.getByText(/^From Wikidata/)).toBeVisible();
 
-    // The closing card's photo, then a press on France's summary opens its guide
-    const closing = page.locator('[data-call-to-action-picture] img');
+    // The closing banner's photo of a map, then a press on France's summary opens its guide
+    const closing = page.locator('[data-call-to-action-photo="compass-map"] img');
     await closing.scrollIntoViewIfNeeded();
     await expect.poll(() => closing.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     const summary = france.locator('p.text-sm').first();
@@ -1155,11 +1180,12 @@ test.describe('The atlas look', () => {
     await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
     await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByRole('link', { name: 'Read the FAQ on plans and prices' })).toHaveAttribute('href', '/faq#faq-plans');
-    // The banner at the foot, its photo on the right
+    // The banner at the foot, its own photo on the right (the ticket every closing banner is since
+    // 20 Dec 2026)
     const banner = page.locator('[data-call-to-action]');
     await banner.scrollIntoViewIfNeeded();
     await expect(banner.getByRole('heading', { name: 'Start mapping your world today' })).toBeVisible();
-    await expect(banner.locator('[data-call-to-action-picture="right"] img')).toBeVisible();
+    await expect(banner.locator('[data-call-to-action-photo="ha-long-bay"] img')).toBeVisible();
 
     // Navy cards on the cream paper in light mode; cream cards on the leather in dark
     const plan = page.locator('[data-plan-card="FREE"]');

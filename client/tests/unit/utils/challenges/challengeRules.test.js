@@ -106,3 +106,44 @@ describe('the rules', () => {
     for (const [body, measure] of cases) expect(client.parseProofInput(body, measure)).toEqual(server.parseProofInput(body, measure));
   });
 });
+
+describe('ending by a target, and a proof’s photo (the server’s answers)', () => {
+  const allTime = { startsOn: null, endsOn: null };
+  const reached = { counting: true, reachedAt: day('2020-01-01') };
+  const counting = { counting: true, reachedAt: null };
+
+  it('ends an all-time challenge at its target only once two count', () => {
+    for (const [challenge, target, rows] of [
+      [allTime, 10, [reached, counting]],
+      [allTime, 10, [reached]],
+      [allTime, 10, [reached, { counting: false, reachedAt: null }]],
+      [allTime, null, [reached, counting]],
+      [{ startsOn: '2027-01-01', endsOn: '2027-01-31' }, 10, [reached, counting]],
+    ]) {
+      const theirs = challenge.startsOn ? { startsOn: day(challenge.startsOn), endsOn: day(challenge.endsOn) } : challenge;
+      expect(client.settlesByTarget(challenge, target, rows)).toBe(server.settlesByTarget(theirs, target, rows));
+    }
+    expect(client.settlesByTarget(allTime, 10, [reached])).toBe(false);
+  });
+
+  it('counts a proof’s photo as the server does', () => {
+    const photo = { mapId: 'm', kind: 'PHOTO', hidden: false, shotAt: day('2027-01-10') };
+    const window = { from: day('2027-01-01'), before: day('2027-02-01') };
+    for (const [p, mapId, w] of [
+      [photo, 'm', null],
+      [photo, 'm', window],
+      [{ ...photo, hidden: true }, 'm', null],
+      [{ ...photo, kind: 'VIDEO' }, 'm', null],
+      [photo, 'other', null],
+      [null, 'm', null],
+      [{ ...photo, shotAt: day('2026-12-31') }, 'm', window],
+    ]) {
+      expect(client.proofPhotoCounts(p, mapId, w)).toBe(server.proofPhotoCounts(p, mapId, w));
+    }
+  });
+
+  it('offers the proof picker only photos taken in the dates', () => {
+    expect(client.proofPhotoDates({ startsOn: '2027-01-01', endsOn: '2027-01-31' })).toEqual({ shotFrom: '2027-01-01', shotTo: '2027-02-01' });
+    expect(client.proofPhotoDates({ startsOn: null, endsOn: null })).toEqual({});
+  });
+});

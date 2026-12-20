@@ -15,7 +15,7 @@ import TextInput from '@/components/ui/TextInput';
 import MomentPhotoPicker from '@/components/moments/MomentPhotoPicker';
 import PhotoUploader from '@/components/photos/PhotoUploader';
 // Utils
-import { CHALLENGE_LIMITS } from '@/utils/challenges/challengeRules';
+import { CHALLENGE_LIMITS, proofPhotoDates } from '@/utils/challenges/challengeRules';
 import { PROOF_WORDS, challengeName } from '@/utils/challenges/challengeWords';
 import { trackChallengeProof } from '@/utils/analytics/siteActions';
 
@@ -44,6 +44,8 @@ function ChallengeProofDialog({ challenge, thing = null, mapId, onSaved, onClose
       ? { mapId, trips: null, uploadRules: map.uploadRules, photoCounts: map.photoCounts || null, videoCounts: map.videoCounts || null, isOwner, onUploaded: () => {} }
       : null;
   const title = thing ? `Tick off: ${thing.title}` : `${PROOF_WORDS.add}: ${challenge.resultName ?? 'result'}`;
+  // Only photos that can count: the map that counts and, with dates, those taken in them
+  const source = useMemo(() => ({ mapId, ...proofPhotoDates(challenge) }), [mapId, challenge]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -79,7 +81,7 @@ function ChallengeProofDialog({ challenge, thing = null, mapId, onSaved, onClose
             </p>
             <MomentPhotoPicker
               idPrefix={`${uid}-photo`}
-              source={{ mapId }}
+              source={source}
               chosen={chosen}
               onChange={setChosen}
               max={1}

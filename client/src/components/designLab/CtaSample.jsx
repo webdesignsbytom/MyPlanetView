@@ -1,6 +1,4 @@
 import React from 'react';
-// Utils
-import { countriesBannerPicture } from '@/utils/countries/countriesPictures';
 // Components
 import AboutCta from '@/components/about/AboutCta';
 import CountryStartMap from '@/components/countries/CountryStartMap';
@@ -30,13 +28,13 @@ function CtaSample({ type }) {
     case 'guide':
       return (
         <div className={`grid ${UNDER_HERO_WIDTH}`}>
-          <CountryStartMap named='France' centred headingId='lab-cta-guide-heading' />
+          <CountryStartMap named='France' headingId='lab-cta-guide-heading' />
         </div>
       );
     case 'countries':
       return (
         <div className={`grid ${UNDER_HERO_WIDTH}`}>
-          <CountryStartMap picture={countriesBannerPicture()} headingId='lab-cta-countries-heading' />
+          <CountryStartMap headingId='lab-cta-countries-heading' />
         </div>
       );
     // Its own component holds its width

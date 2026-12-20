@@ -109,6 +109,22 @@ export const isOpen = (challenge, now = new Date()) => ['UPCOMING', 'RUNNING'].i
 /** Results can be added while it counts: running, or in its 7 days' count. */
 export const takesProofs = (challenge, now = new Date()) => ['RUNNING', 'FINAL_COUNT'].includes(challengeStatus(challenge, now));
 
+/**
+ * An all-time challenge with a target ends once someone reaches it, but only once two people
+ * count (a map of theirs counting): otherwise one started by someone already past its target
+ * ended the moment it was made, before anyone could join. `rows`: `[{ counting, reachedAt }]`.
+ */
+export const settlesByTarget = (challenge, target, rows) =>
+  isAllTime(challenge) && Boolean(target) && rows.filter((row) => row.counting).length >= 2 && rows.some((row) => row.reachedAt);
+
+/**
+ * Does a proof's photo still count for its person: a photo (never a video), shown, on the map
+ * that counts for them and, with dates, taken in them? One that doesn't (hidden since, deleted,
+ * on a map that no longer counts) can be replaced by another for the same thing.
+ */
+export const proofPhotoCounts = (photo, mapId, window = null) =>
+  Boolean(photo) && Boolean(mapId) && photo.mapId === mapId && photo.kind === 'PHOTO' && !photo.hidden && inWindow(photo.shotAt, window);
+
 /** The target that counts: its own, else a list's every thing (`itemCount`). */
 export const effectiveTarget = (challenge, itemCount = 0) =>
   challenge.target ?? (challenge.measure === 'CHECKLIST' && itemCount > 0 ? itemCount : null);

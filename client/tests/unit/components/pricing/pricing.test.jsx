@@ -413,8 +413,10 @@ describe('PricingCta', () => {
   it('starts a map for a visitor, shows the plan to someone signed in', () => {
     const visitor = renderPage(<PricingCta />);
     expect(visitor.container.querySelector('#pricing-cta-heading').textContent).toBe(pricingCta.title);
-    // Ha Long Bay on its right (19 Dec 2026, the user's design)
-    const photo = visitor.container.querySelector('picture[data-call-to-action-picture="right"]');
+    // Ha Long Bay on its right (19 Dec 2026, the user's design), on the ticket every closing banner
+    // is since 20 Dec 2026 (the user's wish), its own photo as its button goes to the plans
+    expect(visitor.container.querySelector('[data-call-to-action]').classList.contains('stub-ticket')).toBe(true);
+    const photo = visitor.container.querySelector('picture[data-call-to-action-photo="ha-long-bay"]');
     expect(photo.querySelector('img').getAttribute('src')).toContain('banner-ha-long-bay-1200.webp');
     expect(linkText(visitor.container)).toBe('Start your map');
     expect(visitor.container.querySelector('a').getAttribute('href')).toBe('/sign-up');

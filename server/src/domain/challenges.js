@@ -87,9 +87,14 @@ export const joinChallengeInDB = ({ challengeId, userId, mapId, memberCap, perUs
 export const setEntryMap = (challengeId, userId, mapId) =>
   prisma.friendChallengeEntry.update({ where: { challengeId_userId: { challengeId, userId } }, data: { mapId } });
 
-/** -> true if they were in it */
-export const deleteChallengeEntry = async (challengeId, userId) =>
-  (await prisma.friendChallengeEntry.deleteMany({ where: { challengeId, userId } })).count > 0;
+/** Leave a challenge: their place and the proofs they added go (docs/JOBS.md job 23). -> true if they were in it */
+export const deleteChallengeEntry = async (challengeId, userId) => {
+  const [, left] = await prisma.$transaction([
+    prisma.friendChallengeProof.deleteMany({ where: { challengeId, userId } }),
+    prisma.friendChallengeEntry.deleteMany({ where: { challengeId, userId } }),
+  ]);
+  return left.count > 0;
+};
 
 
 export const resetJoinCodeInDB = (id) =>
@@ -197,13 +202,20 @@ export const findProofPhoto = (photoId) =>
 
 /**
  * Add a proof, unless the person has `perPersonCap` in the challenge already or has done that
- * thing (counted with their entry locked). -> `{ proof }`, `{ full: true }` or `{ taken: true }`
+ * thing (counted with their entry locked). A thing's earlier proof whose photo no longer counts
+ * (`stillCounts(photo)` false: hidden since, or on a map that no longer counts for them) is
+ * replaced, so a thing can always be proved again. -> `{ proof }`, `{ full: true }` or `{ taken: true }`
  */
-export const createProofInDB = ({ challengeId, userId, data, perPersonCap }) =>
+export const createProofInDB = ({ challengeId, userId, data, perPersonCap, stillCounts = () => true }) =>
   prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "friend_challenge_entry" WHERE "challengeId" = ${challengeId} AND "userId" = ${userId} FOR NO KEY UPDATE`;
+    if (data.itemId) {
+      const earlier = await tx.friendChallengeProof.findFirst({ where: { challengeId, userId, itemId: data.itemId }, select: { id: true, photo: { select: PROOF_SELECT.photo.select } } });
+      if (earlier && stillCounts(earlier.photo)) return { taken: true };
+      // Replaced: one goes as one comes, so the cap below can't refuse it
+      if (earlier) await tx.friendChallengeProof.deleteMany({ where: { id: earlier.id } });
+    }
     if ((await tx.friendChallengeProof.count({ where: { challengeId, userId } })) >= perPersonCap) return { full: true };
-    if (data.itemId && (await tx.friendChallengeProof.count({ where: { challengeId, userId, itemId: data.itemId } }))) return { taken: true };
     const proof = await tx.friendChallengeProof.create({ data: { challengeId, userId, ...data }, select: { id: true } });
     return { proof };
   });

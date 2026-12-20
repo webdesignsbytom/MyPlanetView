@@ -11,7 +11,7 @@
 import { COUNTED_VISIT_STATUSES } from './travelValidation.js';
 import { isSpecialPlace } from './specialPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
-import { inWindow } from './challenges.js';
+import { inWindow, proofPhotoCounts } from './challenges.js';
 import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalPlace } from './capitals.js';
 import { ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats.js';
@@ -154,8 +154,7 @@ function dayItems(rows, window) {
 
 // A proof counts while its photo is a photo on the map that counts, not hidden, and (with
 // dates) taken in them
-const proofCounts = (proof, mapId, window) =>
-  proof.photo && proof.photo.mapId === mapId && !proof.photo.hidden && proof.photo.kind === 'PHOTO' && inWindow(proof.photo.shotAt, window);
+const proofCounts = (proof, mapId, window) => proofPhotoCounts(proof.photo, mapId, window);
 
 // A proof's day: when its photo was taken with dates, else when it was added (the race)
 const proofDay = (proof, window) => new Date(window ? proof.photo.shotAt : proof.createdAt);

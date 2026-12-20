@@ -5,7 +5,7 @@ import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { countedCountryCodes } from '@/utils/map/ukNations';
 import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
-import { inWindow } from '@/utils/challenges/challengeRules';
+import { inWindow, proofPhotoCounts } from '@/utils/challenges/challengeRules';
 import { CAPITAL_SUGGESTION_KM, photoSquares } from './capitals';
 import { PLACE_POSITIONS, distanceKm, homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats';
 import { tickPhotoIds } from './handlers/oneShots';
@@ -133,8 +133,7 @@ function dayItems(rows, window) {
   return [...days.values()];
 }
 
-const proofCounts = (proof, mapId, window) =>
-  proof.photo && proof.photo.mapId === mapId && !proof.photo.hidden && proof.photo.kind === 'PHOTO' && inWindow(proof.photo.shotAt, window);
+const proofCounts = (proof, mapId, window) => proofPhotoCounts(proof.photo, mapId, window);
 const proofDay = (proof, window) => new Date(window ? proof.photo.shotAt : proof.createdAt);
 
 const resultItems = (proofs, mapId, window) =>

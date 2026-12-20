@@ -379,15 +379,19 @@ describe('AboutWhoRuns', () => {
 });
 
 describe('AboutCta', () => {
-  it('asks a visitor to start a map, at sign-up, between its drawn mountains and plane', () => {
+  // Since 20 Dec 2026 (the user's wish) the ticket every banner back to the map is, a compass on an
+  // old map on its right (its drawn mountains and plane before)
+  it('asks a visitor to start a map, at sign-up, on the ticket with a photo of a map', () => {
     const { container } = renderPage(<AboutCta />);
     expect(container.querySelector('#about-cta-title').textContent).toBe(aboutCta.title);
     expect(container.textContent).toContain(aboutCta.text);
     const link = container.querySelector('a');
     expect(link.textContent).toBe('Start your map');
     expect(link.getAttribute('href')).toBe('/sign-up');
-    expect(container.querySelector('[data-call-to-action-art] svg')).toBeTruthy();
-    expect(container.querySelector('[data-call-to-action]').className).toContain('text-center');
+    const banner = container.querySelector('[data-call-to-action]');
+    expect(banner.classList.contains('stub-ticket')).toBe(true);
+    expect(banner.querySelector('[data-call-to-action-photo="compass-map"]')).not.toBeNull();
+    expect(banner.querySelector('[data-call-to-action-art]')).toBeNull();
   });
 
   it('sends someone signed in back to their map', () => {

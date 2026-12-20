@@ -277,6 +277,136 @@ describe('challenges for almost anything', () => {
     });
   });
 
+  describe('each measure counted from real rows, a photo backing some', () => {
+    let em;
+    let emMap;
+    const board = async (measure, extra = {}) => {
+      const res = await em.agent.post('/api/challenges').send({ title: measure, measure, allTime: true, mapId: emMap.id, ...extra });
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      return me(data(res).challenge);
+    };
+
+    beforeAll(async () => {
+      em = await signUp('CkEm');
+      emMap = await defaultMapOf(em.agent);
+    });
+
+    it('World Heritage Sites: only the sites among the landmarks', async () => {
+      const [site, other] = await Promise.all([
+        prisma.landmark.findFirst({ where: { isUnesco: true }, select: { id: true }, orderBy: { slug: 'asc' } }),
+        prisma.landmark.findFirst({ where: { isUnesco: false }, select: { id: true }, orderBy: { slug: 'asc' } }),
+      ]);
+      for (const landmark of [site, other]) expect((await em.agent.put(`/api/maps/${emMap.id}/landmarks/${landmark.id}/been`)).status).toBeLessThan(300);
+      expect(await board('LANDMARKS')).toMatchObject({ count: 2, provedCount: 0 });
+      expect(await board('WORLD_HERITAGE')).toMatchObject({ count: 1, provedCount: 0 });
+    });
+
+    it('capitals: a tick, backed by a photo taken near it', async () => {
+      expect((await em.agent.put(`/api/maps/${emMap.id}/capitals/Q90/been`)).status).toBe(200);
+      expect(await board('CAPITALS')).toMatchObject({ count: 1, provedCount: 0 });
+      await uploadPhoto(em.agent, emMap.id, { latitude: 48.86, longitude: 2.35, takenAt: at(-30) });
+      expect(await board('CAPITALS')).toMatchObject({ count: 1, provedCount: 1 });
+    });
+
+    it('One Shots: one list or all, backed by the tick’s photos', async () => {
+      const lionPhoto = data(await uploadPhoto(em.agent, emMap.id, { countryCode: 'KE', takenAt: at(-40) })).photo;
+      expect((await em.agent.put(`/api/maps/${emMap.id}/one-shots/lion`).send({ seenOn: day(-40), countryCode: 'KE', photoIds: [lionPhoto.id] })).status).toBe(201);
+      expect((await em.agent.put(`/api/maps/${emMap.id}/one-shots/skydive`).send({ seenOn: day(-41), countryCode: 'NZ' })).status).toBe(201);
+      expect(await board('ONE_SHOTS')).toMatchObject({ count: 2, provedCount: 1 });
+      expect(await board('ONE_SHOTS', { oneShotList: 'WILDLIFE' })).toMatchObject({ count: 1, provedCount: 1 });
+    });
+
+    it('the bucket list: things ticked off, backed by the tick’s photos', async () => {
+      const item = data(await em.agent.post(`/api/maps/${emMap.id}/bucket-list`).send({ title: 'See the pyramids' })).item;
+      expect((await em.agent.post(`/api/maps/${emMap.id}/moments`).send({ bucketItemId: item.id, countryCode: 'EG', happenedOn: day(-50) })).status).toBe(201);
+      expect(await board('BUCKET_LIST')).toMatchObject({ count: 1, provedCount: 0 });
+    });
+
+    it('flights: each in the log, a boarding pass backing it', async () => {
+      const add = (source, flights) => em.agent.post(`/api/maps/${emMap.id}/flights`).send({ source, flights });
+      expect((await add('BOARDING_PASS', [{ from: 'LHR', to: 'CDG', flownOn: day(-60), carrier: 'BA', flightNumber: '304' }])).status).toBe(201);
+      expect((await add('MANUAL', [{ from: 'CDG', to: 'LHR', flownOn: day(-55) }])).status).toBe(201);
+      expect(await board('FLIGHTS')).toMatchObject({ count: 2, provedCount: 1 });
+    });
+
+    it('days away: every day of a completed trip, backed by its photos', async () => {
+      const trip = data(await em.agent.post(`/api/maps/${emMap.id}/trips`).send({ title: 'Lisbon', startDate: day(-70), endDate: day(-66) })).trip;
+      await em.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'PT' });
+      expect((await em.agent.patch(`/api/trips/${trip.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
+      expect(await board('DAYS_AWAY')).toMatchObject({ count: 5, provedCount: 0 });
+      await uploadPhoto(em.agent, emMap.id, { countryCode: 'PT', tripId: trip.id, takenAt: at(-68) });
+      expect(await board('DAYS_AWAY')).toMatchObject({ count: 5, provedCount: 5 });
+    });
+
+    it('countries in the dates: only what happened in them', async () => {
+      const dated = await board('COUNTRIES', { allTime: false, startsOn: day(-45), endsOn: day(-35) });
+      // Kenya's lion photo (day -40) falls in them; Portugal's trip (day -70), the photo in Paris
+      // (day -30) and the places marked by hand today don't. Its dates are over, so its first look
+      // settled it: the result keeps the count, never how many have a photo
+      expect(dated).toMatchObject({ count: 1, provedCount: null });
+    });
+  });
+
+  describe('an all-time challenge with a target', () => {
+    it('isn’t over while its starter is alone, already past it; it ends once a friend counts', async () => {
+      // Ann has a landmark photo from years ago: past a target of 1 the moment it's made
+      const made = data(await ann.agent.post('/api/challenges').send({ title: 'First to a landmark', measure: 'LANDMARKS', allTime: true, target: 1, mapId: annMap.id })).challenge;
+      expect(made).toMatchObject({ status: 'RUNNING', settled: false });
+      expect(me(made)).toMatchObject({ reachedTarget: true });
+      // Bo joins: two count, so it's settled, Ann first there
+      const joined = data(await join(bo, made, boMap.id)).challenge;
+      expect(joined).toMatchObject({ settled: true, status: 'ENDED' });
+      expect(joined.members.map((m) => [m.name, m.rank, m.medal])).toEqual([
+        ['CkAnn', 1, 'GOLD'],
+        ['CkBo', 2, 'SILVER'],
+      ]);
+    });
+  });
+
+  describe('proofs that stop counting, and leaving', () => {
+    let fi;
+    let fiMap;
+    let list;
+    const add = (body) => fi.agent.post(`/api/challenges/${list.id}/proofs`).send(body);
+    const photoOn = async (mapId) => data(await uploadPhoto(fi.agent, mapId, { countryCode: 'NZ', takenAt: at(-2) })).photo;
+
+    beforeAll(async () => {
+      fi = await signUp('CkFi');
+      fiMap = await defaultMapOf(fi.agent);
+      list = data(await ann.agent.post('/api/challenges').send({ title: 'Jump', measure: 'CHECKLIST', ...SPAN, items: ['A bungee jump', 'A zipline'], mapId: annMap.id })).challenge;
+      expect((await join(fi, list, fiMap.id)).status).toBe(201);
+    });
+
+    it('lets a thing be proved again once its photo is hidden', async () => {
+      const first = await photoOn(fiMap.id);
+      expect((await add({ photoId: first.id, itemId: list.items[0].id })).status).toBe(201);
+      const second = await photoOn(fiMap.id);
+      expect((await add({ photoId: second.id, itemId: list.items[0].id })).status).toBe(409);
+      await fi.agent.patch(`/api/photos/${first.id}`).send({ hidden: true });
+      expect(me(await view(fi, list)).count).toBe(0);
+      const again = await add({ photoId: second.id, itemId: list.items[0].id });
+      expect(again.status, JSON.stringify(again.body)).toBe(201);
+      expect(me(data(again).challenge).count).toBe(1);
+      // Replaced: one proof for the thing
+      expect(await prisma.friendChallengeProof.count({ where: { challengeId: list.id, userId: fi.user.id, itemId: list.items[0].id } })).toBe(1);
+    });
+
+    it('lets a thing be proved again from another map that now counts', async () => {
+      const other = data(await fi.agent.post('/api/maps').send({ name: 'Fi’s other map', groupType: 'SOLO', travellers: [{ name: 'Fi' }] })).map;
+      expect((await fi.agent.patch(`/api/challenges/${list.id}/me`).send({ mapId: other.id })).status).toBe(200);
+      expect(me(await view(fi, list)).count).toBe(0);
+      const there = await photoOn(other.id);
+      expect((await add({ photoId: there.id, itemId: list.items[0].id })).status).toBe(201);
+      expect(me(await view(fi, list)).count).toBe(1);
+    });
+
+    it('takes their proofs off when they leave', async () => {
+      expect(await prisma.friendChallengeProof.count({ where: { challengeId: list.id, userId: fi.user.id } })).toBe(1);
+      expect((await fi.agent.delete(`/api/challenges/${list.id}/me`)).status).toBe(200);
+      expect(await prisma.friendChallengeProof.count({ where: { challengeId: list.id, userId: fi.user.id } })).toBe(0);
+    });
+  });
+
   it('puts the challenges in "Your data"', async () => {
     const exported = data(await bo.agent.get('/api/users/export'));
     expect(exported.friendsChallenges.in.map((c) => c.title)).toEqual(expect.arrayContaining(['Do it before we’re 40', 'Most dives']));

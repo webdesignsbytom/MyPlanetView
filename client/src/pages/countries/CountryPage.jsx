@@ -76,7 +76,7 @@ function CountryPage({ page }) {
             named={named}
           />
 
-          <CountryStartMap named={named} centred />
+          <CountryStartMap named={named} />
         </div>
       </PublicPageLayout>
     </>

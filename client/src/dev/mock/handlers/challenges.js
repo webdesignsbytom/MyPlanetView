@@ -20,9 +20,10 @@ import {
   listNews,
   parseChallengeInput,
   parseProofInput,
+  proofPhotoCounts,
   takesProofs,
 } from '@/utils/challenges/challengeRules';
-import { canCountMap, challengeBoard, challengeResults, challengeThings, unprovedFor } from '../challenges';
+import { canCountMap, challengeBoard, challengeResults, challengeThings, proofPhoto, unprovedFor } from '../challenges';
 import { photoUrls } from '../views';
 
 // The server's words (utils/responses/responses.js)
@@ -354,7 +355,10 @@ export function registerChallengeRoutes() {
     if (reply) return reply;
     if (challenge.createdById === me().id) return fail(409, MESSAGES.starterLeaves);
     const db = getDb();
-    db.challengeEntries = db.challengeEntries.filter((e) => !(e.challengeId === challenge.id && e.userId === me().id));
+    const theirs = (row) => row.challengeId === challenge.id && row.userId === me().id;
+    db.challengeEntries = db.challengeEntries.filter((e) => !theirs(e));
+    // Their proofs go with them, as the server's deleteChallengeEntry
+    db.challengeProofs = listOf('challengeProofs').filter((p) => !theirs(p));
     return raw({ status: 'success', message: 'You’ve left the challenge.' });
   });
 
@@ -391,13 +395,19 @@ export function registerChallengeRoutes() {
     const db = getDb();
     const entry = entryOf(challenge.id, me().id);
     if (!entry.mapId || !canCountMap(db, me().id, entry.mapId)) return fail(400, MESSAGES.mapInvalid);
-    const photo = db.photos.find((p) => p.id === parsed.data.photoId);
-    if (!photo || photo.mapId !== entry.mapId || (photo.kind && photo.kind !== 'PHOTO') || photo.hidden) return fail(400, MESSAGES.challengeProofPhoto);
-    if (!inWindow(photo.shotAt ?? photo.takenAt ?? photo.createdAt, challengeWindow(challenge))) return fail(400, MESSAGES.challengeProofDates);
+    const photo = proofPhoto(db, parsed.data.photoId);
+    const window = challengeWindow(challenge);
+    if (!proofPhotoCounts(photo, entry.mapId)) return fail(400, MESSAGES.challengeProofPhoto);
+    if (!inWindow(photo.shotAt, window)) return fail(400, MESSAGES.challengeProofDates);
     if (parsed.data.itemId && !challengeThings(db, challenge.id).some((t) => t.id === parsed.data.itemId)) return fail(400, MESSAGES.challengeProofInvalid);
+    // As the server's createProofInDB: a thing proved by a photo that no longer counts is proved again
+    const earlier = parsed.data.itemId
+      ? listOf('challengeProofs').find((p) => p.challengeId === challenge.id && p.userId === me().id && p.itemId === parsed.data.itemId)
+      : null;
+    if (earlier && proofPhotoCounts(proofPhoto(db, earlier.photoId), entry.mapId, window)) return fail(409, MESSAGES.challengeProofTaken);
+    if (earlier) db.challengeProofs = listOf('challengeProofs').filter((p) => p.id !== earlier.id);
     const theirs = listOf('challengeProofs').filter((p) => p.challengeId === challenge.id && p.userId === me().id);
     if (theirs.length >= CHALLENGE_LIMITS.proofsPerPerson) return fail(409, MESSAGES.challengeProofsFull);
-    if (parsed.data.itemId && theirs.some((p) => p.itemId === parsed.data.itemId)) return fail(409, MESSAGES.challengeProofTaken);
     listOf('challengeProofs').push({ id: newId(), challengeId: challenge.id, userId: me().id, ...parsed.data, createdAt: new Date().toISOString() });
     return ok({ challenge: detail(challenge, me().id) }, 201);
   });

@@ -12,7 +12,9 @@ import {
   parseChallengeInput,
   parseChallengeItems,
   parseProofInput,
+  proofPhotoCounts,
   rankMembers,
+  settlesByTarget,
   standing,
   targetMax,
   takesProofs,
@@ -259,5 +261,46 @@ describe('a proof', () => {
     expect(parseProofInput({ amount: 1 }, 'OWN_RESULTS').ok).toBe(false);
     expect(parseProofInput({ photoId: PHOTO, note: 'x'.repeat(201) }, 'OWN_RESULTS').ok).toBe(false);
     expect(parseProofInput({ photoId: PHOTO }, 'COUNTRIES').ok).toBe(false);
+  });
+});
+
+describe('an all-time challenge reaching its target (settlesByTarget)', () => {
+  const allTime = { startsOn: null, endsOn: null };
+  const reached = { counting: true, reachedAt: day('2020-01-01') };
+  const counting = { counting: true, reachedAt: null };
+
+  it('ends once someone reaches it and two people count', () => {
+    expect(settlesByTarget(allTime, 10, [reached, counting])).toBe(true);
+  });
+
+  it('never with the starter alone, so one already past its target isn’t over as it’s made', () => {
+    expect(settlesByTarget(allTime, 10, [reached])).toBe(false);
+    expect(settlesByTarget(allTime, 10, [reached, { counting: false, reachedAt: null }])).toBe(false);
+  });
+
+  it('never without a target, nobody there yet, or with dates', () => {
+    expect(settlesByTarget(allTime, null, [reached, counting])).toBe(false);
+    expect(settlesByTarget(allTime, 10, [counting, counting])).toBe(false);
+    expect(settlesByTarget({ startsOn: day('2027-01-01'), endsOn: day('2027-01-31') }, 10, [reached, counting])).toBe(false);
+  });
+});
+
+describe('a proof’s photo still counting (proofPhotoCounts)', () => {
+  const MAP = 'map-1';
+  const photo = { mapId: MAP, kind: 'PHOTO', hidden: false, shotAt: day('2027-01-10') };
+  const window = { from: day('2027-01-01'), before: day('2027-02-01') };
+
+  it('counts a shown photo on the map that counts, in the dates', () => {
+    expect(proofPhotoCounts(photo, MAP)).toBe(true);
+    expect(proofPhotoCounts(photo, MAP, window)).toBe(true);
+  });
+
+  it('stops counting once hidden, on another map, a video, gone, or outside the dates', () => {
+    expect(proofPhotoCounts({ ...photo, hidden: true }, MAP)).toBe(false);
+    expect(proofPhotoCounts(photo, 'map-2')).toBe(false);
+    expect(proofPhotoCounts(photo, null)).toBe(false);
+    expect(proofPhotoCounts({ ...photo, kind: 'VIDEO' }, MAP)).toBe(false);
+    expect(proofPhotoCounts(null, MAP)).toBe(false);
+    expect(proofPhotoCounts({ ...photo, shotAt: day('2027-02-01') }, MAP, window)).toBe(false);
   });
 });

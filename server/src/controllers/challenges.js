@@ -25,6 +25,7 @@ import {
   parseChallengeInput,
   parseChallengeMapId,
   parseProofInput,
+  proofPhotoCounts,
   takesProofs,
 } from '../utils/challenges.js';
 import {
@@ -307,7 +308,7 @@ export const setMyChallengeMapHandler = handler(D, 'Set challenge map', async (r
   return sendDataResponse(res, 200, { challenge: await challengeDetail(own.challenge, req.user.id, { ...own.entry, mapId }) });
 });
 
-/** DELETE /challenges/:challengeId/me: leave (the starter deletes it instead). */
+/** DELETE /challenges/:challengeId/me: leave, taking the proofs they added (the starter deletes it instead). */
 export const leaveChallengeHandler = handler(D, 'Leave challenge', async (req, res) => {
   const own = await loadOwnChallenge(req);
   if (!own) return notFound(req, res, D, EVENT_MESSAGES.challengeNotFound);
@@ -356,13 +357,21 @@ export const addProofHandler = handler(D, 'Add challenge proof', async (req, res
   const counting = Boolean(entry.mapId) && (await canCountMap(req.user.id, entry.mapId));
   if (!counting) return badRequest(req, res, D, EVENT_MESSAGES.challengeMapInvalid);
   const photo = await findProofPhoto(parsed.data.photoId);
+  const window = challengeWindow(challenge);
   // A photo, shown, on the map that counts for them; with dates, taken in them
-  if (!photo || photo.mapId !== entry.mapId || photo.kind !== 'PHOTO' || photo.hidden) return badRequest(req, res, D, EVENT_MESSAGES.challengeProofPhoto);
-  if (!inWindow(photo.shotAt, challengeWindow(challenge))) return badRequest(req, res, D, EVENT_MESSAGES.challengeProofDates);
+  if (!proofPhotoCounts(photo, entry.mapId)) return badRequest(req, res, D, EVENT_MESSAGES.challengeProofPhoto);
+  if (!inWindow(photo.shotAt, window)) return badRequest(req, res, D, EVENT_MESSAGES.challengeProofDates);
   if (parsed.data.itemId && !(await findChallengeItems(challenge.id)).some((thing) => thing.id === parsed.data.itemId)) {
     return badRequest(req, res, D, EVENT_MESSAGES.challengeProofInvalid);
   }
-  const result = await createProofInDB({ challengeId: challenge.id, userId: req.user.id, data: parsed.data, perPersonCap: CHALLENGE_LIMITS.proofsPerPerson });
+  const result = await createProofInDB({
+    challengeId: challenge.id,
+    userId: req.user.id,
+    data: parsed.data,
+    perPersonCap: CHALLENGE_LIMITS.proofsPerPerson,
+    // A thing proved by a photo that no longer counts (hidden since, another map) can be proved again
+    stillCounts: (earlier) => proofPhotoCounts(earlier, entry.mapId, window),
+  });
   if (result.full) return conflict(req, res, D, EVENT_MESSAGES.challengeProofsFull);
   if (result.taken) return conflict(req, res, D, EVENT_MESSAGES.challengeProofTaken);
   logEvent(createChallengeEvent({ user: req.user, action: 'Proof Success', id: challenge.id, statusCode: 201 }));

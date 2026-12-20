@@ -178,3 +178,30 @@ describe('every kind, proofs, news and finishing', () => {
   });
 });
 
+
+describe('proofs that stop counting, leaving, and an all-time target (as the server)', () => {
+  const RALLY = 'challenge-rally-crew';
+  const mine = (itemId) => db().challengeProofs.filter((p) => p.challengeId === RALLY && p.userId === USER && (!itemId || p.itemId === itemId));
+
+  it('keeps a thing ticked once while its photo counts, and lets it be proved again once hidden', async () => {
+    expect((await post(`/api/challenges/${RALLY}/proofs`, { photoId: 'photo-colosseum', itemId: 'item-gondola' })).status).toBe(409);
+    db().photos.find((p) => p.id === 'photo-venice-grand-canal').hidden = true;
+    expect((await post(`/api/challenges/${RALLY}/proofs`, { photoId: 'photo-colosseum', itemId: 'item-gondola' })).status).toBe(201);
+    expect(mine('item-gondola').map((p) => p.photoId)).toEqual(['photo-colosseum']);
+  });
+
+  it('takes your proofs off when you leave', async () => {
+    expect(mine()).toHaveLength(1);
+    expect((await del(`/api/challenges/${RALLY}/me`)).status).toBe(200);
+    expect(mine()).toEqual([]);
+  });
+
+  it('doesn’t end an all-time challenge you’re alone in, already past its target; once two count, it does', async () => {
+    const made = (await post('/api/challenges', { title: 'First to one', measure: 'LANDMARKS', allTime: true, target: 1, mapId: HOME_MAP })).data.challenge;
+    expect(made).toMatchObject({ status: 'RUNNING', settled: false });
+    expect(made.members[0].reachedTarget).toBe(true);
+    // The seeded all-time one has Jo in it too
+    Object.assign(db().challenges.find((c) => c.id === 'challenge-landmarks-ever'), { target: 1 });
+    expect((await get('/api/challenges/challenge-landmarks-ever')).data.challenge).toMatchObject({ settled: true, status: 'ENDED' });
+  });
+});

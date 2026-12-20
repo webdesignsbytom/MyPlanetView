@@ -173,7 +173,8 @@ test.describe('Slideshows', () => {
         const stage = box.closest('[data-slide-id]').getBoundingClientRect();
         const own = loading.getBoundingClientRect();
         window.__showLoading = {
-          words: loading.textContent.trim(),
+          // Its own line, not the stamps' words behind it
+          words: loading.querySelector('p').textContent.trim(),
           role: loading.getAttribute('role'),
           ring: Boolean(loading.querySelector('[data-busy-ring]')),
           wide: own.width / stage.width,

@@ -241,3 +241,17 @@ describe('Life’s One Shots badges', () => {
     expect(TRAVELLER_BADGE_GROUPS).not.toContain('oneShots');
   });
 });
+
+describe('friends challenges won (docs/JOBS.md job 23)', () => {
+  const win = (title) => ({ title, measure: 'COUNTRIES', endedOn: new Date('2026-12-01'), memberCount: 3 });
+
+  it('gives a badge at 1, 3, 10 and 25 wins, counting the map’s golds', () => {
+    expect(BADGES.filter((b) => b.group === 'challenges').map((b) => b.key)).toEqual(['challenge-wins-1', 'challenge-wins-3', 'challenge-wins-10', 'challenge-wins-25']);
+    const none = badgeProgress({});
+    expect(of(none, 'challenge-wins-1')).toMatchObject({ have: 0, need: 1, earned: false });
+    const three = badgeProgress({ challenges: { wins: [win('A'), win('B'), win('C')] } });
+    expect(of(three, 'challenge-wins-1')).toMatchObject({ have: 1, earned: true });
+    expect(of(three, 'challenge-wins-3')).toMatchObject({ have: 3, earned: true });
+    expect(of(three, 'challenge-wins-10')).toMatchObject({ have: 3, need: 10, earned: false });
+  });
+});

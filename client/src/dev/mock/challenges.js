@@ -15,9 +15,9 @@ import {
   dayKey,
   dueToSettle,
   effectiveTarget,
-  isAllTime,
   isProofMeasure,
   rankMembers,
+  settlesByTarget,
   standing,
   withMedals,
 } from '@/utils/challenges/challengeRules';
@@ -38,19 +38,19 @@ export const challengeThings = (db, challengeId) =>
     .filter((t) => t.challengeId === challengeId)
     .sort((a, b) => a.position - b.position);
 
+/** A store photo as a proof's checks need it (the server's findProofPhoto): `{ id, mapId, kind, hidden, shotAt }`, or null. */
+export const proofPhoto = (db, photoId) => {
+  const photo = db.photos.find((ph) => ph.id === photoId);
+  return photo
+    ? { id: photo.id, mapId: photo.mapId, hidden: Boolean(photo.hidden), kind: photo.kind || 'PHOTO', shotAt: photo.shotAt ?? photo.takenAt ?? photo.createdAt }
+    : null;
+};
+
 // A proof as the counting needs it: its photo's map, day and whether it's shown
 function proofRows(db, challengeId) {
   return list(db, 'challengeProofs')
     .filter((p) => p.challengeId === challengeId)
-    .map((p) => {
-      const photo = db.photos.find((ph) => ph.id === p.photoId);
-      return {
-        ...p,
-        photo: photo
-          ? { mapId: photo.mapId, hidden: Boolean(photo.hidden), kind: photo.kind || 'PHOTO', shotAt: photo.shotAt ?? photo.takenAt ?? photo.createdAt }
-          : null,
-      };
-    });
+    .map((p) => ({ ...p, photo: proofPhoto(db, p.photoId) }));
 }
 
 /** The server's workOutBoard over the store: `{ rows, things, target }`. */
@@ -147,8 +147,7 @@ export function challengeBoard(db, challenge, { now = new Date(), finish = false
   if (challenge.settledAt) return { settled: true, results: challengeResults(db, challenge.id) };
   const board = workOutBoard(db, challenge, now);
   keepBoard(db, challenge, board.rows, now);
-  const allTimeWon = isAllTime(challenge) && Boolean(board.target) && board.rows.some((r) => r.reachedAt);
-  if (finish || dueToSettle(challenge, now) || allTimeWon) {
+  if (finish || dueToSettle(challenge, now) || settlesByTarget(challenge, board.target, board.rows)) {
     settleFromBoard(db, challenge, board, now);
     return { settled: true, board, results: challengeResults(db, challenge.id) };
   }

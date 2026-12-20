@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { STORY_KINDS, badgeStory, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../src/utils/badgeStories.js';
+import { STORY_KINDS, badgeStory, challengeWinItems, mapPlaces, oneShotItems, stampItems, storyBadge, travellerPlaces } from '../src/utils/badgeStories.js';
 import { BADGES } from '../src/utils/badges.js';
 
 
@@ -206,5 +206,20 @@ describe('the service’s items', () => {
       { itemKey: 'puffin', code: null, on: null, datePrecision: null },
       { itemKey: 'lion', code: 'KE', on: '2024-03-01', datePrecision: 'MONTH' },
     ]);
+  });
+});
+
+describe('a challenges won badge’s story (docs/JOBS.md job 23)', () => {
+  const wins = challengeWinItems([
+    { title: 'Summer', measure: 'COUNTRIES', endedOn: new Date('2025-09-07T00:00:00Z'), memberCount: 3 },
+    { title: 'Ever', measure: 'LANDMARKS', endedOn: new Date('2026-12-20T00:00:00Z'), memberCount: 2 },
+  ]);
+
+  it('lists the challenges won, oldest first, the first earning one win', () => {
+    expect(wins[0]).toEqual({ title: 'Summer', measure: 'COUNTRIES', on: '2025-09-07', memberCount: 3 });
+    const story = badgeStory('challenge-wins-1', { challenges: wins });
+    expect(story).toMatchObject({ group: 'challenges', measure: 'challengeWins', kind: 'challenges', need: 1, have: 1, earnedWith: 0 });
+    expect(story.items).toEqual([wins[0]]);
+    expect(badgeStory('challenge-wins-3', { challenges: wins })).toMatchObject({ need: 3, have: 2, earnedWith: null });
   });
 });

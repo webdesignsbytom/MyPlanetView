@@ -10,6 +10,7 @@ import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { HOME_PLACES } from '@/utils/home/destinations';
 import {
+  BACK_TO_MAP_PLACES,
   CROPPED_WORDS,
   POSTCARD_WORDS,
   creditCount,
@@ -135,19 +136,19 @@ describe('creditSections', () => {
       // The hero's two, the three cards, the banner to the plans, and the three under "How it
       // works" (20 Dec 2026)
       ['About', 9],
-      ['FAQ', 1],
+      // Every page's banner back to the map (20 Dec 2026, the user's wish), the FAQ's sunset before
+      ['The banners back to the map', 1],
       ['Pricing', 6],
       ['Bucket list', 3],
       ['Challenges', 4],
       ['Vs mode', 2],
       ['Passport', 3],
-      ['Country guides', 4],
+      ['Country guides', 3],
     ]);
-    // The country guides' index (19 Dec 2026): the top's two prints and the banner
+    // The country guides' index (19 Dec 2026): the top's three prints
     // Giza in Big Ben's place (20 Dec 2026, the user's wish): the home page's globe card's photo, CC BY-SA
     expect(find(sections, 'countries:pyramids-of-giza')).toMatchObject({ place: 'At the top of the page', author: 'KennyOMG', licence: 'CC BY-SA 4.0' });
     expect(find(sections, 'countries:pyramids-of-giza').picture.src).toContain('giza-1200.webp');
-    expect(find(sections, 'countries:nahanni-national-park')).toMatchObject({ place: 'The banner at the foot of the page', licence: 'Public domain' });
     // Tokyo at night in Ayutthaya's place (20 Dec 2026, the user's wish): the user's Pixabay
     // download, whole, with its own credit
     expect(find(sections, 'countries:tokyo-taxi')).toMatchObject({
@@ -232,7 +233,9 @@ describe('creditSections', () => {
           // Pexels' licence doesn't ask to say so
           ['about:friends-sunset', 'about:mountain-river', 'about:solo', 'about:couple', 'about:family', 'about:train-backpack', 'about:beach-sunset', 'about:river-boat', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
           // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
-          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id)
+          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id) ||
+          // The banners back to the map's compass (20 Dec 2026): kept whole, and CC0 asks nothing
+          item.id === 'banners:compass-map'
           ? null
           : CROPPED_WORDS,
       );
@@ -308,8 +311,19 @@ describe('creditSections', () => {
     expect(find(sections, 'pricing-bandmiddle:las-medulas')).toMatchObject({ place: 'The middle print under the gifts', licence: 'Public domain' });
     expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
     expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
-    // The FAQ's banner (19 Dec 2026: Cradle Mountain is never to be used on the site again)
-    expect(find(sections, 'faq:papahanaumokuakea').picture.src).toContain('papahanaumokuakea-1200.webp');
+    // Every page's banner back to the map: a compass on an old map, whole, with its own credit
+    expect(find(sections, 'banners:compass-map')).toMatchObject({
+      name: 'Top view of a compass on a map',
+      place: BACK_TO_MAP_PLACES,
+      author: 'Himesh Kumar Behera',
+      licence: 'CC0',
+      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      source: 'https://commons.wikimedia.org/wiki/File:Top_view_of_a_compass_on_a_map_(Unsplash).jpg',
+      note: null,
+    });
+    expect(find(sections, 'banners:compass-map').picture.src).toContain('compass-map-1600.webp');
+    expect(find(sections, 'faq:papahanaumokuakea')).toBeFalsy();
+    expect(find(sections, 'countries:nahanni-national-park')).toBeFalsy();
   });
 });
 

@@ -83,6 +83,23 @@ export const effectiveTarget = (challenge, itemCount = 0) =>
 
 export const inWindow = (at, window) => !window || (at != null && new Date(at) >= window.from && new Date(at) < window.before);
 
+/** The server's settlesByTarget: all time, a target someone reached, and two people counting. */
+export const settlesByTarget = (challenge, target, rows) =>
+  isAllTime(challenge) && Boolean(target) && rows.filter((row) => row.counting).length >= 2 && rows.some((row) => row.reachedAt);
+
+/** The server's proofPhotoCounts: a photo, shown, on the map that counts, in the dates. */
+export const proofPhotoCounts = (photo, mapId, window = null) =>
+  Boolean(photo) && Boolean(mapId) && photo.mapId === mapId && photo.kind === 'PHOTO' && !photo.hidden && inWindow(photo.shotAt, window);
+
+/**
+ * The photo list's dates for a challenge's proof picker (`shotFrom` its first day, `shotTo` the
+ * day after its last), so only photos that can count are offered; {} all time.
+ */
+export const proofPhotoDates = (challenge) => {
+  const window = challenge?.startsOn && challenge?.endsOn ? challengeWindow(challenge) : null;
+  return window ? { shotFrom: dayKey(window.from), shotTo: dayKey(window.before) } : {};
+};
+
 /** The server's standing: `{ count, provedCount, reached, reachedAt }` from `[{ at, amount, proved }]`. */
 export function standing(items, target = null) {
   let count = 0;

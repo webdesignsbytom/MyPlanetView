@@ -354,7 +354,7 @@ export const CHALLENGE_QUESTIONS = Object.freeze([
     id: 'faq-challenges-final',
     question: 'When are the results final?',
     answer:
-      'A challenge with dates keeps counting for 7 days after its last day, as the photos of the last few days often go on later. Then its results are fixed. An all-time challenge finishes when someone reaches its target, or when its starter finishes it.',
+      'A challenge with dates keeps counting for 7 days after its last day, as the photos of the last few days often go on later. Then its results are fixed. An all-time challenge finishes when someone reaches its target once at least two of you are in it, or when its starter finishes it.',
   },
   {
     id: 'faq-challenges-winner',

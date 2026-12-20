@@ -412,14 +412,16 @@ describe('TripView', () => {
   });
 
   // 20 Dec 2026, the user's wish: "we need a return to map cta at the bottom of a trip page"
-  it('ends with the way back to its map, About’s banner, last on the page', () => {
+  it('ends with the way back to its map, the ticket with a photo of a map, last on the page', () => {
     const { container } = view({ trip: { ...TRIP, canOpenMap: true, mapName: 'Charlie & Alex' } });
     const banner = container.querySelector('[data-call-to-action]');
     expect(banner.parentElement.lastElementChild).toBe(banner);
     expect(banner.querySelector('h2').textContent).toBe('Back to the map');
     expect(banner.textContent).toContain('See this trip among the rest of Charlie & Alex.');
     expect(banner.querySelector('a').getAttribute('href')).toBe('/maps/m1');
-    expect(banner.querySelector('[data-call-to-action-art]')).toBeTruthy();
+    // Every banner back to the map's ticket since 20 Dec 2026 (the user's wish)
+    expect(banner.classList.contains('stub-ticket')).toBe(true);
+    expect(banner.querySelector('[data-call-to-action-photo="compass-map"]')).toBeTruthy();
   });
 
   // Job 3 (10 Dec 2026): "Make your own travel map, free" for someone signed out on a share link
