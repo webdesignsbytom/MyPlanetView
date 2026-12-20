@@ -21,6 +21,7 @@ import { deleteUserMedia, disableAuthEmails } from '../../src/auth.js';
 import { deleteUserById } from '../../src/domain/users.js';
 import { buildPortraitPictureKey, putPrivateObject } from '../../src/services/s3/mediaService.js';
 import { mapBadges, mapGoals } from '../../src/services/travel/achievements.js';
+import { challengeBoard } from '../../src/services/travel/challenges.js';
 import { cleanMapSettings } from '../../src/utils/mapSettings.js';
 import { parseSignature } from '../../src/utils/travellerPassport.js';
 import { generateInviteToken, hashInviteToken, normaliseShareCode } from '../../src/utils/shareCodes.js';
@@ -348,8 +349,9 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   // The challenges and the Vs group, everyone in them: Ben's challenges count the couple's
   // map (his photos are there), his Vs place his own map
   const challengeMap = (key) => (key === 'ben' ? couple.id : friendMaps[key].id);
+  const madeChallenges = [];
   for (const challenge of SHOWCASE_CHALLENGES) {
-    await prisma.friendChallenge.create({
+    const made = await prisma.friendChallenge.create({
       data: {
         title: challenge.title,
         measure: challenge.measure,
@@ -366,7 +368,11 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
         },
       },
     });
+    madeChallenges.push(made);
   }
+  // Each board counted now, and one past its final count settled (docs/JOBS.md job 23), so a
+  // challenge Hannah has won earns its badge with the rest below, never as a first visit's pop-up
+  for (const challenge of madeChallenges) await challengeBoard(challenge, { now });
   await prisma.vsGroup.create({
     data: {
       title: SHOWCASE_VS_GROUP.title,
