@@ -22,6 +22,7 @@
     "db:offers": "node scripts/load-offers.mjs",
     "seed:live": "node scripts/seed-live.mjs",
     "seed:traveller": "node scripts/seed-test-traveller.mjs",
+    "seed:showcase": "node scripts/seed-showcase.mjs",
     "shop:check": "node scripts/shop-check.mjs",
     "shop:webhook": "node scripts/shop-webhook.mjs",
     "stripe:currencies": "node scripts/stripe-currencies.mjs"

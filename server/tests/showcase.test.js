@@ -1,0 +1,228 @@
+// The showcase account's data (prisma/seed/data/showcase.js) and the photos the seed makes
+// from it (prisma/seed/showcase.js, through seed/travelHistory.js): everything it names is
+// real, every photo falls in its stop's days, the photos that show on screen never repeat,
+// every pick finds a photo, and the strings never tangle.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../src/prisma.js', () => ({ prisma: {} }));
+vi.mock('../src/auth.js', () => ({ deleteUserMedia: vi.fn(), disableAuthEmails: vi.fn() }));
+
+const { SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
+const { isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, readShot } = await import('../prisma/seed/travelHistory.js');
+const data = await import('../prisma/seed/data/showcase.js');
+const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
+const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.js');
+const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
+const { slugify } = await import('../src/utils/slug.js');
+const { isOneShotKey } = await import('../src/utils/constants/oneShots.js');
+const { isMomentKind } = await import('../src/utils/constants/momentKinds.js');
+const { REGION_KEYS } = await import('../src/utils/constants/regions.js');
+const { POSTCARD_STYLES } = await import('../src/utils/postcards.js');
+const { SHOW_SECONDS } = await import('../src/utils/photoShows.js');
+const { normaliseShareCode } = await import('../src/utils/shareCodes.js');
+const { parseSignature } = await import('../src/utils/travellerPassport.js');
+const { cleanMapSettings } = await import('../src/utils/mapSettings.js');
+
+const read = (file) => JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data', file), 'utf8'));
+const airports = read('airports.json');
+const capitals = read('capitals.json');
+const subdivisions = read('subdivisions.json');
+
+const landmarkSlugs = new Set([...LANDMARKS, ...UNESCO_LANDMARKS].map((l) => slugify(l.name)));
+const countryCodes = new Set(COUNTRIES.map((c) => c.code));
+const regionCodes = new Set(COUNTRIES.filter((c) => c.kind === 'REGION').map((c) => c.code));
+const DAY = 24 * 60 * 60 * 1000;
+const at = (iso) => new Date(`${iso}T00:00:00.000Z`).getTime();
+const histories = Object.entries(SHOWCASE_HISTORIES);
+const hannah = data.HANNAH_HISTORY;
+const photosOf = (history) => plannedHistoryPhotos({ trips: history.trips, loose: history.loosePhotos });
+
+// Each pick of photos a history makes (a moment's, a One Shot's, a ticked bucket item's, a
+// pin visit's), as `{ landmark, look, picture, trip }`
+function picksOf(history) {
+  const list = (photos, trip) => [photos].flat().filter(Boolean).map((p) => ({ trip, ...p }));
+  return [
+    ...(history.moments ?? []).flatMap((m) => list(m.photos)),
+    ...(history.oneShots ?? []).flatMap((o) => list(o.photos, o.trip)),
+    ...(history.bucketList ?? []).flatMap((b) => list(b.tick?.photos)),
+    ...(history.pins ?? []).flatMap((p) => p.visits.flatMap((v) => (v.photos?.pictures ?? []).map((picture) => ({ picture, trip: v.photos.trip })))),
+  ];
+}
+
+describe('the showcase’s data', () => {
+  it('names only real landmarks, places, airports, capitals and states', () => {
+    expect([...showcaseLandmarkSlugs()].filter((slug) => !landmarkSlugs.has(slug))).toEqual([]);
+    for (const [, history] of histories) {
+      const pictures = photosOf(history).map((p) => p.slug).filter((slug) => !isPeoplePicture(slug));
+      expect(pictures.filter((slug) => !landmarkSlugs.has(slug))).toEqual([]);
+      const places = [
+        ...history.trips.flatMap((t) => t.stops.map((s) => s.countryCode)),
+        ...(history.loosePhotos ?? []).map((l) => l.countryCode).filter(Boolean),
+        ...(history.visits ?? []).map((v) => v.countryCode),
+        ...(history.moments ?? []).map((m) => m.countryCode),
+        ...(history.oneShots ?? []).map((o) => o.countryCode),
+        ...(history.pins ?? []).map((p) => p.countryCode),
+      ];
+      expect(places.filter((code) => !countryCodes.has(code))).toEqual([]);
+      const flights = history.trips.flatMap((t) => t.flights ?? []);
+      expect(flights.flatMap(([from, to]) => [from, to]).filter((code) => !airports[code])).toEqual([]);
+      expect((history.capitals ?? []).filter((name) => !capitals.some((c) => c.name === name))).toEqual([]);
+      expect(Object.values(history.states ?? {}).flat().filter((code) => !subdivisions[code])).toEqual([]);
+    }
+  });
+
+  it('keeps to the site’s own lists: One Shots, moment kinds, regions, styles, seconds, settings', () => {
+    for (const [, history] of histories) {
+      const shots = history.oneShots ?? [];
+      expect(shots.filter((s) => !isOneShotKey(s.itemKey)).map((s) => s.itemKey)).toEqual([]);
+      expect(new Set(shots.map((s) => s.itemKey)).size).toBe(shots.length);
+      expect((history.moments ?? []).filter((m) => !isMomentKind(m.kind))).toEqual([]);
+      expect((history.goals ?? []).filter((g) => g.region && !REGION_KEYS.includes(g.region))).toEqual([]);
+      // Everything on a trip names one that's there
+      const tripKeys = new Set(history.trips.map((t) => t.key));
+      const onTrips = [...(history.moments ?? []), ...shots, ...(history.bucketList ?? []).map((b) => b.tick).filter(Boolean)].map((x) => x.trip).filter(Boolean);
+      expect(onTrips.filter((key) => !tripKeys.has(key))).toEqual([]);
+    }
+    expect(hannah.postcards.every((p) => POSTCARD_STYLES.includes(p.style) && p.message.length <= 400)).toBe(true);
+    expect(hannah.shows.every((s) => SHOW_SECONDS.includes(s.seconds))).toBe(true);
+    expect(cleanMapSettings(data.HANNAH.mapSettings)).toEqual({ ok: true, value: data.HANNAH.mapSettings });
+  });
+
+  it('is Hannah: about thirty countries on every continent, the UK in its four nations, England home', () => {
+    const been = new Set([
+      ...hannah.trips.filter((t) => t.status !== 'PLANNED').flatMap((t) => t.stops.map((s) => s.countryCode)),
+      ...hannah.loosePhotos.map((l) => l.countryCode).filter(Boolean),
+      ...hannah.visits.filter((v) => v.status !== 'WANT_TO_GO').map((v) => v.countryCode),
+    ]);
+    const countries = [...been].filter((code) => !regionCodes.has(code) && code !== 'AQ');
+    expect(countries.length).toBeGreaterThanOrEqual(28);
+    expect(countries.length).toBeLessThanOrEqual(36);
+    const continents = new Set([...been].map((code) => COUNTRIES.find((c) => c.code === code).continent).filter(Boolean));
+    expect(continents.size).toBe(7);
+    expect(['XE', 'XC', 'XW', 'XI'].every((code) => been.has(code))).toBe(true);
+    expect(hannah.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
+    expect(data.HANNAH.traveller).toMatchObject({ birthCountryCode: 'GB', homeCountryCode: 'GB' });
+    expect(data.HANNAH.mapSettings.distanceUnit).toBe('miles');
+    expect(new Set(hannah.trips.map((t) => t.status))).toEqual(new Set(['COMPLETED', 'ACTIVE', 'PLANNED']));
+    expect(data.HANNAH.subscription).toMatchObject({ plan: 'PREMIUM', extraMaps: 2 });
+  });
+
+  it('flies within each trip’s days, and each stop keeps within them', () => {
+    for (const [, history] of histories) {
+      for (const trip of history.trips.filter((t) => t.startDate && t.endDate)) {
+        for (const [, , on] of trip.flights ?? []) {
+          // To the airport the day before (Antarctica's trip), home the day after
+          expect(at(on)).toBeGreaterThanOrEqual(at(trip.startDate) - DAY);
+          expect(at(on)).toBeLessThanOrEqual(at(trip.endDate) + DAY);
+        }
+        for (const stop of trip.stops) {
+          expect(at(stop.arriveOn)).toBeGreaterThanOrEqual(at(trip.startDate));
+          expect(at(stop.leaveOn)).toBeLessThanOrEqual(at(trip.endDate));
+        }
+      }
+    }
+  });
+
+  it('ties strings that never tangle: three lines out from home, each other place on two at most', () => {
+    const { visited, planned } = hannah.strings;
+    const been = new Set([...photosOf(hannah).map((p) => p.countryCode), ...hannah.visits.map((v) => v.countryCode), ...hannah.trips.flatMap((t) => t.stops.map((s) => s.countryCode))]);
+    for (const [a, b] of [...visited, ...planned]) {
+      expect(a).not.toBe(b);
+      expect(been.has(a) && been.has(b)).toBe(true);
+    }
+    const ends = visited.flat().reduce((count, code) => count.set(code, (count.get(code) ?? 0) + 1), new Map());
+    expect(ends.get('XE')).toBe(3);
+    expect([...ends].filter(([code, n]) => code !== 'XE' && n > 2)).toEqual([]);
+    expect(new Set(visited.map((pair) => [...pair].sort().join())).size).toBe(visited.length);
+  });
+
+  it('has the couple’s and family’s people, and Ben’s and the children’s birthdays', () => {
+    expect(data.COUPLE_MAP.travellers).toEqual(['hannah', 'ben']);
+    expect(data.FAMILY_MAP.travellers).toEqual(['hannah', 'ben', 'joel', 'claire']);
+    for (const map of [data.COUPLE_MAP, data.FAMILY_MAP]) {
+      const who = [...map.history.trips, ...(map.history.moments ?? []), ...(map.history.oneShots ?? [])].flatMap((x) => x.who ?? []);
+      expect(who.filter((key) => !map.travellers.includes(key))).toEqual([]);
+    }
+    expect(data.FAMILY_MAP.children.joel.birthDate < data.FAMILY_MAP.children.claire.birthDate).toBe(true);
+    expect(data.BEN_TRAVELLER.lastName).toBe('Taylor');
+  });
+
+  it('gives every challenge and the Vs group a join code the site reads, and every friend an example.com address', () => {
+    const codes = [...data.SHOWCASE_CHALLENGES.map((c) => c.code), data.SHOWCASE_VS_GROUP.code].map(normaliseShareCode);
+    expect(codes.every(Boolean)).toBe(true);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(SHOWCASE_EMAILS.every((email) => email.endsWith('@example.com'))).toBe(true);
+    expect(new Set(SHOWCASE_EMAILS).size).toBe(SHOWCASE_EMAILS.length);
+    expect(data.HANNAH_GUESS_GAME.plays.every((p) => p.points.length === data.HANNAH_GUESS_GAME.landmarks.length && p.points.every((n) => n >= 0 && n <= 1000))).toBe(true);
+  });
+});
+
+describe('the showcase’s photos', () => {
+  const photos = photosOf(hannah);
+
+  it('are about eight hundred on Hannah’s own map, the same every seed', () => {
+    expect(photos.length).toBeGreaterThanOrEqual(750);
+    expect(photos.length).toBeLessThanOrEqual(900);
+    expect(photosOf(hannah).map((p) => [p.slug, p.takenAt.toISOString()])).toEqual(photos.map((p) => [p.slug, p.takenAt.toISOString()]));
+  });
+
+  it('are taken within their stop’s days, in its country, and uploaded after', () => {
+    for (const [, history] of histories) {
+      for (const photo of photosOf(history).filter((p) => p.trip)) {
+        const stop = history.trips.find((t) => t.key === photo.trip).stops[photo.stopIndex];
+        expect(photo.countryCode).toBe(stop.countryCode);
+        expect(photo.takenAt.getTime()).toBeGreaterThanOrEqual(at(stop.arriveOn));
+        expect(photo.takenAt.getTime()).toBeLessThan(at(stop.leaveOn) + DAY);
+        expect(photo.uploadAt.getTime()).toBeGreaterThan(photo.takenAt.getTime());
+      }
+    }
+    // The trip she's on now: nothing after the seed's own day
+    expect(photos.filter((p) => p.trip === 'norway-2026').every((p) => p.takenAt < new Date('2026-12-20T00:00:00Z'))).toBe(true);
+  });
+
+  it('never repeat on the newest trips, which the pictures show', () => {
+    for (const key of ['japan-2026', 'italy-2026', 'peru-2025']) {
+      const shots = hannah.trips.find((t) => t.key === key).stops.flatMap((s) => (s.shots ?? []).map((shot) => readShot(shot).picture));
+      expect(shots.length).toBeGreaterThan(5);
+      expect(new Set(shots).size).toBe(shots.length);
+    }
+    // Nor do any of the newest trips' photos, and most are of people
+    const recent = photos.filter((p) => p.trip === 'japan-2026' || p.trip === 'italy-2026');
+    expect(new Set(recent.map((p) => p.slug)).size).toBe(recent.length);
+    expect(recent.filter((p) => isPeoplePicture(p.slug)).length / recent.length).toBeGreaterThan(0.5);
+  });
+
+  it('every pick of a moment, One Shot, bucket list tick or pin finds a photo', () => {
+    for (const [name, history] of histories) {
+      const made = photosOf(history).filter((p) => !p.hidden);
+      const finds = (pick) =>
+        made.some((p) => (pick.landmark ? p.landmark === pick.landmark : true) && (pick.look ? p.look === pick.look : true) && (pick.picture ? p.slug === pick.picture : true) && (pick.trip ? p.trip === pick.trip : true));
+      expect(picksOf(history).filter((pick) => !finds(pick)).map((pick) => `${name}: ${JSON.stringify(pick)}`)).toEqual([]);
+    }
+  });
+
+  it('each picture is in assets/media, and the photos of people are named as the folder’s', () => {
+    const postcards = new Set(fs.readdirSync(MEDIA_PICTURE_DIRS.postcard));
+    const listed = fs.readdirSync(MEDIA_PICTURE_DIRS.landmark);
+    for (const [, history] of histories) {
+      const slugs = [...new Set(photosOf(history).map((p) => p.slug).filter((slug) => !isPeoplePicture(slug)))];
+      expect(slugs.filter((slug) => !postcards.has(`${slug}-1200.webp`) && !listed.some((f) => f.startsWith(`${slug}-`) && f.endsWith('.webp')))).toEqual([]);
+    }
+    const people = [...showcasePeoplePictures()];
+    expect(people.length).toBeGreaterThan(40);
+    expect(people.filter((name) => !/^[a-z]+-[a-z]+-\d+$/.test(name))).toEqual([]);
+  });
+});
+
+describe('the showcase’s signatures', () => {
+  it('are paths the passport takes, the same for a name every time, and differ between names', () => {
+    const names = ['Hannah', 'Ben', 'Joel', 'Claire'];
+    for (const name of names) {
+      expect(parseSignature(signatureFor(name)).value).toBe(signatureFor(name));
+    }
+    expect(new Set(names.map(signatureFor)).size).toBe(names.length);
+  });
+});

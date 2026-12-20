@@ -12,7 +12,8 @@
 // - a stop's `shots`: photos chosen one by one, each a picture (a landmark's slug, or
 //   `people/<name>`, a photo from the showcase's own folder) and where it was taken: a string
 //   'slug' (at that landmark), 'people/x' (no position), 'people/x@slug' or 'slug@' (no
-//   position), or `{ picture, at, caption, tags }`;
+//   position), or `{ picture, at, caption, tags }`; a stop with shots has only those, unless
+//   it gives `per` or `loose` too;
 // - `who` on a trip, moment or One Shot: the travellers (keys of `travellerIds`), else all;
 // - `strings: { visited: [[a, b]], planned: [[a, b]] }`: the strings written out, else made
 //   from the trips and places (autoStringPairs);
@@ -142,7 +143,8 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
     if (trip.status === 'PLANNED') continue;
     const tripPhotos = [];
     for (const [stopIndex, stop] of trip.stops.entries()) {
-      const per = stop.per ?? trip.per ?? 4;
+      // A stop with photos chosen one by one has only those, unless it asks for more
+      const per = stop.per ?? (stop.shots ? 0 : (trip.per ?? 4));
       const days = daysBetween(stop.arriveOn, stop.leaveOn);
       const shoot = (landmark) => {
         for (let i = 0; i < per; i += 1) {
@@ -152,7 +154,7 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
       if (stop.landmark && !stop.tick) shoot(stop.landmark);
       for (const sight of stop.sights ?? []) shoot(sight);
       const look = stop.look ?? stop.landmark ?? stop.sights?.[0];
-      const looseCount = stop.loose ?? (stop.landmark || stop.sights ? 1 : 0);
+      const looseCount = stop.loose ?? (!stop.shots && (stop.landmark || stop.sights) ? 1 : 0);
       for (let i = 0; i < looseCount; i += 1) {
         tripPhotos.push({ look, slug: look, stopIndex, countryCode: stop.countryCode, day: days[(i + 1) % days.length], caption: i === 0 ? stop.placeName ?? null : null });
       }
