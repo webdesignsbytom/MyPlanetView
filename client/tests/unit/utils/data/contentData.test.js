@@ -541,8 +541,8 @@ describe('svgIcons and socialMediaData', () => {
   it('draws each icon from a viewBox and its paths, fixed', () => {
     const all = Object.entries(icons);
     // Every page's six, the FAQ page's ten (17 Dec 2026), the site bar's menu's twelve (19 Dec 2026)
-    // and its button's burger and cross (20 Dec 2026)
-    expect(all.length).toBe(30);
+    // and its button's burger and cross (20 Dec 2026), and the postmarks' ship and train (20 Dec 2026)
+    expect(all.length).toBe(32);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);
