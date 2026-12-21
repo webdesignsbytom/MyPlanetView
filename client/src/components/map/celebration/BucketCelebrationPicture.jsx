@@ -6,7 +6,7 @@ import LandmarkModelImage from './LandmarkModelImage';
 
 // A photo on the dimmed page: a print in a white frame (19 Dec 2026, the user's wish), popping up
 // as it shows. Alone, as big as a One Shot's; beside the outline, a little under half the box
-const PRINT_ALONE = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72';
+const PRINT_ALONE = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop shortphone:w-52 lg:nophone:w-72';
 const PRINT_BESIDE =
   'col-start-1 row-start-1 grid w-[46%] max-w-60 self-center justify-self-end rotate-3 bg-photo-white p-1.5 shadow-paper motion-safe:animate-model-pop';
 // Where the outline and the model stand: the whole box, or its left part with a photo beside it

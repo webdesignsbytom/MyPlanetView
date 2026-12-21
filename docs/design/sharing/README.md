@@ -2,7 +2,7 @@
 
 Everything on My Planet View that turns into an image file people can share, save, download or print: where the button is, what the picture shows, and what file comes out.
 
-The pictures in this folder are the real files the site made on 24 and 25 Nov 2026, saved through its own buttons. They use the mock mode's demo map, "Charlie & Alex's travels". The `-window.png` files are screenshots of the window each one comes from.
+Only the medal card's two pictures are kept here (`medal-card.png` and its window, made on 19 Dec 2026 with the mock mode's demo map). The others showed the cards before their 19 Dec 2026 redesign and were deleted on 22 Dec 2026.
 
 ## At a glance
 
@@ -46,14 +46,6 @@ Six of these are "share cards". They all work the same way:
 
 **File:** `my-planet-view-map.png`
 
-![The map card](map-card.png)
-
-<details><summary>The window it comes from</summary>
-
-![Share a picture of your map](map-card-window.png)
-
-</details>
-
 ## 2. A poster of the map
 
 **How:** **Travel statistics** → **Map Poster**. Choose:
@@ -71,18 +63,6 @@ Then press **Download the poster**.
 
 **Printing:** under the button, **Have it printed** lists our print partners' offers (in the demo, the made-up "Example Prints"). The person uploads the poster on the printer's site and orders there; we don't send it for them.
 
-The two files here are A4, to keep the repo small. A3 and larger look the same, only bigger.
-
-| Blue sea | Old paper |
-| --- | --- |
-| ![Poster, Blue sea](poster-blue-sea-A4.png) | ![Poster, Old paper](poster-old-paper-A4.png) |
-
-<details><summary>The window it comes from</summary>
-
-![A poster of your map](poster-window.png)
-
-</details>
-
 ## 3. Your year in travel
 
 **How:** **Travel statistics** → **Year of Travel**. Pick the year at the top, then press **Next** through the slides (places, photos, stamps, trips and moments). The last slide, "Share your 2025", has the picture with **Share** / **Save picture**.
@@ -95,21 +75,9 @@ In December and January a tag on the map also offers the year.
 
 **File:** `my-planet-view-<year>.png`, either way.
 
-| Whole world | Close up |
-| --- | --- |
-| ![The year in travel card, whole world](year-card.png) | ![The year in travel card, close up](year-card-close-up.png) |
-
-<details><summary>The window it comes from</summary>
-
-![Your year in travel, last slide](year-card-window.png)
-
-</details>
-
 ## 4. A picture of a trip
 
 **How:** the day after a trip ends, a **Welcome home** tag appears on the map for 14 days. Press **Share a picture** on it. The "Welcome home" email links to the same thing.
-
-![The Welcome home tag](trip-welcome-home-tag.png)
 
 There's no other button for it yet. Once the 14 days are over, or the tag has been closed, the trip picture can only be made by following the email's link again (it brings the tag back).
 
@@ -120,14 +88,6 @@ There's no other button for it yet. Once the 14 days are over, or the tag has be
 - **Countries far apart:** the whole world.
 
 **File:** `my-planet-view-trip.png`
-
-![The trip card](trip-card.png)
-
-<details><summary>The window it comes from</summary>
-
-![Share a picture of your trip](trip-card-window.png)
-
-</details>
 
 ## 5. A country collection medal
 
@@ -155,14 +115,6 @@ People earn bronze, silver and gold for stamping a quarter, half and all of a co
 
 **File:** `my-planet-view-one-shots.png`
 
-![The One Shots card](one-shots-card.png)
-
-<details><summary>The window it comes from</summary>
-
-![Share Life's One Shots](one-shots-card-window.png)
-
-</details>
-
 ## 7. Print or download the photos
 
 This one isn't a picture we make: it gives people their own photos back.
@@ -175,8 +127,6 @@ This one isn't a picture we make: it gives people their own photos back.
 
 **Printing:** **Print them** lists our print partners' offers. As with the poster, people upload the photos on the printer's site themselves.
 
-![Print or download](print-or-download-window.png)
-
 ## 8. Compare two maps
 
 **How:** **Travel statistics** → **Compare map**, then choose the second map (one of your own, one shared with you, or a share link).
@@ -184,8 +134,6 @@ This one isn't a picture we make: it gives people their own photos back.
 **What it shows:** the world with the countries both maps have been to in purple, only the first map's in orange and only the second's in teal. Lists under it name them.
 
 It's shown on the page only: there's no Share or Save button, so people would have to screenshot it.
-
-![Compare picture](compare-picture.png)
 
 ## 9. A new badge or goal
 
@@ -198,14 +146,6 @@ It's shown on the page only: there's no Share or Save button, so people would ha
 **File:** `my-planet-view-badge-<badge>.png` (for example `my-planet-view-badge-continent-south-america.png`), `my-planet-view-goal.png`, or the medal's name.
 
 The sample: Peru marked visited on the demo map, which earned South America and Six continents at once.
-
-![The badge card](badge-card.png)
-
-<details><summary>The window it comes from</summary>
-
-![Share what you earned](badge-card-window.png)
-
-</details>
 
 ---
 

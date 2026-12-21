@@ -16,6 +16,7 @@ import { SHARE_LINK_DESIGNS } from '@/utils/designLab/shareLinkOptions';
 import { CHAPTER_DESIGNS } from '@/utils/designLab/chapterOptions';
 import { PHOTO_LIST_DESIGNS } from '@/utils/designLab/photoListOptions';
 import { FAQ_PANEL_DESIGNS } from '@/utils/designLab/faqPanelOptions';
+import { CELEBRATION_TICKET_DESIGNS } from '@/utils/designLab/celebrationOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -32,6 +33,7 @@ import ShareDialogSample from '@/components/designLab/shareDialog/ShareDialogSam
 import ChapterListSample from '@/components/designLab/ChapterListSample';
 import PhotoListSample from '@/components/designLab/PhotoListSample';
 import FaqPanelSample from '@/components/designLab/FaqPanelSample';
+import CelebrationTicketSample from '@/components/designLab/CelebrationTicketSample';
 import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
@@ -51,6 +53,7 @@ const NOTHING = () => {};
 // (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
 // have to keep scrolling to sections"). A new section goes here too
 const SECTIONS = Object.freeze([
+  { id: 'lab-celebration', name: 'Celebration ticket' },
   { id: 'lab-faq-panels', name: 'FAQ panels' },
   { id: 'lab-photo-list', name: 'Album’s list view' },
   { id: 'lab-chapters', name: 'Chapter lists' },
@@ -103,6 +106,9 @@ const FIRST_WIDTH = 'w-full max-w-6xl';
  * utils/designLab/photoListOptions.js), each at the gallery's width, or a phone's. Above that, "FAQ
  * panels" (the same day, the user's wish: "can we do some redesigns on the dev page for the faq
  * panels"; utils/designLab/faqPanelOptions.js), each with the FAQ's first group at its width there.
+ * Above that, "The celebration's ticket" (the same day, the user's wish: "how about some redesigns
+ * of the container on the right on the celebration animations"; utils/designLab/celebrationOptions.js),
+ * each drawn for a country and a landmark on the dimmed page.
  */
 function DesignLabPage() {
   const pageHelmet = helmetData[DEV_DESIGN_LAB_PAGE_URL];
@@ -186,6 +192,34 @@ function DesignLabPage() {
           </ul>
         </nav>
       </header>
+
+      {/* 22 Dec 2026, the user's wish: "how about some redesigns of the container on the right on
+          the celebration animations . do some in the dev page". Each on the dimmed page, navy as
+          the map page's (data-keep-navy) */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-celebration'>
+        <h2 id='lab-celebration' className='font-atlas text-2xl text-ground-title'>
+          The celebration’s ticket
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          The card beside the picture and its stars when a country is marked visited or a landmark is stamped, first as it is now, then new designs. Each is drawn twice on the dimmed map’s dark: Greenland marked visited (as your picture) and the Eiffel Tower ticked “been here”, at the ticket’s width on the map (a fifth bigger on a wide screen). Its buttons and close stamp do nothing here.
+        </p>
+        <ol className='grid gap-y-12'>
+          {CELEBRATION_TICKET_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-celebration-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),24rem))] items-start gap-6 rounded-xl bg-photo-stage p-6' data-keep-navy=''>
+                <CelebrationTicketSample design={design.id} kind='country' />
+                <CelebrationTicketSample design={design.id} kind='landmark' />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
 
       {/* 22 Dec 2026, the user's wish: "can we do some redesigns on the dev page for the faq panels" */}
       <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-faq-panels'>

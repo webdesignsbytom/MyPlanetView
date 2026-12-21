@@ -350,7 +350,8 @@ test.describe('The bucket list', () => {
       await expect(party).toBeVisible();
       await expect(party).toHaveAttribute('data-celebration', 'bucket');
       await expect(party.getByText('Ticked off!')).toBeVisible();
-      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done.');
+      await expect(party.locator('[data-celebration-progress]')).toHaveText('3 of 8 done');
+      await page.screenshot({ path: `C:/Users/User/AppData/Local/Temp/claude/s/572686882728/scratchpad/TEMPSHOT-bucket-${page.viewportSize().width}.png` });
       // Only what's its own (21 Dec 2026, the user's wish): Egypt's outline, none of Egypt's models
       await expect(party.locator('[data-bucket-picture]')).toHaveAttribute('data-bucket-picture', 'outline');
       await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();

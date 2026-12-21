@@ -64,7 +64,15 @@ is for: a model is built to it once, and a request that would lower it gets a wa
   that ground's own top, a degree at a time. Nothing to do in a model's script: lay its ground as slabs
   or mark it with `as_ground()`, and never as a raised ring stopping short of the edge with nothing
   marking it as ground. Terrains, and roads laid with `ground=False`, keep their own rules. A model
-  rendered before this keeps its lip until it is rendered again.
+  rendered before this keeps its lip until it is rendered again. The raised top takes the ground's top
+  colour and the side the colour of its cut face; a slab laid on another ground slab (a walkway on its
+  bank) counts as ground too, so the rim rises to the top one (the Terracotta Army's rose to its bank
+  and left a step); ground up to 1.2 units high (a cliff) is raised; a degree or two the rays miss
+  between two degrees of the same ground is filled; and `clip_to_plinth` tidies its outline (points on
+  top of each other left holes in the Terracotta Army's walkway at the edge). **A landscape is one
+  piece with its base**: `setup(base=False)` and `ground_tile()`, never `terrain()` over the turf, whose
+  edge left a ring round Toledo, Uluru and the Wartburg; a river crossing the edge is the ground's own
+  level surface in the water's colour (Toledo's Tagus), so it runs out over the edge and down the side.
 - **Checked before showing.** A preview at 700 px, a look at it against this list, the black pixels
   counted (two surfaces on each other render black), then the final render.
 - **Warning.** If a request would lower any of this (quicker, fewer credits, simpler, less detail),

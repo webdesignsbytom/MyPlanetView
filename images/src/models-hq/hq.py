@@ -31,6 +31,7 @@ RIM_STEP = 0.01    # the turf's top has a ring every RIM_STEP in from RING_IN, d
 RIM_REACH = 1.34   # so ground cut a margin inside the edge (a slab, a sea) takes the turf out from it
 COL = None
 GROUND = []        # the names of the scene's ground (terrain, slabs on the turf, water): the rim takes its colour
+GROUND_TOPS = []   # the tops of the ground slabs, so a slab laid on one counts as ground too
 TERRAINS = []      # the terrains among them, whose edge brought down onto the turf is painted as the rim
 rng = random.Random(1173)
 
@@ -281,6 +282,7 @@ def setup(top='grass', base=True):
     global COL
     bpy.ops.wm.read_factory_settings(use_empty=True)
     GROUND.clear()
+    GROUND_TOPS.clear()
     TERRAINS.clear()
     scene = bpy.context.scene
     COL = scene.collection
@@ -1082,8 +1084,9 @@ def slab(name, mat, poly, z0, z1, bevel=0.0, margin=0.04, ground=True):
     bm = bmesh.new()
     add_prism(bm, [bm.verts.new((x, y, z0)) for x, y in pts], [bm.verts.new((x, y, z1)) for x, y in pts])
     ob = finish(name, bm, mat, bevel=bevel, smooth_sides=False)
-    if ground and z0 <= G + 0.02:
-        GROUND.append(ob.name)
+    if ground and (z0 <= G + 0.02 or any(abs(z0 - t) < 1e-4 for t in GROUND_TOPS)):
+        GROUND.append(ob.name)          # laid on the base, or on ground laid on it (a walkway on its bank)
+        GROUND_TOPS.append(z1)
     return ob
 
 

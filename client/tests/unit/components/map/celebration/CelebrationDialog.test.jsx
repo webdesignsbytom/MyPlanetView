@@ -50,6 +50,14 @@ const open = (celebration, { ticked = [], stamped = [], splitUk = false } = {}) 
 
 const tick = (landmarkId, extra = {}) => ({ kind: 'landmark', landmarkId, stampedOn: '2026-11-24', photoUrl: null, newPlace: null, ...extra });
 
+// The pass's facts, each as [its key, its label, its value]
+const factsOf = (dialog) =>
+  [...dialog.querySelectorAll('[data-celebration-fact]')].map((box) => [
+    box.getAttribute('data-celebration-fact'),
+    box.querySelector('dt').textContent,
+    box.querySelector('dd').textContent,
+  ]);
+
 describe('CelebrationDialog', () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -63,7 +71,21 @@ describe('CelebrationDialog', () => {
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
       expect(text.textContent).toBe('Stamped in your passport. France is on your map now, with its own page.');
       // Itself and the Louvre, ticked before
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('Been to 2 of 3 landmarks in France.');
+      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('2 of 3');
+    });
+
+    // 22 Dec 2026, the user's pick from the design lab: a boarding pass
+    it('prints its facts as a boarding pass: where, when it was stamped, the landmarks and its page', () => {
+      const { dialog } = open(tick('lm-eiffel'));
+      expect(dialog.querySelector('[data-celebration-label]').textContent).toBe('Boarding pass · Arrived');
+      expect(dialog.querySelector('[data-celebration-kicker]').textContent).toBe('Been here!');
+      expect(factsOf(dialog)).toEqual([
+        ['destination', 'Destination', 'France · FR'],
+        ['stamped', 'Stamped', '24 Nov 2026'],
+        ['landmarks', 'Landmarks', '1 of 3'],
+        ['passport', 'Passport', 'France’s page'],
+      ]);
+      expect(document.getElementById(dialog.getAttribute('aria-describedby')).textContent).toBe('Stamped in your passport, on France’s page.');
     });
 
     it('shows its model, and the passport’s own stamp for a tick: “Been here” in its frame, dated today', () => {
@@ -109,7 +131,10 @@ describe('CelebrationDialog', () => {
 
     it('counts a UK landmark in its nation on a map that splits the UK', () => {
       const { dialog } = open(tick('lm-big-ben'), { splitUk: true });
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('Been to 1 of 1 landmarks in England.');
+      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('1 of 1');
+      // A nation's code is the map's own: never printed
+      expect(factsOf(dialog)[0]).toEqual(['destination', 'Destination', 'England']);
+      expect(factsOf(dialog)[3]).toEqual(['passport', 'Passport', 'England’s page']);
     });
   });
 
@@ -122,16 +147,21 @@ describe('CelebrationDialog', () => {
       expect(dialog.getAttribute('data-celebration')).toBe('country');
       expect(screen.getByRole('heading', { level: 2, name: 'You visited France!' })).toBeTruthy();
       expect(dialog.textContent).not.toContain('Visited!');
+      // The heading says it all: nothing over it
+      expect(dialog.querySelector('[data-celebration-kicker]')).toBeNull();
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
-      expect(text.textContent).toBe(
-        'France now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.',
-      );
+      expect(text.textContent).toBe('Its own page is in your passport now, with its entry stamp.');
       const stamp = dialog.querySelector('[data-celebration-stamp]');
       expect(stamp.textContent).toContain('ADMITTED');
       expect(stamp.textContent).toContain('DATE NOT KNOWN');
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe(
-        '3 landmarks to collect there: tick the ones you’ve seen on its ticket.',
-      );
+      // Undated: the pass says so, to fill in on its ticket
+      expect(factsOf(dialog)).toEqual([
+        ['destination', 'Destination', 'France · FR'],
+        ['first', 'First went', 'Not dated yet'],
+        ['landmarks', 'Landmarks', '0 of 3'],
+        ['passport', 'Passport', 'A page of its own'],
+      ]);
+      expect(dialog.querySelector('[data-celebration-progress]').getAttribute('data-celebration-progress')).toBe('0');
     });
 
     it('draws its outline, in its own colour, above its models, the tallest first', () => {
@@ -153,11 +183,14 @@ describe('CelebrationDialog', () => {
       const { dialog } = open(visit({ status: 'LIVED', firstVisitedOn: '2016-08-01' }), { ticked: ['lm-louvre'] });
       expect(screen.getByRole('heading', { level: 2, name: 'You lived in France!' })).toBeTruthy();
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
-      expect(text.textContent).toBe('France now has its own page in your passport, with its residence stamp.');
+      expect(text.textContent).toBe('Its own page is in your passport now, with its residence stamp.');
       const stamp = dialog.querySelector('[data-celebration-stamp]');
       expect(stamp.textContent).toContain('RESIDENT');
       expect(stamp.textContent).toContain('1 AUG 2016');
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('Been to 1 of its 3 landmarks: tick the others you’ve seen on its ticket.');
+      expect(factsOf(dialog).slice(1, 3)).toEqual([
+        ['first', 'First went', '1 Aug 2016'],
+        ['landmarks', 'Landmarks', '1 of 3'],
+      ]);
     });
 
     it('gives a place with no outline or models its placeholder card', () => {
@@ -167,6 +200,14 @@ describe('CelebrationDialog', () => {
       expect(dialog.querySelector('[data-celebration-poster]')).not.toBeNull();
       expect(dialog.querySelector('[data-celebration-model]')).toBeNull();
       expect(dialog.querySelector('[data-celebration-progress]')).toBeNull();
+      // No landmarks to count, and no code of the map's own printed: its page takes a row alone
+      expect(factsOf(dialog).map(([key, , value]) => [key, value])).toEqual([
+        ['destination', 'North Pole'],
+        ['first', 'Not dated yet'],
+        ['passport', 'A page of its own'],
+      ]);
+      expect(dialog.querySelector('[data-celebration-fact="passport"]').className).toContain('col-span-2');
+      expect(dialog.querySelector('[data-celebration-fact="first"]').className).not.toContain('col-span-2');
     });
   });
 
@@ -179,10 +220,16 @@ describe('CelebrationDialog', () => {
       expect(dialog.getAttribute('data-celebration')).toBe('oneShot');
       expect(screen.getByRole('heading', { level: 2, name: 'Northern lights' })).toBeTruthy();
       expect(dialog.textContent).toContain('Seen it!');
-      // When and where (20 Dec 2026, the user's wish: its card "doesnt look great")
+      // When and where (20 Dec 2026, the user's wish: its card "doesnt look great"), as the pass's
+      // facts since 22 Dec 2026
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
-      expect(text.textContent).toBe('Seen 14 Feb 2023, in Norway.');
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('1 of 32 wonders ticked.');
+      expect(text.textContent).toBe('Ticked in Life’s One Shots.');
+      expect(factsOf(dialog)).toEqual([
+        ['when', 'Seen', '14 Feb 2023'],
+        ['where', 'Where', 'Norway'],
+        ['list', 'Nature’s wonders', '1 of 32 wonders ticked'],
+      ]);
+      expect(dialog.querySelector('[data-celebration-progress]').getAttribute('data-celebration-progress')).toBe('1');
       // Nothing of the passport's
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
       expect(dialog.textContent).not.toMatch(/passport/i);
@@ -209,10 +256,18 @@ describe('CelebrationDialog', () => {
       expect(bar.firstElementChild.style.width).toBe('3%');
     });
 
-    it('says “Ticked in Life’s One Shots.” with no date or place, and a journey’s stamp says “Done it”', () => {
-      const { dialog } = open(shot({ itemKey: 'trans-siberian', seenOn: null, datePrecision: null, countryCode: null }));
+    it('prints no date or place it wasn’t given, and a journey’s stamp says “Done it”', () => {
+      const { dialog, unmount } = open(shot({ itemKey: 'trans-siberian', seenOn: null, datePrecision: null, countryCode: null }));
       expect(document.getElementById(dialog.getAttribute('aria-describedby')).textContent).toBe('Ticked in Life’s One Shots.');
+      expect(factsOf(dialog).map(([key]) => key)).toEqual(['list']);
       expect(dialog.querySelector('[data-one-shot-stamp="JOURNEYS"] mask text').textContent).toBe('DONE IT');
+      unmount();
+      // A journey's month, done
+      const { dialog: month } = open(shot({ itemKey: 'trans-siberian', seenOn: '2019-07-01', datePrecision: 'MONTH', countryCode: 'RU' }));
+      expect(factsOf(month).slice(0, 2)).toEqual([
+        ['when', 'Done', 'July 2019'],
+        ['where', 'Where', 'Russia'],
+      ]);
     });
 
     it('says “Done it!” for a journey, and shows the map’s own photo when the tick has one', () => {
@@ -259,10 +314,28 @@ describe('CelebrationDialog', () => {
       expect(dialog.textContent).toContain('Ticked off!');
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
       expect(text.textContent).toBe('Ticked off your bucket list.');
-      expect(dialog.querySelector('[data-celebration-progress]').textContent).toBe('3 of 8 done.');
-      // Nothing of the passport's
+      expect(dialog.querySelector('[data-celebration-label]').textContent).toBe('Boarding pass · Ticked off');
+      expect(factsOf(dialog)).toEqual([
+        ['where', 'Where', 'Italy'],
+        ['list', 'Your bucket list', '3 of 8 done'],
+      ]);
+      expect(dialog.querySelector('[data-celebration-progress]').getAttribute('data-celebration-progress')).toBe('3');
+      // Nothing of the passport's: its own gold "Done" stamp on the stub
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
+      const doneStamp = dialog.querySelector('[data-celebration-bucket-stamp]');
+      expect(doneStamp.textContent).toBe('Done');
+      expect(doneStamp.getAttribute('aria-hidden')).toBe('true');
+      expect(dialog.querySelector('[data-celebration-stub]').contains(doneStamp)).toBe(true);
       expect(screen.queryByRole('link', { name: 'Open passport' })).toBeNull();
+    });
+
+    it('prints its landmark too, when it has one', () => {
+      const { dialog } = open(done({ countryCode: 'FR', landmarkId: 'lm-eiffel' }));
+      expect(factsOf(dialog).map(([key, , value]) => [key, value])).toEqual([
+        ['where', 'France'],
+        ['landmark', 'Eiffel Tower'],
+        ['list', '3 of 8 done'],
+      ]);
     });
 
     // 21 Dec 2026, the user's report and wish: it showed the country's three tallest models, which
@@ -375,8 +448,13 @@ describe('CelebrationDialog', () => {
       expect(dialog.textContent).toContain('Well done!');
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
       expect(text.textContent).toBe('All 3 of its landmarks are stamped in your passport: gold for France.');
-      // Its words say how many: no "Been to 3 of 3" under them
+      // Its words say how many: nothing counting on as a visit's do
       expect(dialog.querySelector('[data-celebration-progress]')).toBeNull();
+      expect(dialog.querySelector('[data-celebration-label]').textContent).toBe('Boarding pass · Completed');
+      expect(factsOf(dialog)).toEqual([
+        ['destination', 'Destination', 'France · FR'],
+        ['landmarks', 'Landmarks', '3 of 3 stamped'],
+      ]);
     });
 
     it('draws its outline above its models, bursting its own way, and its gold medal comes down in the stamp’s place', () => {
@@ -389,8 +467,8 @@ describe('CelebrationDialog', () => {
       expect(medal.getAttribute('class')).toContain('motion-safe:animate-stamp-slam');
       // The site's gold medal on its ribbon (19 Dec 2026)
       expect(medal.querySelector('img[data-medal-art="gold"]').getAttribute('src')).toBe(medalUrl('gold', { ribbon: true }));
-      // Beside the words, under the close stamp, with no passport stamp
-      expect(screen.getByRole('button', { name: 'Close' }).parentElement.contains(medal)).toBe(true);
+      // On the pass's stub, beside its words, with no passport stamp
+      expect(dialog.querySelector('[data-celebration-stub]').contains(medal)).toBe(true);
       expect(dialog.querySelector('[data-celebration-stamp]')).toBeNull();
       // Its stars aren't its visit's
       const starsOf = (seed) => burstStars(seed).map((star) => `${star.x}rem`);
@@ -444,25 +522,54 @@ describe('CelebrationDialog', () => {
       expect(body.parentElement.getAttribute('class')).toContain('overflow-hidden');
     });
 
-    // 25 Nov 2026, the user's wish: a country's close stamp stood on a row of its own above its words
-    it('puts the close stamp beside the words, the passport stamp under it, with no row of its own', () => {
+    // 22 Dec 2026, the user's pick from the design lab: a boarding pass, its close stamp on the
+    // row printed along its top, the stamp on a stub behind a tear line with the words and buttons
+    it('is a boarding pass: its label, barcode and close stamp on top, the stamp, words and buttons on its stub', () => {
       for (const celebration of [{ kind: 'country', code: 'AU', status: 'VISITED', firstVisitedOn: '2026-11-25' }, tick('lm-eiffel')]) {
         const { dialog, unmount } = open(celebration);
         const close = screen.getByRole('button', { name: 'Close' });
+        const label = dialog.querySelector('[data-celebration-label]');
+        expect(label.textContent).toBe('Boarding pass · Arrived');
+        // One row: the label, the barcode, the close stamp
+        expect(label.parentElement.contains(close)).toBe(true);
+        expect(label.parentElement.querySelector('.atlas-barcode').getAttribute('aria-hidden')).toBe('true');
+        // The heading in gold capitals under it, the facts in dashed boxes
         const heading = dialog.querySelector('h2');
-        // The words' column and the close stamp's are the two columns of one row
-        const row = heading.closest('[data-celebration-body] > div');
-        expect(row.contains(close)).toBe(true);
-        expect(close.parentElement.contains(dialog.querySelector('[data-celebration-stamp]'))).toBe(true);
-        expect(close.compareDocumentPosition(dialog.querySelector('[data-celebration-stamp]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(heading.className).toContain('uppercase');
+        expect(label.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        for (const box of dialog.querySelectorAll('[data-celebration-fact]')) expect(box.className).toContain('border-dashed');
+        // The stub behind a dashed tear line, punched at both ends
+        const stub = dialog.querySelector('[data-celebration-stub]');
+        expect(stub.className).toContain('border-dashed');
+        expect(stub.querySelectorAll(':scope > span[aria-hidden="true"].rounded-full')).toHaveLength(2);
+        expect(stub.contains(dialog.querySelector('[data-celebration-stamp]'))).toBe(true);
+        expect(stub.contains(document.getElementById(dialog.getAttribute('aria-describedby')))).toBe(true);
+        expect(stub.contains(screen.getByRole('link', { name: 'Open passport' }))).toBe(true);
+        expect(stub.contains(screen.getByRole('button', { name: 'Carry on' }))).toBe(true);
+        expect(stub.contains(close)).toBe(false);
         unmount();
       }
     });
 
+    // 21 Dec 2026, the user's wish: buttons in a group, one size of lettering
+    it('gives its buttons one size, the passport’s link as “Carry on”', () => {
+      open(tick('lm-eiffel'));
+      const carryOn = screen.getByRole('button', { name: 'Carry on' });
+      const passport = screen.getByRole('link', { name: 'Open passport' });
+      const sizeOf = (el) => el.className.match(/\[--btn-size:[^\]]+\]/)[0];
+      expect(sizeOf(passport)).toBe(sizeOf(carryOn));
+    });
+
     // 24 Nov 2026, the user's report: tilted, the stamp's top corner rose past the words' edge
-    it('gives the stamp room above it for its tilt', () => {
+    it('gives the stamp room above it for its tilt, on the stub', () => {
       const { dialog } = open(tick('lm-eiffel'));
-      expect(dialog.querySelector('[data-celebration-stamp]').getAttribute('class').split(/\s+/)).toContain('pt-3');
+      expect(dialog.querySelector('[data-celebration-stub]').getAttribute('class').split(/\s+/)).toContain('pt-5');
+    });
+
+    // So the ticket fits a phone held sideways (its height under 500px)
+    it('keeps its facts for screen readers alone on a phone held sideways', () => {
+      const { dialog } = open(tick('lm-eiffel'));
+      expect(dialog.querySelector('[data-celebration-facts]').className.split(/\s+/)).toContain('sideways:sr-only');
     });
 
     // 4 Dec 2026, the user's wishes: on a wide screen the picture stands beside the ticket, its

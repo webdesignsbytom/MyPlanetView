@@ -14,6 +14,12 @@ import {
   completionTitle,
   countryCelebrationText,
   countryCelebrationTitle,
+  countryPassWords,
+  destinationWords,
+  factSpans,
+  landmarkPassWords,
+  passLabel,
+  passportPageOf,
   todayDay,
 } from '@/utils/map/celebrations';
 
@@ -126,6 +132,56 @@ describe('a country’s heading and words', () => {
     expect(countryCelebrationText('Algeria', 'VISITED', false)).toBe(
       'Algeria now has its own page in your passport, with its entry stamp. Add the day you first went on its ticket, and the stamp is dated.',
     );
+  });
+});
+
+// 22 Dec 2026, the user's pick from the design lab: the celebration's ticket a boarding pass
+describe('the boarding pass', () => {
+  it('prints what happened along its top', () => {
+    expect(passLabel('country')).toBe('Boarding pass · Arrived');
+    expect(passLabel('landmark')).toBe('Boarding pass · Arrived');
+    expect(passLabel('bucket')).toBe('Boarding pass · Ticked off');
+    expect(passLabel('complete')).toBe('Boarding pass · Completed');
+  });
+
+  it('prints a destination with its code, but never a code only the map has', () => {
+    expect(destinationWords('GL', 'Greenland')).toBe('Greenland · GL');
+    expect(destinationWords('IC', 'Canary Islands')).toBe('Canary Islands · IC');
+    // The UK's nations, the poles, the regions
+    expect(destinationWords('XE', 'England')).toBe('England');
+    expect(destinationWords('XN', 'North Pole')).toBe('North Pole');
+    expect(destinationWords('QS', 'Magnetic South Pole')).toBe('Magnetic South Pole');
+    expect(destinationWords('XB', 'Bali')).toBe('Bali');
+    expect(destinationWords(null, 'Somewhere')).toBe('Somewhere');
+  });
+
+  it('names a place’s passport page, with “the” where its name takes it', () => {
+    expect(passportPageOf('France')).toBe('France’s page');
+    expect(passportPageOf('Netherlands')).toBe('the Netherlands’ page');
+    expect(passportPageOf('Netherlands', { capital: true })).toBe('The Netherlands’ page');
+    expect(passportPageOf('United Kingdom', { capital: true })).toBe('The United Kingdom’s page');
+  });
+
+  it('says on its stub where the stamp went', () => {
+    expect(countryPassWords('VISITED')).toBe('Its own page is in your passport now, with its entry stamp.');
+    expect(countryPassWords('LIVED')).toBe('Its own page is in your passport now, with its residence stamp.');
+    expect(landmarkPassWords('France', '')).toBe('Stamped in your passport, on France’s page.');
+    expect(landmarkPassWords('France', 'France')).toBe('Stamped in your passport. France is on your map now, with its own page.');
+    expect(landmarkPassWords('Netherlands', 'Netherlands')).toBe('Stamped in your passport. The Netherlands is on your map now, with its own page.');
+    // Its landmark not known yet
+    expect(landmarkPassWords('', '')).toBe('Stamped in your passport.');
+  });
+
+  it('gives a fact the whole row when it would stand alone in it, or is wide', () => {
+    const fact = (key, wide = false) => ({ key, wide });
+    expect(factSpans([fact('a'), fact('b'), fact('c'), fact('d')])).toEqual([false, false, false, false]);
+    expect(factSpans([fact('a'), fact('b'), fact('c')])).toEqual([false, false, true]);
+    expect(factSpans([fact('a')])).toEqual([true]);
+    // One before a wide one stands alone
+    expect(factSpans([fact('a'), fact('b', true)])).toEqual([true, true]);
+    expect(factSpans([fact('a'), fact('b'), fact('c', true)])).toEqual([false, false, true]);
+    expect(factSpans([fact('a', true), fact('b'), fact('c')])).toEqual([true, false, false]);
+    expect(factSpans([])).toEqual([]);
   });
 });
 

@@ -1,5 +1,7 @@
 import React, { useId, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+// Icons
+import { FaCheck } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -9,10 +11,10 @@ import useOneShotPhotos from '@/hooks/useOneShotPhotos';
 import { useOneShotsHere } from '@/hooks/useOneShots';
 // Components
 import Button from '@/components/common/Button';
-import CloseStamp from '@/components/common/CloseStamp';
 import EntryStamp from '@/components/passport/EntryStamp';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import BucketCelebrationPicture from './BucketCelebrationPicture';
+import CelebrationPass from './CelebrationPass';
 import CelebrationStars from './CelebrationStars';
 import CountryCelebrationPicture from './CountryCelebrationPicture';
 import LandmarkModelImage from './LandmarkModelImage';
@@ -22,17 +24,34 @@ import OneShotStamp from '@/components/oneShots/OneShotStamp';
 import { MedalFace } from '@/components/achievements/CollectionMedal';
 // Utils
 import { countryName } from '@/utils/map/countries';
-import { CELEBRATION_KICKERS, completionText, completionTitle, countryCelebrationText, countryCelebrationTitle } from '@/utils/map/celebrations';
+import {
+  CELEBRATION_KICKERS,
+  completionText,
+  completionTitle,
+  countryCelebrationTitle,
+  countryPassWords,
+  destinationWords,
+  landmarkPassWords,
+  passLabel,
+  passportPageOf,
+} from '@/utils/map/celebrations';
+import { formatDay } from '@/utils/functions/dates';
+import { formatMomentDate } from '@/utils/moments/momentDates';
 import { landmarkPlace } from '@/utils/map/ukNations';
 import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
-import { ONE_SHOTS_NAME, ONE_SHOT_LIST_LABELS, oneShotProgress, progressWords, tickedWords } from '@/utils/oneShots/oneShotWords';
+import { ONE_SHOTS_NAME, ONE_SHOT_LIST_LABELS, ONE_SHOT_TICK_WORDS, oneShotProgress, progressWords } from '@/utils/oneShots/oneShotWords';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
 // A photo on the dimmed page (a One Shot's, a bucket list tick's): a print in a white frame (19 Dec
 // 2026, the user's wish: it was the atlas look's cream), popping up as it shows
-const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop lg:nophone:w-72';
+const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion-safe:animate-model-pop shortphone:w-52 lg:nophone:w-72';
+// The quiet button's link ("Open passport"), Button's `small` size, as "Carry on" beside it
+const SMALL_LINK =
+  'btn-paper grid-flow-col justify-center gap-2 text-center [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:1rem] pointer-coarse:[--btn-pad-y:0.5rem]';
+// The stamp on the pass's stub, coming down onto it as a stamp is pressed
+const STUB_STAMP = 'grid motion-safe:animate-stamp-slam';
 
 /**
  * The celebration (24 Nov 2026, the user's wish): stars bursting out, the place's little 3D
@@ -48,30 +67,31 @@ const PHOTO_PRINT = 'grid w-60 max-w-full bg-photo-white p-2 shadow-paper motion
  *   - `{ kind: 'oneShot', itemKey, seenOn, datePrecision, countryCode, photoUrl }`: an item of
  *     Life's One Shots ticked for the first time (24 Nov 2026): its photo, and how far along its
  *     list is; no passport stamp and no passport button (the user: nothing in the passport yet).
- *     Its card a ticket since 20 Dec 2026 (the user's wish: it "doesnt look great"): "Life's One
- *     Shots · Wildlife" printed over "Seen it!" and its name, when and where it was seen, a gold
- *     rubber stamp of its own coming down beside them (OneShotStamp), and under a dashed tear line
- *     how far along its list is, in words and as a gold bar;
+ *     Its pass prints "Life's One Shots · Wildlife" along its top, and a gold rubber stamp of its
+ *     own (OneShotStamp) comes down on its stub; how far along its list is, in words and as a gold
+ *     bar;
  *   - `{ kind: 'bucket', itemId, title, countryCode, landmarkId, photoUrl, progress }`: a bucket
  *     list item ticked off (10 Dec 2026, the user's wish): only what's its own (21 Dec 2026, the
  *     user's wish), the outline of the country it was done in, its landmark's model in front when
- *     there is one, and its photo beside them (BucketCelebrationPicture); how far the list is and
- *     its next reward, and "Share a picture" (`onShare`: "I ticked something off my bucket
- *     list"); no stamp and no passport button;
+ *     there is one, and its photo beside them (BucketCelebrationPicture); how far the list is,
+ *     a gold "Done" stamp, and "Share a picture" (`onShare`: "I ticked something off my bucket
+ *     list"); no passport stamp and no passport button;
  *   - `{ kind: 'complete', code, total }`: a place completed, every one of its `total` landmarks
  *     stamped (15 Dec 2026, the user's wish: "another animation after the first animation saying
  *     you completed a country. well done. share"), after the landmark's own: "Well done!", its
- *     outline and models, its gold medal coming down on the ticket in the stamp's place, and
+ *     outline and models, its gold medal coming down on the stub in the stamp's place, and
  *     "Share a picture" (`onShare`: the gold medal's card); no passport button.
  * The picture is the landmark's model, else the map's own photo, else its photo from Wikimedia
  * Commons; a country's is its outline above its models. A country's heading says it: "You
- * visited France!", and its words name it (24 Nov 2026, the user's wishes). The stamp is the
- * very one the passport shows (LandmarkStamp, EntryStamp). "Open passport" goes there. It
- * closes with its stamp, "Carry on", Escape or a press outside it. It has no box to turn it off
- * (24 Nov 2026, the user's wish): Settings, Help, has the switch (`showCelebrations`). On a
- * wide screen the picture and its stars stand beside the ticket, never behind it, the pair in
- * the middle of the screen (4 Dec 2026, the user's wish), and on a phone held sideways (8 Dec
- * 2026, the user's wish); on phones held upright and tablets, above it.
+ * visited France!" (24 Nov 2026, the user's wishes). The ticket is a boarding pass for every kind
+ * (22 Dec 2026, the user's pick from the design lab: CelebrationPass): the heading in gold
+ * capitals, the facts in dashed boxes, and on a stub behind a tear line the stamp, the very one
+ * the passport shows (LandmarkStamp, EntryStamp), beside the words and the buttons. "Open
+ * passport" goes there. It closes with its stamp, "Carry on", Escape or a press outside it. It
+ * has no box to turn it off (24 Nov 2026, the user's wish): Settings, Help, has the switch
+ * (`showCelebrations`). On a wide screen the picture and its stars stand beside the ticket,
+ * never behind it, the pair in the middle of the screen (4 Dec 2026, the user's wish), and on a
+ * phone held sideways (8 Dec 2026, the user's wish); on phones held upright and tablets, above it.
  * The photo scan (22 Dec 2026, the user's wish: a country it adds plays its celebration) gives
  * no `passportHref` (leaving would lose the scan: no passport button) and, with more queued
  * behind this one (`waiting`), `onSkipRest`: "Skip the other 4".
@@ -143,9 +163,108 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
   const placeName = place ? countryName(place) : '';
   const total = placeLandmarks.length;
 
+  // The pass: what it prints along its top, its facts in dashed boxes, and its stub's words and
+  // stamp (CelebrationPass)
+  const label = shot ? `${ONE_SHOTS_NAME} · ${ONE_SHOT_LIST_LABELS[shot.list]}` : passLabel(celebration.kind);
+  const landmarksFact = total ? { key: 'landmarks', label: 'Landmarks', value: `${beenTo} of ${total}`, progress: beenTo } : null;
+  const shotWhen = isOneShot && celebration.seenOn ? formatMomentDate({ happenedOn: celebration.seenOn, datePrecision: celebration.datePrecision }) : '';
+  const facts = (
+    isComplete
+      ? [
+          { key: 'destination', label: 'Destination', value: destinationWords(celebration.code, name) },
+          // Its gold medal is on the stub, and its words say so: no fact of its own
+          { key: 'landmarks', label: 'Landmarks', value: `${celebration.total} of ${celebration.total} stamped` },
+        ]
+      : isBucket
+        ? [
+            bucketCode ? { key: 'where', label: 'Where', value: countryName(bucketCode) } : null,
+            bucketLandmark ? { key: 'landmark', label: 'Landmark', value: bucketLandmark.name } : null,
+            celebration.progress
+              ? { key: 'list', label: 'Your bucket list', value: bucketProgressWords(celebration.progress), progress: celebration.progress.done }
+              : null,
+          ]
+        : isOneShot
+          ? [
+              shotWhen ? { key: 'when', label: ONE_SHOT_TICK_WORDS[shot?.list] || ONE_SHOT_TICK_WORDS.WILDLIFE, value: shotWhen } : null,
+              celebration.countryCode ? { key: 'where', label: 'Where', value: countryName(celebration.countryCode) } : null,
+              shotProgress
+                ? {
+                    key: 'list',
+                    label: ONE_SHOT_LIST_LABELS[shot.list],
+                    value: `${progressWords(shot.list, shotProgress)} ticked`,
+                    progress: shotProgress.have,
+                    bar: Math.round((100 * shotProgress.have) / Math.max(1, shotProgress.total)),
+                    wide: true,
+                    boxProps: { 'data-celebration-tally': '' },
+                  }
+                : null,
+            ]
+          : isLandmark
+            ? [
+                place ? { key: 'destination', label: 'Destination', value: destinationWords(place, placeName) } : null,
+                { key: 'stamped', label: 'Stamped', value: formatDay(celebration.stampedOn) || 'Today' },
+                landmarksFact,
+                place ? { key: 'passport', label: 'Passport', value: passportPageOf(placeName, { capital: true }) } : null,
+              ]
+            : [
+                { key: 'destination', label: 'Destination', value: destinationWords(celebration.code, name) },
+                { key: 'first', label: 'First went', value: celebration.firstVisitedOn ? formatDay(celebration.firstVisitedOn) : 'Not dated yet' },
+                landmarksFact,
+                { key: 'passport', label: 'Passport', value: 'A page of its own' },
+              ]
+  ).filter(Boolean);
+  const words = isComplete
+    ? completionText(name, celebration.total)
+    : isBucket
+      ? 'Ticked off your bucket list.'
+      : isOneShot
+        ? `Ticked in ${ONE_SHOTS_NAME}.`
+        : isLandmark
+          ? landmarkPassWords(placeName, celebration.newPlace ? countryName(celebration.newPlace) : '')
+          : countryPassWords(celebration.status);
+
+  // The stamp coming down on the stub: the passport's own, else a One Shot's, a bucket list's
+  // "Done", or a place's gold medal. Decorative: the words say it all
+  const stamp = isComplete ? (
+    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} data-celebration-medal='gold'>
+      <MedalFace tier='gold' earned large className='-rotate-6' />
+    </div>
+  ) : isBucket ? (
+    <div aria-hidden='true' className={`${STUB_STAMP} justify-items-center`} data-celebration-bucket-stamp=''>
+      <span className='grid size-24 -rotate-12 place-items-center content-center gap-1 rounded-full border-[6px] border-double border-atlas-gold text-atlas-gold sideways:size-20'>
+        <FaCheck className='size-7' />
+        <span className='text-xs font-bold uppercase tracking-widest'>Done</span>
+      </span>
+    </div>
+  ) : shot ? (
+    <div aria-hidden='true' className={STUB_STAMP} data-celebration-one-shot-stamp=''>
+      <OneShotStamp list={shot.list} />
+    </div>
+  ) : isOneShot ? null : (
+    <div aria-hidden='true' className={STUB_STAMP} data-celebration-stamp=''>
+      {isLandmark ? (
+        landmark ? (
+          <LandmarkStamp
+            stamp={{
+              landmarkId: landmark.id,
+              name: landmark.name,
+              isUnesco: landmark.isUnesco,
+              stampedOn: celebration.stampedOn,
+              ticked: !celebration.photoUrl,
+              photo: celebration.photoUrl ? { thumbUrl: celebration.photoUrl } : null,
+            }}
+            countryCode={place}
+          />
+        ) : null
+      ) : (
+        <EntryStamp countryCode={celebration.code} status={celebration.status} enteredOn={celebration.firstVisitedOn} />
+      )}
+    </div>
+  );
+
   return (
     <div
-      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6 sideways:py-3'
+      className='fixed inset-0 z-60 grid grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden bg-scrim px-4 py-6 sideways:py-3 shortphone:py-3'
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -171,10 +290,11 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
             the ticket's buttons ran past the screen's foot), the picture's column 20rem */}
         {/* One cell as tall as the box (not its content), so the picture fits it. On a phone held
             upright 14rem (19 Dec 2026, the user's report: at 11rem a photo's print ran under the
-            ticket, "there is space for both"): a print (PHOTO_PRINT) is about 12.75rem tall */}
+            ticket, "there is space for both"): a print (PHOTO_PRINT) is about 12.75rem tall. On a
+            short one 12rem, its prints smaller, so the boarding pass under it is whole */}
         <div
           aria-hidden='true'
-          className='relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 nophone:h-52 lg:nophone:h-72'
+          className='relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 lg:nophone:h-72'
           data-celebration-picture=''
         >
           {/* A place completed bursts its own way, not as its visit did */}
@@ -206,7 +326,7 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
               <div className='relative grid h-full place-items-center'>
                 {/* Smaller below lg (but a phone held upright), so the print and its credit fit
                     the picture's box whole */}
-                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} width='w-52 sideways:w-48 nophone:w-48 lg:nophone:w-72' />
+                <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} width='w-52 sideways:w-48 shortphone:w-44 nophone:w-48 lg:nophone:w-72' />
               </div>
             ) : null
           ) : (
@@ -216,161 +336,49 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
           )}
         </div>
 
-        <div
-          className='ticket-edge relative grid max-h-full w-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-paper-cream text-colour4 shadow-paper'
-          data-celebration-ticket=''
-        >
-          {/* Never scrolls (25 Nov 2026, the user's wish: "there should be no scrollbars on any of
-              this"; the screen has room): the stamp waits to come down at 2.4× its size
-              (stamp-slam), which gave a scrolling box a scrollbar each way as it opened. What
-              passes the ticket's edge is cut off by the ticket (overflow-hidden), with no bar. */}
-          <div className='grid min-h-0 content-start gap-4 px-5 pb-5 pt-4' data-celebration-body=''>
-            {/* The words from the top, the close stamp in the corner beside them with the passport
-                stamp under it (25 Nov 2026, the user's wish: a country's has no kicker, and its close
-                stamp stood on a row of its own). A One Shot has no passport stamp (24 Nov 2026, the
-                user: nothing in the passport yet) */}
-            {/* A One Shot's ticket says what it's from on a row of its own, as a boarding pass prints
-                its airline, the close stamp at its end */}
-            {shot ? (
-              <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3'>
-                <p className='text-2xs uppercase tracking-xl text-atlas-gold-muted' data-celebration-list={shot.list}>
-                  {ONE_SHOTS_NAME} · {ONE_SHOT_LIST_LABELS[shot.list]}
-                </p>
-                <CloseStamp label='Close' onClick={onClose} small />
-              </div>
-            ) : null}
-            <div
-              className={`grid items-start gap-3 ${isBucket ? 'grid-cols-[minmax(0,1fr)_auto]' : isComplete ? 'grid-cols-[minmax(0,1fr)_8rem]' : 'grid-cols-[minmax(0,1fr)_7.5rem]'}`}
-            >
-              <div className='grid content-start gap-2'>
-                {kicker ? <p className='font-travel text-lg uppercase tracking-wide text-poster-red-deep'>{kicker}</p> : null}
-                <h2
-                  id={titleId}
-                  className={`font-travel leading-tight text-colour6 [overflow-wrap:anywhere] ${isOneShot ? 'text-3xl font-bold' : 'text-2xl'}`}
-                >
-                  {heading}
-                </h2>
-                <p id={textId} className='text-sm'>
-                  {isComplete ? (
-                    completionText(name, celebration.total)
-                  ) : isBucket ? (
-                    <>Ticked off your bucket list.</>
-                  ) : isOneShot ? (
-                    tickedWords(shot?.list, celebration)
-                  ) : isLandmark ? (
-                    <>
-                      Stamped in your passport.
-                      {celebration.newPlace ? ` ${countryName(celebration.newPlace)} is on your map now, with its own page.` : ''}
-                    </>
-                  ) : (
-                    countryCelebrationText(name, celebration.status, Boolean(celebration.firstVisitedOn))
-                  )}
-                </p>
-              </div>
-              <div className='grid justify-items-end gap-1'>
-                {shot ? null : <CloseStamp label='Close' onClick={onClose} small />}
-                {/* The stamp as the passport has it, pressed down onto the ticket. Room above it
-                    (pt-3): tilted up to 10°, a 7.5rem stamp's top corner rises about 10px (24 Nov
-                    2026, the user's report: Mongolia's was cut off) */}
-                {/* A place completed: its gold medal comes down as a stamp does */}
-                {/* A One Shot: its own gold rubber stamp, never a passport's */}
-                {shot ? (
-                  <div aria-hidden='true' className='grid justify-self-stretch pt-1 motion-safe:animate-stamp-slam' data-celebration-one-shot-stamp=''>
-                    <OneShotStamp list={shot.list} />
-                  </div>
-                ) : null}
-                {isComplete ? (
-                  <div aria-hidden='true' className='grid justify-self-stretch justify-items-center pt-3 motion-safe:animate-stamp-slam' data-celebration-medal='gold'>
-                    <MedalFace tier='gold' earned large className='-rotate-6' />
-                  </div>
-                ) : null}
-                {noStamp || isComplete ? null : (
-                <div aria-hidden='true' className='grid justify-self-stretch pt-3 motion-safe:animate-stamp-slam' data-celebration-stamp=''>
-                  {isLandmark ? (
-                    landmark ? (
-                      <LandmarkStamp
-                        stamp={{
-                          landmarkId: landmark.id,
-                          name: landmark.name,
-                          isUnesco: landmark.isUnesco,
-                          stampedOn: celebration.stampedOn,
-                          ticked: !celebration.photoUrl,
-                          photo: celebration.photoUrl ? { thumbUrl: celebration.photoUrl } : null,
-                        }}
-                        countryCode={place}
-                      />
-                    ) : null
-                  ) : (
-                    <EntryStamp countryCode={celebration.code} status={celebration.status} enteredOn={celebration.firstVisitedOn} />
-                  )}
-                </div>
-                )}
-              </div>
-            </div>
-
-            {isBucket && celebration.progress ? (
-              <p className='text-sm font-medium' data-celebration-progress={celebration.progress.done}>
-                {bucketProgressWords(celebration.progress)}.
-              </p>
-            ) : null}
-            {/* How far along its list is, under a dashed tear line across the ticket: in words,
-                then a gold bar */}
-            {shotProgress ? (
-              <div className='-mx-5 grid gap-2 border-t border-dashed border-atlas-gold-muted px-5 pt-4' data-celebration-tally=''>
-                <p className='text-sm font-medium' data-celebration-progress={shotProgress.have}>
-                  {progressWords(shot.list, shotProgress)} ticked.
-                </p>
-                <span aria-hidden='true' className='grid h-2.5 overflow-hidden rounded-full border border-atlas-gold-muted bg-atlas-deep/50' data-celebration-bar=''>
-                  <span
-                    className='h-full rounded-full bg-atlas-gold'
-                    style={{ width: `${Math.round((100 * shotProgress.have) / Math.max(1, shotProgress.total))}%` }}
-                  />
-                </span>
-              </div>
-            ) : null}
-            {total ? (
-              <p className='text-sm font-medium' data-celebration-progress={beenTo}>
-                {isLandmark
-                  ? `Been to ${beenTo} of ${total} landmarks in ${placeName}.`
-                  : beenTo
-                    ? `Been to ${beenTo} of its ${total} landmarks: tick the others you’ve seen on its ticket.`
-                    : `${total} ${total === 1 ? 'landmark' : 'landmarks'} to collect there: tick the ones you’ve seen on its ticket.`}
-              </p>
-            ) : null}
-
-            {/* A One Shot isn't in the passport (yet): "Carry on" alone */}
-            {/* A bucket list item: "Share a picture" (the user's wish: "a special share option for
-                i completed a item") beside "Carry on" */}
-            {/* A place completed: "Share a picture" of its gold medal (15 Dec 2026, the user's
-                wish: "well done. share") beside "Carry on" */}
-            <div className={`grid gap-2 ${canShare || showPassport ? 'grid-cols-[minmax(0,1fr)_auto]' : ''}`}>
+        <CelebrationPass
+          label={label}
+          labelProps={shot ? { 'data-celebration-list': shot.list } : {}}
+          kicker={kicker}
+          heading={heading}
+          titleId={titleId}
+          textId={textId}
+          words={words}
+          facts={facts}
+          stamp={stamp}
+          onClose={onClose}
+          buttons={
+            <>
+              {/* A bucket list item: "Share a picture" (the user's wish: "a special share option
+                  for i completed a item"); a place completed: of its gold medal (15 Dec 2026, the
+                  user's wish: "well done. share") */}
               {canShare ? (
-                <Button quiet onClick={onShare}>
+                <Button small quiet onClick={onShare}>
                   Share a picture
                 </Button>
               ) : null}
               {/* To the place's own page: the passport opens from its cover straight to it
                   (24 Nov 2026, the user's wish), a landmark's the page its stamp is on */}
-              {!showPassport ? null : (
-                <Link
-                  to={passportHref}
-                  state={place ? { openAt: place } : undefined}
-                  className='btn-paper grid-flow-col justify-center gap-2 text-center [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.375rem] [--btn-size:1rem]'
-                >
+              {showPassport ? (
+                <Link to={passportHref} state={place ? { openAt: place } : undefined} className={SMALL_LINK}>
                   Open passport
                 </Link>
-              )}
-              <Button onClick={onClose}>Carry on</Button>
-            </div>
-            {onSkipRest && waiting > 0 ? (
+              ) : null}
+              <Button small onClick={onClose}>
+                Carry on
+              </Button>
+            </>
+          }
+          after={
+            onSkipRest && waiting > 0 ? (
               <div className='grid' data-celebration-skip={waiting}>
                 <Button small quiet onClick={onSkipRest}>
                   Skip the other {waiting}
                 </Button>
               </div>
-            ) : null}
-          </div>
-        </div>
+            ) : null
+          }
+        />
       </div>
     </div>
   );
