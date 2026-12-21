@@ -311,6 +311,23 @@ describe('TripPhotosSection', () => {
     expect(screen.queryByText('Add photos')).toBeNull();
   });
 
+  // 22 Dec 2026, the user's wish: "these buttons can all be on the same row when they will fit"
+  it('puts Add photos, the download and the slideshow on one row from md', () => {
+    section();
+    const row = document.querySelector('[data-trip-photo-buttons]');
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['md:grid-flow-col', 'md:justify-start']));
+    expect(row.textContent).toContain('Add photos');
+    expect(row.querySelector('[data-print-download="t1"]')).toBeTruthy();
+    expect(row.querySelector('[data-share-show]')).toBeTruthy();
+  });
+
+  it('keeps the row for the download on a locked map, with no Add photos in it', () => {
+    section({ trip: { ...TRIP, uploadRules: { locked: true } } });
+    const row = document.querySelector('[data-trip-photo-buttons]');
+    expect(row.textContent).not.toContain('Add photos');
+    expect(row.querySelector('[data-print-download="t1"]')).toBeTruthy();
+  });
+
   it('offers rearranging and the download to editors only', () => {
     section();
     expect(screen.getByText('Rearrange photos')).toBeTruthy();

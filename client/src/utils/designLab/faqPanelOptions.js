@@ -5,8 +5,8 @@
 export const FAQ_PANEL_DESIGNS = Object.freeze([
   {
     id: 'now',
-    name: 'As it is now',
-    about: 'The questions as they are now: cream rows with a ring and an arrow, the answer on lighter paper under a dashed line.',
+    name: 'As it was',
+    about: 'The questions as they were: cream rows with a ring and an arrow, the answer on lighter paper under a dashed line.',
   },
   {
     id: 'tickets',
@@ -35,7 +35,7 @@ export const FAQ_PANEL_DESIGNS = Object.freeze([
   },
   {
     id: 'stamps',
-    name: 'Q and A stamps',
+    name: 'Q and A stamps (now)',
     about: 'The cream rows as now, each question with a tilted gold “Q” rubber stamp; the answer opens beside a burgundy “A” stamp.',
   },
 ]);
