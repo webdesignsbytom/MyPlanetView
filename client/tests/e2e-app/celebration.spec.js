@@ -324,7 +324,6 @@ for (const [screenName, use] of [
       const party = celebrationOf(page, 'You visited Egypt!');
       await expect(party.locator('[data-celebration-outline="EG"]')).toBeVisible();
       await expect(party.locator('[data-celebration-facts]')).toBeVisible();
-      await page.screenshot({ path: `C:/Users/User/AppData/Local/Temp/claude/s/572686882728/scratchpad/pass-${use.viewport.width}x${use.viewport.height}.png` });
       await expectPassWhole(page, party, [party.getByRole('link', { name: 'Open passport' }), party.getByRole('button', { name: 'Carry on' })]);
     });
 
@@ -341,7 +340,6 @@ for (const [screenName, use] of [
       await celebrationOf(page, 'Struve Geodetic Arc (Tartu Observatory)').getByRole('button', { name: 'Carry on' }).click();
       const complete = celebrationOf(page, 'You completed Estonia!');
       await expect(complete.locator('[data-celebration-medal="gold"] img')).toBeVisible();
-      await page.screenshot({ path: `C:/Users/User/AppData/Local/Temp/claude/s/572686882728/scratchpad/pass-medal-${use.viewport.width}x${use.viewport.height}.png` });
       await expectPassWhole(page, complete, [complete.getByRole('button', { name: 'Carry on' })]);
     });
   });

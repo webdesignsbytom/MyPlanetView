@@ -314,7 +314,7 @@ describe('CelebrationDialog', () => {
       expect(dialog.textContent).toContain('Ticked off!');
       const text = document.getElementById(dialog.getAttribute('aria-describedby'));
       expect(text.textContent).toBe('Ticked off your bucket list.');
-      expect(dialog.querySelector('[data-celebration-label]').textContent).toBe('Boarding pass · Ticked off');
+      expect(dialog.querySelector('[data-celebration-label]').textContent).toBe('Boarding pass · Bucket list');
       expect(factsOf(dialog)).toEqual([
         ['where', 'Where', 'Italy'],
         ['list', 'Your bucket list', '3 of 8 done'],

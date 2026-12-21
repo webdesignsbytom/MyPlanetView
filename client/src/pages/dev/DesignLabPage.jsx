@@ -17,6 +17,7 @@ import { CHAPTER_DESIGNS } from '@/utils/designLab/chapterOptions';
 import { PHOTO_LIST_DESIGNS } from '@/utils/designLab/photoListOptions';
 import { FAQ_PANEL_DESIGNS } from '@/utils/designLab/faqPanelOptions';
 import { CELEBRATION_TICKET_DESIGNS } from '@/utils/designLab/celebrationOptions';
+import { ONE_SHOT_DETAIL_DESIGNS, ONE_SHOT_SAMPLE_KINDS } from '@/utils/designLab/oneShotDetailOptions';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import SitePage from '@/components/site/SitePage';
@@ -34,6 +35,7 @@ import ChapterListSample from '@/components/designLab/ChapterListSample';
 import PhotoListSample from '@/components/designLab/PhotoListSample';
 import FaqPanelSample from '@/components/designLab/FaqPanelSample';
 import CelebrationTicketSample from '@/components/designLab/CelebrationTicketSample';
+import OneShotDetailSample from '@/components/designLab/OneShotDetailSample';
 import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
@@ -53,6 +55,7 @@ const NOTHING = () => {};
 // (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
 // have to keep scrolling to sections"). A new section goes here too
 const SECTIONS = Object.freeze([
+  { id: 'lab-one-shot', name: 'One Shot’s dialog' },
   { id: 'lab-celebration', name: 'Celebration ticket' },
   { id: 'lab-faq-panels', name: 'FAQ panels' },
   { id: 'lab-photo-list', name: 'Album’s list view' },
@@ -193,6 +196,40 @@ function DesignLabPage() {
         </nav>
       </header>
 
+      {/* 22 Dec 2026, the user's wish: "can you try some redesigns for this more in the sites style"
+          (a ticked One Shot's dialog). On the dimmed map's dark, navy as the map page's
+          (data-keep-navy) */}
+      <section className={`grid gap-4 ${FIRST_WIDTH}`} aria-labelledby='lab-one-shot'>
+        <h2 id='lab-one-shot' className='font-atlas text-2xl text-ground-title'>
+          A One Shot’s dialog
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          A ticked item of Life’s One Shots, opened from its panel, first as it is now, then new designs. Each is drawn twice on the dimmed map’s dark: the rhino with three photos of yours, who saw it and a note, and the lion just ticked, with no photos of yours and no note (so its own picture shows, with its credit). Other animals’ pictures stand in for your photos. The photos can be pressed; the buttons and close stamp do nothing here. Tick “As wide as a phone” to see them on one.
+        </p>
+        <ol className='grid gap-y-12'>
+          {ONE_SHOT_DETAIL_DESIGNS.map((design, i) => (
+            <li key={design.id} className='grid content-start gap-3' data-lab-one-shot-design={design.id}>
+              <h3 className='text-base font-semibold text-ground-title'>
+                {i + 1}. {design.name}
+              </h3>
+              <p className='max-w-3xl text-sm text-ground-muted'>{design.about}</p>
+              <div
+                className={`grid items-start gap-6 rounded-xl bg-photo-stage p-6 ${
+                  phone ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),21rem))]' : design.id === 'split' ? 'grid-cols-1' : 'grid-cols-[repeat(auto-fill,minmax(min(100%,32rem),32rem))]'
+                }`}
+                data-keep-navy=''
+              >
+                {ONE_SHOT_SAMPLE_KINDS.map((kind) => (
+                  <OneShotDetailSample key={kind} design={design.id} kind={kind} narrow={phone} />
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {divider()}
+
       {/* 22 Dec 2026, the user's wish: "how about some redesigns of the container on the right on
           the celebration animations . do some in the dev page". Each on the dimmed page, navy as
           the map page's (data-keep-navy) */}
@@ -201,7 +238,7 @@ function DesignLabPage() {
           The celebration’s ticket
         </h2>
         <p className='max-w-2xl text-sm'>
-          The card beside the picture and its stars when a country is marked visited or a landmark is stamped, first as it is now, then new designs. Each is drawn twice on the dimmed map’s dark: Greenland marked visited (as your picture) and the Eiffel Tower ticked “been here”, at the ticket’s width on the map (a fifth bigger on a wide screen). Its buttons and close stamp do nothing here.
+          The card beside the picture and its stars when a country is marked visited or a landmark is stamped, first as it was, then new designs; Boarding pass, marked (now), is the site’s. Each is drawn twice on the dimmed map’s dark: Greenland marked visited (as your picture) and the Eiffel Tower ticked “been here”, at the ticket’s width on the map (a fifth bigger on a wide screen). Its buttons and close stamp do nothing here.
         </p>
         <ol className='grid gap-y-12'>
           {CELEBRATION_TICKET_DESIGNS.map((design, i) => (

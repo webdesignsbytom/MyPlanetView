@@ -709,7 +709,6 @@ test.describe('with the celebration on', () => {
     else expect(printBox.x + printBox.width <= ticket.x + 1 || printBox.y + printBox.height <= ticket.y + 1).toBe(true);
     await expect(party).toHaveAccessibleDescription('Ticked in Life’s One Shots.');
     await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 80 animals ticked');
-    await page.screenshot({ path: `C:/Users/User/AppData/Local/Temp/claude/s/572686882728/scratchpad/TEMPSHOT-oneshot-${page.viewportSize().width}.png` });
     // Nothing of the passport's (24 Nov 2026, the user: not yet)
     await expect(party.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
     await party.getByRole('button', { name: 'Carry on' }).click();

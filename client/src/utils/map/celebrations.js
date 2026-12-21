@@ -62,8 +62,9 @@ export const countryCelebrationText = (name, status, dated) =>
 
 // The boarding pass (22 Dec 2026, the user's pick from the design lab: components/map/celebration/
 // CelebrationPass.jsx). What it prints along its top, after "Boarding pass" (a One Shot's prints
-// its list instead)
-const PASS_LABELS = { landmark: 'Arrived', country: 'Arrived', bucket: 'Ticked off', complete: 'Completed' };
+// its list instead): what happened, or for a bucket list tick where it's from, as the words over
+// its name say "Ticked off!"
+const PASS_LABELS = { landmark: 'Arrived', country: 'Arrived', bucket: 'Bucket list', complete: 'Completed' };
 
 /** "Boarding pass · Arrived". */
 export const passLabel = (kind) => `Boarding pass · ${PASS_LABELS[kind] || PASS_LABELS.country}`;

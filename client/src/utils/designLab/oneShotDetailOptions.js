@@ -3,6 +3,10 @@
 // (22 Dec 2026, the user's wish: "can you try some redesigns for this more in the sites style").
 // The first is the dialog as it is now; the one the user picks will say (now).
 
+// The two ticks each design is drawn for (components/designLab/OneShotDetailSample.jsx): the rhino
+// with photos of yours, who saw it and a note, and the lion just ticked, with none
+export const ONE_SHOT_SAMPLE_KINDS = Object.freeze(['photos', 'none']);
+
 export const ONE_SHOT_DETAIL_DESIGNS = Object.freeze([
   {
     id: 'now',

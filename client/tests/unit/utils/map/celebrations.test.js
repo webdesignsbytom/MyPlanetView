@@ -140,7 +140,7 @@ describe('the boarding pass', () => {
   it('prints what happened along its top', () => {
     expect(passLabel('country')).toBe('Boarding pass · Arrived');
     expect(passLabel('landmark')).toBe('Boarding pass · Arrived');
-    expect(passLabel('bucket')).toBe('Boarding pass · Ticked off');
+    expect(passLabel('bucket')).toBe('Boarding pass · Bucket list');
     expect(passLabel('complete')).toBe('Boarding pass · Completed');
   });
 
