@@ -1,11 +1,25 @@
 /* The design lab's site bar names (components/designLab/BarNameSample.jsx,
    utils/designLab/barNameOptions.js; 21 Dec 2026). Each scoped to its sample's [data-bar-name];
-   the bar itself is styles/siteBar.css. Every one but today's stamp sits inside the ticket's
-   dashed lines: at most 36px tall in the 60px bar */
+   the bar itself is styles/siteBar.css, which draws the round seal and the name (SiteName), the
+   bar's own since the user picked it (21 Dec 2026). Every one but the old stamp sits inside the
+   ticket's dashed lines: at most 36px tall in the 60px bar */
 
 [data-bar-name] .wordmark {
   display: block;
   line-height: 1;
+}
+
+/* The rubber stamp the bar had (SiteStamp), as it was drawn there */
+[data-bar-name='stamp'] .site-stamp {
+  display: block;
+  height: 46px;
+  width: auto;
+  aspect-ratio: 300 / 64;
+  overflow: visible;
+  transform: rotate(-1.5deg);
+}
+[data-bar-name='stamp'] .site-stamp-ink {
+  opacity: 0.92;
 }
 
 /* The stamp with one frame, level */
@@ -36,36 +50,6 @@
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-/* The round seal beside the name and "Travel map" */
-[data-bar-name='seal'] .bar-name-with-seal {
-  display: grid;
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--atlas-title);
-}
-[data-bar-name='seal'] .bar-name-seal {
-  width: 36px;
-  height: 36px;
-  rotate: -8deg;
-}
-[data-bar-name='seal'] .bar-name-lines {
-  display: grid;
-  gap: 5px;
-}
-[data-bar-name='seal'] .bar-name-title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-[data-bar-name='seal'] .bar-name-kicker {
-  color: var(--atlas-gold-muted);
-  font-size: 9.5px;
-  letter-spacing: 0.34em;
   text-transform: uppercase;
 }
 

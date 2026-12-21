@@ -13,10 +13,10 @@ import {
 } from '@/utils/constants/routes';
 import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
 import { PLANE_ICON } from '@/utils/data/svgIcons';
-import { compassStar } from '@/utils/designLab/barNameOptions';
-import { star } from '@/utils/layout/roundStamp';
+import { compassStar, star } from '@/utils/layout/roundStamp';
 // Components
 import SvgIcon from '@/components/common/SvgIcon';
+import SiteName from '@/components/site/SiteName';
 import SiteStamp from '@/components/site/SiteStamp';
 // Styles
 import '@/styles/barNameLab.css';
@@ -55,20 +55,10 @@ function FittedStamp() {
   );
 }
 
-// A small round seal: two rings and a compass star
-function Seal() {
-  return (
-    <svg viewBox='0 0 40 40' aria-hidden='true' focusable='false' className='bar-name-seal'>
-      <circle cx='20' cy='20' r='18.5' fill='none' stroke='currentColor' strokeWidth='2' />
-      <circle cx='20' cy='20' r='15' fill='none' stroke='currentColor' strokeWidth='0.9' />
-      <path d={compassStar(20, 20, 11.5)} fill='currentColor' />
-    </svg>
-  );
-}
-
 // Each look's name, as the bar's name link would hold it
 function Name({ id }) {
-  if (id === 'now') return <SiteStamp />;
+  if (id === 'stamp') return <SiteStamp />;
+  if (id === 'seal') return <SiteName />;
   if (id === 'fitted') return <FittedStamp />;
   if (id === 'label')
     return (
@@ -80,16 +70,6 @@ function Name({ id }) {
         <svg viewBox='0 0 16 16' aria-hidden='true' focusable='false'>
           <path d={star(8, 8, 7)} fill='currentColor' />
         </svg>
-      </span>
-    );
-  if (id === 'seal')
-    return (
-      <span className='bar-name-with-seal'>
-        <Seal />
-        <span className='bar-name-lines'>
-          <span className='bar-name-title'>My Planet View</span>
-          <span className='bar-name-kicker'>Travel map</span>
-        </span>
       </span>
     );
   return (
@@ -126,6 +106,10 @@ export default function BarNameSample({ look }) {
         <Name id={look.id} />
       </span>
       <span aria-hidden='true' className='bar-route'>
+        <span className='bar-route-stops'>
+          <span />
+          <span />
+        </span>
         <SvgIcon icon={PLANE_ICON} />
       </span>
       <nav aria-label={`Bar name sample: ${look.name}`}>

@@ -97,6 +97,51 @@ const CLUSTER_PRINT_SIZES = [
   '(min-width: 1024px) 260px, (min-width: 640px) 30vw, 46vw',
 ];
 
+// Two prints either side (four `pictures`, the left side's two from the top, then the right
+// side's; Vs mode's, 21 Dec 2026, the user's wish: "make it 4 images in both"): from sm each side a
+// square box, the top print out towards the page's edge and the lower one nearer the words, in
+// front and a little bigger, just overlapping its corner; the right side's the left's turned round.
+// Under the words (sm to lg) the two boxes side by side
+const SIDE_PAIRS = {
+  left: ['sm:left-0 sm:top-0 sm:w-[72%] sm:-rotate-6', 'z-10 sm:right-0 sm:top-[45%] sm:w-[76%] sm:rotate-3'],
+  right: ['sm:right-0 sm:top-[2%] sm:w-[72%] sm:rotate-6', 'z-10 sm:left-0 sm:top-[47%] sm:w-[76%] sm:-rotate-3'],
+};
+// On a phone (below sm) the four in one box under the words, two rows of two as the FAQ's (the
+// lower row over the upper, each row's prints just overlapping): the two sides' top prints the top
+// row, their lower ones the bottom row. By picture, as `pictures` come
+const PHONE_FOUR = [
+  'max-sm:left-0 max-sm:top-0 max-sm:w-[50%] max-sm:-rotate-6',
+  'max-sm:left-[2%] max-sm:top-[46%] max-sm:w-[50%] max-sm:rotate-2',
+  'max-sm:right-0 max-sm:top-[3%] max-sm:w-[50%] max-sm:rotate-3',
+  'max-sm:right-[1%] max-sm:top-[49%] max-sm:w-[52%] max-sm:-rotate-2',
+];
+// How wide each is drawn: from lg about 320px beside the words, from sm about a third of the
+// screen, on a phone half of it
+const PAIR_PRINT_SIZES = '(min-width: 1024px) 340px, (min-width: 640px) 36vw, 52vw';
+
+// The sides' layouts by how many pictures there are: how many a side, their places from sm and on a
+// phone, each side's box, the phone's one box, how wide each is drawn and the one a phone leaves out
+const SIDE_GROUPS = {
+  4: {
+    perSide: 2,
+    places: SIDE_PAIRS,
+    phone: PHONE_FOUR,
+    box: 'aspect-square max-w-[28rem]',
+    phoneBox: 'max-sm:aspect-[8/5]',
+    sizes: () => PAIR_PRINT_SIZES,
+    leftOut: null,
+  },
+  6: {
+    perSide: 3,
+    places: SIDE_CLUSTERS,
+    phone: PHONE_FIVE,
+    box: 'aspect-[5/6] max-w-[26rem]',
+    phoneBox: 'max-sm:aspect-[10/9]',
+    sizes: (at) => CLUSTER_PRINT_SIZES[at],
+    leftOut: PHONE_LEFT_OUT,
+  },
+};
+
 // The h1: a page's own name, large on one line from sm (the bucket list's), or a name of someone's
 // own (a map's, the passport's), smaller and wrapping, never wider than the page. Its usual size by
 // width in rem, drawn smaller where its widest word (on one line, the whole title) wouldn't fit
@@ -134,7 +179,9 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * Dec 2026, SIDE_CLUSTERS), each side's own stamps (`sidePostmarks`, `{ left, right }`) placed in
  * its box, so they stay on their prints; on a phone five of them laid out from the middle of one
  * box (PHONE_FIVE), where each stamp needs a `max-sm:` place of its own in that box, and a z-index
- * over the prints' (the middle print is `z-10`). `titleSize` 'own' sets a title of someone's
+ * over the prints' (the middle print is `z-10`). Four `pictures` are two either side the same way
+ * (Vs mode's, 21 Dec 2026, SIDE_PAIRS), on a phone two rows of two in one box (PHONE_FOUR), the
+ * lower prints `z-10`. `titleSize` 'own' sets a title of someone's
  * own smaller (the passport's map name, 19 Dec 2026); `children` go under the lines (the
  * passport's "Switch passport" and its links, the user's wish: "with the drop down menu in the
  * hero"). A page may lay its prints out its own way: `printPlaces`, a class per print (back to
@@ -226,7 +273,8 @@ function PrintsHero({
 // two prints side by side under them
 function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, pictures, postmark, sidePostmarks, photoAspect }) {
   const [left, right] = pictures;
-  const six = pictures.length === 6;
+  // Four or six: a box of prints either side (SIDE_GROUPS); else one print each side
+  const group = SIDE_GROUPS[pictures.length] || null;
   // A name of someone's own (a comparison's, 21 Dec 2026) wraps in the middle column
   const own = titleSize === 'own';
   return (
@@ -257,30 +305,30 @@ function SidesHero({ name, headingId, kicker, title, titleSize, lines, linesId, 
         aria-hidden='true'
         {...{ [`data-${name}-prints`]: '' }}
         className={`pointer-events-none relative grid grid-cols-2 items-center gap-0 px-2 sm:px-10 lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:grid-cols-subgrid lg:gap-12 lg:px-0 ${
-          // Room under it on a phone for the stamps hanging off its foot
-          six ? 'max-sm:mb-10 max-sm:block max-sm:aspect-[10/9] max-sm:w-full max-sm:max-w-md max-sm:justify-self-center max-sm:px-0' : ''
+          // On a phone one box of them all, with room under it for the stamps hanging off its foot
+          group ? `max-sm:mb-10 max-sm:block ${group.phoneBox} max-sm:w-full max-sm:max-w-md max-sm:justify-self-center max-sm:px-0` : ''
         }`}
       >
-        {six
+        {group
           ? [
               ['left', 0],
-              ['right', 3],
+              ['right', group.perSide],
             ].map(([side, first]) => (
               <div
                 key={side}
-                className={`relative aspect-[5/6] w-full max-w-[26rem] justify-self-center max-sm:contents ${CLUSTER_BOX[side]}`}
+                className={`relative ${group.box} w-full justify-self-center max-sm:contents ${CLUSTER_BOX[side]}`}
                 {...{ [`data-${name}-side`]: side }}
               >
-                {pictures.slice(first, first + 3).map((picture, index) => (
+                {pictures.slice(first, first + group.perSide).map((picture, index) => (
                   <HeroPrint
                     key={picture.key}
                     name={name}
                     picture={picture}
                     photoAspect={photoAspect}
-                    className={`${PHONE_FIVE[first + index]} ${SIDE_CLUSTERS[side][index]}`}
-                    sizes={CLUSTER_PRINT_SIZES[first + index]}
+                    className={`${group.phone[first + index]} ${group.places[side][index]}`}
+                    sizes={group.sizes(first + index)}
                     // Not fetched on a phone, where it isn't shown
-                    lazy={first + index === PHONE_LEFT_OUT}
+                    lazy={first + index === group.leftOut}
                   />
                 ))}
                 {sidePostmarks?.[side] ?? null}

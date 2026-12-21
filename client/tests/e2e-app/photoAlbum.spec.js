@@ -126,6 +126,20 @@ test.describe('The photo album', () => {
     expect(headings).not.toContain('Newest added');
   });
 
+  // 21 Dec 2026, the user's wish: "buttons in a row or group should be uniform anywhere" ("Play my
+  // world" and "Add photos" were 15.2px beside "Slideshows" at 13.7px)
+  test('its buttons with words have one size of lettering, the burgundy and the navy alike', async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await expect(album.getByRole('button', { name: 'Slideshows' })).toContainText('Slideshows');
+    const lettering = await album
+      .locator('[data-album-actions] button')
+      .evaluateAll((buttons) => buttons.map((b) => [b.textContent.trim(), parseFloat(getComputedStyle(b).fontSize)]));
+    expect(lettering.map(([words]) => words)).toEqual(['Play my world', 'Add photos', 'Slideshows']);
+    for (const [, size] of lettering) expect(size).toBeCloseTo(13.68, 1);
+  });
+
   // 17 Dec 2026, the user's report: "this screen is missing the padding at the bottom and overflows
   // the screen ... it says there are no images but we have loads. and the first lot of images
   // should have loaded when the album container was opening"
@@ -354,19 +368,34 @@ test.describe('The photo album', () => {
     await lineUp('[data-album-cards]', '[data-photo-folder]');
   });
 
-  // 19 Dec 2026, the user's wish: "the same white border style as the landmarks. But not at an angle"
-  test('its photos and albums are prints in the landmark cards’ white frame, straight and square', { tag: '@phone' }, async ({ page }) => {
+  // 21 Dec 2026, the user's wish: "remove the white borders from the images and have no gap
+  // between them". The photos edge to edge and touching; the albums stay prints in the landmark
+  // cards' white frame (19 Dec 2026, the user's wish), straight and square
+  test('its photos touch with no frame, its albums are prints in a white frame, straight and square', { tag: '@phone' }, async ({ page }) => {
     await openMap(page);
     const album = await openTool(page, 'Photo album', 'Photo album');
-    const isPrint = async (item) => {
-      await expect(item).toHaveCSS('border-top-width', '4px');
-      await expect(item).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    const straight = async (item) => {
       await expect(item).toHaveCSS('border-top-left-radius', '0px');
       await expect(item).toHaveCSS('transform', 'none');
       await expect(item).toHaveCSS('rotate', 'none');
     };
-    await isPrint(album.locator('[data-album-photo]').first());
+    const tiles = album.locator('[data-album-photo]');
+    await expect(tiles.nth(3)).toBeVisible();
+    await expect(tiles.first()).toHaveCSS('border-top-width', '0px');
+    await expect(tiles.first()).toHaveCSS('box-shadow', 'none');
+    await straight(tiles.first());
+    // Side by side with nothing between them
+    const [a, b] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
+    expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+    expect(Math.abs(b.x - (a.x + a.width))).toBeLessThan(1);
+    // And one row straight under the next
+    const boxes = await tiles.evaluateAll((els) => els.slice(0, 12).map((el) => el.getBoundingClientRect().toJSON()));
+    const below = boxes.find((box) => box.top > boxes[0].top + 1 && Math.abs(box.left - boxes[0].left) < 1);
+    if (below) expect(Math.abs(below.top - boxes[0].bottom)).toBeLessThan(1);
     await viewSelect(album).selectOption({ label: 'By country' });
-    await isPrint(album.locator('[data-photo-folder]').first());
+    const folder = album.locator('[data-photo-folder]').first();
+    await expect(folder).toHaveCSS('border-top-width', '4px');
+    await expect(folder).toHaveCSS('border-top-color', 'rgb(255, 255, 255)');
+    await straight(folder);
   });
 });

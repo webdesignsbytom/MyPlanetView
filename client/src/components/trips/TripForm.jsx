@@ -131,9 +131,7 @@ function TripForm({
         <InlineAlert>{error}</InlineAlert>
         <div className={`grid gap-3 ${onCancel ? 'grid-cols-2' : ''}`} data-trip-form-buttons=''>
           {onCancel ? (
-            // Its lettering the burgundy's size, as drawn: the atlas look draws a quiet button's
-            // at 0.9 of --btn-size (1.25rem × 0.9 is the burgundy's 1.125rem)
-            <Button quiet disabled={saving} onClick={onCancel} className='[--btn-size:1.25rem]!'>
+            <Button quiet disabled={saving} onClick={onCancel}>
               Cancel
             </Button>
           ) : null}

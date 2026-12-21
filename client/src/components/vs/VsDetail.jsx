@@ -22,6 +22,7 @@ import VsBadges from './VsBadges';
 import VsInviteCard from './VsInviteCard';
 import VsMyMapCard from './VsMyMapCard';
 import VsSettingsCard from './VsSettingsCard';
+import VsBackToMap from './VsBackToMap';
 // Styles
 import '@/styles/countryGuide.css';
 import '@/styles/stubTicket.css';
@@ -47,7 +48,8 @@ const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas
  * width each part on the page's ground with the guides' heading (GuideSection), a compass star
  * between them: the medal table on a ticket, each category a ticket (or the two head to head on
  * one), the badges on one; then one ticket of two halves, the link and your map, behind a punched
- * perforation (beside each other from lg); then the starter's boarding pass. While it opens, the
+ * perforation (beside each other from lg); then the starter's boarding pass; then the banner back
+ * to the map that counts for you (VsBackToMap; 21 Dec 2026, the user's wish). While it opens, the
  * top says so and the list's loading stamp stands in for the parts.
  */
 function VsDetail({ groupId }) {
@@ -145,6 +147,7 @@ function VsDetail({ groupId }) {
               </div>
             </div>
             {group.youStartedIt && !mustVerify ? <VsSettingsCard group={group} onChanged={replace} /> : null}
+            <VsBackToMap myMap={group.myMap} />
           </>
         ) : (
           <ListLoading icon={<FaMedal />} words='Loading the comparison…' data-list-loading='vs' />

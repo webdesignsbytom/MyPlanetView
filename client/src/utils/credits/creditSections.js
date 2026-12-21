@@ -41,6 +41,7 @@ const LICENCE_PAGES = {
   CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
   'Pixabay Content License': 'https://pixabay.com/service/license-summary/',
   'Pexels License': 'https://www.pexels.com/license/',
+  'Unsplash License': 'https://unsplash.com/license',
 };
 
 // Said of a photo the site shows cut to another shape (Creative Commons 4.0 asks for it)
@@ -199,7 +200,7 @@ function pagesSection({ photos, nameOf }) {
     ...Object.entries(VS_HERO_PHOTOS).map(([key, photo], at) =>
       entry(`vs:${key}`, photo.title, 'At the top of the page', photo, { picture: pictureOf(vsHeroPictures()[at]) }),
     ),
-    // A comparison's own page's two (21 Dec 2026)
+    // A comparison's own page's four (21 Dec 2026)
     ...Object.entries(VS_GROUP_HERO_PHOTOS).map(([key, photo], at) =>
       entry(`vs-group:${key}`, photo.title, 'At the top of a comparison’s page', photo, { picture: pictureOf(vsGroupHeroPictures()[at]) }),
     ),

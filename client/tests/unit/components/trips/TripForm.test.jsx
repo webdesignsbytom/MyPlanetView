@@ -226,8 +226,10 @@ describe('TripForm', () => {
     expect(cancel.className).toContain('btn-paper');
     expect(create.className).toContain('btn-poster');
     expect(create.className).not.toContain('--btn-size:1rem');
-    // The atlas look draws a quiet button's lettering at 0.9: Cancel's is raised to match
-    expect(cancel.className).toContain('[--btn-size:1.25rem]!');
+    // One size, so one size of lettering: no size of its own for Cancel (21 Dec 2026, every kind
+    // of button draws its lettering at 0.9 of --btn-size, the burgundy too)
+    const size = (button) => button.className.match(/\[--btn-size:[^\]]+\]!?/g);
+    expect(size(cancel)).toEqual(size(create));
     expect(container.querySelector('[data-trip-form-buttons]').className).toContain('grid-cols-2');
     fireEvent.click(cancel);
     expect(onCancel).toHaveBeenCalled();

@@ -9,7 +9,8 @@ import '@/styles/prints.css';
  * taken from the trips photo list, a random one each time"): one of the trip's photos
  * (hooks/useTripHeroPhoto.js) on a deckle-edged print, tilted, as the site's heroes have them,
  * under a green "Bon voyage" postmark over its top corner. Named by its caption, else as a photo
- * from the trip.
+ * from the trip. On a phone the print is the column's whole width, so the postmark stays inside
+ * its corner there: hanging past it, it made the page 4px wider than the screen.
  */
 function TripHeroPrint({ photo, tripTitle }) {
   return (
@@ -33,7 +34,7 @@ function TripHeroPrint({ photo, tripTitle }) {
         middle='ship'
         waves
         aria-hidden='true'
-        className='postmark-green absolute right-[-4%] top-0 block h-auto w-[38%] -rotate-6'
+        className='postmark-green absolute right-0 top-0 block h-auto w-[38%] -rotate-6 sm:right-[-4%]'
         data-trip-hero-postmark=''
       />
     </figure>

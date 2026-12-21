@@ -421,7 +421,11 @@ describe('TripHeader’s photo', () => {
     expect(print.querySelector('img').getAttribute('src')).toBe('florence.jpg');
     expect(print.querySelector('img').getAttribute('alt')).toBe('Sunset over Florence');
     expect(print.querySelector('.deckle-print')).toBeTruthy();
-    expect(print.querySelector('[data-trip-hero-postmark]').getAttribute('aria-hidden')).toBe('true');
+    const postmark = print.querySelector('[data-trip-hero-postmark]');
+    expect(postmark.getAttribute('aria-hidden')).toBe('true');
+    // Inside the print's corner on a phone, where the print is the column's whole width (hanging
+    // past it made the page wider than the screen), over its edge from sm
+    expect(postmark.getAttribute('class').split(' ')).toEqual(expect.arrayContaining(['right-0', 'sm:right-[-4%]']));
     // In the header, beside the words from lg
     expect(print.closest('header[data-trip-header]')).toBeTruthy();
     expect(print.parentElement.className).toContain('lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]');

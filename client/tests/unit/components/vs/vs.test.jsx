@@ -365,7 +365,14 @@ describe('VsDetail', () => {
       expect(top.querySelector('h1').textContent).toBe('Who has travelled most?');
       return top;
     });
-    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['hikers-peak', 'friends-trail']);
+    // Four of its own, two either side (the same day, the user's wish: "make it 4 images in both")
+    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual([
+      'hikers-climbing-mountain-peak',
+      'friends-group-selfie',
+      'friends-hiking-together',
+      'friends-dancing-lake-sunset',
+    ]);
+    expect(hero.querySelectorAll('[data-vs-side]')).toHaveLength(2);
     expect(hero.querySelector('#vs-page-standing').textContent).toBe('You’re 1st of 2: 10 gold.');
     const content = document.querySelector('[data-vs-detail-content]');
     expect(content.className).toContain('lg:w-3/4');
@@ -380,11 +387,34 @@ describe('VsDetail', () => {
     expect(ticket.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
   });
 
+  // 21 Dec 2026, the user's wish: "need the back to map page cta at the bottom of this page"
+  it('ends with the banner back to the map that counts for you, else to your map', async () => {
+    getVsGroup.mockResolvedValue({ group: group() });
+    const { unmount } = renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
+    const banner = await waitFor(() => {
+      const last = document.querySelector('[data-vs-detail-content]').lastElementChild;
+      expect(last.matches('section[data-call-to-action]')).toBe(true);
+      return last;
+    });
+    expect(banner.querySelector('h2#vs-back-to-map-title').textContent).toBe('Back to the map');
+    expect(banner.textContent).toContain('Your numbers here come from My map.');
+    const link = banner.querySelector('a.btn-atlas');
+    expect(link.getAttribute('href')).toBe('/maps/m-own');
+    expect(link.getAttribute('aria-label')).toBe('Go to My map');
+    unmount();
+    getVsGroup.mockResolvedValue({ group: group({ myMap: null }) });
+    renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
+    await waitFor(() => expect(document.querySelector('h2#vs-back-to-map-title').textContent).toBe('Back to your map'));
+    expect(document.querySelector('section[data-call-to-action] a.btn-atlas').getAttribute('href')).toBe('/map');
+  });
+
   it('opens with its top saying so and the list’s loading stamp', () => {
     getVsGroup.mockReturnValue(new Promise(() => {}));
     renderPage(<VsDetail groupId='vs-1' />, { path: '/travel-showdown/:groupId', at: '/travel-showdown/vs-1' });
     expect(document.querySelector('h1').textContent).toBe('Opening the comparison…');
     expect(document.querySelector('[data-list-loading="vs"]').textContent).toContain('Loading the comparison…');
+    // The banner waits for the comparison
+    expect(document.querySelector('[data-call-to-action]')).toBeNull();
   });
 
   it('shares a picture of your medals once you have one', async () => {

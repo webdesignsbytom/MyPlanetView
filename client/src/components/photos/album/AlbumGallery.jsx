@@ -22,8 +22,9 @@ const TagPhotosDialog = lazy(() => import('@/components/photos/TagPhotosDialog')
 
 const NO_PHOTOS = <AlbumEmpty name='list' title='No photos here yet' />;
 const NO_TAGS = [];
-// The tiles: as many of at least 12rem as fit, two across on a phone (as drawn)
-const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3 phone:grid-cols-2 phone:gap-2.5';
+// The tiles: as many of at least 12rem as fit, two across on a phone (as drawn), touching, with
+// no gap across or down (21 Dec 2026, the user's wish)
+const TILES = 'grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-0 phone:grid-cols-2';
 const ROWS = 'grid gap-2';
 
 /**

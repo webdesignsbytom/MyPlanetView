@@ -38,6 +38,19 @@ describe('the atlas look’s main button', () => {
     expect(rule).toContain('box-shadow: 0 5px 14px var(--atlas-shadow);');
   });
 
+  // 21 Dec 2026, the user's wish: "buttons in a row or group should be uniform anywhere" (the
+  // photo album's "Play my world" was 15.2px beside "Slideshows" at 13.7px)
+  it('draws its lettering a tenth under --btn-size, as the quiet and delete buttons do, 1.125rem with none', () => {
+    const size = 'font-size: calc(var(--btn-size, 1.25rem) * 0.9);';
+    expect(mainRule()).toContain(size);
+    const start = css.indexOf('@utility atlas-paperwork {');
+    const block = css.slice(start, css.indexOf('\n}', start));
+    for (const kind of ['.btn-paper', '.btn-danger']) {
+      const at = block.indexOf(`& ${kind}:not(.poster-look *) {`);
+      expect(block.slice(at, block.indexOf('}', at)), kind).toContain(size);
+    }
+  });
+
   it('is what an atlas page draws its btn-poster as', () => {
     expect(css).toMatch(/& \.btn-poster:not\(\.poster-look \*\) \{\s*@apply btn-atlas;/);
   });

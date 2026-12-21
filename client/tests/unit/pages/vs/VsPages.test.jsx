@@ -42,8 +42,9 @@ describe('VsPage', () => {
     expect(document.querySelector('[data-card="create"]').getAttribute('data-locked')).toBe('false');
   });
 
-  // 19 Dec 2026, the user's wish: the bucket list's top, the words in the middle, a print either side
-  it('opens with its top, the words in the middle and two prints of friends travelling, then the cards as wide as before', () => {
+  // 19 Dec 2026, the user's wish: the bucket list's top, the words in the middle, a print either
+  // side; two either side since 21 Dec 2026 ("make it 4 images in both")
+  it('opens with its top, the words in the middle and two prints either side, then the cards as wide as before', () => {
     renderPage(<VsPage />, { path: VS_PAGE_URL, auth: signedIn() });
     const { main } = onlyMain();
     const hero = main.querySelector('header[data-vs-hero]');
@@ -52,7 +53,10 @@ describe('VsPage', () => {
     expect(hero.querySelector('#vs-page-intro').textContent).toBe(
       'Everything compared with up to seven friends, with gold, silver and bronze for the top three. They see names and numbers, never your map.',
     );
-    expect([...hero.querySelectorAll('[data-vs-print]')].map((print) => print.getAttribute('data-vs-print'))).toEqual(['friends-ridge', 'medals']);
+    const printsOn = (side) => [...hero.querySelectorAll(`[data-vs-side="${side}"] [data-vs-print]`)].map((print) => print.getAttribute('data-vs-print'));
+    expect(printsOn('left')).toEqual(['friends-laughing-mountain-ridge', 'friends-jumping-at-sunset']);
+    // The trophies in the medals' place
+    expect(printsOn('right')).toEqual(['trophies-and-medals', 'friends-dancing-in-the-street']);
     // Three quarters of the page's width from lg, as the challenges page (21 Dec 2026, the user's wish)
     const content = main.querySelector('[data-vs-content]');
     expect(content.className).toContain('lg:w-3/4');
@@ -60,7 +64,24 @@ describe('VsPage', () => {
     // Stamps over the prints (21 Dec 2026, the user's wish: "we need some stamps over the hero image")
     expect([...hero.querySelectorAll('[data-vs-postmark]')].map((mark) => mark.getAttribute('data-vs-postmark'))).toEqual(['head', 'air']);
     expect([...hero.querySelectorAll('[data-vs-stamp]')].map((stamp) => stamp.getAttribute('data-vs-stamp'))).toEqual(['BR', 'TH']);
-    for (const stamp of hero.querySelectorAll('[data-vs-postmark], [data-vs-stamp]')) expect(stamp.closest('[data-vs-prints]')).toBeTruthy();
+    // Each side's two in its own box, over the prints
+    expect([...hero.querySelectorAll('[data-vs-side="left"] [data-vs-postmark], [data-vs-side="left"] [data-vs-stamp]')]).toHaveLength(2);
+    expect(hero.querySelector('[data-vs-side="left"] [data-vs-postmark="head"]')).toBeTruthy();
+    expect(hero.querySelector('[data-vs-side="right"] [data-vs-postmark="air"]')).toBeTruthy();
+    for (const stamp of hero.querySelectorAll('[data-vs-postmark], [data-vs-stamp]')) expect(stamp.getAttribute('class')).toContain('z-20');
+  });
+
+  // 21 Dec 2026, the user's wish: "need the back to map page cta at the bottom of this page"
+  it('ends with the banner back to your map, after the cards', () => {
+    renderPage(<VsPage />, { path: VS_PAGE_URL, auth: signedIn() });
+    const content = onlyMain().main.querySelector('[data-vs-content]');
+    const banner = content.lastElementChild;
+    expect(banner.matches('section[data-call-to-action]')).toBe(true);
+    expect(banner.getAttribute('aria-labelledby')).toBe('vs-back-to-map-title');
+    expect(banner.querySelector('h2#vs-back-to-map-title').textContent).toBe('Back to your map');
+    const link = banner.querySelector('a.btn-atlas');
+    expect(link.getAttribute('href')).toBe('/map');
+    expect(link.textContent).toBe('Open your map');
   });
 
   it('locks starting one until the email address is verified, and is never indexed', async () => {

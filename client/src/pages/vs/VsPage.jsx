@@ -11,12 +11,13 @@ import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import VsHero from '@/components/vs/VsHero';
 import VsListCard from '@/components/vs/VsListCard';
 import VsCreateCard from '@/components/vs/VsCreateCard';
+import VsBackToMap from '@/components/vs/VsBackToMap';
 
 // Vs mode (docs/API.md "Vs mode"; signed in): its top across the page, the words in the middle
 // and a print either side (19 Dec 2026, the user's wish), then the comparisons you're in as
 // tickets and starting one on the site's boarding pass, three quarters of the page's width from lg,
 // as the challenges page (21 Dec 2026, the user's wish: "this page needs its containers updated as
-// well to match the style").
+// well to match the style"), then the banner back to your map (the same day, the user's wish).
 function VsPage() {
   const mustVerify = useMustVerifyEmail();
   const reducedMotion = usePrefersReducedMotion();
@@ -46,6 +47,7 @@ function VsPage() {
           <div ref={startRef} className='grid'>
             <VsCreateCard locked={mustVerify} />
           </div>
+          <VsBackToMap />
         </div>
       </AppPageShell>
     </>

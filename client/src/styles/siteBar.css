@@ -19,12 +19,18 @@
    than the tickets' own (the same day, the user's choice, having seen the tickets' finer ones) */
 [data-site-bar] {
   --bar-pad: clamp(16px, 3vw, 48px);
-  --stamp-height: 46px;
+  /* The name (SiteName): its seal's size, the capitals' size and the room between them. Its width
+     is worked out from them, not measured, so the perforation after it stands in its place in the
+     pre-rendered page too: the title's width is 11.7 of its size in Gelasio bold, spaced 0.14em
+     (11.67, measured in Chrome, 21 Dec 2026), the wider of its two lines. The design lab's bar
+     names set --name-width themselves */
+  --seal-size: 36px;
+  --name-size: 15px;
+  --name-gap: 10px;
+  --name-width: calc(var(--seal-size) + var(--name-gap) + var(--name-size) * 11.7);
   /* Room either side of the perforation */
   --stub-room: 1.25rem;
-  /* After the name: today's stamp's width from its height, unless a name says its own
-     (--name-width: the design lab's names) */
-  --perforation: calc(var(--bar-pad) + var(--name-width, calc(var(--stamp-height) * 300 / 64)) + var(--stub-room));
+  --perforation: calc(var(--bar-pad) + var(--name-width) + var(--stub-room));
   --notch: 7px;
   /* The room either side of each link's words in the row (the links' 15px em) */
   --link-pad: 0.9em;
@@ -127,6 +133,24 @@
     width: 1rem;
     height: 1rem;
   }
+  /* Two stops on the way (21 Dec 2026, the user's wish): small gold diamonds on the dashed line,
+     the same room before, between and after them */
+  [data-site-bar] .bar-route-stops {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: space-evenly;
+    align-items: center;
+  }
+  [data-site-bar] .bar-route-stops > span {
+    width: 6px;
+    height: 6px;
+    rotate: 45deg;
+    background: currentColor;
+  }
 }
 [data-site-bar] :is(button, a, summary) {
   font: inherit;
@@ -158,27 +182,49 @@
   background: var(--atlas-panel);
 }
 
-/* The name: a rectangular rubber stamp in the headings' gold (SiteStamp, 19 Dec 2026, the user's
-   wish), a little tilted, its ink a touch uneven as a stamp's; brighter when pointed at */
+/* The name (SiteName, 21 Dec 2026, the user's pick from the design lab's "The bar's name": "Round
+   seal and the name"; a rectangular rubber stamp before): a small round seal with a compass star,
+   tilted as a stamp pressed by hand, beside the name in the headings' gold capitals over "Travel
+   map" in small muted ones, all inside the bar's dashed lines; brighter when pointed at */
 [data-site-bar] .wordmark {
   display: block;
   flex: none;
-  padding: 0.2em 0;
+  line-height: 1;
   color: var(--atlas-title);
 }
 [data-site-bar] .wordmark:hover {
   color: var(--atlas-gold-bright);
 }
-[data-site-bar] .site-stamp {
-  display: block;
-  height: var(--stamp-height);
-  width: auto;
-  aspect-ratio: 300 / 64;
-  overflow: visible;
-  transform: rotate(-1.5deg);
+[data-site-bar] .site-name {
+  display: grid;
+  grid-template-columns: var(--seal-size) auto;
+  align-items: center;
+  gap: var(--name-gap);
+  width: var(--name-width);
 }
-[data-site-bar] .site-stamp-ink {
-  opacity: 0.92;
+[data-site-bar] .site-seal {
+  display: block;
+  width: var(--seal-size);
+  height: var(--seal-size);
+  rotate: -8deg;
+}
+[data-site-bar] .site-name-lines {
+  display: grid;
+  gap: calc(var(--name-size) / 3);
+}
+[data-site-bar] .site-name-title {
+  font-size: var(--name-size);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-site-bar] .site-name-kicker {
+  color: var(--atlas-gold-muted);
+  font-size: calc(var(--name-size) * 0.64);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* The menu's icon rings and arrows, hidden in the row of links on a wide screen */
@@ -199,9 +245,11 @@
   align-items: center;
   gap: 0.2em;
 }
+/* Each link's room above and below its words: a quarter rem, one step less than it was (21 Dec
+   2026, the user's wish), so the pill under the pointer and Sign Up's are slimmer */
 [data-site-bar] nav :is(a, button, summary) {
   display: block;
-  padding: 0.4em var(--link-pad);
+  padding: 0.25rem var(--link-pad);
   border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
@@ -470,7 +518,9 @@
     --site-bar-height: 52px;
   }
   [data-site-bar] {
-    --stamp-height: 40px;
+    --seal-size: 32px;
+    --name-size: 14px;
+    --name-gap: 9px;
     gap: 1rem;
   }
   /* The stub's room after the perforation, with the bar's smaller gap */
@@ -479,11 +529,20 @@
   }
 }
 
-/* Last, so it beats the rules above: the stamp smaller where the row of links is at its tightest,
+/* The narrowest phones (320px): the name a size smaller, so it and the menu button fit */
+@media (max-width: 359px) {
+  [data-site-bar] {
+    --name-size: 13px;
+  }
+}
+
+/* Last, so it beats the rules above: the name smaller where the row of links is at its tightest,
    and a little less room round each link, so a developer's twelve fit beside it from 1200px */
 @media (min-width: 1200px) and (max-width: 1439px) {
   [data-site-bar] {
-    --stamp-height: 38px;
+    --seal-size: 32px;
+    --name-size: 13px;
+    --name-gap: 9px;
     --link-pad: 0.62em;
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { VS_CATEGORIES } from '@/utils/vs/vsRules';
-import { VS_CATEGORY_LABELS, categoryLabel, medalsWords, placeWords, valueWords, vsJoinLink } from '@/utils/vs/vsWords';
+import { VS_CATEGORY_LABELS, categoryLabel, medalsWords, placeWords, valueWords, vsBackToMapWords, vsJoinLink } from '@/utils/vs/vsWords';
 
 describe('Vs mode’s words', () => {
   it('names every category, and a new one by its key', () => {
@@ -29,5 +29,19 @@ describe('Vs mode’s words', () => {
 
   it('builds the join link on this site', () => {
     expect(vsJoinLink('https://example.test', 'VS22-FRND-8MAX')).toBe('https://example.test/travel-showdown/join/VS22-FRND-8MAX');
+  });
+
+  // 21 Dec 2026, the user's wish: "need the back to map page cta at the bottom of this page"
+  it('sends the banner back to the map that counts for you, else to your map', () => {
+    expect(vsBackToMapWords({ id: 'm-own', name: 'My map' })).toEqual({
+      title: 'Back to the map',
+      text: 'Your numbers here come from My map. Add a trip or a country and watch them climb.',
+      link: { to: '/maps/m-own', label: 'Back to the map', description: 'My map' },
+    });
+    for (const none of [undefined, null, { id: null, name: 'Gone' }]) {
+      const words = vsBackToMapWords(none);
+      expect(words.title).toBe('Back to your map');
+      expect(words.link).toEqual({ to: '/map', label: 'Open your map', description: 'your My Planet View map' });
+    }
   });
 });

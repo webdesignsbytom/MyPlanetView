@@ -14,6 +14,7 @@ import {
   MAP_PAGE_URL,
   PRICING_PAGE_URL,
   TRIPS_PAGE_URL,
+  VS_PAGE_URL,
   countryPagePath,
   monthPagePath,
 } from '@/utils/constants/routes';
@@ -89,5 +90,12 @@ export const CTA_TYPES = [
     name: 'A map’s trips page',
     about: `${MAP_PHOTO} Under the trips’ tickets, once they’re in (21 Dec 2026). “Back to the map”, to the trips’ own map; /map from your own map’s page, /trips. Component: TripsBackToMap.`,
     places: [{ label: 'Your map’s trips', to: `${TRIPS_PAGE_URL}#trips-back-to-map-title` }],
+  },
+  {
+    id: 'vs',
+    look: 'ticket',
+    name: 'Vs mode',
+    about: `${MAP_PHOTO} At the foot of Vs mode’s page and of each comparison’s (21 Dec 2026). Vs mode’s page: “Back to your map”, “Open your map”. A comparison’s: “Back to the map”, to the map that counts for you there (“Back to your map” when none does). Component: VsBackToMap.`,
+    places: [{ label: 'Vs mode’s page', to: `${VS_PAGE_URL}#vs-back-to-map-title` }],
   },
 ];

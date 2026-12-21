@@ -1650,7 +1650,11 @@ textarea:-webkit-autofill {
    button", from the button colour lab, /dev/button-colours: "i hate all the buttons with the inner
    ring"; it had a 2px gold edge and a copper ring inside it), cream bold serif lettering (16:1).
    Every submit and call to action on an atlas page. --btn-size, --btn-pad-y and --btn-pad-x make
-   a smaller one, as btn-poster's */
+   a smaller one, as btn-poster's. Its lettering a tenth under --btn-size, as the quiet and delete
+   buttons' are on an atlas page, so buttons in a row or a group given one size are one size
+   (21 Dec 2026, the user's wish: "buttons in a row or group should be uniform anywhere"; the
+   photo album's "Play my world" was 15.2px beside "Slideshows" at 13.7px). With no --btn-size
+   it's 1.125rem, as before */
 /* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish): the
    atlas button's burgundy, gold edge and rings as a small disc, its tick the look's gold */
 @utility atlas-seal {
@@ -1678,7 +1682,7 @@ textarea:-webkit-autofill {
   box-shadow: 0 5px 14px var(--atlas-shadow);
   color: var(--atlas-cream);
   font-family: var(--font-atlas);
-  font-size: var(--btn-size, 1.125rem);
+  font-size: calc(var(--btn-size, 1.25rem) * 0.9);
   font-weight: 700;
   line-height: var(--btn-leading, 1.5rem);
   letter-spacing: 0.04em;

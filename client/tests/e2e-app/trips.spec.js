@@ -379,6 +379,9 @@ test.describe('Trips', () => {
     const printBox = await print.boundingBox();
     if (page.viewportSize().width >= 1024) expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width / 2);
     else expect(printBox.y).toBeGreaterThan(titleBox.y);
+    // Its postmark never makes the page wider than the screen (21 Dec 2026: on a phone it hung
+    // 4px past the edge, and the photo viewer opened 4px wider than its photo)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 
   // 15 Dec 2026, the user's report: "on this page i have no way to see my other trips or planned

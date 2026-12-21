@@ -211,15 +211,22 @@ describe('AlbumPhotoTile', () => {
     const tile = container.querySelector('[data-album-photo="p1"]');
     expect(tile.getAttribute('aria-label')).toMatch(/^Choose /);
     expect(tile.getAttribute('aria-pressed')).toBe('true');
-    // Its white frame kept, a gold ring round it
-    expect(tile.className.split(' ')).toEqual(expect.arrayContaining(['border-photo-white', 'ring-2', 'ring-atlas-gold-bright']));
+    // A gold ring just inside its edge, drawn over the photo (no frame, so none outside it)
+    const ring = tile.querySelector('[data-album-chosen-ring]');
+    expect(ring.className.split(' ')).toEqual(expect.arrayContaining(['ring-inset', 'ring-atlas-gold-bright']));
+    expect(tile.lastElementChild).toBe(ring);
   });
 
-  // 19 Dec 2026, the user's wish: the landmark cards' white frame, but never at an angle
-  it('is a print in the landmark cards’ white frame, straight and square', () => {
+  it('has no ring when not chosen', () => {
+    const { container } = render(<AlbumPhotoTile photo={photo} selecting onPress={vi.fn()} />);
+    expect(container.querySelector('[data-album-chosen-ring]')).toBeNull();
+  });
+
+  // 21 Dec 2026, the user's wish: no white frame, the photo edge to edge, square and straight
+  it('is the photo alone, edge to edge, straight and square, raised when focused', () => {
     const { container } = render(<AlbumPhotoTile photo={photo} onPress={vi.fn()} />);
     const classes = container.querySelector('[data-album-photo="p1"]').className.split(' ');
-    expect(classes).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'shadow-paper']));
-    expect(classes.filter((name) => /rotate|rounded|ring/.test(name))).toEqual([]);
+    expect(classes.filter((name) => /border|shadow|rotate|rounded|ring/.test(name))).toEqual([]);
+    expect(classes).toContain('focus-visible:z-10');
   });
 });

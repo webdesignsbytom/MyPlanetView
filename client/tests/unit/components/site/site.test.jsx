@@ -50,18 +50,22 @@ describe('SiteHeader', () => {
 // rectangular version of the one on the contact page", and the menu "like the selectors on the
 // account page. And the box should be like our standard containers"
 describe('SiteHeader’s stamp and menu', () => {
-  it('draws the name as a rectangular stamp, the link named for screen readers', () => {
+  // 21 Dec 2026, the user's pick from the design lab's "The bar's name": "Round seal and the name",
+  // in place of the rectangular stamp
+  it('draws the name as a round seal beside the name and “Travel map”, the link named for screen readers', () => {
     renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL });
     const link = document.querySelector('[data-site-bar] a.wordmark');
     expect(link.getAttribute('aria-label')).toBe('My Planet View homepage');
-    const stamp = link.querySelector('svg[data-site-stamp]');
-    expect(stamp.getAttribute('aria-hidden')).toBe('true');
-    // Two frames, a star at either end, and a band with the name cut out of it
-    expect(stamp.querySelectorAll('g > rect[fill="none"]')).toHaveLength(2);
-    expect(stamp.querySelectorAll('g > path')).toHaveLength(2);
-    const band = stamp.querySelector('g > rect[mask]');
-    const maskId = band.getAttribute('mask').match(/url\(#(.+)\)/)[1];
-    expect(stamp.querySelector(`mask[id="${maskId}"] text`).textContent).toBe('MY PLANET VIEW');
+    expect(link.querySelector('[data-site-stamp]')).toBeNull();
+    const name = link.querySelector('[data-site-name]');
+    expect(name.getAttribute('aria-hidden')).toBe('true');
+    // The seal: two rings and a compass star
+    const seal = name.querySelector('svg[data-site-seal]');
+    expect(seal.querySelectorAll('circle')).toHaveLength(2);
+    expect(seal.querySelectorAll('path')).toHaveLength(1);
+    // Then the name over "Travel map"
+    expect(name.querySelector('.site-name-title').textContent).toBe('My Planet View');
+    expect(name.querySelector('.site-name-kicker').textContent).toBe('Travel map');
   });
 
   // 21 Dec 2026, the user's wish: the bar more in the site's theme, drawn as a ticket with a
@@ -73,6 +77,8 @@ describe('SiteHeader’s stamp and menu', () => {
     expect(route.getAttribute('aria-hidden')).toBe('true');
     expect(route.textContent).toBe('');
     expect(route.querySelector('svg')).toBeTruthy();
+    // Two diamonds on it, the stops made on the way (21 Dec 2026, the user's wish)
+    expect(route.querySelectorAll('[data-bar-stop]')).toHaveLength(2);
     // After the name, before the menu button and the links
     expect(route.previousElementSibling.classList.contains('wordmark')).toBe(true);
     expect(route.nextElementSibling.classList.contains('menu-toggle')).toBe(true);

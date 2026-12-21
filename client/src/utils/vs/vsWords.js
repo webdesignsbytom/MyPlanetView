@@ -1,6 +1,6 @@
 // Vs mode's words (26 Nov 2026; docs/API.md "Vs mode"): what each category is called, how its
 // numbers read, the medals and places, and the join link.
-import { vsJoinPath } from '@/utils/constants/routes';
+import { MAP_PAGE_URL, mapPath, vsJoinPath } from '@/utils/constants/routes';
 
 export const VS_CATEGORY_LABELS = Object.freeze({
   countries: 'Countries',
@@ -92,3 +92,26 @@ export const VS_HERO_WORDS = Object.freeze({
   title: 'Vs mode',
   lines: ['Everything compared with up to seven friends, with gold, silver and bronze for the top three.', 'They see names and numbers, never your map.'],
 });
+
+/**
+ * Vs mode's closing banner back to the map (components/vs/VsBackToMap.jsx; 21 Dec 2026, the user's
+ * wish: "need the back to map page cta at the bottom of this page"), as every page's: on a
+ * comparison's page to the map that counts for you there (`myMap`, `{ id, name }`), else, and on
+ * Vs mode's own page, to your map (/map). A link's description is where it goes: AppLink names it
+ * "Go to <description>".
+ */
+export function vsBackToMapWords(myMap = null) {
+  if (myMap?.id) {
+    const mapName = myMap.name || 'the map';
+    return {
+      title: 'Back to the map',
+      text: `Your numbers here come from ${mapName}. Add a trip or a country and watch them climb.`,
+      link: { to: mapPath(myMap.id), label: 'Back to the map', description: mapName },
+    };
+  }
+  return {
+    title: 'Back to your map',
+    text: 'Every number here comes from the travels on your map. Add a trip or a country and watch them climb.',
+    link: { to: MAP_PAGE_URL, label: 'Open your map', description: 'your My Planet View map' },
+  };
+}
